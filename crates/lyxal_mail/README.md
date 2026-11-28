@@ -4,7 +4,9 @@
 (lot 3), réception SMTP (lot 5, réalisé : DNS, SPF, DKIM, DMARC, nom inverse, résolution des
 destinataires, remise groupée et idempotente, liste de blocage, session SMTP entrante, chaîne de
 remise) et envoi (lot 6, réalisé : file, envoi vers les MX, dépôt authentifié, DKIM, avis,
-adresses de retour, transfert d'alias).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
+adresses de retour, transfert d'alias) ; publication DNS des domaines par `lyxal_infra` (lot 2 de
+`lyxal_infra`, réalisé : MX, SPF, DMARC et clés DKIM déclarés par son contrat public SurrealQL, §
+« État actuel : publication DNS »).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
 permissions (`manifest.toml`, `[resources]`) ; son service Rust reçoit le courrier d'Internet
 sur le port 25 (session SMTP, refus dès `RCPT TO`, contrôles d'authenticité, politique DMARC,
 antivirus), dépose un message brut (lecture MIME, écriture **chiffrée au repos** par
@@ -53,6 +55,7 @@ CASCADE`) : une organisation supprimée emporte tout son courrier. Seule la list
 | `mail_tombstone` | Effacements (message effacé ou déplacé hors d'un dossier, dossier supprimé) avec leur numéro de modification, pour `QRESYNC` et `Email/changes` |
 | `mail_message_date` | Vue des messages d'un dossier par date interne, d'identifiant ordonné `⟨<clé du dossier>_<10^16 + µs>_<10^10 + UID>⟩`, tenue par les événements des messages, fermée à l'écriture directe (pages par date) |
 | `mail_submission`, `mail_queue_recipient`, `mail_queue_due`, `mail_queue_destination`, `mail_dkim_key`, `mail_send_counter` | Envoi (lot 6) : voir « État actuel : envoi » |
+| `mail_domain_dns` | Publication DNS d'un domaine par `lyxal_infra` : voir « État actuel : publication DNS » |
 
 ### Droits (`fn::mail_can`, seed `seeds/mail_auth.surql`)
 
@@ -160,9 +163,9 @@ le lot ; le service de remise reprend alors le lot élément par élément, et l
 
 ### Erreurs et événements
 
-58 codes `MAIL_*` en master data (`error/<thème>/`, traduits en français et en anglais ;
+59 codes `MAIL_*` en master data (`error/<thème>/`, traduits en français et en anglais ;
 `MAIL_CONTENT_UNAVAILABLE`, `MAIL_SCANNER_UNAVAILABLE`, `MAIL_QUEUE_CLAIM_LOST` et
-`MAIL_SEND_LIMIT_EXCEEDED` à réessayer), dont 11 pour l'envoi (« État actuel : envoi ») et 8 pour la réception :
+`MAIL_SEND_LIMIT_EXCEEDED` à réessayer), dont 11 pour l'envoi (« État actuel : envoi »), 1 pour la publication DNS (`MAIL_DNS_REFUSED`, thème `dns`) et 8 pour la réception :
 `MAIL_RELAY_DENIED`, `MAIL_RECIPIENT_DISABLED` (thème `adresses`), `MAIL_DELIVERY_REJECTED`,
 `MAIL_MESSAGE_INFECTED`, `MAIL_SCANNER_UNAVAILABLE`, `MAIL_DELIVERY_BATCH_TOO_LARGE` (`reception`),
 `MAIL_BLOCK_EXISTS`, `MAIL_BLOCK_NOT_FOUND` (`blocage`) ; ils ne sont jamais rendus à un serveur
@@ -207,7 +210,7 @@ réception (6f) s'appuient sur ces fonctions.
 | `mail_queue_recipient` | Destinataire en file `⟨<clé de l'envoi>_<10^3 + rang>⟩` : adresse, domaine, route locale, `NOTIFY`, `ORCPT`, état (`scheduled`, `running`, `delivered`, `relayed`, `failed`, `expired`, `canceled`, `bounced`), essais, échéance, bail et jeton de réservation (compte de service seulement), dernier résultat (étape, codes, texte assaini, serveur, TLS), retard, avis produits |
 | `mail_queue_due` | Échéancier par seconde `⟨<10^10 + seconde Unix>⟩` (E5, mesure du sous-lot 6d) : une fiche par seconde où des destinataires sont programmés, posée par l'événement des destinataires, jamais remise à jour ; les destinataires d'une seconde se lisent par l'index d'égalité `due_second` (calculé), les baux expirés par l'index `(state, locked_until)` ; secondes vides retirées par la réservation (dix au plus) et la maintenance ; fermé à l'écriture directe |
 | `mail_queue_destination` | Suspension d'une destination injoignable (5 min doublé, 2 h au plus) et échecs consécutifs |
-| `mail_dkim_key` | Fiche publique d'une clé DKIM (`rsa-sha256` 2 048 bits, `ed25519-sha256`) : sélecteur, `p=`, chemin du secret `mail/dkim/<domaine>/<sélecteur>` (compte de service seulement), `pending` → `active` |
+| `mail_dkim_key` | Fiche publique d'une clé DKIM (`rsa-sha256` 2 048 bits, `ed25519-sha256`) : sélecteur, `p=`, chemin du secret `mail/dkim/<domaine>/<sélecteur>` (compte de service seulement), `pending` → `active` ; `dns_state` : état de son enregistrement dans `lyxal_infra` |
 | `mail_send_counter` | Limites d'envoi : messages et destinataires d'un compte par jour UTC, messages des modules d'une organisation par heure, transferts par jour ; pris par l'événement de création d'un envoi, rendus à l'abandon, purgés |
 
 `mail_domain` porte `module_senders` (parties locales des modules, jamais une adresse inscrite :
@@ -245,7 +248,8 @@ service `mail.relay` (qui a aussi `storage.worker` pour clore) ; expéditeur par
 | `fn::mail_return_record` | Avis reçu sur une adresse de retour : chaque élément (`final_recipient`, `original_recipient`, `action`, `status`, `diagnostic`) désigne le destinataire de l'envoi dont l'adresse est l'adresse finale ou d'origine (casse ignorée) ; un échec d'un destinataire remis ou relayé → `bounced` ; les autres comptés | idem |
 | `fn::mail_queue_dsn_pending` | Avis finaux dus et non produits (panne, arrêt du nœud), transferts compris, repris par le worker | idem |
 | `fn::mail_dkim_key_create`, `_activate`, `_signers`, `_pending` | Fiches publiques, activation, clés actives d'un message, travail de `mail.dkim.provision` | idem |
-| `fn::mail_dkim_key_list` | Enregistrements DKIM à publier (`<sélecteur>._domainkey.<domaine>`, `v=DKIM1; k=…; p=…`) | `mail.domain.manage`, compte de service |
+| `fn::mail_dkim_key_list` | Enregistrements DKIM à publier (`<sélecteur>._domainkey.<domaine>`, `v=DKIM1; k=…; p=…`), état de chacun dans `lyxal_infra` (`dns_state`) et résumé de la publication du domaine (`dns`) | `mail.domain.manage`, compte de service |
+| `fn::mail_dns_declare`, `fn::mail_dns_sync` | Publication DNS par `lyxal_infra` (« État actuel : publication DNS ») | compte de service (avec `infra.records.declare`), session système |
 
 `fn::mail_recipient_resolve` rend aussi `kind` (`mailbox` ou `return`), `forward_to` et
 `backscatter_protection` : une adresse `rp=<jeton>@<domaine>` valide se résout vers son envoi
@@ -257,7 +261,7 @@ sont contrôlés par appels directs des primitives de `lyxal_core` et
 `fn::validation_fields_execute`. Rust : un wrapper d'une ligne par fonction dans `MailStore`,
 modèles `models/{submission,queue,dkim}.rs`.
 
-Banc : `tests/envoi.test.surql`, `file.test.surql`, `dkim.test.surql`, `retours.test.surql`
+Banc : `tests/envoi.test.surql`, `file.test.surql`, `dkim.test.surql`, `retours.test.surql`, `dns.test.surql`
 (droits d'expéditeur et usurpations, limites et compteurs, clôture, isolement des
 organisations et de l'administrateur, contrat des modules, réservation et garde du jeton,
 reprise d'un bail expiré, tentatives, retard, expiration, suspension, avis dus une fois,
@@ -321,7 +325,7 @@ Décisions E2 à E13, E18, E22, E24, E28. Rust : `src/outbound/`, `src/dkim.rs`,
 | `ConnectionPool`, `DestinationLimiter` | Connexions gardées 60 s par (serveur, adresse, mode TLS), `messages_per_connection` au plus ; connexions du nœud et par destination, messages par minute d'une destination réglée (rendus sans essai compté avec la prochaine place) |
 | Relais | `[outbound.relay]` : TLS vérifié (`webpki-roots`), STARTTLS exigé ou TLS implicite, `AUTH PLAIN`, identifiants JSON lus dans `lyxal_secrets` à chaque connexion ; tout envoi extérieur y passe (destination unique `relay`) |
 | `LocalRoute` | Domaine actif de l'installation : remise par le chemin de réception commun avec le port 25 (`Reception` : antivirus une fois, chaîne du lot 5, avis reçus sur une adresse de retour, transferts d'alias ; voir « retours, rétrodiffusion et transfert ») sans réseau ; résolution au moment de la remise (inconnu `5.1.1`, désactivé `5.2.1`, quota `4.2.2`) ; DKIM vérifié contre les clés actives du domaine expéditeur (servies depuis le coffre-fort, sans DNS), DMARC calculé, SPF et `iprev` `none` ; idempotence de la remise du lot 5 |
-| `DkimKeyCache`, `sign_headers`, `DkimProvisioner`, `ReturnToken` | Clés ouvertes 10 minutes ; `DKIM-Signature` `relaxed/relaxed` RSA et Ed25519 (liste de Mox étendue, sur-signée, `t=`, ni `x=` ni `l=`) par `lyxal_crypto::dkim` ; tâche `mail.dkim_provision` (clés générées, `export_pkcs8` vers `lyxal_secrets`, fiche `pending`, activée quand le TXT publié est identique) ; jeton de 128 bits en base 32 de Crockford |
+| `DkimKeyCache`, `sign_headers`, `DkimProvisioner`, `ReturnToken` | Clés ouvertes 10 minutes ; `DKIM-Signature` `relaxed/relaxed` RSA et Ed25519 (liste de Mox étendue, sur-signée, `t=`, ni `x=` ni `l=`) par `lyxal_crypto::dkim` ; tâche `mail.dkim_provision` (clés générées, `export_pkcs8` vers `lyxal_secrets`, fiche `pending`, enregistrements déclarés à `lyxal_infra` quand l'hôte règle la publication DNS, activée quand `lyxal_infra` dit l'enregistrement publié, sinon quand le TXT lu par le résolveur est identique) ; jeton de 128 bits en base 32 de Crockford |
 | `DsnComposer` | Avis des dépôts authentifiés déposés dans la boîte de réception du compte expéditeur (`MAILER-DAEMON@<smtp.hostname>`, déterministe : une reprise ne fait pas de doublon) ; avis d'un transfert **mis en file** vers l'adresse d'enveloppe d'origine (envoi d'origine `dsn`, `MAIL FROM:<>`), seulement si elle était authentifiée à la réception (SPF `pass` sur `MAIL FROM`, ou DKIM `d=` de son domaine ou de son domaine d'organisation : `fn::mail_queue_dsn_wanted`) ; puis notés (`fn::mail_queue_dsn_done`) ; rien pour un module ; compte sans boîte ou adresse refusée par la file : aucun avis, compté |
 | `OutboundMetrics`, sonde | Compteurs nommés sans adresse ni domaine (`/metrics` de l'hôte) ; sonde « dégradé » si l'échéance la plus ancienne a plus de 15 minutes de retard, si une clé DKIM attend sa publication depuis plus de 24 heures, ou si un contenu a été illisible dans l'heure |
 
@@ -339,6 +343,61 @@ dans la boîte de l'expéditeur relu par `parse_dsn`, MX nul, arrêt brutal pend
 données puis reprise sans perte, route locale vers une autre organisation avec DKIM `pass`,
 `NOTIFY=SUCCESS` vers un serveur sans `DSN` → `relayed`) ; mesures `#[ignore]` (débit,
 réservation). STARTTLS réel (`tokio-rustls`) : essais de l'hôte `lyxal-groupware`.
+
+## État actuel : publication DNS (lot 2 de `lyxal_infra`)
+
+Plan validé de `lyxal_infra`, §8 (décisions I13, I14). Le courrier déclare lui-même les
+enregistrements DNS de ses domaines par le **contrat public SurrealQL** de `lyxal_infra`
+(`fn::infra_records_declare`, `_release`, `_status`, `_subjects`) : `lyxal_infra` (licence
+permissive, Noyau) est une dépendance de manifeste du courrier (AGPL), jamais l'inverse ;
+aucune dépendance Rust (le crate `lyxal_infra` n'est qu'une dépendance des essais), aucun
+événement : `lyxal_infra` ne connaît pas le courrier. Propriétaire `lyxal_mail`, sujet =
+identifiant du domaine (`mail_domain:<clé>`, opaque), organisation du domaine.
+
+| Enregistrement | Nom | Cohabitation | Valeur (`[dns.publish]` de `lyxal-groupware`) |
+| :--- | :--- | :--- | :--- |
+| MX | apex | `exclusive` | `smtp.hostname`, priorité 10 (ou `mx_hosts`) |
+| SPF (TXT) | apex | `shared`, préfixe unique `v=spf1` | `v=spf1 a:<smtp.hostname> [ip4:…] [ip6:…] -all`, ou `include:` du relais sortant (ou `spf`) |
+| DMARC (TXT) | `_dmarc` | `shared`, préfixe unique `v=DMARC1` | `v=DMARC1; p=none` (durcissement domaine par domaine plus tard) |
+| DKIM (TXT) | `<sélecteur>._domainkey` | `exclusive` | `v=DKIM1; k=rsa|ed25519; p=…`, une par clé `pending`, `active` ou `retiring` (rotation du lot 13 : l'ancienne clé reste publiée tant qu'elle se retire) |
+
+Tâche `mail.dkim_provision` (`DkimProvisioner::with_dns`, toutes les 10 minutes) : clés
+manquantes créées ; pages de `fn::mail_dns_sync` (domaines actifs dont l'empreinte BLAKE3 de la
+déclaration voulue a changé → `fn::mail_dns_declare` ; état relu par
+`fn::infra_records_status` → `mail_domain_dns.state` et `mail_dkim_key.dns_state` ; sujets
+connus de `lyxal_infra` dont le domaine a été **supprimé ou désactivé** → retirés par
+`fn::infra_records_release`) ; puis activation : une clé `pending` dont l'enregistrement est
+`published` dans `lyxal_infra` (servi par tous les serveurs faisant autorité) est activée sans
+question DNS ; sinon, comme avant, quand le résolveur du nœud montre le TXT identique. Une
+déclaration identique n'appelle pas `lyxal_infra` ; une rotation (nouvelle clé, clé retirée)
+change l'empreinte et redéclare le domaine.
+
+Domaine non couvert par une zone rattachée à `lyxal_infra` (ou `lyxal-server` qui n'héberge
+pas le pilotage de l'hébergeur : aucune zone ne peut alors être rattachée) : `unmanaged`, la
+publication se fait à la main (`fn::mail_dkim_key_list`) et l'activation par le résolveur reste
+en place. Refus de `lyxal_infra` (droit `infra.records.declare` absent du compte de service,
+zone qui n'accepte pas l'organisation : `tenants` de la zone, SPF ou DMARC déjà déclarés par un
+autre propriétaire) : `mail_domain_dns.state = refused` avec le code `INFRA_*`,
+`MAIL_DNS_REFUSED` rendu, compté dans `failed` et noté au journal par ses codes et
+l'identifiant du domaine (jamais son nom) ; repris au passage suivant ; l'activation par le
+résolveur continue. La session système de `lyxal-groupware` n'a aucun droit à prouver ; un
+compte de service du courrier doit porter `mail.worker` **et** `infra.records.declare`.
+
+| Élément | Rôle |
+| :--- | :--- |
+| `mail_domain_dns` | `mail_domain_dns:⟨<clé du domaine>⟩` : état (`unmanaged`, `pending`, `published`, `conflict`, `failed`, `refused`, `released`), code du dernier refus, empreinte et nombre d'enregistrements de la dernière déclaration acceptée, dates ; écrite par le compte de service, lue par l'administrateur de l'organisation, supprimée avec le domaine |
+| `fn::mail_dns_declare` | `{ domain, config : { mx_hosts : 1 à 5 × { priority, host }, spf, dmarc, ttl }, language }` → `{ declared, changed, state, records }` ; `MAIL_DOMAIN_DISABLED`, `MAIL_DNS_REFUSED` (détail `{ domain, code, details }`) |
+| `fn::mail_dns_sync` | `{ config, domains, after, subjects, subjects_after, limit (100, 500 au plus), language }` → `{ due, refreshed, released, next, subjects_next }` |
+
+Valeurs de l'hôte contrôlées par `lyxal_core` à chaque appel (`fn::mail__dns_config` : SPF qui
+commence par `v=spf1`, DMARC par `v=DMARC1;`, MX par `fn::validation_domain`, durée de vie de
+60 à 86 400 s). Banc : `tests/dns.test.surql` (déclaration complète, identique sans appel, deux
+domaines dont un sans zone, zone qui refuse l'organisation, compte de service sans
+`infra.records.declare`, publication, conflit d'un SPF humain, rotation, valeurs changées,
+désactivation, suppression, réactivation, curseurs, droits, événements sans nom, fonctions
+internes) ; Rust : `tests/it/dns.rs` (de bout en bout avec la passe de réconciliation de
+`lyxal_infra` contre son faux fournisseur : déclaration, écriture, vérification, activation des
+clés par le statut `published`, domaine sans zone activé par le résolveur).
 
 ## Mesures (`scripts/bench/mailbox/bench_mail_module.py`)
 
@@ -888,6 +947,7 @@ Les lots 1 (mots de passe d'application, dans `lyxal_auth` : réalisé) et 2 (ex
 | `lyxal_storage` | Octets des messages et des pièces jointes, quotas, antivirus |
 | `lyxal_secrets` | Clés DKIM privées, identifiants du relais sortant, clé du compte ACME, clés privées TLS (les adresses de retour sont à jeton rangé en base, sans secret : décision E20) |
 | `lyxal_scheduler` | Purges, rapports, renouvellement des certificats, apprentissage anti-spam |
+| `lyxal_infra` | Publication DNS des domaines (MX, SPF, DMARC, DKIM ; plus tard MTA-STS, TLS-RPT, TLSA) par son contrat public SurrealQL ; dépendance de manifeste seulement (licence permissive, sens AGPL → permissif) |
 | `lyxal_event`, `lyxal_runtime` | Événements `mail.*`, module, workers supervisés, sondes de santé |
 | Externes (accord de principe P7) | `mail-parser`, `mail-builder`, `mail-send`, `rustls` côté serveur, `hickory-resolver` (sans DNSSEC au lot 5, DNSSEC examiné au lot 7), `idna` ; `mail-auth` jamais (décision S1 : seul l'oracle hors du workspace en dépend) |
 

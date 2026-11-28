@@ -6,13 +6,13 @@ courrier, ou par l'administrateur), le compare à ce qui existe chez l'hébergeu
 ce qui lui appartient : un enregistrement créé par un humain n'est jamais modifié ni supprimé,
 seulement signalé comme conflit. Tout est noté dans un journal chaîné.
 
-État : **lots 1a et 1b** — le SurrealQL complet (règles, droits, plan de réconciliation,
+État : **lots 1a, 1b et 2** — le SurrealQL complet (règles, droits, plan de réconciliation,
 journal, événements, erreurs), le crate Rust (appels typés, client HTTP à adresses fixes,
 adaptateur Scaleway, faux fournisseur des essais, passe de réconciliation, vérification sur les
-serveurs faisant autorité, handlers des tâches du planificateur, module, sonde, mesures) et
-l'hébergement dans `lyxal-server`. Après ce lot, l'administrateur publie des enregistrements à
-la main par Lyxal ; le DNS du courrier (lot 2) et le DNS inverse (lot 3) restent à faire
-([`ROADMAP.md`](ROADMAP.md)). Plan validé par le CTO : [`implementation_plan.md`](implementation_plan.md) ;
+serveurs faisant autorité, handlers des tâches du planificateur, module, sonde, mesures),
+l'hébergement dans `lyxal-server`, et le premier module déclarant : le courrier (lot 2,
+`lyxal_mail` déclare MX, SPF, DMARC et ses clés DKIM par le contrat public du §3 ; §3.1). Le DNS
+inverse (lot 3) reste à faire ([`ROADMAP.md`](ROADMAP.md)). Plan validé par le CTO : [`implementation_plan.md`](implementation_plan.md) ;
 recherches : [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md) (conservés jusqu'à la fin du lot 3).
 **Aucun appel n'a encore été fait chez Scaleway** : tout est essayé contre le faux fournisseur
 (plan §15 ; essais réels du §10.1 à faire sur le compte du CTO).
@@ -25,7 +25,8 @@ il ne gère que le contenu DNS des zones qu'on lui confie (décision du CTO sur 
 | Identifiant | `lyxal_infra` (version `0.1.0`, licence `MIT OR Apache-2.0`) |
 | Dépendances (`manifest.toml`) | `lyxal_core`, `lyxal_error`, `lyxal_event`, `lyxal_auth`, `lyxal_secrets`, `lyxal_scheduler` |
 | Dépendances Rust | `lyxal_surreal`, `lyxal_runtime`, `lyxal_crypto`, `lyxal_secrets`, `lyxal_scheduler`, `surrealdb`, `reqwest` 0.12 (sans fournisseur TLS propre), `hickory-resolver` 0.26, `serde`, `serde_json`, `tokio`, `tracing`, `thiserror`, `fastrand`, `async-trait` ; fonction `test-provider` : `axum` (faux fournisseur). Aucune crate cryptographique ou TLS directe, aucun paquet AGPL |
-| Hébergement | `apps/lyxal-server` (`build.rs`, `src/modules/infra.rs`, section `[infra]`) |
+| Hébergement | `apps/lyxal-server` (`build.rs`, `src/modules/infra.rs`, section `[infra]`) : code, tâches, planifications (recréées à chaque démarrage si elles manquent) ; `apps/lyxal-groupware` installe aussi ses fichiers SurrealQL (`ManifestModule`, aucun code Rust lié) pour le contrat public appelé par le courrier |
+| Déclarants | `lyxal_mail` (lot 2, dépendance de manifeste `lyxal_mail` → `lyxal_infra`, sens permis AGPL → permissif) ; `lyxal_infra` ne connaît aucun déclarant |
 
 ## 1. Modèle
 
@@ -106,8 +107,8 @@ CAA `"<drapeaux> <issue|issuewild|iodef> \"<valeur>\""`. Noms par `fn::validatio
 
 ## 3. Contrat public des modules (stable)
 
-Appelées par les modules en SurrealQL (le courrier, au lot 2) ; droit `infra.records.declare`
-(`manual` : `infra.manage`), session système de l'hôte dispensée.
+Appelées par les modules en SurrealQL ; droit `infra.records.declare` (`manual` :
+`infra.manage`), session système de l'hôte dispensée.
 
 | Fonction | Paramètres → résultat |
 | :--- | :--- |
@@ -115,6 +116,23 @@ Appelées par les modules en SurrealQL (le courrier, au lot 2) ; droit `infra.re
 | `fn::infra_records_release` | `{ owner, subject, keep_at_provider: false, language }` → `{ released, releasing, queued }` : écrit chez l'hébergeur → `releasing` (supprimé à la passe suivante, seulement si la valeur est encore celle écrite par Lyxal) ; sinon, ou avec `keep_at_provider`, oublié (`released`) |
 | `fn::infra_records_status` | `{ owner, subjects: [1..500], language }` → `{ items: [{ subject, record, fqdn, type, state, managed, conflict_reason, published_at, error_code }] }` |
 | `fn::infra_records_subjects` | `{ owner, after?, limit (1..1000), language }` → `{ subjects, next }` |
+
+### 3.1. Premier déclarant : le courrier (lot 2)
+
+`lyxal_mail` (AGPL, hébergé par `lyxal-groupware`) appelle ce contrat depuis ses fonctions
+SurrealQL `fn::mail_dns_declare` et `fn::mail_dns_sync`, exécutées par sa tâche
+`mail.dkim_provision` : propriétaire `lyxal_mail`, sujet = identifiant du domaine de courrier,
+organisation du domaine. Par domaine actif : MX à l'apex (`exclusive`), SPF à l'apex (`shared`,
+`singleton_prefix: "v=spf1"` : un SPF humain ou d'un autre déclarant est un conflit, jamais un
+second SPF), DMARC `v=DMARC1; p=none` sur `_dmarc` (`shared`, `v=DMARC1`), une clé DKIM par
+sélecteur publié (`exclusive`, y compris l'ancienne clé pendant une rotation) (décision I14).
+Domaine désactivé ou supprimé : `fn::infra_records_release` (sujets lus par
+`fn::infra_records_subjects`). Le courrier active une clé DKIM quand
+`fn::infra_records_status` la dit `published` ; hors zone rattachée (`unmanaged`), il garde sa
+vérification par le résolveur. Une zone de la plateforme qui doit porter le courrier d'une
+organisation la nomme dans `tenants` (sinon `INFRA_RECORD_TENANT_REFUSED`). Le compte de
+service du courrier porte `infra.records.declare` ; la session système de `lyxal-groupware`
+n'a rien à prouver. Détails : README de `lyxal_mail`, « État actuel : publication DNS ».
 
 ## 4. Administration et worker
 

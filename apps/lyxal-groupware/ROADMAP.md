@@ -14,6 +14,17 @@ décrit par `implementation_plan.md` à la racine du dépôt.
 | 7 | DAV (agendas, contacts) ; séparation du port public et du port interne de santé | lot 15 |
 | 8 | Durcissement, charge, essais réels (dont ceux de la réception SMTP : `crates/lyxal_mail/ROADMAP.md`) | lots 21, 22 |
 
+## Points relevés au lot 2 de `lyxal_infra` (publication DNS du courrier)
+
+* **`[dns.publish]` identique sur tous les nœuds** : la tâche `mail.dkim_provision` déclare les
+  valeurs du nœud qui la réserve ; des valeurs différentes (un `smtp.hostname` par nœud sans
+  `mx_hosts`) feraient alterner les déclarations. Un contrôle (empreinte des valeurs dans
+  `runtime_node`, sonde « dégradé ») est à décider si l'hôte tourne sur plusieurs nœuds.
+* **SPF avec un relais sortant** : la valeur par défaut `include:<outbound.relay.host>` (plan
+  de `lyxal_infra`, §8.2) suppose que le nom du relais publie un SPF ; beaucoup de services en
+  publient un sous un autre nom : régler `dns.publish.spf` à la mise en service.
+* **Réglages par domaine** (DMARC, SPF, MX) : lot 13 du courrier.
+
 ## Points relevés au lot 3
 
 * **Offre du code source (AGPL, article 13)** : le moyen de proposer le source aux utilisateurs

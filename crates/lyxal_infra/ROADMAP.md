@@ -7,8 +7,7 @@ hors de ce plan ne démarre sans `implementation_plan.md` validé par le CTO
 
 | Lot | Contenu |
 | :-: | :--- |
-| **Essais réels** | Sur le compte Scaleway du CTO (plan §10.1) : essai du compte, zone en observation puis gérée, conflit SPF, suppression et modification humaines, clé révoquée, limites réelles (`429`, `Retry-After`, atomicité d'un `PATCH`, garantie éventuelle qu'un `503` d'un `PATCH` n'a rien appliqué (aujourd'hui traité comme une issue inconnue, jamais rejoué), TXT de plus de 255 octets, nom de l'apex, identifiant conservé par `set`), jeux de droits IAM. Point d'entrée : l'essai `live_scaleway_read_only` (lecture seule, variables `LYXAL_INFRA_LIVE_*`), à étendre aux écritures sur la sous-zone d'essai |
-| **2** | Intégration du courrier (plan §8) : `lyxal_mail` déclare MX, SPF, DKIM et DMARC de ses domaines par `fn::infra_records_declare` ; `lyxal-groupware` installe les fichiers SurrealQL de `lyxal_infra` |
+| **Essais réels** | Sur le compte Scaleway du CTO (plan §10.1) : essai du compte, zone en observation puis gérée, conflit SPF, suppression et modification humaines, clé révoquée, limites réelles (`429`, `Retry-After`, atomicité d'un `PATCH`, garantie éventuelle qu'un `503` d'un `PATCH` n'a rien appliqué (aujourd'hui traité comme une issue inconnue, jamais rejoué), TXT de plus de 255 octets, nom de l'apex, identifiant conservé par `set`), jeux de droits IAM ; courrier (lot 2) : domaine de la sous-zone d'essai, MX, SPF, DMARC et deux DKIM publiés, clés activées par `lyxal_mail`, message vers Gmail avec DKIM `pass`. Point d'entrée : l'essai `live_scaleway_read_only` (lecture seule, variables `LYXAL_INFRA_LIVE_*`), à étendre aux écritures sur la sous-zone d'essai |
 | **3** | DNS inverse et inventaire (plan §9) : trait `HostingProvider` et adaptateur Instances / IPAM, tables `infra_ip`, `infra_server`, `fn::infra_ip_reverse_declare`, `fn::infra_ip_list`, `fn::infra_server_list`, codes `INFRA_IP_*`, tâche `infra.inventory`, lecture du blocage SMTP |
 
 Points ouverts, à trancher par le CTO :
@@ -28,6 +27,14 @@ Points ouverts, à trancher par le CTO :
   si Scaleway en attribue un nouveau, la passe suivante note une disparition (`drift_deleted`)
   et rattache la nouvelle ligne par sa marque, sans écriture en double. À relever aux essais
   réels ; le contrat `ApplyOutcome` ne prend aujourd'hui l'identifiant rendu que pour un ajout.
+* **Accès des organisations aux zones de l'installation** : une déclaration du courrier porte
+  l'organisation du domaine ; une zone qui ne la nomme pas dans `tenants` la refuse
+  (`INFRA_RECORD_TENANT_REFUSED`, noté par le courrier en `refused`). Pour un domaine de
+  courrier d'une organisation dans une zone de la plateforme, l'administrateur ajoute
+  l'organisation à `tenants` ; un réglage « toutes les organisations » n'existe pas (prudence).
+* **Événement `infra.record.published`** : le courrier relit l'état par
+  `fn::infra_records_status` à chaque passage de `mail.dkim_provision` (10 min) ; il pourra
+  consommer l'événement pour activer ses clés aussitôt (plan §8.1).
 * Reportés par le plan (§13) : MTA-STS et TLS-RPT, défi ACME DNS-01, défi `_lyxal-challenge`,
   fournisseurs OVHcloud et Bunny DNS, domaines externes, rotation automatique de la clé,
   comptes par organisation, DNSSEC et TLSA, écran d'administration et routes `/infra/*`.
