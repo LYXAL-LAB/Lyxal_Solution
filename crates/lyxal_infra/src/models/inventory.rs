@@ -220,6 +220,9 @@ pub struct ReverseBeginParams {
     pub claim: String,
     /// Adresse (`infra_ip:<clé>`).
     pub ip: String,
+    /// Nom prévu par le plan et contrôlé (absent : remise par défaut) ; un nom voulu changé
+    /// depuis le plan n'est pas envoyé (`ReverseBegun::stale`).
+    pub reverse: Option<String>,
     /// Contrôle du nom voulu.
     pub forward: ForwardCheck,
     /// Langue des messages d'erreur.
@@ -233,6 +236,9 @@ pub struct ReverseBegun {
     pub ip: InfraRecordId,
     /// Écriture à envoyer.
     pub send: bool,
+    /// Nom voulu changé depuis le plan : rien n'est envoyé ni noté, l'inventaire suivant
+    /// refait le plan.
+    pub stale: bool,
     /// Entrée `sent` du journal (à rendre dans `ReverseResultParams::change`).
     pub change: Option<InfraRecordId>,
     /// Nom à écrire (absent : nom par défaut).

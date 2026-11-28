@@ -228,14 +228,27 @@ RETURN fn::infra_ip_reverse_declare({ address: "192.0.2.25", reverse: "x.exemple
         AND $final.state == "unmanaged" AND $final.owner IS NONE AND $final.reverse_applied IS NONE;
 };
 
+-- test: nom changé depuis le plan (autre nom contrôlé, ou remise par défaut prévue) : rien n'est envoyé ni noté (stale)
+-- en tant que: worker
+{
+    LET $claim = (SELECT VALUE claim FROM ONLY passe:ids);
+    LET $v4 = (SELECT VALUE v4 FROM ONLY passe:ids);
+    LET $entries = count(SELECT id FROM infra_change WHERE ip = <record> $v4);
+    LET $other = fn::infra_ip_reverse_begin({ account: "infra_account:scw", claim: $claim, ip: $v4, reverse: "autre.exemple.fr" });
+    LET $restore = fn::infra_ip_reverse_begin({ account: "infra_account:scw", claim: $claim, ip: $v4 });
+    RETURN [$other, $restore].all(|$b| $b.ok AND !$b.data.send AND $b.data.stale AND $b.data.change IS NONE AND $b.data.state == "pending")
+        AND count(SELECT id FROM infra_change WHERE ip = <record> $v4) == $entries
+        AND (SELECT VALUE state FROM ONLY <record> $v4) == "pending";
+};
+
 -- test: nom pas encore publié : waiting_forward, rien n'est envoyé ; puis intention sent et écriture faite : written, écrit par Lyxal
 -- en tant que: worker
 {
     LET $claim = (SELECT VALUE claim FROM ONLY passe:ids);
     LET $v4 = (SELECT VALUE v4 FROM ONLY passe:ids);
-    LET $waiting = fn::infra_ip_reverse_begin({ account: "infra_account:scw", claim: $claim, ip: $v4, forward: "missing" });
+    LET $waiting = fn::infra_ip_reverse_begin({ account: "infra_account:scw", claim: $claim, ip: $v4, reverse: "smtp.exemple.fr", forward: "missing" });
     LET $state_waiting = (SELECT VALUE state FROM ONLY <record> $v4);
-    LET $begun = fn::infra_ip_reverse_begin({ account: "infra_account:scw", claim: $claim, ip: $v4 });
+    LET $begun = fn::infra_ip_reverse_begin({ account: "infra_account:scw", claim: $claim, ip: $v4, reverse: "smtp.exemple.fr" });
     LET $sent = (SELECT VALUE state FROM ONLY $begun.data.change);
     LET $result = fn::infra_ip_reverse_result({ account: "infra_account:scw", claim: $claim, change: <string> $begun.data.change, ok: true, provider_status: 200 });
     LET $twice = fn::infra_ip_reverse_result({ account: "infra_account:scw", claim: $claim, change: <string> $begun.data.change, ok: true });
@@ -293,7 +306,7 @@ RETURN fn::infra_ip_reverse_declare({ address: "192.0.2.25", reverse: "x.exemple
     LET $claim = (SELECT VALUE claim FROM ONLY passe:ids);
     LET $v4 = (SELECT VALUE v4 FROM ONLY passe:ids);
     LET $plan = fn::infra_inventory_plan({ account: "infra_account:scw", claim: $claim });
-    LET $begun = fn::infra_ip_reverse_begin({ account: "infra_account:scw", claim: $claim, ip: $v4 });
+    LET $begun = fn::infra_ip_reverse_begin({ account: "infra_account:scw", claim: $claim, ip: $v4, reverse: "smtp.exemple.fr" });
     LET $result = fn::infra_ip_reverse_result({ account: "infra_account:scw", claim: $claim, change: <string> $begun.data.change, ok: true });
     LET $row = (SELECT * FROM ONLY <record> $v4);
     RETURN $plan.data.items.map(|$i| $i.ip) == [<record> $v4] AND $result.data.state == "written" AND $row.resolution.applied_at IS NOT NONE
@@ -307,9 +320,9 @@ RETURN fn::infra_ip_reverse_declare({ address: "192.0.2.25", reverse: "x.exemple
     LET $claim = (SELECT VALUE claim FROM ONLY passe:ids);
     LET $v4 = (SELECT VALUE v4 FROM ONLY passe:ids);
     UPDATE <record> $v4 SET reverse_observed = NONE, state = "pending";
-    LET $first = fn::infra_ip_reverse_begin({ account: "infra_account:scw", claim: $claim, ip: $v4 });
+    LET $first = fn::infra_ip_reverse_begin({ account: "infra_account:scw", claim: $claim, ip: $v4, reverse: "smtp.exemple.fr" });
     LET $transient = fn::infra_ip_reverse_result({ account: "infra_account:scw", claim: $claim, change: <string> $first.data.change, ok: false, code: "INFRA_PROVIDER_RATE_LIMITED", provider_status: 429, retryable: true });
-    LET $second = fn::infra_ip_reverse_begin({ account: "infra_account:scw", claim: $claim, ip: $v4 });
+    LET $second = fn::infra_ip_reverse_begin({ account: "infra_account:scw", claim: $claim, ip: $v4, reverse: "smtp.exemple.fr" });
     LET $permanent = fn::infra_ip_reverse_result({ account: "infra_account:scw", claim: $claim, change: <string> $second.data.change, ok: false, code: "INFRA_PROVIDER_REJECTED", provider_status: 400 });
     LET $plan = fn::infra_inventory_plan({ account: "infra_account:scw", claim: $claim });
     RETURN $transient.data.state == "pending" AND $permanent.data.state == "failed"

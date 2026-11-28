@@ -348,6 +348,9 @@ impl Reconciler {
                     account: account.clone(),
                     claim: claim.claim.clone(),
                     ip: item.ip.to_sql(),
+                    // Le contrôle ne vaut que pour ce nom : un autre nom voulu depuis le plan
+                    // n'est pas envoyé
+                    reverse: if restore { None } else { item.reverse.clone() },
                     forward,
                     language: None,
                 })
@@ -358,6 +361,11 @@ impl Reconciler {
                 Err(error) if error.is_business_code("INFRA_IP_NOT_FOUND") => continue,
                 Err(error) => return Err(error.into()),
             };
+            if begun.stale {
+                // Déclaration changée depuis le plan : rien n'est noté, l'inventaire suivant
+                // refait le plan (et le contrôle du nom)
+                continue;
+            }
             let Some(change) = begun.change.filter(|_| begun.send) else {
                 if begun.state == IpState::WaitingForward {
                     report.waiting_forward += 1;

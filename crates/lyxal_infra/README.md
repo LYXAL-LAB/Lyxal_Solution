@@ -167,7 +167,9 @@ de commentaire sur une adresse : la propriété d'un nom inverse est prouvée pa
    d'écrire, Lyxal demande le `A` (ou `AAAA`) du nom aux serveurs faisant autorité de la zone
    rattachée qui le couvre (tous doivent servir l'adresse), ou au résolveur récursif si aucune
    zone rattachée ne le couvre. Sinon : `waiting_forward` (`INFRA_IP_FORWARD_MISSING`), rien
-   n'est envoyé, nouvel essai à chaque inventaire. Question non aboutie : rien n'est noté.
+   n'est envoyé, nouvel essai à chaque inventaire. Question non aboutie : rien n'est noté. Le
+   contrôle ne vaut que pour le nom prévu : un nom voulu changé depuis le plan (nouvelle
+   déclaration, retrait) n'est pas envoyé (`stale`), l'inventaire suivant refait le plan.
 4. **Vérification** : après l'écriture (`written`), le DNS inverse (`PTR`) de l'adresse est lu
    par le résolveur récursif à chaque inventaire ; nom servi : `published` ; au-delà de
    `verify_timeout_hours` (24 h ; Scaleway annonce jusqu'à 24 h de prise en compte) : `failed`

@@ -337,6 +337,7 @@ DEFINE FUNCTION OVERWRITE fn::infra_ip_reverse_begin($params: object) {
         account: { checks: [|$v: any| fn::validation_record($v, "infra_account")], required: true },
         claim: { checks: [|$v: any| fn::validation_uuid_v7($v, true)], required: true },
         ip: { checks: [|$v: any| fn::validation_record($v, "infra_ip")], required: true },
+        reverse: { checks: [|$v: any| fn::validation_dns_name($v, false, false, NONE)] },
         forward: { checks: [|$v: any| fn::validation_enum($v, ["ok", "missing"], true)], default: "ok" },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
@@ -347,21 +348,24 @@ DEFINE FUNCTION OVERWRITE fn::infra_ip_reverse_begin($params: object) {
     IF $held.code IS NOT NONE { RETURN fn::error_result($held.code, $p.language, { account: <string> $p.account }); };
     LET $row = (SELECT * FROM ONLY $p.ip);
     IF $row == NONE OR $row.account != $p.account OR $row.missing { RETURN fn::error_result("INFRA_IP_NOT_FOUND", $p.language, { ip: <string> $p.ip }); };
+    -- Nom voulu changé depuis le plan (nouvelle déclaration, retrait) : le contrôle du nom ne vaut
+    -- que pour le nom prévu ; rien n'est envoyé ni noté, l'inventaire suivant refait le plan
+    IF $row.reverse != $p.reverse { RETURN fn::result_ok({ ip: $row.id, send: false, stale: true, change: NONE, reverse: NONE, state: $row.state }); };
     LET $restore = $row.reverse IS NONE;
     IF $restore AND $row.reverse_applied IS NONE { RETURN fn::error_result("INFRA_IP_NOT_FOUND", $p.language, { ip: <string> $p.ip, state: $row.state }); };
     -- Le nom voulu ne résout pas encore vers l'adresse : Scaleway refuserait le nom inverse
     IF !$restore AND $p.forward = "missing" {
         LET $waiting = (UPDATE ONLY $row.id SET state = "waiting_forward", error = { code: "INFRA_IP_FORWARD_MISSING", at: time::now() });
         IF $waiting == NONE { RETURN fn::error_result("INFRA_WRITE_FORBIDDEN", $p.language, { table: "infra_ip" }); };
-        RETURN fn::result_ok({ ip: $row.id, send: false, change: NONE, reverse: NONE, state: $waiting.state });
+        RETURN fn::result_ok({ ip: $row.id, send: false, stale: false, change: NONE, reverse: NONE, state: $waiting.state });
     };
     -- Intention notée avant l'appel (sent) ; l'issue est posée par fn::infra_ip_reverse_result
     LET $entry = fn::infra__change_write({ ip: $row.id, action: "reverse_set", state: "sent", before: { reverse: $row.reverse_observed }, after: { reverse: $row.reverse } });
     IF $entry IS NONE { THROW "INFRA_WRITE_FORBIDDEN"; };
     LET $updated = (UPDATE ONLY $row.id SET state = "pending", error = IF state = "waiting_forward" { NONE } ELSE { error });
     IF $updated == NONE { THROW "INFRA_WRITE_FORBIDDEN"; };
-    RETURN fn::result_ok({ ip: $row.id, send: true, change: $entry.id, reverse: $row.reverse, state: $updated.state });
-} COMMENT "Worker : début de l'écriture du nom inverse d'une adresse du compte réservé ({ account, claim, ip, forward : ok (le nom voulu résout vers l'adresse sur les serveurs faisant autorité) ou missing }) : missing : waiting_forward (INFRA_IP_FORWARD_MISSING), rien n'est envoyé ; sinon une entrée sent au journal (reverse_set, avant : nom observé, après : nom voulu ou NULL pour le nom par défaut), avant l'appel. Rend { ip, send, change, reverse, state }. Adresse absente ou sans rien à écrire : INFRA_IP_NOT_FOUND. Droit infra.worker, session système ; jeton exigé";
+    RETURN fn::result_ok({ ip: $row.id, send: true, stale: false, change: $entry.id, reverse: $row.reverse, state: $updated.state });
+} COMMENT "Worker : début de l'écriture du nom inverse d'une adresse du compte réservé ({ account, claim, ip, reverse : nom prévu par le plan et contrôlé, absent pour une remise par défaut, forward : ok (le nom voulu résout vers l'adresse sur les serveurs faisant autorité) ou missing }) : nom voulu différent du nom prévu (déclaration changée depuis le plan) : stale, rien n'est envoyé ni noté ; missing : waiting_forward (INFRA_IP_FORWARD_MISSING), rien n'est envoyé ; sinon une entrée sent au journal (reverse_set, avant : nom observé, après : nom voulu ou NULL pour le nom par défaut), avant l'appel. Rend { ip, send, stale, change, reverse, state }. Adresse absente ou sans rien à écrire : INFRA_IP_NOT_FOUND. Droit infra.worker, session système ; jeton exigé";
 
 -- ----------------------------------------------------------------------------
 -- fn::infra_ip_reverse_result
