@@ -422,7 +422,12 @@ async fn a_failed_forward_notifies_only_an_authenticated_original_sender() {
     let mut notices = Vec::new();
     for _ in 0..100 {
         notices = forward_submissions(&out, "dsn").await;
-        if !notices.is_empty() && out.states(&notices[0]).await[0].1 == RecipientState::Delivered {
+        // Un envoi est d'abord ouvert (`pending`) puis clos avec ses destinataires : entre les
+        // deux, il n'a encore aucun destinataire
+        if !notices.is_empty()
+            && out.states(&notices[0]).await.first().map(|state| state.1)
+                == Some(RecipientState::Delivered)
+        {
             break;
         }
         tokio::time::sleep(std::time::Duration::from_millis(100)).await;
