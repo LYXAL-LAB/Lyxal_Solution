@@ -3,7 +3,8 @@
 Ordre de création des crates du noyau technique inscrits « à créer » dans
 `.agents/AGENTS.md` §6. Les crates du noyau déjà en place (`lyxal_error`, `lyxal_surreal`,
 `lyxal_crypto`, `lyxal_parsing`, `lyxal_event`, `lyxal_runtime`, `lyxal_base`, `lyxal_auth`,
-`lyxal_i18n`, `lyxal_storage`, `lyxal_secrets`, `lyxal_scheduler`, `lyxal_notification`) ont leur propre `ROADMAP.md`. `lyxal_i18n` est livré
+`lyxal_i18n`, `lyxal_storage`, `lyxal_secrets`, `lyxal_scheduler`, `lyxal_notification`,
+`lyxal_infra`) ont leur propre `ROADMAP.md`. `lyxal_i18n` est livré
 (langues, traductions, rendu, échange par fichier ; `lyxal_base` et `lyxal_notification` en
 dépendent pour leurs textes) ; ses évolutions sont dans `crates/lyxal_i18n/ROADMAP.md`. La V1 de `lyxal_auth` est livrée (lots 1 à 6 :
 socle, connexion, double facteur, bascule du catalogue et de l'ingestion, clôture avec audit et
@@ -28,6 +29,12 @@ La V1 de `lyxal_notification` est livrée (lots 1 à 7 : e-mail, parcours à ét
 `lyxal_secrets`, SMS, messageries d'équipe et adresse web, fil dans l'application en temps réel,
 notifications push, clôture avec audit et exploitation) ; tous ses canaux sont en place et ses
 évolutions sont dans `crates/lyxal_notification/ROADMAP.md`.
+
+`lyxal_infra` (pilotage de l'hébergeur par API, licence `MIT OR Apache-2.0`) est créé et hébergé
+par `lyxal-server` (lots 1a et 1b : SurrealQL complet, client HTTP et adaptateur Scaleway, passe
+de réconciliation, vérification DNS, tâches du planificateur, sonde) ; restent les essais réels
+sur le compte Scaleway du CTO, le DNS du courrier (lot 2) et le DNS inverse (lot 3), dans
+`crates/lyxal_infra/ROADMAP.md` (plan validé : `crates/lyxal_infra/implementation_plan.md`).
 
 Aucun crate ne démarre sans ordre du CTO et `implementation_plan.md` validé
 (`.agents/AGENTS.md` §3). Les sources de chaque crate sont fixées par le CTO dans ce plan.
@@ -69,21 +76,7 @@ Règles propres à ce programme (décisions F4, F5, P2, P3) :
 - aucun crate existant ne reçoit de code porté d'une source AGPL ou GPL, et `lyxal-server` ne
   lie aucun de ces crates : ils sont hébergés par `apps/lyxal-groupware`.
 
-## Crate en cours : pilotage de l'hébergeur
-
-`lyxal_infra` (licence `MIT OR Apache-2.0`, hébergé par `lyxal-server`) : comptes
-d'hébergeur (premier fournisseur Scaleway, identifiants dans `lyxal_secrets`), zones DNS, état
-désiré déclaré par les modules et réconcilié sans jamais toucher ce qu'un humain a créé,
-vérification de la publication, DNS inverse et inventaire en lecture. Usage principal : publier
-seul le DNS du courrier (MX, SPF, DKIM, DMARC), `lyxal_mail` appelant son contrat SurrealQL
-public. Plan validé par le CTO : [`crates/lyxal_infra/implementation_plan.md`](../../crates/lyxal_infra/implementation_plan.md)
-(recherches : `RECHERCHE_SOURCES.md` du même dossier).
-
-État : lot 1a fait — SurrealQL complet (règles, plan, journal, droits, événements, erreurs),
-banc SurrealQL et crate Rust des appels typés (`InfraStore`, membre du workspace) ; état actuel
-dans [`crates/lyxal_infra/README.md`](../../crates/lyxal_infra/README.md). Reste au critère
-« créé » : l'hébergement par `lyxal-server` (lot 1b), avec le client de l'hébergeur et la passe
-de réconciliation (feuille de route : [`crates/lyxal_infra/ROADMAP.md`](../../crates/lyxal_infra/ROADMAP.md)).
+## Module à concevoir : gestion des noms de domaine
 
 Module de gestion des noms de domaine (à concevoir, décision du CTO) : achat, renouvellement,
 titulaire et contacts, transferts et délégation des domaines, distinct de `lyxal_infra` qui ne

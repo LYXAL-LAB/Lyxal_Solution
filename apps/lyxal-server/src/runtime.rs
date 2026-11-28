@@ -25,6 +25,8 @@ pub struct Started {
     pub scheduler: modules::scheduler::SchedulerHost,
     /// Notifications : session système et liens de désabonnement (routes `/notification/*`).
     pub notification: modules::notification::NotificationHost,
+    /// Pilotage de l'hébergeur : passe de réconciliation et mesures (document `/metrics`).
+    pub infra: modules::infra::InfraHost,
 }
 
 /// Construit le runtime, installe le noyau et les modules hébergés, puis les démarre.
@@ -124,5 +126,6 @@ pub async fn start_with(
         secrets: services.secrets,
         scheduler: services.scheduler,
         notification: services.notification,
+        infra: services.infra,
     })
 }

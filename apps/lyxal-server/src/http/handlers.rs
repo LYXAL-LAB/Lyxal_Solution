@@ -4,6 +4,7 @@
 use crate::context::AppContext;
 use axum::{extract::State, Json};
 use lyxal_host::metrics::MetricsSnapshot;
+use lyxal_infra::InfraMetricsSnapshot;
 use serde::Serialize;
 
 #[derive(Serialize)]
@@ -23,6 +24,19 @@ pub async fn root(State(context): State<AppContext>) -> Json<RootResponse> {
     })
 }
 
-pub async fn metrics(State(context): State<AppContext>) -> Json<MetricsSnapshot> {
-    Json(context.metrics.snapshot())
+/// Document `/metrics` : mesures HTTP de l'hôte et, s'il est hébergé, du pilotage de
+/// l'hébergeur (`infra`, sans nom ni adresse).
+#[derive(Serialize)]
+pub struct ServerMetrics {
+    #[serde(flatten)]
+    host: MetricsSnapshot,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    infra: Option<InfraMetricsSnapshot>,
+}
+
+pub async fn metrics(State(context): State<AppContext>) -> Json<ServerMetrics> {
+    Json(ServerMetrics {
+        host: context.metrics.snapshot(),
+        infra: context.infra.as_ref().map(|infra| infra.metrics.snapshot()),
+    })
 }

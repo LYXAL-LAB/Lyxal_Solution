@@ -205,6 +205,7 @@ async fn server_installs_and_starts_hosted_modules() {
         "lyxal_error",
         "lyxal_event",
         "lyxal_i18n",
+        "lyxal_infra",
         "lyxal_notification",
     ];
     if cfg!(feature = "module-ingestion") {
@@ -269,6 +270,26 @@ async fn server_installs_and_starts_hosted_modules() {
         "code de la cause"
     );
 
+    // Sans clé maîtresse du coffre-fort : lyxal_infra démarre, n'appelle aucun hébergeur et sa
+    // sonde est dégradée ; ses deux handlers sont inscrits au planificateur
+    let probe = runtime
+        .health_registry()
+        .get_check(&lyxal_runtime::ModuleId::new("lyxal_infra"))
+        .expect("sonde de lyxal_infra");
+    let result = probe
+        .check(&lyxal_runtime::ModuleContext::new("lyxal_infra"))
+        .await
+        .expect("sonde");
+    assert_eq!(
+        result.status,
+        lyxal_runtime::health::HealthStatus::Degraded,
+        "{result:?}"
+    );
+    assert!(
+        result.message.unwrap_or_default().contains("clé maîtresse"),
+        "cause de la dégradation"
+    );
+
     // La fonction d'échec officielle de lyxal_error est intacte après installation.
     let mut res = client
         .query("RETURN fn::error_result('BASE_UNITE_TYPE_NOT_FOUND', 'fr', NONE).error.category;")
@@ -308,9 +329,9 @@ async fn restart_on_installed_database_is_idempotent() {
     let migrations: Option<i64> = res.take(0).expect("migrations");
     let releases: Option<i64> = res.take(1).expect("releases");
     let hosted = if cfg!(feature = "module-ingestion") {
-        12
+        13
     } else {
-        11
+        12
     };
     assert_eq!(migrations, Some(0));
     assert_eq!(releases, Some(hosted));
@@ -598,7 +619,13 @@ async fn the_scheduler_runs_with_its_workers_and_probe() {
         .expect("démarrage");
     assert_eq!(
         started.scheduler.handlers().tasks(),
-        vec!["auth.purge", "secrets.maintenance", "storage.cleanup"]
+        vec![
+            "auth.purge",
+            "infra.tick",
+            "infra.zone_reconcile",
+            "secrets.maintenance",
+            "storage.cleanup"
+        ]
     );
     let mut served = started.scheduler.served_queues();
     for _ in 0..100 {

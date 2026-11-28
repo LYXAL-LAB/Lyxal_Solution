@@ -3,6 +3,7 @@
 
 pub mod auth;
 mod i18n;
+pub mod infra;
 #[cfg(feature = "module-ingestion")]
 mod ingestion;
 pub mod notification;
@@ -123,6 +124,9 @@ fn implementation(
     if id == scheduler::MODULE_ID {
         return Ok(scheduler::module());
     }
+    if id == infra::MODULE_ID {
+        return Ok(infra::module(client));
+    }
     #[cfg(feature = "module-ingestion")]
     if id == ingestion::MODULE_ID {
         return Ok(ingestion::module());
@@ -142,6 +146,8 @@ pub struct HostedServices {
     pub scheduler: scheduler::SchedulerHost,
     /// Notifications : session système et liens de désabonnement (routes `/notification/*`).
     pub notification: notification::NotificationHost,
+    /// Pilotage de l'hébergeur : passe de réconciliation et mesures (document `/metrics`).
+    pub infra: infra::InfraHost,
     #[cfg(feature = "module-ingestion")]
     publication: bool,
     /// Envoi des notifications configuré (clé applicative et clé maîtresse du coffre-fort).
@@ -173,6 +179,7 @@ pub async fn register_services(
     )?;
     let notification =
         notification::register_services(runtime, database, config, crypto, &secrets).await?;
+    let infra = infra::register_services(runtime, database, config, &secrets, &scheduler)?;
     #[cfg(feature = "module-ingestion")]
     {
         let publication =
@@ -183,6 +190,7 @@ pub async fn register_services(
             secrets,
             scheduler,
             notification: notification.host,
+            infra,
             publication,
             notification_delivery: notification.delivery,
         })
@@ -194,6 +202,7 @@ pub async fn register_services(
         secrets,
         scheduler,
         notification: notification.host,
+        infra,
         notification_delivery: notification.delivery,
     })
 }

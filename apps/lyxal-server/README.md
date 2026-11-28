@@ -79,13 +79,14 @@ déclaré manque.
 | `lyxal_secrets` | toujours | `SecretsModule`, `SecretsHealthCheck` ; maintenance `SecretsMaintenance` (purge, rescellement) exécutée par le planificateur (tâche `secrets.maintenance`) ; trousseau maître du coffre-fort ; `SecretsClient` pour les modules hébergés ; `FileKeys` (clés de fichiers des buckets chiffrés de `lyxal_storage`) |
 | `lyxal_storage` | toujours | `StorageModule`, `StorageHealthCheck` ; nettoyage `StorageCleanup` exécuté par le planificateur (tâche `storage.cleanup` ; sans support configuré, l'exécution ne fait rien ; rescellement des clés de fichiers après la rotation d'une clé « fichiers ») ; supports disque et S3 ; envoi reprenable ; buckets chiffrés, par les clés de fichiers du coffre-fort (sans clé maîtresse : `STORAGE_ENCRYPTION_UNAVAILABLE`) |
 | `lyxal_scheduler` | toujours | `SchedulerModule`, `SchedulerLeaderWorker` (planificateur élu par le bail `leader` du runtime), un `SchedulerExecutorWorker` par file (enregistré après l'installation, une fois les files connues), `SchedulerHealthCheck` ; registre des handlers (`SchedulerHost::handlers`) où l'hôte inscrit ceux de ses tâches de fond (`modules/tasks.rs`) |
+| `lyxal_infra` | toujours | `InfraModule` (son installation crée les planifications `infra-tick`, chaque minute, et `infra-purge`, chaque jour), handlers des tâches `infra.zone_reconcile` (passe de réconciliation d'une zone) et `infra.tick` (essais des comptes, zones échues mises en file, vérifications de publication) inscrits au planificateur (`modules/infra.rs`), `InfraHealthCheck`, mesures `InfraMetrics` (objet `infra` du document `/metrics`) ; clés d'hébergeur lues dans `lyxal_secrets` (sans clé maîtresse : aucun appel, sonde « dégradé ») ; API Scaleway par `reqwest` avec la configuration TLS de `lyxal_crypto` ; serveurs faisant autorité interrogés par `hickory-resolver` ; aucune route HTTP |
 | `lyxal_base` | toujours | `ManifestModule` |
 | `lyxal_catalogue` | toujours | `ManifestModule` (SurrealQL seul) |
 | `lyxal_pipeline_ingestion` | fonctionnalité `module-ingestion` (par défaut) | `PipelineIngestionModule`, `IngestionWorker` (lit les fichiers sources des lots dans `lyxal_storage`), `IngestionHealthCheck` ; bucket `ingestion-sources` créé au démarrage |
 
 Ajouter un module : l'inscrire dans `MODULES` de `build.rs` (ordre des dépendances), et, s'il a
 du code Rust, déclarer son implémentation et ses services dans `src/modules/` (`auth.rs`,
-`notification.rs`, `storage.rs`, `secrets.rs`, `scheduler.rs`, `ingestion.rs`).
+`notification.rs`, `storage.rs`, `secrets.rs`, `scheduler.rs`, `infra.rs`, `ingestion.rs`).
 
 ---
 
@@ -106,6 +107,7 @@ du code Rust, déclarer son implémentation et ses services dans `src/modules/` 
 | `crypto` | `application_key` (facultative, variable d'environnement seulement), `application_key_id` |
 | `secrets` | section commune aux hôtes (`lyxal_host::services`) : `master_key` (facultative, variable d'environnement seulement), `master_key_id`, `previous_master_key` (pendant une rotation, variable d'environnement seulement), `previous_master_key_id` |
 | `scheduler` | `workers` (places de chaque exécuteur de file sur ce nœud, 1 à 64, 4 par défaut) |
+| `infra` | facultative (`lyxal_infra`) : `dns_servers` (résolveurs récursifs qui trouvent les adresses des serveurs faisant autorité et le rattachement des zones, adresses IP, 8 au plus ; vide par défaut : ceux du système), `dns_timeout_seconds` (délai d'une question DNS, 1 à 30, 5 par défaut) ; aucun secret (les clés d'hébergeur sont dans `lyxal_secrets`) |
 | `auth` | `public_url` (facultative : adresse publique de l'interface, pour les liens des messages et l'origine des passkeys), `passkey_rp_id` (facultatif : domaine des passkeys, défaut : hôte de `public_url`) |
 | `notification` | `public_url` (facultative : adresse publique de l'hôte, qui active les liens de désabonnement en un clic avec la clé applicative, et l'adresse des retours de livraison demandée message par message aux fournisseurs de SMS ; elle sert aussi à vérifier la signature des retours Twilio) |
 | `storage` | section commune aux hôtes (`lyxal_host::services`) : `disk.root` (facultatif : dossier du support de fichiers `default`), `s3.<nom>` (facultatif : `endpoint`, `region`, `bucket`, `access_key_id`, `secret_access_key` par variable d'environnement seulement, `path_style`, `allow_http`), `antivirus` (facultatif : `address` ou `socket`, `timeout_seconds`) |
@@ -284,6 +286,15 @@ l'ancienne et redémarrer. La même maintenance purge les secrets supprimés à 
 versions après la rotation de la clé d'une organisation et détruit les clés devenues inutiles.
 Le test `tests/secrets.rs` (exécutable séparé : il fournit la clé maîtresse par variable
 d'environnement) vérifie l'écriture et la relecture d'une valeur par un module hébergé.
+
+Le pilotage de l'hébergeur (`lyxal_infra`) lit ses clés d'API dans ce coffre-fort, sous
+`infra/<clé du compte>`, `lyxal_infra` annoncé comme consommateur ; sans clé maîtresse, rien
+n'est appelé chez l'hébergeur. Le test `tests/infra.rs` (exécutable séparé, même raison) vérifie
+l'installation du module (planifications, handlers, sonde) puis une chaîne complète contre le
+faux fournisseur Scaleway de `lyxal_infra` (fonction `test-provider`) : essai du compte par
+`infra.tick`, passe de la zone par `infra.zone_reconcile`, écriture marquée `lyxal:`, mesures du
+document `/metrics`. Procédure d'exploitation (application IAM, clé dans le coffre-fort, zone en
+observation d'abord) : `crates/lyxal_infra/README.md`.
 
 Le planificateur (`lyxal_scheduler`) tourne sur la session système de l'hôte. Un seul nœud
 planifie (bail `leader`, clé `scheduler`, 30 s renouvelé toutes les 10 s) ; chaque nœud exécute,

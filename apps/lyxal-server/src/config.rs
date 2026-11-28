@@ -36,6 +36,35 @@ pub struct AppConfig {
     pub secrets: SecretsConfig,
     #[serde(default)]
     pub scheduler: SchedulerConfig,
+    #[serde(default)]
+    pub infra: InfraConfig,
+}
+
+/// Pilotage de l'hébergeur (`lyxal_infra`), section facultative : résolveurs récursifs qui
+/// trouvent les adresses des serveurs faisant autorité et le rattachement des zones
+/// (`dns_servers`, adresses IP, port 53 ; vide par défaut : ceux du système,
+/// `LYXAL__INFRA__DNS_SERVERS`) et délai d'une question DNS (`dns_timeout_seconds`, 1 à 30,
+/// 5 par défaut). Aucun secret : les clés d'hébergeur sont dans `lyxal_secrets`.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct InfraConfig {
+    #[serde(default)]
+    pub dns_servers: Vec<IpAddr>,
+    #[serde(default = "default_dns_timeout")]
+    pub dns_timeout_seconds: u64,
+}
+
+fn default_dns_timeout() -> u64 {
+    5
+}
+
+impl Default for InfraConfig {
+    fn default() -> Self {
+        Self {
+            dns_servers: Vec::new(),
+            dns_timeout_seconds: default_dns_timeout(),
+        }
+    }
 }
 
 /// Délai des transferts HTTP (section `[http]`) : délai d'inactivité d'un envoi ou d'un
@@ -170,6 +199,7 @@ impl AppConfig {
                 "cors.allowed_origins",
                 "cors.allowed_methods",
                 "cors.allowed_headers",
+                "infra.dns_servers",
             ],
             variables,
         )?;
@@ -206,6 +236,16 @@ impl AppConfig {
                     "scheduler.workers doit être compris entre 1 et {}",
                     lyxal_scheduler::MAX_WORKERS
                 ),
+            });
+        }
+        if !(1..=30).contains(&self.infra.dns_timeout_seconds) {
+            return Err(ServerError::Configuration {
+                message: "infra.dns_timeout_seconds doit être compris entre 1 et 30".into(),
+            });
+        }
+        if self.infra.dns_servers.len() > 8 {
+            return Err(ServerError::Configuration {
+                message: "infra.dns_servers : 8 adresses au plus".into(),
             });
         }
         if self.server.max_concurrency == 0 {
