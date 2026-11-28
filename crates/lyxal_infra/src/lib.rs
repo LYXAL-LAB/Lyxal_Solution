@@ -6,17 +6,30 @@
 //!
 //! Les règles vivent dans les fonctions SurrealQL `fn::infra_*` (installées par `lyxal_runtime`
 //! depuis `manifest.toml`) ; ce crate fournit leurs appels typés ([`InfraStore`]) et leurs
-//! contrats ([`models`]). Les fournisseurs, le client HTTP, la passe de réconciliation, la
-//! vérification DNS, les tâches du planificateur et la sonde de santé arrivent au lot 1b
-//! (`ROADMAP.md`).
+//! contrats ([`models`]), le dialogue avec l'hébergeur ([`provider`] : client HTTP à adresses
+//! fixes, adaptateur Scaleway), la passe de réconciliation ([`Reconciler`]), la vérification sur
+//! les serveurs faisant autorité ([`verify`]), les handlers des tâches du planificateur
+//! ([`tasks`]), le module pour `lyxal_runtime` et sa sonde ([`InfraModule`],
+//! [`InfraHealthCheck`]) et les mesures ([`InfraMetrics`]).
 
 // `LyxalSurrealError` (erreur commune de `lyxal_surreal`) est rendue par les fonctions de ce
 // crate ; même règle que `lyxal_storage` : réduire cette erreur serait un changement de contrat.
 #![allow(clippy::result_large_err)]
 
+pub mod error;
+pub mod metrics;
 pub mod models;
+pub mod module;
+pub mod provider;
+pub mod reconcile;
 pub mod store;
+pub mod tasks;
+pub mod verify;
 
+pub use error::{InfraError, InfraResult};
+pub use metrics::{InfraMetrics, InfraMetricsSnapshot};
+pub use module::{ensure_schedules, InfraHealthCheck, InfraModule};
+pub use reconcile::{PassReport, Reconciler, SkipReason, SECRETS_CONSUMER};
 pub use store::InfraStore;
 
 /// Identifiant du module (égal à `id` de `manifest.toml`).

@@ -2,10 +2,14 @@
 //! schéma du runtime, `lyxal_event`, `lyxal_auth`, `lyxal_secrets`, `lyxal_scheduler` et
 //! `lyxal_infra` installés depuis leurs manifestes, comme le fait l'hôte.
 
-use lyxal_infra::InfraStore;
+use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes};
+use lyxal_infra::{InfraStore, SECRETS_CONSUMER};
 use lyxal_runtime::manifest::{ManifestParser, ModuleManifest};
 use lyxal_runtime::resource::ResourceProvider;
+use lyxal_secrets::models::{SecretCreateParams, Stage};
+use lyxal_secrets::{ClientWrite, MasterKeys, SecretsClient, SecretsStore};
 use std::path::PathBuf;
+use std::sync::Arc;
 use surrealdb::engine::any::Any;
 use surrealdb::Surreal;
 
@@ -80,6 +84,41 @@ pub async fn run(client: &Surreal<Any>, query: &str) {
         .expect("requête")
         .check()
         .expect("requête de préparation");
+}
+
+/// Coffre-fort de la base (clé maîtresse éphémère) : client de `lyxal_infra`, comme celui de
+/// l'hôte.
+pub fn vault(client: &Surreal<Any>) -> SecretsClient {
+    let master = MasterKeys::from_keys(
+        ResolvedKey::new(
+            KeyId::parse("vault-test").expect("identifiant"),
+            Arc::new(EncryptionKey::generate().expect("clé")),
+        ),
+        None,
+    )
+    .expect("trousseau maître");
+    SecretsClient::new(
+        SecretsStore::new(client.clone()),
+        Some(master),
+        SECRETS_CONSUMER,
+    )
+}
+
+/// Secret `path` de l'installation, créé par la session système avec la valeur `value` (JSON).
+pub async fn put_secret(client: &Surreal<Any>, vault: &SecretsClient, path: &str, value: &str) {
+    SecretsStore::new(client.clone())
+        .secret_create(SecretCreateParams::new(None, path, "api_key"))
+        .await
+        .expect("fiche du secret");
+    vault
+        .write(ClientWrite {
+            tenant: None,
+            path: path.to_string(),
+            value: SecretBytes::new(value.as_bytes().to_vec()).expect("valeur"),
+            stage: Stage::Current,
+        })
+        .await
+        .expect("valeur du secret");
 }
 
 /// Lecteur de test : ressource lue sous le dossier source d'un module.

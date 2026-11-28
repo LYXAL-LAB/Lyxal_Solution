@@ -6,12 +6,16 @@ courrier, ou par l'administrateur), le compare à ce qui existe chez l'hébergeu
 ce qui lui appartient : un enregistrement créé par un humain n'est jamais modifié ni supprimé,
 seulement signalé comme conflit. Tout est noté dans un journal chaîné.
 
-État : **lot 1a** — le SurrealQL complet (règles, droits, plan de réconciliation, journal,
-événements, erreurs) et le crate Rust des appels typés. Le dialogue avec l'hébergeur (client
-HTTP, adaptateur Scaleway), la passe de réconciliation, la vérification DNS, les tâches du
-planificateur, la sonde et l'hébergement dans `lyxal-server` arrivent au lot 1b
+État : **lots 1a et 1b** — le SurrealQL complet (règles, droits, plan de réconciliation,
+journal, événements, erreurs), le crate Rust (appels typés, client HTTP à adresses fixes,
+adaptateur Scaleway, faux fournisseur des essais, passe de réconciliation, vérification sur les
+serveurs faisant autorité, handlers des tâches du planificateur, module, sonde, mesures) et
+l'hébergement dans `lyxal-server`. Après ce lot, l'administrateur publie des enregistrements à
+la main par Lyxal ; le DNS du courrier (lot 2) et le DNS inverse (lot 3) restent à faire
 ([`ROADMAP.md`](ROADMAP.md)). Plan validé par le CTO : [`implementation_plan.md`](implementation_plan.md) ;
 recherches : [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md) (conservés jusqu'à la fin du lot 3).
+**Aucun appel n'a encore été fait chez Scaleway** : tout est essayé contre le faux fournisseur
+(plan §15 ; essais réels du §10.1 à faire sur le compte du CTO).
 
 L'achat, le renouvellement et la gestion des noms de domaine n'appartiennent pas à ce module :
 il ne gère que le contenu DNS des zones qu'on lui confie (décision du CTO sur I18).
@@ -20,8 +24,8 @@ il ne gère que le contenu DNS des zones qu'on lui confie (décision du CTO sur 
 | :--- | :--- |
 | Identifiant | `lyxal_infra` (version `0.1.0`, licence `MIT OR Apache-2.0`) |
 | Dépendances (`manifest.toml`) | `lyxal_core`, `lyxal_error`, `lyxal_event`, `lyxal_auth`, `lyxal_secrets`, `lyxal_scheduler` |
-| Dépendances Rust | `lyxal_surreal`, `surrealdb`, `async-trait` (essais : `lyxal_runtime`, `tokio`) |
-| Hébergement | `apps/lyxal-server` au lot 1b (pas encore inscrit dans `build.rs`) |
+| Dépendances Rust | `lyxal_surreal`, `lyxal_runtime`, `lyxal_crypto`, `lyxal_secrets`, `lyxal_scheduler`, `surrealdb`, `reqwest` 0.12 (sans fournisseur TLS propre), `hickory-resolver` 0.26, `serde`, `serde_json`, `tokio`, `tracing`, `thiserror`, `fastrand`, `async-trait` ; fonction `test-provider` : `axum` (faux fournisseur). Aucune crate cryptographique ou TLS directe, aucun paquet AGPL |
+| Hébergement | `apps/lyxal-server` (`build.rs`, `src/modules/infra.rs`, section `[infra]`) |
 
 ## 1. Modèle
 
@@ -55,6 +59,9 @@ journal.
    humaine reste, l'enregistrement de Lyxal est mis en sommeil). Écriture de Lyxal supprimée
    par un humain : recréée et notée (`drift_deleted`). Valeur humaine identique à une valeur
    voulue : satisfaite, jamais prise ni dupliquée.
+   **Jeu exclusif** : une valeur encore publiée d'un autre enregistrement de Lyxal au même nom et
+   type (déclaration retirée pendant son écriture) est un conflit `foreign_value`, levé de
+   lui-même quand elle disparaît (jamais deux jeux mêlés).
    **Un seul déclarant par préfixe unique** (jamais deux SPF) : une déclaration d'un TXT dont le
    préfixe est déjà tenu au même nom par une autre déclaration active est refusée
    (`INFRA_RECORD_SINGLETON_TAKEN`) ; au plan, la valeur encore publiée d'un autre
@@ -68,7 +75,7 @@ journal.
    rien n'est écrit).
 6. **Journal** : chaque intention d'écriture est notée avant l'appel (`sent`), puis son issue.
 
-Une passe (tâche `infra.zone_reconcile`, lot 1b) : `fn::infra_zone_claim` (jeton UUID v7,
+Une passe (tâche `infra.zone_reconcile`, [`Reconciler`](src/reconcile.rs)) : `fn::infra_zone_claim` (jeton UUID v7,
 5 minutes) → lecture chez l'hébergeur → `fn::infra_zone_observe` (photo écrite par différence)
 → `fn::infra_zone_plan` → `fn::infra_zone_apply_begin` (intentions `sent`) → une requête chez
 l'hébergeur → `fn::infra_zone_apply_result` → vérification → `fn::infra_zone_release`. Toute
@@ -114,8 +121,10 @@ service). Une organisation n'a aucun droit en V1.
 
 **Tâches de `lyxal_scheduler`** (`seeds/infra_initial.surql`, permission `infra.worker`) :
 `infra.zone_reconcile` (handler, argument `zone`, unique 1 min, 3 essais), `infra.tick`
-(handler), `infra.purge` (fonction `fn::infra_purge`). Leurs planifications et les handlers sont
-créés par l'hôte au lot 1b.
+(handler, planification `infra-tick` chaque minute, sans chevauchement), `infra.purge` (fonction
+`fn::infra_purge`, planification `infra-purge` chaque jour à 3 h 17 UTC, décalage de 10 min au
+plus). Les planifications sont créées par l'installation du module (`InfraModule`), les handlers
+inscrits par l'hôte qui a ce code (`lyxal-server`).
 
 ## 5. Événements
 
@@ -147,11 +156,37 @@ sans valeur** : identifiants opaques et codes.
 pool de la session système : une enveloppe d'une ligne `store.call_fn(...)` par fonction
 publique (39). Les contrats sont dans `src/models/` (`SurrealValue`) : comptes, zones et plan
 (`PlannedChange`, `PlannedConflict`), enregistrements, journal, réglages, et ceux du worker
-(`ZoneClaim`, `ObservedRecord`, `SentChange`, `ApplyOutcome`, `VerifyItem`, `HealthResult`…) que
-la passe du lot 1b consommera. Aucune clé d'API ne traverse ce crate : seul le chemin du secret
-circule.
+(`ZoneClaim`, `ObservedRecord`, `SentChange`, `ApplyOutcome`, `VerifyItem`, `HealthResult`…),
+consommés par la passe (§8). La clé d'API n'est jamais dans une table ni un contrat : seul le
+chemin du secret circule ; la valeur, lue dans le coffre-fort le temps d'une passe, ne vit qu'en
+`SecretString` dans l'adaptateur.
 
-## 8. Essais
+## 8. Dialogue avec l'hébergeur (Rust)
+
+| Élément | Rôle |
+| :--- | :--- |
+| `provider::DnsProvider`, `ProviderError`, `ProviderRegistry` | Contrat d'un fournisseur DNS (essai du compte, zone, enregistrements en forme canonique, modification groupée), erreur classée (`Permanent`, `Transient`, `RateLimited`, `Auth` ; code `INFRA_PROVIDER_*`, détail sans clé ni corps ni nom), construction de l'adaptateur d'un compte avec sa clé |
+| `provider::http` | Client à adresses fixes : `https://api.scaleway.com` (`Endpoints::production`), boucle locale réservée aux essais (`Endpoints::local`) ; `reqwest` avec la configuration de `lyxal_crypto::tls_client_config(WebPki)` (`use_preconfigured_tls`) ; aucune redirection, aucun mandataire ; connexion 10 s, requête 30 s, réponse de 4 Mio au plus ; `X-Auth-Token` marqué sensible ; seau à jetons par compte (`requests_per_second`, rafale du double) ; `429` : `Retry-After` (60 s au plus), sinon recul exponentiel à gigue complète (1 s, plafond 30 s) ; `5xx`, réseau, délai : idem ; 3 essais |
+| `provider::scaleway` | Adaptateur `/domain/v2beta1` d'après le SDK Go officiel : `GET dns-zones` (essai, zone : `status`, `ns`), `GET dns-zones/{zone}/records` (pages de 1 000), `PATCH dns-zones/{zone}/records` (`add`, `set` et `delete` par identifiant, `return_all_records: false`, `disallow_new_zone_creation: true`, jamais `clear`) ; noms relatifs (apex vide), TXT entre guillemets découpé en chaînes de 255 octets et relu sous les deux formes, priorité de MX et SRV, cibles avec point final, marque `lyxal:<clé>` dans `comment` ; identifiant d'un ajout pris dans la réponse, sinon retrouvé par relecture (marque et valeur exacte). Clé `ScalewayCredentials` (`SecretString`, `Debug` masqué, jamais sérialisée), lue dans le coffre-fort (`{ "secret_key", "access_key" }`, champs inconnus refusés) |
+| `provider::canonical` | Forme canonique (§2) : IPv6 compressée, noms en minuscules sans point final, MX, SRV, CAA, découpe et relecture des TXT |
+| `provider::fake` (fonction `test-provider`) | Faux fournisseur Scaleway sur la boucle locale : zones en mémoire, pagination, `add` / `set` / `delete` par `id` et `id_fields`, tout ou rien, `429` avec `Retry-After`, `5xx`, `401`, refus en bloc, latence, réponse sans les lignes ajoutées, journal des chemins reçus |
+| `Reconciler` | Passe d'une zone ; compte en échec ou désactivé : aucun appel ; clé illisible : `INFRA_CREDENTIALS_UNAVAILABLE` ; modification refusée en bloc : reprise une fois changement par changement (seule la valeur fautive en échec) ; échec passager d'un changement : passe en échec, à reprendre ; réservation simultanée : passe laissée à l'autre. Essais des comptes (`fn::infra_account_due` puis essai chez l'hébergeur) et vérifications dues |
+| `verify` | `Verifier` : publié quand **tous** les serveurs faisant autorité servent toutes les valeurs (comparaison en forme canonique) ; serveur muet : `INFRA_DNS_UNAVAILABLE` ; rattachement : serveurs de noms vus par un résolveur récursif comparés à ceux de l'hébergeur (`not_delegated` sinon). `HickoryProbe` (`hickory-resolver`, question directe sans récursion ni cache à chaque serveur), `StaticProbe` (essais). Le résolveur de `lyxal_mail` (AGPL) n'est pas utilisé |
+| `tasks` | `ZoneReconcileHandler` (`infra.zone_reconcile` : échec passager, nouvelle tentative ; définitif, exécution en échec), `TickHandler` (`infra.tick` : comptes, zones échues mises en file une fois par zone, vérifications) ; sans clé maîtresse : `{ skipped: "master_key_missing" }` |
+| `InfraModule`, `InfraHealthCheck`, `InfraMetrics` | Module (descripteur égal au manifeste, planifications à l'installation) ; sonde (`fn::infra_health`, et « dégradé » sans clé maîtresse, nombres seulement) ; mesures (appels par issue et durée, passes, changements, conflits, vérifications, essais de comptes), ajoutées au document `/metrics` de l'hôte |
+
+Le journal applicatif ne porte que des identifiants de zone et d'enregistrement, des codes et des
+nombres : jamais la clé, le corps d'une réponse, une valeur ni un nom de domaine.
+
+**Exploitation (plan §7, §10.1).** Créer chez Scaleway une application IAM dédiée
+(`lyxal-infra`) avec une politique limitée au **projet** des zones (`DomainsDNSFullAccess`) ;
+ranger sa clé, par l'administrateur lui-même, dans le coffre-fort au chemin
+`infra/<clé du compte>` (`{ "secret_key": "…", "access_key": "SCW…" }`) ; créer le compte
+(`fn::infra_account_create`), attendre l'essai (`infra.tick`), rattacher la zone en `observe`,
+lire le plan (`fn::infra_zone_get`), puis passer la zone en `managed`. Révocation : dans la
+console Scaleway (le compte passe `failing`, plus aucun appel).
+
+## 9. Essais
 
 * **SurrealQL** (`tests/*.test.surql`, `scripts/ci/test_lyxal_modules.py`) : comptes (secret
   absent, hors `infra/`, illisible ; suppression refusée en usage), zones (non visible,
@@ -167,9 +202,27 @@ circule.
   d'organisation, comptes de service avec et sans `infra.records.declare`, worker, session
   système, écritures directes filtrées), fonctions internes. Chaque fonction, interne
   comprise, est appelée.
-* **Rust** (`cargo test -p lyxal_infra`) : chaque enveloppe d'`InfraStore` sur une base `mem://`
-  où le module est installé.
+* **Rust** (`cargo test -p lyxal_infra`) : unitaires (forme canonique, découpe des TXT,
+  classement des réponses Scaleway, seau à jetons, recul et `Retry-After`, adresses locales,
+  client construit avec la configuration TLS de `lyxal_crypto`, `Debug` masqué de la clé,
+  corps de la modification groupée, vérification par `StaticProbe` : publié, partiel, absent,
+  serveur muet, rattachement) ; chaque enveloppe d'`InfraStore` ; passe contre le faux
+  fournisseur : observation sans écriture, passe gérée en une requête, seconde passe sans
+  écriture, humain jamais touché (SPF), humain qui modifie puis supprime, arrêt entre l'écriture
+  et son résultat sans doublon, deux passes simultanées (une seule écrit), seuil de suppression
+  et approbation, clé refusée (compte et zone en échec, aucune boucle d'appels), `429` puis `500`
+  repris, pannes répétées puis reprise, débit de 5 requêtes par seconde, refus en bloc isolé,
+  identifiants retrouvés par relecture, pagination et zone de 5 000 lignes, vérification de la
+  publication et délai dépassé, zone non rattachée, clé maîtresse absente, essai d'un compte
+  refusé ; aucun chemin hors contrat appelé ; handlers des tâches, planifications rejouables,
+  sonde. Essai réel en lecture seule `live_scaleway_read_only`, ignoré par défaut, lancé par
+  les variables d'environnement `LYXAL_INFRA_LIVE_*` (aucune clé dans le code).
+* **Hôte** (`cargo test -p lyxal-server`) : module installé et démarré, sonde « dégradé » sans
+  clé maîtresse (`tests/it/startup.rs`) ; `tests/infra.rs` : planifications, handlers, sonde,
+  bout en bout contre le faux fournisseur par le code d'hébergement de l'hôte, `/metrics`.
 * **Mesure** (plan §15) : photo d'une zone de 5 000 lignes (100 de Lyxal) en 16 s à la
   première lecture (5 000 lignes écrites) et 9 s sans changement, plan en 0,4 s, sur la base
-  du banc (serveur SurrealDB 3.3.4 en mémoire). L'essentiel du temps est le contrôle des lignes
-  par `fn::validation_fields_execute` ; voir `ROADMAP.md`.
+  du banc (serveur SurrealDB 3.3.4 en mémoire). Passe complète contre le faux fournisseur
+  (moteur embarqué `mem://`, compilation de développement) : 29 s pour la première passe
+  (5 pages lues, une écriture), 21 s pour la seconde, 7 requêtes chacune. L'essentiel du temps
+  est le contrôle des lignes par `fn::validation_fields_execute` ; voir `ROADMAP.md`.

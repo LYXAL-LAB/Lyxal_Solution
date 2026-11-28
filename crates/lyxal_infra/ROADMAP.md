@@ -7,21 +7,27 @@ hors de ce plan ne démarre sans `implementation_plan.md` validé par le CTO
 
 | Lot | Contenu |
 | :-: | :--- |
-| **1b** | Fournisseurs (plan §5) : traits `DnsProvider` / `HostingProvider`, `ProviderError`, `ProviderRegistry` ; client HTTP à adresses fixes (`reqwest`, TLS par `lyxal_crypto::tls_client_config(WebPki)`, seau à jetons par compte, `Retry-After`, recul exponentiel) ; adaptateur Scaleway (`/domain/v2beta1`, forme canonique, découpe des TXT à 255 octets, marque `lyxal:<clé>`) ; identifiants `ScalewayCredentials` lus dans `lyxal_secrets` (`SecretString`, `Debug` masqué) ; faux fournisseur HTTP ; `Reconciler` (une passe, plan §3.2, sur les fonctions du worker déjà en place) ; vérification sur les serveurs faisant autorité (`hickory-resolver`, rattachement à la zone parente) ; handlers des tâches `infra.zone_reconcile` et `infra.tick` ; planifications créées à l'installation ; `InfraModule`, `InfraHealthCheck` (`fn::infra_health`), `InfraMetrics` ; hébergement dans `lyxal-server` (`build.rs`, `src/modules/infra.rs`, section `[infra]`) ; essais de bout en bout |
+| **Essais réels** | Sur le compte Scaleway du CTO (plan §10.1) : essai du compte, zone en observation puis gérée, conflit SPF, suppression et modification humaines, clé révoquée, limites réelles (`429`, `Retry-After`, atomicité d'un `PATCH`, TXT de plus de 255 octets, nom de l'apex, identifiant conservé par `set`), jeux de droits IAM. Point d'entrée : l'essai `live_scaleway_read_only` (lecture seule, variables `LYXAL_INFRA_LIVE_*`), à étendre aux écritures sur la sous-zone d'essai |
 | **2** | Intégration du courrier (plan §8) : `lyxal_mail` déclare MX, SPF, DKIM et DMARC de ses domaines par `fn::infra_records_declare` ; `lyxal-groupware` installe les fichiers SurrealQL de `lyxal_infra` |
-| **3** | DNS inverse et inventaire (plan §9) : tables `infra_ip`, `infra_server`, `fn::infra_ip_reverse_declare`, `fn::infra_ip_list`, `fn::infra_server_list`, codes `INFRA_IP_*`, lecture du blocage SMTP |
+| **3** | DNS inverse et inventaire (plan §9) : trait `HostingProvider` et adaptateur Instances / IPAM, tables `infra_ip`, `infra_server`, `fn::infra_ip_reverse_declare`, `fn::infra_ip_list`, `fn::infra_server_list`, codes `INFRA_IP_*`, tâche `infra.inventory`, lecture du blocage SMTP |
 
 Points ouverts, à trancher par le CTO :
 
 * **Forme canonique d'une IPv6** : aucune primitive de `lyxal_core` ne met une adresse IPv6 en
   forme compressée (RFC 5952) ; la déclaration n'en contrôle que la validité et la casse. Une
   valeur déclarée non compressée (`2001:db8:0:0::1`) ne serait jamais égale à la valeur
-  canonique relue chez l'hébergeur. Besoin d'extension du Core signalé (par exemple
-  `fn::sanitize_ip`), non contourné localement.
+  canonique relue chez l'hébergeur (l'adaptateur la compresse) : le plan l'ajouterait à chaque
+  passe. Besoin d'extension du Core signalé (par exemple `fn::sanitize_ip`), non contourné
+  localement. La vérification DNS, elle, compare en forme compressée des deux côtés.
 * **Coût de la photo d'une grande zone** : 5 000 lignes contrôlées une par une par
-  `fn::validation_fields_execute` prennent environ 9 s ; le plan lui-même est rapide (0,4 s).
-  Si la mesure réelle l'impose, le contrôle par lots (`fn::validation_checks_report`,
-  `.agents/AGENTS.md` §5.7.8) demande une décision du CTO.
+  `fn::validation_fields_execute` prennent environ 9 s (serveur) à 21 s (moteur embarqué des
+  essais) par passe sans changement ; le plan lui-même est rapide (0,4 s). Si la mesure réelle
+  l'impose, le contrôle par lots (`fn::validation_checks_report`, `.agents/AGENTS.md` §5.7.8)
+  demande une décision du CTO.
+* **Identifiant après `set`** : le faux fournisseur garde l'identifiant de la ligne remplacée ;
+  si Scaleway en attribue un nouveau, la passe suivante note une disparition (`drift_deleted`)
+  et rattache la nouvelle ligne par sa marque, sans écriture en double. À relever aux essais
+  réels ; le contrat `ApplyOutcome` ne prend aujourd'hui l'identifiant rendu que pour un ajout.
 * Reportés par le plan (§13) : MTA-STS et TLS-RPT, défi ACME DNS-01, défi `_lyxal-challenge`,
   fournisseurs OVHcloud et Bunny DNS, domaines externes, rotation automatique de la clé,
   comptes par organisation, DNSSEC et TLSA, écran d'administration et routes `/infra/*`.
