@@ -7,7 +7,7 @@ hors de ce plan ne démarre sans `implementation_plan.md` validé par le CTO
 
 | Lot | Contenu |
 | :-: | :--- |
-| **Essais réels** | Sur le compte Scaleway du CTO (plan §10.1) : essai du compte, zone en observation puis gérée, conflit SPF, suppression et modification humaines, clé révoquée, limites réelles (`429`, `Retry-After`, atomicité d'un `PATCH`, TXT de plus de 255 octets, nom de l'apex, identifiant conservé par `set`), jeux de droits IAM. Point d'entrée : l'essai `live_scaleway_read_only` (lecture seule, variables `LYXAL_INFRA_LIVE_*`), à étendre aux écritures sur la sous-zone d'essai |
+| **Essais réels** | Sur le compte Scaleway du CTO (plan §10.1) : essai du compte, zone en observation puis gérée, conflit SPF, suppression et modification humaines, clé révoquée, limites réelles (`429`, `Retry-After`, atomicité d'un `PATCH`, garantie éventuelle qu'un `503` d'un `PATCH` n'a rien appliqué (aujourd'hui traité comme une issue inconnue, jamais rejoué), TXT de plus de 255 octets, nom de l'apex, identifiant conservé par `set`), jeux de droits IAM. Point d'entrée : l'essai `live_scaleway_read_only` (lecture seule, variables `LYXAL_INFRA_LIVE_*`), à étendre aux écritures sur la sous-zone d'essai |
 | **2** | Intégration du courrier (plan §8) : `lyxal_mail` déclare MX, SPF, DKIM et DMARC de ses domaines par `fn::infra_records_declare` ; `lyxal-groupware` installe les fichiers SurrealQL de `lyxal_infra` |
 | **3** | DNS inverse et inventaire (plan §9) : trait `HostingProvider` et adaptateur Instances / IPAM, tables `infra_ip`, `infra_server`, `fn::infra_ip_reverse_declare`, `fn::infra_ip_list`, `fn::infra_server_list`, codes `INFRA_IP_*`, tâche `infra.inventory`, lecture du blocage SMTP |
 

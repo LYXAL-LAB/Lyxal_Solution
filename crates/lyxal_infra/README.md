@@ -81,6 +81,23 @@ Une passe (tâche `infra.zone_reconcile`, [`Reconciler`](src/reconcile.rs)) : `f
 l'hébergeur → `fn::infra_zone_apply_result` → vérification → `fn::infra_zone_release`. Toute
 écriture d'une passe exige le jeton (`INFRA_ZONE_CLAIM_LOST`).
 
+**Écriture d'issue inconnue** : une modification partie dont la réponse manque (coupure, délai
+dépassé, réponse interrompue, `5xx`) a pu être appliquée ; elle n'est jamais rejouée. Ses
+changements, et ceux qui n'ont pas encore été envoyés, restent `sent` (issue inconnue) ; seules
+les issues connues sont notées ; la passe échoue (`INFRA_PROVIDER_UNAVAILABLE`, reprise). La
+passe suivante part d'une nouvelle photo : ajout retrouvé par sa marque `lyxal:`, suppression
+déjà faite constatée (jamais notée `drift_deleted` : `fn::infra__plan_states` écarte les lignes
+que visait une suppression restée `sent`).
+
+**Annulation** (jeton de la tâche, §5.8.3) : vérifiée avant la réservation, entre les étapes,
+avant chaque écriture chez l'hébergeur (lot, puis chaque changement isolé) et pendant les
+attentes du client (débit, recul, `Retry-After`) ; une lecture ou une question DNS en cours est
+abandonnée, une écriture partie est menée à son terme. Les issues des écritures faites sont
+notées, puis la zone est libérée par `fn::infra_zone_release` avec `INFRA_PASS_CANCELLED`
+(réservation levée seulement : échéance, demande et dernière erreur gardées, zone toujours
+échue ; nouvelle tentative du planificateur). `infra.tick` suit le même jeton : aucun nouvel
+essai de compte ni nouvelle vérification, celle en cours abandonnée sans rien noter.
+
 Forme canonique contrôlée à la déclaration (`fn::infra__record_value`, primitives de
 `lyxal_core`) : A (IPv4), AAAA (IPv6 en minuscules), CNAME (nom DNS), MX `"<priorité> <cible>"`,
 TXT (ASCII, 4 096 octets au plus, sans retour de ligne), SRV `"<priorité> <poids> <port> <cible>"`,
@@ -143,7 +160,8 @@ sans valeur** : identifiants opaques et codes.
 `parametres` : `INFRA_INVALID_PARAMETERS`, `INFRA_PERMISSION_DENIED`, `INFRA_WRITE_FORBIDDEN`,
 `INFRA_SETTINGS_INVALID`. `comptes` : `INFRA_ACCOUNT_NOT_FOUND`, `_EXISTS`, `_IN_USE`,
 `_SECRET_INVALID`. `zones` : `INFRA_ZONE_NOT_FOUND`, `_EXISTS`, `_OVERLAP`, `_NOT_VISIBLE`,
-`_HAS_RECORDS`, `_PLAN_STALE`, `_CLAIM_LOST` (à réessayer). `enregistrements` :
+`_HAS_RECORDS`, `_PLAN_STALE`, `_CLAIM_LOST` (à réessayer), `INFRA_PASS_CANCELLED` (passe
+interrompue par l'arrêt de sa tâche, à réessayer). `enregistrements` :
 `INFRA_RECORD_NOT_FOUND`, `_OWNED`, `_CNAME_CONFLICT`, `_SINGLETON_TAKEN`, `_TENANT_REFUSED`,
 `_LIMIT`.
 `fournisseurs` : `INFRA_PROVIDER_AUTH`, `_REJECTED`, `_NOT_FOUND`, `_QUOTA`, `_RATE_LIMITED`,
@@ -166,10 +184,10 @@ chemin du secret circule ; la valeur, lue dans le coffre-fort le temps d'une pas
 | Élément | Rôle |
 | :--- | :--- |
 | `provider::DnsProvider`, `ProviderError`, `ProviderRegistry` | Contrat d'un fournisseur DNS (essai du compte, zone, enregistrements en forme canonique, modification groupée), erreur classée (`Permanent`, `Transient`, `RateLimited`, `Auth` ; code `INFRA_PROVIDER_*`, détail sans clé ni corps ni nom), construction de l'adaptateur d'un compte avec sa clé |
-| `provider::http` | Client à adresses fixes : `https://api.scaleway.com` (`Endpoints::production`), boucle locale réservée aux essais (`Endpoints::local`) ; `reqwest` avec la configuration de `lyxal_crypto::tls_client_config(WebPki)` (`use_preconfigured_tls`) ; aucune redirection, aucun mandataire ; connexion 10 s, requête 30 s, réponse de 4 Mio au plus ; `X-Auth-Token` marqué sensible ; seau à jetons par compte (`requests_per_second`, rafale du double) ; `429` : `Retry-After` (60 s au plus), sinon recul exponentiel à gigue complète (1 s, plafond 30 s) ; `5xx`, réseau, délai : idem ; 3 essais |
+| `provider::http` | Client à adresses fixes : `https://api.scaleway.com` (`Endpoints::production`), boucle locale réservée aux essais (`Endpoints::local`) ; `reqwest` avec la configuration de `lyxal_crypto::tls_client_config(WebPki)` (`use_preconfigured_tls`) ; aucune redirection, aucun mandataire ; connexion 10 s, requête 30 s, réponse de 4 Mio au plus ; `X-Auth-Token` marqué sensible ; seau à jetons par compte (`requests_per_second`, rafale du double) ; `429` : `Retry-After` (60 s au plus), sinon recul exponentiel à gigue complète (1 s, plafond 30 s) ; lecture en `5xx`, réseau, délai : idem ; 3 essais ; écriture (`PATCH`) reprise sur le seul `429`, jamais rejouée après un envoi d'issue inconnue (`outcome_unknown`) ; jeton d'annulation vérifié avant chaque envoi et pendant les attentes |
 | `provider::scaleway` | Adaptateur `/domain/v2beta1` d'après le SDK Go officiel : `GET dns-zones` (essai, zone : `status`, `ns`), `GET dns-zones/{zone}/records` (pages de 1 000), `PATCH dns-zones/{zone}/records` (`add`, `set` et `delete` par identifiant, `return_all_records: false`, `disallow_new_zone_creation: true`, jamais `clear`) ; noms relatifs (apex vide), TXT entre guillemets découpé en chaînes de 255 octets et relu sous les deux formes, priorité de MX et SRV, cibles avec point final, marque `lyxal:<clé>` dans `comment` ; identifiant d'un ajout pris dans la réponse, sinon retrouvé par relecture (marque et valeur exacte). Clé `ScalewayCredentials` (`SecretString`, `Debug` masqué, jamais sérialisée), lue dans le coffre-fort (`{ "secret_key", "access_key" }`, champs inconnus refusés) |
 | `provider::canonical` | Forme canonique (§2) : IPv6 compressée, noms en minuscules sans point final, MX, SRV, CAA, découpe et relecture des TXT |
-| `provider::fake` (fonction `test-provider`) | Faux fournisseur Scaleway sur la boucle locale : zones en mémoire, pagination, `add` / `set` / `delete` par `id` et `id_fields`, tout ou rien, `429` avec `Retry-After`, `5xx`, `401`, refus en bloc, latence, réponse sans les lignes ajoutées, journal des chemins reçus |
+| `provider::fake` (fonction `test-provider`) | Faux fournisseur Scaleway sur la boucle locale : zones en mémoire, pagination, `add` / `set` / `delete` par `id` et `id_fields`, tout ou rien, `429` avec `Retry-After`, `5xx`, `401`, refus en bloc, latence, réponse sans les lignes ajoutées, coupure de la connexion après une modification appliquée, journal des chemins reçus |
 | `Reconciler` | Passe d'une zone ; compte en échec ou désactivé : aucun appel ; clé illisible : `INFRA_CREDENTIALS_UNAVAILABLE` ; modification refusée en bloc : reprise une fois changement par changement (seule la valeur fautive en échec) ; échec passager d'un changement : passe en échec, à reprendre ; réservation simultanée : passe laissée à l'autre. Essais des comptes (`fn::infra_account_due` puis essai chez l'hébergeur) et vérifications dues |
 | `verify` | `Verifier` : publié quand **tous** les serveurs faisant autorité servent toutes les valeurs (comparaison en forme canonique) ; serveur muet : `INFRA_DNS_UNAVAILABLE` ; rattachement : serveurs de noms vus par un résolveur récursif comparés à ceux de l'hébergeur (`not_delegated` sinon). `HickoryProbe` (`hickory-resolver`, question directe sans récursion ni cache à chaque serveur), `StaticProbe` (essais). Le résolveur de `lyxal_mail` (AGPL) n'est pas utilisé |
 | `tasks` | `ZoneReconcileHandler` (`infra.zone_reconcile` : échec passager, nouvelle tentative ; définitif, exécution en échec), `TickHandler` (`infra.tick` : comptes, zones échues mises en file une fois par zone, vérifications) ; sans clé maîtresse : `{ skipped: "master_key_missing" }` |
@@ -210,8 +228,13 @@ console Scaleway (le compte passe `failing`, plus aucun appel).
   fournisseur : observation sans écriture, passe gérée en une requête, seconde passe sans
   écriture, humain jamais touché (SPF), humain qui modifie puis supprime, arrêt entre l'écriture
   et son résultat sans doublon, deux passes simultanées (une seule écrit), seuil de suppression
-  et approbation, clé refusée (compte et zone en échec, aucune boucle d'appels), `429` puis `500`
-  repris, pannes répétées puis reprise, débit de 5 requêtes par seconde, refus en bloc isolé,
+  et approbation, clé refusée (compte et zone en échec, aucune boucle d'appels), `429` et `500`
+  d'une lecture repris, `429` d'une écriture repris, `500` d'une écriture non rejoué puis
+  reprise, écriture appliquée puis connexion coupée (ajout, changement de valeur, retrait :
+  jamais rejouée, intention `sent`, passe suivante propre sans `drift_deleted`), annulation
+  pendant une lecture lente (aucune écriture, zone libérée) et pendant la reprise changement par
+  changement (issue notée, aucune autre écriture), annulation des essais de comptes et des
+  vérifications, débit de 5 requêtes par seconde, refus en bloc isolé,
   identifiants retrouvés par relecture, pagination et zone de 5 000 lignes, vérification de la
   publication et délai dépassé, zone non rattachée, clé maîtresse absente, essai d'un compte
   refusé ; aucun chemin hors contrat appelé ; handlers des tâches, planifications rejouables,
