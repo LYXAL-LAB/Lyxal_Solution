@@ -621,8 +621,9 @@ courrier **pourra** consommer plus tard pour activer une clé DKIM sans attendre
   d'une clé reste fondée sur la lecture du TXT par le résolveur du nœud (inchangée) : la vérité
   est ce que voit Internet, pas ce que dit l'hébergeur.
 * Valeurs par défaut, section `[dns]` de `lyxal-groupware` : `mx_hosts` = `smtp.hostname`
-  (priorité 10) ; `spf` = `v=spf1 a:<smtp.hostname> -all`, ou `include:` du relais sortant
-  quand `[outbound.relay]` est réglé ; `dmarc` = `v=DMARC1; p=none` (décision **I14**) ; `ttl`
+  (priorité 10) ; `spf` = `v=spf1 a:<smtp.hostname> -all` ; avec `[outbound.relay]`, `spf`
+  doit être donné (démarrage refusé sinon : le nom de connexion du relais n'a souvent aucune
+  politique SPF, `include:` de ce nom donnerait `permerror`) ; `dmarc` = `v=DMARC1; p=none` (décision **I14**) ; `ttl`
   3 600. Réglage par domaine : lot 13 du courrier.
 * Un domaine dont la zone n'est pas rattachée reste `unmanaged` : `fn::mail_dkim_key_list` rend,
   comme aujourd'hui, les enregistrements à publier à la main, avec le nouvel état.
@@ -826,7 +827,7 @@ permissif, dépendance du courrier).
 | **I11** | Droits | `infra.read`, `infra.manage` (administrateur de la plateforme), `infra.records.declare`, `infra.worker` (comptes de service) ; aucun droit d'organisation en V1 |
 | **I12** | Événements | `infra.record.published`, `.conflict`, `.failed`, `infra.zone.blocked` ; identifiants et codes seulement |
 | **I13** | Contrat avec le courrier | Solution A : `lyxal_mail` appelle `fn::infra_records_declare` / `_release` / `_status` / `_subjects` ; dépendance de manifeste `lyxal_mail` → `lyxal_infra` ; `lyxal-groupware` installe les fichiers SurrealQL de `lyxal_infra` sans son code |
-| **I14** | Valeurs du courrier | MX = `smtp.hostname` ; SPF `a:` de l'hôte (ou `include:` du relais) `-all` ; DMARC `p=none` au départ ; durcissement de DMARC décidé domaine par domaine plus tard |
+| **I14** | Valeurs du courrier | MX = `smtp.hostname` ; SPF `a:` de l'hôte `-all` (avec un relais : SPF donné par l'administrateur, jamais déduit du relais) ; DMARC `p=none` au départ ; durcissement de DMARC décidé domaine par domaine plus tard |
 | **I15** | Types d'enregistrements de la V1 | A, AAAA, CNAME, MX, TXT, SRV, CAA |
 | **I16** | Vérification | Serveurs faisant autorité, sans cache ; délégation contrôlée ; échec après 24 h |
 | **I17** | Débit | 5 requêtes par seconde et par compte (réglable), `Retry-After` respecté, 3 essais par passe ; une écriture n'est reprise que sur `429` (refus certain), jamais rejouée après un envoi d'issue inconnue (coupure, délai, `5xx`) : changements laissés `sent`, relus à la passe suivante |

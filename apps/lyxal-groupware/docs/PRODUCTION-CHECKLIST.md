@@ -38,8 +38,10 @@
 - [ ] résolveur DNS : résolveur récursif local recommandé (`[dns] servers`), ou
       `/etc/resolv.conf` lisible ; `/health` sans « DNS en panne » ;
 - [ ] publication DNS du courrier (`[dns.publish]`, active par défaut) : valeurs identiques sur
-      tous les nœuds (`mx_hosts` nommés s'il y a plusieurs MX ; `spf` réglé avec un relais
-      sortant) ; zone du domaine rattachée à `lyxal_infra` dans `lyxal-server`, en `managed`,
+      tous les nœuds (`mx_hosts` nommés s'il y a plusieurs MX ; `spf` **obligatoire** avec un
+      relais sortant, démarrage refusé sinon : nom SPF publié par le fournisseur du relais, jamais
+      le nom de connexion `outbound.relay.host`, souvent sans politique SPF et donc `permerror` ;
+      vérifier que `include:` vise un nom qui a bien un enregistrement `v=spf1`) ; zone du domaine rattachée à `lyxal_infra` dans `lyxal-server`, en `managed`,
       organisation du domaine dans `tenants` ; compte de service du courrier (s'il n'agit pas par
       la session système) avec `mail.worker` et `infra.records.declare` ; sinon MX, SPF, DMARC et
       DKIM publiés à la main (`fn::mail_dkim_key_list`) ; état lu dans `mail_domain_dns`

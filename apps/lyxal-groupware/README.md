@@ -134,7 +134,7 @@ déclaré dès qu'une écoute est chiffrée ; noms de certificat uniques et non 
 lisibles ; bornes ci-dessous ; `drain_seconds` inférieur à `runtime.module_stop_timeout_seconds` ;
 noms de supports S3 (`snake_case`), antivirus (`address` ou `socket`, délai de 1 à 300 s),
 `scheduler.workers` (1 à 64), `mail.storage_backend` déclaré, `smtp.hostname` présent avec une
-écoute `smtp` ou `submission`, `crypto.application_key_id` présent avec la clé applicative, bornes de `[smtp]` et de `[dns]`, serveurs DNS lisibles (les valeurs de `[dns.publish]` sont contrôlées par `lyxal_core` à chaque déclaration : une valeur refusée est rendue par la tâche `mail.dkim_provision`, `MAIL_INVALID_PARAMETERS`) ; une clé maîtresse sans
+écoute `smtp` ou `submission`, `crypto.application_key_id` présent avec la clé applicative, bornes de `[smtp]` et de `[dns]`, serveurs DNS lisibles, `dns.publish.spf` donné avec `[outbound.relay]` quand `dns.publish.enabled` est vrai (les valeurs de `[dns.publish]` sont contrôlées par `lyxal_core` à chaque déclaration : une valeur refusée est rendue par la tâche `mail.dkim_provision`, `MAIL_INVALID_PARAMETERS`) ; une clé maîtresse sans
 identifiant, ou une ancienne clé sans clé active, arrête le démarrage. Avec une écoute `smtp`, un
 résolveur impossible à construire (configuration DNS du système illisible, aucun serveur)
 arrête le démarrage (`GROUPWARE_DNS_UNAVAILABLE`).
@@ -257,8 +257,11 @@ le résolveur du nœud la montre ; sans clé maîtresse, elle ne fait rien (`ski
 
 `[dns.publish]` (plan de `lyxal_infra`, §8.2, décision I14) : `enabled` (vrai), `mx_hosts`
 (défaut : `smtp.hostname`, priorité 10 ; 5 au plus), `spf` (défaut :
-`v=spf1 a:<smtp.hostname> [ip4:<outbound.source_ipv4>] [ip6:<outbound.source_ipv6>] -all`, ou
-`v=spf1 include:<outbound.relay.host> -all` avec un relais sortant), `dmarc` (`v=DMARC1; p=none`),
+`v=spf1 a:<smtp.hostname> [ip4:<outbound.source_ipv4>] [ip6:<outbound.source_ipv6>] -all` ;
+**obligatoire** avec `[outbound.relay]` : jamais déduit de `outbound.relay.host`, dont le nom de
+connexion n'a souvent aucune politique SPF, `include:` d'un tel nom donnant `permerror` chez
+chaque destinataire ; y mettre le nom SPF publié par le fournisseur du relais),
+`dmarc` (`v=DMARC1; p=none`),
 `ttl` (3 600 s). Sans `smtp.hostname` et sans les valeurs qu'il remplace, rien n'est déclaré. Les
 mêmes valeurs sur tous les nœuds (celui qui réserve la tâche déclare les siennes) ; réglages
 par domaine au lot 13 du courrier. Les enregistrements ne sont écrits chez l'hébergeur que si

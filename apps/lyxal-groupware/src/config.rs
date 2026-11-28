@@ -351,8 +351,9 @@ pub struct DnsSection {
 /// la main, enregistrements lus par `fn::mail_dkim_key_list`). Active par défaut ; valeurs
 /// tirées de `smtp.hostname` et de `[outbound]` quand elles ne sont pas données :
 /// * `mx_hosts` : `smtp.hostname`, priorité 10 ;
-/// * `spf` : `v=spf1 a:<smtp.hostname> [ip4:<outbound.source_ipv4>] [ip6:<outbound.source_ipv6>] -all`,
-///   ou `v=spf1 include:<outbound.relay.host> -all` avec un relais sortant ;
+/// * `spf` : `v=spf1 a:<smtp.hostname> [ip4:<outbound.source_ipv4>] [ip6:<outbound.source_ipv6>] -all` ;
+///   **obligatoire** avec un relais sortant (`[outbound.relay]`) : jamais déduit de
+///   `outbound.relay.host`, dont le nom n'a souvent aucune politique SPF (`permerror`) ;
 /// * `dmarc` : `v=DMARC1; p=none` (durcissement décidé domaine par domaine plus tard) ;
 /// * `ttl` : 3 600 s.
 ///
@@ -802,6 +803,7 @@ impl GroupwareConfig {
         self.validate_services()?;
         self.validate_smtp()?;
         self.validate_outbound()?;
+        self.validate_dns_publish()?;
 
         let mut ids = BTreeSet::new();
         let mut addresses = BTreeSet::from([self.http.bind]);
@@ -936,9 +938,26 @@ impl GroupwareConfig {
         }
     }
 
+    /// `[dns.publish]` avec un relais sortant : `spf` exigé. Le SPF d'un relais ne se déduit pas
+    /// de `outbound.relay.host` : le nom de connexion SMTP d'un relais n'a souvent aucune
+    /// politique SPF, et `include:` d'un nom sans politique donne `permerror` chez chaque
+    /// destinataire (RFC 7208, §5.2) ; le fournisseur du relais publie son propre nom à inclure.
+    fn validate_dns_publish(&self) -> Result<(), GroupwareError> {
+        if self.dns.publish.enabled
+            && self.outbound.relay.is_some()
+            && self.dns.publish.spf.is_none()
+        {
+            return Err(GroupwareError::Configuration {
+                message: "dns.publish.spf est obligatoire avec [outbound.relay] et dns.publish.enabled = true : donner le SPF voulu (par exemple v=spf1 include:<nom SPF publié par le fournisseur du relais> -all), ou couper la publication (dns.publish.enabled = false)".into(),
+            });
+        }
+        Ok(())
+    }
+
     /// Valeurs publiées pour chaque domaine de courrier (`[dns.publish]`, valeurs tirées de
     /// `smtp.hostname` et de `[outbound]` quand elles manquent) ; aucune si la publication est
-    /// coupée ou si `smtp.hostname` manque pour tirer une valeur absente.
+    /// coupée, si `smtp.hostname` manque pour tirer une valeur absente, ou si `spf` manque avec un
+    /// relais sortant (configuration refusée par `validate`).
     pub fn dns_publish(&self) -> Option<lyxal_mail::models::DnsPublishConfig> {
         use lyxal_mail::models::{DnsMxHost, DnsPublishConfig};
         let publish = &self.dns.publish;
@@ -963,7 +982,8 @@ impl GroupwareConfig {
         };
         let spf = match (&publish.spf, &self.outbound.relay) {
             (Some(spf), _) => spf.clone(),
-            (None, Some(relay)) => format!("v=spf1 include:{} -all", relay.host),
+            // Refusé par `validate` : rien à tirer de relay.host (cf. validate_dns_publish)
+            (None, Some(_)) => return None,
             (None, None) => {
                 let mut spf = format!("v=spf1 a:{}", hostname?);
                 if let Some(ip) = self.outbound.source_ipv4 {

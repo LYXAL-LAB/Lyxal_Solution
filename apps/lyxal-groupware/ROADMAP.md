@@ -20,9 +20,6 @@ décrit par `implementation_plan.md` à la racine du dépôt.
   valeurs du nœud qui la réserve ; des valeurs différentes (un `smtp.hostname` par nœud sans
   `mx_hosts`) feraient alterner les déclarations. Un contrôle (empreinte des valeurs dans
   `runtime_node`, sonde « dégradé ») est à décider si l'hôte tourne sur plusieurs nœuds.
-* **SPF avec un relais sortant** : la valeur par défaut `include:<outbound.relay.host>` (plan
-  de `lyxal_infra`, §8.2) suppose que le nom du relais publie un SPF ; beaucoup de services en
-  publient un sous un autre nom : régler `dns.publish.spf` à la mise en service.
 * **Réglages par domaine** (DMARC, SPF, MX) : lot 13 du courrier.
 
 ## Points relevés au lot 3

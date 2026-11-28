@@ -18,6 +18,14 @@ hostname = "localhost"
 [outbound]
 enabled = false
 allow_private_networks = true
+# Relais sortant de développement : avec la publication DNS (dns.publish.enabled, vrai par
+# défaut), le SPF doit alors être donné (configuration refusée sinon ; jamais déduit du relais) :
+# [outbound.relay]
+# host = "localhost"
+# port = 1465
+# tls = "implicit"
+# [dns.publish]
+# spf = "v=spf1 a:localhost -all"
 
 [tls]
 default ={ certificate = "config/tls/development.chain.pem", private_key = "config/tls/development.key.pem" }

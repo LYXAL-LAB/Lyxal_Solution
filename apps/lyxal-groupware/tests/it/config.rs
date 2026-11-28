@@ -353,12 +353,25 @@ fn dns_publication_values_derive_from_the_smtp_hostname_and_outbound() {
     );
     assert_eq!(derived.dmarc, "v=DMARC1; p=none");
     assert_eq!(derived.ttl, Some(3600));
-    // Relais sortant : include: du relais
-    let relayed = values(
-        "[outbound.relay]\nhost = \"relais.exemple.test\"\nport = 587\ntls = \"starttls\"\n",
-    )
+    // Relais sortant : jamais d'include: tiré de relay.host (son nom de connexion n'a souvent
+    // aucune politique SPF : permerror) ; spf donné explicitement exigé au démarrage
+    let relay =
+        "[outbound.relay]\nhost = \"relais.exemple.test\"\nport = 587\ntls = \"starttls\"\ncredentials_path = \"mail/relay\"\n";
+    let message = refused(relay);
+    assert!(message.contains("dns.publish.spf"), "{message}");
+    assert!(message.contains("outbound.relay"), "{message}");
+    assert!(!message.contains("mail/relay"), "{message}");
+    assert!(!message.contains("relais.exemple.test"), "{message}");
+    let relayed = values(&format!(
+        "{relay}[dns.publish]\nspf = \"v=spf1 include:spf.relais.exemple.test -all\"\n"
+    ))
     .expect("valeurs");
-    assert_eq!(relayed.spf, "v=spf1 include:relais.exemple.test -all");
+    assert_eq!(relayed.spf, "v=spf1 include:spf.relais.exemple.test -all");
+    // Relais sans publication DNS : rien à exiger
+    assert_eq!(
+        values(&format!("{relay}[dns.publish]\nenabled = false\n")),
+        None
+    );
     // Valeurs données : gardées telles quelles, à la place de celles de smtp.hostname
     let given = values(
         "[dns.publish]\nmx_hosts = [{ priority = 10, host = \"mx1.exemple.test\" }, { priority = 20, host = \"mx2.exemple.test\" }]\nspf = \"v=spf1 a:mx1.exemple.test -all\"\ndmarc = \"v=DMARC1; p=quarantine\"\nttl = 600\n",
