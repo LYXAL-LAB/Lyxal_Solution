@@ -7,8 +7,10 @@
 -- mail_dkim_key:⟨<clé du domaine>_<sélecteur>⟩. Deux clés par domaine (rsa-sha256, 2 048 bits ;
 -- ed25519-sha256), créées par la tâche mail.dkim.provision : la clé privée est rangée dans
 -- lyxal_secrets (chemin mail/dkim/<domaine>/<sélecteur>, organisation du domaine), jamais en base ;
--- la fiche garde la clé publique (valeur p= en Base64), à publier dans le DNS. États : pending
--- (en attente de publication) → active (enregistrement DNS trouvé, identique : la clé signe) ;
+-- la fiche garde la clé publique (valeur p= en Base64), publiée dans le DNS par lyxal_infra
+-- (fn::mail_dns_declare ; état de l'enregistrement dans dns_state) ou à la main. États : pending
+-- (en attente de publication) → active (publiée d'après lyxal_infra, ou enregistrement DNS lu
+-- par le résolveur identique : la clé signe) ;
 -- retiring et retired au lot 13 (rotation). Supprimée avec son domaine. Lecture : administrateur de
 -- l'organisation (enregistrements à publier) et compte de service ; le chemin du secret, compte de
 -- service seulement. Écritures : compte de service et session système.
@@ -37,6 +39,10 @@ DEFINE FIELD OVERWRITE secret_path ON TABLE mail_dkim_key
     PERMISSIONS FOR select WHERE fn::mail_can({ action: "worker" })
     COMMENT "Chemin de la clé privée dans lyxal_secrets (mail/dkim/<domaine>/<sélecteur>)";
 DEFINE FIELD OVERWRITE state ON TABLE mail_dkim_key TYPE string DEFAULT "pending" ASSERT $value IN ["pending", "active", "retiring", "retired"] COMMENT "État : pending (à publier), active (signe) ; retiring, retired : lot 13";
+DEFINE FIELD OVERWRITE dns_state ON TABLE mail_dkim_key
+    TYPE option<string>
+    ASSERT $value IS NONE OR $value IN ["unmanaged", "pending", "written", "published", "conflict", "yielded", "failed", "releasing", "released"]
+    COMMENT "État de l'enregistrement TXT de la clé dans lyxal_infra (fn::infra_records_status, relu par fn::mail_dns_sync) ; NONE : non déclaré. published : servi par tous les serveurs faisant autorité, la clé peut être activée sans question DNS";
 DEFINE FIELD OVERWRITE dns_checked_at ON TABLE mail_dkim_key TYPE option<datetime> COMMENT "Dernier contrôle de l'enregistrement DNS";
 DEFINE FIELD OVERWRITE activated_at ON TABLE mail_dkim_key TYPE option<datetime> COMMENT "Activation";
 DEFINE FIELD OVERWRITE created_at ON TABLE mail_dkim_key TYPE datetime DEFAULT time::now() READONLY COMMENT "Création";

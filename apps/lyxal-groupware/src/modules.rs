@@ -2,10 +2,13 @@
 
 //! Modules hébergés par l'hôte : manifestes et fichiers SurrealQL embarqués à la compilation
 //! (`build.rs`) : le socle, `lyxal_event`, `lyxal_auth`, `lyxal_secrets`, `lyxal_storage`,
-//! `lyxal_scheduler` et `lyxal_mail`. Les modules qui ont une implémentation `LyxalModule`
-//! (`lyxal_secrets`, `lyxal_storage`, `lyxal_scheduler`, `lyxal_mail`) sont portés par elle, les
-//! autres par un `ManifestModule` (leurs hooks `install` n'écrivent rien) ; leurs services sont
-//! enregistrés par `services`. Les écoutes sont des workers rattachés à `lyxal_mail`.
+//! `lyxal_scheduler`, `lyxal_infra` et `lyxal_mail`. Les modules qui ont une implémentation
+//! `LyxalModule` (`lyxal_secrets`, `lyxal_storage`, `lyxal_scheduler`, `lyxal_mail`) sont portés
+//! par elle, les autres par un `ManifestModule` (leurs hooks `install` n'écrivent rien) ; leurs
+//! services sont enregistrés par `services`. `lyxal_infra` n'apporte ici que ses fichiers
+//! SurrealQL (contrat public appelé par le courrier, décision I13) : aucun code Rust lié, aucun
+//! handler (ses tâches ne sont réservées que par `lyxal-server`, qui crée aussi leurs
+//! planifications à chaque démarrage). Les écoutes sont des workers rattachés à `lyxal_mail`.
 
 use crate::error::GroupwareError;
 use lyxal_host::modules::{manifest, EmbeddedModule, ManifestModule};

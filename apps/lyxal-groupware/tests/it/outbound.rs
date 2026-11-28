@@ -252,8 +252,13 @@ async fn the_host_runs_the_outbound_worker_and_the_dkim_task() {
         );
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
+    // Publication DNS active par défaut ([dns.publish]) : le domaine est déclaré à lyxal_infra,
+    // sans zone rattachée (unmanaged) ; les deux clés créées sont relues et restent en attente
     assert_eq!(result["created"], 2, "{result}");
-    assert_eq!(result["pending"], 0);
+    assert_eq!(result["declared"], 1, "{result}");
+    assert_eq!(result["pending"], 2, "{result}");
+    assert_eq!(result["activated_by_infra"], 0, "{result}");
+    assert_eq!(result["failed"], 0, "{result}");
 
     // Dépôt d'un module : domaine inexistant (DNS d'essai : NXDOMAIN) et boîte de l'installation
     let mut params = BucketCreateParams::named(Some("auth_organization:alpha".into()), MAIL_BUCKET);

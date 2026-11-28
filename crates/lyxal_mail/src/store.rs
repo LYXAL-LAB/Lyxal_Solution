@@ -28,14 +28,14 @@ use crate::models::{
 };
 use crate::models::{
     DkimKey, DkimKeyActivateParams, DkimKeyCreateParams, DkimKeyListParams, DkimKeyPage,
-    DkimPending, DkimPendingParams, DkimSigners, DkimSignersParams, DsnDoneParams, DsnMarked,
-    DsnPending, DsnPendingParams, QueueClaim, QueueClaimParams, QueueCompleteParams,
-    QueueCompleted, QueueFailParams, QueueFailed, QueuePrepareParams, QueuePrepared,
-    QueuePurgeParams, QueuePurged, QueueReleaseParams, QueueReleased, QueueRenewParams,
-    QueueRenewed, QueueStats, QueueStatsParams, ReturnRecordParams, ReturnRecorded, SenderCheck,
-    SenderCheckParams, Submission, SubmissionBeginParams, SubmissionCanceled,
-    SubmissionCommitParams, SubmissionQueued, SubmissionRefParams, SubmissionReleased,
-    SubmissionReservation,
+    DkimPending, DkimPendingParams, DkimSigners, DkimSignersParams, DnsDeclareParams, DnsDeclared,
+    DnsSyncParams, DnsSynced, DsnDoneParams, DsnMarked, DsnPending, DsnPendingParams, QueueClaim,
+    QueueClaimParams, QueueCompleteParams, QueueCompleted, QueueFailParams, QueueFailed,
+    QueuePrepareParams, QueuePrepared, QueuePurgeParams, QueuePurged, QueueReleaseParams,
+    QueueReleased, QueueRenewParams, QueueRenewed, QueueStats, QueueStatsParams,
+    ReturnRecordParams, ReturnRecorded, SenderCheck, SenderCheckParams, Submission,
+    SubmissionBeginParams, SubmissionCanceled, SubmissionCommitParams, SubmissionQueued,
+    SubmissionRefParams, SubmissionReleased, SubmissionReservation,
 };
 
 /// Store de `lyxal_mail` sur un client SurrealDB (`Surreal<Any>`), ou sur le pool de
@@ -407,5 +407,15 @@ impl MailStore {
     /// `fn::mail_dkim_pending` : travail de la tâche de provisionnement.
     pub async fn dkim_pending(&self, params: DkimPendingParams) -> Call<DkimPending> {
         self.call_fn("mail_dkim_pending", params).await
+    }
+
+    /// `fn::mail_dns_declare` : enregistrements d'un domaine déclarés à `lyxal_infra`.
+    pub async fn dns_declare(&self, params: DnsDeclareParams) -> Call<DnsDeclared> {
+        self.call_fn("mail_dns_declare", params).await
+    }
+
+    /// `fn::mail_dns_sync` : domaines à déclarer, états relus, sujets disparus retirés.
+    pub async fn dns_sync(&self, params: DnsSyncParams) -> Call<DnsSynced> {
+        self.call_fn("mail_dns_sync", params).await
     }
 }

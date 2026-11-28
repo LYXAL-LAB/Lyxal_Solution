@@ -32,8 +32,9 @@ notifications push, clôture avec audit et exploitation) ; tous ses canaux sont 
 
 `lyxal_infra` (pilotage de l'hébergeur par API, licence `MIT OR Apache-2.0`) est créé et hébergé
 par `lyxal-server` (lots 1a et 1b : SurrealQL complet, client HTTP et adaptateur Scaleway, passe
-de réconciliation, vérification DNS, tâches du planificateur, sonde) ; restent les essais réels
-sur le compte Scaleway du CTO, le DNS du courrier (lot 2) et le DNS inverse (lot 3), dans
+de réconciliation, vérification DNS, tâches du planificateur, sonde), et le courrier y publie
+son DNS (lot 2 : MX, SPF, DMARC et clés DKIM déclarés par `lyxal_mail`) ; restent les essais réels
+sur le compte Scaleway du CTO et le DNS inverse (lot 3), dans
 `crates/lyxal_infra/ROADMAP.md` (plan validé : `crates/lyxal_infra/implementation_plan.md`).
 
 Aucun crate ne démarre sans ordre du CTO et `implementation_plan.md` validé

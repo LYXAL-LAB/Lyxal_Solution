@@ -1,6 +1,10 @@
 //! Module `lyxal_infra` (pilotage de l'hébergeur par API) : implémentation `LyxalModule`
 //! (planifications de `infra.tick` et `infra.purge` créées à l'installation), handlers des tâches
 //! `infra.zone_reconcile` et `infra.tick` inscrits au planificateur, sonde de santé et mesures.
+//! Les planifications sont aussi recréées si elles manquent à chaque démarrage
+//! ([`ensure_schedules`]) : sur une base partagée, la release de `lyxal_infra` peut avoir été
+//! installée d'abord par `lyxal-groupware`, qui n'en a que les fichiers SurrealQL (contrat public
+//! appelé par le courrier) et dont le hook d'installation n'écrit rien.
 //!
 //! Les clés d'hébergeur sont lues dans `lyxal_secrets` par la session système, `lyxal_infra`
 //! annoncé comme consommateur : sans clé maîtresse du coffre-fort
@@ -34,6 +38,27 @@ pub const MODULE_ID: &str = lyxal_infra::MODULE_ID;
 /// Module sur la session système de l'hôte (planifications créées à l'installation).
 pub fn module(client: &Surreal<Any>) -> Arc<dyn LyxalModule> {
     Arc::new(InfraModule::new(client.clone()))
+}
+
+/// Planifications de `infra.tick` et `infra.purge` créées si elles manquent (rejouable),
+/// après l'installation des modules, à chaque démarrage : le hook d'installation de
+/// [`InfraModule`] ne s'exécute qu'une fois par release, par le premier hôte qui l'installe, et
+/// `lyxal-groupware` porte `lyxal_infra` par un `ManifestModule` sans planification.
+pub async fn ensure_schedules(
+    database: &Database,
+    scheduler: &SchedulerHost,
+) -> Result<(), ServerError> {
+    let client = scheduler.client(SchedulerStore::new(database.clone()));
+    let created = lyxal_infra::ensure_schedules(&client)
+        .await
+        .map_err(|error| ServerError::ModuleInstall {
+            module: MODULE_ID.to_string(),
+            message: format!("planifications : {}", error.code()),
+        })?;
+    if created > 0 {
+        tracing::info!(created, "planifications de lyxal_infra créées");
+    }
+    Ok(())
 }
 
 /// Ce que l'hôte garde de `lyxal_infra` : la passe de réconciliation (session système) et ses

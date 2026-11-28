@@ -12,8 +12,11 @@
 //!   balises et repliement ici.
 //! * [`DkimProvisioner`] : tâche `mail.dkim_provision` (toutes les 10 minutes) : deux clés par
 //!   domaine actif (RSA 2 048 bits, générée hors de la boucle asynchrone, et Ed25519), rangées
-//!   par `export_pkcs8` dans `lyxal_secrets` seulement, fiche publique `pending`, puis activation
-//!   quand le DNS montre l'enregistrement publié.
+//!   par `export_pkcs8` dans `lyxal_secrets` seulement, fiche publique `pending` ; si l'hôte règle
+//!   la publication DNS ([`DkimProvisioner::with_dns`]), enregistrements de chaque domaine (MX,
+//!   SPF, DMARC, une clé DKIM par sélecteur publié) déclarés à `lyxal_infra` par son contrat
+//!   public SurrealQL (`fn::mail_dns_sync`, `fn::mail_dns_declare`) ; activation quand
+//!   `lyxal_infra` dit l'enregistrement publié, sinon quand le résolveur du nœud le montre.
 //! * [`ReturnToken`] : jeton de l'adresse de retour `rp=<jeton>@<domaine>` (§11), 128 bits tirés
 //!   par `OsRng`, base 32 de Crockford en minuscules.
 
@@ -37,6 +40,7 @@ use crate::dns::MailResolver;
 use crate::error::{MailError, MailResult};
 use crate::models::{
     DkimAlgorithm, DkimKeyActivateParams, DkimKeyCreateParams, DkimPendingParams, DkimSignerKey,
+    DnsDeclareParams, DnsPublishConfig, DnsRecordState, DnsSyncParams,
 };
 use crate::store::MailStore;
 use crate::MODULE_ID;
@@ -301,15 +305,25 @@ impl fmt::Debug for ReturnToken {
 pub struct ProvisionReport {
     /// Clés créées (secret rangé, fiche `pending`).
     pub created: u64,
-    /// Clés activées (enregistrement publié trouvé).
+    /// Clés activées (publiées d'après `lyxal_infra`, ou enregistrement vu par le résolveur).
     pub activated: u64,
+    /// Clés activées parce que `lyxal_infra` les dit publiées (comprises dans `activated`).
+    pub activated_by_infra: u64,
     /// Clés toujours en attente de publication.
     pub pending: u64,
-    /// Domaines en échec ce passage (repris au suivant).
+    /// Domaines déclarés à `lyxal_infra` (enregistrements changés).
+    pub declared: u64,
+    /// Domaines supprimés ou désactivés dont les enregistrements ont été retirés.
+    pub released: u64,
+    /// Domaines ou étapes en échec ce passage (repris au suivant).
     pub failed: u64,
 }
 
-/// Tâche `mail.dkim_provision` : clés des domaines actifs, activation par le DNS.
+/// Pages au plus d'un passage de la publication DNS (`fn::mail_dns_sync`).
+const DNS_MAX_PAGES: usize = 1_000;
+
+/// Tâche `mail.dkim_provision` : clés des domaines actifs, publication DNS par `lyxal_infra`
+/// quand l'hôte la règle, activation des clés.
 #[derive(Clone)]
 pub struct DkimProvisioner {
     store: MailStore,
@@ -317,6 +331,7 @@ pub struct DkimProvisioner {
     secrets: SecretsClient,
     resolver: Arc<dyn MailResolver>,
     batch: i64,
+    dns: Option<DnsPublishConfig>,
 }
 
 /// Sélecteur d'un mois et d'un algorithme (`lyx<aaaamm>r`, `lyx<aaaamm>e`).
@@ -344,10 +359,24 @@ impl DkimProvisioner {
             secrets,
             resolver,
             batch: i64::from(batch.clamp(1, 1_000)),
+            dns: None,
         }
     }
 
-    /// Un passage : clés manquantes créées, clés en attente activées si le DNS les montre.
+    /// Publication DNS des domaines par `lyxal_infra` (plan de `lyxal_infra`, §8) : à chaque
+    /// passage, enregistrements de chaque domaine actif déclarés (MX, SPF, DMARC et une clé DKIM
+    /// par sélecteur publié, valeurs `config`), état relu, domaines disparus retirés ; une clé
+    /// que `lyxal_infra` dit publiée est activée sans question DNS. Sans cette publication, la
+    /// clé est activée quand le résolveur du nœud montre l'enregistrement (publication à la
+    /// main).
+    pub fn with_dns(mut self, config: DnsPublishConfig) -> Self {
+        self.dns = Some(config);
+        self
+    }
+
+    /// Un passage : clés manquantes créées ; enregistrements déclarés à `lyxal_infra` et état
+    /// relu (si la publication DNS est réglée) ; clés en attente activées si `lyxal_infra` les
+    /// dit publiées, sinon si le résolveur montre l'enregistrement.
     pub async fn run(&self) -> MailResult<ProvisionReport> {
         let work = self
             .store
@@ -376,13 +405,31 @@ impl DkimProvisioner {
                 }
             }
         }
-        for pending in &work.pending {
-            let name = format!("{}._domainkey.{}", pending.selector, pending.name);
-            let published = match self.resolver.txt(&name).await {
-                Ok(answer) => answer.records.iter().any(|record| {
-                    record_key(record).as_deref() == Some(pending.public_key.as_str())
-                }),
-                Err(_) => false,
+        // Publication DNS : déclarations, puis clés en attente relues avec leur état DNS
+        let pending = match &self.dns {
+            Some(config) => {
+                self.publish(config, &mut report).await;
+                self.store
+                    .dkim_pending(DkimPendingParams {
+                        limit: Some(self.batch),
+                    })
+                    .await?
+                    .pending
+            }
+            None => work.pending,
+        };
+        for pending in &pending {
+            // Publiée d'après lyxal_infra (servie par tous les serveurs faisant autorité de la
+            // zone) ; sinon, comme pour une publication à la main, lue par le résolveur du nœud
+            let by_infra = pending.dns_state == Some(DnsRecordState::Published);
+            let published = by_infra || {
+                let name = format!("{}._domainkey.{}", pending.selector, pending.name);
+                match self.resolver.txt(&name).await {
+                    Ok(answer) => answer.records.iter().any(|record| {
+                        record_key(record).as_deref() == Some(pending.public_key.as_str())
+                    }),
+                    Err(_) => false,
+                }
             };
             if !published {
                 report.pending += 1;
@@ -395,7 +442,10 @@ impl DkimProvisioner {
                 })
                 .await
             {
-                Ok(_) => report.activated += 1,
+                Ok(_) => {
+                    report.activated += 1;
+                    report.activated_by_infra += u64::from(by_infra);
+                }
                 Err(error) => {
                     report.failed += 1;
                     tracing::warn!(code = %MailError::from(error).code(), "clé DKIM non activée");
@@ -403,6 +453,71 @@ impl DkimProvisioner {
             }
         }
         Ok(report)
+    }
+
+    /// Publication DNS d'un passage : pages de `fn::mail_dns_sync` (domaines à déclarer, état
+    /// relu, sujets disparus retirés), puis `fn::mail_dns_declare` pour chaque domaine dû. Un
+    /// refus de `lyxal_infra` (droit manquant, zone qui n'accepte pas l'organisation, SPF tenu
+    /// par un autre) est compté et noté au journal par ses codes, jamais par un nom ; il
+    /// n'empêche pas l'activation des clés par le résolveur.
+    async fn publish(&self, config: &DnsPublishConfig, report: &mut ProvisionReport) {
+        let mut params = DnsSyncParams {
+            config: config.clone(),
+            domains: Some(true),
+            after: None,
+            subjects: Some(true),
+            subjects_after: None,
+            limit: Some(self.batch.min(500)),
+        };
+        for _ in 0..DNS_MAX_PAGES {
+            let page = match self.store.dns_sync(params.clone()).await {
+                Ok(page) => page,
+                Err(error) => {
+                    let error = MailError::from(error);
+                    report.failed += 1;
+                    tracing::warn!(
+                        code = %error.code(),
+                        refusal = error.detail_code().as_deref().unwrap_or("-"),
+                        "publication DNS du courrier interrompue : reprise au passage suivant"
+                    );
+                    return;
+                }
+            };
+            report.released += u64::try_from(page.released).unwrap_or(0);
+            for domain in &page.due {
+                match self
+                    .store
+                    .dns_declare(DnsDeclareParams {
+                        domain: domain.to_sql(),
+                        config: config.clone(),
+                    })
+                    .await
+                {
+                    Ok(declared) => report.declared += u64::from(declared.declared),
+                    Err(error) => {
+                        let error = MailError::from(error);
+                        report.failed += 1;
+                        tracing::warn!(
+                            domain = %domain.to_sql(),
+                            code = %error.code(),
+                            refusal = error.detail_code().as_deref().unwrap_or("-"),
+                            "enregistrements DNS d'un domaine non déclarés : reprise au passage suivant"
+                        );
+                    }
+                }
+            }
+            params.domains = Some(page.next.is_some());
+            params.after = page.next;
+            params.subjects = Some(page.subjects_next.is_some());
+            params.subjects_after = page.subjects_next;
+            if params.domains == Some(false) && params.subjects == Some(false) {
+                return;
+            }
+        }
+        tracing::warn!(
+            pages = DNS_MAX_PAGES,
+            "publication DNS du courrier : pages au plus atteintes, reprise au passage suivant"
+        );
     }
 
     async fn create(

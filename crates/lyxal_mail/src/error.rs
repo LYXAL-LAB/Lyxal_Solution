@@ -104,6 +104,22 @@ impl MailError {
             Self::Malformed(_) | Self::Crypto(_) => false,
         }
     }
+
+    /// Code d'un autre module porté par le détail d'un refus (`details.code`, par exemple le
+    /// code `INFRA_*` d'un `MAIL_DNS_REFUSED`) ; aucun pour une autre erreur.
+    pub fn detail_code(&self) -> Option<String> {
+        match self {
+            Self::Surreal(error) => match error.as_ref() {
+                LyxalSurrealError::Call(LyxalCallError::Business(business)) => business
+                    .details
+                    .get("code")
+                    .and_then(|code| code.as_str())
+                    .map(str::to_string),
+                _ => None,
+            },
+            _ => None,
+        }
+    }
 }
 
 impl From<SecretsError> for MailError {

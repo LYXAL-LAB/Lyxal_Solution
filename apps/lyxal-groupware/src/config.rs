@@ -341,6 +341,53 @@ pub struct DnsSection {
     pub timeout_seconds: u64,
     pub attempts: usize,
     pub cache_size: u64,
+    /// Publication DNS des domaines de courrier par `lyxal_infra` (`[dns.publish]`).
+    pub publish: DnsPublishSection,
+}
+
+/// Publication DNS des domaines de courrier (plan de `lyxal_infra`, §8 ; décision I14) : valeurs
+/// déclarées pour chaque domaine actif par la tâche `mail.dkim_provision` à `lyxal_infra`, qui
+/// les écrit chez l'hébergeur quand une zone rattachée couvre le domaine (sinon : publication à
+/// la main, enregistrements lus par `fn::mail_dkim_key_list`). Active par défaut ; valeurs
+/// tirées de `smtp.hostname` et de `[outbound]` quand elles ne sont pas données :
+/// * `mx_hosts` : `smtp.hostname`, priorité 10 ;
+/// * `spf` : `v=spf1 a:<smtp.hostname> [ip4:<outbound.source_ipv4>] [ip6:<outbound.source_ipv6>] -all` ;
+///   **obligatoire** avec un relais sortant (`[outbound.relay]`) : jamais déduit de
+///   `outbound.relay.host`, dont le nom n'a souvent aucune politique SPF (`permerror`) ;
+/// * `dmarc` : `v=DMARC1; p=none` (durcissement décidé domaine par domaine plus tard) ;
+/// * `ttl` : 3 600 s.
+///
+/// Les mêmes valeurs sur tous les nœuds de l'hôte (une seule tâche les déclare à la fois, celle du
+/// nœud qui la réserve) : avec plusieurs serveurs MX, les nommer dans `mx_hosts`. Les valeurs
+/// sont contrôlées par `lyxal_core` à chaque déclaration (`fn::mail_dns_declare`).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct DnsPublishSection {
+    pub enabled: bool,
+    pub mx_hosts: Vec<DnsMxEntry>,
+    pub spf: Option<String>,
+    pub dmarc: String,
+    pub ttl: u32,
+}
+
+/// Serveur MX publié.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DnsMxEntry {
+    pub priority: u16,
+    pub host: String,
+}
+
+impl Default for DnsPublishSection {
+    fn default() -> Self {
+        Self {
+            enabled: true,
+            mx_hosts: Vec::new(),
+            spf: None,
+            dmarc: "v=DMARC1; p=none".into(),
+            ttl: 3600,
+        }
+    }
 }
 
 impl Default for DnsSection {
@@ -351,6 +398,7 @@ impl Default for DnsSection {
             timeout_seconds: defaults.timeout.as_secs(),
             attempts: defaults.attempts,
             cache_size: defaults.cache_size,
+            publish: DnsPublishSection::default(),
         }
     }
 }
@@ -755,6 +803,7 @@ impl GroupwareConfig {
         self.validate_services()?;
         self.validate_smtp()?;
         self.validate_outbound()?;
+        self.validate_dns_publish()?;
 
         let mut ids = BTreeSet::new();
         let mut addresses = BTreeSet::from([self.http.bind]);
@@ -887,6 +936,72 @@ impl GroupwareConfig {
                 .outbound_config("localhost", "validation", false)
                 .map(|_| ()),
         }
+    }
+
+    /// `[dns.publish]` avec un relais sortant : `spf` exigé. Le SPF d'un relais ne se déduit pas
+    /// de `outbound.relay.host` : le nom de connexion SMTP d'un relais n'a souvent aucune
+    /// politique SPF, et `include:` d'un nom sans politique donne `permerror` chez chaque
+    /// destinataire (RFC 7208, §5.2) ; le fournisseur du relais publie son propre nom à inclure.
+    fn validate_dns_publish(&self) -> Result<(), GroupwareError> {
+        if self.dns.publish.enabled
+            && self.outbound.relay.is_some()
+            && self.dns.publish.spf.is_none()
+        {
+            return Err(GroupwareError::Configuration {
+                message: "dns.publish.spf est obligatoire avec [outbound.relay] et dns.publish.enabled = true : donner le SPF voulu (par exemple v=spf1 include:<nom SPF publié par le fournisseur du relais> -all), ou couper la publication (dns.publish.enabled = false)".into(),
+            });
+        }
+        Ok(())
+    }
+
+    /// Valeurs publiées pour chaque domaine de courrier (`[dns.publish]`, valeurs tirées de
+    /// `smtp.hostname` et de `[outbound]` quand elles manquent) ; aucune si la publication est
+    /// coupée, si `smtp.hostname` manque pour tirer une valeur absente, ou si `spf` manque avec un
+    /// relais sortant (configuration refusée par `validate`).
+    pub fn dns_publish(&self) -> Option<lyxal_mail::models::DnsPublishConfig> {
+        use lyxal_mail::models::{DnsMxHost, DnsPublishConfig};
+        let publish = &self.dns.publish;
+        if !publish.enabled {
+            return None;
+        }
+        let hostname = self.smtp.hostname.as_deref();
+        let mx_hosts = if publish.mx_hosts.is_empty() {
+            vec![DnsMxHost {
+                priority: 10,
+                host: hostname?.to_string(),
+            }]
+        } else {
+            publish
+                .mx_hosts
+                .iter()
+                .map(|entry| DnsMxHost {
+                    priority: i64::from(entry.priority),
+                    host: entry.host.clone(),
+                })
+                .collect()
+        };
+        let spf = match (&publish.spf, &self.outbound.relay) {
+            (Some(spf), _) => spf.clone(),
+            // Refusé par `validate` : rien à tirer de relay.host (cf. validate_dns_publish)
+            (None, Some(_)) => return None,
+            (None, None) => {
+                let mut spf = format!("v=spf1 a:{}", hostname?);
+                if let Some(ip) = self.outbound.source_ipv4 {
+                    spf.push_str(&format!(" ip4:{ip}"));
+                }
+                if let Some(ip) = self.outbound.source_ipv6 {
+                    spf.push_str(&format!(" ip6:{ip}"));
+                }
+                spf.push_str(" -all");
+                spf
+            }
+        };
+        Some(DnsPublishConfig {
+            mx_hosts,
+            spf,
+            dmarc: publish.dmarc.clone(),
+            ttl: Some(i64::from(publish.ttl)),
+        })
     }
 
     /// Réception SMTP de ce nœud, s'il a une écoute `smtp`.

@@ -53,6 +53,11 @@ zeroize = "1.8"
 time = { version = "0.3", default-features = false, features = ["std"] }
 
 [dev-dependencies]
+# Essai de bout en bout de la publication DNS (plan de lyxal_infra, §8) : passe de
+# réconciliation contre son faux fournisseur. Paquet permissif : un essai AGPL peut l'utiliser,
+# jamais l'inverse (scripts/ci/check_agpl_isolation.py). Le code du courrier n'en dépend pas
+# (contrat public SurrealQL seulement).
+lyxal_infra = { workspace = true, features = ["test-provider"] }
 proptest = "1.5"
 # Dialogues SMTP des essais sur une vraie socket
 tokio = { workspace = true, features = ["net", "io-util"] }

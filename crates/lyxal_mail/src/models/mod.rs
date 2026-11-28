@@ -8,6 +8,7 @@ mod account;
 mod block;
 mod content;
 mod dkim;
+mod dns;
 mod domain;
 mod mailbox;
 mod message;
@@ -34,6 +35,10 @@ pub use dkim::{
     DkimAlgorithm, DkimKey, DkimKeyActivateParams, DkimKeyCreateParams, DkimKeyListParams,
     DkimKeyPage, DkimKeyState, DkimMissing, DkimPending, DkimPendingKey, DkimPendingParams,
     DkimRecord, DkimSignerKey, DkimSigners, DkimSignersParams,
+};
+pub use dns::{
+    DnsDeclareParams, DnsDeclared, DnsMxHost, DnsPublishConfig, DnsRecordState, DnsSyncParams,
+    DnsSynced, DomainDns, DomainDnsState,
 };
 pub use domain::{
     Deleted, Domain, DomainCreateParams, DomainList, DomainListParams, DomainRefParams,

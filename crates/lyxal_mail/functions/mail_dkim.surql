@@ -5,8 +5,10 @@
 -- ============================================================================
 -- Plan du lot 6, §9 (décision E18). La tâche mail.dkim_provision de lyxal-groupware génère les
 -- clés (lyxal_crypto), range la clé privée dans lyxal_secrets (chemin mail/dkim/<domaine>/
--- <sélecteur>), puis inscrit la fiche publique (fn::mail_dkim_key_create) ; elle l'active quand
--- l'enregistrement DNS publié est identique (fn::mail_dkim_key_activate). Le worker d'envoi lit
+-- <sélecteur>), puis inscrit la fiche publique (fn::mail_dkim_key_create) ; elle déclare
+-- l'enregistrement à lyxal_infra (fn::mail_dns_declare, functions/mail_dns.surql) et l'active
+-- quand lyxal_infra le dit publié (dns_state), sinon quand l'enregistrement lu par le résolveur
+-- du nœud est identique (fn::mail_dkim_key_activate). Le worker d'envoi lit
 -- les clés actives des domaines d'un message (fn::mail_dkim_signers) ; l'administrateur de
 -- l'organisation lit les enregistrements à publier (fn::mail_dkim_key_list). Aucune clé privée en
 -- base, au journal ni dans un événement.
@@ -94,13 +96,17 @@ DEFINE FUNCTION OVERWRITE fn::mail_dkim_key_list($params: object) {
     LET $domain = (SELECT id, tenant, name FROM ONLY $p.domain);
     IF $domain == NONE { RETURN fn::error_result("MAIL_DOMAIN_NOT_FOUND", $p.language, { domain: <string> $p.domain }); };
     IF !fn::mail_can({ action: "manage", tenant: $domain.tenant }) AND !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
-    LET $rows = (SELECT id, selector, algorithm, state, public_key, created_at, activated_at FROM mail_dkim_key WHERE domain = $domain.id ORDER BY selector);
-    RETURN fn::result_ok({ items: array::map($rows, |$k| {
-        key: $k.id, selector: $k.selector, algorithm: $k.algorithm, state: $k.state, created_at: $k.created_at, activated_at: $k.activated_at,
-        dns_name: string::concat($k.selector, "._domainkey.", $domain.name),
-        dns_value: string::concat("v=DKIM1; k=", IF $k.algorithm = "rsa-sha256" { "rsa" } ELSE { "ed25519" }, "; p=", $k.public_key)
-    }) });
-} COMMENT "Clés DKIM d'un domaine ({ domain }), triées par sélecteur (unique dans le domaine) : { items : [{ key, selector, algorithm, state, created_at, activated_at, dns_name (<sélecteur>._domainkey.<domaine>), dns_value (enregistrement TXT à publier : v=DKIM1; k=rsa|ed25519; p=…) }] }. Droit : gestion du domaine (mail.domain.manage), compte de service";
+    LET $rows = (SELECT id, selector, algorithm, state, public_key, dns_state, created_at, activated_at FROM mail_dkim_key WHERE domain = $domain.id ORDER BY selector);
+    LET $dns = (SELECT state, code, checked_at, declared_at FROM ONLY type::record("mail_domain_dns", record::id($domain.id)));
+    RETURN fn::result_ok({
+        items: array::map($rows, |$k| {
+            key: $k.id, selector: $k.selector, algorithm: $k.algorithm, state: $k.state, dns_state: $k.dns_state, created_at: $k.created_at, activated_at: $k.activated_at,
+            dns_name: string::concat($k.selector, "._domainkey.", $domain.name),
+            dns_value: fn::mail__dkim_value($k.algorithm, $k.public_key)
+        }),
+        dns: $dns
+    });
+} COMMENT "Clés DKIM d'un domaine ({ domain }), triées par sélecteur (unique dans le domaine) : { items : [{ key, selector, algorithm, state, dns_state (état de l'enregistrement dans lyxal_infra ; NONE : non déclaré), created_at, activated_at, dns_name (<sélecteur>._domainkey.<domaine>), dns_value (enregistrement TXT v=DKIM1; k=rsa|ed25519; p=…, à publier à la main tant que dns_state est NONE ou unmanaged) }], dns : publication du domaine par lyxal_infra ({ state, code, checked_at, declared_at } de mail_domain_dns ; NONE : jamais déclarée) }. Droit : gestion du domaine (mail.domain.manage), compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_dkim_signers
@@ -145,6 +151,6 @@ DEFINE FUNCTION OVERWRITE fn::mail_dkim_pending($params: object) {
         array::filter($algorithms, |$a| !array::any($keys, |$k| $k.domain = $d.id AND $k.algorithm = $a)),
         |$a| { domain: $d.id, name: $d.name, tenant: $d.tenant, algorithm: $a }
     )));
-    LET $pending = (SELECT id AS key, domain, domain.name AS name, selector, algorithm, public_key, created_at FROM mail_dkim_key WHERE state = "pending" ORDER BY created_at, key LIMIT $p.limit);
+    LET $pending = (SELECT id AS key, domain, domain.name AS name, selector, algorithm, public_key, dns_state, created_at FROM mail_dkim_key WHERE state = "pending" ORDER BY created_at, key LIMIT $p.limit);
     RETURN fn::result_ok({ missing: array::slice($missing, 0, $p.limit), pending: $pending });
-} COMMENT "Travail de la tâche mail.dkim_provision ({ limit : 100 }) : { missing : domaines actifs sans clé pending ni active d'un algorithme [{ domain, name, tenant, algorithm }], par nom de domaine puis algorithme ; pending : clés en attente de publication [{ key, domain, name, selector, algorithm, public_key, created_at }], les plus anciennes d'abord } ; limit éléments au plus dans chaque liste. Droit : compte de service, session système";
+} COMMENT "Travail de la tâche mail.dkim_provision ({ limit : 100 }) : { missing : domaines actifs sans clé pending ni active d'un algorithme [{ domain, name, tenant, algorithm }], par nom de domaine puis algorithme ; pending : clés en attente de publication [{ key, domain, name, selector, algorithm, public_key, dns_state (published : servie par les serveurs faisant autorité d'après lyxal_infra, activable sans question DNS), created_at }], les plus anciennes d'abord } ; limit éléments au plus dans chaque liste. Droit : compte de service, session système";

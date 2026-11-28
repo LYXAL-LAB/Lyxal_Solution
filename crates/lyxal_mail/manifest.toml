@@ -3,7 +3,8 @@
 # tombales, réglages, droits, erreurs, événements) ; lot 3 : contrat réseau des sessions en Rust.
 # Porté dans l'hôte par un ManifestModule (lot 4d : MailModule), auquel sont rattachés les
 # workers des écoutes (`lyxal_mail:mail.listener.<id>`). Lot 6c : file d'envoi, dépôt (contrat public
-# des modules), droits d'expéditeur, clés DKIM, adresses de retour, en SurrealQL.
+# des modules), droits d'expéditeur, clés DKIM, adresses de retour, en SurrealQL. Lot 2 de
+# lyxal_infra : publication DNS des domaines (MX, SPF, DMARC, DKIM) par son contrat public.
 manifest_version = 1
 id = "lyxal_mail"
 name = "Lyxal Mail"
@@ -34,6 +35,12 @@ version = ">=0.1.0"
 id = "lyxal_storage"
 version = ">=0.1.0"
 
+# Publication DNS des domaines (plan de lyxal_infra, §8, décision I13) : appel du contrat public
+# SurrealQL fn::infra_records_*, sans dépendance Rust (module permissif sous le courrier)
+[[dependencies]]
+id = "lyxal_infra"
+version = ">=0.1.0"
+
 [resources]
 schemas = [
     "schema/01_mail_settings.surql",
@@ -52,7 +59,8 @@ schemas = [
     "schema/14_mail_queue_due.surql",
     "schema/15_mail_queue_destination.surql",
     "schema/16_mail_dkim_key.surql",
-    "schema/17_mail_send_counter.surql"
+    "schema/17_mail_send_counter.surql",
+    "schema/18_mail_domain_dns.surql"
 ]
 functions = [
     "functions/mail_access.surql",
@@ -67,6 +75,7 @@ functions = [
     "functions/mail_submission.surql",
     "functions/mail_queue.surql",
     "functions/mail_send_guard.surql",
+    "functions/mail_dns.surql",
     "functions/mail_dkim.surql"
 ]
 error_definitions = [
@@ -83,7 +92,8 @@ error_definitions = [
     "error/blocage/error_blocage.surql",
     "error/envoi/error_envoi.surql",
     "error/file/error_file.surql",
-    "error/dkim/error_dkim.surql"
+    "error/dkim/error_dkim.surql",
+    "error/dns/error_dns.surql"
 ]
 events = ["events/mail_guards.surql", "events/mail_events.surql"]
 seeds = ["seeds/mail_auth.surql"]

@@ -180,4 +180,5 @@ RETURN fn::mail_dkim_key_list({ domain: fn::essai_id("domain") }).error.code IN 
 -- en tant que: autre
 RETURN fn::mail_dkim_key_list({ domain: fn::essai_id("domain") }).error.code IN ["MAIL_PERMISSION_DENIED", "MAIL_DOMAIN_NOT_FOUND"]
     AND array::len(SELECT * FROM mail_dkim_key) == 0
-    AND fn::mail_dkim_key_list({ domain: fn::essai_id("domain_beta") }).data == { items: [] };
+    AND fn::mail_dkim_key_list({ domain: fn::essai_id("domain_beta") }).data.items == []
+    AND fn::mail_dkim_key_list({ domain: fn::essai_id("domain_beta") }).data.dns IS NONE;

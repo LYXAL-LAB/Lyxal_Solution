@@ -5,6 +5,7 @@
 
 use lyxal_surreal::SurrealValue;
 
+use super::dns::{DnsRecordState, DomainDns};
 use super::types::{MailDatetime, MailRecordId};
 
 /// Algorithme de signature DKIM.
@@ -67,6 +68,8 @@ pub struct DkimKey {
     pub public_key: String,
     /// État.
     pub state: DkimKeyState,
+    /// État de son enregistrement dans `lyxal_infra` (aucun : non déclaré).
+    pub dns_state: Option<DnsRecordState>,
     /// Dernier contrôle de l'enregistrement DNS.
     pub dns_checked_at: Option<MailDatetime>,
     /// Activation.
@@ -102,6 +105,9 @@ pub struct DkimRecord {
     pub algorithm: DkimAlgorithm,
     /// État.
     pub state: DkimKeyState,
+    /// État de son enregistrement dans `lyxal_infra` (aucun : non déclaré ; à publier à la main
+    /// tant qu'il est absent ou `unmanaged`).
+    pub dns_state: Option<DnsRecordState>,
     /// Création.
     pub created_at: MailDatetime,
     /// Activation.
@@ -117,6 +123,8 @@ pub struct DkimRecord {
 pub struct DkimKeyPage {
     /// Clés du domaine, triées par sélecteur.
     pub items: Vec<DkimRecord>,
+    /// Publication du domaine par `lyxal_infra` (aucune : jamais déclarée).
+    pub dns: Option<DomainDns>,
 }
 
 /// Paramètres de `fn::mail_dkim_signers`.
@@ -181,6 +189,9 @@ pub struct DkimPendingKey {
     pub algorithm: DkimAlgorithm,
     /// Clé publique attendue dans le DNS.
     pub public_key: String,
+    /// État de son enregistrement dans `lyxal_infra` (`published` : activable sans question
+    /// DNS).
+    pub dns_state: Option<DnsRecordState>,
     /// Création de la clé (sonde : domaine sans clé active depuis plus de 24 h).
     pub created_at: MailDatetime,
 }

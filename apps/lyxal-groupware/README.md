@@ -65,12 +65,16 @@ fermée) ; modules arrêtés, nœud retiré de `runtime_node` ; enfin le port HT
 ## 2. Modules hébergés
 
 `build.rs` embarque (`lyxal_host::build::embed_modules`) : `lyxal_core`, `lyxal_error`,
-`lyxal_event`, `lyxal_auth`, `lyxal_secrets`, `lyxal_storage`, `lyxal_scheduler` et `lyxal_mail`
-(chaque module ajouté aux dépendances de `lyxal_mail` ou dont il a besoin est hébergé dans le
+`lyxal_event`, `lyxal_auth`, `lyxal_secrets`, `lyxal_storage`, `lyxal_scheduler`, `lyxal_infra` et
+`lyxal_mail` (chaque module ajouté aux dépendances de `lyxal_mail` ou dont il a besoin est hébergé dans le
 même lot, décision M13 ; les autres modules arrivent avec le premier lot qui s'en sert).
 `lyxal_secrets`, `lyxal_storage`, `lyxal_scheduler` et `lyxal_mail` sont portés par leur
 `LyxalModule` (`SecretsModule`, `StorageModule`, `SchedulerModule`, `MailModule`), les autres par
-un `ManifestModule` ; aucun hook `install` n'écrit. Un module installé par `lyxal-server` est
+un `ManifestModule` ; aucun hook `install` n'écrit. `lyxal_infra` (licence permissive, dépendance
+de manifeste de `lyxal_mail`, décision I13) n'apporte que ses fichiers SurrealQL : le contrat
+public de la publication DNS appelé par le courrier ; aucun code Rust de `lyxal_infra` n'est lié,
+aucun de ses handlers n'est inscrit (ses tâches ne sont réservées que par `lyxal-server`, qui en
+crée les planifications à chaque démarrage, même si cet hôte a installé la release le premier). Un module installé par `lyxal-server` est
 trouvé installé (aucun hook `install` rejoué) ; `lyxal_mail` n'est installé que par cet hôte et
 apparaît dans `ReconciliationPlan::foreign_modules` de `lyxal-server`.
 
@@ -81,6 +85,7 @@ Services (`src/services.rs`, rendus par `runtime::start` dans `Started::services
 | `lyxal_secrets` | Trousseau maître (clé active et, pendant une rotation, l'ancienne), clés « fichiers » des organisations (`FileKeys`, sans cache), sonde `SecretsHealthCheck` ; la maintenance du coffre-fort (rotation, rescellement) reste exécutée par `lyxal-server` |
 | `lyxal_storage` | Supports (disque `default`, S3 nommés) et antivirus, service de stockage sur la session système avec les clés de fichiers, sonde `StorageHealthCheck` (fichier témoin sur chaque support) ; le nettoyage (octets des fichiers supprimés, rescellement) reste exécuté par `lyxal-server` |
 | `lyxal_scheduler` | Planificateur élu pour toute la base (bail `leader` du runtime, partagé avec `lyxal-server`), un exécuteur par file, sonde ; registre des handlers avec celui de `mail.maintenance` : seul un nœud de cet hôte réserve cette tâche ; les tâches `handler` de `lyxal-server` ne sont jamais réservées ici |
+| `lyxal_infra` | Fichiers SurrealQL seulement (`ManifestModule`) : `fn::infra_records_*` appelées par `fn::mail_dns_declare` et `fn::mail_dns_sync` |
 | `lyxal_mail` | `MailIngest` (dépôt, bucket chiffré `lyxal-mail` de chaque organisation créé sur le support `mail.storage_backend`, sans événements `storage.object.*` : `emit_events` faux, décision S14), `MailContent` (lecture), `MailMaintenance` (tâche `mail.maintenance`, toutes les 10 minutes, chevauchement `skip`), `MailHealthCheck` avec l'hôte requis `lyxal_server` (`RequiredHost`, §9), composée avec la sonde des écoutes |
 
 **Chiffrement obligatoire (décision M1).** Sans clé maîtresse du coffre-fort ou sans support de
@@ -129,7 +134,7 @@ déclaré dès qu'une écoute est chiffrée ; noms de certificat uniques et non 
 lisibles ; bornes ci-dessous ; `drain_seconds` inférieur à `runtime.module_stop_timeout_seconds` ;
 noms de supports S3 (`snake_case`), antivirus (`address` ou `socket`, délai de 1 à 300 s),
 `scheduler.workers` (1 à 64), `mail.storage_backend` déclaré, `smtp.hostname` présent avec une
-écoute `smtp` ou `submission`, `crypto.application_key_id` présent avec la clé applicative, bornes de `[smtp]` et de `[dns]`, serveurs DNS lisibles ; une clé maîtresse sans
+écoute `smtp` ou `submission`, `crypto.application_key_id` présent avec la clé applicative, bornes de `[smtp]` et de `[dns]`, serveurs DNS lisibles, `dns.publish.spf` donné avec `[outbound.relay]` quand `dns.publish.enabled` est vrai (les valeurs de `[dns.publish]` sont contrôlées par `lyxal_core` à chaque déclaration : une valeur refusée est rendue par la tâche `mail.dkim_provision`, `MAIL_INVALID_PARAMETERS`) ; une clé maîtresse sans
 identifiant, ou une ancienne clé sans clé active, arrête le démarrage. Avec une écoute `smtp`, un
 résolveur impossible à construire (configuration DNS du système illisible, aucun serveur)
 arrête le démarrage (`GROUPWARE_DNS_UNAVAILABLE`).
@@ -243,8 +248,25 @@ absent sans clé maîtresse) et le **TLS côté client de l'hôte** (`HostTlsCon
 les MX, `WebPki` vers le relais ; règle 10 du §11.3 : seul l'hôte tient `tokio-rustls`).
 
 La tâche `mail.dkim_provision` (`seeds/groupware_tasks.surql`, toutes les 10 minutes, handler de
-l'hôte) crée les clés DKIM des domaines actifs et les active quand le DNS les montre ; sans clé
-maîtresse, elle ne fait rien (`skipped`). La maintenance `mail.maintenance` purge aussi la file
+l'hôte) crée les clés DKIM des domaines actifs ; avec `[dns.publish]` (actif par défaut), elle
+déclare à `lyxal_infra` le MX, le SPF, le DMARC et les clés DKIM de chaque domaine actif, relit
+leur état et retire ceux des domaines désactivés ou supprimés (README de `lyxal_mail`, « État
+actuel : publication DNS ») ; elle active une clé quand `lyxal_infra` la dit publiée, sinon quand
+le résolveur du nœud la montre ; sans clé maîtresse, elle ne fait rien (`skipped`). Résultat :
+`created`, `activated`, `activated_by_infra`, `pending`, `declared`, `released`, `failed`.
+
+`[dns.publish]` (plan de `lyxal_infra`, §8.2, décision I14) : `enabled` (vrai), `mx_hosts`
+(défaut : `smtp.hostname`, priorité 10 ; 5 au plus), `spf` (défaut :
+`v=spf1 a:<smtp.hostname> [ip4:<outbound.source_ipv4>] [ip6:<outbound.source_ipv6>] -all` ;
+**obligatoire** avec `[outbound.relay]` : jamais déduit de `outbound.relay.host`, dont le nom de
+connexion n'a souvent aucune politique SPF, `include:` d'un tel nom donnant `permerror` chez
+chaque destinataire ; y mettre le nom SPF publié par le fournisseur du relais),
+`dmarc` (`v=DMARC1; p=none`),
+`ttl` (3 600 s). Sans `smtp.hostname` et sans les valeurs qu'il remplace, rien n'est déclaré. Les
+mêmes valeurs sur tous les nœuds (celui qui réserve la tâche déclare les siennes) ; réglages
+par domaine au lot 13 du courrier. Les enregistrements ne sont écrits chez l'hébergeur que si
+`lyxal-server` pilote une zone rattachée qui couvre le domaine et nomme son organisation dans
+`tenants` ; sinon le domaine reste `unmanaged` et ses enregistrements se publient à la main. La maintenance `mail.maintenance` purge aussi la file
 d'envoi (`fn::mail_queue_purge`). `/metrics` ajoute `mail.outbound` (destinataires remis,
 relayés, retentés et en échec par étape, connexions ouvertes et réutilisées, TLS utilisé, non
 offert, en repli, durée des transactions, destinations injoignables, envois signés et non signés,
@@ -254,8 +276,8 @@ avis produits et supprimés), sans adresse ni domaine ; la sonde de `lyxal_mail`
 empreinte courte, sauf `observability.log_recipient_domain = "full"` (niveau `debug`).
 
 Exigences d'exploitation : port 25 sortant ouvert (sinon `[outbound.relay]`), DNS inverse de
-l'adresse sortante égal à `smtp.hostname`, SPF, enregistrements DKIM publiés
-(`fn::mail_dkim_key_list`), DMARC. Limites par nœud : sur plusieurs nœuds, elles s'additionnent.
+l'adresse sortante égal à `smtp.hostname`, SPF, enregistrements DKIM, DMARC et MX publiés (par
+`lyxal_infra` dans une zone rattachée, sinon à la main : `fn::mail_dkim_key_list`). Limites par nœud : sur plusieurs nœuds, elles s'additionnent.
 
 ## 5. TLS et PROXY
 

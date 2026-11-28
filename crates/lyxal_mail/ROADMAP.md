@@ -21,6 +21,30 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
 
+## Publication DNS par `lyxal_infra` (après son lot 2)
+
+Le courrier déclare MX, SPF, DMARC et ses clés DKIM à `lyxal_infra` (README, « État actuel :
+publication DNS »). Restent :
+
+* **Activation plus rapide.** Une clé est activée au passage suivant de `mail.dkim_provision`
+  (10 minutes au plus) après sa publication ; l'événement `infra.record.published` de
+  `lyxal_infra` pourra être consommé pour l'activer aussitôt (plan de `lyxal_infra`, §8.1 : non
+  nécessaire au lot 2).
+* **Réglages par domaine (lot 13).** Les valeurs publiées (MX, SPF, DMARC, durée de vie) sont
+  celles de l'hôte (`[dns.publish]`), les mêmes pour tous les domaines ; politique DMARC par
+  domaine (passage à `quarantine` après quelques semaines de rapports, lot 7), SPF propre à un
+  domaine qui envoie aussi par un autre service, et écran d'administration de l'état
+  (`mail_domain_dns`, `dns_state` des clés) : lot 13.
+* **Enregistrements du lot 7.** MTA-STS (`_mta-sts` TXT et hôte `mta-sts`), TLS-RPT
+  (`_smtp._tls`) et TLSA de DANE à ajouter à la même déclaration (`fn::mail__dns_records`) ;
+  TLSA attend l'ajout de ce type à `lyxal_infra`.
+* **Plusieurs nœuds de `lyxal-groupware`.** Les valeurs déclarées sont celles du nœud qui
+  réserve la tâche : `[dns.publish]` (et `smtp.hostname` quand `mx_hosts` est absent) doit être
+  le même sur tous les nœuds, sinon les déclarations alternent d'un passage à l'autre.
+* **Essai réel** (plan de `lyxal_infra`, §10.1, lot 2) : domaine de la sous-zone d'essai chez
+  Scaleway, MX, SPF, DMARC et deux DKIM publiés, clés activées, message vers Gmail avec DKIM
+  `pass`.
+
 ## Points relevés au lot 0, à traiter dans les plans des lots
 
 Mesures et essais détaillés dans [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md) (section

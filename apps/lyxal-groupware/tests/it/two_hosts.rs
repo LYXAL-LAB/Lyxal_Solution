@@ -31,11 +31,12 @@ use surrealdb::engine::any::Any;
 use surrealdb::Surreal;
 
 /// Modules déclarés par le nœud de `lyxal-groupware` (ordre alphabétique de `runtime_node`).
-const GROUPWARE_MODULES: [&str; 8] = [
+const GROUPWARE_MODULES: [&str; 9] = [
     "lyxal_auth",
     "lyxal_core",
     "lyxal_error",
     "lyxal_event",
+    "lyxal_infra",
     "lyxal_mail",
     "lyxal_scheduler",
     "lyxal_secrets",
@@ -359,6 +360,54 @@ async fn groupware_beside_lyxal_server_on_an_embedded_database() {
         ("lyxal_test", "two_hosts"),
     )
     .await;
+}
+
+/// `lyxal_infra` installé d'abord par `lyxal-groupware` (fichiers SurrealQL seulement, porté
+/// par un `ManifestModule` sans planification) : `lyxal-server`, qui trouve la release installée
+/// et ne rejoue pas le hook d'installation, crée les planifications de `infra.tick` et
+/// `infra.purge` à son démarrage.
+#[tokio::test]
+async fn lyxal_server_creates_the_infra_schedules_after_groupware_installed_lyxal_infra() {
+    let client = crate::support::database("infra_first").await;
+    let config = groupware_config();
+    let groupware = lyxal_groupware::runtime::start(
+        &config,
+        &client.clone().into(),
+        bind_listeners(&config).expect("liaison"),
+        None,
+    )
+    .await
+    .expect("démarrage de lyxal-groupware");
+    let schedules = "RETURN array::sort(SELECT VALUE name FROM scheduler_schedule WHERE name IN ['infra-tick', 'infra-purge']);";
+    assert_eq!(
+        value(
+            &client,
+            "RETURN (SELECT VALUE status FROM runtime_release WHERE module_id = 'lyxal_infra');"
+        )
+        .await,
+        serde_json::json!(["Installed"])
+    );
+    assert_eq!(value(&client, schedules).await, serde_json::json!([]));
+    let server = lyxal_server::runtime::start(
+        &server_config("lyxal_test", "infra_first", ""),
+        &client.clone().into(),
+    )
+    .await
+    .expect("démarrage de lyxal-server");
+    assert_eq!(
+        value(&client, schedules).await,
+        serde_json::json!(["infra-purge", "infra-tick"])
+    );
+    groupware
+        .runtime
+        .stop_all()
+        .await
+        .expect("arrêt de lyxal-groupware");
+    server
+        .runtime
+        .stop_all()
+        .await
+        .expect("arrêt de lyxal-server");
 }
 
 /// Serveur SurrealDB 3.3.4 réel (`ws://`) : chaque hôte ouvre sur la même base sa session système,

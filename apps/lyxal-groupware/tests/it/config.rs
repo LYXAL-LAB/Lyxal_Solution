@@ -327,3 +327,61 @@ fn vault_and_storage_settings_are_checked() {
     assert_eq!(config.mail.storage_backend, "default");
     assert!(config.secrets.master_key.is_none());
 }
+
+#[test]
+fn dns_publication_values_derive_from_the_smtp_hostname_and_outbound() {
+    let values = |extra: &str| {
+        try_config(&toml("config", extra))
+            .expect("configuration")
+            .dns_publish()
+    };
+    // MX et SPF tirés de smtp.hostname et des adresses sortantes ; DMARC p=none ; ttl 3 600
+    let derived =
+        values("[outbound]\nsource_ipv4 = \"192.0.2.10\"\nsource_ipv6 = \"2001:db8::10\"\n")
+            .expect("valeurs");
+    assert_eq!(derived.mx_hosts.len(), 1);
+    assert_eq!(
+        (
+            derived.mx_hosts[0].priority,
+            derived.mx_hosts[0].host.as_str()
+        ),
+        (10, "mx.lyxal.test")
+    );
+    assert_eq!(
+        derived.spf,
+        "v=spf1 a:mx.lyxal.test ip4:192.0.2.10 ip6:2001:db8::10 -all"
+    );
+    assert_eq!(derived.dmarc, "v=DMARC1; p=none");
+    assert_eq!(derived.ttl, Some(3600));
+    // Relais sortant : jamais d'include: tiré de relay.host (son nom de connexion n'a souvent
+    // aucune politique SPF : permerror) ; spf donné explicitement exigé au démarrage
+    let relay =
+        "[outbound.relay]\nhost = \"relais.exemple.test\"\nport = 587\ntls = \"starttls\"\ncredentials_path = \"mail/relay\"\n";
+    let message = refused(relay);
+    assert!(message.contains("dns.publish.spf"), "{message}");
+    assert!(message.contains("outbound.relay"), "{message}");
+    assert!(!message.contains("mail/relay"), "{message}");
+    assert!(!message.contains("relais.exemple.test"), "{message}");
+    let relayed = values(&format!(
+        "{relay}[dns.publish]\nspf = \"v=spf1 include:spf.relais.exemple.test -all\"\n"
+    ))
+    .expect("valeurs");
+    assert_eq!(relayed.spf, "v=spf1 include:spf.relais.exemple.test -all");
+    // Relais sans publication DNS : rien à exiger
+    assert_eq!(
+        values(&format!("{relay}[dns.publish]\nenabled = false\n")),
+        None
+    );
+    // Valeurs données : gardées telles quelles, à la place de celles de smtp.hostname
+    let given = values(
+        "[dns.publish]\nmx_hosts = [{ priority = 10, host = \"mx1.exemple.test\" }, { priority = 20, host = \"mx2.exemple.test\" }]\nspf = \"v=spf1 a:mx1.exemple.test -all\"\ndmarc = \"v=DMARC1; p=quarantine\"\nttl = 600\n",
+    )
+    .expect("valeurs");
+    assert_eq!(given.mx_hosts.len(), 2);
+    assert_eq!(given.spf, "v=spf1 a:mx1.exemple.test -all");
+    assert_eq!(given.dmarc, "v=DMARC1; p=quarantine");
+    assert_eq!(given.ttl, Some(600));
+    // Publication coupée ; clé inconnue refusée
+    assert_eq!(values("[dns.publish]\nenabled = false\n"), None);
+    assert!(refused("[dns.publish]\ninconnu = 1\n").contains("inconnu"));
+}

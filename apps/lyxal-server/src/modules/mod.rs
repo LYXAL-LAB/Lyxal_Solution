@@ -216,6 +216,7 @@ pub async fn complete_services(
 ) -> Result<(), ServerError> {
     auth::complete_services(services.auth.as_ref()).await?;
     tasks::install(database, &services.scheduler).await?;
+    infra::ensure_schedules(database, &services.scheduler).await?;
     scheduler::register_executors(runtime, &services.scheduler).await?;
     #[cfg(feature = "module-ingestion")]
     {
