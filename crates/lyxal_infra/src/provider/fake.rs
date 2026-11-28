@@ -10,7 +10,8 @@
 //! Il vérifie l'en-tête `X-Auth-Token`, note chaque requête reçue (méthode et chemin, pour
 //! vérifier qu'aucun autre chemin n'est appelé), et joue des pannes à la demande : statut et type
 //! d'erreur (`429` avec `Retry-After`, `500`, `401`…), refus en bloc d'une modification qui
-//! contient une valeur donnée, latence, réponse sans les lignes ajoutées.
+//! contient une valeur donnée, latence, réponse sans les lignes ajoutées, coupure de la connexion
+//! après une modification appliquée (issue inconnue du client).
 //!
 //! Le serveur tourne sur une tâche `tokio` des essais, arrêtée quand le faux est libéré.
 
@@ -130,6 +131,7 @@ struct FakeState {
     latency: Duration,
     hide_added: bool,
     patches: u64,
+    cut_patches: u32,
 }
 
 type Shared = Arc<Mutex<FakeState>>;
@@ -422,6 +424,13 @@ async fn patch_records(
     if let Some(zone) = st.zones.get_mut(&zone) {
         zone.records = records;
     }
+    if st.cut_patches > 0 {
+        st.cut_patches -= 1;
+        drop(st);
+        // Modification appliquée, connexion coupée avant la réponse : la tâche de la connexion
+        // s'arrête (sans message du crochet de panique), le client ne reçoit rien
+        std::panic::resume_unwind(Box::new("coupure simulée"));
+    }
     let returned: Vec<Value> = if hide_added {
         Vec::new()
     } else {
@@ -564,6 +573,12 @@ impl FakeScaleway {
     /// Réponse de la modification groupée sans les lignes ajoutées (relecture nécessaire).
     pub fn hide_added(&self, hide: bool) {
         lock(&self.state).hide_added = hide;
+    }
+
+    /// Les `count` prochaines modifications groupées sont appliquées, puis la connexion est
+    /// coupée avant la réponse (le client ne sait pas si elles ont été faites).
+    pub fn cut_after_patch(&self, count: u32) {
+        lock(&self.state).cut_patches = count;
     }
 
     /// Clé secrète attendue changée (clé révoquée).

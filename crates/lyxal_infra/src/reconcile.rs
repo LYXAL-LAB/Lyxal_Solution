@@ -13,6 +13,18 @@
 //! écritures par leur marque `lyxal:` (aucun doublon). La vérification de la publication est faite
 //! par la tâche `infra.tick`, à l'échéance que fixe le SurrealQL (30 s après l'écriture, puis
 //! espacée).
+//!
+//! **Écriture d'issue inconnue** (coupure, délai dépassé, réponse interrompue ou `5xx` après
+//! l'envoi) : jamais rejouée. Les changements concernés, et ceux qui n'ont pas encore été
+//! envoyés, restent `sent` (issue inconnue) ; seules les issues connues sont notées ; la passe
+//! échoue (`INFRA_PROVIDER_UNAVAILABLE`, reprise) et la suivante part d'une nouvelle photo et d'un
+//! nouveau plan : ajout retrouvé par sa marque, suppression déjà faite constatée.
+//!
+//! **Annulation** (jeton de la tâche) : vérifiée avant la réservation, entre les étapes, avant
+//! chaque écriture chez l'hébergeur (lot, puis chaque changement isolé) et pendant les attentes
+//! du client HTTP ; une lecture ou une question DNS en cours est abandonnée, une écriture partie
+//! est menée à son terme. Les issues des écritures faites sont notées, puis la zone est libérée
+//! (`INFRA_PASS_CANCELLED` : demande gardée, zone toujours échue, aucune erreur notée).
 
 use lyxal_runtime::worker::CancellationToken;
 use lyxal_secrets::{ClientRead, SecretsClient};
@@ -29,7 +41,7 @@ use crate::models::{
 };
 use crate::provider::{
     DnsProvider, ProviderAccount, ProviderError, ProviderErrorClass, ProviderRegistry, ZoneRef,
-    CODE_AUTH, CODE_RESPONSE_INVALID,
+    CODE_AUTH, CODE_CANCELLED, CODE_RESPONSE_INVALID,
 };
 use crate::store::InfraStore;
 use crate::verify::Verifier;
@@ -50,6 +62,7 @@ const RELEASE_CODES: &[&str] = &[
     "INFRA_DNS_UNAVAILABLE",
     "INFRA_ZONE_PLAN_STALE",
     "INFRA_WRITE_FORBIDDEN",
+    "INFRA_PASS_CANCELLED",
 ];
 /// Codes d'une passe en échec qu'une nouvelle tentative peut lever sans intervention humaine.
 const RETRYABLE_CODES: &[&str] = &[
@@ -59,6 +72,7 @@ const RETRYABLE_CODES: &[&str] = &[
     "INFRA_CREDENTIALS_UNAVAILABLE",
     "INFRA_DNS_UNAVAILABLE",
     "INFRA_ZONE_PLAN_STALE",
+    "INFRA_PASS_CANCELLED",
 ];
 
 /// Vrai si une passe en échec avec ce code peut réussir à la tentative suivante.
@@ -110,6 +124,9 @@ pub struct PassReport {
     pub done: i64,
     /// Écritures refusées.
     pub failed: i64,
+    /// Changements restés `sent` : issue inconnue (jamais rejoués), ou non envoyés après une
+    /// annulation ou une écriture d'issue inconnue ; la passe suivante relit la zone.
+    pub unresolved: usize,
     /// Modifications groupées envoyées (reprises changement par changement comprises).
     pub requests: usize,
 }
@@ -159,6 +176,110 @@ pub struct VerifyReport {
 enum PassStop {
     Failed(String),
     Error(InfraError),
+}
+
+/// Arrêt demandé : la passe s'arrête avant l'étape suivante.
+fn stop_if_cancelled(cancellation: &CancellationToken) -> Result<(), PassStop> {
+    if cancellation.is_cancelled() {
+        Err(PassStop::Failed(CODE_CANCELLED.to_string()))
+    } else {
+        Ok(())
+    }
+}
+
+/// Issue de l'écriture d'un plan chez l'hébergeur.
+#[derive(Default)]
+struct Written {
+    /// Issues connues (notées par `fn::infra_zone_apply_result`).
+    outcomes: Vec<ApplyOutcome>,
+    /// Action de chaque issue connue, rang pour rang (mesures).
+    actions: Vec<ChangeAction>,
+    /// Requêtes de modification envoyées.
+    requests: usize,
+    /// Code qui arrête la passe : clé refusée, écriture d'issue inconnue, arrêt demandé.
+    stop: Option<String>,
+    /// Changements laissés `sent` (issue inconnue, ou non envoyés).
+    unresolved: usize,
+    /// Ajouts acceptés dont l'identifiant n'a pas été retrouvé (laissés `sent`).
+    missing_ids: usize,
+}
+
+impl Written {
+    /// Modification acceptée : un ajout dont l'identifiant n'a pas été retrouvé reste `sent`
+    /// (issue incertaine pour Lyxal, rattaché par sa marque `lyxal:` à la passe suivante).
+    fn accept(&mut self, changes: &[SentChange], ids: Vec<Option<String>>) {
+        for (change, id) in changes
+            .iter()
+            .zip(ids.into_iter().chain(std::iter::repeat(None)))
+        {
+            if change.action == ChangeAction::Add && id.is_none() {
+                self.unresolved += 1;
+                self.missing_ids += 1;
+                continue;
+            }
+            self.actions.push(change.action);
+            self.outcomes.push(ApplyOutcome {
+                change: change.change.to_sql(),
+                ok: true,
+                provider_id: if change.action == ChangeAction::Add {
+                    id
+                } else {
+                    None
+                },
+                provider_status: Some(200),
+                code: None,
+                retryable: false,
+            });
+        }
+    }
+
+    /// Modification refusée (issue certaine : rien n'a été écrit).
+    fn refuse(&mut self, changes: &[SentChange], error: &ProviderError, retryable: bool) {
+        for change in changes {
+            self.actions.push(change.action);
+            self.outcomes.push(ApplyOutcome {
+                change: change.change.to_sql(),
+                ok: false,
+                provider_id: None,
+                provider_status: error.status.map(i64::from),
+                code: Some(error.code.to_string()),
+                retryable,
+            });
+        }
+    }
+
+    /// Changements laissés `sent` et passe arrêtée avec `code` : écriture d'issue inconnue
+    /// (`remaining` comprend les changements non envoyés après elle) ou arrêt demandé.
+    fn leave(&mut self, remaining: usize, code: &str) {
+        self.unresolved += remaining;
+        self.stop = Some(code.to_string());
+    }
+
+    /// Erreur de l'envoi de `sent`, premiers changements de `rest` (les suivants n'ont pas été
+    /// envoyés) : rend vrai si la passe doit s'arrêter.
+    fn failed(&mut self, sent: &[SentChange], rest: &[SentChange], error: &ProviderError) -> bool {
+        if error.outcome_unknown || error.is_cancelled() {
+            // Issue inconnue, ou arrêt avant l'envoi : rien n'est noté, rien n'est rejoué
+            self.leave(rest.len(), error.code);
+            return true;
+        }
+        if error.class == ProviderErrorClass::Auth {
+            // Clé refusée (avant exécution) : aucun autre changement n'est tenté
+            self.refuse(rest, error, true);
+            self.stop = Some(error.code.to_string());
+            return true;
+        }
+        self.refuse(sent, error, error.is_retryable());
+        false
+    }
+
+    fn count(&self, action: ChangeAction) -> u64 {
+        self.actions
+            .iter()
+            .zip(&self.outcomes)
+            .filter(|(a, o)| **a == action && o.ok)
+            .count() as u64
+    }
 }
 
 impl From<ProviderError> for PassStop {
@@ -240,15 +361,13 @@ impl Reconciler {
         Ok(u32::try_from(settings.requests_per_second.clamp(1, 1000)).unwrap_or(5))
     }
 
-    /// Fournisseur d'un compte, clé lue dans le coffre-fort (lecture tracée).
+    /// Fournisseur du compte `account`, clé lue dans le coffre-fort sous `credentials_path`
+    /// (lecture tracée).
     async fn provider(
         &self,
         secrets: &SecretsClient,
-        account: &str,
-        provider: &str,
         credentials_path: &str,
-        settings: &crate::models::ScalewaySettings,
-        requests_per_second: u32,
+        account: ProviderAccount<'_>,
     ) -> Result<Arc<dyn DnsProvider>, ProviderError> {
         let revealed = secrets
             .read(ClientRead {
@@ -260,15 +379,7 @@ impl Reconciler {
             .map_err(|error| {
                 ProviderError::credentials(format!("lecture refusée ({})", error.code()))
             })?;
-        self.providers.build(
-            ProviderAccount {
-                account,
-                provider,
-                settings,
-                requests_per_second,
-            },
-            revealed.value,
-        )
+        self.providers.build(account, revealed.value)
     }
 
     /// Une passe de la zone `zone` (`infra_zone:<clé>`). Une passe en échec est notée sur la
@@ -312,7 +423,8 @@ impl Reconciler {
             Err(error) => return Err(error.into()),
         };
         let mut report = PassReport::default();
-        let (outcome, code) = match self.pass(secrets, &claim, &mut report).await {
+        // Arrêt demandé pendant la passe : issues notées, puis zone libérée ci-dessous
+        let (outcome, code) = match self.pass(secrets, &claim, &mut report, cancellation).await {
             Ok(outcome) => (outcome, None),
             Err(PassStop::Failed(code)) => (PassOutcome::Failed, Some(code)),
             Err(PassStop::Error(error)) => {
@@ -339,6 +451,7 @@ impl Reconciler {
             conflicts = report.conflicts,
             done = report.done,
             failed = report.failed,
+            unresolved = report.unresolved,
             "passe de réconciliation terminée"
         );
         report.outcome = Some(outcome);
@@ -351,6 +464,7 @@ impl Reconciler {
         secrets: &SecretsClient,
         claim: &ZoneClaim,
         report: &mut PassReport,
+        cancellation: &CancellationToken,
     ) -> Result<PassOutcome, PassStop> {
         let zone = claim.zone.to_sql();
         let account = &claim.account;
@@ -358,25 +472,32 @@ impl Reconciler {
         if account.state != AccountState::Active {
             return Err(PassStop::Failed(CODE_AUTH.to_string()));
         }
+        stop_if_cancelled(cancellation)?;
         let rate = self.requests_per_second().await.map_err(PassStop::Error)?;
+        let account_key = account.account.to_sql();
         let provider = self
             .provider(
                 secrets,
-                &account.account.to_sql(),
-                &account.provider,
                 &account.credentials_path,
-                &account.settings,
-                rate,
+                ProviderAccount {
+                    account: &account_key,
+                    provider: &account.provider,
+                    settings: &account.settings,
+                    requests_per_second: rate,
+                    cancellation,
+                },
             )
             .await?;
         let zone_ref = ZoneRef {
             name: claim.provider_ref.clone(),
         };
+        // Lectures : abandonnées dès l'arrêt demandé (le client HTTP suit le jeton)
         let remote = provider.zone(&zone_ref).await?;
-        let delegated = self
-            .verifier
-            .delegated(&claim.name, &remote.nameservers)
-            .await;
+        let delegated = tokio::select! {
+            biased;
+            _ = cancellation.cancelled() => return Err(PassStop::Failed(CODE_CANCELLED.to_string())),
+            delegated = self.verifier.delegated(&claim.name, &remote.nameservers) => delegated,
+        };
         let records = provider.records(&zone_ref).await?;
         report.observed = i64::try_from(records.len()).unwrap_or(i64::MAX);
         let observed = self
@@ -418,6 +539,8 @@ impl Reconciler {
             PlanReason::Noop => return Ok(PassOutcome::Noop),
             PlanReason::Apply => {}
         }
+        // Dernier point avant les intentions et la première écriture
+        stop_if_cancelled(cancellation)?;
         self.store
             .zone_renew(ZoneRenewParams {
                 zone: zone.clone(),
@@ -435,40 +558,47 @@ impl Reconciler {
                 language: None,
             })
             .await?;
-        let (results, requests, stop) = self
-            .write(provider.as_ref(), &zone_ref, &begun.changes)
+        let written = self
+            .write(provider.as_ref(), &zone_ref, &begun.changes, cancellation)
             .await;
-        report.requests = requests;
-        let applied = self
-            .store
-            .zone_apply_result(ApplyResultParams {
-                zone: zone.clone(),
-                claim: claim.claim.clone(),
-                results: results.clone(),
-                language: None,
-            })
-            .await?;
-        report.done = applied.done;
-        report.failed = applied.failed;
-        let count = |action: ChangeAction| {
-            begun
-                .changes
-                .iter()
-                .zip(&results)
-                .filter(|(change, outcome)| change.action == action && outcome.ok)
-                .count() as u64
-        };
+        report.requests = written.requests;
+        report.unresolved = written.unresolved;
+        // Issues connues seulement ; les autres restent `sent` (issue inconnue ou non envoyés)
+        if !written.outcomes.is_empty() {
+            let applied = self
+                .store
+                .zone_apply_result(ApplyResultParams {
+                    zone: zone.clone(),
+                    claim: claim.claim.clone(),
+                    results: written.outcomes.clone(),
+                    language: None,
+                })
+                .await?;
+            report.done = applied.done;
+            report.failed = applied.failed;
+        }
         self.metrics.changes(
-            count(ChangeAction::Add),
-            count(ChangeAction::Set),
-            count(ChangeAction::Delete),
-            results.iter().filter(|r| !r.ok).count() as u64,
+            written.count(ChangeAction::Add),
+            written.count(ChangeAction::Set),
+            written.count(ChangeAction::Delete),
+            written.outcomes.iter().filter(|r| !r.ok).count() as u64,
         );
-        if let Some(code) = stop {
+        if written.unresolved > 0 {
+            tracing::warn!(
+                zone = %claim.zone.to_sql(),
+                unresolved = written.unresolved,
+                "changements d'issue inconnue ou non envoyés : laissés sent, relus à la passe suivante"
+            );
+        }
+        if let Some(code) = written.stop {
             return Err(PassStop::Failed(code));
         }
+        // Ajout accepté sans identifiant retrouvé : la passe est reprise (marque lyxal:)
+        if written.missing_ids > 0 {
+            return Err(PassStop::Failed(CODE_RESPONSE_INVALID.to_string()));
+        }
         // Échec passager d'un changement : la passe est reprise (tentative suivante)
-        if let Some(transient) = results.iter().find(|r| !r.ok && r.retryable) {
+        if let Some(transient) = written.outcomes.iter().find(|r| !r.ok && r.retryable) {
             return Err(PassStop::Failed(
                 transient
                     .code
@@ -480,56 +610,69 @@ impl Reconciler {
     }
 
     /// Écrit les changements en une requête ; refusée en bloc (refus définitif), reprise une fois
-    /// changement par changement. Rend les issues (rang pour rang), le nombre de requêtes et le
-    /// code qui arrête la passe (clé refusée).
+    /// changement par changement. Jamais de nouvel envoi après un arrêt demandé, ni après une
+    /// écriture d'issue inconnue (jamais rejouée) : ces changements et les suivants restent
+    /// `sent`. Rend les issues connues, le nombre de requêtes et le code qui arrête la passe.
     async fn write(
         &self,
         provider: &dyn DnsProvider,
         zone: &ZoneRef,
         changes: &[SentChange],
-    ) -> (Vec<ApplyOutcome>, usize, Option<String>) {
-        match provider.apply(zone, changes).await {
-            Ok(ids) => (accepted(changes, ids), 1, None),
-            Err(error) if error.class == ProviderErrorClass::Auth => (
-                refused_all(changes, &error, true),
-                1,
-                Some(error.code.to_string()),
-            ),
-            Err(error) if error.class == ProviderErrorClass::Permanent && changes.len() > 1 => {
-                tracing::info!(
-                    code = error.code,
-                    changes = changes.len(),
-                    "modification groupée refusée, reprise changement par changement"
-                );
-                let mut outcomes = Vec::with_capacity(changes.len());
-                let mut requests = 1;
-                for (index, change) in changes.iter().enumerate() {
-                    requests += 1;
-                    match provider.apply(zone, std::slice::from_ref(change)).await {
-                        Ok(ids) => outcomes.extend(accepted(std::slice::from_ref(change), ids)),
-                        Err(error) if error.class == ProviderErrorClass::Auth => {
-                            outcomes.extend(refused_all(&changes[index..], &error, true));
-                            return (outcomes, requests, Some(error.code.to_string()));
-                        }
-                        Err(error) => outcomes.extend(refused_all(
-                            std::slice::from_ref(change),
-                            &error,
-                            error.is_retryable(),
-                        )),
+        cancellation: &CancellationToken,
+    ) -> Written {
+        let mut written = Written::default();
+        if cancellation.is_cancelled() {
+            written.leave(changes.len(), CODE_CANCELLED);
+            return written;
+        }
+        written.requests = 1;
+        let error = match provider.apply(zone, changes).await {
+            Ok(ids) => {
+                written.accept(changes, ids);
+                return written;
+            }
+            Err(error) => error,
+        };
+        let isolate = error.class == ProviderErrorClass::Permanent
+            && !error.outcome_unknown
+            && changes.len() > 1;
+        if !isolate {
+            written.failed(changes, changes, &error);
+            return written;
+        }
+        tracing::info!(
+            code = error.code,
+            changes = changes.len(),
+            "modification groupée refusée, reprise changement par changement"
+        );
+        for (index, change) in changes.iter().enumerate() {
+            let rest = &changes[index..];
+            if cancellation.is_cancelled() {
+                written.leave(rest.len(), CODE_CANCELLED);
+                break;
+            }
+            let one = std::slice::from_ref(change);
+            written.requests += 1;
+            match provider.apply(zone, one).await {
+                Ok(ids) => written.accept(one, ids),
+                Err(error) => {
+                    if written.failed(one, rest, &error) {
+                        break;
                     }
                 }
-                (outcomes, requests, None)
-            }
-            Err(error) => {
-                let retryable = error.is_retryable();
-                (refused_all(changes, &error, retryable), 1, None)
             }
         }
+        written
     }
 
     /// Essais des comptes demandés (`fn::infra_account_due`) : clé lue, zones visibles lues,
-    /// résultat noté (`fn::infra_account_test_result`).
-    pub async fn test_accounts(&self, limit: i64) -> InfraResult<AccountTestReport> {
+    /// résultat noté (`fn::infra_account_test_result`). Arrêt demandé : aucun nouvel essai, un
+    /// essai en cours est abandonné sans résultat noté (le compte reste à essayer).
+    pub async fn test_accounts(
+        &self,
+        limit: i64,
+        cancellation: &CancellationToken,
+    ) -> InfraResult<AccountTestReport> {
         let mut report = AccountTestReport::default();
         let Some(secrets) = &self.secrets else {
             return Ok(report);
@@ -546,7 +689,15 @@ impl Reconciler {
         }
         let rate = self.requests_per_second().await?;
         for account in due.items {
-            let outcome = self.test_account(secrets, &account, rate).await;
+            if cancellation.is_cancelled() {
+                break;
+            }
+            let outcome = self
+                .test_account(secrets, &account, rate, cancellation)
+                .await;
+            if outcome.as_ref().is_err_and(ProviderError::is_cancelled) {
+                break;
+            }
             report.tested += 1;
             self.metrics.account_tested();
             let (ok, code, zones) = match outcome {
@@ -577,23 +728,34 @@ impl Reconciler {
         secrets: &SecretsClient,
         account: &AccountDue,
         rate: u32,
+        cancellation: &CancellationToken,
     ) -> Result<Vec<crate::models::DiscoveredZone>, ProviderError> {
+        let account_key = account.account.to_sql();
         let provider = self
             .provider(
                 secrets,
-                &account.account.to_sql(),
-                &account.provider,
                 &account.credentials_path,
-                &account.settings,
-                rate,
+                ProviderAccount {
+                    account: &account_key,
+                    provider: &account.provider,
+                    settings: &account.settings,
+                    requests_per_second: rate,
+                    cancellation,
+                },
             )
             .await?;
         Ok(provider.probe().await?.zones)
     }
 
     /// Vérifications de publication dues (`fn::infra_records_to_verify`) : questions aux
-    /// serveurs faisant autorité, réponse notée (`fn::infra_record_verify_result`).
-    pub async fn verify_due(&self, limit: i64) -> InfraResult<VerifyReport> {
+    /// serveurs faisant autorité, réponse notée (`fn::infra_record_verify_result`). Arrêt
+    /// demandé : aucune nouvelle question, une vérification en cours est abandonnée sans réponse
+    /// notée (elle reste due).
+    pub async fn verify_due(
+        &self,
+        limit: i64,
+        cancellation: &CancellationToken,
+    ) -> InfraResult<VerifyReport> {
         let mut report = VerifyReport::default();
         let due = self
             .store
@@ -603,7 +765,11 @@ impl Reconciler {
             })
             .await?;
         for item in due.items {
-            let answer = self.verifier.verify(&item).await;
+            let answer = tokio::select! {
+                biased;
+                _ = cancellation.cancelled() => break,
+                answer = self.verifier.verify(&item) => answer,
+            };
             let outcome = self
                 .store
                 .record_verify_result(VerifyResultParams {
@@ -637,49 +803,6 @@ impl Reconciler {
         }
         Ok(report)
     }
-}
-
-/// Issues d'une modification acceptée : un ajout dont l'identifiant n'a pas été retrouvé est un
-/// échec passager (la passe suivante rattache l'écriture par sa marque `lyxal:`).
-fn accepted(changes: &[SentChange], ids: Vec<Option<String>>) -> Vec<ApplyOutcome> {
-    changes
-        .iter()
-        .zip(ids.into_iter().chain(std::iter::repeat(None)))
-        .map(|(change, id)| {
-            let missing = change.action == ChangeAction::Add && id.is_none();
-            ApplyOutcome {
-                change: change.change.to_sql(),
-                ok: !missing,
-                provider_id: if change.action == ChangeAction::Add {
-                    id
-                } else {
-                    None
-                },
-                provider_status: Some(200),
-                code: missing.then(|| CODE_RESPONSE_INVALID.to_string()),
-                retryable: missing,
-            }
-        })
-        .collect()
-}
-
-/// Issues d'une modification refusée.
-fn refused_all(
-    changes: &[SentChange],
-    error: &ProviderError,
-    retryable: bool,
-) -> Vec<ApplyOutcome> {
-    changes
-        .iter()
-        .map(|change| ApplyOutcome {
-            change: change.change.to_sql(),
-            ok: false,
-            provider_id: None,
-            provider_status: error.status.map(i64::from),
-            code: Some(error.code.to_string()),
-            retryable,
-        })
-        .collect()
 }
 
 /// Identifiant de consommateur annoncé au coffre-fort (lecture des clés d'hébergeur).

@@ -193,6 +193,24 @@ RETURN fn::infra_records_declare({ owner: "lyxal_mail", subject: "x", records: [
     RETURN $released.data.state == "ok" AND (SELECT VALUE last_error FROM ONLY <record> $zone) IS NONE;
 };
 
+-- test: passe interrompue (INFRA_PASS_CANCELLED) : réservation levée seulement ; échéance, demande et dernière erreur gardées, zone toujours échue ; une passe en échec ordinaire sert la demande
+{
+    LET $zone = <record> (SELECT VALUE zone FROM ONLY passe:ids);
+    UPDATE $zone SET next_reconcile_at = time::now() - 1m, reconcile_requested_at = time::now() - 1m, last_error = { code: "INFRA_PROVIDER_UNAVAILABLE", at: time::now() - 1m };
+    LET $initial = (SELECT next_reconcile_at, reconcile_requested_at, last_error FROM ONLY $zone);
+    LET $claim = fn::infra_zone_claim({ zone: <string> $zone }).data.claim;
+    LET $released = fn::infra_zone_release({ zone: <string> $zone, claim: $claim, outcome: "failed", code: "INFRA_PASS_CANCELLED" });
+    LET $cut = (SELECT claim, locked_until, next_reconcile_at, reconcile_requested_at, last_error, state FROM ONLY $zone);
+    LET $due = fn::infra_zone_due({}).data.items.zone;
+    LET $again = fn::infra_zone_claim({ zone: <string> $zone }).data.claim;
+    LET $failed = fn::infra_zone_release({ zone: <string> $zone, claim: $again, outcome: "failed", code: "INFRA_PROVIDER_UNAVAILABLE" });
+    LET $later = (SELECT next_reconcile_at, reconcile_requested_at FROM ONLY $zone);
+    RETURN $released.ok AND $cut.claim IS NONE AND $cut.locked_until IS NONE AND $cut.state == "ok"
+        AND $cut.next_reconcile_at == $initial.next_reconcile_at AND $cut.reconcile_requested_at == $initial.reconcile_requested_at
+        AND $cut.last_error == $initial.last_error AND $zone IN $due
+        AND $failed.ok AND $later.reconcile_requested_at IS NONE AND $later.next_reconcile_at > time::now();
+};
+
 -- test: enregistrements à vérifier : écrits et échus, avec les serveurs de noms de leur zone
 -- en tant que: worker
 {

@@ -216,7 +216,10 @@ async fn world_with(http: HttpSettings) -> World {
         })
         .await
         .expect("compte");
-    let tested = reconciler.test_accounts(10).await.expect("essai du compte");
+    let tested = reconciler
+        .test_accounts(10, &CancellationToken::new())
+        .await
+        .expect("essai du compte");
     assert_eq!((tested.tested, tested.ok), (1, 1));
     let zone = bench
         .store
@@ -534,6 +537,262 @@ async fn a_stop_between_the_write_and_its_result_never_duplicates() {
     );
 }
 
+impl World {
+    /// Entrées du journal de la zone.
+    async fn journal(&self) -> Vec<lyxal_infra::models::ChangeEntry> {
+        self.store()
+            .change_list(ChangeListParams {
+                zone: Some(self.zone.clone()),
+                limit: Some(500),
+                ..ChangeListParams::default()
+            })
+            .await
+            .expect("journal")
+            .items
+    }
+
+    /// Réservation de la zone en cours (`locked_until`), lue en base.
+    async fn locked(&self) -> bool {
+        let mut response = self
+            .bench
+            .client
+            .query("SELECT VALUE locked_until FROM ONLY type::record($zone)")
+            .bind(("zone", self.zone.clone()))
+            .await
+            .expect("zone");
+        let until: Option<surrealdb::types::Datetime> = response.take(0).expect("réservation");
+        until.is_some()
+    }
+
+    /// Modifications groupées demandées (comptées dès leur arrivée, avant la latence).
+    fn patch_requests(&self) -> usize {
+        self.fake
+            .requests()
+            .iter()
+            .filter(|r| r.starts_with("PATCH"))
+            .count()
+    }
+}
+
+#[tokio::test]
+async fn an_uncertain_write_is_never_replayed_and_the_next_pass_finds_it() {
+    use lyxal_infra::models::{ChangeAction, ChangeState};
+    let w = world().await;
+    w.managed().await;
+    w.declare(
+        "incertain",
+        vec![record(
+            "api.exemple.fr",
+            RecordType::A,
+            &["192.0.2.40"],
+            RecordMode::Exclusive,
+        )],
+    )
+    .await;
+    // Ajout appliqué chez l'hébergeur, connexion coupée avant la réponse
+    w.fake.cut_after_patch(1);
+    let cut = w.pass().await;
+    assert_eq!(cut.outcome, Some(PassOutcome::Failed), "{cut:?}");
+    assert_eq!(cut.code.as_deref(), Some("INFRA_PROVIDER_UNAVAILABLE"));
+    assert!(cut.is_retryable_failure());
+    // Jamais rejoué : une seule modification, une seule ligne
+    assert_eq!(w.fake.patches(), 1);
+    assert_eq!(w.ours().len(), 1);
+    assert!(!w.locked().await, "zone libérée");
+    // Issue inconnue : l'intention reste « sent », rien n'est noté refusé
+    let journal = w.journal().await;
+    let adds: Vec<_> = journal
+        .iter()
+        .filter(|c| c.action == ChangeAction::Add)
+        .collect();
+    assert_eq!(adds.len(), 1);
+    assert_eq!(adds[0].state, ChangeState::Sent);
+    // Passe suivante : nouvelle photo, l'écriture est retrouvée par sa marque, aucun ajout
+    let next = w.pass().await;
+    assert_eq!(next.outcome, Some(PassOutcome::Noop), "{next:?}");
+    assert_eq!(w.fake.patches(), 1);
+    assert_eq!(w.ours().len(), 1);
+    assert_eq!(
+        w.state("incertain", "api.exemple.fr", "A").await,
+        RecordState::Written
+    );
+
+    // Changement de valeur (suppression puis ajout) appliqué, connexion coupée
+    w.declare(
+        "incertain",
+        vec![record(
+            "api.exemple.fr",
+            RecordType::A,
+            &["192.0.2.41"],
+            RecordMode::Exclusive,
+        )],
+    )
+    .await;
+    w.fake.cut_after_patch(1);
+    let cut = w.pass().await;
+    assert_eq!(cut.code.as_deref(), Some("INFRA_PROVIDER_UNAVAILABLE"));
+    assert_eq!(w.fake.patches(), 2);
+    let next = w.pass().await;
+    assert_eq!(next.outcome, Some(PassOutcome::Noop), "{next:?}");
+    assert_eq!(w.fake.patches(), 2);
+    assert_eq!(
+        w.ours().iter().map(|r| r.data.as_str()).collect::<Vec<_>>(),
+        ["192.0.2.41"]
+    );
+    // La suppression faite par Lyxal n'est pas notée comme une suppression humaine
+    assert!(!w
+        .journal()
+        .await
+        .iter()
+        .any(|c| c.action == ChangeAction::DriftDeleted));
+
+    // Retrait : suppression appliquée, connexion coupée ; jamais rejouée ni notée refusée
+    w.store()
+        .records_release(RecordsReleaseParams {
+            owner: "manual".into(),
+            subject: "incertain".into(),
+            keep_at_provider: false,
+            language: None,
+        })
+        .await
+        .expect("retrait");
+    w.fake.cut_after_patch(1);
+    let cut = w.pass().await;
+    assert_eq!(cut.code.as_deref(), Some("INFRA_PROVIDER_UNAVAILABLE"));
+    assert_eq!(w.fake.patches(), 3);
+    assert!(w.ours().is_empty());
+    let next = w.pass().await;
+    assert_eq!(next.outcome, Some(PassOutcome::Noop), "{next:?}");
+    assert_eq!(w.fake.patches(), 3);
+    assert_eq!(
+        w.state("incertain", "api.exemple.fr", "A").await,
+        RecordState::Released
+    );
+    assert!(!w
+        .journal()
+        .await
+        .iter()
+        .any(|c| c.state == ChangeState::Failed));
+    w.assert_paths();
+}
+
+#[tokio::test]
+async fn a_cancellation_during_a_slow_read_stops_before_any_write() {
+    let w = world().await;
+    w.managed().await;
+    w.declare(
+        "site",
+        vec![record(
+            "www.exemple.fr",
+            RecordType::A,
+            &["192.0.2.10"],
+            RecordMode::Exclusive,
+        )],
+    )
+    .await;
+    w.fake.set_latency(Duration::from_millis(400));
+    w.fake.clear_requests();
+    let token = CancellationToken::new();
+    // Annulation dès que la première lecture est partie (elle dure 400 ms)
+    let cancel = async {
+        while w.fake.requests().is_empty() {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+        token.cancel();
+    };
+    let started = Instant::now();
+    let (report, ()) = tokio::join!(w.reconciler.reconcile_zone(&w.zone, &token), cancel);
+    let report = report.expect("passe");
+    // Lecture lente abandonnée : la passe rend la main sans attendre les lectures suivantes
+    assert!(
+        started.elapsed() < Duration::from_millis(1200),
+        "{:?}",
+        started.elapsed()
+    );
+    assert_eq!(report.outcome, Some(PassOutcome::Failed), "{report:?}");
+    assert_eq!(report.code.as_deref(), Some("INFRA_PASS_CANCELLED"));
+    assert!(report.is_retryable_failure());
+    // Aucune écriture envoyée, même après la fin de la lecture lente
+    tokio::time::sleep(Duration::from_millis(600)).await;
+    assert_eq!(w.patch_requests(), 0, "{:?}", w.fake.requests());
+    // Zone libérée, toujours échue, sans erreur notée
+    assert!(!w.locked().await);
+    let zone = w
+        .store()
+        .zone_get(ZoneRefParams {
+            zone: w.zone.clone(),
+            language: None,
+        })
+        .await
+        .expect("zone");
+    assert!(zone.last_error.is_none(), "{:?}", zone.last_error);
+    assert!(!w
+        .store()
+        .zone_due(lyxal_infra::models::WorkerBatchParams::default())
+        .await
+        .expect("zones échues")
+        .items
+        .is_empty());
+    // Passe suivante, sans annulation : écrite une fois
+    w.fake.set_latency(Duration::ZERO);
+    let applied = w.pass().await;
+    assert_eq!(applied.outcome, Some(PassOutcome::Applied), "{applied:?}");
+    assert_eq!(w.fake.patches(), 1);
+    assert_eq!(w.ours().len(), 1);
+}
+
+#[tokio::test]
+async fn a_cancellation_stops_the_change_by_change_retry_and_keeps_the_results() {
+    let w = world().await;
+    w.managed().await;
+    w.declare(
+        "lot",
+        ["a", "b", "c"]
+            .iter()
+            .enumerate()
+            .map(|(i, name)| {
+                record(
+                    &format!("{name}.exemple.fr"),
+                    RecordType::A,
+                    &[&format!("192.0.2.{}", 30 + i)],
+                    RecordMode::Exclusive,
+                )
+            })
+            .collect(),
+    )
+    .await;
+    // Lot refusé en bloc, puis reprise changement par changement ; annulation pendant la
+    // première écriture isolée (lente) : elle est menée à son terme et notée, aucune autre
+    w.fake.reject_data(Some("192.0.2.32"));
+    w.fake.set_latency(Duration::from_millis(200));
+    let token = CancellationToken::new();
+    let cancel = async {
+        while w.patch_requests() < 2 {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+        token.cancel();
+    };
+    let (report, ()) = tokio::join!(w.reconciler.reconcile_zone(&w.zone, &token), cancel);
+    let report = report.expect("passe");
+    assert_eq!(
+        report.code.as_deref(),
+        Some("INFRA_PASS_CANCELLED"),
+        "{report:?}"
+    );
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert_eq!(w.patch_requests(), 2, "{:?}", w.fake.requests());
+    assert_eq!((report.done, report.failed), (1, 0));
+    assert_eq!(
+        w.ours().iter().map(|r| r.name.as_str()).collect::<Vec<_>>(),
+        ["a"]
+    );
+    assert_eq!(
+        w.state("lot", "a.exemple.fr", "A").await,
+        RecordState::Written
+    );
+    assert!(!w.locked().await);
+}
+
 #[tokio::test]
 async fn two_simultaneous_passes_write_once() {
     let w = world().await;
@@ -684,24 +943,20 @@ async fn rate_limits_and_server_errors_are_retried_then_reported() {
         )],
     )
     .await;
-    // 429 puis 500 : repris dans la passe, qui réussit
+    // 429 sur une lecture et sur l'écriture (refus certain avant exécution), 500 sur une
+    // lecture : repris dans la passe, qui réussit
     w.fake.fail_next(FakeFailure::rate_limited(1));
-    w.fake.fail_next(FakeFailure::server_error().on("PATCH"));
+    w.fake.fail_next(FakeFailure::server_error().on("GET"));
+    w.fake.fail_next(FakeFailure::rate_limited(1).on("PATCH"));
     let applied = w.pass().await;
     assert_eq!(applied.outcome, Some(PassOutcome::Applied), "{applied:?}");
-    let patches = |w: &World| {
-        w.fake
-            .requests()
-            .iter()
-            .filter(|r| r.starts_with("PATCH"))
-            .count()
-    };
-    assert_eq!(patches(&w), 2);
+    assert_eq!(w.patch_requests(), 2);
     assert_eq!(w.ours().len(), 1);
     let metrics = w.metrics.snapshot();
-    assert_eq!(metrics.provider_calls_rate_limited, 1);
+    assert_eq!(metrics.provider_calls_rate_limited, 2);
     assert_eq!(metrics.provider_calls_transient, 1);
-    // Pannes répétées au-delà de 3 essais : la passe échoue, à reprendre, rien n'est perdu
+    // 5xx sur l'écriture : issue inconnue, jamais rejouée dans la passe ; la passe échoue, à
+    // reprendre ; le faux a refusé avant d'écrire, la passe suivante écrit
     w.declare(
         "site",
         vec![record(
@@ -712,13 +967,13 @@ async fn rate_limits_and_server_errors_are_retried_then_reported() {
         )],
     )
     .await;
-    for _ in 0..3 {
-        w.fake.fail_next(FakeFailure::server_error().on("PATCH"));
-    }
+    w.fake.clear_requests();
+    w.fake.fail_next(FakeFailure::server_error().on("PATCH"));
     let failed = w.pass().await;
     assert_eq!(failed.outcome, Some(PassOutcome::Failed));
     assert_eq!(failed.code.as_deref(), Some("INFRA_PROVIDER_UNAVAILABLE"));
     assert!(failed.is_retryable_failure());
+    assert_eq!(w.patch_requests(), 1);
     assert_eq!(
         w.state("site", "www.exemple.fr", "A").await,
         RecordState::Pending
@@ -878,7 +1133,20 @@ async fn publication_is_verified_on_the_authoritative_servers() {
     w.probe
         .serve(ip(1), "www.exemple.fr", RecordType::A, &["192.0.2.10"]);
     run(&w.bench.client, due).await;
-    let pending = w.reconciler.verify_due(10).await.expect("vérification");
+    // Arrêt demandé : aucune question, rien n'est noté (la vérification reste due)
+    let stopped = CancellationToken::new();
+    stopped.cancel();
+    let none = w
+        .reconciler
+        .verify_due(10, &stopped)
+        .await
+        .expect("vérification");
+    assert_eq!(none.checked, 0);
+    let pending = w
+        .reconciler
+        .verify_due(10, &CancellationToken::new())
+        .await
+        .expect("vérification");
     assert_eq!((pending.checked, pending.published), (1, 0));
     assert_eq!(
         w.state("site", "www.exemple.fr", "A").await,
@@ -888,7 +1156,11 @@ async fn publication_is_verified_on_the_authoritative_servers() {
     w.probe
         .serve(ip(2), "www.exemple.fr", RecordType::A, &["192.0.2.10"]);
     run(&w.bench.client, due).await;
-    let published = w.reconciler.verify_due(10).await.expect("vérification");
+    let published = w
+        .reconciler
+        .verify_due(10, &CancellationToken::new())
+        .await
+        .expect("vérification");
     assert_eq!(published.published, 1);
     assert_eq!(
         w.state("site", "www.exemple.fr", "A").await,
@@ -908,7 +1180,11 @@ async fn publication_is_verified_on_the_authoritative_servers() {
     w.pass().await;
     w.probe.set_silent(ip(2), true);
     run(&w.bench.client, due).await;
-    let silent = w.reconciler.verify_due(10).await.expect("vérification");
+    let silent = w
+        .reconciler
+        .verify_due(10, &CancellationToken::new())
+        .await
+        .expect("vérification");
     assert_eq!((silent.checked, silent.unavailable), (1, 1));
     // Au-delà du délai : en échec (INFRA_DNS_NOT_PUBLISHED)
     run(
@@ -916,7 +1192,11 @@ async fn publication_is_verified_on_the_authoritative_servers() {
         "UPDATE infra_record SET written_at = time::now() - 25h, next_verify_at = time::now() - 1s WHERE state = 'written'",
     )
     .await;
-    let timeout = w.reconciler.verify_due(10).await.expect("vérification");
+    let timeout = w
+        .reconciler
+        .verify_due(10, &CancellationToken::new())
+        .await
+        .expect("vérification");
     assert_eq!(timeout.timeout, 1);
     assert_eq!(
         w.state("autre", "api.exemple.fr", "A").await,
@@ -991,7 +1271,24 @@ async fn a_refused_key_at_the_account_test_is_noted() {
         })
         .await
         .expect("essai demandé");
-    let report = w.reconciler.test_accounts(10).await.expect("essai");
+    // Arrêt demandé pendant l'essai (lecture lente) : abandonné, rien n'est noté
+    w.fake.set_latency(Duration::from_millis(400));
+    w.fake.clear_requests();
+    let token = CancellationToken::new();
+    let cancel = async {
+        while w.fake.requests().is_empty() {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+        token.cancel();
+    };
+    let (stopped, ()) = tokio::join!(w.reconciler.test_accounts(10, &token), cancel);
+    assert_eq!(stopped.expect("essai").tested, 0);
+    w.fake.set_latency(Duration::ZERO);
+    let report = w
+        .reconciler
+        .test_accounts(10, &CancellationToken::new())
+        .await
+        .expect("essai");
     assert_eq!((report.tested, report.failed), (1, 1));
     let account = w
         .store()
@@ -1048,6 +1345,7 @@ async fn live_scaleway_read_only() {
                 provider: "scaleway",
                 settings: &settings,
                 requests_per_second: 2,
+                cancellation: &CancellationToken::new(),
             },
             credentials,
         )

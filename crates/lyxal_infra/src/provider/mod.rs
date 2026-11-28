@@ -15,6 +15,7 @@ pub(crate) mod scaleway;
 
 use async_trait::async_trait;
 use lyxal_crypto::SecretBytes;
+use lyxal_runtime::worker::CancellationToken;
 use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -41,6 +42,8 @@ pub const CODE_UNAVAILABLE: &str = "INFRA_PROVIDER_UNAVAILABLE";
 pub const CODE_RESPONSE_INVALID: &str = "INFRA_PROVIDER_RESPONSE_INVALID";
 /// Clé illisible (coffre-fort, format).
 pub const CODE_CREDENTIALS_UNAVAILABLE: &str = "INFRA_CREDENTIALS_UNAVAILABLE";
+/// Arrêt demandé (jeton d'annulation de la tâche) avant l'envoi d'une requête.
+pub const CODE_CANCELLED: &str = "INFRA_PASS_CANCELLED";
 
 /// Classe d'une erreur de l'hébergeur : elle décide de la reprise.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -70,6 +73,10 @@ pub struct ProviderError {
     pub retry_after: Option<Duration>,
     /// Détail sans secret ni nom.
     pub detail: String,
+    /// Écriture dont l'issue est inconnue : requête partie, puis coupure, délai dépassé, réponse
+    /// interrompue ou `5xx`. Elle a pu être appliquée : elle n'est jamais rejouée, la passe
+    /// suivante relit la zone.
+    pub outcome_unknown: bool,
 }
 
 impl ProviderError {
@@ -81,7 +88,22 @@ impl ProviderError {
             status: None,
             retry_after: None,
             detail: detail.into(),
+            outcome_unknown: false,
         }
+    }
+
+    /// Arrêt demandé avant l'envoi d'une requête (rien n'est parti).
+    pub fn cancelled(operation: &str) -> Self {
+        Self::new(
+            ProviderErrorClass::Transient,
+            CODE_CANCELLED,
+            format!("{operation} : arrêt demandé"),
+        )
+    }
+
+    /// Vrai si l'appel a été arrêté par le jeton d'annulation avant l'envoi.
+    pub fn is_cancelled(&self) -> bool {
+        self.code == CODE_CANCELLED
     }
 
     /// Réponse illisible (format inattendu, trop grande).
@@ -201,7 +223,8 @@ pub trait DnsProvider: Send + Sync {
     /// Écrit les changements en une requête (tout ou rien) ; rend, rang pour rang,
     /// l'identifiant attribué à chaque ajout (`None` s'il n'a pas pu être retrouvé : la marque
     /// `lyxal:` le rattachera à la passe suivante), `None` pour une modification ou une
-    /// suppression.
+    /// suppression. Une erreur `outcome_unknown` dit que l'écriture a pu être faite : elle
+    /// n'est pas rejouée.
     async fn apply(
         &self,
         zone: &ZoneRef,
@@ -220,6 +243,10 @@ pub struct ProviderAccount<'a> {
     pub settings: &'a ScalewaySettings,
     /// Débit permis (requêtes par seconde, `infra_settings.requests_per_second`).
     pub requests_per_second: u32,
+    /// Jeton d'annulation de la passe : vérifié avant chaque requête et pendant les attentes
+    /// (débit, recul, `Retry-After`) ; une lecture en cours est abandonnée, une écriture partie
+    /// est menée à son terme.
+    pub cancellation: &'a CancellationToken,
 }
 
 /// Construit l'adaptateur d'un compte : client HTTP commun, un seau de débit par compte (gardé
@@ -275,6 +302,7 @@ impl ProviderRegistry {
                     self.limiter(account.account, account.requests_per_second),
                     credentials,
                     account.settings,
+                    account.cancellation.clone(),
                 )))
             }
             None => Err(ProviderError::new(

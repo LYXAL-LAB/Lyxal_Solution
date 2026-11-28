@@ -314,3 +314,29 @@ RETURN fn::infra_zone_plan_approve({ zone: <string> (SELECT VALUE zone FROM ONLY
     RETURN $first.plan.data.hash == $second.plan.data.hash AND array::len($first.plan.data.changes) == 4
         AND $first.plan.data.changes.fqdn == ["a.exemple.fr", "a.exemple.fr", "b.exemple.fr", "b.exemple.fr"];
 };
+
+-- test: écriture d'issue inconnue (valeur changée : suppression et ajout appliqués, réponse perdue) : intentions laissées sent ; la passe suivante retrouve l'ajout par sa marque et constate la suppression sans la noter comme humaine (aucun drift_deleted), sans rien réécrire
+{
+    fn::infra_records_declare({ owner: "manual", subject: "incertain", records: [{ fqdn: "x.exemple.fr", type: "A", values: ["192.0.2.70"], mode: "exclusive" }] });
+    LET $key = fn::infra__record_key("manual", "incertain", "x.exemple.fr", "A");
+    LET $first = fn::essai_passe();
+    fn::infra_records_declare({ owner: "manual", subject: "incertain", records: [{ fqdn: "x.exemple.fr", type: "A", values: ["192.0.2.71"], mode: "exclusive" }] });
+    LET $photo = (SELECT * FROM ONLY passe:photo);
+    LET $zone = <string> $photo.zone;
+    LET $claim = fn::infra_zone_claim({ zone: $zone }).data.claim;
+    fn::infra_zone_observe({ zone: $zone, claim: $claim, status: "active", nameservers: ["ns0.dom.scw.cloud", "ns1.dom.scw.cloud"], delegated: true, records: $photo.rows });
+    LET $plan = fn::infra_zone_plan({ zone: $zone, claim: $claim });
+    LET $changes = fn::infra_zone_apply_begin({ zone: $zone, claim: $claim, plan_hash: $plan.data.hash }).data.changes;
+    -- Appliqué chez le fournisseur, réponse perdue : aucun résultat noté, passe en échec
+    LET $removed = array::filter($changes, |$c| $c.action = "delete").provider_id;
+    LET $added = array::map(array::filter($changes, |$c| $c.action = "add"), |$c| { provider_id: "p-incertain", fqdn: $c.fqdn, type: $c.type, value: $c.value, ttl: $c.ttl, comment: $c.comment });
+    UPDATE passe:photo SET rows = array::concat(array::filter(rows, |$r| $r.provider_id NOT IN $removed), $added);
+    LET $released = fn::infra_zone_release({ zone: $zone, claim: $claim, outcome: "failed", code: "INFRA_PROVIDER_UNAVAILABLE" });
+    LET $pass = fn::essai_passe();
+    LET $record = (SELECT * FROM ONLY $key);
+    RETURN $first.applied.ok AND array::sort($changes.action) == ["add", "delete"] AND $released.ok
+        AND $pass.plan.data.reason == "noop" AND $pass.begun IS NONE
+        AND $record.state == "written" AND $record.provider_ids == [{ id: "p-incertain", value: "192.0.2.71" }]
+        AND count(SELECT id FROM infra_change WHERE record = $key AND action = "drift_deleted") == 0
+        AND (SELECT VALUE state FROM infra_change WHERE id IN $changes.change) == ["sent", "sent"];
+};

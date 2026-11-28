@@ -139,6 +139,9 @@ DEFINE FUNCTION OVERWRITE fn::infra__zone_compute($zone: object) -> object {
 
 DEFINE FUNCTION OVERWRITE fn::infra__plan_states($zone: object, $plans: array) -> object {
     LET $rows = (SELECT * FROM infra_record WHERE id IN $plans.record);
+    -- Suppressions envoyées par Lyxal dont l'issue est inconnue (restées sent) : une ligne disparue
+    -- qu'elles visaient a été supprimée par Lyxal, jamais notée comme une suppression humaine
+    LET $sent_deletes = (SELECT VALUE before.provider_id FROM infra_change WHERE zone = $zone.id AND action = "delete" AND state = "sent");
     LET $outcomes = array::map($plans, |$p| {
         LET $r = array::first(array::filter($rows, |$row| $row.id = $p.record));
         -- Conflit : noté une fois (à l'entrée ou au changement de cause), rien d'autre n'est écrit
@@ -154,8 +157,9 @@ DEFINE FUNCTION OVERWRITE fn::infra__plan_states($zone: object, $plans: array) -
             RETURN { kind: "released", written: $updated != NONE };
         };
         -- Écritures disparues (notées) et retrouvées : identifiants tenus à jour
-        LET $noted = IF array::len($p.drift) = 0 { true } ELSE {
-            fn::infra__change_write({ zone: $zone.id, record: $r.id, action: "drift_deleted", before: { values: $p.drift.value } }) IS NOT NONE
+        LET $lost = array::filter($p.drift, |$w| $w.id NOT IN $sent_deletes);
+        LET $noted = IF array::len($lost) = 0 { true } ELSE {
+            fn::infra__change_write({ zone: $zone.id, record: $r.id, action: "drift_deleted", before: { values: $lost.value } }) IS NOT NONE
         };
         LET $ids = array::concat(array::filter($r.provider_ids, |$w| $w.id NOT IN $p.drift.id), $p.adopt);
         LET $satisfied = array::len($p.changes) = 0;
@@ -182,7 +186,7 @@ DEFINE FUNCTION OVERWRITE fn::infra__plan_states($zone: object, $plans: array) -
         pending: array::len(array::filter($outcomes, |$o| $o.kind IN ["pending", "releasing"])),
         released: array::len(array::filter($outcomes, |$o| $o.kind = "released"))
     };
-} COMMENT "Interne : états des enregistrements d'une zone gérée après son plan ($zone, $plans) : conflit noté au journal à son entrée ; retrait sans suppression à faire : released ; écritures disparues notées (drift_deleted) et retirées des identifiants, écritures retrouvées ajoutées ; enregistrement satisfait (aucun changement) : written (vérification de la publication), take_over consommé ; changement à faire : pending. Rend { conflicts, satisfied, pending, released }";
+} COMMENT "Interne : états des enregistrements d'une zone gérée après son plan ($zone, $plans) : conflit noté au journal à son entrée ; retrait sans suppression à faire : released ; écritures disparues notées (drift_deleted, sauf celles que visait une suppression de Lyxal d'issue inconnue, restée sent) et retirées des identifiants, écritures retrouvées ajoutées ; enregistrement satisfait (aucun changement) : written (vérification de la publication), take_over consommé ; changement à faire : pending. Rend { conflicts, satisfied, pending, released }";
 
 -- ----------------------------------------------------------------------------
 -- fn::infra_zone_plan

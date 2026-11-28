@@ -157,7 +157,7 @@ impl TaskHandler for TickHandler {
         }
         let accounts = self
             .reconciler
-            .test_accounts(ACCOUNTS_PER_TICK)
+            .test_accounts(ACCOUNTS_PER_TICK, &ctx.cancellation)
             .await
             .map_err(|error| failure(&error))?;
         let due = self
@@ -194,7 +194,7 @@ impl TaskHandler for TickHandler {
             Default::default()
         } else {
             self.reconciler
-                .verify_due(VERIFICATIONS_PER_TICK)
+                .verify_due(VERIFICATIONS_PER_TICK, &ctx.cancellation)
                 .await
                 .map_err(|error| failure(&error))?
         };

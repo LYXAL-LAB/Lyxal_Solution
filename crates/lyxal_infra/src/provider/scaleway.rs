@@ -15,6 +15,7 @@
 
 use async_trait::async_trait;
 use lyxal_crypto::{SecretBytes, SecretString};
+use lyxal_runtime::worker::CancellationToken;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::fmt;
@@ -99,6 +100,7 @@ pub(crate) struct ScalewayDns {
     limiter: Arc<RateLimiter>,
     credentials: ScalewayCredentials,
     project_id: Option<String>,
+    cancellation: CancellationToken,
 }
 
 impl ScalewayDns {
@@ -107,26 +109,32 @@ impl ScalewayDns {
         limiter: Arc<RateLimiter>,
         credentials: ScalewayCredentials,
         settings: &ScalewaySettings,
+        cancellation: CancellationToken,
     ) -> Self {
         Self {
             http,
             limiter,
             credentials,
             project_id: settings.project_id.map(|id| id.to_string()),
+            cancellation,
         }
     }
 
-    async fn call(&self, call: ApiCall<'_>) -> Result<Value, ProviderError> {
-        let operation = call.operation;
-        let body = self
-            .http
+    async fn send(&self, call: ApiCall<'_>) -> Result<Vec<u8>, ProviderError> {
+        self.http
             .call(
                 self.http.endpoints().scaleway(),
                 &self.limiter,
                 &self.credentials.secret_key,
                 call,
+                &self.cancellation,
             )
-            .await?;
+            .await
+    }
+
+    async fn call(&self, call: ApiCall<'_>) -> Result<Value, ProviderError> {
+        let operation = call.operation;
+        let body = self.send(call).await?;
         serde_json::from_slice(&body)
             .map_err(|_| ProviderError::invalid_response(format!("{operation} : JSON illisible")))
     }
@@ -456,8 +464,8 @@ impl DnsProvider for ScalewayDns {
         ];
         let body = serde_json::to_vec(&changes_body(&zone.name, changes))
             .map_err(|_| ProviderError::invalid_response("records : corps illisible"))?;
-        let value = self
-            .call(ApiCall {
+        let body = self
+            .send(ApiCall {
                 method: Method::Patch,
                 path: &path,
                 query: Vec::new(),
@@ -465,7 +473,9 @@ impl DnsProvider for ScalewayDns {
                 operation: "records.patch",
             })
             .await?;
-        let returned: RecordsPage = serde_json::from_value(value).unwrap_or(RecordsPage {
+        // Écriture acceptée (2xx) : une réponse illisible ne la défait pas, les identifiants des
+        // ajouts sont alors cherchés par relecture
+        let returned: RecordsPage = serde_json::from_slice(&body).unwrap_or(RecordsPage {
             total_count: 0,
             records: Vec::new(),
         });
@@ -488,11 +498,21 @@ impl DnsProvider for ScalewayDns {
             .zip(&ids)
             .any(|(change, id)| change.action == ChangeAction::Add && id.is_none());
         if missing {
-            let rows = self.all_records(zone).await?;
-            for (change, id) in changes.iter().zip(ids.iter_mut()) {
-                if change.action == ChangeAction::Add && id.is_none() {
-                    *id = find_added(&rows, change).map(str::to_string);
+            match self.all_records(zone).await {
+                Ok(rows) => {
+                    for (change, id) in changes.iter().zip(ids.iter_mut()) {
+                        if change.action == ChangeAction::Add && id.is_none() {
+                            *id = find_added(&rows, change).map(str::to_string);
+                        }
+                    }
                 }
+                // Écriture faite, relecture en échec : identifiants laissés inconnus (issue
+                // incertaine de ces ajouts, retrouvés par leur marque à la passe suivante)
+                Err(error) => tracing::warn!(
+                    code = error.code,
+                    status = error.status,
+                    "relecture après une écriture acceptée en échec"
+                ),
             }
         }
         Ok(ids)

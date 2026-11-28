@@ -13,10 +13,19 @@
 //!   sensible ; jamais journalisé.
 //! * Débit : un seau à jetons par compte (`requests_per_second`, rafale du double) ; `429` :
 //!   attente de `Retry-After` (60 s au plus), sinon recul exponentiel à gigue complète (1 s,
-//!   plafond 30 s) ; `5xx`, réseau et délai : idem ; 3 essais, puis l'erreur est rendue (la
-//!   passe échoue, le planificateur la reprend). Aucune erreur n'est masquée.
+//!   plafond 30 s) ; lecture (`GET`) en `5xx`, en panne de réseau ou en délai dépassé : idem ;
+//!   3 essais, puis l'erreur est rendue (la passe échoue, le planificateur la reprend). Aucune
+//!   erreur n'est masquée.
+//! * Écriture (`PATCH`) : reprise sur le seul `429`, refus certain avant exécution. Une écriture
+//!   partie dont la réponse manque (coupure, délai dépassé, réponse interrompue, `5xx`) a pu être
+//!   appliquée : elle n'est jamais rejouée, l'erreur porte `outcome_unknown` et la passe
+//!   suivante relit la zone. Une connexion impossible n'a rien envoyé : issue certaine.
+//! * Jeton d'annulation de la passe : vérifié avant chaque envoi et pendant les attentes (débit,
+//!   recul, `Retry-After`) ; une lecture en cours est abandonnée ; une écriture partie est menée
+//!   à son terme (son issue doit être connue), bornée par le délai de la requête.
 
 use lyxal_crypto::{tls_client_config, SecretString, TlsClientOptions, TlsServerVerification};
+use lyxal_runtime::worker::CancellationToken;
 use reqwest::header::{HeaderValue, CONTENT_TYPE, RETRY_AFTER};
 use reqwest::redirect::Policy;
 use reqwest::{Client, Url};
@@ -279,35 +288,67 @@ impl ApiClient {
         &self.endpoints
     }
 
-    /// Appel avec débit et reprises : corps de la réponse réussie.
+    /// Appel avec débit et reprises : corps de la réponse réussie. `cancellation` arrête l'appel
+    /// avant un envoi ou pendant une attente (`CODE_CANCELLED`) et abandonne une lecture en
+    /// cours ; une écriture partie est attendue jusqu'à sa réponse ou son délai.
     pub(crate) async fn call(
         &self,
         base: &Url,
         limiter: &RateLimiter,
         token: &SecretString,
         call: ApiCall<'_>,
+        cancellation: &CancellationToken,
     ) -> Result<Vec<u8>, ProviderError> {
         let retry = self.settings.retry;
+        let write = call.method == Method::Patch;
         let mut attempt = 1;
         loop {
-            limiter.acquire().await;
+            tokio::select! {
+                biased;
+                _ = cancellation.cancelled() => return Err(ProviderError::cancelled(call.operation)),
+                _ = limiter.acquire() => {}
+            }
             let started = Instant::now();
-            let outcome = self.once(base, token, &call).await;
+            let outcome = if write {
+                // Jamais abandonnée en route : son issue serait inconnue
+                self.once(base, token, &call).await
+            } else {
+                tokio::select! {
+                    biased;
+                    _ = cancellation.cancelled() => return Err(ProviderError::cancelled(call.operation)),
+                    outcome = self.once(base, token, &call) => outcome,
+                }
+            };
             self.metrics
                 .provider_call(outcome.as_ref().map(|_| ()), started.elapsed());
             match outcome {
                 Ok(body) => return Ok(body),
                 Err(error) => {
-                    let again = error.class == ProviderErrorClass::RateLimited
-                        || error.code == CODE_UNAVAILABLE;
+                    // Écriture : reprise sur le seul refus certain avant exécution (429)
+                    let again = if write {
+                        error.class == ProviderErrorClass::RateLimited && !error.outcome_unknown
+                    } else {
+                        error.class == ProviderErrorClass::RateLimited
+                            || error.code == CODE_UNAVAILABLE
+                    };
                     if !again || attempt >= retry.attempts {
-                        tracing::warn!(
-                            operation = call.operation,
-                            code = error.code,
-                            status = error.status,
-                            attempt,
-                            "appel à l'hébergeur en échec"
-                        );
+                        if error.outcome_unknown {
+                            tracing::warn!(
+                                operation = call.operation,
+                                code = error.code,
+                                status = error.status,
+                                attempt,
+                                "écriture chez l'hébergeur d'issue inconnue : non rejouée, relue à la passe suivante"
+                            );
+                        } else {
+                            tracing::warn!(
+                                operation = call.operation,
+                                code = error.code,
+                                status = error.status,
+                                attempt,
+                                "appel à l'hébergeur en échec"
+                            );
+                        }
                         return Err(error);
                     }
                     let wait = retry.wait(&error, attempt);
@@ -319,7 +360,11 @@ impl ApiClient {
                         wait_ms = u64::try_from(wait.as_millis()).unwrap_or(u64::MAX),
                         "appel à l'hébergeur repris"
                     );
-                    tokio::time::sleep(wait).await;
+                    tokio::select! {
+                        biased;
+                        _ = cancellation.cancelled() => return Err(ProviderError::cancelled(call.operation)),
+                        _ = tokio::time::sleep(wait) => {}
+                    }
                     attempt += 1;
                 }
             }
@@ -357,19 +402,24 @@ impl ApiClient {
                 .body(body.clone()),
             None => request,
         };
+        let write = call.method == Method::Patch;
         let mut response = request.send().await.map_err(|error| {
-            let reason = if error.is_timeout() {
-                "délai dépassé"
-            } else if error.is_connect() {
+            // Connexion impossible : rien n'est parti ; sinon la requête a pu être reçue
+            let unsent = error.is_connect();
+            let reason = if unsent {
                 "connexion impossible"
+            } else if error.is_timeout() {
+                "délai dépassé"
             } else {
                 "échange interrompu"
             };
-            ProviderError::new(
+            let mut error = ProviderError::new(
                 ProviderErrorClass::Transient,
                 CODE_UNAVAILABLE,
                 format!("{} : {reason}", call.operation),
-            )
+            );
+            error.outcome_unknown = write && !unsent;
+            error
         })?;
         let status = response.status().as_u16();
         let retry_after = response
@@ -383,29 +433,37 @@ impl ApiClient {
             match response.chunk().await {
                 Ok(Some(chunk)) => {
                     if body.len() + chunk.len() > self.settings.max_response_bytes {
-                        return Err(ProviderError::invalid_response(format!(
+                        let mut error = ProviderError::invalid_response(format!(
                             "{} : réponse trop grande",
                             call.operation
                         ))
-                        .with_status(status));
+                        .with_status(status);
+                        // Écriture reçue, réponse illisible : issue inconnue
+                        error.outcome_unknown = write;
+                        return Err(error);
                     }
                     body.extend_from_slice(&chunk);
                 }
                 Ok(None) => break,
                 Err(_) => {
-                    return Err(ProviderError::new(
+                    let mut error = ProviderError::new(
                         ProviderErrorClass::Transient,
                         CODE_UNAVAILABLE,
                         format!("{} : réponse interrompue", call.operation),
                     )
-                    .with_status(status))
+                    .with_status(status);
+                    error.outcome_unknown = write;
+                    return Err(error);
                 }
             }
         }
         if (200..300).contains(&status) {
             return Ok(body);
         }
-        Err(classify(call.operation, status, &body, retry_after))
+        let mut error = classify(call.operation, status, &body, retry_after);
+        // 5xx : l'hébergeur a pu appliquer l'écriture avant d'échouer
+        error.outcome_unknown = write && status >= 500;
+        Err(error)
     }
 }
 
@@ -463,6 +521,7 @@ pub(crate) fn classify(
             Some(kind) => format!("{operation} : HTTP {status}, {kind}"),
             None => format!("{operation} : HTTP {status}"),
         },
+        outcome_unknown: false,
     }
 }
 
