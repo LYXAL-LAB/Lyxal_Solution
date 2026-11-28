@@ -363,7 +363,7 @@ impl DkimProvisioner {
         }
     }
 
-    /// Publication DNS des domaines par `lyxal_infra` (plan de `lyxal_infra`, §8) : à chaque
+    /// Publication DNS des domaines par `lyxal_infra` (README de `lyxal_infra`, §3.1) : à chaque
     /// passage, enregistrements de chaque domaine actif déclarés (MX, SPF, DMARC et une clé DKIM
     /// par sélecteur publié, valeurs `config`), état relu, domaines disparus retirés ; une clé
     /// que `lyxal_infra` dit publiée est activée sans question DNS. Sans cette publication, la

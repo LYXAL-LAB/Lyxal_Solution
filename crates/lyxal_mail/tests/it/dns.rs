@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Publication DNS des domaines de courrier de bout en bout (plan de `lyxal_infra`, §8) :
+//! Publication DNS des domaines de courrier de bout en bout (README de `lyxal_infra`, §3.1) :
 //! `DkimProvisioner` déclare MX, SPF, DMARC et les clés DKIM par le contrat public SurrealQL de
 //! `lyxal_infra` ; la passe de réconciliation de `lyxal_infra` (`Reconciler`, faux fournisseur
 //! Scaleway de la boucle locale, réponses DNS fixées) les écrit et les vérifie ; le passage

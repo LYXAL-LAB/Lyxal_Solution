@@ -4,18 +4,20 @@ Module du Noyau Technique de Lyxal OS : **pilotage de l'hébergeur par API** (Sc
 premier). Lyxal tient l'état DNS qu'il **veut** voir publié (déclaré par les modules, d'abord le
 courrier, ou par l'administrateur), le compare à ce qui existe chez l'hébergeur et n'écrit que
 ce qui lui appartient : un enregistrement créé par un humain n'est jamais modifié ni supprimé,
-seulement signalé comme conflit. Tout est noté dans un journal chaîné.
+seulement signalé comme conflit. Il règle aussi le **nom inverse** (PTR) des adresses IP et
+tient un **inventaire en lecture seule** des adresses, des serveurs et du blocage SMTP. Tout est
+noté dans un journal chaîné.
 
-État : **lots 1a, 1b et 2** — le SurrealQL complet (règles, droits, plan de réconciliation,
-journal, événements, erreurs), le crate Rust (appels typés, client HTTP à adresses fixes,
-adaptateur Scaleway, faux fournisseur des essais, passe de réconciliation, vérification sur les
-serveurs faisant autorité, handlers des tâches du planificateur, module, sonde, mesures),
-l'hébergement dans `lyxal-server`, et le premier module déclarant : le courrier (lot 2,
-`lyxal_mail` déclare MX, SPF, DMARC et ses clés DKIM par le contrat public du §3 ; §3.1). Le DNS
-inverse (lot 3) reste à faire ([`ROADMAP.md`](ROADMAP.md)). Plan validé par le CTO : [`implementation_plan.md`](implementation_plan.md) ;
-recherches : [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md) (conservés jusqu'à la fin du lot 3).
-**Aucun appel n'a encore été fait chez Scaleway** : tout est essayé contre le faux fournisseur
-(plan §15 ; essais réels du §10.1 à faire sur le compte du CTO).
+État : **lots 1a, 1b, 2 et 3** (V1 du plan validé par le CTO, décisions I1 à I24) — le SurrealQL
+complet (règles, droits, plan de réconciliation, inventaire et nom inverse, journal, événements,
+erreurs), le crate Rust (appels typés, client HTTP à adresses fixes, adaptateurs Scaleway DNS et
+Instances / IPAM, faux fournisseur des essais, passes de réconciliation et d'inventaire,
+vérification sur les serveurs faisant autorité et du DNS inverse, handlers des tâches du
+planificateur, module, sonde, mesures), l'hébergement dans `lyxal-server`, et le premier module
+déclarant : le courrier (`lyxal_mail` déclare MX, SPF, DMARC et ses clés DKIM par le contrat
+public du §3 ; §3.1). **Aucun appel n'a encore été fait chez Scaleway** : tout est essayé contre
+le faux fournisseur ; les essais réels sur le compte du CTO restent à faire
+([`ROADMAP.md`](ROADMAP.md)).
 
 L'achat, le renouvellement et la gestion des noms de domaine n'appartiennent pas à ce module :
 il ne gère que le contenu DNS des zones qu'on lui confie (décision du CTO sur I18).
@@ -26,6 +28,7 @@ il ne gère que le contenu DNS des zones qu'on lui confie (décision du CTO sur 
 | Dépendances (`manifest.toml`) | `lyxal_core`, `lyxal_error`, `lyxal_event`, `lyxal_auth`, `lyxal_secrets`, `lyxal_scheduler` |
 | Dépendances Rust | `lyxal_surreal`, `lyxal_runtime`, `lyxal_crypto`, `lyxal_secrets`, `lyxal_scheduler`, `surrealdb`, `reqwest` 0.12 (sans fournisseur TLS propre), `hickory-resolver` 0.26, `serde`, `serde_json`, `tokio`, `tracing`, `thiserror`, `fastrand`, `async-trait` ; fonction `test-provider` : `axum` (faux fournisseur). Aucune crate cryptographique ou TLS directe, aucun paquet AGPL |
 | Hébergement | `apps/lyxal-server` (`build.rs`, `src/modules/infra.rs`, section `[infra]`) : code, tâches, planifications (recréées à chaque démarrage si elles manquent) ; `apps/lyxal-groupware` installe aussi ses fichiers SurrealQL (`ManifestModule`, aucun code Rust lié) pour le contrat public appelé par le courrier |
+| Fournisseur | Scaleway : API Domains (`/domain/v2beta1`, version bêta), Instances (`/instance/v1`, par zone de disponibilité) et IPAM (`/ipam/v1`, par région), toutes servies par `https://api.scaleway.com` (régions en Europe : `fr-par`, `nl-ams`, `pl-waw`) |
 | Déclarants | `lyxal_mail` (lot 2, dépendance de manifeste `lyxal_mail` → `lyxal_infra`, sens permis AGPL → permissif) ; `lyxal_infra` ne connaît aucun déclarant |
 
 ## 1. Modèle
@@ -37,10 +40,18 @@ il ne gère que le contenu DNS des zones qu'on lui confie (décision du CTO sur 
 | `infra_zone` | zone confiée à Lyxal, clé **opaque** `infra_zone:<UUID v7 en 32 chiffres hexadécimaux>` (le nom de la zone n'est jamais dans un événement ni un journal) : compte, nom (unique), mode (`observe`, `managed`), organisations acceptées (`tenants`), état (`ok`, `blocked`, `not_delegated`, `failing`, `pending_provider`), serveurs de noms, rattachement à la zone parente, réservation d'une passe (`claim`, `locked_until`), dernier plan et son empreinte, approbation, dates des passes, dernière erreur |
 | `infra_record` | enregistrement **voulu** `infra_record:<32 premiers chiffres du BLAKE3 de owner, subject, fqdn, type>` : propriétaire (`owner` : module ou `manual`), sujet (`subject` : clé opaque du propriétaire), organisation, zone, nom, type (A, AAAA, CNAME, MX, TXT, SRV, CAA), valeurs canoniques triées (1 à 20), durée de vie, cohabitation (`exclusive`, `shared`), préfixe unique d'un TXT partagé, état (`unmanaged`, `pending`, `written`, `published`, `conflict`, `yielded`, `failed`, `releasing`, `released`), conflit, décision humaine, écritures de Lyxal (`provider_ids`, `applied_values`), vérification |
 | `infra_zone_record` | photo de la zone chez le fournisseur : une ligne par valeur, rattachée à l'enregistrement de Lyxal qui l'a écrite (marque `lyxal:<clé>` du commentaire ou identifiant noté à l'écriture), écrite par différence, par le worker seulement |
-| `infra_change`, `infra_change_head` | journal chaîné (`fn::security_audit_entry`) : rang, zone, enregistrement, action (`add`, `set`, `delete`, `conflict`, `resolve`, `approve`, `drift_deleted`, `attach`, `detach`, `mode`), avant, après, auteur, date — contenu figé ; l'issue d'une intention (`sent` → `done` ou `failed`, statut HTTP, code) n'est posée qu'une fois ; la tête tient le dernier rang et la dernière empreinte |
+| `infra_ip` | adresse IP publique lue chez l'hébergeur (inventaire), clé **opaque** `infra_ip:<32 premiers chiffres du BLAKE3 du compte et de l'identifiant du fournisseur>` (jamais l'adresse) : compte, adresse canonique, famille (`v4`, `v6`), zone ou région, serveur, `missing` (disparue alors qu'un nom y est voulu), nom inverse lu (`reverse_observed`, absent : nom par défaut), voulu (`reverse`, avec `owner` et `subject`), écrit par Lyxal (`reverse_applied`), `mail_host` (porte un nœud `lyxal-groupware`, déclaré par l'administrateur), état (`unmanaged`, `pending`, `waiting_forward`, `written`, `published`, `conflict`, `yielded`, `failed`), conflit, décision humaine, erreur, dates |
+| `infra_server` | serveur lu chez l'hébergeur, **lecture seule** (décision I20), clé opaque : nom, zone, état, type, adresses publiques, groupes de sécurité, `smtp_blocked` (courrier sortant bloqué par le groupe de sécurité) |
+| `infra_change`, `infra_change_head` | journal chaîné (`fn::security_audit_entry`) : rang, zone, enregistrement, adresse IP, action (`add`, `set`, `delete`, `reverse_set`, `conflict`, `resolve`, `approve`, `drift_deleted`, `attach`, `detach`, `mode`), avant, après, auteur, date — contenu figé ; l'issue d'une intention (`sent` → `done` ou `failed`, statut HTTP, code) n'est posée qu'une fois ; la tête tient le dernier rang et la dernière empreinte |
+
+Le compte porte aussi la réservation de sa passe d'inventaire (`inventory_claim`,
+`inventory_locked_until`), la date du dernier inventaire réussi (`inventoried_at`) et l'erreur du
+dernier inventaire (`inventory_error`). Un échec de l'inventaire n'est noté que là : il ne met
+jamais le compte en échec et n'arrête jamais le DNS du compte.
 
 Gardes (`DEFINE EVENT … THROW`) : chemin de la clé d'un compte (mêmes contrôles qu'à la
-création), réservation d'une zone (une passe ne vole pas le jeton d'une autre), issue d'une
+création), réservation d'une zone et réservation d'inventaire d'un compte (une passe ne vole pas
+le jeton d'une autre), issue d'une
 entrée du journal (une fois, de `sent` à `done` ou `failed`), avancée de la tête du journal (un
 rang à la fois). Champs figés (`READONLY`) : clés, propriétaire, sujet, nom, type, contenu du
 journal.
@@ -134,13 +145,81 @@ organisation la nomme dans `tenants` (sinon `INFRA_RECORD_TENANT_REFUSED`). Le c
 service du courrier porte `infra.records.declare` ; la session système de `lyxal-groupware`
 n'a rien à prouver. Détails : README de `lyxal_mail`, « État actuel : publication DNS ».
 
+## 3bis. DNS inverse (PTR) et inventaire
+
+**Contrat public** (même droit que le §3) :
+
+| Fonction | Paramètres → résultat |
+| :--- | :--- |
+| `fn::infra_ip_reverse_declare` | `{ address, reverse?, owner, subject, language }` → `{ ip, state, changed, queued }`. `address` : adresse inventoriée, en forme canonique (IPv4 pointée ; IPv6 compressée en minuscules : aucune primitive de `lyxal_core` ne la compresse, voir `ROADMAP.md`) ; `reverse` : nom DNS (sans tiret bas), absent pour retirer le souhait. Refus : `INFRA_IP_NOT_FOUND` (adresse pas encore inventoriée, disparue, ou écrite sous une autre forme), `INFRA_IP_OWNED` (nom inverse tenu par un autre couple propriétaire, sujet, y compris pendant sa remise par défaut). Déclaration identique : rien n'est écrit. Un changement met en file l'inventaire (`queued`, unique pendant une minute) |
+
+**Règles** (`functions/infra_inventory.surql`, `fn::infra__ip_plan`). Scaleway n'a pas de champ
+de commentaire sur une adresse : la propriété d'un nom inverse est prouvée par le nom que Lyxal a
+écrit (`reverse_applied`) et par le journal (`reverse_set`).
+
+1. **Nom par défaut** de l'hébergeur (absent, vide, `*.instances.scw.cloud`, ou l'ancien
+   `*.rev.poneytelecom.eu`), ou **nom écrit par Lyxal** : Lyxal écrit le nom voulu.
+2. **Nom humain** (tout autre nom) : conflit, jamais écrit — `foreign_value`, ou
+   `drift_modified` si Lyxal avait écrit un autre nom. Levé par `fn::infra_ip_conflict_resolve`
+   (`take_over` : remplacé une fois ; `yield` : laissé, souhait en sommeil jusqu'à une nouvelle
+   déclaration).
+3. **Ordre imposé par Scaleway** : le nom voulu doit d'abord résoudre vers l'adresse. Avant
+   d'écrire, Lyxal demande le `A` (ou `AAAA`) du nom aux serveurs faisant autorité de la zone
+   rattachée qui le couvre (tous doivent servir l'adresse), ou au résolveur récursif si aucune
+   zone rattachée ne le couvre. Sinon : `waiting_forward` (`INFRA_IP_FORWARD_MISSING`), rien
+   n'est envoyé, nouvel essai à chaque inventaire. Question non aboutie : rien n'est noté.
+4. **Vérification** : après l'écriture (`written`), le DNS inverse (`PTR`) de l'adresse est lu
+   par le résolveur récursif à chaque inventaire ; nom servi : `published` ; au-delà de
+   `verify_timeout_hours` (24 h ; Scaleway annonce jusqu'à 24 h de prise en compte) : `failed`
+   (`INFRA_DNS_NOT_PUBLISHED`).
+5. **Retrait** (`reverse` absent) : le nom est remis par défaut au prochain inventaire,
+   **seulement s'il est encore celui écrit par Lyxal** ; changé par une personne entre-temps,
+   il est laissé et le propriétaire est oublié.
+6. **Journal** : chaque écriture est notée avant l'appel (`reverse_set`, `sent` ; avant : nom
+   lu, après : nom voulu ou `NULL` pour le nom par défaut), puis son issue. Une écriture d'issue
+   inconnue n'est jamais rejouée ; si le nom lu au prochain inventaire est celui qu'elle visait,
+   il est repris comme écrit par Lyxal. Un refus définitif (`INFRA_PROVIDER_REJECTED`…) met
+   l'adresse en `failed`, plus retentée avant une nouvelle déclaration.
+7. **Adresse disparue** chez l'hébergeur : oubliée si rien n'y est voulu ni écrit ; sinon gardée
+   (`missing`, `failed`, `INFRA_IP_NOT_FOUND`), reprise si elle revient.
+
+**Passe d'inventaire** (tâche `infra.inventory`, toutes les 15 minutes, `src/inventory.rs`), pour
+chaque compte actif : `fn::infra_inventory_claim` (jeton UUID v7, 15 min) → adresses et serveurs
+chez l'hébergeur → `fn::infra_inventory_observe` (écriture par différence) →
+`fn::infra_inventory_plan` → pour chaque nom à écrire : contrôle du nom,
+`fn::infra_ip_reverse_begin`, écriture chez l'hébergeur, `fn::infra_ip_reverse_result` → lecture
+du DNS inverse des noms écrits (`fn::infra_ip_verify_result`) → `fn::infra_inventory_release`.
+Annulation et issue inconnue : mêmes règles que la passe d'une zone (§2).
+
+**Zone et région inventoriées** : celles des réglages du compte (`default_zone` pour les adresses
+IPv4 et les serveurs, `default_region` pour les adresses IPv6), choix le plus simple de la V1 ;
+pour inventorier une autre zone, créer un second compte sur la même clé. Les adresses IPv4 sont
+lues dans l'API Instance ; les adresses IPv6 dans IPAM : un préfixe routé (`/64`) est suivi par
+l'adresse qu'un serveur y porte, sinon par sa première adresse (`<préfixe>::1`), et son nom
+inverse est écrit pour cette adresse seulement (les noms des autres adresses du préfixe sont
+gardés).
+
+**Blocage SMTP.** Les ports SMTP sortants (25, 465, 587) des Instances Scaleway sont bloqués par
+défaut. Le champ `enable_default_security` du groupe de sécurité porte ce blocage ; le SDK le dit
+en lecture seule (« please open a support ticket ») : **il se lit par API, il ne se change pas
+par API**. Scaleway exige la vérification d'identité du compte, puis la case « Enable SMTP » de
+la console. Lyxal lit l'état (`infra_server.smtp_blocked`, un groupe inconnu compte comme
+bloquant) ; la sonde passe « dégradé » si une adresse déclarée nœud du courrier
+(`fn::infra_ip_update`, `mail_host`) est portée par un serveur bloqué. La procédure humaine est
+dans `apps/lyxal-groupware/docs/PRODUCTION-CHECKLIST.md`.
+
+**Usage pour le courrier** : l'administrateur déclare (owner `manual`) l'`A` / `AAAA` de
+`smtp.hostname` par `fn::infra_records_declare`, puis le nom inverse de chaque adresse sortante
+par `fn::infra_ip_reverse_declare` ; le contrôle « nom de `EHLO` = DNS inverse » du courrier
+devient vérifiable par Lyxal.
+
 ## 4. Administration et worker
 
 | Fonctions | Droit |
 | :--- | :--- |
-| `fn::infra_account_create`, `_update`, `_delete`, `_test_request` ; `fn::infra_zone_attach`, `_update`, `_detach`, `_reconcile_request`, `_plan_approve` ; `fn::infra_record_conflict_resolve` ; `fn::infra_settings_update` | `infra.manage` (le secret d'un compte : aussi `secrets.installation.manage`) |
-| `fn::infra_account_get`, `_list` ; `fn::infra_zone_get`, `_list`, `fn::infra_zone_records` ; `fn::infra_record_list`, `_get` ; `fn::infra_change_list`, `fn::infra_change_verify` ; `fn::infra_settings_get` | `infra.read` |
-| `fn::infra_account_due`, `_test_result` ; `fn::infra_zone_due`, `_claim`, `_renew`, `_observe`, `_plan`, `_apply_begin`, `_apply_result`, `_release` ; `fn::infra_records_to_verify`, `fn::infra_record_verify_result` ; `fn::infra_purge` | `infra.worker` |
+| `fn::infra_account_create`, `_update`, `_delete` (inventaire du compte supprimé avec lui), `_test_request` ; `fn::infra_zone_attach`, `_update`, `_detach`, `_reconcile_request`, `_plan_approve` ; `fn::infra_record_conflict_resolve` ; `fn::infra_ip_conflict_resolve`, `fn::infra_ip_update` (nœud du courrier) ; `fn::infra_settings_update` | `infra.manage` (le secret d'un compte : aussi `secrets.installation.manage`) |
+| `fn::infra_account_get` (avec le nombre d'adresses et de serveurs), `_list` ; `fn::infra_zone_get`, `_list`, `fn::infra_zone_records` ; `fn::infra_record_list`, `_get` ; `fn::infra_ip_list`, `fn::infra_server_list` ; `fn::infra_change_list` (filtre `ip` compris), `fn::infra_change_verify` ; `fn::infra_settings_get` | `infra.read` |
+| `fn::infra_account_due`, `_test_result` ; `fn::infra_zone_due`, `_claim`, `_renew`, `_observe`, `_plan`, `_apply_begin`, `_apply_result`, `_release` ; `fn::infra_records_to_verify`, `fn::infra_record_verify_result` ; `fn::infra_inventory_due`, `_claim`, `_observe`, `_plan`, `_release`, `fn::infra_ip_reverse_begin`, `_result`, `fn::infra_ip_verify_result` ; `fn::infra_purge` | `infra.worker` |
 | `fn::infra_health` (nombres, jamais de nom) | `infra.read` ou `infra.worker` |
 
 Toutes prennent un objet `$params` unique, rendent `fn::result_ok` / `fn::error_result`, et
@@ -156,15 +235,17 @@ service). Une organisation n'a aucun droit en V1.
 
 **Tâches de `lyxal_scheduler`** (`seeds/infra_initial.surql`, permission `infra.worker`) :
 `infra.zone_reconcile` (handler, argument `zone`, unique 1 min, 3 essais), `infra.tick`
-(handler, planification `infra-tick` chaque minute, sans chevauchement), `infra.purge` (fonction
-`fn::infra_purge`, planification `infra-purge` chaque jour à 3 h 17 UTC, décalage de 10 min au
-plus). Les planifications sont créées par l'installation du module (`InfraModule`), les handlers
+(handler, planification `infra-tick` chaque minute, sans chevauchement), `infra.inventory`
+(handler, planification `infra-inventory` toutes les 15 minutes, sans chevauchement, unique
+1 min quand une déclaration la met en file), `infra.purge` (fonction `fn::infra_purge`,
+planification `infra-purge` chaque jour à 3 h 17 UTC, décalage de 10 min au plus). Les planifications sont créées par l'installation du module (`InfraModule`), les handlers
 inscrits par l'hôte qui a ce code (`lyxal-server`).
 
 ## 5. Événements
 
 Par `fn::event_publish` vérifié (`THROW` sinon) ; **charges sans nom de domaine, sans adresse,
-sans valeur** : identifiants opaques et codes.
+sans valeur** : identifiants opaques et codes. L'inventaire et le nom inverse ne publient aucun
+événement en V1 (le plan n'en prévoit pas) : leur état se lit par `fn::infra_ip_list` et la sonde.
 
 | Événement | Quand | Charge |
 | :--- | :--- | :--- |
@@ -184,16 +265,19 @@ interrompue par l'arrêt de sa tâche, à réessayer). `enregistrements` :
 `_LIMIT`.
 `fournisseurs` : `INFRA_PROVIDER_AUTH`, `_REJECTED`, `_NOT_FOUND`, `_QUOTA`, `_RATE_LIMITED`,
 `_UNAVAILABLE`, `_RESPONSE_INVALID`, `INFRA_CREDENTIALS_UNAVAILABLE`, `INFRA_DNS_UNAVAILABLE`,
-`INFRA_DNS_NOT_PUBLISHED`.
+`INFRA_DNS_NOT_PUBLISHED`. `adresses` : `INFRA_IP_NOT_FOUND` (404), `INFRA_IP_FORWARD_MISSING`
+(409, à réessayer), `INFRA_IP_OWNED` (409). La réservation d'inventaire d'un compte perdue rend
+`INFRA_ZONE_CLAIM_LOST`, comme celle d'une zone.
 
 ## 7. Crate Rust
 
 `InfraStore` (`src/store.rs`) implémente `LyxalSurrealCall` sur un client `Surreal<Any>` ou le
 pool de la session système : une enveloppe d'une ligne `store.call_fn(...)` par fonction
-publique (39). Les contrats sont dans `src/models/` (`SurrealValue`) : comptes, zones et plan
-(`PlannedChange`, `PlannedConflict`), enregistrements, journal, réglages, et ceux du worker
-(`ZoneClaim`, `ObservedRecord`, `SentChange`, `ApplyOutcome`, `VerifyItem`, `HealthResult`…),
-consommés par la passe (§8). La clé d'API n'est jamais dans une table ni un contrat : seul le
+publique (52). Les contrats sont dans `src/models/` (`SurrealValue`) : comptes, zones et plan
+(`PlannedChange`, `PlannedConflict`), enregistrements, adresses IP et serveurs (`IpResult`,
+`ServerResult`, `IpReverseDeclareParams`…), journal, réglages, et ceux du worker (`ZoneClaim`,
+`ObservedRecord`, `SentChange`, `ApplyOutcome`, `VerifyItem`, `InventoryClaim`, `InventoryIp`,
+`ReverseItem`, `HealthResult`…), consommés par les passes (§8). La clé d'API n'est jamais dans une table ni un contrat : seul le
 chemin du secret circule ; la valeur, lue dans le coffre-fort le temps d'une passe, ne vit qu'en
 `SecretString` dans l'adaptateur.
 
@@ -201,26 +285,35 @@ chemin du secret circule ; la valeur, lue dans le coffre-fort le temps d'une pas
 
 | Élément | Rôle |
 | :--- | :--- |
-| `provider::DnsProvider`, `ProviderError`, `ProviderRegistry` | Contrat d'un fournisseur DNS (essai du compte, zone, enregistrements en forme canonique, modification groupée), erreur classée (`Permanent`, `Transient`, `RateLimited`, `Auth` ; code `INFRA_PROVIDER_*`, détail sans clé ni corps ni nom), construction de l'adaptateur d'un compte avec sa clé |
+| `provider::DnsProvider`, `provider::HostingProvider`, `ProviderError`, `ProviderRegistry` | Contrat d'un fournisseur DNS (essai du compte, zone, enregistrements en forme canonique, modification groupée) et de son inventaire (`ips`, `set_reverse`, `servers` ; `ProviderIp`, `ProviderIpRef`, `ProviderServer`, `Debug` sans adresse ni nom), erreur classée (`Permanent`, `Transient`, `RateLimited`, `Auth` ; code `INFRA_PROVIDER_*`, détail sans clé ni corps ni nom), construction des adaptateurs d'un compte avec sa clé (`build`, `build_hosting` : même client, même seau de débit) |
 | `provider::http` | Client à adresses fixes : `https://api.scaleway.com` (`Endpoints::production`), boucle locale réservée aux essais (`Endpoints::local`) ; `reqwest` avec la configuration de `lyxal_crypto::tls_client_config(WebPki)` (`use_preconfigured_tls`) ; aucune redirection, aucun mandataire ; connexion 10 s, requête 30 s, réponse de 4 Mio au plus ; `X-Auth-Token` marqué sensible ; seau à jetons par compte (`requests_per_second`, rafale du double) ; `429` : `Retry-After` (60 s au plus), sinon recul exponentiel à gigue complète (1 s, plafond 30 s) ; lecture en `5xx`, réseau, délai : idem ; 3 essais ; écriture (`PATCH`) reprise sur le seul `429`, jamais rejouée après un envoi d'issue inconnue (`outcome_unknown`) ; jeton d'annulation vérifié avant chaque envoi et pendant les attentes |
-| `provider::scaleway` | Adaptateur `/domain/v2beta1` d'après le SDK Go officiel : `GET dns-zones` (essai, zone : `status`, `ns`), `GET dns-zones/{zone}/records` (pages de 1 000), `PATCH dns-zones/{zone}/records` (`add`, `set` et `delete` par identifiant, `return_all_records: false`, `disallow_new_zone_creation: true`, jamais `clear`) ; noms relatifs (apex vide), TXT entre guillemets découpé en chaînes de 255 octets et relu sous les deux formes, priorité de MX et SRV, cibles avec point final, marque `lyxal:<clé>` dans `comment` ; identifiant d'un ajout pris dans la réponse, sinon retrouvé par relecture (marque et valeur exacte). Clé `ScalewayCredentials` (`SecretString`, `Debug` masqué, jamais sérialisée), lue dans le coffre-fort (`{ "secret_key", "access_key" }`, champs inconnus refusés) |
+| `provider::scaleway::instance` | Adaptateur Instances et IPAM d'après le SDK Go officiel : `GET /instance/v1/zones/{zone}/ips` (IPv4 ; `project`, pages `per_page` de 50), `GET /ipam/v1/regions/{region}/ips` (IPv6 ; `project_id`, `is_ipv6=true`, pages `page_size` de 50), `PATCH /instance/v1/zones/{zone}/ips/{id}` (`{ reverse }`, `null` pour le nom par défaut), `GET` puis `PATCH /ipam/v1/regions/{region}/ips/{id}` (`{ reverses: [{ hostname, address }] }`, noms des autres adresses gardés), `GET …/servers` et `GET …/security_groups` (`enable_default_security` → `smtp_blocked`). Rien d'autre : ni création, ni modification, ni suppression de serveur, ni groupe de sécurité, ni port 25 |
+| `provider::scaleway` (`dns`) | Adaptateur `/domain/v2beta1` d'après le SDK Go officiel : `GET dns-zones` (essai, zone : `status`, `ns`), `GET dns-zones/{zone}/records` (pages de 1 000), `PATCH dns-zones/{zone}/records` (`add`, `set` et `delete` par identifiant, `return_all_records: false`, `disallow_new_zone_creation: true`, jamais `clear`) ; noms relatifs (apex vide), TXT entre guillemets découpé en chaînes de 255 octets et relu sous les deux formes, priorité de MX et SRV, cibles avec point final, marque `lyxal:<clé>` dans `comment` ; identifiant d'un ajout pris dans la réponse, sinon retrouvé par relecture (marque et valeur exacte). Clé `ScalewayCredentials` (`SecretString`, `Debug` masqué, jamais sérialisée), lue dans le coffre-fort (`{ "secret_key", "access_key" }`, champs inconnus refusés) |
 | `provider::canonical` | Forme canonique (§2) : IPv6 compressée, noms en minuscules sans point final, MX, SRV, CAA, découpe et relecture des TXT |
-| `provider::fake` (fonction `test-provider`) | Faux fournisseur Scaleway sur la boucle locale : zones en mémoire, pagination, `add` / `set` / `delete` par `id` et `id_fields`, tout ou rien, `429` avec `Retry-After`, `5xx`, `401`, refus en bloc, latence, réponse sans les lignes ajoutées, coupure de la connexion après une modification appliquée, journal des chemins reçus |
+| `provider::fake` (fonction `test-provider`) | Faux fournisseur Scaleway sur la boucle locale : zones en mémoire, pagination, `add` / `set` / `delete` par `id` et `id_fields`, tout ou rien, `429` avec `Retry-After`, `5xx`, `401`, refus en bloc, latence, réponse sans les lignes ajoutées, coupure de la connexion après une modification appliquée ; adresses IPv4 (Instance), préfixes IPv6 (IPAM), serveurs, groupes de sécurité, nom inverse écrit ou refusé (nom qui ne résout pas vers l'adresse) ; journal des chemins reçus |
 | `Reconciler` | Passe d'une zone ; compte en échec ou désactivé : aucun appel ; clé illisible : `INFRA_CREDENTIALS_UNAVAILABLE` ; modification refusée en bloc : reprise une fois changement par changement (seule la valeur fautive en échec) ; échec passager d'un changement : passe en échec, à reprendre ; réservation simultanée : passe laissée à l'autre. Essais des comptes (`fn::infra_account_due` puis essai chez l'hébergeur) et vérifications dues |
-| `verify` | `Verifier` : publié quand **tous** les serveurs faisant autorité servent toutes les valeurs (comparaison en forme canonique) ; serveur muet : `INFRA_DNS_UNAVAILABLE` ; rattachement : serveurs de noms vus par un résolveur récursif comparés à ceux de l'hébergeur (`not_delegated` sinon). `HickoryProbe` (`hickory-resolver`, question directe sans récursion ni cache à chaque serveur), `StaticProbe` (essais). Le résolveur de `lyxal_mail` (AGPL) n'est pas utilisé |
-| `tasks` | `ZoneReconcileHandler` (`infra.zone_reconcile` : échec passager, nouvelle tentative ; définitif, exécution en échec), `TickHandler` (`infra.tick` : comptes, zones échues mises en file une fois par zone, vérifications) ; sans clé maîtresse : `{ skipped: "master_key_missing" }` |
-| `InfraModule`, `InfraHealthCheck`, `InfraMetrics` | Module (descripteur égal au manifeste, planifications à l'installation) ; sonde (`fn::infra_health`, et « dégradé » sans clé maîtresse, nombres seulement) ; mesures (appels par issue et durée, passes, changements, conflits, vérifications, essais de comptes), ajoutées au document `/metrics` de l'hôte |
+| `Reconciler::inventory_account`, `inventory_due` (`src/inventory.rs`) | Passe d'inventaire d'un compte (§3bis) ; compte réservé par une autre passe : laissé ; clé refusée : inventaire en échec, aucune autre écriture, compte et DNS inchangés |
+| `verify` | `Verifier` : publié quand **tous** les serveurs faisant autorité servent toutes les valeurs (comparaison en forme canonique) ; serveur muet : `INFRA_DNS_UNAVAILABLE` ; rattachement : serveurs de noms vus par un résolveur récursif comparés à ceux de l'hébergeur (`not_delegated` sinon) ; `forward` (le nom d'un nom inverse résout-il vers l'adresse ?) et `reverse` (le DNS inverse sert-il le nom ?). `HickoryProbe` (`hickory-resolver`, question directe sans récursion ni cache à chaque serveur ; résolveur récursif pour le `PTR` et les noms hors zone rattachée), `StaticProbe` (essais). Le résolveur de `lyxal_mail` (AGPL) n'est pas utilisé |
+| `tasks` | `ZoneReconcileHandler` (`infra.zone_reconcile` : échec passager, nouvelle tentative ; définitif, exécution en échec), `TickHandler` (`infra.tick` : comptes, zones échues mises en file une fois par zone, vérifications), `InventoryHandler` (`infra.inventory` : une passe par compte actif ; un compte en échec est noté sur son inventaire, l'exécution réussit) ; sans clé maîtresse : `{ skipped: "master_key_missing" }` |
+| `InfraModule`, `InfraHealthCheck`, `InfraMetrics` | Module (descripteur égal au manifeste, planifications à l'installation) ; sonde (`fn::infra_health`, et « dégradé » sans clé maîtresse, nombres seulement, jamais de nom ni d'adresse : comptes, inventaires en échec ou en retard de plus de 45 min, zones, enregistrements, noms inverses en conflit, en échec ou en attente depuis plus d'une heure, nœuds du courrier derrière un groupe de sécurité qui bloque SMTP) ; mesures (appels par issue et durée, passes, changements, conflits, vérifications, essais de comptes, inventaires, noms inverses écrits, remis par défaut, refusés, en attente du nom, vérifiés), ajoutées au document `/metrics` de l'hôte |
 
-Le journal applicatif ne porte que des identifiants de zone et d'enregistrement, des codes et des
-nombres : jamais la clé, le corps d'une réponse, une valeur ni un nom de domaine.
+Le journal applicatif ne porte que des identifiants de zone, d'enregistrement, d'adresse et de
+compte, des codes et des nombres : jamais la clé, le corps d'une réponse, une valeur, une
+adresse IP, un nom de serveur ni un nom de domaine.
 
-**Exploitation (plan §7, §10.1).** Créer chez Scaleway une application IAM dédiée
-(`lyxal-infra`) avec une politique limitée au **projet** des zones (`DomainsDNSFullAccess`) ;
-ranger sa clé, par l'administrateur lui-même, dans le coffre-fort au chemin
-`infra/<clé du compte>` (`{ "secret_key": "…", "access_key": "SCW…" }`) ; créer le compte
-(`fn::infra_account_create`), attendre l'essai (`infra.tick`), rattacher la zone en `observe`,
-lire le plan (`fn::infra_zone_get`), puis passer la zone en `managed`. Révocation : dans la
-console Scaleway (le compte passe `failing`, plus aucun appel).
+**Exploitation.** Créer chez Scaleway une application IAM dédiée (`lyxal-infra`) avec une
+politique limitée au **projet** des zones et des Instances : `DomainsDNSFullAccess` pour le DNS,
+plus la lecture des Instances (adresses, serveurs, groupes de sécurité) et le droit de régler le
+nom inverse des adresses (Instances et IPAM) — jeu le plus fin à relever aux essais réels ;
+jamais la clé d'un utilisateur humain, jamais une portée organisation. Ranger sa clé, par
+l'administrateur lui-même, dans le coffre-fort au chemin `infra/<clé du compte>`
+(`{ "secret_key": "…", "access_key": "SCW…" }`) ; créer le compte (`fn::infra_account_create`),
+attendre l'essai (`infra.tick`), rattacher la zone en `observe`, lire le plan
+(`fn::infra_zone_get`), puis passer la zone en `managed`. Le premier inventaire suit dans les
+15 minutes (`fn::infra_ip_list`, `fn::infra_server_list`). Révocation : dans la console
+Scaleway (le compte passe `failing`, plus aucun appel). Une clé sans droit sur les Instances
+laisse le DNS fonctionner : l'inventaire seul est en échec (`inventory_error`, sonde
+« dégradé »).
 
 ## 9. Essais
 
@@ -236,8 +329,13 @@ console Scaleway (le compte passe `failing`, plus aucun appel).
   journal `sent` puis `done` / `failed`, chaîne et falsification détectée, événements sans nom,
   vérification, purge, sonde), droits (administrateur de la plateforme, administrateur et membre
   d'organisation, comptes de service avec et sans `infra.records.declare`, worker, session
-  système, écritures directes filtrées), fonctions internes. Chaque fonction, interne
-  comprise, est appelée.
+  système, écritures directes filtrées), inventaire (`inventaire.test.surql` : comptes à
+  inventorier, réservation et garde, lignes contrôlées, écriture par différence et clés opaques,
+  contrat public et droits, décisions du plan, nom en attente puis écrit, vérification du DNS
+  inverse, nom humain en conflit, `take_over`, `yield`, échec passager puis définitif, retrait,
+  adresse disparue puis revenue, sonde du blocage SMTP, fin de passe sans toucher l'état du
+  compte, listes, écritures filtrées), fonctions internes. Chaque fonction, interne comprise,
+  est appelée.
 * **Rust** (`cargo test -p lyxal_infra`) : unitaires (forme canonique, découpe des TXT,
   classement des réponses Scaleway, seau à jetons, recul et `Retry-After`, adresses locales,
   client construit avec la configuration TLS de `lyxal_crypto`, `Debug` masqué de la clé,
@@ -256,14 +354,65 @@ console Scaleway (le compte passe `failing`, plus aucun appel).
   identifiants retrouvés par relecture, pagination et zone de 5 000 lignes, vérification de la
   publication et délai dépassé, zone non rattachée, clé maîtresse absente, essai d'un compte
   refusé ; aucun chemin hors contrat appelé ; handlers des tâches, planifications rejouables,
-  sonde. Essai réel en lecture seule `live_scaleway_read_only`, ignoré par défaut, lancé par
+  sonde. Inventaire (`tests/it/inventory.rs`) : adresses, serveurs et blocage SMTP lus (nom par
+  défaut lu comme absent, préfixe IPv6 suivi par l'adresse du serveur, sonde dégradée puis saine
+  après l'ouverture de SMTP), nom en attente tant que l'`A` manque puis écrit puis vérifié,
+  seconde passe sans écriture, nom humain jamais touché puis `take_over` puis `drift_modified`,
+  retrait qui remet le nom par défaut seulement s'il est inchangé, IPv6 qui garde les noms des
+  autres adresses du préfixe, nom refusé par l'hébergeur (`failed`, plus retenté), clé refusée
+  (compte et DNS inchangés), annulation avant et pendant une lecture lente, handler ; unitaires
+  de l'adaptateur (nom par défaut, préfixes IPv6, adresses des serveurs, groupe sans champ :
+  bloquant) et de la vérification (`forward`, `reverse`). Essai réel en lecture seule `live_scaleway_read_only`, ignoré par défaut, lancé par
   les variables d'environnement `LYXAL_INFRA_LIVE_*` (aucune clé dans le code).
 * **Hôte** (`cargo test -p lyxal-server`) : module installé et démarré, sonde « dégradé » sans
-  clé maîtresse (`tests/it/startup.rs`) ; `tests/infra.rs` : planifications, handlers, sonde,
-  bout en bout contre le faux fournisseur par le code d'hébergement de l'hôte, `/metrics`.
-* **Mesure** (plan §15) : photo d'une zone de 5 000 lignes (100 de Lyxal) en 16 s à la
+  clé maîtresse (`tests/it/startup.rs`) ; `tests/infra.rs` : planifications (passage et
+  inventaire du serveur suspendus pendant l'essai : aucun appel réel), handlers, sonde, bout en
+  bout contre le faux fournisseur par le code d'hébergement de l'hôte (essai du compte, passe
+  d'une zone, inventaire), `/metrics` sans nom ni adresse.
+* **Mesure** : photo d'une zone de 5 000 lignes (100 de Lyxal) en 16 s à la
   première lecture (5 000 lignes écrites) et 9 s sans changement, plan en 0,4 s, sur la base
   du banc (serveur SurrealDB 3.3.4 en mémoire). Passe complète contre le faux fournisseur
   (moteur embarqué `mem://`, compilation de développement) : 29 s pour la première passe
   (5 pages lues, une écriture), 21 s pour la seconde, 7 requêtes chacune. L'essentiel du temps
   est le contrôle des lignes par `fn::validation_fields_execute` ; voir `ROADMAP.md`.
+
+## 10. Sources
+
+Faits tirés des sources publiques lues pour le plan (27 novembre 2026), qui restent vrais pour le
+code actuel ; aucun code n'est copié. Le site de Scaleway n'était pas joignable depuis la session
+de travail : les chemins et les champs viennent du **SDK Go officiel**
+(`scaleway/scaleway-sdk-go`, Apache-2.0, fichiers générés depuis la spécification de l'API).
+
+* **Clé d'API** : couple *access key* (`SCW…`) / *secret key* (UUID) ; la clé secrète part dans
+  l'en-tête `X-Auth-Token`. Elle appartient à une application IAM dont les droits viennent de
+  politiques (*permission sets*, par projet ou organisation : `DomainsDNSFullAccess`,
+  `InstancesFullAccess`…). Non vérifié : contenu exact de `DomainsDNSFullAccess` (achat de
+  domaine ?) et jeu le plus fin pour le DNS inverse.
+* **Domains and DNS** (`api/domain/v2beta1/domain_sdk.go`, version bêta) : modification groupée
+  `changes` (`add`, `set`, `delete`, `clear`), cible par `id` ou `id_fields`,
+  `disallow_new_zone_creation`, `return_all_records` ; enregistrement `id`, `name` relatif,
+  `type`, `data`, `ttl`, `priority`, `comment` ; zone `domain`, `subdomain`, `ns`,
+  `ns_default`, `status` (`active`, `pending`, `error`, `locked`) ; serveurs de noms par défaut
+  `ns0.dom.scw.cloud`, `ns1.dom.scw.cloud`. Le code n'appelle ni achat (`buy-domains`), ni
+  renouvellement, ni transfert, ni `clear`, ni suppression de zone.
+* **Instances** (`api/instance/v1/instance_sdk.go`) : adresses `…/zones/{zone}/ips` (`reverse`
+  effaçable par `null`, types `routed_ipv4`, `routed_ipv6`), serveurs, groupes de sécurité.
+  **IPAM** (`api/ipam/v1/ipam_sdk.go`) : `reverses: [{ hostname, address }]`, nécessaire pour
+  l'IPv6. Préalable du nom inverse : un `A` (ou `AAAA`) qui pointe vers l'adresse ; prise en
+  compte annoncée jusqu'à 24 heures ; le nom par défaut `*.pub.instances.scw.cloud` nuit à la
+  délivrabilité.
+* **SMTP** : ports sortants 25, 465 et 587 bloqués par défaut sur les Instances ; ouverture par
+  « Enable SMTP » dans la console après vérification d'identité ; `enable_default_security` en
+  lecture seule dans l'API.
+* **Erreurs** (`scw/errors.go`) : `type` parmi `invalid_arguments`, `quotas_exceeded`,
+  `transient_state`, `not_found`, `locked`, `permissions_denied`, `denied_authentication`,
+  `precondition_failed`, `unknown_resource`… ; **aucune limite de débit publiée** pour Domains,
+  Instances ou IPAM (dépassement : `429`) : le client se limite lui-même.
+* **Idées reprises** (aucun code copié) : DNSControl (MIT : état désiré, `NO_PURGE`), octoDNS
+  (MIT : seuils de sécurité d'un plan), external-dns (Apache-2.0 : registre de propriété, mode
+  plan seulement — gardé en base et dans `comment` plutôt qu'en TXT), lego (MIT : propagation
+  vérifiée sur les serveurs faisant autorité), `dns-update` de Stalwart Labs (Apache-2.0 OR
+  MIT : forme des appels ; non retenu comme dépendance, cryptographie et TLS propres).
+* **Fournisseurs futurs** : OVHcloud (`eu.api.ovh.com/1.0` ; signature historique en SHA-1,
+  non offerte par `lyxal_crypto` : la voie retenue est celle des comptes de service OAuth2,
+  décision I22) ; Bunny DNS (DNS seulement, pas de DNS inverse).

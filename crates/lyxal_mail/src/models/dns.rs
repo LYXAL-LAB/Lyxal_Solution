@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 //! Publication DNS des domaines de courrier par le contrat public de `lyxal_infra`
-//! (`fn::mail_dns_*`, plan de `lyxal_infra`, §8 ; décisions I13, I14).
+//! (`fn::mail_dns_*` ; README de `lyxal_infra`, §3.1 ; décisions I13, I14).
 
 use lyxal_surreal::SurrealValue;
 
