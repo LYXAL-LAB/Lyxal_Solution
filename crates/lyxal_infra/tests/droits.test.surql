@@ -112,3 +112,50 @@ RETURN !record::exists(infra_record:pirate) AND (SELECT VALUE max_deletions FROM
     CREATE infra_record:faux CONTENT { owner: "manual", subject: "x", fqdn: "x.exemple.fr", type: "A", values: ["192.0.2.1"], ttl: 3600, mode: "exclusive", state: "pending" };
     RETURN !record::exists(infra_record:faux);
 };
+
+-- préparation: valeur humaine écrite chez l'hébergeur, notée dans une table de passage
+{
+    DEFINE TABLE OVERWRITE passe SCHEMALESS PERMISSIONS FULL;
+    CREATE passe:ids CONTENT { mx: <string> fn::infra__record_key("lyxal_mail", "d1", "exemple.fr", "MX") };
+};
+
+-- test: garde : un déclarant ne fait pas passer une valeur humaine pour une écriture de Lyxal
+-- en tant que: declarant
+-- attendu-erreur: INFRA_WRITE_FORBIDDEN
+UPDATE <record> (SELECT VALUE mx FROM ONLY passe:ids) SET applied_values = ["10 humain.exemple.fr"], provider_ids = [{ id: "scw-humain", value: "10 humain.exemple.fr" }], state = "pending";
+
+-- test: garde : un déclarant ne pose pas un état du worker ni une décision par une écriture directe
+-- en tant que: declarant
+-- attendu-erreur: INFRA_WRITE_FORBIDDEN
+UPDATE <record> (SELECT VALUE mx FROM ONLY passe:ids) SET state = "written", resolution = { action: "take_over", actor: "x", at: time::now() };
+
+-- test: garde : un déclarant ne crée pas en direct un enregistrement qui porte des écritures de Lyxal
+-- en tant que: declarant
+-- attendu-erreur: INFRA_WRITE_FORBIDDEN
+CREATE fn::infra__record_key("lyxal_mail", "d2", "exemple.fr", "TXT") CONTENT { owner: "lyxal_mail", subject: "d2", zone: fn::infra__covering_zone("exemple.fr").id, fqdn: "exemple.fr", type: "TXT", values: ["\"x\""], ttl: 3600, mode: "shared", state: "releasing",
+    provider_ids: [{ id: "scw-humain", value: "\"humain\"" }], applied_values: ["\"humain\""] };
+
+-- test: garde : le contrat public reste ouvert au déclarant (nouvelle déclaration, retrait) ; le worker garde ses écritures directes
+-- en tant que: declarant
+{
+    LET $changed = fn::infra_records_declare({ owner: "lyxal_mail", subject: "d1", records: [{ fqdn: "exemple.fr", type: "MX", values: ["20 mx.exemple.fr"], mode: "exclusive" }] });
+    LET $added = fn::infra_records_declare({ owner: "lyxal_mail", subject: "d3", records: [{ fqdn: "exemple.fr", type: "TXT", values: ["\"lyxal\""], mode: "shared" }] });
+    LET $released = fn::infra_records_release({ owner: "lyxal_mail", subject: "d3" });
+    RETURN $changed.ok AND $changed.data.changed AND $added.ok AND $released.data.released == 1
+        AND (SELECT VALUE applied_values FROM ONLY <record> (SELECT VALUE mx FROM ONLY passe:ids)) == [];
+};
+
+-- test: garde : le worker garde ses écritures directes
+-- en tant que: worker
+{
+    UPDATE <record> (SELECT VALUE mx FROM ONLY passe:ids) SET state = "written", applied_values = ["20 mx.exemple.fr"], provider_ids = [{ id: "scw-1", value: "20 mx.exemple.fr" }];
+    RETURN (SELECT VALUE state FROM ONLY <record> (SELECT VALUE mx FROM ONLY passe:ids)) == "written";
+};
+
+-- test: garde : retrait par le contrat public d'un enregistrement écrit par Lyxal (releasing, écritures gardées)
+-- en tant que: declarant
+{
+    LET $released = fn::infra_records_release({ owner: "lyxal_mail", subject: "d1" });
+    LET $row = (SELECT * FROM ONLY <record> (SELECT VALUE mx FROM ONLY passe:ids));
+    RETURN $released.data.releasing == 1 AND $row.state == "releasing" AND $row.applied_values == ["20 mx.exemple.fr"];
+};

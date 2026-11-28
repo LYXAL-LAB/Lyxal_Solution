@@ -144,3 +144,39 @@ DEFINE INDEX OVERWRITE infra_record_subject ON TABLE infra_record FIELDS owner, 
 DEFINE INDEX OVERWRITE infra_record_name ON TABLE infra_record FIELDS zone, fqdn, type;
 DEFINE INDEX OVERWRITE infra_record_verify ON TABLE infra_record FIELDS state, next_verify_at;
 DEFINE INDEX OVERWRITE infra_record_fqdn ON TABLE infra_record FIELDS fqdn;
+
+-- Garde : la permission infra.records.declare ouvre l'écriture de la table au contrat public
+-- (fn::infra_records_declare, fn::infra_records_release), jamais aux écritures de Lyxal chez
+-- l'hébergeur ni aux états du worker. Hors du worker et de l'administrateur : création sous sa
+-- clé, sans écriture de Lyxal, pending (ou unmanaged sans zone) ; ensuite état pending,
+-- unmanaged, releasing ou released, écritures de Lyxal inchangées (effacées seulement à l'oubli,
+-- released), conflit, décision, erreur et prochaine vérification inchangés ou effacés, dates
+-- d'écriture et vérifications inchangées ; zone qui couvre le nom et accepte l'organisation.
+-- Sinon une valeur humaine passerait pour une écriture de Lyxal, remplacée ou supprimée par la
+-- passe de la zone.
+DEFINE EVENT OVERWRITE infra_record_guard ON TABLE infra_record
+WHEN $event IN ["CREATE", "UPDATE"]
+THEN {
+    IF !fn::infra_can({ action: "worker" }) AND !fn::infra_can({ action: "manage" }) {
+        LET $created = $event = "CREATE";
+        LET $forgotten = $after.state = "released" AND $after.provider_ids == [] AND $after.applied_values == [];
+        LET $placed = $created OR $after.zone != $before.zone OR $after.tenant != $before.tenant;
+        LET $covering = IF $placed { fn::infra__covering_zone($after.fqdn) } ELSE { NONE };
+        IF ($created AND ($after.id != fn::infra__record_key($after.owner, $after.subject, $after.fqdn, $after.type)
+                OR $after.state NOT IN ["pending", "unmanaged"] OR ($after.state = "unmanaged") != ($after.zone IS NONE)
+                OR $after.provider_ids != [] OR $after.applied_values != [] OR $after.verify_attempts != 0
+                OR $after.written_at IS NOT NONE OR $after.published_at IS NOT NONE OR $after.next_verify_at IS NOT NONE
+                OR $after.conflict IS NOT NONE OR $after.resolution IS NOT NONE OR $after.error IS NOT NONE))
+            OR (!$created AND ($after.state NOT IN ["pending", "unmanaged", "releasing", "released"]
+                OR (!$forgotten AND ($after.provider_ids != $before.provider_ids OR $after.applied_values != $before.applied_values))
+                OR $after.{ written_at, published_at, verify_attempts } != $before.{ written_at, published_at, verify_attempts }
+                OR ($after.conflict IS NOT NONE AND $after.conflict != $before.conflict)
+                OR ($after.resolution IS NOT NONE AND $after.resolution != $before.resolution)
+                OR ($after.error IS NOT NONE AND $after.error != $before.error)
+                OR ($after.next_verify_at IS NOT NONE AND $after.next_verify_at != $before.next_verify_at)))
+            OR ($placed AND ($after.zone != $covering.id
+                OR ($after.zone IS NOT NONE AND $after.tenant IS NOT NONE AND !($covering.tenants CONTAINS $after.tenant)))) {
+            THROW "INFRA_WRITE_FORBIDDEN";
+        };
+    };
+};
