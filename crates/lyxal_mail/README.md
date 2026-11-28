@@ -357,14 +357,16 @@ identifiant du domaine (`mail_domain:<clé>`, opaque), organisation du domaine.
 | Enregistrement | Nom | Cohabitation | Valeur (`[dns.publish]` de `lyxal-groupware`) |
 | :--- | :--- | :--- | :--- |
 | MX | apex | `exclusive` | `smtp.hostname`, priorité 10 (ou `mx_hosts`) |
-| SPF (TXT) | apex | `shared`, préfixe unique `v=spf1` | `v=spf1 a:<smtp.hostname> [ip4:…] [ip6:…] -all`, ou `include:` du relais sortant (ou `spf`) |
+| SPF (TXT) | apex | `shared`, préfixe unique `v=spf1` | `v=spf1 a:<smtp.hostname> [ip4:…] [ip6:…] -all`, ou `spf` (exigé avec un relais sortant) |
 | DMARC (TXT) | `_dmarc` | `shared`, préfixe unique `v=DMARC1` | `v=DMARC1; p=none` (durcissement domaine par domaine plus tard) |
 | DKIM (TXT) | `<sélecteur>._domainkey` | `exclusive` | `v=DKIM1; k=rsa|ed25519; p=…`, une par clé `pending`, `active` ou `retiring` (rotation du lot 13 : l'ancienne clé reste publiée tant qu'elle se retire) |
 
 Tâche `mail.dkim_provision` (`DkimProvisioner::with_dns`, toutes les 10 minutes) : clés
 manquantes créées ; pages de `fn::mail_dns_sync` (domaines actifs dont l'empreinte BLAKE3 de la
 déclaration voulue a changé → `fn::mail_dns_declare` ; état relu par
-`fn::infra_records_status` → `mail_domain_dns.state` et `mail_dkim_key.dns_state` ; sujets
+`fn::infra_records_status`, restreint aux enregistrements actuellement voulus du domaine (celui
+d'une clé retirée, `releasing` puis `released` jusqu'à la purge de `lyxal_infra`, ne compte pas)
+→ `mail_domain_dns.state` et `mail_dkim_key.dns_state` ; sujets
 connus de `lyxal_infra` dont le domaine a été **supprimé ou désactivé** → retirés par
 `fn::infra_records_release`) ; puis activation : une clé `pending` dont l'enregistrement est
 `published` dans `lyxal_infra` (servi par tous les serveurs faisant autorité) est activée sans
@@ -393,7 +395,7 @@ Valeurs de l'hôte contrôlées par `lyxal_core` à chaque appel (`fn::mail__dns
 commence par `v=spf1`, DMARC par `v=DMARC1;`, MX par `fn::validation_domain`, durée de vie de
 60 à 86 400 s). Banc : `tests/dns.test.surql` (déclaration complète, identique sans appel, deux
 domaines dont un sans zone, zone qui refuse l'organisation, compte de service sans
-`infra.records.declare`, publication, conflit d'un SPF humain, rotation, valeurs changées,
+`infra.records.declare`, publication, conflit d'un SPF humain, rotation (clé retirée hors du résumé), valeurs changées,
 désactivation, suppression, réactivation, curseurs, droits, événements sans nom, fonctions
 internes) ; Rust : `tests/it/dns.rs` (de bout en bout avec la passe de réconciliation de
 `lyxal_infra` contre son faux fournisseur : déclaration, écriture, vérification, activation des

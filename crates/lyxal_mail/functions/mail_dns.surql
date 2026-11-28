@@ -172,22 +172,30 @@ DEFINE FUNCTION OVERWRITE fn::mail__dns_refresh($page: array, $config: object, $
     LET $ids = $page.id;
     LET $rows = (SELECT domain, state, declared_hash FROM mail_domain_dns WHERE domain IN $ids);
     LET $keys = fn::mail__dns_keys($ids);
+    -- Enregistrements actuellement voulus de chaque domaine (valeurs de l'hôte, clés publiées)
+    LET $wanted = array::map($page, |$d| { domain: $d, records: fn::mail__dns_records($d.name, array::filter($keys, |$k| $k.domain = $d.id), $config) });
     -- À déclarer : domaine actif dont l'empreinte voulue diffère de la dernière acceptée
-    LET $due = array::filter($page, |$d| $d.state = "active"
-        AND fn::mail__dns_hash($d.tenant, fn::mail__dns_records($d.name, array::filter($keys, |$k| $k.domain = $d.id), $config))
-            != array::find($rows, |$r| $r.domain = $d.id).declared_hash).id;
+    LET $due = array::filter($wanted, |$w| $w.domain.state = "active"
+        AND fn::mail__dns_hash($w.domain.tenant, $w.records) != array::find($rows, |$r| $r.domain = $w.domain.id).declared_hash).domain.id;
     -- État relu pour les domaines dont une déclaration a été acceptée
     LET $declared = array::filter($rows, |$r| $r.declared_hash IS NOT NONE);
     IF array::len($declared) = 0 { RETURN { due: $due, refreshed: 0, error: NONE }; };
     LET $status = fn::infra_records_status({ owner: "lyxal_mail", subjects: array::map($declared, |$r| <string> $r.domain), language: $language });
     IF !$status.ok { RETURN { due: $due, refreshed: 0, error: $status.error }; };
-    LET $noted = array::map($declared, |$r| fn::mail__dns_note(
-        array::find($page, |$d| $d.id = $r.domain),
-        array::filter($status.data.items, |$i| $i.subject = <string> $r.domain),
-        NONE
-    ));
+    -- Seuls les enregistrements voulus comptent : un enregistrement retiré (clé DKIM retirée),
+    -- rendu releasing puis released par lyxal_infra jusqu'à la purge, n'entre ni dans le résumé
+    -- ni dans l'état d'une clé
+    LET $noted = array::map($declared, |$r| {
+        LET $w = array::find($wanted, |$x| $x.domain.id = $r.domain);
+        RETURN fn::mail__dns_note(
+            $w.domain,
+            array::filter($status.data.items, |$i| $i.subject = <string> $r.domain
+                AND array::any($w.records, |$x| $x.fqdn = $i.fqdn AND $x.type = $i.type)),
+            NONE
+        );
+    });
     RETURN { due: $due, refreshed: array::len(array::filter($noted, |$n| $n)), error: IF array::all($noted, |$n| $n) { NONE } ELSE { { code: "MAIL_WRITE_FORBIDDEN" } } };
-} COMMENT "Interne : pour une page de domaines ($page : { id, tenant, name, state }) : domaines actifs à déclarer (empreinte voulue, d'après $config et les clés publiées, différente de la dernière acceptée, ou aucune) ; état relu dans lyxal_infra (fn::infra_records_status) et noté pour ceux dont une déclaration a été acceptée. Rend { due, refreshed, error (erreur de lyxal_infra ou MAIL_WRITE_FORBIDDEN) }";
+} COMMENT "Interne : pour une page de domaines ($page : { id, tenant, name, state }) : domaines actifs à déclarer (empreinte voulue, d'après $config et les clés publiées, différente de la dernière acceptée, ou aucune) ; état relu dans lyxal_infra (fn::infra_records_status) et noté pour ceux dont une déclaration a été acceptée, restreint aux enregistrements actuellement voulus du domaine (un enregistrement retiré, releasing ou released jusqu'à la purge, n'entre ni dans le résumé ni dans l'état d'une clé). Rend { due, refreshed, error (erreur de lyxal_infra ou MAIL_WRITE_FORBIDDEN) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail__dns_release (interne)

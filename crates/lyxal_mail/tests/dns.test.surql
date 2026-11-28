@@ -4,7 +4,8 @@
 -- préfixe unique, DMARC p=none, une clé DKIM par sélecteur publié), déclaration identique sans
 -- appel, deux domaines (zone gérée, zone non rattachée : unmanaged, comme sans lyxal_infra),
 -- zone qui n'accepte pas l'organisation (refus noté), état relu (publié, conflit d'un SPF
--- humain), rotation d'une clé DKIM (retiring encore publiée, retired retirée), désactivation et
+-- humain), rotation d'une clé DKIM (retiring encore publiée, retired retirée, hors du résumé et sans
+-- état DNS tant que lyxal_infra garde l'enregistrement releasing ou released), désactivation et
 -- suppression d'un domaine (retrait), curseurs, droits du compte de service du courrier
 -- (infra.records.declare exigé par lyxal_infra), lecture par l'administrateur, écriture directe
 -- filtrée, fonctions internes.
@@ -186,6 +187,34 @@ UPDATE type::record(fn::essai_id("rsa")) SET state = "retired";
     LET $declared = fn::mail_dns_declare({ domain: fn::essai_id("alpha"), config: fn::essai_config() });
     LET $old = (SELECT VALUE state FROM infra_record WHERE owner = "lyxal_mail" AND subject = fn::essai_id("alpha") AND fqdn = "lyx202611r._domainkey.alpha.test");
     RETURN $declared.data.records == 5 AND $old == ["released"]
+        AND (SELECT VALUE dns_state FROM ONLY type::record(fn::essai_id("rsa"))) IS NONE;
+};
+
+-- préparation: l'humain retire son SPF (conflit levé) ; lyxal_infra publie les enregistrements voulus d'alpha.test ; l'enregistrement de l'ancienne clé, écrit par Lyxal, est en cours de suppression chez l'hébergeur (releasing)
+{
+    UPDATE infra_record SET state = "published", conflict = NONE, published_at = time::now() WHERE owner = "lyxal_mail" AND subject = fn::essai_id("alpha") AND fqdn != "lyx202611r._domainkey.alpha.test";
+    UPDATE infra_record SET state = "releasing" WHERE owner = "lyxal_mail" AND subject = fn::essai_id("alpha") AND fqdn = "lyx202611r._domainkey.alpha.test";
+};
+
+-- test: relecture après la rotation : l'enregistrement retiré (releasing) n'entre pas dans le résumé, le domaine reste publié ; la clé retirée ne reprend pas d'état DNS
+-- en tant que: courrier
+{
+    LET $sync = fn::mail_dns_sync({ config: fn::essai_config() });
+    RETURN $sync.ok AND !(fn::essai_id("alpha") IN <array<string>> $sync.data.due)
+        AND fn::essai_dns("alpha").state == "published"
+        AND (SELECT VALUE dns_state FROM ONLY type::record(fn::essai_id("rsa"))) IS NONE
+        AND (SELECT VALUE dns_state FROM ONLY type::record(fn::essai_id("rsa_new"))) == "published"
+        AND (SELECT VALUE dns_state FROM ONLY type::record(fn::essai_id("ed"))) == "published";
+};
+
+-- préparation: lyxal_infra a supprimé l'ancienne clé chez l'hébergeur (released, gardé jusqu'à la purge)
+UPDATE infra_record SET state = "released" WHERE owner = "lyxal_mail" AND subject = fn::essai_id("alpha") AND fqdn = "lyx202611r._domainkey.alpha.test";
+
+-- test: relecture avant la purge : l'enregistrement released n'entre pas non plus dans le résumé
+-- en tant que: courrier
+{
+    LET $sync = fn::mail_dns_sync({ config: fn::essai_config() });
+    RETURN $sync.ok AND fn::essai_dns("alpha").state == "published"
         AND (SELECT VALUE dns_state FROM ONLY type::record(fn::essai_id("rsa"))) IS NONE;
 };
 
