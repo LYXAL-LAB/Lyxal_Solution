@@ -107,7 +107,13 @@ async fn host_tasks_are_declared_and_scheduled_once() {
     // Handlers inscrits dans le registre du planificateur, avant le démarrage
     assert_eq!(
         first.scheduler.handlers().tasks(),
-        vec!["auth.purge", "secrets.maintenance", "storage.cleanup"]
+        vec![
+            "auth.purge",
+            "infra.tick",
+            "infra.zone_reconcile",
+            "secrets.maintenance",
+            "storage.cleanup"
+        ]
     );
     first.runtime.stop_all().await.expect("arrêt");
     drop(first);

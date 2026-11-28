@@ -16,6 +16,7 @@ const MODULES: &[(&str, Option<&str>)] = &[
     ("lyxal_storage", None),
     ("lyxal_scheduler", None),
     ("lyxal_notification", None),
+    ("lyxal_infra", None),
     ("lyxal_base", None),
     ("lyxal_catalogue", None),
     (

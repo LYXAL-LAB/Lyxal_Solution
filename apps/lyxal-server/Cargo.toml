@@ -48,6 +48,7 @@ lyxal_i18n.workspace = true
 lyxal_storage.workspace = true
 lyxal_secrets.workspace = true
 lyxal_scheduler.workspace = true
+lyxal_infra.workspace = true
 bytes = "1"
 futures = { version = "0.3", default-features = false, features = ["std"] }
 percent-encoding = "2"
@@ -62,6 +63,8 @@ lyxal_pipeline_ingestion = { workspace = true, optional = true }
 lyxal_host = { workspace = true, features = ["build"] }
 
 [dev-dependencies]
+# Faux fournisseur Scaleway des essais de bout en bout du pilotage de l'hébergeur
+lyxal_infra = { workspace = true, features = ["test-provider"] }
 tempfile.workspace = true
 tower = { workspace = true, features = ["util"] }
 tokio = { workspace = true, features = ["net", "io-util"] }

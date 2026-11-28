@@ -378,6 +378,7 @@ l'administrateur de la plateforme (parcours à créer dans son propre plan).
 | `INFRA_ZONE_HAS_RECORDS` | 409 | non | Détachement refusé |
 | `INFRA_ZONE_PLAN_STALE` | 409 | non | Le plan a changé depuis son affichage |
 | `INFRA_ZONE_CLAIM_LOST` | 409 | oui | Réservation perdue (autre passe) |
+| `INFRA_PASS_CANCELLED` | 503 | oui | Passe interrompue par l'arrêt de sa tâche (jeton d'annulation) : réservation levée seulement |
 | `INFRA_RECORD_NOT_FOUND`, `INFRA_RECORD_OWNED`, `INFRA_RECORD_CNAME_CONFLICT`, `INFRA_RECORD_SINGLETON_TAKEN`, `INFRA_RECORD_TENANT_REFUSED`, `INFRA_RECORD_LIMIT` | 404 / 409 / 409 / 409 / 403 / 400 | non | Enregistrements voulus |
 | `INFRA_PROVIDER_AUTH` | 502 | non | Clé refusée par l'hébergeur (`denied_authentication`, `permissions_denied`) : compte `failing` |
 | `INFRA_PROVIDER_REJECTED` | 502 | non | Changement refusé (`invalid_arguments`, `precondition_failed`, 4xx) |
@@ -828,7 +829,7 @@ permissif, dépendance du courrier).
 | **I14** | Valeurs du courrier | MX = `smtp.hostname` ; SPF `a:` de l'hôte (ou `include:` du relais) `-all` ; DMARC `p=none` au départ ; durcissement de DMARC décidé domaine par domaine plus tard |
 | **I15** | Types d'enregistrements de la V1 | A, AAAA, CNAME, MX, TXT, SRV, CAA |
 | **I16** | Vérification | Serveurs faisant autorité, sans cache ; délégation contrôlée ; échec après 24 h |
-| **I17** | Débit | 5 requêtes par seconde et par compte (réglable), `Retry-After` respecté, 3 essais par passe |
+| **I17** | Débit | 5 requêtes par seconde et par compte (réglable), `Retry-After` respecté, 3 essais par passe ; une écriture n'est reprise que sur `429` (refus certain), jamais rejouée après un envoi d'issue inconnue (coupure, délai, `5xx`) : changements laissés `sent`, relus à la passe suivante |
 | **I18** | Achat de domaine | Jamais dans `lyxal_infra`, aucun code d'achat ; achat à la main en attendant un **module dédié à la gestion complète des noms de domaine** (achat, renouvellement, titulaire et contacts, transferts, délégation), décidé par le CTO |
 | **I19** | Défi `_lyxal-challenge` de `lyxal_auth` | Reporté ; orchestration par l'hôte dans un plan ultérieur |
 | **I20** | Serveurs | Inventaire en lecture seule au lot 3 ; aucune création ni suppression |

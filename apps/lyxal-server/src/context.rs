@@ -1,5 +1,6 @@
 use crate::config::AppConfig;
 use crate::modules::auth::AuthHost;
+use crate::modules::infra::InfraHost;
 use crate::modules::notification::NotificationHost;
 use crate::modules::scheduler::SchedulerHost;
 use crate::modules::secrets::SecretsHost;
@@ -26,6 +27,9 @@ pub struct AppContext {
     pub scheduler: Option<SchedulerHost>,
     /// Notifications (routes `/notification/*`), absent si le module n'est pas hébergé.
     pub notification: Option<NotificationHost>,
+    /// Pilotage de l'hébergeur (mesures du document `/metrics`), absent si le module n'est pas
+    /// hébergé.
+    pub infra: Option<InfraHost>,
 }
 
 /// Ce que les routes des fichiers reçoivent de l'hôte : les supports configurés, l'antivirus qui
@@ -59,6 +63,7 @@ impl AppContext {
             secrets: None,
             scheduler: None,
             notification: None,
+            infra: None,
         }
     }
 
@@ -71,6 +76,12 @@ impl AppContext {
     /// Contexte avec le planificateur (routes `/scheduler/*`).
     pub fn with_scheduler(mut self, scheduler: SchedulerHost) -> Self {
         self.scheduler = Some(scheduler);
+        self
+    }
+
+    /// Contexte avec le pilotage de l'hébergeur (mesures du document `/metrics`).
+    pub fn with_infra(mut self, infra: InfraHost) -> Self {
+        self.infra = Some(infra);
         self
     }
 

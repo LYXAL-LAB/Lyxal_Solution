@@ -191,3 +191,30 @@ IF !record::exists(error_definition:INFRA_ZONE_CLAIM_LOST) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:INFRA_PASS_CANCELLED) THEN (
+    CREATE error_definition:INFRA_PASS_CANCELLED CONTENT {
+        code: "INFRA_PASS_CANCELLED",
+        module: "infra",
+        domain: "zones",
+        category: "dependency",
+        severity: "warning",
+        message: "Reconciliation pass cancelled",
+        default_language: "fr",
+        http_status: 503,
+        retryable: true,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Passe interrompue",
+                description: "La tâche de la passe a été arrêtée (annulation, délai maximal ou arrêt du nœud) : aucune nouvelle écriture n'a été envoyée chez l'hébergeur, les issues des écritures faites sont notées.",
+                resolution: "La zone reste à réconcilier : la passe sera reprise par le planificateur."
+            },
+            en: {
+                label: "Pass cancelled",
+                description: "The pass task was stopped (cancellation, time limit or node shutdown): no further write was sent to the provider, the outcomes of the writes made are recorded.",
+                resolution: "The zone is still due: the pass will be retried by the scheduler."
+            }
+        }
+    }
+) END;
