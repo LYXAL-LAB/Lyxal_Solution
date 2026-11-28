@@ -6,10 +6,10 @@
 -- Toute intention d'écriture chez l'hébergeur est notée avant l'appel (state sent), puis son
 -- issue (done, failed) ; les décisions et constats (conflit, résolution, approbation, rattachement,
 -- mode, suppression humaine constatée) sont notés tels quels (noted). Le contenu d'une entrée
--- (rang, zone, enregistrement, action, avant, après, auteur, date) est chaîné à la précédente
+-- (rang, zone, enregistrement, adresse IP, action, avant, après, auteur, date) est chaîné à la précédente
 -- (fn::security_audit_entry) et ne change jamais ; seule l'issue d'une entrée sent est posée,
 -- une fois. infra_change_head:installation tient le dernier rang et la dernière empreinte.
--- Jamais de secret ; les zones et enregistrements par leur clé.
+-- Jamais de secret ; les zones, enregistrements et adresses IP par leur clé.
 
 DEFINE TABLE OVERWRITE infra_change
     TYPE NORMAL
@@ -36,11 +36,16 @@ DEFINE FIELD OVERWRITE record ON TABLE infra_change
     READONLY
     COMMENT "Enregistrement voulu concerné";
 
+DEFINE FIELD OVERWRITE ip ON TABLE infra_change
+    TYPE option<record<infra_ip>>
+    READONLY
+    COMMENT "Adresse IP concernée (clé opaque ; nom inverse)";
+
 DEFINE FIELD OVERWRITE action ON TABLE infra_change
     TYPE string
     READONLY
-    ASSERT $value IN ["add", "set", "delete", "conflict", "resolve", "approve", "drift_deleted", "attach", "detach", "mode"]
-    COMMENT "add, set, delete (écritures chez l'hébergeur) ; conflict, resolve, approve, drift_deleted, attach, detach, mode (constats et décisions)";
+    ASSERT $value IN ["add", "set", "delete", "reverse_set", "conflict", "resolve", "approve", "drift_deleted", "attach", "detach", "mode"]
+    COMMENT "add, set, delete (enregistrements chez l'hébergeur), reverse_set (nom inverse d'une adresse IP, écrit ou remis par défaut) ; conflict, resolve, approve, drift_deleted, attach, detach, mode (constats et décisions)";
 
 DEFINE FIELD OVERWRITE state ON TABLE infra_change
     TYPE string

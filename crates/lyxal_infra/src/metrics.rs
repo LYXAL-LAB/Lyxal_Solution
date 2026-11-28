@@ -1,4 +1,4 @@
-//! Mesures du pilotage de l'hébergeur (plan §6.5) : compteurs en mémoire du nœud, sans nom de
+//! Mesures du pilotage de l'hébergeur : compteurs en mémoire du nœud, sans nom de
 //! domaine, sans adresse, sans valeur. Une copie partage les compteurs de l'original ; l'hôte les
 //! ajoute à son document `/metrics`.
 
@@ -34,6 +34,17 @@ struct Counters {
     verify_timeout: AtomicU64,
     verify_unavailable: AtomicU64,
     accounts_tested: AtomicU64,
+    inventories_done: AtomicU64,
+    inventories_failed: AtomicU64,
+    inventories_skipped: AtomicU64,
+    reverse_set: AtomicU64,
+    reverse_restored: AtomicU64,
+    reverse_failed: AtomicU64,
+    reverse_waiting_forward: AtomicU64,
+    reverse_published: AtomicU64,
+    reverse_pending: AtomicU64,
+    reverse_timeout: AtomicU64,
+    reverse_unavailable: AtomicU64,
 }
 
 /// Compteurs partagés du pilotage de l'hébergeur.
@@ -95,6 +106,28 @@ pub struct InfraMetricsSnapshot {
     pub verify_unavailable: u64,
     /// Essais de comptes.
     pub accounts_tested: u64,
+    /// Passes d'inventaire faites.
+    pub inventories_done: u64,
+    /// Passes d'inventaire en échec.
+    pub inventories_failed: u64,
+    /// Passes d'inventaire non faites (clé maîtresse absente, compte déjà réservé ou disparu).
+    pub inventories_skipped: u64,
+    /// Noms inverses écrits.
+    pub reverse_set: u64,
+    /// Noms inverses remis par défaut.
+    pub reverse_restored: u64,
+    /// Écritures de nom inverse refusées par l'hébergeur.
+    pub reverse_failed: u64,
+    /// Noms inverses en attente : le nom voulu ne résout pas encore vers l'adresse.
+    pub reverse_waiting_forward: u64,
+    /// Vérifications du DNS inverse : nom servi.
+    pub reverse_published: u64,
+    /// Vérifications du DNS inverse : pas encore servi.
+    pub reverse_pending: u64,
+    /// Vérifications du DNS inverse : délai dépassé (`INFRA_DNS_NOT_PUBLISHED`).
+    pub reverse_timeout: u64,
+    /// Contrôles ou vérifications DNS non aboutis.
+    pub reverse_unavailable: u64,
 }
 
 fn add(counter: &AtomicU64, value: u64) {
@@ -177,6 +210,56 @@ impl InfraMetrics {
         add(&self.counters.accounts_tested, 1);
     }
 
+    /// Une passe d'inventaire terminée (`None` : non faite ; `Some(true)` : faite).
+    pub(crate) fn inventory(&self, done: Option<bool>) {
+        let c = &self.counters;
+        let counter = match done {
+            Some(true) => &c.inventories_done,
+            Some(false) => &c.inventories_failed,
+            None => &c.inventories_skipped,
+        };
+        add(counter, 1);
+    }
+
+    /// Une écriture de nom inverse : écrit (`restore` : remis par défaut) ou refusée.
+    pub(crate) fn reverse_write(&self, ok: bool, restore: bool) {
+        let c = &self.counters;
+        let counter = match (ok, restore) {
+            (false, _) => &c.reverse_failed,
+            (true, true) => &c.reverse_restored,
+            (true, false) => &c.reverse_set,
+        };
+        add(counter, 1);
+    }
+
+    /// Un nom inverse en attente de son nom (A ou AAAA absent), ou un contrôle non abouti.
+    pub(crate) fn reverse_forward(&self, missing: bool) {
+        let c = &self.counters;
+        add(
+            if missing {
+                &c.reverse_waiting_forward
+            } else {
+                &c.reverse_unavailable
+            },
+            1,
+        );
+    }
+
+    /// Une vérification du DNS inverse et son issue.
+    pub(crate) fn reverse_verification(&self, published: bool, timeout: bool, unavailable: bool) {
+        let c = &self.counters;
+        let counter = if published {
+            &c.reverse_published
+        } else if timeout {
+            &c.reverse_timeout
+        } else if unavailable {
+            &c.reverse_unavailable
+        } else {
+            &c.reverse_pending
+        };
+        add(counter, 1);
+    }
+
     /// Photo des compteurs.
     pub fn snapshot(&self) -> InfraMetricsSnapshot {
         let c = &self.counters;
@@ -203,6 +286,17 @@ impl InfraMetrics {
             verify_timeout: read(&c.verify_timeout),
             verify_unavailable: read(&c.verify_unavailable),
             accounts_tested: read(&c.accounts_tested),
+            inventories_done: read(&c.inventories_done),
+            inventories_failed: read(&c.inventories_failed),
+            inventories_skipped: read(&c.inventories_skipped),
+            reverse_set: read(&c.reverse_set),
+            reverse_restored: read(&c.reverse_restored),
+            reverse_failed: read(&c.reverse_failed),
+            reverse_waiting_forward: read(&c.reverse_waiting_forward),
+            reverse_published: read(&c.reverse_published),
+            reverse_pending: read(&c.reverse_pending),
+            reverse_timeout: read(&c.reverse_timeout),
+            reverse_unavailable: read(&c.reverse_unavailable),
         }
     }
 }

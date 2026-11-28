@@ -73,6 +73,8 @@ pub enum ChangeAction {
     Set,
     /// Suppression par identifiant.
     Delete,
+    /// Nom inverse d'une adresse IP écrit ou remis par défaut.
+    ReverseSet,
     /// Conflit constaté.
     Conflict,
     /// Conflit levé par une personne.

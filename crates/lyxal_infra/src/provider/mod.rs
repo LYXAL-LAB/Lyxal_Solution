@@ -1,11 +1,14 @@
-//! Contrat des fournisseurs DNS (plan §5.1) : un adaptateur par hébergeur, derrière le trait
-//! [`DnsProvider`], construit pour un compte par le [`ProviderRegistry`] avec la clé lue dans
+//! Contrat des fournisseurs : un adaptateur par hébergeur, derrière les traits
+//! [`DnsProvider`] (zones et enregistrements DNS) et [`HostingProvider`] (adresses IP, nom
+//! inverse, serveurs), construit pour un compte par le [`ProviderRegistry`] avec la clé lue dans
 //! `lyxal_secrets`. Les valeurs échangées avec le reste du crate sont en forme canonique
 //! ([`canonical`]) ; le format propre à chaque API reste dans son adaptateur.
 //!
-//! Le code n'appelle que les chemins de lecture des zones et des enregistrements et le chemin de
-//! la modification groupée des enregistrements : achat, renouvellement, suppression ou vidage de
-//! zone, création de serveur n'existent pas dans ce crate (plan §5.2, §7).
+//! Le code n'appelle que les chemins de lecture des zones, des enregistrements, des adresses IP,
+//! des serveurs et des groupes de sécurité, le chemin de la modification groupée des
+//! enregistrements et celui du nom inverse d'une adresse : achat, renouvellement, suppression ou
+//! vidage de zone, création, modification ou suppression de serveur, changement d'un groupe de
+//! sécurité (le port 25 compris) n'existent pas dans ce crate.
 
 pub mod canonical;
 #[cfg(any(test, feature = "test-provider"))]
@@ -22,7 +25,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use crate::models::{
-    DiscoveredZone, ObservedRecord, ProviderZoneStatus, ScalewaySettings, SentChange,
+    DiscoveredZone, IpVersion, ObservedRecord, ProviderZoneStatus, ScalewaySettings, SentChange,
 };
 use http::{ApiClient, Endpoints, HttpSettings, RateLimiter};
 
@@ -181,7 +184,7 @@ pub struct ZoneRef {
 
 impl fmt::Debug for ZoneRef {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        // Nom de domaine hors des journaux (plan §6.6)
+        // Nom de domaine hors des journaux
         f.debug_struct("ZoneRef").finish_non_exhaustive()
     }
 }
@@ -232,6 +235,106 @@ pub trait DnsProvider: Send + Sync {
     ) -> Result<Vec<Option<String>>, ProviderError>;
 }
 
+/// Adresse IP lue chez l'hébergeur, en forme canonique.
+#[derive(Clone, PartialEq, Eq)]
+pub struct ProviderIp {
+    /// Identifiant chez le fournisseur.
+    pub provider_id: String,
+    /// Adresse canonique (IPv4 pointée, IPv6 compressée en minuscules) : pour un préfixe IPv6,
+    /// l'adresse suivie (adresse du serveur dans le préfixe, sinon la première du préfixe).
+    pub address: String,
+    /// Famille.
+    pub version: IpVersion,
+    /// Zone de disponibilité (IPv4, API Instance).
+    pub provider_zone: Option<String>,
+    /// Région (IPv6, API IPAM).
+    pub region: Option<String>,
+    /// Serveur qui porte l'adresse (identifiant chez le fournisseur), s'il est connu.
+    pub server: Option<String>,
+    /// Nom inverse (minuscules, sans point final) ; `None` : nom par défaut de l'hébergeur.
+    pub reverse: Option<String>,
+}
+
+impl fmt::Debug for ProviderIp {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        // Adresse et nom hors des journaux
+        f.debug_struct("ProviderIp")
+            .field("version", &self.version)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Adresse IP dont le nom inverse est écrit.
+#[derive(Clone, PartialEq, Eq)]
+pub struct ProviderIpRef {
+    /// Identifiant chez le fournisseur.
+    pub provider_id: String,
+    /// Adresse canonique.
+    pub address: String,
+    /// Famille.
+    pub version: IpVersion,
+    /// Zone de disponibilité (IPv4).
+    pub provider_zone: Option<String>,
+    /// Région (IPv6).
+    pub region: Option<String>,
+}
+
+impl fmt::Debug for ProviderIpRef {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ProviderIpRef")
+            .field("version", &self.version)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Serveur lu chez l'hébergeur (lecture seule).
+#[derive(Clone, PartialEq, Eq)]
+pub struct ProviderServer {
+    /// Identifiant chez le fournisseur.
+    pub provider_id: String,
+    /// Nom.
+    pub name: String,
+    /// Zone de disponibilité.
+    pub provider_zone: Option<String>,
+    /// État (`running`, `stopped`…).
+    pub state: String,
+    /// Type commercial.
+    pub commercial_type: String,
+    /// Adresses publiques (forme canonique).
+    pub public_ips: Vec<String>,
+    /// Groupes de sécurité (identifiants).
+    pub security_groups: Vec<String>,
+    /// Le groupe de sécurité bloque le courrier sortant (Scaleway : `enable_default_security`).
+    pub smtp_blocked: bool,
+}
+
+impl fmt::Debug for ProviderServer {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ProviderServer")
+            .field("smtp_blocked", &self.smtp_blocked)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Adresses IP, nom inverse et serveurs d'un compte (lot 3) : lecture seule, sauf le nom
+/// inverse d'une adresse.
+#[async_trait]
+pub trait HostingProvider: Send + Sync {
+    /// Adresses IP publiques du compte (zone et région de ses réglages), noms inverses compris.
+    async fn ips(&self) -> Result<Vec<ProviderIp>, ProviderError>;
+
+    /// Écrit le nom inverse de l'adresse (`None` : nom par défaut de l'hébergeur). Une erreur
+    /// `outcome_unknown` dit que l'écriture a pu être faite : elle n'est pas rejouée.
+    async fn set_reverse(
+        &self,
+        ip: &ProviderIpRef,
+        reverse: Option<&str>,
+    ) -> Result<(), ProviderError>;
+
+    /// Serveurs du compte, avec le blocage SMTP de leur groupe de sécurité.
+    async fn servers(&self) -> Result<Vec<ProviderServer>, ProviderError>;
+}
+
 /// Compte pour lequel construire un fournisseur.
 #[derive(Debug, Clone, Copy)]
 pub struct ProviderAccount<'a> {
@@ -247,6 +350,14 @@ pub struct ProviderAccount<'a> {
     /// (débit, recul, `Retry-After`) ; une lecture en cours est abandonnée, une écriture partie
     /// est menée à son terme.
     pub cancellation: &'a CancellationToken,
+}
+
+fn unknown_provider() -> ProviderError {
+    ProviderError::new(
+        ProviderErrorClass::Permanent,
+        CODE_REJECTED,
+        "fournisseur inconnu",
+    )
 }
 
 /// Construit l'adaptateur d'un compte : client HTTP commun, un seau de débit par compte (gardé
@@ -286,8 +397,22 @@ impl ProviderRegistry {
         limiter
     }
 
-    /// Adaptateur du compte `account`, avec sa clé (valeur JSON du coffre-fort, effacée de la
-    /// mémoire à la libération). Fournisseur inconnu : `INFRA_PROVIDER_REJECTED` ; clé mal
+    fn scaleway(
+        &self,
+        account: &ProviderAccount<'_>,
+        credentials: SecretBytes,
+    ) -> Result<scaleway::ScalewayClient, ProviderError> {
+        let credentials = scaleway::ScalewayCredentials::from_json(credentials)?;
+        Ok(scaleway::ScalewayClient::new(
+            self.http.clone(),
+            self.limiter(account.account, account.requests_per_second),
+            credentials,
+            account.cancellation.clone(),
+        ))
+    }
+
+    /// Adaptateur DNS du compte `account`, avec sa clé (valeur JSON du coffre-fort, effacée de
+    /// la mémoire à la libération). Fournisseur inconnu : `INFRA_PROVIDER_REJECTED` ; clé mal
     /// formée : `INFRA_CREDENTIALS_UNAVAILABLE`.
     pub fn build(
         &self,
@@ -295,21 +420,30 @@ impl ProviderRegistry {
         credentials: SecretBytes,
     ) -> Result<Arc<dyn DnsProvider>, ProviderError> {
         match ProviderKind::parse(account.provider) {
-            Some(ProviderKind::Scaleway) => {
-                let credentials = scaleway::ScalewayCredentials::from_json(credentials)?;
-                Ok(Arc::new(scaleway::ScalewayDns::new(
-                    self.http.clone(),
-                    self.limiter(account.account, account.requests_per_second),
-                    credentials,
-                    account.settings,
-                    account.cancellation.clone(),
-                )))
-            }
-            None => Err(ProviderError::new(
-                ProviderErrorClass::Permanent,
-                CODE_REJECTED,
-                "fournisseur inconnu",
-            )),
+            Some(ProviderKind::Scaleway) => Ok(Arc::new(scaleway::dns::ScalewayDns::new(
+                self.scaleway(&account, credentials)?,
+                account.settings,
+            ))),
+            None => Err(unknown_provider()),
+        }
+    }
+
+    /// Adaptateur d'inventaire (adresses IP, nom inverse, serveurs) du compte `account` : même
+    /// clé, même client et même seau de débit que le DNS du compte. Les adresses et serveurs lus
+    /// sont ceux de la zone et de la région des réglages du compte (`default_zone`,
+    /// `default_region`). Fournisseur inconnu : `INFRA_PROVIDER_REJECTED` ; clé mal formée :
+    /// `INFRA_CREDENTIALS_UNAVAILABLE`.
+    pub fn build_hosting(
+        &self,
+        account: ProviderAccount<'_>,
+        credentials: SecretBytes,
+    ) -> Result<Arc<dyn HostingProvider>, ProviderError> {
+        match ProviderKind::parse(account.provider) {
+            Some(ProviderKind::Scaleway) => Ok(Arc::new(scaleway::instance::ScalewayHosting::new(
+                self.scaleway(&account, credentials)?,
+                account.settings,
+            ))),
+            None => Err(unknown_provider()),
         }
     }
 }

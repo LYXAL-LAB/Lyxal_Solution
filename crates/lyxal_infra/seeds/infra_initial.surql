@@ -4,8 +4,8 @@
 -- ============================================================================
 -- Rejouable et non destructif : chaque fiche est créée seulement si elle n'existe pas (un réglage
 -- modifié par l'administrateur n'est jamais écrasé). Les planifications (infra.tick chaque minute,
--- infra.purge chaque jour) sont créées par le module de l'hôte à l'installation (lot 1b) ; les
--- tâches handler ne sont réservées que par un nœud qui a leur code (lyxal-server).
+-- infra.inventory toutes les 15 minutes, infra.purge chaque jour) sont créées par le module de
+-- l'hôte ; les tâches handler ne sont réservées que par un nœud qui a leur code (lyxal-server).
 
 IF !record::exists(infra_settings:installation) THEN (
     CREATE infra_settings:installation CONTENT {
@@ -63,6 +63,29 @@ IF !record::exists(scheduler_task:⟨infra.tick⟩) THEN (
         scope: "installation",
         state: "active",
         description: { fr: "Passage périodique du pilotage de l'hébergeur : essais des comptes, zones échues, vérifications de publication", en: "Periodic provider control pass: account tests, due zones, publication checks" },
+        created_at: time::now(),
+        updated_at: time::now()
+    }
+) END;
+
+-- Inventaire de chaque compte actif : adresses IP, serveurs et blocage SMTP lus chez l'hébergeur,
+-- nom inverse (PTR) voulu contrôlé, écrit et vérifié ; toutes les 15 minutes, ou mis en file
+-- par une déclaration de nom inverse (unique pendant une minute).
+IF !record::exists(scheduler_task:⟨infra.inventory⟩) THEN (
+    CREATE scheduler_task:⟨infra.inventory⟩ CONTENT {
+        module: "lyxal_infra",
+        executor: "handler",
+        target: "infra.inventory",
+        permission: "infra.worker",
+        args_schema: NONE,
+        queue: scheduler_queue:default,
+        priority: 6,
+        retry: { max_attempts: 1, strategy: "exponential", initial_delay: 1m, max_delay: 1m },
+        timeout: 10m,
+        unique_for: 1m,
+        scope: "installation",
+        state: "active",
+        description: { fr: "Inventaire du pilotage de l'hébergeur : adresses IP, serveurs, blocage SMTP, nom inverse (PTR) des adresses", en: "Provider control inventory: IP addresses, servers, SMTP blocking, reverse names (PTR) of the addresses" },
         created_at: time::now(),
         updated_at: time::now()
     }

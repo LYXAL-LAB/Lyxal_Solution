@@ -40,7 +40,7 @@ RETURN (SELECT VALUE code FROM auth_permission WHERE module = "lyxal_infra" ORDE
     AND (SELECT VALUE scope FROM auth_permission WHERE module = "lyxal_infra").all(|$s| $s = "installation")
     AND array::sort((SELECT VALUE ->auth_role_grants->auth_permission.code FROM ONLY auth_role:platform_admin).filter(|$c| string::starts_with($c, "infra."))) == ["infra.manage", "infra.read"]
     AND array::len(SELECT * FROM auth_role_grants WHERE out IN [auth_permission:⟨infra.worker⟩, auth_permission:⟨infra.records.declare⟩]) == 0
-    AND (SELECT VALUE id FROM scheduler_task WHERE module = "lyxal_infra" ORDER BY id) == [scheduler_task:⟨infra.purge⟩, scheduler_task:⟨infra.tick⟩, scheduler_task:⟨infra.zone_reconcile⟩]
+    AND (SELECT VALUE id FROM scheduler_task WHERE module = "lyxal_infra" ORDER BY id) == [scheduler_task:⟨infra.inventory⟩, scheduler_task:⟨infra.purge⟩, scheduler_task:⟨infra.tick⟩, scheduler_task:⟨infra.zone_reconcile⟩]
     AND (SELECT VALUE permission FROM scheduler_task WHERE module = "lyxal_infra").all(|$p| $p = "infra.worker")
     AND record::exists(infra_settings:installation);
 

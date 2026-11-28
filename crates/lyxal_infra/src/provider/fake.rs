@@ -1,11 +1,18 @@
 //! Faux fournisseur Scaleway pour les essais (fonction `test-provider`, jamais dans un binaire
-//! livré) : un serveur HTTP de la boucle locale qui tient des zones en mémoire et répond comme
-//! l'API `/domain/v2beta1` décrite par le SDK Go :
+//! livré) : un serveur HTTP de la boucle locale qui tient des zones, des adresses IP, des
+//! serveurs et des groupes de sécurité en mémoire et répond comme les API décrites par le SDK Go :
 //!
 //! * `GET /domain/v2beta1/dns-zones` (filtres `project_id`, `dns_zone`, pagination) ;
 //! * `GET /domain/v2beta1/dns-zones/{zone}/records` (pagination, `page_size` 1 000 au plus) ;
 //! * `PATCH /domain/v2beta1/dns-zones/{zone}/records` : `add`, `set` et `delete` par `id` ou par
-//!   `id_fields`, tout ou rien, `disallow_new_zone_creation` exigé ; rend les lignes ajoutées.
+//!   `id_fields`, tout ou rien, `disallow_new_zone_creation` exigé ; rend les lignes ajoutées ;
+//! * `GET /instance/v1/zones/{zone}/ips`, `…/servers`, `…/security_groups` (filtre `project`,
+//!   pagination `per_page` 100 au plus) ;
+//! * `PATCH /instance/v1/zones/{zone}/ips/{id}` : `{ reverse }` (`null` : nom par défaut) ; un nom
+//!   refusé (`reject_reverse`, comme Scaleway quand le nom ne résout pas vers l'adresse) rend
+//!   `400 invalid_arguments` ;
+//! * `GET /ipam/v1/regions/{region}/ips` (filtres `project_id`, `is_ipv6`, pagination
+//!   `page_size`), `GET` et `PATCH /ipam/v1/regions/{region}/ips/{id}` : `{ reverses }`.
 //!
 //! Il vérifie l'en-tête `X-Auth-Token`, note chaque requête reçue (méthode et chemin, pour
 //! vérifier qu'aucun autre chemin n'est appelé), et joue des pannes à la demande : statut et type
@@ -112,6 +119,59 @@ impl FakeFailure {
     }
 }
 
+/// Adresse IPv4 de l'API Instance du faux fournisseur.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FakeInstanceIp {
+    /// Identifiant.
+    pub id: String,
+    /// Adresse.
+    pub address: String,
+    /// Nom inverse (`None` : nom par défaut de l'hébergeur).
+    pub reverse: Option<String>,
+    /// Serveur qui la porte.
+    pub server: Option<String>,
+    /// Zone de disponibilité.
+    pub zone: String,
+}
+
+/// Préfixe IPv6 de l'API IPAM du faux fournisseur.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FakeIpamIp {
+    /// Identifiant.
+    pub id: String,
+    /// Préfixe (`"2001:db8:1:2::/64"`).
+    pub prefix: String,
+    /// Région.
+    pub region: String,
+    /// Noms inverses : (nom, adresse).
+    pub reverses: Vec<(String, String)>,
+}
+
+/// Serveur de l'API Instance du faux fournisseur.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FakeServer {
+    /// Identifiant.
+    pub id: String,
+    /// Nom.
+    pub name: String,
+    /// Adresses publiques.
+    pub public_ips: Vec<String>,
+    /// Groupe de sécurité.
+    pub security_group: Option<String>,
+}
+
+#[derive(Debug, Default)]
+struct Hosting {
+    project_id: String,
+    ips: Vec<FakeInstanceIp>,
+    ipam: Vec<FakeIpamIp>,
+    servers: Vec<FakeServer>,
+    /// Groupes de sécurité : identifiant → `enable_default_security` (courrier bloqué).
+    security_groups: BTreeMap<String, bool>,
+    rejected_reverses: Vec<String>,
+    reverse_patches: u64,
+}
+
 #[derive(Debug, Default)]
 struct Zone {
     status: String,
@@ -132,6 +192,7 @@ struct FakeState {
     hide_added: bool,
     patches: u64,
     cut_patches: u32,
+    hosting: Hosting,
 }
 
 type Shared = Arc<Mutex<FakeState>>;
@@ -439,6 +500,285 @@ async fn patch_records(
     Json(json!({ "records": returned })).into_response()
 }
 
+fn instance_page(query: &HashMap<String, String>) -> Result<(usize, usize), Response> {
+    let page = query.get("page").map_or(Ok(1), |p| p.parse::<usize>());
+    let size = query.get("per_page").map_or(Ok(50), |p| p.parse::<usize>());
+    match (page, size) {
+        (Ok(page), Ok(size)) if page >= 1 && (1..=100).contains(&size) => Ok((page, size)),
+        _ => Err(error(400, "invalid_arguments", None)),
+    }
+}
+
+fn paged(items: Vec<Value>, page: usize, size: usize) -> Vec<Value> {
+    items
+        .into_iter()
+        .skip((page - 1) * size)
+        .take(size)
+        .collect()
+}
+
+fn project_matches(query: &HashMap<String, String>, key: &str, project: &str) -> bool {
+    query.get(key).is_none_or(|p| p == project)
+}
+
+async fn list_instance_ips(
+    State(state): State<Shared>,
+    method: Method,
+    uri: Uri,
+    headers: HeaderMap,
+    Path(zone): Path<String>,
+    Query(query): Query<HashMap<String, String>>,
+) -> Response {
+    if let Some(refused) = guard(&state, &method, &uri, &headers).await {
+        return refused;
+    }
+    let (page, size) = match instance_page(&query) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let st = lock(&state);
+    let hosting = &st.hosting;
+    if !project_matches(&query, "project", &hosting.project_id) {
+        return Json(json!({ "ips": [] })).into_response();
+    }
+    let ips: Vec<Value> = hosting
+        .ips
+        .iter()
+        .filter(|ip| ip.zone == zone)
+        .map(|ip| {
+            json!({
+                "id": ip.id,
+                "address": ip.address,
+                "reverse": ip.reverse,
+                "server": ip.server.as_ref().map(|id| json!({ "id": id, "name": "fake" })),
+                "type": "routed_ipv4",
+                "zone": ip.zone,
+                "project": hosting.project_id,
+            })
+        })
+        .collect();
+    Json(json!({ "ips": paged(ips, page, size) })).into_response()
+}
+
+async fn patch_instance_ip(
+    State(state): State<Shared>,
+    method: Method,
+    uri: Uri,
+    headers: HeaderMap,
+    Path((zone, id)): Path<(String, String)>,
+    body: Bytes,
+) -> Response {
+    if let Some(refused) = guard(&state, &method, &uri, &headers).await {
+        return refused;
+    }
+    let Ok(request) = serde_json::from_slice::<Value>(&body) else {
+        return error(400, "invalid_request_error", None);
+    };
+    let mut st = lock(&state);
+    st.hosting.reverse_patches += 1;
+    let reverse = match request.get("reverse") {
+        Some(Value::Null) => None,
+        Some(Value::String(name)) => Some(name.clone()),
+        _ => return error(400, "invalid_arguments", None),
+    };
+    if reverse
+        .as_ref()
+        .is_some_and(|name| st.hosting.rejected_reverses.contains(name))
+    {
+        return error(400, "invalid_arguments", None);
+    }
+    let Some(ip) = st
+        .hosting
+        .ips
+        .iter_mut()
+        .find(|ip| ip.id == id && ip.zone == zone)
+    else {
+        return error(404, "not_found", None);
+    };
+    ip.reverse = reverse;
+    Json(json!({ "ip": { "id": ip.id, "address": ip.address, "reverse": ip.reverse } }))
+        .into_response()
+}
+
+async fn list_servers(
+    State(state): State<Shared>,
+    method: Method,
+    uri: Uri,
+    headers: HeaderMap,
+    Path(zone): Path<String>,
+    Query(query): Query<HashMap<String, String>>,
+) -> Response {
+    if let Some(refused) = guard(&state, &method, &uri, &headers).await {
+        return refused;
+    }
+    let (page, size) = match instance_page(&query) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let st = lock(&state);
+    let hosting = &st.hosting;
+    if !project_matches(&query, "project", &hosting.project_id) {
+        return Json(json!({ "servers": [] })).into_response();
+    }
+    let servers: Vec<Value> = hosting
+        .servers
+        .iter()
+        .map(|server| {
+            json!({
+                "id": server.id,
+                "name": server.name,
+                "commercial_type": "DEV1-S",
+                "state": "running",
+                "zone": zone,
+                "public_ips": server.public_ips.iter().map(|a| json!({
+                    "id": format!("pip-{a}"),
+                    "address": a,
+                    "family": if a.contains(':') { "inet6" } else { "inet" },
+                })).collect::<Vec<_>>(),
+                "public_ip": null,
+                "security_group": server.security_group.as_ref().map(|id| json!({ "id": id, "name": "fake" })),
+            })
+        })
+        .collect();
+    Json(json!({ "servers": paged(servers, page, size) })).into_response()
+}
+
+async fn list_security_groups(
+    State(state): State<Shared>,
+    method: Method,
+    uri: Uri,
+    headers: HeaderMap,
+    Query(query): Query<HashMap<String, String>>,
+) -> Response {
+    if let Some(refused) = guard(&state, &method, &uri, &headers).await {
+        return refused;
+    }
+    let (page, size) = match instance_page(&query) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let st = lock(&state);
+    let groups: Vec<Value> = st
+        .hosting
+        .security_groups
+        .iter()
+        .map(
+            |(id, blocked)| json!({ "id": id, "name": "fake", "enable_default_security": blocked }),
+        )
+        .collect();
+    Json(json!({ "security_groups": paged(groups, page, size) })).into_response()
+}
+
+fn ipam_json(ip: &FakeIpamIp, project: &str) -> Value {
+    json!({
+        "id": ip.id,
+        "address": ip.prefix,
+        "is_ipv6": true,
+        "region": ip.region,
+        "project_id": project,
+        "reverses": ip.reverses.iter().map(|(hostname, address)| json!({ "hostname": hostname, "address": address })).collect::<Vec<_>>(),
+    })
+}
+
+async fn list_ipam_ips(
+    State(state): State<Shared>,
+    method: Method,
+    uri: Uri,
+    headers: HeaderMap,
+    Path(region): Path<String>,
+    Query(query): Query<HashMap<String, String>>,
+) -> Response {
+    if let Some(refused) = guard(&state, &method, &uri, &headers).await {
+        return refused;
+    }
+    let (page, size) = match page_params(&query, 50) {
+        Ok(p) => p,
+        Err(e) => return e,
+    };
+    let st = lock(&state);
+    let hosting = &st.hosting;
+    if !project_matches(&query, "project_id", &hosting.project_id)
+        || query.get("is_ipv6").is_some_and(|v| v != "true")
+    {
+        return Json(json!({ "total_count": 0, "ips": [] })).into_response();
+    }
+    let ips: Vec<Value> = hosting
+        .ipam
+        .iter()
+        .filter(|ip| ip.region == region)
+        .map(|ip| ipam_json(ip, &hosting.project_id))
+        .collect();
+    let total = ips.len();
+    Json(json!({ "total_count": total, "ips": paged(ips, page, size) })).into_response()
+}
+
+async fn get_ipam_ip(
+    State(state): State<Shared>,
+    method: Method,
+    uri: Uri,
+    headers: HeaderMap,
+    Path((region, id)): Path<(String, String)>,
+) -> Response {
+    if let Some(refused) = guard(&state, &method, &uri, &headers).await {
+        return refused;
+    }
+    let st = lock(&state);
+    match st
+        .hosting
+        .ipam
+        .iter()
+        .find(|ip| ip.id == id && ip.region == region)
+    {
+        Some(ip) => Json(ipam_json(ip, &st.hosting.project_id)).into_response(),
+        None => error(404, "not_found", None),
+    }
+}
+
+async fn patch_ipam_ip(
+    State(state): State<Shared>,
+    method: Method,
+    uri: Uri,
+    headers: HeaderMap,
+    Path((region, id)): Path<(String, String)>,
+    body: Bytes,
+) -> Response {
+    if let Some(refused) = guard(&state, &method, &uri, &headers).await {
+        return refused;
+    }
+    let Ok(request) = serde_json::from_slice::<Value>(&body) else {
+        return error(400, "invalid_request_error", None);
+    };
+    let mut st = lock(&state);
+    st.hosting.reverse_patches += 1;
+    let Some(list) = request.get("reverses").and_then(Value::as_array) else {
+        return error(400, "invalid_arguments", None);
+    };
+    let mut reverses = Vec::new();
+    for entry in list {
+        let (Some(hostname), Some(address)) = (
+            entry.get("hostname").and_then(Value::as_str),
+            entry.get("address").and_then(Value::as_str),
+        ) else {
+            return error(400, "invalid_arguments", None);
+        };
+        if st.hosting.rejected_reverses.iter().any(|r| r == hostname) {
+            return error(400, "invalid_arguments", None);
+        }
+        reverses.push((hostname.to_string(), address.to_string()));
+    }
+    let project = st.hosting.project_id.clone();
+    let Some(ip) = st
+        .hosting
+        .ipam
+        .iter_mut()
+        .find(|ip| ip.id == id && ip.region == region)
+    else {
+        return error(404, "not_found", None);
+    };
+    ip.reverses = reverses;
+    Json(ipam_json(ip, &project)).into_response()
+}
+
 async fn fallback(State(state): State<Shared>, method: Method, uri: Uri) -> Response {
     lock(&state)
         .requests
@@ -458,6 +798,21 @@ impl FakeScaleway {
             .route(
                 "/domain/v2beta1/dns-zones/:zone/records",
                 get(list_records).patch(patch_records),
+            )
+            .route("/instance/v1/zones/:zone/ips", get(list_instance_ips))
+            .route(
+                "/instance/v1/zones/:zone/ips/:id",
+                axum::routing::patch(patch_instance_ip),
+            )
+            .route("/instance/v1/zones/:zone/servers", get(list_servers))
+            .route(
+                "/instance/v1/zones/:zone/security_groups",
+                get(list_security_groups),
+            )
+            .route("/ipam/v1/regions/:region/ips", get(list_ipam_ips))
+            .route(
+                "/ipam/v1/regions/:region/ips/:id",
+                get(get_ipam_ip).patch(patch_ipam_ip),
             )
             .fallback(fallback)
             .with_state(state.clone());
@@ -596,10 +951,97 @@ impl FakeScaleway {
         lock(&self.state).patches
     }
 
+    /// Projet des adresses, serveurs et groupes de sécurité (filtres `project`, `project_id`).
+    pub fn set_hosting_project(&self, project_id: &str) {
+        lock(&self.state).hosting.project_id = project_id.to_string();
+    }
+
+    /// Adresse IPv4 ajoutée (API Instance) ou remplacée (même identifiant).
+    pub fn put_ip(&self, ip: FakeInstanceIp) {
+        let mut st = lock(&self.state);
+        st.hosting.ips.retain(|existing| existing.id != ip.id);
+        st.hosting.ips.push(ip);
+    }
+
+    /// Adresse IPv4 retirée.
+    pub fn remove_ip(&self, id: &str) {
+        lock(&self.state).hosting.ips.retain(|ip| ip.id != id);
+    }
+
+    /// Adresse IPv4 (API Instance).
+    pub fn ip(&self, id: &str) -> Option<FakeInstanceIp> {
+        lock(&self.state)
+            .hosting
+            .ips
+            .iter()
+            .find(|ip| ip.id == id)
+            .cloned()
+    }
+
+    /// Nom inverse d'une adresse IPv4 changé « à la main » (`None` : nom par défaut).
+    pub fn set_ip_reverse(&self, id: &str, reverse: Option<&str>) {
+        if let Some(ip) = lock(&self.state)
+            .hosting
+            .ips
+            .iter_mut()
+            .find(|ip| ip.id == id)
+        {
+            ip.reverse = reverse.map(str::to_string);
+        }
+    }
+
+    /// Préfixe IPv6 ajouté (API IPAM) ou remplacé (même identifiant).
+    pub fn put_ipam(&self, ip: FakeIpamIp) {
+        let mut st = lock(&self.state);
+        st.hosting.ipam.retain(|existing| existing.id != ip.id);
+        st.hosting.ipam.push(ip);
+    }
+
+    /// Préfixe IPv6 (API IPAM).
+    pub fn ipam(&self, id: &str) -> Option<FakeIpamIp> {
+        lock(&self.state)
+            .hosting
+            .ipam
+            .iter()
+            .find(|ip| ip.id == id)
+            .cloned()
+    }
+
+    /// Serveur ajouté ou remplacé (même identifiant).
+    pub fn put_server(&self, server: FakeServer) {
+        let mut st = lock(&self.state);
+        st.hosting
+            .servers
+            .retain(|existing| existing.id != server.id);
+        st.hosting.servers.push(server);
+    }
+
+    /// Groupe de sécurité : `smtp_blocked` (Scaleway : `enable_default_security`).
+    pub fn put_security_group(&self, id: &str, smtp_blocked: bool) {
+        lock(&self.state)
+            .hosting
+            .security_groups
+            .insert(id.to_string(), smtp_blocked);
+    }
+
+    /// Noms inverses refusés par l'hébergeur (le nom ne résout pas vers l'adresse).
+    pub fn reject_reverse(&self, name: &str) {
+        lock(&self.state)
+            .hosting
+            .rejected_reverses
+            .push(name.to_string());
+    }
+
+    /// Écritures de nom inverse reçues (refusées comprises).
+    pub fn reverse_patches(&self) -> u64 {
+        lock(&self.state).hosting.reverse_patches
+    }
+
     /// Journal des requêtes vidé.
     pub fn clear_requests(&self) {
         let mut st = lock(&self.state);
         st.requests.clear();
         st.patches = 0;
+        st.hosting.reverse_patches = 0;
     }
 }

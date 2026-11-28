@@ -1,4 +1,4 @@
-//! Adaptateur Scaleway (`/domain/v2beta1`, plan §5.3), écrit d'après le SDK Go officiel
+//! Adaptateur DNS Scaleway (`/domain/v2beta1`), écrit d'après le SDK Go officiel
 //! (`scaleway/scaleway-sdk-go`, `api/domain/v2beta1/domain_sdk.go`, `scw/errors.go`) :
 //!
 //! | Opération | Appel |
@@ -14,20 +14,17 @@
 //! final. Chaque valeur écrite porte la marque `lyxal:<clé>` dans `comment`.
 
 use async_trait::async_trait;
-use lyxal_crypto::{SecretBytes, SecretString};
-use lyxal_runtime::worker::CancellationToken;
 use serde::Deserialize;
 use serde_json::{json, Value};
-use std::fmt;
-use std::sync::Arc;
 
-use super::canonical;
-use super::http::{ApiCall, ApiClient, Method, RateLimiter};
-use super::{AccountProbe, DnsCapabilities, DnsProvider, ProviderError, ProviderKind};
-use super::{ProviderZone, ZoneRef, CODE_NOT_FOUND};
+use super::ScalewayClient;
 use crate::models::{
     ChangeAction, DiscoveredZone, ObservedRecord, ProviderZoneStatus, ScalewaySettings, SentChange,
 };
+use crate::provider::canonical;
+use crate::provider::http::{ApiCall, Method};
+use crate::provider::{AccountProbe, DnsCapabilities, DnsProvider, ProviderError, ProviderKind};
+use crate::provider::{ProviderZone, ZoneRef, CODE_NOT_FOUND};
 
 const DNS_ZONES: [&str; 3] = ["domain", "v2beta1", "dns-zones"];
 /// Taille d'une page de la liste des zones.
@@ -43,100 +40,22 @@ const MAX_COMMENT_CHARS: usize = 256;
 /// Types écrits par Lyxal (V1, décision I15).
 const TYPES: &[&str] = &["A", "AAAA", "CNAME", "MX", "TXT", "SRV", "CAA"];
 
-/// Clé d'API Scaleway lue dans `lyxal_secrets` (valeur JSON
-/// `{ "secret_key": "…", "access_key": "SCW…" }`, champs inconnus refusés). Jamais sérialisée,
-/// jamais affichée (`Debug` masqué).
-pub(crate) struct ScalewayCredentials {
-    secret_key: SecretString,
-    access_key: Option<String>,
-}
-
-impl fmt::Debug for ScalewayCredentials {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("ScalewayCredentials")
-            .field("secret_key", &"[REDACTED]")
-            .field(
-                "access_key",
-                &self.access_key.as_ref().map(|_| "[REDACTED]"),
-            )
-            .finish()
-    }
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct RawCredentials {
-    secret_key: String,
-    #[serde(default)]
-    access_key: Option<String>,
-}
-
-impl ScalewayCredentials {
-    /// Lecture de la valeur du coffre-fort ; mal formée : `INFRA_CREDENTIALS_UNAVAILABLE` (sans
-    /// rien de la valeur dans le détail).
-    pub(crate) fn from_json(value: SecretBytes) -> Result<Self, ProviderError> {
-        let raw: RawCredentials = serde_json::from_slice(value.expose_secret()).map_err(|_| {
-            ProviderError::credentials("clé Scaleway : JSON attendu { secret_key, access_key }")
-        })?;
-        let key = &raw.secret_key;
-        if key.is_empty() || key.len() > 256 || !key.bytes().all(|b| b.is_ascii_graphic()) {
-            return Err(ProviderError::credentials(
-                "clé Scaleway : secret_key mal formée",
-            ));
-        }
-        // Chaîne lue déplacée (jamais copiée) dans SecretString, effacée à la libération
-        let secret_key = SecretString::new(raw.secret_key)
-            .map_err(|_| ProviderError::credentials("clé Scaleway illisible"))?;
-        Ok(Self {
-            secret_key,
-            access_key: raw.access_key,
-        })
-    }
-}
-
 /// Adaptateur DNS d'un compte Scaleway.
 pub(crate) struct ScalewayDns {
-    http: Arc<ApiClient>,
-    limiter: Arc<RateLimiter>,
-    credentials: ScalewayCredentials,
+    client: ScalewayClient,
     project_id: Option<String>,
-    cancellation: CancellationToken,
 }
 
 impl ScalewayDns {
-    pub(crate) fn new(
-        http: Arc<ApiClient>,
-        limiter: Arc<RateLimiter>,
-        credentials: ScalewayCredentials,
-        settings: &ScalewaySettings,
-        cancellation: CancellationToken,
-    ) -> Self {
+    pub(crate) fn new(client: ScalewayClient, settings: &ScalewaySettings) -> Self {
         Self {
-            http,
-            limiter,
-            credentials,
+            client,
             project_id: settings.project_id.map(|id| id.to_string()),
-            cancellation,
         }
     }
 
-    async fn send(&self, call: ApiCall<'_>) -> Result<Vec<u8>, ProviderError> {
-        self.http
-            .call(
-                self.http.endpoints().scaleway(),
-                &self.limiter,
-                &self.credentials.secret_key,
-                call,
-                &self.cancellation,
-            )
-            .await
-    }
-
     async fn call(&self, call: ApiCall<'_>) -> Result<Value, ProviderError> {
-        let operation = call.operation;
-        let body = self.send(call).await?;
-        serde_json::from_slice(&body)
-            .map_err(|_| ProviderError::invalid_response(format!("{operation} : JSON illisible")))
+        self.client.call(call).await
     }
 
     fn project_query(&self) -> Vec<(&'static str, String)> {
@@ -427,7 +346,7 @@ impl DnsProvider for ScalewayDns {
             .find(|candidate| candidate.name() == wanted)
             .ok_or_else(|| {
                 ProviderError::new(
-                    super::ProviderErrorClass::Permanent,
+                    crate::provider::ProviderErrorClass::Permanent,
                     CODE_NOT_FOUND,
                     "dns-zones : zone absente du compte",
                 )
@@ -465,6 +384,7 @@ impl DnsProvider for ScalewayDns {
         let body = serde_json::to_vec(&changes_body(&zone.name, changes))
             .map_err(|_| ProviderError::invalid_response("records : corps illisible"))?;
         let body = self
+            .client
             .send(ApiCall {
                 method: Method::Patch,
                 path: &path,
@@ -522,35 +442,6 @@ impl DnsProvider for ScalewayDns {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn secret(text: &str) -> SecretBytes {
-        SecretBytes::new(text.as_bytes().to_vec()).expect("valeur")
-    }
-
-    #[test]
-    fn credentials_are_read_strictly_and_never_shown() {
-        let credentials = ScalewayCredentials::from_json(secret(
-            r#"{ "secret_key": "11111111-2222-3333-4444-555555555555", "access_key": "SCWXXXXXXXXXXXXXXXXX" }"#,
-        ))
-        .expect("clé");
-        let shown = format!("{credentials:?}");
-        assert!(
-            !shown.contains("1111") && !shown.contains("SCWX"),
-            "{shown}"
-        );
-        assert!(shown.contains("[REDACTED]"));
-        for refused in [
-            r#"{ "secret_key": "k", "extra": 1 }"#,
-            r#"{ "access_key": "SCW" }"#,
-            r#"{ "secret_key": "" }"#,
-            r#"{ "secret_key": "a b" }"#,
-            "secret",
-        ] {
-            let error = ScalewayCredentials::from_json(secret(refused)).expect_err(refused);
-            assert_eq!(error.code, "INFRA_CREDENTIALS_UNAVAILABLE");
-            assert!(!error.detail.contains("secret\""), "{}", error.detail);
-        }
-    }
 
     #[test]
     fn names_are_relative_to_the_zone() {

@@ -66,7 +66,7 @@ async fn install_creates_the_schedules_once() {
         .map(|s| s.name.clone())
         .collect();
     names.sort();
-    assert_eq!(names, ["infra-purge", "infra-tick"]);
+    assert_eq!(names, ["infra-inventory", "infra-purge", "infra-tick"]);
 }
 
 #[tokio::test]

@@ -1,8 +1,14 @@
-//! Vérification de la publication (plan §3.4, décision I16) : un enregistrement écrit devient
+//! Vérification de la publication (décision I16) : un enregistrement écrit devient
 //! publié quand **tous** les serveurs faisant autorité de la zone le servent. Les serveurs de
 //! noms sont ceux lus chez l'hébergeur ; leurs adresses sont résolues, puis chacun est interrogé
 //! directement, sans récursion ni cache. Le rattachement de la zone à sa zone parente est aussi
 //! contrôlé (serveurs de noms vus par un résolveur récursif).
+//!
+//! DNS inverse (lot 3) : avant d'écrire le nom inverse d'une adresse, Lyxal contrôle que le nom
+//! voulu résout vers l'adresse (`A` ou `AAAA`) sur les serveurs faisant autorité de la zone
+//! rattachée qui le couvre, ou par le résolveur récursif si aucune zone rattachée ne le couvre
+//! ([`Verifier::forward`]) ; après l'écriture, il lit le nom inverse (`PTR`) par le résolveur
+//! récursif ([`Verifier::reverse`]).
 //!
 //! [`DnsProbe`] est le contrat des questions DNS ; [`HickoryProbe`] l'implémente avec
 //! `hickory-resolver` (licence `MIT OR Apache-2.0`, déjà dans l'arbre par `lyxal_auth`) ;
@@ -12,7 +18,7 @@
 use async_trait::async_trait;
 use hickory_resolver::config::{NameServerConfig, ResolverConfig};
 use hickory_resolver::net::runtime::TokioRuntimeProvider;
-use hickory_resolver::proto::rr::{RData, RecordType as WireType};
+use hickory_resolver::proto::rr::{Name, RData, RecordType as WireType};
 use hickory_resolver::TokioResolver;
 use std::collections::{BTreeSet, HashMap};
 use std::net::IpAddr;
@@ -48,6 +54,24 @@ pub trait DnsProbe: Send + Sync {
     /// Serveurs de noms de la zone vus par un résolveur récursif (rattachement à la zone
     /// parente) ; zone inconnue d'Internet : liste vide.
     async fn delegation(&self, zone: &str) -> Result<Vec<String>, DnsProbeError>;
+
+    /// Valeurs canoniques servies par un résolveur récursif pour `name` et `kind` (contrôle du
+    /// nom d'un nom inverse hors des zones rattachées) ; aucune : liste vide.
+    async fn resolve(&self, name: &str, kind: RecordType) -> Result<Vec<String>, DnsProbeError>;
+
+    /// Noms inverses (`PTR`) de `address` vus par un résolveur récursif ; aucun : liste vide.
+    async fn reverse(&self, address: IpAddr) -> Result<Vec<String>, DnsProbeError>;
+}
+
+/// Contrôle du nom voulu d'un nom inverse : le nom résout-il vers l'adresse ?
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ForwardAnswer {
+    /// Le nom résout vers l'adresse (sur tous les serveurs faisant autorité interrogés).
+    Pointing,
+    /// Le nom ne résout pas vers l'adresse (absent ou autre adresse).
+    Missing,
+    /// La question n'a pas abouti (`INFRA_DNS_UNAVAILABLE`).
+    Unavailable,
 }
 
 /// Réponse de la vérification d'un enregistrement.
@@ -148,6 +172,86 @@ impl Verifier {
         VerifyAnswer {
             published,
             code: silent.then_some(CODE_DNS_UNAVAILABLE),
+        }
+    }
+
+    /// Le nom `name` résout-il vers `address` ? Sur les serveurs faisant autorité `nameservers`
+    /// (zone rattachée qui couvre le nom : tous doivent servir l'adresse), sinon par le
+    /// résolveur récursif. Une adresse illisible n'est jamais servie.
+    pub async fn forward(
+        &self,
+        name: &str,
+        address: &str,
+        nameservers: &[String],
+    ) -> ForwardAnswer {
+        let Ok(ip) = address.parse::<IpAddr>() else {
+            return ForwardAnswer::Missing;
+        };
+        let kind = if ip.is_ipv4() {
+            RecordType::A
+        } else {
+            RecordType::Aaaa
+        };
+        let wanted = canonical::value(wire_kind(kind), address);
+        let contains = |values: &[String]| {
+            values
+                .iter()
+                .any(|v| canonical::value(wire_kind(kind), v) == wanted)
+        };
+        if nameservers.is_empty() {
+            return match self.probe.resolve(name, kind).await {
+                Ok(values) if contains(&values) => ForwardAnswer::Pointing,
+                Ok(_) => ForwardAnswer::Missing,
+                Err(error) => {
+                    tracing::info!(%error, "contrôle du nom d'un nom inverse non abouti");
+                    ForwardAnswer::Unavailable
+                }
+            };
+        }
+        let servers = match self.servers(nameservers).await {
+            Ok(servers) => servers,
+            Err(error) => {
+                tracing::info!(%error, "serveurs faisant autorité introuvables");
+                return ForwardAnswer::Unavailable;
+            }
+        };
+        let mut answer = ForwardAnswer::Pointing;
+        for server in servers {
+            match self.probe.authoritative(server, name, kind).await {
+                Ok(values) if contains(&values) => {}
+                Ok(_) => {
+                    if answer == ForwardAnswer::Pointing {
+                        answer = ForwardAnswer::Missing;
+                    }
+                }
+                Err(_) => answer = ForwardAnswer::Unavailable,
+            }
+        }
+        answer
+    }
+
+    /// Le DNS inverse de `address` sert-il le nom `name` ?
+    pub async fn reverse(&self, address: &str, name: &str) -> VerifyAnswer {
+        let Ok(ip) = address.parse::<IpAddr>() else {
+            return VerifyAnswer {
+                published: false,
+                code: None,
+            };
+        };
+        match self.probe.reverse(ip).await {
+            Ok(names) => VerifyAnswer {
+                published: names
+                    .iter()
+                    .any(|n| canonical::name(n) == canonical::name(name)),
+                code: None,
+            },
+            Err(error) => {
+                tracing::info!(%error, "DNS inverse non lu");
+                VerifyAnswer {
+                    published: false,
+                    code: Some(CODE_DNS_UNAVAILABLE),
+                }
+            }
         }
     }
 
@@ -340,6 +444,38 @@ impl DnsProbe for HickoryProbe {
         }
     }
 
+    async fn resolve(&self, name: &str, kind: RecordType) -> Result<Vec<String>, DnsProbeError> {
+        match self.recursive.lookup(absolute(name), wire_type(kind)).await {
+            Ok(lookup) => Ok(lookup
+                .answers()
+                .iter()
+                .filter(|record| record.record_type() == wire_type(kind))
+                .filter_map(|record| presented(&record.data))
+                .collect()),
+            Err(error) if error.is_no_records_found() => Ok(Vec::new()),
+            Err(error) => Err(DnsProbeError(error.to_string())),
+        }
+    }
+
+    async fn reverse(&self, address: IpAddr) -> Result<Vec<String>, DnsProbeError> {
+        match self
+            .recursive
+            .lookup(Name::from(address), WireType::PTR)
+            .await
+        {
+            Ok(lookup) => Ok(lookup
+                .answers()
+                .iter()
+                .filter_map(|record| match &record.data {
+                    RData::PTR(ptr) => Some(canonical::name(&ptr.0.to_ascii())),
+                    _ => None,
+                })
+                .collect()),
+            Err(error) if error.is_no_records_found() => Ok(Vec::new()),
+            Err(error) => Err(DnsProbeError(error.to_string())),
+        }
+    }
+
     async fn delegation(&self, zone: &str) -> Result<Vec<String>, DnsProbeError> {
         match self.recursive.lookup(absolute(zone), WireType::NS).await {
             Ok(lookup) => Ok(lookup
@@ -370,6 +506,9 @@ struct StaticState {
     silent: BTreeSet<IpAddr>,
     delegations: HashMap<String, Vec<String>>,
     failing_delegations: BTreeSet<String>,
+    recursive: HashMap<(String, &'static str), Vec<String>>,
+    reverses: HashMap<IpAddr, Vec<String>>,
+    failing_reverses: BTreeSet<IpAddr>,
 }
 
 impl std::fmt::Debug for StaticProbe {
@@ -431,6 +570,35 @@ impl StaticProbe {
     pub fn fail_delegation(&self, zone: &str) {
         self.with(|s| s.failing_delegations.insert(canonical::name(zone)));
     }
+
+    /// Valeurs servies par le résolveur récursif pour `name` et `kind`.
+    pub fn resolve_to(&self, name: &str, kind: RecordType, values: &[&str]) {
+        self.with(|s| {
+            s.recursive.insert(
+                (canonical::name(name), wire_kind(kind)),
+                values.iter().map(|v| v.to_string()).collect(),
+            )
+        });
+    }
+
+    /// Noms inverses servis pour `address` (liste vide : aucun).
+    pub fn serve_reverse(&self, address: IpAddr, names: &[&str]) {
+        self.with(|s| {
+            s.reverses
+                .insert(address, names.iter().map(|n| n.to_string()).collect())
+        });
+    }
+
+    /// Question du DNS inverse de `address` en échec (ou de nouveau joignable).
+    pub fn fail_reverse(&self, address: IpAddr, failing: bool) {
+        self.with(|s| {
+            if failing {
+                s.failing_reverses.insert(address);
+            } else {
+                s.failing_reverses.remove(&address);
+            }
+        });
+    }
 }
 
 #[async_trait]
@@ -458,6 +626,24 @@ impl DnsProbe for StaticProbe {
                 .get(&(server, canonical::name(name), wire_kind(kind)))
                 .cloned()
                 .unwrap_or_default())
+        })
+    }
+
+    async fn resolve(&self, name: &str, kind: RecordType) -> Result<Vec<String>, DnsProbeError> {
+        Ok(self.with(|s| {
+            s.recursive
+                .get(&(canonical::name(name), wire_kind(kind)))
+                .cloned()
+                .unwrap_or_default()
+        }))
+    }
+
+    async fn reverse(&self, address: IpAddr) -> Result<Vec<String>, DnsProbeError> {
+        self.with(|s| {
+            if s.failing_reverses.contains(&address) {
+                return Err(DnsProbeError("délai dépassé".into()));
+            }
+            Ok(s.reverses.get(&address).cloned().unwrap_or_default())
         })
     }
 
@@ -572,6 +758,77 @@ mod tests {
         lonely.nameservers.clear();
         assert_eq!(
             verifier.verify(&lonely).await.code,
+            Some(CODE_DNS_UNAVAILABLE)
+        );
+    }
+
+    #[tokio::test]
+    async fn a_reverse_name_must_first_point_to_its_address() {
+        let probe = probe();
+        let verifier = Verifier::new(probe.clone());
+        let servers = [NS0.to_string(), NS1.to_string()];
+        let name = "smtp.exemple.fr";
+        // Zone rattachée : tous les serveurs faisant autorité doivent servir l'adresse
+        assert_eq!(
+            verifier.forward(name, "192.0.2.25", &servers).await,
+            ForwardAnswer::Missing
+        );
+        probe.serve(ip(1), name, RecordType::A, &["192.0.2.25"]);
+        assert_eq!(
+            verifier.forward(name, "192.0.2.25", &servers).await,
+            ForwardAnswer::Missing
+        );
+        probe.serve(ip(2), name, RecordType::A, &["192.0.2.25"]);
+        assert_eq!(
+            verifier.forward(name, "192.0.2.25", &servers).await,
+            ForwardAnswer::Pointing
+        );
+        probe.set_silent(ip(2), true);
+        assert_eq!(
+            verifier.forward(name, "192.0.2.25", &servers).await,
+            ForwardAnswer::Unavailable
+        );
+        // Hors zone rattachée : résolveur récursif, IPv6 comparée en forme canonique
+        assert_eq!(
+            verifier
+                .forward("mx.ailleurs.net", "2001:db8::25", &[])
+                .await,
+            ForwardAnswer::Missing
+        );
+        probe.resolve_to("mx.ailleurs.net", RecordType::Aaaa, &["2001:DB8:0::25"]);
+        assert_eq!(
+            verifier
+                .forward("mx.ailleurs.net", "2001:db8::25", &[])
+                .await,
+            ForwardAnswer::Pointing
+        );
+        assert_eq!(
+            verifier.forward(name, "pas une adresse", &servers).await,
+            ForwardAnswer::Missing
+        );
+    }
+
+    #[tokio::test]
+    async fn the_reverse_answer_is_compared_in_canonical_form() {
+        let probe = probe();
+        let verifier = Verifier::new(probe.clone());
+        let address = IpAddr::from([192, 0, 2, 25]);
+        assert!(
+            !verifier
+                .reverse("192.0.2.25", "smtp.exemple.fr")
+                .await
+                .published
+        );
+        probe.serve_reverse(address, &["SMTP.exemple.fr."]);
+        assert!(
+            verifier
+                .reverse("192.0.2.25", "smtp.exemple.fr")
+                .await
+                .published
+        );
+        probe.fail_reverse(address, true);
+        assert_eq!(
+            verifier.reverse("192.0.2.25", "smtp.exemple.fr").await.code,
             Some(CODE_DNS_UNAVAILABLE)
         );
     }

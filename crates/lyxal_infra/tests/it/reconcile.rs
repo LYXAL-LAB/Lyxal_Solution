@@ -31,7 +31,7 @@ const ZONE: &str = "exemple.fr";
 const NS0: &str = "ns0.dom.scw.cloud";
 const NS1: &str = "ns1.dom.scw.cloud";
 
-/// Chemins que le code a le droit d'appeler (plan §5.3).
+/// Chemins que le code a le droit d'appeler.
 fn allowed(request: &str) -> bool {
     request == "GET /domain/v2beta1/dns-zones"
         || (request.starts_with("GET /domain/v2beta1/dns-zones/") && request.ends_with("/records"))
@@ -1305,7 +1305,7 @@ async fn a_refused_key_at_the_account_test_is_noted() {
     );
 }
 
-/// Essai réel sur le compte Scaleway du CTO (plan §10.1), jamais lancé par défaut. Il lit tout
+/// Essai réel sur le compte Scaleway du CTO, jamais lancé par défaut. Il lit tout
 /// dans l'environnement du processus, aucune clé n'est écrite dans le code :
 /// `LYXAL_INFRA_LIVE_SECRET_KEY` (clé secrète d'une application IAM limitée au projet d'essai),
 /// `LYXAL_INFRA_LIVE_PROJECT_ID`, `LYXAL_INFRA_LIVE_ZONE` (sous-zone d'essai). Lecture seule :

@@ -4,6 +4,8 @@
 
 mod account;
 mod change;
+mod inventory;
+mod ip;
 mod record;
 mod settings;
 mod types;
@@ -12,12 +14,24 @@ mod zone;
 
 pub use account::{
     AccountCreateParams, AccountDeleted, AccountListParams, AccountListResult, AccountRefParams,
-    AccountResult, AccountState, AccountTest, AccountUpdateParams, DiscoveredZone,
+    AccountResult, AccountState, AccountTest, AccountUpdateParams, DiscoveredZone, InventoryError,
     ScalewaySettings,
 };
 pub use change::{
     ChangeEntry, ChangeListParams, ChangeListResult, ChangeState, ChangeVerifyParams,
     ChangeVerifyResult,
+};
+pub use inventory::{
+    ForwardCheck, InventoryClaim, InventoryClaimParams, InventoryDue, InventoryDueList,
+    InventoryIp, InventoryObserveParams, InventoryObserved, InventoryOutcome, InventoryPlan,
+    InventoryRefParams, InventoryReleaseParams, InventoryReleased, InventoryServer, IpOutcome,
+    IpVerifyResultParams, ReverseAction, ReverseBeginParams, ReverseBegun, ReverseItem,
+    ReverseResultParams, ReverseVerifyItem,
+};
+pub use ip::{
+    IpConflict, IpConflictResolveParams, IpListParams, IpListResult, IpResult,
+    IpReverseDeclareParams, IpReverseDeclareResult, IpState, IpUpdateParams, IpVersion,
+    ServerListParams, ServerListResult, ServerResult,
 };
 pub use record::{
     ConflictAction, ConflictResolveParams, DeclaredItem, DeclaredRecord, ObservedValue,

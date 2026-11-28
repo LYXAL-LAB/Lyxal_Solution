@@ -3,7 +3,7 @@
 -- MODULE    : lyxal_infra
 -- ============================================================================
 -- Appelées par les tâches de lyxal_scheduler exécutées dans lyxal-server (lot 1b) : droit
--- infra.worker ou session système. Une passe d'une zone (plan §3.2) : fn::infra_zone_claim,
+-- infra.worker ou session système. Une passe d'une zone : fn::infra_zone_claim,
 -- lecture chez l'hébergeur (Rust), fn::infra_zone_observe, fn::infra_zone_plan,
 -- fn::infra_zone_apply_begin, écriture chez l'hébergeur (Rust), fn::infra_zone_apply_result,
 -- vérification, fn::infra_zone_release. Toute écriture d'une passe exige le jeton de réservation
@@ -525,6 +525,9 @@ DEFINE FUNCTION OVERWRITE fn::infra_health($params: object) {
     LET $zones = (SELECT state, next_reconcile_at FROM infra_zone);
     LET $late = $now - <duration> (<string> ($settings.reconcile_minutes * 3) + "m");
     LET $records = (SELECT state, written_at FROM infra_record WHERE state IN ["conflict", "failed", "written"]);
+    LET $ips = (SELECT state, written_at, declared_at, mail_host, server FROM infra_ip);
+    LET $blocked = (SELECT VALUE id FROM infra_server WHERE smtp_blocked = true);
+    LET $inventory_late = $now - <duration> (<string> (15 * 3) + "m");
     LET $counts = {
         accounts: array::len($accounts),
         accounts_failing: array::len(array::filter($accounts, |$s| $s = "failing")),
@@ -535,13 +538,22 @@ DEFINE FUNCTION OVERWRITE fn::infra_health($params: object) {
         zones_late: array::len(array::filter($zones, |$z| $z.next_reconcile_at < $late)),
         records_conflict: array::len(array::filter($records, |$r| $r.state = "conflict")),
         records_failed: array::len(array::filter($records, |$r| $r.state = "failed")),
-        records_written_late: array::len(array::filter($records, |$r| $r.state = "written" AND $r.written_at < $now - 1h))
+        records_written_late: array::len(array::filter($records, |$r| $r.state = "written" AND $r.written_at < $now - 1h)),
+        accounts_inventory_failing: count(SELECT id FROM infra_account WHERE state = "active" AND inventory_error IS NOT NONE),
+        accounts_inventory_late: count(SELECT id FROM infra_account WHERE state = "active" AND inventoried_at IS NOT NONE AND inventoried_at < $inventory_late),
+        ips: array::len($ips),
+        ips_conflict: array::len(array::filter($ips, |$i| $i.state = "conflict")),
+        ips_failed: array::len(array::filter($ips, |$i| $i.state = "failed")),
+        ips_late: array::len(array::filter($ips, |$i| $i.state IN ["pending", "waiting_forward", "written"] AND ($i.written_at ?? $i.declared_at ?? $now) < $now - 1h)),
+        ips_smtp_blocked: array::len(array::filter($ips, |$i| $i.mail_host AND $i.server IS NOT NONE AND $i.server IN $blocked))
     };
     LET $settings_ok = record::exists(infra_settings:installation);
     LET $degraded = $counts.accounts_failing + $counts.zones_blocked + $counts.zones_not_delegated + $counts.zones_failing
-        + $counts.zones_late + $counts.records_conflict + $counts.records_failed + $counts.records_written_late > 0;
+        + $counts.zones_late + $counts.records_conflict + $counts.records_failed + $counts.records_written_late
+        + $counts.accounts_inventory_failing + $counts.accounts_inventory_late
+        + $counts.ips_conflict + $counts.ips_failed + $counts.ips_late + $counts.ips_smtp_blocked > 0;
     RETURN fn::result_ok(object::extend($counts, {
         settings_ok: $settings_ok,
         status: IF !$settings_ok { "unhealthy" } ELSE IF $degraded { "degraded" } ELSE { "healthy" }
     }));
-} COMMENT "Sonde (InfraHealthCheck, lot 1b) : nombres, jamais de nom : comptes (en échec), zones (bloquées, non rattachées, en échec, passe en retard de plus de 3 intervalles), enregistrements en conflit, en échec ou écrits depuis plus d'une heure ; status : unhealthy (réglages absents), degraded (au moins un cas), healthy. Droit infra.read ou infra.worker, session système";
+} COMMENT "Sonde (InfraHealthCheck) : nombres, jamais de nom ni d'adresse : comptes (en échec ; inventaire en échec, ou en retard de plus de 45 minutes), zones (bloquées, non rattachées, en échec, passe en retard de plus de 3 intervalles), enregistrements en conflit, en échec ou écrits depuis plus d'une heure ; adresses IP (nom inverse en conflit, en échec, en attente depuis plus d'une heure ; adresse d'un nœud lyxal-groupware derrière un groupe de sécurité qui bloque SMTP) ; status : unhealthy (réglages absents), degraded (au moins un cas), healthy. Droit infra.read ou infra.worker, session système";

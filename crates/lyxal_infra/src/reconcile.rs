@@ -1,4 +1,4 @@
-//! Passe de réconciliation d'une zone (plan §3.2), essais des comptes et vérification de la
+//! Passe de réconciliation d'une zone, essais des comptes et vérification de la
 //! publication : le dialogue avec l'hébergeur et le DNS, autour des fonctions SurrealQL du worker
 //! qui portent toutes les règles (propriété, conflits, seuils, approbation, mode observation,
 //! journal).
@@ -85,12 +85,14 @@ pub fn retryable_code(code: &str) -> bool {
 pub enum SkipReason {
     /// Clé maîtresse du coffre-fort absente sur ce nœud : aucune clé d'hébergeur lisible.
     MasterKeyMissing,
-    /// Zone déjà réservée par une autre passe.
+    /// Zone (ou compte, pour l'inventaire) déjà réservé par une autre passe.
     Busy,
     /// Zone détachée depuis la demande.
     ZoneNotFound,
     /// Arrêt demandé avant le début de la passe.
     Cancelled,
+    /// Compte supprimé depuis la demande (inventaire).
+    AccountNotFound,
 }
 
 impl SkipReason {
@@ -101,6 +103,7 @@ impl SkipReason {
             Self::Busy => "busy",
             Self::ZoneNotFound => "zone_not_found",
             Self::Cancelled => "cancelled",
+            Self::AccountNotFound => "account_not_found",
         }
     }
 }
@@ -132,7 +135,7 @@ pub struct PassReport {
 }
 
 impl PassReport {
-    fn skipped(reason: SkipReason) -> Self {
+    pub(crate) fn skipped(reason: SkipReason) -> Self {
         Self {
             skipped: Some(reason),
             ..Self::default()
@@ -173,13 +176,13 @@ pub struct VerifyReport {
 /// Arrêt d'une passe : échec à noter sur la zone, ou erreur qui empêche de la libérer (la
 /// réservation expire d'elle-même).
 #[allow(clippy::large_enum_variant)] // erreur commune de lyxal_surreal, déjà grande
-enum PassStop {
+pub(crate) enum PassStop {
     Failed(String),
     Error(InfraError),
 }
 
 /// Arrêt demandé : la passe s'arrête avant l'étape suivante.
-fn stop_if_cancelled(cancellation: &CancellationToken) -> Result<(), PassStop> {
+pub(crate) fn stop_if_cancelled(cancellation: &CancellationToken) -> Result<(), PassStop> {
     if cancellation.is_cancelled() {
         Err(PassStop::Failed(CODE_CANCELLED.to_string()))
     } else {
@@ -304,11 +307,11 @@ impl From<lyxal_surreal::LyxalSurrealError> for PassStop {
 /// (`InfraStore`), coffre-fort (absent sans clé maîtresse), fournisseurs, vérification DNS.
 #[derive(Clone)]
 pub struct Reconciler {
-    store: InfraStore,
-    secrets: Option<SecretsClient>,
-    providers: ProviderRegistry,
-    verifier: Verifier,
-    metrics: InfraMetrics,
+    pub(crate) store: InfraStore,
+    pub(crate) secrets: Option<SecretsClient>,
+    pub(crate) providers: ProviderRegistry,
+    pub(crate) verifier: Verifier,
+    pub(crate) metrics: InfraMetrics,
 }
 
 impl std::fmt::Debug for Reconciler {
@@ -353,7 +356,7 @@ impl Reconciler {
         &self.metrics
     }
 
-    async fn requests_per_second(&self) -> InfraResult<u32> {
+    pub(crate) async fn requests_per_second(&self) -> InfraResult<u32> {
         let settings = self
             .store
             .settings_get(SettingsGetParams::default())
@@ -361,14 +364,12 @@ impl Reconciler {
         Ok(u32::try_from(settings.requests_per_second.clamp(1, 1000)).unwrap_or(5))
     }
 
-    /// Fournisseur du compte `account`, clé lue dans le coffre-fort sous `credentials_path`
-    /// (lecture tracée).
-    async fn provider(
+    /// Clé d'un compte lue dans le coffre-fort sous `credentials_path` (lecture tracée).
+    pub(crate) async fn credentials(
         &self,
         secrets: &SecretsClient,
         credentials_path: &str,
-        account: ProviderAccount<'_>,
-    ) -> Result<Arc<dyn DnsProvider>, ProviderError> {
+    ) -> Result<lyxal_crypto::SecretBytes, ProviderError> {
         let revealed = secrets
             .read(ClientRead {
                 tenant: None,
@@ -379,7 +380,19 @@ impl Reconciler {
             .map_err(|error| {
                 ProviderError::credentials(format!("lecture refusée ({})", error.code()))
             })?;
-        self.providers.build(account, revealed.value)
+        Ok(revealed.value)
+    }
+
+    /// Fournisseur DNS du compte `account`, clé lue dans le coffre-fort sous
+    /// `credentials_path` (lecture tracée).
+    async fn provider(
+        &self,
+        secrets: &SecretsClient,
+        credentials_path: &str,
+        account: ProviderAccount<'_>,
+    ) -> Result<Arc<dyn DnsProvider>, ProviderError> {
+        let credentials = self.credentials(secrets, credentials_path).await?;
+        self.providers.build(account, credentials)
     }
 
     /// Une passe de la zone `zone` (`infra_zone:<clé>`). Une passe en échec est notée sur la
