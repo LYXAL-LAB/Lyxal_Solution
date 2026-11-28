@@ -65,6 +65,7 @@ async fn host_starts_serves_health_and_drains_on_shutdown() {
         "lyxal_secrets",
         "lyxal_storage",
         "lyxal_scheduler",
+        "lyxal_infra",
         "lyxal_mail",
     ] {
         assert_eq!(

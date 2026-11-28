@@ -66,6 +66,19 @@ log_client_ip = "network"
 # timeout_seconds = 5
 # attempts = 2
 #
+# Publication DNS des domaines de courrier par lyxal_infra (active par défaut) : MX, SPF, DMARC
+# et clés DKIM déclarés pour chaque domaine actif ; écrits chez l'hébergeur quand une zone
+# rattachée à lyxal_infra (dans lyxal-server) couvre le domaine et accepte son organisation,
+# sinon à publier à la main (fn::mail_dkim_key_list). Valeurs par défaut : MX = smtp.hostname
+# (priorité 10), SPF = v=spf1 a:<smtp.hostname> [ip4:/ip6: des adresses sortantes] -all (ou
+# include: du relais sortant), DMARC = v=DMARC1; p=none, ttl = 3600. Les mêmes sur tous les nœuds.
+# [dns.publish]
+# enabled = true
+# mx_hosts = [{ priority = 10, host = "mx1.exemple.fr" }, { priority = 20, host = "mx2.exemple.fr" }]
+# spf = "v=spf1 a:mx1.exemple.fr a:mx2.exemple.fr -all"
+# dmarc = "v=DMARC1; p=none; rua=mailto:dmarc@exemple.fr"
+# ttl = 3600
+#
 # [[listeners]]
 # id = "smtp"
 # protocol = "smtp"

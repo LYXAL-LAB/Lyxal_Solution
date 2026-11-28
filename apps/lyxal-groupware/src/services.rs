@@ -294,10 +294,31 @@ pub fn register_services(
             maintenance: mail.maintenance.clone(),
         }))
         .map_err(|error| install_error(error.code()))?;
+    // Publication DNS des domaines par lyxal_infra ([dns.publish]) : sans elle, les clés DKIM
+    // sont activées quand le résolveur du nœud montre l'enregistrement publié à la main
+    let dns_publish = config.dns_publish();
+    match &dns_publish {
+        Some(_) => tracing::info!(
+            "publication DNS des domaines de courrier par lyxal_infra active (MX, SPF, DMARC, DKIM)"
+        ),
+        None => tracing::info!(
+            "publication DNS des domaines de courrier coupée (dns.publish.enabled, ou smtp.hostname absent) : enregistrements à publier à la main"
+        ),
+    }
     handlers
         .register(Arc::new(DkimProvisionHandler {
             provisioner: mail_secrets.zip(resolver).map(|(secrets, resolver)| {
-                DkimProvisioner::new(system, secrets_store, secrets, resolver, MAINTENANCE_BATCH)
+                let provisioner = DkimProvisioner::new(
+                    system,
+                    secrets_store,
+                    secrets,
+                    resolver,
+                    MAINTENANCE_BATCH,
+                );
+                match dns_publish {
+                    Some(dns) => provisioner.with_dns(dns),
+                    None => provisioner,
+                }
             }),
         }))
         .map_err(|error| install_error(error.code()))?;
@@ -445,8 +466,10 @@ impl TaskHandler for MailMaintenanceHandler {
 }
 
 /// Handler de la tâche `mail.dkim_provision` : clés DKIM des domaines actifs (RSA 2 048 bits et
-/// Ed25519), rangées dans le coffre-fort, puis activées quand le DNS montre l'enregistrement.
-/// Sans clé maîtresse, rien n'est fait (aucune clé ne pourrait être rangée).
+/// Ed25519), rangées dans le coffre-fort ; enregistrements des domaines (MX, SPF, DMARC, DKIM)
+/// déclarés à `lyxal_infra` quand `[dns.publish]` est actif ; clés activées quand `lyxal_infra`
+/// les dit publiées, sinon quand le résolveur du nœud montre l'enregistrement. Sans clé
+/// maîtresse, rien n'est fait (aucune clé ne pourrait être rangée).
 struct DkimProvisionHandler {
     provisioner: Option<DkimProvisioner>,
 }
@@ -466,13 +489,19 @@ impl TaskHandler for DkimProvisionHandler {
         let ProvisionReport {
             created,
             activated,
+            activated_by_infra,
             pending,
+            declared,
+            released,
             failed,
         } = provisioner.run().await.map_err(|error| failure(&error))?;
         for (name, value) in [
             ("created", created),
             ("activated", activated),
+            ("activated_by_infra", activated_by_infra),
             ("pending", pending),
+            ("declared", declared),
+            ("released", released),
             ("failed", failed),
         ] {
             result.insert(name, count(value).into_value());
