@@ -141,3 +141,33 @@ DEFINE FIELD OVERWRITE updated_at ON TABLE infra_ip
 DEFINE INDEX OVERWRITE infra_ip_provider ON TABLE infra_ip FIELDS account, provider_id UNIQUE;
 DEFINE INDEX OVERWRITE infra_ip_address ON TABLE infra_ip FIELDS address;
 DEFINE INDEX OVERWRITE infra_ip_state ON TABLE infra_ip FIELDS account, state;
+
+-- Garde : la permission infra.records.declare ouvre l'écriture de la table au contrat public
+-- (fn::infra_ip_reverse_declare), jamais aux preuves de propriété ni aux états du worker. Hors du
+-- worker et de l'administrateur, une écriture ne fait que ce que fait le contrat : nom voulu,
+-- propriétaire et sujet (ceux en place, ou aucun ; jamais manual), état pending ou unmanaged,
+-- conflit, décision, erreur et dates d'écriture effacés ; les observations de l'inventaire et le
+-- nom écrit par Lyxal ne changent pas. Sinon un nom humain passerait pour celui de Lyxal et serait
+-- remplacé sans take_over.
+DEFINE EVENT OVERWRITE infra_ip_guard ON TABLE infra_ip
+WHEN $event = "UPDATE"
+THEN {
+    IF !fn::infra_can({ action: "worker" }) AND !fn::infra_can({ action: "manage" }) {
+        IF $before.missing
+            OR $before.{ address, version, provider_zone, region, server, missing, reverse_observed, mail_host, reverse_applied, seen_at }
+                != $after.{ address, version, provider_zone, region, server, missing, reverse_observed, mail_host, reverse_applied, seen_at }
+            OR $after.state NOT IN ["pending", "unmanaged"]
+            OR ($after.state = "pending") != ($after.owner IS NOT NONE)
+            OR ($after.state = "unmanaged" AND $after.reverse IS NOT NONE)
+            OR ($after.conflict IS NOT NONE AND $after.conflict != $before.conflict)
+            OR ($after.resolution IS NOT NONE AND $after.resolution != $before.resolution)
+            OR ($after.error IS NOT NONE AND $after.error != $before.error)
+            OR ($after.written_at IS NOT NONE AND $after.written_at != $before.written_at)
+            OR ($after.published_at IS NOT NONE AND $after.published_at != $before.published_at)
+            OR $before.owner = "manual" OR $after.owner = "manual"
+            OR ($before.owner IS NOT NONE AND $after.owner IS NOT NONE AND ($after.owner != $before.owner OR $after.subject != $before.subject))
+            OR ($before.owner IS NOT NONE AND $after.owner IS NONE AND $before.reverse_applied IS NOT NONE) {
+            THROW "INFRA_WRITE_FORBIDDEN";
+        };
+    };
+};

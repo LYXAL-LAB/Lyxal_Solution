@@ -136,6 +136,48 @@ RETURN fn::infra_ip_reverse_declare({ address: "192.0.2.25", reverse: "x.exemple
     AND fn::infra_ip_reverse_declare({ address: "192.0.2.25", reverse: "x.exemple.fr", owner: "lyxal_mail", subject: "d1" }).error.code == "INFRA_IP_OWNED"
     AND fn::infra_ip_reverse_declare({ address: "192.0.2.99", owner: "lyxal_mail", subject: "d1" }).data.changed == false;
 
+-- préparation: adresse au nom inverse humain, sans propriétaire
+{
+    CREATE infra_ip:humaine CONTENT { account: infra_account:scw, provider_id: "humaine", address: "192.0.2.80", version: "v4", reverse_observed: "humain.exemple.fr", state: "unmanaged" };
+};
+
+-- test: garde : un déclarant ne fait pas passer un nom humain pour celui de Lyxal par une écriture directe
+-- en tant que: declarant
+-- attendu-erreur: INFRA_WRITE_FORBIDDEN
+UPDATE infra_ip:humaine SET reverse_applied = reverse_observed, reverse = "lyxal.exemple.fr", owner = "lyxal_mail", subject = "f1", state = "pending";
+
+-- test: garde : un déclarant ne pose pas un état du worker par une écriture directe
+-- en tant que: declarant
+-- attendu-erreur: INFRA_WRITE_FORBIDDEN
+UPDATE infra_ip:humaine SET reverse = "lyxal.exemple.fr", owner = "lyxal_mail", subject = "f1", state = "written", written_at = time::now();
+
+-- test: garde : un déclarant ne prend pas le nom inverse d'un autre propriétaire par une écriture directe
+-- en tant que: declarant
+-- attendu-erreur: INFRA_WRITE_FORBIDDEN
+UPDATE <record> (SELECT VALUE v4 FROM ONLY passe:ids) SET owner = "lyxal_mail", subject = "d1";
+
+-- test: garde : le contrat public reste ouvert au déclarant (nom voulu, puis retrait), preuves inchangées
+-- en tant que: declarant
+{
+    LET $declared = fn::infra_ip_reverse_declare({ address: "192.0.2.80", reverse: "lyxal.exemple.fr", owner: "lyxal_mail", subject: "f1" });
+    LET $withdrawn = fn::infra_ip_reverse_declare({ address: "192.0.2.80", owner: "lyxal_mail", subject: "f1" });
+    LET $row = (SELECT * FROM ONLY infra_ip:humaine);
+    RETURN $declared.data.state == "pending" AND $declared.data.changed AND $withdrawn.data.state == "unmanaged" AND $withdrawn.data.changed
+        AND $row.owner IS NONE AND $row.reverse_applied IS NONE AND $row.reverse_observed == "humain.exemple.fr";
+};
+
+-- test: garde : le worker garde ses écritures directes
+-- en tant que: worker
+{
+    UPDATE infra_ip:humaine SET state = "written", written_at = time::now(), reverse_applied = "humain.exemple.fr";
+    RETURN (SELECT VALUE state FROM ONLY infra_ip:humaine) == "written";
+};
+
+-- préparation: adresse au nom inverse humain retirée
+{
+    DELETE infra_ip:humaine;
+};
+
 -- test: membre : aucun droit sur le contrat ni l'administration
 -- en tant que: membre
 RETURN fn::infra_ip_reverse_declare({ address: "192.0.2.25", reverse: "x.exemple.fr", owner: "lyxal_mail", subject: "d1" }).error.code == "INFRA_PERMISSION_DENIED"
