@@ -1,6 +1,7 @@
 //! Module `lyxal_infra` (pilotage de l'hébergeur par API) : implémentation `LyxalModule`
-//! (planifications de `infra.tick` et `infra.purge` créées à l'installation), handlers des tâches
-//! `infra.zone_reconcile` et `infra.tick` inscrits au planificateur, sonde de santé et mesures.
+//! (planifications de `infra.tick`, `infra.inventory` et `infra.purge` créées à l'installation),
+//! handlers des tâches `infra.zone_reconcile`, `infra.tick` et `infra.inventory` (adresses IP,
+//! serveurs, blocage SMTP, nom inverse) inscrits au planificateur, sonde de santé et mesures.
 //! Les planifications sont aussi recréées si elles manquent à chaque démarrage
 //! ([`ensure_schedules`]) : sur une base partagée, la release de `lyxal_infra` peut avoir été
 //! installée d'abord par `lyxal-groupware`, qui n'en a que les fichiers SurrealQL (contrat public
@@ -10,9 +11,9 @@
 //! annoncé comme consommateur : sans clé maîtresse du coffre-fort
 //! (`LYXAL__SECRETS__MASTER_KEY`), rien n'est appelé chez l'hébergeur, les handlers rendent
 //! `{ skipped: "master_key_missing" }` et la sonde est « dégradé ». Le DNS des serveurs faisant
-//! autorité est interrogé par `hickory-resolver` ; section `[infra]` facultative : résolveurs
-//! récursifs (`dns_servers`, défaut : ceux du système) et délai d'une question
-//! (`dns_timeout_seconds`). Aucune route HTTP (décision I24) : l'administration passe par les
+//! autorité (et le DNS inverse) est interrogé par `hickory-resolver` ; section `[infra]`
+//! facultative : résolveurs récursifs (`dns_servers`, défaut : ceux du système) et délai d'une
+//! question (`dns_timeout_seconds`). Aucune route HTTP (décision I24) : l'administration passe par les
 //! fonctions SurrealQL `fn::infra_*`.
 
 use crate::config::AppConfig;
@@ -40,7 +41,8 @@ pub fn module(client: &Surreal<Any>) -> Arc<dyn LyxalModule> {
     Arc::new(InfraModule::new(client.clone()))
 }
 
-/// Planifications de `infra.tick` et `infra.purge` créées si elles manquent (rejouable),
+/// Planifications de `infra.tick`, `infra.inventory` et `infra.purge` créées si elles manquent
+/// (rejouable),
 /// après l'installation des modules, à chaque démarrage : le hook d'installation de
 /// [`InfraModule`] ne s'exécute qu'une fois par release, par le premier hôte qui l'installe, et
 /// `lyxal-groupware` porte `lyxal_infra` par un `ManifestModule` sans planification.
