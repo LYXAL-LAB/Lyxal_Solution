@@ -92,6 +92,7 @@ DEFINE FIELD OVERWRITE created_at ON TABLE infra_change
 
 DEFINE INDEX OVERWRITE infra_change_rank ON TABLE infra_change FIELDS rank UNIQUE;
 DEFINE INDEX OVERWRITE infra_change_zone ON TABLE infra_change FIELDS zone, created_at;
+DEFINE INDEX OVERWRITE infra_change_ip ON TABLE infra_change FIELDS ip, state;
 
 -- Garde : une entrée ne change qu'une fois, de sent à done ou failed (statut et code de l'issue).
 DEFINE EVENT OVERWRITE infra_change_guard ON TABLE infra_change

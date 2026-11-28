@@ -361,6 +361,30 @@ async fn a_withdrawal_restores_the_default_only_if_unchanged() {
 }
 
 #[tokio::test]
+async fn a_withdrawal_after_a_lost_response_restores_the_default() {
+    let w = hosting().await;
+    w.publish_forward(lyxal_infra::models::RecordType::A, V4);
+    w.inventory().await;
+    w.declare_reverse(V4, Some(NAME)).await;
+    // Nom écrit chez l'hébergeur, réponse perdue : intention laissée sent, passe arrêtée
+    w.fake.cut_after_patch(1);
+    let report = w.inventory().await;
+    assert_eq!(report.unresolved, 1, "{report:?}");
+    assert_eq!(
+        w.fake.ip("ip-v4").and_then(|ip| ip.reverse).as_deref(),
+        Some(NAME)
+    );
+    // Retrait avant l'inventaire suivant : le nom visé par l'écriture de Lyxal est le sien
+    w.declare_reverse(V4, None).await;
+    assert_eq!(w.ip_state(V4).await.0, IpState::Pending);
+    let report = w.inventory().await;
+    assert_eq!(report.restored, 1, "{report:?}");
+    assert_eq!(w.fake.ip("ip-v4").and_then(|ip| ip.reverse), None);
+    assert_eq!(w.ip_state(V4).await.0, IpState::Unmanaged);
+    w.assert_inventory_paths();
+}
+
+#[tokio::test]
 async fn an_ipv6_reverse_keeps_the_names_of_the_other_addresses() {
     let w = hosting().await;
     w.inventory().await;

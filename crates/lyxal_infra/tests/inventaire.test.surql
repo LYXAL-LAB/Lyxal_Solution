@@ -190,6 +190,11 @@ RETURN fn::infra_ip_reverse_declare({ address: "192.0.2.25", reverse: "x.exemple
     RETURN fn::infra__ip_plan({ id: $id, reverse: NONE, reverse_observed: NONE, reverse_applied: NONE }, []).forget
         AND fn::infra__ip_plan({ id: $id, reverse: NONE, reverse_observed: "a.exemple.fr", reverse_applied: "a.exemple.fr" }, []).action == "restore"
         AND fn::infra__ip_plan({ id: $id, reverse: NONE, reverse_observed: "humain.exemple.fr", reverse_applied: "a.exemple.fr" }, []).forget
+        AND fn::infra__ip_plan({ id: $id, reverse: NONE, reverse_observed: "a.exemple.fr" }, [{ ip: $id, after: { reverse: "a.exemple.fr" } }]) == { action: "restore", conflict: NONE, satisfied: false, forget: false, adopt: true }
+        AND fn::infra__ip_plan({ id: $id, reverse: NONE, reverse_observed: "humain.exemple.fr" }, [{ ip: $id, after: { reverse: "a.exemple.fr" } }]).forget
+        AND fn::infra__ip_plan({ id: $id, reverse: NONE, reverse_observed: NONE }, [{ ip: $id, after: { reverse: "a.exemple.fr" } }]).forget
+        AND fn::infra__ip_plan({ id: $id, reverse: NONE, reverse_observed: "a.exemple.fr" }, [{ ip: infra_ip:autre, after: { reverse: "a.exemple.fr" } }]).forget
+        AND fn::infra__ip_sent_close([], NONE)
         AND fn::infra__ip_plan({ id: $id, reverse: "a.exemple.fr", reverse_observed: "a.exemple.fr" }, []).satisfied
         AND !fn::infra__ip_plan({ id: $id, reverse: "a.exemple.fr", reverse_observed: "a.exemple.fr" }, []).adopt
         AND fn::infra__ip_plan({ id: $id, reverse: "a.exemple.fr", reverse_observed: "a.exemple.fr" }, [{ ip: $id, after: { reverse: "a.exemple.fr" } }]).adopt
@@ -219,9 +224,9 @@ RETURN fn::infra_ip_reverse_declare({ address: "192.0.2.25", reverse: "x.exemple
 {
     CREATE infra_ip:essai CONTENT { account: infra_account:scw, provider_id: "essai", address: "192.0.2.77", version: "v4", reverse: "e.exemple.fr", owner: "manual", subject: "e", reverse_applied: "old.exemple.fr", state: "published" };
     LET $row = (SELECT * FROM ONLY infra_ip:essai);
-    LET $write = fn::infra__ip_apply_plan($row, { action: "set", conflict: NONE, satisfied: false, forget: false, adopt: false });
-    LET $satisfied = fn::infra__ip_apply_plan((SELECT * FROM ONLY infra_ip:essai), { action: NONE, conflict: NONE, satisfied: true, forget: false, adopt: true });
-    LET $forgotten = fn::infra__ip_apply_plan((SELECT * FROM ONLY infra_ip:essai), { action: NONE, conflict: NONE, satisfied: false, forget: true, adopt: false });
+    LET $write = fn::infra__ip_apply_plan($row, { action: "set", conflict: NONE, satisfied: false, forget: false, adopt: false }, []);
+    LET $satisfied = fn::infra__ip_apply_plan((SELECT * FROM ONLY infra_ip:essai), { action: NONE, conflict: NONE, satisfied: true, forget: false, adopt: true }, []);
+    LET $forgotten = fn::infra__ip_apply_plan((SELECT * FROM ONLY infra_ip:essai), { action: NONE, conflict: NONE, satisfied: false, forget: true, adopt: false }, []);
     LET $final = (SELECT * FROM ONLY infra_ip:essai);
     DELETE infra_ip:essai;
     RETURN $write == { kind: "write", written: true } AND $satisfied.kind == "satisfied" AND $forgotten.kind == "forgotten"
@@ -355,6 +360,62 @@ RETURN fn::infra_ip_reverse_declare({ address: "192.0.2.25", reverse: "x.exemple
         AND $begun.data.reverse IS NONE AND (SELECT VALUE after FROM ONLY $begun.data.change) == { reverse: NULL }
         AND $result.data.state == "unmanaged" AND $row.owner IS NONE AND $row.subject IS NONE AND $row.reverse_applied IS NONE AND $row.reverse_observed IS NONE
         AND fn::infra_ip_reverse_begin({ account: "infra_account:scw", claim: $claim, ip: $v4 }).error.code == "INFRA_IP_NOT_FOUND";
+};
+
+-- préparation: nom voulu d'une adresse libre, écriture envoyée dont la réponse est perdue (intention restée sent), nom servi par l'hébergeur
+{
+    UPSERT passe:ids SET libre = <string> fn::infra__inventory_key("infra_ip", infra_account:scw, "ip-libre");
+    fn::infra_ip_reverse_declare({ address: "192.0.2.99", reverse: "libre.exemple.fr", owner: "manual", subject: "libre" });
+    LET $claim = (SELECT VALUE claim FROM ONLY passe:ids);
+    LET $begun = fn::infra_ip_reverse_begin({ account: "infra_account:scw", claim: $claim, ip: (SELECT VALUE libre FROM ONLY passe:ids), reverse: "libre.exemple.fr" });
+    UPSERT passe:ids SET lost = <string> $begun.data.change;
+    UPDATE <record> (SELECT VALUE libre FROM ONLY passe:ids) SET reverse_observed = "libre.exemple.fr";
+};
+
+-- test: réponse perdue puis retrait : le propriétaire est gardé (remise par défaut à décider par l'inventaire)
+-- en tant que: plateforme
+{
+    LET $withdrawn = fn::infra_ip_reverse_declare({ address: "192.0.2.99", owner: "manual", subject: "libre" });
+    LET $row = (SELECT * FROM ONLY <record> (SELECT VALUE libre FROM ONLY passe:ids));
+    RETURN $withdrawn.data.state == "pending" AND $row.owner == "manual" AND $row.reverse_sent AND $row.reverse_applied IS NONE;
+};
+
+-- test: réponse perdue puis retrait : le nom visé par l'écriture de Lyxal est servi, repris et remis par défaut ; l'intention perdue est close
+-- en tant que: worker
+{
+    LET $claim = (SELECT VALUE claim FROM ONLY passe:ids);
+    LET $libre = <record> (SELECT VALUE libre FROM ONLY passe:ids);
+    LET $plan = fn::infra_inventory_plan({ account: "infra_account:scw", claim: $claim });
+    LET $adopted = (SELECT * FROM ONLY $libre);
+    LET $begun = fn::infra_ip_reverse_begin({ account: "infra_account:scw", claim: $claim, ip: <string> $libre });
+    LET $result = fn::infra_ip_reverse_result({ account: "infra_account:scw", claim: $claim, change: <string> $begun.data.change, ok: true });
+    LET $row = (SELECT * FROM ONLY $libre);
+    RETURN $plan.data.items.map(|$i| [$i.ip, $i.action]) == [[$libre, "restore"]]
+        AND $adopted.reverse_applied == "libre.exemple.fr" AND !$adopted.reverse_sent
+        AND (SELECT VALUE state FROM ONLY <record> (SELECT VALUE lost FROM ONLY passe:ids)) == "done"
+        AND $begun.data.send AND $result.data.state == "unmanaged" AND $row.owner IS NONE AND $row.reverse_applied IS NONE AND !$row.reverse_sent;
+};
+
+-- préparation: nouvelle écriture dont la réponse est perdue, nom jamais servi, puis retrait
+{
+    fn::infra_ip_reverse_declare({ address: "192.0.2.99", reverse: "libre2.exemple.fr", owner: "manual", subject: "libre" });
+    LET $claim = (SELECT VALUE claim FROM ONLY passe:ids);
+    LET $begun = fn::infra_ip_reverse_begin({ account: "infra_account:scw", claim: $claim, ip: (SELECT VALUE libre FROM ONLY passe:ids), reverse: "libre2.exemple.fr" });
+    UPSERT passe:ids SET lost = <string> $begun.data.change;
+    fn::infra_ip_reverse_declare({ address: "192.0.2.99", owner: "manual", subject: "libre" });
+};
+
+-- test: réponse perdue, nom jamais servi, retrait : propriétaire oublié au prochain inventaire, rien n'est écrit, l'intention perdue est close (failed)
+-- en tant que: worker
+{
+    LET $claim = (SELECT VALUE claim FROM ONLY passe:ids);
+    LET $libre = <record> (SELECT VALUE libre FROM ONLY passe:ids);
+    LET $kept = (SELECT VALUE state FROM ONLY $libre);
+    LET $plan = fn::infra_inventory_plan({ account: "infra_account:scw", claim: $claim });
+    LET $row = (SELECT * FROM ONLY $libre);
+    RETURN $kept == "pending" AND $plan.data.items == [] AND $row.state == "unmanaged" AND $row.owner IS NONE AND !$row.reverse_sent
+        AND (SELECT VALUE state FROM ONLY <record> (SELECT VALUE lost FROM ONLY passe:ids)) == "failed"
+        AND count(SELECT id FROM infra_change WHERE ip = $libre AND state = "sent") == 0;
 };
 
 -- test: adresse disparue : oubliée sans souhait, gardée en échec avec un souhait (INFRA_IP_NOT_FOUND) ; serveur disparu supprimé ; adresse revenue reprise

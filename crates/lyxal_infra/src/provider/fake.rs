@@ -596,8 +596,14 @@ async fn patch_instance_ip(
         return error(404, "not_found", None);
     };
     ip.reverse = reverse;
-    Json(json!({ "ip": { "id": ip.id, "address": ip.address, "reverse": ip.reverse } }))
-        .into_response()
+    let body = json!({ "ip": { "id": ip.id, "address": ip.address, "reverse": ip.reverse } });
+    if st.cut_patches > 0 {
+        st.cut_patches -= 1;
+        drop(st);
+        // Nom inverse écrit, connexion coupée avant la réponse : issue inconnue pour le client
+        std::panic::resume_unwind(Box::new("coupure simulée"));
+    }
+    Json(body).into_response()
 }
 
 async fn list_servers(
@@ -930,8 +936,9 @@ impl FakeScaleway {
         lock(&self.state).hide_added = hide;
     }
 
-    /// Les `count` prochaines modifications groupées sont appliquées, puis la connexion est
-    /// coupée avant la réponse (le client ne sait pas si elles ont été faites).
+    /// Les `count` prochaines modifications (groupées, ou nom inverse d'une adresse IPv4) sont
+    /// appliquées, puis la connexion est coupée avant la réponse (le client ne sait pas si elles
+    /// ont été faites).
     pub fn cut_after_patch(&self, count: u32) {
         lock(&self.state).cut_patches = count;
     }

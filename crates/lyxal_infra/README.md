@@ -176,11 +176,16 @@ de commentaire sur une adresse : la propriété d'un nom inverse est prouvée pa
    (`INFRA_DNS_NOT_PUBLISHED`).
 5. **Retrait** (`reverse` absent) : le nom est remis par défaut au prochain inventaire,
    **seulement s'il est encore celui écrit par Lyxal** ; changé par une personne entre-temps,
-   il est laissé et le propriétaire est oublié.
+   il est laissé et le propriétaire est oublié. Une écriture de Lyxal d'issue inconnue
+   (`reverse_sent`) compte comme preuve : le propriétaire est gardé et, si le nom lu est celui
+   qu'elle visait, il est repris comme écrit par Lyxal puis remis par défaut ; sinon le
+   propriétaire est oublié.
 6. **Journal** : chaque écriture est notée avant l'appel (`reverse_set`, `sent` ; avant : nom
    lu, après : nom voulu ou `NULL` pour le nom par défaut), puis son issue. Une écriture d'issue
    inconnue n'est jamais rejouée ; si le nom lu au prochain inventaire est celui qu'elle visait,
-   il est repris comme écrit par Lyxal. Un refus définitif (`INFRA_PROVIDER_REJECTED`…) met
+   il est repris comme écrit par Lyxal. Elle est close par constat (`done` si le nom qu'elle
+   visait est servi, `failed` sinon) quand l'inventaire tranche (nom satisfait, reprise, oubli)
+   ou après une écriture suivante réussie : aucune n'attache une adresse pour toujours. Un refus définitif (`INFRA_PROVIDER_REJECTED`…) met
    l'adresse en `failed`, plus retentée avant une nouvelle déclaration.
 7. **Adresse disparue** chez l'hébergeur : oubliée si rien n'y est voulu ni écrit ; sinon gardée
    (`missing`, `failed`, `INFRA_IP_NOT_FOUND`), reprise si elle revient.

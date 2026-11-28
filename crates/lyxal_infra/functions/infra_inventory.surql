@@ -222,9 +222,13 @@ DEFINE FUNCTION OVERWRITE fn::infra__ip_plan($row: object, $sent: array) -> obje
     LET $observed = $row.reverse_observed;
     LET $applied = $row.reverse_applied;
     -- Retrait : remis par défaut seulement si le nom est encore celui écrit par Lyxal
+    -- (reverse_applied, ou nom visé par une écriture de Lyxal d'issue inconnue restée sent, alors
+    -- repris comme écrit par Lyxal)
     IF $wanted IS NONE {
-        IF $applied IS NONE { RETURN { action: NONE, conflict: NONE, satisfied: false, forget: true, adopt: false }; };
-        IF $observed = $applied { RETURN { action: "restore", conflict: NONE, satisfied: false, forget: false, adopt: false }; };
+        LET $journal = $observed IS NOT NONE AND $observed != $applied AND array::any($sent, |$s| $s.ip = $row.id AND $s.after.reverse = $observed);
+        IF $observed IS NOT NONE AND ($observed = $applied OR $journal) {
+            RETURN { action: "restore", conflict: NONE, satisfied: false, forget: false, adopt: $journal };
+        };
         RETURN { action: NONE, conflict: NONE, satisfied: false, forget: true, adopt: false };
     };
     -- Nom déjà servi chez l'hébergeur : satisfait ; repris comme écrit par Lyxal seulement si une
@@ -241,13 +245,25 @@ DEFINE FUNCTION OVERWRITE fn::infra__ip_plan($row: object, $sent: array) -> obje
         conflict: { reason: IF $applied IS NONE { "foreign_value" } ELSE { "drift_modified" }, observed: $observed },
         satisfied: false, forget: false, adopt: false
     };
-} COMMENT "Interne : décision pour le nom inverse d'une adresse ($row ; $sent : écritures reverse_set restées sent) : retrait (souhait absent) : restore si le nom est encore celui écrit par Lyxal, sinon forget (propriétaire oublié, rien n'est touché) ; nom voulu déjà servi : satisfied (adopt si une écriture de Lyxal d'issue inconnue le visait) ; nom par défaut, nom écrit par Lyxal ou take_over : set ; nom humain : conflict (foreign_value, ou drift_modified si Lyxal avait écrit un autre nom). Rend { action, conflict, satisfied, forget, adopt }";
+} COMMENT "Interne : décision pour le nom inverse d'une adresse ($row ; $sent : écritures reverse_set restées sent) : retrait (souhait absent) : restore si le nom est encore celui écrit par Lyxal (adopt si seule une écriture d'issue inconnue le visait), sinon forget (propriétaire oublié, rien n'est touché) ; nom voulu déjà servi : satisfied (adopt si une écriture de Lyxal d'issue inconnue le visait) ; nom par défaut, nom écrit par Lyxal ou take_over : set ; nom humain : conflict (foreign_value, ou drift_modified si Lyxal avait écrit un autre nom). Rend { action, conflict, satisfied, forget, adopt }";
+
+-- ----------------------------------------------------------------------------
+-- fn::infra__ip_sent_close (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::infra__ip_sent_close($entries: array, $observed: option<string>) -> bool {
+    LET $closed = array::map($entries, |$s| {
+        LET $target = IF type::is_string($s.after.reverse) { $s.after.reverse } ELSE { NONE };
+        RETURN (UPDATE ONLY $s.id SET state = IF $target = $observed { "done" } ELSE { "failed" });
+    });
+    RETURN array::all($closed, |$c| $c != NONE);
+} COMMENT "Interne : clôt les écritures reverse_set d'une adresse restées sent ($entries : { id, after }) par constat ($observed : nom inverse servi, NONE pour le nom par défaut) : done si le nom qu'elles visaient est servi, failed sinon. Vrai si toutes sont closes (faux : écriture filtrée)";
 
 -- ----------------------------------------------------------------------------
 -- fn::infra__ip_apply_plan (interne)
 -- ----------------------------------------------------------------------------
 
-DEFINE FUNCTION OVERWRITE fn::infra__ip_apply_plan($row: object, $decision: object) -> object {
+DEFINE FUNCTION OVERWRITE fn::infra__ip_apply_plan($row: object, $decision: object, $sent: array) -> object {
     IF $decision.conflict IS NOT NONE {
         -- Conflit : noté une fois (à l'entrée ou au changement de cause)
         IF $row.state = "conflict" AND $row.conflict.reason = $decision.conflict.reason AND $row.conflict.observed = $decision.conflict.observed {
@@ -257,27 +273,35 @@ DEFINE FUNCTION OVERWRITE fn::infra__ip_apply_plan($row: object, $decision: obje
         LET $noted = fn::infra__change_write({ ip: $row.id, action: "conflict", after: $decision.conflict });
         RETURN { kind: "conflict", written: $updated != NONE AND $noted IS NOT NONE };
     };
+    -- Écritures d'issue inconnue tranchées par le nom lu (oubli, nom satisfait, reprise) : closes
+    LET $closing = $decision.forget OR $decision.satisfied OR $decision.adopt;
+    LET $closed = IF $closing { fn::infra__ip_sent_close($sent, $row.reverse_observed) } ELSE { true };
     IF $decision.forget {
-        LET $updated = (UPDATE ONLY $row.id SET reverse_applied = NONE, owner = NONE, subject = NONE, state = "unmanaged", conflict = NONE, resolution = NONE, error = NONE, written_at = NONE, published_at = NONE);
-        RETURN { kind: "forgotten", written: $updated != NONE };
+        LET $updated = (UPDATE ONLY $row.id SET reverse_applied = NONE, reverse_sent = false, owner = NONE, subject = NONE, state = "unmanaged", conflict = NONE, resolution = NONE, error = NONE, written_at = NONE, published_at = NONE);
+        RETURN { kind: "forgotten", written: $updated != NONE AND $closed };
     };
     IF $decision.satisfied {
-        IF $row.state IN ["written", "published"] AND !$decision.adopt { RETURN { kind: "satisfied", written: true }; };
+        IF $row.state IN ["written", "published"] AND !$decision.adopt AND array::len($sent) = 0 { RETURN { kind: "satisfied", written: true }; };
         LET $updated = (UPDATE ONLY $row.id SET
             state = IF state IN ["written", "published"] { state } ELSE { "written" },
             written_at = IF state IN ["written", "published"] { written_at } ELSE { time::now() },
-            reverse_applied = IF $decision.adopt { reverse } ELSE { reverse_applied },
+            reverse_applied = IF $decision.adopt { reverse_observed } ELSE { reverse_applied },
+            reverse_sent = false,
             conflict = NONE, error = NONE,
             resolution = IF resolution.action = "take_over" AND resolution.applied_at IS NONE { object::extend(resolution, { applied_at: time::now() }) } ELSE { resolution });
-        RETURN { kind: "satisfied", written: $updated != NONE };
+        RETURN { kind: "satisfied", written: $updated != NONE AND $closed };
     };
-    -- Écriture à faire : un nom écrit puis changé (souhait ou nom par défaut remis par une personne) repasse en pending
-    IF $row.state IN ["written", "published", "conflict"] {
-        LET $updated = (UPDATE ONLY $row.id SET state = "pending", conflict = NONE, written_at = NONE, published_at = NONE);
-        RETURN { kind: "write", written: $updated != NONE };
+    -- Écriture à faire : un nom écrit puis changé (souhait ou nom par défaut remis par une personne)
+    -- repasse en pending ; remise par défaut d'un nom repris d'une écriture d'issue inconnue : noté
+    -- comme écrit par Lyxal
+    IF $row.state IN ["written", "published", "conflict"] OR $decision.adopt {
+        LET $updated = (UPDATE ONLY $row.id SET state = "pending", conflict = NONE, written_at = NONE, published_at = NONE,
+            reverse_applied = IF $decision.adopt { reverse_observed } ELSE { reverse_applied },
+            reverse_sent = IF $decision.adopt { false } ELSE { reverse_sent });
+        RETURN { kind: "write", written: $updated != NONE AND $closed };
     };
     RETURN { kind: "write", written: true };
-} COMMENT "Interne : état d'une adresse après sa décision ($row, $decision de fn::infra__ip_plan) : conflit noté au journal à son entrée ; propriétaire oublié ; nom satisfait : written (vérification du DNS inverse), écriture reprise si adopt, take_over consommé ; écriture à faire : pending. Rend { kind : conflict, forgotten, satisfied, write ; written (faux : écriture filtrée) }";
+} COMMENT "Interne : état d'une adresse après sa décision ($row, $decision de fn::infra__ip_plan, $sent : ses écritures reverse_set restées sent) : conflit noté au journal à son entrée ; propriétaire oublié ; nom satisfait : written (vérification du DNS inverse), écriture reprise si adopt, take_over consommé ; écriture à faire : pending, nom observé repris comme écrit par Lyxal si adopt (remise par défaut). Oubli, nom satisfait et reprise closent les écritures sent (fn::infra__ip_sent_close, reverse_sent effacé). Rend { kind : conflict, forgotten, satisfied, write ; written (faux : écriture filtrée) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::infra_inventory_plan
@@ -297,10 +321,10 @@ DEFINE FUNCTION OVERWRITE fn::infra_inventory_plan($params: object) {
     -- Souhaits et écritures de Lyxal à tenir ; yielded (valeur humaine laissée) et failed attendent une nouvelle déclaration
     LET $rows = (SELECT * FROM infra_ip WHERE account = $p.account AND missing = false
         AND state IN ["pending", "waiting_forward", "written", "published", "conflict"] ORDER BY id ASC);
-    LET $sent = (SELECT ip, after FROM infra_change WHERE action = "reverse_set" AND state = "sent" AND ip IN $rows.id);
+    LET $sent = (SELECT id, ip, after FROM infra_change WHERE action = "reverse_set" AND state = "sent" AND ip IN $rows.id);
     LET $outcomes = array::map($rows, |$row| {
         LET $decision = fn::infra__ip_plan($row, $sent);
-        RETURN { row: $row, decision: $decision, applied: fn::infra__ip_apply_plan($row, $decision) };
+        RETURN { row: $row, decision: $decision, applied: fn::infra__ip_apply_plan($row, $decision, array::filter($sent, |$s| $s.ip = $row.id)) };
     });
     IF array::any($outcomes, |$o| !$o.applied.written) { THROW "INFRA_WRITE_FORBIDDEN"; };
     LET $writes = array::filter($outcomes, |$o| $o.decision.action IS NOT NONE);
@@ -362,7 +386,7 @@ DEFINE FUNCTION OVERWRITE fn::infra_ip_reverse_begin($params: object) {
     -- Intention notée avant l'appel (sent) ; l'issue est posée par fn::infra_ip_reverse_result
     LET $entry = fn::infra__change_write({ ip: $row.id, action: "reverse_set", state: "sent", before: { reverse: $row.reverse_observed }, after: { reverse: $row.reverse } });
     IF $entry IS NONE { THROW "INFRA_WRITE_FORBIDDEN"; };
-    LET $updated = (UPDATE ONLY $row.id SET state = "pending", error = IF state = "waiting_forward" { NONE } ELSE { error });
+    LET $updated = (UPDATE ONLY $row.id SET state = "pending", reverse_sent = true, error = IF state = "waiting_forward" { NONE } ELSE { error });
     IF $updated == NONE { THROW "INFRA_WRITE_FORBIDDEN"; };
     RETURN fn::result_ok({ ip: $row.id, send: true, stale: false, change: $entry.id, reverse: $row.reverse, state: $updated.state });
 } COMMENT "Worker : début de l'écriture du nom inverse d'une adresse du compte réservé ({ account, claim, ip, reverse : nom prévu par le plan et contrôlé, absent pour une remise par défaut, forward : ok (le nom voulu résout vers l'adresse sur les serveurs faisant autorité) ou missing }) : nom voulu différent du nom prévu (déclaration changée depuis le plan) : stale, rien n'est envoyé ni noté ; missing : waiting_forward (INFRA_IP_FORWARD_MISSING), rien n'est envoyé ; sinon une entrée sent au journal (reverse_set, avant : nom observé, après : nom voulu ou NULL pour le nom par défaut), avant l'appel. Rend { ip, send, stale, change, reverse, state }. Adresse absente ou sans rien à écrire : INFRA_IP_NOT_FOUND. Droit infra.worker, session système ; jeton exigé";
@@ -398,23 +422,28 @@ DEFINE FUNCTION OVERWRITE fn::infra_ip_reverse_result($params: object) {
     -- Nom voulu de l'intention (NULL au journal pour le nom par défaut)
     LET $target = IF type::is_string($entry.after.reverse) { $entry.after.reverse } ELSE { NONE };
     LET $restored = $p.ok AND $target IS NONE;
+    -- Écritures plus anciennes de l'adresse restées sent : closes par le nom maintenant servi
+    -- après une réussite ; sinon toujours preuve de propriété (reverse_sent)
+    LET $older = (SELECT id, after FROM infra_change WHERE ip = $row.id AND state = "sent" AND action = "reverse_set");
+    IF $p.ok AND !fn::infra__ip_sent_close($older, $target) { THROW "INFRA_WRITE_FORBIDDEN"; };
+    LET $unresolved = !$p.ok AND array::len($older) > 0;
     LET $updated = IF $restored {
         -- Nom par défaut remis : propriétaire oublié, sauf nouvelle déclaration entre-temps
-        (UPDATE ONLY $row.id SET reverse_observed = NONE, reverse_applied = NONE, error = NONE,
+        (UPDATE ONLY $row.id SET reverse_observed = NONE, reverse_applied = NONE, reverse_sent = false, error = NONE,
             owner = IF reverse IS NONE { NONE } ELSE { owner }, subject = IF reverse IS NONE { NONE } ELSE { subject },
             state = IF reverse IS NONE { "unmanaged" } ELSE { "pending" })
     } ELSE IF $p.ok {
-        (UPDATE ONLY $row.id SET reverse_observed = $target, reverse_applied = $target, error = NONE, conflict = NONE,
+        (UPDATE ONLY $row.id SET reverse_observed = $target, reverse_applied = $target, reverse_sent = false, error = NONE, conflict = NONE,
             state = IF reverse = $target { "written" } ELSE { "pending" }, written_at = time::now(), published_at = NONE,
             resolution = IF resolution.action = "take_over" AND resolution.applied_at IS NONE { object::extend(resolution, { applied_at: time::now() }) } ELSE { resolution })
     } ELSE IF $p.retryable {
-        (UPDATE ONLY $row.id SET error = { code: $p.code, at: time::now() })
+        (UPDATE ONLY $row.id SET reverse_sent = $unresolved, error = { code: $p.code, at: time::now() })
     } ELSE {
-        (UPDATE ONLY $row.id SET state = "failed", error = { code: $p.code, at: time::now() })
+        (UPDATE ONLY $row.id SET reverse_sent = $unresolved, state = "failed", error = { code: $p.code, at: time::now() })
     };
     IF $updated == NONE { THROW "INFRA_WRITE_FORBIDDEN"; };
     RETURN fn::result_ok({ ip: $row.id, state: $updated.state });
-} COMMENT "Worker : issue de l'écriture du nom inverse chez le fournisseur ({ account, claim, change (entrée sent reverse_set d'une adresse du compte), ok, provider_status, code (INFRA_PROVIDER_*, si ok est faux), retryable }) : entrée du journal done ou failed ; nom écrit : written (DNS inverse à vérifier), noté comme écrit par Lyxal, take_over consommé ; nom par défaut remis : unmanaged, propriétaire oublié ; échec passager : état gardé, erreur notée ; échec définitif : failed. Rend { ip, state }. Droit infra.worker, session système ; jeton exigé";
+} COMMENT "Worker : issue de l'écriture du nom inverse chez le fournisseur ({ account, claim, change (entrée sent reverse_set d'une adresse du compte), ok, provider_status, code (INFRA_PROVIDER_*, si ok est faux), retryable }) : entrée du journal done ou failed ; réussite : écritures plus anciennes de l'adresse restées sent closes par le nom servi (fn::infra__ip_sent_close), sinon gardées comme preuve (reverse_sent) ; nom écrit : written (DNS inverse à vérifier), noté comme écrit par Lyxal, take_over consommé ; nom par défaut remis : unmanaged, propriétaire oublié ; échec passager : état gardé, erreur notée ; échec définitif : failed. Rend { ip, state }. Droit infra.worker, session système ; jeton exigé";
 
 -- ----------------------------------------------------------------------------
 -- fn::infra_ip_verify_result

@@ -64,9 +64,10 @@ DEFINE FUNCTION OVERWRITE fn::infra_ip_reverse_declare($params: object) {
     LET $same = IF $p.reverse IS NONE { $row.owner IS NONE OR ($row.reverse IS NONE AND $row.state IN ["pending", "unmanaged"]) }
         ELSE { $row.reverse = $p.reverse AND $row.owner = $p.owner AND $row.subject = $p.subject };
     IF $same { RETURN fn::result_ok({ ip: $row.id, state: $row.state, changed: false, queued: 0 }); };
-    -- Retrait : un nom écrit par Lyxal est remis par défaut au prochain inventaire (seulement s'il
-    -- est encore celui écrit) ; sinon le propriétaire est oublié tout de suite
-    LET $restore = $p.reverse IS NONE AND $row.reverse_applied IS NOT NONE;
+    -- Retrait : un nom écrit par Lyxal (reverse_applied, ou écriture d'issue inconnue restée sent)
+    -- est remis par défaut au prochain inventaire (seulement s'il est encore celui écrit, décidé
+    -- par le plan) ; sinon le propriétaire est oublié tout de suite
+    LET $restore = $p.reverse IS NONE AND ($row.reverse_applied IS NOT NONE OR $row.reverse_sent);
     LET $kept = $p.reverse IS NOT NONE OR $restore;
     LET $updated = (UPDATE ONLY $row.id SET
         reverse = $p.reverse,
@@ -79,7 +80,7 @@ DEFINE FUNCTION OVERWRITE fn::infra_ip_reverse_declare($params: object) {
     IF $updated == NONE { RETURN fn::error_result("INFRA_WRITE_FORBIDDEN", $p.language, { table: "infra_ip" }); };
     LET $queued = IF $kept { fn::infra__inventory_enqueue().queued } ELSE { 0 };
     RETURN fn::result_ok({ ip: $updated.id, state: $updated.state, changed: true, queued: $queued });
-} COMMENT "Contrat public : nom inverse (PTR) voulu d'une adresse IP inventoriée ({ address : forme canonique, IPv6 compressée en minuscules ; reverse : nom DNS, absent pour retirer le souhait ; owner : identifiant de module ou manual ; subject : clé opaque ; language }). Lyxal vérifie que le nom résout vers l'adresse (A ou AAAA), puis l'écrit chez l'hébergeur, puis vérifie le DNS inverse. Retrait : un nom écrit par Lyxal est remis par défaut au prochain inventaire, seulement s'il est encore celui écrit. Une déclaration identique n'écrit rien (changed faux). Refus : adresse non inventoriée (INFRA_IP_NOT_FOUND), nom inverse tenu par un autre propriétaire ou sujet (INFRA_IP_OWNED). Un changement demande un inventaire (queued). Rend { ip, state, changed, queued }. Droit infra.records.declare (manual : infra.manage), session système";
+} COMMENT "Contrat public : nom inverse (PTR) voulu d'une adresse IP inventoriée ({ address : forme canonique, IPv6 compressée en minuscules ; reverse : nom DNS, absent pour retirer le souhait ; owner : identifiant de module ou manual ; subject : clé opaque ; language }). Lyxal vérifie que le nom résout vers l'adresse (A ou AAAA), puis l'écrit chez l'hébergeur, puis vérifie le DNS inverse. Retrait : un nom écrit par Lyxal (y compris par une écriture d'issue inconnue) est remis par défaut au prochain inventaire, seulement s'il est encore celui écrit. Une déclaration identique n'écrit rien (changed faux). Refus : adresse non inventoriée (INFRA_IP_NOT_FOUND), nom inverse tenu par un autre propriétaire ou sujet (INFRA_IP_OWNED). Un changement demande un inventaire (queued). Rend { ip, state, changed, queued }. Droit infra.records.declare (manual : infra.manage), session système";
 
 -- ----------------------------------------------------------------------------
 -- fn::infra_ip_list

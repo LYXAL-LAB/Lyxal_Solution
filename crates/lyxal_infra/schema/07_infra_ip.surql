@@ -91,6 +91,11 @@ DEFINE FIELD OVERWRITE reverse_applied ON TABLE infra_ip
     TYPE option<string>
     COMMENT "Nom inverse écrit par Lyxal (preuve de propriété : une autre valeur que celle-ci ou celle par défaut est humaine)";
 
+DEFINE FIELD OVERWRITE reverse_sent ON TABLE infra_ip
+    TYPE bool
+    DEFAULT false
+    COMMENT "Écriture du nom inverse par Lyxal d'issue inconnue (entrée reverse_set restée sent au journal) : preuve de propriété, comme reverse_applied, jusqu'à la clôture de l'entrée par un constat de l'inventaire ou une écriture suivante";
+
 DEFINE FIELD OVERWRITE state ON TABLE infra_ip
     TYPE string
     DEFAULT "unmanaged"
@@ -154,8 +159,8 @@ WHEN $event = "UPDATE"
 THEN {
     IF !fn::infra_can({ action: "worker" }) AND !fn::infra_can({ action: "manage" }) {
         IF $before.missing
-            OR $before.{ address, version, provider_zone, region, server, missing, reverse_observed, mail_host, reverse_applied, seen_at }
-                != $after.{ address, version, provider_zone, region, server, missing, reverse_observed, mail_host, reverse_applied, seen_at }
+            OR $before.{ address, version, provider_zone, region, server, missing, reverse_observed, mail_host, reverse_applied, reverse_sent, seen_at }
+                != $after.{ address, version, provider_zone, region, server, missing, reverse_observed, mail_host, reverse_applied, reverse_sent, seen_at }
             OR $after.state NOT IN ["pending", "unmanaged"]
             OR ($after.state = "pending") != ($after.owner IS NOT NONE)
             OR ($after.state = "unmanaged" AND $after.reverse IS NOT NONE)
@@ -166,7 +171,7 @@ THEN {
             OR ($after.published_at IS NOT NONE AND $after.published_at != $before.published_at)
             OR $before.owner = "manual" OR $after.owner = "manual"
             OR ($before.owner IS NOT NONE AND $after.owner IS NOT NONE AND ($after.owner != $before.owner OR $after.subject != $before.subject))
-            OR ($before.owner IS NOT NONE AND $after.owner IS NONE AND $before.reverse_applied IS NOT NONE) {
+            OR ($before.owner IS NOT NONE AND $after.owner IS NONE AND ($before.reverse_applied IS NOT NONE OR $before.reverse_sent)) {
             THROW "INFRA_WRITE_FORBIDDEN";
         };
     };
