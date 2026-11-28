@@ -6,8 +6,8 @@
 -- changements (add, set par identifiant, delete par identifiant) et les conflits :
 --   * Lyxal ne modifie ni ne supprime que ses propres écritures (ligne rattachée à
 --     l'enregistrement et valeur encore celle qu'il a écrite) ;
---   * valeur étrangère qui gêne (jeu exclusif, préfixe unique d'un TXT partagé, y compris tenu par
---     un autre enregistrement de Lyxal, CNAME) ou
+--   * valeur étrangère qui gêne (jeu exclusif, préfixe unique d'un TXT partagé, tous deux y compris
+--     tenus par un autre enregistrement de Lyxal, CNAME) ou
 --     écriture de Lyxal modifiée par un humain : conflit, rien n'est écrit, jusqu'à une décision
 --     humaine (take_over, une fois ; yield) ;
 --   * écriture de Lyxal supprimée par un humain : recréée et notée (drift_deleted) ;
@@ -38,7 +38,14 @@ DEFINE FUNCTION OVERWRITE fn::infra__record_plan($r: object, $observed: array) -
         array::filter($at_name, |$o| $o.record IS NONE AND $o.type = "CNAME")
     };
     LET $modified = array::filter($mine, |$o| $o.value NOT IN $applied AND $o.value NOT IN $r.values);
-    LET $foreign = IF $r.mode = "exclusive" { array::filter($human, |$o| $o.value NOT IN $r.values) } ELSE { [] };
+    -- Jeu exclusif : valeur humaine différente, ou toute valeur d'un autre enregistrement de Lyxal
+    -- (en retrait, ou déclarations concurrentes) : jamais deux jeux mêlés
+    LET $foreign = IF $r.mode = "exclusive" {
+        array::concat(
+            array::filter($human, |$o| $o.value NOT IN $r.values),
+            array::filter($same, |$o| $o.record IS NOT NONE AND $o.record != $r.id)
+        )
+    } ELSE { [] };
     -- Préfixe unique : valeur humaine différente, ou toute valeur d'un autre enregistrement de Lyxal
     -- (en retrait, ou déclarations concurrentes) : jamais un second SPF
     LET $singleton = IF $r.mode = "shared" AND $r.singleton_prefix IS NOT NONE {

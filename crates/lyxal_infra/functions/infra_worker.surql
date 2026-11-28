@@ -378,7 +378,7 @@ DEFINE FUNCTION OVERWRITE fn::infra_zone_release($params: object) {
         zone: { checks: [|$v: any| fn::validation_record($v, "infra_zone")], required: true },
         claim: { checks: [|$v: any| fn::validation_uuid_v7($v, true)], required: true },
         outcome: { checks: [|$v: any| fn::validation_enum($v, ["noop", "applied", "observed", "blocked", "failed"], true)], required: true },
-        code: { checks: [|$v: any| fn::validation_enum($v, ["INFRA_PROVIDER_AUTH", "INFRA_PROVIDER_REJECTED", "INFRA_PROVIDER_NOT_FOUND", "INFRA_PROVIDER_QUOTA", "INFRA_PROVIDER_RATE_LIMITED", "INFRA_PROVIDER_UNAVAILABLE", "INFRA_PROVIDER_RESPONSE_INVALID", "INFRA_CREDENTIALS_UNAVAILABLE", "INFRA_DNS_UNAVAILABLE", "INFRA_WRITE_FORBIDDEN"], true)] },
+        code: { checks: [|$v: any| fn::validation_enum($v, ["INFRA_PROVIDER_AUTH", "INFRA_PROVIDER_REJECTED", "INFRA_PROVIDER_NOT_FOUND", "INFRA_PROVIDER_QUOTA", "INFRA_PROVIDER_RATE_LIMITED", "INFRA_PROVIDER_UNAVAILABLE", "INFRA_PROVIDER_RESPONSE_INVALID", "INFRA_CREDENTIALS_UNAVAILABLE", "INFRA_DNS_UNAVAILABLE", "INFRA_ZONE_PLAN_STALE", "INFRA_WRITE_FORBIDDEN"], true)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     LET $refusal = fn::infra__worker_refusal($report, $params);
@@ -405,7 +405,7 @@ DEFINE FUNCTION OVERWRITE fn::infra_zone_release($params: object) {
         LET $account = (UPDATE ONLY $zone.account SET state = "failing", last_test = { at: time::now(), ok: false, code: $p.code } WHERE state = "active");
     };
     RETURN fn::result_ok({ zone: $zone.id, state: $updated.state, next_reconcile_at: $next });
-} COMMENT "Worker : fin de la passe d'une zone ({ zone, claim, outcome : noop, applied, observed, blocked, failed ; code si failed }) : réservation levée, prochaine passe dans reconcile_minutes, demande servie effacée ; réussite : reconciled_at, erreur effacée, failing levé ; échec : last_error, et zone failing pour une erreur définitive (INFRA_PROVIDER_AUTH, _NOT_FOUND, _QUOTA), compte failing si la clé est refusée. Rend { zone, state, next_reconcile_at }. Droit infra.worker, session système ; jeton exigé";
+} COMMENT "Worker : fin de la passe d'une zone ({ zone, claim, outcome : noop, applied, observed, blocked, failed ; code si failed : INFRA_PROVIDER_*, INFRA_CREDENTIALS_UNAVAILABLE, INFRA_DNS_UNAVAILABLE, INFRA_ZONE_PLAN_STALE (plan changé pendant la passe), INFRA_WRITE_FORBIDDEN }) : réservation levée, prochaine passe dans reconcile_minutes, demande servie effacée ; réussite : reconciled_at, erreur effacée, failing levé ; échec : last_error, et zone failing pour une erreur définitive (INFRA_PROVIDER_AUTH, _NOT_FOUND, _QUOTA), compte failing si la clé est refusée. Rend { zone, state, next_reconcile_at }. Droit infra.worker, session système ; jeton exigé";
 
 -- ----------------------------------------------------------------------------
 -- fn::infra_records_to_verify

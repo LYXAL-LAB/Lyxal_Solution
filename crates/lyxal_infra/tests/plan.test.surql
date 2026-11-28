@@ -272,6 +272,34 @@ RETURN fn::infra_zone_plan_approve({ zone: <string> (SELECT VALUE zone FROM ONLY
         AND $spf.value == ["v=spf1 mx -all"];
 };
 
+-- test: jeu exclusif : la valeur encore publiée d'un autre enregistrement de Lyxal (retiré pendant son écriture) est un conflit foreign_value, jamais deux jeux mêlés ; levé seul quand elle disparaît
+{
+    LET $zone = <string> (SELECT VALUE zone FROM ONLY passe:photo);
+    fn::infra_records_declare({ owner: "manual", subject: "hote-ancien", records: [{ fqdn: "hote.exemple.fr", type: "A", values: ["192.0.2.40"], mode: "exclusive" }] });
+    LET $old = fn::infra__record_key("manual", "hote-ancien", "hote.exemple.fr", "A");
+    LET $claim = fn::infra_zone_claim({ zone: $zone }).data.claim;
+    fn::infra_zone_observe({ zone: $zone, claim: $claim, status: "active", delegated: true, records: (SELECT VALUE rows FROM ONLY passe:photo) });
+    LET $plan = fn::infra_zone_plan({ zone: $zone, claim: $claim });
+    LET $begun = fn::infra_zone_apply_begin({ zone: $zone, claim: $claim, plan_hash: $plan.data.hash });
+    -- Retrait pendant l'écriture (aucun identifiant noté) : l'ancien est released, un nouveau déclarant exclusif est accepté
+    fn::infra_records_release({ owner: "manual", subject: "hote-ancien" });
+    LET $declared = fn::infra_records_declare({ owner: "manual", subject: "hote-nouveau", records: [{ fqdn: "hote.exemple.fr", type: "A", values: ["192.0.2.41"], mode: "exclusive" }] });
+    LET $new = fn::infra__record_key("manual", "hote-nouveau", "hote.exemple.fr", "A");
+    LET $change = $begun.data.changes[0];
+    fn::infra_zone_apply_result({ zone: $zone, claim: $claim, results: [{ change: <string> $change.change, ok: true, provider_status: 200, provider_id: "p-hote" }] });
+    UPDATE passe:photo SET rows += { provider_id: "p-hote", fqdn: "hote.exemple.fr", type: "A", value: "192.0.2.40", ttl: 3600, comment: $change.comment };
+    fn::infra_zone_release({ zone: $zone, claim: $claim, outcome: "applied" });
+    LET $pass = fn::essai_passe();
+    LET $conflict = (SELECT state, conflict.reason AS reason, conflict.observed AS observed FROM ONLY $new);
+    LET $second = fn::essai_passe();
+    LET $rows = array::filter((SELECT VALUE rows FROM ONLY passe:photo), |$r| $r.fqdn = "hote.exemple.fr");
+    RETURN $declared.ok AND (SELECT VALUE state FROM ONLY $old) == "released"
+        AND $pass.plan.data.changes.action == ["delete"] AND $pass.plan.data.changes[0].provider_id == "p-hote"
+        AND $conflict == { state: "conflict", reason: "foreign_value", observed: ["192.0.2.40"] }
+        AND $second.plan.data.changes.action == ["add"] AND (SELECT VALUE state FROM ONLY $new) == "written"
+        AND $rows.value == ["192.0.2.41"];
+};
+
 -- test: plan identique deux fois de suite : même empreinte (ordre stable)
 {
     LET $zone = <string> (SELECT VALUE zone FROM ONLY passe:photo);
