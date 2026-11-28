@@ -180,10 +180,10 @@ RETURN fn::infra_ip_reverse_declare({ address: "192.0.2.25", reverse: "x.exemple
     LET $write = fn::infra__ip_apply_plan($row, { action: "set", conflict: NONE, satisfied: false, forget: false, adopt: false });
     LET $satisfied = fn::infra__ip_apply_plan((SELECT * FROM ONLY infra_ip:essai), { action: NONE, conflict: NONE, satisfied: true, forget: false, adopt: true });
     LET $forgotten = fn::infra__ip_apply_plan((SELECT * FROM ONLY infra_ip:essai), { action: NONE, conflict: NONE, satisfied: false, forget: true, adopt: false });
-    LET $after = (SELECT * FROM ONLY infra_ip:essai);
+    LET $final = (SELECT * FROM ONLY infra_ip:essai);
     DELETE infra_ip:essai;
     RETURN $write == { kind: "write", written: true } AND $satisfied.kind == "satisfied" AND $forgotten.kind == "forgotten"
-        AND $after.state == "unmanaged" AND $after.owner IS NONE AND $after.reverse_applied IS NONE;
+        AND $final.state == "unmanaged" AND $final.owner IS NONE AND $final.reverse_applied IS NONE;
 };
 
 -- test: nom pas encore publié : waiting_forward, rien n'est envoyé ; puis intention sent et écriture faite : written, écrit par Lyxal
