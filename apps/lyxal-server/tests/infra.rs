@@ -2,8 +2,8 @@
 //! coffre-fort : installation (module démarré, planifications, handlers inscrits, sonde saine),
 //! puis bout en bout contre le faux fournisseur Scaleway par le code d'hébergement de l'hôte
 //! (`modules::infra::register_services_with`) : essai du compte par `infra.tick`, passe d'une
-//! zone par `infra.zone_reconcile`, écriture chez le fournisseur, mesures du document
-//! `/metrics`.
+//! zone par `infra.zone_reconcile`, écriture chez le fournisseur, inventaire (adresses IP,
+//! serveurs, blocage SMTP) par `infra.inventory`, mesures du document `/metrics`.
 //!
 //! Exécutable de tests séparé : il fournit la clé maîtresse du coffre-fort par
 //! `LYXAL__SECRETS__MASTER_KEY` (variable d'environnement du processus).
@@ -15,12 +15,13 @@ use base64::Engine;
 use lyxal_crypto::SecretBytes;
 use lyxal_host::{health::HealthRegistry, metrics::Metrics};
 use lyxal_infra::models::{
-    AccountCreateParams, AccountRefParams, AccountState, DeclaredRecord, RecordMode, RecordType,
-    RecordsDeclareParams, ScalewaySettings, ZoneAttachParams, ZoneMode,
+    AccountCreateParams, AccountRefParams, AccountState, DeclaredRecord, IpListParams, RecordMode,
+    RecordType, RecordsDeclareParams, ScalewaySettings, ServerListParams, ZoneAttachParams,
+    ZoneMode,
 };
-use lyxal_infra::provider::fake::FakeScaleway;
+use lyxal_infra::provider::fake::{FakeInstanceIp, FakeScaleway, FakeServer};
 use lyxal_infra::provider::http::Endpoints;
-use lyxal_infra::tasks::{TICK_TASK, ZONE_RECONCILE_TASK};
+use lyxal_infra::tasks::{INVENTORY_TASK, TICK_TASK, ZONE_RECONCILE_TASK};
 use lyxal_infra::verify::StaticProbe;
 use lyxal_infra::InfraStore;
 use lyxal_runtime::health::HealthStatus;
@@ -144,26 +145,30 @@ async fn the_server_hosts_lyxal_infra_end_to_end_with_the_fake_provider() {
         .filter(|n| n.starts_with("infra-"))
         .collect();
     names.sort();
-    assert_eq!(names, ["infra-purge", "infra-tick"]);
-    // Le passage périodique du serveur (API de production) est suspendu pendant l'essai
-    let tick_schedule = schedules
-        .items
-        .iter()
-        .find(|s| s.name == "infra-tick")
-        .expect("infra-tick")
-        .id
-        .clone();
-    SchedulerStore::new(client.clone())
-        .schedule_pause(SchedulePauseParams {
-            schedule: tick_schedule,
-            reason: Some("essai".into()),
-            language: None,
-        })
-        .await
-        .expect("suspension");
+    assert_eq!(names, ["infra-inventory", "infra-purge", "infra-tick"]);
+    // Le passage périodique et l'inventaire du serveur (API de production) sont suspendus
+    // pendant l'essai : aucun appel réel à l'hébergeur
+    for name in ["infra-tick", "infra-inventory"] {
+        let schedule = schedules
+            .items
+            .iter()
+            .find(|s| s.name == name)
+            .expect("planification")
+            .id
+            .clone();
+        SchedulerStore::new(client.clone())
+            .schedule_pause(SchedulePauseParams {
+                schedule,
+                reason: Some("essai".into()),
+                language: None,
+            })
+            .await
+            .expect("suspension");
+    }
     let tasks = started.scheduler.handlers().tasks();
     assert!(tasks.iter().any(|t| t == TICK_TASK), "{tasks:?}");
     assert!(tasks.iter().any(|t| t == ZONE_RECONCILE_TASK), "{tasks:?}");
+    assert!(tasks.iter().any(|t| t == INVENTORY_TASK), "{tasks:?}");
     let probe = started
         .runtime
         .health_registry()
@@ -197,6 +202,9 @@ async fn the_server_hosts_lyxal_infra_end_to_end_with_the_fake_provider() {
     let reconcile = registry
         .get(ZONE_RECONCILE_TASK)
         .expect("handler infra.zone_reconcile");
+    let inventory = registry
+        .get(INVENTORY_TASK)
+        .expect("handler infra.inventory");
 
     // Clé d'API rangée dans le coffre-fort, compte créé : essai par infra.tick
     SecretsStore::new(client.clone())
@@ -284,6 +292,38 @@ async fn the_server_hosts_lyxal_infra_end_to_end_with_the_fake_provider() {
         .as_deref()
         .is_some_and(|c| c.starts_with("lyxal:")));
 
+    // Inventaire par infra.inventory : adresse, serveur et blocage SMTP lus
+    fake.set_hosting_project(PROJECT);
+    fake.put_security_group("sg-1", true);
+    fake.put_server(FakeServer {
+        id: "srv-1".into(),
+        name: "courrier-1".into(),
+        public_ips: vec!["192.0.2.25".into()],
+        security_group: Some("sg-1".into()),
+    });
+    fake.put_ip(FakeInstanceIp {
+        id: "ip-v4".into(),
+        address: "192.0.2.25".into(),
+        reverse: None,
+        server: Some("srv-1".into()),
+        zone: "fr-par-1".into(),
+    });
+    inventory
+        .run(context(SchedulerValue::None))
+        .await
+        .expect("inventaire");
+    let ips = store
+        .ip_list(IpListParams::default())
+        .await
+        .expect("adresses");
+    assert_eq!(ips.total, 1);
+    assert_eq!(ips.items[0].address, "192.0.2.25");
+    let servers = store
+        .server_list(ServerListParams::default())
+        .await
+        .expect("serveurs");
+    assert!(servers.items[0].smtp_blocked);
+
     // Mesures du document /metrics, sans nom
     let router = build_router(
         AppContext::new(
@@ -315,8 +355,10 @@ async fn the_server_hosts_lyxal_infra_end_to_end_with_the_fake_provider() {
     assert_eq!(metrics["infra"]["passes_applied"], 1, "{metrics}");
     assert_eq!(metrics["infra"]["changes_add"], 1, "{metrics}");
     assert_eq!(metrics["infra"]["accounts_tested"], 1, "{metrics}");
+    assert_eq!(metrics["infra"]["inventories_done"], 1, "{metrics}");
     assert!(metrics["requests_total"].is_number(), "{metrics}");
     assert!(!String::from_utf8_lossy(&body).contains("exemple.fr"));
+    assert!(!String::from_utf8_lossy(&body).contains("192.0.2.25"));
 
     started.runtime.stop_all().await.expect("arrêt");
 }

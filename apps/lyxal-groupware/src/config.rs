@@ -345,7 +345,7 @@ pub struct DnsSection {
     pub publish: DnsPublishSection,
 }
 
-/// Publication DNS des domaines de courrier (plan de `lyxal_infra`, §8 ; décision I14) : valeurs
+/// Publication DNS des domaines de courrier (README de `lyxal_infra`, §3.1 ; décision I14) : valeurs
 /// déclarées pour chaque domaine actif par la tâche `mail.dkim_provision` à `lyxal_infra`, qui
 /// les écrit chez l'hébergeur quand une zone rattachée couvre le domaine (sinon : publication à
 /// la main, enregistrements lus par `fn::mail_dkim_key_list`). Active par défaut ; valeurs

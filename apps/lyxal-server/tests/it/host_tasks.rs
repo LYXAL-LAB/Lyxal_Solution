@@ -109,6 +109,7 @@ async fn host_tasks_are_declared_and_scheduled_once() {
         first.scheduler.handlers().tasks(),
         vec![
             "auth.purge",
+            "infra.inventory",
             "infra.tick",
             "infra.zone_reconcile",
             "secrets.maintenance",

@@ -103,6 +103,15 @@ pub struct AccountTest {
     pub code: Option<String>,
 }
 
+/// Erreur du dernier inventaire d'un compte.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct InventoryError {
+    /// Code `INFRA_*`.
+    pub code: String,
+    /// Date.
+    pub at: InfraDatetime,
+}
+
 /// Zone visible du compte (rendue par le fournisseur au dernier essai).
 #[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
 pub struct DiscoveredZone {
@@ -135,8 +144,16 @@ pub struct AccountResult {
     pub test_requested_at: Option<InfraDatetime>,
     /// Zones visibles au dernier essai réussi.
     pub discovered_zones: Vec<DiscoveredZone>,
+    /// Fin du dernier inventaire réussi.
+    pub inventoried_at: Option<InfraDatetime>,
+    /// Erreur du dernier inventaire.
+    pub inventory_error: Option<InventoryError>,
     /// Nombre de zones rattachées (`fn::infra_account_get` seulement).
     pub zones: Option<i64>,
+    /// Nombre d'adresses IP inventoriées (`fn::infra_account_get` seulement).
+    pub ips: Option<i64>,
+    /// Nombre de serveurs inventoriés (`fn::infra_account_get` seulement).
+    pub servers: Option<i64>,
     /// Création.
     pub created_at: InfraDatetime,
     /// Dernière modification.

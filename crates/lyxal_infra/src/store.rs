@@ -14,16 +14,20 @@ use crate::models::{
     AccountRefParams, AccountResult, AccountTestOutcome, AccountTestResultParams,
     AccountUpdateParams, ApplyBeginParams, ApplyBegun, ApplyResult, ApplyResultParams,
     ChangeListParams, ChangeListResult, ChangeVerifyParams, ChangeVerifyResult,
-    ConflictResolveParams, HealthParams, HealthResult, PurgeResult, RecordListParams,
-    RecordListResult, RecordRefParams, RecordResult, RecordsDeclareParams, RecordsDeclareResult,
-    RecordsReleaseParams, RecordsReleaseResult, RecordsStatusParams, RecordsStatusResult,
-    RecordsSubjectsParams, RecordsSubjectsResult, SettingsGetParams, SettingsResult,
-    SettingsUpdateParams, VerifyList, VerifyOutcome, VerifyResultParams, WorkerBatchParams,
-    ZoneAttachParams, ZoneClaim, ZoneClaimParams, ZoneClaimRefParams, ZoneDetachParams,
-    ZoneDetachResult, ZoneDueList, ZoneListParams, ZoneListResult, ZoneObserveParams, ZoneObserved,
-    ZonePlanApproveParams, ZonePlanResult, ZoneReconcileRequested, ZoneRecordsParams,
-    ZoneRecordsResult, ZoneRefParams, ZoneReleaseParams, ZoneReleased, ZoneRenewParams,
-    ZoneRenewed, ZoneResult, ZoneUpdateParams,
+    ConflictResolveParams, HealthParams, HealthResult, InventoryClaim, InventoryClaimParams,
+    InventoryDueList, InventoryObserveParams, InventoryObserved, InventoryPlan, InventoryRefParams,
+    InventoryReleaseParams, InventoryReleased, IpConflictResolveParams, IpListParams, IpListResult,
+    IpOutcome, IpResult, IpReverseDeclareParams, IpReverseDeclareResult, IpUpdateParams,
+    IpVerifyResultParams, PurgeResult, RecordListParams, RecordListResult, RecordRefParams,
+    RecordResult, RecordsDeclareParams, RecordsDeclareResult, RecordsReleaseParams,
+    RecordsReleaseResult, RecordsStatusParams, RecordsStatusResult, RecordsSubjectsParams,
+    RecordsSubjectsResult, ReverseBeginParams, ReverseBegun, ReverseResultParams, ServerListParams,
+    ServerListResult, SettingsGetParams, SettingsResult, SettingsUpdateParams, VerifyList,
+    VerifyOutcome, VerifyResultParams, WorkerBatchParams, ZoneAttachParams, ZoneClaim,
+    ZoneClaimParams, ZoneClaimRefParams, ZoneDetachParams, ZoneDetachResult, ZoneDueList,
+    ZoneListParams, ZoneListResult, ZoneObserveParams, ZoneObserved, ZonePlanApproveParams,
+    ZonePlanResult, ZoneReconcileRequested, ZoneRecordsParams, ZoneRecordsResult, ZoneRefParams,
+    ZoneReleaseParams, ZoneReleased, ZoneRenewParams, ZoneRenewed, ZoneResult, ZoneUpdateParams,
 };
 
 /// Store de `lyxal_infra` sur un client SurrealDB (`Surreal<Any>`), ou sur le pool de
@@ -190,6 +194,36 @@ impl InfraStore {
         self.call_fn("infra_record_conflict_resolve", params).await
     }
 
+    // ------------------------------------------------------------------ adresses IP et serveurs
+
+    /// `fn::infra_ip_reverse_declare` (contrat public) : nom inverse voulu d'une adresse.
+    pub async fn ip_reverse_declare(
+        &self,
+        params: IpReverseDeclareParams,
+    ) -> Call<IpReverseDeclareResult> {
+        self.call_fn("infra_ip_reverse_declare", params).await
+    }
+
+    /// `fn::infra_ip_list` : adresses IP inventoriées.
+    pub async fn ip_list(&self, params: IpListParams) -> Call<IpListResult> {
+        self.call_fn("infra_ip_list", params).await
+    }
+
+    /// `fn::infra_server_list` : serveurs inventoriés.
+    pub async fn server_list(&self, params: ServerListParams) -> Call<ServerListResult> {
+        self.call_fn("infra_server_list", params).await
+    }
+
+    /// `fn::infra_ip_update` : adresse d'un nœud `lyxal-groupware` déclarée.
+    pub async fn ip_update(&self, params: IpUpdateParams) -> Call<IpResult> {
+        self.call_fn("infra_ip_update", params).await
+    }
+
+    /// `fn::infra_ip_conflict_resolve` : conflit du nom inverse levé.
+    pub async fn ip_conflict_resolve(&self, params: IpConflictResolveParams) -> Call<IpResult> {
+        self.call_fn("infra_ip_conflict_resolve", params).await
+    }
+
     // ------------------------------------------------------------------ journal
 
     /// `fn::infra_change_list` : entrées du journal.
@@ -265,6 +299,52 @@ impl InfraStore {
     /// `fn::infra_record_verify_result` : réponse des serveurs faisant autorité.
     pub async fn record_verify_result(&self, params: VerifyResultParams) -> Call<VerifyOutcome> {
         self.call_fn("infra_record_verify_result", params).await
+    }
+
+    /// `fn::infra_inventory_due` : comptes à inventorier.
+    pub async fn inventory_due(&self, params: WorkerBatchParams) -> Call<InventoryDueList> {
+        self.call_fn("infra_inventory_due", params).await
+    }
+
+    /// `fn::infra_inventory_claim` : compte réservé pour une passe d'inventaire.
+    pub async fn inventory_claim(&self, params: InventoryClaimParams) -> Call<InventoryClaim> {
+        self.call_fn("infra_inventory_claim", params).await
+    }
+
+    /// `fn::infra_inventory_observe` : adresses et serveurs lus chez l'hébergeur.
+    pub async fn inventory_observe(
+        &self,
+        params: InventoryObserveParams,
+    ) -> Call<InventoryObserved> {
+        self.call_fn("infra_inventory_observe", params).await
+    }
+
+    /// `fn::infra_inventory_plan` : plan du DNS inverse du compte.
+    pub async fn inventory_plan(&self, params: InventoryRefParams) -> Call<InventoryPlan> {
+        self.call_fn("infra_inventory_plan", params).await
+    }
+
+    /// `fn::infra_ip_reverse_begin` : intention notée avant l'écriture d'un nom inverse.
+    pub async fn ip_reverse_begin(&self, params: ReverseBeginParams) -> Call<ReverseBegun> {
+        self.call_fn("infra_ip_reverse_begin", params).await
+    }
+
+    /// `fn::infra_ip_reverse_result` : issue de l'écriture d'un nom inverse.
+    pub async fn ip_reverse_result(&self, params: ReverseResultParams) -> Call<IpOutcome> {
+        self.call_fn("infra_ip_reverse_result", params).await
+    }
+
+    /// `fn::infra_ip_verify_result` : réponse du DNS inverse.
+    pub async fn ip_verify_result(&self, params: IpVerifyResultParams) -> Call<IpOutcome> {
+        self.call_fn("infra_ip_verify_result", params).await
+    }
+
+    /// `fn::infra_inventory_release` : fin de la passe d'inventaire.
+    pub async fn inventory_release(
+        &self,
+        params: InventoryReleaseParams,
+    ) -> Call<InventoryReleased> {
+        self.call_fn("infra_inventory_release", params).await
     }
 
     /// `fn::infra_purge` : journal et retraits au-delà de leur conservation.

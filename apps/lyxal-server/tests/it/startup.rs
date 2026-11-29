@@ -621,6 +621,7 @@ async fn the_scheduler_runs_with_its_workers_and_probe() {
         started.scheduler.handlers().tasks(),
         vec![
             "auth.purge",
+            "infra.inventory",
             "infra.tick",
             "infra.zone_reconcile",
             "secrets.maintenance",

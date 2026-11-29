@@ -46,6 +46,24 @@
       la session système) avec `mail.worker` et `infra.records.declare` ; sinon MX, SPF, DMARC et
       DKIM publiés à la main (`fn::mail_dkim_key_list`) ; état lu dans `mail_domain_dns`
       (`refused` : code `INFRA_*` du refus) ;
+- [ ] **envoi depuis une Instance Scaleway** (port 25 sortant) : bloqué par défaut par le groupe de
+      sécurité ; procédure humaine, **jamais faite par Lyxal** (l'API ne permet pas de la
+      faire) : faire vérifier l'identité du compte Scaleway (console, « Organization »,
+      vérification d'identité), puis dans la console « Instances » → « Security groups » →
+      groupe de sécurité du serveur → cocher **« Enable SMTP »** (ports 25, 465 et 587 sortants)
+      ; contrôle : `fn::infra_server_list({ smtp_blocked: true })` ne liste plus le serveur au
+      prochain inventaire de `lyxal_infra` (15 minutes au plus) ; adresse sortante du nœud
+      déclarée nœud du courrier (`fn::infra_ip_update({ ip, mail_host: true })`) : la sonde de
+      `lyxal_infra` (`/health` de `lyxal-server`) passe « dégradé » tant que le serveur reste
+      bloqué ;
+- [ ] **nom du serveur et DNS inverse** publiés par `lyxal_infra` (administrateur, owner
+      `manual`) : `A` (et `AAAA`) de `smtp.hostname` vers chaque adresse publique du nœud par
+      `fn::infra_records_declare` (zone rattachée en `managed`), puis le nom inverse (PTR) de
+      chaque adresse sortante égal à `smtp.hostname` par `fn::infra_ip_reverse_declare`
+      (adresse inventoriée, IPv6 en forme compressée) ; `fn::infra_ip_list` : état `published`
+      (`waiting_forward` : l'`A` / `AAAA` ne résout pas encore vers l'adresse ; `conflict` : un
+      nom inverse réglé à la main, à lever par `fn::infra_ip_conflict_resolve`) ; sans
+      `lyxal_infra`, régler le nom inverse à la main dans la console de l'hébergeur ;
 - [ ] politique DMARC : `smtp.dmarc_enforce = false` pendant la mise en service si des listes de
       diffusion légitimes sont attendues (aucune vérification ARC avant le lot 7), puis `true` ;
 - [ ] antivirus (`[storage.antivirus]`) joignable : sinon chaque message reçu est refusé

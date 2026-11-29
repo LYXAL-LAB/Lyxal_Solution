@@ -5,7 +5,8 @@
 -- ============================================================================
 -- Un compte porte le chemin de sa clé dans le coffre-fort (credentials_path, sous infra/), jamais
 -- sa valeur. Il est créé par l'administrateur de la plateforme (infra.manage) ; le worker
--- (infra.worker ou session système) y note le résultat des essais et les zones visibles.
+-- (infra.worker ou session système) y note le résultat des essais et les zones visibles, et réserve
+-- le compte le temps d'une passe d'inventaire (inventory_claim, inventory_locked_until).
 -- Clé de l'enregistrement : infra_account:⟨<key>⟩.
 
 DEFINE TABLE OVERWRITE infra_account
@@ -76,6 +77,29 @@ DEFINE FIELD OVERWRITE discovered_zones ON TABLE infra_account
 DEFINE FIELD OVERWRITE discovered_zones[*].name ON TABLE infra_account TYPE string COMMENT "Nom de la zone (A-label, minuscules)";
 DEFINE FIELD OVERWRITE discovered_zones[*].status ON TABLE infra_account TYPE string COMMENT "Statut rendu par le fournisseur (active, pending…)";
 
+DEFINE FIELD OVERWRITE inventory_claim ON TABLE infra_account
+    TYPE option<string>
+    COMMENT "Jeton de la passe d'inventaire qui réserve le compte (tâche infra.inventory)";
+
+DEFINE FIELD OVERWRITE inventory_claimed_at ON TABLE infra_account
+    TYPE option<datetime>
+    COMMENT "Début de la réservation d'inventaire en cours";
+
+DEFINE FIELD OVERWRITE inventory_locked_until ON TABLE infra_account
+    TYPE option<datetime>
+    COMMENT "Fin de la réservation d'inventaire";
+
+DEFINE FIELD OVERWRITE inventoried_at ON TABLE infra_account
+    TYPE option<datetime>
+    COMMENT "Fin du dernier inventaire réussi (adresses IP, serveurs, DNS inverse)";
+
+DEFINE FIELD OVERWRITE inventory_error ON TABLE infra_account
+    TYPE option<object>
+    COMMENT "Erreur du dernier inventaire : { code, at } (n'arrête jamais le DNS du compte)";
+
+DEFINE FIELD OVERWRITE inventory_error.code ON TABLE infra_account TYPE string COMMENT "Code INFRA_*";
+DEFINE FIELD OVERWRITE inventory_error.at ON TABLE infra_account TYPE datetime COMMENT "Date";
+
 DEFINE FIELD OVERWRITE created_at ON TABLE infra_account
     TYPE datetime
     DEFAULT time::now()
@@ -100,4 +124,12 @@ THEN {
         LET $refusal = fn::infra__account_secret_refusal($after.credentials_path);
         IF $refusal IS NOT NONE { THROW $refusal; };
     };
+};
+
+-- Garde de la réservation d'inventaire : tant qu'elle court, son jeton ne peut être remplacé que
+-- par lui-même ou retiré ; une autre passe ne la vole pas.
+DEFINE EVENT OVERWRITE infra_account_inventory_guard ON TABLE infra_account
+WHEN $event = "UPDATE" AND $before.inventory_claim IS NOT NONE AND $after.inventory_claim IS NOT NONE AND $before.inventory_claim != $after.inventory_claim
+THEN {
+    IF $before.inventory_locked_until IS NOT NONE AND $before.inventory_locked_until > time::now() { THROW "INFRA_ZONE_CLAIM_LOST"; };
 };

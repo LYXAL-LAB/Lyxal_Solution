@@ -1,4 +1,4 @@
-//! Module `lyxal_infra` pour `lyxal_runtime` (plan §6.2) et sonde de santé (plan §6.4).
+//! Module `lyxal_infra` pour `lyxal_runtime` et sonde de santé.
 
 use async_trait::async_trait;
 use lyxal_runtime::descriptor::{ModuleDescriptor, ModuleDescriptorBuilder};
@@ -13,13 +13,15 @@ use surrealdb::Surreal;
 
 use crate::models::{HealthParams, HealthResult, HealthStatus};
 use crate::store::InfraStore;
-use crate::tasks::{PURGE_TASK, TICK_TASK};
+use crate::tasks::{INVENTORY_TASK, PURGE_TASK, TICK_TASK};
 use crate::MODULE_ID;
 
 /// Planification du passage périodique (`infra.tick`, chaque minute).
 pub const TICK_SCHEDULE: &str = "infra-tick";
 /// Planification de la purge (`infra.purge`, chaque jour).
 pub const PURGE_SCHEDULE: &str = "infra-purge";
+/// Planification de l'inventaire (`infra.inventory`, toutes les 15 minutes).
+pub const INVENTORY_SCHEDULE: &str = "infra-inventory";
 
 async fn ensure(client: &SchedulerClient, params: ScheduleCreateParams) -> SchedulerResult<bool> {
     match client.schedule(params).await {
@@ -30,9 +32,10 @@ async fn ensure(client: &SchedulerClient, params: ScheduleCreateParams) -> Sched
 }
 
 /// Crée, s'ils sont absents, la planification de `infra.tick` (chaque minute, sans
-/// chevauchement) et celle de `infra.purge` (chaque jour à 3 h 17 UTC, décalage aléatoire de
-/// 10 min au plus). Rend le nombre de planifications créées. Appel au nom de la session du client
-/// (la session système de l'hôte à l'installation) ; rejouable.
+/// chevauchement), celle de `infra.inventory` (toutes les 15 minutes, sans chevauchement) et
+/// celle de `infra.purge` (chaque jour à 3 h 17 UTC, décalage aléatoire de 10 min au plus). Rend
+/// le nombre de planifications créées. Appel au nom de la session du client (la session système
+/// de l'hôte à l'installation) ; rejouable.
 pub async fn ensure_schedules(client: &SchedulerClient) -> SchedulerResult<u32> {
     let mut tick = ScheduleSpec::new("UTC");
     tick.every = vec![Duration::from_secs(60).into()];
@@ -43,8 +46,12 @@ pub async fn ensure_schedules(client: &SchedulerClient) -> SchedulerResult<u32> 
     purge.jitter = Some(Duration::from_secs(600).into());
     let mut purge = ScheduleCreateParams::new(PURGE_SCHEDULE, PURGE_TASK, purge);
     purge.overlap = Some(Overlap::Skip);
+    let mut inventory = ScheduleSpec::new("UTC");
+    inventory.every = vec![Duration::from_secs(15 * 60).into()];
+    let mut inventory = ScheduleCreateParams::new(INVENTORY_SCHEDULE, INVENTORY_TASK, inventory);
+    inventory.overlap = Some(Overlap::Skip);
     let mut created = 0;
-    for params in [tick, purge] {
+    for params in [tick, inventory, purge] {
         if ensure(client, params).await? {
             created += 1;
         }
@@ -53,7 +60,8 @@ pub async fn ensure_schedules(client: &SchedulerClient) -> SchedulerResult<u32> 
 }
 
 /// Module `lyxal_infra` : ses ressources SurrealQL sont installées par le runtime depuis le
-/// manifeste ; son installation crée les planifications de `infra.tick` et `infra.purge` ; les
+/// manifeste ; son installation crée les planifications de `infra.tick`, `infra.inventory` et
+/// `infra.purge` ; les
 /// handlers des tâches et la sonde sont inscrits par l'hôte.
 pub struct InfraModule {
     descriptor: ModuleDescriptor,
@@ -111,9 +119,11 @@ impl LyxalModule for InfraModule {
 }
 
 /// Sonde de santé (une lecture : `fn::infra_health`) : réglages illisibles → « malade » ; aucun
-/// compte → « sain » ; clé maîtresse absente, compte en échec, zone bloquée, non rattachée ou en
-/// échec, passe en retard, enregistrement en conflit, en échec ou écrit depuis plus d'une heure
-/// → « dégradé », avec le nombre de chaque cas (jamais de nom).
+/// compte → « sain » ; clé maîtresse absente, compte en échec, inventaire en échec ou en retard,
+/// zone bloquée, non rattachée ou en échec, passe en retard, enregistrement en conflit, en échec
+/// ou écrit depuis plus d'une heure, nom inverse en conflit, en échec ou en attente depuis plus
+/// d'une heure, nœud du courrier derrière un groupe de sécurité qui bloque SMTP → « dégradé »,
+/// avec le nombre de chaque cas (jamais de nom ni d'adresse).
 pub struct InfraHealthCheck {
     module_id: ModuleId,
     store: InfraStore,
@@ -152,6 +162,24 @@ pub fn health_message(health: &HealthResult, credentials: bool) -> String {
             health.records_written_late,
             "enregistrement(s) non publiés depuis plus d'une heure",
         ),
+        (
+            health.accounts_inventory_failing,
+            "inventaire(s) de compte en échec",
+        ),
+        (
+            health.accounts_inventory_late,
+            "inventaire(s) de compte en retard",
+        ),
+        (health.ips_conflict, "nom(s) inverse(s) en conflit"),
+        (health.ips_failed, "nom(s) inverse(s) en échec"),
+        (
+            health.ips_late,
+            "nom(s) inverse(s) en attente depuis plus d'une heure",
+        ),
+        (
+            health.ips_smtp_blocked,
+            "adresse(s) d'un nœud du courrier derrière un groupe de sécurité qui bloque SMTP (ouverture par la console de l'hébergeur)",
+        ),
     ] {
         if count > 0 {
             parts.push(format!("{count} {label}"));
@@ -161,7 +189,10 @@ pub fn health_message(health: &HealthResult, credentials: bool) -> String {
         if health.accounts == 0 {
             "aucun hébergeur configuré".to_string()
         } else {
-            format!("{} compte(s), {} zone(s)", health.accounts, health.zones)
+            format!(
+                "{} compte(s), {} zone(s), {} adresse(s) IP",
+                health.accounts, health.zones, health.ips
+            )
         }
     } else {
         parts.join(" ; ")

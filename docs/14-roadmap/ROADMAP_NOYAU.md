@@ -30,12 +30,12 @@ La V1 de `lyxal_notification` est livrée (lots 1 à 7 : e-mail, parcours à ét
 notifications push, clôture avec audit et exploitation) ; tous ses canaux sont en place et ses
 évolutions sont dans `crates/lyxal_notification/ROADMAP.md`.
 
-`lyxal_infra` (pilotage de l'hébergeur par API, licence `MIT OR Apache-2.0`) est créé et hébergé
-par `lyxal-server` (lots 1a et 1b : SurrealQL complet, client HTTP et adaptateur Scaleway, passe
-de réconciliation, vérification DNS, tâches du planificateur, sonde), et le courrier y publie
-son DNS (lot 2 : MX, SPF, DMARC et clés DKIM déclarés par `lyxal_mail`) ; restent les essais réels
-sur le compte Scaleway du CTO et le DNS inverse (lot 3), dans
-`crates/lyxal_infra/ROADMAP.md` (plan validé : `crates/lyxal_infra/implementation_plan.md`).
+La V1 de `lyxal_infra` (pilotage de l'hébergeur par API, licence `MIT OR Apache-2.0`) est livrée
+et hébergée par `lyxal-server` (lots 1a et 1b : SurrealQL complet, client HTTP et adaptateur
+Scaleway, passe de réconciliation, vérification DNS, tâches du planificateur, sonde ; lot 2 : le
+courrier y publie son DNS, MX, SPF, DMARC et clés DKIM déclarés par `lyxal_mail` ; lot 3 : DNS
+inverse des adresses IP et inventaire des adresses, des serveurs et du blocage SMTP) ; restent
+les essais réels sur le compte Scaleway du CTO, dans `crates/lyxal_infra/ROADMAP.md`.
 
 Aucun crate ne démarre sans ordre du CTO et `implementation_plan.md` validé
 (`.agents/AGENTS.md` §3). Les sources de chaque crate sont fixées par le CTO dans ce plan.

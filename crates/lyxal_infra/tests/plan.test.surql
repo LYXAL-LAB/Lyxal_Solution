@@ -1,5 +1,5 @@
 -- lyxal-test: assertions
--- Cœur des règles du plan (plan §3.1) : mode observe, passe gérée, idempotence, exclusif /
+-- Cœur des règles du plan : mode observe, passe gérée, idempotence, exclusif /
 -- partagé / préfixe unique, valeur humaine identique satisfaite, CNAME, drift_modified, yield,
 -- take_over (une fois), drift_deleted recréé, reprise par la marque lyxal:, retrait seulement si
 -- la valeur est inchangée, seuils de suppression et approbation par empreinte.

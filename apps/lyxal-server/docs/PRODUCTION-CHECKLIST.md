@@ -16,12 +16,17 @@
       nœud `lyxal-server` toujours en service : il exécute `storage.cleanup` et
       `secrets.maintenance` pour toute la base, courrier compris ;
 - [ ] pilotage de l'hébergeur (`lyxal_infra`, si une zone DNS lui est confiée) : application IAM
-  Scaleway dédiée (`lyxal-infra`), politique limitée au seul projet des zones
-  (`DomainsDNSFullAccess`), jamais la clé d'une personne ni une portée organisation ; clé saisie
-  par l'administrateur lui-même dans le coffre-fort sous `infra/<clé du compte>` ; clé maîtresse
-  du coffre-fort configurée ; chaque zone rattachée d'abord en `observe`, plan relu, puis
+  Scaleway dédiée (`lyxal-infra`), politique limitée au seul projet des zones et des Instances :
+  `DomainsDNSFullAccess` pour le DNS, plus la **lecture des Instances** (adresses IP, serveurs,
+  groupes de sécurité) et le droit de régler le **DNS inverse** des adresses (Instances et IPAM)
+  pour l'inventaire ; jamais la clé d'une personne ni une portée organisation ; clé saisie par
+  l'administrateur lui-même dans le coffre-fort sous `infra/<clé du compte>` ; clé maîtresse du
+  coffre-fort configurée ; `default_zone` et `default_region` du compte égales à celles des
+  Instances à inventorier ; chaque zone rattachée d'abord en `observe`, plan relu, puis
   `managed` ; sortie vers `api.scaleway.com` et le DNS (port 53) permise ; `[infra]
-  dns_servers` réglé si le système n'a pas de résolveur ;
+  dns_servers` réglé si le système n'a pas de résolveur ; `/health` : `lyxal_infra` sans
+  « inventaire(s) de compte en échec » (une clé sans droit sur les Instances laisse le DNS
+  fonctionner, l'inventaire seul échoue) ;
 - [ ] endpoints `/live`, `/ready`, `/health` supervisés ;
 - [ ] arrêt `SIGTERM` testé ;
 - [ ] dépendances auditées avec `cargo audit` ;

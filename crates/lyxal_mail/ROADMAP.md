@@ -28,8 +28,8 @@ publication DNS »). Restent :
 
 * **Activation plus rapide.** Une clé est activée au passage suivant de `mail.dkim_provision`
   (10 minutes au plus) après sa publication ; l'événement `infra.record.published` de
-  `lyxal_infra` pourra être consommé pour l'activer aussitôt (plan de `lyxal_infra`, §8.1 : non
-  nécessaire au lot 2).
+  `lyxal_infra` pourra être consommé pour l'activer aussitôt (feuille de route de `lyxal_infra` ;
+  non nécessaire au lot 2).
 * **Réglages par domaine (lot 13).** Les valeurs publiées (MX, SPF, DMARC, durée de vie) sont
   celles de l'hôte (`[dns.publish]`), les mêmes pour tous les domaines ; politique DMARC par
   domaine (passage à `quarantine` après quelques semaines de rapports, lot 7), SPF propre à un
@@ -41,7 +41,11 @@ publication DNS »). Restent :
 * **Plusieurs nœuds de `lyxal-groupware`.** Les valeurs déclarées sont celles du nœud qui
   réserve la tâche : `[dns.publish]` (et `smtp.hostname` quand `mx_hosts` est absent) doit être
   le même sur tous les nœuds, sinon les déclarations alternent d'un passage à l'autre.
-* **Essai réel** (plan de `lyxal_infra`, §10.1, lot 2) : domaine de la sous-zone d'essai chez
+  **Contrôle de divergence** (validé par le CTO) : chaque nœud notera l'empreinte des valeurs DNS
+  qu'il publierait pour un domaine (configuration `[dns.publish]`) ; si plusieurs nœuds vivants
+  annoncent des empreintes différentes pour le même domaine, une alerte le signale (sonde
+  « dégradé », sans nom de domaine ni valeur) au lieu de laisser les déclarations alterner.
+* **Essai réel** (ROADMAP de `lyxal_infra`, essais réels) : domaine de la sous-zone d'essai chez
   Scaleway, MX, SPF, DMARC et deux DKIM publiés, clés activées, message vers Gmail avec DKIM
   `pass`.
 

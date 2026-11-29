@@ -54,7 +54,7 @@ DEFINE FUNCTION OVERWRITE fn::infra__account_fields($create: bool) -> object {
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::infra__account_view($account: object) -> object {
-    RETURN $account.{ id, key, name, provider, credentials_path, settings, state, last_test, test_requested_at, discovered_zones, created_at, updated_at };
+    RETURN $account.{ id, key, name, provider, credentials_path, settings, state, last_test, test_requested_at, discovered_zones, inventoried_at, inventory_error, created_at, updated_at };
 } COMMENT "Interne : vue publique d'un compte (chemin du secret, jamais de valeur)";
 
 -- ----------------------------------------------------------------------------
@@ -132,9 +132,11 @@ DEFINE FUNCTION OVERWRITE fn::infra_account_get($params: object) {
     LET $account = (SELECT * FROM ONLY $p.account);
     IF $account == NONE { RETURN fn::error_result("INFRA_ACCOUNT_NOT_FOUND", $p.language, { account: <string> $p.account }); };
     RETURN fn::result_ok(object::extend(fn::infra__account_view($account), {
-        zones: count(SELECT id FROM infra_zone WHERE account = $account.id)
+        zones: count(SELECT id FROM infra_zone WHERE account = $account.id),
+        ips: count(SELECT id FROM infra_ip WHERE account = $account.id),
+        servers: count(SELECT id FROM infra_server WHERE account = $account.id)
     }));
-} COMMENT "Compte ({ account }), sans secret, avec le nombre de zones rattachées (zones). Droit infra.read";
+} COMMENT "Compte ({ account }), sans secret, avec le nombre de zones rattachées (zones), d'adresses IP (ips) et de serveurs (servers) inventoriés, et le dernier inventaire (inventoried_at, inventory_error). Droit infra.read";
 
 -- ----------------------------------------------------------------------------
 -- fn::infra_account_list
@@ -176,7 +178,7 @@ DEFINE FUNCTION OVERWRITE fn::infra_account_delete($params: object) {
     LET $deleted = (DELETE $p.account RETURN BEFORE);
     IF array::len($deleted) = 0 { RETURN fn::error_result("INFRA_WRITE_FORBIDDEN", $p.language, { table: "infra_account" }); };
     RETURN fn::result_ok({ deleted: $p.account });
-} COMMENT "Supprime un compte ({ account }) qui ne porte plus aucune zone (INFRA_ACCOUNT_IN_USE sinon) ; le secret du coffre-fort n'est pas touché. Droit infra.manage";
+} COMMENT "Supprime un compte ({ account }) qui ne porte plus aucune zone (INFRA_ACCOUNT_IN_USE sinon), avec son inventaire (adresses IP et serveurs) ; le secret du coffre-fort n'est pas touché. Droit infra.manage";
 
 -- ----------------------------------------------------------------------------
 -- fn::infra_account_test_request

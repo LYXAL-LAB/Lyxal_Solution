@@ -29,6 +29,8 @@ pub struct ChangeEntry {
     pub zone: Option<InfraRecordId>,
     /// Enregistrement voulu concerné.
     pub record: Option<InfraRecordId>,
+    /// Adresse IP concernée (nom inverse).
+    pub ip: Option<InfraRecordId>,
     /// Action.
     pub action: ChangeAction,
     /// État.
@@ -56,6 +58,8 @@ pub struct ChangeListParams {
     pub zone: Option<String>,
     /// Filtre sur l'enregistrement voulu.
     pub record: Option<String>,
+    /// Filtre sur l'adresse IP.
+    pub ip: Option<String>,
     /// Filtre sur l'action.
     pub action: Option<ChangeAction>,
     /// Taille de page (500 au plus).

@@ -1,5 +1,5 @@
 -- ============================================================================
--- FONCTIONS : plan de réconciliation d'une zone (cœur des règles, plan §3.1)
+-- FONCTIONS : plan de réconciliation d'une zone (cœur des règles)
 -- MODULE    : lyxal_infra
 -- ============================================================================
 -- Compare l'état voulu (infra_record) à la photo de la zone (infra_zone_record) et rend les

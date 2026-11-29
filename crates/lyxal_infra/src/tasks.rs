@@ -1,4 +1,4 @@
-//! Handlers des tâches `lyxal_scheduler` du module (plan §6.3, décision I10), déclarées par
+//! Handlers des tâches `lyxal_scheduler` du module (décision I10), déclarées par
 //! `seeds/infra_initial.surql` et inscrites par l'hôte qui a ce code (`lyxal-server`) :
 //!
 //! * `infra.zone_reconcile` (argument `zone`) : une passe de la zone ([`Reconciler`]) ; échec
@@ -6,6 +6,9 @@
 //!   disparue, quota) : exécution terminée en échec, l'état est noté sur la zone et le compte ;
 //! * `infra.tick` (chaque minute) : comptes à essayer, zones échues (une passe mise en file pour
 //!   chacune, unique par zone), vérifications de publication dues ;
+//! * `infra.inventory` (toutes les 15 minutes, ou mise en file par une déclaration de nom
+//!   inverse) : une passe d'inventaire par compte actif (adresses IP, serveurs, blocage SMTP,
+//!   nom inverse) ;
 //! * `infra.purge` est une tâche `function` (`fn::infra_purge`) : aucun code Rust.
 //!
 //! Sans clé maîtresse du coffre-fort sur le nœud, les handlers ne lisent aucune clé et rendent
@@ -19,7 +22,8 @@ use std::sync::Arc;
 use surrealdb::types::{Object, SurrealValue};
 
 use crate::error::InfraError;
-use crate::models::WorkerBatchParams;
+use crate::inventory::InventoryReport;
+use crate::models::{InventoryOutcome, WorkerBatchParams};
 use crate::reconcile::Reconciler;
 
 /// Tâche d'une passe de réconciliation d'une zone.
@@ -28,6 +32,8 @@ pub const ZONE_RECONCILE_TASK: &str = "infra.zone_reconcile";
 pub const TICK_TASK: &str = "infra.tick";
 /// Tâche de la purge (fonction `fn::infra_purge`).
 pub const PURGE_TASK: &str = "infra.purge";
+/// Tâche de l'inventaire (adresses IP, serveurs, nom inverse).
+pub const INVENTORY_TASK: &str = "infra.inventory";
 
 /// Comptes essayés par passage.
 const ACCOUNTS_PER_TICK: i64 = 20;
@@ -35,6 +41,8 @@ const ACCOUNTS_PER_TICK: i64 = 20;
 const ZONES_PER_TICK: i64 = 100;
 /// Vérifications par passage.
 const VERIFICATIONS_PER_TICK: i64 = 200;
+/// Comptes inventoriés par exécution.
+const ACCOUNTS_PER_INVENTORY: i64 = 100;
 
 fn result(pairs: &[(&str, SchedulerValue)]) -> TaskOutput {
     let mut object = Object::new();
@@ -210,10 +218,69 @@ impl TaskHandler for TickHandler {
     }
 }
 
-/// Les deux handlers du module, à inscrire dans le registre du planificateur de l'hôte.
-pub fn handlers(reconciler: Reconciler, scheduler: SchedulerClient) -> [Arc<dyn TaskHandler>; 2] {
+/// Handler de `infra.inventory` : une passe d'inventaire par compte actif.
+pub struct InventoryHandler {
+    reconciler: Reconciler,
+}
+
+impl InventoryHandler {
+    /// Handler sur la passe `reconciler`.
+    pub fn new(reconciler: Reconciler) -> Self {
+        Self { reconciler }
+    }
+}
+
+#[async_trait]
+impl TaskHandler for InventoryHandler {
+    fn task(&self) -> &str {
+        INVENTORY_TASK
+    }
+
+    async fn run(&self, ctx: RunContext) -> Result<TaskOutput, TaskFailure> {
+        if !self.reconciler.has_credentials() {
+            return Ok(result(&[("skipped", "master_key_missing".into_value())]));
+        }
+        let reports = self
+            .reconciler
+            .inventory_due(ACCOUNTS_PER_INVENTORY, &ctx.cancellation)
+            .await
+            .map_err(|error| failure(&error))?;
+        let mut total = InventoryReport::default();
+        let mut done = 0u64;
+        let mut failed = 0u64;
+        let mut skipped = 0u64;
+        for report in &reports {
+            total.add(report);
+            match (report.outcome, report.skipped) {
+                (Some(InventoryOutcome::Done), _) => done += 1,
+                (Some(InventoryOutcome::Failed), _) => failed += 1,
+                _ => skipped += 1,
+            }
+        }
+        // Un compte en échec est noté sur son inventaire (sonde « dégradé ») ; les autres
+        // comptes sont inventoriés : l'exécution elle-même réussit
+        Ok(result(&[
+            ("accounts_done", number(done)),
+            ("accounts_failed", number(failed)),
+            ("accounts_skipped", number(skipped)),
+            ("ips", number(total.ips)),
+            ("servers", number(total.servers)),
+            ("written", number(total.written)),
+            ("restored", number(total.restored)),
+            ("failed", number(total.failed)),
+            ("waiting_forward", number(total.waiting_forward)),
+            ("published", number(total.published)),
+            ("conflicts", number(total.conflicts)),
+            ("dns_unavailable", number(total.dns_unavailable)),
+        ]))
+    }
+}
+
+/// Les trois handlers du module, à inscrire dans le registre du planificateur de l'hôte.
+pub fn handlers(reconciler: Reconciler, scheduler: SchedulerClient) -> [Arc<dyn TaskHandler>; 3] {
     [
         Arc::new(ZoneReconcileHandler::new(reconciler.clone())),
-        Arc::new(TickHandler::new(reconciler, scheduler)),
+        Arc::new(TickHandler::new(reconciler.clone(), scheduler)),
+        Arc::new(InventoryHandler::new(reconciler)),
     ]
 }

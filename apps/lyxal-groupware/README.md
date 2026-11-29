@@ -255,7 +255,7 @@ actuel : publication DNS ») ; elle active une clé quand `lyxal_infra` la dit p
 le résolveur du nœud la montre ; sans clé maîtresse, elle ne fait rien (`skipped`). Résultat :
 `created`, `activated`, `activated_by_infra`, `pending`, `declared`, `released`, `failed`.
 
-`[dns.publish]` (plan de `lyxal_infra`, §8.2, décision I14) : `enabled` (vrai), `mx_hosts`
+`[dns.publish]` (README de `lyxal_infra`, §3.1 ; décision I14) : `enabled` (vrai), `mx_hosts`
 (défaut : `smtp.hostname`, priorité 10 ; 5 au plus), `spf` (défaut :
 `v=spf1 a:<smtp.hostname> [ip4:<outbound.source_ipv4>] [ip6:<outbound.source_ipv6>] -all` ;
 **obligatoire** avec `[outbound.relay]` : jamais déduit de `outbound.relay.host`, dont le nom de

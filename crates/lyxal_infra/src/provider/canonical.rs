@@ -1,4 +1,4 @@
-//! Forme canonique des valeurs DNS (plan §3.3) : celle que contrôle la déclaration en SurrealQL
+//! Forme canonique des valeurs DNS : celle que contrôle la déclaration en SurrealQL
 //! (`fn::infra__record_value`) et que comparent le plan et la vérification. Chaque adaptateur
 //! traduit son format vers cette forme ; la vérification y ramène aussi les réponses des
 //! serveurs faisant autorité.

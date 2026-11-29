@@ -1,4 +1,4 @@
-//! Fonctions du worker (`lyxal_scheduler`, lot 1b) : essais des comptes, passes de
+//! Fonctions du worker (`lyxal_scheduler`) : essais des comptes, passes de
 //! réconciliation d'une zone (réservation, lecture, plan, écriture, fin), vérification de la
 //! publication, purge et sonde de santé.
 
@@ -532,4 +532,19 @@ pub struct HealthResult {
     pub records_failed: i64,
     /// Enregistrements écrits depuis plus d'une heure, non publiés.
     pub records_written_late: i64,
+    /// Comptes actifs dont le dernier inventaire a échoué.
+    pub accounts_inventory_failing: i64,
+    /// Comptes actifs dont le dernier inventaire date de plus de 45 minutes.
+    pub accounts_inventory_late: i64,
+    /// Adresses IP inventoriées.
+    pub ips: i64,
+    /// Adresses dont le nom inverse est en conflit.
+    pub ips_conflict: i64,
+    /// Adresses dont le nom inverse est en échec.
+    pub ips_failed: i64,
+    /// Adresses dont le nom inverse attend depuis plus d'une heure (écriture, nom pas encore
+    /// publié, DNS inverse).
+    pub ips_late: i64,
+    /// Adresses d'un nœud `lyxal-groupware` derrière un groupe de sécurité qui bloque SMTP.
+    pub ips_smtp_blocked: i64,
 }

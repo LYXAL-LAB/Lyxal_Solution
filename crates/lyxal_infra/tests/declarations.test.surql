@@ -84,10 +84,14 @@
         AND (SELECT VALUE state FROM ONLY infra_record WHERE fqdn = "lyx202611r._domainkey.exemple.fr" LIMIT 1) == "released";
 };
 
+-- préparation: écriture de Lyxal chez l'hébergeur (notée par le worker)
+{
+    UPDATE infra_record SET state = "written", provider_ids = [{ id: "p-dmarc", value: "v=DMARC1; p=quarantine" }], applied_values = ["v=DMARC1; p=quarantine"] WHERE fqdn = "_dmarc.exemple.fr";
+};
+
 -- test: un enregistrement écrit chez l'hébergeur qui disparaît de la déclaration passe en releasing
 -- en tant que: courrier
 {
-    UPDATE infra_record SET state = "written", provider_ids = [{ id: "p-dmarc", value: "v=DMARC1; p=quarantine" }], applied_values = ["v=DMARC1; p=quarantine"] WHERE fqdn = "_dmarc.exemple.fr";
     LET $r = fn::infra_records_declare({ owner: "lyxal_mail", subject: "mail_domain:d1", records: [
         { fqdn: "exemple.fr", type: "MX", values: ["10 mx1.exemple.fr"], mode: "exclusive", ttl: 600 },
         { fqdn: "exemple.fr", type: "TXT", values: ["v=spf1 a:mx1.exemple.fr -all"], mode: "shared", singleton_prefix: "v=spf1" }
@@ -237,10 +241,14 @@ RETURN fn::infra_records_declare({ owner: "manual", subject: "trop", records: ar
         AND fn::infra_records_subjects({ owner: "lyxal_mail", limit: 0 }).error.code == "INFRA_INVALID_PARAMETERS";
 };
 
+-- préparation: écriture de Lyxal chez l'hébergeur (notée par le worker)
+{
+    UPDATE infra_record SET state = "written", provider_ids = [{ id: "p-a", value: "192.0.2.1" }], applied_values = ["192.0.2.1"] WHERE fqdn = "www.exemple.fr" AND type = "A";
+};
+
 -- test: retrait d'un sujet : écrit chez l'hébergeur → releasing ; jamais écrit → released ; keep_at_provider : oubli
 -- en tant que: courrier
 {
-    UPDATE infra_record SET state = "written", provider_ids = [{ id: "p-a", value: "192.0.2.1" }], applied_values = ["192.0.2.1"] WHERE fqdn = "www.exemple.fr" AND type = "A";
     LET $r = fn::infra_records_release({ owner: "lyxal_mail", subject: "mail_domain:d2" });
     LET $kept = fn::infra_records_release({ owner: "lyxal_mail", subject: "mail_domain:alpha", keep_at_provider: true });
     LET $again = fn::infra_records_release({ owner: "lyxal_mail", subject: "mail_domain:d2" });

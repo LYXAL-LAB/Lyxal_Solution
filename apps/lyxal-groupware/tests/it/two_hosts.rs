@@ -364,8 +364,8 @@ async fn groupware_beside_lyxal_server_on_an_embedded_database() {
 
 /// `lyxal_infra` installé d'abord par `lyxal-groupware` (fichiers SurrealQL seulement, porté
 /// par un `ManifestModule` sans planification) : `lyxal-server`, qui trouve la release installée
-/// et ne rejoue pas le hook d'installation, crée les planifications de `infra.tick` et
-/// `infra.purge` à son démarrage.
+/// et ne rejoue pas le hook d'installation, crée les planifications de `infra.tick`,
+/// `infra.inventory` et `infra.purge` à son démarrage.
 #[tokio::test]
 async fn lyxal_server_creates_the_infra_schedules_after_groupware_installed_lyxal_infra() {
     let client = crate::support::database("infra_first").await;
@@ -378,7 +378,7 @@ async fn lyxal_server_creates_the_infra_schedules_after_groupware_installed_lyxa
     )
     .await
     .expect("démarrage de lyxal-groupware");
-    let schedules = "RETURN array::sort(SELECT VALUE name FROM scheduler_schedule WHERE name IN ['infra-tick', 'infra-purge']);";
+    let schedules = "RETURN array::sort(SELECT VALUE name FROM scheduler_schedule WHERE name IN ['infra-tick', 'infra-inventory', 'infra-purge']);";
     assert_eq!(
         value(
             &client,
@@ -396,7 +396,7 @@ async fn lyxal_server_creates_the_infra_schedules_after_groupware_installed_lyxa
     .expect("démarrage de lyxal-server");
     assert_eq!(
         value(&client, schedules).await,
-        serde_json::json!(["infra-purge", "infra-tick"])
+        serde_json::json!(["infra-inventory", "infra-purge", "infra-tick"])
     );
     groupware
         .runtime

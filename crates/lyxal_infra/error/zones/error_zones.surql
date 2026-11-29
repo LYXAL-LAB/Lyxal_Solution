@@ -172,7 +172,7 @@ IF !record::exists(error_definition:INFRA_ZONE_CLAIM_LOST) THEN (
         domain: "zones",
         category: "conflict",
         severity: "error",
-        message: "Zone reservation lost",
+        message: "Zone or inventory reservation lost",
         default_language: "fr",
         http_status: 409,
         retryable: true,
@@ -180,12 +180,12 @@ IF !record::exists(error_definition:INFRA_ZONE_CLAIM_LOST) THEN (
         translations: {
             fr: {
                 label: "Réservation perdue",
-                description: "La zone est réservée par une autre passe, ou la réservation de cette passe a expiré.",
+                description: "La zone (ou le compte, pour l'inventaire) est réservée par une autre passe, ou la réservation de cette passe a expiré.",
                 resolution: "La passe sera reprise par le planificateur."
             },
             en: {
                 label: "Reservation lost",
-                description: "The zone is reserved by another pass, or this pass reservation expired.",
+                description: "The zone (or the account, for the inventory) is reserved by another pass, or this pass reservation expired.",
                 resolution: "The pass will be retried by the scheduler."
             }
         }

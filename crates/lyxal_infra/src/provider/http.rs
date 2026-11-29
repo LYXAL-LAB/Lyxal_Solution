@@ -1,4 +1,4 @@
-//! Client HTTP à adresses fixes des API d'hébergeur (plan §5.2, décisions I8, I9, I17).
+//! Client HTTP à adresses fixes des API d'hébergeur (décisions I8, I9, I17).
 //!
 //! * Adresse fixée dans le code (`https://api.scaleway.com`) : aucune valeur de la base ni d'une
 //!   personne ne choisit l'hôte appelé ; [`Endpoints::local`] est réservé aux essais sur la
@@ -479,7 +479,7 @@ fn error_type(body: &[u8]) -> Option<String> {
     (!kind.is_empty()).then_some(kind)
 }
 
-/// Classement d'une réponse en échec (plan §5.3).
+/// Classement d'une réponse en échec.
 pub(crate) fn classify(
     operation: &str,
     status: u16,
