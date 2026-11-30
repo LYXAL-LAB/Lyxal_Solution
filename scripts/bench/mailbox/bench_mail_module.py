@@ -18,10 +18,25 @@ vu par le client, connexion gardée ouverte) :
     et sous la session système : l'écart est le coût des permissions des tables, évaluées sur
     les seules fiches lues (plages d'identifiants bornées, décision P1).
 
+Avec `--imap` (lot 8b, plan d'IMAP §20 côté base, à lancer avec `--fast-load` pour une grande
+boîte) : liste des UID du dossier (`SELECT`, projection `uid` par pages de 50 000), drapeaux de
+tout le dossier (`UID FETCH 1:* (UID FLAGS MODSEQ)`, projection `flags` par pages de 5 000),
+changement d'un drapeau par UID (`UID STORE`), `LIST` de 200 dossiers avec leurs abonnements,
+recherche `UNSEEN` et `FROM` sur tout le dossier (`fn::mail_message_search` par fenêtres de
+50 000), effacement de 10 000 messages `\\Deleted` (`EXPUNGE`, lots de 500), sous une session de
+membre et sous la session système ; analyse de l'écart membre / système d'une plage de 1 000 UID
+(projections, requête directe hors fonction, plan `EXPLAIN`) ; compteurs `deleted_count` et
+`keywords` comparés au contenu réel.
+
 Seuils de la décision C5 (lot 0) : page et synchronisation en moins de 100 ms, changement de
-drapeau en moins de 20 ms, remise d'au moins 300 messages par seconde. Hors CI. Usage :
+drapeau en moins de 20 ms, remise d'au moins 300 messages par seconde. Objectifs du lot 8 (§20) :
+`SELECT` de 100 000 messages ≤ 1,5 s, drapeaux de 100 000 messages ≤ 10 s, `UID STORE` ≤ 30 ms
+p95, `LIST` de 200 dossiers ≤ 50 ms p95 (membre ; sinon règle de lecture allégée sur les
+dossiers), `SEARCH UNSEEN` ≤ 2 s, `SEARCH FROM` ≤ 10 s, `EXPUNGE` de 10 000 ≤ 30 s. Hors CI.
+Usage :
 
     python3 -I scripts/bench/mailbox/bench_mail_module.py --messages 20000 --out resultats.json
+    python3 -I scripts/bench/mailbox/bench_mail_module.py --messages 100000 --fast-load --imap --out resultats.json
 
 Binaire : `${LYXAL_SURREAL_BIN:-surreal}` (3.3.4). Moteur en mémoire.
 """
@@ -207,12 +222,104 @@ def repeat_error(client, body, code, repetitions):
     return stats(times)
 
 
+def walk(client, call, field):
+    """Pages successives d'une fonction (curseur `field` de la page précédente) : durée totale
+    vue par le client, en millisecondes, et éléments rendus."""
+    cursor, total_ms, items, calls = None, 0.0, [], 0
+    while True:
+        result, elapsed = client.one(call(cursor))
+        if not result["ok"]:
+            raise RuntimeError(result["error"]["code"])
+        total_ms += elapsed
+        calls += 1
+        data = result["data"]
+        items += data["uids"] if field == "next_uid" else data["items"]
+        cursor = data.get(field) if field == "next_uid" else (data["next"] or {}).get("uid_min")
+        if cursor is None:
+            return {"total_ms": round(total_ms, 1), "items": len(items), "calls": calls}
+
+
+def imap(root, jean, account, inbox, repetitions):
+    """Mesures du lot 8b (plan d'IMAP §20 côté base) sur la boîte de réception chargée."""
+    measures = {}
+    total = root.one(f"RETURN (SELECT VALUE total FROM ONLY {inbox});")[0]
+    # Un message sur trois lu, un sur sept avec un mot-clé : critères de recherche variés
+    root.one(f"""FOR $chunk IN (<array> (0..(<int> math::ceil(<float> {total} / 500.0)))) {{
+        LET $uids = (<array> (($chunk * 500 + 1)..math::min([$chunk * 500 + 501, {total} + 1])));
+        fn::mail_message_flags_set({{ mailbox: "{inbox}", uids: $uids.filter(|$u| $u % 3 = 0), add: ["$seen"] }});
+        fn::mail_message_flags_set({{ mailbox: "{inbox}", uids: $uids.filter(|$u| $u % 7 = 0), add: ["banc"] }});
+    }};""")
+    for who, client in (("member", jean), ("root", root)):
+        measures[f"select_uids_{who}"] = walk(client, lambda cursor: f'RETURN fn::mail_message_list({{ mailbox: "{inbox}", fields: "uid", limit: 50000, uid_min: {cursor or 1} }});', "next")
+        measures[f"fetch_flags_all_{who}"] = walk(client, lambda cursor: f'RETURN fn::mail_message_list({{ mailbox: "{inbox}", fields: "flags", limit: 5000, uid_min: {cursor or 1} }});', "next")
+        measures[f"search_unseen_{who}"] = walk(client, lambda cursor: f'RETURN fn::mail_message_search({{ mailbox: "{inbox}", criteria: [{{ op: "flag", name: "seen" }}, {{ op: "not" }}], limit: 50000, uid_min: {cursor or 1} }});', "next_uid")
+        measures[f"search_from_{who}"] = walk(client, lambda cursor: f'RETURN fn::mail_message_search({{ mailbox: "{inbox}", criteria: [{{ op: "header", field: "from", value: "absent.test" }}], limit: 50000, uid_min: {cursor or 1} }});', "next_uid")
+        measures[f"search_keyword_{who}"] = walk(client, lambda cursor: f'RETURN fn::mail_message_search({{ mailbox: "{inbox}", criteria: [{{ op: "keyword", value: "banc" }}], limit: 50000, uid_min: {cursor or 1} }});', "next_uid")
+    measures["store_uid_member"] = repeat_fn(jean, lambda i: f'RETURN fn::mail_message_flags_set({{ mailbox: "{inbox}", uids: [{total}], {"add" if i % 2 == 0 else "remove"}: ["$flagged"] }});', repetitions)
+    # Écart membre / système d'une plage de 1 000 UID : projections, requête directe hors fonction, plan
+    for who, client in (("member", jean), ("root", root)):
+        for fields in ("uid", "flags", "summary", "full"):
+            measures[f"uid_range_1000_{fields}_{who}"] = repeat(client, f'RETURN fn::mail_message_list({{ mailbox: "{inbox}", uid_min: 1, limit: 1000, fields: "{fields}" }});', repetitions)
+        rng = f'type::record("mail_message", fn::mail_message_key_text({inbox}, 1)..fn::mail_message_key_text({inbox}, 1001))'
+        measures[f"raw_range_1000_uid_{who}"] = repeat(client, f"RETURN (SELECT VALUE uid FROM {rng} WHERE mailbox = {inbox});", repetitions)
+        measures[f"raw_range_1000_all_{who}"] = repeat(client, f"RETURN array::len(SELECT * FROM {rng} WHERE mailbox = {inbox});", repetitions)
+        measures[f"raw_range_1000_no_filter_{who}"] = repeat(client, f"RETURN array::len(SELECT VALUE uid FROM {rng});", repetitions)
+        measures[f"explain_range_{who}"] = client.one(f"SELECT uid FROM {rng} WHERE mailbox = {inbox} EXPLAIN;")[0]
+    # LIST de 200 dossiers et de leurs abonnements
+    count = root.one(f"RETURN (SELECT VALUE mailbox_count FROM ONLY {account});")[0]
+    root.one(f'FOR $n IN <array> (0..{max(0, 200 - count)}) {{ fn::mail_mailbox_create({{ account: "{account}", path: string::concat("Banc/D", <string> $n) }}); }};')
+    measures["list_200_member"] = repeat(jean, 'RETURN { boxes: fn::mail_mailbox_list({}), subscriptions: fn::mail_subscription_list({}) };', repetitions)
+    measures["list_200_mailboxes_member"] = repeat(jean, "RETURN fn::mail_mailbox_list({});", repetitions)
+    measures["list_200_subscriptions_member"] = repeat(jean, "RETURN fn::mail_subscription_list({});", repetitions)
+    measures["list_200_root"] = repeat(root, f'RETURN {{ boxes: fn::mail_mailbox_list({{ account: "{account}" }}), subscriptions: fn::mail_subscription_list({{ account: "{account}" }}) }};', repetitions)
+    # EXPUNGE de 10 000 messages \Deleted (un sur dix, répartis dans le dossier), lots de 500
+    marked = [uid for uid in range(1, total + 1) if uid % 10 == 0][:10000]
+    for start in range(0, len(marked), 500):
+        root.one(f'RETURN fn::mail_message_flags_set({{ mailbox: "{inbox}", uids: {json.dumps(marked[start:start + 500])}, add: ["$deleted"] }});')
+    deleted_before = root.one(f"RETURN (SELECT VALUE deleted_count FROM ONLY {inbox});")[0]
+    times, gone, more = [], 0, True
+    while more:
+        result, elapsed = jean.one(f'RETURN fn::mail_message_expunge({{ mailbox: "{inbox}" }});')
+        if not result["ok"]:
+            raise RuntimeError(result["error"]["code"])
+        times.append(elapsed)
+        gone += len(result["data"]["expunged"])
+        more = result["data"]["more"]
+    measures["expunge_deleted_member"] = {"marked": len(marked), "deleted_count_before": deleted_before, "expunged": gone,
+                                          "calls": len(times), "total_ms": round(sum(times), 1), "per_call": stats(times)}
+    measures["consistent_imap"] = root.one(f"""RETURN {{
+        deleted_count: (SELECT VALUE deleted_count FROM ONLY {inbox}) == count(SELECT id FROM mail_message WHERE mailbox = {inbox} AND deleted = true),
+        keywords: array::len(array::complement(array::distinct(array::flatten(SELECT VALUE keywords FROM mail_message WHERE mailbox = {inbox})), (SELECT VALUE keywords FROM ONLY {inbox}))) == 0,
+        subscriptions: count(SELECT id FROM mail_subscription WHERE account = {account}) == (SELECT VALUE mailbox_count FROM ONLY {account})
+    }};""")[0]
+    for name, limit in (("select_uids_member", 1500.0), ("fetch_flags_all_member", 10000.0), ("search_unseen_member", 2000.0),
+                        ("search_from_member", 10000.0), ("expunge_deleted_member", 30000.0)):
+        measures[name]["objective_ms"] = limit
+        measures[name]["holds"] = measures[name]["total_ms"] <= limit
+    for name, limit in (("store_uid_member", 30.0), ("list_200_member", 50.0)):
+        measures[name]["objective_p95_ms"] = limit
+        measures[name]["holds"] = measures[name]["p95_ms"] <= limit
+    return measures
+
+
+def repeat_fn(client, body, repetitions):
+    times = []
+    for i in range(repetitions):
+        result, elapsed = client.one(body(i))
+        if isinstance(result, dict) and result.get("ok") is False:
+            raise RuntimeError(result["error"]["code"])
+        times.append(elapsed)
+    return stats(times)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--messages", type=int, default=20000)
     parser.add_argument("--delivery", type=int, default=300)
     parser.add_argument("--repeat", type=int, default=30)
     parser.add_argument("--fast-load", action="store_true", help="charger la boîte par écriture directe (session système)")
+    parser.add_argument("--imap", action="store_true", help="mesures du lot 8b (plan d'IMAP §20 côté base)")
+    parser.add_argument("--imap-only", action="store_true", help="mesures du lot 8b seulement, sans celles du lot 4c")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     results = {"machine": {"platform": platform.platform(), "python": platform.python_version()},
@@ -229,6 +336,15 @@ def main():
         inbox = boxes["INBOX"]
         print("Chargement de la boîte…", file=sys.stderr)
         measures["load_per_second_root"] = load(root, account, inbox, args.messages, args.fast_load)
+        if args.imap or args.imap_only:
+            print("Mesures IMAP…", file=sys.stderr)
+            results["imap"] = imap(root, jean, account, inbox, args.repeat)
+        if args.imap_only:
+            text = json.dumps(results, indent=2, ensure_ascii=False)
+            if args.out:
+                args.out.write_text(text + "\n")
+            print(text)
+            return
         print("Remise…", file=sys.stderr)
         measures["delivery_member"] = delivery(jean, root, account, inbox, args.delivery, 2_000_000)
         measures["delivery_worker"] = delivery(service, root, account, inbox, args.delivery, 3_000_000)

@@ -43,11 +43,12 @@ CASCADE`) : une organisation supprimée emporte tout son courrier. Seule la list
 
 | Table | Contenu |
 | :--- | :--- |
-| `mail_settings` | Réglages de l'installation et des organisations : taille d'un message (50 Mio par défaut), quota par défaut (aucun), conservation des effacements (30 jours, 7 à 365), dossiers par compte (1 000), adresses par compte (100), mots-clés par message (50) ; installation seulement : `postmaster`, adresse inscrite qui reçoit le destinataire `postmaster` écrit sans domaine (RFC 5321 §4.5.1, S17) |
+| `mail_settings` | Réglages de l'installation et des organisations : taille d'un message (50 Mio par défaut), quota par défaut (aucun), conservation des effacements (30 jours, 7 à 365), dossiers par compte (1 000), adresses par compte (100), mots-clés par message (50), mots-clés en usage par dossier (1 000, de 50 à 10 000 ; celui d'une organisation plafonné par celui de l'installation) ; installation seulement : `postmaster`, adresse inscrite qui reçoit le destinataire `postmaster` écrit sans domaine (RFC 5321 §4.5.1, S17) |
 | `mail_domain` | Domaine de courrier repris d'un domaine **vérifié** de `lyxal_auth` (M9), forme ASCII seulement (M10), état, séparateur de sous-adresse (`+` ou aucun), nombre d'adresses ; `catch_all` (compte attrape-tout, **aucun par défaut**, S17) et `postmaster` (compte qui reçoit `postmaster@<domaine>` sans adresse inscrite), comptes actifs de la même organisation, effacés quand le compte part en suppression ; le retrait du domaine dans `lyxal_auth` est refusé tant qu'il sert au courrier (`MAIL_DOMAIN_EXISTS`), sauf avec l'organisation |
 | `mail_account` | Compte d'un membre (une identité par organisation), état (`active`, `disabled`, `deleting`), adresse principale, quota, compteurs du compte : messages, volume, **numéro de modification du compte** (M6), prochaine UIDVALIDITY, plancher des changements, dossiers, adresses |
 | `mail_address` | Adresse d'un compte ou alias vers 1 à 50 comptes de l'organisation ; partie locale ASCII en minuscules, préfixe `rp=` réservé (`MAIL_ADDRESS_RESERVED`) ; alias : `senders` (comptes qui peuvent écrire sous l'alias, aucun par défaut), `forward_to` (0 à 10 adresses extérieures, transférées à la réception) |
-| `mail_mailbox` | Dossier : chemin (`/`), parent, rôle SPECIAL-USE, abonnement, ordre, UIDVALIDITY, prochain UID, compteurs (total, non lus, volume, `HIGHESTMODSEQ`) |
+| `mail_mailbox` | Dossier : titulaire recopié du compte (`owner`, règle de lecture allégée), chemin (`/`), parent, rôle SPECIAL-USE, ordre, UIDVALIDITY, prochain UID, compteurs (total, non lus, `\Deleted` : `deleted_count`, volume, `HIGHESTMODSEQ`), mots-clés en usage (`keywords`, triés, jamais réduits tant que le dossier a des messages, oubliés quand il se vide ; `FLAGS` et `PERMANENTFLAGS` d'IMAP), tenus par les gardes |
+| `mail_subscription` | Abonnement IMAP d'un compte (lot 8, décision I10) : `mail_subscription:⟨<clé du compte>_<empreinte BLAKE3 du chemin>⟩`, chemin (existant ou non : `\NonExistent`), titulaire recopié ; survit à la suppression du dossier, suit son renommage ; un dossier créé est abonné ; 2 000 par compte pour un abonnement demandé (`MAIL_SUBSCRIPTION_LIMIT`) ; jamais modifié (un renommage en inscrit un autre) |
 | `mail_content` | Contenu d'un message (fichier `.eml` de `lyxal_storage`) : clé `<compte>/<UUID v7>.eml`, fiche de stockage, état `pending` → `stored` → `released`, taille, `protection` (`platform` ; `openpgp`, `client` réservés, M15), lecteurs (`refs`) |
 | `mail_message` | Message d'un dossier (un seul, M5), d'identifiant ordonné `mail_message:⟨<clé du dossier>_<10^10 + UID>⟩` (décision P1) : UID, identifiant JMAP (`email_id`, gardé par un déplacement), numéros de modification, fil immuable (M7), dates, drapeaux système en booléens, mots-clés en minuscules triés, `Message-ID`, sujet de base, enveloppe typée et structure MIME facultatives (M8) ; `origin` (immuable : `delivery`, `append`, `copy`, `move`, `import`) et, pour un message reçu seulement, `reception` : résultats `spf`, `dkim`, `dmarc`, `iprev` (mots de la RFC 8601), `antivirus`, `spam`, `tls`, sans domaine ni adresse |
 | `mail_delivery` | Idempotence d'une remise SMTP (S8) : `mail_delivery:⟨<clé du compte>_<empreinte>⟩`, message inscrit, fin de conservation (7 jours) ; lue et écrite par la session système et le compte de service seulement ; purgée par la maintenance |
@@ -72,11 +73,11 @@ Une fiche invisible est « introuvable ». Les fonctions qui touchent aux fichie
 contenu, maintenance) passent par les fonctions publiques de `lyxal_storage` : elles s'exécutent
 sous la session système de l'hôte (ou un compte de service qui a aussi `storage.worker`).
 
-**Règle de lecture par fiche (décision P1).** `mail_message`, `mail_message_date` et
-`mail_tombstone` portent l'organisation et le titulaire du compte (`tenant`, `owner`, recopiés et
+**Règle de lecture par fiche (décision P1).** `mail_message`, `mail_message_date`,
+`mail_tombstone`, `mail_mailbox` et `mail_subscription` (lot 8b) portent l'organisation et le titulaire du compte (`tenant`, `owner`, recopiés et
 gardés ; le titulaire d'un compte ne change jamais : l'identité ne se remplace pas, et une
 identité supprimée met le compte en suppression). Leur permission `select`, même texte sur les
-trois tables, compare ces champs à la session lue par chemins : session active et non expirée,
+cinq tables, compare ces champs à la session lue par chemins : session active et non expirée,
 sujet actif, session postérieure à son `not_before`, version des droits du jeton à jour (un
 membre retiré de l'organisation, un rôle ou une permission retirés : refus dès l'écriture qui
 l'incrémente), puis titulaire dans son organisation active avec `mail.mailbox.access`, ou compte
@@ -122,11 +123,15 @@ compte actif de son organisation. Le domaine de `lyxal_auth` est lu par son cont
 | Comptes, adresses | `mail_account_create` (compte, adresse principale, six dossiers), `_get`, `_list`, `_update`, `_delete` ; `mail_quota_get` ; `mail_address_create`, `_update`, `_delete`, `_list` |
 | Réception (session système, `mail.worker`) | `mail_recipient_resolve` (remplace `mail_address_resolve` : domaine actif sinon `MAIL_RELAY_DENIED` ; adresse exacte, sans sous-adresse, `postmaster`, attrape-tout ; comptes actifs et `quota_full` par compte ; taille maximale de l'organisation) ; `mail_delivery_begin` (compte, taille, quota, idempotence : contenu réservé, ou `duplicate`) ; `mail_delivery_commit` (1 à 32 messages d'un compte en une transaction ; une erreur d'élément n'annule pas les autres ; 33 : `MAIL_DELIVERY_BATCH_TOO_LARGE`) ; `mail_delivery_purge` |
 | Liste de blocage | `mail_block_create` (entrée manuelle : `mail.installation.manage` ; bannissement automatique : `mail.worker`, 1 h doublée à chaque récidive, 24 h au plus), `_list` (curseur : réseau), `_delete`, `_active` (réseaux en vigueur, lus par chaque nœud) |
-| Dossiers | `mail_mailbox_create`, `_get`, `_list`, `_update` (renommage, déplacement, sous-dossiers réécrits), `_delete` |
-| Messages | `mail_message_create`, `_get`, `_list` (curseur de date ou plage d'UID), `_changes` (depuis un numéro de modification, effacements compris), `_flags_set` (`CONDSTORE`), `_move` (nouvelle fiche dans le dossier cible, ancienne retirée, même `email_id` ; un message déjà dans le dossier cible reste inchangé), `_copy`, `_expunge` ; `mail_thread_get` |
+| Dossiers | `mail_mailbox_create` (par nom et parent, ou par chemin complet : parents manquants créés dans la transaction, 16 niveaux, rôle sur le dernier ; `CREATE` d'IMAP), `_get`, `_list` (`deleted_count`, `keywords`, `keywords_full`), `_update` (renommage, déplacement, par chemin complet avec parents créés ; sous-dossiers réécrits et abonnements déplacés ; `INBOX` jamais renommée), `_delete` (abonnement gardé) |
+| Abonnements | `mail_subscription_list` (`{ path, exists }`, 2 000 au plus), `mail_subscription_set` (idempotente, nom existant ou non) |
+| Messages | `mail_message_create`, `_get`, `_list` (curseur de date, plage d'UID ou liste d'UID épars ; projections `uid` (50 000 par page), `flags` (5 000), `summary`, `full`), `_changes` (depuis un numéro de modification, effacements compris), `_flags_set` (`CONDSTORE` ; état après l'appel rendu), `_move` (nouvelle fiche dans le dossier cible, ancienne retirée, même `email_id` ; un message déjà dans le dossier cible reste inchangé), `_copy` (`_move` et `_copy` : `uid_validity` de la cible pour `COPYUID`), `_expunge` (messages nommés, UID `\Deleted`, ou tous les messages du dossier par lots de 500) ; messages désignés par identifiants (`messages`) ou par UID d'un dossier (`mailbox` et `uids`, décision I32, UID absents ignorés) ; `mail_thread_get` |
+| Recherche | `mail_message_search` : critères de `SEARCH` sur les métadonnées (drapeaux, mots-clés, tailles, dates, `MODSEQ`, `EMAILID`, `THREADID`, enveloppe), programme en notation postfixe évalué par une pile (SurrealDB 3.3.4 refuse une fonction récursive au-delà d'une dizaine de niveaux), une fenêtre de 1 000 à 50 000 messages par appel (`next_uid`), aucun fichier lu ; `MAIL_SEARCH_LIMIT` au-delà de 5 000 000 évaluations par appel |
 | Contenus, maintenance | `mail_content_begin`, `_attach`, `_open`, `_expire` ; `mail_tombstone_purge` ; `mail_account_purge_step` |
 
-Toutes : `$params: object`, entrées par le moteur de `lyxal_core`, `fn::result_ok` /
+Toutes : `$params: object`, entrées par le moteur de `lyxal_core` (`fn::validation_fields_execute`
+pour les fonctions appelées à chaque commande IMAP : listes, drapeaux, copies, déplacements,
+effacements, abonnements, recherche), `fn::result_ok` /
 `fn::error_result`, écriture principale vérifiée (`MAIL_WRITE_FORBIDDEN`), listes par curseur.
 **Lectures bornées (décision P1).** Dans une fonction, SurrealDB 3.3.4 n'applique pas `LIMIT` au
 parcours d'un index et évalue la permission de la table sur chaque ligne parcourue : les pages
@@ -142,10 +147,14 @@ Fonctions internes (`COMMENT` « Interne ») : `fn::mail_can`, `fn::mail_setting
 `fn::mail_session_account`, `fn::mail_address_normalize`, `fn::mail_modseq_next`,
 `fn::mail_thread_assign`, `fn::mail_content_release`, `fn::mail_content_bucket` (bucket
 `lyxal-mail` de l'organisation, cherché sur toutes les pages), `fn::mail_content_remove`,
-`fn::mail_write_refusal`, `fn::mail_counters_apply`, `fn::mail_keywords_rule`,
-`fn::mail_messages_rule`, `fn::mail_flags_apply`, `fn::mail_messages_load`,
+`fn::mail_write_refusal`, `fn::mail_counters_apply`, `fn::mail_keywords_merge`,
+`fn::mail_keyword_pattern`, `fn::mail_keywords_rule`, `fn::mail_keywords_check`,
+`fn::mail_keywords_room`, `fn::mail_message_target_fields`, `fn::mail_message_targets`,
+`fn::mail_message_uids_resolve`, `fn::mail_flags_apply`, `fn::mail_messages_load`,
 `fn::mail_message_key`, `fn::mail_message_key_text`, `fn::mail_message_date_key_text`,
-`fn::mail_message_uid_page`, `fn::mail_message_date_page`, `fn::mail_recipient_accounts`,
+`fn::mail_message_rows`, `fn::mail_message_uid_page`, `fn::mail_page_span`, `fn::mail_message_date_page`,
+`fn::mail_mailbox_path_parse`, `fn::mail_mailbox_ensure`, `fn::mail_subscription_key`,
+`fn::mail_search_check`, `fn::mail_search_leaf_valid`, `fn::mail_search_match`, `fn::mail_recipient_accounts`,
 `fn::mail_delivery_item` (un élément d'un lot : tous les contrôles avant les écritures),
 `fn::mail_delivery_key`, `fn::mail_delivery_item_check` (contrôle d'un élément d'un lot).
 
@@ -163,13 +172,16 @@ le lot ; le service de remise reprend alors le lot élément par élément, et l
 
 ### Erreurs et événements
 
-59 codes `MAIL_*` en master data (`error/<thème>/`, traduits en français et en anglais ;
+61 codes `MAIL_*` en master data (`error/<thème>/`, traduits en français et en anglais ;
 `MAIL_CONTENT_UNAVAILABLE`, `MAIL_SCANNER_UNAVAILABLE`, `MAIL_QUEUE_CLAIM_LOST` et
 `MAIL_SEND_LIMIT_EXCEEDED` à réessayer), dont 11 pour l'envoi (« État actuel : envoi »), 1 pour la publication DNS (`MAIL_DNS_REFUSED`, thème `dns`) et 8 pour la réception :
 `MAIL_RELAY_DENIED`, `MAIL_RECIPIENT_DISABLED` (thème `adresses`), `MAIL_DELIVERY_REJECTED`,
 `MAIL_MESSAGE_INFECTED`, `MAIL_SCANNER_UNAVAILABLE`, `MAIL_DELIVERY_BATCH_TOO_LARGE` (`reception`),
 `MAIL_BLOCK_EXISTS`, `MAIL_BLOCK_NOT_FOUND` (`blocage`) ; ils ne sont jamais rendus à un serveur
-expéditeur (la session SMTP les traduit). Événements publiés par `fn::event_publish`, sans donnée
+expéditeur (la session SMTP les traduit). IMAP (lot 8) : `MAIL_SUBSCRIPTION_LIMIT` (`dossiers`),
+`MAIL_SEARCH_LIMIT` (`messages`) ; `MAIL_KEYWORD_LIMIT` couvre aussi les mots-clés en usage d'un
+dossier (`max_keywords_per_mailbox`). Lire, ranger ou marquer un message ne publie aucun
+événement (décision I29). Événements publiés par `fn::event_publish`, sans donnée
 personnelle (identifiants et compteurs seulement) : `mail.domain.created`, `mail.domain.deleted`,
 `mail.account.created`, `mail.account.deleted` (fin de la purge), `mail.address.created`,
 `mail.address.deleted`, `mail.quota.exceeded` (premier refus depuis le dernier passage sous le
@@ -188,7 +200,11 @@ alias, attrape-tout, `postmaster` avec et sans domaine, quota plein, taille de l
 remise : ouverture, doublon, lot de 32, élément en erreur sans annuler les autres, lot de 33
 refusé, origine, résultats de réception, compteurs égaux au contenu, dossier « Junk » ; événement
 publié une fois par compte, sans adresse ni sujet), `blocages` (CIDR valide et invalide, doublon,
-expiration, récidive, droits des entrées manuelles et des bannissements) —
+expiration, récidive, droits des entrées manuelles et des bannissements), `imap` (lot 8 :
+abonnements, création et renommage par chemin, `keywords` et `deleted_count` égaux au contenu
+réel, limite des mots-clés d'un dossier, projections `uid` et `flags`, écritures par UID,
+effacement en mode `all` sur 1 536 messages, recherche par chaque critère, droits, écritures
+filtrées) —
 chaque fonction appelée ; sessions système, compte de service, administrateur, titulaire, autre
 membre, autre organisation ; écritures filtrées (`MAIL_WRITE_FORBIDDEN`) ; écritures directes
 refusées par les gardes ; compteurs égaux au contenu réel ; suppression d'une organisation ;
@@ -443,6 +459,61 @@ du compte sérialise ses écritures. Repli du §19 du plan à décider sur cette
 
 Cohérence vérifiée en fin de banc : compteurs du compte égaux aux messages, UID uniques dans le
 dossier, une fiche de la vue par date par message.
+
+### Mesures d'IMAP, côté base (sous-lot 8b, `bench_mail_module.py --imap`)
+
+Mesures du 30 novembre 2026, SurrealDB 3.3.4 en mémoire, machine de développement à 4 cœurs
+partagés (banc et serveur sur la même machine), boîte de réception de 100 000 messages chargée
+par `--fast-load`, temps vus par le client (connexion HTTP gardée ouverte). Objectifs : plan
+d'IMAP §20 (côté base seulement ; les mesures de bout en bout viennent en 8c à 8e).
+
+| Mesure | Membre | Session système | Objectif |
+| :--- | -: | -: | :--- |
+| `SELECT` : liste des UID, projection `uid`, 2 pages de 50 000 | 2 345 ms | 828 ms | ≤ 1,5 s : **non tenu** (membre) |
+| `UID FETCH 1:* (UID FLAGS MODSEQ)` : projection `flags`, 20 pages de 5 000 | 3 790 ms | 2 766 ms | ≤ 10 s : **tenu** |
+| `UID STORE n +FLAGS` (`_flags_set` par UID, p50 / p95) | 17 / 21 ms | — | ≤ 30 ms : **tenu** |
+| `LIST` de 200 dossiers et de leurs abonnements (p50 / p95) | 33 / 39 ms | 34 / 43 ms | ≤ 50 ms : **tenu** (règle de lecture allégée, ci-dessous) |
+| `SEARCH UNSEEN` sur 100 000 (2 fenêtres de 50 000) | 5 793 ms | 4 325 ms | ≤ 2 s : **non tenu** |
+| `SEARCH FROM "x"` sur 100 000 | 8 760 ms | 7 725 ms | ≤ 10 s : **tenu** |
+| `SEARCH KEYWORD` sur 100 000 | 5 057 ms | 4 542 ms | — |
+| `EXPUNGE` de 10 000 messages `\Deleted` dans 100 000 (20 lots de 500) | 61 159 ms | — | ≤ 30 s : **non tenu** |
+| Plage de 1 000 UID, projections `uid` / `flags` / `summary` / `full` (p50) | 29 / 46 / 93 / 119 ms | 31 / 44 / 84 / 112 ms | — |
+
+Compteurs `deleted_count`, `keywords` et abonnements égaux au contenu réel après les mesures.
+
+**Écart membre / session système d'une plage de 1 000 UID (point du lot 4, §5.3 du plan) :
+expliqué et levé.** La même plage lue directement coûte 19 ms à un membre et 29 ms à la session
+système ; lue dans une fonction par une fermeture (`array::fold` de `fn::mail_message_uid_page`),
+elle coûtait 307 ms au membre. Sous la session d'un membre, SurrealDB 3.3.4 évalue la règle de
+lecture d'une fiche lue dans une fermeture sans le cache de la session : environ 0,3 ms par fiche
+au lieu de 13 µs (les chemins `$auth.identity.state`… relus à chaque fiche ; une fermeture qui
+évalue 1 000 fois ces seuls chemins coûte déjà 170 ms à un membre, 21 ms à la session système). `fn::mail_message_uid_page` lit désormais ses deux premières
+fenêtres hors de toute fermeture : 20 ms au lieu de 307 ms ; le repli du §5.3 (session système)
+n'est pas nécessaire. Reste l'écart de `SELECT` : 13 µs par fiche de règle de lecture, soit
+environ 1,3 s pour 100 000 messages.
+
+**Règle de lecture allégée sur `mail_mailbox` (§7.1).** Mesuré d'abord avec `fn::mail_can` par
+fiche : `LIST` de 200 dossiers en 317 ms (dossiers 156 ms, abonnements 157 ms : l'existence de
+chaque chemin abonné lit les dossiers). `mail_mailbox` reçoit donc `owner` et la règle de lecture
+de `mail_message` (même texte, vérifié par le banc `plages`) : 33 ms.
+
+**Recherche.** Évaluée d'abord message par message (pile dans une fermeture) : 110 µs par message
+(`SEARCH UNSEEN` en 12,5 s). Elle est maintenant évaluée par ensembles d'UID sur toute la fenêtre
+(filtres natifs `$rows[WHERE …]`, complément, union) : le temps restant est la lecture des fiches
+(projection `search`, enveloppe comprise, environ 45 µs par message). `SEARCH UNSEEN` à 2 s
+demanderait une lecture par l'index `(dossier, seen)` pour les critères simples (à décider avec la
+recherche de la session, 8e).
+
+**Effacement.** La lecture des `\Deleted` passait par l'index `(dossier, uid)` à cause d'un tri
+par UID (6 s par lot de 500, tout le dossier parcouru) ; sans tri, par l'index
+`(dossier, deleted)`, elle ne coûte plus rien de notable. Reste l'effacement lui-même : environ
+6 ms par message, aussi sous la session système et pour un `DELETE` direct de 500 messages
+(2,9 s) — gardes et compteurs de chaque fiche (pierre tombale, vue par date, compteurs du dossier
+et du compte, lecteurs du contenu). Non tenu : à traiter avec le CTO (`ROADMAP.md`).
+
+**Limite de SurrealDB 3.3.4 relevée.** `array::concat` refuse un résultat de plus de 1 Mio
+(estimé), soit quelques dizaines de milliers d'éléments : une page de 50 000 UID passait par lui ;
+l'opérateur `+` le remplace.
 
 ### Mesures de la remise (`tests/it/measures.rs`, `scripts/bench/delivery/`)
 
