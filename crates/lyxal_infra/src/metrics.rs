@@ -8,7 +8,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use crate::models::PassOutcome;
-use crate::provider::{ProviderError, ProviderErrorClass};
+use crate::provider::ProviderErrorClass;
 
 #[derive(Default)]
 struct Counters {
@@ -145,11 +145,11 @@ impl InfraMetrics {
     }
 
     /// Un appel à l'hébergeur, son issue et sa durée.
-    pub(crate) fn provider_call(&self, outcome: Result<(), &ProviderError>, elapsed: Duration) {
+    pub(crate) fn provider_call(&self, outcome: Result<(), ProviderErrorClass>, elapsed: Duration) {
         let c = &self.counters;
         match outcome {
             Ok(()) => add(&c.calls_ok, 1),
-            Err(error) => match error.class {
+            Err(class) => match class {
                 ProviderErrorClass::RateLimited => add(&c.calls_rate_limited, 1),
                 ProviderErrorClass::Transient => add(&c.calls_transient, 1),
                 ProviderErrorClass::Permanent => add(&c.calls_permanent, 1),

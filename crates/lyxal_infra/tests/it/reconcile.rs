@@ -13,10 +13,11 @@ use lyxal_infra::models::{
     ZoneRefParams, ZoneState, ZoneUpdateParams,
 };
 use lyxal_infra::provider::fake::{FakeFailure, FakeRecord, FakeScaleway};
-use lyxal_infra::provider::http::{Endpoints, HttpSettings, RetryPolicy};
+use lyxal_infra::provider::Endpoints;
 use lyxal_infra::provider::ProviderRegistry;
 use lyxal_infra::verify::{StaticProbe, Verifier};
 use lyxal_infra::{InfraMetrics, InfraStore, Reconciler, SkipReason};
+use lyxal_outbound::{HttpSettings, RetryPolicy};
 use lyxal_runtime::worker::CancellationToken;
 use lyxal_surreal::ToSql;
 use std::net::IpAddr;

@@ -12,10 +12,11 @@ use lyxal_infra::models::{
     RecordsReleaseParams, ScalewaySettings, SentChange, ZoneAttachParams, ZoneMode,
     ZoneUpdateParams,
 };
-use lyxal_infra::provider::http::{Endpoints, HttpSettings};
+use lyxal_infra::provider::Endpoints;
 use lyxal_infra::provider::{DnsProvider, ProviderAccount, ProviderRegistry, ZoneRef};
 use lyxal_infra::verify::{DnsSettings, HickoryProbe, Verifier};
 use lyxal_infra::{InfraMetrics, InfraStore, PassReport, Reconciler};
+use lyxal_outbound::HttpSettings;
 use lyxal_runtime::worker::CancellationToken;
 use lyxal_surreal::{RecordId, ToSql};
 use std::sync::Arc;

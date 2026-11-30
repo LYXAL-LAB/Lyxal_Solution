@@ -10,14 +10,23 @@
 //! vidage de zone, création, modification ou suppression de serveur, changement d'un groupe de
 //! sécurité (le port 25 compris) n'existent pas dans ce crate.
 
+//!
+//! Les appels HTTP passent par le client sortant commun `lyxal_outbound` (décision L3 du plan des
+//! connecteurs) : adresse fixe ([`Endpoints`]), TLS de `lyxal_crypto`, débit par compte, reprises
+//! des règles I17, `outcome_unknown` ; ce crate garde la traduction en codes `INFRA_*` et le
+//! classement des réponses Scaleway (`scaleway`).
+
 pub mod canonical;
 #[cfg(any(test, feature = "test-provider"))]
 pub mod fake;
-pub mod http;
 pub(crate) mod scaleway;
 
 use async_trait::async_trait;
 use lyxal_crypto::SecretBytes;
+use lyxal_outbound::{
+    AttemptObserver, Failure, FixedUrl, HttpSettings, OutboundClient, OutboundError,
+    OutboundResponse, RateLimiter,
+};
 use lyxal_runtime::worker::CancellationToken;
 use std::collections::HashMap;
 use std::fmt;
@@ -27,7 +36,6 @@ use std::time::Duration;
 use crate::models::{
     DiscoveredZone, IpVersion, ObservedRecord, ProviderZoneStatus, ScalewaySettings, SentChange,
 };
-use http::{ApiClient, Endpoints, HttpSettings, RateLimiter};
 
 /// Clé refusée par l'hébergeur.
 pub const CODE_AUTH: &str = "INFRA_PROVIDER_AUTH";
@@ -360,11 +368,79 @@ fn unknown_provider() -> ProviderError {
     )
 }
 
-/// Construit l'adaptateur d'un compte : client HTTP commun, un seau de débit par compte (gardé
-/// d'une passe à l'autre). Une copie partage le client et les seaux.
+/// Adresse de l'API Scaleway (constante du code).
+pub const SCALEWAY_API: &str = "https://api.scaleway.com";
+/// Nom envoyé dans `User-Agent`.
+pub const USER_AGENT: &str = "lyxal-infra";
+
+/// Adresses des API : fixées dans le code ; aucune valeur de la base ni d'une personne ne choisit
+/// l'hôte appelé.
+#[derive(Debug, Clone)]
+pub struct Endpoints {
+    scaleway: FixedUrl,
+}
+
+impl Endpoints {
+    /// Adresses de production (constantes du code), HTTPS seulement.
+    pub fn production() -> Result<Self, ProviderError> {
+        Ok(Self {
+            scaleway: FixedUrl::production(SCALEWAY_API)
+                .map_err(|_| rejected("adresse d'API invalide"))?,
+        })
+    }
+
+    /// Réservé aux essais : faux fournisseur servi sous `base` (`http://127.0.0.1:<port>`).
+    /// Toute adresse hors de la boucle locale est refusée.
+    pub fn local(base: &str) -> Result<Self, ProviderError> {
+        Ok(Self {
+            scaleway: FixedUrl::local(base)
+                .map_err(|_| rejected("faux fournisseur : http://127.0.0.1 seulement"))?,
+        })
+    }
+
+    /// Adresse de base de l'API Scaleway.
+    pub(crate) fn scaleway(&self) -> &FixedUrl {
+        &self.scaleway
+    }
+}
+
+fn rejected(detail: &str) -> ProviderError {
+    ProviderError::new(ProviderErrorClass::Permanent, CODE_REJECTED, detail)
+}
+
+/// Classe d'un échec de transport (sans réponse), pour les mesures et la traduction.
+pub(crate) fn transport_class(error: &OutboundError) -> ProviderErrorClass {
+    match error.failure {
+        Failure::Forbidden | Failure::Invalid => ProviderErrorClass::Permanent,
+        _ => ProviderErrorClass::Transient,
+    }
+}
+
+/// Mesures de chaque essai d'un appel à l'hébergeur, classé comme sa traduction en code.
+struct MetricsObserver(crate::InfraMetrics);
+
+impl AttemptObserver for MetricsObserver {
+    fn attempt(
+        &self,
+        _operation: &'static str,
+        outcome: Result<&OutboundResponse, &OutboundError>,
+        elapsed: Duration,
+    ) {
+        let outcome = match outcome {
+            Ok(response) if response.is_success() => Ok(()),
+            Ok(response) => Err(scaleway::response_class(response)),
+            Err(error) => Err(transport_class(error)),
+        };
+        self.0.provider_call(outcome, elapsed);
+    }
+}
+
+/// Construit l'adaptateur d'un compte : client sortant commun (`lyxal_outbound`), un seau de
+/// débit par compte (gardé d'une passe à l'autre). Une copie partage le client et les seaux.
 #[derive(Clone)]
 pub struct ProviderRegistry {
-    http: Arc<ApiClient>,
+    http: Arc<OutboundClient>,
+    endpoints: Endpoints,
     limiters: Arc<Mutex<HashMap<String, Arc<RateLimiter>>>>,
 }
 
@@ -375,14 +451,19 @@ impl fmt::Debug for ProviderRegistry {
 }
 
 impl ProviderRegistry {
-    /// Registre sur les adresses `endpoints` (production, ou faux fournisseur des essais).
+    /// Registre sur les adresses `endpoints` (production, ou faux fournisseur des essais) ;
+    /// `settings` : délais, taille des réponses et reprises du client sortant.
     pub fn new(
         endpoints: Endpoints,
         settings: HttpSettings,
         metrics: crate::InfraMetrics,
     ) -> Result<Self, ProviderError> {
+        let http = OutboundClient::new(USER_AGENT, settings)
+            .map_err(|error| rejected(error.detail))?
+            .with_observer(Arc::new(MetricsObserver(metrics)));
         Ok(Self {
-            http: Arc::new(ApiClient::new(endpoints, settings, metrics)?),
+            http: Arc::new(http),
+            endpoints,
             limiters: Arc::new(Mutex::new(HashMap::new())),
         })
     }
@@ -405,6 +486,7 @@ impl ProviderRegistry {
         let credentials = scaleway::ScalewayCredentials::from_json(credentials)?;
         Ok(scaleway::ScalewayClient::new(
             self.http.clone(),
+            self.endpoints.scaleway().clone(),
             self.limiter(account.account, account.requests_per_second),
             credentials,
             account.cancellation.clone(),
@@ -445,5 +527,30 @@ impl ProviderRegistry {
             ))),
             None => Err(unknown_provider()),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn local_endpoints_accept_the_loopback_only() {
+        assert!(Endpoints::local("http://127.0.0.1:8080").is_ok());
+        assert!(Endpoints::local("http://[::1]:8080").is_ok());
+        assert!(Endpoints::local("https://127.0.0.1:8080").is_err());
+        assert!(Endpoints::local("http://api.scaleway.com").is_err());
+        assert!(Endpoints::local("http://10.0.0.1").is_err());
+        assert!(Endpoints::production().is_ok_and(|e| !e.scaleway().is_local()));
+    }
+
+    #[test]
+    fn registry_builds_with_the_tls_configuration_of_lyxal_crypto() {
+        let registry = ProviderRegistry::new(
+            Endpoints::production().expect("adresses"),
+            HttpSettings::default(),
+            crate::InfraMetrics::new(),
+        );
+        assert!(registry.is_ok());
     }
 }

@@ -13,23 +13,22 @@ test-provider = ["dep:axum"]
 [dependencies]
 lyxal_surreal = { workspace = true }
 lyxal_runtime = { workspace = true }
-# Clé d'API en mémoire (SecretString) et configuration TLS du client HTTP (décision I8)
+# Clé d'API en mémoire (SecretString)
 lyxal_crypto = { workspace = true }
 # Clé d'API lue dans le coffre-fort (SecretsClient, module annoncé comme consommateur)
 lyxal_secrets = { workspace = true }
 # Tâches infra.zone_reconcile et infra.tick (TaskHandler), planifications créées à l'installation
 lyxal_scheduler = { workspace = true }
 async-trait = { workspace = true }
-fastrand = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 surrealdb = { workspace = true }
 thiserror = { workspace = true }
 tokio = { workspace = true }
 tracing = { workspace = true }
-# API HTTP de l'hébergeur (décision I8) : rustls sans fournisseur propre, configuration TLS
-# remise par lyxal_crypto::tls_client_config (use_preconfigured_tls) ; déjà dans l'arbre
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-no-provider"] }
+# API HTTP de l'hébergeur (décisions I8, L3) : client sortant commun (adresse fixe, TLS de
+# lyxal_crypto, débit, reprises, outcome_unknown)
+lyxal_outbound = { workspace = true }
 # Questions aux serveurs faisant autorité, déjà dans l'arbre (lyxal_auth)
 hickory-resolver = { version = "0.26", default-features = false, features = ["tokio", "system-config"] }
 axum = { workspace = true, optional = true }
@@ -38,3 +37,5 @@ axum = { workspace = true, optional = true }
 # Ce crate avec son faux fournisseur, pour ses essais d'intégration
 lyxal_infra = { path = ".", features = ["test-provider"] }
 tokio = { workspace = true, features = ["net", "io-util"] }
+# Noms tirés des essais réels (tests/it/live.rs)
+fastrand = { workspace = true }

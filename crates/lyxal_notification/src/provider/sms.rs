@@ -1,6 +1,6 @@
 //! Fournisseurs de SMS (décision K5) : API transactionnelle SMS de Brevo, API Messages de Twilio
-//! et API SMS de Vonage, par `reqwest` (K10 : rustls, délai de 10 s, aucune redirection, réponse
-//! lue sur 64 Kio au plus). Adresses des API fixées dans le code ; numéro du destinataire au format
+//! et API SMS de Vonage, par le client sortant commun `lyxal_outbound` (K10, L3 : TLS de
+//! `lyxal_crypto`, délai de 10 s, aucune redirection, réponse lue sur 64 Kio au plus). Adresses des API fixées dans le code ; numéro du destinataire au format
 //! E.164 (`+` retiré pour Brevo et Vonage).
 //!
 //! Classement : 2xx accepté ; 429 et 5xx temporaires ; numéro invalide ou inexistant refusé par
@@ -9,15 +9,15 @@
 //! (numéro supprimé, plainte) ; autres refus définitifs.
 
 use lyxal_crypto::{SecretBytes, SecretString};
-use reqwest::header::{HeaderValue, ACCEPT};
-use reqwest::redirect::Policy;
-use reqwest::{Client, RequestBuilder, Url};
+use lyxal_outbound::header::{HeaderName, HeaderValue, ACCEPT};
+use lyxal_outbound::{
+    Auth, Body, BodyRead, Destination, FixedUrl, Method, OutboundClient, OutboundRequest,
+};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::fmt;
-use std::net::IpAddr;
 
-use super::{classify_status, read_bounded, ProviderError, ProviderReceipt, REQUEST_TIMEOUT};
+use super::{classify_status, outbound_client, transport_error, ProviderError, ProviderReceipt};
 use crate::error::{NotificationError, NotificationResult};
 use crate::models::{FailureClass, IntegrationSettings};
 
@@ -161,13 +161,14 @@ impl fmt::Debug for SmsMessage {
 /// Adresses des API de SMS.
 #[derive(Debug, Clone)]
 pub struct SmsEndpoints {
-    brevo: Url,
-    twilio: Url,
-    vonage: Url,
+    brevo: FixedUrl,
+    twilio: FixedUrl,
+    vonage: FixedUrl,
 }
 
-fn parse(url: &str) -> NotificationResult<Url> {
-    Url::parse(url).map_err(|_| NotificationError::Configuration("adresse d'API invalide".into()))
+fn parse(url: &str) -> NotificationResult<FixedUrl> {
+    FixedUrl::production(url)
+        .map_err(|_| NotificationError::Configuration("adresse d'API invalide".into()))
 }
 
 impl SmsEndpoints {
@@ -184,22 +185,13 @@ impl SmsEndpoints {
     /// `/brevo-sms/v3/transactionalSMS/sms`, `/twilio/2010-04-01/Accounts/<compte>/Messages.json`,
     /// `/vonage/sms/json`. Toute adresse hors de la boucle locale est refusée.
     pub fn local(base: &str) -> NotificationResult<Self> {
-        let parsed = parse(base)?;
-        let loopback = match parsed.host_str() {
-            Some("localhost") => true,
-            Some(host) => host
-                .trim_start_matches('[')
-                .trim_end_matches(']')
-                .parse::<IpAddr>()
-                .is_ok_and(|ip| ip.is_loopback()),
-            None => false,
+        let at = |path: &str| {
+            FixedUrl::local(&format!("{}{path}", base.trim_end_matches('/'))).map_err(|_| {
+                NotificationError::Configuration(
+                    "faux fournisseurs : http://127.0.0.1 seulement".into(),
+                )
+            })
         };
-        if parsed.scheme() != "http" || !loopback {
-            return Err(NotificationError::Configuration(
-                "faux fournisseurs : http://127.0.0.1 seulement".into(),
-            ));
-        }
-        let at = |path: &str| parse(&format!("{}{path}", parsed.as_str().trim_end_matches('/')));
         Ok(Self {
             brevo: at("/brevo-sms/v3/transactionalSMS/sms")?,
             twilio: at("/twilio/2010-04-01/Accounts/")?,
@@ -210,38 +202,25 @@ impl SmsEndpoints {
 
 /// Client des API de SMS.
 pub struct SmsApi {
-    client: Client,
+    client: OutboundClient,
     endpoints: SmsEndpoints,
 }
 
 impl SmsApi {
     /// Client de production : HTTPS seulement, adresses fixes.
     pub fn new() -> NotificationResult<Self> {
-        Self::build(SmsEndpoints::production()?, true)
+        Ok(Self {
+            client: outbound_client()?,
+            endpoints: SmsEndpoints::production()?,
+        })
     }
 
     /// Réservé aux tests : faux fournisseurs de la boucle locale (voir [`SmsEndpoints::local`]).
     pub fn for_local_tests(base: &str) -> NotificationResult<Self> {
-        Self::build(SmsEndpoints::local(base)?, false)
-    }
-
-    fn build(endpoints: SmsEndpoints, https_only: bool) -> NotificationResult<Self> {
-        let mut builder = Client::builder()
-            .use_rustls_tls()
-            .https_only(https_only)
-            .redirect(Policy::none())
-            .timeout(REQUEST_TIMEOUT)
-            .connect_timeout(REQUEST_TIMEOUT)
-            .user_agent("lyxal-notification");
-        if !https_only {
-            builder = builder.no_proxy();
-        }
-        let client = builder.build().map_err(|_| {
-            NotificationError::Configuration(
-                "client HTTP des fournisseurs de SMS impossible".into(),
-            )
-        })?;
-        Ok(Self { client, endpoints })
+        Ok(Self {
+            client: outbound_client()?,
+            endpoints: SmsEndpoints::local(base)?,
+        })
     }
 
     /// Envoie un SMS par le fournisseur `provider`, avec l'expéditeur de l'intégration.
@@ -277,13 +256,20 @@ impl SmsApi {
                 if let Some(callback) = &message.status_callback {
                     body["webUrl"] = json!(callback);
                 }
-                let request = self
-                    .client
-                    .post(self.endpoints.brevo.clone())
-                    .header("api-key", sensitive(key.expose_secret())?)
-                    .header(ACCEPT, HeaderValue::from_static("application/json"))
-                    .json_bytes(&body)?;
-                let (status, body) = exchange(request).await?;
+                let bytes = serde_json::to_vec(&body)
+                    .map_err(|_| ProviderError::configuration("message impossible à encoder"))?;
+                let request = OutboundRequest::new(
+                    "brevo_sms",
+                    Method::POST,
+                    Destination::Fixed(&self.endpoints.brevo),
+                )
+                .auth(Auth::ApiKeyHeader {
+                    name: HeaderName::from_static("api-key"),
+                    key,
+                })
+                .header(ACCEPT, HeaderValue::from_static("application/json"))
+                .body(Body::json_bytes(bytes));
+                let (status, body) = self.exchange(request).await?;
                 if !(200..300).contains(&status) {
                     return Err(classify_status(status));
                 }
@@ -299,12 +285,11 @@ impl SmsApi {
                     auth_token,
                 },
             ) => {
-                let mut url = self.endpoints.twilio.clone();
-                url.path_segments_mut()
-                    .map_err(|_| ProviderError::configuration("adresse Twilio invalide"))?
-                    .pop_if_empty()
-                    .push(account_sid.expose_secret())
-                    .push("Messages.json");
+                let url = self
+                    .endpoints
+                    .twilio
+                    .with_segments(&[account_sid.expose_secret(), "Messages.json"])
+                    .map_err(|_| ProviderError::configuration("adresse Twilio invalide"))?;
                 let mut form = vec![
                     ("To", message.to.clone()),
                     ("From", sender.to_string()),
@@ -313,16 +298,19 @@ impl SmsApi {
                 if let Some(callback) = &message.status_callback {
                     form.push(("StatusCallback", callback.clone()));
                 }
-                let request = self
-                    .client
-                    .post(url)
-                    .basic_auth(
-                        account_sid.expose_secret(),
-                        Some(auth_token.expose_secret()),
-                    )
-                    .header(ACCEPT, HeaderValue::from_static("application/json"))
-                    .form(&form);
-                let (status, body) = exchange(request).await?;
+                let form: Vec<(&str, &str)> = form
+                    .iter()
+                    .map(|(name, value)| (*name, value.as_str()))
+                    .collect();
+                let request =
+                    OutboundRequest::new("twilio_sms", Method::POST, Destination::Fixed(&url))
+                        .auth(Auth::Basic {
+                            username: account_sid.expose_secret(),
+                            password: auth_token,
+                        })
+                        .header(ACCEPT, HeaderValue::from_static("application/json"))
+                        .body(Body::form(&form));
+                let (status, body) = self.exchange(request).await?;
                 if !(200..300).contains(&status) {
                     return Err(twilio_refusal(status, body.as_ref()));
                 }
@@ -339,24 +327,26 @@ impl SmsApi {
                 },
             ) => {
                 let mut form = vec![
-                    ("api_key", api_key.expose_secret().to_string()),
-                    ("api_secret", api_secret.expose_secret().to_string()),
-                    ("from", sender.to_string()),
-                    ("to", digits.to_string()),
-                    ("text", message.text.clone()),
+                    ("api_key", api_key.expose_secret()),
+                    ("api_secret", api_secret.expose_secret()),
+                    ("from", sender),
+                    ("to", digits),
+                    ("text", message.text.as_str()),
                 ];
                 if message.unicode {
-                    form.push(("type", "unicode".to_string()));
+                    form.push(("type", "unicode"));
                 }
                 if let Some(callback) = &message.status_callback {
-                    form.push(("callback", callback.clone()));
+                    form.push(("callback", callback.as_str()));
                 }
-                let request = self
-                    .client
-                    .post(self.endpoints.vonage.clone())
-                    .header(ACCEPT, HeaderValue::from_static("application/json"))
-                    .form(&form);
-                let (status, body) = exchange(request).await?;
+                let request = OutboundRequest::new(
+                    "vonage_sms",
+                    Method::POST,
+                    Destination::Fixed(&self.endpoints.vonage),
+                )
+                .header(ACCEPT, HeaderValue::from_static("application/json"))
+                .body(Body::form(&form));
+                let (status, body) = self.exchange(request).await?;
                 if !(200..300).contains(&status) {
                     return Err(classify_status(status));
                 }
@@ -365,32 +355,22 @@ impl SmsApi {
             _ => Err(ProviderError::secret("identifiants d'un autre fournisseur")),
         }
     }
-}
 
-/// Corps JSON d'une requête.
-trait JsonBytes: Sized {
-    fn json_bytes(self, body: &Value) -> Result<Self, ProviderError>;
-}
-
-impl JsonBytes for RequestBuilder {
-    fn json_bytes(self, body: &Value) -> Result<Self, ProviderError> {
-        let bytes = serde_json::to_vec(body)
-            .map_err(|_| ProviderError::configuration("message impossible à encoder"))?;
-        Ok(self
-            .header(
-                reqwest::header::CONTENT_TYPE,
-                HeaderValue::from_static("application/json"),
-            )
-            .body(bytes))
+    /// Envoie la requête : code et corps JSON lu (64 Kio au plus).
+    async fn exchange(
+        &self,
+        request: OutboundRequest<'_>,
+    ) -> Result<(u16, Option<Value>), ProviderError> {
+        let response = self
+            .client
+            .send(request.read(BodyRead::Lenient))
+            .await
+            .map_err(|error| transport_error(error, "fournisseur injoignable"))?;
+        let body = response
+            .body
+            .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
+        Ok((response.status, body))
     }
-}
-
-/// Valeur d'en-tête marquée sensible.
-fn sensitive(value: &str) -> Result<HeaderValue, ProviderError> {
-    let mut header = HeaderValue::from_str(value)
-        .map_err(|_| ProviderError::secret("clé d'API inutilisable dans un en-tête"))?;
-    header.set_sensitive(true);
-    Ok(header)
 }
 
 /// Texte d'un identifiant donné en nombre ou en texte.
@@ -401,25 +381,6 @@ fn scalar(value: &Value) -> Option<String> {
         _ => return None,
     };
     super::normalize_message_id(&text)
-}
-
-/// Envoie la requête : code et corps JSON lu (64 Kio au plus). L'erreur de transport n'est
-/// jamais affichée (elle peut contenir l'adresse).
-async fn exchange(request: RequestBuilder) -> Result<(u16, Option<Value>), ProviderError> {
-    let response = request.send().await.map_err(|error| {
-        if error.is_builder() {
-            ProviderError::configuration("requête refusée avant l'envoi")
-        } else if error.is_timeout() {
-            ProviderError::unavailable("délai dépassé")
-        } else {
-            ProviderError::unavailable("fournisseur injoignable")
-        }
-    })?;
-    let status = response.status().as_u16();
-    let body = read_bounded(response)
-        .await
-        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
-    Ok((status, body))
 }
 
 /// Refus de Twilio : numéro invalide (21211, 21614, 21217, 21401, 21407, 21408) : destinataire

@@ -20,7 +20,7 @@ use lyxal_infra::models::{
     ZoneMode,
 };
 use lyxal_infra::provider::fake::{FakeInstanceIp, FakeScaleway, FakeServer};
-use lyxal_infra::provider::http::Endpoints;
+use lyxal_infra::provider::Endpoints;
 use lyxal_infra::tasks::{INVENTORY_TASK, TICK_TASK, ZONE_RECONCILE_TASK};
 use lyxal_infra::verify::StaticProbe;
 use lyxal_infra::InfraStore;

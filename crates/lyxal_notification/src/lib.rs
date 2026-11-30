@@ -10,11 +10,12 @@
 //! `lyxal_runtime` depuis `manifest.toml`) ; ce crate fournit les appels typés
 //! (`NotificationStore`), le consommateur des événements `auth.*` (secrets ouverts et rescellés
 //! par `lyxal_crypto`), le rendu des gabarits (MiniJinja en bac à sable), l'envoi par les
-//! fournisseurs (SMTP par `lettre`, API Brevo, Mailgun, Postmark, Resend par `reqwest`, identifiants
-//! lus dans `lyxal_secrets`), les SMS (Brevo, Twilio, Vonage) et leurs parties, les messageries
-//! (Slack, Teams, Discord, Mattermost, Google Chat, Telegram) et les adresses web par un client
-//! sortant contrôlé (SSRF), les notifications push (jetons ES256 et RS256, chiffrement Web Push :
-//! `lyxal_crypto`), la vérification des retours des fournisseurs (`lyxal_crypto`),
+//! fournisseurs (SMTP par `lettre`, API Brevo, Mailgun, Postmark, Resend, identifiants lus dans
+//! `lyxal_secrets`), les SMS (Brevo, Twilio, Vonage) et leurs parties, les messageries (Slack,
+//! Teams, Discord, Mattermost, Google Chat, Telegram) et les adresses web (contrôle SSRF), les
+//! notifications push (jetons ES256 et RS256, chiffrement Web Push : `lyxal_crypto`) — tous les
+//! appels HTTP par le client sortant commun `lyxal_outbound` —, la vérification des retours des
+//! fournisseurs (`lyxal_crypto`),
 //! les heures calmes (`jiff`), les liens de désabonnement signés (`lyxal_crypto`), l'aperçu d'une
 //! étape, les workers supervisés (envoi, diffusions, attentes confiées à `lyxal_scheduler`), le
 //! module `LyxalModule` (planification de la purge à l'installation) et sa sonde de santé.
@@ -29,7 +30,6 @@ pub mod consumer;
 pub mod error;
 pub mod models;
 pub mod module;
-pub mod outbound;
 pub mod preview;
 pub mod provider;
 pub mod push_worker;
@@ -54,18 +54,15 @@ pub use module::{
     ensure_purge_schedule, NotificationHealthCheck, NotificationModule, MODULE_ID, PURGE_SCHEDULE,
     PURGE_TASK,
 };
-pub use outbound::{
-    forbidden_ip, HostResolver, HostRule, OutboundClient, OutboundResponse, StaticResolver,
-    SystemResolver,
-};
 pub use preview::NotificationPreview;
 pub use provider::{
-    classify_smtp_code, system_clock, ApiEndpoints, ChannelDispatcher, ChatSender, ChatService,
-    ChatTarget, Credentials, DeviceRemoval, EmailDispatcher, EmailMessage, EmailProvider,
-    EmailProviders, IntegrationScope, Provider, ProviderError, ProviderReceipt, PushApi, PushClock,
-    PushCredentials, PushDispatcher, PushEndpoints, PushFailure, PushMessage, PushService,
-    PushTarget, SmsApi, SmsCredentials, SmsEndpoints, SmsMessage, SmsProvider, SmtpProvider,
-    SmtpSecurity, DELIVERY_HEADER, MAX_PUSH_PAYLOAD_BYTES, SECRETS_CONSUMER, SIGNATURE_HEADER,
+    classify_smtp_code, outbound_client, outbound_client_for_local_tests, system_clock,
+    ApiEndpoints, ChannelDispatcher, ChatSender, ChatService, ChatTarget, Credentials,
+    DeviceRemoval, EmailDispatcher, EmailMessage, EmailProvider, EmailProviders, IntegrationScope,
+    Provider, ProviderError, ProviderReceipt, PushApi, PushClock, PushCredentials, PushDispatcher,
+    PushEndpoints, PushFailure, PushMessage, PushService, PushTarget, SmsApi, SmsCredentials,
+    SmsEndpoints, SmsMessage, SmsProvider, SmtpProvider, SmtpSecurity, DELIVERY_HEADER,
+    HTTP_SETTINGS, MAX_PUSH_PAYLOAD_BYTES, SECRETS_CONSUMER, SIGNATURE_HEADER, USER_AGENT,
 };
 pub use push_worker::{push_to_device, NotificationPushWorker, PUSH_CLEANUP_BUDGET};
 pub use quiet::quiet_until;

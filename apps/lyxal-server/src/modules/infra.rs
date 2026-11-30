@@ -21,12 +21,13 @@ use crate::error::ServerError;
 use crate::modules::scheduler::SchedulerHost;
 use crate::modules::secrets::SecretsHost;
 use lyxal_host::database::Database;
-use lyxal_infra::provider::http::{Endpoints, HttpSettings};
+use lyxal_infra::provider::Endpoints;
 use lyxal_infra::provider::ProviderRegistry;
 use lyxal_infra::verify::{DnsProbe, DnsSettings, HickoryProbe, Verifier};
 use lyxal_infra::{
     InfraHealthCheck, InfraMetrics, InfraModule, InfraStore, Reconciler, SECRETS_CONSUMER,
 };
+use lyxal_outbound::HttpSettings;
 use lyxal_runtime::{LyxalModule, LyxalRuntime};
 use lyxal_scheduler::SchedulerStore;
 use std::sync::Arc;

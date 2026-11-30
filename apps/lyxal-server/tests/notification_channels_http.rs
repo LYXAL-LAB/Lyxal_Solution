@@ -14,7 +14,7 @@ use lyxal_crypto::{
 };
 use lyxal_host::{health::HealthRegistry, metrics::Metrics};
 use lyxal_notification::{
-    ChannelDispatcher, ChatSender, EndpointField, OutboundClient, SecretCodec, SmsApi,
+    outbound_client, ChannelDispatcher, ChatSender, EndpointField, SecretCodec, SmsApi,
     SECRETS_CONSUMER,
 };
 use lyxal_secrets::models::{SecretCreateParams, Stage};
@@ -175,7 +175,7 @@ async fn endpoints_are_sealed_by_the_host_and_sms_callbacks_are_verified() {
     let notification = NotificationHost {
         channels: Some(ChannelDispatcher::new(
             Arc::new(SmsApi::for_local_tests("http://127.0.0.1:9").expect("faux fournisseurs")),
-            Arc::new(ChatSender::new(OutboundClient::new()).expect("client")),
+            Arc::new(ChatSender::new(outbound_client().expect("client")).expect("client")),
             vault.clone(),
             Some("https://lyxal.exemple.fr"),
         )),

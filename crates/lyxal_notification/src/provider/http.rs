@@ -1,26 +1,21 @@
-//! API HTTP des fournisseurs d'e-mail (Brevo, Mailgun, Postmark, Resend) par `reqwest` (K10) :
-//! TLS rustls, délai borné (10 s), aucune redirection suivie, réponse lue sur 64 Kio au plus.
-//! Les adresses des API sont fixées dans le code : aucune valeur de la base ni d'une personne ne
-//! choisit l'hôte appelé (le domaine Mailgun n'est qu'un segment de chemin, encodé).
+//! API HTTP des fournisseurs d'e-mail (Brevo, Mailgun, Postmark, Resend) par le client sortant
+//! commun `lyxal_outbound` (K10, L3) : TLS de `lyxal_crypto`, délai borné (10 s), aucune
+//! redirection suivie, réponse lue sur 64 Kio au plus. Les adresses des API sont fixées dans le
+//! code ([`FixedUrl`]) : aucune valeur de la base ni d'une personne ne choisit l'hôte appelé (le
+//! domaine Mailgun n'est qu'un segment de chemin, encodé).
 
-use reqwest::header::{HeaderValue, ACCEPT};
-use reqwest::redirect::Policy;
-use reqwest::{Client, RequestBuilder, Url};
+use lyxal_outbound::header::{HeaderName, HeaderValue, ACCEPT};
+use lyxal_outbound::{
+    Auth, Body, BodyRead, Destination, Failure, FixedUrl, Method, OutboundClient, OutboundRequest,
+};
 use serde_json::{json, Map, Value};
-use std::net::IpAddr;
-use std::time::Duration;
 
 use super::{
-    from_address, header_address, mailbox, missing, normalize_message_id, unsubscribe_header,
-    Credentials, EmailMessage, ProviderError, ProviderReceipt,
+    classify_status, from_address, header_address, mailbox, missing, normalize_message_id,
+    transport_error, unsubscribe_header, Credentials, EmailMessage, ProviderError, ProviderReceipt,
 };
 use crate::error::{NotificationError, NotificationResult};
 use crate::models::IntegrationSettings;
-
-/// Délai d'une requête à un fournisseur (connexion, envoi et réponse).
-pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
-/// Taille maximale d'une réponse lue.
-pub const MAX_RESPONSE_BYTES: usize = 64 * 1024;
 
 const BREVO_URL: &str = "https://api.brevo.com/v3/smtp/email";
 const MAILGUN_US_URL: &str = "https://api.mailgun.net/v3/";
@@ -31,15 +26,16 @@ const RESEND_URL: &str = "https://api.resend.com/emails";
 /// Adresses des API.
 #[derive(Debug, Clone)]
 pub struct ApiEndpoints {
-    brevo: Url,
-    mailgun_us: Url,
-    mailgun_eu: Url,
-    postmark: Url,
-    resend: Url,
+    brevo: FixedUrl,
+    mailgun_us: FixedUrl,
+    mailgun_eu: FixedUrl,
+    postmark: FixedUrl,
+    resend: FixedUrl,
 }
 
-fn parse(url: &str) -> NotificationResult<Url> {
-    Url::parse(url).map_err(|_| NotificationError::Configuration("adresse d'API invalide".into()))
+fn parse(url: &str) -> NotificationResult<FixedUrl> {
+    FixedUrl::production(url)
+        .map_err(|_| NotificationError::Configuration("adresse d'API invalide".into()))
 }
 
 impl ApiEndpoints {
@@ -59,22 +55,13 @@ impl ApiEndpoints {
     /// `/mailgun-eu/v3/<domaine>/messages`, `/postmark/email`, `/resend/emails`. Toute adresse
     /// hors de la boucle locale est refusée.
     pub fn local(base: &str) -> NotificationResult<Self> {
-        let base = parse(base)?;
-        let loopback = match base.host_str() {
-            Some("localhost") => true,
-            Some(host) => host
-                .trim_start_matches('[')
-                .trim_end_matches(']')
-                .parse::<IpAddr>()
-                .is_ok_and(|ip| ip.is_loopback()),
-            None => false,
+        let at = |path: &str| {
+            FixedUrl::local(&format!("{}{path}", base.trim_end_matches('/'))).map_err(|_| {
+                NotificationError::Configuration(
+                    "faux fournisseurs : http://127.0.0.1 seulement".into(),
+                )
+            })
         };
-        if base.scheme() != "http" || !loopback {
-            return Err(NotificationError::Configuration(
-                "faux fournisseurs : http://127.0.0.1 seulement".into(),
-            ));
-        }
-        let at = |path: &str| parse(&format!("{}{path}", base.as_str().trim_end_matches('/')));
         Ok(Self {
             brevo: at("/brevo/v3/smtp/email")?,
             mailgun_us: at("/mailgun-us/v3/")?,
@@ -87,27 +74,13 @@ impl ApiEndpoints {
 
 /// Client des API.
 pub(crate) struct HttpApi {
-    client: Client,
+    client: OutboundClient,
     endpoints: ApiEndpoints,
 }
 
 impl HttpApi {
-    pub(crate) fn new(endpoints: ApiEndpoints, https_only: bool) -> NotificationResult<Self> {
-        let mut builder = Client::builder()
-            .use_rustls_tls()
-            .https_only(https_only)
-            .redirect(Policy::none())
-            .timeout(REQUEST_TIMEOUT)
-            .connect_timeout(REQUEST_TIMEOUT)
-            .user_agent("lyxal-notification");
-        if !https_only {
-            // Faux fournisseurs de la boucle locale : jamais par un mandataire
-            builder = builder.no_proxy();
-        }
-        let client = builder.build().map_err(|_| {
-            NotificationError::Configuration("client HTTP des fournisseurs impossible".into())
-        })?;
-        Ok(Self { client, endpoints })
+    pub(crate) fn new(endpoints: ApiEndpoints, client: OutboundClient) -> Self {
+        Self { client, endpoints }
     }
 
     pub(crate) async fn brevo(
@@ -145,15 +118,13 @@ impl HttpApi {
         if !headers.is_empty() {
             body.insert("headers".into(), Value::Object(headers));
         }
-        let request = self
-            .client
-            .post(self.endpoints.brevo.clone())
-            .header(
-                "api-key",
-                sensitive(credentials.api_key()?.expose_secret())?,
-            )
-            .json_body(&Value::Object(body))?;
-        post(request, "messageId").await
+        let request = post_json("brevo_email", &self.endpoints.brevo, &Value::Object(body))?.auth(
+            Auth::ApiKeyHeader {
+                name: HeaderName::from_static("api-key"),
+                key: credentials.api_key()?,
+            },
+        );
+        self.post(request, "messageId").await
     }
 
     pub(crate) async fn mailgun(
@@ -166,16 +137,14 @@ impl HttpApi {
             .domain
             .as_deref()
             .ok_or_else(|| missing("domain"))?;
-        let mut url = match settings.region.as_deref() {
-            Some("eu") => self.endpoints.mailgun_eu.clone(),
-            _ => self.endpoints.mailgun_us.clone(),
+        let base = match settings.region.as_deref() {
+            Some("eu") => &self.endpoints.mailgun_eu,
+            _ => &self.endpoints.mailgun_us,
         };
         // Domaine : un segment de chemin encodé, jamais l'hôte
-        url.path_segments_mut()
-            .map_err(|_| ProviderError::configuration("adresse Mailgun invalide"))?
-            .pop_if_empty()
-            .push(domain)
-            .push("messages");
+        let url = base
+            .with_segments(&[domain, "messages"])
+            .map_err(|_| ProviderError::configuration("adresse Mailgun invalide"))?;
         let mut form: Vec<(&str, String)> = vec![
             (
                 "from",
@@ -199,13 +168,18 @@ impl HttpApi {
                 "List-Unsubscribe=One-Click".into(),
             ));
         }
-        let request = self
-            .client
-            .post(url)
-            .basic_auth("api", Some(credentials.api_key()?.expose_secret()))
+        let form: Vec<(&str, &str)> = form
+            .iter()
+            .map(|(name, value)| (*name, value.as_str()))
+            .collect();
+        let request = OutboundRequest::new("mailgun_email", Method::POST, Destination::Fixed(&url))
+            .auth(Auth::Basic {
+                username: "api",
+                password: credentials.api_key()?,
+            })
             .header(ACCEPT, HeaderValue::from_static("application/json"))
-            .form(&form);
-        post(request, "id").await
+            .body(Body::form(&form));
+        self.post(request, "id").await
     }
 
     pub(crate) async fn postmark(
@@ -240,15 +214,16 @@ impl HttpApi {
         if !headers.is_empty() {
             body.insert("Headers".into(), Value::Array(headers));
         }
-        let request = self
-            .client
-            .post(self.endpoints.postmark.clone())
-            .header(
-                "X-Postmark-Server-Token",
-                sensitive(credentials.api_key()?.expose_secret())?,
-            )
-            .json_body(&Value::Object(body))?;
-        post(request, "MessageID").await
+        let request = post_json(
+            "postmark_email",
+            &self.endpoints.postmark,
+            &Value::Object(body),
+        )?
+        .auth(Auth::ApiKeyHeader {
+            name: HeaderName::from_static("x-postmark-server-token"),
+            key: credentials.api_key()?,
+        });
+        self.post(request, "MessageID").await
     }
 
     pub(crate) async fn resend(
@@ -279,40 +254,72 @@ impl HttpApi {
         if !headers.is_empty() {
             body.insert("headers".into(), Value::Object(headers));
         }
-        let request = self
+        let request = post_json("resend_email", &self.endpoints.resend, &Value::Object(body))?
+            .auth(Auth::Bearer(credentials.api_key()?));
+        self.post(request, "id").await
+    }
+
+    /// Envoie la requête et classe la réponse ; l'identifiant du message est lu dans le champ
+    /// `id_field` d'une réponse acceptée.
+    async fn post(
+        &self,
+        request: OutboundRequest<'_>,
+        id_field: &str,
+    ) -> Result<ProviderReceipt, ProviderError> {
+        let response = self
             .client
-            .post(self.endpoints.resend.clone())
-            .bearer_auth(credentials.api_key()?.expose_secret())
-            .json_body(&Value::Object(body))?;
-        post(request, "id").await
+            .send(request.read(BodyRead::Lenient))
+            .await
+            .map_err(|error| match error.failure {
+                // Échange interrompu après l'envoi : classé comme une requête refusée (K10)
+                Failure::Interrupted => {
+                    ProviderError::configuration("requête refusée avant l'envoi")
+                }
+                _ => transport_error(error, "fournisseur injoignable"),
+            })?;
+        let status = response.status;
+        if !response.is_success() {
+            return Err(classify_status(status));
+        }
+        // Accepté : le message est parti ; une réponse illisible ou trop grande ne le renvoie pas
+        let message_id = match response.body {
+            Some(body) => serde_json::from_slice::<Value>(&body)
+                .ok()
+                .and_then(|value| {
+                    value
+                        .get(id_field)
+                        .and_then(Value::as_str)
+                        .map(str::to_string)
+                })
+                .and_then(|id| normalize_message_id(&id)),
+            None => None,
+        };
+        if message_id.is_none() {
+            tracing::warn!(
+                status,
+                "envoi accepté sans identifiant lisible : ses retours ne seront pas rattachés"
+            );
+        }
+        Ok(ProviderReceipt {
+            message_id,
+            code: status,
+        })
     }
 }
 
-/// Corps JSON d'une requête.
-trait JsonBody: Sized {
-    fn json_body(self, body: &Value) -> Result<Self, ProviderError>;
-}
-
-impl JsonBody for RequestBuilder {
-    fn json_body(self, body: &Value) -> Result<Self, ProviderError> {
-        let bytes = serde_json::to_vec(body)
-            .map_err(|_| ProviderError::configuration("message impossible à encoder"))?;
-        Ok(self
-            .header(
-                reqwest::header::CONTENT_TYPE,
-                HeaderValue::from_static("application/json"),
-            )
+/// Requête `POST` d'un document JSON vers l'adresse fixe `url` (`Accept: application/json`).
+fn post_json<'a>(
+    operation: &'static str,
+    url: &'a FixedUrl,
+    body: &Value,
+) -> Result<OutboundRequest<'a>, ProviderError> {
+    let bytes = serde_json::to_vec(body)
+        .map_err(|_| ProviderError::configuration("message impossible à encoder"))?;
+    Ok(
+        OutboundRequest::new(operation, Method::POST, Destination::Fixed(url))
             .header(ACCEPT, HeaderValue::from_static("application/json"))
-            .body(bytes))
-    }
-}
-
-/// Valeur d'en-tête marquée sensible (jamais affichée par `reqwest`).
-fn sensitive(value: &str) -> Result<HeaderValue, ProviderError> {
-    let mut header = HeaderValue::from_str(value)
-        .map_err(|_| ProviderError::secret("clé d'API inutilisable dans un en-tête"))?;
-    header.set_sensitive(true);
-    Ok(header)
+            .body(Body::json_bytes(bytes)),
+    )
 }
 
 /// Nom affiché sans caractère de contrôle (vide : absent).
@@ -338,107 +345,9 @@ fn unsubscribe_headers(message: &EmailMessage) -> Result<Map<String, Value>, Pro
     Ok(headers)
 }
 
-/// Envoie la requête et classe la réponse ; l'identifiant du message est lu dans le champ
-/// `id_field` d'une réponse acceptée.
-async fn post(request: RequestBuilder, id_field: &str) -> Result<ProviderReceipt, ProviderError> {
-    let response = request.send().await.map_err(|error| {
-        if error.is_builder() || error.is_request() && !error.is_connect() && !error.is_timeout() {
-            ProviderError::configuration("requête refusée avant l'envoi")
-        } else if error.is_timeout() {
-            ProviderError::unavailable("délai dépassé")
-        } else {
-            ProviderError::unavailable("fournisseur injoignable")
-        }
-    })?;
-    let status = response.status().as_u16();
-    if !(200..300).contains(&status) {
-        return Err(classify_status(status));
-    }
-    // Accepté : le message est parti ; une réponse illisible ou trop grande ne le renvoie pas
-    let message_id = match read_bounded(response).await {
-        Some(body) => serde_json::from_slice::<Value>(&body)
-            .ok()
-            .and_then(|value| {
-                value
-                    .get(id_field)
-                    .and_then(Value::as_str)
-                    .map(str::to_string)
-            })
-            .and_then(|id| normalize_message_id(&id)),
-        None => None,
-    };
-    if message_id.is_none() {
-        tracing::warn!(
-            status,
-            "envoi accepté sans identifiant lisible : ses retours ne seront pas rattachés"
-        );
-    }
-    Ok(ProviderReceipt {
-        message_id,
-        code: status,
-    })
-}
-
-/// Corps d'une réponse, 64 Kio au plus (`None` au-delà ou en cas d'erreur de lecture).
-pub(crate) async fn read_bounded(mut response: reqwest::Response) -> Option<Vec<u8>> {
-    if response
-        .content_length()
-        .is_some_and(|length| length > MAX_RESPONSE_BYTES as u64)
-    {
-        return None;
-    }
-    let mut body = Vec::new();
-    loop {
-        match response.chunk().await {
-            Ok(Some(chunk)) => {
-                if body.len() + chunk.len() > MAX_RESPONSE_BYTES {
-                    return None;
-                }
-                body.extend_from_slice(&chunk);
-            }
-            Ok(None) => return Some(body),
-            Err(_) => return None,
-        }
-    }
-}
-
-/// Classe d'une réponse refusée : 429 et 5xx temporaires, tout le reste définitif (400, 401,
-/// 403, 422, autre 4xx, redirection non suivie).
-pub(crate) fn classify_status(status: u16) -> ProviderError {
-    let detail = format!("HTTP {status}");
-    match status {
-        429 | 500..=599 => ProviderError::unavailable(detail),
-        _ => ProviderError::rejected(detail),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::models::FailureClass;
-
-    #[test]
-    fn statuses_are_classified() {
-        for status in [429, 500, 502, 503] {
-            assert_eq!(
-                classify_status(status).class,
-                FailureClass::Transient,
-                "{status}"
-            );
-        }
-        for status in [301, 302, 400, 401, 403, 404, 413, 422] {
-            assert_eq!(
-                classify_status(status).class,
-                FailureClass::Permanent,
-                "{status}"
-            );
-        }
-        assert_eq!(classify_status(422).code, "NOTIFICATION_PROVIDER_REJECTED");
-        assert_eq!(
-            classify_status(503).code,
-            "NOTIFICATION_PROVIDER_UNAVAILABLE"
-        );
-    }
 
     #[test]
     fn production_endpoints_are_fixed_https_and_tests_stay_local() {

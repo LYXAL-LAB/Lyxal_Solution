@@ -17,9 +17,8 @@ use lyxal_crypto::{
 };
 use lyxal_host::{health::HealthRegistry, metrics::Metrics};
 use lyxal_notification::models::{IntegrationSaveParams, IntegrationSettings};
-use lyxal_notification::{
-    EmailDispatcher, EmailProviders, NotificationStore, StaticResolver, SECRETS_CONSUMER,
-};
+use lyxal_notification::{EmailDispatcher, EmailProviders, NotificationStore, SECRETS_CONSUMER};
+use lyxal_outbound::StaticResolver;
 use lyxal_secrets::models::{SecretCreateParams, Stage};
 use lyxal_secrets::{ClientWrite, SecretsStore};
 use lyxal_server::modules::notification::NotificationHost;
