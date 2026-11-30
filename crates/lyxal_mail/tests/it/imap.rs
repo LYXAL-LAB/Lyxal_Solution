@@ -162,7 +162,7 @@ impl Drop for Server {
 
 pub(crate) async fn serve(
     bench: &Bench,
-    authenticator: FakeAuthenticator,
+    authenticator: impl MailAuthenticator + 'static,
     config: ImapConfig,
     tls: Tls,
     budget: MemoryBudget,

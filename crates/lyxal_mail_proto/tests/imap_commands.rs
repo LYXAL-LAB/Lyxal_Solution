@@ -165,9 +165,15 @@ fn mailbox_names_in_utf7_and_utf8() {
         ParsedCommand::Create(arguments) => assert_eq!(arguments.mailbox_name, "Données"),
         other => panic!("{other:?}"),
     }
-    // Forme non canonique refusée (décodage strict).
-    assert!(parse_with("a SELECT &AGE-", REV1).is_err());
-    assert!(parse_with("a SELECT &U,BTFw-&ZeVnLIqe-", REV1).is_err());
+    // Forme non canonique refusée pour un nom créé (décodage strict) ; gardée telle quelle pour
+    // un dossier désigné (elle ne désigne aucun dossier rangé : `NO [NONEXISTENT]`)
+    assert!(parse_with("a CREATE &AGE-", REV1).is_err());
+    assert!(parse_with("a RENAME x &U,BTFw-&ZeVnLIqe-", REV1).is_err());
+    match parse_with("a SELECT &AGE-", REV1).expect("nom gardé tel quel") {
+        ParsedCommand::Select(arguments) => assert_eq!(arguments.mailbox_name, "&AGE-"),
+        other => panic!("{other:?}"),
+    }
+    assert!(parse_with("a LIST \"\" \"!#&'[}%*\"", REV1).is_ok());
     // INBOX sans égard à la casse.
     match ok("a STATUS inBox (MESSAGES)") {
         ParsedCommand::Status(arguments) => assert_eq!(arguments.mailbox_name, "INBOX"),

@@ -478,6 +478,16 @@ impl ImapSession {
                 }
             }
         }
+        // Mot-clé pas encore annoncé : `* FLAGS` avant la première réponse qui le porte
+        if arguments.attributes.contains(&Attribute::Flags) || set_seen {
+            if let Some(view) = self.selected.as_mut() {
+                let keywords: Vec<String> = rows
+                    .values()
+                    .flat_map(|row| row.flags.keywords.iter().cloned())
+                    .collect();
+                view.announce_keywords(&mut self.io.out, &keywords);
+            }
+        }
         let mut served = 0;
         for &uid in chunk {
             let Some(row) = rows.remove(&uid) else {
@@ -500,6 +510,14 @@ impl ImapSession {
                 Err(Refusal::Response(response)) => {
                     self.finish(tag, response);
                     return None;
+                }
+                // Message effacé ailleurs entre la lecture de sa fiche et celle de son contenu :
+                // ignoré (UID), ou `OK [EXPUNGEISSUED]` à la fin (RFC 9051 §7.4.1)
+                Err(Refusal::Error(error)) if error.code() == "MAIL_MESSAGE_NOT_FOUND" => {
+                    if !arguments.is_uid {
+                        *expunge_issued = true;
+                    }
+                    continue;
                 }
                 Err(Refusal::Error(error)) => {
                     self.finish_error(tag, &error, ErrorContext::Mailbox);

@@ -37,6 +37,16 @@ use surrealdb::Surreal;
 
 /// Un jeton d'accès est renouvelé quand il lui reste moins que cette durée.
 const RENEW_MARGIN: Duration = Duration::from_secs(60);
+/// Essais d'une vérification refusée pour conflit de transaction passager : les connexions
+/// simultanées d'un même mot de passe d'application (Thunderbird en ouvre plusieurs, `imaptest`
+/// aussi) écrivent la même session `app_password` (sous-lot 8e). Le conflit annule la
+/// transaction : la rejouer est sans effet double.
+const LOGIN_ATTEMPTS: u32 = 5;
+
+/// Vrai pour un conflit de transaction passager de la base.
+fn transient(error: &AuthError) -> bool {
+    matches!(error, AuthError::Surreal(inner) if inner.is_transient_conflict())
+}
 
 type Service = AppPasswordService<StaticKeyResolver>;
 
@@ -123,31 +133,41 @@ impl MailAuthenticator for GroupwareAuthenticator {
             return Err(LoginRefusal::Forbidden);
         };
         // Un mot de passe d'application est en ASCII : autre chose ne peut pas correspondre
-        let password = std::str::from_utf8(attempt.credentials.password())
-            .ok()
-            .and_then(|text| SecretString::new(text.to_string()).ok())
-            .ok_or(LoginRefusal::Invalid)?;
-        let login = self
-            .service
-            .authenticate(AppPasswordAttempt {
-                username: attempt.credentials.authcid().to_string(),
-                password,
-                protocol,
-                client: ClientInfo {
-                    ip: Some(attempt.client.to_string()),
-                    user_agent: None,
-                },
-                client_name: attempt.client_name,
-                secure: true,
-            })
-            .await
-            .map_err(|error| {
-                let refused = refusal(&error);
-                if refused == LoginRefusal::Unavailable {
-                    tracing::warn!(code = %error.code(), "vérification d'un mot de passe d'application en échec");
+        let text = std::str::from_utf8(attempt.credentials.password())
+            .map_err(|_| LoginRefusal::Invalid)?;
+        let mut tried = 1;
+        let login = loop {
+            let password =
+                SecretString::new(text.to_string()).map_err(|_| LoginRefusal::Invalid)?;
+            let result = self
+                .service
+                .authenticate(AppPasswordAttempt {
+                    username: attempt.credentials.authcid().to_string(),
+                    password,
+                    protocol,
+                    client: ClientInfo {
+                        ip: Some(attempt.client.to_string()),
+                        user_agent: None,
+                    },
+                    client_name: attempt.client_name.clone(),
+                    secure: true,
+                })
+                .await;
+            match result {
+                Ok(login) => break login,
+                Err(error) if tried < LOGIN_ATTEMPTS && transient(&error) => {
+                    tokio::time::sleep(Duration::from_millis(15 * u64::from(tried))).await;
+                    tried += 1;
                 }
-                refused
-            })?;
+                Err(error) => {
+                    let refused = refusal(&error);
+                    if refused == LoginRefusal::Unavailable {
+                        tracing::warn!(code = %error.code(), "vérification d'un mot de passe d'application en échec");
+                    }
+                    return Err(refused);
+                }
+            }
+        };
         if !permitted(&login, permission) {
             return Err(LoginRefusal::Forbidden);
         }

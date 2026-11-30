@@ -9,6 +9,7 @@ mod delivery;
 mod dns;
 mod health;
 mod imap;
+mod imap_load;
 mod imap_search;
 mod imap_store;
 mod imap_sync;

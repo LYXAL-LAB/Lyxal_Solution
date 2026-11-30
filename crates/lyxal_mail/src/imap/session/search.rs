@@ -544,8 +544,27 @@ impl ImapSession {
                 .await?
         };
         found &= &known;
-        let modseq = if modseq_wanted && !found.is_empty() {
-            Some(self.highest_modseq(&store, &mailbox, &found).await?)
+        // RFC 7162 §3.1.5 et 4731 : MODSEQ des seuls messages rendus (MIN, MAX seuls : ces deux)
+        let options = &arguments.result_options;
+        let wants = |option: ResultOption| options.contains(&option);
+        let only_bounds = arguments.is_esearch
+            && !wants(ResultOption::All)
+            && !wants(ResultOption::Count)
+            && (wants(ResultOption::Min) || wants(ResultOption::Max));
+        let returned = if only_bounds {
+            let mut bounds = RoaringBitmap::new();
+            if wants(ResultOption::Min) {
+                bounds.extend(found.min());
+            }
+            if wants(ResultOption::Max) {
+                bounds.extend(found.max());
+            }
+            bounds
+        } else {
+            found.clone()
+        };
+        let modseq = if modseq_wanted && !returned.is_empty() {
+            Some(self.highest_modseq(&store, &mailbox, &returned).await?)
         } else {
             None
         };
@@ -914,7 +933,7 @@ impl ImapSession {
 }
 
 #[cfg(test)]
-#[allow(clippy::expect_used)]
+#[allow(clippy::expect_used, clippy::panic)]
 mod tests {
     use super::*;
     use crate::imap::selected::SelectedMailbox;

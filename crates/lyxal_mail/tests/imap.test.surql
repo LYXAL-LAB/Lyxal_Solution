@@ -663,6 +663,8 @@ UPDATE type::record(fn::essai_id("full")) SET keywords = ["autre"], modseq = (SE
         AND $find([{ op: "header", field: "bcc", value: "secret" }]) == [2]
         AND $find([{ op: "header", field: "subject", value: "facture" }]) == [1, 4]
         AND $find([{ op: "header", field: "subject", value: "" }]) == [1, 2, 3, 4]
+        AND $find([{ op: "header", field: "to", value: "" }]) == [1, 2, 3]
+        AND $find([{ op: "header", field: "cc", value: "" }]) == [1]
         AND $find([{ op: "header", field: "message-id", value: "a1@" }]) == [1]
         AND $find([{ op: "header", field: "in-reply-to", value: "a1@ailleurs" }]) == [2]
         AND $find([{ op: "header", field: "references", value: "a0@" }]) == [2]

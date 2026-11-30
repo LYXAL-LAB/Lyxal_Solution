@@ -193,9 +193,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_match($program: array, $rows: array) -
             ELSE IF $node.field = "in-reply-to" { $rows[WHERE envelope.in_reply_to IS NOT NONE AND string::contains(string::lowercase(array::join(envelope.in_reply_to, " ")), $wanted)].uid }
             ELSE IF $node.field = "references" { $rows[WHERE envelope.references IS NOT NONE AND string::contains(string::lowercase(array::join(envelope.references, " ")), $wanted)].uid }
             ELSE {
-                -- Adresses : noms, adresses et groupes du champ, lignes séparées (un champ absent ne satisfait rien)
+                -- Adresses : noms, adresses et groupes du champ, lignes séparées (un champ absent ou sans
+                -- adresse ne satisfait rien, pas même HEADER To "")
                 LET $field = $node.field;
-                $rows[WHERE envelope[$field] IS NOT NONE AND string::contains(string::lowercase(array::join(array::flatten([envelope[$field].name, envelope[$field].address, envelope[$field].group])[WHERE $this IS NOT NONE], "\n")), $wanted)].uid
+                $rows[WHERE array::len(envelope[$field] ?? []) > 0 AND string::contains(string::lowercase(array::join(array::flatten([envelope[$field].name, envelope[$field].address, envelope[$field].group])[WHERE $this IS NOT NONE], "\n")), $wanted)].uid
             };
         RETURN array::append($stack, $hits);
     });

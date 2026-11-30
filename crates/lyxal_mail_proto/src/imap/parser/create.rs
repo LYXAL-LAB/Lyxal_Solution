@@ -10,7 +10,7 @@
 
 //! `CREATE mailbox [(USE (attr…))]`.
 
-use super::{end, mailbox_name, push_unique, ParseContext, Result};
+use super::{end, new_mailbox_name, push_unique, ParseContext, Result};
 use crate::imap::error::syntax;
 use crate::imap::receiver::Token;
 use crate::imap::response::create::Arguments;
@@ -19,7 +19,7 @@ use crate::imap::response::list::Attribute;
 /// Lit `CREATE`.
 pub fn parse(tokens: Vec<Token>, ctx: ParseContext) -> Result<Arguments> {
     let mut tokens = tokens.into_iter();
-    let name = mailbox_name(tokens.next(), ctx)?;
+    let name = new_mailbox_name(tokens.next(), ctx)?;
     let mut special_use = Vec::new();
     if let Some(token) = tokens.next() {
         if !token.is_parenthesis_open() {

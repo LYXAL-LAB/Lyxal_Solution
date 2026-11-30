@@ -22,9 +22,9 @@
 //! (seuls les UID encore connus de la vue sont rendus).
 
 use lyxal_mail_proto::imap::response::{push_int, serialize_sequence, ObjectId};
-use lyxal_mail_proto::imap::{Flag, Keyword, Sequence};
+use lyxal_mail_proto::imap::{Flag, Keyword, ResponseCode, Sequence, StatusResponse};
 use roaring::RoaringBitmap;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use crate::models::{ChangedMessage, MessageChanges, MessageFlagsRow};
 
@@ -174,6 +174,10 @@ pub(crate) struct SelectedMailbox {
     binary_sizes: HashMap<(u32, Vec<u32>), u64>,
     /// Résultat gardé de la dernière recherche `SAVE` (`$`, RFC 5182), en UID.
     saved: RoaringBitmap,
+    /// Mots-clés annoncés au logiciel par `FLAGS` (sélection, puis chaque mot-clé nouveau).
+    keywords: BTreeSet<String>,
+    /// Mots-clés nouveaux permis (`\*` de `PERMANENTFLAGS`).
+    allow_new_keywords: bool,
 }
 
 impl SelectedMailbox {
@@ -199,6 +203,54 @@ impl SelectedMailbox {
             reported: HashMap::new(),
             binary_sizes: HashMap::new(),
             saved: RoaringBitmap::new(),
+            keywords: BTreeSet::new(),
+            allow_new_keywords: false,
+        }
+    }
+
+    /// Mots-clés annoncés par la réponse de `SELECT`.
+    pub(crate) fn set_keywords(&mut self, keywords: &[String], allow_new: bool) {
+        self.keywords = keywords.iter().cloned().collect();
+        self.allow_new_keywords = allow_new;
+    }
+
+    /// Un mot-clé pas encore annoncé (posé par cette session ou par une autre) : `* FLAGS` et
+    /// `* OK [PERMANENTFLAGS]` d'abord (RFC 9051 §7.3.5 : un logiciel ne connaît un mot-clé que
+    /// par `FLAGS`), avant toute réponse `FETCH` qui le porte.
+    pub(crate) fn announce_keywords<'a>(
+        &mut self,
+        out: &mut Vec<u8>,
+        keywords: impl IntoIterator<Item = &'a String>,
+    ) {
+        let mut grew = false;
+        for keyword in keywords {
+            if !self.keywords.contains(keyword) {
+                self.keywords.insert(keyword.clone());
+                grew = true;
+            }
+        }
+        if !grew {
+            return;
+        }
+        let mut flags = vec![
+            Flag::Seen,
+            Flag::Answered,
+            Flag::Flagged,
+            Flag::Deleted,
+            Flag::Draft,
+        ];
+        let known: Vec<String> = self.keywords.iter().cloned().collect();
+        flags.extend(keyword_flags(&known));
+        out.extend_from_slice(b"* ");
+        Flag::write_fetch_item(out, flags.iter());
+        out.extend_from_slice(b"\r\n");
+        if !self.read_only {
+            StatusResponse::ok("Flags permitted.")
+                .with_code(ResponseCode::PermanentFlags {
+                    flags,
+                    allow_new: self.allow_new_keywords,
+                })
+                .serialize_into(out);
         }
     }
 
@@ -405,7 +457,13 @@ impl SelectedMailbox {
             out.extend_from_slice(b" EXISTS\r\n");
             self.announced = self.uids.len();
         }
-        for (uid, (state, modseq)) in std::mem::take(&mut self.flag_updates) {
+        let updates = std::mem::take(&mut self.flag_updates);
+        let keywords: Vec<String> = updates
+            .values()
+            .flat_map(|(state, _)| state.keywords.iter().cloned())
+            .collect();
+        self.announce_keywords(out, &keywords);
+        for (uid, (state, modseq)) in updates {
             if self.pending_expunge.contains(uid) {
                 continue;
             }
@@ -438,14 +496,17 @@ mod tests {
     use lyxal_mail_proto::imap::parse_sequence_set;
 
     fn view(uids: &[u32]) -> SelectedMailbox {
-        SelectedMailbox::new(
+        let mut view = SelectedMailbox::new(
             "mail_mailbox:b".into(),
             None,
             false,
             7,
             uids.iter().copied().collect(),
             10,
-        )
+        );
+        // Mot-clé des changements d'essai déjà annoncé par SELECT
+        view.set_keywords(&["$label1".into()], true);
+        view
     }
 
     const EXPUNGE: UpdateMode = UpdateMode {
@@ -501,6 +562,26 @@ mod tests {
         assert_eq!(view.uid_ranges(&set("2:3"), false), [(5, 9)]);
         assert_eq!(view.uid_ranges(&set("1,4"), false), [(3, 3), (10, 10)]);
         assert_eq!(view.uid_ranges(&set("4:6"), true), [(4, 6)]);
+    }
+
+    #[test]
+    fn new_keywords_are_announced_by_flags_once() {
+        let mut view = view(&[1, 2]);
+        let mut out = Vec::new();
+        view.announce_keywords(&mut out, &["$label1".to_string()]);
+        assert!(out.is_empty());
+        view.announce_keywords(&mut out, &["$label1".to_string(), "$hello".to_string()]);
+        let text = String::from_utf8(out).expect("texte");
+        assert!(
+            text.starts_with(
+                "* FLAGS (\\Seen \\Answered \\Flagged \\Deleted \\Draft $hello $label1)\r\n"
+            ),
+            "{text}"
+        );
+        assert!(text.contains("[PERMANENTFLAGS ("), "{text}");
+        let mut again = Vec::new();
+        view.announce_keywords(&mut again, &["$hello".to_string()]);
+        assert!(again.is_empty());
     }
 
     #[test]

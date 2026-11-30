@@ -5,8 +5,10 @@
  */
 // Modifié pour Lyxal OS (lot 8) : porté de Stalwart `imap-proto` (`src/receiver.rs`,
 // `Token::unwrap_mailbox_name_strict`, et `src/protocol/mod.rs`, `quoted_mailbox_name`, commit
-// 3adead9) ; décodage toujours strict (forme non canonique refusée, plan §4.2), alors que
-// Stalwart est tolérant hors de `CREATE`.
+// 3adead9) ; décodage strict pour un nom créé (`CREATE`, nouveau nom de `RENAME` : forme non
+// canonique refusée, plan §4.2) ; ailleurs, un nom illisible en UTF-7 modifié est gardé tel
+// quel (il ne désigne aucun dossier : `NO [NONEXISTENT]`, liste vide), comme Stalwart et
+// Dovecot (script `atoms` d'imaptest, sous-lot 8e).
 
 //! Noms de dossiers en UTF-7 modifié (RFC 3501 §5.1.3) ↔ UTF-8, par `encodify::utf7::IMAP`
 //! (décision I21). Une session `IMAP4rev2` ou `UTF8=ACCEPT` échange les noms en UTF-8 ; une
@@ -32,6 +34,13 @@ pub fn decode(name: &[u8]) -> Result<String, ImapParseError> {
     }
     IMAP.decode(name)
         .map_err(|_| syntax("Invalid modified UTF-7 in mailbox name."))
+}
+
+/// Nom désignant un dossier existant (ou motif de `LIST`) reçu d'une session rev1 : UTF-7
+/// modifié strict, sinon le nom tel quel (UTF-8 valide exigé), qui ne désigne aucun dossier
+/// rangé sous une autre forme.
+pub fn decode_lenient(name: &[u8]) -> Result<String, ImapParseError> {
+    decode(name).or_else(|_| decode_utf8(name))
 }
 
 /// Nom écrit en UTF-7 modifié (forme canonique).
