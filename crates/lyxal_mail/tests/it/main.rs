@@ -10,6 +10,7 @@ mod dns;
 mod health;
 mod imap;
 mod imap_store;
+mod imap_sync;
 mod measures;
 mod outbound;
 mod queue;

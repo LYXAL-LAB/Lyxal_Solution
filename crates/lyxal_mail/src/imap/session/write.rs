@@ -23,7 +23,7 @@ use std::time::Duration;
 use super::{ErrorContext, Flow, ImapSession};
 use crate::error::MailError;
 use crate::imap::metrics::ImapMetrics;
-use crate::imap::selected::{uid_of, FlagState};
+use crate::imap::selected::{uid_of, write_flags_fetch, FlagState};
 use crate::ingest::Delivery;
 use crate::mime::DeliveryFlags;
 use crate::models::{
@@ -126,11 +126,14 @@ impl ImapSession {
         resolved
     }
 
-    /// `STORE` / `UID STORE` (§10.1).
+    /// `STORE` / `UID STORE` (§10.1) ; `UNCHANGEDSINCE` (RFC 7162 §3.1.3) : les messages
+    /// modifiés depuis sont laissés tels quels et rendus dans `OK [MODIFIED …]` (UID pour
+    /// `UID STORE`, numéros de séquence sinon). En `CONDSTORE`, chaque réponse `FETCH` porte le
+    /// `MODSEQ` du message, et un message modifié est annoncé (`UID`, `MODSEQ`) même en
+    /// `.SILENT`.
     pub(super) async fn store(&mut self, tag: &str, arguments: StoreArguments) -> Flow {
         if arguments.unchanged_since.is_some() {
-            self.finish(tag, StatusResponse::bad("CONDSTORE is not available."));
-            return Flow::Continue;
+            self.enable_condstore();
         }
         let Some(mailbox) = self.writable(tag) else {
             return Flow::Continue;
@@ -145,7 +148,11 @@ impl ImapSession {
         let names: Vec<String> = arguments.flags.iter().filter_map(flag_name).collect();
         let (metrics, attempts) = self.write_settings();
         let uids: Vec<u32> = targets.iter().collect();
+        let unchanged_since = arguments
+            .unchanged_since
+            .map(|modseq| i64::try_from(modseq).unwrap_or(i64::MAX));
         let mut expunge_issued = false;
+        let mut modified = RoaringBitmap::new();
         for chunk in uids.chunks(WRITE_BATCH) {
             if names.is_empty() && arguments.operation != Operation::Set {
                 break;
@@ -155,6 +162,7 @@ impl ImapSession {
                     mailbox: mailbox.clone(),
                     uids: uid_list(chunk),
                 },
+                unchanged_since,
                 ..FlagsSetParams::default()
             };
             match arguments.operation {
@@ -174,6 +182,13 @@ impl ImapSession {
                 }
             };
             let mut answered = RoaringBitmap::new();
+            for conflict in &result.conflicts {
+                if let Some(uid) = uid_of(conflict.uid) {
+                    answered.insert(uid);
+                    modified.insert(uid);
+                }
+            }
+            let condstore = self.condstore;
             for (row, changed) in result
                 .updated
                 .iter()
@@ -190,18 +205,27 @@ impl ImapSession {
                 if changed {
                     view.note_reported(uid, row.modseq);
                 }
-                if arguments.is_silent {
+                let Some(sequence) = view.sequence_of(uid) else {
                     continue;
-                }
-                if let Some(sequence) = view.sequence_of(uid) {
-                    let out = &mut self.io.out;
+                };
+                let out = &mut self.io.out;
+                if !arguments.is_silent {
+                    write_flags_fetch(
+                        out,
+                        sequence,
+                        uid,
+                        &FlagState::from(row),
+                        condstore.then_some(row.modseq),
+                    );
+                } else if condstore && changed {
+                    // RFC 7162 §3.2 : le nouveau MODSEQ est annoncé même en `.SILENT`
                     out.extend_from_slice(b"* ");
                     push_int(out, sequence);
-                    out.extend_from_slice(b" FETCH (");
-                    Flag::write_fetch_item(out, FlagState::from(row).flags().iter());
-                    out.extend_from_slice(b" UID ");
+                    out.extend_from_slice(b" FETCH (UID ");
                     push_int(out, uid);
-                    out.extend_from_slice(b")\r\n");
+                    out.extend_from_slice(b" MODSEQ (");
+                    push_int(out, u64::try_from(row.modseq).unwrap_or(0));
+                    out.extend_from_slice(b"))\r\n");
                 }
             }
             if chunk.iter().any(|uid| !answered.contains(*uid)) {
@@ -213,7 +237,19 @@ impl ImapSession {
         }
         self.refresh_quietly(&store).await;
         self.write_updates(arguments.is_uid);
-        let response = if expunge_issued && !arguments.is_uid {
+        let response = if !modified.is_empty() {
+            let ids: Vec<u32> = if arguments.is_uid {
+                modified.iter().collect()
+            } else {
+                let view = self.selected.as_ref();
+                modified
+                    .iter()
+                    .filter_map(|uid| view.and_then(|view| view.sequence_of(uid)))
+                    .collect()
+            };
+            StatusResponse::ok("Conditional STORE failed for some messages.")
+                .with_code(ResponseCode::Modified(ids))
+        } else if expunge_issued && !arguments.is_uid {
             StatusResponse::ok("Some messages were expunged.")
                 .with_code(ResponseCode::ExpungeIssued)
         } else {

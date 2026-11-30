@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 //! Réglages de la session IMAP (section `[imap]` de l'hôte, par nœud ; plan du lot 8, §15,
-//! décisions I22, I23, I31). Les réglages de la veille (`IDLE`, sous-lot 8d) et de la recherche
-//! (sous-lot 8e) arrivent avec leurs sous-lots.
+//! décisions I22, I23, I31), veille (`IDLE`) et notifications comprises (sous-lot 8d). Les
+//! réglages de la recherche arrivent avec le sous-lot 8e.
 
 use lyxal_mail_proto::imap::{
     ImapLimits, LimitError, DEFAULT_APPEND_BYTES, DEFAULT_COMMAND_BYTES, DEFAULT_LINE_BYTES,
@@ -31,6 +31,12 @@ pub const DEFAULT_MAX_BINARY_BYTES: u64 = 64 << 20;
 pub const DEFAULT_MAX_COPY_MESSAGES: u32 = 100_000;
 /// Essais d'une écriture refusée pour conflit de transaction (décision I24).
 pub const DEFAULT_WRITE_ATTEMPTS: u32 = 5;
+/// Durée d'une veille (`IDLE`) avant `* BYE` (RFC 2177 ; Stalwart : 30 min).
+pub const DEFAULT_IDLE_TIMEOUT: Duration = Duration::from_secs(1_800);
+/// Signe de vie pendant une veille (`* OK Still here`, pratique de Dovecot).
+pub const DEFAULT_IDLE_KEEPALIVE: Duration = Duration::from_secs(120);
+/// Réveils regroupés d'une session : une relecture au plus par intervalle (§12.3).
+pub const DEFAULT_NOTIFY_COALESCE: Duration = Duration::from_millis(100);
 
 const AUTH_FAILURES: RangeInclusive<u32> = 1..=10;
 const UNAUTHENTICATED_TIMEOUT: RangeInclusive<u64> = 10..=600;
@@ -42,6 +48,9 @@ const FETCH_BATCH: RangeInclusive<u32> = 50..=5_000;
 const BINARY_BYTES: RangeInclusive<u64> = (1 << 20)..=(1 << 30);
 const COPY_MESSAGES: RangeInclusive<u32> = 500..=10_000_000;
 const WRITE_ATTEMPTS: RangeInclusive<u32> = 1..=10;
+const IDLE_TIMEOUT: RangeInclusive<u64> = 300..=7_200;
+const IDLE_KEEPALIVE: RangeInclusive<u64> = 0..=600;
+const NOTIFY_COALESCE: RangeInclusive<u64> = 10..=5_000;
 
 /// Réglage hors bornes ; le message nomme le réglage fautif.
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
@@ -92,6 +101,12 @@ pub struct ImapConfig {
     pub max_copy_messages: u32,
     /// Essais d'une écriture refusée pour conflit de transaction (1 à 10).
     pub write_attempts: u32,
+    /// Durée d'une veille avant `* BYE` (300 à 7 200 s).
+    pub idle_timeout: Duration,
+    /// Signe de vie pendant une veille (0 à 600 s ; 0 : aucun).
+    pub idle_keepalive: Duration,
+    /// Intervalle minimal entre deux relectures d'une session réveillée (10 à 5 000 ms).
+    pub notify_coalesce: Duration,
 }
 
 impl Default for ImapConfig {
@@ -110,6 +125,9 @@ impl Default for ImapConfig {
             max_binary_bytes: DEFAULT_MAX_BINARY_BYTES,
             max_copy_messages: DEFAULT_MAX_COPY_MESSAGES,
             write_attempts: DEFAULT_WRITE_ATTEMPTS,
+            idle_timeout: DEFAULT_IDLE_TIMEOUT,
+            idle_keepalive: DEFAULT_IDLE_KEEPALIVE,
+            notify_coalesce: DEFAULT_NOTIFY_COALESCE,
         }
     }
 }
@@ -164,6 +182,21 @@ impl ImapConfig {
         check("max_binary_bytes", self.max_binary_bytes, BINARY_BYTES)?;
         check("max_copy_messages", self.max_copy_messages, COPY_MESSAGES)?;
         check("write_attempts", self.write_attempts, WRITE_ATTEMPTS)?;
+        check(
+            "idle_timeout_seconds",
+            self.idle_timeout.as_secs(),
+            IDLE_TIMEOUT,
+        )?;
+        check(
+            "idle_keepalive_seconds",
+            self.idle_keepalive.as_secs(),
+            IDLE_KEEPALIVE,
+        )?;
+        check(
+            "notify_coalesce_ms",
+            u64::try_from(self.notify_coalesce.as_millis()).unwrap_or(u64::MAX),
+            NOTIFY_COALESCE,
+        )?;
         Ok(())
     }
 
@@ -196,6 +229,23 @@ mod tests {
             ..ImapConfig::default()
         };
         assert!(config.validate().is_err());
+        let config = ImapConfig {
+            idle_timeout: Duration::from_secs(60),
+            ..ImapConfig::default()
+        };
+        let error = config.validate().unwrap_err().to_string();
+        assert!(error.contains("imap.idle_timeout_seconds"), "{error}");
+        let config = ImapConfig {
+            notify_coalesce: Duration::from_millis(1),
+            ..ImapConfig::default()
+        };
+        let error = config.validate().unwrap_err().to_string();
+        assert!(error.contains("imap.notify_coalesce_ms"), "{error}");
+        let config = ImapConfig {
+            idle_keepalive: Duration::ZERO,
+            ..ImapConfig::default()
+        };
+        assert_eq!(config.validate(), Ok(()));
         let config = ImapConfig {
             max_line_bytes: 10,
             ..ImapConfig::default()

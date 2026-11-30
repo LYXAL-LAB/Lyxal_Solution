@@ -2,7 +2,9 @@
 
 //! Session IMAP (plan du lot 8, §5, §8, §15) : machine d'états (non authentifié, authentifié,
 //! sélectionné, fin), une commande à la fois (comme Mox), délais, limites, budget mémoire,
-//! authentification par mot de passe d'application sous TLS, renouvellement du jeton.
+//! authentification par mot de passe d'application sous TLS, renouvellement du jeton ;
+//! changements des autres sessions et des remises annoncés à la fin de chaque commande dès que
+//! le hub des notifications les signale (sous-lot 8d).
 //!
 //! Écrit pour Lyxal OS sur le modèle de Stalwart (`imap/src/core/session.rs`,
 //! `core/client.rs`) et de Mox (`imapserver/server.go`), sans code repris. Aucune réponse ne
@@ -22,6 +24,7 @@ use std::time::Instant;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 use super::errors::{response_for, ErrorContext};
+use super::idle::ChangeSubscription;
 use super::metrics::{Gauge, Outcome};
 use super::selected::SelectedMailbox;
 use super::{AccountGuard, Shared};
@@ -34,7 +37,9 @@ use crate::store::MailStore;
 use lyxal_surreal::ToSql;
 
 mod fetch;
+mod idle;
 mod mailbox;
+mod sync;
 mod write;
 
 /// Octets lus au plus par lecture sur la connexion.
@@ -156,6 +161,8 @@ pub(super) struct User {
     /// `APPENDLIMIT` : plus petite de `imap.max_append_bytes` et de la taille maximale d'un
     /// message de l'organisation.
     pub(super) append_limit: u32,
+    /// Changements du compte signalés par le hub du nœud.
+    pub(super) changes: ChangeSubscription,
     _guard: AccountGuard,
 }
 
@@ -167,6 +174,13 @@ pub(crate) struct ImapSession {
     pub(super) ctx: ParseContext,
     pub(super) user: Option<User>,
     pub(super) selected: Option<SelectedMailbox>,
+    /// `CONDSTORE` activé (RFC 7162 §3.1) : `MODSEQ` joint aux drapeaux annoncés.
+    pub(super) condstore: bool,
+    /// `QRESYNC` activé (`ENABLE QRESYNC`, RFC 7162 §3.2) : `VANISHED` au lieu d'`EXPUNGE`.
+    pub(super) qresync: bool,
+    /// Position, dans les réponses en attente, de la réponse étiquetée de la commande en
+    /// cours : les annonces dues à une notification y sont insérées avant elle.
+    tagged_at: Option<usize>,
     bad: u32,
     auth_failures: u32,
     client_name: Option<String>,
@@ -201,6 +215,9 @@ impl ImapSession {
             ctx: ParseContext::default(),
             user: None,
             selected: None,
+            condstore: false,
+            qresync: false,
+            tagged_at: None,
             bad: 0,
             auth_failures: 0,
             client_name: None,
@@ -222,8 +239,8 @@ impl ImapSession {
         format!("{:x}", self.io.session.info.session_id)
     }
 
-    /// Capacités annoncées dans l'état courant (plan §3.2) ; `CONDSTORE`, `QRESYNC`, `IDLE`
-    /// (8d) et la recherche étendue (8e) ne le sont pas encore.
+    /// Capacités annoncées dans l'état courant (plan §3.2) ; la recherche étendue (8e) ne l'est
+    /// pas encore.
     pub(super) fn capabilities(&self) -> Vec<Capability> {
         match &self.user {
             Some(user) => Capability::authenticated(user.append_limit)
@@ -231,12 +248,7 @@ impl ImapSession {
                 .filter(|capability| {
                     !matches!(
                         capability,
-                        Capability::Idle
-                            | Capability::CondStore
-                            | Capability::QResync
-                            | Capability::ESearch
-                            | Capability::SearchRes
-                            | Capability::Within
+                        Capability::ESearch | Capability::SearchRes | Capability::Within
                     )
                 })
                 .collect(),
@@ -398,13 +410,15 @@ impl ImapSession {
         }
     }
 
-    /// Écrit la réponse étiquetée et note son issue.
+    /// Écrit la réponse étiquetée et note son issue (et sa position, pour y insérer avant elle
+    /// les annonces dues à une notification).
     pub(super) fn finish(&mut self, tag: &str, response: StatusResponse) {
         self.outcome = match response.rtype {
             lyxal_mail_proto::imap::ResponseType::Bad => Outcome::Bad,
             lyxal_mail_proto::imap::ResponseType::No => Outcome::No,
             _ => Outcome::Ok,
         };
+        self.tagged_at = Some(self.io.out.len());
         self.io.push(&response.with_tag(tag));
     }
 
@@ -422,6 +436,7 @@ impl ImapSession {
         let command = request.command;
         let started = Instant::now();
         self.commands += 1;
+        self.tagged_at = None;
         tracing::debug!(session = %self.session_label(), command = command.as_str(), "commande IMAP");
         let (tag, parsed) = match request.parse(self.ctx) {
             Ok(parsed) => parsed,
@@ -445,7 +460,11 @@ impl ImapSession {
             }
             Ok(()) => {
                 self.pace().await;
-                self.dispatch(&tag, parsed).await
+                let flow = self.dispatch(&tag, parsed).await;
+                if matches!(flow, Flow::Continue) {
+                    self.announce_notified(command).await;
+                }
+                flow
             }
         };
         self.append_memory = None;
@@ -556,11 +575,7 @@ impl ImapSession {
                 self.enable(tag, arguments);
                 Flow::Continue
             }
-            ParsedCommand::Idle => {
-                // Veille : sous-lot 8d (capacité non annoncée)
-                self.finish(tag, StatusResponse::bad("IDLE is not available."));
-                Flow::Continue
-            }
+            ParsedCommand::Idle => self.idle(tag).await,
             ParsedCommand::Search(_) => {
                 // Recherche : sous-lot 8e
                 self.finish(
@@ -621,8 +636,8 @@ impl ImapSession {
         Flow::Continue
     }
 
-    /// `ENABLE` (RFC 5161) : `IMAP4rev2` et `UTF8=ACCEPT` ; `CONDSTORE` et `QRESYNC` attendent
-    /// le sous-lot 8d (non annoncés, donc non activés).
+    /// `ENABLE` (RFC 5161) : `IMAP4rev2`, `UTF8=ACCEPT`, `CONDSTORE` et `QRESYNC` (qui active
+    /// aussi `CONDSTORE`, RFC 7162 §3.2.3).
     fn enable(
         &mut self,
         tag: &str,
@@ -640,7 +655,15 @@ impl ImapSession {
                     self.ctx.utf8_accept = true;
                     enabled.push(capability);
                 }
-                Enableable::CondStore | Enableable::QResync => {}
+                Enableable::CondStore => {
+                    self.enable_condstore();
+                    enabled.push(capability);
+                }
+                Enableable::QResync => {
+                    self.qresync = true;
+                    self.enable_condstore();
+                    enabled.push(capability);
+                }
             }
         }
         Response { enabled }.serialize_into(&mut self.io.out);
@@ -807,6 +830,7 @@ impl ImapSession {
             user,
             account: guard.account().to_string(),
             append_limit,
+            changes: self.shared.changes.subscribe(guard.account()),
             _guard: guard,
         });
         self.receiver.set_authenticated(true);

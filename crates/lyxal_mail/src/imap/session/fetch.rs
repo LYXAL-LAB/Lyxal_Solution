@@ -4,7 +4,8 @@
 //! par lots (projections `flags`, `summary` ou `full` de `fn::mail_message_list`), `ENVELOPE` et
 //! `BODYSTRUCTURE` sans lire le fichier, octets lus par plage du fichier chiffré et écrits en
 //! flux (seuls les segments utiles sont déchiffrés), `BINARY` décodé dans une mémoire réservée
-//! et bornée (`imap.max_binary_bytes`), `\Seen` posé par lot.
+//! et bornée (`imap.max_binary_bytes`), `\Seen` posé par lot ; `MODSEQ`, `CHANGEDSINCE` et
+//! `VANISHED` (RFC 7162, sous-lot 8d).
 //!
 //! Un segment altéré ou un flux interrompu ferme la connexion au milieu de la réponse : une
 //! réponse tronquée n'est jamais annoncée complète (règle 11 de `lyxal_crypto`).
@@ -17,6 +18,7 @@ use lyxal_mail_proto::imap::response::ObjectId;
 use lyxal_mail_proto::imap::{Command, ResponseCode, StatusResponse};
 use lyxal_mail_proto::mime::{parse as parse_mime, BodyPart, MimeLimits};
 use lyxal_storage::ByteRange;
+use roaring::RoaringBitmap;
 use std::collections::HashMap;
 use std::ops::Range;
 use time::OffsetDateTime;
@@ -78,6 +80,8 @@ impl Projection {
 struct Row {
     id: String,
     flags: FlagState,
+    /// `MODSEQ` de la fiche.
+    modseq: i64,
     message: Option<Message>,
     /// `\Seen` posé par cette lecture : `FLAGS` ajouté à la réponse.
     seen_set: bool,
@@ -172,6 +176,11 @@ impl ResponseMemory {
     }
 }
 
+/// Numéro de modification rangé → `mod-sequence-value`.
+fn modseq_value(modseq: i64) -> u64 {
+    u64::try_from(modseq).unwrap_or(0)
+}
+
 fn offset_date_time(date: &crate::models::MailDatetime) -> OffsetDateTime {
     OffsetDateTime::from_unix_timestamp(date.timestamp()).unwrap_or(OffsetDateTime::UNIX_EPOCH)
 }
@@ -209,19 +218,24 @@ fn partial_slice(bytes: &[u8], partial: Option<(u32, u32)>) -> &[u8] {
 
 impl ImapSession {
     /// `FETCH` / `UID FETCH`.
-    pub(super) async fn fetch(&mut self, tag: &str, arguments: Arguments) -> Flow {
-        if arguments.changed_since.is_some()
-            || arguments.include_vanished
-            || arguments.attributes.contains(&Attribute::ModSeq)
-        {
-            self.finish(tag, StatusResponse::bad("CONDSTORE is not available."));
+    pub(super) async fn fetch(&mut self, tag: &str, mut arguments: Arguments) -> Flow {
+        // RFC 7162 §3.2.6 : VANISHED exige `ENABLE QRESYNC`
+        if arguments.include_vanished && !self.qresync {
+            self.finish(tag, StatusResponse::bad("QRESYNC must be enabled first."));
             return Flow::Continue;
+        }
+        // `MODSEQ` et `CHANGEDSINCE` activent CONDSTORE ; `CHANGEDSINCE` implique `MODSEQ`
+        if arguments.changed_since.is_some() || arguments.attributes.contains(&Attribute::ModSeq) {
+            self.enable_condstore();
+            if !arguments.attributes.contains(&Attribute::ModSeq) {
+                arguments.attributes.push(Attribute::ModSeq);
+            }
         }
         let Some(view) = &self.selected else {
             self.finish(tag, StatusResponse::bad("No mailbox selected."));
             return Flow::Continue;
         };
-        let Some(targets) = view.resolve(&arguments.sequence_set, arguments.is_uid) else {
+        let Some(mut targets) = view.resolve(&arguments.sequence_set, arguments.is_uid) else {
             self.finish(
                 tag,
                 StatusResponse::bad("Saved search results are not available."),
@@ -234,12 +248,55 @@ impl ImapSession {
             Ok(store) => store,
             Err(flow) => return flow,
         };
+        if let Some(since) = arguments.changed_since {
+            match self
+                .changed_targets(&store, &mailbox, &arguments, targets, since)
+                .await
+            {
+                Ok(changed) => targets = changed,
+                Err(error) => {
+                    self.finish_error(tag, &error, ErrorContext::Mailbox);
+                    return Flow::Continue;
+                }
+            }
+        }
+        let mut expunge_issued = false;
+        let flow = self
+            .fetch_uids(
+                tag,
+                &store,
+                &mailbox,
+                &targets,
+                set_seen,
+                &arguments,
+                &mut expunge_issued,
+            )
+            .await;
+        if !matches!(flow, Some(Flow::Continue)) {
+            return flow.unwrap_or(Flow::Continue);
+        }
+        self.fetch_done(tag, &arguments, expunge_issued)
+    }
+
+    /// Réponses `FETCH` des UID `targets` (croissants), par lots de lecture. `Some(Flow::Continue)`
+    /// : tous servis ; `None` : commande finie par un refus (réponse étiquetée écrite) ; autre
+    /// flux : fin de la session.
+    #[allow(clippy::too_many_arguments)]
+    pub(super) async fn fetch_uids(
+        &mut self,
+        tag: &str,
+        store: &MailStore,
+        mailbox: &str,
+        targets: &RoaringBitmap,
+        set_seen: bool,
+        arguments: &Arguments,
+        expunge_issued: &mut bool,
+    ) -> Option<Flow> {
         let projection = Projection::of(&arguments.attributes);
         let batch = match projection {
             Projection::Flags => self.shared.config.fetch_batch,
             _ => self.shared.config.fetch_batch.min(MAX_FULL_PAGE),
         };
-        let mut expunge_issued = false;
         let mut chunk = Vec::new();
         let mut iter = targets.iter().peekable();
         loop {
@@ -266,21 +323,21 @@ impl ImapSession {
             let flow = self
                 .fetch_chunk(
                     tag,
-                    &store,
-                    &mailbox,
+                    store,
+                    mailbox,
                     &chunk,
                     contiguous,
                     projection,
                     set_seen,
-                    &arguments,
-                    &mut expunge_issued,
+                    arguments,
+                    expunge_issued,
                 )
                 .await;
             if !matches!(flow, Some(Flow::Continue)) {
-                return flow.unwrap_or(Flow::Continue);
+                return flow;
             }
         }
-        self.fetch_done(tag, &arguments, expunge_issued)
+        Some(Flow::Continue)
     }
 
     fn fetch_done(&mut self, tag: &str, arguments: &Arguments, expunge_issued: bool) -> Flow {
@@ -331,6 +388,7 @@ impl ImapSession {
                             Row {
                                 id: row.id.to_sql(),
                                 flags: FlagState::from(&row),
+                                modseq: row.modseq,
                                 message: None,
                                 seen_set: false,
                             },
@@ -353,6 +411,7 @@ impl ImapSession {
                                     draft: message.draft,
                                     keywords: message.keywords.clone(),
                                 },
+                                modseq: message.modseq,
                                 message: Some(message),
                                 seen_set: false,
                             },
@@ -470,6 +529,7 @@ impl ImapSession {
         };
         if let Some(row) = rows.get_mut(&uid) {
             row.flags = FlagState::from(updated);
+            row.modseq = updated.modseq;
             row.seen_set = true;
         }
         if let Some(view) = self.selected.as_mut() {
@@ -659,6 +719,10 @@ impl ImapSession {
         }
         if row.seen_set && !arguments.attributes.contains(&Attribute::Flags) {
             pieces.push(inline(memory, DataItem::Flags(&row.flags.flags()))?);
+            // Drapeaux changés par la lecture : annoncés avec leur MODSEQ en CONDSTORE
+            if self.condstore && !arguments.attributes.contains(&Attribute::ModSeq) {
+                pieces.push(inline(memory, DataItem::ModSeq(modseq_value(row.modseq)))?);
+            }
         }
         let needs_root = arguments.attributes.iter().any(|attribute| {
             matches!(
@@ -682,7 +746,10 @@ impl ImapSession {
             .unwrap_or(0);
         for attribute in &arguments.attributes {
             match attribute {
-                Attribute::Uid | Attribute::ModSeq => {}
+                Attribute::Uid => {}
+                Attribute::ModSeq => {
+                    pieces.push(inline(memory, DataItem::ModSeq(modseq_value(row.modseq)))?);
+                }
                 Attribute::Flags => {
                     pieces.push(inline(memory, DataItem::Flags(&row.flags.flags()))?);
                 }

@@ -39,7 +39,7 @@ use unicode_normalization::UnicodeNormalization;
 use super::write::retry_writes;
 use super::{ErrorContext, Flow, ImapSession};
 use crate::error::MailError;
-use crate::imap::selected::{keyword_flags, uid_of, SelectedMailbox};
+use crate::imap::selected::{keyword_flags, uid_of, SelectedMailbox, UpdateMode};
 use crate::models::{
     AccountGetParams, ExpungeParams, Mailbox, MailboxCreateParams, MailboxDeleteParams,
     MailboxListParams, MailboxRefParams, MailboxUpdateParams, MessageChangesParams,
@@ -420,6 +420,10 @@ impl ImapSession {
             self.finish(tag, StatusResponse::bad("Unsupported status item."));
             return Flow::Continue;
         }
+        // `STATUS … (HIGHESTMODSEQ)` active CONDSTORE (RFC 7162 §3.1)
+        if arguments.items.contains(&Status::HighestModSeq) {
+            self.enable_condstore();
+        }
         let name = normalize(&arguments.mailbox_name);
         let store = match self.user_store(tag).await {
             Ok(store) => store,
@@ -709,7 +713,10 @@ impl ImapSession {
     }
 
     /// UID d'un dossier, par pages de la projection `uid`.
-    async fn load_uids(store: &MailStore, mailbox: &str) -> Result<RoaringBitmap, MailError> {
+    pub(super) async fn load_uids(
+        store: &MailStore,
+        mailbox: &str,
+    ) -> Result<RoaringBitmap, MailError> {
         let mut uids = RoaringBitmap::new();
         let mut next = Some(1);
         while let Some(uid_min) = next {
@@ -741,15 +748,16 @@ impl ImapSession {
         } else {
             Command::Select
         };
-        if arguments.condstore || arguments.qresync.is_some() {
-            self.finish(
-                tag,
-                StatusResponse::bad("CONDSTORE and QRESYNC are not available."),
-            );
+        // RFC 7162 §3.2.5 : paramètre QRESYNC sans `ENABLE QRESYNC` refusé
+        if arguments.qresync.is_some() && !self.qresync {
+            self.finish(tag, StatusResponse::bad("QRESYNC must be enabled first."));
             return Flow::Continue;
         }
         let closed_previous = self.selected.is_some();
         self.deselect();
+        if arguments.condstore {
+            self.enable_condstore();
+        }
         let name = normalize(&arguments.mailbox_name);
         let store = match self.user_store(tag).await {
             Ok(store) => store,
@@ -835,16 +843,35 @@ impl ImapSession {
             allow_new_keywords: !read_only && mailbox.keywords_full != Some(true),
             uid_validity: view.uid_validity,
             uid_next,
-            highest_modseq: None,
-            condstore: false,
+            highest_modseq: self
+                .condstore
+                .then(|| u64::try_from(view.modseq).unwrap_or(0)),
+            condstore: self.condstore,
             mailbox_id: view.object_id.clone(),
             list_item,
             is_rev2,
             is_utf8: self.ctx.is_utf8(),
-            closed_previous: closed_previous && is_rev2,
+            // `OK [CLOSED]` : IMAP4rev2, ou QRESYNC (RFC 7162 §3.2.11)
+            closed_previous: closed_previous && (is_rev2 || self.qresync),
         }
         .serialize_into(&mut self.io.out);
+        let resync = arguments
+            .qresync
+            .filter(|qresync| qresync.uid_validity == view.uid_validity);
         self.enter_selected(view);
+        // QRESYNC (RFC 7162 §3.2.5) : effacements et changements depuis le numéro du logiciel
+        if let Some(qresync) = resync {
+            if let Err(error) = self.qresync_select(tag, &store, &qresync, uid_next).await {
+                self.deselect();
+                return match error {
+                    Ok(error) => {
+                        self.finish_error(tag, &error, ErrorContext::Mailbox);
+                        Flow::Continue
+                    }
+                    Err(flow) => flow,
+                };
+            }
+        }
         let code = if read_only {
             ResponseCode::ReadOnly
         } else {
@@ -859,11 +886,16 @@ impl ImapSession {
 
     /// Changements du dossier depuis la référence de la vue ; vrai si le dossier a disparu.
     /// Effacements purgés (`MAIL_CHANGES_TOO_OLD`) : relecture complète des UID.
-    async fn read_changes(
+    pub(super) async fn read_changes(
         &mut self,
         store: &MailStore,
         view: &mut SelectedMailbox,
     ) -> Result<bool, MailError> {
+        // Notifications reçues jusqu'ici couvertes par cette lecture (une notification arrivée
+        // pendant la lecture réveillera la session de nouveau)
+        if let Some(user) = self.user.as_mut() {
+            user.changes.mark_seen();
+        }
         loop {
             let params = MessageChangesParams {
                 mailbox: Some(view.id.clone()),
@@ -946,16 +978,22 @@ impl ImapSession {
 
     /// Réservation de la vue ajustée à sa taille (un dépassement est toléré : la vue existe
     /// déjà ; il est rattrapé quand de la mémoire se libère).
-    fn keep_view_memory(&mut self) {
+    pub(super) fn keep_view_memory(&mut self) {
         if let Some(bytes) = self.selected.as_ref().map(SelectedMailbox::memory_bytes) {
             let _ = self.reserve_view(bytes);
         }
     }
 
-    /// Réponses non sollicitées dues (effacements si `allow_expunge`).
+    /// Réponses non sollicitées dues (effacements si `allow_expunge` ; `MODSEQ` en
+    /// `CONDSTORE`, `VANISHED` en `QRESYNC`).
     pub(super) fn write_updates(&mut self, allow_expunge: bool) {
+        let mode = UpdateMode {
+            allow_expunge,
+            condstore: self.condstore,
+            qresync: self.qresync,
+        };
         if let Some(view) = self.selected.as_mut() {
-            view.write_updates(&mut self.io.out, allow_expunge);
+            view.write_updates(&mut self.io.out, mode);
         }
     }
 }

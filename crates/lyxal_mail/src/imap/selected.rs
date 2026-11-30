@@ -11,11 +11,13 @@
 //! jamais sans `EXPUNGE`.
 //!
 //! La vue est tenue à jour par `fn::mail_message_changes` (changements du dossier depuis le
-//! numéro de référence, pierres tombales comprises) ; au sous-lot 8c, la relecture est faite à
-//! `SELECT`, `NOOP`, `CHECK` et après chaque écriture de la session (la veille et ses
-//! notifications arrivent au sous-lot 8d).
+//! numéro de référence, pierres tombales comprises), relue à `SELECT`, `NOOP`, `CHECK`, après
+//! chaque écriture de la session, et quand le hub des notifications signale un changement du
+//! compte (à la fin d'une commande ou pendant la veille). Une session `CONDSTORE` reçoit le
+//! `MODSEQ` des drapeaux changés ; une session `QRESYNC` reçoit `VANISHED` au lieu d'`EXPUNGE`
+//! (RFC 7162 §3.1, §3.2.10).
 
-use lyxal_mail_proto::imap::response::{push_int, ObjectId};
+use lyxal_mail_proto::imap::response::{push_int, serialize_sequence, ObjectId};
 use lyxal_mail_proto::imap::{Flag, Keyword, Sequence};
 use roaring::RoaringBitmap;
 use std::collections::{BTreeMap, HashMap};
@@ -89,6 +91,39 @@ pub(crate) fn keyword_flags(keywords: &[String]) -> impl Iterator<Item = Flag> +
         .filter_map(|keyword| Keyword::new(keyword).map(Flag::Keyword))
 }
 
+/// Ce que la session permet d'écrire avec les réponses non sollicitées.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub(crate) struct UpdateMode {
+    /// Effacements annoncés (jamais pendant `FETCH`, `STORE` ou `SEARCH` non UID).
+    pub(crate) allow_expunge: bool,
+    /// `CONDSTORE` actif : `MODSEQ` joint aux drapeaux changés.
+    pub(crate) condstore: bool,
+    /// `QRESYNC` actif : `VANISHED` au lieu d'`EXPUNGE`.
+    pub(crate) qresync: bool,
+}
+
+/// `* n FETCH (FLAGS (…) UID u [MODSEQ (m)])`.
+pub(crate) fn write_flags_fetch(
+    out: &mut Vec<u8>,
+    sequence: u32,
+    uid: u32,
+    state: &FlagState,
+    modseq: Option<i64>,
+) {
+    out.extend_from_slice(b"* ");
+    push_int(out, sequence);
+    out.extend_from_slice(b" FETCH (");
+    Flag::write_fetch_item(out, state.flags().iter());
+    out.extend_from_slice(b" UID ");
+    push_int(out, uid);
+    if let Some(modseq) = modseq {
+        out.extend_from_slice(b" MODSEQ (");
+        push_int(out, u64::try_from(modseq).unwrap_or(0));
+        out.push(b')');
+    }
+    out.extend_from_slice(b")\r\n");
+}
+
 /// UID d'un nombre rangé en entier signé ; `None` hors de 1 à 2^32 - 1.
 pub(crate) fn uid_of(value: i64) -> Option<u32> {
     u32::try_from(value).ok().filter(|uid| *uid > 0)
@@ -111,8 +146,9 @@ pub(crate) struct SelectedMailbox {
     pub(crate) modseq: i64,
     /// Effacés en base, pas encore annoncés.
     pending_expunge: RoaringBitmap,
-    /// Drapeaux changés par d'autres, à annoncer (`FETCH` non sollicité).
-    flag_updates: BTreeMap<u32, FlagState>,
+    /// Drapeaux changés par d'autres, avec leur numéro de modification, à annoncer (`FETCH`
+    /// non sollicité).
+    flag_updates: BTreeMap<u32, (FlagState, i64)>,
     /// Changements de cette session déjà annoncés (UID → numéro de modification), à ne pas
     /// annoncer une seconde fois à la relecture suivante.
     reported: HashMap<u32, i64>,
@@ -233,7 +269,8 @@ impl SelectedMailbox {
                 continue;
             }
             if self.uids.contains(uid) {
-                self.flag_updates.insert(uid, FlagState::from(changed));
+                self.flag_updates
+                    .insert(uid, (FlagState::from(changed), changed.modseq));
             } else {
                 self.uids.insert(uid);
             }
@@ -276,21 +313,32 @@ impl SelectedMailbox {
         self.reported.clear();
     }
 
-    /// Écrit les réponses non sollicitées dues : `EXPUNGE` (si `allow_expunge`), `EXISTS`, puis
-    /// les drapeaux changés ; rend le nombre d'effacements annoncés.
-    pub(crate) fn write_updates(&mut self, out: &mut Vec<u8>, allow_expunge: bool) -> u64 {
+    /// Écrit les réponses non sollicitées dues : effacements (si `mode.allow_expunge` ;
+    /// `VANISHED` en `QRESYNC`, `EXPUNGE` sinon), `EXISTS`, puis les drapeaux changés (avec
+    /// `MODSEQ` en `CONDSTORE`) ; rend le nombre d'effacements annoncés.
+    pub(crate) fn write_updates(&mut self, out: &mut Vec<u8>, mode: UpdateMode) -> u64 {
         let mut expunged = 0;
-        if allow_expunge && !self.pending_expunge.is_empty() {
+        if mode.allow_expunge && !self.pending_expunge.is_empty() {
             let pending = std::mem::take(&mut self.pending_expunge);
+            let mut vanished = Vec::new();
             for uid in &pending {
                 if let Some(sequence) = self.sequence_of(uid) {
-                    out.extend_from_slice(b"* ");
-                    push_int(out, sequence);
-                    out.extend_from_slice(b" EXPUNGE\r\n");
+                    if mode.qresync {
+                        vanished.push(uid);
+                    } else {
+                        out.extend_from_slice(b"* ");
+                        push_int(out, sequence);
+                        out.extend_from_slice(b" EXPUNGE\r\n");
+                    }
                     self.uids.remove(uid);
                     self.binary_sizes.retain(|(known, _), _| *known != uid);
                     expunged += 1;
                 }
+            }
+            if !vanished.is_empty() {
+                out.extend_from_slice(b"* VANISHED ");
+                serialize_sequence(out, &vanished);
+                out.extend_from_slice(b"\r\n");
             }
             self.announced = self.announced.saturating_sub(expunged);
         }
@@ -300,18 +348,12 @@ impl SelectedMailbox {
             out.extend_from_slice(b" EXISTS\r\n");
             self.announced = self.uids.len();
         }
-        for (uid, state) in std::mem::take(&mut self.flag_updates) {
+        for (uid, (state, modseq)) in std::mem::take(&mut self.flag_updates) {
             if self.pending_expunge.contains(uid) {
                 continue;
             }
             if let Some(sequence) = self.sequence_of(uid) {
-                out.extend_from_slice(b"* ");
-                push_int(out, sequence);
-                out.extend_from_slice(b" FETCH (");
-                Flag::write_fetch_item(out, state.flags().iter());
-                out.extend_from_slice(b" UID ");
-                push_int(out, uid);
-                out.extend_from_slice(b")\r\n");
+                write_flags_fetch(out, sequence, uid, &state, mode.condstore.then_some(modseq));
             }
         }
         expunged
@@ -348,6 +390,12 @@ mod tests {
             10,
         )
     }
+
+    const EXPUNGE: UpdateMode = UpdateMode {
+        allow_expunge: true,
+        condstore: false,
+        qresync: false,
+    };
 
     fn set(text: &str) -> Sequence {
         parse_sequence_set(text.as_bytes()).expect("ensemble")
@@ -417,15 +465,38 @@ mod tests {
         assert_eq!(view.modseq, 13);
         // FETCH non UID : aucun effacement, numéros inchangés
         let mut out = Vec::new();
-        assert_eq!(view.write_updates(&mut out, false), 0);
+        assert_eq!(view.write_updates(&mut out, UpdateMode::default()), 0);
         assert_eq!(
             String::from_utf8(out).expect("texte"),
             "* 4 EXISTS\r\n* 2 FETCH (FLAGS (\\Seen $label1) UID 2)\r\n"
         );
         let mut out = Vec::new();
-        assert_eq!(view.write_updates(&mut out, true), 1);
+        assert_eq!(view.write_updates(&mut out, EXPUNGE), 1);
         assert_eq!(String::from_utf8(out).expect("texte"), "* 1 EXPUNGE\r\n");
         assert_eq!(view.sequence_of(4), Some(3));
+    }
+
+    #[test]
+    fn condstore_adds_modseq_and_qresync_announces_vanished() {
+        let mut view = view(&[1, 2, 3, 4]);
+        view.apply(&MessageChanges {
+            changed: vec![changed(4, 14)],
+            removed: vec![removed(1, 12), removed(3, 13)],
+            highest_modseq: 14,
+            more: false,
+        });
+        let mut out = Vec::new();
+        let mode = UpdateMode {
+            allow_expunge: true,
+            condstore: true,
+            qresync: true,
+        };
+        assert_eq!(view.write_updates(&mut out, mode), 2);
+        assert_eq!(
+            String::from_utf8(out).expect("texte"),
+            "* VANISHED 1,3\r\n* 2 FETCH (FLAGS (\\Seen $label1) UID 4 MODSEQ (14))\r\n"
+        );
+        assert_eq!(view.exists(), 2);
     }
 
     #[test]
@@ -440,11 +511,11 @@ mod tests {
         });
         view.settle();
         let mut out = Vec::new();
-        view.write_updates(&mut out, true);
+        view.write_updates(&mut out, EXPUNGE);
         assert!(out.is_empty());
         view.replace([2, 5].into_iter().collect(), 20);
         let mut out = Vec::new();
-        view.write_updates(&mut out, true);
+        view.write_updates(&mut out, EXPUNGE);
         assert_eq!(
             String::from_utf8(out).expect("texte"),
             "* 1 EXPUNGE\r\n* 2 EXISTS\r\n"

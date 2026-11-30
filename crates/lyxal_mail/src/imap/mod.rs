@@ -15,10 +15,15 @@
 //! * dossiers, `SELECT`/`EXAMINE`, `FETCH` (métadonnées en base, octets par plage du fichier
 //!   chiffré, `ENVELOPE` et `BODYSTRUCTURE` sans lire le fichier), `STORE`, `COPY`, `MOVE`,
 //!   `EXPUNGE`, `APPEND` (sans antivirus, décision I25), quota, `ID`, `ENABLE` ; limites, délais
-//!   et mémoire de la section `[imap]` ([`ImapConfig`]).
+//!   et mémoire de la section `[imap]` ([`ImapConfig`]) ;
+//! * synchronisation rapide (`CONDSTORE`, `QRESYNC`, RFC 7162 ; sous-lot 8d) : `MODSEQ`,
+//!   `CHANGEDSINCE`, `UNCHANGEDSINCE` et `MODIFIED`, `VANISHED`, `SELECT … (QRESYNC …)`, repli
+//!   quand les pierres tombales sont purgées ;
+//! * veille (`IDLE`, RFC 2177 ; sous-lot 8d) et notifications des changements faits par les
+//!   autres sessions et les remises, sur n'importe quel nœud ([`idle`] : une requête `LIVE
+//!   SELECT` par nœud, répartie en mémoire, repli par relecture toutes les 30 s).
 //!
-//! Hors du sous-lot 8c : `CONDSTORE`, `QRESYNC`, `IDLE` et les notifications (8d), `SEARCH`
-//! (8e) ; leurs capacités ne sont pas annoncées.
+//! Hors du sous-lot 8d : `SEARCH` (8e) ; sa capacité étendue n'est pas annoncée.
 //!
 //! Écrit pour Lyxal OS sur le modèle de Stalwart (`imap/src/{core,op}`) et de Mox
 //! (`imapserver/server.go`), sans code repris hors de la lecture des sections (voir
@@ -26,6 +31,7 @@
 
 mod config;
 pub(crate) mod errors;
+pub mod idle;
 mod metrics;
 mod selected;
 mod session;
@@ -33,10 +39,12 @@ pub(crate) mod structure;
 
 pub use config::{
     ImapConfig, ImapConfigError, DEFAULT_AUTHENTICATED_TIMEOUT,
-    DEFAULT_COMMANDS_PER_MINUTE_PER_ACCOUNT, DEFAULT_FETCH_BATCH, DEFAULT_MAX_AUTH_FAILURES,
-    DEFAULT_MAX_BINARY_BYTES, DEFAULT_MAX_CONNECTIONS_PER_ACCOUNT, DEFAULT_MAX_COPY_MESSAGES,
-    DEFAULT_MAX_SELECTED_MESSAGES, DEFAULT_UNAUTHENTICATED_TIMEOUT, DEFAULT_WRITE_ATTEMPTS,
+    DEFAULT_COMMANDS_PER_MINUTE_PER_ACCOUNT, DEFAULT_FETCH_BATCH, DEFAULT_IDLE_KEEPALIVE,
+    DEFAULT_IDLE_TIMEOUT, DEFAULT_MAX_AUTH_FAILURES, DEFAULT_MAX_BINARY_BYTES,
+    DEFAULT_MAX_CONNECTIONS_PER_ACCOUNT, DEFAULT_MAX_COPY_MESSAGES, DEFAULT_MAX_SELECTED_MESSAGES,
+    DEFAULT_NOTIFY_COALESCE, DEFAULT_UNAUTHENTICATED_TIMEOUT, DEFAULT_WRITE_ATTEMPTS,
 };
+pub use idle::{ChangeHub, ChangeHubSettings, ChangeSubscription, ImapChangesWorker};
 pub use metrics::ImapMetrics;
 
 use async_trait::async_trait;
@@ -62,6 +70,9 @@ pub struct ImapServices {
     pub budget: MemoryBudget,
     /// Vérification des mots de passe d'application (celle du nœud, partagée avec le dépôt).
     pub authenticator: Arc<dyn MailAuthenticator>,
+    /// Notifications des changements des comptes (hub du nœud, alimenté par
+    /// [`ImapChangesWorker`] ; sans worker, les sessions en veille relisent toutes les 30 s).
+    pub changes: ChangeHub,
 }
 
 /// Ce que partagent les sessions IMAP d'un nœud.
@@ -74,6 +85,7 @@ pub(crate) struct Shared {
     pub(crate) authenticator: Arc<dyn MailAuthenticator>,
     pub(crate) accounts: Arc<AccountLimits>,
     pub(crate) metrics: Arc<ImapMetrics>,
+    pub(crate) changes: ChangeHub,
 }
 
 /// IMAP (écoutes `protocol = "imap"`). Clonable : les clones partagent les mesures et les
@@ -100,6 +112,7 @@ impl ImapHandler {
                 ingest: services.ingest,
                 budget: services.budget,
                 authenticator: services.authenticator,
+                changes: services.changes,
                 metrics: Arc::new(ImapMetrics::default()),
             }),
         })
@@ -110,9 +123,17 @@ impl ImapHandler {
         &self.shared.config
     }
 
-    /// Mesures d'IMAP (aucune adresse, aucun compte, aucun dossier).
+    /// Hub des notifications du nœud.
+    pub fn changes(&self) -> &ChangeHub {
+        &self.shared.changes
+    }
+
+    /// Mesures d'IMAP et du hub des notifications (aucune adresse, aucun compte, aucun
+    /// dossier).
     pub fn snapshot(&self) -> BTreeMap<String, u64> {
-        self.shared.metrics.snapshot()
+        let mut values = self.shared.metrics.snapshot();
+        values.extend(self.shared.changes.snapshot());
+        values
     }
 }
 

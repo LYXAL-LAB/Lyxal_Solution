@@ -148,6 +148,7 @@ pub struct MailHealthCheck {
     dns: Option<DnsProbe>,
     outbound: Option<OutboundProbe>,
     forwards: ForwardLimitProbe,
+    imap_changes: Option<crate::imap::ChangeHub>,
 }
 
 /// Retard de la plus ancienne échéance de la file d'envoi au-delà duquel la sonde passe à
@@ -252,6 +253,7 @@ impl MailHealthCheck {
             dns: None,
             outbound: None,
             forwards: ForwardLimitProbe::default(),
+            imap_changes: None,
         }
     }
 
@@ -273,6 +275,14 @@ impl MailHealthCheck {
             metrics,
             unreadable: Mutex::new((0, None)),
         });
+        self
+    }
+
+    /// Notifications d'IMAP du nœud (sous-lot 8d) : « dégradé » si la requête `LIVE` des
+    /// changements est inactive depuis plus d'une minute (les sessions en veille relisent
+    /// alors leur dossier toutes les 30 s).
+    pub fn with_imap_changes(mut self, hub: crate::imap::ChangeHub) -> Self {
+        self.imap_changes = Some(hub);
         self
     }
 
@@ -434,6 +444,22 @@ impl ModuleHealthCheck for MailHealthCheck {
                         )),
                     ))
                 }
+            }
+        }
+        if let Some(hub) = &self.imap_changes {
+            if let Some(inactive) = hub
+                .inactive_for()
+                .filter(|inactive| *inactive > hub.settings().degraded_after)
+            {
+                return Ok(HealthCheckResult::degraded(
+                    self.module_id.clone(),
+                    elapsed(),
+                    Some(format!(
+                        "requête LIVE des notifications IMAP inactive depuis {} s : sessions en veille relues toutes les {} s",
+                        inactive.as_secs(),
+                        hub.settings().fallback_interval.as_secs()
+                    )),
+                ));
             }
         }
         if self.forwards.limited_recently() {
