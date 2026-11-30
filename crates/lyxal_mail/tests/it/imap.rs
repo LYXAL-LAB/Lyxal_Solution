@@ -143,6 +143,7 @@ enum Tls {
 struct Server {
     address: SocketAddr,
     handler: ImapHandler,
+    budget: MemoryBudget,
     shutdown: CancellationToken,
 }
 
@@ -157,8 +158,8 @@ async fn serve(
     authenticator: FakeAuthenticator,
     config: ImapConfig,
     tls: Tls,
+    budget: MemoryBudget,
 ) -> Server {
-    let budget = MemoryBudget::new(256 << 20);
     let handler = ImapHandler::new(
         config,
         ImapServices {
@@ -174,6 +175,7 @@ async fn serve(
     let shutdown = CancellationToken::new();
     let serving = handler.clone();
     let stop = shutdown.clone();
+    let kept = budget.clone();
     tokio::spawn(async move {
         let mut next = 1;
         loop {
@@ -217,6 +219,7 @@ async fn serve(
     Server {
         address,
         handler,
+        budget: kept,
         shutdown,
     }
 }
@@ -351,6 +354,15 @@ async fn deliver(bench: &Bench, person: &Person, mailbox: &str, raw: &str) -> i6
 
 /// Banc : jean (permis), marie (mot de passe sans `mail.mailbox.access`).
 async fn setup(config: ImapConfig, tls: Tls) -> (Bench, Person, Server, Arc<AtomicBool>) {
+    setup_with_budget(config, tls, MemoryBudget::new(256 << 20)).await
+}
+
+/// Banc dont le budget mémoire du nœud est `budget`.
+async fn setup_with_budget(
+    config: ImapConfig,
+    tls: Tls,
+    budget: MemoryBudget,
+) -> (Bench, Person, Server, Arc<AtomicBool>) {
     let bench = bench().await;
     let domain = bench.domain("alpha").await;
     let jean = bench.person("jean", "alpha", &domain).await;
@@ -373,7 +385,7 @@ async fn setup(config: ImapConfig, tls: Tls) -> (Bench, Person, Server, Arc<Atom
             revoked: Arc::new(AtomicBool::new(false)),
         },
     );
-    let server = serve(&bench, authenticator, config, tls).await;
+    let server = serve(&bench, authenticator, config, tls, budget).await;
     (bench, jean, server, revoked)
 }
 
@@ -755,6 +767,85 @@ async fn select_and_fetch_every_item() {
     assert!(last(&modseq).starts_with("p BAD"), "{modseq}");
     let search = client.command("q", "SEARCH ALL").await;
     assert!(last(&search).starts_with("q NO"), "{search}");
+}
+
+/// Message de trois pièces jointes Base64 de `decoded` octets chacune.
+fn three_attachments(decoded: usize) -> String {
+    let data: Vec<u8> = (0..decoded).map(|i| (i % 251) as u8).collect();
+    let encoded = STANDARD.encode(&data);
+    let mut body = String::with_capacity(encoded.len() * 79 / 76);
+    for line in encoded.as_bytes().chunks(76) {
+        body.push_str(std::str::from_utf8(line).expect("Base64"));
+        body.push_str("\r\n");
+    }
+    let mut message = String::from(
+        "From: a@b.test\r\nSubject: Gros\r\nMIME-Version: 1.0\r\n\
+         Content-Type: multipart/mixed; boundary=g\r\n\r\n",
+    );
+    for _ in 0..3 {
+        message.push_str(
+            "--g\r\nContent-Type: application/octet-stream\r\n\
+             Content-Transfer-Encoding: base64\r\n\r\n",
+        );
+        message.push_str(&body);
+    }
+    message.push_str("--g--\r\n");
+    message
+}
+
+#[tokio::test]
+async fn fetch_buffers_stay_within_the_memory_budget() {
+    // Budget de 4 Mio : 3 Mio pour la classe « lecture ». Chaque partie : ~985 Kio lus,
+    // 720 Kio décodés puis écrits ; deux réponses tiennent ensemble, pas trois
+    const DECODED: usize = 720 * 1024;
+    let (bench, jean, server, _) = setup_with_budget(
+        ImapConfig::default(),
+        Tls::Implicit,
+        MemoryBudget::new(4 << 20),
+    )
+    .await;
+    deliver(&bench, &jean, &jean.inbox, &three_attachments(DECODED)).await;
+    let (mut client, _) = Client::connect(&server).await;
+    client.login("jean@alpha.test").await;
+    client.command("a", "SELECT INBOX").await;
+    let base = server.budget.used();
+
+    // Servies tour à tour : chaque partie seule, puis deux ensemble
+    for part in 1..=3 {
+        let one = client
+            .command("b", &format!("UID FETCH 1 BINARY.PEEK[{part}]"))
+            .await;
+        assert!(last(&one).starts_with("b OK"), "partie {part}");
+        assert!(one.contains(&format!("BINARY[{part}] ~{{{DECODED}}}")));
+        assert_eq!(server.budget.used(), base, "partie {part}");
+    }
+    let two = client
+        .command("c", "UID FETCH 1 (BINARY.PEEK[1] BINARY.PEEK[3])")
+        .await;
+    assert!(last(&two).starts_with("c OK"), "{}", last(&two));
+    assert!(two.contains(&format!("BINARY[3] ~{{{DECODED}}}")));
+    assert_eq!(server.budget.used(), base);
+
+    // Trois réponses gardées ensemble dépasseraient le budget : refus net, rien d'écrit
+    let three = client
+        .command(
+            "d",
+            "UID FETCH 1 (BINARY.PEEK[1] BINARY.PEEK[2] BINARY.PEEK[3])",
+        )
+        .await;
+    assert!(last(&three).starts_with("d NO [LIMIT]"), "{}", last(&three));
+    assert!(!three.contains("BINARY["), "réponse partielle écrite");
+    assert_eq!(server.budget.used(), base);
+    assert!(server.budget.used() <= server.budget.limit());
+
+    // Mémoire de la connexion rendue à la fermeture
+    client.command("e", "LOGOUT").await;
+    drop(client);
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(10);
+    while server.budget.used() != 0 && tokio::time::Instant::now() < deadline {
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert_eq!(server.budget.used(), 0);
 }
 
 #[tokio::test]

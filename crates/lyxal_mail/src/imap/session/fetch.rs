@@ -27,7 +27,7 @@ use crate::error::MailError;
 use crate::imap::selected::{uid_of, FlagState};
 use crate::imap::structure::{self, SectionTarget, TransferEncoding};
 use crate::models::{FlagsSetParams, Message, MessageFlagsRow, MessageListParams, MessageTarget};
-use crate::net::MemoryClass;
+use crate::net::{MemoryClass, MemoryReservation};
 use crate::store::MailStore;
 use crate::OpenedContent;
 use lyxal_surreal::ToSql;
@@ -103,6 +103,72 @@ enum Refusal {
 impl From<MailError> for Refusal {
     fn from(error: MailError) -> Self {
         Self::Error(error)
+    }
+}
+
+/// Marge réservée pour l'en-tête d'un élément écrit autour d'un contenu (`BINARY[1.2]<0>
+/// ~{n}`, nom de section, champs choisis).
+const ITEM_OVERHEAD: u64 = 1024;
+
+/// Budget épuisé : refus de la commande (`NO [LIMIT]`, comme `APPEND`), jamais de réponse
+/// tronquée.
+fn memory_exhausted() -> Refusal {
+    Refusal::Response(
+        StatusResponse::no("Server memory exhausted, try again later.")
+            .with_code(ResponseCode::Limit),
+    )
+}
+
+/// Mémoire de la réponse d'un message (décision I30, budget du lot 3, classe « lecture ») :
+/// chaque tampon gardé (octets lus, décodés, éléments écrits en attente) y est réservé
+/// **avant** d'être rempli et tant qu'il vit ; la réservation est rendue quand la réponse du
+/// message est écrite (ou refusée). Plusieurs éléments d'une commande, ou plusieurs
+/// connexions, ne peuvent donc pas réserver deux fois le même budget.
+struct ResponseMemory {
+    reservation: MemoryReservation,
+    held: u64,
+}
+
+impl ResponseMemory {
+    /// Réserve `bytes` octets de plus ; budget épuisé : `NO [LIMIT]`.
+    fn hold(&mut self, bytes: u64) -> Result<(), Refusal> {
+        let wanted = self.held.saturating_add(bytes);
+        if self.reservation.try_reserve_within_limit(wanted).is_err() {
+            return Err(memory_exhausted());
+        }
+        self.held = wanted;
+        Ok(())
+    }
+
+    /// Rend `bytes` octets (tampon libéré).
+    fn release(&mut self, bytes: u64) {
+        self.held = self.held.saturating_sub(bytes);
+        self.reservation.shrink_to(self.held);
+    }
+
+    /// Ajuste une réservation de `reserved` octets à la taille réelle `actual` du tampon.
+    fn adjust(&mut self, reserved: u64, actual: u64) -> Result<(), Refusal> {
+        if actual > reserved {
+            self.hold(actual - reserved)
+        } else {
+            self.release(reserved - actual);
+            Ok(())
+        }
+    }
+
+    /// Élément écrit et gardé jusqu'à l'envoi ; `contents` : taille du contenu qu'il recopie
+    /// (réservée avant l'écriture), 0 pour un élément de métadonnées.
+    fn piece(&mut self, item: &DataItem<'_>, contents: u64) -> Result<Piece, Refusal> {
+        let estimate = if contents == 0 {
+            0
+        } else {
+            contents.saturating_add(ITEM_OVERHEAD)
+        };
+        self.hold(estimate)?;
+        let mut buf = Vec::with_capacity(usize::try_from(estimate).unwrap_or(0));
+        item.serialize(&mut buf);
+        self.adjust(estimate, buf.capacity() as u64)?;
+        Ok(Piece::Inline(buf))
     }
 }
 
@@ -372,7 +438,9 @@ impl ImapSession {
             else {
                 continue;
             };
-            let pieces = match self.prepare(store, uid, &row, arguments).await {
+            // Réponse du message gardée en réserve jusqu'à son écriture
+            let mut memory = self.response_memory();
+            let pieces = match self.prepare(store, uid, &row, arguments, &mut memory).await {
                 Ok(pieces) => pieces,
                 Err(Refusal::Response(response)) => {
                     self.finish(tag, response);
@@ -383,7 +451,9 @@ impl ImapSession {
                     return None;
                 }
             };
-            if let Err(flow) = self.write_message(sequence, pieces).await {
+            let written = self.write_message(sequence, pieces).await;
+            drop(memory);
+            if let Err(flow) = written {
                 return Some(flow);
             }
             served += 1;
@@ -412,6 +482,7 @@ impl ImapSession {
         &mut self,
         store: &MailStore,
         row: &Row,
+        memory: &mut ResponseMemory,
     ) -> Result<Option<BodyPart>, Refusal> {
         let Some(message) = &row.message else {
             return Ok(None);
@@ -420,41 +491,44 @@ impl ImapSession {
             return Ok(Some(part));
         }
         let size = u64::try_from(message.size).unwrap_or(u64::MAX);
-        let _memory = self.reserve_inline(size)?;
-        let raw = self.shared.content.read(store, &row.id, None).await?;
-        Ok(parse_mime(&raw, &MimeLimits::default())
+        let raw = self.read_range(store, &row.id, 0..size, memory).await?;
+        let part = parse_mime(&raw, &MimeLimits::default())
             .ok()
-            .map(|parsed| parsed.structure))
+            .map(|parsed| parsed.structure);
+        drop(raw);
+        memory.release(size);
+        Ok(part)
     }
 
-    /// Mémoire réservée pour un contenu gardé en mémoire (en-têtes choisis, `BINARY`).
-    fn reserve_inline(&self, bytes: u64) -> Result<crate::net::MemoryReservation, Refusal> {
-        if bytes > self.shared.config.max_binary_bytes {
-            return Err(Refusal::Response(
-                StatusResponse::no("Content too large to decode.").with_code(ResponseCode::Limit),
-            ));
+    /// Mémoire d'une réponse, prise sur le budget du nœud (classe « lecture »).
+    fn response_memory(&self) -> ResponseMemory {
+        let budget = &self.shared.budget;
+        ResponseMemory {
+            reservation: budget.reservation(MemoryClass::Read, budget.limit()),
+            held: 0,
         }
-        let mut reservation = self.shared.budget.reservation(MemoryClass::Read, bytes);
-        if reservation.try_reserve_within_limit(bytes).is_err() {
-            return Err(Refusal::Response(
-                StatusResponse::no("Server memory exhausted, try again later.")
-                    .with_code(ResponseCode::Limit),
-            ));
-        }
-        Ok(reservation)
     }
 
-    /// Octets d'une plage lus en mémoire (petits contenus seulement, mémoire réservée).
+    /// Octets d'une plage lus en mémoire (en-têtes choisis, `BINARY`) : au plus
+    /// `imap.max_binary_bytes`, réservés dans `memory` avant la lecture. L'appelant rend
+    /// `range.end - range.start` octets quand il libère le tampon.
     async fn read_range(
         &mut self,
         store: &MailStore,
         id: &str,
         range: Range<u64>,
+        memory: &mut ResponseMemory,
     ) -> Result<Vec<u8>, Refusal> {
-        if range.is_empty() {
+        let len = range.end.saturating_sub(range.start);
+        if len > self.shared.config.max_binary_bytes {
+            return Err(Refusal::Response(
+                StatusResponse::no("Content too large to decode.").with_code(ResponseCode::Limit),
+            ));
+        }
+        memory.hold(len)?;
+        if len == 0 {
             return Ok(Vec::new());
         }
-        let _memory = self.reserve_inline(range.end - range.start)?;
         Ok(self
             .shared
             .content
@@ -509,14 +583,19 @@ impl ImapSession {
         row: &Row,
         root: Option<&BodyPart>,
         sections: &[u32],
+        memory: &mut ResponseMemory,
     ) -> Result<Option<Vec<u8>>, Refusal> {
+        // Le tampon rendu reste réservé dans `memory` à sa capacité : l'appelant la rend quand
+        // il le libère
         let size = row
             .message
             .as_ref()
             .and_then(|message| u64::try_from(message.size).ok())
             .unwrap_or(0);
         if sections.is_empty() {
-            return Ok(Some(self.read_range(store, &row.id, 0..size).await?));
+            let whole = self.read_range(store, &row.id, 0..size, memory).await?;
+            memory.adjust(size, whole.capacity() as u64)?;
+            return Ok(Some(whole));
         }
         let Some(part) = root.and_then(|root| structure::locate(root, sections)) else {
             return Ok(None);
@@ -534,9 +613,22 @@ impl ImapSession {
             return Ok(None);
         }
         let body = self
-            .read_range(store, &row.id, position.body_offset..position.end_offset)
+            .read_range(
+                store,
+                &row.id,
+                position.body_offset..position.end_offset,
+                memory,
+            )
             .await?;
+        // Tampon décodé réservé à sa capacité avant d'être rempli ; le corps encodé est rendu
+        // dès qu'il n'est plus utile
+        let read = position.end_offset - position.body_offset;
+        let bound = encoding.decoded_capacity(&body) as u64;
+        memory.hold(bound)?;
         let decoded = encoding.decode(&body);
+        drop(body);
+        memory.release(read);
+        memory.adjust(bound, decoded.capacity() as u64)?;
         if let Some(view) = self.selected.as_mut() {
             view.remember_binary_size(uid, sections.to_vec(), decoded.len() as u64);
         }
@@ -544,27 +636,27 @@ impl ImapSession {
     }
 
     /// Prépare la réponse d'un message : tout ce qui peut échouer (lecture, décodage,
-    /// ouverture des flux) est fait avant d'écrire sa première ligne.
+    /// ouverture des flux, mémoire) est fait avant d'écrire sa première ligne. Les éléments
+    /// gardés jusqu'à l'envoi restent réservés dans `memory`, que l'appelant garde jusqu'à
+    /// ce que la réponse soit écrite.
     async fn prepare(
         &mut self,
         store: &MailStore,
         uid: u32,
         row: &Row,
         arguments: &Arguments,
+        memory: &mut ResponseMemory,
     ) -> Result<Vec<Piece>, Refusal> {
         let is_utf8 = self.ctx.is_utf8();
         let mut pieces = Vec::new();
-        let inline = |item: DataItem<'_>| {
-            let mut buf = Vec::new();
-            item.serialize(&mut buf);
-            Piece::Inline(buf)
-        };
+        // Élément de métadonnées (petit, réservé après son écriture)
+        let inline = |memory: &mut ResponseMemory, item: DataItem<'_>| memory.piece(&item, 0);
         let wants_uid = arguments.is_uid || arguments.attributes.contains(&Attribute::Uid);
         if wants_uid {
-            pieces.push(inline(DataItem::Uid(uid)));
+            pieces.push(inline(memory, DataItem::Uid(uid))?);
         }
         if row.seen_set && !arguments.attributes.contains(&Attribute::Flags) {
-            pieces.push(inline(DataItem::Flags(&row.flags.flags())));
+            pieces.push(inline(memory, DataItem::Flags(&row.flags.flags()))?);
         }
         let needs_root = arguments.attributes.iter().any(|attribute| {
             matches!(
@@ -578,7 +670,7 @@ impl ImapSession {
             ) || matches!(attribute, Attribute::BodySection { sections, .. } if !sections.is_empty())
         });
         let root = if needs_root {
-            self.root_part(store, row).await?
+            self.root_part(store, row, memory).await?
         } else {
             None
         };
@@ -589,40 +681,51 @@ impl ImapSession {
         for attribute in &arguments.attributes {
             match attribute {
                 Attribute::Uid | Attribute::ModSeq => {}
-                Attribute::Flags => pieces.push(inline(DataItem::Flags(&row.flags.flags()))),
+                Attribute::Flags => {
+                    pieces.push(inline(memory, DataItem::Flags(&row.flags.flags()))?);
+                }
                 Attribute::InternalDate => {
                     if let Some(message) = message {
-                        pieces.push(inline(DataItem::InternalDate(offset_date_time(
-                            &message.received_at,
-                        ))));
+                        pieces.push(inline(
+                            memory,
+                            DataItem::InternalDate(offset_date_time(&message.received_at)),
+                        )?);
                     }
                 }
-                Attribute::Rfc822Size => pieces.push(inline(DataItem::Rfc822Size(size))),
+                Attribute::Rfc822Size => {
+                    pieces.push(inline(memory, DataItem::Rfc822Size(size))?);
+                }
                 Attribute::EmailId => {
                     if let Some(id) = message.and_then(|message| ObjectId::new(&message.email_id)) {
-                        pieces.push(inline(DataItem::EmailId(&id)));
+                        pieces.push(inline(memory, DataItem::EmailId(&id))?);
                     }
                 }
                 Attribute::ThreadId => {
                     let id = message.and_then(|message| ObjectId::new(&message.thread));
-                    pieces.push(inline(DataItem::ThreadId(id.as_ref())));
+                    pieces.push(inline(memory, DataItem::ThreadId(id.as_ref()))?);
                 }
                 Attribute::Envelope => {
                     let envelope = message
                         .and_then(|message| message.envelope.as_ref())
                         .map(structure::envelope)
                         .unwrap_or_default();
-                    pieces.push(inline(DataItem::Envelope {
-                        envelope: &envelope,
-                        is_utf8,
-                    }));
+                    pieces.push(inline(
+                        memory,
+                        DataItem::Envelope {
+                            envelope: &envelope,
+                            is_utf8,
+                        },
+                    )?);
                 }
                 Attribute::Body | Attribute::BodyStructure => match &root {
-                    Some(part) => pieces.push(inline(DataItem::BodyStructure {
-                        part,
-                        extensible: *attribute == Attribute::BodyStructure,
-                        is_utf8,
-                    })),
+                    Some(part) => pieces.push(inline(
+                        memory,
+                        DataItem::BodyStructure {
+                            part,
+                            extensible: *attribute == Attribute::BodyStructure,
+                            is_utf8,
+                        },
+                    )?),
                     None => {
                         return Err(Refusal::Response(
                             StatusResponse::no("Message structure unavailable.")
@@ -667,13 +770,28 @@ impl ImapSession {
                             pieces.push(self.stream_piece(store, &row.id, prefix, range).await?);
                         }
                         Some(SectionTarget::HeaderFields { range, not, fields }) => {
-                            let header = self.read_range(store, &row.id, range).await?;
+                            let read = range.end.saturating_sub(range.start);
+                            let header = self.read_range(store, &row.id, range, memory).await?;
+                            // Champs choisis réservés à leur capacité avant d'être écrits
+                            let bound = structure::header_fields_capacity(header.len()) as u64;
+                            memory.hold(bound)?;
                             let chosen = structure::header_fields(&header, not, &fields);
-                            pieces.push(inline(DataItem::BodySection {
-                                sections,
-                                origin,
-                                contents: partial_slice(&chosen, *partial),
-                            }));
+                            drop(header);
+                            memory.release(read);
+                            let kept = chosen.capacity() as u64;
+                            memory.adjust(bound, kept)?;
+                            let contents = partial_slice(&chosen, *partial);
+                            let piece = memory.piece(
+                                &DataItem::BodySection {
+                                    sections,
+                                    origin,
+                                    contents,
+                                },
+                                contents.len() as u64,
+                            )?;
+                            drop(chosen);
+                            memory.release(kept);
+                            pieces.push(piece);
                         }
                     }
                 }
@@ -682,14 +800,24 @@ impl ImapSession {
                 } => {
                     let origin = partial.map(|(origin, _)| origin);
                     match self
-                        .decoded_part(store, uid, row, root.as_ref(), sections)
+                        .decoded_part(store, uid, row, root.as_ref(), sections, memory)
                         .await?
                     {
-                        Some(decoded) => pieces.push(inline(DataItem::Binary {
-                            sections,
-                            origin,
-                            contents: partial_slice(&decoded, *partial),
-                        })),
+                        Some(decoded) => {
+                            let contents = partial_slice(&decoded, *partial);
+                            let piece = memory.piece(
+                                &DataItem::Binary {
+                                    sections,
+                                    origin,
+                                    contents,
+                                },
+                                contents.len() as u64,
+                            )?;
+                            let kept = decoded.capacity() as u64;
+                            drop(decoded);
+                            memory.release(kept);
+                            pieces.push(piece);
+                        }
                         None => {
                             let mut buf = Vec::new();
                             fetch_response::write_binary_prefix(
@@ -711,14 +839,23 @@ impl ImapSession {
                     let decoded_size = match known {
                         Some(known) => Some(known),
                         None => self
-                            .decoded_part(store, uid, row, root.as_ref(), sections)
+                            .decoded_part(store, uid, row, root.as_ref(), sections, memory)
                             .await?
-                            .map(|decoded| decoded.len() as u64),
+                            .map(|decoded| {
+                                let len = decoded.len() as u64;
+                                let kept = decoded.capacity() as u64;
+                                drop(decoded);
+                                memory.release(kept);
+                                len
+                            }),
                     };
-                    pieces.push(inline(DataItem::BinarySize {
-                        sections,
-                        size: decoded_size.unwrap_or(0),
-                    }));
+                    pieces.push(inline(
+                        memory,
+                        DataItem::BinarySize {
+                            sections,
+                            size: decoded_size.unwrap_or(0),
+                        },
+                    )?);
                 }
             }
         }
@@ -735,6 +872,13 @@ impl ImapSession {
                 fetch_response::write_separator(&mut self.io.out);
             }
             match piece {
+                // Grand élément (contenu décodé, champs choisis) : envoyé tel quel, sans
+                // grossir le tampon de sortie de la connexion au-delà de sa réserve
+                Piece::Inline(bytes) if bytes.len() >= super::FLUSH_THRESHOLD => {
+                    if let Err(error) = self.io.write_raw(&bytes).await {
+                        return Err(Flow::Fail(error));
+                    }
+                }
                 Piece::Inline(bytes) => self.io.out.extend_from_slice(&bytes),
                 Piece::Stream {
                     prefix,

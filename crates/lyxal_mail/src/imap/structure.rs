@@ -348,10 +348,18 @@ pub(crate) fn section_target(
     }
 }
 
+/// Taille maximale des champs choisis d'un en-tête de `len` octets : l'en-tête, la fin de
+/// ligne ajoutée à une dernière ligne qui n'en a pas et la ligne vide de fin.
+pub(crate) fn header_fields_capacity(len: usize) -> usize {
+    len.saturating_add(4)
+}
+
 /// Champs d'un en-tête choisis par nom, sans égard à la casse (`HEADER.FIELDS`), ou tous sauf
 /// ceux-là (`HEADER.FIELDS.NOT`) ; la ligne vide de fin est ajoutée (RFC 9051 §6.4.5).
+///
+/// Le tampon rendu est alloué une fois à [`header_fields_capacity`] octets.
 pub(crate) fn header_fields(header: &[u8], not: bool, fields: &[String]) -> Vec<u8> {
-    let mut out = Vec::new();
+    let mut out = Vec::with_capacity(header_fields_capacity(header.len()));
     let mut keep = false;
     for line in header.split_inclusive(|&byte| byte == b'\n') {
         let blank = line == b"\r\n" || line == b"\n";
@@ -399,8 +407,19 @@ impl TransferEncoding {
         }
     }
 
+    /// Mémoire du décodage de `body` : capacité du tampon rendu par [`Self::decode`], alloué
+    /// une fois à cette taille (aucune autre copie), à réserver avant de décoder.
+    pub(crate) fn decoded_capacity(self, body: &[u8]) -> usize {
+        match self {
+            Self::Identity => body.len(),
+            Self::Base64 => base64_capacity(body.len()),
+            Self::QuotedPrintable => quoted_printable_capacity(body),
+        }
+    }
+
     /// Corps décodé (Base64 lu sans tenir compte des blancs ni du remplissage ; octets
-    /// invalides ignorés, comme les lecteurs de courrier).
+    /// invalides ignorés, comme les lecteurs de courrier), dans un tampon de
+    /// [`Self::decoded_capacity`] octets.
     pub(crate) fn decode(self, body: &[u8]) -> Vec<u8> {
         match self {
             Self::Identity => body.to_vec(),
@@ -410,19 +429,39 @@ impl TransferEncoding {
     }
 }
 
+/// Caractères Base64 décodés par morceau (multiple de 4).
+const BASE64_CHUNK: usize = 4096;
+
+/// Taille maximale du décodage Base64 de `len` octets.
+fn base64_capacity(len: usize) -> usize {
+    (len / 4).saturating_mul(3).saturating_add(3)
+}
+
+/// Base64 décodé par morceaux, sans copie nettoyée du corps entier : le seul grand tampon
+/// est le résultat.
 fn decode_base64(body: &[u8]) -> Vec<u8> {
-    let mut clean: Vec<u8> = body
-        .iter()
-        .copied()
-        .filter(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'+' | b'/'))
-        .collect();
-    // Reste impossible (un seul caractère de trop) : retiré
-    if clean.len() % 4 == 1 {
-        clean.pop();
+    let engine = base64::engine::general_purpose::STANDARD_NO_PAD;
+    let mut out = Vec::with_capacity(base64_capacity(body.len()));
+    let mut chunk = Vec::with_capacity(BASE64_CHUNK);
+    for &byte in body {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'+' | b'/') {
+            chunk.push(byte);
+            if chunk.len() == BASE64_CHUNK {
+                if engine.decode_vec(&chunk, &mut out).is_err() {
+                    return Vec::new();
+                }
+                chunk.clear();
+            }
+        }
     }
-    base64::engine::general_purpose::STANDARD_NO_PAD
-        .decode(&clean)
-        .unwrap_or_default()
+    // Reste impossible (un seul caractère de trop) : retiré
+    if chunk.len() % 4 == 1 {
+        chunk.pop();
+    }
+    if engine.decode_vec(&chunk, &mut out).is_err() {
+        return Vec::new();
+    }
+    out
 }
 
 fn hex(byte: u8) -> Option<u8> {
@@ -434,10 +473,17 @@ fn hex(byte: u8) -> Option<u8> {
     }
 }
 
+/// Taille maximale du décodage quoted-printable : le corps, plus un `\r` par fin de ligne
+/// `\n` seule (écrite `\r\n`).
+fn quoted_printable_capacity(body: &[u8]) -> usize {
+    body.len()
+        .saturating_add(body.iter().filter(|&&byte| byte == b'\n').count())
+}
+
 /// Quoted-printable (RFC 2045 §6.7) : `=XX`, fins de ligne douces `=\r\n` retirées, blancs de
 /// fin de ligne retirés.
 fn decode_quoted_printable(body: &[u8]) -> Vec<u8> {
-    let mut out = Vec::with_capacity(body.len());
+    let mut out = Vec::with_capacity(quoted_printable_capacity(body));
     for line in body.split_inclusive(|&byte| byte == b'\n') {
         let (content, eol) = match line.strip_suffix(b"\r\n") {
             Some(content) => (content, true),
@@ -841,6 +887,35 @@ YQ==\r\n\
         let mut unknown = pdf.clone();
         unknown.transfer_encoding = Some("x-uuencode".into());
         assert_eq!(TransferEncoding::of(&unknown), None);
+    }
+
+    #[test]
+    fn decoding_stays_within_its_announced_capacity() {
+        // Base64 de plusieurs morceaux, lignes de 76 caractères
+        let data: Vec<u8> = (0..20_000u32).map(|i| (i % 251) as u8).collect();
+        let encoded = base64::engine::general_purpose::STANDARD.encode(&data);
+        let mut wrapped = Vec::new();
+        for line in encoded.as_bytes().chunks(76) {
+            wrapped.extend_from_slice(line);
+            wrapped.extend_from_slice(b"\r\n");
+        }
+        let decoded = TransferEncoding::Base64.decode(&wrapped);
+        assert_eq!(decoded, data);
+        assert_eq!(
+            decoded.capacity(),
+            TransferEncoding::Base64.decoded_capacity(&wrapped)
+        );
+        // Dernier symbole invalide : rien, comme avant le découpage en morceaux
+        assert_eq!(decode_base64(b"YR"), b"");
+        // Fins de ligne `\n` seules écrites `\r\n`
+        let body = b"a\nb\nc=\n";
+        let decoded = TransferEncoding::QuotedPrintable.decode(body);
+        assert_eq!(decoded, b"a\r\nb\r\nc");
+        assert!(decoded.capacity() <= TransferEncoding::QuotedPrintable.decoded_capacity(body));
+        let header = b"Subject: x";
+        let chosen = header_fields(header, false, &["subject".to_string()]);
+        assert_eq!(chosen, b"Subject: x\r\n\r\n");
+        assert_eq!(chosen.capacity(), header_fields_capacity(header.len()));
     }
 
     #[test]
