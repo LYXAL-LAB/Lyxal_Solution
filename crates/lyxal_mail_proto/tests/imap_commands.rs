@@ -451,6 +451,31 @@ fn fetch_attributes() {
         }
         other => panic!("{other:?}"),
     }
+    match ok("a FETCH 1 BODY.PEEK[HEADER.FIELDS (X.Example List-Id)]") {
+        ParsedCommand::Fetch(arguments) => assert_eq!(
+            arguments.attributes[0].header_fields(),
+            Some(&["X.Example".to_owned(), "List-Id".to_owned()][..])
+        ),
+        other => panic!("{other:?}"),
+    }
+    match ok("a FETCH 1 BODY[1.2.HEADER.FIELDS.NOT (A.B \"C.D\" E<F>)]<0.100>") {
+        ParsedCommand::Fetch(arguments) => assert_eq!(
+            arguments.attributes,
+            vec![Attribute::BodySection {
+                peek: false,
+                sections: vec![
+                    Section::Part { num: 1 },
+                    Section::Part { num: 2 },
+                    Section::HeaderFields {
+                        not: true,
+                        fields: vec!["A.B".to_owned(), "C.D".to_owned(), "E<F>".to_owned()]
+                    }
+                ],
+                partial: Some((0, 100))
+            }]
+        ),
+        other => panic!("{other:?}"),
+    }
     match ok("a FETCH 1 BODY[2.1.TEXT]<0.65536>") {
         ParsedCommand::Fetch(arguments) => {
             assert!(arguments.sets_seen());
@@ -706,8 +731,31 @@ fn sequence_sets() {
         b"a",
         b"4294967296",
         b"1,,2",
+        // `nz-number` : ni `0` ni zéro en tête, seul ou en borne.
+        b"0",
+        b"00",
+        b"01",
+        b"0:*",
+        b"1:0",
+        b"*:0",
+        b"01:5",
+        b"5:010",
+        b"2,0",
     ] {
         assert!(parse_sequence_set(bad).is_err(), "{bad:?}");
+    }
+    for (good, expected) in [
+        (&b"1"[..], Sequence::number(1)),
+        (b"10", Sequence::number(10)),
+        (b"1:*", Sequence::range(Some(1), None)),
+        (b"*:5", Sequence::range(None, Some(5))),
+        (b"4294967295", Sequence::number(u32::MAX)),
+    ] {
+        assert_eq!(
+            parse_sequence_set(good).expect("ensemble"),
+            expected,
+            "{good:?}"
+        );
     }
     let many = vec!["1"; 10_001].join(",");
     assert!(matches!(

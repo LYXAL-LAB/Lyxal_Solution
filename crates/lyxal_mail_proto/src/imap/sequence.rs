@@ -7,7 +7,7 @@
 // `Sequence` ; `src/parser/mod.rs`, `parse_sequence_set`, commit 3adead9) ; seul le chemin
 // rapide de la lecture est gardé (le chemin lent ne servait qu'à des messages d'erreur qui
 // recopiaient l'entrée), nombre d'intervalles borné (plan §4.3), intervalles résolus pour la
-// session.
+// session, numéros lus en `nz-number` (`0` et zéros en tête refusés, Stalwart les lisait).
 
 use super::error::{syntax, ImapParseError};
 use super::limits::MAX_SEQUENCE_RANGES;
@@ -107,13 +107,15 @@ impl Sequence {
     }
 }
 
+/// `nz-number = digit-nz *DIGIT` (RFC 9051 §9) : `0` et les zéros en tête sont refusés, de
+/// sorte que `0:*` ne couvre pas tout le dossier.
 fn sequence_number(value: &[u8]) -> Option<(u32, &[u8])> {
     let digits = value
         .iter()
         .position(|ch| !ch.is_ascii_digit())
         .unwrap_or(value.len());
     let (number, tail) = value.split_at(digits);
-    if number.is_empty() || number.len() > 10 {
+    if !matches!(number.first(), Some(b'1'..=b'9')) || number.len() > 10 {
         return None;
     }
     let number = number

@@ -95,6 +95,134 @@ fn fetch_brackets_tokenized() {
     assert_eq!(request.tokens, vec![Token::Atom(b"a.b[c]".to_vec())]);
 }
 
+fn atom(value: &[u8]) -> Token {
+    Token::Atom(value.to_vec())
+}
+
+/// Dans la liste entre parenthèses d'une section, `.`, `<`, `>`, `[` et `]` appartiennent aux
+/// noms de champs (`header-fld-name = astring`) ; hors de la liste, ils restent des jetons.
+#[test]
+fn fetch_header_field_names_keep_their_dots() {
+    let request = single(b"a FETCH 1 BODY.PEEK[HEADER.FIELDS (X.Example)]\r\n");
+    assert_eq!(
+        request.tokens,
+        vec![
+            atom(b"1"),
+            atom(b"BODY"),
+            Token::Dot,
+            atom(b"PEEK"),
+            Token::BracketOpen,
+            atom(b"HEADER"),
+            Token::Dot,
+            atom(b"FIELDS"),
+            Token::ParenthesisOpen,
+            atom(b"X.Example"),
+            Token::ParenthesisClose,
+            Token::BracketClose,
+        ]
+    );
+
+    let request = single(
+        b"a FETCH 1 BODY[1.2.HEADER.FIELDS.NOT (A.B C<x> [y] \"Q.R\" {3}\r\nL.M)]<0.100>\r\n",
+    );
+    assert_eq!(
+        request.tokens,
+        vec![
+            atom(b"1"),
+            atom(b"BODY"),
+            Token::BracketOpen,
+            atom(b"1"),
+            Token::Dot,
+            atom(b"2"),
+            Token::Dot,
+            atom(b"HEADER"),
+            Token::Dot,
+            atom(b"FIELDS"),
+            Token::Dot,
+            atom(b"NOT"),
+            Token::ParenthesisOpen,
+            atom(b"A.B"),
+            atom(b"C<x>"),
+            atom(b"[y]"),
+            Token::Quoted(b"Q.R".to_vec()),
+            Token::Literal(b"L.M".to_vec()),
+            Token::ParenthesisClose,
+            Token::BracketClose,
+            Token::Lt,
+            atom(b"0"),
+            Token::Dot,
+            atom(b"100"),
+            Token::Gt,
+        ]
+    );
+
+    // Les parenthèses de la liste des attributs ne sont pas dans une section.
+    let request = single(b"a FETCH 1 (UID BODY[HEADER.FIELDS (A.B)]<5.6> FLAGS)\r\n");
+    assert_eq!(
+        request.tokens,
+        vec![
+            atom(b"1"),
+            Token::ParenthesisOpen,
+            atom(b"UID"),
+            atom(b"BODY"),
+            Token::BracketOpen,
+            atom(b"HEADER"),
+            Token::Dot,
+            atom(b"FIELDS"),
+            Token::ParenthesisOpen,
+            atom(b"A.B"),
+            Token::ParenthesisClose,
+            Token::BracketClose,
+            Token::Lt,
+            atom(b"5"),
+            Token::Dot,
+            atom(b"6"),
+            Token::Gt,
+            atom(b"FLAGS"),
+            Token::ParenthesisClose,
+        ]
+    );
+
+    // L'état des sections ne survit pas à la commande, ni à une commande refusée.
+    let items = requests(
+        b"a FETCH 1 BODY[HEADER.FIELDS (A\r\nb FETCH 1 BODY[1.TEXT]\r\nc FETCH 1 BODY[HEADER.FIELDS (A\0\r\nd FETCH 1 BODY[2.MIME]\r\n",
+    );
+    assert_eq!(items.len(), 4, "{items:?}");
+    assert_eq!(failure(&items[2]), ReceiveFailure::NulByte);
+    for (index, part) in [(1, b"1"), (3, b"2")] {
+        match &items[index] {
+            Ok(Received::Request(request)) => assert_eq!(
+                &request.tokens[1..],
+                &[
+                    atom(b"BODY"),
+                    Token::BracketOpen,
+                    atom(part),
+                    Token::Dot,
+                    atom(if index == 1 { b"TEXT" } else { b"MIME" }),
+                    Token::BracketClose,
+                ]
+            ),
+            other => panic!("commande attendue : {other:?}"),
+        }
+    }
+}
+
+/// Le découpage de l'entrée ne change pas le découpage en jetons d'une liste de section.
+#[test]
+fn fetch_header_field_names_any_chunking() {
+    let input: &[u8] = b"a FETCH 1 BODY[1.2.HEADER.FIELDS.NOT (A.B C<x> \"Q.R\" {3}\r\nL.M)]<0.100>\r\nb UID FETCH 1:* (BODY.PEEK[HEADER.FIELDS (X.Example)] UID)\r\n";
+    let whole = requests(input);
+    assert_eq!(whole.len(), 2);
+    for chunk in 1..=input.len() {
+        let mut receiver = receiver();
+        let mut items = Vec::new();
+        for piece in input.chunks(chunk) {
+            items.extend(receive_all(&mut receiver, piece));
+        }
+        assert_eq!(items, whole, "morceaux de {chunk}");
+    }
+}
+
 #[test]
 fn one_command_at_a_time() {
     let mut receiver = receiver();

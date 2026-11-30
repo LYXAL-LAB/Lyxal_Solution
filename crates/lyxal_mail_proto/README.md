@@ -217,7 +217,7 @@ session.
 | `utf7` | Noms de dossiers : UTF-7 modifié strict (forme non canonique refusée) pour une session rev1, UTF-8 sinon (décision I21) ; `INBOX` sans égard à la casse |
 | `date` | `date-time` et `date` lus et écrits par `time` |
 | `Flag`, `Keyword` | Drapeaux système et mots-clés (atomes de 128 octets au plus, règle `fn::mail_keywords_rule`) |
-| `Sequence`, `parse_sequence_set` | Ensembles de séquences (`*`, `$`, plages inversées), `resolve` en intervalles croissants |
+| `Sequence`, `parse_sequence_set` | Ensembles de séquences (`*`, `$`, plages inversées ; numéros `nz-number` : ni `0` ni zéro en tête), `resolve` en intervalles croissants |
 | `ImapLimits` | `max_line_bytes`, `max_command_bytes`, `max_append_bytes` (section `[imap]` de l'hôte, plan §15) |
 
 ### Bornes (plan §4.3)

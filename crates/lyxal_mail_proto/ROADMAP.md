@@ -59,8 +59,9 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 ## Syntaxe IMAP : points ouverts (sous-lot 8a)
 
 * **Tolérances de Stalwart gardées** (`SOURCES.md` §6) : LF seul en fin de ligne, blancs en fin
-  de commande, échappement d'un caractère quelconque dans une chaîne, numéro de séquence `0`
-  lu (refusé par la session) ; Mox est plus strict. À confronter aux dialogues réels (essais du
+  de commande, échappement d'un caractère quelconque dans une chaîne ; Mox est plus strict.
+  Le numéro de séquence `0` (et tout zéro en tête) n'est plus toléré : refusé à la lecture
+  (`nz-number`). À confronter aux dialogues réels (essais du
   lot 8, §24 de son plan) et à `imaptest` (sous-lot 8e).
 * **Oracle `imap-codec`** (décision I27) : version et licence (`MIT OR Apache-2.0`, 1.0.0 d'après
   l'étude du lot 0) à revérifier à l'écriture de l'outil (8e) ; aucune réponse n'a encore été

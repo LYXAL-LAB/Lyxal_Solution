@@ -13,7 +13,9 @@
 // littéral ; CR refusé dans une chaîne entre guillemets ; ligne vide après l'étiquette, `UID`
 // seul et ligne sans commande refusés ; jetons distinguant atome, chaîne entre guillemets et
 // littéral ; lecture d'une ligne brute (`AUTHENTICATE`, `IDLE`) ; tampons effacés ; messages
-// d'erreur fixes sans recopie de l'entrée ; journal `trc` retiré.
+// d'erreur fixes sans recopie de l'entrée ; journal `trc` retiré ; dans une liste entre
+// parenthèses d'une section `[...]` (`HEADER.FIELDS (X.Example)`), `.`, `<`, `>`, `[` et `]`
+// sont des caractères d'atome (noms de champs : `astring`).
 
 //! Récepteur des commandes IMAP : découpe les octets reçus en étiquette, commande et jetons,
 //! sous les bornes du plan §4.3. Une commande à la fois : les octets qui suivent une commande
@@ -458,6 +460,12 @@ pub struct Receiver {
     literals: usize,
     append_literal_used: bool,
     skipping: bool,
+    /// Sections `[` ouvertes et non fermées de la commande en cours (`FETCH`).
+    bracket_depth: u32,
+    /// Parenthèses ouvertes à l'intérieur d'une section (`HEADER.FIELDS (...)`) : tant qu'il en
+    /// reste, `.`, `<`, `>`, `[` et `]` appartiennent aux noms de champs (`header-fld-name =
+    /// astring`, RFC 9051 §9 : `[` est un `ATOM-CHAR`, `]` un `ASTRING-CHAR`).
+    list_depth: u32,
 }
 
 impl fmt::Debug for Receiver {
@@ -490,6 +498,8 @@ impl Receiver {
             literals: 0,
             append_literal_used: false,
             skipping: false,
+            bracket_depth: 0,
+            list_depth: 0,
         }
     }
 
@@ -572,6 +582,8 @@ impl Receiver {
         self.literals = 0;
         self.append_literal_used = false;
         self.skipping = false;
+        self.bracket_depth = 0;
+        self.list_depth = 0;
     }
 
     /// Refus : rend l'erreur et place le récepteur selon `resume`.
@@ -658,6 +670,17 @@ impl Receiver {
     ) -> Option<Result<Received, ReceiveError>> {
         *bytes = &bytes[allowed.min(bytes.len())..];
         self.fail(reason, Resume::Skip(resume))
+    }
+
+    /// Classe des octets qui terminent un atome : `[`, `]`, `<`, `>` et `.` ne sont des jetons
+    /// que pour `FETCH`, hors d'une liste entre parenthèses d'une section. Recalculée après
+    /// chaque jeton, l'état étant gardé hors du tampon d'entrée : le découpage n'y change rien.
+    fn argument_class(&self) -> u8 {
+        if !self.skipping && self.request.command.tokenize_brackets() && self.list_depth == 0 {
+            CLASS_ARGUMENT | CLASS_BRACKET
+        } else {
+            CLASS_ARGUMENT
+        }
     }
 
     #[allow(clippy::too_many_lines)]
@@ -784,13 +807,8 @@ impl Receiver {
                     self.state = State::Argument { last_ch: b' ' };
                 }
                 State::Argument { mut last_ch } => {
-                    let class = if !self.skipping && self.request.command.tokenize_brackets() {
-                        CLASS_ARGUMENT | CLASS_BRACKET
-                    } else {
-                        CLASS_ARGUMENT
-                    };
                     loop {
-                        let len = run_len(bytes, class);
+                        let len = run_len(bytes, self.argument_class());
                         let room = self.line_room();
                         if len > room {
                             return self.overflow(
@@ -855,16 +873,23 @@ impl Receiver {
                                 break;
                             }
                             b'(' => {
+                                if self.bracket_depth > 0 {
+                                    self.list_depth = self.list_depth.saturating_add(1);
+                                }
                                 self.push_argument(false) && self.push_token(Token::ParenthesisOpen)
                             }
                             b')' => {
+                                self.list_depth = self.list_depth.saturating_sub(1);
                                 self.push_argument(false)
                                     && self.push_token(Token::ParenthesisClose)
                             }
+                            // Atteints seulement hors d'une liste de section (`argument_class`).
                             b'[' => {
+                                self.bracket_depth = self.bracket_depth.saturating_add(1);
                                 self.push_argument(false) && self.push_token(Token::BracketOpen)
                             }
                             b']' => {
+                                self.bracket_depth = self.bracket_depth.saturating_sub(1);
                                 self.push_argument(false) && self.push_token(Token::BracketClose)
                             }
                             b'<' => self.push_argument(false) && self.push_token(Token::Lt),

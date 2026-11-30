@@ -187,6 +187,8 @@ littéraux. Dépendances externes de Stalwart non reprises : `jiff` (remplacé p
   seul et `UID UID` refusés (Stalwart avalait la fin de ligne et lisait la ligne suivante comme
   la commande), octet nul refusé hors littéral, CR refusé dans une chaîne entre guillemets ;
   jetons distinguant atome, chaîne et littéral (`NIL` et `"NIL"` ne se confondent plus) ;
+  dans la liste entre parenthèses d'une section de `FETCH` (`HEADER.FIELDS (X.Example)`), `.`,
+  `<`, `>`, `[` et `]` lus comme caractères du nom de champ (Stalwart coupait `X.Example`) ;
   lecture d'une ligne brute pour `AUTHENTICATE` et `DONE` ; tampons effacés (`zeroize`) et
   `Debug` sans les arguments (mots de passe de `LOGIN`).
 * **Analyseurs** : messages d'erreur fixes, jamais une recopie de l'entrée (Stalwart y recopiait
@@ -211,7 +213,9 @@ littéraux. Dépendances externes de Stalwart non reprises : `jiff` (remplacé p
 
 Tolérances gardées de Stalwart, plus larges que Mox : blancs en fin de commande, LF seul en fin
 de ligne (aucune contrebande possible : un serveur IMAP ne relaie rien), échappement d'un autre
-caractère que `"` ou `\` dans une chaîne, numéro de séquence `0` lu (refusé par la session).
+caractère que `"` ou `\` dans une chaîne. Le numéro de séquence `0`, lu par Stalwart, est
+refusé à la lecture, comme tout zéro en tête (`nz-number`, RFC 9051 §9) : `0:*` couvrait tout
+le dossier.
 
 Les cas d'essai de Mox transposés (`*_test.go`, `utf7_test.go`) relèvent de l'avis
 `LICENSES/MIT-Mox.txt`. Un cas de `utf7_test.go` n'est pas repris : `&Jjo-&-` (décalage jugé

@@ -46,6 +46,8 @@ fn command_strategy() -> impl Strategy<Value = Vec<u8>> {
     let fixed = prop::sample::select(vec![
         &b"a NOOP\r\n"[..],
         b"b UID FETCH 1:* (FLAGS BODY.PEEK[HEADER.FIELDS (From)]<0.10>)\r\n",
+        b"k FETCH 2 BODY[1.HEADER.FIELDS.NOT (X.A \"Y.B\" {3}\r\nZ.C)]<1.2>\r\n",
+        b"l FETCH 3 BODY[HEADER.FIELDS (A.B\r\n",
         b"c LOGIN {5}\r\nalice \"p\\\"w\"\r\n",
         b"d SEARCH TEXT {3+}\r\nabc OR SEEN (NOT DRAFT)\r\n",
         b"e FROB {4+}\r\nxxxx\r\n",
