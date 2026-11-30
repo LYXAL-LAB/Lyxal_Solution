@@ -274,6 +274,46 @@ async fn condstore_modseq_changedsince_unchangedsince_and_modified() {
 }
 
 #[tokio::test]
+async fn fetch_that_sets_seen_announces_modseq_and_uid_after_enable() {
+    let (bench, jean, server, _) = setup(ImapConfig::default(), Tls::Implicit).await;
+    for _ in 0..5 {
+        deliver(&bench, &jean, &jean.inbox, MESSAGE).await;
+    }
+    // QRESYNC : \Seen posé par la lecture → MODSEQ et UID, que FLAGS soit demandé ou non
+    let (mut client, _) = Client::connect(&server).await;
+    client.login("jean@alpha.test").await;
+    client.command("a", "ENABLE QRESYNC").await;
+    client.command("b", "SELECT INBOX").await;
+    let both = client.command("c", "FETCH 1 (FLAGS BODY[])").await;
+    assert!(both.contains("\\Seen"), "{both}");
+    assert!(both.contains("MODSEQ ("), "{both}");
+    assert!(both.contains("UID 1 "), "{both}");
+    let body = client.command("d", "FETCH 2 (BODY[])").await;
+    assert!(body.contains("FLAGS (\\Seen)"), "{body}");
+    assert!(body.contains("MODSEQ ("), "{body}");
+    assert!(body.contains("UID 2 "), "{body}");
+    // BODY.PEEK : aucun changement, aucun élément de plus
+    let peek = client.command("e", "FETCH 3 (BODY.PEEK[])").await;
+    assert!(!peek.contains("MODSEQ"), "{peek}");
+    assert!(!peek.contains("UID "), "{peek}");
+    assert!(!peek.contains("FLAGS"), "{peek}");
+    client.command("f", "LOGOUT").await;
+
+    // CONDSTORE sans QRESYNC : MODSEQ, sans UID non demandé
+    let (mut client, _) = Client::connect(&server).await;
+    client.login("jean@alpha.test").await;
+    client.command("a", "ENABLE CONDSTORE").await;
+    client.command("b", "SELECT INBOX").await;
+    let both = client.command("c", "FETCH 4 (FLAGS BODY[])").await;
+    assert!(both.contains("MODSEQ ("), "{both}");
+    assert!(!both.contains("UID "), "{both}");
+    let body = client.command("d", "FETCH 5 (BODY[])").await;
+    assert!(body.contains("FLAGS (\\Seen)"), "{body}");
+    assert!(body.contains("MODSEQ ("), "{body}");
+    assert!(!body.contains("UID "), "{body}");
+}
+
+#[tokio::test]
 async fn qresync_select_vanished_earlier_and_fallback_after_purge() {
     let (bench, jean, server, _) = setup(ImapConfig::default(), Tls::Implicit).await;
     for _ in 0..5 {

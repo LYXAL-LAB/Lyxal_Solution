@@ -713,16 +713,20 @@ impl ImapSession {
         let mut pieces = Vec::new();
         // Élément de métadonnées (petit, réservé après son écriture)
         let inline = |memory: &mut ResponseMemory, item: DataItem<'_>| memory.piece(&item, 0);
-        let wants_uid = arguments.is_uid || arguments.attributes.contains(&Attribute::Uid);
+        // Drapeaux changés par la lecture (`\Seen`) : RFC 7162 §3.2.4, la réponse porte le
+        // MODSEQ en CONDSTORE et l'UID en QRESYNC, quels que soient les éléments demandés
+        // (le changement est noté annoncé, aucune relecture ne le redira)
+        let wants_uid = arguments.is_uid
+            || arguments.attributes.contains(&Attribute::Uid)
+            || (row.seen_set && self.qresync);
         if wants_uid {
             pieces.push(inline(memory, DataItem::Uid(uid))?);
         }
         if row.seen_set && !arguments.attributes.contains(&Attribute::Flags) {
             pieces.push(inline(memory, DataItem::Flags(&row.flags.flags()))?);
-            // Drapeaux changés par la lecture : annoncés avec leur MODSEQ en CONDSTORE
-            if self.condstore && !arguments.attributes.contains(&Attribute::ModSeq) {
-                pieces.push(inline(memory, DataItem::ModSeq(modseq_value(row.modseq)))?);
-            }
+        }
+        if row.seen_set && self.condstore && !arguments.attributes.contains(&Attribute::ModSeq) {
+            pieces.push(inline(memory, DataItem::ModSeq(modseq_value(row.modseq)))?);
         }
         let needs_root = arguments.attributes.iter().any(|attribute| {
             matches!(
