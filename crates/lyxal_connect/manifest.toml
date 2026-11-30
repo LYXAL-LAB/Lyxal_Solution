@@ -1,0 +1,81 @@
+manifest_version = 1
+id = "lyxal_connect"
+name = "Lyxal Connect"
+version = "0.1.0"
+description = "Connecteurs vers les services extérieurs : catalogue, connexions par organisation, autorisation, webhooks entrants"
+capabilities = ["database", "events"]
+
+[runtime]
+min_version = ">=0.1.0"
+
+[[dependencies]]
+id = "lyxal_core"
+version = ">=0.1.0"
+
+[[dependencies]]
+id = "lyxal_error"
+version = ">=0.1.0"
+
+[[dependencies]]
+id = "lyxal_event"
+version = ">=0.1.0"
+
+[[dependencies]]
+id = "lyxal_auth"
+version = ">=0.1.0"
+
+[[dependencies]]
+id = "lyxal_i18n"
+version = ">=0.1.0"
+
+[[dependencies]]
+id = "lyxal_secrets"
+version = ">=0.1.0"
+
+[[dependencies]]
+id = "lyxal_scheduler"
+version = ">=0.1.0"
+
+# Les fichiers connectors/*.surql ne figurent pas ici : ils sont embarqués par le crate et
+# installés par le hook install de ConnectModule, à travers le même chemin que la publication
+# (contrôle, version, empreinte). Voir README.md et CONNECTORS.md.
+[resources]
+schemas = [
+    "schema/01_connect_settings.surql",
+    "schema/02_connect_definition.surql",
+    "schema/03_connect_app.surql",
+    "schema/04_connect_connection.surql",
+    "schema/05_connect_oauth_session.surql",
+    "schema/06_connect_webhook.surql",
+    "schema/07_connect_inbox.surql",
+    "schema/08_connect_audit.surql"
+]
+functions = [
+    "functions/connect_access.surql",
+    "functions/connect_audit.surql",
+    "functions/connect_settings.surql",
+    "functions/connect_definition.surql",
+    "functions/connect_publish.surql",
+    "functions/connect_app.surql",
+    "functions/connect_connection.surql",
+    "functions/connect_oauth.surql",
+    "functions/connect_operation.surql",
+    "functions/connect_refresh.surql",
+    "functions/connect_webhook.surql",
+    "functions/connect_purge.surql"
+]
+error_definitions = [
+    "error/parametres/error_parametres.surql",
+    "error/permissions/error_permissions.surql",
+    "error/catalogue/error_catalogue.surql",
+    "error/publication/error_publication.surql",
+    "error/connecteurs/error_connecteurs.surql",
+    "error/applications/error_applications.surql",
+    "error/connexions/error_connexions.surql",
+    "error/autorisation/error_autorisation.surql",
+    "error/renouvellement/error_renouvellement.surql",
+    "error/appels/error_appels.surql",
+    "error/webhooks/error_webhooks.surql"
+]
+events = ["events/connect_events.surql"]
+seeds = ["seeds/connect_auth.surql", "seeds/connect_i18n.surql"]

@@ -1,0 +1,348 @@
+-- ============================================================================
+-- FONCTIONS : connexions
+-- MODULE    : lyxal_connect
+-- ============================================================================
+-- Une connexion lie une organisation à un compte extérieur. Connexions par clé, Basic ou
+-- Bearer : créées pending par fn::connect_connection_create, la valeur est écrite par l'hôte
+-- dans lyxal_secrets puis l'opération d'essai réussie les active (fn::connect_connection_activate,
+-- session système). Connexions OAuth : créées par fn::connect_oauth_complete. Jamais de secret ici.
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_connection_view (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_connection_view($row: object) -> object {
+    RETURN {
+        id: $row.id,
+        tenant: $row.tenant,
+        connector: $row.connector,
+        major: $row.major,
+        auth_mode: $row.auth_mode,
+        app: $row.app,
+        owner: $row.owner,
+        visibility: $row.visibility,
+        roles: $row.roles,
+        label: $row.label,
+        account_id: $row.account_id,
+        account_label: $row.account_label,
+        config: $row.config,
+        scopes: $row.scopes,
+        secret_path: $row.secret_path,
+        state: $row.state,
+        token_expires_at: $row.token_expires_at,
+        refresh: {
+            last_success: $row.last_refresh_success,
+            last_failure: $row.last_refresh_failure,
+            attempts: $row.refresh_attempts,
+            exhausted: $row.refresh_exhausted
+        },
+        last_error_code: $row.last_error_code,
+        last_test_at: $row.last_test_at,
+        last_test_ok: $row.last_test_ok,
+        last_used_at: $row.last_used_at,
+        created_at: $row.created_at,
+        updated_at: $row.updated_at,
+        revoked_at: $row.revoked_at,
+        deleted_at: $row.deleted_at
+    };
+} COMMENT "Interne : vue d'une connexion (sans secret ; chemin du secret pour l'hôte)";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_connection_load (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_connection_load($params: object, $need: string) -> object {
+    LET $report = fn::validation_object_execute($params, {
+        fields: {
+            connection: { pipeline: [{ rule: "record", options: { expected_table: "connect_connection" } }], required: true },
+            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
+        },
+        unknown_keys: "reject"
+    }, 10);
+    IF !$report.valid { RETURN { error: fn::connect_invalid($params, $report.by_field) }; };
+    LET $p = $report.value;
+    -- Ligne invisible (autre organisation, connexion privée d'autrui) ou absente : même réponse
+    LET $row = (SELECT * FROM ONLY $p.connection);
+    IF $row == NONE { RETURN { error: fn::error_result("CONNECT_CONNECTION_NOT_FOUND", $p.language, {}) }; };
+    LET $caller = fn::connect_caller();
+    LET $manage = fn::connect_can({ action: "connection_manage", tenant: $row.tenant });
+    LET $allowed = IF $need = "system" { $caller.system }
+        ELSE IF $need = "owner" { $manage OR ($row.owner IS NOT NONE AND $row.owner = $caller.identity AND fn::connect_can({ action: "connection_read", tenant: $row.tenant })) }
+        ELSE { $manage OR fn::connect_can({ action: "connection_read", tenant: $row.tenant }) OR fn::connect_can({ action: "worker" }) };
+    IF !$allowed { RETURN { error: fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}) }; };
+    RETURN { row: $row, language: $p.language };
+} COMMENT "Interne : connexion désignée ({ connection }) lue avec les droits de l'appelant ; $need : read (lecture), owner (propriétaire ou connect.connection.manage), system (session système). { row, language } ou { error }";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_connection_create
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_connection_create($params: object) {
+    LET $report = fn::validation_object_execute($params, {
+        fields: {
+            tenant: { pipeline: [{ rule: "record", options: { expected_table: "auth_organization" } }], required: true },
+            connector: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true },
+            major: { pipeline: [{ rule: "integer", options: { min_value: 0, max_value: 9999 } }] },
+            auth_mode: { pipeline: [{ rule: "enum", options: { allowed: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_client_credentials"], case_sensitive: true } }], required: true },
+            label: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 120 } }], required: true },
+            visibility: { pipeline: [{ rule: "enum", options: { allowed: ["private", "organization", "roles"], case_sensitive: true } }], default: "private" },
+            roles: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "array_length", options: { max_length: 20 } }, { rule: "array_unique" }, { rule: "each", options: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }] } }], default: [] },
+            config: { pipeline: [{ rule: "is_object" }, { rule: "max_serialized_length", options: { max_length: 4096 } }], default: {} },
+            app: { pipeline: [{ rule: "record", options: { expected_table: "connect_app" } }] },
+            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
+        },
+        unknown_keys: "reject"
+    }, 30);
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    IF $p.visibility = "roles" AND array::len($p.roles) = 0 { RETURN fn::connect_invalid($params, { roles: ["CORE_VALIDATION_REQUIRED"] }); };
+    LET $settings = fn::connect_settings_effective({ tenant: $p.tenant });
+    -- Connecteur HTTP générique et réglage admins : administrateurs d'organisation seulement
+    LET $manage = fn::connect_can({ action: "connection_manage", tenant: $p.tenant });
+    LET $may_create = $manage OR ($settings.connection_creation = "members" AND $p.connector != "http" AND fn::connect_can({ action: "connection_create", tenant: $p.tenant }));
+    IF !$may_create { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $definition = fn::connect_definition_current($p.connector, $p.major);
+    IF $definition IS NONE { RETURN fn::error_result("CONNECT_DEFINITION_NOT_FOUND", $p.language, { connector: $p.connector, major: $p.major }); };
+    IF !fn::connect_enabled($settings, $p.connector) { RETURN fn::error_result("CONNECT_DEFINITION_DISABLED", $p.language, { connector: $p.connector }); };
+    IF $p.auth_mode NOT IN $definition.data.auth.kind { RETURN fn::connect_invalid($params, { auth_mode: ["CONNECT_AUTH_MODE_UNSUPPORTED"] }); };
+    -- Application : client_credentials seulement, de l'organisation ou de l'installation
+    IF ($p.auth_mode = "oauth2_client_credentials") != ($p.app IS NOT NONE) { RETURN fn::connect_invalid($params, { app: ["CORE_VALIDATION_REQUIRED"] }); };
+    IF $p.app IS NOT NONE {
+        LET $app = (SELECT tenant, connector, state FROM ONLY $p.app);
+        IF $app == NONE OR $app.connector != $p.connector OR ($app.tenant IS NOT NONE AND $app.tenant != $p.tenant) { RETURN fn::error_result("CONNECT_APP_NOT_FOUND", $p.language, {}); };
+        IF $app.state != "active" { RETURN fn::error_result("CONNECT_APP_DISABLED", $p.language, {}); };
+    };
+    LET $caller = fn::connect_caller();
+    LET $key = fn::connect_new_key();
+    LET $row = (CREATE ONLY type::record("connect_connection", $key) CONTENT {
+        tenant: $p.tenant,
+        connector: $p.connector,
+        major: $definition.major,
+        auth_mode: $p.auth_mode,
+        app: $p.app,
+        owner: $caller.identity,
+        visibility: $p.visibility,
+        roles: $p.roles,
+        label: $p.label,
+        config: $p.config,
+        secret_path: "connect/connections/" + $key + "/credentials",
+        state: "pending",
+        created_by: $caller.actor
+    });
+    IF $row == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_connection" }); };
+    RETURN fn::result_ok(fn::connect_connection_view($row));
+} COMMENT "Crée une connexion par clé, Basic, Bearer, client_credentials ou sans authentification ({ tenant, connector, major (la plus haute en service si absent), auth_mode (moyen des données du connecteur), label, visibility (private, organization, roles), roles, config (non secrète), app (client_credentials) }) dans l'état pending ; l'hôte écrit la valeur dans lyxal_secrets (secret_path) puis l'active après l'opération d'essai. Droit connect.connection.create (ou connect.connection.manage ; seul ce dernier pour le connecteur HTTP générique ou si le réglage connection_creation vaut admins)";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_connection_activate
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_connection_activate($params: object) {
+    LET $report = fn::validation_object_execute($params, {
+        fields: {
+            connection: { pipeline: [{ rule: "record", options: { expected_table: "connect_connection" } }], required: true },
+            account_id: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 256 } }] },
+            account_label: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 256 } }] },
+            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
+        },
+        unknown_keys: "reject"
+    }, 20);
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    LET $loaded = fn::connect_connection_load({ connection: <string> $p.connection, language: $p.language }, "system");
+    IF $loaded.error IS NOT NONE { RETURN $loaded.error; };
+    LET $row = $loaded.row;
+    IF $row.state NOT IN ["pending", "error", "reauth_required"] { RETURN fn::error_result("CONNECT_CONNECTION_STATE_INVALID", $p.language, { state: $row.state }); };
+    LET $account_key = IF $p.account_id IS NONE { NONE } ELSE { <string> record::id($row.tenant) + "|" + $row.connector + "|" + $p.account_id };
+    IF $account_key IS NOT NONE AND array::len(SELECT VALUE id FROM connect_connection WHERE account_key = $account_key AND id != $row.id) > 0 {
+        RETURN fn::error_result("CONNECT_CONNECTION_EXISTS", $p.language, {});
+    };
+    LET $updated = (UPDATE ONLY $row.id SET
+        state = "active",
+        account_id = $p.account_id ?? account_id,
+        account_label = $p.account_label ?? account_label,
+        account_key = $account_key ?? account_key,
+        last_error_code = NONE,
+        refresh_attempts = 0,
+        refresh_failing_since = NONE,
+        refresh_exhausted = false
+        RETURN AFTER);
+    IF $updated == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_connection" }); };
+    RETURN fn::result_ok(fn::connect_connection_view($updated));
+} COMMENT "Session système, après une opération d'essai réussie : active une connexion pending, error ou reauth_required ({ connection, account_id, account_label (compte extérieur, jamais dans un événement) }) ; un compte extérieur déjà relié à une autre connexion de l'organisation : CONNECT_CONNECTION_EXISTS";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_connection_get
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_connection_get($params: object) {
+    LET $loaded = fn::connect_connection_load($params, "read");
+    IF $loaded.error IS NOT NONE { RETURN $loaded.error; };
+    RETURN fn::result_ok(fn::connect_connection_view($loaded.row));
+} COMMENT "Connexion ({ connection }) visible de l'appelant, sans secret. Droit connect.connection.read (connexion visible) ou connect.connection.manage";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_connection_list
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_connection_list($params: object) {
+    LET $report = fn::validation_object_execute($params, {
+        fields: {
+            tenant: { pipeline: [{ rule: "record", options: { expected_table: "auth_organization" } }], required: true },
+            connector: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }] },
+            state: { pipeline: [{ rule: "enum", options: { allowed: ["pending", "active", "reauth_required", "error", "revoked", "deleted"], case_sensitive: true } }] },
+            limit: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 500 } }], default: 100 },
+            start: { pipeline: [{ rule: "integer", options: { min_value: 0 } }], default: 0 },
+            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
+        },
+        unknown_keys: "reject"
+    }, 20);
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    IF !fn::connect_can({ action: "connection_read", tenant: $p.tenant }) AND !fn::connect_can({ action: "connection_manage", tenant: $p.tenant }) {
+        RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {});
+    };
+    -- Visibilité appliquée par les permissions de la table ; supprimées montrées sur demande seulement
+    LET $rows = (SELECT * FROM connect_connection
+        WHERE tenant = $p.tenant
+            AND ($p.connector IS NONE OR connector = $p.connector)
+            AND (($p.state IS NONE AND state != "deleted") OR state = $p.state)
+        ORDER BY created_at DESC, id DESC);
+    RETURN fn::result_ok({ items: array::map(array::slice($rows, $p.start, $p.start + $p.limit), |$r| fn::connect_connection_view($r)), total: array::len($rows) });
+} COMMENT "Connexions visibles d'une organisation ({ tenant, connector, state (sans état : toutes sauf deleted), limit, start }), les plus récentes d'abord : { items, total }. Droit connect.connection.read (connexions visibles) ou connect.connection.manage (toutes)";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_connection_update
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_connection_update($params: object) {
+    LET $report = fn::validation_object_execute($params, {
+        fields: {
+            connection: { pipeline: [{ rule: "record", options: { expected_table: "connect_connection" } }], required: true },
+            label: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 120 } }] },
+            visibility: { pipeline: [{ rule: "enum", options: { allowed: ["private", "organization", "roles"], case_sensitive: true } }] },
+            roles: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "array_length", options: { max_length: 20 } }, { rule: "array_unique" }, { rule: "each", options: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }] } }] },
+            config: { pipeline: [{ rule: "is_object" }, { rule: "max_serialized_length", options: { max_length: 4096 } }] },
+            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
+        },
+        unknown_keys: "reject"
+    }, 20);
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    LET $loaded = fn::connect_connection_load({ connection: <string> $p.connection, language: $p.language }, "owner");
+    IF $loaded.error IS NOT NONE { RETURN $loaded.error; };
+    LET $row = $loaded.row;
+    IF $row.state = "deleted" { RETURN fn::error_result("CONNECT_CONNECTION_STATE_INVALID", $p.language, { state: $row.state }); };
+    IF ($p.visibility ?? $row.visibility) = "roles" AND array::len($p.roles ?? $row.roles) = 0 { RETURN fn::connect_invalid($params, { roles: ["CORE_VALIDATION_REQUIRED"] }); };
+    LET $updated = (UPDATE ONLY $row.id SET
+        label = $p.label ?? label,
+        visibility = $p.visibility ?? visibility,
+        roles = $p.roles ?? roles,
+        config = $p.config ?? config
+        RETURN AFTER);
+    IF $updated == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_connection" }); };
+    RETURN fn::result_ok(fn::connect_connection_view($updated));
+} COMMENT "Modifie une connexion ({ connection, label, visibility, roles, config }) ; un champ absent est conservé ; un partage (visibilité, rôles) est journalisé. Propriétaire ou connect.connection.manage";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_connection_revoke
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_connection_revoke($params: object) {
+    LET $loaded = fn::connect_connection_load($params, "owner");
+    IF $loaded.error IS NOT NONE { RETURN $loaded.error; };
+    LET $row = $loaded.row;
+    IF $row.state IN ["revoked", "deleted"] { RETURN fn::error_result("CONNECT_CONNECTION_STATE_INVALID", $loaded.language, { state: $row.state }); };
+    LET $updated = (UPDATE ONLY $row.id SET state = "revoked", revoked_at = time::now(), claim_until = NONE, claim_node = NONE RETURN AFTER);
+    IF $updated == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $loaded.language, { table: "connect_connection" }); };
+    RETURN fn::result_ok(fn::connect_connection_view($updated));
+} COMMENT "Révoque une connexion ({ connection }) : état revoked, plus utilisable ; l'hôte révoque au mieux chez le fournisseur (point de révocation des données du connecteur). Propriétaire ou connect.connection.manage";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_connection_delete
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_connection_delete($params: object) {
+    LET $loaded = fn::connect_connection_load($params, "owner");
+    IF $loaded.error IS NOT NONE { RETURN $loaded.error; };
+    LET $row = $loaded.row;
+    IF $row.state = "deleted" { RETURN fn::error_result("CONNECT_CONNECTION_STATE_INVALID", $loaded.language, { state: $row.state }); };
+    LET $updated = (UPDATE ONLY $row.id SET state = "deleted", deleted_at = time::now(), account_key = NONE, claim_until = NONE, claim_node = NONE RETURN AFTER);
+    IF $updated == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $loaded.language, { table: "connect_connection" }); };
+    -- Points d'arrivée de la connexion retirés avec elle
+    UPDATE connect_webhook SET state = "deleted" WHERE connection = $row.id AND state != "deleted";
+    RETURN fn::result_ok(fn::connect_connection_view($updated));
+} COMMENT "Supprime une connexion ({ connection }) : état deleted, compte extérieur libéré, points d'arrivée retirés ; l'hôte révoque au mieux chez le fournisseur puis détruit le secret (secret_path). Propriétaire ou connect.connection.manage";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_connection_test_record
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_connection_test_record($params: object) {
+    LET $report = fn::validation_object_execute($params, {
+        fields: {
+            connection: { pipeline: [{ rule: "record", options: { expected_table: "connect_connection" } }], required: true },
+            ok: { pipeline: [{ rule: "boolean" }], required: true },
+            code: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 128 } }] },
+            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
+        },
+        unknown_keys: "reject"
+    }, 20);
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    LET $loaded = fn::connect_connection_load({ connection: <string> $p.connection, language: $p.language }, "system");
+    IF $loaded.error IS NOT NONE { RETURN $loaded.error; };
+    IF $loaded.row.state = "deleted" { RETURN fn::error_result("CONNECT_CONNECTION_STATE_INVALID", $p.language, { state: "deleted" }); };
+    LET $updated = (UPDATE ONLY $loaded.row.id SET
+        last_test_at = time::now(),
+        last_test_ok = $p.ok,
+        last_error_code = IF $p.ok { NONE } ELSE { $p.code ?? "CONNECT_REMOTE_REJECTED" }
+        RETURN AFTER);
+    IF $updated == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_connection" }); };
+    RETURN fn::result_ok(fn::connect_connection_view($updated));
+} COMMENT "Session système : note le résultat d'une opération d'essai ({ connection, ok, code (code d'erreur, sans détail sensible) }) ; l'activation reste à fn::connect_connection_activate";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_actor_can (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_actor_can($identity: record<auth_identity>, $tenant: record<auth_organization>, $permissions: array<string>) -> bool {
+    LET $rights = fn::auth_identity_permissions({ identity: <string> $identity, organization: <string> $tenant });
+    RETURN $rights.ok AND array::len(array::intersect($rights.data.permissions, $permissions)) > 0;
+} COMMENT "Interne (session système) : vrai si l'identité détient, dans l'organisation (adhésion active), l'une des permissions (contrat public fn::auth_identity_permissions)";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_connection_usable_list
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_connection_usable_list($params: object) {
+    LET $report = fn::validation_object_execute($params, {
+        fields: {
+            tenant: { pipeline: [{ rule: "record", options: { expected_table: "auth_organization" } }], required: true },
+            connector: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }] },
+            major: { pipeline: [{ rule: "integer", options: { min_value: 0, max_value: 9999 } }] },
+            actor: { pipeline: [{ rule: "record", options: { expected_table: "auth_identity" } }] },
+            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
+        },
+        unknown_keys: "reject"
+    }, 20);
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    LET $caller = fn::connect_caller();
+    -- Session système : au nom d'un acteur désigné ; sinon l'appelant lui-même
+    IF $caller.system AND $p.actor IS NONE { RETURN fn::connect_invalid($params, { actor: ["CORE_VALIDATION_REQUIRED"] }); };
+    IF !$caller.system AND $p.actor IS NOT NONE AND $p.actor != $caller.identity { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $actor = $p.actor ?? $caller.identity;
+    LET $manage = IF $caller.system { fn::connect_actor_can($actor, $p.tenant, ["connect.connection.manage"]) } ELSE { fn::connect_can({ action: "connection_manage", tenant: $p.tenant }) };
+    LET $use = $manage OR (IF $caller.system { fn::connect_actor_can($actor, $p.tenant, ["connect.connection.use"]) } ELSE { fn::connect_can({ action: "connection_use", tenant: $p.tenant }) });
+    IF !$use { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $settings = fn::connect_settings_effective({ tenant: $p.tenant });
+    LET $rows = (SELECT * FROM connect_connection
+        WHERE tenant = $p.tenant AND state = "active"
+            AND ($p.connector IS NONE OR connector = $p.connector)
+            AND ($p.major IS NONE OR major = $p.major)
+        ORDER BY label ASC, id ASC);
+    LET $usable = array::filter($rows, |$r| fn::connect_enabled($settings, $r.connector)
+        AND ($manage OR fn::connect_visible({ owner: $r.owner, visibility: $r.visibility, roles: $r.roles, tenant: $r.tenant, identity: $actor })));
+    RETURN fn::result_ok({ items: array::map($usable, |$r| fn::connect_connection_view($r)) });
+} COMMENT "Connexions actives qu'un acteur peut utiliser ({ tenant, connector, major, actor (session système : obligatoire ; sinon l'appelant) }), par libellé : connecteur permis, connect.connection.use et connexion visible de l'acteur (toutes avec connect.connection.manage). { items }";

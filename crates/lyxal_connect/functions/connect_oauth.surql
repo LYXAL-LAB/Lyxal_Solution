@@ -1,0 +1,252 @@
+-- ============================================================================
+-- FONCTIONS : parcours d'autorisation OAuth
+-- MODULE    : lyxal_connect
+-- ============================================================================
+-- L'hôte tire state, vérificateur PKCE et témoin de navigateur (OsRng) et ne remet ici que les
+-- empreintes SHA-256 du state et du témoin, et le vérificateur (rangé illisible, 10 min).
+-- fn::connect_oauth_begin (session de l'utilisateur) → retour du fournisseur →
+-- fn::connect_oauth_consume (session système, usage unique) → échange du code par l'hôte →
+-- fn::connect_oauth_complete ou fn::connect_oauth_fail (session système).
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_oauth_begin
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_oauth_begin($params: object) {
+    LET $hash = { pipeline: [{ rule: "hexadecimal", options: { min_length: 64, max_length: 64, allow_prefix: false } }], required: true };
+    LET $report = fn::validation_object_execute($params, {
+        fields: {
+            tenant: { pipeline: [{ rule: "record", options: { expected_table: "auth_organization" } }], required: true },
+            connector: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true },
+            major: { pipeline: [{ rule: "integer", options: { min_value: 0, max_value: 9999 } }] },
+            state_hash: $hash,
+            browser_hash: $hash,
+            code_verifier: { pipeline: [{ rule: "regex", options: { pattern: "^[A-Za-z0-9._~-]{43,128}$" } }] },
+            scopes: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "array_length", options: { max_length: 100 } }, { rule: "array_unique" }, { rule: "each", options: { pipeline: [{ rule: "regex", options: { pattern: "^[\\x21\\x23-\\x5B\\x5D-\\x7E]{1,256}$" } }] } }], default: [] },
+            return_to: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 512 } }], default: "/" },
+            label: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 120 } }] },
+            connection: { pipeline: [{ rule: "record", options: { expected_table: "connect_connection" } }] },
+            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
+        },
+        unknown_keys: "reject"
+    }, 40);
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    LET $caller = fn::connect_caller();
+    -- Parcours d'une personne : une session d'identité dans l'organisation
+    IF $caller.identity IS NONE OR $caller.session IS NONE OR $caller.organization != $p.tenant { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $settings = fn::connect_settings_effective({ tenant: $p.tenant });
+    LET $manage = fn::connect_can({ action: "connection_manage", tenant: $p.tenant });
+    -- Réautorisation : propriétaire de la connexion ou connect.connection.manage
+    LET $existing = IF $p.connection IS NONE { NONE } ELSE { (SELECT * FROM ONLY $p.connection) };
+    IF $p.connection IS NOT NONE AND ($existing == NONE OR $existing.tenant != $p.tenant OR $existing.connector != $p.connector OR $existing.state IN ["revoked", "deleted"]) {
+        RETURN fn::error_result("CONNECT_CONNECTION_NOT_FOUND", $p.language, {});
+    };
+    LET $allowed = IF $existing IS NOT NONE { $manage OR $existing.owner = $caller.identity } ELSE {
+        $manage OR ($settings.connection_creation = "members" AND $p.connector != "http" AND fn::connect_can({ action: "connection_create", tenant: $p.tenant }))
+    };
+    IF !$allowed { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $definition = fn::connect_definition_current($p.connector, $existing.major ?? $p.major);
+    IF $definition IS NONE { RETURN fn::error_result("CONNECT_DEFINITION_NOT_FOUND", $p.language, { connector: $p.connector }); };
+    IF !fn::connect_enabled($settings, $p.connector) { RETURN fn::error_result("CONNECT_DEFINITION_DISABLED", $p.language, { connector: $p.connector }); };
+    LET $oauth = array::find($definition.data.auth, |$a| $a.kind = "oauth2_code");
+    IF $oauth IS NONE { RETURN fn::connect_invalid($params, { connector: ["CONNECT_AUTH_MODE_UNSUPPORTED"] }); };
+    IF ($oauth.pkce ?? "S256") = "S256" AND $p.code_verifier IS NONE { RETURN fn::connect_invalid($params, { code_verifier: ["CORE_VALIDATION_REQUIRED"] }); };
+    -- Portées : au plus celles du connecteur (par défaut et des opérations) ; l'union avec les portées déjà accordées
+    LET $known = array::union($oauth.default_scopes ?? [], array::flatten($definition.data.operations.scopes));
+    LET $unknown = array::complement($p.scopes, $known);
+    IF array::len($unknown) > 0 { RETURN fn::connect_invalid($params, { scopes: ["CONNECT_SCOPE_UNKNOWN"] }); };
+    LET $scopes = array::union(array::union($oauth.default_scopes ?? [], $existing.scopes ?? []), $p.scopes);
+    LET $app = fn::connect_app_choose($p.tenant, $p.connector);
+    IF $app.code IS NOT NONE { RETURN fn::error_result($app.code, $p.language, { connector: $p.connector }); };
+    LET $flow = (CREATE ONLY connect_oauth_session CONTENT {
+        tenant: $p.tenant,
+        identity: $caller.identity,
+        session: $caller.session,
+        connector: $p.connector,
+        major: $definition.major,
+        app: $app.app.id,
+        connection: $p.connection,
+        connection_key: IF $existing IS NOT NONE { <string> record::id($existing.id) } ELSE { fn::connect_new_key() },
+        scopes: $scopes,
+        return_to: fn::sanitize_safe_redirect($p.return_to, "/"),
+        label: $p.label,
+        state_hash: string::lowercase($p.state_hash),
+        code_verifier: IF ($oauth.pkce ?? "S256") = "S256" { $p.code_verifier } ELSE { NONE },
+        browser_hash: string::lowercase($p.browser_hash),
+        expires_at: time::now() + 10m
+    });
+    IF $flow == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_oauth_session" }); };
+    RETURN fn::result_ok({
+        session: $flow.id,
+        expires_at: $flow.expires_at,
+        authorize: {
+            authorize_url: $oauth.authorize_url,
+            client_id: $app.app.client_id,
+            scopes: $scopes,
+            scope_separator: $oauth.scope_separator ?? " ",
+            pkce: $oauth.pkce ?? "S256",
+            extra: $oauth.authorize_params ?? {}
+        }
+    });
+} COMMENT "Session de l'utilisateur : ouvre un parcours d'autorisation ({ tenant (organisation active), connector, major, state_hash et browser_hash (SHA-256 hexadécimal du state et du témoin tirés par l'hôte), code_verifier (PKCE, sauf pkce = none), scopes (au plus celles du connecteur), return_to (chemin relatif de la console, sinon /), label, connection (réautorisation, même compte exigé au retour) }) ; 10 minutes, usage unique. Rend { session, expires_at, authorize ({ authorize_url, client_id, scopes, scope_separator, pkce, extra }) } pour fabriquer l'adresse chez le fournisseur. Droit connect.connection.create (propriétaire ou connect.connection.manage pour une réautorisation)";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_oauth_consume
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_oauth_consume($params: object) {
+    LET $hash = { pipeline: [{ rule: "hexadecimal", options: { min_length: 64, max_length: 64, allow_prefix: false } }] };
+    LET $report = fn::validation_object_execute($params, {
+        fields: {
+            state_hash: object::extend($hash, { required: true }),
+            browser_hash: $hash,
+            error: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 128 } }] },
+            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
+        },
+        unknown_keys: "reject"
+    }, 20);
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $flow = (SELECT * FROM ONLY connect_oauth_session WHERE state_hash = string::lowercase($p.state_hash) LIMIT 1);
+    IF $flow == NONE OR $flow.consumed_at IS NOT NONE { RETURN fn::error_result("CONNECT_OAUTH_STATE_INVALID", $p.language, {}); };
+    -- Usage unique : la session est consommée même si le retour est refusé
+    LET $consumed = (UPDATE ONLY $flow.id SET consumed_at = time::now() WHERE consumed_at IS NONE RETURN AFTER);
+    IF $consumed == NONE { RETURN fn::error_result("CONNECT_OAUTH_STATE_INVALID", $p.language, {}); };
+    IF $flow.expires_at <= time::now() {
+        UPDATE $flow.id SET outcome = "CONNECT_OAUTH_STATE_EXPIRED";
+        RETURN fn::error_result("CONNECT_OAUTH_STATE_EXPIRED", $p.language, {});
+    };
+    -- Témoin du navigateur : empêche de faire atterrir le compte d'un tiers chez la victime
+    IF $p.browser_hash IS NONE OR string::lowercase($p.browser_hash) != $flow.browser_hash {
+        UPDATE $flow.id SET outcome = "CONNECT_OAUTH_STATE_INVALID";
+        RETURN fn::error_result("CONNECT_OAUTH_STATE_INVALID", $p.language, {});
+    };
+    IF $p.error IS NOT NONE {
+        UPDATE $flow.id SET outcome = "CONNECT_OAUTH_DENIED";
+        RETURN fn::error_result("CONNECT_OAUTH_DENIED", $p.language, { return_to: $flow.return_to });
+    };
+    LET $app = (SELECT client_id, secret_path, settings, tenant FROM ONLY $flow.app);
+    RETURN fn::result_ok({
+        session: $flow.id,
+        tenant: $flow.tenant,
+        identity: $flow.identity,
+        connector: $flow.connector,
+        major: $flow.major,
+        app: $flow.app,
+        app_client_id: $app.client_id,
+        app_secret_path: $app.secret_path,
+        app_secret_tenant: $app.tenant,
+        app_settings: $app.settings,
+        connection: $flow.connection,
+        secret_path: "connect/connections/" + $flow.connection_key + "/credentials",
+        scopes: $flow.scopes,
+        return_to: $flow.return_to,
+        code_verifier: $flow.code_verifier
+    });
+} COMMENT "Session système, au retour du fournisseur : consomme la session d'autorisation désignée par l'empreinte du state ({ state_hash, browser_hash (empreinte du témoin du cookie), error (erreur rendue par le fournisseur) }) ; usage unique, 10 minutes (CONNECT_OAUTH_STATE_EXPIRED), témoin obligatoire et identique (CONNECT_OAUTH_STATE_INVALID), refus de l'utilisateur (CONNECT_OAUTH_DENIED). Rend le contexte de l'échange : organisation, identité, connecteur, application (identifiant client, chemin et portée du secret client), connexion à réautoriser, chemin du secret de la connexion, portées, adresse de retour, vérificateur PKCE";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_oauth_complete
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_oauth_complete($params: object) {
+    LET $report = fn::validation_object_execute($params, {
+        fields: {
+            session: { pipeline: [{ rule: "record", options: { expected_table: "connect_oauth_session" } }], required: true },
+            account_id: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 256 } }], required: true },
+            account_label: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 256 } }] },
+            scopes: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "array_length", options: { max_length: 200 } }, { rule: "array_unique" }], default: [] },
+            token_expires_at: { pipeline: [{ rule: "datetime" }] },
+            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
+        },
+        unknown_keys: "reject"
+    }, 20);
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $flow = (SELECT * FROM ONLY $p.session);
+    -- Consommée par fn::connect_oauth_consume, pas encore conclue, dans le délai (échange compris)
+    IF $flow == NONE OR $flow.consumed_at IS NONE OR $flow.outcome IS NOT NONE OR $flow.expires_at + 5m <= time::now() {
+        RETURN fn::error_result("CONNECT_OAUTH_STATE_INVALID", $p.language, {});
+    };
+    LET $account_key = <string> record::id($flow.tenant) + "|" + $flow.connector + "|" + $p.account_id;
+    LET $key = $flow.connection_key;
+    LET $existing = IF $flow.connection IS NONE { NONE } ELSE { (SELECT * FROM ONLY $flow.connection) };
+    IF $flow.connection IS NOT NONE AND ($existing == NONE OR $existing.state IN ["revoked", "deleted"]) {
+        UPDATE $flow.id SET outcome = "CONNECT_CONNECTION_NOT_FOUND";
+        RETURN fn::error_result("CONNECT_CONNECTION_NOT_FOUND", $p.language, {});
+    };
+    -- Réautorisation : même compte extérieur
+    IF $existing IS NOT NONE AND $existing.account_id IS NOT NONE AND $existing.account_id != $p.account_id {
+        UPDATE $flow.id SET outcome = "CONNECT_OAUTH_ACCOUNT_MISMATCH";
+        RETURN fn::error_result("CONNECT_OAUTH_ACCOUNT_MISMATCH", $p.language, {});
+    };
+    IF array::len(SELECT VALUE id FROM connect_connection WHERE account_key = $account_key AND id != $existing.id) > 0 {
+        UPDATE $flow.id SET outcome = "CONNECT_CONNECTION_EXISTS";
+        RETURN fn::error_result("CONNECT_CONNECTION_EXISTS", $p.language, {});
+    };
+    LET $row = IF $existing IS NOT NONE {
+        (UPDATE ONLY $existing.id SET
+            state = "active", app = $flow.app, scopes = $p.scopes, account_id = $p.account_id,
+            account_label = $p.account_label ?? account_label, account_key = $account_key,
+            token_expires_at = $p.token_expires_at, last_refresh_success = time::now(), refresh_attempts = 0,
+            refresh_failing_since = NONE, refresh_exhausted = false, last_error_code = NONE
+            RETURN AFTER)
+    } ELSE {
+        (CREATE ONLY type::record("connect_connection", $key) CONTENT {
+            tenant: $flow.tenant,
+            connector: $flow.connector,
+            major: $flow.major,
+            auth_mode: "oauth2_code",
+            app: $flow.app,
+            owner: $flow.identity,
+            visibility: "private",
+            roles: [],
+            label: $flow.label ?? $p.account_label ?? $flow.connector,
+            account_id: $p.account_id,
+            account_label: $p.account_label,
+            account_key: $account_key,
+            scopes: $p.scopes,
+            secret_path: "connect/connections/" + $key + "/credentials",
+            token_expires_at: $p.token_expires_at,
+            last_refresh_success: time::now(),
+            state: "active",
+            created_by: <string> $flow.identity
+        })
+    };
+    IF $row == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_connection" }); };
+    UPDATE $flow.id SET outcome = "completed";
+    RETURN fn::result_ok(object::extend(fn::connect_connection_view($row), { return_to: $flow.return_to }));
+} COMMENT "Session système, après l'échange du code et l'écriture du secret : conclut un parcours ({ session, account_id, account_label (compte extérieur), scopes (portées réellement accordées), token_expires_at }) : nouvelle connexion active (propriétaire : l'identité du parcours, visibilité private) ou connexion réautorisée (même compte exigé : CONNECT_OAUTH_ACCOUNT_MISMATCH) ; un compte déjà relié à une autre connexion : CONNECT_CONNECTION_EXISTS. Rend la connexion et l'adresse de retour";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_oauth_fail
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_oauth_fail($params: object) {
+    LET $report = fn::validation_object_execute($params, {
+        fields: {
+            session: { pipeline: [{ rule: "record", options: { expected_table: "connect_oauth_session" } }], required: true },
+            code: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 128 } }], required: true },
+            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
+        },
+        unknown_keys: "reject"
+    }, 20);
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $flow = (SELECT * FROM ONLY $p.session);
+    IF $flow == NONE { RETURN fn::error_result("CONNECT_OAUTH_STATE_INVALID", $p.language, {}); };
+    UPDATE $flow.id SET consumed_at = consumed_at ?? time::now(), outcome = $p.code;
+    LET $entry = fn::connect_audit_write({
+        tenant: $flow.tenant,
+        action: "connection.authorize",
+        outcome: "failure",
+        actor: <string> $flow.identity,
+        target: IF $flow.connection IS NONE { $flow.connector } ELSE { <string> $flow.connection },
+        details: { code: $p.code, connector: $flow.connector }
+    });
+    RETURN fn::result_ok({ session: $flow.id, return_to: $flow.return_to, seq: $entry.seq });
+} COMMENT "Session système : conclut en échec un parcours d'autorisation ({ session, code (CONNECT_OAUTH_EXCHANGE_FAILED…) }) ; journalisé sans détail sensible. Rend l'adresse de retour de la console";
