@@ -21,7 +21,7 @@
 //! 9. résumé journalier des `managed_token` : une entrée `token.activity` par jeton et par jour
 //!    d'activité clos (écritures et lectures comptées), compteurs remis à zéro ;
 //! 10. partages à usage unique : partages échus expirés (copie effacée), partages finis depuis
-//!    plus de 30 jours retirés de la table.
+//!     plus de 30 jours retirés de la table.
 //!
 //! Sans clé maîtresse, seules la purge, les accès avancés, les partages et les alertes ont lieu. Un élément en échec est journalisé
 //! et laissé pour le passage suivant : il n'interrompt pas les autres.
