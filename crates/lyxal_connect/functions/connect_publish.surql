@@ -223,7 +223,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_register($params: object) {
             connector: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true },
             version: object::extend(fn::connect_version_rule(), { required: true }),
             fingerprint: { pipeline: [{ rule: "hexadecimal", options: { min_length: 64, max_length: 64, allow_prefix: false } }], required: true },
-            source: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 262144 } }], required: true },
+            -- Texte gardé tel quel (son empreinte est celle du texte reçu) : type et taille seulement
+            source: { pipeline: [{ rule: "max_length", options: { max_length: 262144 } }], required: true },
             functions: object::extend($names, { required: true }),
             data: { pipeline: [{ rule: "is_object" }], required: true },
             schemes: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {

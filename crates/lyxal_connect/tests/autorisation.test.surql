@@ -100,10 +100,10 @@ RETURN fn::connect_oauth_consume({ state_hash: string::repeat("1", 64), browser_
 -- test: conclusion : nouvelle connexion active, privée, au chemin du secret annoncé ; une seule conclusion
 {
     LET $completed = fn::connect_oauth_complete({ session: (SELECT VALUE second FROM ONLY passe:o), account_id: "acct-9", account_label: "marie@echo.test", scopes: ["echo:read"], token_expires_at: time::now() + 1h });
-    UPSERT passe:o SET connection = <string> $completed.data.id;
-    RETURN $completed.ok AND $completed.data.state = "active" AND $completed.data.auth_mode = "oauth2_code" AND $completed.data.owner = auth_identity:membre
-        AND $completed.data.visibility = "private" AND $completed.data.label = "marie@echo.test" AND $completed.data.secret_path = (SELECT VALUE secret_path FROM ONLY passe:o)
-        AND $completed.data.return_to = "/connecteurs" AND $completed.data.refresh.last_success IS NOT NONE
+    UPSERT passe:o SET connection = <string> $completed.data.connection.id;
+    RETURN $completed.ok AND $completed.data.connection.state = "active" AND $completed.data.connection.auth_mode = "oauth2_code" AND $completed.data.connection.owner = auth_identity:membre
+        AND $completed.data.connection.visibility = "private" AND $completed.data.connection.label = "marie@echo.test" AND $completed.data.connection.secret_path = (SELECT VALUE secret_path FROM ONLY passe:o)
+        AND $completed.data.return_to = "/connecteurs" AND $completed.data.connection.refresh.last_success IS NOT NONE
         AND fn::connect_oauth_complete({ session: (SELECT VALUE second FROM ONLY passe:o), account_id: "acct-9" }).error.code = "CONNECT_OAUTH_STATE_INVALID";
 };
 
@@ -144,7 +144,7 @@ RETURN fn::connect_oauth_consume({ state_hash: string::repeat("1", 64), browser_
 {
     LET $consumed = fn::connect_oauth_consume({ state_hash: string::repeat("b", 64), browser_hash: string::repeat("c", 64) });
     LET $completed = fn::connect_oauth_complete({ session: (SELECT VALUE fourth FROM ONLY passe:o), account_id: "acct-9", scopes: ["echo:read", "echo:write"] });
-    RETURN $consumed.ok AND $completed.ok AND $completed.data.scopes == ["echo:read", "echo:write"] AND $completed.data.id = <record> (SELECT VALUE connection FROM ONLY passe:o)
+    RETURN $consumed.ok AND $completed.ok AND $completed.data.connection.scopes == ["echo:read", "echo:write"] AND $completed.data.connection.id = <record> (SELECT VALUE connection FROM ONLY passe:o)
         AND count(SELECT id FROM connect_connection) = 1;
 };
 

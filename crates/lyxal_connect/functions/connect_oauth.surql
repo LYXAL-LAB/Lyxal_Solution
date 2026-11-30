@@ -218,8 +218,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_oauth_complete($params: object) {
     };
     IF $row == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_connection" }); };
     UPDATE $flow.id SET outcome = "completed";
-    RETURN fn::result_ok(object::extend(fn::connect_connection_view($row), { return_to: $flow.return_to }));
-} COMMENT "Session système, après l'échange du code et l'écriture du secret : conclut un parcours ({ session, account_id, account_label (compte extérieur), scopes (portées réellement accordées), token_expires_at }) : nouvelle connexion active (propriétaire : l'identité du parcours, visibilité private) ou connexion réautorisée (même compte exigé : CONNECT_OAUTH_ACCOUNT_MISMATCH) ; un compte déjà relié à une autre connexion : CONNECT_CONNECTION_EXISTS. Rend la connexion et l'adresse de retour";
+    RETURN fn::result_ok({ connection: fn::connect_connection_view($row), return_to: $flow.return_to });
+} COMMENT "Session système, après l'échange du code et l'écriture du secret : conclut un parcours ({ session, account_id, account_label (compte extérieur), scopes (portées réellement accordées), token_expires_at }) : nouvelle connexion active (propriétaire : l'identité du parcours, visibilité private) ou connexion réautorisée (même compte exigé : CONNECT_OAUTH_ACCOUNT_MISMATCH) ; un compte déjà relié à une autre connexion : CONNECT_CONNECTION_EXISTS. { connection, return_to }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_oauth_fail

@@ -104,7 +104,7 @@ RETURN fn::connect_app_get({ app: (SELECT VALUE alpha FROM ONLY passe:apps) }).e
     UPDATE connect_app SET state = "disabled";
     LET $disabled = fn::connect_app_resolve({ tenant: "auth_organization:alpha", connector: "test_echo" });
     UPDATE connect_app SET state = "active";
-    RETURN $resolved.ok AND $resolved.data.scope = "organization" AND $resolved.data.client_id = "alpha-echo"
+    RETURN $resolved.ok AND $resolved.data.scope = "organization" AND $resolved.data.app.client_id = "alpha-echo"
         AND $disabled.error.code = "CONNECT_APP_DISABLED"
         AND fn::connect_app_resolve({ tenant: "auth_organization:beta", connector: "test_echo" }).data.scope = "installation"
         AND fn::connect_app_view((SELECT * FROM ONLY <record> (SELECT VALUE alpha FROM ONLY passe:apps))).client_id = "alpha-echo";

@@ -207,5 +207,5 @@ DEFINE FUNCTION OVERWRITE fn::connect_app_resolve($params: object) {
     IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
     LET $chosen = fn::connect_app_choose($p.tenant, $p.connector);
     IF $chosen.code IS NOT NONE { RETURN fn::error_result($chosen.code, $p.language, { connector: $p.connector }); };
-    RETURN fn::result_ok(object::extend(fn::connect_app_view($chosen.app), { scope: IF $chosen.app.tenant IS NONE { "installation" } ELSE { "organization" } }));
-} COMMENT "Session système : application à utiliser pour une organisation et un connecteur ({ tenant, connector }) : la première active de l'organisation, sinon de l'installation ; { …application, scope }. CONNECT_APP_NOT_CONFIGURED (aucune), CONNECT_APP_DISABLED (toutes désactivées)";
+    RETURN fn::result_ok({ app: fn::connect_app_view($chosen.app), scope: IF $chosen.app.tenant IS NONE { "installation" } ELSE { "organization" } });
+} COMMENT "Session système : application à utiliser pour une organisation et un connecteur ({ tenant, connector }) : la première active de l'organisation, sinon de l'installation ; { app, scope (installation, organization) }. CONNECT_APP_NOT_CONFIGURED (aucune), CONNECT_APP_DISABLED (toutes désactivées)";

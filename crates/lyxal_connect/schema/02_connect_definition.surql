@@ -8,13 +8,16 @@
 -- (DefinitionInstaller, Rust) ; jamais modifiée ensuite, sauf son état. Une seule version en
 -- service par connecteur et par version majeure : service_key ("<connecteur>@<majeure>") n'est
 -- renseignée que sur la ligne en service, sous un index unique (plusieurs NONE permis en
--- 3.3.4). Le texte complet du fichier n'est lisible qu'avec connect.installation.manage.
+-- 3.3.4). Le texte complet du fichier n'est lisible qu'avec connect.installation.manage. L'accès
+-- sans droits des fonctions de connecteurs (lyxal_connect_runner, ConnectorRunner) lit la ligne
+-- en service pour noter, dans l'instruction qui appelle la fonction, l'empreinte qui l'a produite.
 
 DEFINE TABLE OVERWRITE connect_definition
     TYPE NORMAL
     SCHEMAFULL
     PERMISSIONS
         FOR select WHERE fn::connect_can({ action: "catalog_read" }) OR fn::connect_can({ action: "installation" }) OR fn::connect_can({ action: "publish" }) OR fn::connect_can({ action: "worker" })
+            OR $session.ac = "lyxal_connect_runner"
         FOR create, update, delete NONE
     COMMENT "Versions publiées des connecteurs (fonctions SurrealQL pures de connectors/<id>.surql)";
 
