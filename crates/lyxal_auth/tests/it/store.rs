@@ -2,9 +2,9 @@
 
 use lyxal_auth::models::{
     IdentityCreateParams, IdentityGetParams, IdentityPermissionsParams, IdentityState,
-    MemberAddParams, MemberCheckParams, MemberRemoveParams, OrganizationCreateParams,
-    OrganizationGetParams, OrganizationState, PermissionRegisterParams, PermissionScope,
-    PolicyGetParams, RoleAssignParams,
+    MemberAddParams, MemberCheckParams, MemberRemoveParams, MemberRolesParams,
+    OrganizationCreateParams, OrganizationGetParams, OrganizationState, PermissionRegisterParams,
+    PermissionScope, PolicyGetParams, RoleAssignParams,
 };
 use lyxal_auth::{AuthHealthCheck, AuthModule};
 use lyxal_runtime::health::ModuleHealthCheck;
@@ -91,6 +91,15 @@ async fn organization_identity_membership_and_roles_round_trip() {
         .expect("contrat d'adhésion");
     assert!(checked.member);
     assert_eq!(checked.state.as_deref(), Some("active"));
+    let roles = store
+        .member_roles(MemberRolesParams {
+            organization: organization_id.clone(),
+            identity: identity_id.clone(),
+        })
+        .await
+        .expect("rôles de l'adhésion");
+    assert!(roles.member);
+    assert!(roles.roles.contains(&"organization_admin".to_string()));
 
     let permissions = store
         .identity_permissions(IdentityPermissionsParams {

@@ -1,0 +1,361 @@
+//! Accès aux fonctions SurrealQL de `lyxal_connect` : un appel typé d'une ligne par fonction
+//! publique (`LyxalSurrealCall::call_fn`). Les règles (droits, visibilité, états, réservations,
+//! journal) restent dans SurrealQL ; la session SurrealDB du client détermine l'appelant (session
+//! système de l'hôte, personne, compte de service). Les fonctions des connecteurs
+//! (`fn::connect_op_*`) ne passent jamais par ce store : seul [`crate::ConnectorRunner`] les
+//! appelle, sous l'accès sans droits.
+
+use async_trait::async_trait;
+use lyxal_surreal::{LyxalSurrealCall, LyxalSurrealError, SurrealPool};
+use surrealdb::engine::any::Any;
+use surrealdb::Surreal;
+
+use crate::models::{
+    AppCreateParams, AppDeleted, AppListParams, AppListResult, AppRefParams, AppResolveParams,
+    AppResolved, AppUpdateParams, AppView, AuditListParams, AuditListResult, AuditVerifyParams,
+    AuditVerifyResult, ConnectionActivateParams, ConnectionCreateParams, ConnectionListParams,
+    ConnectionListResult, ConnectionRefParams, ConnectionTestParams, ConnectionUpdateParams,
+    ConnectionView, DefinitionGetParams, DefinitionListParams, DefinitionListResult,
+    DefinitionResult, DefinitionToggleParams, DefinitionToggleResult, DefinitionVersionsParams,
+    DefinitionVersionsResult, InboxAckParams, InboxGetParams, InboxListParams, InboxListResult,
+    InboxRecordParams, InboxRecorded, InboxView, OauthBeginParams, OauthBegun, OauthCompleteParams,
+    OauthCompleted, OauthConsumeParams, OauthConsumed, OauthFailParams, OauthFailed,
+    OperationGetParams, OperationPrepareParams, OperationPrepared, OperationResult,
+    PublishBeginParams, PublishBegun, PublishFailParams, PublishFailed, PurgeParams, PurgeResult,
+    RefreshClaim, RefreshClaimParams, RefreshCompleteParams, RefreshCompleted, RefreshDueList,
+    RefreshDueParams, RefreshFailParams, RefreshFailed, RenewDueList, RenewDueParams,
+    RenewedParams, SettingsGetParams, SettingsResult, SettingsSetParams, SourceGetParams,
+    SourceResult, UsableListParams, UsableListResult, UsageTouchParams, UsageTouched,
+    WebhookCreateParams, WebhookListParams, WebhookListResult, WebhookRefParams,
+    WebhookResolveParams, WebhookResolved, WebhookView,
+};
+
+/// Store de `lyxal_connect` sur un client SurrealDB (`Surreal<Any>`), ou sur le pool de
+/// connexions de la session système de l'hôte (`SurrealPool`) : chaque appel prend alors le
+/// client du tour suivant. Une copie du store partage la session de l'original.
+#[derive(Clone)]
+pub struct ConnectStore {
+    db: SurrealPool,
+}
+
+#[async_trait]
+impl LyxalSurrealCall for ConnectStore {
+    fn surreal_client(&self) -> &Surreal<Any> {
+        self.db.client()
+    }
+}
+
+type Call<T> = Result<T, LyxalSurrealError>;
+
+impl ConnectStore {
+    /// Store sur un client déjà connecté (espace de noms et base choisis), ou sur un pool de
+    /// clients de la même session.
+    pub fn new(db: impl Into<SurrealPool>) -> Self {
+        Self { db: db.into() }
+    }
+
+    // ------------------------------------------------------------------ réglages
+
+    /// `fn::connect_settings_get` : réglages effectifs et propres d'une portée.
+    pub async fn settings_get(&self, params: SettingsGetParams) -> Call<SettingsResult> {
+        self.call_fn("connect_settings_get", params).await
+    }
+
+    /// `fn::connect_settings_set` : réglages modifiés.
+    pub async fn settings_set(&self, params: SettingsSetParams) -> Call<SettingsResult> {
+        self.call_fn("connect_settings_set", params).await
+    }
+
+    // ------------------------------------------------------------------ catalogue
+
+    /// `fn::connect_definition_list` : connecteurs en service permis pour la portée.
+    pub async fn definition_list(
+        &self,
+        params: DefinitionListParams,
+    ) -> Call<DefinitionListResult> {
+        self.call_fn("connect_definition_list", params).await
+    }
+
+    /// `fn::connect_definition_get` : version en service et données complètes.
+    pub async fn definition_get(&self, params: DefinitionGetParams) -> Call<DefinitionResult> {
+        self.call_fn("connect_definition_get", params).await
+    }
+
+    /// `fn::connect_definition_operation_get` : opération d'une version en service.
+    pub async fn definition_operation_get(
+        &self,
+        params: OperationGetParams,
+    ) -> Call<OperationResult> {
+        self.call_fn("connect_definition_operation_get", params)
+            .await
+    }
+
+    /// `fn::connect_definition_enable` : connecteur réactivé pour la portée.
+    pub async fn definition_enable(
+        &self,
+        params: DefinitionToggleParams,
+    ) -> Call<DefinitionToggleResult> {
+        self.call_fn("connect_definition_enable", params).await
+    }
+
+    /// `fn::connect_definition_disable` : connecteur désactivé pour la portée.
+    pub async fn definition_disable(
+        &self,
+        params: DefinitionToggleParams,
+    ) -> Call<DefinitionToggleResult> {
+        self.call_fn("connect_definition_disable", params).await
+    }
+
+    /// `fn::connect_definition_versions` : versions publiées d'un connecteur.
+    pub async fn definition_versions(
+        &self,
+        params: DefinitionVersionsParams,
+    ) -> Call<DefinitionVersionsResult> {
+        self.call_fn("connect_definition_versions", params).await
+    }
+
+    /// `fn::connect_definition_source_get` : texte d'une version publiée.
+    pub async fn definition_source_get(&self, params: SourceGetParams) -> Call<SourceResult> {
+        self.call_fn("connect_definition_source_get", params).await
+    }
+
+    // ------------------------------------------------------------------ publication
+
+    /// `fn::connect_definition_publish_begin` : jeton de publication et action à mener.
+    pub async fn definition_publish_begin(&self, params: PublishBeginParams) -> Call<PublishBegun> {
+        self.call_fn("connect_definition_publish_begin", params)
+            .await
+    }
+
+    /// `fn::connect_definition_publish_fail` : installation ou publication refusée journalisée.
+    pub async fn definition_publish_fail(&self, params: PublishFailParams) -> Call<PublishFailed> {
+        self.call_fn("connect_definition_publish_fail", params)
+            .await
+    }
+
+    // ------------------------------------------------------------------ applications
+
+    /// `fn::connect_app_create` : application OAuth créée.
+    pub async fn app_create(&self, params: AppCreateParams) -> Call<AppView> {
+        self.call_fn("connect_app_create", params).await
+    }
+
+    /// `fn::connect_app_update` : application modifiée.
+    pub async fn app_update(&self, params: AppUpdateParams) -> Call<AppView> {
+        self.call_fn("connect_app_update", params).await
+    }
+
+    /// `fn::connect_app_get` : application, sans secret.
+    pub async fn app_get(&self, params: AppRefParams) -> Call<AppView> {
+        self.call_fn("connect_app_get", params).await
+    }
+
+    /// `fn::connect_app_list` : applications d'une portée.
+    pub async fn app_list(&self, params: AppListParams) -> Call<AppListResult> {
+        self.call_fn("connect_app_list", params).await
+    }
+
+    /// `fn::connect_app_disable` : application désactivée.
+    pub async fn app_disable(&self, params: AppRefParams) -> Call<AppView> {
+        self.call_fn("connect_app_disable", params).await
+    }
+
+    /// `fn::connect_app_delete` : application supprimée (chemin du secret à détruire).
+    pub async fn app_delete(&self, params: AppRefParams) -> Call<AppDeleted> {
+        self.call_fn("connect_app_delete", params).await
+    }
+
+    /// `fn::connect_app_resolve` : application d'une organisation et d'un connecteur.
+    pub async fn app_resolve(&self, params: AppResolveParams) -> Call<AppResolved> {
+        self.call_fn("connect_app_resolve", params).await
+    }
+
+    // ------------------------------------------------------------------ connexions
+
+    /// `fn::connect_connection_create` : connexion créée (pending).
+    pub async fn connection_create(&self, params: ConnectionCreateParams) -> Call<ConnectionView> {
+        self.call_fn("connect_connection_create", params).await
+    }
+
+    /// `fn::connect_connection_activate` : connexion activée après un essai réussi.
+    pub async fn connection_activate(
+        &self,
+        params: ConnectionActivateParams,
+    ) -> Call<ConnectionView> {
+        self.call_fn("connect_connection_activate", params).await
+    }
+
+    /// `fn::connect_connection_get` : connexion visible.
+    pub async fn connection_get(&self, params: ConnectionRefParams) -> Call<ConnectionView> {
+        self.call_fn("connect_connection_get", params).await
+    }
+
+    /// `fn::connect_connection_list` : connexions visibles d'une organisation.
+    pub async fn connection_list(
+        &self,
+        params: ConnectionListParams,
+    ) -> Call<ConnectionListResult> {
+        self.call_fn("connect_connection_list", params).await
+    }
+
+    /// `fn::connect_connection_update` : libellé, partage ou configuration modifiés.
+    pub async fn connection_update(&self, params: ConnectionUpdateParams) -> Call<ConnectionView> {
+        self.call_fn("connect_connection_update", params).await
+    }
+
+    /// `fn::connect_connection_revoke` : connexion révoquée.
+    pub async fn connection_revoke(&self, params: ConnectionRefParams) -> Call<ConnectionView> {
+        self.call_fn("connect_connection_revoke", params).await
+    }
+
+    /// `fn::connect_connection_delete` : connexion supprimée.
+    pub async fn connection_delete(&self, params: ConnectionRefParams) -> Call<ConnectionView> {
+        self.call_fn("connect_connection_delete", params).await
+    }
+
+    /// `fn::connect_connection_test_record` : résultat d'une opération d'essai.
+    pub async fn connection_test_record(
+        &self,
+        params: ConnectionTestParams,
+    ) -> Call<ConnectionView> {
+        self.call_fn("connect_connection_test_record", params).await
+    }
+
+    /// `fn::connect_connection_usable_list` : connexions qu'un acteur peut utiliser.
+    pub async fn connection_usable_list(&self, params: UsableListParams) -> Call<UsableListResult> {
+        self.call_fn("connect_connection_usable_list", params).await
+    }
+
+    // ------------------------------------------------------------------ autorisation
+
+    /// `fn::connect_oauth_begin` : parcours d'autorisation ouvert.
+    pub async fn oauth_begin(&self, params: OauthBeginParams) -> Call<OauthBegun> {
+        self.call_fn("connect_oauth_begin", params).await
+    }
+
+    /// `fn::connect_oauth_consume` : retour du fournisseur consommé.
+    pub async fn oauth_consume(&self, params: OauthConsumeParams) -> Call<OauthConsumed> {
+        self.call_fn("connect_oauth_consume", params).await
+    }
+
+    /// `fn::connect_oauth_complete` : connexion créée ou réautorisée.
+    pub async fn oauth_complete(&self, params: OauthCompleteParams) -> Call<OauthCompleted> {
+        self.call_fn("connect_oauth_complete", params).await
+    }
+
+    /// `fn::connect_oauth_fail` : parcours conclu en échec.
+    pub async fn oauth_fail(&self, params: OauthFailParams) -> Call<OauthFailed> {
+        self.call_fn("connect_oauth_fail", params).await
+    }
+
+    // ------------------------------------------------------------------ exécution
+
+    /// `fn::connect_operation_prepare` : appel d'une opération préparé.
+    pub async fn operation_prepare(
+        &self,
+        params: OperationPrepareParams,
+    ) -> Call<OperationPrepared> {
+        self.call_fn("connect_operation_prepare", params).await
+    }
+
+    /// `fn::connect_usage_touch` : dernier usage noté.
+    pub async fn usage_touch(&self, params: UsageTouchParams) -> Call<UsageTouched> {
+        self.call_fn("connect_usage_touch", params).await
+    }
+
+    // ------------------------------------------------------------------ renouvellement
+
+    /// `fn::connect_refresh_claim` : renouvellement réservé.
+    pub async fn refresh_claim(&self, params: RefreshClaimParams) -> Call<RefreshClaim> {
+        self.call_fn("connect_refresh_claim", params).await
+    }
+
+    /// `fn::connect_refresh_complete` : renouvellement réussi enregistré.
+    pub async fn refresh_complete(&self, params: RefreshCompleteParams) -> Call<RefreshCompleted> {
+        self.call_fn("connect_refresh_complete", params).await
+    }
+
+    /// `fn::connect_refresh_fail` : renouvellement en échec enregistré.
+    pub async fn refresh_fail(&self, params: RefreshFailParams) -> Call<RefreshFailed> {
+        self.call_fn("connect_refresh_fail", params).await
+    }
+
+    /// `fn::connect_refresh_due` : connexions à renouveler par la tâche de fond.
+    pub async fn refresh_due(&self, params: RefreshDueParams) -> Call<RefreshDueList> {
+        self.call_fn("connect_refresh_due", params).await
+    }
+
+    // ------------------------------------------------------------------ webhooks
+
+    /// `fn::connect_webhook_create` : point d'arrivée créé.
+    pub async fn webhook_create(&self, params: WebhookCreateParams) -> Call<WebhookView> {
+        self.call_fn("connect_webhook_create", params).await
+    }
+
+    /// `fn::connect_webhook_get` : point d'arrivée.
+    pub async fn webhook_get(&self, params: WebhookRefParams) -> Call<WebhookView> {
+        self.call_fn("connect_webhook_get", params).await
+    }
+
+    /// `fn::connect_webhook_list` : points d'arrivée d'une portée.
+    pub async fn webhook_list(&self, params: WebhookListParams) -> Call<WebhookListResult> {
+        self.call_fn("connect_webhook_list", params).await
+    }
+
+    /// `fn::connect_webhook_delete` : point d'arrivée retiré.
+    pub async fn webhook_delete(&self, params: WebhookRefParams) -> Call<WebhookView> {
+        self.call_fn("connect_webhook_delete", params).await
+    }
+
+    /// `fn::connect_webhook_resolve` : point d'arrivée d'une adresse reçue.
+    pub async fn webhook_resolve(&self, params: WebhookResolveParams) -> Call<WebhookResolved> {
+        self.call_fn("connect_webhook_resolve", params).await
+    }
+
+    /// `fn::connect_inbox_record` : message reçu rangé une fois.
+    pub async fn inbox_record(&self, params: InboxRecordParams) -> Call<InboxRecorded> {
+        self.call_fn("connect_inbox_record", params).await
+    }
+
+    /// `fn::connect_inbox_list` : messages reçus, sans corps.
+    pub async fn inbox_list(&self, params: InboxListParams) -> Call<InboxListResult> {
+        self.call_fn("connect_inbox_list", params).await
+    }
+
+    /// `fn::connect_inbox_get` : message reçu avec son corps.
+    pub async fn inbox_get(&self, params: InboxGetParams) -> Call<InboxView> {
+        self.call_fn("connect_inbox_get", params).await
+    }
+
+    /// `fn::connect_inbox_ack` : traitement du message noté.
+    pub async fn inbox_ack(&self, params: InboxAckParams) -> Call<InboxView> {
+        self.call_fn("connect_inbox_ack", params).await
+    }
+
+    /// `fn::connect_webhook_renew_due` : abonnements à renouveler.
+    pub async fn webhook_renew_due(&self, params: RenewDueParams) -> Call<RenewDueList> {
+        self.call_fn("connect_webhook_renew_due", params).await
+    }
+
+    /// `fn::connect_webhook_renewed` : renouvellement d'un abonnement enregistré.
+    pub async fn webhook_renewed(&self, params: RenewedParams) -> Call<WebhookView> {
+        self.call_fn("connect_webhook_renewed", params).await
+    }
+
+    // ------------------------------------------------------------------ journal, maintenance
+
+    /// `fn::connect_audit_list` : entrées du journal d'une portée.
+    pub async fn audit_list(&self, params: AuditListParams) -> Call<AuditListResult> {
+        self.call_fn("connect_audit_list", params).await
+    }
+
+    /// `fn::connect_audit_verify` : chaîne du journal vérifiée.
+    pub async fn audit_verify(&self, params: AuditVerifyParams) -> Call<AuditVerifyResult> {
+        self.call_fn("connect_audit_verify", params).await
+    }
+
+    /// `fn::connect_purge_due` : sessions, jetons et messages échus purgés.
+    pub async fn purge_due(&self, params: PurgeParams) -> Call<PurgeResult> {
+        self.call_fn("connect_purge_due", params).await
+    }
+}

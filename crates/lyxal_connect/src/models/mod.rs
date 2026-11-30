@@ -1,0 +1,60 @@
+//! Contrats publics des fonctions SurrealQL `fn::connect_*` : paramètres (`XxxParams`) et
+//! résultats. Les identifiants transmis sont des textes `table:clé` (règle `record` de
+//! `lyxal_core`) ; ceux qui sont rendus sont des `RecordId`. Aucun secret : les identifiants des
+//! connexions et des applications sont dans `lyxal_secrets`, aux chemins rendus ici.
+
+mod app;
+mod audit;
+mod connection;
+mod definition;
+mod oauth;
+mod operation;
+mod publish;
+mod settings;
+mod types;
+mod webhook;
+
+pub use app::{
+    AppCreateParams, AppDeleted, AppListParams, AppListResult, AppRefParams, AppResolveParams,
+    AppResolved, AppUpdateParams, AppView,
+};
+pub use audit::{
+    AuditItem, AuditListParams, AuditListResult, AuditVerifyParams, AuditVerifyResult,
+};
+pub use connection::{
+    ConnectionActivateParams, ConnectionCreateParams, ConnectionListParams, ConnectionListResult,
+    ConnectionRefParams, ConnectionTestParams, ConnectionUpdateParams, ConnectionView,
+    RefreshHealth, UsableListParams, UsableListResult,
+};
+pub use definition::{
+    DefinitionGetParams, DefinitionListParams, DefinitionListResult, DefinitionResult,
+    DefinitionSummary, DefinitionToggleParams, DefinitionToggleResult, DefinitionVersion,
+    DefinitionVersionsParams, DefinitionVersionsResult, OperationGetParams, OperationResult,
+    OperationSummary, SourceGetParams, SourceResult, TriggerSummary,
+};
+pub use oauth::{
+    AuthorizeData, OauthBeginParams, OauthBegun, OauthCompleteParams, OauthCompleted,
+    OauthConsumeParams, OauthConsumed, OauthFailParams, OauthFailed,
+};
+pub use operation::{
+    AccountRef, OperationPrepareParams, OperationPrepared, RefreshClaim, RefreshClaimParams,
+    RefreshCompleteParams, RefreshCompleted, RefreshDueItem, RefreshDueList, RefreshDueParams,
+    RefreshFailParams, RefreshFailed, UsageTouchParams, UsageTouched,
+};
+pub use publish::{
+    CurrentVersion, InstallAction, PublishBeginParams, PublishBegun, PublishFailParams,
+    PublishFailed, PublishOrigin, RegisterResult,
+};
+pub use settings::{
+    HostList, SettingsEffective, SettingsGetParams, SettingsResult, SettingsSetParams,
+};
+pub use types::{
+    ConnectDatetime, ConnectRecordId, ConnectValue, ConnectionState, InboxState, Visibility,
+    WebhookState,
+};
+pub use webhook::{
+    InboxAckParams, InboxGetParams, InboxListParams, InboxListResult, InboxRecordParams,
+    InboxRecorded, InboxView, PurgeParams, PurgeResult, RenewDueItem, RenewDueList, RenewDueParams,
+    RenewedParams, Subscriber, WebhookCreateParams, WebhookListParams, WebhookListResult,
+    WebhookRefParams, WebhookResolveParams, WebhookResolved, WebhookView,
+};

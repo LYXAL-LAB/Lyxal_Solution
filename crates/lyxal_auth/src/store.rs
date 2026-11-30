@@ -23,14 +23,14 @@ use crate::models::{
     Invitation, InvitationAcceptParams, InvitationAccepted, InvitationCreateParams,
     InvitationRevokeParams, LoginFailureParams, LoginFailureResetParams, LoginFailureStatus,
     LoginRequirements, LoginRequirementsParams, MemberAddParams, MemberAdded, MemberCheck,
-    MemberCheckParams, MemberRemoveParams, MemberRemoved, MfaFactorListParams, MfaFactors,
-    MfaFailureKeyParams, MfaFailureParams, MfaFailureStatus, MfaReset, MfaResetParams,
-    Organization, OrganizationCreateParams, OrganizationDomain, OrganizationDomainCreated,
-    OrganizationGetParams, PasskeyFindParams, PasskeyFound, PasskeyListForParams, PasskeyRecord,
-    PasskeyRenameParams, PasskeyRenamed, PasskeySaveParams, PasskeySaved, PasskeyUpdateParams,
-    PasswordCredential, PasswordCredentialParams, PasswordSet, PasswordSetParams,
-    PermissionRegisterParams, PermissionRegistered, PolicyGetParams, RecoveryCodeUseParams,
-    RecoveryCodeUsed, RecoveryCodesReplaceParams, RecoveryCodesReplaced,
+    MemberCheckParams, MemberRemoveParams, MemberRemoved, MemberRoles, MemberRolesParams,
+    MfaFactorListParams, MfaFactors, MfaFailureKeyParams, MfaFailureParams, MfaFailureStatus,
+    MfaReset, MfaResetParams, Organization, OrganizationCreateParams, OrganizationDomain,
+    OrganizationDomainCreated, OrganizationGetParams, PasskeyFindParams, PasskeyFound,
+    PasskeyListForParams, PasskeyRecord, PasskeyRenameParams, PasskeyRenamed, PasskeySaveParams,
+    PasskeySaved, PasskeyUpdateParams, PasswordCredential, PasswordCredentialParams, PasswordSet,
+    PasswordSetParams, PermissionRegisterParams, PermissionRegistered, PolicyGetParams,
+    RecoveryCodeUseParams, RecoveryCodeUsed, RecoveryCodesReplaceParams, RecoveryCodesReplaced,
     RegistrationCompleteParams, RegistrationCompleted, RegistrationStartParams,
     RegistrationStarted, RequiredAction, RequiredActionCompleteParams, RequiredActionListParams,
     RoleAssignParams, RoleAssigned, RoleUnassigned, ServiceSessionOpenParams, ServiceSessionParams,
@@ -105,6 +105,14 @@ impl AuthStore {
         params: MemberCheckParams,
     ) -> Result<MemberCheck, LyxalSurrealError> {
         self.call_fn("auth_organization_member_check", params).await
+    }
+
+    /// `fn::auth_organization_member_roles`.
+    pub async fn member_roles(
+        &self,
+        params: MemberRolesParams,
+    ) -> Result<MemberRoles, LyxalSurrealError> {
+        self.call_fn("auth_organization_member_roles", params).await
     }
 
     /// `fn::auth_organization_member_remove`.

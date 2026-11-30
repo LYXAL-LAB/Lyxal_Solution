@@ -140,6 +140,16 @@ Lors de l'écriture ou de la migration de fichiers `.surql` pour SurrealDB 3.3.4
 8. **Erreurs typées, jamais par texte** : `err.is_not_found()`, `err.is_already_exists()`, `err.is_validation()`, etc. Ne jamais classer une erreur en cherchant un mot dans son message.
 9. **Zéro erreur masquée** : jamais `take(0).unwrap_or_default()` ni `.ok()` sur une lecture ; toute réponse multi-instructions (transaction) est vérifiée par `response.check()`.
 
+### 2.7. Fichiers de connecteurs (`crates/lyxal_connect/connectors/*.surql`) et constats d'exécution (PR 1 des connecteurs)
+
+1. **Fonctions pures seulement** : un fichier de connecteur ne contient que des `DEFINE FUNCTION OVERWRITE fn::connect_op_<id>_v<majeure>_…` avec `COMMENT` ; dans leur corps, ni écriture, ni lecture de table, ni identifiant d'enregistrement littéral, ni parcours de graphe, ni fonction réseau ou de session ; seulement les familles pures de SurrealQL, les primitives pures de `lyxal_core` (`src/checker/core_allowlist.txt`), `fn::result_ok`, `fn::error_result` et les fonctions du connecteur. Contrôle unique : `ConnectorChecker` (CI `scripts/ci/check_connectors.py`, installation, publication). Guide : `crates/lyxal_connect/CONNECTORS.md`. Écrire les clés d'objet `clé: valeur` (avec une espace) : `clé:valeur` collé se lit comme `table:clé`.
+2. **Utilisateur VIEWER** (constaté sur 3.3.4) : lit toutes les tables sans leurs permissions, écrit là où les permissions de table le laissent faire, et `fn::auth_session_valid` le prend pour la session système (ni `$session.ac` ni `$auth`). Ne jamais s'en servir pour isoler du code : utiliser un accès d'enregistrement sans droit (`lyxal_connect_runner`).
+3. **Écriture refusée par les permissions** sous un utilisateur sans droit : silencieuse (la fonction continue) et la table est **définie** au passage si elle n'existait pas.
+4. **Mode strict** : `DEFINE DATABASE <nom> STRICT` (l'option `--strict` du serveur n'existe plus en 3.x) refuse toute table non définie, en écriture comme en lecture. L'installation du socle échoue en l'état (définitions d'erreurs de `lyxal_core` écrites avant `DEFINE TABLE error_definition`).
+5. **Transactions** : un `DEFINE FUNCTION` ou un `REMOVE FUNCTION` d'une transaction annulée est défait (serveur et moteur embarqué) ; les instructions d'un bloc `BEGIN … CANCEL` ne sont pas exécutées du tout.
+6. **`TIMEOUT` d'instruction** : un serveur rend l'erreur au client mais **continue** une boucle pure jusqu'à son terme ; le moteur embarqué ne l'interrompt pas.
+7. **Import (`surreal import`, `OPTION IMPORT`)** : les `ASSERT` des champs ne sont pas appliqués ; une master data hors des valeurs permises (ex. `category` de `error_definition`) passe le banc SurrealQL et n'échoue qu'à l'installation par le runtime. Le vérifier par un essai Rust qui installe le module.
+
 ---
 
 ## 3. Migrations, Seeds & Prévention de Perte de Données

@@ -32,9 +32,13 @@ Format (en plus du format « assertions » de `test_lyxal_core.py`) :
   identité à une autre.
 * `-- attendu-erreur: <CODE>` attend une erreur dont le code est `<CODE>` : `THROW "<CODE>"`
   ou `THROW "<CODE>: message"`, y compris levé par un `DEFINE EVENT`.
+* `-- connecteurs: <id>[, <id>…]` (avant le premier test) installe aussi les fichiers
+  `connectors/<id>.surql` du module (lyxal_connect : fonctions pures des connecteurs, qui ne
+  figurent pas dans le manifeste), après les ressources du module.
 
-Chaque fonction publique du module (`fn::<préfixe>_*` définie dans `functions/`) doit être
-appelée par au moins un test.
+Les fichiers de tests sont cherchés dans `tests/` et ses sous-dossiers. Chaque fonction du
+module (`fn::<préfixe>_*` définie dans `functions/` ou `connectors/`) doit être appelée par au
+moins un test.
 """
 
 import base64
@@ -64,6 +68,7 @@ ACCESS = "lyxal_test"
 
 SETUP_MARKER = re.compile(r"^--\s*préparation\s*:\s*(.*)$")
 IDENTITY_MARKER = re.compile(r"^--\s*identité\s+([a-z0-9_]+)\s*:\s*(\{.*\})\s*$")
+CONNECTORS_MARKER = re.compile(r"^--\s*connecteurs\s*:\s*([a-z0-9_, ]+)$")
 AS_MARKER = re.compile(r"^--\s*en tant que\s*:\s*([a-z0-9_]+)\s*$")
 FUNCTION_DEF = re.compile(r"DEFINE\s+FUNCTION\s+OVERWRITE\s+fn::([a-z0-9_]+)\s*\(", re.I)
 THROWN = re.compile(r"An error occurred:\s*'?\"?([A-Z][A-Z0-9_]*)")
@@ -107,8 +112,8 @@ def b64(data: bytes) -> str:
 class ModuleDatabase:
     """Base neuve d'un serveur jetable, où un module et ses dépendances sont installés."""
 
-    def __init__(self, server: core.SurrealServer, module: str, name: str) -> None:
-        self.server, self.module, self.db = server, module, name
+    def __init__(self, server: core.SurrealServer, module: str, name: str, connectors: list[str]) -> None:
+        self.server, self.module, self.db, self.connectors = server, module, name, connectors
         self.key = secrets.token_hex(32)
 
     def install(self) -> None:
@@ -119,6 +124,8 @@ class ModuleDatabase:
             for name in foundation + [m for m in install_order(self.module) if m not in foundation]:
                 for file in resources(name):
                     bundle.write(file.read_text() + "\n")
+            for connector in self.connectors:
+                bundle.write((CRATES / self.module / "connectors" / f"{connector}.surql").read_text() + "\n")
             bundle.write(f'DEFINE ACCESS {ACCESS} ON DATABASE TYPE RECORD WITH JWT ALGORITHM HS512 KEY "{self.key}";\n')
         try:
             imported = subprocess.run(
@@ -150,13 +157,16 @@ class ModuleDatabase:
             return json.load(response)
 
 
-def parse(text: str) -> tuple[dict, list[dict], list[str]]:
-    identities, blocks, problems, current = {}, [], [], None
+def parse(text: str) -> tuple[dict, list[dict], list[str], list[str]]:
+    identities, blocks, problems, connectors, current = {}, [], [], [], None
     for line in text.splitlines():
         stripped = line.strip()
         test, setup = core.TEST_MARKER.match(stripped), SETUP_MARKER.match(stripped)
         identity = IDENTITY_MARKER.match(stripped)
-        if test or setup:
+        listed = CONNECTORS_MARKER.match(stripped) if current is None else None
+        if listed:
+            connectors += [name.strip() for name in listed.group(1).split(",") if name.strip()]
+        elif test or setup:
             name = (test or setup).group(1).strip() or "(sans nom)"
             current = {"name": name, "lines": [], "as": None, "error": None, "setup": bool(setup)}
             blocks.append(current)
@@ -178,15 +188,18 @@ def parse(text: str) -> tuple[dict, list[dict], list[str]]:
                 current["lines"].append(line)
     if not any(not block["setup"] for block in blocks):
         problems.append("aucun bloc `-- test:`")
-    return identities, blocks, problems
+    return identities, blocks, problems, connectors
 
 
 def run_file(server: core.SurrealServer, module: str, path: Path, index: int) -> tuple[int, list[str], str]:
     text = path.read_text()
     if not core.FORMAT_MARKER.search("\n".join(text.splitlines()[:30])):
         return 0, ["ligne `-- lyxal-test: assertions` absente des 30 premières lignes"], text
-    identities, blocks, failures = parse(text)
-    database = ModuleDatabase(server, module, f"t{index}")
+    identities, blocks, failures, connectors = parse(text)
+    missing = [name for name in connectors if not (CRATES / module / "connectors" / f"{name}.surql").exists()]
+    if missing:
+        return 0, [f"connecteur(s) absent(s) de connectors/ : {', '.join(missing)}"], text
+    database = ModuleDatabase(server, module, f"t{index}", connectors)
     database.install()
     tokens = {name: database.token(claims) for name, claims in identities.items()}
     passed = 0
@@ -225,19 +238,20 @@ def run_file(server: core.SurrealServer, module: str, path: Path, index: int) ->
 def public_functions(module: str) -> set[str]:
     prefix = module.removeprefix("lyxal_") + "_"
     names = set()
-    for file in (CRATES / module / "functions").rglob("*.surql"):
-        names |= {name for name in FUNCTION_DEF.findall(file.read_text()) if name.startswith(prefix)}
+    for folder in ("functions", "connectors"):
+        for file in (CRATES / module / folder).rglob("*.surql"):
+            names |= {name for name in FUNCTION_DEF.findall(file.read_text()) if name.startswith(prefix)}
     return names
 
 
 def main() -> int:
     modules = sorted(d.name for d in CRATES.iterdir()
-                     if d.name != "lyxal_core" and (d / "manifest.toml").exists() and list((d / "tests").glob("*.test.surql")))
+                     if d.name != "lyxal_core" and (d / "manifest.toml").exists() and list((d / "tests").rglob("*.test.surql")))
     failures, passed, files = [], 0, 0
     with core.SurrealServer() as server:
         for module in modules:
             called = ""
-            for path in sorted((CRATES / module / "tests").glob("*.test.surql")):
+            for path in sorted((CRATES / module / "tests").rglob("*.test.surql")):
                 files += 1
                 try:
                     ok, problems, text = run_file(server, module, path, files)

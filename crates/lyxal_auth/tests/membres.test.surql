@@ -169,6 +169,30 @@ RETURN fn::auth_organization_member_check({ organization: "auth_organization:gam
     AND fn::auth_organization_member_check({ organization: "auth_organization:gamma", identity: "auth_identity:verif_b" }).error.code == "AUTH_PERMISSION_DENIED"
     AND fn::auth_organization_member_check({ organization: "auth_organization:alpha", identity: "auth_identity:tom" }).error.code == "AUTH_PERMISSION_DENIED";
 
+-- préparation: rôles d'organisation de l'adhésion active de verif_a (codes) ; rôle de l'adhésion suspendue
+{
+    CREATE auth_role:veilleur CONTENT { scope_key: "installation", key: "veilleur", name: "Veilleur", scope: "organization", system: false };
+    RELATE (SELECT VALUE id FROM ONLY auth_member_of WHERE in = auth_identity:verif_a AND out = auth_organization:gamma LIMIT 1)->auth_has_role->auth_role:veilleur;
+    RELATE (SELECT VALUE id FROM ONLY auth_member_of WHERE in = auth_identity:verif_b AND out = auth_organization:gamma LIMIT 1)->auth_has_role->auth_role:veilleur;
+};
+
+-- test: rôles d'une adhésion (session système) : codes des rôles d'une adhésion active ; suspendue ou absente : aucun
+RETURN fn::auth_organization_member_roles({ organization: "auth_organization:gamma", identity: "auth_identity:verif_a" }).data == { member: true, roles: ["veilleur"] }
+    AND fn::auth_organization_member_roles({ organization: "auth_organization:gamma", identity: "auth_identity:verif_b" }).data == { member: false, roles: [] }
+    AND fn::auth_organization_member_roles({ organization: "auth_organization:gamma", identity: "auth_identity:tom" }).data == { member: false, roles: [] };
+
+-- test: rôles d'une adhésion : l'identité lit les siens, jamais ceux d'une autre ; lecteur des membres d'une autre organisation refusé
+-- en tant que: verif
+RETURN fn::auth_organization_member_roles({ organization: "auth_organization:gamma", identity: "auth_identity:verif_a" }).data.roles == ["veilleur"]
+    AND fn::auth_organization_member_roles({ organization: "auth_organization:gamma", identity: "auth_identity:verif_b" }).error.code == "AUTH_PERMISSION_DENIED";
+
+-- test: rôles d'une adhésion : un lecteur des membres d'Alpha lit Alpha, pas Gamma ; paramètres contrôlés par lyxal_core
+-- en tant que: lecteur
+RETURN fn::auth_organization_member_roles({ organization: "auth_organization:alpha", identity: "auth_identity:verif_a" }).data == { member: false, roles: [] }
+    AND fn::auth_organization_member_roles({ organization: "auth_organization:gamma", identity: "auth_identity:verif_a" }).error.code == "AUTH_PERMISSION_DENIED"
+    AND fn::auth_organization_member_roles({ organization: "auth_organization:alpha" }).error.code == "AUTH_INVALID_PARAMETERS"
+    AND fn::auth_organization_member_roles({ organization: "auth_organization:alpha", identity: "auth_identity:tom", extra: 1 }).error.code == "AUTH_INVALID_PARAMETERS";
+
 -- test: contrat d'adhésion : paramètres invalides
 RETURN fn::auth_organization_member_check({ organization: "auth_organization:gamma" }).error.code == "AUTH_INVALID_PARAMETERS"
     AND fn::auth_organization_member_check({ organization: "auth_organization:gamma", identity: "auth_identity:verif_a", extra: 1 }).error.code == "AUTH_INVALID_PARAMETERS";

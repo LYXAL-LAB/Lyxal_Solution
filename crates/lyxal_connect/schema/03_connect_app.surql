@@ -1,0 +1,70 @@
+-- ============================================================================
+-- TABLE  : connect_app
+-- MODULE : lyxal_connect
+-- RÔLE   : Applications OAuth (inscription de Lyxal chez un fournisseur)
+-- ============================================================================
+-- Portée de l'installation (tenant NONE, connect.installation.manage) ou d'une organisation
+-- (connect.app.manage). Lisible des membres qui lisent le catalogue (parcours d'autorisation) :
+-- identifiant du client et chemin du secret seulement. Le secret client est rangé dans lyxal_secrets au chemin secret_path ;
+-- aucune valeur secrète dans cette table.
+
+DEFINE TABLE OVERWRITE connect_app
+    TYPE NORMAL
+    SCHEMAFULL
+    PERMISSIONS
+        FOR select WHERE fn::connect_can({ action: "app_manage", tenant: tenant }) OR fn::connect_can({ action: "catalog_read", tenant: tenant })
+        FOR create, update, delete WHERE fn::connect_can({ action: "app_manage", tenant: tenant })
+    COMMENT "Applications OAuth de l'installation ou d'une organisation (sans secret)";
+
+DEFINE FIELD OVERWRITE tenant ON TABLE connect_app
+    TYPE option<record<auth_organization>>
+    REFERENCE ON DELETE CASCADE
+    READONLY
+    COMMENT "Organisation (NONE : application de l'installation)";
+
+DEFINE FIELD OVERWRITE connector ON TABLE connect_app
+    TYPE string
+    READONLY
+    COMMENT "Connecteur servi (snake_case)";
+
+DEFINE FIELD OVERWRITE label ON TABLE connect_app
+    TYPE string
+    ASSERT string::len($value) >= 1 AND string::len($value) <= 120
+    COMMENT "Libellé";
+
+DEFINE FIELD OVERWRITE client_id ON TABLE connect_app
+    TYPE string
+    ASSERT string::len($value) >= 1 AND string::len($value) <= 512
+    COMMENT "Identifiant du client chez le fournisseur (non secret)";
+
+DEFINE FIELD OVERWRITE settings ON TABLE connect_app
+    TYPE object
+    FLEXIBLE
+    DEFAULT {}
+    COMMENT "Paramètres non secrets (locataire Microsoft…)";
+
+DEFINE FIELD OVERWRITE secret_path ON TABLE connect_app
+    TYPE string
+    READONLY
+    COMMENT "Chemin du secret client dans lyxal_secrets (connect/apps/<clé>/client_secret)";
+
+DEFINE FIELD OVERWRITE state ON TABLE connect_app
+    TYPE string
+    DEFAULT "active"
+    ASSERT $value IN ["active", "disabled"]
+    COMMENT "active ou disabled";
+
+DEFINE FIELD OVERWRITE created_by ON TABLE connect_app TYPE string READONLY COMMENT "Auteur (system ou identité)";
+DEFINE FIELD OVERWRITE created_at ON TABLE connect_app TYPE datetime DEFAULT time::now() READONLY COMMENT "Création";
+DEFINE FIELD OVERWRITE updated_at ON TABLE connect_app TYPE datetime VALUE time::now() COMMENT "Dernière modification";
+
+-- Garde : une application créée directement garde le chemin de son propre secret client
+DEFINE EVENT OVERWRITE connect_app_fields_guard ON TABLE connect_app
+WHEN $event = "CREATE" AND !fn::connect_caller().system
+THEN {
+    IF !fn::connect_app_write_allowed($after) {
+        THROW "CONNECT_WRITE_FORBIDDEN";
+    };
+};
+
+DEFINE INDEX OVERWRITE connect_app_scope ON TABLE connect_app FIELDS tenant, connector;

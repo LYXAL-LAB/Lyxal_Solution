@@ -1,0 +1,112 @@
+-- ============================================================================
+-- MASTER DATA : définitions d'erreurs de lyxal_connect, thème autorisation
+-- Rejouable : chaque définition est créée seulement si elle n'existe pas.
+-- ============================================================================
+
+IF !record::exists(error_definition:CONNECT_OAUTH_STATE_INVALID) THEN (
+    CREATE error_definition:CONNECT_OAUTH_STATE_INVALID CONTENT {
+        code: "CONNECT_OAUTH_STATE_INVALID",
+        module: "connect",
+        domain: "autorisation",
+        category: "authentication",
+        severity: "error",
+        message: "Authorization flow invalid",
+        default_language: "fr",
+        http_status: 400,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Parcours d'autorisation invalide",
+                description: "Le parcours d'autorisation est inconnu, déjà utilisé, ou ne vient pas de ce navigateur.",
+                resolution: "Recommencez la connexion depuis la console."
+            },
+            en: {
+                label: "Authorization flow invalid",
+                description: "The authorization flow is unknown, already used, or does not come from this browser.",
+                resolution: "Start the connection again from the console."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:CONNECT_OAUTH_STATE_EXPIRED) THEN (
+    CREATE error_definition:CONNECT_OAUTH_STATE_EXPIRED CONTENT {
+        code: "CONNECT_OAUTH_STATE_EXPIRED",
+        module: "connect",
+        domain: "autorisation",
+        category: "authentication",
+        severity: "error",
+        message: "Authorization flow expired",
+        default_language: "fr",
+        http_status: 400,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Parcours d'autorisation échu",
+                description: "Le parcours d'autorisation a dépassé 10 minutes.",
+                resolution: "Recommencez la connexion depuis la console."
+            },
+            en: {
+                label: "Authorization flow expired",
+                description: "The authorization flow took more than 10 minutes.",
+                resolution: "Start the connection again from the console."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:CONNECT_OAUTH_DENIED) THEN (
+    CREATE error_definition:CONNECT_OAUTH_DENIED CONTENT {
+        code: "CONNECT_OAUTH_DENIED",
+        module: "connect",
+        domain: "autorisation",
+        category: "authorization",
+        severity: "error",
+        message: "Authorization refused at the provider",
+        default_language: "fr",
+        http_status: 403,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Autorisation refusée",
+                description: "L'accès a été refusé chez le fournisseur.",
+                resolution: "Recommencez et acceptez l'accès demandé si vous le souhaitez."
+            },
+            en: {
+                label: "Authorization refused",
+                description: "Access was refused at the provider.",
+                resolution: "Start again and accept the requested access if you wish."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:CONNECT_OAUTH_ACCOUNT_MISMATCH) THEN (
+    CREATE error_definition:CONNECT_OAUTH_ACCOUNT_MISMATCH CONTENT {
+        code: "CONNECT_OAUTH_ACCOUNT_MISMATCH",
+        module: "connect",
+        domain: "autorisation",
+        category: "conflict",
+        severity: "error",
+        message: "Another account was authorized",
+        default_language: "fr",
+        http_status: 409,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Autre compte autorisé",
+                description: "Une réautorisation doit revenir avec le même compte extérieur que la connexion.",
+                resolution: "Recommencez avec le compte d'origine, ou créez une nouvelle connexion."
+            },
+            en: {
+                label: "Another account was authorized",
+                description: "A reauthorization must come back with the same external account as the connection.",
+                resolution: "Start again with the original account, or create a new connection."
+            }
+        }
+    }
+) END;

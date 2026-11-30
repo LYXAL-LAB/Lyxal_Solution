@@ -111,6 +111,24 @@ pub struct MemberCheck {
     pub state: Option<String>,
 }
 
+/// Paramètres de `fn::auth_organization_member_roles`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct MemberRolesParams {
+    /// Organisation (texte).
+    pub organization: String,
+    /// Identité (texte).
+    pub identity: String,
+}
+
+/// Résultat de `fn::auth_organization_member_roles`.
+#[derive(Debug, Clone, PartialEq, SurrealValue)]
+pub struct MemberRoles {
+    /// Vrai pour une adhésion active.
+    pub member: bool,
+    /// Codes des rôles attribués à l'adhésion active, triés (vide sans adhésion active).
+    pub roles: Vec<String>,
+}
+
 /// Paramètres de `fn::auth_organization_member_remove`.
 #[derive(Debug, Clone, SurrealValue)]
 pub struct MemberRemoveParams {
