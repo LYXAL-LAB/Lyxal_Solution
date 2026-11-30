@@ -201,6 +201,7 @@ async fn server_installs_and_starts_hosted_modules() {
         "lyxal_auth",
         "lyxal_base",
         "lyxal_catalogue",
+        "lyxal_connect",
         "lyxal_core",
         "lyxal_error",
         "lyxal_event",
@@ -329,9 +330,9 @@ async fn restart_on_installed_database_is_idempotent() {
     let migrations: Option<i64> = res.take(0).expect("migrations");
     let releases: Option<i64> = res.take(1).expect("releases");
     let hosted = if cfg!(feature = "module-ingestion") {
-        13
+        14
     } else {
-        12
+        13
     };
     assert_eq!(migrations, Some(0));
     assert_eq!(releases, Some(hosted));
@@ -621,6 +622,7 @@ async fn the_scheduler_runs_with_its_workers_and_probe() {
         started.scheduler.handlers().tasks(),
         vec![
             "auth.purge",
+            "connect.refresh",
             "infra.inventory",
             "infra.tick",
             "infra.zone_reconcile",
