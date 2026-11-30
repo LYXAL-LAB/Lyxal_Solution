@@ -35,9 +35,39 @@ pub const TEST_ECHO: EmbeddedConnector = EmbeddedConnector {
     source: include_str!("../connectors/test_echo.surql"),
 };
 
-/// Connecteurs installés par la release. Vide en PR 1 : les connecteurs de la V1 (HTTP
-/// générique, Google, Microsoft, Slack, Stripe) arrivent avec la PR 3.
-pub const RELEASE_CONNECTORS: &[EmbeddedConnector] = &[];
+/// Connecteur HTTP générique (adresse choisie par une personne, contrôle SSRF complet).
+pub const HTTP: EmbeddedConnector = EmbeddedConnector {
+    id: "http",
+    source: include_str!("../connectors/http.surql"),
+};
+
+/// Connecteur Google (Agenda, Drive, Gmail).
+pub const GOOGLE: EmbeddedConnector = EmbeddedConnector {
+    id: "google",
+    source: include_str!("../connectors/google.surql"),
+};
+
+/// Connecteur Microsoft Graph (Outlook, agenda, OneDrive).
+pub const MICROSOFT: EmbeddedConnector = EmbeddedConnector {
+    id: "microsoft",
+    source: include_str!("../connectors/microsoft.surql"),
+};
+
+/// Connecteur Slack.
+pub const SLACK: EmbeddedConnector = EmbeddedConnector {
+    id: "slack",
+    source: include_str!("../connectors/slack.surql"),
+};
+
+/// Connecteur Stripe.
+pub const STRIPE: EmbeddedConnector = EmbeddedConnector {
+    id: "stripe",
+    source: include_str!("../connectors/stripe.surql"),
+};
+
+/// Connecteurs installés par la release : ceux de la V1 (plan §13 ; le webhook entrant
+/// générique arrive avec la PR 4). Le connecteur d'essai [`TEST_ECHO`] n'en fait pas partie.
+pub const RELEASE_CONNECTORS: &[EmbeddedConnector] = &[HTTP, GOOGLE, MICROSOFT, SLACK, STRIPE];
 
 /// Module `lyxal_connect`.
 pub struct ConnectModule {

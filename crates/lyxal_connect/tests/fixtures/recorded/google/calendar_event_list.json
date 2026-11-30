@@ -1,0 +1,48 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/calendar.events"
+  ],
+  "input": {
+    "time_min": "2026-12-01T00:00:00Z",
+    "page_size": 10
+  },
+  "request": {
+    "method": "GET",
+    "path": "/calendar/v3/calendars/primary/events",
+    "query": {
+      "maxResults": "10",
+      "singleEvents": "true",
+      "timeMin": "2026-12-01T00:00:00Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "e1",
+          "summary": "Réunion"
+        }
+      ],
+      "nextPageToken": "p2"
+    }
+  },
+  "output": {
+    "events": [
+      {
+        "id": "e1",
+        "summary": "Réunion"
+      }
+    ]
+  },
+  "next": {
+    "page_token": "p2"
+  }
+}

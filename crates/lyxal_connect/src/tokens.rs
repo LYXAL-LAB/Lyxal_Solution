@@ -39,7 +39,7 @@ use crate::error::{ConnectError, ConnectResult};
 use crate::models::{
     AppRefParams, ConnectDatetime, ConnectionRefParams, ConnectionState, DefinitionAuthParams,
     RefreshClaim, RefreshClaimParams, RefreshCompleteParams, RefreshExtendParams,
-    RefreshFailParams, RefreshHealth,
+    RefreshFailParams, RefreshHealth, RefreshReleaseParams,
 };
 use crate::store::ConnectStore;
 
@@ -279,6 +279,47 @@ impl TokenSource {
         })
     }
 
+    /// Jeton d'accès pour un appel d'opération : l'état de la connexion vient d'être contrôlé
+    /// par `fn::connect_operation_prepare` (active, ou en attente et en erreur pour un essai).
+    /// Jeton gardé et loin de son échéance : servi sans lire le coffre-fort (un renouvellement
+    /// fait ailleurs ne l'invalide pas ; un `401` le fait oublier) ; sinon lu, et renouvelé
+    /// d'abord s'il expire dans la marge.
+    pub(crate) async fn token_for_call(
+        &self,
+        connection: &str,
+        tenant: &str,
+        secret_path: &str,
+    ) -> ConnectResult<AccessToken> {
+        let now = now_unix();
+        let margin = self.margin_seconds();
+        {
+            let cache = self.cache.lock().unwrap_or_else(PoisonError::into_inner);
+            if let Some(cached) = cache.get(connection) {
+                if cached.until - margin > now {
+                    return Ok(AccessToken {
+                        token: copy(&cached.token)?,
+                        expires_at: Some(cached.until),
+                    });
+                }
+            }
+        }
+        let read = self
+            .secrets
+            .read_managed_token(Some(tenant.to_string()), secret_path.to_string())
+            .await
+            .map_err(|error| secret_unavailable(&error))?;
+        let tokens = OAuthTokens::from_secret(&read.value)?;
+        if tokens.expires_at.is_some_and(|until| until - margin <= now) {
+            self.refresh(connection).await?;
+            return self.cached_or_read(connection, tenant, secret_path).await;
+        }
+        self.remember(connection, read.number, &tokens);
+        Ok(AccessToken {
+            token: tokens.access_token,
+            expires_at: tokens.expires_at,
+        })
+    }
+
     /// Jeton relu dans le secret après un renouvellement.
     async fn cached_or_read(
         &self,
@@ -380,6 +421,28 @@ impl TokenSource {
             Err(failure) if failure.fenced => {
                 tracing::warn!(code = %failure.error.code(), "réservation de renouvellement perdue");
                 Err(failure.error)
+            }
+            // Jeton remplacé entre-temps par une valeur plus récente (nouvelle autorisation :
+            // SECRETS_VERSION_CONFLICT) : ni succès ni échec du renouvellement ; la réservation
+            // est libérée sans rien compter et la valeur en place sera relue
+            Err(failure) if failure.superseded => {
+                let released = self
+                    .system
+                    .refresh_release(RefreshReleaseParams {
+                        connection: claim.connection.to_sql(),
+                        node: self.node.clone(),
+                        generation: claim.generation,
+                        language: None,
+                    })
+                    .await;
+                if let Err(error) = released {
+                    // Réservation non libérée : elle échoira d'elle-même (30 s), rien n'est compté
+                    tracing::warn!(code = %ConnectError::from(error).code(), "réservation de renouvellement non libérée");
+                }
+                tracing::info!(
+                    "jeton remplacé pendant son renouvellement : valeur plus récente gardée"
+                );
+                Ok(())
             }
             Err(failure) => {
                 let code = failure.error.code();
@@ -527,6 +590,9 @@ impl TokenSource {
             .read_managed_token(tenant.clone(), claim.secret_path.clone())
             .await
             .map_err(|error| Failure::transient(secret_unavailable(&error)))?;
+        // Version attendue à l'écriture : celle qui suit la valeur échangée ; une valeur écrite
+        // pendant l'échange (nouvelle autorisation) est plus récente : elle n'est jamais remplacée
+        let expected = current.number + 1;
         let current = OAuthTokens::from_secret(&current.value).map_err(Failure::transient)?;
         let Some(refresh) = current.refresh_token.as_ref() else {
             return Err(Failure::reauth(ConnectError::refused(
@@ -584,7 +650,7 @@ impl TokenSource {
             scope: renewed.scope.or(current.scope.clone()),
         };
         let value = stored.to_secret().map_err(Failure::transient)?;
-        self.store_refreshed(claim, tenant, &value, expires_at, scopes)
+        self.store_refreshed(claim, tenant, &value, expected, expires_at, scopes)
             .await
             .map_err(|failure| match failure {
                 // Jeton de renouvellement changé chez le fournisseur mais non rangé : l'ancien
@@ -592,7 +658,7 @@ impl TokenSource {
                 // perdue (l'issue appartient à l'autre nœud) ou valeur plus récente écrite
                 // entre-temps (nouvelle autorisation : elle reste valable)
                 Stored::Fenced(error) => Failure::fenced(error),
-                Stored::Superseded(error) => Failure::transient(error),
+                Stored::Superseded(error) => Failure::superseded(error),
                 Stored::Refused(error) if rotated => Failure::reauth(error),
                 Stored::Refused(error) => Failure::transient(error),
             })
@@ -600,14 +666,17 @@ impl TokenSource {
 
     /// Écrit la nouvelle valeur et enregistre le renouvellement dans une seule transaction
     /// gardée par la réservation (`fn::connect_refresh_complete`) : valeur scellée par
-    /// `lyxal_secrets` pour le numéro de version suivant ; clé de l'organisation changée entre
-    /// le scellement et l'écriture, ou conflit de transaction : rescellée et réécrite (3 fois au
-    /// plus).
+    /// `lyxal_secrets` pour le numéro de version suivant, qui doit être `expected` (celui qui
+    /// suit la valeur échangée) ; une autre valeur écrite entre-temps (pendant l'échange, ou
+    /// entre le scellement et l'écriture : `SECRETS_VERSION_CONFLICT`) est plus récente et reste
+    /// en place ([`Stored::Superseded`]). Clé de l'organisation changée entre le scellement et
+    /// l'écriture, ou conflit de transaction : rescellée et réécrite (3 fois au plus).
     async fn store_refreshed(
         &self,
         claim: &RefreshClaim,
         tenant: Option<String>,
         value: &SecretBytes,
+        expected: i64,
         expires_at: Option<i64>,
         scopes: Option<Vec<String>>,
     ) -> Result<(), Stored> {
@@ -619,6 +688,12 @@ impl TokenSource {
                 .seal_managed_token(tenant.clone(), claim.secret_path.clone(), value)
                 .await
                 .map_err(|error| Stored::Refused(secret_unavailable(&error)))?;
+            if version.number != expected {
+                return Err(Stored::Superseded(ConnectError::refused(
+                    SECRET_UNAVAILABLE,
+                    VERSION_CONFLICT,
+                )));
+            }
             let completed = self
                 .system
                 .refresh_complete(RefreshCompleteParams {
@@ -682,11 +757,12 @@ fn secret_cause(error: &ConnectError) -> Option<String> {
 }
 
 /// Échec d'un renouvellement : erreur, nouvelle autorisation nécessaire ou non, réservation
-/// perdue (rien à enregistrer) ou non.
+/// perdue (rien à enregistrer) ou non, jeton remplacé entre-temps (ni succès ni échec) ou non.
 struct Failure {
     error: ConnectError,
     reauth: bool,
     fenced: bool,
+    superseded: bool,
 }
 
 impl Failure {
@@ -695,22 +771,28 @@ impl Failure {
             error,
             reauth: false,
             fenced: false,
+            superseded: false,
         }
     }
 
     fn reauth(error: ConnectError) -> Self {
         Self {
-            error,
             reauth: true,
-            fenced: false,
+            ..Self::transient(error)
         }
     }
 
     fn fenced(error: ConnectError) -> Self {
         Self {
-            error,
-            reauth: false,
             fenced: true,
+            ..Self::transient(error)
+        }
+    }
+
+    fn superseded(error: ConnectError) -> Self {
+        Self {
+            superseded: true,
+            ..Self::transient(error)
         }
     }
 }

@@ -1,0 +1,42 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/drive.file"
+  ],
+  "input": {
+    "name": "Devis.pdf",
+    "mime_type": "application/pdf",
+    "content_base64": "JVBERi0="
+  },
+  "request": {
+    "method": "POST",
+    "path": "/upload/drive/v3/files",
+    "query": {
+      "uploadType": "multipart",
+      "fields": "id, name, mimeType"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "body_contains": [
+      "Content-Type: application/json; charset=UTF-8\r\n\r\n{\"mimeType\":\"application/pdf\",\"name\":\"Devis.pdf\"}",
+      "Content-Type: application/pdf\r\n\r\n%PDF-\r\n--lyxal_"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "f2",
+      "name": "Devis.pdf",
+      "mimeType": "application/pdf"
+    }
+  },
+  "output": {
+    "id": "f2",
+    "name": "Devis.pdf",
+    "mimeType": "application/pdf"
+  }
+}

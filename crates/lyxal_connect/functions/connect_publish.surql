@@ -150,6 +150,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
             test: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {
                 operation: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true }
             }, unknown_keys: "reject" } } }] },
+            whoami: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {
+                operation: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true }
+            }, unknown_keys: "reject" } } }] },
             operations: { pipeline: [
                 { rule: "array_objects", options: { allow_empty_objects: false } },
                 { rule: "array_length", options: { max_length: 200 } },
@@ -199,6 +202,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
         IF ($prefix + "definition") NOT IN $params.functions { [["functions", "CONNECT_DEFINITION_FUNCTION_MISSING"]] } ELSE { [] },
         array::map(array::filter($operations, |$o| ($prefix + $o + "_request") NOT IN $params.functions OR ($prefix + $o + "_response") NOT IN $params.functions), |$o| ["operations." + $o, "CONNECT_OPERATION_FUNCTIONS_MISSING"]),
         IF $data.test IS NOT NONE AND $data.test.operation NOT IN $operations { [["test.operation", "CONNECT_OPERATION_NOT_FOUND"]] } ELSE { [] },
+        IF $data.whoami IS NOT NONE AND $data.whoami.operation NOT IN $operations { [["whoami.operation", "CONNECT_OPERATION_NOT_FOUND"]] } ELSE { [] },
         array::map(array::filter($data.triggers, |$t| $t.operation IS NOT NONE AND $t.operation NOT IN $operations), |$t| ["triggers." + $t.id, "CONNECT_OPERATION_NOT_FOUND"]),
         array::map(array::filter($data.triggers, |$t| $t.kind != "polling" AND $t.verification IS NONE), |$t| ["triggers." + $t.id, "CONNECT_VERIFICATION_REQUIRED"])
     ]);
@@ -209,7 +213,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
     -- Schémas d'entrée : un schéma invalide est refusé par lyxal_core (CORE_INVALID_ARGUMENT, transaction annulée)
     FOR $operation IN $data.operations { fn::connect_input_check({}, $operation.input); };
     RETURN { valid: true, by_field: {}, value: $data };
-} COMMENT "Interne (fn::connect_definition_register) : contrôle les données d'un connecteur ({ data, connector, version, major, functions, schemes }) contre le format (moteur de lyxal_core), puis la cohérence : hôtes déclarés (adresse de base, adresses OAuth), identifiants uniques, fonction de données et fonctions de requête et de réponse de chaque opération présentes, opération d'essai existante, schéma de vérification de chaque webhook, schémas spéciaux connus du binaire (schemes). { valid, by_field, value (données normalisées) }";
+} COMMENT "Interne (fn::connect_definition_register) : contrôle les données d'un connecteur ({ data, connector, version, major, functions, schemes }) contre le format (moteur de lyxal_core), puis la cohérence : hôtes déclarés (adresse de base, adresses OAuth), identifiants uniques, fonction de données et fonctions de requête et de réponse de chaque opération présentes, opérations d'essai et « qui suis-je » (whoami) existantes, schéma de vérification de chaque webhook, schémas spéciaux connus du binaire (schemes). { valid, by_field, value (données normalisées) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_definition_register
@@ -258,6 +262,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_register($params: object) {
     IF !$checked.valid {
         RETURN fn::error_result("CONNECT_DEFINITION_INVALID", $p.language, { connector: $p.connector, version: $p.version, fields: $checked.by_field });
     };
+    -- Texte de la recherche plein texte : libellés traduits par lyxal_i18n (fr, en)
+    LET $search = fn::connect_definition_search($p.connector, $checked.value);
     IF $plan.current IS NOT NONE {
         LET $previous = (UPDATE ONLY $plan.current.id SET state = "superseded", service_key = NONE, superseded_at = time::now() RETURN AFTER);
         IF $previous == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_definition" }); };
@@ -273,7 +279,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_register($params: object) {
         origin: $ticket.origin,
         author: $ticket.actor,
         state: "in_service",
-        service_key: $p.connector + "@" + <string> $plan.major
+        service_key: $p.connector + "@" + <string> $plan.major,
+        search_fr: $search.fr,
+        search_en: $search.en
     });
     IF $row == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_definition" }); };
     LET $consumed = (UPDATE ONLY $ticket.id SET consumed_at = time::now() RETURN AFTER);
@@ -286,7 +294,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_register($params: object) {
         origin: $ticket.origin,
         previous_version: $plan.current.version
     });
-} COMMENT "Session système (DefinitionInstaller, dans la transaction d'installation) : enregistre une version de connecteur ({ token, connector, version, fingerprint, source, functions (relevées par le contrôle du fichier), data (rendues par la fonction de données qui vient d'être définie), schemes (schémas spéciaux connus du binaire : auth, verification, handshake, encoder, subscription) }) : jeton valide et conforme, version plus récente que celle en service, données conformes au format (CONNECT_DEFINITION_INVALID) ; l'ancienne version passe en superseded, la nouvelle en service ; journal et événement connect.definition.published. { connector, version, major, fingerprint, origin, previous_version }";
+} COMMENT "Session système (DefinitionInstaller, dans la transaction d'installation) : enregistre une version de connecteur ({ token, connector, version, fingerprint, source, functions (relevées par le contrôle du fichier), data (rendues par la fonction de données qui vient d'être définie), schemes (schémas spéciaux connus du binaire : auth, verification, handshake, encoder, subscription) }) : jeton valide et conforme, version plus récente que celle en service, données conformes au format (CONNECT_DEFINITION_INVALID) ; texte de recherche (libellés traduits en fr et en) ; l'ancienne version passe en superseded, la nouvelle en service ; journal et événement connect.definition.published. { connector, version, major, fingerprint, origin, previous_version }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_definition_publish_fail

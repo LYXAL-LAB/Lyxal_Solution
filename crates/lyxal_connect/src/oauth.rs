@@ -9,7 +9,8 @@
 //!    `fn::connect_oauth_consume` (usage unique, 10 minutes, témoin identique), émetteur `iss`
 //!    comparé à celui de la définition quand le fournisseur le renvoie (RFC 9207), secret client
 //!    lu dans `lyxal_secrets`, échange du code avec PKCE S256 par `lyxal_outbound` (adresse fixe
-//!    de la définition), compte extérieur lu aux pointeurs déclarés de la réponse, même compte
+//!    de la définition), compte extérieur lu aux pointeurs déclarés de la réponse (sinon par
+//!    l'opération « qui suis-je » du connecteur, [`OAuthFlow::with_client`]), même compte
 //!    exigé pour une réautorisation (vérifié **avant** d'écrire), jetons rangés dans
 //!    `lyxal_secrets` (sorte `managed_token`), puis `fn::connect_oauth_complete` ; tout échec
 //!    conclut le parcours par `fn::connect_oauth_fail` (journalisé, sans détail sensible).
@@ -29,6 +30,7 @@ use serde_json::Value;
 use std::fmt;
 use std::sync::Arc;
 
+use crate::client::ConnectClient;
 use crate::credentials::{client_secret, OAuthTokens};
 use crate::endpoints::Endpoints;
 use crate::error::{ConnectError, ConnectResult};
@@ -133,6 +135,7 @@ pub struct OAuthFlow {
     http: Arc<OutboundClient>,
     endpoints: Endpoints,
     redirect_uri: String,
+    client: Option<Arc<ConnectClient>>,
 }
 
 impl OAuthFlow {
@@ -153,7 +156,16 @@ impl OAuthFlow {
             http,
             endpoints,
             redirect_uri: format!("{}{CALLBACK_PATH}", public_base_url.trim_end_matches('/')),
+            client: None,
         }
+    }
+
+    /// Même parcours, avec l'exécution des opérations : le compte extérieur est lu par
+    /// l'opération « qui suis-je » du connecteur quand la réponse du point de jeton ne le porte
+    /// pas (Google, Microsoft).
+    pub fn with_client(mut self, client: Arc<ConnectClient>) -> Self {
+        self.client = Some(client);
+        self
     }
 
     /// Adresse de retour inscrite chez les fournisseurs.
@@ -370,7 +382,33 @@ impl OAuthFlow {
             tracing::warn!(error = %error, "échange du code refusé");
             ConnectError::refused(OAUTH_EXCHANGE_FAILED, "échange du code refusé")
         })?;
-        let (account_id, account_label) = account(&auth, &tokens)?;
+        let (account_id, account_label) = match account(&auth, &tokens) {
+            Ok(found) => found,
+            // Compte absent de la réponse du point de jeton : opération « qui suis-je »
+            Err(missing) => match &self.client {
+                Some(client) => {
+                    let found = client
+                        .whoami_with_token(
+                            &consumed.connector,
+                            consumed.major,
+                            &tokens.access_token,
+                        )
+                        .await
+                        .map_err(|error| {
+                            tracing::warn!(code = %error.code(), "« qui suis-je » en échec");
+                            ConnectError::refused(
+                                OAUTH_EXCHANGE_FAILED,
+                                "compte extérieur illisible",
+                            )
+                        })?;
+                    match found {
+                        Some(account) => (account.id, account.label),
+                        None => return Err(missing),
+                    }
+                }
+                None => return Err(missing),
+            },
+        };
 
         // Réautorisation : le même compte, vérifié avant d'écrire sur le secret existant
         if let Some(connection) = &consumed.connection {

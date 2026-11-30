@@ -30,6 +30,9 @@ tokio = { workspace = true }
 tracing = { workspace = true }
 # Encodage du jeton de l'accès sans droits (base64url, sans cryptographie) ; déjà dans l'arbre
 base64 = "0.22"
+# Encodeur mime_base64url (message Gmail) : fabrication du message seulement, sans transport ni
+# TLS (décision L20 ; déjà dans l'arbre par lyxal_notification)
+lettre = { version = "0.11.23", default-features = false, features = ["builder"] }
 # Clé de l'accès sans droits tirée par OsRng (règle 7 du §11.3)
 rand_core = { version = "0.6", features = ["getrandom"] }
 

@@ -1,0 +1,53 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "Files.Read"
+  ],
+  "input": {
+    "top": 2
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/me/drive/root/children",
+    "query": {
+      "$top": "2",
+      "$select": "id,name,size,folder,file,webUrl,lastModifiedDateTime"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "value": [
+        {
+          "id": "1",
+          "name": "Plans",
+          "size": 0,
+          "folder": {
+            "childCount": 2
+          },
+          "webUrl": "https://onedrive.test/1",
+          "lastModifiedDateTime": "2026-11-30T08:00:00Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "id": "1",
+        "name": "Plans",
+        "size": 0,
+        "folder": true,
+        "mime_type": null,
+        "web_url": "https://onedrive.test/1",
+        "modified_at": "2026-11-30T08:00:00Z"
+      }
+    ]
+  }
+}

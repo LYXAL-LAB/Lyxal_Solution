@@ -1,0 +1,1411 @@
+//! Exécution d'une opération de connecteur (plan §7.2, §10, §14) : [`ConnectClient`].
+//!
+//! Schéma « préparer, appeler hors transaction, lire » (décision L27) :
+//!
+//! 1. **Préparation** (`fn::connect_operation_prepare`, au nom de l'appelant ou de l'acteur
+//!    désigné par la session système) : droits, visibilité, état, connecteur permis, portées,
+//!    entrées validées par `lyxal_core`, version en service et son empreinte ;
+//! 2. **Identifiants** : jeton d'accès OAuth par [`TokenSource`] (cache par nœud, renouvellement
+//!    réservé), jeton `client_credentials` gardé en mémoire, ou valeur saisie lue dans
+//!    `lyxal_secrets` ; jamais visibles des fonctions du connecteur ;
+//! 3. **Fonction de requête** (`ConnectorRunner`, accès sans droits) : description contrôlée par
+//!    [`RequestDescription`] ; adresse = adresse de base (déclarée, ou choisie et contrôlée pour
+//!    le connecteur HTTP générique) + segments encodés ;
+//! 4. **Transport** par `lyxal_outbound` (destination déclarée ou choisie, TLS de
+//!    `lyxal_crypto`, débit, reprises sur `429`, `5xx` et panne pour une lecture ou une écriture
+//!    idempotente, `outcome_unknown` d'une écriture jamais rejouée, annulation) ;
+//! 5. **Fonction de réponse** : `fn::result_ok({ output, next })` ou un code de la liste fermée ;
+//!    `CONNECT_REMOTE_RATE_LIMITED` et `CONNECT_REMOTE_UNAVAILABLE` sont repris dans le même
+//!    budget d'essais (lecture ou écriture idempotente), `CONNECT_REMOTE_AUTH_FAILED` provoque au
+//!    plus un renouvellement du jeton ;
+//! 6. **Pagination** par `next`, remis tel quel comme `page` à la fonction de requête, jusqu'au
+//!    plafond demandé et à celui des données.
+//!
+//! Chaque sortie et chaque erreur portent la version et les empreintes du code qui les a
+//! produites ([`DefinitionRef`]). Le dernier usage d'une connexion est noté au plus une fois par
+//! minute et par nœud (`fn::connect_usage_touch`). Les durées des allers-retours vers la base et
+//! de l'appel HTTP sont rendues ([`CallTimings`], mesure du plan §4).
+//!
+//! [`ConnectClient::test`] mène l'opération d'essai d'une connexion (et « qui suis-je ») et
+//! active une connexion par clé ; [`ConnectClient::whoami_with_token`] lit le compte extérieur
+//! d'une autorisation OAuth dont la réponse du point de jeton ne le porte pas.
+
+use std::collections::HashMap;
+use std::fmt;
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::{Duration, Instant};
+
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use base64::Engine;
+use lyxal_crypto::SecretString;
+use lyxal_outbound::auth::oauth2::{client_credentials, ClientAuth, OAuthClient, TokenCache};
+use lyxal_outbound::header::{HeaderMap, HeaderName, HeaderValue};
+use lyxal_outbound::{
+    Auth, Body, CancellationToken, Destination, Effect, Failure, HostRule, Method, OutboundClient,
+    OutboundError, OutboundRequest, OutboundResponse, RateLimiter, Url,
+};
+use lyxal_secrets::{ClientRead, SecretsClient};
+use lyxal_surreal::{LyxalCallError, LyxalSurrealError, SurrealValue, ToSql};
+use rand_core::{OsRng, RngCore};
+use serde_json::{json, Map, Value};
+use surrealdb::engine::any::Any;
+use surrealdb::Surreal;
+use tokio::sync::OnceCell;
+
+use crate::catalog::{Catalog, Profile, RateLevel};
+use crate::credentials::{client_secret, StaticCredentials};
+use crate::encoder;
+use crate::endpoints::Endpoints;
+use crate::error::{
+    ConnectError, ConnectResult, CANCELLED, CONNECTOR_FAILED, DEFINITION_INVALID,
+    DESTINATION_FORBIDDEN, OUTCOME_UNKNOWN, REMOTE_AUTH_FAILED, REMOTE_RATE_LIMITED,
+    REMOTE_UNAVAILABLE, REQUEST_INVALID, RESPONSE_TOO_LARGE, SECRET_UNAVAILABLE,
+};
+use crate::models::{
+    AppRefParams, ConnectionActivateParams, ConnectionRefParams, ConnectionState,
+    ConnectionTestParams, ConnectionView, DefinitionAuthParams, HostList, OperationPrepareParams,
+    OperationPrepared, UsageTouchParams,
+};
+use crate::request::{RequestBody, RequestDescription, RequestRules};
+use crate::runner::{ConnectorRunner, ResponseOutcome, RunnerKey};
+use crate::store::ConnectStore;
+use crate::tokens::{now_unix, TokenSource};
+use crate::MODULE_ID;
+
+/// Plafond absolu de pages d'un appel.
+pub const MAX_PAGES: u32 = 100;
+/// Intervalle minimal entre deux notes du dernier usage d'une connexion (par nœud).
+const TOUCH_EVERY: Duration = Duration::from_secs(60);
+/// Intervalle de relecture du nombre de nœuds vivants (division du débit).
+const NODES_EVERY: Duration = Duration::from_secs(60);
+/// Attente plafond demandée par une fonction de réponse (`retry_after`).
+const MAX_RETRY_AFTER: Duration = Duration::from_secs(60);
+/// Marge avant l'échéance d'un jeton `client_credentials` gardé.
+const APP_TOKEN_MARGIN: i64 = 60;
+
+/// Code et version du connecteur qui ont produit une sortie ou une erreur.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DefinitionRef {
+    /// Connecteur.
+    pub id: String,
+    /// Version en service à la préparation.
+    pub version: String,
+    /// Empreinte en service lue avec la fonction de requête (dernière page).
+    pub request_fingerprint: Option<String>,
+    /// Empreinte en service lue avec la fonction de réponse (dernière page) ; différente de la
+    /// précédente seulement si une publication a eu lieu entre les deux (noté, pas refusé).
+    pub response_fingerprint: Option<String>,
+}
+
+/// Durées d'un appel (mesure des allers-retours vers la base, plan §4).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct CallTimings {
+    /// `fn::connect_operation_prepare`.
+    pub prepare: Duration,
+    /// Lecture des identifiants (coffre-fort, renouvellement éventuel) ; nul si le jeton est
+    /// gardé en mémoire.
+    pub credentials: Duration,
+    /// Fonctions de requête (toutes les pages).
+    pub request_functions: Duration,
+    /// Appels HTTP (toutes les pages, reprises comprises).
+    pub http: Duration,
+    /// Fonctions de réponse (toutes les pages).
+    pub response_functions: Duration,
+    /// Allers-retours vers la base : préparation, identifiants, fonctions du connecteur, dernier
+    /// usage.
+    pub round_trips: u32,
+}
+
+/// Demande d'exécution d'une opération (contrat des autres modules, plan §14).
+#[derive(Debug, Clone, Default)]
+pub struct ExecuteRequest {
+    /// Organisation (`auth_organization:<clé>`).
+    pub tenant: String,
+    /// Connexion (`connect_connection:<clé>`).
+    pub connection: String,
+    /// Opération `<connecteur>@<majeure>/<opération>`.
+    pub operation: String,
+    /// Entrées (validées par le schéma de l'opération).
+    pub input: Value,
+    /// Acteur au nom de qui l'appel est fait (obligatoire par la session système ; sinon
+    /// l'appelant).
+    pub actor: Option<String>,
+    /// Clé d'idempotence d'une écriture (sinon tirée par `OsRng` si l'opération en déclare une).
+    pub idempotency_key: Option<String>,
+    /// Pages au plus (1 par défaut, plafonné par les données et à [`MAX_PAGES`]).
+    pub max_pages: Option<u32>,
+    /// Page de départ (`next` d'un appel précédent).
+    pub page: Option<Value>,
+    /// Langue des erreurs.
+    pub language: Option<String>,
+    /// Arrêt demandé par l'appelant.
+    pub cancellation: Option<CancellationToken>,
+}
+
+/// Résultat d'une exécution.
+#[derive(Debug, Clone)]
+pub struct ExecuteOutput {
+    /// Opération exécutée.
+    pub operation: String,
+    /// Statut HTTP de la dernière réponse.
+    pub status: u16,
+    /// Sortie : celle de la page si une seule page a été lue, sinon la liste des sorties.
+    pub output: Value,
+    /// Sortie de chaque page lue, dans l'ordre.
+    pub pages: Vec<Value>,
+    /// Page suivante non lue (plafond atteint) : à remettre dans [`ExecuteRequest::page`].
+    pub next: Option<Value>,
+    /// Version et empreintes du code du connecteur.
+    pub definition: DefinitionRef,
+    /// Durées de l'appel.
+    pub timings: CallTimings,
+}
+
+/// Échec d'une exécution : code `CONNECT_*` (ou de la base), détail sans secret, issue inconnue
+/// d'une écriture, version et empreintes quand l'appel a été préparé.
+#[derive(Debug)]
+pub struct ExecuteError {
+    /// Erreur.
+    pub error: ConnectError,
+    /// Détail rendu par la fonction de réponse (`provider_code`, `status`, `retry_after`) ou
+    /// par Rust ; jamais de secret ni d'adresse.
+    pub details: Value,
+    /// Écriture partie sans issue connue : elle a pu être appliquée, jamais rejouée.
+    pub outcome_unknown: bool,
+    /// Version et empreintes du code du connecteur, si l'appel a été préparé.
+    pub definition: Option<DefinitionRef>,
+    /// Vrai si l'échec vient du service ou du connecteur (après la préparation) : un essai le
+    /// note comme un essai en échec ; faux pour un refus de la préparation (droits, état).
+    pub remote: bool,
+}
+
+impl fmt::Display for ExecuteError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.error)
+    }
+}
+
+impl std::error::Error for ExecuteError {}
+
+impl ExecuteError {
+    fn local(error: ConnectError) -> Self {
+        // Détail d'un refus de la base (champs refusés, portées manquantes…), sans secret
+        let details = match &error {
+            ConnectError::Surreal(LyxalSurrealError::Call(LyxalCallError::Business(business))) => {
+                business.details.clone()
+            }
+            _ => Value::Null,
+        };
+        Self {
+            error,
+            details,
+            outcome_unknown: false,
+            definition: None,
+            remote: false,
+        }
+    }
+
+    fn remote(error: ConnectError, definition: &DefinitionRef) -> Self {
+        Self {
+            error,
+            details: Value::Null,
+            outcome_unknown: false,
+            definition: Some(definition.clone()),
+            remote: true,
+        }
+    }
+
+    /// Code stable.
+    pub fn code(&self) -> String {
+        self.error.code()
+    }
+
+    /// Une nouvelle tentative peut réussir (jamais pour une écriture d'issue inconnue).
+    pub fn is_retryable(&self) -> bool {
+        !self.outcome_unknown && self.error.is_retryable()
+    }
+}
+
+impl From<ExecuteError> for ConnectError {
+    fn from(error: ExecuteError) -> Self {
+        error.error
+    }
+}
+
+/// Résultat d'un essai de connexion.
+#[derive(Debug, Clone)]
+pub struct TestOutcome {
+    /// Essai réussi.
+    pub ok: bool,
+    /// Code de l'échec (sans détail sensible).
+    pub code: Option<String>,
+    /// Connexion après l'essai (activée si l'essai a réussi pour une connexion par clé).
+    pub connection: ConnectionView,
+}
+
+/// Compte extérieur lu par l'opération « qui suis-je ».
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Account {
+    /// Identifiant.
+    pub id: String,
+    /// Libellé.
+    pub label: Option<String>,
+}
+
+/// Exécutant des fonctions de connecteurs : prêt, ou ouvert au premier appel (l'accès
+/// `lyxal_connect_runner` est défini par l'hôte après l'installation des modules).
+enum RunnerSource {
+    Ready(Arc<ConnectorRunner>),
+    Lazy {
+        base: Surreal<Any>,
+        key: RunnerKey,
+        timeout: Duration,
+        cell: OnceCell<Arc<ConnectorRunner>>,
+    },
+}
+
+/// Identifiants d'un appel.
+enum CallCredentials {
+    None,
+    Static(StaticCredentials),
+    Token(SecretString),
+}
+
+/// Ce qu'il faut pour envoyer une requête décrite.
+struct Target<'a> {
+    base_url: &'a str,
+    hosts: &'a HostList,
+    user_chosen: bool,
+    apply: &'a str,
+    auth: &'a Value,
+}
+
+/// Client d'exécution des opérations, sur la session système de l'hôte.
+pub struct ConnectClient {
+    system: ConnectStore,
+    system_client: Surreal<Any>,
+    runner: RunnerSource,
+    tokens: TokenSource,
+    secrets: SecretsClient,
+    http: Arc<OutboundClient>,
+    endpoints: Endpoints,
+    catalog: Catalog,
+    app_tokens: TokenCache,
+    limiters: Mutex<HashMap<String, Arc<RateLimiter>>>,
+    nodes: Mutex<(u32, Option<Instant>)>,
+    touched: Mutex<HashMap<String, Instant>>,
+}
+
+impl fmt::Debug for ConnectClient {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ConnectClient").finish_non_exhaustive()
+    }
+}
+
+/// Pièces d'un [`ConnectClient`].
+pub struct ClientParts {
+    /// Store de la session système (pool de l'hôte).
+    pub system: ConnectStore,
+    /// Connexion fixe de la session système (nœuds vivants, exécutant).
+    pub system_client: Surreal<Any>,
+    /// Jetons OAuth.
+    pub tokens: TokenSource,
+    /// Coffre-fort (client du module).
+    pub secrets: SecretsClient,
+    /// Client sortant du module.
+    pub http: Arc<OutboundClient>,
+    /// Adresses fixes des points de jeton (`client_credentials`).
+    pub endpoints: Endpoints,
+}
+
+impl ConnectClient {
+    /// Client sur un exécutant déjà ouvert.
+    pub fn new(parts: ClientParts, runner: Arc<ConnectorRunner>) -> Self {
+        Self::build(parts, RunnerSource::Ready(runner))
+    }
+
+    /// Client dont l'exécutant est ouvert au premier appel sur `base` (connexion fixe), avec la
+    /// clé de l'accès `lyxal_connect_runner` et le délai d'instruction `timeout`.
+    pub fn lazy(parts: ClientParts, key: RunnerKey, timeout: Duration) -> Self {
+        let base = parts.system_client.clone();
+        Self::build(
+            parts,
+            RunnerSource::Lazy {
+                base,
+                key,
+                timeout,
+                cell: OnceCell::new(),
+            },
+        )
+    }
+
+    fn build(parts: ClientParts, runner: RunnerSource) -> Self {
+        Self {
+            system: parts.system,
+            system_client: parts.system_client,
+            runner,
+            tokens: parts.tokens,
+            secrets: parts.secrets,
+            http: parts.http,
+            endpoints: parts.endpoints,
+            catalog: Catalog::new(),
+            app_tokens: TokenCache::new(),
+            limiters: Mutex::new(HashMap::new()),
+            nodes: Mutex::new((1, None)),
+            touched: Mutex::new(HashMap::new()),
+        }
+    }
+
+    /// Catalogue (profils, liste et recherche).
+    pub fn catalog(&self) -> &Catalog {
+        &self.catalog
+    }
+
+    async fn runner(&self) -> ConnectResult<Arc<ConnectorRunner>> {
+        match &self.runner {
+            RunnerSource::Ready(runner) => Ok(runner.clone()),
+            RunnerSource::Lazy {
+                base,
+                key,
+                timeout,
+                cell,
+            } => cell
+                .get_or_try_init(|| async {
+                    ConnectorRunner::connect(base, key.duplicate()?, *timeout)
+                        .await
+                        .map(Arc::new)
+                })
+                .await
+                .cloned(),
+        }
+    }
+
+    /// Exécute une opération au nom de l'appelant (`caller` : sa session, ou la session système
+    /// avec un acteur désigné).
+    pub async fn execute(
+        &self,
+        caller: &ConnectStore,
+        request: ExecuteRequest,
+    ) -> Result<ExecuteOutput, ExecuteError> {
+        let options = RunOptions {
+            max_pages: request.max_pages,
+            page: request.page,
+            language: request.language.clone(),
+            cancellation: request.cancellation,
+        };
+        let prepare = OperationPrepareParams {
+            tenant: request.tenant,
+            connection: request.connection,
+            operation: Some(request.operation),
+            input: Some(request.input.into_value()),
+            actor: request.actor,
+            test: None,
+            idempotency_key: request.idempotency_key,
+            language: request.language,
+        };
+        self.run(caller, prepare, options)
+            .await
+            .map(|(output, _)| output)
+    }
+
+    /// Essai d'une connexion au nom de l'appelant : opération d'essai des données, puis
+    /// « qui suis-je » si elle est déclarée et différente ; résultat noté
+    /// (`fn::connect_connection_test_record`) ; connexion par clé en attente ou en erreur activée
+    /// si l'essai réussit (`fn::connect_connection_activate`, compte extérieur lu par « qui
+    /// suis-je »). Un refus de la préparation (droits, état) est rendu en erreur ; un échec chez
+    /// le service est un essai en échec.
+    pub async fn test(
+        &self,
+        caller: &ConnectStore,
+        connection: &str,
+        language: Option<String>,
+    ) -> ConnectResult<TestOutcome> {
+        let view = caller
+            .connection_get(ConnectionRefParams {
+                connection: connection.to_string(),
+                language: language.clone(),
+            })
+            .await?;
+        let probe = |operation: Option<String>| OperationPrepareParams {
+            tenant: view.tenant.to_sql(),
+            connection: view.id.to_sql(),
+            operation,
+            test: Some(true),
+            language: language.clone(),
+            ..Default::default()
+        };
+        let options = || RunOptions {
+            language: language.clone(),
+            ..RunOptions::default()
+        };
+        let mut outcome = self.run(caller, probe(None), options()).await;
+        let mut account = None;
+        if let Ok((output, prepared)) = &outcome {
+            match prepared.whoami_operation.as_deref() {
+                Some(whoami) if whoami == prepared.operation => {
+                    account = account_of(&output.output);
+                }
+                Some(whoami) => {
+                    let reference = format!("{}@{}/{whoami}", prepared.connector, prepared.major);
+                    match self.run(caller, probe(Some(reference)), options()).await {
+                        Ok((found, _)) => account = account_of(&found.output),
+                        Err(error) => outcome = Err(error),
+                    }
+                }
+                None => {}
+            }
+        }
+        let failure = match outcome {
+            Ok(_) => None,
+            Err(error) if error.remote => Some(error.code()),
+            Err(error) => return Err(error.error),
+        };
+        let mut failure = failure;
+        let activable = failure.is_none()
+            && view.auth_mode != "oauth2_code"
+            && matches!(
+                view.state,
+                ConnectionState::Pending | ConnectionState::Error
+            );
+        if activable {
+            let activated = self
+                .system
+                .connection_activate(ConnectionActivateParams {
+                    connection: view.id.to_sql(),
+                    account_id: account.as_ref().map(|a: &Account| a.id.clone()),
+                    account_label: account.as_ref().and_then(|a| a.label.clone()),
+                    language: language.clone(),
+                })
+                .await;
+            if let Err(error) = activated {
+                let error = ConnectError::from(error);
+                // Base injoignable : rendue ; refus métier (compte déjà relié…) : essai en échec
+                if matches!(
+                    error,
+                    ConnectError::Surreal(ref inner)
+                        if !matches!(inner, LyxalSurrealError::Call(LyxalCallError::Business(_)))
+                ) {
+                    return Err(error);
+                }
+                failure = Some(error.code());
+            }
+        }
+        let recorded = self
+            .system
+            .connection_test_record(ConnectionTestParams {
+                connection: view.id.to_sql(),
+                ok: failure.is_none(),
+                code: failure.clone(),
+                language,
+            })
+            .await?;
+        Ok(TestOutcome {
+            ok: failure.is_none(),
+            code: failure,
+            connection: recorded,
+        })
+    }
+
+    /// Compte extérieur d'une autorisation OAuth par l'opération « qui suis-je » de la version
+    /// en service (`whoami` des données), appelée avec le jeton d'accès qui vient d'être obtenu
+    /// (la connexion n'existe pas encore). `None` : le connecteur ne déclare pas d'opération
+    /// « qui suis-je ».
+    pub async fn whoami_with_token(
+        &self,
+        connector: &str,
+        major: i64,
+        token: &SecretString,
+    ) -> ConnectResult<Option<Account>> {
+        let mode = self
+            .system
+            .definition_auth(DefinitionAuthParams {
+                connector: connector.to_string(),
+                major,
+                kind: "oauth2_code".to_string(),
+            })
+            .await?;
+        let Some(whoami) = mode.whoami else {
+            return Ok(None);
+        };
+        let base_url = mode
+            .base_url
+            .ok_or_else(|| ConnectError::refused(DEFINITION_INVALID, "adresse de base absente"))?;
+        let hosts = host_list(&mode.hosts.into_json_value());
+        let auth = mode.auth.into_json_value();
+        let apply = auth
+            .get("apply")
+            .and_then(Value::as_str)
+            .unwrap_or("bearer")
+            .to_string();
+        let service = format!("{connector}@{major}");
+        let runner = self.runner().await?;
+        let mut params = Map::new();
+        params.insert("input".into(), json!({}));
+        params.insert("config".into(), json!({}));
+        params.insert("account".into(), json!({}));
+        params.insert("language".into(), json!("fr"));
+        let rules = RequestRules {
+            apply: &apply,
+            secret_header: None,
+        };
+        let (description, _) = runner
+            .request(&whoami.request_function, &service, params, &rules)
+            .await?;
+        let credentials = CallCredentials::Token(crate::credentials::copy(token)?);
+        let target = Target {
+            base_url: &base_url,
+            hosts: &hosts,
+            user_chosen: false,
+            apply: &apply,
+            auth: &auth,
+        };
+        let response = self
+            .send(
+                &target,
+                &description,
+                &credentials,
+                Effect::Read,
+                None,
+                None,
+            )
+            .await
+            .map_err(|error| ConnectError::refused(outbound_code(&error), error.detail))?;
+        let mut params = Map::new();
+        params.insert("response".into(), response_value(&response));
+        params.insert("input".into(), json!({}));
+        params.insert("language".into(), json!("fr"));
+        let (outcome, _) = runner
+            .response(&whoami.response_function, &service, params)
+            .await?;
+        match outcome {
+            ResponseOutcome::Ok { output, .. } => account_of(&output).map(Some).ok_or_else(|| {
+                ConnectError::refused(CONNECTOR_FAILED, "« qui suis-je » sans account_id")
+            }),
+            ResponseOutcome::Err { code, .. } => Err(ConnectError::refused(
+                closed_code(&code),
+                "« qui suis-je » refusé",
+            )),
+        }
+    }
+
+    /// Préparation, identifiants, pages ; rend aussi le résultat de la préparation.
+    async fn run(
+        &self,
+        caller: &ConnectStore,
+        prepare: OperationPrepareParams,
+        options: RunOptions,
+    ) -> Result<(ExecuteOutput, OperationPrepared), ExecuteError> {
+        let mut timings = CallTimings::default();
+        let started = Instant::now();
+        let prepared = caller
+            .operation_prepare(prepare)
+            .await
+            .map_err(|error| ExecuteError::local(error.into()))?;
+        timings.prepare = started.elapsed();
+        timings.round_trips += 1;
+        let mut definition = DefinitionRef {
+            id: prepared.connector.clone(),
+            version: prepared.version.clone(),
+            request_fingerprint: None,
+            response_fingerprint: None,
+        };
+        let remote = |error: ConnectError, definition: &DefinitionRef| {
+            ExecuteError::remote(error, definition)
+        };
+        let profile = self
+            .catalog
+            .profile(&prepared)
+            .map_err(|error| remote(error, &definition))?;
+        let started = Instant::now();
+        let (mut credentials, read) = self
+            .credentials(&prepared)
+            .await
+            .map_err(|error| remote(error, &definition))?;
+        timings.credentials = started.elapsed();
+        timings.round_trips += read;
+        let runner = self
+            .runner()
+            .await
+            .map_err(|error| remote(error, &definition))?;
+        let service = format!("{}@{}", prepared.connector, prepared.major);
+        let auth = prepared
+            .auth
+            .clone()
+            .map(lyxal_surreal::Value::into_json_value)
+            .unwrap_or(Value::Null);
+        let secret_header = (prepared.apply == "api_key_header")
+            .then(|| auth.get("header").and_then(Value::as_str))
+            .flatten();
+        let rules = RequestRules {
+            apply: &prepared.apply,
+            secret_header,
+        };
+        let effect = self
+            .effect(&prepared)
+            .map_err(|error| remote(error, &definition))?;
+        let limiter = self.limiter(&prepared, &profile).await;
+        let input = prepared.input.clone().into_json_value();
+        let config = prepared.config.clone().into_json_value();
+        let mut account = Map::new();
+        if let Some(id) = &prepared.account.id {
+            account.insert("id".into(), json!(id));
+        }
+        if let Some(label) = &prepared.account.label {
+            account.insert("label".into(), json!(label));
+        }
+        let language = options.language.clone().unwrap_or_else(|| "fr".to_string());
+        let base_url = prepared.base_url.clone().ok_or_else(|| {
+            remote(
+                ConnectError::refused(DEFINITION_INVALID, "adresse de base absente"),
+                &definition,
+            )
+        })?;
+        let target = Target {
+            base_url: &base_url,
+            hosts: &prepared.hosts,
+            user_chosen: prepared.destination == "user_chosen",
+            apply: &prepared.apply,
+            auth: &auth,
+        };
+        let max_pages = options
+            .max_pages
+            .unwrap_or(1)
+            .clamp(1, MAX_PAGES)
+            .min(u32::try_from(prepared.max_pages.max(1)).unwrap_or(1));
+        let budget = self.http.settings().retry.attempts.max(1);
+        let mut page = options.page.clone();
+        let mut pages = Vec::new();
+        let mut next_page = None;
+        let mut status: u16;
+        let mut refreshed = false;
+        loop {
+            let mut params = Map::new();
+            params.insert("input".into(), input.clone());
+            params.insert("config".into(), config.clone());
+            params.insert("account".into(), Value::Object(account.clone()));
+            if let Some(page) = &page {
+                params.insert("page".into(), page.clone());
+            }
+            params.insert("language".into(), json!(language));
+            let started = Instant::now();
+            let (description, fingerprint) = runner
+                .request(&prepared.request_function, &service, params, &rules)
+                .await
+                .map_err(|error| remote(error, &definition))?;
+            timings.request_functions += started.elapsed();
+            timings.round_trips += 1;
+            definition.request_fingerprint = fingerprint;
+            if definition.request_fingerprint.is_none() {
+                return Err(remote(
+                    ConnectError::refused(CONNECTOR_FAILED, "aucune version en service"),
+                    &definition,
+                ));
+            }
+            let mut attempts = 0;
+            let (output, next, last_status) = loop {
+                let started = Instant::now();
+                let sent = self
+                    .send(
+                        &target,
+                        &description,
+                        &credentials,
+                        effect.clone(),
+                        limiter.as_deref(),
+                        options.cancellation.as_ref(),
+                    )
+                    .await;
+                timings.http += started.elapsed();
+                let response = sent.map_err(|error| {
+                    let mut failure = remote(
+                        ConnectError::refused(outbound_code(&error), error.detail),
+                        &definition,
+                    );
+                    failure.outcome_unknown = error.outcome_unknown;
+                    failure.details = json!({ "status": error.status });
+                    failure
+                })?;
+                attempts += response.attempts;
+                let mut params = Map::new();
+                params.insert("response".into(), response_value(&response));
+                params.insert("input".into(), input.clone());
+                if let Some(page) = &page {
+                    params.insert("page".into(), page.clone());
+                }
+                params.insert("language".into(), json!(language));
+                let started = Instant::now();
+                let (outcome, fingerprint) = runner
+                    .response(&prepared.response_function, &service, params)
+                    .await
+                    .map_err(|error| remote(error, &definition))?;
+                timings.response_functions += started.elapsed();
+                timings.round_trips += 1;
+                definition.response_fingerprint = fingerprint;
+                let (code, details) = match outcome {
+                    ResponseOutcome::Ok { output, next } => break (output, next, response.status),
+                    ResponseOutcome::Err { code, details } => (code, details),
+                };
+                // Identifiants refusés : jeton oublié et renouvelé une fois au plus
+                if code == REMOTE_AUTH_FAILED && !refreshed && self.renewable(&prepared) {
+                    refreshed = true;
+                    let started = Instant::now();
+                    credentials = self
+                        .renew(&prepared)
+                        .await
+                        .map_err(|error| remote(error, &definition))?;
+                    timings.credentials += started.elapsed();
+                    continue;
+                }
+                let retryable = matches!(code.as_str(), REMOTE_RATE_LIMITED | REMOTE_UNAVAILABLE)
+                    && !matches!(effect, Effect::Write)
+                    && attempts < budget;
+                if retryable {
+                    let wait = retry_after(&details)
+                        .unwrap_or_else(|| self.http.settings().retry.backoff(attempts));
+                    if let Some(limiter) = &limiter {
+                        if code == REMOTE_RATE_LIMITED {
+                            limiter.pause(wait).await;
+                        }
+                    }
+                    match &options.cancellation {
+                        Some(cancellation) => tokio::select! {
+                            biased;
+                            _ = cancellation.cancelled() => {
+                                return Err(remote(ConnectError::refused(CANCELLED, "arrêt demandé"), &definition));
+                            }
+                            _ = tokio::time::sleep(wait) => {}
+                        },
+                        None => tokio::time::sleep(wait).await,
+                    }
+                    continue;
+                }
+                let write = matches!(effect, Effect::Write);
+                let mut failure = remote(
+                    ConnectError::refused(closed_code(&code), "refus rendu par le connecteur"),
+                    &definition,
+                );
+                failure.details = details;
+                failure.outcome_unknown = response.outcome_unknown
+                    || (write && code == REMOTE_UNAVAILABLE && response.status >= 500);
+                return Err(failure);
+            };
+            status = last_status;
+            pages.push(output);
+            match next {
+                Some(next) if pages.len() < max_pages as usize => page = Some(next),
+                Some(next) => {
+                    next_page = Some(next);
+                    break;
+                }
+                None => break,
+            }
+        }
+        timings.round_trips += self.touch(&prepared).await;
+        let output = if pages.len() == 1 {
+            pages[0].clone()
+        } else {
+            Value::Array(pages.clone())
+        };
+        let operation = format!("{service}/{}", prepared.operation);
+        Ok((
+            ExecuteOutput {
+                operation,
+                status,
+                output,
+                pages,
+                next: next_page,
+                definition,
+                timings,
+            },
+            prepared,
+        ))
+    }
+
+    /// Effet de l'appel : lecture, écriture, ou écriture idempotente (en-tête déclaré, clé de
+    /// l'appelant ou tirée par `OsRng`, la même à chaque essai).
+    fn effect(&self, prepared: &OperationPrepared) -> ConnectResult<Effect> {
+        if prepared.effect == "read" {
+            return Ok(Effect::Read);
+        }
+        let Some(header) = &prepared.idempotency_header else {
+            return Ok(Effect::Write);
+        };
+        let key_header = HeaderName::from_bytes(header.to_ascii_lowercase().as_bytes())
+            .map_err(|_| ConnectError::refused(DEFINITION_INVALID, "en-tête d'idempotence"))?;
+        let key = match &prepared.idempotency_key {
+            Some(key) => key.clone(),
+            None => {
+                let mut bytes = [0u8; 24];
+                OsRng.fill_bytes(&mut bytes);
+                URL_SAFE_NO_PAD.encode(bytes)
+            }
+        };
+        let key = HeaderValue::from_str(&key)
+            .map_err(|_| ConnectError::refused(REQUEST_INVALID, "clé d'idempotence"))?;
+        Ok(Effect::IdempotentWrite { key_header, key })
+    }
+
+    /// Vrai si les identifiants de la connexion se renouvellent (OAuth).
+    fn renewable(&self, prepared: &OperationPrepared) -> bool {
+        matches!(
+            prepared.auth_mode.as_str(),
+            "oauth2_code" | "oauth2_client_credentials"
+        )
+    }
+
+    /// Identifiants de l'appel et allers-retours faits pour les lire.
+    async fn credentials(
+        &self,
+        prepared: &OperationPrepared,
+    ) -> ConnectResult<(CallCredentials, u32)> {
+        let connection = prepared.connection.to_sql();
+        match prepared.auth_mode.as_str() {
+            "none" => Ok((CallCredentials::None, 0)),
+            "oauth2_code" => {
+                let token = self
+                    .tokens
+                    .token_for_call(
+                        &connection,
+                        &prepared.tenant.to_sql(),
+                        &prepared.secret_path,
+                    )
+                    .await?;
+                Ok((CallCredentials::Token(token.token), 1))
+            }
+            "oauth2_client_credentials" => self.app_token(prepared).await,
+            _ => {
+                let read = self
+                    .secrets
+                    .read(ClientRead {
+                        tenant: Some(prepared.tenant.to_sql()),
+                        path: prepared.secret_path.clone(),
+                        label: None,
+                    })
+                    .await
+                    .map_err(|error| {
+                        tracing::warn!(code = %error.code(), "secret d'une connexion illisible");
+                        ConnectError::refused(SECRET_UNAVAILABLE, error.code())
+                    })?;
+                Ok((
+                    CallCredentials::Static(StaticCredentials::from_secret(&read.value)?),
+                    1,
+                ))
+            }
+        }
+    }
+
+    /// Identifiants refusés par le service : jeton oublié puis renouvelé (OAuth : réservation
+    /// à génération ; `client_credentials` : nouvelle demande).
+    async fn renew(&self, prepared: &OperationPrepared) -> ConnectResult<CallCredentials> {
+        let connection = prepared.connection.to_sql();
+        if prepared.auth_mode == "oauth2_client_credentials" {
+            self.app_tokens.forget(&connection);
+            return self.app_token(prepared).await.map(|(found, _)| found);
+        }
+        self.tokens.forget(&connection);
+        self.tokens.refresh(&connection).await?;
+        let token = self
+            .tokens
+            .token_for_call(
+                &connection,
+                &prepared.tenant.to_sql(),
+                &prepared.secret_path,
+            )
+            .await?;
+        Ok(CallCredentials::Token(token.token))
+    }
+
+    /// Jeton `client_credentials` d'une connexion : gardé en mémoire jusqu'à son échéance (moins
+    /// une minute), jamais rangé ; sinon demandé au point de jeton déclaré avec le secret client
+    /// de l'application.
+    async fn app_token(
+        &self,
+        prepared: &OperationPrepared,
+    ) -> ConnectResult<(CallCredentials, u32)> {
+        let connection = prepared.connection.to_sql();
+        if let Some(header) = self
+            .app_tokens
+            .header(&connection, now_unix(), "")
+            .map_err(|_| ConnectError::refused(SECRET_UNAVAILABLE, "jeton gardé illisible"))?
+        {
+            let token = header
+                .to_str()
+                .map_err(|_| ConnectError::refused(SECRET_UNAVAILABLE, "jeton gardé illisible"))?;
+            let token = SecretString::new(token.to_string())
+                .map_err(|_| ConnectError::refused(SECRET_UNAVAILABLE, "jeton trop long"))?;
+            return Ok((CallCredentials::Token(token), 0));
+        }
+        let app = prepared
+            .app
+            .as_ref()
+            .ok_or_else(|| ConnectError::refused("CONNECT_APP_NOT_FOUND", "application absente"))?;
+        let app = self
+            .system
+            .app_get(AppRefParams {
+                app: app.to_sql(),
+                language: None,
+            })
+            .await?;
+        let secret = self
+            .secrets
+            .read(ClientRead {
+                tenant: app.tenant.as_ref().map(ToSql::to_sql),
+                path: app.secret_path.clone(),
+                label: None,
+            })
+            .await
+            .map_err(|error| ConnectError::refused(SECRET_UNAVAILABLE, error.code()))?;
+        let secret = client_secret(&secret.value)?;
+        let auth = prepared
+            .auth
+            .clone()
+            .map(lyxal_surreal::Value::into_json_value)
+            .unwrap_or(Value::Null);
+        let token_url = self
+            .endpoints
+            .fixed(auth.get("token_url").and_then(Value::as_str).unwrap_or(""))?;
+        let scopes: Vec<&str> = auth
+            .get("default_scopes")
+            .and_then(Value::as_array)
+            .map(|list| list.iter().filter_map(Value::as_str).collect())
+            .unwrap_or_default();
+        let client = OAuthClient {
+            client_id: &app.client_id,
+            client_secret: Some(&secret),
+            auth: match auth.get("client_auth").and_then(Value::as_str) {
+                Some("client_secret_post") => ClientAuth::Post,
+                _ => ClientAuth::Basic,
+            },
+        };
+        let token = client_credentials(&self.http, &token_url, &client, &scopes)
+            .await
+            .map_err(|error| {
+                tracing::warn!(error = %error, "jeton client_credentials refusé");
+                ConnectError::refused(REMOTE_AUTH_FAILED, "jeton client_credentials refusé")
+            })?;
+        let until = now_unix() + token.expires_in.unwrap_or(300) - APP_TOKEN_MARGIN;
+        self.app_tokens.insert(
+            &connection,
+            crate::credentials::copy(&token.access_token)?,
+            until,
+        );
+        Ok((CallCredentials::Token(token.access_token), 2))
+    }
+
+    /// Envoie une requête décrite par `lyxal_outbound`.
+    async fn send(
+        &self,
+        target: &Target<'_>,
+        description: &RequestDescription,
+        credentials: &CallCredentials,
+        effect: Effect,
+        limiter: Option<&RateLimiter>,
+        cancellation: Option<&CancellationToken>,
+    ) -> Result<OutboundResponse, OutboundError> {
+        let mut url = Url::parse(target.base_url)
+            .map_err(|_| OutboundError::invalid("adresse de base illisible"))?;
+        url.path_segments_mut()
+            .map_err(|_| OutboundError::invalid("adresse de base sans chemin"))?
+            .pop_if_empty()
+            .extend(description.path.iter());
+        if !description.query.is_empty() {
+            url.query_pairs_mut().extend_pairs(
+                description
+                    .query
+                    .iter()
+                    .map(|(name, value)| (name.as_str(), value.as_str())),
+            );
+        }
+        let url = url.to_string();
+        // Suffixes déclarés : le nom lui-même et ses sous-noms
+        let mut exact: Vec<&str> = target.hosts.exact.iter().map(String::as_str).collect();
+        exact.extend(target.hosts.suffixes.iter().map(String::as_str));
+        let dotted: Vec<String> = target
+            .hosts
+            .suffixes
+            .iter()
+            .map(|suffix| format!(".{suffix}"))
+            .collect();
+        let suffixes: Vec<&str> = dotted.iter().map(String::as_str).collect();
+        let hosts = HostRule::Listed {
+            exact: &exact,
+            suffixes: &suffixes,
+        };
+        let destination = if target.user_chosen {
+            Destination::UserChosen {
+                url: &url,
+                hosts,
+                allowed_hosts: &[],
+            }
+        } else {
+            Destination::Declared { url: &url, hosts }
+        };
+        let method = Method::from_bytes(description.method.as_bytes())
+            .map_err(|_| OutboundError::invalid("méthode"))?;
+        let mut headers = HeaderMap::new();
+        for (name, value) in &description.headers {
+            headers.insert(
+                HeaderName::from_bytes(name.as_bytes())
+                    .map_err(|_| OutboundError::invalid("en-tête"))?,
+                HeaderValue::from_str(value).map_err(|_| OutboundError::invalid("en-tête"))?,
+            );
+        }
+        let mut request = OutboundRequest::new("connect_operation", method, destination)
+            .effect(effect)
+            .headers(headers);
+        if description.authenticated {
+            if let Some(auth) = apply(target.apply, credentials, target.auth)? {
+                request = request.auth(auth);
+            }
+        }
+        if let Some(body) = &description.body {
+            // Type de contenu déclaré par la fonction de requête (charset) pour un corps JSON
+            let declared = description
+                .headers
+                .iter()
+                .find(|(name, _)| name == "content-type")
+                .map(|(_, value)| value.as_str());
+            request = request.body(body_of(body, declared)?);
+        }
+        if let Some(limiter) = limiter {
+            request = request.limiter(limiter);
+        }
+        if let Some(cancellation) = cancellation {
+            request = request.cancellation(cancellation);
+        }
+        self.http.send(request).await
+    }
+
+    /// Seau de débit de l'appel (débit déclaré divisé par le nombre de nœuds vivants qui
+    /// hébergent `lyxal_connect`, relu chaque minute).
+    async fn limiter(
+        &self,
+        prepared: &OperationPrepared,
+        profile: &Profile,
+    ) -> Option<Arc<RateLimiter>> {
+        let spec = profile.rate?;
+        let key = match spec.level {
+            RateLevel::Connection => format!("connection:{}", prepared.connection.to_sql()),
+            RateLevel::App => match &prepared.app {
+                Some(app) => format!("app:{}", app.to_sql()),
+                None => format!("connection:{}", prepared.connection.to_sql()),
+            },
+            RateLevel::Provider => format!("provider:{}", prepared.connector),
+        };
+        let nodes = self.live_nodes().await;
+        let rate = spec.per_second.div_ceil(nodes).max(1);
+        let mut limiters = self.limiters.lock().unwrap_or_else(PoisonError::into_inner);
+        let limiter = limiters
+            .entry(key)
+            .or_insert_with(|| Arc::new(RateLimiter::new(rate)))
+            .clone();
+        limiter.set_rate(rate);
+        Some(limiter)
+    }
+
+    /// Nœuds vivants qui hébergent `lyxal_connect` (au moins 1), relus chaque minute par le
+    /// contrat public `fn::runtime_node_list` ; une lecture en échec garde la valeur précédente.
+    async fn live_nodes(&self) -> u32 {
+        {
+            let nodes = self.nodes.lock().unwrap_or_else(PoisonError::into_inner);
+            if nodes.1.is_some_and(|read| read.elapsed() < NODES_EVERY) {
+                return nodes.0;
+            }
+        }
+        let read = lyxal_runtime::PresenceStore::new(self.system_client.clone())
+            .list_nodes(Duration::from_secs(30))
+            .await;
+        let mut nodes = self.nodes.lock().unwrap_or_else(PoisonError::into_inner);
+        match read {
+            Ok(list) => {
+                let alive = list
+                    .iter()
+                    .filter(|node| {
+                        node.alive == Some(true) && node.modules.iter().any(|m| m == MODULE_ID)
+                    })
+                    .count();
+                nodes.0 = u32::try_from(alive).unwrap_or(u32::MAX).max(1);
+            }
+            Err(error) => {
+                tracing::warn!(error = %error, "nœuds vivants illisibles : débit inchangé");
+            }
+        }
+        nodes.1 = Some(Instant::now());
+        nodes.0
+    }
+
+    /// Dernier usage noté au plus une fois par minute et par nœud ; rend les allers-retours
+    /// faits. Un échec est journalisé (l'appel a réussi).
+    async fn touch(&self, prepared: &OperationPrepared) -> u32 {
+        let connection = prepared.connection.to_sql();
+        {
+            let mut touched = self.touched.lock().unwrap_or_else(PoisonError::into_inner);
+            if touched
+                .get(&connection)
+                .is_some_and(|at| at.elapsed() < TOUCH_EVERY)
+            {
+                return 0;
+            }
+            touched.insert(connection.clone(), Instant::now());
+        }
+        if let Err(error) = self
+            .system
+            .usage_touch(UsageTouchParams {
+                connection,
+                language: None,
+            })
+            .await
+        {
+            tracing::warn!(code = %ConnectError::from(error).code(), "dernier usage non noté");
+        }
+        1
+    }
+}
+
+/// Options d'un appel.
+#[derive(Default)]
+struct RunOptions {
+    max_pages: Option<u32>,
+    page: Option<Value>,
+    language: Option<String>,
+    cancellation: Option<CancellationToken>,
+}
+
+/// Hôtes `{ exact, suffixes }` d'une valeur JSON.
+fn host_list(value: &Value) -> HostList {
+    let list = |name: &str| {
+        value
+            .get(name)
+            .and_then(Value::as_array)
+            .map(|items| {
+                items
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .map(str::to_string)
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    HostList {
+        exact: list("exact"),
+        suffixes: list("suffixes"),
+    }
+}
+
+/// Authentification `apply` appliquée avec les identifiants de l'appel.
+fn apply<'a>(
+    apply: &'a str,
+    credentials: &'a CallCredentials,
+    auth: &'a Value,
+) -> Result<Option<Auth<'a>>, OutboundError> {
+    let secret = match credentials {
+        CallCredentials::None => return Ok(None),
+        CallCredentials::Token(token) => Some(token),
+        CallCredentials::Static(StaticCredentials::ApiKey(key)) => Some(key),
+        CallCredentials::Static(StaticCredentials::Bearer(token)) => Some(token),
+        CallCredentials::Static(StaticCredentials::Basic { .. }) => None,
+    };
+    let missing = || OutboundError::credentials("identifiants sans rapport avec le moyen");
+    Ok(Some(match apply {
+        "none" => return Ok(None),
+        "bearer" => Auth::Bearer(secret.ok_or_else(missing)?),
+        "basic" => match credentials {
+            CallCredentials::Static(StaticCredentials::Basic { username, password }) => {
+                Auth::Basic { username, password }
+            }
+            _ => return Err(missing()),
+        },
+        "api_key_header" => {
+            let name = auth
+                .get("header")
+                .and_then(Value::as_str)
+                .ok_or_else(|| OutboundError::invalid("en-tête de la clé non déclaré"))?;
+            Auth::ApiKeyHeader {
+                name: HeaderName::from_bytes(name.to_ascii_lowercase().as_bytes())
+                    .map_err(|_| OutboundError::invalid("en-tête de la clé"))?,
+                key: secret.ok_or_else(missing)?,
+            }
+        }
+        "api_key_query" => Auth::ApiKeyQuery {
+            name: auth
+                .get("param")
+                .and_then(Value::as_str)
+                .ok_or_else(|| OutboundError::invalid("paramètre de la clé non déclaré"))?,
+            key: secret.ok_or_else(missing)?,
+        },
+        _ => return Err(OutboundError::invalid("moyen d'authentification inconnu")),
+    }))
+}
+
+/// Corps `lyxal_outbound` d'un corps décrit ; `declared` : type de contenu posé par la fonction
+/// de requête, gardé pour un corps JSON (`application/json; charset=utf-8`).
+fn body_of(body: &RequestBody, declared: Option<&str>) -> Result<Body, OutboundError> {
+    let content_type = |text: &str| {
+        HeaderValue::from_str(text).map_err(|_| OutboundError::invalid("type de contenu"))
+    };
+    Ok(match body {
+        RequestBody::Json(value) => match declared {
+            Some(kind) if kind.to_ascii_lowercase().contains("json") => Body::bytes(
+                content_type(kind)?,
+                serde_json::to_vec(value).map_err(|_| OutboundError::invalid("corps JSON"))?,
+            ),
+            _ => Body::json(value)?,
+        },
+        RequestBody::Form(fields) => {
+            let pairs: Vec<(&str, &str)> = fields
+                .iter()
+                .map(|(name, value)| (name.as_str(), value.as_str()))
+                .collect();
+            Body::form(&pairs)
+        }
+        RequestBody::Text {
+            text,
+            content_type: kind,
+        } => Body::bytes(content_type(kind)?, text.as_bytes().to_vec()),
+        RequestBody::Bytes {
+            bytes,
+            content_type: kind,
+        } => Body::bytes(content_type(kind)?, bytes.clone()),
+        RequestBody::Encoded { encoder, value } => {
+            let encoded = encoder::encode(encoder, value)
+                .map_err(|_| OutboundError::invalid("corps impossible à encoder"))?;
+            Body::bytes(content_type(&encoded.content_type)?, encoded.bytes)
+        }
+    })
+}
+
+/// Réponse remise à la fonction de réponse : `{ status, headers, body }` (en-têtes en
+/// minuscules, sans `set-cookie` ; corps JSON décodé, texte, ou `{ size, content_type }`).
+fn response_value(response: &OutboundResponse) -> Value {
+    let mut headers = Map::new();
+    for name in response.headers.keys() {
+        let values: Vec<&str> = response
+            .headers
+            .get_all(name)
+            .iter()
+            .filter_map(|value| value.to_str().ok())
+            .collect();
+        headers.insert(name.as_str().to_string(), json!(values.join(", ")));
+    }
+    let content_type = response
+        .headers
+        .get("content-type")
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    let mut value = Map::new();
+    value.insert("status".into(), json!(response.status));
+    value.insert("headers".into(), Value::Object(headers));
+    let bytes = response.body_bytes();
+    if !bytes.is_empty() {
+        let json_type = content_type.contains("json");
+        let text_type = content_type.starts_with("text/") || content_type.contains("xml");
+        let body = match serde_json::from_slice::<Value>(bytes) {
+            Ok(parsed) if json_type => parsed,
+            _ if json_type || text_type || content_type.is_empty() => {
+                match std::str::from_utf8(bytes) {
+                    Ok(text) => json!(text),
+                    Err(_) => json!({ "size": bytes.len(), "content_type": content_type }),
+                }
+            }
+            _ => json!({ "size": bytes.len(), "content_type": content_type }),
+        };
+        value.insert("body".into(), body);
+    }
+    Value::Object(value)
+}
+
+/// Code `CONNECT_*` d'un échec de transport.
+fn outbound_code(error: &OutboundError) -> &'static str {
+    match error.failure {
+        Failure::Forbidden => DESTINATION_FORBIDDEN,
+        Failure::Invalid => REQUEST_INVALID,
+        Failure::Credentials => SECRET_UNAVAILABLE,
+        Failure::Cancelled => CANCELLED,
+        Failure::TooLarge => RESPONSE_TOO_LARGE,
+        _ if error.outcome_unknown => OUTCOME_UNKNOWN,
+        _ => REMOTE_UNAVAILABLE,
+    }
+}
+
+/// Code de la liste fermée des fonctions de réponse (déjà contrôlé par le runner), en
+/// `&'static str`.
+fn closed_code(code: &str) -> &'static str {
+    crate::runner::RESPONSE_CODES
+        .iter()
+        .find(|known| **known == code)
+        .copied()
+        .unwrap_or(CONNECTOR_FAILED)
+}
+
+/// Attente demandée par une fonction de réponse (`retry_after` en secondes, texte ou nombre),
+/// plafonnée à 60 s.
+fn retry_after(details: &Value) -> Option<Duration> {
+    let seconds = match details.get("retry_after")? {
+        Value::Number(number) => number.as_f64()?,
+        Value::String(text) => text.trim().parse::<f64>().ok()?,
+        _ => return None,
+    };
+    (seconds.is_finite() && seconds >= 0.0)
+        .then(|| Duration::from_secs_f64(seconds).min(MAX_RETRY_AFTER))
+}
+
+/// Compte extérieur rendu par « qui suis-je » : `{ account_id, account_label }`.
+fn account_of(output: &Value) -> Option<Account> {
+    let text = |name: &str| match output.get(name)? {
+        Value::String(text) if !text.is_empty() => Some(text.chars().take(256).collect()),
+        Value::Number(number) => Some(number.to_string()),
+        _ => None,
+    };
+    Some(Account {
+        id: text("account_id")?,
+        label: text("account_label"),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn retry_after_and_accounts_are_read() {
+        assert_eq!(
+            retry_after(&json!({ "retry_after": "7" })),
+            Some(Duration::from_secs(7))
+        );
+        assert_eq!(
+            retry_after(&json!({ "retry_after": 600 })),
+            Some(MAX_RETRY_AFTER)
+        );
+        assert_eq!(retry_after(&json!({ "retry_after": "bientôt" })), None);
+        assert_eq!(
+            account_of(&json!({ "account_id": 42, "account_label": "Dupont" })),
+            Some(Account {
+                id: "42".into(),
+                label: Some("Dupont".into())
+            })
+        );
+        assert_eq!(account_of(&json!({ "account_label": "x" })), None);
+    }
+
+    #[test]
+    fn transport_failures_are_translated() {
+        assert_eq!(
+            outbound_code(&OutboundError::forbidden("x")),
+            DESTINATION_FORBIDDEN
+        );
+        let unknown = OutboundError {
+            outcome_unknown: true,
+            ..OutboundError::new(Failure::Timeout, "délai")
+        };
+        assert_eq!(outbound_code(&unknown), OUTCOME_UNKNOWN);
+        assert_eq!(
+            outbound_code(&OutboundError::new(Failure::Connect, "x")),
+            REMOTE_UNAVAILABLE
+        );
+        assert_eq!(
+            closed_code("CONNECT_SCOPE_MISSING"),
+            "CONNECT_SCOPE_MISSING"
+        );
+        assert_eq!(closed_code("AUTRE"), CONNECTOR_FAILED);
+    }
+}

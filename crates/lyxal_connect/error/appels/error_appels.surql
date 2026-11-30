@@ -137,3 +137,111 @@ IF !record::exists(error_definition:CONNECT_RESPONSE_INVALID) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:CONNECT_DESTINATION_FORBIDDEN) THEN (
+    CREATE error_definition:CONNECT_DESTINATION_FORBIDDEN CONTENT {
+        code: "CONNECT_DESTINATION_FORBIDDEN",
+        module: "connect",
+        domain: "appels",
+        category: "authorization",
+        severity: "error",
+        message: "Destination forbidden",
+        default_language: "fr",
+        http_status: 403,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Destination refusée",
+                description: "L'adresse appelée n'est pas permise : hôte non déclaré ou non autorisé par les réglages, adresse interne, privée ou réservée, ou adresse non HTTPS. Rien n'a été envoyé.",
+                resolution: "Vérifiez l'adresse de la connexion et la liste des hôtes permis."
+            },
+            en: {
+                label: "Destination forbidden",
+                description: "The called address is not allowed: host not declared or not allowed by the settings, internal, private or reserved address, or non-HTTPS address. Nothing was sent.",
+                resolution: "Check the connection's address and the list of allowed hosts."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:CONNECT_OUTCOME_UNKNOWN) THEN (
+    CREATE error_definition:CONNECT_OUTCOME_UNKNOWN CONTENT {
+        code: "CONNECT_OUTCOME_UNKNOWN",
+        module: "connect",
+        domain: "appels",
+        category: "timeout",
+        severity: "error",
+        message: "Write outcome unknown",
+        default_language: "fr",
+        http_status: 504,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Issue de l'écriture inconnue",
+                description: "L'écriture est partie chez le service extérieur sans réponse lisible (coupure, délai, erreur du service) : elle a pu être appliquée. Elle n'est jamais rejouée automatiquement.",
+                resolution: "Vérifiez chez le service avant de recommencer, ou utilisez une clé d'idempotence."
+            },
+            en: {
+                label: "Write outcome unknown",
+                description: "The write reached the remote service without a readable answer (cut, timeout, service error): it may have been applied. It is never replayed automatically.",
+                resolution: "Check at the service before trying again, or use an idempotency key."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:CONNECT_RESPONSE_TOO_LARGE) THEN (
+    CREATE error_definition:CONNECT_RESPONSE_TOO_LARGE CONTENT {
+        code: "CONNECT_RESPONSE_TOO_LARGE",
+        module: "connect",
+        domain: "appels",
+        category: "dependency",
+        severity: "error",
+        message: "Remote response too large",
+        default_language: "fr",
+        http_status: 502,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Réponse trop volumineuse",
+                description: "La réponse du service extérieur dépasse la taille permise (4 Mio par défaut).",
+                resolution: "Demandez moins d'éléments par page."
+            },
+            en: {
+                label: "Remote response too large",
+                description: "The remote service's answer exceeds the allowed size (4 MiB by default).",
+                resolution: "Ask for fewer items per page."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:CONNECT_CANCELLED) THEN (
+    CREATE error_definition:CONNECT_CANCELLED CONTENT {
+        code: "CONNECT_CANCELLED",
+        module: "connect",
+        domain: "appels",
+        category: "business",
+        severity: "error",
+        message: "Call cancelled",
+        default_language: "fr",
+        http_status: 409,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Appel annulé",
+                description: "L'appel a été arrêté à la demande de l'appelant avant sa fin.",
+                resolution: "Relancez l'appel si nécessaire."
+            },
+            en: {
+                label: "Call cancelled",
+                description: "The call was stopped at the caller's request before its end.",
+                resolution: "Start the call again if needed."
+            }
+        }
+    }
+) END;

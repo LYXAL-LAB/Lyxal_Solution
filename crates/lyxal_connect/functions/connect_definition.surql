@@ -41,6 +41,31 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_summary($row: object) -> object
 } COMMENT "Interne : résumé d'une version pour le catalogue : identifiant, version, empreinte, origine, libellés, catégories, moyens d'authentification, opérations (identifiant, effet, portées) et déclencheurs";
 
 -- ----------------------------------------------------------------------------
+-- fn::connect_definition_search (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_definition_search($connector: string, $data: object) -> object {
+    LET $keys = array::slice(array::distinct(array::filter(array::flatten([
+        [$data.labels.name, $data.labels.description],
+        array::map($data.categories ?? [], |$c| "connect.category." + $c),
+        array::map($data.operations ?? [], |$o| $o.labels.name),
+        array::map($data.operations ?? [], |$o| $o.labels.description)
+    ]), |$k| type::is_string($k))), 0, 500);
+    -- Identifiants (connecteur, catégories, opérations) cherchables dans les deux langues
+    LET $plain = array::join(array::flatten([
+        [$connector, string::replace($connector, "_", " ")],
+        $data.categories ?? [],
+        array::map($data.operations ?? [], |$o| string::replace($o.id, "_", " "))
+    ]), " ");
+    LET $fr = IF array::len($keys) = 0 { NONE } ELSE { fn::i18n_resolve_many({ keys: $keys, locale: "fr" }) };
+    LET $en = IF array::len($keys) = 0 { NONE } ELSE { fn::i18n_resolve_many({ keys: $keys, locale: "en" }) };
+    RETURN {
+        fr: array::join([$plain, array::join(IF $fr.ok { $fr.data.text } ELSE { [] }, " ")], " "),
+        en: array::join([$plain, array::join(IF $en.ok { $en.data.text } ELSE { [] }, " ")], " ")
+    };
+} COMMENT "Interne (fn::connect_definition_register, session système) : textes de recherche d'une version ({ fr, en }) : identifiants du connecteur, des catégories et des opérations, libellés du connecteur, de ses catégories et de ses opérations traduits par le contrat public fn::i18n_resolve_many (une clé non traduite compte pour son nom)";
+
+-- ----------------------------------------------------------------------------
 -- fn::connect_operation_ref (interne)
 -- ----------------------------------------------------------------------------
 
@@ -61,6 +86,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_list($params: object) {
             tenant: { pipeline: [{ rule: "record", options: { expected_table: "auth_organization" } }] },
             category: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }] },
             connector: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }] },
+            query: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 200 } }] },
             include_disabled: { pipeline: [{ rule: "boolean" }], default: false },
             limit: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 500 } }], default: 100 },
             start: { pipeline: [{ rule: "integer", options: { min_value: 0 } }], default: 0 },
@@ -75,17 +101,27 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_list($params: object) {
     -- Connecteurs désactivés montrés à l'administration seulement
     IF $p.include_disabled AND !fn::connect_can({ action: "settings", tenant: $p.tenant }) { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
     LET $settings = fn::connect_settings_effective({ tenant: $p.tenant });
-    LET $rows = (SELECT * OMIT source FROM connect_definition
-        WHERE state = "in_service"
-            AND ($p.connector IS NONE OR connector = $p.connector)
-            AND ($p.category IS NONE OR $p.category IN data.categories)
-        ORDER BY connector ASC, major DESC, id ASC);
+    -- Recherche plein texte (analyseurs français et anglais) seulement si une requête est donnée
+    LET $rows = IF $p.query IS NONE {
+        (SELECT * OMIT source, search_fr, search_en FROM connect_definition
+            WHERE state = "in_service"
+                AND ($p.connector IS NONE OR connector = $p.connector)
+                AND ($p.category IS NONE OR $p.category IN data.categories)
+            ORDER BY connector ASC, major DESC, id ASC)
+    } ELSE {
+        (SELECT * OMIT source, search_fr, search_en FROM connect_definition
+            WHERE state = "in_service"
+                AND (search_fr @1@ $p.query OR search_en @2@ $p.query)
+                AND ($p.connector IS NONE OR connector = $p.connector)
+                AND ($p.category IS NONE OR $p.category IN data.categories)
+            ORDER BY connector ASC, major DESC, id ASC)
+    };
     LET $items = array::map(
         array::filter($rows, |$r| $p.include_disabled OR fn::connect_enabled($settings, $r.connector)),
         |$r| object::extend(fn::connect_definition_summary($r), { enabled: fn::connect_enabled($settings, $r.connector) })
     );
     RETURN fn::result_ok({ items: array::slice($items, $p.start, $p.start + $p.limit), total: array::len($items) });
-} COMMENT "Connecteurs en service ({ tenant, category, connector, include_disabled (administration), limit (500 au plus), start }) permis pour la portée, par identifiant puis majeure décroissante : { items (résumés, enabled), total }. Droit connect.catalog.read (installation : connect.installation.manage)";
+} COMMENT "Connecteurs en service ({ tenant, category, connector, query (recherche plein texte dans les identifiants et les libellés traduits en français et en anglais : « courriel » trouve Gmail), include_disabled (administration), limit (500 au plus), start }) permis pour la portée, par identifiant puis majeure décroissante : { items (résumés, enabled), total }. Droit connect.catalog.read (installation : connect.installation.manage)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_definition_get

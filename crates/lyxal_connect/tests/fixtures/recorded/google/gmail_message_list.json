@@ -1,0 +1,47 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/gmail.readonly"
+  ],
+  "input": {
+    "query": "is:unread",
+    "page_size": 5
+  },
+  "request": {
+    "method": "GET",
+    "path": "/gmail/v1/users/me/messages",
+    "query": {
+      "maxResults": "5",
+      "q": "is:unread"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "messages": [
+        {
+          "id": "m1",
+          "threadId": "t1"
+        }
+      ],
+      "nextPageToken": "g2"
+    }
+  },
+  "output": {
+    "messages": [
+      {
+        "id": "m1",
+        "threadId": "t1"
+      }
+    ]
+  },
+  "next": {
+    "page_token": "g2"
+  }
+}

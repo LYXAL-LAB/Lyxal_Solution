@@ -1,0 +1,44 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "Calendars.ReadWrite"
+  ],
+  "input": {
+    "subject": "Réunion",
+    "start": "2026-12-01T09:00:00",
+    "end": "2026-12-01T10:00:00"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1.0/me/events",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "body_json": {
+      "subject": "Réunion",
+      "start": {
+        "dateTime": "2026-12-01T09:00:00",
+        "timeZone": "UTC"
+      },
+      "end": {
+        "dateTime": "2026-12-01T10:00:00",
+        "timeZone": "UTC"
+      },
+      "attendees": []
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "e1",
+      "webLink": "https://outlook.office365.com/owa/?itemid=e1"
+    }
+  },
+  "output": {
+    "id": "e1",
+    "web_link": "https://outlook.office365.com/owa/?itemid=e1"
+  }
+}

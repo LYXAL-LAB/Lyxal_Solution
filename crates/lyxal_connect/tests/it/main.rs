@@ -1,7 +1,10 @@
 //! Essais d'intégration de `lyxal_connect` sur une base embarquée (`mem://`).
 
+mod execute;
 mod installer;
+mod measure;
 mod oauth;
+mod provider;
 mod runner;
 mod store;
 mod support;

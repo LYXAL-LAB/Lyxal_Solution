@@ -1,0 +1,47 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "base_url": "https://api.crm.exemple.test/v2"
+  },
+  "input": {
+    "method": "GET",
+    "path": "clients/42",
+    "query": {
+      "champs": "nom"
+    }
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v2/clients/42",
+    "query": {
+      "champs": "nom"
+    },
+    "headers": {
+      "x-api-key": "cle-essai",
+      "accept": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 42,
+      "nom": "Dupont"
+    }
+  },
+  "output": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "content-length": "24",
+      "connection": "close"
+    },
+    "body": {
+      "id": 42,
+      "nom": "Dupont"
+    }
+  }
+}

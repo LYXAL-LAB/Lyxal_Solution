@@ -255,12 +255,12 @@ async fn typed_contracts_round_trip() {
         .operation_prepare(OperationPrepareParams {
             tenant: "auth_organization:alpha".into(),
             connection: id.clone(),
-            operation: "test_echo@0/message_send".into(),
+            operation: Some("test_echo@0/message_send".into()),
             input: Some(json_value(
                 serde_json::json!({ "channel": "general", "text": "Bonjour" }),
             )),
             actor: Some("auth_identity:acteur".into()),
-            language: None,
+            ..Default::default()
         })
         .await
         .expect("préparation");

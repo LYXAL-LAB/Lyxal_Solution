@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/customers",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "object": "list",
+      "data": [
+        {
+          "id": "cus_1"
+        }
+      ],
+      "has_more": true
+    }
+  },
+  "output": {
+    "customers": [
+      {
+        "id": "cus_1"
+      }
+    ]
+  },
+  "next": {
+    "starting_after": "cus_1"
+  }
+}

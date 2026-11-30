@@ -35,7 +35,7 @@ pub use definition::{
 };
 pub use host::{
     DefinitionAuth, DefinitionAuthParams, HealthParams, HealthSummary, RemoteRevokeOutcome,
-    RemoteRevokeParams, RemoteRevokeRecorded,
+    RemoteRevokeParams, RemoteRevokeRecorded, WhoamiFunctions,
 };
 pub use oauth::{
     AuthorizeData, OauthBeginParams, OauthBegun, OauthCompleteParams, OauthCompleted,
@@ -44,8 +44,8 @@ pub use oauth::{
 pub use operation::{
     AccountRef, OperationPrepareParams, OperationPrepared, RefreshClaim, RefreshClaimParams,
     RefreshCompleteParams, RefreshCompleted, RefreshDueItem, RefreshDueList, RefreshDueParams,
-    RefreshExtendParams, RefreshExtended, RefreshFailParams, RefreshFailed, UsageTouchParams,
-    UsageTouched,
+    RefreshExtendParams, RefreshExtended, RefreshFailParams, RefreshFailed, RefreshReleaseParams,
+    RefreshReleased, UsageTouchParams, UsageTouched,
 };
 pub use publish::{
     CurrentVersion, InstallAction, PublishBeginParams, PublishBegun, PublishFailParams,

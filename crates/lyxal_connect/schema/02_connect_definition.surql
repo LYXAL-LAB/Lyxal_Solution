@@ -89,7 +89,27 @@ DEFINE FIELD OVERWRITE superseded_at ON TABLE connect_definition
     TYPE option<datetime>
     COMMENT "Remplacement par une version plus récente";
 
+DEFINE FIELD OVERWRITE search_fr ON TABLE connect_definition
+    TYPE string
+    READONLY
+    DEFAULT ""
+    COMMENT "Texte de recherche en français : identifiant, libellés traduits (lyxal_i18n) du connecteur, de ses catégories et de ses opérations, identifiants des opérations ; écrit à l'enregistrement de la version";
+
+DEFINE FIELD OVERWRITE search_en ON TABLE connect_definition
+    TYPE string
+    READONLY
+    DEFAULT ""
+    COMMENT "Texte de recherche en anglais (mêmes éléments que search_fr)";
+
+-- Recherche plein texte du catalogue (plan §4, §7.6) : un analyseur par langue (racines
+-- snowball), index BM25 sur chaque texte ; fn::connect_definition_list({ query }) cherche dans
+-- les deux
+DEFINE ANALYZER OVERWRITE connect_search_fr TOKENIZERS blank, class, punct FILTERS lowercase, ascii, snowball(french);
+DEFINE ANALYZER OVERWRITE connect_search_en TOKENIZERS blank, class, punct FILTERS lowercase, ascii, snowball(english);
+
 DEFINE INDEX OVERWRITE connect_definition_service ON TABLE connect_definition FIELDS service_key UNIQUE;
+DEFINE INDEX OVERWRITE connect_definition_search_fr ON TABLE connect_definition FIELDS search_fr FULLTEXT ANALYZER connect_search_fr BM25;
+DEFINE INDEX OVERWRITE connect_definition_search_en ON TABLE connect_definition FIELDS search_en FULLTEXT ANALYZER connect_search_en BM25;
 DEFINE INDEX OVERWRITE connect_definition_connector ON TABLE connect_definition FIELDS connector, major;
 
 -- ----------------------------------------------------------------------------

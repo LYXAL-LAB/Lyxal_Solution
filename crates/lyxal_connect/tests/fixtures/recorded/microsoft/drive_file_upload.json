@@ -1,0 +1,43 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "Files.ReadWrite"
+  ],
+  "input": {
+    "name": "Devis.pdf",
+    "mime_type": "application/pdf",
+    "content_base64": "JVBERi0="
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v1.0/me/drive/root:/Devis.pdf:/content",
+    "query": {
+      "@microsoft.graph.conflictBehavior": "rename"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/pdf"
+    },
+    "body_contains": [
+      "%PDF-"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "2",
+      "name": "Devis.pdf",
+      "size": 5,
+      "webUrl": "https://onedrive.test/2"
+    }
+  },
+  "output": {
+    "id": "2",
+    "name": "Devis.pdf",
+    "size": 5,
+    "web_url": "https://onedrive.test/2"
+  }
+}

@@ -110,3 +110,30 @@ IF !record::exists(error_definition:CONNECT_OAUTH_ACCOUNT_MISMATCH) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:CONNECT_OAUTH_EXCHANGE_FAILED) THEN (
+    CREATE error_definition:CONNECT_OAUTH_EXCHANGE_FAILED CONTENT {
+        code: "CONNECT_OAUTH_EXCHANGE_FAILED",
+        module: "connect",
+        domain: "autorisation",
+        category: "dependency",
+        severity: "error",
+        message: "Authorization code exchange failed",
+        default_language: "fr",
+        http_status: 502,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Échange du code d'autorisation en échec",
+                description: "Le fournisseur a refusé l'échange du code d'autorisation, ou sa réponse ne permet pas de connaître le compte extérieur.",
+                resolution: "Recommencez l'autorisation ; vérifiez l'application OAuth (identifiant, secret, adresse de retour)."
+            },
+            en: {
+                label: "Authorization code exchange failed",
+                description: "The provider refused to exchange the authorization code, or its answer does not tell the external account.",
+                resolution: "Start the authorization again; check the OAuth application (identifier, secret, redirect address)."
+            }
+        }
+    }
+) END;

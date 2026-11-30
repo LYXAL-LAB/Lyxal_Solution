@@ -1037,3 +1037,52 @@ async fn a_failed_secret_destruction_is_replayed_and_resumed_by_the_purge() {
         .await;
     assert!(gone.is_err(), "jetons purgés par la tâche");
 }
+
+#[tokio::test]
+async fn a_token_replaced_during_its_renewal_is_not_a_failure() {
+    let world = world().await;
+    let user = marie(&world).await;
+    let connection = authorize(&world, &user).await;
+    // Le fournisseur répond lentement ; pendant l'échange, une nouvelle autorisation écrit une
+    // valeur plus récente du jeton (SECRETS_VERSION_CONFLICT à l'écriture gardée)
+    world
+        .fake
+        .reply_after("/oauth/token", 200, RENEWED, Duration::from_millis(400));
+    let tokens = world.tokens("n1");
+    let before = world.view(&connection).await;
+    let refresh = tokens.refresh(&connection);
+    let replace = async {
+        tokio::time::sleep(Duration::from_millis(150)).await;
+        world
+            .secrets
+            .write_managed_token(
+                Some(TENANT.into()),
+                before.secret_path.clone(),
+                SecretBytes::new(
+                    br#"{"access_token":"acces-reautorise","refresh_token":"renouv-reautorise","expires_in":3600}"#
+                        .to_vec(),
+                )
+                .expect("valeur"),
+            )
+            .await
+            .expect("valeur plus récente");
+    };
+    let (refreshed, ()) = tokio::join!(refresh, replace);
+    refreshed.expect("ni succès ni échec : pas d'erreur");
+    // La valeur plus récente reste en place ; rien n'est compté ; la réservation est libérée
+    let (stored, number) = world.stored(&connection).await;
+    assert_eq!(stored["access_token"], "acces-reautorise");
+    assert_eq!(number, 2);
+    let view = world.view(&connection).await;
+    assert_eq!(view.refresh.attempts, 0);
+    assert_eq!(view.refresh.last_failure, before.refresh.last_failure);
+    assert!(view.last_error_code.is_none());
+    assert_eq!(view.state, ConnectionState::Active);
+    // Réservation libérée : un autre nœud renouvelle aussitôt
+    world.fake.reply("/oauth/token", 200, RENEWED);
+    world
+        .tokens("n2")
+        .refresh_once(&connection)
+        .await
+        .expect("réservation libre");
+}
