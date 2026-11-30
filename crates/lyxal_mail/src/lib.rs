@@ -44,6 +44,7 @@ pub mod dns;
 pub mod dsn;
 pub mod error;
 pub mod ingest;
+pub mod login;
 pub mod maintenance;
 pub mod mime;
 pub mod models;

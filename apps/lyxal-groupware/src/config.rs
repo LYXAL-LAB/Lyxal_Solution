@@ -1018,6 +1018,13 @@ impl GroupwareConfig {
             .any(|listener| listener.protocol == MailProtocol::Submission)
     }
 
+    /// IMAP sur ce nœud, s'il a une écoute `imap` (ports 143 et 993).
+    pub fn has_imap_listener(&self) -> bool {
+        self.listeners
+            .iter()
+            .any(|listener| listener.protocol == MailProtocol::Imap)
+    }
+
     fn validate_services(&self) -> Result<(), GroupwareError> {
         let invalid = |message: String| Err(GroupwareError::Configuration { message });
         validate_storage(&self.storage)?;

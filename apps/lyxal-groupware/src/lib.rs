@@ -15,6 +15,7 @@ pub mod bootstrap;
 pub mod config;
 pub mod error;
 pub mod http;
+pub mod login;
 pub mod modules;
 pub mod net;
 pub mod runtime;

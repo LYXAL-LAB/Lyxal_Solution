@@ -37,12 +37,12 @@ use crate::auth::{
 use crate::delivery::{
     ForwardTarget, InboundMessage, ReceivedMessage, ReceptionResult, RecipientTarget, RejectReason,
 };
+use crate::login::MailUser;
 use crate::models::{
     DsnRequest, MailDatetime, RecipientKind, RecipientResolveParams, ResolvedRecipient,
     SubmissionRecipient,
 };
 use crate::net::{MemoryClass, MemoryReservation, NetError, Session, SessionEnd, TlsState};
-use crate::submission::SubmissionUser;
 use crate::MailError;
 use lyxal_surreal::{LyxalCallError, LyxalSurrealError};
 
@@ -212,7 +212,7 @@ pub(crate) struct SmtpSession {
     ip: IpAddr,
     started: Instant,
     /// Dépôt authentifié : utilisateur authentifié par `AUTH`.
-    user: Option<Box<dyn SubmissionUser>>,
+    user: Option<Box<dyn MailUser>>,
     /// Dépôt authentifié : échecs de `AUTH` dans la session.
     auth_failures: u32,
 }
@@ -854,7 +854,7 @@ impl SmtpSession {
                 let needed = (transaction.message.len() + chunk.len()) as u64;
                 let memory = transaction
                     .memory
-                    .get_or_insert_with(|| budget.reservation(MemoryClass::SmtpInbound, limit));
+                    .get_or_insert_with(|| budget.reservation(MemoryClass::Inbound, limit));
                 if memory.try_reserve_within_limit(needed).is_ok() {
                     transaction.message.extend_from_slice(chunk);
                 } else {
@@ -1152,11 +1152,7 @@ impl SmtpSession {
         // falsifiés) : réservée dans le budget avant d'être faite, gardée jusqu'à la réponse
         let needed = size.saturating_mul(2).saturating_add(header.len() as u64);
         let reserved = memory
-            .get_or_insert_with(|| {
-                self.shared
-                    .budget
-                    .reservation(MemoryClass::SmtpInbound, needed)
-            })
+            .get_or_insert_with(|| self.shared.budget.reservation(MemoryClass::Inbound, needed))
             .try_reserve_within_limit(needed);
         if reserved.is_err() {
             self.io

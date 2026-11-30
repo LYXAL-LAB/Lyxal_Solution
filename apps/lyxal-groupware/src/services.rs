@@ -220,6 +220,8 @@ pub fn register_services(
         }
         _ => None,
     };
+    // Mots de passe d'application : un authentificateur pour le dépôt et IMAP
+    let authenticator = crate::login::authenticator(config, database)?;
     let submission = crate::submission::submission_handler(
         config,
         database,
@@ -227,6 +229,7 @@ pub fn register_services(
         scanner.clone(),
         budget,
         &blocks,
+        authenticator.as_ref(),
     )?;
     // Envoi (lot 6) : worker du nœud, TLS côté client de l'hôte, sonde
     let outbound = match (&config.smtp.hostname, &resolver) {

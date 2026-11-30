@@ -31,7 +31,7 @@ pub struct SmtpServices {
     pub resolver: Arc<dyn MailResolver>,
     /// Chaîne de remise.
     pub pipeline: DeliveryPipeline,
-    /// Budget mémoire des connexions du nœud (classe « réception SMTP » pour les messages).
+    /// Budget mémoire des connexions du nœud (classe « messages reçus » pour les messages).
     pub budget: MemoryBudget,
     /// Liste de blocage du nœud (relue par [`super::BlockRefreshWorker`]).
     pub blocks: BlockList,

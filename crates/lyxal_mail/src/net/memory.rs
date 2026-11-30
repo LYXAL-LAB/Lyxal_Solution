@@ -13,7 +13,7 @@
 
 //! Budget mémoire du processus, partagé par les connexions.
 //!
-//! Le budget est découpé en deux classes (réception SMTP, lecture) : chacune garde un plancher
+//! Le budget est découpé en deux classes (messages reçus, lecture) : chacune garde un plancher
 //! d'un quart du budget, que l'autre ne peut pas lui prendre. Les réservations se font par pas
 //! de 64 Kio ([`MEMORY_GRANULE`]) et sont rendues à leur libération.
 
@@ -28,8 +28,8 @@ const CLASS_FLOOR_SHARE: u64 = 4;
 /// Classe d'usage de la mémoire.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MemoryClass {
-    /// Réception SMTP (corps des messages).
-    SmtpInbound,
+    /// Messages reçus : réception SMTP, dépôt authentifié, `APPEND` d'IMAP.
+    Inbound,
     /// Lecture (réponses IMAP, POP3, tampons des connexions).
     Read,
 }
@@ -37,15 +37,15 @@ pub enum MemoryClass {
 impl MemoryClass {
     fn index(self) -> usize {
         match self {
-            Self::SmtpInbound => 0,
+            Self::Inbound => 0,
             Self::Read => 1,
         }
     }
 
     fn other(self) -> Self {
         match self {
-            Self::SmtpInbound => Self::Read,
-            Self::Read => Self::SmtpInbound,
+            Self::Inbound => Self::Read,
+            Self::Read => Self::Inbound,
         }
     }
 }
@@ -75,7 +75,7 @@ impl MemoryBudget {
 
     /// Octets réservés, toutes classes.
     pub fn used(&self) -> u64 {
-        self.used_by(MemoryClass::SmtpInbound)
+        self.used_by(MemoryClass::Inbound)
             .saturating_add(self.used_by(MemoryClass::Read))
     }
 
@@ -259,7 +259,7 @@ mod tests {
         assert!(!big.reserve_to(MIB));
         assert!(big.reserve_to(3 * MIB / 4));
         assert!(!small.reserve_to(1));
-        let mut other = budget.reservation(MemoryClass::SmtpInbound, MIB);
+        let mut other = budget.reservation(MemoryClass::Inbound, MIB);
         assert!(other.reserve_to(MIB / 4));
         assert_eq!(budget.used(), MIB);
     }
@@ -267,7 +267,7 @@ mod tests {
     #[test]
     fn each_class_keeps_a_quarter_of_the_budget() {
         let budget = MemoryBudget::new(4 * MIB);
-        let mut smtp = budget.reservation(MemoryClass::SmtpInbound, 4 * MIB);
+        let mut smtp = budget.reservation(MemoryClass::Inbound, 4 * MIB);
         // L'autre classe est vide : la réception peut prendre trois quarts, pas plus
         assert!(!smtp.reserve_to(3 * MIB + 1));
         assert!(smtp.reserve_to(3 * MIB));
@@ -307,7 +307,7 @@ mod tests {
             let budget = MemoryBudget::new(limit);
             let mut reservations: Vec<MemoryReservation> = (0..8)
                 .map(|i| {
-                    let class = if i % 2 == 0 { MemoryClass::Read } else { MemoryClass::SmtpInbound };
+                    let class = if i % 2 == 0 { MemoryClass::Read } else { MemoryClass::Inbound };
                     budget.reservation(class, u64::MAX)
                 })
                 .collect();

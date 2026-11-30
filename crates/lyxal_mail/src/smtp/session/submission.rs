@@ -14,13 +14,15 @@ use lyxal_surreal::ToSql;
 
 use super::*;
 use crate::delivery::ScanOutcome;
+use crate::login::{LoginAttempt, LoginRefusal};
 use crate::models::{
     DsnNotify, DsnReturn, SenderCheckParams, SubmissionBeginParams, SubmissionOrigin,
 };
+use crate::net::MailProtocol;
 use crate::store::MailStore;
 use crate::submission::{
-    normalize_address, prepare_message, sender_addresses, submission_received, AuthAttempt,
-    AuthRefusal, SenderRefusal, SubmissionMetrics, MAX_AUTH_FAILURES,
+    normalize_address, prepare_message, sender_addresses, submission_received, SenderRefusal,
+    SubmissionMetrics, MAX_AUTH_FAILURES,
 };
 
 /// Fin d'un échange `AUTH` sans identifiants à vérifier.
@@ -78,16 +80,18 @@ impl SmtpSession {
             Err(SaslEnd::Refused(error)) => {
                 metrics.auth_malformed();
                 if error == AuthError::AuthzidRefused {
-                    return self.auth_failed(AuthRefusal::Invalid);
+                    return self.auth_failed(LoginRefusal::Invalid);
                 }
                 self.io.response(&error.response());
                 self.error();
                 return Flow::Continue;
             }
         };
-        let attempt = AuthAttempt {
+        let attempt = LoginAttempt {
             credentials,
             client: self.ip,
+            protocol: MailProtocol::Submission,
+            client_name: None,
         };
         match authenticator.authenticate(attempt).await {
             Ok(user) => {
@@ -100,8 +104,8 @@ impl SmtpSession {
             Err(refusal) => {
                 metrics.auth_refused(refusal);
                 match refusal {
-                    AuthRefusal::Invalid | AuthRefusal::Forbidden => self.auth_failed(refusal),
-                    AuthRefusal::Locked => {
+                    LoginRefusal::Invalid | LoginRefusal::Forbidden => self.auth_failed(refusal),
+                    LoginRefusal::Locked => {
                         self.auth_log(refusal.as_str());
                         self.io.reply(
                             421,
@@ -110,7 +114,7 @@ impl SmtpSession {
                         );
                         Flow::Close
                     }
-                    AuthRefusal::Unavailable => {
+                    LoginRefusal::Unavailable => {
                         self.auth_log(refusal.as_str());
                         self.io
                             .reply(454, "4.7.0", "Temporary authentication failure");
@@ -123,7 +127,7 @@ impl SmtpSession {
 
     /// Échec d'authentification compté : `535 5.7.8`, ou `421 4.7.0` et fermeture au troisième.
     /// Aucun bannissement réseau (plan §8.2) : `lyxal_auth` bloque seul l'adresse du client.
-    fn auth_failed(&mut self, refusal: AuthRefusal) -> Flow {
+    fn auth_failed(&mut self, refusal: LoginRefusal) -> Flow {
         self.auth_failures = self.auth_failures.saturating_add(1);
         self.auth_log(refusal.as_str());
         if self.auth_failures >= MAX_AUTH_FAILURES {
@@ -213,7 +217,7 @@ impl SmtpSession {
         };
         match user.store().await {
             Ok(store) => Ok(store),
-            Err(AuthRefusal::Unavailable) => {
+            Err(LoginRefusal::Unavailable) => {
                 self.io
                     .reply(451, "4.3.0", "Temporary failure, try again later");
                 self.shared.metrics.refused(RefusedReason::Temporary);
@@ -560,11 +564,7 @@ impl SmtpSession {
             .saturating_mul(2)
             .saturating_add(header.len() as u64 + 256);
         let reserved = memory
-            .get_or_insert_with(|| {
-                self.shared
-                    .budget
-                    .reservation(MemoryClass::SmtpInbound, needed)
-            })
+            .get_or_insert_with(|| self.shared.budget.reservation(MemoryClass::Inbound, needed))
             .try_reserve_within_limit(needed);
         if reserved.is_err() {
             self.io
