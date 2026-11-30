@@ -648,6 +648,24 @@ UPDATE type::record(fn::essai_id("full")) SET keywords = ["autre"], modseq = (SE
         AND fn::mail_message_search({ mailbox: $box, criteria: [{ op: "all" }], uid_min: 6 }).data == { uids: [], scanned: 0, next_uid: NONE };
 };
 
+-- test: recherche : opérateur au nombre d'opérandes absent, non entier, négatif ou plus grand que la pile : MAIL_INVALID_PARAMETERS, jamais une erreur d'évaluation
+-- en tant que: jean
+{
+    LET $box = fn::essai_id("recherche");
+    LET $refused = |$criteria| fn::mail_message_search({ mailbox: $box, criteria: $criteria }).error.{ code, details };
+    LET $expected = { code: "MAIL_INVALID_PARAMETERS", details: { fields: { criteria: ["format"] } } };
+    RETURN $refused([{ op: "all" }, { op: "all" }, { op: "and" }]) == $expected
+        AND $refused([{ op: "all" }, { op: "all" }, { op: "and", count: "x" }]) == $expected
+        AND $refused([{ op: "all" }, { op: "all" }, { op: "or", count: 2.5 }]) == $expected
+        AND $refused([{ op: "all" }, { op: "all" }, { op: "or", count: -2 }]) == $expected
+        AND $refused([{ op: "all" }, { op: "all" }, { op: "and", count: 3 }]) == $expected
+        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "and" }]).details == { reason: "count", position: 2 }
+        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "and", count: "x" }]).details == { reason: "count", position: 2 }
+        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "or", count: -2 }]).details == { reason: "count", position: 2 }
+        AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "and", count: 3 }, { op: "all" }]).details == { reason: "operands", position: 2 }
+        AND fn::mail_search_check([{ op: "and", count: "x" }, { op: "all" }]).details == { reason: "count", position: 0 };
+};
+
 -- test: évaluation d'un programme sur une fenêtre (interne) : ensembles d'UID, champs absents, UID croissants
 {
     LET $rows = [

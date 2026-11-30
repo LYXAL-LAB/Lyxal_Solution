@@ -74,14 +74,16 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_check($criteria: any) -> object {
         IF $acc.error IS NOT NONE { RETURN $acc; };
         LET $op = IF type::is_object($node) { $node.op } ELSE { NONE };
         LET $known = fn::validation_enum($op, array::concat($leaves, ["not", "and", "or"]), true).valid;
-        LET $operands = IF $op = "not" { 1 } ELSE IF $op IN ["and", "or"] { $node.count } ELSE { 0 };
         LET $error = IF !$known { "op" }
             ELSE IF $op IN $leaves AND !fn::mail_search_leaf_valid($node) { "value" }
             ELSE IF $op IN ["and", "or"] AND !fn::validation_integer($node.count, 2, 1000).valid { "count" }
-            ELSE IF $acc.height < $operands { "operands" }
             ELSE { NONE };
+        -- Nœud refusé : accumulateur en échec rendu avant tout calcul sur une valeur non contrôlée
+        IF $error IS NOT NONE { RETURN object::extend($acc, { error: $error, position: $position }); };
+        LET $operands = IF $op = "not" { 1 } ELSE IF $op IN ["and", "or"] { $node.count } ELSE { 0 };
+        IF $acc.height < $operands { RETURN object::extend($acc, { error: "operands", position: $position }); };
         LET $height = $acc.height - $operands + 1;
-        RETURN { height: $height, depth: math::max([$acc.depth, $height]), error: $error, position: $position };
+        RETURN { height: $height, depth: math::max([$acc.depth, $height]), error: NONE, position: $position };
     });
     LET $reason = IF $state.error IS NOT NONE { $state.error } ELSE IF $state.depth > 64 { "too_deep" } ELSE IF $state.height != 1 { "operands" } ELSE { NONE };
     RETURN IF $reason IS NONE { { valid: true, value: $criteria, code: NONE, details: {} } } ELSE {
