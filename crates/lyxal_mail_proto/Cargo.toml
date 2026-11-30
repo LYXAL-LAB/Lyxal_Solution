@@ -8,7 +8,7 @@ rust-version.workspace = true
 # Corpus de messages d'essai repris de mail-parser : MIT (avis dans LICENSES/MIT-mail-parser.txt).
 license = "AGPL-3.0-only"
 publish = false
-description = "Syntaxes du courrier de Lyxal OS, sans base ni logique métier (lecture MIME, syntaxe SMTP)"
+description = "Syntaxes du courrier de Lyxal OS, sans base ni logique métier (lecture MIME, syntaxes SMTP et IMAP)"
 
 [dependencies]
 # Lecture MIME (Apache-2.0 OR MIT). `full_encoding` : jeux de caractères hérités à plusieurs
@@ -17,6 +17,9 @@ mail-parser = { version = "=1.0.1", default-features = false, features = ["full_
 # Recherche d'octets (CR, LF, octet nul) dans la syntaxe SMTP (Unlicense OR MIT ; déjà dans
 # l'arbre par mail-parser).
 memchr = "2"
+# Noms de dossiers IMAP en UTF-7 modifié (RFC 3501 §5.1.3) : `encodify::utf7::IMAP`
+# (Apache-2.0 OR MIT ; déjà dans l'arbre par mail-parser, lot 8).
+encodify = "1.0.2"
 thiserror.workspace = true
 time = { version = "0.3", default-features = false, features = ["std"] }
 # Base64 de `AUTH PLAIN` / `AUTH LOGIN` et des parties d'avis (MIT OR Apache-2.0 ; déjà dans

@@ -6,7 +6,7 @@
 //! et rend des types Lyxal, rien d'autre. Il n'écoute aucun port, n'ouvre aucune session, ne
 //! touche pas à SurrealDB et ne décide d'aucune règle : tout cela appartient à `lyxal_mail`.
 //!
-//! **État : lot 8 du programme courrier (sous-lot 8a en cours).** Quatre modules :
+//! **État : lot 8 du programme courrier (sous-lot 8a : syntaxe IMAP).** Cinq modules :
 //!
 //! * [`mime`] (lot 4) : lecture d'un message par la bibliothèque `mail-parser` et projection en
 //!   types Lyxal (enveloppe, structure MIME avec positions, clés de fil, sujet de base), sous des
@@ -15,12 +15,15 @@
 //!   lignes, `DATA` et `BDAT` avec refus des fins de ligne isolées, réponses et codes étendus ;
 //!   lot 6 : `AUTH PLAIN` et `AUTH LOGIN`, paramètres DSN et `AUTH=`) et côté client (lot 6 :
 //!   réponses, extensions de `EHLO`, commandes, bourrage de `DATA` en flux) ;
+//! * [`imap`] (lot 8) : syntaxe IMAP4rev2 et IMAP4rev1 côté serveur, portée de Stalwart
+//!   `imap-proto` (récepteur borné, analyseurs des commandes, écriture des réponses, UTF-7
+//!   modifié, dates) ;
 //! * [`dsn`] (lot 6) : écriture et lecture des avis de non-remise (RFC 3464, 6522, 6533) ;
 //! * [`sasl`] (lot 8) : lecture SASL commune aux protocoles (éléments de l'échange, `PLAIN`),
 //!   sortie de `smtp::auth` pour servir aussi `AUTHENTICATE` d'IMAP.
 //!
-//! Les syntaxes IMAP, POP3, ManageSieve, Sieve, les rapports DMARC et TLS et les types JMAP
-//! arrivent aux lots 7 à 12.
+//! Les syntaxes POP3, ManageSieve, Sieve, les rapports DMARC et TLS et les types JMAP
+//! arrivent aux lots 7, 9, 10 et 12.
 //!
 //! Le crate ne chiffre rien et ne lit aucune clé ; ses types ne supposent jamais que le contenu
 //! d'un message est lisible par le serveur au-delà de ce que l'appelant lui remet.
@@ -32,6 +35,7 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 pub mod dsn;
+pub mod imap;
 pub mod mime;
 pub mod sasl;
 pub mod smtp;
