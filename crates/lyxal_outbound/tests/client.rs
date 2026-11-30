@@ -742,3 +742,37 @@ async fn oauth2_grants_send_the_expected_forms() {
     assert_eq!(seen[3].form()["grant_type"], "refresh_token");
     assert_eq!(seen[4].form()["token_type_hint"], "refresh_token");
 }
+
+#[tokio::test]
+async fn a_final_rate_limit_still_pauses_the_shared_limiter() {
+    // Un seul essai : le 429 est rendu tout de suite, mais le limiteur partagé respecte le
+    // `Retry-After` (borné par `max_retry_after`, 50 ms ici) pour l'appel suivant.
+    let fake = Fake::start(vec![
+        Reply::status(429).header("retry-after", "1"),
+        Reply::json(200, "{}"),
+    ])
+    .await;
+    let http = client(fast(1));
+    let limiter = RateLimiter::new(100);
+    let url = fake.url("/zones");
+    let first = http
+        .send(
+            OutboundRequest::new("zones", Method::GET, Destination::Fixed(&url)).limiter(&limiter),
+        )
+        .await
+        .expect("réponse");
+    assert_eq!((first.status, first.attempts), (429, 1));
+    let started = Instant::now();
+    let second = http
+        .send(
+            OutboundRequest::new("zones", Method::GET, Destination::Fixed(&url)).limiter(&limiter),
+        )
+        .await
+        .expect("réponse");
+    assert_eq!(second.status, 200);
+    assert!(
+        started.elapsed() >= Duration::from_millis(40),
+        "le second appel n'a pas attendu le Retry-After : {:?}",
+        started.elapsed()
+    );
+}

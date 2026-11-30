@@ -485,13 +485,16 @@ impl OutboundClient {
                     (retryable, error.class(), None, error.status)
                 }
             };
+            // Un `Retry-After` met en pause le limiteur partagé, même quand cet appel ne reprend
+            // plus (dernier essai, `RetryPolicy::NONE`) : les appels suivants du même compte
+            // respectent l'attente demandée par le fournisseur.
+            if let (Some(limiter), Some(after)) = (request.limiter, retry_after) {
+                limiter.pause(after.min(retry.max_retry_after)).await;
+            }
             if !retryable || attempt >= retry.attempts {
                 return outcome;
             }
             let wait = retry.wait(retry_after, attempt);
-            if let (Some(limiter), Some(_)) = (request.limiter, retry_after) {
-                limiter.pause(wait).await;
-            }
             tracing::info!(
                 operation = request.operation,
                 class = ?class,
