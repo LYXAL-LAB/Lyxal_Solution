@@ -251,6 +251,15 @@ réessayable), `RUNTIME_INVALID_MANIFEST` (`validation`, 422), `RUNTIME_RELEASE_
   une base vierge, les fonctions de bail font partie du socle : il y est installé une première
   fois sans bail, puis enregistré sous bail. `ResourceChecksum` calcule les empreintes de release
   et de socle (`lyxal_crypto`).
+* **Mode strict** (décision L31 du plan des connecteurs) : `install_foundation` passe d'abord la
+  base en mode strict (`schema::enable_strict_mode` : `DEFINE DATABASE OVERWRITE <base> STRICT`
+  si elle ne l'est pas, données gardées ; session `Root` de l'hôte ou base embarquée), puis
+  installe `lyxal_core` et `lyxal_error` phase par phase : `error_definition` (schémas de
+  `lyxal_error`) existe avant que `lyxal_core` y écrive ses définitions d'erreurs. Ensuite, toute
+  table doit être définie (`DEFINE TABLE`) avant d'être écrite ou lue ; une écriture refusée par
+  les droits ne peut plus définir une table au passage. `schema::strict_mode_enabled` le vérifie
+  (sonde de `lyxal_connect`). Le banc SurrealQL (`scripts/ci/test_lyxal_modules.py`) crée ses
+  bases en mode strict, avec le même ordre du socle.
 * **Workers** : `LyxalWorker` (`run(WorkerContext)`, coopération avec le `CancellationToken`),
   `WorkerSupervisor` (redémarrage, arrêt gracieux), `WorkerStore`.
 * **Santé** : `ModuleHealthCheck`, `HealthEngine` (concurrence et délai bornés), `HealthStore`.

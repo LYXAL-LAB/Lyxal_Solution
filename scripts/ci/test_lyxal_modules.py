@@ -5,7 +5,9 @@ Un module est testé s'il a un `manifest.toml` et des fichiers `tests/*.test.sur
 
 Pour chaque fichier de tests :
 
-1. une base neuve est créée ; comme le fait l'hôte `lyxal-server`, le schéma du runtime
+1. une base neuve est créée, en mode strict comme celle d'un hôte (`DEFINE DATABASE … STRICT` :
+   une table doit être définie avant d'être écrite ou lue) ; `lyxal_core` et `lyxal_error` y
+   sont installés phase par phase comme le socle de l'hôte ; le schéma du runtime
    (`lyxal_runtime` : baux, modules et releases) y est installé après `lyxal_core` et
    `lyxal_error`, puis le module et ses dépendances depuis leurs manifestes (phases `schemas`,
    `functions`, `error_definitions`, `events`, `seeds`, `migrations`, dans l'ordre déclaré),
@@ -63,6 +65,8 @@ import test_lyxal_core as core  # noqa: E402
 ROOT = core.ROOT
 CRATES = ROOT / "crates"
 PHASES = ("schemas", "functions", "error_definitions", "events", "seeds", "migrations")
+# Modules du socle, installés phase par phase avant tout autre (lyxal_runtime::schema)
+FOUNDATION = ("lyxal_core", "lyxal_error")
 NS = "lyxal_modules_ci"
 ACCESS = "lyxal_test"
 
@@ -119,9 +123,21 @@ class ModuleDatabase:
     def install(self) -> None:
         with tempfile.NamedTemporaryFile("w", suffix=".surql", delete=False) as bundle:
             bundle.write("OPTION IMPORT;\n")
-            # Fondation de l'hôte d'abord (lyxal_core, lyxal_error, schéma du runtime)
-            foundation = install_order("lyxal_runtime")
-            for name in foundation + [m for m in install_order(self.module) if m not in foundation]:
+            # Base en mode strict, comme celle d'un hôte (décision L31) : une table doit être
+            # définie avant d'être écrite ou lue
+            bundle.write(f"DEFINE DATABASE OVERWRITE {self.db} STRICT;\n")
+            # Socle d'abord, phase par phase comme schema::install_foundation (error_definition
+            # définie avant que lyxal_core y écrive), puis le schéma du runtime et les modules un
+            # par un, dépendances d'abord, comme install_packages
+            foundation = [m for m in install_order("lyxal_runtime") if m in FOUNDATION]
+            for phase in PHASES:
+                for name in foundation:
+                    for file in manifest(name).get("resources", {}).get(phase, []):
+                        bundle.write((CRATES / name / file).read_text() + "\n")
+            for name in [m for m in install_order("lyxal_runtime") + install_order(self.module) if m not in foundation]:
+                if name in foundation:
+                    continue
+                foundation.append(name)
                 for file in resources(name):
                     bundle.write(file.read_text() + "\n")
             for connector in self.connectors:

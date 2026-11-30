@@ -50,13 +50,16 @@ RETURN fn::event_publish({ event_id: rand::uuid::v7(), event_type: "mail.receive
     AND (SELECT VALUE host FROM event_delivery ORDER BY host) == ["host_a", "host_b"]
     AND count(SELECT * FROM event_delivery WHERE host != subscription.host) == 0;
 
--- préparation: identifiants partagés par les tests suivants
-CREATE essai:ids SET
-    outbox = (SELECT VALUE id FROM ONLY event_outbox LIMIT 1),
-    a_mail = (SELECT VALUE id FROM ONLY event_subscription WHERE name = "a_mail" LIMIT 1),
-    b_mail = (SELECT VALUE id FROM ONLY event_subscription WHERE name = "b_mail" LIMIT 1),
-    a_delivery = (SELECT VALUE id FROM ONLY event_delivery WHERE host = "host_a" LIMIT 1),
-    b_delivery = (SELECT VALUE id FROM ONLY event_delivery WHERE host = "host_b" LIMIT 1);
+-- préparation: identifiants partagés par les tests suivants (table d'essai déclarée : base en mode strict)
+{
+    DEFINE TABLE OVERWRITE essai SCHEMALESS PERMISSIONS FULL;
+    CREATE essai:ids SET
+        outbox = (SELECT VALUE id FROM ONLY event_outbox LIMIT 1),
+        a_mail = (SELECT VALUE id FROM ONLY event_subscription WHERE name = "a_mail" LIMIT 1),
+        b_mail = (SELECT VALUE id FROM ONLY event_subscription WHERE name = "b_mail" LIMIT 1),
+        a_delivery = (SELECT VALUE id FROM ONLY event_delivery WHERE host = "host_a" LIMIT 1),
+        b_delivery = (SELECT VALUE id FROM ONLY event_delivery WHERE host = "host_b" LIMIT 1);
+};
 
 -- test: une nouvelle ventilation ne crée rien (idempotence)
 RETURN fn::event_fanout({ outbox_id: essai:ids.outbox }).data.deliveries_created == 0
