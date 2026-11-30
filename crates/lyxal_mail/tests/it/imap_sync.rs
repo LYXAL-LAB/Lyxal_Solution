@@ -69,15 +69,19 @@ async fn until_live(hub: &ChangeHub, generation: u64) {
 
 /// Serveur d'essai sur le banc, compte de jean, hub donné.
 async fn serve_jean(bench: &Bench, jean: &Person, config: ImapConfig, hub: ChangeHub) -> Server {
-    serve_with_revoked(bench, jean, config, hub, Arc::new(AtomicBool::new(false))).await
+    let off = || Arc::new(AtomicBool::new(false));
+    serve_with_flags(bench, jean, config, hub, off(), off()).await
 }
 
-async fn serve_with_revoked(
+/// Serveur d'essai dont la session de jean peut être révoquée (`revoked`) ou la base rendue
+/// indisponible (`unavailable`) en cours de route.
+async fn serve_with_flags(
     bench: &Bench,
     jean: &Person,
     config: ImapConfig,
     hub: ChangeHub,
     revoked: Arc<AtomicBool>,
+    unavailable: Arc<AtomicBool>,
 ) -> Server {
     let mut authenticator = FakeAuthenticator::default();
     authenticator.users.insert(
@@ -86,6 +90,7 @@ async fn serve_with_revoked(
             store: jean.store.clone(),
             permitted: true,
             revoked,
+            unavailable,
         },
     );
     serve(
@@ -553,6 +558,57 @@ async fn idle_announces_deliveries_expunges_and_flags_within_a_second() {
 }
 
 #[tokio::test]
+async fn idle_retries_a_failed_refresh_until_the_delivery_is_announced() {
+    let (bench, jean) = jean_bench().await;
+    deliver(&bench, &jean, &jean.inbox, MESSAGE).await;
+    let hub = ChangeHub::default();
+    let worker = run_worker(&hub, &bench);
+    until_live(&hub, 1).await;
+    let unavailable = Arc::new(AtomicBool::new(false));
+    let server = serve_with_flags(
+        &bench,
+        &jean,
+        ImapConfig::default(),
+        hub.clone(),
+        Arc::new(AtomicBool::new(false)),
+        unavailable.clone(),
+    )
+    .await;
+    let (mut idle, _) = Client::connect(&server).await;
+    idle.login("jean@alpha.test").await;
+    idle.command("a", "SELECT INBOX").await;
+    idle.send("b IDLE\r\n").await;
+    assert_eq!(idle.line().await.as_deref(), Some("+ idling"));
+
+    // Base indisponible pendant la remise : la relecture échoue, la notification reste due
+    unavailable.store(true, Ordering::SeqCst);
+    let before = server.handler.snapshot()["idle.refresh_failures"];
+    deliver(&bench, &jean, &jean.inbox, MESSAGE).await;
+    let started = Instant::now();
+    while server.handler.snapshot()["idle.refresh_failures"] == before {
+        assert!(
+            started.elapsed() < Duration::from_secs(10),
+            "relecture tentée"
+        );
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    // Base revenue (requête LIVE toujours active) : EXISTS sans autre changement
+    unavailable.store(false, Ordering::SeqCst);
+    let exists = tokio::time::timeout(
+        Duration::from_secs(10),
+        read_until_contains(&mut idle, " EXISTS"),
+    )
+    .await
+    .expect("EXISTS annoncé après la reprise");
+    assert!(exists.contains("* 2 EXISTS"), "{exists}");
+    assert!(hub.is_live());
+    idle.send("DONE\r\n").await;
+    let done = idle.until("b").await;
+    assert!(last(&done).starts_with("b OK IDLE"), "{done}");
+    worker.stop().await;
+}
+
+#[tokio::test]
 async fn idle_falls_back_to_rereading_without_a_live_query_and_the_probe_says_so() {
     let (bench, jean) = jean_bench().await;
     let settings = ChangeHubSettings {
@@ -628,8 +684,15 @@ async fn idle_keepalive_timeout_and_revocation_in_simulated_time() {
         idle_keepalive: Duration::from_secs(120),
         ..ImapConfig::default()
     };
-    let server =
-        serve_with_revoked(&bench, &jean, config, ChangeHub::default(), revoked.clone()).await;
+    let server = serve_with_flags(
+        &bench,
+        &jean,
+        config,
+        ChangeHub::default(),
+        revoked.clone(),
+        Arc::new(AtomicBool::new(false)),
+    )
+    .await;
     let (mut client, _) = Client::connect(&server).await;
     client.login("jean@alpha.test").await;
     client.send("a IDLE\r\n").await;

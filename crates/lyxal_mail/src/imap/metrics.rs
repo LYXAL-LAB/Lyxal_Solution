@@ -57,6 +57,7 @@ pub struct ImapMetrics {
     idle: AtomicI64,
     idle_timeouts: AtomicU64,
     notified_reads: AtomicU64,
+    refresh_failures: AtomicU64,
     fallback_reads: AtomicU64,
     /// Commandes par nom : `[ok, no, bad]`, et durée cumulée en microsecondes.
     commands: Mutex<BTreeMap<&'static str, ([u64; 3], u64)>>,
@@ -184,6 +185,12 @@ impl ImapMetrics {
         bump(&self.notified_reads, 1);
     }
 
+    /// Relecture de la vue pendant une veille en échec (base indisponible, lecture refusée) ;
+    /// elle est reprise après un délai.
+    pub(crate) fn refresh_failed(&self) {
+        bump(&self.refresh_failures, 1);
+    }
+
     /// Dossier relu par le repli (requête `LIVE` inactive).
     pub(crate) fn fallback_read(&self) {
         bump(&self.fallback_reads, 1);
@@ -273,6 +280,10 @@ impl ImapMetrics {
             (
                 "idle.notified_reads",
                 self.notified_reads.load(Ordering::Relaxed),
+            ),
+            (
+                "idle.refresh_failures",
+                self.refresh_failures.load(Ordering::Relaxed),
             ),
             (
                 "idle.fallback_reads",

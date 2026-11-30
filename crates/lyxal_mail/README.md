@@ -863,7 +863,7 @@ permission exigée par protocole (`required_permission` : `mail.send` pour le d�
 | `EXPUNGE`, `UID EXPUNGE`, `CLOSE`, `UNSELECT` | `\Deleted` effacés par lots de 500, annoncés lot par lot | |
 | `APPEND` | taille, quota restant et budget (classe « messages reçus ») contrôlés **avant** `+` ; `MailIngest::deliver` au nom de l'utilisateur ; **aucun antivirus** (I25) | `OK [APPENDUID …]`, `TOOBIG`, `OVERQUOTA`, `TRYCREATE`, `PARSE` |
 | `NAMESPACE`, `GETQUOTA`, `GETQUOTAROOT`, `SETQUOTA` | espace personnel seul ; une racine `""` par compte, `STORAGE` | `SETQUOTA` : `NO [NOPERM]` |
-| `IDLE` | états authentifié et sélectionné ; changements en attente annoncés, puis `+ idling` ; réveil par le hub des notifications (relecture si le numéro du compte dépasse celui de la vue, une par `imap.notify_coalesce_ms` au plus) ; signe de vie `* OK Still here` (`imap.idle_keepalive_seconds`) ; toutes les 30 s : jeton renouvelé, session révoquée → `* BYE`, et, sans requête `LIVE` active, `HIGHESTMODSEQ` du dossier relu ; `imap.idle_timeout_seconds` → `* BYE` ; compte dans la limite de connexions du compte | `DONE` : `OK` ; autre ligne : `BAD` |
+| `IDLE` | états authentifié et sélectionné ; changements en attente annoncés, puis `+ idling` ; réveil par le hub des notifications (relecture si le numéro du compte dépasse celui de la vue, une par `imap.notify_coalesce_ms` au plus ; relecture en échec reprise de 250 ms en 250 ms doublés jusqu'à 8 s, la notification restant due jusqu'à ce que la vue soit à jour) ; signe de vie `* OK Still here` (`imap.idle_keepalive_seconds`) ; toutes les 30 s : jeton renouvelé, session révoquée → `* BYE`, et, sans requête `LIVE` active, `HIGHESTMODSEQ` du dossier relu ; `imap.idle_timeout_seconds` → `* BYE` ; compte dans la limite de connexions du compte | `DONE` : `OK` ; autre ligne : `BAD` |
 | `SEARCH` | sous-lot 8e | `NO [CANNOT]` |
 
 Vue du dossier sélectionné (`selected`) : numéros de séquence par `rank` et `select` ;
@@ -887,7 +887,7 @@ de dossier, ni étiquette. Mesures (`ImapHandler::snapshot`) : sessions par éta
 authentifications par issue, commandes par nom et par issue (et leur durée cumulée), octets,
 messages lus, déposés, copiés, déplacés, effacés, conflits, commandes retardées, veilles en
 cours (`sessions_idle`), fins de veille (`idle.timeouts`), relectures après notification et de
-repli ; hub : `changes.notifications`, `changes.wakeups`, `changes.live_opened`,
+repli, relectures de veille en échec (`idle.refresh_failures`, reprises après un délai) ; hub : `changes.notifications`, `changes.wakeups`, `changes.live_opened`,
 `changes.live`, `changes.subscriptions`.
 
 **Notifications** (`imap::idle`, décision I9) : `ImapChangesWorker` (`LyxalWorker`

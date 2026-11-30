@@ -10,10 +10,14 @@
 //! dossier relu) et la fin de la veille (`imap.idle_timeout_seconds`, puis `* BYE`). Un réveil
 //! relit la vue par `fn::mail_message_changes`, sous la session de l'utilisateur ; deux relectures
 //! sont séparées d'au moins `imap.notify_coalesce_ms` (une rafale de changements donne une
-//! relecture). Toute autre ligne que `DONE` termine la veille par `BAD`.
+//! relecture). Une relecture en échec (base indisponible, lecture refusée) laisse la
+//! notification due : elle est reprise après un délai borné (250 ms doublés jusqu'à 8 s) jusqu'à
+//! ce que la vue soit à jour, même si la requête `LIVE` du nœud reste active. Toute autre ligne
+//! que `DONE` termine la veille par `BAD`.
 
 use lyxal_mail_proto::imap::response::continuation;
 use lyxal_mail_proto::imap::{Command, Received, StatusResponse};
+use std::time::Duration;
 use tokio::time::Instant;
 
 use super::{Fill, Flow, ImapSession};
@@ -33,6 +37,26 @@ fn allows_expunge(command: Command) -> bool {
             | Command::Search(false)
             | Command::Copy(false)
     )
+}
+
+/// Premier délai avant de reprendre une relecture de veille en échec.
+const RETRY_FIRST: Duration = Duration::from_millis(250);
+
+/// Plus long délai entre deux reprises d'une relecture de veille en échec.
+const RETRY_MAX: Duration = Duration::from_secs(8);
+
+/// Délai avant la reprise suivante : `RETRY_FIRST`, puis doublé jusqu'à `RETRY_MAX`.
+fn next_retry(previous: Option<Duration>) -> Duration {
+    previous.map_or(RETRY_FIRST, |delay| delay.saturating_mul(2).min(RETRY_MAX))
+}
+
+/// Issue d'une relecture de veille.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Refresh {
+    /// Vue à jour (ou rien à relire) : la notification est soldée.
+    Done,
+    /// Échec passager (base indisponible, lecture refusée) : la notification reste due.
+    Failed,
 }
 
 /// Attend un changement du compte (jamais sans abonnement).
@@ -114,6 +138,8 @@ impl ImapSession {
         let mut next_check = started + fallback;
         let mut refresh_at: Option<Instant> = None;
         let mut last_refresh: Option<Instant> = None;
+        // Relecture due après un échec : délai de la dernière reprise
+        let mut retry: Option<Duration> = None;
         loop {
             // Entrée déjà reçue : `DONE` (ou toute autre ligne)
             let ingested = self.receiver.ingest(self.io.pending());
@@ -165,8 +191,14 @@ impl ImapSession {
             if refresh_at.is_some_and(|at| at <= now) {
                 refresh_at = None;
                 last_refresh = Some(now);
-                if let Err(flow) = self.idle_notified().await {
-                    return flow;
+                match self.idle_notified(retry.is_some()).await {
+                    Ok(Refresh::Done) => retry = None,
+                    Ok(Refresh::Failed) => {
+                        let delay = next_retry(retry);
+                        retry = Some(delay);
+                        refresh_at = Some(now + delay);
+                    }
+                    Err(flow) => return flow,
                 }
             }
             if now >= next_check {
@@ -213,7 +245,8 @@ impl ImapSession {
     }
 
     /// Store de l'utilisateur pendant la veille (jeton renouvelé au besoin) ; `Ok(None)` : base
-    /// indisponible, la veille continue ; session révoquée ou expirée : `* BYE`.
+    /// indisponible (ou session sans utilisateur), la veille continue ; session révoquée ou
+    /// expirée : `* BYE`.
     async fn idle_store(&mut self) -> Result<Option<crate::store::MailStore>, Flow> {
         let Some(user) = self.user.as_mut() else {
             return Ok(None);
@@ -231,22 +264,29 @@ impl ImapSession {
         }
     }
 
-    /// Réveil du hub : relecture si le numéro du compte dépasse celui de la vue (ou si la
-    /// requête a été rouverte) ; sinon le signal est seulement pris.
-    async fn idle_notified(&mut self) -> Result<(), Flow> {
+    /// Réveil du hub (ou reprise d'une relecture en échec, `pending`) : relecture si le numéro
+    /// du compte dépasse celui de la vue, si la requête a été rouverte ou si une relecture
+    /// précédente a échoué ; sinon le signal est seulement pris. `Refresh::Failed` : la
+    /// notification reste due, l'appelant reprend la relecture après un délai.
+    async fn idle_notified(&mut self, pending: bool) -> Result<Refresh, Flow> {
         let covered = self.selected.as_ref().map(|view| view.modseq);
         let Some(user) = self.user.as_mut() else {
-            return Ok(());
+            return Ok(Refresh::Done);
         };
         match covered {
-            Some(covered) if user.changes.take(covered) => {
+            Some(covered) => {
+                // Signal pris dans tous les cas (il ne réveille plus la boucle) ; dû tant que la
+                // relecture n'a pas réussi
+                let needed = user.changes.take(covered);
+                if !needed && !pending {
+                    return Ok(Refresh::Done);
+                }
                 self.shared.metrics.notified_read();
                 self.idle_refresh().await
             }
-            Some(_) => Ok(()),
             None => {
                 user.changes.mark_seen();
-                Ok(())
+                Ok(Refresh::Done)
             }
         }
     }
@@ -274,7 +314,8 @@ impl ImapSession {
             .map_err(MailError::from)
         {
             Ok(mailbox) if mailbox.highest_modseq <= modseq => Ok(()),
-            Ok(_) => self.idle_refresh().await,
+            // Échec de la relecture : le contrôle suivant la reprend (numéro toujours en avance)
+            Ok(_) => self.idle_refresh().await.map(|_| ()),
             Err(error) if error.code() == "MAIL_MAILBOX_NOT_FOUND" => {
                 self.io
                     .push(&StatusResponse::bye("Selected mailbox was deleted."));
@@ -288,16 +329,23 @@ impl ImapSession {
     }
 
     /// Relit la vue du dossier sélectionné et écrit les annonces dues (effacements compris) ;
-    /// sans dossier sélectionné, la notification est seulement marquée vue.
-    async fn idle_refresh(&mut self) -> Result<(), Flow> {
+    /// sans dossier sélectionné, la notification est seulement marquée vue. Échec passager
+    /// (base indisponible, lecture en erreur) : compté, journalisé sans donnée personnelle, et
+    /// rendu `Refresh::Failed`.
+    async fn idle_refresh(&mut self) -> Result<Refresh, Flow> {
+        if self.user.is_none() {
+            return Ok(Refresh::Done);
+        }
         let Some(store) = self.idle_store().await? else {
-            return Ok(());
+            self.shared.metrics.refresh_failed();
+            tracing::warn!("relecture d'une veille reportée : base indisponible");
+            return Ok(Refresh::Failed);
         };
         let Some(mut view) = self.selected.take() else {
             if let Some(user) = self.user.as_mut() {
                 user.changes.mark_seen();
             }
-            return Ok(());
+            return Ok(Refresh::Done);
         };
         let result = self.read_changes(&store, &mut view).await;
         self.selected = Some(view);
@@ -305,7 +353,7 @@ impl ImapSession {
             Ok(false) => {
                 self.keep_view_memory();
                 self.write_updates(true);
-                Ok(())
+                Ok(Refresh::Done)
             }
             Ok(true) => {
                 self.io
@@ -313,8 +361,9 @@ impl ImapSession {
                 Err(Flow::Close)
             }
             Err(error) => {
+                self.shared.metrics.refresh_failed();
                 tracing::warn!(code = %error.code(), "relecture d'une veille en échec");
-                Ok(())
+                Ok(Refresh::Failed)
             }
         }
     }
@@ -331,5 +380,16 @@ mod tests {
         assert!(allows_expunge(Command::Fetch(true)));
         assert!(allows_expunge(Command::Noop));
         assert!(allows_expunge(Command::Status));
+    }
+
+    #[test]
+    fn failed_refreshes_are_retried_with_a_bounded_backoff() {
+        assert_eq!(next_retry(None), RETRY_FIRST);
+        assert_eq!(next_retry(Some(RETRY_FIRST)), RETRY_FIRST * 2);
+        let mut delay = None;
+        for _ in 0..20 {
+            delay = Some(next_retry(delay));
+        }
+        assert_eq!(delay, Some(RETRY_MAX));
     }
 }

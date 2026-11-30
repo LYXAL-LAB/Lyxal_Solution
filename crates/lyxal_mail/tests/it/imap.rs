@@ -87,6 +87,8 @@ pub(crate) struct Known {
     pub(crate) permitted: bool,
     /// Session révoquée : le store est refusé à la commande suivante.
     pub(crate) revoked: Arc<AtomicBool>,
+    /// Base indisponible : le store est refusé (`Unavailable`) tant que l'indicateur est levé.
+    pub(crate) unavailable: Arc<AtomicBool>,
 }
 
 /// Authentificateur d'essai : identifiant → compte ; mot de passe unique.
@@ -98,6 +100,7 @@ pub(crate) struct FakeAuthenticator {
 struct FakeUser {
     store: MailStore,
     revoked: Arc<AtomicBool>,
+    unavailable: Arc<AtomicBool>,
 }
 
 #[async_trait]
@@ -117,6 +120,7 @@ impl MailAuthenticator for FakeAuthenticator {
         Ok(Box::new(FakeUser {
             store: known.store.clone(),
             revoked: known.revoked.clone(),
+            unavailable: known.unavailable.clone(),
         }))
     }
 }
@@ -126,6 +130,9 @@ impl MailUser for FakeUser {
     async fn store(&mut self) -> Result<MailStore, LoginRefusal> {
         if self.revoked.load(Ordering::SeqCst) {
             return Err(LoginRefusal::Invalid);
+        }
+        if self.unavailable.load(Ordering::SeqCst) {
+            return Err(LoginRefusal::Unavailable);
         }
         Ok(self.store.clone())
     }
@@ -381,6 +388,7 @@ async fn setup_with_budget(
             store: jean.store.clone(),
             permitted: true,
             revoked: revoked.clone(),
+            unavailable: Arc::new(AtomicBool::new(false)),
         },
     );
     authenticator.users.insert(
@@ -389,6 +397,7 @@ async fn setup_with_budget(
             store: marie.store.clone(),
             permitted: false,
             revoked: Arc::new(AtomicBool::new(false)),
+            unavailable: Arc::new(AtomicBool::new(false)),
         },
     );
     let server = serve(
