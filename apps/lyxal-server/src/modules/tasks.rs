@@ -239,6 +239,7 @@ impl TaskHandler for SecretsMaintenanceHandler {
                     grants_removed,
                     shares_expired,
                     shares_removed,
+                    tokens_summarized,
                 } = report;
                 Ok(output(
                     &[
@@ -255,6 +256,7 @@ impl TaskHandler for SecretsMaintenanceHandler {
                         ("grants_removed", count(grants_removed)),
                         ("shares_expired", count(shares_expired)),
                         ("shares_removed", count(shares_removed)),
+                        ("tokens_summarized", count(tokens_summarized)),
                     ],
                     &ctx,
                 ))

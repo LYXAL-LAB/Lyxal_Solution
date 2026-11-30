@@ -191,3 +191,30 @@ IF !record::exists(error_definition:SECRETS_PURGE_PROTECTED) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:SECRETS_KIND_RESERVED) THEN (
+    CREATE error_definition:SECRETS_KIND_RESERVED CONTENT {
+        code: "SECRETS_KIND_RESERVED",
+        module: "secrets",
+        domain: "secrets",
+        category: "authorization",
+        severity: "error",
+        message: "Secret kind reserved to the host session",
+        default_language: "fr",
+        http_status: 403,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Sorte de secret réservée",
+                description: "La sorte managed_token est réservée aux jetons écrits et renouvelés par un module de l'hôte : création, nouvelles versions et lecture sans ticket par la session système seulement, un seul consommateur, visibilité restreinte, sans période de rotation ; la sorte d'un secret ne change pas après sa création.",
+                resolution: "Utilisez une autre sorte (token, api_key, generic) pour un secret saisi par une personne."
+            },
+            en: {
+                label: "Secret kind reserved",
+                description: "The managed_token kind is reserved to tokens written and refreshed by a host module: creation, new versions and ticketless reads by the system session only, a single consumer, restricted visibility, no rotation period; a secret's kind does not change after creation.",
+                resolution: "Use another kind (token, api_key, generic) for a secret entered by a person."
+            }
+        }
+    }
+) END;

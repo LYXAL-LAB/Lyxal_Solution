@@ -28,8 +28,9 @@ configuration (config/*.toml + variables LYXAL__*)
   → journalisation
   → connexion SurrealDB (lyxal_surreal)
   → LyxalRuntime de l'hôte `lyxal_server` (store SurrealDB, baux, moteur d'événements)
-  → socle sous bail (lyxal_core, lyxal_error, schéma du runtime ; empreinte enregistrée, socle
-    non réinstallé si la base porte déjà celle du binaire), puis définitions SERVER_*
+  → socle sous bail (base passée en mode strict, puis lyxal_core, lyxal_error, schéma du
+    runtime ; empreinte enregistrée, socle non réinstallé si la base porte déjà celle du
+    binaire), puis définitions SERVER_*
   → services des modules (workers, consommateurs d'événements, sondes de santé, handlers des
     tâches de fond de l'hôte)
   → install_packages : tous les modules hébergés (releases, migrations sous bail)
@@ -61,6 +62,14 @@ ressources (toutes rejouables). La sonde de santé de `lyxal_core` passe à « d
 binaire a remplacé le socle de la base. Un échec d'installation
 ou de démarrage arrête le serveur.
 
+**Mode strict de la base** (décision L31 du plan des connecteurs). Avant d'installer le socle,
+l'hôte passe la base en mode strict (`DEFINE DATABASE OVERWRITE <base> STRICT`, données gardées,
+rien n'est réécrit si elle l'est déjà) : toute table doit être définie par un manifeste avant
+d'être écrite ou lue. Une écriture refusée par les droits ne peut donc plus définir une table au
+passage (constat de la PR 1 des connecteurs sur SurrealDB 3.3.4). Le compte de la base doit
+pouvoir définir une base de son espace de noms (session `Root` de l'hôte). `lyxal-groupware` fait
+de même par le même socle.
+
 ---
 
 ## 2. Modules hébergés
@@ -80,13 +89,15 @@ déclaré manque.
 | `lyxal_storage` | toujours | `StorageModule`, `StorageHealthCheck` ; nettoyage `StorageCleanup` exécuté par le planificateur (tâche `storage.cleanup` ; sans support configuré, l'exécution ne fait rien ; rescellement des clés de fichiers après la rotation d'une clé « fichiers ») ; supports disque et S3 ; envoi reprenable ; buckets chiffrés, par les clés de fichiers du coffre-fort (sans clé maîtresse : `STORAGE_ENCRYPTION_UNAVAILABLE`) |
 | `lyxal_scheduler` | toujours | `SchedulerModule`, `SchedulerLeaderWorker` (planificateur élu par le bail `leader` du runtime), un `SchedulerExecutorWorker` par file (enregistré après l'installation, une fois les files connues), `SchedulerHealthCheck` ; registre des handlers (`SchedulerHost::handlers`) où l'hôte inscrit ceux de ses tâches de fond (`modules/tasks.rs`) |
 | `lyxal_infra` | toujours | `InfraModule` (son installation crée les planifications `infra-tick`, chaque minute, `infra-inventory`, toutes les 15 minutes, et `infra-purge`, chaque jour ; recréées si elles manquent à chaque démarrage, après l'installation : sur une base partagée, `lyxal-groupware`, qui installe aussi les fichiers SurrealQL de `lyxal_infra` pour le courrier, peut avoir installé la release le premier sans planification), handlers des tâches `infra.zone_reconcile` (passe de réconciliation d'une zone), `infra.tick` (essais des comptes, zones échues mises en file, vérifications de publication) et `infra.inventory` (adresses IP, serveurs et blocage SMTP lus en lecture seule, nom inverse des adresses contrôlé, écrit et vérifié) inscrits au planificateur (`modules/infra.rs`), `InfraHealthCheck`, mesures `InfraMetrics` (objet `infra` du document `/metrics`) ; clés d'hébergeur lues dans `lyxal_secrets` (sans clé maîtresse : aucun appel, sonde « dégradé ») ; API Scaleway (Domains, Instances, IPAM) par `reqwest` avec la configuration TLS de `lyxal_crypto` ; serveurs faisant autorité et DNS inverse interrogés par `hickory-resolver` ; aucune route HTTP |
+| `lyxal_connect` | toujours | `ConnectModule` (son installation crée les planifications `connect-refresh`, toutes les 15 minutes, et `connect-purge`, toutes les heures, et installe les connecteurs embarqués), handler de la tâche `connect.refresh` (renouvellement de fond réservé à génération) inscrit au planificateur ; `connect.purge` est la fonction `fn::connect_purge_due` (`modules/connect.rs`) ; `OAuthFlow`, `TokenSource`, `Connections` ; accès `lyxal_connect_runner` des fonctions de connecteurs défini au démarrage avec `connect.runner_key` ; `ConnectHealthCheck` (résumé, mode strict de la base, tables non déclarées hors mode strict) ; jetons et secrets des connexions dans `lyxal_secrets` (`lyxal_connect` consommateur ; jetons OAuth de sorte `managed_token`) ; appels sortants par `lyxal_outbound` ; routes `/api/v1/connect/*` |
 | `lyxal_base` | toujours | `ManifestModule` |
 | `lyxal_catalogue` | toujours | `ManifestModule` (SurrealQL seul) |
 | `lyxal_pipeline_ingestion` | fonctionnalité `module-ingestion` (par défaut) | `PipelineIngestionModule`, `IngestionWorker` (lit les fichiers sources des lots dans `lyxal_storage`), `IngestionHealthCheck` ; bucket `ingestion-sources` créé au démarrage |
 
 Ajouter un module : l'inscrire dans `MODULES` de `build.rs` (ordre des dépendances), et, s'il a
 du code Rust, déclarer son implémentation et ses services dans `src/modules/` (`auth.rs`,
-`notification.rs`, `storage.rs`, `secrets.rs`, `scheduler.rs`, `infra.rs`, `ingestion.rs`).
+`notification.rs`, `storage.rs`, `secrets.rs`, `scheduler.rs`, `infra.rs`, `connect.rs`,
+`ingestion.rs`).
 
 ---
 
@@ -108,6 +119,7 @@ du code Rust, déclarer son implémentation et ses services dans `src/modules/` 
 | `secrets` | section commune aux hôtes (`lyxal_host::services`) : `master_key` (facultative, variable d'environnement seulement), `master_key_id`, `previous_master_key` (pendant une rotation, variable d'environnement seulement), `previous_master_key_id` |
 | `scheduler` | `workers` (places de chaque exécuteur de file sur ce nœud, 1 à 64, 4 par défaut) |
 | `infra` | facultative (`lyxal_infra`) : `dns_servers` (résolveurs récursifs qui trouvent les adresses des serveurs faisant autorité et le rattachement des zones, adresses IP, 8 au plus ; vide par défaut : ceux du système), `dns_timeout_seconds` (délai d'une question DNS, 1 à 30, 5 par défaut) ; aucun secret (les clés d'hébergeur sont dans `lyxal_secrets`) |
+| `connect` | facultative (`lyxal_connect`) : `public_base_url` (adresse publique de la **console**, HTTPS, sans chemin : l'adresse de retour OAuth inscrite chez chaque fournisseur est `<public_base_url>/api/v1/connect/oauth/callback` ; sans elle, les parcours d'autorisation sont refusés), `runner_key` (clé de l'accès sans droits des fonctions de connecteurs, 32 caractères `A-Z a-z 0-9 _ -`, la même pour tous les nœuds, variable d'environnement `LYXAL__CONNECT__RUNNER_KEY` seulement) |
 | `auth` | `public_url` (facultative : adresse publique de l'interface, pour les liens des messages et l'origine des passkeys), `passkey_rp_id` (facultatif : domaine des passkeys, défaut : hôte de `public_url`) |
 | `notification` | `public_url` (facultative : adresse publique de l'hôte, qui active les liens de désabonnement en un clic avec la clé applicative, et l'adresse des retours de livraison demandée message par message aux fournisseurs de SMS ; elle sert aussi à vérifier la signature des retours Twilio) |
 | `storage` | section commune aux hôtes (`lyxal_host::services`) : `disk.root` (facultatif : dossier du support de fichiers `default`), `s3.<nom>` (facultatif : `endpoint`, `region`, `bucket`, `access_key_id`, `secret_access_key` par variable d'environnement seulement, `path_style`, `allow_http`), `antivirus` (facultatif : `address` ou `socket`, `timeout_seconds`) |
@@ -397,6 +409,22 @@ cargo run -p lyxal-server
 | 🔒 `GET /api/v1/system/modules` | Hôte (`host`) et nœud (`node_id`) de ce processus ; modules hébergés (`modules` : identifiant, nom, version, état) ; nœuds vivants de la base, de tous les hôtes (`nodes` : `node_id`, `host`, `modules` démarrés, `started_at`, `seen_at`, `current` pour ce processus ; battement de moins de 30 s), du plus récent au plus ancien. |
 | 🔒 `GET /api/v1/system/migrations/interrupted` | Migrations interrompues ou abandonnées (`?module=` pour un seul module) : module, migration, version, script, nœud, état, début, dernière décision. |
 | 🔒 `POST /api/v1/system/migrations/resolve` | Décision sur une migration interrompue : `{ module, migration, action, reason }`, `action` valant `retry` (rejouée à la prochaine installation du module) ou `abandon` (installation refusée tant qu'un `retry` ne l'a pas remise à rejouer). |
+
+| 🔒 `POST /api/v1/connect/oauth/start` | Début d'un parcours d'autorisation : `{ connector, tenant (défaut : organisation active), major, scopes, return_to (chemin relatif de la console), label, connection (réautorisation) }` → `{ authorize_url, session, expires_at }` ; cookie `__Host-lyxal_connect_oauth` (témoin du navigateur, `HttpOnly`, `Secure`, `SameSite=Lax`, 10 min). Session interactive d'une identité. |
+| `GET /api/v1/connect/oauth/callback` | Retour du fournisseur (`state`, `code`, `error`, `iss`), sans jeton : le témoin du cookie fait foi. Redirection `303` vers `<public_base_url><return_to>?connect=ok&connection=<id>` ou `?connect_error=<CODE>` ; cookie effacé ; jamais de jeton. |
+| 🔒 `POST /api/v1/connect/connections` | Connexion par clé, Basic ou Bearer : `{ connector, tenant, major, auth_mode, label, visibility, roles, config, app, credentials: { api_key } \| { username, password } \| { token } }` → connexion `pending` (`201`) ; la valeur est rangée dans `lyxal_secrets`, jamais rendue. L'opération d'essai qui l'active arrive avec la PR 3. |
+| 🔒 `POST /api/v1/connect/connections/{id}/revoke` | Révocation (droits de `fn::connect_connection_revoke`), puis au mieux chez le fournisseur ; issue notée au journal. |
+| 🔒 `DELETE /api/v1/connect/connections/{id}` | Suppression, révocation au mieux, puis destruction du secret (jetons OAuth purgés aussitôt ; secret saisi en suppression douce). |
+
+**Connecteurs** (`src/http/connect.rs`, `src/modules/connect.rs`). Les routes 🔒 demandent un
+jeton d'accès ; les droits sont ceux des fonctions `fn::connect_*` appelées au nom de l'appelant
+(le reste — listes, réglages, partage, catalogue — passe par ces fonctions, que la console appelle
+directement). Réponses `Cache-Control: no-store`, au contrat `{ ok, data, error }` ; un corps
+illisible rend `SERVER_INVALID_REQUEST` ; sans `connect.public_base_url`, les routes OAuth rendent
+`SERVER_CONFIGURATION_INVALID`. Les appels aux points de jeton et de révocation déclarés par les
+connecteurs passent par `lyxal_outbound` (adresse fixe, HTTPS, TLS de `lyxal_crypto`). Essais :
+`tests/connect_http.rs` (exécutable séparé : clé maîtresse par variable d'environnement), parcours
+complet contre un faux serveur d'autorisation.
 
 **Administration de l'installation** (`src/http/system.rs`, `seeds/server_permissions.surql`).
 Les trois routes 🔒 `/api/v1/system/*` demandent le droit `server.installation.manage`.

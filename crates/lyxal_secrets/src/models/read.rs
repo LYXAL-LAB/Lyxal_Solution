@@ -53,6 +53,47 @@ pub(crate) struct SealContext {
     pub field: String,
 }
 
+/// Paramètres de `fn::secrets_managed_token_read` : un `managed_token` par identifiant, ou par
+/// organisation et chemin, lu sans ticket par son consommateur (session système seulement).
+#[derive(Debug, Clone, SurrealValue)]
+pub(crate) struct ManagedTokenReadParams {
+    pub secret: Option<String>,
+    pub tenant: Option<String>,
+    pub path: Option<String>,
+    pub consumer: String,
+}
+
+/// Paramètres de `fn::secrets_managed_token_delete` : un `managed_token` par identifiant, ou par
+/// organisation et chemin, supprimé et purgé aussitôt par son consommateur (session système).
+#[derive(Debug, Clone, SurrealValue)]
+pub(crate) struct ManagedTokenDeleteParams {
+    pub secret: Option<String>,
+    pub tenant: Option<String>,
+    pub path: Option<String>,
+    pub consumer: String,
+}
+
+/// Résultat de `fn::secrets_managed_token_read` : version `current` scellée et son contexte.
+#[derive(Clone, SurrealValue)]
+pub(crate) struct ManagedTokenEnvelope {
+    pub secret: SecretsRecordId,
+    pub envelope: String,
+    pub key_id: String,
+    pub number: i64,
+    pub context: SealContext,
+}
+
+impl fmt::Debug for ManagedTokenEnvelope {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ManagedTokenEnvelope")
+            .field("secret", &self.secret)
+            .field("envelope", &"[REDACTED]")
+            .field("key_id", &self.key_id)
+            .field("number", &self.number)
+            .finish()
+    }
+}
+
 /// Résultat de `fn::secrets_read_envelope` (session système seulement).
 #[derive(Clone, SurrealValue)]
 pub(crate) struct ReadEnvelope {

@@ -19,8 +19,12 @@ RETURN runtime_node:n1.node_id == "n1"
     AND runtime_node:n1.foundation_checksum == string::repeat("a", 64)
     AND runtime_node:n1.seen_at >= runtime_node:n1.started_at;
 
--- préparation: date de démarrage du nœud gardée pour comparaison
-CREATE essai_presence:n1 SET started_at = runtime_node:n1.started_at, seen_at = runtime_node:n1.seen_at;
+-- préparation: date de démarrage du nœud gardée pour comparaison (table d'essai déclarée : base
+-- en mode strict)
+{
+    DEFINE TABLE OVERWRITE essai_presence SCHEMALESS PERMISSIONS FULL;
+    CREATE essai_presence:n1 SET started_at = runtime_node:n1.started_at, seen_at = runtime_node:n1.seen_at;
+};
 
 -- test: un battement suivant rafraîchit la ligne et garde la date de démarrage
 RETURN fn::runtime_node_upsert({ node_id: "n1", host: "lyxal_server", modules: ["lyxal_core"] }).data.started_at == essai_presence:n1.started_at

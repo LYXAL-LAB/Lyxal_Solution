@@ -43,7 +43,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_view($row: object) -> object {
         created_at: $row.created_at,
         updated_at: $row.updated_at,
         revoked_at: $row.revoked_at,
-        deleted_at: $row.deleted_at
+        deleted_at: $row.deleted_at,
+        secret_destroyed_at: $row.secret_destroyed_at
     };
 } COMMENT "Interne : vue d'une connexion (sans secret ; chemin du secret pour l'hôte)";
 
@@ -266,13 +267,53 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_delete($params: object) {
     LET $loaded = fn::connect_connection_load($params, "owner");
     IF $loaded.error IS NOT NONE { RETURN $loaded.error; };
     LET $row = $loaded.row;
+    -- Suppression rejouable tant que le secret n'est pas détruit (nettoyage restant de l'hôte)
+    IF $row.state = "deleted" AND $row.secret_destroyed_at IS NONE { RETURN fn::result_ok(fn::connect_connection_view($row)); };
     IF $row.state = "deleted" { RETURN fn::error_result("CONNECT_CONNECTION_STATE_INVALID", $loaded.language, { state: $row.state }); };
     LET $updated = (UPDATE ONLY $row.id SET state = "deleted", deleted_at = time::now(), account_key = NONE, claim_until = NONE, claim_node = NONE RETURN AFTER);
     IF $updated == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $loaded.language, { table: "connect_connection" }); };
     -- Points d'arrivée de la connexion retirés avec elle
     UPDATE connect_webhook SET state = "deleted" WHERE connection = $row.id AND state != "deleted";
     RETURN fn::result_ok(fn::connect_connection_view($updated));
-} COMMENT "Supprime une connexion ({ connection }) : état deleted, compte extérieur libéré, points d'arrivée retirés ; l'hôte révoque au mieux chez le fournisseur puis détruit le secret (secret_path). Propriétaire ou connect.connection.manage";
+} COMMENT "Supprime une connexion ({ connection }) : état deleted, compte extérieur libéré, points d'arrivée retirés ; l'hôte révoque au mieux chez le fournisseur puis détruit le secret (fn::connect_connection_secret_destroy). Rejouable sur une connexion déjà supprimée dont le secret n'est pas détruit (rend la connexion telle quelle) ; secret détruit : CONNECT_CONNECTION_STATE_INVALID. Propriétaire ou connect.connection.manage";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_connection_secret_cleanup (interne)
+-- ----------------------------------------------------------------------------
+-- Session système seulement : sous un autre appelant, la fiche du secret peut être invisible et
+-- passerait pour absente (destruction notée à tort).
+
+DEFINE FUNCTION OVERWRITE fn::connect_connection_secret_cleanup($row: object) -> object {
+    IF $row.secret_destroyed_at IS NOT NONE { RETURN { done: true, code: NONE, row: $row }; };
+    IF $row.state != "deleted" { RETURN { done: false, code: "CONNECT_CONNECTION_STATE_INVALID", row: $row }; };
+    IF !fn::connect_caller().system { RETURN { done: false, code: "CONNECT_PERMISSION_DENIED", row: $row }; };
+    -- Contrats publics de lyxal_secrets ; fiche absente : rien à détruire
+    LET $fiche = fn::secrets_secret_get({ tenant: <string> $row.tenant, path: $row.secret_path });
+    IF !$fiche.ok AND $fiche.error.code != "SECRETS_SECRET_NOT_FOUND" { RETURN { done: false, code: $fiche.error.code, row: $row }; };
+    -- managed_token (jetons OAuth) : purge immédiate ; secret ordinaire : suppression douce (la
+    -- protection contre la purge s'applique, plan §8.6)
+    LET $destroyed = IF !$fiche.ok OR ($fiche.data.kind != "managed_token" AND $fiche.data.state = "deleted") { { ok: true } }
+        ELSE IF $fiche.data.kind = "managed_token" { fn::secrets_managed_token_delete({ secret: <string> $fiche.data.id, consumer: "lyxal_connect" }) }
+        ELSE { fn::secrets_secret_delete({ secret: <string> $fiche.data.id }) };
+    IF !$destroyed.ok { RETURN { done: false, code: $destroyed.error.code, row: $row }; };
+    LET $marked = (UPDATE ONLY $row.id SET secret_destroyed_at = time::now() RETURN AFTER);
+    IF $marked == NONE { RETURN { done: false, code: "CONNECT_WRITE_FORBIDDEN", row: $row }; };
+    RETURN { done: true, code: NONE, row: $marked };
+} COMMENT "Interne : détruit le secret d'une connexion supprimée ($row) par les contrats publics de lyxal_secrets (managed_token purgé aussitôt, secret ordinaire en suppression douce, fiche absente : rien à faire) puis note secret_destroyed_at ; déjà détruit : rien. Session système seulement. { done, code (refus, code de lyxal_secrets ou CONNECT_*), row }";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_connection_secret_destroy
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_connection_secret_destroy($params: object) {
+    LET $loaded = fn::connect_connection_load($params, "system");
+    IF $loaded.error IS NOT NONE { RETURN $loaded.error; };
+    IF $loaded.row.state != "deleted" { RETURN fn::error_result("CONNECT_CONNECTION_STATE_INVALID", $loaded.language, { state: $loaded.row.state }); };
+    LET $cleanup = fn::connect_connection_secret_cleanup($loaded.row);
+    IF $cleanup.code = "CONNECT_WRITE_FORBIDDEN" { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $loaded.language, { table: "connect_connection" }); };
+    IF !$cleanup.done { RETURN fn::error_result("CONNECT_SECRET_UNAVAILABLE", $loaded.language, { cause: $cleanup.code }); };
+    RETURN fn::result_ok(fn::connect_connection_view($cleanup.row));
+} COMMENT "Session système : détruit le secret d'une connexion supprimée ({ connection }) après la révocation au mieux chez le fournisseur : managed_token purgé aussitôt (plan §8.8, point 5), secret ordinaire en suppression douce (plan §8.6), fiche absente : rien à faire ; puis secret_destroyed_at noté. Rejouable (déjà détruit : connexion rendue telle quelle). Refus du coffre-fort : CONNECT_SECRET_UNAVAILABLE (details.cause), connexion laissée à nettoyer : la tâche connect.purge reprend. Connexion non supprimée : CONNECT_CONNECTION_STATE_INVALID";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_test_record
@@ -365,7 +406,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_write_allowed($old_row: option<
             token_expires_at: NONE, last_refresh_success: NONE, last_refresh_failure: NONE, refresh_failing_since: NONE,
             refresh_attempts: 0, refresh_exhausted: false, last_error_code: NONE,
             claim_node: NONE, claim_until: NONE, claim_generation: 0,
-            last_test_at: NONE, last_test_ok: NONE, last_used_at: NONE, revoked_at: NONE, deleted_at: NONE
+            last_test_at: NONE, last_test_ok: NONE, last_used_at: NONE, revoked_at: NONE, deleted_at: NONE, secret_destroyed_at: NONE
         };
         RETURN array::all(object::keys($fresh), |$k| $new_row[$k] == $fresh[$k])
             AND $new_row.owner == $caller.identity

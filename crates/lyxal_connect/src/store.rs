@@ -23,11 +23,15 @@ use crate::models::{
     OperationGetParams, OperationPrepareParams, OperationPrepared, OperationResult,
     PublishBeginParams, PublishBegun, PublishFailParams, PublishFailed, PurgeParams, PurgeResult,
     RefreshClaim, RefreshClaimParams, RefreshCompleteParams, RefreshCompleted, RefreshDueList,
-    RefreshDueParams, RefreshFailParams, RefreshFailed, RenewDueList, RenewDueParams,
-    RenewedParams, SettingsGetParams, SettingsResult, SettingsSetParams, SourceGetParams,
-    SourceResult, UsableListParams, UsableListResult, UsageTouchParams, UsageTouched,
-    WebhookCreateParams, WebhookListParams, WebhookListResult, WebhookRefParams,
-    WebhookResolveParams, WebhookResolved, WebhookView,
+    RefreshDueParams, RefreshExtendParams, RefreshExtended, RefreshFailParams, RefreshFailed,
+    RenewDueList, RenewDueParams, RenewedParams, SettingsGetParams, SettingsResult,
+    SettingsSetParams, SourceGetParams, SourceResult, UsableListParams, UsableListResult,
+    UsageTouchParams, UsageTouched, WebhookCreateParams, WebhookListParams, WebhookListResult,
+    WebhookRefParams, WebhookResolveParams, WebhookResolved, WebhookView,
+};
+use crate::models::{
+    DefinitionAuth, DefinitionAuthParams, HealthParams, HealthSummary, RemoteRevokeParams,
+    RemoteRevokeRecorded,
 };
 
 /// Store de `lyxal_connect` sur un client SurrealDB (`Surreal<Any>`), ou sur le pool de
@@ -213,6 +217,16 @@ impl ConnectStore {
         self.call_fn("connect_connection_delete", params).await
     }
 
+    /// `fn::connect_connection_secret_destroy` : secret d'une connexion supprimée détruit
+    /// (session système ; rejouable).
+    pub async fn connection_secret_destroy(
+        &self,
+        params: ConnectionRefParams,
+    ) -> Call<ConnectionView> {
+        self.call_fn("connect_connection_secret_destroy", params)
+            .await
+    }
+
     /// `fn::connect_connection_test_record` : résultat d'une opération d'essai.
     pub async fn connection_test_record(
         &self,
@@ -270,7 +284,13 @@ impl ConnectStore {
         self.call_fn("connect_refresh_claim", params).await
     }
 
-    /// `fn::connect_refresh_complete` : renouvellement réussi enregistré.
+    /// `fn::connect_refresh_extend` : réservation prolongée pendant l'échange.
+    pub async fn refresh_extend(&self, params: RefreshExtendParams) -> Call<RefreshExtended> {
+        self.call_fn("connect_refresh_extend", params).await
+    }
+
+    /// `fn::connect_refresh_complete` : nouveau secret écrit et renouvellement enregistré, dans
+    /// la transaction qui vérifie la réservation.
     pub async fn refresh_complete(&self, params: RefreshCompleteParams) -> Call<RefreshCompleted> {
         self.call_fn("connect_refresh_complete", params).await
     }
@@ -357,5 +377,28 @@ impl ConnectStore {
     /// `fn::connect_purge_due` : sessions, jetons et messages échus purgés.
     pub async fn purge_due(&self, params: PurgeParams) -> Call<PurgeResult> {
         self.call_fn("connect_purge_due", params).await
+    }
+
+    // ------------------------------------------------------------------ appui de l'hôte
+
+    /// `fn::connect_definition_auth` : moyen d'authentification de la version en service
+    /// (session système ou `connect.worker`).
+    pub async fn definition_auth(&self, params: DefinitionAuthParams) -> Call<DefinitionAuth> {
+        self.call_fn("connect_definition_auth", params).await
+    }
+
+    /// `fn::connect_connection_remote_revoke_record` : issue d'une révocation chez le
+    /// fournisseur notée au journal (session système).
+    pub async fn connection_remote_revoke_record(
+        &self,
+        params: RemoteRevokeParams,
+    ) -> Call<RemoteRevokeRecorded> {
+        self.call_fn("connect_connection_remote_revoke_record", params)
+            .await
+    }
+
+    /// `fn::connect_health` : résumé de la sonde (session système ou `connect.worker`).
+    pub async fn health(&self, params: HealthParams) -> Call<HealthSummary> {
+        self.call_fn("connect_health", params).await
     }
 }

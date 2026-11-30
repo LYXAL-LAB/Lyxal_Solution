@@ -321,4 +321,9 @@ pub struct PurgeResult {
     pub publications: i64,
     /// Messages de la boîte d'arrivée purgés.
     pub inbox: i64,
+    /// Secrets de connexions supprimées détruits (nettoyage resté en échec chez l'hôte).
+    pub secrets_destroyed: i64,
+    /// Secrets de connexions supprimées toujours à détruire (refus du coffre-fort, ou purge
+    /// hors session système).
+    pub secrets_failed: i64,
 }

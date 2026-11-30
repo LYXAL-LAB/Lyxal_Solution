@@ -1,5 +1,7 @@
 //! Versions et étiquettes (`fn::secrets_version_*`). Les enveloppes scellées ne circulent que
-//! dans des types internes au crate, sans `Serialize` et au `Debug` masqué.
+//! dans des types sans `Serialize` et au `Debug` masqué : internes au crate, sauf
+//! [`SealedVersion`], remise au module consommateur d'un `managed_token` pour l'écrire dans sa
+//! propre transaction gardée.
 
 use lyxal_surreal::SurrealValue;
 use std::collections::BTreeMap;
@@ -102,6 +104,37 @@ impl fmt::Debug for VersionAddParams {
             .field("envelope", &"[REDACTED]")
             .field("key_id", &self.key_id)
             .field("stage", &self.stage)
+            .finish()
+    }
+}
+
+/// Prochaine version d'un `managed_token`, scellée par `lyxal_secrets` mais pas encore écrite
+/// (`SecretsClient::seal_managed_token`) : le module consommateur l'écrit par le contrat public
+/// `fn::secrets_version_add` (étape `current`, session système), dans la même transaction que sa
+/// propre garde (ex. réservation du renouvellement de `lyxal_connect`). Numéro pris entre-temps :
+/// `SECRETS_VERSION_CONFLICT` ; clé de l'organisation changée : `SECRETS_TENANT_KEY_CONFLICT`
+/// (resceller). Enveloppe masquée dans `Debug`, jamais sérialisée hors de la base.
+#[derive(Clone, SurrealValue)]
+pub struct SealedVersion {
+    /// Secret (`secrets_secret:<clé>`).
+    pub secret: String,
+    /// Numéro de la version (suivant attendu ; l'enveloppe est liée à ce numéro).
+    pub number: i64,
+    /// Enveloppe `enc:v2:<key_id>:…`.
+    pub envelope: String,
+    /// Clé de l'organisation qui a scellé.
+    pub key_id: String,
+    /// Noms des clés de la valeur JSON.
+    pub keys: Option<Vec<String>>,
+}
+
+impl fmt::Debug for SealedVersion {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("SealedVersion")
+            .field("secret", &self.secret)
+            .field("number", &self.number)
+            .field("envelope", &"[REDACTED]")
+            .field("key_id", &self.key_id)
             .finish()
     }
 }

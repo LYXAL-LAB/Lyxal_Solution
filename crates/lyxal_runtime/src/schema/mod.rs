@@ -187,8 +187,9 @@ pub struct FoundationInstallation {
     pub installed: bool,
 }
 
-/// Installe le socle : les modules fournis (`lyxal_core` puis `lyxal_error`, phase par phase
-/// comme `install_batch`), puis le schéma du runtime. `modules` ne contient que ce qui est
+/// Installe le socle : la base passe d'abord en mode strict ([`enable_strict_mode`]), puis les
+/// modules fournis (`lyxal_core` puis `lyxal_error`, phase par phase comme `install_batch` :
+/// `error_definition` est définie avant que `lyxal_core` y écrive), puis le schéma du runtime. `modules` ne contient que ce qui est
 /// commun à tous les hôtes : les définitions d'erreurs propres à un hôte s'installent à part.
 ///
 /// L'installation se fait sous le bail d'installation de clé réservée `foundation` : deux nœuds
@@ -206,6 +207,10 @@ pub async fn install_foundation(
     node: &NodeId,
     modules: &[(&ModuleManifest, &dyn ResourceProvider)],
 ) -> Result<FoundationInstallation, RuntimeError> {
+    // Mode strict avant toute écriture : aucune table ne naît d'une écriture ou d'une lecture
+    // (décision L31) ; l'ordre phase par phase garantit qu'`error_definition` est définie
+    // (schémas de `lyxal_error`) avant que `lyxal_core` y écrive ses définitions d'erreurs
+    enable_strict_mode(client).await?;
     let plans = batch_resources(modules).await?;
     let runtime_manifest = ManifestParser::parse_str(RUNTIME_MANIFEST)?;
     let runtime_plan = SchemaImportPlan::from_manifest(
@@ -282,6 +287,43 @@ pub async fn install_foundation(
         checksum,
         installed: outcome?,
     })
+}
+
+/// Passe la base de la session en mode strict (`DEFINE DATABASE … STRICT`, SurrealDB 3.3) si
+/// elle ne l'est pas déjà : toute table doit alors être définie (`DEFINE TABLE`) avant d'être
+/// écrite ou lue. La définition est réécrite (`OVERWRITE`) sans toucher aux données ; une base
+/// déjà stricte n'est pas réécrite. Demande le droit de définir une base dans l'espace de noms
+/// (session `Root` de l'hôte, ou base embarquée). Rejouable.
+pub async fn enable_strict_mode(client: &Surreal<Any>) -> Result<(), RuntimeError> {
+    let failure = |message: String| RuntimeError::StoreFailed {
+        operation: "runtime_database_strict",
+        message,
+    };
+    client
+        .query(
+            "LET $database = session::db(); \
+             IF !string::contains((INFO FOR NS).databases[$database] ?? '', ' STRICT') { \
+                DEFINE DATABASE OVERWRITE $database STRICT; \
+             };",
+        )
+        .await
+        .and_then(|response| response.check())
+        .map_err(|e| failure(e.to_string()))?;
+    Ok(())
+}
+
+/// Vrai si la base de la session est en mode strict (`DEFINE DATABASE … STRICT`).
+pub async fn strict_mode_enabled(client: &Surreal<Any>) -> Result<bool, RuntimeError> {
+    let failure = |message: String| RuntimeError::StoreFailed {
+        operation: "runtime_database_strict_probe",
+        message,
+    };
+    let mut response = client
+        .query("RETURN string::contains((INFO FOR NS).databases[session::db()] ?? '', ' STRICT');")
+        .await
+        .map_err(|e| failure(e.to_string()))?;
+    let strict: Option<bool> = response.take(0).map_err(|e| failure(e.to_string()))?;
+    strict.ok_or_else(|| failure("réponse vide".to_string()))
 }
 
 /// Vrai si la base porte déjà les fonctions de bail et d'enregistrement du socle.

@@ -79,6 +79,17 @@ pub struct SecretRecord {
     pub labels: BTreeMap<String, i64>,
     /// Dernier numéro de version.
     pub latest_version: i64,
+    /// `managed_token` : versions écrites par le consommateur depuis le dernier résumé
+    /// journalier (`token.activity`).
+    pub token_writes: i64,
+    /// `managed_token` : lectures inscrites depuis le dernier résumé (au plus une par minute).
+    pub token_reads: i64,
+    /// `managed_token` : première activité comptée depuis le dernier résumé.
+    pub token_activity_from: Option<SecretsDatetime>,
+    /// `managed_token` : dernière version écrite par le consommateur.
+    pub last_token_write_at: Option<SecretsDatetime>,
+    /// `managed_token` : dernière lecture inscrite.
+    pub last_token_read_at: Option<SecretsDatetime>,
     /// Création.
     pub created_at: SecretsDatetime,
     /// Dernière modification.
@@ -95,7 +106,8 @@ pub struct SecretCreateParams {
     /// Chemin unique dans la portée.
     pub path: String,
     /// Type (`api_key`, `password`, `token`, `oauth_client`, `certificate`, `private_key`,
-    /// `signing_key`, `connection_string`, `generic`).
+    /// `signing_key`, `connection_string`, `generic` ; `managed_token` : session système seulement,
+    /// par [`crate::SecretsClient::create_managed_token`]).
     pub kind: String,
     /// Description.
     pub description: Option<String>,

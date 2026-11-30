@@ -7,6 +7,7 @@ mod app;
 mod audit;
 mod connection;
 mod definition;
+mod host;
 mod oauth;
 mod operation;
 mod publish;
@@ -32,6 +33,10 @@ pub use definition::{
     DefinitionVersionsParams, DefinitionVersionsResult, OperationGetParams, OperationResult,
     OperationSummary, SourceGetParams, SourceResult, TriggerSummary,
 };
+pub use host::{
+    DefinitionAuth, DefinitionAuthParams, HealthParams, HealthSummary, RemoteRevokeOutcome,
+    RemoteRevokeParams, RemoteRevokeRecorded,
+};
 pub use oauth::{
     AuthorizeData, OauthBeginParams, OauthBegun, OauthCompleteParams, OauthCompleted,
     OauthConsumeParams, OauthConsumed, OauthFailParams, OauthFailed,
@@ -39,7 +44,8 @@ pub use oauth::{
 pub use operation::{
     AccountRef, OperationPrepareParams, OperationPrepared, RefreshClaim, RefreshClaimParams,
     RefreshCompleteParams, RefreshCompleted, RefreshDueItem, RefreshDueList, RefreshDueParams,
-    RefreshFailParams, RefreshFailed, UsageTouchParams, UsageTouched,
+    RefreshExtendParams, RefreshExtended, RefreshFailParams, RefreshFailed, UsageTouchParams,
+    UsageTouched,
 };
 pub use publish::{
     CurrentVersion, InstallAction, PublishBeginParams, PublishBegun, PublishFailParams,

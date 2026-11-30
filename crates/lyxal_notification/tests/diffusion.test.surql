@@ -81,8 +81,9 @@ RETURN fn::notification_broadcast_claim({ worker_id: "w" }).error.code == "NOTIF
     AND fn::notification_broadcast_step({ broadcast_id: "notification_broadcast:x", claim_token: "01a1bca0-0000-7000-8000-000000000001" }).error.code == "NOTIFICATION_PERMISSION_DENIED"
     AND fn::notification_broadcast_complete({ broadcast_id: "notification_broadcast:x", claim_token: "01a1bca0-0000-7000-8000-000000000001" }).error.code == "NOTIFICATION_PERMISSION_DENIED";
 
--- préparation: le worker réserve la diffusion
+-- préparation: le worker réserve la diffusion (table d'essai déclarée : base en mode strict)
 {
+    DEFINE TABLE OVERWRITE essai SCHEMALESS PERMISSIONS FULL;
     LET $claim = fn::notification_broadcast_claim({ worker_id: "w1", lease_seconds: 60 }).data;
     CREATE essai:claim CONTENT { broadcast_id: <string> $claim.broadcast_id, claim_token: $claim.claim_token };
 };

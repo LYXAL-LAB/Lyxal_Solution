@@ -13,22 +13,23 @@ use crate::models::{
     AccessDueParams, AccessDueReport, AccessRequest, AuditDenied, AuditDeniedParams, AuditList,
     AuditListParams, AuditReport, AuditVerifyParams, CallerContext, CallerContextParams, DueList,
     DueListParams, DueMarkParams, DueMarkResult, EmergencyAccessParams, Grant, GrantCreateParams,
-    GrantList, GrantListParams, GrantRevokeParams, LabelsResult, Policy, PolicyDeleteParams,
-    PolicyDeleted, PolicyList, PolicyListParams, PolicySetParams, PurgeDueParams, PurgeReport,
-    ReadBeginParams, ReadEnvelope, ReadTicket, ReadTicketRef, RequestAccessParams,
-    RequestApplyParams, RequestChangeParams, RequestDecisionParams, RequestList, RequestListParams,
-    RequestRefParams, RequestRejectParams, Resealed, RetiredKeys, RewrapList, RewrapListParams,
-    RotateAllowed, RotationBeginParams, RotationCheckParams, RotationCheckResult,
-    RotationClaimParams, RotationClaimed, RotationFailParams, RotationGetParams,
-    RotationLeaseParams, RotationList, RotationRecord, RotationRefParams, RotationStepParams,
-    SecretCreateParams, SecretGetParams, SecretList, SecretListParams, SecretPurged, SecretRecord,
-    SecretRefParams, SecretUpdateParams, SecretVersion, SettingsGetParams, SettingsSetParams,
-    SettingsView, Share, ShareConsumeParams, ShareConsumed, ShareCreateParams, ShareDueParams,
-    ShareDueReport, ShareFailed, ShareList, ShareListParams, ShareLoaded, ShareRefParams,
-    StoredSettings, TenantKeyCreateParams, TenantKeyCreated, TenantKeyDestroyParams,
-    TenantKeyDestroyed, TenantKeyRetiredParams, TenantKeyRewrapParams, TenantKeyRewrapped,
-    TenantKeyRing, TenantKeyRingParams, TenantRef, VersionAddParams, VersionAdded,
-    VersionLabelParams, VersionList, VersionListParams, VersionRefParams, VersionResealParams,
+    GrantList, GrantListParams, GrantRevokeParams, LabelsResult, ManagedTokenDeleteParams,
+    ManagedTokenEnvelope, ManagedTokenReadParams, Policy, PolicyDeleteParams, PolicyDeleted,
+    PolicyList, PolicyListParams, PolicySetParams, PurgeDueParams, PurgeReport, ReadBeginParams,
+    ReadEnvelope, ReadTicket, ReadTicketRef, RequestAccessParams, RequestApplyParams,
+    RequestChangeParams, RequestDecisionParams, RequestList, RequestListParams, RequestRefParams,
+    RequestRejectParams, Resealed, RetiredKeys, RewrapList, RewrapListParams, RotateAllowed,
+    RotationBeginParams, RotationCheckParams, RotationCheckResult, RotationClaimParams,
+    RotationClaimed, RotationFailParams, RotationGetParams, RotationLeaseParams, RotationList,
+    RotationRecord, RotationRefParams, RotationStepParams, SecretCreateParams, SecretGetParams,
+    SecretList, SecretListParams, SecretPurged, SecretRecord, SecretRefParams, SecretUpdateParams,
+    SecretVersion, SettingsGetParams, SettingsSetParams, SettingsView, Share, ShareConsumeParams,
+    ShareConsumed, ShareCreateParams, ShareDueParams, ShareDueReport, ShareFailed, ShareList,
+    ShareListParams, ShareLoaded, ShareRefParams, StoredSettings, TenantKeyCreateParams,
+    TenantKeyCreated, TenantKeyDestroyParams, TenantKeyDestroyed, TenantKeyRetiredParams,
+    TenantKeyRewrapParams, TenantKeyRewrapped, TenantKeyRing, TenantKeyRingParams, TenantRef,
+    TokenActivityParams, TokenActivityReport, VersionAddParams, VersionAdded, VersionLabelParams,
+    VersionList, VersionListParams, VersionRefParams, VersionResealParams,
 };
 
 /// Store de `lyxal_secrets` sur un client SurrealDB (`Surreal<Any>`), ou sur le pool de
@@ -158,6 +159,32 @@ impl SecretsStore {
     /// `fn::secrets_read_envelope` : enveloppe et contexte contre un ticket (session système).
     pub(crate) async fn read_envelope(&self, params: ReadTicketRef) -> Call<ReadEnvelope> {
         self.call_fn("secrets_read_envelope", params).await
+    }
+
+    /// `fn::secrets_managed_token_read` : enveloppe `current` d'un `managed_token`, sans ticket,
+    /// pour son consommateur (session système).
+    pub(crate) async fn managed_token_read(
+        &self,
+        params: ManagedTokenReadParams,
+    ) -> Call<ManagedTokenEnvelope> {
+        self.call_fn("secrets_managed_token_read", params).await
+    }
+
+    /// `fn::secrets_managed_token_delete` : `managed_token` supprimé et purgé aussitôt, sans
+    /// protection contre la purge, par son consommateur (session système).
+    pub(crate) async fn managed_token_delete(
+        &self,
+        params: ManagedTokenDeleteParams,
+    ) -> Call<SecretPurged> {
+        self.call_fn("secrets_managed_token_delete", params).await
+    }
+
+    /// `fn::secrets_managed_token_activity` : résumé journalier des `managed_token` (worker).
+    pub async fn managed_token_activity(
+        &self,
+        params: TokenActivityParams,
+    ) -> Call<TokenActivityReport> {
+        self.call_fn("secrets_managed_token_activity", params).await
     }
 
     /// `fn::secrets_audit_list` : entrées du journal d'une portée.

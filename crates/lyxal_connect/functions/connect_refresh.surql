@@ -2,11 +2,14 @@
 -- FONCTIONS : réservation du renouvellement des jetons
 -- MODULE    : lyxal_connect
 -- ============================================================================
--- Un seul nœud renouvelle le jeton d'une connexion à la fois : réservation de 30 s à
--- génération croissante (motif des baux de lyxal_event et lyxal_runtime) ; le résultat n'est
+-- Un seul nœud renouvelle le jeton d'une connexion à la fois : réservation (30 s par défaut) à
+-- génération croissante (motif des baux de lyxal_event et lyxal_runtime), prolongée par le nœud
+-- tant que l'échange chez le fournisseur dure (fn::connect_refresh_extend) ; le résultat n'est
 -- enregistré que si la génération est toujours celle du nœud (CONNECT_REFRESH_FENCED sinon).
+-- Le nouveau secret est écrit dans la même transaction que cette garde
+-- (fn::connect_refresh_complete) : un nœud qui a perdu sa réservation n'écrit rien.
 -- Indispensable pour les fournisseurs qui changent le jeton de renouvellement à chaque usage.
--- Session système ou compte de service connect.worker.
+-- Session système ou compte de service connect.worker (l'écriture du secret : session système).
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_refresh_fields (interne)
@@ -22,12 +25,20 @@ DEFINE FUNCTION OVERWRITE fn::connect_refresh_fields() -> object {
 } COMMENT "Interne : champs communs des fonctions de renouvellement (contrôles par fermetures de lyxal_core)";
 
 -- ----------------------------------------------------------------------------
+-- fn::connect_refresh_seconds_field (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_refresh_seconds_field() -> object {
+    RETURN { checks: [|$v: any| fn::validation_integer($v, 1, 300)], default: 30 };
+} COMMENT "Interne : durée d'une réservation de renouvellement, en secondes (1 à 300, 30 par défaut), pour fn::connect_refresh_claim et fn::connect_refresh_extend";
+
+-- ----------------------------------------------------------------------------
 -- fn::connect_refresh_claim
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::connect_refresh_claim($params: object) {
     LET $fields = fn::connect_refresh_fields();
-    LET $report = fn::validation_fields_execute($params, { connection: $fields.connection, node: $fields.node, language: $fields.language }, "reject");
+    LET $report = fn::validation_fields_execute($params, { connection: $fields.connection, node: $fields.node, seconds: fn::connect_refresh_seconds_field(), language: $fields.language }, "reject");
     IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
     LET $p = $report.value;
     IF !fn::connect_can({ action: "worker" }) { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
@@ -41,7 +52,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_refresh_claim($params: object) {
     -- Réservation libre (absente ou échue) ; la garde WHERE rend l'écriture conditionnelle
     LET $claimed = (UPDATE ONLY $row.id SET
         claim_node = $p.node,
-        claim_until = $now + 30s,
+        claim_until = $now + duration::from_secs($p.seconds),
         claim_generation = claim_generation + 1
         WHERE claim_until IS NONE OR claim_until <= $now
         RETURN AFTER);
@@ -57,27 +68,75 @@ DEFINE FUNCTION OVERWRITE fn::connect_refresh_claim($params: object) {
         secret_path: $claimed.secret_path,
         token_expires_at: $claimed.token_expires_at
     });
-} COMMENT "Réserve le renouvellement du jeton d'une connexion OAuth active ou en erreur ({ connection, node }) pour 30 s, à génération croissante : { connection, generation, until, tenant, connector, major, app, secret_path, token_expires_at }. Réservation tenue par un autre : CONNECT_REFRESH_IN_PROGRESS (attendre puis relire le secret) ; connexion abandonnée : CONNECT_REFRESH_EXHAUSTED. Session système ou connect.worker";
+} COMMENT "Réserve le renouvellement du jeton d'une connexion OAuth active ou en erreur ({ connection, node, seconds (1 à 300, 30 par défaut) }) pour seconds secondes, à génération croissante : { connection, generation, until, tenant, connector, major, app, secret_path, token_expires_at }. Réservation tenue par un autre : CONNECT_REFRESH_IN_PROGRESS (attendre puis relire le secret) ; connexion abandonnée : CONNECT_REFRESH_EXHAUSTED. Session système ou connect.worker";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_refresh_held (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_refresh_held($row: option<object>, $node: string, $generation: int) -> bool {
+    RETURN $row IS NOT NONE AND $row.claim_generation = $generation AND $row.claim_node = $node
+        AND $row.claim_until IS NOT NONE AND $row.claim_until > time::now();
+} COMMENT "Interne : vrai si la réservation de renouvellement de la connexion ($row) est tenue par ce nœud, à cette génération, et n'est pas échue";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_refresh_extend
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_refresh_extend($params: object) {
+    LET $report = fn::validation_fields_execute($params, object::extend(fn::connect_refresh_fields(), { seconds: fn::connect_refresh_seconds_field() }), "reject");
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    IF !fn::connect_can({ action: "worker" }) { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $now = time::now();
+    -- Écriture gardée : même génération, même nœud, réservation encore valide (une réservation
+    -- échue a pu être reprise : elle n'est jamais rallongée)
+    LET $extended = (UPDATE ONLY $p.connection SET claim_until = $now + duration::from_secs($p.seconds)
+        WHERE claim_generation = $p.generation AND claim_node = $p.node AND claim_until > $now
+        RETURN AFTER);
+    IF $extended == NONE { RETURN fn::error_result("CONNECT_REFRESH_FENCED", $p.language, {}); };
+    RETURN fn::result_ok({ connection: $extended.id, generation: $extended.claim_generation, until: $extended.claim_until });
+} COMMENT "Prolonge la réservation de renouvellement tenue par ce nœud ({ connection, node, generation, seconds (1 à 300, 30 par défaut) }) pendant l'échange chez le fournisseur (reprises sur 429 et Retry-After) : nouvelle échéance maintenant + seconds. Génération dépassée, autre nœud ou réservation échue : CONNECT_REFRESH_FENCED (l'échange est abandonné). { connection, generation, until }. Session système ou connect.worker";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_refresh_complete
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::connect_refresh_complete($params: object) {
-    LET $fields = fn::connect_refresh_fields();
-    LET $report = fn::validation_fields_execute($params, object::extend($fields, {
+    LET $report = fn::validation_fields_execute($params, object::extend(fn::connect_refresh_fields(), {
+        version: { checks: [|$v: any| fn::validation_object($v)], required: true },
         token_expires_at: { checks: [|$v: any| fn::validation_datetime($v, NONE, NONE)] },
         scopes: { checks: [|$v: any| fn::validation_array_of_strings($v, true, NONE, NONE)] }
     }), "reject");
     IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
     LET $p = $report.value;
-    IF !fn::connect_can({ action: "worker" }) { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
-    LET $now = time::now();
-    -- Écriture gardée : même génération, même nœud, réservation encore valide
-    LET $updated = (UPDATE ONLY $p.connection SET
+    -- Le secret est un managed_token : écrit par la session système seulement
+    IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    -- Garde de la réservation dans la transaction qui écrit le secret : un nœud qui a perdu sa
+    -- réservation (échue, reprise, connexion révoquée ou supprimée) n'écrit rien
+    LET $row = (SELECT * FROM ONLY $p.connection);
+    IF !fn::connect_refresh_held($row, $p.node, $p.generation) { RETURN fn::error_result("CONNECT_REFRESH_FENCED", $p.language, {}); };
+    -- La version scellée vise le secret de cette connexion (son enveloppe est liée à ce secret)
+    LET $fiche = fn::secrets_secret_get({ tenant: <string> $row.tenant, path: $row.secret_path, language: $p.language });
+    IF !$fiche.ok { RETURN fn::error_result("CONNECT_SECRET_UNAVAILABLE", $p.language, { cause: $fiche.error.code }); };
+    LET $target = fn::validation_record($p.version.secret, "secrets_secret");
+    IF !$target.valid OR $target.value != $fiche.data.id { RETURN fn::connect_invalid($params, { version: [$target.code ?? "CONNECT_SECRET_UNAVAILABLE"] }); };
+    -- Contrat public de lyxal_secrets : numéro suivant attendu (une valeur écrite entre-temps
+    -- n'est jamais remplacée : SECRETS_VERSION_CONFLICT), clé active de l'organisation
+    LET $added = fn::secrets_version_add({
+        secret: $p.version.secret,
+        number: $p.version.number,
+        envelope: $p.version.envelope,
+        key_id: $p.version.key_id,
+        keys: $p.version.keys,
+        stage: "current",
+        language: $p.language
+    });
+    IF !$added.ok { RETURN fn::error_result("CONNECT_SECRET_UNAVAILABLE", $p.language, { cause: $added.error.code }); };
+    LET $updated = (UPDATE ONLY $row.id SET
         token_expires_at = $p.token_expires_at,
         scopes = $p.scopes ?? scopes,
-        last_refresh_success = $now,
+        last_refresh_success = time::now(),
         refresh_attempts = 0,
         refresh_failing_since = NONE,
         refresh_exhausted = false,
@@ -85,11 +144,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_refresh_complete($params: object) {
         state = IF state = "error" { "active" } ELSE { state },
         claim_node = NONE,
         claim_until = NONE
-        WHERE claim_generation = $p.generation AND claim_node = $p.node AND claim_until > $now
+        WHERE claim_generation = $p.generation AND claim_node = $p.node
         RETURN AFTER);
-    IF $updated == NONE { RETURN fn::error_result("CONNECT_REFRESH_FENCED", $p.language, {}); };
-    RETURN fn::result_ok({ connection: $updated.id, state: $updated.state, token_expires_at: $updated.token_expires_at });
-} COMMENT "Enregistre un renouvellement réussi ({ connection, node, generation, token_expires_at, scopes }) après l'écriture du nouveau secret dans lyxal_secrets : échecs remis à zéro, connexion en erreur réactivée, réservation libérée. Génération dépassée, autre nœud ou réservation échue : CONNECT_REFRESH_FENCED. Session système ou connect.worker";
+    -- Écriture de la connexion refusée après celle du secret : la transaction est annulée (le
+    -- secret ne change jamais sans que le renouvellement soit enregistré)
+    IF $updated == NONE { THROW "CONNECT_WRITE_FORBIDDEN"; };
+    RETURN fn::result_ok({ connection: $updated.id, state: $updated.state, token_expires_at: $updated.token_expires_at, version: $p.version.number });
+} COMMENT "Enregistre un renouvellement réussi et écrit le nouveau jeton dans la même transaction ({ connection, node, generation, version (SealedVersion scellée par lyxal_secrets : secret, number, envelope, key_id, keys), token_expires_at, scopes }) : réservation vérifiée (même génération, même nœud, non échue ; sinon CONNECT_REFRESH_FENCED et rien n'est écrit) ; version ajoutée par le contrat public fn::secrets_version_add (refus : CONNECT_SECRET_UNAVAILABLE, details.cause = code de lyxal_secrets, ex. SECRETS_VERSION_CONFLICT si une valeur a été écrite entre-temps, SECRETS_TENANT_KEY_CONFLICT pour resceller) ; échecs remis à zéro, connexion en erreur réactivée, réservation libérée. { connection, state, token_expires_at, version }. Session système seulement";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_refresh_fail

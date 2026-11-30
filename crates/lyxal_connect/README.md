@@ -5,11 +5,12 @@ Module du noyau technique de Lyxal OS (SurrealQL et Rust, licence `MIT OR Apache
 en SurrealQL et publiables à chaud, applications OAuth, connexions par organisation, parcours
 d'autorisation, réservation du renouvellement des jetons, points d'arrivée des webhooks et boîte
 d'arrivée, journal chaîné. Le transport HTTP est fait par
-[`lyxal_outbound`](../lyxal_outbound/README.md) (à partir de la PR 3) ; les secrets sont dans
-[`lyxal_secrets`](../lyxal_secrets/README.md), jamais dans une table de ce module.
+[`lyxal_outbound`](../lyxal_outbound/README.md) ; les secrets sont dans
+[`lyxal_secrets`](../lyxal_secrets/README.md), jamais dans une table de ce module (jetons OAuth de
+sorte `managed_token`).
 
-Plan validé : [`implementation_plan.md`](implementation_plan.md) (décisions L1 à L30). Ce document
-décrit ce qui existe après la **PR 1** ; la suite est dans [`ROADMAP.md`](ROADMAP.md). Écrire ou
+Plan validé : [`implementation_plan.md`](implementation_plan.md) (décisions L1 à L32). Ce document
+décrit ce qui existe après la **PR 2** ; la suite est dans [`ROADMAP.md`](ROADMAP.md). Écrire ou
 publier un connecteur : [`CONNECTORS.md`](CONNECTORS.md).
 
 ## Ce qui existe
@@ -18,10 +19,13 @@ publier un connecteur : [`CONNECTORS.md`](CONNECTORS.md).
 | :--- | :--- |
 | SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 39 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` |
 | Connecteurs (`connectors/`) | `test_echo.surql` : connecteur d'essai (fonctions pures, hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement) |
-| Rust (`src/`) | `ConnectStore`, `ConnectorChecker`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectModule`, binaire `lyxal-connect-check` |
+| Rust (`src/`) | `ConnectStore`, `ConnectorChecker`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
 | CI | `scripts/ci/check_connectors.py` ; banc SurrealQL `tests/**/*.test.surql` ; essais Rust `tests/it/` |
 
-`lyxal-server` n'héberge pas encore le module (PR 2) : aucune route, aucune tâche, aucune sonde.
+Hébergé par `lyxal-server` (`apps/lyxal-server/src/modules/connect.rs`, routes
+`apps/lyxal-server/src/http/connect.rs`, section `[connect]`) : parcours OAuth, connexions par
+clé, révocation, suppression, tâches `connect.refresh` et `connect.purge`, sonde. L'exécution des
+opérations (et l'opération d'essai qui active une connexion par clé) arrive avec la PR 3.
 
 ### Tables (toutes `TYPE NORMAL SCHEMAFULL`, sans secret)
 
@@ -45,12 +49,13 @@ publier un connecteur : [`CONNECTORS.md`](CONNECTORS.md).
 | Catalogue | `connect_definition_list`, `_get`, `_operation_get`, `_enable`, `_disable`, `_versions`, `_source_get` |
 | Publication | `connect_definition_publish_begin`, `_register` (session système, dans la transaction d'installation), `_publish_fail` |
 | Applications | `connect_app_create`, `_update`, `_get`, `_list`, `_disable`, `_delete`, `_resolve` |
-| Connexions | `connect_connection_create`, `_activate`, `_get`, `_list`, `_update`, `_revoke`, `_delete`, `_test_record`, `_usable_list` |
+| Connexions | `connect_connection_create`, `_activate`, `_get`, `_list`, `_update`, `_revoke`, `_delete` (rejouable tant que le secret n'est pas détruit), `_secret_destroy` (session système), `_test_record`, `_usable_list` |
 | Autorisation | `connect_oauth_begin`, `_consume`, `_complete`, `_fail` |
 | Exécution | `connect_operation_prepare`, `connect_usage_touch` |
-| Renouvellement | `connect_refresh_claim`, `_complete`, `_fail`, `_due` |
+| Renouvellement | `connect_refresh_claim`, `_extend`, `_complete` (écrit le nouveau jeton ; session système), `_fail`, `_due` |
 | Webhooks | `connect_webhook_create`, `_get`, `_list`, `_delete`, `_resolve`, `_renew_due`, `_renewed` ; `connect_inbox_record`, `_list`, `_get`, `_ack` |
 | Journal, maintenance | `connect_audit_list`, `_verify` ; `connect_purge_due` |
+| Appui de l'hôte | `connect_definition_auth` (moyen d'authentification de la version en service : adresses d'autorisation, de jeton et de révocation, PKCE, séparateur des portées, authentification du client, champs du compte ; session système ou `connect.worker`), `connect_connection_remote_revoke_record` (issue d'une révocation chez le fournisseur au journal ; session système), `connect_health` (résumé de la sonde, des nombres seulement ; session système ou `connect.worker`) |
 
 Toutes : `$params: object` unique, entrées contrôlées par le moteur de `lyxal_core`
 (`fn::validation_object_execute`, ou `fn::validation_fields_execute` pour les fonctions appelées à
@@ -108,6 +113,74 @@ dans `[resources]` du manifeste : ils sont embarqués par le crate et installés
 
 La route `POST /api/v1/connect/definitions` arrive avec la PR 3.
 
+## Autorisation, jetons et connexions (PR 2)
+
+**Parcours OAuth** (`OAuthFlow`, plan §8.2, décision L13), pour les routes de l'hôte :
+
+1. `start` (session de l'utilisateur) : `state` (256 bits), vérificateur PKCE et témoin de
+   navigateur tirés par `OsRng` (`lyxal_outbound`) ; `fn::connect_oauth_begin` range les
+   empreintes SHA-256 (`lyxal_crypto`) du `state` et du témoin et le vérificateur ; l'adresse du
+   fournisseur est fabriquée par `lyxal_outbound` (PKCE `S256` sauf `pkce: "none"`, séparateur des
+   portées et paramètres propres déclarés par la définition) ; l'hôte pose le témoin dans le
+   cookie `__Host-lyxal_connect_oauth`.
+2. `callback` (sans session) : `fn::connect_oauth_consume` (usage unique, 10 minutes, témoin
+   identique) ; `iss` comparé à l'émetteur déclaré (`issuer`) s'il est renvoyé ; secret client lu
+   dans `lyxal_secrets` (`{ client_secret }`) ; échange du code par `lyxal_outbound` à l'adresse
+   fixe `token_url` de la définition (`client_secret_basic` par défaut, `client_secret_post` si
+   déclaré) ; compte extérieur lu aux pointeurs JSON `token_fields.account_id` et
+   `.account_label` de la réponse du point de jeton (sans les jetons) ; pour une réautorisation,
+   **même compte vérifié avant d'écrire** (`CONNECT_OAUTH_ACCOUNT_MISMATCH`) ; jetons rangés
+   (`{ access_token, refresh_token, token_type, expires_at, scope }`) dans une fiche
+   `managed_token` au chemin `connect/connections/<clé>/credentials` ; `fn::connect_oauth_complete`
+   (portées réellement accordées). Tout échec conclut le parcours par `fn::connect_oauth_fail`
+   (journalisé, code seulement) ; une nouvelle connexion refusée (compte déjà relié) voit ses
+   jetons purgés. Lire le compte par une opération `whoami` arrive avec l'exécution (PR 3).
+
+**Jetons** (`TokenSource`, plan §8.3, décision L12) : jeton servi seulement pour une connexion
+active ou en erreur de renouvellement (état contrôlé avant le cache et le coffre-fort ; à
+réautoriser : `CONNECT_REAUTH_REQUIRED` ; en attente, révoquée ou supprimée :
+`CONNECT_CONNECTION_STATE_INVALID` ; cache vidé) ; jeton d'accès gardé en mémoire par nœud,
+clé `(connexion, version du secret)`, jusqu'à l'échéance moins la marge (5 min) ; à moins de la
+marge, renouvelé d'abord. Renouvellement sous réservation à génération (`fn::connect_refresh_claim`,
+30 s), **prolongée toutes les 10 s pendant l'échange** (`fn::connect_refresh_extend`, gardé par la
+génération) : les reprises de `lyxal_outbound` sur `429` et `Retry-After` (jusqu'à 60 s) ne la
+laissent pas échoir ; réservation perdue : échange abandonné. Une réservation tenue (ou prise au
+même instant : conflit de transaction) fait attendre l'issue de l'autre nœud, comparée à l'état lu
+avant la tentative, sans second appel au fournisseur. La nouvelle valeur est scellée par
+`lyxal_secrets` (`SecretsClient::seal_managed_token`) puis écrite par
+`fn::connect_refresh_complete` **dans la transaction qui vérifie la réservation** (contrat public
+`fn::secrets_version_add`, numéro de version attendu) : un nœud qui a perdu sa réservation, ou un
+écrivain en retard sur une valeur plus récente, n'écrit rien (`CONNECT_REFRESH_FENCED`,
+`CONNECT_SECRET_UNAVAILABLE` de cause `SECRETS_VERSION_CONFLICT`). `invalid_grant`, ou jeton de
+renouvellement changé chez le fournisseur mais non rangé → `reauth_required` ; autre échec compté
+(`fn::connect_refresh_fail`, abandon après `refresh_failure_days`). `refresh_once` : sans attente
+(tâche de fond).
+
+**Connexions** (`Connections`, plan §8.4, §8.6) : connexion par clé, Basic ou Bearer créée au nom
+de l'appelant (`pending`), valeur saisie rangée par la session système dans une fiche ordinaire
+(`api_key`, `password` ou `token`, journal complet, `lyxal_connect` seul consommateur ; une
+écriture en échec retire la connexion) ; révocation au nom de l'appelant puis au mieux chez le
+fournisseur (RFC 7009, jeton de renouvellement d'abord, issue au journal) ; suppression :
+révocation au mieux (si pas déjà révoquée), puis destruction du secret
+(`fn::connect_connection_secret_destroy`, session système) — `managed_token` purgé aussitôt
+(point 5 du sous-plan §8.8, validé par le CTO), secret saisi en suppression douce (la protection
+contre la purge s'applique ; point ouvert du plan §21) — notée sur la connexion
+(`secret_destroyed_at`). Destruction refusée par le coffre-fort : connexion supprimée, secret
+marqué restant (`CONNECT_SECRET_UNAVAILABLE`) ; la suppression est rejouable (révocation et
+destruction retentées) et `connect.purge` reprend la destruction.
+
+**Tâches** (`tasks`, déclarées par `seeds/connect_tasks.surql`, planifiées par le hook
+d'installation) : `connect.refresh` (handler `RefreshHandler`, toutes les 15 minutes : connexions
+de `fn::connect_refresh_due`, renouvelées une à une sans attente) ; `connect.purge` (fonction
+`fn::connect_purge_due`, toutes les heures : aussi les secrets des connexions supprimées depuis
+plus de 15 minutes et restés à détruire, comptés dans `secrets_destroyed` et `secrets_failed`).
+Aucun `tokio::spawn`.
+
+**Sonde** (`ConnectHealthCheck`) : résumé `fn::connect_health` illisible → « malade » ; base hors
+mode strict (avec le nombre de tables absentes des tables déclarées par les manifestes de l'hôte,
+`declared_tables`), connexions abandonnées, renouvellement échu depuis plus d'une heure, messages
+reçus en attente depuis plus d'une heure → « dégradé » ; versions publiées à chaud : information.
+
 ## Garde-fous et constats sur SurrealDB 3.3.4 (PR 1)
 
 Vérifiés en tête de PR 1 (plan §21), sur le binaire `surreal` 3.3.4 et le moteur embarqué :
@@ -116,7 +189,7 @@ Vérifiés en tête de PR 1 (plan §21), sur le binaire `surreal` 3.3.4 et le mo
 | :--- | :--- | :--- |
 | Utilisateur VIEWER | Lit **toutes** les tables sans leurs permissions (ligne et table) ; écrit dans une table dont les permissions le laissent faire ; `fn::auth_session_valid` le prend pour la **session système** (ni `$session.ac` ni `$auth`) | **Écarté** (alternative du plan) : accès d'enregistrement `lyxal_connect_runner` (`TYPE RECORD WITH JWT`, HS256), utilisateur `connect_runner:runner` sans aucun droit ; ses lectures et écritures suivent les permissions, il n'est jamais la session système. Exception : la ligne en service de `connect_definition` (empreinte lue dans l'instruction de l'appel) |
 | Écriture sous l'identité sans droits | Refusée en silence (la fonction continue) ; la table est définie si elle n'existe pas | Écritures interdites par le contrôle du fichier ; essais `tests/connectors/test_echo.test.surql` et `tests/it/runner.rs` |
-| Mode strict | `DEFINE DATABASE … STRICT` : toute table non définie est refusée (écriture et lecture). L'installation par le runtime **échoue** en l'état : `lyxal_core` écrit ses définitions d'erreurs avant que `lyxal_error` définisse `error_definition`. Avec ce seul ordre corrigé, tous les modules s'installent (seuls quelques essais SurrealQL écrivent dans des tables d'essai non déclarées) | **Repli du plan** : la base n'est pas en mode strict ; la sonde de la PR 2 comparera les tables de la base aux tables déclarées. Le passage au mode strict (ordre du socle) est soumis au CTO |
+| Mode strict | `DEFINE DATABASE … STRICT` : toute table non définie est refusée (écriture et lecture). Le banc SurrealQL installait `lyxal_core` en entier (définitions d'erreurs comprises) avant `lyxal_error` ; l'installation du socle par le runtime (`install_foundation`, phase par phase) était déjà dans le bon ordre | **Décision L31, PR 2** : `lyxal_runtime::schema::install_foundation` passe la base en mode strict avant toute écriture (hôtes `lyxal-server` et `lyxal-groupware`) ; le banc SurrealQL crée ses bases en mode strict avec le même ordre du socle ; la sonde compare en plus les tables aux tables déclarées hors mode strict |
 | `DEFINE FUNCTION` dans une transaction annulée | Défait, comme les `REMOVE FUNCTION` (serveur et moteur embarqué) | Installation en une transaction (essai `refused_publication_keeps_previous_functions`) |
 | Analyseur SurrealQL dans le SDK 3.3 | `surrealdb::parse` n'expose que `value` ; l'analyseur d'instructions (`surrealdb-syn`) n'est pas exposé par le SDK | Contrôle par découpage lexical propre (`checker/lexer.rs`) ; syntaxe vérifiée ensuite par la base |
 | `TIMEOUT` d'instruction | Un serveur rend l'erreur au client, **mais continue** une boucle pure jusqu'à son terme ; le moteur embarqué ne l'interrompt pas (et un délai `tokio` ne préempte pas un calcul qui ne rend pas la main) | Décision L32 : le contrôle refuse toute boucle (`FOR`, plage non littérale, générateur aux arguments non littéraux, appel récursif, fermeture qui pourrait se recevoir elle-même) ; le calcul d'une fonction est borné par la taille de ses entrées |
@@ -157,17 +230,40 @@ utilisateur ; `connect_settings` ne porte que des réglages humains.
 | `ConnectModule` | Descripteur conforme au manifeste ; hook `install` des connecteurs embarqués |
 | `lyxal-connect-check` | Binaire de la CI : verdict JSON de chaque fichier ; `--core-allowlist` |
 
-Aucun `panic!` hors des essais, aucun `tokio::spawn`, aucun appel HTTP, cryptographie par
-`lyxal_crypto` seulement (SHA-256, HMAC-SHA256 du jeton de l'exécutant).
+| `OAuthFlow` | `start(&session de l'appelant, StartRequest)` → `Started { authorize_url, browser_token, session, expires_at }` ; `callback(CallbackRequest)` → `CallbackOutcome { return_to, result }` ; `CALLBACK_PATH` |
+| `TokenSource` | `access_token(connexion)` → `AccessToken` (`Debug` masqué), `refresh` (avec attente d'un autre nœud), `refresh_once` (sans attente), `forget` ; réglages `TokenSettings` (marge, attente, durée et prolongation de la réservation) |
+| `Connections` | `create_with_credentials(&session, ConnectionCreateParams, StaticCredentials)`, `revoke`, `delete` |
+| `Endpoints` | adresses OAuth déclarées → `FixedUrl` de `lyxal_outbound` (production : HTTPS ; essais : faux service local) |
+| `tasks` | `RefreshHandler` (`connect.refresh`), `ensure_schedules` |
+| `ConnectHealthCheck` | sonde ; `declared_tables` (tables déclarées par des fichiers SurrealQL) |
+
+Identifiants internes au crate (`credentials.rs`) : sans `Serialize`, `Debug` masqué, valeur
+rangée en `SecretBytes` et jetons lus en `SecretString`. Aucun `panic!` hors des essais, aucun
+`tokio::spawn` hors des faux serveurs des essais ; appels HTTP par `lyxal_outbound` seulement
+(points de jeton et de révocation, adresses fixes des définitions) ; cryptographie par
+`lyxal_crypto` seulement (SHA-256, HMAC-SHA256 du jeton de l'exécutant ; PKCE et assertions par
+`lyxal_outbound`).
 
 ## Essais
 
-* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 7 fichiers, dont
+* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 8 fichiers (dont `tests/hote.test.surql` :
+  fonctions d'appui de l'hôte, tâches déclarées), dont
   `tests/connectors/test_echo.test.surql` joué sous l'identité sans droits ; chaque fonction du
   module et du connecteur est appelée. La ligne `-- connecteurs: test_echo` installe le fichier
   du connecteur avec le module.
 * Rust : `cargo test -p lyxal_connect` — contrôle des fichiers (refusés un par règle, mots-clés
   cachés acceptés), description de requête, installation rejouable, publication plus récente,
   release plus ancienne gardée, publication refusée qui laisse les fonctions en place, fonctions
-  retirées, exécutant sans droits, contrats typés de bout en bout.
+  retirées, exécutant sans droits, contrats typés de bout en bout ; contre un faux serveur
+  d'autorisation (`tests/it/oauth.rs`) : parcours complet avec PKCE et jetons en
+  `managed_token`, témoin absent, `state` rejoué, refus de l'utilisateur, autre compte à la
+  réautorisation (secret inchangé), deux renouvellements simultanés (un seul appel au
+  fournisseur), `invalid_grant` → `reauth_required`, jeton proche de l'échéance renouvelé avant
+  usage, échange long (réservation prolongée, toujours tenue), réservation échue (écriture
+  refusée, secret inchangé), connexion révoquée, supprimée ou à réautoriser (jeton jamais servi),
+  renouvellement terminé ailleurs constaté sans attente, connexion par jeton, révocation et
+  suppression (secret détruit ; destruction en échec rejouée puis reprise par la purge), sonde
+  (mode strict, connexion abandonnée).
+* Hôte : `apps/lyxal-server/tests/connect_http.rs` (routes, cookie, redirection, base stricte,
+  planifications, sonde).
 * CI : `python3 -I scripts/ci/check_connectors.py`.

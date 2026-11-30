@@ -1,9 +1,9 @@
 use crate::error::ServerError;
-use lyxal_host::config::{load_layered, DatabaseConfig, ObservabilityConfig, RuntimeTimeouts};
-use lyxal_host::net::IpNetwork;
-use lyxal_host::services::{
-    validate_storage, CryptoConfig, SecretsConfig, StorageConfig, SECRET_KEYS,
+use lyxal_host::config::{
+    load_layered, DatabaseConfig, ObservabilityConfig, RuntimeTimeouts, SecretPassword,
 };
+use lyxal_host::net::IpNetwork;
+use lyxal_host::services::{validate_storage, CryptoConfig, SecretsConfig, StorageConfig};
 use serde::Deserialize;
 use std::{net::IpAddr, path::Path};
 
@@ -38,7 +38,38 @@ pub struct AppConfig {
     pub scheduler: SchedulerConfig,
     #[serde(default)]
     pub infra: InfraConfig,
+    #[serde(default)]
+    pub connect: ConnectConfig,
 }
+
+/// Connecteurs vers les services extérieurs (`lyxal_connect`), section facultative.
+///
+/// * `public_base_url` (`LYXAL__CONNECT__PUBLIC_BASE_URL`) : adresse publique de la **console**
+///   (réponse Q5 du plan), en HTTPS, sans chemin : l'adresse de retour OAuth inscrite chez chaque
+///   fournisseur est `<public_base_url>/api/v1/connect/oauth/callback`. Sans elle, les parcours
+///   d'autorisation sont refusés (`SERVER_CONFIGURATION_INVALID`).
+/// * `runner_key` (`LYXAL__CONNECT__RUNNER_KEY`, variable d'environnement seulement) : clé de
+///   l'accès sans droits `lyxal_connect_runner` qui exécute les fonctions des connecteurs
+///   (32 caractères `A-Z a-z 0-9 _ -`, la même pour tous les nœuds) ; l'accès est défini au
+///   démarrage. Sans elle, l'accès n'est pas défini (avertissement au démarrage) : aucune
+///   fonction de connecteur ne peut être exécutée (exécution des opérations : PR 3).
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ConnectConfig {
+    #[serde(default)]
+    pub public_base_url: Option<String>,
+    #[serde(default)]
+    pub runner_key: Option<SecretPassword>,
+}
+
+/// Clés secrètes de la configuration, lues seulement dans l'environnement : celles communes aux
+/// hôtes (`lyxal_host::services::SECRET_KEYS`) et la clé de l'accès des connecteurs.
+const SERVER_SECRET_KEYS: &[&str] = &[
+    "storage.s3.*.secret_access_key",
+    "secrets.master_key",
+    "secrets.previous_master_key",
+    "connect.runner_key",
+];
 
 /// Pilotage de l'hébergeur (`lyxal_infra`), section facultative : résolveurs récursifs qui
 /// trouvent les adresses des serveurs faisant autorité et le rattachement des zones
@@ -192,7 +223,7 @@ impl AppConfig {
         let value: Self = load_layered(
             directory.as_ref(),
             ENV_PREFIX,
-            SECRET_KEYS,
+            SERVER_SECRET_KEYS,
             // Seules ces clés sont des listes ; les autres restent des chaînes
             &[
                 "server.trusted_proxies",
@@ -248,6 +279,9 @@ impl AppConfig {
                 message: "infra.dns_servers : 8 adresses au plus".into(),
             });
         }
+        if let Some(url) = &self.connect.public_base_url {
+            validate_public_base_url(url)?;
+        }
         if self.server.max_concurrency == 0 {
             return Err(ServerError::Configuration {
                 message: "server.max_concurrency doit être supérieur à zéro".into(),
@@ -258,5 +292,45 @@ impl AppConfig {
 
     pub fn bind_address(&self) -> String {
         format!("{}:{}", self.server.host, self.server.port)
+    }
+}
+
+/// Adresse publique de la console (`connect.public_base_url`) : HTTPS (HTTP seulement sur la
+/// boucle locale, essais), un hôte, ni chemin, ni paramètre, ni identifiants.
+fn validate_public_base_url(url: &str) -> Result<(), ServerError> {
+    let invalid = |reason: &str| ServerError::Configuration {
+        message: format!("connect.public_base_url : {reason}"),
+    };
+    let parsed = lyxal_outbound::Url::parse(url).map_err(|_| invalid("adresse illisible"))?;
+    let local = matches!(parsed.host_str(), Some("127.0.0.1" | "localhost" | "[::1]"));
+    if parsed.scheme() != "https" && !(parsed.scheme() == "http" && local) {
+        return Err(invalid("HTTPS seulement"));
+    }
+    if parsed.host_str().is_none_or(str::is_empty)
+        || !parsed.username().is_empty()
+        || parsed.password().is_some()
+        || parsed.query().is_some()
+        || parsed.fragment().is_some()
+        || !matches!(parsed.path(), "" | "/")
+    {
+        return Err(invalid("un hôte seul, sans chemin ni paramètre"));
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn server_secret_keys_extend_the_common_ones() {
+        for key in lyxal_host::services::SECRET_KEYS {
+            assert!(SERVER_SECRET_KEYS.contains(key), "{key}");
+        }
+        assert!(validate_public_base_url("https://console.lyxal.fr").is_ok());
+        assert!(validate_public_base_url("http://127.0.0.1:8080").is_ok());
+        assert!(validate_public_base_url("http://console.lyxal.fr").is_err());
+        assert!(validate_public_base_url("https://console.lyxal.fr/app").is_err());
+        assert!(validate_public_base_url("https://a:b@console.lyxal.fr").is_err());
     }
 }

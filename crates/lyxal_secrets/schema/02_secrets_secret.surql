@@ -42,8 +42,8 @@ DEFINE FIELD OVERWRITE path ON TABLE secrets_secret
 
 DEFINE FIELD OVERWRITE kind ON TABLE secrets_secret
     TYPE string
-    ASSERT $value IN ["api_key", "password", "token", "oauth_client", "certificate", "private_key", "signing_key", "connection_string", "generic"]
-    COMMENT "Type de secret (OWASP : métadonnées)";
+    ASSERT $value IN ["api_key", "password", "token", "oauth_client", "certificate", "private_key", "signing_key", "connection_string", "generic", "managed_token"]
+    COMMENT "Type de secret (OWASP : métadonnées) ; managed_token : jeton écrit et renouvelé par un module de l'hôte (session système, un seul consommateur, 2 versions, journal allégé)";
 
 DEFINE FIELD OVERWRITE description ON TABLE secrets_secret
     TYPE option<string>
@@ -164,6 +164,30 @@ DEFINE FIELD OVERWRITE latest_version ON TABLE secrets_secret
     ASSERT $value >= 0
     COMMENT "Numéro de la dernière version créée (0 : aucune)";
 
+DEFINE FIELD OVERWRITE token_writes ON TABLE secrets_secret
+    TYPE int
+    DEFAULT 0
+    ASSERT $value >= 0
+    COMMENT "managed_token : versions écrites par le consommateur depuis la dernière entrée token.activity du journal";
+
+DEFINE FIELD OVERWRITE token_reads ON TABLE secrets_secret
+    TYPE int
+    DEFAULT 0
+    ASSERT $value >= 0
+    COMMENT "managed_token : lectures inscrites depuis la dernière entrée token.activity (au plus une par minute)";
+
+DEFINE FIELD OVERWRITE token_activity_from ON TABLE secrets_secret
+    TYPE option<datetime>
+    COMMENT "managed_token : première activité comptée depuis la dernière entrée token.activity";
+
+DEFINE FIELD OVERWRITE last_token_write_at ON TABLE secrets_secret
+    TYPE option<datetime>
+    COMMENT "managed_token : dernière version écrite par le consommateur";
+
+DEFINE FIELD OVERWRITE last_token_read_at ON TABLE secrets_secret
+    TYPE option<datetime>
+    COMMENT "managed_token : dernière lecture inscrite par le consommateur";
+
 DEFINE FIELD OVERWRITE created_at ON TABLE secrets_secret
     TYPE datetime
     DEFAULT time::now()
@@ -179,3 +203,4 @@ DEFINE INDEX OVERWRITE secrets_secret_path ON TABLE secrets_secret FIELDS scope_
 DEFINE INDEX OVERWRITE secrets_secret_state ON TABLE secrets_secret FIELDS state, purge_at;
 DEFINE INDEX OVERWRITE secrets_secret_expiry ON TABLE secrets_secret FIELDS expires_at;
 DEFINE INDEX OVERWRITE secrets_secret_rotation ON TABLE secrets_secret FIELDS next_rotation_at;
+DEFINE INDEX OVERWRITE secrets_secret_token_activity ON TABLE secrets_secret FIELDS kind, token_activity_from;

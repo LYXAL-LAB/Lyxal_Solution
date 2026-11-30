@@ -1,7 +1,9 @@
 # Checklist de mise en production
 
 - [ ] identifiants SurrealDB fournis par `LYXAL__DATABASE__USERNAME` et `LYXAL__DATABASE__PASSWORD` (aucun dans les TOML) ;
-- [ ] compte SurrealDB non-root ;
+- [ ] compte SurrealDB non-root, avec le droit de définir la base de son espace de noms : l'hôte
+      passe la base en mode strict au démarrage (`DEFINE DATABASE … STRICT`, décision L31) ;
+      `/health` : `lyxal_connect` sans « base hors mode strict » ;
 - [ ] TLS placé devant le serveur ou directement intégré ;
 - [ ] CORS limité aux origines réelles ;
 - [ ] `LYXAL_ENV=production` ;
@@ -27,6 +29,19 @@
   dns_servers` réglé si le système n'a pas de résolveur ; `/health` : `lyxal_infra` sans
   « inventaire(s) de compte en échec » (une clé sans droit sur les Instances laisse le DNS
   fonctionner, l'inventaire seul échoue) ;
+- [ ] connecteurs (`lyxal_connect`) : réseau sortant de **SurrealDB** fermé (pas de
+      `--allow-net` ; les appels sortants sont faits par l'hôte, `lyxal_outbound`) ;
+      `connect.public_base_url` = domaine de la console (HTTPS), et
+      `<public_base_url>/api/v1/connect/oauth/callback` inscrite comme adresse de retour dans
+      chaque application OAuth (Google, Microsoft, Slack) ; secret client de chaque application
+      rangé par l'administrateur dans le coffre-fort au chemin rendu par
+      `fn::connect_app_create` (sorte `oauth_client`, consommateur `lyxal_connect`) ;
+      `LYXAL__CONNECT__RUNNER_KEY` fournie par l'environnement (32 caractères tirés au hasard, la
+      même pour tous les nœuds, jamais dans un fichier) : clé de l'accès sans droits
+      `lyxal_connect_runner` ; clé maîtresse du coffre-fort configurée (sinon aucun jeton n'est
+      rangé) ; `connect.definition.publish` donné nommément aux seules personnes qui écrivent les
+      connecteurs (jamais par un rôle) ; `connect.worker` à aucun rôle ; sortie HTTPS vers les
+      points OAuth des fournisseurs permise ;
 - [ ] endpoints `/live`, `/ready`, `/health` supervisés ;
 - [ ] arrêt `SIGTERM` testé ;
 - [ ] dépendances auditées avec `cargo audit` ;
