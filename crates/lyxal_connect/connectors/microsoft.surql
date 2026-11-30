@@ -264,13 +264,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_mail_message_list_response
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_calendar_event_create_request($p: object) -> object {
-    LET $event = {
+    LET $created = {
         subject: $p.input.subject,
         start: { dateTime: $p.input.start, timeZone: $p.input.time_zone },
         end: { dateTime: $p.input.end, timeZone: $p.input.time_zone },
         attendees: array::map($p.input.attendees ?? [], |$address| { emailAddress: { address: $address }, type: "required" })
     };
-    LET $described = IF $p.input.body IS NONE { $event } ELSE { object::extend($event, { body: { contentType: "Text", content: $p.input.body } }) };
+    LET $described = IF $p.input.body IS NONE { $created } ELSE { object::extend($created, { body: { contentType: "Text", content: $p.input.body } }) };
     RETURN {
         method: "POST",
         path: ["me", "events"],

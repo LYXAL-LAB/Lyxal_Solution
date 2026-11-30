@@ -293,8 +293,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_event($input: object) -> obje
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_event_output($p: object) -> object {
     IF $p.response.status != 200 { RETURN fn::connect_op_google_v0_error($p); };
-    LET $event = $p.response.body;
-    RETURN fn::result_ok({ output: { id: $event.id, html_link: $event.htmlLink, status: $event.status } });
+    LET $saved = $p.response.body;
+    RETURN fn::result_ok({ output: { id: $saved.id, html_link: $saved.htmlLink, status: $saved.status } });
 } COMMENT "Google Agenda : sortie d'un événement créé ou modifié (identifiant, lien, état)" PERMISSIONS FULL;
 
 -- ----------------------------------------------------------------------------

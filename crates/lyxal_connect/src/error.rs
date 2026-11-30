@@ -5,6 +5,8 @@
 
 use lyxal_surreal::{LyxalCallError, LyxalSurrealError};
 
+use crate::checker::Violation;
+
 /// Erreur de `lyxal_connect`.
 #[derive(Debug, thiserror::Error)]
 // Même règle que lyxal_surreal : l'erreur commune de transport est grande par nature
@@ -13,6 +15,10 @@ pub enum ConnectError {
     /// Fonction SurrealQL refusée (code `CONNECT_*`, `AUTH_*`) ou base injoignable.
     #[error(transparent)]
     Surreal(#[from] LyxalSurrealError),
+    /// Fichier de connecteur refusé par le contrôle sur liste blanche
+    /// (`CONNECT_DEFINITION_FORBIDDEN_STATEMENT`) : première règle enfreinte et sa ligne.
+    #[error("CONNECT_DEFINITION_FORBIDDEN_STATEMENT : règle {} ligne {} : {}", .0.rule, .0.line, .0.detail)]
+    Forbidden(Violation),
     /// Refus constaté en Rust : code `CONNECT_*` et détail court, sans secret.
     #[error("{code} : {detail}")]
     Refused {
@@ -81,6 +87,7 @@ impl ConnectError {
                 .map_or("ERROR_INVALID_FUNCTION_RESPONSE", |info| info.code)
                 .to_string(),
             Self::Refused { code, .. } => (*code).to_string(),
+            Self::Forbidden(_) => FORBIDDEN_STATEMENT.to_string(),
         }
     }
 
@@ -89,6 +96,7 @@ impl ConnectError {
         match self {
             Self::Surreal(error) => error.is_business_code(code),
             Self::Refused { code: own, .. } => *own == code,
+            Self::Forbidden(_) => code == FORBIDDEN_STATEMENT,
         }
     }
 
@@ -102,6 +110,7 @@ impl ConnectError {
             }
             Self::Surreal(_) => true,
             Self::Refused { code, .. } => RETRYABLE.contains(code),
+            Self::Forbidden(_) => false,
         }
     }
 }

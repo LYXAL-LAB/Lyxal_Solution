@@ -1,10 +1,14 @@
 //! Routes `/api/v1/connect/*` de bout en bout sur une base embarquée en mode strict : module
-//! hébergé (tâches planifiées, sonde), parcours OAuth complet contre un faux serveur
-//! d'autorisation (cookie `__Host-` du témoin, redirection vers la console, `state` sans témoin
-//! refusé), connexion par jeton, révocation et suppression, refus sans jeton, `no-store`.
+//! hébergé (connecteurs de la V1 installés, tâches planifiées, sonde), parcours OAuth complet
+//! contre un faux serveur d'autorisation (cookie `__Host-` du témoin, redirection vers la
+//! console, `state` sans témoin refusé), connexion par jeton activée par son opération d'essai,
+//! essai d'une connexion, publication à chaud d'un connecteur (version installée, fichier refusé
+//! avec sa règle et sa ligne, droit propre exigé), révocation et suppression, refus sans jeton,
+//! `no-store`.
 //!
-//! Exécutable de tests séparé : il fournit la clé maîtresse du coffre-fort par
-//! `LYXAL__SECRETS__MASTER_KEY` (variable d'environnement du processus).
+//! Exécutable de tests séparé : il fournit la clé maîtresse du coffre-fort
+//! (`LYXAL__SECRETS__MASTER_KEY`) et la clé de l'accès des fonctions de connecteurs
+//! (`LYXAL__CONNECT__RUNNER_KEY`) par des variables d'environnement du processus.
 
 use axum::body::{to_bytes, Body};
 use axum::http::{HeaderMap, Request, StatusCode};
@@ -253,6 +257,29 @@ async fn send(
     }
 }
 
+/// Requête `POST` d'un texte (fichier de connecteur) au nom de la session `token`.
+async fn send_text(router: &axum::Router, uri: &str, token: &str, text: &str) -> Reply {
+    let request = Request::builder()
+        .method("POST")
+        .uri(uri)
+        .header("content-type", "text/plain; charset=utf-8")
+        .header("authorization", format!("Bearer {token}"))
+        .body(Body::from(text.to_string()))
+        .expect("requête");
+    let response = tower::ServiceExt::oneshot(router.clone(), request)
+        .await
+        .expect("réponse");
+    let (status, headers) = (response.status(), response.headers().clone());
+    let bytes = to_bytes(response.into_body(), 4 * 1024 * 1024)
+        .await
+        .expect("corps");
+    Reply {
+        status,
+        headers,
+        body: String::from_utf8_lossy(&bytes).to_string(),
+    }
+}
+
 async fn run(client: &Surreal<Any>, query: &str) {
     client
         .query(query)
@@ -305,6 +332,10 @@ fn query_pairs(url: &str) -> HashMap<String, String> {
 #[tokio::test]
 async fn connectors_are_hosted_and_served_through_http() {
     std::env::set_var("LYXAL__SECRETS__MASTER_KEY", ephemeral_key());
+    std::env::set_var(
+        "LYXAL__CONNECT__RUNNER_KEY",
+        "cle-de-l-executant-des-essais-32",
+    );
     let config = Arc::new(config());
     let client = surreal_connect("mem://").await.expect("connexion");
     client
@@ -326,6 +357,16 @@ async fn connectors_are_hosted_and_served_through_http() {
         .expect("planifications");
     let schedules: Vec<String> = response.take(0).expect("planifications");
     assert_eq!(schedules, vec!["connect-purge", "connect-refresh"]);
+    // Connecteurs de la V1 installés par le hook (release)
+    let mut response = client
+        .query("RETURN array::sort((SELECT VALUE connector FROM connect_definition WHERE state = 'in_service' AND origin = 'release'));")
+        .await
+        .expect("connecteurs");
+    let connectors: Vec<String> = response.take(0).expect("connecteurs");
+    assert_eq!(
+        connectors,
+        vec!["google", "http", "microsoft", "slack", "stripe"]
+    );
     // Sonde : base stricte, aucune connexion en difficulté
     let probe = started
         .runtime
@@ -345,11 +386,17 @@ async fn connectors_are_hosted_and_served_through_http() {
 
     // --- Faux serveur d'autorisation, connecteur d'essai, application de l'installation ----
     let fake = Fake::start().await;
+    // L'hôte déclaré du connecteur d'essai mène au faux serveur (opérations d'essai)
+    let address: std::net::SocketAddr = fake
+        .base
+        .trim_start_matches("http://")
+        .parse()
+        .expect("adresse du faux serveur");
     let http = Arc::new(
         OutboundClient::for_local_tests(
             "lyxal-connect",
             HttpSettings::default(),
-            StaticResolver::default(),
+            StaticResolver::new().with("echo.lyxal.test", address),
         )
         .expect("client sortant"),
     );
@@ -362,6 +409,10 @@ async fn connectors_are_hosted_and_served_through_http() {
         "noeud-essai",
     )
     .expect("services des connecteurs");
+    assert!(host.client.is_some(), "exécution des opérations hébergée");
+    connect::install_runner_access(&client.clone().into(), &host)
+        .await
+        .expect("accès des fonctions de connecteurs");
     DefinitionInstaller::new(client.clone())
         .install_release("test_echo", TEST_ECHO.source)
         .await
@@ -403,6 +454,12 @@ async fn connectors_are_hosted_and_served_through_http() {
         CREATE auth_identity:marie CONTENT { schema: auth_identity_schema:default_v1, traits: { email: "marie@lyxal.test" } };
         LET $membership = (RELATE auth_identity:marie->auth_member_of->auth_organization:alpha RETURN AFTER)[0].id;
         RELATE $membership->auth_has_role->auth_role:organization_admin SET granted_at = time::now();
+        CREATE auth_role:auteur_connecteurs CONTENT { scope_key: "installation", key: "auteur_connecteurs", name: "Auteur de connecteurs", scope: "installation", system: false };
+        RELATE auth_role:auteur_connecteurs->auth_role_grants->auth_permission:⟨connect.definition.publish⟩;
+        CREATE auth_identity:paul CONTENT { schema: auth_identity_schema:default_v1, traits: { email: "paul@lyxal.test" } };
+        LET $paul = (RELATE auth_identity:paul->auth_member_of->auth_organization:alpha RETURN AFTER)[0].id;
+        RELATE $paul->auth_has_role->auth_role:organization_admin SET granted_at = time::now();
+        RELATE auth_identity:paul->auth_has_role->auth_role:auteur_connecteurs SET granted_at = time::now();
         "#,
     )
     .await;
@@ -579,12 +636,84 @@ async fn connectors_are_hosted_and_served_through_http() {
     )
     .await;
     assert_eq!(created.status, StatusCode::CREATED, "{}", created.body);
-    assert_eq!(created.json()["data"]["state"], "pending");
+    // Opération d'essai réussie (ping du faux serveur) : connexion active
+    assert_eq!(
+        created.json()["data"]["state"],
+        "active",
+        "{}",
+        created.body
+    );
+    assert_eq!(created.json()["data"]["last_test_ok"], true);
+    assert_eq!(fake.count("/v1/ping"), 1);
     assert!(!created.body.contains("jeton-fixe"));
     let id = created.json()["data"]["id"]
         .as_str()
         .expect("identifiant")
         .to_string();
+
+    // --- Essai d'une connexion ----------------------------------------------------------------
+    let tested = send(
+        &router,
+        "POST",
+        &format!("/api/v1/connect/connections/{id}/test"),
+        Some(&token),
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(tested.status, StatusCode::OK, "{}", tested.body);
+    assert_eq!(tested.json()["data"]["ok"], true);
+    assert_eq!(tested.json()["data"]["connection"]["state"], "active");
+    assert_eq!(fake.count("/v1/ping"), 2);
+
+    // --- Publication à chaud d'un connecteur ---------------------------------------------------
+    let newer = TEST_ECHO.source.replace("\"0.1.0\"", "\"0.2.0\"");
+    let forbidden = send_text(&router, "/api/v1/connect/definitions", &token, &newer).await;
+    assert_eq!(
+        forbidden.json()["error"]["code"],
+        "CONNECT_PERMISSION_DENIED",
+        "{}",
+        forbidden.body
+    );
+    let author = session_token(
+        &auth_host,
+        &config,
+        "auth_identity:paul",
+        "auth_organization:alpha",
+    )
+    .await;
+    let published = send_text(&router, "/api/v1/connect/definitions", &author, &newer).await;
+    assert_eq!(published.status, StatusCode::CREATED, "{}", published.body);
+    assert_eq!(published.json()["data"]["version"], "0.2.0");
+    assert_eq!(published.json()["data"]["action"], "install");
+    assert_eq!(published.json()["data"]["previous_version"], "0.1.0");
+    assert_eq!(
+        published.json()["data"]["fingerprint"],
+        lyxal_crypto::sha256_hex(newer.as_bytes())
+    );
+    assert_eq!(published.header("cache-control"), "no-store");
+    let hostile = newer.replace("\"0.2.0\"", "\"0.3.0\"").replace(
+        "RETURN {\n        method: \"GET\",",
+        "CREATE connect_audit SET x = 1;\n    RETURN {\n        method: \"GET\",",
+    );
+    let refused = send_text(&router, "/api/v1/connect/definitions", &author, &hostile).await;
+    assert_eq!(
+        refused.status,
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "{}",
+        refused.body
+    );
+    assert_eq!(
+        refused.json()["error"]["code"],
+        "CONNECT_DEFINITION_FORBIDDEN_STATEMENT"
+    );
+    assert_eq!(
+        refused.json()["error"]["details"]["fields"]["rule"],
+        "keyword"
+    );
+    assert!(refused.json()["error"]["details"]["fields"]["line"]
+        .as_u64()
+        .is_some());
 
     // --- Révocation et suppression -----------------------------------------------------------
     let oauth = location

@@ -7,7 +7,9 @@ binaire `lyxal-connect-check` et vérifie que
 2. chaque fichier de `crates/lyxal_connect/tests/fixtures/connectors_refused/` est refusé avec la
    règle annoncée par sa ligne `-- refus attendu : <règle>` ;
 3. chaque fichier de `crates/lyxal_connect/tests/fixtures/connectors_accepted/` est accepté (mots-clés
-   cachés dans une chaîne, un commentaire ou une clé d'objet) ;
+   cachés dans une chaîne, un commentaire ou une clé d'objet), ainsi que le brouillon écrit par
+   `scripts/connect/openapi_draft.py` depuis chaque description de
+   `crates/lyxal_connect/tests/fixtures/openapi/` (le générateur reste dans la liste blanche) ;
 4. la liste des primitives de `lyxal_core` permises aux connecteurs (`core_allowlist.txt`) est
    exactement celle des fonctions pures du Core (ni lecture ni écriture de table, ni fonction de
    réseau, d'enregistrement, de session ou de recherche, n'appelant que des fonctions pures).
@@ -22,6 +24,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -93,9 +96,28 @@ def checker(arguments: list[str]) -> subprocess.CompletedProcess:
     )
 
 
+def drafts(directory: Path) -> list[Path]:
+    """Brouillons écrits par openapi_draft.py depuis les descriptions OpenAPI d'essai."""
+    written = []
+    for description in sorted((CONNECT / "tests" / "fixtures" / "openapi").glob("*.json")):
+        target = directory / f"{description.stem}.surql"
+        subprocess.run(
+            [sys.executable, "-I", str(ROOT / "scripts" / "connect" / "openapi_draft.py"), str(description),
+             "--id", description.stem, "-o", str(target)],
+            check=True,
+        )
+        written.append(target)
+    return written
+
+
 def main() -> int:
+    with tempfile.TemporaryDirectory() as directory:
+        return check(drafts(Path(directory)))
+
+
+def check(generated: list[Path]) -> int:
     failures: list[str] = []
-    connectors = sorted((CONNECT / "connectors").glob("*.surql"))
+    connectors = sorted((CONNECT / "connectors").glob("*.surql")) + generated
     refused = sorted((CONNECT / "tests" / "fixtures" / "connectors_refused").glob("*.surql"))
     accepted = sorted((CONNECT / "tests" / "fixtures" / "connectors_accepted").glob("*.surql"))
     verdicts = {}
@@ -110,7 +132,8 @@ def main() -> int:
     for file in connectors + accepted:
         verdict = verdicts[file.resolve()]
         if not verdict["ok"]:
-            failures.append(f"{file.relative_to(ROOT)} : refusé {verdict['violations']}")
+            label = file.relative_to(ROOT) if file.is_relative_to(ROOT) else f"brouillon OpenAPI {file.name}"
+            failures.append(f"{label} : refusé {verdict['violations']}")
     for file in refused:
         expected = EXPECTED.search(file.read_text())
         verdict = verdicts[file.resolve()]
@@ -130,8 +153,8 @@ def main() -> int:
             "crates/lyxal_connect/src/checker/core_allowlist.txt diffère des fonctions pures de lyxal_core "
             f"(à ajouter : {missing[:10]}, à retirer : {extra[:10]})"
         )
-    print(f"Connecteurs : {len(connectors)} acceptés attendus, {len(refused)} refus attendus, "
-          f"{len(accepted)} acceptés d'essai ; primitives du Core permises : {len(embedded)}.")
+    print(f"Connecteurs : {len(connectors)} acceptés attendus (dont {len(generated)} brouillon(s) OpenAPI), "
+          f"{len(refused)} refus attendus, {len(accepted)} acceptés d'essai ; primitives du Core permises : {len(embedded)}.")
     print(f"Échecs : {len(failures)}.")
     for failure in failures:
         print(f"::error::{failure}")

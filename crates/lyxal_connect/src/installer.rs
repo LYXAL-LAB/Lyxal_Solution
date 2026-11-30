@@ -132,13 +132,7 @@ impl DefinitionInstaller {
                     )
                     .await?;
                 }
-                Err(ConnectError::refused(
-                    FORBIDDEN_STATEMENT,
-                    format!(
-                        "règle {} ligne {} : {}",
-                        first.rule, first.line, first.detail
-                    ),
-                ))
+                Err(ConnectError::Forbidden(first))
             }
         }
     }
