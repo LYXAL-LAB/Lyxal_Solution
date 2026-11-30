@@ -74,8 +74,8 @@ pub use mfa::{
 };
 pub use organization::{
     MemberAddParams, MemberAdded, MemberCheck, MemberCheckParams, MemberRemoveParams,
-    MemberRemoved, Organization, OrganizationCreateParams, OrganizationGetParams,
-    OrganizationState,
+    MemberRemoved, MemberRoles, MemberRolesParams, Organization, OrganizationCreateParams,
+    OrganizationGetParams, OrganizationState,
 };
 pub use role::{
     IdentityPermissions, IdentityPermissionsParams, PermissionRegisterParams, PermissionRegistered,

@@ -63,6 +63,11 @@ RETURN ["installation", "publish", "worker", "catalog_read", "connection_manage"
     AND fn::connect_clean({ a: NONE, b: [auth_organization:alpha, NONE], c: { d: 1 } }) == { a: NULL, b: ["auth_organization:alpha", NULL], c: { d: 1 } }
     AND string::starts_with(fn::connect_new_key(), "k") AND string::len(fn::connect_new_key()) = 33 AND fn::connect_new_key() != fn::connect_new_key();
 
+-- test: frontière des modules : aucune fonction de lyxal_connect ne lit les tables ni la session de lyxal_auth (contrats publics fn::auth_* seulement)
+RETURN array::len(array::filter(object::entries((INFO FOR DB).functions), |$f| string::starts_with($f[0], "connect_")
+    AND (string::contains($f[1], "auth_member_of") OR string::contains($f[1], "auth_has_role") OR string::matches($f[1], "\\$auth\\b")))) = 0
+    AND array::len(array::filter(object::keys((INFO FOR DB).functions), |$n| string::starts_with($n, "connect_"))) > 50;
+
 -- test: gardes des tables : champs changés ; écritures directes permises (session système comme appelant)
 RETURN fn::connect_changed_fields({ a: 1, b: [1], updated_at: 1 }, { a: 1, b: [2], c: 3, updated_at: 2 }) == ["b", "c"]
     AND fn::connect_changed_fields(NONE, { a: 1 }) == ["a"]

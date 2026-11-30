@@ -69,6 +69,11 @@ catalogue ; `platform_admin` `connect.installation.manage`. `connect.definition.
 sont attribuées à aucun rôle. Le connecteur HTTP générique (`http`) ne se connecte qu'avec
 `connect.connection.manage`.
 
+Droits, appelant et rôles lus par les seuls contrats publics de `lyxal_auth`
+(`fn::auth_has_permission`, `fn::auth_session_valid`, `fn::auth_context`,
+`fn::auth_identity_permissions`, `fn::auth_assurance_check`, `fn::auth_organization_member_roles`
+pour une connexion partagée avec des rôles) : aucune lecture de ses tables ni de `$auth`.
+
 ### Événements (`fn::event_publish` vérifié)
 
 `connect.definition.published` ; `connect.app.created`, `.updated`, `.disabled` ;

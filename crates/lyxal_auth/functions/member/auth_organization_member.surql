@@ -181,6 +181,37 @@ DEFINE FUNCTION OVERWRITE fn::auth_organization_member_check($params: object) {
 } COMMENT "Adhésion d'une identité à une organisation ({ organization, identity }) : { member (vrai pour une adhésion active), state (active, suspended ; NONE sans adhésion) }. Droits contrôlés avant la lecture : session système, auth.organization.manage, auth.member.read dans l'organisation, ou l'identité elle-même ; AUTH_PERMISSION_DENIED sinon. Contrat des autres modules, qui ne lisent pas auth_member_of";
 
 -- ----------------------------------------------------------------------------
+-- fn::auth_organization_member_roles
+-- ----------------------------------------------------------------------------
+-- Contrat des rôles d'une adhésion pour les autres modules (lyxal_connect : connexion partagée
+-- avec des rôles) : ils ne lisent jamais auth_member_of ni auth_has_role. Mêmes droits que
+-- fn::auth_organization_member_check, contrôlés avant la lecture.
+
+DEFINE FUNCTION OVERWRITE fn::auth_organization_member_roles($params: object) {
+    LET $report = fn::validation_object_execute($params, {
+        fields: {
+            organization: { pipeline: [{ rule: "record", options: { expected_table: "auth_organization" } }], required: true },
+            identity: { pipeline: [{ rule: "record", options: { expected_table: "auth_identity" } }], required: true },
+            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
+        },
+        unknown_keys: "reject"
+    }, 20);
+    IF !$report.valid {
+        RETURN fn::error_result("AUTH_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
+    };
+    LET $p = $report.value;
+    -- Session système, plateforme, lecteur des membres de l'organisation, ou l'identité elle-même
+    LET $check = fn::auth_session_valid({});
+    LET $own = IF $check.valid AND !$check.system { (SELECT VALUE identity FROM ONLY $auth) = $p.identity } ELSE { false };
+    IF !$own AND !fn::auth_has_permission({ permission: "auth.organization.manage" }) AND !fn::auth_has_permission({ permission: "auth.member.read", tenant: $p.organization }) {
+        RETURN fn::error_result("AUTH_PERMISSION_DENIED", $p.language, { permission: "auth.member.read" });
+    };
+    LET $membership = (SELECT VALUE id FROM ONLY auth_member_of WHERE in = $p.identity AND out = $p.organization AND state = "active" LIMIT 1);
+    IF $membership IS NONE { RETURN fn::result_ok({ member: false, roles: [] }); };
+    RETURN fn::result_ok({ member: true, roles: array::sort(array::distinct(SELECT VALUE record::id(out) FROM auth_has_role WHERE in = $membership)) });
+} COMMENT "Rôles d'organisation d'une identité ({ organization, identity }) : { member (adhésion active), roles (codes des rôles attribués à l'adhésion active, triés ; [] sans adhésion active) }. Droits contrôlés avant la lecture : session système, auth.organization.manage, auth.member.read dans l'organisation, ou l'identité elle-même ; AUTH_PERMISSION_DENIED sinon. Contrat des autres modules, qui ne lisent ni auth_member_of ni auth_has_role";
+
+-- ----------------------------------------------------------------------------
 -- fn::auth_is_last_admin : l'adhésion est-elle la dernière adhésion active administratrice ?
 -- ----------------------------------------------------------------------------
 

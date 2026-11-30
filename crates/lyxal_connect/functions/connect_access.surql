@@ -33,7 +33,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_can($params: object) -> bool {
         IF $params.action IN ["app_manage", "audit", "settings", "webhook_manage"] { RETURN fn::auth_has_permission({ permission: "connect.installation.manage" }); };
         -- Catalogue (commun à l'installation) : lu dans l'organisation active de la session
         IF $params.action = "catalog_read" {
-            LET $organization = (SELECT VALUE organization FROM ONLY $auth);
+            LET $organization = fn::connect_caller().organization;
             RETURN $organization IS NOT NONE AND fn::auth_has_permission({ permission: $permission, tenant: $organization });
         };
         RETURN false;
@@ -68,10 +68,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_caller() -> object {
 
 DEFINE FUNCTION OVERWRITE fn::connect_roles($identity: option<record<auth_identity>>, $tenant: option<record<auth_organization>>) -> array<string> {
     IF $identity IS NONE OR $tenant IS NONE { RETURN []; };
-    LET $membership = (SELECT VALUE id FROM auth_member_of WHERE in = $identity AND out = $tenant AND state = "active" LIMIT 1)[0];
-    IF $membership IS NONE { RETURN []; };
-    RETURN array::distinct(SELECT VALUE record::id(out) FROM auth_has_role WHERE in = $membership);
-} COMMENT "Interne : codes des rôles d'organisation d'une identité dans une organisation (adhésion active seulement), [] sinon";
+    LET $member = fn::auth_organization_member_roles({ organization: <string> $tenant, identity: <string> $identity });
+    RETURN IF $member.ok { $member.data.roles } ELSE { [] };
+} COMMENT "Interne : codes des rôles d'organisation d'une identité dans une organisation (adhésion active seulement), [] sinon ou si l'appelant ne peut pas les lire (contrat public fn::auth_organization_member_roles de lyxal_auth)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_visible (interne)
