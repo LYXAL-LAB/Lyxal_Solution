@@ -154,7 +154,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_write_refusal($table: string, $previous: any,
             IF $owner.identity IS NONE OR $next.owner != $owner.identity { RETURN "MAIL_WRITE_FORBIDDEN"; };
             -- Origine delivery : service de remise seulement, avec les résultats de la réception ;
             -- aucune autre origine ne les porte (seule delivery publie mail.message.received)
-            IF ($next.origin = "delivery") != ($next.reception IS NOT NONE) OR ($next.origin = "delivery" AND (object::len($next.reception) != 7 OR !fn::mail_can({ action: "worker" }))) { RETURN "MAIL_WRITE_FORBIDDEN"; };
+            IF ($next.origin = "delivery") != ($next.reception IS NOT NONE) OR ($next.origin = "delivery" AND !fn::mail_can({ action: "worker" })) { RETURN "MAIL_WRITE_FORBIDDEN"; };
             LET $content = (SELECT account, state, size, protection FROM ONLY $next.content);
             IF $content == NONE OR $content.account != $next.account OR $content.size != $next.size OR $content.protection != $next.protection { RETURN "MAIL_WRITE_FORBIDDEN"; };
             -- Un contenu libéré dans la même transaction est relu par la fiche qui remplace celle

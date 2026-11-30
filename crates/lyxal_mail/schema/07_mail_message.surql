@@ -89,18 +89,21 @@ DEFINE FIELD OVERWRITE origin ON TABLE mail_message
     ASSERT $value IN ["delivery", "append", "copy", "move", "import"]
     COMMENT "Origine de la fiche, posée par la fonction qui inscrit, jamais changée : delivery (remise SMTP, service de remise seulement), append (dépôt par le titulaire), copy, move, import";
 
+-- Type d'objet littéral, sans champs imbriqués définis : un champ imbriqué défini (reception.spf…)
+-- ferait poser `reception: {}` par toute mise à jour d'un message reçu autrement que par SMTP
+-- (SurrealDB 3.3.4), illisible par le contrat Rust (sous-lot 8c)
 DEFINE FIELD OVERWRITE reception ON TABLE mail_message
-    TYPE option<object>
+    TYPE option<{
+        spf: "none" | "neutral" | "pass" | "fail" | "softfail" | "temperror" | "permerror",
+        dkim: "none" | "pass" | "fail" | "neutral" | "policy" | "temperror" | "permerror",
+        dmarc: "none" | "pass" | "fail" | "temperror" | "permerror",
+        iprev: "none" | "pass" | "fail" | "temperror" | "permerror",
+        antivirus: "clean" | "not_scanned",
+        spam: "none",
+        tls: bool
+    }>
     READONLY
-    COMMENT "Message reçu (origin delivery) seulement : résultats des contrôles à la réception, sans domaine ni adresse";
-
-DEFINE FIELD OVERWRITE reception.spf ON TABLE mail_message TYPE option<string> ASSERT $value IS NONE OR $value IN ["none", "neutral", "pass", "fail", "softfail", "temperror", "permerror"] COMMENT "SPF (RFC 7208)";
-DEFINE FIELD OVERWRITE reception.dkim ON TABLE mail_message TYPE option<string> ASSERT $value IS NONE OR $value IN ["none", "pass", "fail", "neutral", "policy", "temperror", "permerror"] COMMENT "DKIM (RFC 6376) : résultat retenu parmi les signatures";
-DEFINE FIELD OVERWRITE reception.dmarc ON TABLE mail_message TYPE option<string> ASSERT $value IS NONE OR $value IN ["none", "pass", "fail", "temperror", "permerror"] COMMENT "DMARC (RFC 7489)";
-DEFINE FIELD OVERWRITE reception.iprev ON TABLE mail_message TYPE option<string> ASSERT $value IS NONE OR $value IN ["none", "pass", "fail", "temperror", "permerror"] COMMENT "Nom inverse (RFC 8601 §3) ; none : remise sans connexion réseau (route locale, avis de non-remise, lot 6)";
-DEFINE FIELD OVERWRITE reception.antivirus ON TABLE mail_message TYPE option<string> ASSERT $value IS NONE OR $value IN ["clean", "not_scanned"] COMMENT "Antivirus : clean, ou not_scanned (aucun antivirus configuré)";
-DEFINE FIELD OVERWRITE reception.spam ON TABLE mail_message TYPE option<string> ASSERT $value IS NONE OR $value IN ["none"] COMMENT "Verdict anti-spam (réservé au lot 11 : none)";
-DEFINE FIELD OVERWRITE reception.tls ON TABLE mail_message TYPE option<bool> COMMENT "Reçu sous TLS";
+    COMMENT "Message reçu (origin delivery) seulement : résultats des contrôles à la réception, sans domaine ni adresse : spf (RFC 7208), dkim (RFC 6376, résultat retenu parmi les signatures), dmarc (RFC 7489), iprev (RFC 8601 §3 ; none : remise sans connexion réseau, route locale ou avis de non-remise), antivirus (clean, ou not_scanned sans antivirus), spam (réservé au lot 11 : none), tls";
 
 DEFINE FIELD OVERWRITE uid ON TABLE mail_message
     TYPE int
