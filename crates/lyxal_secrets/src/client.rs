@@ -9,7 +9,10 @@ use std::fmt;
 
 use crate::error::SecretsResult;
 use crate::keys::MasterKeys;
-use crate::models::{SecretCreateParams, SecretGetParams, SecretRecord, Stage, VersionAdded};
+use crate::models::{
+    ManagedTokenDeleteParams, SecretCreateParams, SecretGetParams, SecretPurged, SecretRecord,
+    Stage, VersionAdded,
+};
 use crate::service::{PutValue, RevealRequest, RevealedValue, SecretsService};
 use crate::store::SecretsStore;
 
@@ -125,6 +128,26 @@ impl SecretsClient {
         self.service
             .read_managed(tenant, path.into(), self.consumer.clone())
             .await
+    }
+
+    /// Supprime un `managed_token` après sa révocation chez le fournisseur : fiche et versions
+    /// purgées aussitôt, sans protection contre la purge (point 5 du sous-plan §8.8 du plan des
+    /// connecteurs) ; suppression et purge journalisées.
+    pub async fn delete_managed_token(
+        &self,
+        tenant: Option<String>,
+        path: impl Into<String>,
+    ) -> SecretsResult<SecretPurged> {
+        Ok(self
+            .service
+            .store()
+            .managed_token_delete(ManagedTokenDeleteParams {
+                secret: None,
+                tenant,
+                path: Some(path.into()),
+                consumer: self.consumer.clone(),
+            })
+            .await?)
     }
 
     /// Nouvelle version d'un secret existant, par organisation et chemin.

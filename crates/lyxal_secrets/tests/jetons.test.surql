@@ -216,3 +216,39 @@ UPDATE (SELECT VALUE token FROM ONLY passe:s) SET token_activity_from = time::fl
 -- en tant que: redacteur
 RETURN fn::secrets_managed_token_activity({}).error.code = "SECRETS_PERMISSION_DENIED"
     AND fn::secrets_managed_token_activity({ limit: 0 }).error.code = "SECRETS_INVALID_PARAMETERS";
+
+-- préparation: protection contre la purge de l'organisation (irréversible)
+fn::secrets_settings_set({ tenant: "auth_organization:alpha", purge_protection: true });
+
+-- test: suppression d'un managed_token réservée à la session système
+-- en tant que: redacteur
+RETURN fn::secrets_managed_token_delete({ secret: <string> (SELECT VALUE token FROM ONLY passe:s), consumer: "lyxal_connect" }).error.code = "SECRETS_PERMISSION_DENIED";
+
+-- test: suppression refusée : autre consommateur, secret ordinaire, paramètres invalides
+{
+    LET $t = <string> (SELECT VALUE token FROM ONLY passe:s);
+    LET $s = <string> (SELECT VALUE plain FROM ONLY passe:s);
+    RETURN fn::secrets_managed_token_delete({ secret: $t, consumer: "lyxal_notification" }).error.code = "SECRETS_CONSUMER_NOT_ALLOWED"
+        AND fn::secrets_managed_token_delete({ secret: $s, consumer: "lyxal_connect" }).error.code = "SECRETS_KIND_RESERVED"
+        AND fn::secrets_managed_token_delete({ consumer: "lyxal_connect" }).error.code = "SECRETS_INVALID_PARAMETERS"
+        AND fn::secrets_managed_token_delete({ tenant: "auth_organization:alpha", path: "connect/absent", consumer: "lyxal_connect" }).error.code = "SECRETS_SECRET_NOT_FOUND";
+};
+
+-- test: point 5 : purge immédiate malgré la protection contre la purge, fiche et versions effacées, journalisée
+{
+    LET $t = <string> (SELECT VALUE token FROM ONLY passe:s);
+    LET $r = fn::secrets_managed_token_delete({ tenant: "auth_organization:alpha", path: "connect/connections/c1/credentials", consumer: "lyxal_connect" });
+    LET $actions = (SELECT VALUE event.action FROM secrets_audit WHERE event.secret = $t ORDER BY seq ASC);
+    RETURN $r.ok AND $r.data.purged AND $r.data.path = "connect/connections/c1/credentials"
+        AND !record::exists(<record> $t)
+        AND array::len(SELECT * FROM secrets_version WHERE secret = <record> $t) = 0
+        AND $actions[array::len($actions) - 2] = "secret.delete" AND $actions[array::len($actions) - 1] = "secret.purge"
+        AND fn::secrets_audit_verify({ tenant: "auth_organization:alpha" }).data.valid;
+};
+
+-- test: un secret ordinaire garde la protection contre la purge (suppression douce seulement)
+{
+    LET $s = <string> (SELECT VALUE plain FROM ONLY passe:s);
+    fn::secrets_secret_delete({ secret: $s });
+    RETURN fn::secrets_secret_purge({ secret: $s }).error.code = "SECRETS_PURGE_PROTECTED" AND record::exists(<record> $s);
+};

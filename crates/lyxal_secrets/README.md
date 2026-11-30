@@ -114,7 +114,7 @@ clé maîtresse du coffre-fort (LYXAL__SECRETS__MASTER_KEY ; ancienne clé en le
 | `SecretsService::share_create`, `share_open` | partage : clé de 32 octets tirée par `OsRng`, copie scellée (contexte lié à l'organisation et à l'empreinte de la clé), empreinte HMAC-SHA256 de la clé (`lyxal_crypto::hmac`), mot de passe haché par Argon2id ; la clé n'est rendue qu'une fois, dans le lien. Ouverture : empreinte vérifiée par `verify_hmac_sha256` (temps constant), mot de passe, organisation si le lien y est réservé (droit `secrets.installation.manage` pour un partage de l'installation), puis ouverture consommée et copie ouverte ; tout refus est `SECRETS_SHARE_UNAVAILABLE` |
 | `SecretsService::propose` | nouvelle valeur d'un secret protégé : scellée et écrite en version `proposed` (jamais servie avant l'application), puis demande de changement ouverte au nom de l'appelant |
 | `SecretsService::rotate_now`, `check_rotation` | rotation immédiate (dont l'urgence ; sans rotateur, l'urgence coupe la version courante et la rotation échoue aussitôt, `SECRETS_ROTATOR_UNAVAILABLE`) ; essai sans bascule de la valeur en service, outil du worker et de la session système (pas de route HTTP) |
-| `SecretsClient` | lecture et écriture des modules de l'hôte par organisation et chemin, session système, module annoncé comme consommateur ; jetons renouvelés par le module (sorte `managed_token`) : `create_managed_token`, `write_managed_token`, `read_managed_token` (sans ticket : `fn::secrets_managed_token_read` ; un refus est journalisé) |
+| `SecretsClient` | lecture et écriture des modules de l'hôte par organisation et chemin, session système, module annoncé comme consommateur ; jetons renouvelés par le module (sorte `managed_token`) : `create_managed_token`, `write_managed_token`, `read_managed_token` (sans ticket : `fn::secrets_managed_token_read` ; un refus est journalisé), `delete_managed_token` (purge immédiate) |
 | `FileKeys`, `SealedFileKey`, `FileKeyCacheStats` | clés des fichiers chiffrés des modules de l'hôte (session système) : `seal`, `open`, `reseal`, `retired` (clés « fichiers » retirées), `destroy` (sur l'avis de l'hôte : `in_use`) ; `context_tenant` (organisation du contexte de scellement) ; `with_cache` (cache facultatif des ouvertures, 60 s, 1 024 entrées), `cache_stats` ; enveloppe au `Debug` masqué |
 | `SecretsMaintenance` | maintenance, une opération (`run`) interrompue entre deux éléments à l'arrêt ; aucun `LyxalWorker` : l'hôte la fait exécuter toutes les 10 min par `lyxal_scheduler` (tâche `secrets.maintenance` qu'il déclare lui-même, `lyxal_secrets` ne dépendant pas du planificateur) : purge à échéance, alertes d'échéance et rappels de rotation, démarrage des rotations dues qu'un rotateur sait faire, rotation des clés d'organisation échues (« secrets » et « fichiers »), avancement des rotations réservées, expiration des demandes et retrait des accès finis, expiration des partages, rescellement des versions puis des clés d'organisation, destruction des clés « secrets » inutilisées, résumé journalier des `managed_token` ; bilan `MaintenanceReport` |
 | `SecretsModule`, `SecretsHealthCheck` | descripteur du module ; sonde : base joignable, clé maîtresse présente, clés scellées par une clé maîtresse absente du trousseau (dégradé), rescellements en attente |
@@ -147,7 +147,8 @@ Aucune table n'a de `CHANGEFEED` ni d'historique natif : une version détruite d
 * **États d'un secret** : `active` ↔ `disabled` ; → `deleted` (suppression douce, date de purge
   posée) ; `deleted` → état d'avant (restauration) ou purge. Purge anticipée : permission
   `secrets.secret.purge`, refusée si l'organisation ou l'installation a activé la protection
-  contre la purge (même pour la session système).
+  contre la purge (même pour la session système), sauf pour un `managed_token` supprimé par la
+  session système (voir plus bas).
 * **Versions** : numéro suivant obligatoire (`SECRETS_VERSION_CONFLICT` sinon : aucune écriture
   n'en écrase une autre) ; `enabled` ↔ `disabled` ; `destroyed` (enveloppe effacée,
   irréversible), refusé sur une version étiquetée. Au-delà du nombre de versions conservées,
@@ -183,6 +184,11 @@ Aucune table n'a de `CHANGEFEED` ni d'historique natif : une version détruite d
   jour précédent (UTC), **une entrée `token.activity` par jour** (écritures, lectures inscrites,
   première et dernière heure, versions en cours) et remet les compteurs à zéro ; le journal reste
   chaîné et vérifiable. Désactivation, suppression, rescellement et refus restent journalisés.
+  **Suppression** par le consommateur (`fn::secrets_managed_token_delete`, session système, après
+  la révocation du jeton chez le fournisseur) : la fiche passe par `deleted` (entrée
+  `secret.delete`) puis est **purgée aussitôt** avec ses versions (entrée `secret.purge`), **sans
+  protection contre la purge** (point 5 du sous-plan §8.8 du plan des connecteurs, validé par le
+  CTO le 2026-11-30) ; un secret ordinaire garde la suppression douce et la protection.
 * **Échéances** : la maintenance signale une seule fois l'échéance proche (délai d'alerte des
   réglages), l'échéance atteinte et la rotation due (`fn::secrets_due_mark`) ; une nouvelle
   échéance ou une nouvelle date de rotation remet ces alertes à zéro. Une clé d'organisation plus
@@ -281,7 +287,7 @@ Aucune table n'a de `CHANGEFEED` ni d'historique natif : une version détruite d
 | Protections | `secrets_policy_set`, `_delete`, `_list` |
 | Partages | `secrets_share_create`, `_list`, `_revoke` ; `_load`, `_fail`, `_consume` (session système) |
 | Worker | `secrets_purge_due`, `secrets_due_list`, `secrets_due_mark`, `secrets_access_due`, `secrets_share_due`, `secrets_managed_token_activity` (résumé journalier des `managed_token`) |
-| Jetons des modules | `secrets_managed_token_read` (session système, consommateur annoncé, sans ticket) |
+| Jetons des modules | `secrets_managed_token_read` (session système, consommateur annoncé, sans ticket), `secrets_managed_token_delete` (session système : suppression et purge immédiate) |
 
 Toutes renvoient `fn::result_ok` ou `fn::error_result` ; entrées validées par
 `fn::validation_object_execute` de `lyxal_core` (`fn::secrets_tenant_key_ring`, lue à chaque fichier
@@ -319,7 +325,7 @@ version ou étiquettes, échéance, rotation et code d'erreur, auteur ; jamais d
 
 Banc SurrealQL (`tests/*.test.surql`, exécuté par `scripts/ci/test_lyxal_modules.py`) : fiches,
 versions, lecture (dont double facteur), journal (dont falsification), droits, réglages,
-fonctions internes, clés des organisations (dont clés « fichiers » : trousseau séparé, clés retirées, destruction sur l'avis de l'hôte) et refus journalisés, échéances et rotations (dont celle des clés « fichiers »), accès, demandes, protections et urgence, partages, sondes de l'audit de clôture ; jetons des modules (`managed_token` : création réservée, deux versions, aucune entrée par écriture ni lecture, compteurs, résumé journalier, refus journalisés, chaîne vérifiée) ; 280 assertions.
+fonctions internes, clés des organisations (dont clés « fichiers » : trousseau séparé, clés retirées, destruction sur l'avis de l'hôte) et refus journalisés, échéances et rotations (dont celle des clés « fichiers »), accès, demandes, protections et urgence, partages, sondes de l'audit de clôture ; jetons des modules (`managed_token` : création réservée, deux versions, aucune entrée par écriture ni lecture, compteurs, résumé journalier, refus journalisés, purge immédiate malgré la protection, chaîne vérifiée) ; 284 assertions.
 
 Tests Rust (`tests/it/`, base embarquée, sessions de personnes et de programmes par jetons de
 test) : valeur écrite puis relue, 64 Kio acceptés et au-delà refusés, enveloppe recopiée ou
@@ -335,5 +341,5 @@ destruction au cinquième essai, lien réservé à l'organisation ou à l'instal
 autre auteur jamais mise en service, `LIVE SELECT` sans enveloppe ; clés de fichiers (clé
 « fichiers » distincte de la clé « secrets », scellement lié au fichier et à l'organisation, sans
 clé maîtresse, rotation puis rescellement et destruction sur l'avis de l'hôte, rotation de la clé
-maîtresse ; cache : ouvertures servies sans relire la base, jamais de scellement par une clé gardée, clé retirée encore ouverte, clé détruite oubliée aussitôt par le nœud qui la détruit, expiration à 60 s, éviction à 1 024 entrées) ; `managed_token` par le client d'un module (écritures et lectures sans entrée de journal, deux versions, autre consommateur refusé et journalisé, résumé journalier par la maintenance) ; 54 tests et 5 tests unitaires. Hôte :
+maîtresse ; cache : ouvertures servies sans relire la base, jamais de scellement par une clé gardée, clé retirée encore ouverte, clé détruite oubliée aussitôt par le nœud qui la détruit, expiration à 60 s, éviction à 1 024 entrées) ; `managed_token` par le client d'un module (écritures et lectures sans entrée de journal, deux versions, autre consommateur refusé et journalisé, résumé journalier par la maintenance, purge immédiate malgré la protection) ; 55 tests et 5 tests unitaires. Hôte :
 `apps/lyxal-server/tests/secrets_http.rs` (routes HTTP de bout en bout) et `apps/lyxal-server/tests/secrets.rs`.

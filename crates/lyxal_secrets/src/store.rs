@@ -13,16 +13,16 @@ use crate::models::{
     AccessDueParams, AccessDueReport, AccessRequest, AuditDenied, AuditDeniedParams, AuditList,
     AuditListParams, AuditReport, AuditVerifyParams, CallerContext, CallerContextParams, DueList,
     DueListParams, DueMarkParams, DueMarkResult, EmergencyAccessParams, Grant, GrantCreateParams,
-    GrantList, GrantListParams, GrantRevokeParams, LabelsResult, ManagedTokenEnvelope,
-    ManagedTokenReadParams, Policy, PolicyDeleteParams, PolicyDeleted, PolicyList,
-    PolicyListParams, PolicySetParams, PurgeDueParams, PurgeReport, ReadBeginParams, ReadEnvelope,
-    ReadTicket, ReadTicketRef, RequestAccessParams, RequestApplyParams, RequestChangeParams,
-    RequestDecisionParams, RequestList, RequestListParams, RequestRefParams, RequestRejectParams,
-    Resealed, RetiredKeys, RewrapList, RewrapListParams, RotateAllowed, RotationBeginParams,
-    RotationCheckParams, RotationCheckResult, RotationClaimParams, RotationClaimed,
-    RotationFailParams, RotationGetParams, RotationLeaseParams, RotationList, RotationRecord,
-    RotationRefParams, RotationStepParams, SecretCreateParams, SecretGetParams, SecretList,
-    SecretListParams, SecretPurged, SecretRecord, SecretRefParams, SecretUpdateParams,
+    GrantList, GrantListParams, GrantRevokeParams, LabelsResult, ManagedTokenDeleteParams,
+    ManagedTokenEnvelope, ManagedTokenReadParams, Policy, PolicyDeleteParams, PolicyDeleted,
+    PolicyList, PolicyListParams, PolicySetParams, PurgeDueParams, PurgeReport, ReadBeginParams,
+    ReadEnvelope, ReadTicket, ReadTicketRef, RequestAccessParams, RequestApplyParams,
+    RequestChangeParams, RequestDecisionParams, RequestList, RequestListParams, RequestRefParams,
+    RequestRejectParams, Resealed, RetiredKeys, RewrapList, RewrapListParams, RotateAllowed,
+    RotationBeginParams, RotationCheckParams, RotationCheckResult, RotationClaimParams,
+    RotationClaimed, RotationFailParams, RotationGetParams, RotationLeaseParams, RotationList,
+    RotationRecord, RotationRefParams, RotationStepParams, SecretCreateParams, SecretGetParams,
+    SecretList, SecretListParams, SecretPurged, SecretRecord, SecretRefParams, SecretUpdateParams,
     SecretVersion, SettingsGetParams, SettingsSetParams, SettingsView, Share, ShareConsumeParams,
     ShareConsumed, ShareCreateParams, ShareDueParams, ShareDueReport, ShareFailed, ShareList,
     ShareListParams, ShareLoaded, ShareRefParams, StoredSettings, TenantKeyCreateParams,
@@ -168,6 +168,15 @@ impl SecretsStore {
         params: ManagedTokenReadParams,
     ) -> Call<ManagedTokenEnvelope> {
         self.call_fn("secrets_managed_token_read", params).await
+    }
+
+    /// `fn::secrets_managed_token_delete` : `managed_token` supprimé et purgé aussitôt, sans
+    /// protection contre la purge, par son consommateur (session système).
+    pub(crate) async fn managed_token_delete(
+        &self,
+        params: ManagedTokenDeleteParams,
+    ) -> Call<SecretPurged> {
+        self.call_fn("secrets_managed_token_delete", params).await
     }
 
     /// `fn::secrets_managed_token_activity` : résumé journalier des `managed_token` (worker).

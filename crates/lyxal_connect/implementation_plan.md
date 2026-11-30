@@ -969,7 +969,8 @@ recopié dans un événement.
 
 Le CTO a retenu une sorte « jeton » plus légère dans `lyxal_secrets`. C'est une **dépendance** de
 ce plan envers un changement de `lyxal_secrets`, faite dans la PR 2, la première qui écrit des
-jetons. Ce sous-plan en fixe le contenu ; il est relu par le CTO avec la PR 2.
+jetons. Ce sous-plan en fixe le contenu ; il a été relu par le CTO avec la PR 2 (point 5
+validé le 2026-11-30).
 
 **Ce qui existe aujourd'hui** (lu dans `crates/lyxal_secrets`, README et SurrealQL) :
 
@@ -1014,7 +1015,9 @@ renouvelé par un module de l'hôte ».
    s'appliquent (secret actif, version active, consommateur dans la liste) ; un refus est
    journalisé comme aujourd'hui (`fn::secrets_audit_denied`).
 5. **Suppression** par la session système : purge immédiate des versions et de la fiche ; la
-   protection contre la purge ne s'applique pas à cette sorte, car le jeton vient d'être révoqué
+   protection contre la purge ne s'applique pas à cette sorte (**validé par le CTO le
+   2026-11-30**, comme le font Nango, Pipedream et Zapier : révocation chez le fournisseur, puis
+   destruction des identifiants), car le jeton vient d'être révoqué
    chez le fournisseur et le garder 30 jours prolongerait le risque sans rien apporter. Entrées de
    journal `secret.delete` et `secret.purge` comme aujourd'hui.
 6. **Résumé journalier** : la maintenance de `lyxal_secrets` (toutes les 10 min) écrit, pour chaque
@@ -1347,8 +1350,8 @@ strict s'il est retenu, qui détient `connect.definition.publish`) ; ce plan et
   table définie ; `BEGIN … CANCEL` qui n'exécute rien ; `TIMEOUT` d'instruction respecté ;
   fonction de requête Slack appelée sous VIEWER.
 * Sous-plan `lyxal_secrets` (§8.8) : rédigé après la validation du plan, sur la direction
-  retenue par la réponse **Q4** ; relu par le CTO avec la PR 2, en particulier l'exclusion de la
-  protection contre la purge pour `managed_token` (point 5).
+  retenue par la réponse **Q4** ; relu par le CTO avec la PR 2 ; l'exclusion de la protection
+  contre la purge pour `managed_token` (point 5) a été **validée par le CTO le 2026-11-30**.
 * La feuille de route du noyau (commit `ce68bee4c`) n'est pas dans la branche de départ.
 
 ## 22. Décisions validées par le CTO (2026-11-30)
@@ -1387,7 +1390,7 @@ confirmée par l'étude ; **L27** à **L30** sont nouvelles.
 | **L27** (nouvelle) | Modèle des connecteurs | **Hybride** : SurrealQL décrit chaque appel par deux fonctions pures (requête : méthode, chemin, paramètres, en-têtes, corps, nom du moyen d'authentification, jamais de secret ; réponse : `{ status, headers, body }` → `fn::result_ok` / `fn::error_result`), remplaçables à chaud ; Rust ne garde que le transport (SSRF, TLS par `lyxal_crypto`, secrets, délais, `Retry-After`, reprises) et les schémas spéciaux. **Écartés** : modules Surrealism (WASM), fork de SurrealDB, tout appel fait dans une transaction (§4, §7, partie C de la recherche) |
 | **L28** (nouvelle) | Publication à chaud | Fonctions publiques de publication à droit propre (`connect.definition.publish`, à aucun rôle d'office, assurance la plus haute et récente) et journalisées ; version qui ne recule jamais, empreinte et texte gardés ; chaque appel rend la version et les empreintes du code qui l'a produit ; même chemin pour la release (§7.4) |
 | **L29** (nouvelle) | Garde-fous | Contrôle sur liste blanche à un seul endroit (`ConnectorChecker`), appliqué par la CI, l'installation et la publication : aucune écriture, aucune lecture de table, aucun `http::*` ni fonction réseau, aucun `DEFINE` hors des fonctions du connecteur ; exécution sous une identité en lecture seule (VIEWER) avec `TIMEOUT` ; mode strict ou comparaison des tables déclarées ; `BEGIN … CANCEL` non utilisé (§7.5) |
-| **L30** (nouvelle) | Jetons dans `lyxal_secrets` | Sorte `managed_token` : 2 versions, pas d'entrée de journal ni d'événement par renouvellement ou par lecture du module, compteurs et une entrée par jour d'activité, purge immédiate à la suppression ; sous-plan §8.8, fait dans la PR 2 |
+| **L30** (nouvelle) | Jetons dans `lyxal_secrets` | Sorte `managed_token` : 2 versions, pas d'entrée de journal ni d'événement par renouvellement ou par lecture du module, compteurs et une entrée par jour d'activité, purge immédiate à la suppression, sans protection contre la purge (point 5 du §8.8, validé par le CTO le 2026-11-30) ; sous-plan §8.8, fait dans la PR 2 |
 | **L31** (nouvelle, PR 1) | Mode strict de la base | Constat de la PR 1 : `DEFINE DATABASE … STRICT` (3.3.4) fait échouer l'installation, car `lyxal_core` écrit ses définitions d'erreurs avant que `lyxal_error` ne crée `error_definition`. **Décision** : corriger l'ordre d'installation du socle dans `lyxal_runtime` (table créée avant toute écriture) et activer le mode strict ; la sonde des tables déclarées n'est plus qu'un contrôle de plus. Fait dans la PR 2 |
 | **L32** (nouvelle, PR 1) | Durée de calcul d'un connecteur | Constat de la PR 1 : `TIMEOUT` n'interrompt pas un calcul SurrealQL (serveur et moteur embarqué). **Décision** : le contrôle (`ConnectorChecker`) refuse toute boucle dans un fichier de connecteur (`FOR`, génération de plages non littérales, appel récursif d'une fonction du connecteur) ; une requête ou une réponse se décrit sans boucle (`array::map` et les autres fonctions du Core sur des tableaux bornés restent permises). Publication réservée au droit `connect.definition.publish`. Fait dans la PR 1 (corrections de revue), avec des fichiers refusés en exemple (`tests/fixtures/connectors_refused/loop_*.surql`) |
 
@@ -1434,4 +1437,4 @@ Consigne générale du CTO : **tout ce qui est construit reste bien documenté**
 * [ ] **Zéro dette** : code recopié retiré dans la PR 0 ; schéma à l'état cible ; versions `0.1.0` ;
   plan et recherche supprimés après la PR 6 ; `ROADMAP.md` tenue ; documentation à jour à chaque PR
   (`README.md`, `CONNECTORS.md`, consigne du CTO).
-* [x] **Validation CTO** : ce plan, décisions L1 à L32 (L31 et L32 validées après la PR 1) (L8, L9, L10 réécrites, L15 confirmée), réponses Q1 à Q9 (2026-11-30) ; sous-plan `lyxal_secrets` (§8.8) relu avec la PR 2.
+* [x] **Validation CTO** : ce plan, décisions L1 à L32 (L31 et L32 validées après la PR 1) (L8, L9, L10 réécrites, L15 confirmée), réponses Q1 à Q9 (2026-11-30) ; sous-plan `lyxal_secrets` (§8.8) relu avec la PR 2, point 5 validé (2026-11-30).

@@ -37,7 +37,9 @@ pub(crate) use keys::{
     RetiredKeys, RewrapKey, RewrapList, RewrapVersion, TenantKeyCreateParams,
     TenantKeyRetiredParams, TenantKeyRewrapParams, TenantKeyRing, TenantKeyRingParams,
 };
-pub(crate) use read::{ManagedTokenEnvelope, ManagedTokenReadParams, ReadEnvelope};
+pub(crate) use read::{
+    ManagedTokenDeleteParams, ManagedTokenEnvelope, ManagedTokenReadParams, ReadEnvelope,
+};
 pub use read::{ReadBeginParams, ReadTicket, ReadTicketRef};
 pub use rotation::{
     DueKind, DueList, DueListParams, DueMarkParams, DueMarkResult, DueRotation, DueSecret,

@@ -63,6 +63,16 @@ pub(crate) struct ManagedTokenReadParams {
     pub consumer: String,
 }
 
+/// Paramètres de `fn::secrets_managed_token_delete` : un `managed_token` par identifiant, ou par
+/// organisation et chemin, supprimé et purgé aussitôt par son consommateur (session système).
+#[derive(Debug, Clone, SurrealValue)]
+pub(crate) struct ManagedTokenDeleteParams {
+    pub secret: Option<String>,
+    pub tenant: Option<String>,
+    pub path: Option<String>,
+    pub consumer: String,
+}
+
 /// Résultat de `fn::secrets_managed_token_read` : version `current` scellée et son contexte.
 #[derive(Clone, SurrealValue)]
 pub(crate) struct ManagedTokenEnvelope {

@@ -111,13 +111,16 @@ DEFINE FUNCTION OVERWRITE fn::secrets_secret_delete_refusal($before: object) -> 
     -- Suppression de l'organisation : ses secrets partent avec elle
     IF $before.tenant IS NOT NONE AND !record::exists($before.tenant) { RETURN NONE; };
     IF $before.state != "deleted" { RETURN "SECRETS_SECRET_STATE_INVALID"; };
+    -- managed_token supprimé par la session système (fn::secrets_managed_token_delete) : purge
+    -- immédiate, sans protection contre la purge (jeton déjà révoqué chez le fournisseur)
+    IF $before.kind = "managed_token" AND fn::secrets_caller().system { RETURN NONE; };
     -- Date de purge absente : traitée comme non échue (NONE se compare comme inférieur à toute date)
     IF $before.purge_at IS NONE OR $before.purge_at > time::now() {
         IF !fn::secrets_can({ action: "purge", tenant: $before.tenant }) { RETURN "SECRETS_PERMISSION_DENIED"; };
         IF fn::secrets_settings_effective({ tenant: $before.tenant }).purge_protection { RETURN "SECRETS_PURGE_PROTECTED"; };
     };
     RETURN NONE;
-} COMMENT "Interne : refus d'une purge ($before) : seul un secret supprimé se purge ; avant la date de purge, permission de purge et pas de protection contre la purge (même pour la session système). La suppression d'une organisation emporte ses secrets. NONE ou code d'erreur";
+} COMMENT "Interne : refus d'une purge ($before) : seul un secret supprimé se purge ; avant la date de purge, permission de purge et pas de protection contre la purge (même pour la session système). La suppression d'une organisation emporte ses secrets ; un managed_token supprimé par la session système est purgé aussitôt, sans protection contre la purge. NONE ou code d'erreur";
 
 -- ----------------------------------------------------------------------------
 -- fn::secrets_secret_view (interne)

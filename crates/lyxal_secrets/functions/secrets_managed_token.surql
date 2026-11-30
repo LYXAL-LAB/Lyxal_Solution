@@ -137,3 +137,44 @@ DEFINE FUNCTION OVERWRITE fn::secrets_managed_token_activity($params: object) {
     IF array::len($done) != array::len($due) { RETURN fn::error_result("SECRETS_WRITE_FORBIDDEN", $p.language, { table: "secrets_secret" }); };
     RETURN fn::result_ok({ summarized: array::len($done) });
 } COMMENT "Résumé journalier des managed_token ({ limit (1000 au plus) }) : pour chaque jeton dont l'activité comptée a commencé un jour précédent (UTC), une entrée token.activity au journal (écritures, lectures inscrites, première et dernière heure, versions en cours) puis compteurs remis à zéro. { summarized }. Droit : worker";
+
+-- ----------------------------------------------------------------------------
+-- fn::secrets_managed_token_delete
+-- ----------------------------------------------------------------------------
+-- Point 5 du sous-plan §8.8 (validé par le CTO le 2026-11-30) : le jeton vient d'être révoqué
+-- chez le fournisseur ; le garder 30 jours prolongerait le risque sans rien apporter. La fiche
+-- passe par l'état deleted (entrée secret.delete) puis est purgée aussitôt avec ses versions
+-- (entrée secret.purge), sans protection contre la purge.
+
+DEFINE FUNCTION OVERWRITE fn::secrets_managed_token_delete($params: object) {
+    LET $report = fn::validation_object_execute($params, {
+        fields: {
+            secret: { pipeline: [{ rule: "record", options: { expected_table: "secrets_secret" } }] },
+            tenant: { pipeline: [{ rule: "record", options: { expected_table: "auth_organization" } }] },
+            path: { pipeline: [{ rule: "lyxal_storage_path", options: { allow_file_extension: true, max_length: 256 } }] },
+            consumer: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 128 } }], required: true },
+            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
+        },
+        unknown_keys: "reject"
+    }, 20);
+    IF !$report.valid OR ($params.secret IS NONE AND $params.path IS NONE) {
+        RETURN fn::error_result("SECRETS_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field ?? {} });
+    };
+    LET $p = $report.value;
+    IF !fn::auth_session_valid({}).system { RETURN fn::error_result("SECRETS_PERMISSION_DENIED", $p.language, {}); };
+    LET $scope = IF $p.tenant IS NONE { "installation" } ELSE { <string> record::id($p.tenant) };
+    LET $id = $p.secret ?? (SELECT VALUE id FROM ONLY secrets_secret WHERE scope_key = $scope AND path = $p.path LIMIT 1);
+    LET $secret = IF $id IS NONE { NONE } ELSE { (SELECT * FROM ONLY $id) };
+    IF $secret == NONE { RETURN fn::error_result("SECRETS_SECRET_NOT_FOUND", $p.language, { path: $p.path }); };
+    IF $secret.kind != "managed_token" { RETURN fn::error_result("SECRETS_KIND_RESERVED", $p.language, { kind: $secret.kind }); };
+    IF $p.consumer NOTINSIDE $secret.consumers { RETURN fn::error_result("SECRETS_CONSUMER_NOT_ALLOWED", $p.language, { consumer: $p.consumer }); };
+    -- Suppression (journalisée) puis purge immédiate : la date de purge est celle de la suppression
+    IF $secret.state != "deleted" {
+        LET $now = time::now();
+        LET $deleted = (UPDATE ONLY $secret.id SET state = "deleted", state_before_delete = $secret.state, deleted_at = $now, purge_at = $now);
+        IF $deleted == NONE { RETURN fn::error_result("SECRETS_WRITE_FORBIDDEN", $p.language, { table: "secrets_secret" }); };
+    };
+    LET $purged = (DELETE ONLY $secret.id RETURN BEFORE);
+    IF $purged == NONE { RETURN fn::error_result("SECRETS_WRITE_FORBIDDEN", $p.language, { table: "secrets_secret" }); };
+    RETURN fn::result_ok({ purged: true, secret: <string> $secret.id, path: $secret.path });
+} COMMENT "Suppression d'un managed_token par son consommateur ({ secret ou tenant et path, consumer }), après sa révocation chez le fournisseur : fiche passée en deleted (entrée secret.delete) puis purgée aussitôt avec ses versions (entrée secret.purge), sans protection contre la purge (point 5 du sous-plan §8.8, validé par le CTO). Autre sorte : SECRETS_KIND_RESERVED ; consommateur absent de la liste : SECRETS_CONSUMER_NOT_ALLOWED. { purged, secret, path }. Session système seulement";

@@ -178,3 +178,65 @@ async fn maintenance_writes_one_activity_entry_per_closed_day() {
         .collect();
     assert_eq!(activity.len(), 1);
 }
+
+/// Point 5 du sous-plan §8.8 (validé par le CTO) : un `managed_token` supprimé est purgé aussitôt,
+/// même sous la protection contre la purge.
+#[tokio::test]
+async fn deleted_managed_token_is_purged_at_once_despite_purge_protection() {
+    let bench = bench().await;
+    bench
+        .run("fn::secrets_settings_set({ tenant: 'auth_organization:alpha', purge_protection: true });")
+        .await;
+    let connect = SecretsClient::new(
+        bench.store.clone(),
+        Some(bench.master.clone()),
+        "lyxal_connect",
+    );
+    let record = connect
+        .create_managed_token(Some(ALPHA.to_string()), PATH, None)
+        .await
+        .expect("fiche");
+    connect
+        .write_managed_token(Some(ALPHA.to_string()), PATH, value("jeton"))
+        .await
+        .expect("écriture");
+    let purged = connect
+        .delete_managed_token(Some(ALPHA.to_string()), PATH)
+        .await
+        .expect("purge");
+    assert!(purged.purged);
+    let left: i64 = bench
+        .value(&format!(
+            "RETURN count(SELECT id FROM secrets_version WHERE secret = {})",
+            record.id.to_sql()
+        ))
+        .await;
+    assert_eq!(left, 0);
+    let journal = bench.journal(Some(ALPHA)).await;
+    assert!(journal.iter().any(|e| e.event["action"] == "secret.purge"));
+    assert_eq!(
+        code(
+            connect
+                .read_managed_token(Some(ALPHA.to_string()), PATH)
+                .await
+        ),
+        "SECRETS_SECRET_NOT_FOUND"
+    );
+    let other = SecretsClient::new(
+        bench.store.clone(),
+        Some(bench.master.clone()),
+        "lyxal_notification",
+    );
+    connect
+        .create_managed_token(Some(ALPHA.to_string()), PATH, None)
+        .await
+        .expect("fiche recréée");
+    assert_eq!(
+        code(
+            other
+                .delete_managed_token(Some(ALPHA.to_string()), PATH)
+                .await
+        ),
+        "SECRETS_CONSUMER_NOT_ALLOWED"
+    );
+}
