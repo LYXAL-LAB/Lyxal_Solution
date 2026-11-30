@@ -178,8 +178,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_resolve($params: object) {
     LET $p = $report.value;
     IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
     LET $row = (SELECT * FROM ONLY connect_webhook WHERE key_hash = string::lowercase($p.key_hash) LIMIT 1);
-    -- Clé inconnue, point retiré ou expiré, connexion révoquée : même réponse
-    IF $row == NONE OR $row.state != "active" { RETURN fn::error_result("CONNECT_WEBHOOK_NOT_FOUND", $p.language, {}); };
+    -- Clé inconnue, point retiré ou expiré (état, ou échéance passée avant la tâche de fond),
+    -- connexion révoquée : même réponse
+    IF $row == NONE OR $row.state != "active" OR ($row.expires_at IS NOT NONE AND $row.expires_at <= time::now()) { RETURN fn::error_result("CONNECT_WEBHOOK_NOT_FOUND", $p.language, {}); };
     LET $connection = IF $row.connection IS NONE { NONE } ELSE { (SELECT state FROM ONLY $row.connection) };
     IF $row.connection IS NOT NONE AND ($connection == NONE OR $connection.state IN ["revoked", "deleted"]) { RETURN fn::error_result("CONNECT_WEBHOOK_NOT_FOUND", $p.language, {}); };
     LET $definition = fn::connect_definition_current($row.connector, $row.major);
@@ -198,7 +199,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_resolve($params: object) {
         secret_path: $row.secret_path,
         max_bytes: fn::connect_settings_effective({ tenant: $row.tenant }).webhook_max_bytes
     });
-} COMMENT "Session système, à la réception : point d'arrivée actif désigné par l'empreinte de la clé de l'adresse ({ key_hash }) : { webhook, tenant, connection, app, connector, major, kind, trigger (données : poignée de main, pointeurs de l'identifiant et du type d'événement, routage), verification, secret_path, max_bytes }. Inconnu, retiré, expiré ou connexion révoquée : CONNECT_WEBHOOK_NOT_FOUND (même réponse)";
+} COMMENT "Session système, à la réception : point d'arrivée actif désigné par l'empreinte de la clé de l'adresse ({ key_hash }) : { webhook, tenant, connection, app, connector, major, kind, trigger (données : poignée de main, pointeurs de l'identifiant et du type d'événement, routage), verification, secret_path, max_bytes }. Inconnu, retiré, expiré (état expired, ou échéance expires_at passée, quelle que soit la sorte du point), ou connexion révoquée : CONNECT_WEBHOOK_NOT_FOUND (même réponse)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_inbox_record
@@ -217,8 +218,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_inbox_record($params: object) {
     IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
     LET $p = $report.value;
     IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
-    LET $webhook = (SELECT id, tenant, connection, app, state FROM ONLY $p.webhook);
-    IF $webhook == NONE OR $webhook.state != "active" { RETURN fn::error_result("CONNECT_WEBHOOK_NOT_FOUND", $p.language, {}); };
+    LET $webhook = (SELECT id, tenant, connection, app, state, expires_at FROM ONLY $p.webhook);
+    IF $webhook == NONE OR $webhook.state != "active" OR ($webhook.expires_at IS NOT NONE AND $webhook.expires_at <= time::now()) { RETURN fn::error_result("CONNECT_WEBHOOK_NOT_FOUND", $p.language, {}); };
     -- Webhook d'application : connexion trouvée par le champ de routage (hôte), de la même application
     LET $routed = IF $p.connection IS NONE { NONE } ELSE { (SELECT id, tenant, app FROM ONLY $p.connection) };
     IF $p.connection IS NOT NONE AND ($routed == NONE OR $webhook.app IS NONE OR $routed.app != $webhook.app) { RETURN fn::error_result("CONNECT_CONNECTION_NOT_FOUND", $p.language, {}); };
@@ -236,7 +237,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_inbox_record($params: object) {
     });
     IF $row == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_inbox" }); };
     RETURN fn::result_ok({ inbox: $row.id, duplicate: false });
-} COMMENT "Session système, après vérification de la signature : range un message reçu une seule fois ({ webhook, connection (routage d'un webhook d'application), provider_event_id, event_type, body_hash, body (objet JSON, 1 Mio au plus) }) ; doublon [point d'arrivée, identifiant] : { inbox, duplicate: true } sans nouvel événement ; sinon événement connect.webhook.received (sans corps). { inbox, duplicate }";
+} COMMENT "Session système, après vérification de la signature : range un message reçu une seule fois ({ webhook, connection (routage d'un webhook d'application), provider_event_id, event_type, body_hash, body (objet JSON, 1 Mio au plus) }) ; doublon [point d'arrivée, identifiant] : { inbox, duplicate: true } sans nouvel événement ; sinon événement connect.webhook.received (sans corps). Point retiré, expiré ou échu : CONNECT_WEBHOOK_NOT_FOUND. { inbox, duplicate }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_inbox_view (interne)

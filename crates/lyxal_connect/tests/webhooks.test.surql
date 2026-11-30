@@ -201,6 +201,31 @@ RETURN fn::connect_webhook_resolve({ key_hash: string::repeat("a", 64) }).error.
     AND count(SELECT id FROM event_outbox WHERE event_type = "connect.webhook.deleted") = 1
     AND count(SELECT id FROM event_outbox WHERE event_type = "connect.webhook.created") = 4;
 
+-- préparation: points d'arrivée actifs dont l'échéance est passée, avant la tâche de fond (abonnement et manuel)
+{
+    CREATE connect_webhook:echu CONTENT {
+        tenant: auth_organization:alpha, connection: connect_connection:echo, connector: "test_echo", major: 0, trigger: "watch",
+        kind: "webhook_subscription", verification: "shared_token", key_hash: string::repeat("7", 64),
+        secret_path: "connect/webhooks/echu/signing_secret", expires_at: time::now() - 1m, state: "active", created_by: "system"
+    };
+    CREATE connect_webhook:manuel_echu CONTENT {
+        tenant: auth_organization:alpha, connection: connect_connection:echo, connector: "test_echo", major: 0, trigger: "event",
+        kind: "webhook_manual", verification: "hmac_sha256_hex", key_hash: string::repeat("8", 64),
+        secret_path: "connect/webhooks/manuel_echu/signing_secret", expires_at: time::now() - 1s, state: "active", created_by: "system"
+    };
+};
+
+-- test: point d'arrivée échu, encore actif en base : résolution et rangement refusés (même réponse)
+RETURN fn::connect_webhook_resolve({ key_hash: string::repeat("7", 64) }).error.code == "CONNECT_WEBHOOK_NOT_FOUND"
+    AND fn::connect_webhook_resolve({ key_hash: string::repeat("8", 64) }).error.code == "CONNECT_WEBHOOK_NOT_FOUND"
+    AND fn::connect_inbox_record({ webhook: "connect_webhook:echu", provider_event_id: "late-1", body_hash: string::repeat("1", 64), body: {} }).error.code == "CONNECT_WEBHOOK_NOT_FOUND"
+    AND (SELECT VALUE state FROM ONLY connect_webhook:echu) = "active";
+
+-- préparation: points échus retirés (la suite compte les points d'arrivée)
+{
+    UPDATE connect_webhook:echu, connect_webhook:manuel_echu SET state = "deleted";
+};
+
 -- test: connexion supprimée : ses points d'arrivée retirés avec elle
 {
     LET $deleted = fn::connect_connection_delete({ connection: "connect_connection:echo" });
