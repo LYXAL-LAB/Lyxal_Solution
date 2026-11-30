@@ -1,10 +1,27 @@
-# `lyxal_connect` (proposition) — connexions vers les services externes
+# `lyxal_connect` — recherche : connecteurs vers les services externes
 
-Proposition de module, pas encore inscrite dans [`docs/14-roadmap/ROADMAP_NOYAU.md`](../../docs/14-roadmap/ROADMAP_NOYAU.md) :
-sa création et sa place (après `lyxal_secrets` et `lyxal_scheduler`) sont soumises au CTO. Le
-dossier ne contient que ce document ; aucun code avant un `implementation_plan.md` validé.
+Recherche qui accompagne le plan [`implementation_plan.md`](implementation_plan.md) (soumis au
+CTO, non validé). Elle réunit :
 
-## Analyse de Composio, Activepieces et Nango
+* **Partie A** (§1 à §4, 2026-11-08) : analyse en lecture seule des dépôts clonés de Composio,
+  Activepieces et Nango (modèle de données des connexions, catalogue, mécanique OAuth) ;
+* **Partie B** (§5 à §14, 2026-11-30) : n8n, Activepieces (cadre des « pieces »), Windmill,
+  Pipedream, Airbyte, Nango (catalogue `providers.yaml`), Kestra et Apache Camel, génération depuis
+  OpenAPI ; règles des fournisseurs de la V1 (Google, Microsoft, Slack, Stripe) ; code sortant déjà
+  présent dans Lyxal ; essais sur SurrealDB 3.3.4.
+
+Les licences sont notées en une ligne par source, à titre de fait (§12) : leur appréciation
+appartient au CTO et n'a orienté aucune recommandation.
+
+**Conditions de la recherche du 2026-11-30.** Les sites de documentation (`docs.n8n.io`,
+`www.activepieces.com`, `www.windmill.dev`, `nango.dev`) n'étaient **pas joignables** depuis la
+session (nom non résolu : hors du réseau autorisé). Le moteur de recherche et les fichiers bruts
+de GitHub (`raw.githubusercontent.com`) l'étaient : les faits marqués **[source]** ont été lus dans
+le code source à la date indiquée ; ceux marqués **[mémoire]** viennent de connaissances antérieures
+et sont **à vérifier** avant la PR qui s'en sert ; ceux marqués **[essai]** ont été constatés sur
+le binaire `surreal` 3.3.4 de la session.
+
+## Partie A — Analyse de Composio, Activepieces et Nango
 
 > Analyse en lecture seule des dépôts clonés (état au 2026-11-08). Les chemins cités sont relatifs à la racine de chaque dépôt. Rien n'a été modifié dans les dépôts.
 
@@ -88,7 +105,8 @@ Le cycle d'états `INITIATED → ACTIVE → EXPIRED / FAILED / REVOKED` et la no
 | Modes d'authentification | `PieceAuth.SecretText` (571 connecteurs), `CustomAuth` (243), **`OAuth2` (125)**, `None` (24), `BasicAuth` (12), `OIDC` | `API_KEY` 464, **`OAUTH2` 315**, `BASIC` 115, `OAUTH2_CC` 111, `TWO_STEP` 71, `MCP_OAUTH2` 39, `OAUTH1` 5, `JWT` 4, et d'autres plus rares (`AWS_SIGV4`, `APP`, `SIGNATURE`, `TBA`, `BILL`…) | 15 valeurs `authScheme` |
 | Définition OAuth | dans le code de chaque connecteur, par exemple `gmail/src/lib/auth.ts` : `PieceAuth.OAuth2({ authUrl, tokenUrl, scope: [...], prompt, pkce, pkceMethod, authorizationMethod, grantType, extra, props })`, avec des URL paramétrables par `{prop}` | dans le YAML, par exemple `microsoft:` avec `authorization_url: https://login.microsoftonline.com/common/oauth2/v2.0/authorize`, `token_url`, `default_scopes: [offline_access, .default]`, `refresh_params` | scopes par défaut seulement |
 | Connecteurs utiles à Lyxal présents | `google-*` (Calendar, Drive, Sheets, Docs, Contacts…), `microsoft-*` (Outlook, Teams, SharePoint, OneDrive, Excel 365, Dynamics BC), `slack`, `dropbox`, `odoo`, `sage-accounting`, `quickbooks`, `xero` | équivalents, plus de nombreux ERP et logiciels de comptabilité | — |
-| **Réutilisable sous MIT ?** | **Oui** (hors `ee/`). Le code est en TypeScript, donc pas exécutable dans Lyxal (Rust et SurrealQL) ; en revanche les **définitions d'authentification** (URL, scopes, paramètres) et la structure actions / déclencheurs peuvent être extraites et converties en seeds Lyxal, avec mention du copyright MIT | **Non.** ELv2 : référence de conception seulement. Ne pas copier `providers.yaml` dans Lyxal ; vérifier chaque URL dans la documentation officielle du fournisseur | Techniquement MIT, mais de faible valeur : métadonnées sans URL ni code, extraites d'une API fermée |
+| Licence (fait, §12) | MIT, sauf `packages/ee/` et `packages/server/api/src/app/ee/` (licence Enterprise) | Elastic License 2.0 | MIT (SDK et métadonnées ; le service est fermé) |
+| Forme exploitable par Lyxal | Code TypeScript, non exécutable dans Lyxal (Rust et SurrealQL) ; les **définitions d'authentification** (URL, scopes, paramètres) et la structure actions / déclencheurs se lisent comme des données | YAML déclaratif : la meilleure forme de catalogue « en données » étudiée | Métadonnées sans URL ni code |
 
 ---
 
@@ -104,44 +122,181 @@ Le cycle d'états `INITIATED → ACTIVE → EXPIRED / FAILED / REVOKED` et la no
 
 **À retenir** : Nango a la meilleure conception (GCM, colonnes de santé du renouvellement, abandon après N jours, renouvellement de fond). Le chiffrement CBC non authentifié d'Activepieces ne doit **pas** servir de modèle. Dans Lyxal, le chiffrement passera de toute façon par `lyxal_crypto` (`CryptoEngine::seal`, enveloppe `enc:v2`, AAD `SecretContext::with_tenant`).
 
+
 ---
 
-## 5. Recommandation pour Lyxal
+## Partie B — Étude du 2026-11-30
 
-### 5.1. Quoi reprendre
+## 5. n8n : nœuds, identifiants, nœuds « déclaratifs »
 
-| Source | Usage recommandé |
-|---|---|
-| **Activepieces (MIT, hors `ee/`)** | **Seule base dont on peut réutiliser des éléments.** (1) Extraire par script les définitions `PieceAuth.*` (URL d'autorisation et de jeton, scopes, `pkce`, `authorizationMethod`, `extra`, champs des `CustomAuth` et `SecretText`) des connecteurs prioritaires (Google, Microsoft 365, Slack, Odoo, Sage, Xero, QuickBooks, Dropbox) vers un seed SurrealQL du catalogue. Conserver l'avis de copyright MIT dans le module. (2) Reprendre les noms d'actions et de déclencheurs et les stratégies de déclenchement (`POLLING`, `WEBHOOK`, `APP_WEBHOOK`, renouvellement de webhook, poignée de main). (3) S'inspirer du routage `app_event_routing`. Ne pas reprendre `ee/` (applications OAuth par plateforme, gestionnaires de secrets) ni le chiffrement CBC |
-| **Nango (ELv2)** | **Conception seulement, aucun code ni fichier copié.** Modèle intégration / connexion / utilisateur final / session OAuth ; colonnes de santé du renouvellement (`last_refresh_success`, `last_refresh_failure`, `refresh_attempts`, `refresh_exhausted`, `credentials_expires_at`) ; tâche de renouvellement de fond ; format déclaratif d'un fournisseur (bon modèle pour un catalogue en données plutôt qu'en code) |
-| **Composio (MIT)** | Vocabulaire seulement : cycle d'états des comptes connectés, compte privé ou partagé avec liste d'accès, liste des modes d'authentification. Rien d'exécutable : tout est côté API hébergée |
+Lu dans `packages/workflow/src/interfaces.ts` (branche `master`, 2026-11-30) **[source]**, complété
+par la recherche web (pages de documentation non ouvertes, voir l'en-tête).
 
-Le code TypeScript n'étant pas exécutable dans Lyxal, la « reprise » est une **reprise de données et de conception**, convertie en schéma SurrealQL et en Rust. Exécuter des connecteurs Activepieces tels quels supposerait un moteur Node.js en bac à sable : c'est un choix d'architecture distinct, à soumettre au CTO.
+| Notion n8n | Ce que c'est | Ce que Lyxal en retient |
+| :--- | :--- | :--- |
+| **Type d'identifiant** (`ICredentialType`) | Description d'un moyen de s'authentifier : `name`, `properties` (champs à saisir), `extends` (ex. `oAuth2Api`), `authenticate`, `preAuthentication`, `test`, `genericAuth`, `supportedNodes`, `restrictToSupportedNodes`, `allowedDomains`, `sendCredentialsOnCrossOriginRedirect` (faux par défaut), `dynamicClientRegistration` | Séparer le **type** d'authentification (catalogue) de la **connexion** (valeurs d'une organisation). Trois idées de sécurité à reprendre telles quelles : un identifiant n'est utilisable que par les connecteurs qui le déclarent (`restrictToSupportedNodes`) ; une liste de domaines où il peut être envoyé (`allowedDomains`) ; jamais renvoyé lors d'une redirection vers un autre domaine |
+| `authenticate` de type `generic` | Règle **déclarative** d'injection : `header`, `qs`, `body` ou `auth` (Basic), valeurs prises dans `$credentials` | Notre « application » de l'authentification sera déclarative (en-tête, paramètre, Basic), jamais un gabarit libre qui verrait le secret |
+| `preAuthentication` | Fonction qui fabrique un jeton (échange préalable) et le range avec son expiration (`n8n_expires_at`) ; nouvel essai après un `401` (ou un autre code choisi, `preAuthenticationRetryStatusCode`) | Cas « jeton obtenu par un appel préalable » (jeton de session, `client_credentials`) : un genre d'authentification à part, renouvelé à l'expiration et une seule fois après un `401` |
+| `test` (`ICredentialTestRequest`) | Requête d'essai d'un identifiant, avec règles de réussite (`responseCode`, `responseSuccessBody`) | Chaque connecteur déclare une **opération d'essai** ; bouton « Tester la connexion » |
+| Nœud déclaratif : `requestDefaults` + `routing` | `requestDefaults` : adresse de base et en-têtes ; chaque opération porte un `routing` (requête, `preSend`, `postReceive`, `output`) ; expressions `={{$parameter...}}` | Modèle de définition en **données** ; mais n8n y mêle un **langage d'expressions** JavaScript : Lyxal s'en tient à des emplacements nommés (`{input.x}`) sans code |
+| Pagination déclarative | `generic` (`continue`, `request` recalculée) ou `offset` (`limitParameter`, `offsetParameter`, `pageSize`, `rootProperty`, emplacement `body` ou `query`), ou fonction | Vocabulaire fermé : `cursor`, `offset`, `page`, `link_header`, `next_url` |
+| Déclencheurs | `webhookMethods` (`checkExists`, `create`, `delete`) pour inscrire l'adresse chez le service ; `IPollFunctions` pour l'interrogation périodique | Cycle de vie d'un abonnement : vérifier, créer, supprimer, **renouveler** |
+| OAuth2 | Type `oAuth2Api` commun, étendu par chaque service (URL, scopes, `authQueryParameters`, `authentication: header|body`) ; inscription dynamique du client (`dynamicClientRegistration`) | Un seul moteur OAuth2 paramétré par le catalogue |
 
-### 5.2. Module proposé : `lyxal_connect` (ou `lyxal_integration`)
+Plusieurs fils du forum signalent des écarts entre `requestDefaults` et `routing` (valeur
+d'identifiant non résolue dans `routing`, Basic `sendImmediately` ignoré) **[recherche web,
+anecdotique]** : un format déclaratif doit être **petit et entièrement testé**, plutôt que riche.
 
-Il se placerait dans le **Noyau technique**, après `lyxal_secrets` et `lyxal_scheduler`. Ses dépendances : `lyxal_auth`, `lyxal_secrets`, `lyxal_crypto`, `lyxal_event`, `lyxal_scheduler`. Les modules métiers le consomment.
+## 6. Activepieces : cadre des « pieces »
 
-| Couche | Contenu |
-|---|---|
-| Données SurrealQL | `connect_provider` (catalogue déclaratif : `auth_mode`, URL, scopes, paramètres, `proxy_base_url`, stratégie de déclenchement ; seedé depuis les définitions MIT extraites) ; `connect_integration` (application OAuth par locataire ; `client_secret` → référence `lyxal_secrets`) ; `connect_account` (compte connecté : `tenant`, `owner` vers une identité `lyxal_auth`, `provider`, `status` `pending` / `active` / `error` / `expired` / `revoked`, `scopes`, `expires_at`, `last_refresh_success`, `last_refresh_failure`, `refresh_attempts`, `refresh_exhausted`, `secret_ref` vers `lyxal_secrets`, `visibility` privée ou partagée) ; `connect_oauth_session` (state, `code_verifier` PKCE, expiration courte) ; `connect_webhook_route` |
-| Rust | danse OAuth 2.0 (autorisation, échange, PKCE, `client_credentials`), renouvellement (`LyxalWorker` de fond et renouvellement à l'usage sous bail distribué, sur le modèle des baux `lyxal_runtime`), proxy HTTP authentifié, réception des webhooks |
-| Événements | `connect.account.created`, `connect.account.refresh_failed`, `connect.account.revoked`, `connect.webhook.received`, vers `lyxal_notification` et les modules métiers |
-| Hors périmètre initial | synchronisations de données et actions métier par fournisseur : elles relèvent des modules métiers ou d'une phase V3 ; sinon il faudrait un moteur de scripts, à soumettre au CTO |
+Lu dans `packages/pieces/framework/src/lib/property/authentication/oauth2-prop.ts` et
+`.../trigger/trigger.ts` (branche `main`, 2026-11-30) **[source]** ; comptes de la partie A §3.
 
-### 5.3. Frontières avec `lyxal_auth` et `lyxal_secrets`
+* **OAuth2** (`OAuth2ExtraProps`) : `authUrl`, `tokenUrl`, `scope[]`, `prompt`
+  (`none` / `consent` / `login` / `omit`), `pkce`, `pkceMethod` (`plain` / `S256`),
+  `authorizationMethod` (`HEADER` / `BODY` : où envoyer le secret client), `grantType`
+  (code, `client_credentials`, ou les deux), `extra` (paramètres supplémentaires), `discovery`
+  (adresses lues sur un serveur choisi par l'utilisateur), `props` (champs saisis, ex. sous-domaine).
+  Valeur rangée : `access_token`, `props`, `data` (réponse brute).
+* **Déclencheurs** (`TriggerStrategy`) : `POLLING`, `WEBHOOK` (adresse propre à chaque flux),
+  `APP_WEBHOOK` (une adresse par application, routage par identifiant de compte),
+  `MANUAL` ; crochets `onEnable`, `onDisable`, `run`, `test`, `onRenew` avec
+  `renewConfiguration` (renouvellement périodique d'un abonnement), `handshakeConfiguration`
+  (poignée de main : renvoyer un défi), `sampleData`.
+* **Versions** : chaque piece est un paquet npm versionné ; `minimumSupportedRelease` /
+  `maximumSupportedRelease` ; métadonnées sérialisées en base (`piece_metadata`).
 
-| Besoin | Module propriétaire | Remarque |
-|---|---|---|
-| Un utilisateur **se connecte à Lyxal** avec Google ou Microsoft (connexion entrante) | **`lyxal_auth`** (fédération OIDC : `id_token`, lien entre identité externe et identité Lyxal) | Ne crée **pas** de compte connecté et ne conserve pas de jeton d'API |
-| Lyxal **agit pour le compte** d'un utilisateur ou d'un locataire chez un tiers (connexion sortante : lire l'agenda, envoyer un e-mail, synchroniser la comptabilité) | **`lyxal_connect`** | Le propriétaire du compte connecté est une identité `lyxal_auth` ; l'autorisation d'usage suit `lyxal_auth` |
-| Stockage des `access_token`, `refresh_token`, `client_secret` et clés API | **`lyxal_secrets`** (chiffrés par `lyxal_crypto`, enveloppe `enc:v2`, AAD `with_tenant(tenant, "lyxal_connect", "connect_account", id, "credentials")`) | `lyxal_connect` ne garde qu'une **référence** et les métadonnées non sensibles (expiration, scopes, état) |
+À retenir : le trio **polling / webhook par abonnement / webhook d'application** et la
+**poignée de main** et le **renouvellement** comme propriétés déclarées d'un déclencheur.
 
-Le catalogue `connect_provider` peut servir aux deux modules : `lyxal_auth` lirait les URL OIDC d'un fournisseur par la fonction publique `fn::connect_provider_get`. Le CTO peut aussi décider de garder une configuration OIDC propre à `lyxal_auth`, pour éviter que l'identité dépende d'un module situé au-dessus d'elle. C'est à trancher dans le plan, conformément au §6 : un composant ne dépend jamais d'un composant de niveau supérieur, et `lyxal_auth` est en dessous de `lyxal_connect`.
+## 7. Windmill, Pipedream, Airbyte, Kestra, Apache Camel
 
-### 5.4. Points à soumettre au CTO
+| Produit | Modèle **[mémoire, à vérifier]** | Idée retenue |
+| :--- | :--- | :--- |
+| **Windmill** | *Resource type* = schéma JSON d'un objet de connexion (ex. `postgresql`, `stripe`) partagé sur un « hub » ; *resource* = instance rangée dans un dossier ou un espace, champs secrets renvoyant à des *variables* chiffrées (`$var:...`) ; OAuth géré par l'instance (`oauth.json` des clients) avec renouvellement ; un script reçoit la ressource typée en paramètre | Une connexion est un **objet typé par le catalogue** ; ses champs secrets sont des **références** vers le coffre-fort, jamais des valeurs |
+| **Pipedream** | *Component* (action ou source) en code ; `props` dont l'application (`app`) ; `$auth` donne les jetons ; sources par webhook (`http`) ou par minuterie (`$.interface.timer`) avec `$.service.db` pour garder un curseur ; déduplication déclarée (`dedupe: "unique" | "greatest" | "last"`) | **Déduplication déclarée** par déclencheur (identifiant unique, plus grand horodatage) et **état du curseur** propre à chaque abonnement |
+| **Airbyte** | Connecteurs « low-code » décrits en YAML (Connector Builder / *declarative manifest*) : `requester` (adresse, authentificateur), `paginator` (curseur, décalage, numéro de page), `record_selector`, `incremental_sync` (curseur de date), `error_handler` (`backoff_strategies`, `response_filters`) ; essais d'acceptation communs à tous les connecteurs | Un format déclaratif **fait pour des centaines de connecteurs**, avec un banc d'essai commun obligatoire ; preuve qu'une grande part des API REST tient dans un vocabulaire fermé |
+| **Kestra** | Greffons Java ; tâches et déclencheurs typés ; secrets par `{{ secret('X') }}` résolus à l'exécution | Rien de plus que ci-dessus |
+| **Apache Camel** | Composants par URI (`scheme:chemin?options`), ~300 composants ; Kamelets (gabarits YAML) | Le nom stable d'un connecteur et de ses opérations est le contrat ; le reste peut évoluer |
 
-1. Licence : confirmer que l'extraction des définitions d'authentification d'Activepieces (MIT) est acceptée, avec conservation de l'avis de copyright, et que Nango (ELv2) reste une référence de conception seulement.
-2. Catalogue en données (seeds SurrealQL) plutôt qu'en code par connecteur ; périmètre initial limité à environ 10 fournisseurs prioritaires.
-3. Ordre de la feuille de route : `lyxal_connect` après `lyxal_secrets` et `lyxal_scheduler` (mise à jour de `docs/14-roadmap/ROADMAP_NOYAU.md`).
-4. Aucun nouveau besoin cryptographique : AES-256-GCM et l'enveloppe existent déjà ; PKCE (SHA-256) est couvert par `lyxal_crypto::hash::sha256` ; la génération du state et du `code_verifier` passe par `OsRng`.
+## 8. Nango : catalogue `providers.yaml`
+
+Lu dans `packages/providers/providers.yaml` (branche `master`, 2026-11-30) **[source]** :
+**1 514** entrées `auth_mode` (≈ 1 200 en novembre). Exemples (résumés, non recopiés) :
+
+| Entrée | Champs utiles |
+| :--- | :--- |
+| `microsoft` | `auth_mode: OAUTH2`, adresses `login.microsoftonline.com/common/oauth2/v2.0/{authorize,token}`, `disable_pkce: true`, scopes par défaut `offline_access`, `.default`, `proxy.base_url: https://graph.microsoft.com`, `proxy.retry.after: [retry-after]`, `webhook_routing_script`, `webhook_allowed_query_params: [validationToken]` |
+| `google-calendar` | `alias: google`, `proxy.base_url: https://www.googleapis.com`, pagination `cursor` (`nextPageToken` → `pageToken`, `items`), `retry.error_code: [403, 5xx, 401, 429]`, `webhook_routing_script`, `post_connection_script` |
+| `slack` | `scope_separator: ','`, `alternate_access_token_response_path: authed_user`, `disable_pkce: true`, `token_response_metadata` (`team.id`, `bot_user_id`, `incoming_webhook.*`), pagination `response_metadata.next_cursor` |
+| `stripe`, `stripe-express`, `stripe-app` | OAuth de Stripe Connect et application Stripe ; `proxy.base_url: https://api.stripe.com` |
+
+Ce que montre ce fichier : **un fournisseur = données** (adresses, paramètres, pagination,
+reprises, métadonnées à garder de la réponse du jeton), et les cas particuliers (routage d'un
+webhook, action après connexion) sont des **scripts nommés** en petit nombre. C'est la forme
+retenue par le plan (définitions en données + « schémas » nommés en Rust).
+
+## 9. Génération depuis OpenAPI
+
+**[mémoire, à vérifier]** Les produits qui génèrent leurs connecteurs depuis une description
+OpenAPI (n8n « HTTP Request » avec import cURL, Pipedream et Composio pour certains catalogues,
+générateurs `openapi-generator`) obtiennent vite **beaucoup d'opérations peu utilisables** :
+noms techniques, paramètres trop nombreux, schémas incomplets, pagination et authentification
+mal décrites (OpenAPI 3 décrit `securitySchemes` mais rarement la pagination, les limites de débit
+ou les webhooks de façon exploitable ; OpenAPI 3.1 ajoute `webhooks`). Pratique retenue :
+**générer un brouillon** (opérations, paramètres, schémas d'entrée et de sortie, moyens
+d'authentification), **puis curer à la main** (choix d'une vingtaine d'opérations utiles, noms
+stables, libellés traduits, pagination, codes d'erreur, enregistrements d'essai), et ne jamais
+générer au moment de l'exécution.
+
+## 10. Règles des fournisseurs de la V1
+
+Toutes **[mémoire, à vérifier]** dans la documentation officielle avant la PR concernée.
+
+| Fournisseur | Authentification | Jetons | Webhooks / déclencheurs | Débit et reprises | Points délicats |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Google** (Gmail, Agenda, Drive) | OAuth2 code + PKCE (S256), `access_type=offline` et `prompt=consent` pour obtenir un jeton de renouvellement, `include_granted_scopes=true` (autorisation progressive) ; compte de service (JWT RS256, RFC 7523) avec délégation à l'échelle du domaine pour Workspace | Jeton d'accès ≈ 1 h ; jeton de renouvellement durable, **expirant après 7 jours** pour une application en mode « test » ; révocation `oauth2.googleapis.com/revoke` | Agenda et Drive : canaux `watch` (adresse HTTPS, jeton `X-Goog-Channel-Token`, expiration de l'ordre d'une semaine, à renouveler ; message de synchronisation initial) ; Gmail : `users.watch` vers Google Cloud Pub/Sub (renouveler au moins tous les 7 jours ; poussée Pub/Sub authentifiée par un JWT OIDC signé par Google) ; sinon interrogation par `historyId` / `syncToken` | `429` et `403 rateLimitExceeded` / `userRateLimitExceeded`, recul exponentiel | Les scopes Gmail « restreints » demandent une **vérification de l'application** par Google (évaluation de sécurité tierce) avant la publication ; scopes « sensibles » de l'Agenda et de Drive : vérification plus légère |
+| **Microsoft Graph** (Outlook, Agenda, OneDrive, Teams) | OAuth2 code + PKCE (plateforme v2.0), `offline_access` ; `client_credentials` pour les permissions d'application (consentement d'un administrateur du locataire) ; locataire `common`, `organizations` ou identifiant de locataire | Jeton d'accès 60 à 90 min ; jeton de renouvellement **renouvelé à chaque usage** (garder le nouveau), durée glissante ≈ 90 jours | *Subscriptions* : poignée de main par `validationToken` (renvoyer le texte en clair sous 10 s), `clientState` comparé à chaque notification, expiration courte selon la ressource (≈ 3 jours pour courrier et agenda), notifications de cycle de vie (`reauthorizationRequired`, `missed`) | `429` avec `Retry-After` ; regroupement `$batch` | Notifications « riches » chiffrées (clé RSA fournie à l'abonnement) : hors V1 |
+| **Slack** | OAuth v2 (`oauth.v2.access`), scopes séparés par des **virgules** ; jeton de robot (`xoxb-`) et éventuellement d'utilisateur (`authed_user`) | Jeton de robot sans expiration, **sauf** si la rotation des jetons est activée (jeton 12 h + renouvellement) | Events API : défi `url_verification` à renvoyer ; signature `X-Slack-Signature: v0=` HMAC-SHA256 hexadécimal de `v0:{horodatage}:{corps}` sous le *signing secret*, horodatage à moins de 5 min ; réponse attendue sous 3 s, sinon nouvelles tentatives (`X-Slack-Retry-Num`, `X-Slack-Retry-Reason`) ; une adresse par application, routage par `team_id` | Paliers par méthode (Tier 1 à 4), `429` + `Retry-After` | Une seule adresse d'événements pour toute l'application Slack de l'installation : routage vers la bonne connexion par `team_id` / `api_app_id` |
+| **Stripe** | Clé secrète (`sk_live_` / `sk_test_`) ou **clé restreinte** (`rk_`) en `Authorization: Bearer` ; OAuth de Stripe Connect pour agir pour un autre compte | Clés sans expiration ; rotation par le tableau de bord | Signature `Stripe-Signature: t=…,v1=…` : HMAC-SHA256 hexadécimal de `{t}.{corps brut}` sous le secret `whsec_…`, tolérance 5 min, plusieurs `v1` pendant une rotation ; points d'arrivée créables par API (le secret n'est rendu qu'à la création) ; identifiant d'événement `evt_…` pour la déduplication | En-tête `Idempotency-Key` sur les `POST` (rejeu sûr, 24 h) ; `429` ; pagination `starting_after` / `has_more` | Un mode test et un mode réel distincts : deux connexions |
+| **HTTP générique** | Aucune, clé d'API (en-tête ou paramètre), Basic, Bearer, OAuth2 `client_credentials`, OAuth2 code avec adresses saisies | Selon le cas | Webhook entrant générique : adresse opaque + signature HMAC configurable ou secret partagé | Réglages par connexion | **Adresse choisie par une personne** : toute la protection contre la falsification de requêtes côté serveur s'applique |
+
+## 11. Code sortant déjà présent dans Lyxal (lu le 2026-11-30)
+
+| Fichier | Ce qu'il fait | Écart à résorber |
+| :--- | :--- | :--- |
+| `crates/lyxal_notification/src/outbound.rs` (483 lignes) | `OutboundClient` : appels vers une **adresse choisie par une personne** : HTTPS seul, ni identifiants ni IP littérale dans l'adresse, règle d'hôte (`HostRule::Official` / `AnyPublic` + liste de l'installation), résolution à chaque envoi et **toutes** les adresses vérifiées (`forbidden_ip` : privées, boucle locale, lien local et métadonnées, partagées, multidiffusion, documentation, IPv4 portées par IPv6, Teredo…), connexion **à l'adresse vérifiée** (`resolve_to_addrs`), aucun mandataire, aucune redirection, 10 s, 64 Kio ; `StaticResolver` et `for_local_tests` pour les essais | TLS par `use_rustls_tls()` (feature `rustls-tls` de `reqwest`) : configuration `rustls` **construite hors de `lyxal_crypto`** (règle 10 du §11.3) |
+| `crates/lyxal_notification/src/provider/http.rs` | Adresses fixes des API d'e-mail (`ApiEndpoints::production` / `local`), en-têtes marqués sensibles, lecture bornée (`read_bounded`), classement `classify_status` (429 et 5xx temporaires, le reste définitif) | Même TLS ; même code de lecture et de classement recopié dans `sms.rs` et `push.rs` |
+| `crates/lyxal_notification/src/provider/push.rs` | Jeton d'accès FCM obtenu par **assertion JWT RS256 d'un compte de service Google** (`fcm_assertion`, `oauth2.googleapis.com/token`), cache des jetons en mémoire, oubli après refus ; jetons APNs ES256 en cache | Mécanisme « compte de service Google » dont le connecteur Google aura aussi besoin |
+| `crates/lyxal_notification/src/provider/mod.rs` | Identifiants lus dans `lyxal_secrets` (`SecretsClient::read`, chemin tracé, module consommateur), jamais journalisés, `Debug` masqué ; `ProviderError { class, code, detail }` | Bon modèle, à garder |
+| `crates/lyxal_notification/src/webhook.rs` | Retours signés (Mailgun, Resend/Svix, Postmark et Brevo en Basic comparé en temps constant, Twilio HMAC-SHA1, Vonage) par `lyxal_crypto` ; horodatage à moins de 5 min ; 256 Kio | Même famille que les webhooks entrants des connecteurs ; vérifications à garder dans `lyxal_notification` (elles sont propres à ses fournisseurs) |
+| `crates/lyxal_infra/src/provider/http.rs` (661 lignes) | Adresse fixe ; TLS par `lyxal_crypto::tls_client_config(WebPki)` et `use_preconfigured_tls` ; pas de redirection ni de mandataire ; 10 s / 30 s / 4 Mio ; seau à jetons par compte (rafale ×2) ; `429` → `Retry-After` (60 s max) sinon recul exponentiel à gigue complète ; lecture reprise sur 5xx, réseau, délai ; **écriture reprise seulement sur `429`**, jamais rejouée après un envoi d'issue inconnue (`outcome_unknown`) ; annulation coopérative ; mesures | Le meilleur des deux pour le transport ; à rendre commun |
+
+Les deux modules ont donc chacun : un client `reqwest` construit à la main, une lecture bornée,
+un classement des erreurs, une variante d'adresses de test sur la boucle locale. C'est l'objet de
+la brique commune décidée par le CTO (feuille de route du noyau, commit `ce68bee4c`, pas encore
+dans la branche de départ de ce plan).
+
+## 12. Licences (faits, sans appréciation)
+
+| Source | Licence constatée | Où |
+| :--- | :--- | :--- |
+| n8n | *Sustainable Use License* 1.0 ; fichiers `.ee.` sous licence Enterprise | `LICENSE.md` **[source]** |
+| Activepieces | MIT, sauf `packages/ee/` et `packages/server/api/src/app/ee/` (Enterprise) | `LICENSE` **[source]** |
+| Nango | Elastic License 2.0 | `LICENSE` **[source]** |
+| Windmill | AGPLv3 par défaut (dont `backend/`, `frontend/`), Apache 2.0 pour les clients et la spécification OpenFlow / OpenAPI, code propriétaire derrière l'option `enterprise` | `LICENSE` **[source]** |
+| Pipedream | *Pipedream Source Available License* 1.0 | `LICENSE` **[source]** |
+| Airbyte | Elastic License 2.0 à la racine (licences propres à certains connecteurs non vérifiées) | `LICENSE` **[source]** |
+| Kestra | Apache 2.0 | `LICENSE` **[source]** |
+| Composio | MIT (SDK) | partie A |
+| Apache Camel | Apache 2.0 | **[mémoire]** |
+
+Contrainte du dépôt, indépendante de ce qui précède : un paquet sous licence permissive de Lyxal
+ne dépend d'aucun paquet AGPL (`scripts/ci/check_agpl_isolation.py`) ; `lyxal_mail_proto` (AGPL)
+n'est donc pas utilisable par `lyxal_connect` pour fabriquer un message MIME (Gmail `send`).
+
+## 13. Essais sur SurrealDB 3.3.4 (binaire `surreal` de la session)
+
+Serveur en mémoire lancé localement, petit serveur HTTP de test sur `127.0.0.1:8765`. Résultats
+**[essai]** ; leur usage est discuté au §4 du plan.
+
+| Essai | Constat |
+| :--- | :--- |
+| `http::get` sans `--allow-net` | Refusé : `Access to network target 'example.com:443' is not allowed` (réseau fermé par défaut) |
+| `--allow-funcs memory` (option mal placée) | L'option avale l'argument suivant ; `http::*` refusé : attention à l'ordre des options au démarrage |
+| `http::get(url, { Authorization: … })` et `http::post(url, objet, en-têtes)` | Fonctionnent ; corps JSON décodé ; `User-Agent: SurrealDB` ; l'en-tête d'autorisation part en clair dans la requête SurrealQL |
+| Réponse `429` avec `Retry-After: 3` | Erreur `429 Too Many Requests` **sans code exploitable, sans en-têtes ni corps** : `Retry-After` perdu |
+| Redirection `302` vers une cible non autorisée | Refusée (`error following redirect for url (http://127.0.0.1:8765/redir)`) : la cible est contrôlée, mais **l'adresse complète apparaît dans le message d'erreur** |
+| Nom autorisé (`--allow-net=localhost:8765`) qui se résout vers une adresse refusée (`--deny-net=127.0.0.1`) | Refusé (`127.0.0.1/32`) : l'adresse résolue est contrôlée |
+| Réponse lente (8 s) | Attendue jusqu'au bout ; aucun délai par appel (troisième argument refusé : « Expected 1 to 2 arguments ») ; seul le délai global de requête borne l'attente |
+| Réponse de 20 Mio sans type de contenu | Rendue `NONE` **sans erreur** |
+| `http::head` | `501` du serveur d'essai (rien de plus appris) |
+| `DEFINE API "/hook/:org" FOR post …` puis `POST /api/t/t/hook/acme` sans authentification | Accepté par défaut (`PERMISSIONS FULL`) ; corps brut disponible en `bytes`, en-têtes et paramètres de chemin lisibles ; écriture en base possible ; la réponse doit être une chaîne ou des octets ; `GET` → `404` |
+| `crypto::sha256` | Présent ; **`crypto::hmac::sha256` absent** (erreur d'analyse) : aucune vérification HMAC en SurrealQL natif |
+| `DEFINE EVENT … ASYNC RETRY 2 MAXDEPTH 1` | Accepté et exécuté |
+| `DEFINE TABLE … CHANGEFEED 1h` puis `SHOW CHANGES FOR TABLE … SINCE 0` | Fonctionne ; chaque changement porte un `versionstamp` |
+| Index `FULLTEXT ANALYZER … snowball(french) BM25` | Fonctionne (« courriel » trouve « courriels ») |
+| Index `HNSW DIMENSION 3 DIST COSINE` et `<|1,40|>` | Fonctionne |
+| `DEFINE TABLE … TYPE RELATION IN … OUT …` | Accepté (son usage demande la validation du CTO dans ce dépôt) |
+| Utilisateur d'accès `RECORD` sur une table `PERMISSIONS … WHERE org = $auth.org` avec un champ `PERMISSIONS FOR select NONE` | Ne voit que la ligne de son organisation, **sans** le champ caché ; `WHERE champ_caché = "…"` ne trouve rien (pas de fuite par le filtre) ; `UPDATE` d'une ligne d'une autre organisation : `[]` sans erreur (écriture filtrée silencieuse, §11.4 des règles) |
+
+Non essayé : requêtes `LIVE` (usage déjà en place dans `lyxal_notification` et l'hôte :
+`apps/lyxal-server/src/modules/notification_feed.rs`), coût d'écriture sous charge, rétention réelle
+des flux de changements, `DEFINE API` derrière un mandataire, `http::*` en HTTPS.
+
+## 14. Sources consultées
+
+* Code : `n8n-io/n8n` `packages/workflow/src/interfaces.ts` ; `activepieces/activepieces`
+  `packages/pieces/framework/src/lib/property/authentication/oauth2-prop.ts`,
+  `packages/pieces/framework/src/lib/trigger/trigger.ts` ; `NangoHQ/nango`
+  `packages/providers/providers.yaml` ; fichiers `LICENSE` des dépôts du §12 (tous lus sur
+  `raw.githubusercontent.com` le 2026-11-30).
+* Recherche web : [credentials files (n8n)](https://docs.n8n.io/integrations/creating-nodes/build/reference/credentials-files),
+  [declarative style parameters (n8n)](https://docs.n8n.io/integrations/creating-nodes/build/reference/node-base-files/declarative-style-parameters),
+  [Authentication in Declarative nodes (forum n8n)](https://community.n8n.io/t/authentication-in-declarative-nodes/23764),
+  [Custom node issue (forum n8n)](https://community.n8n.io/t/custom-node-issue/130783),
+  [Unable to sign without access token (forum n8n)](https://community.n8n.io/t/unable-to-sign-without-access-token/20956)
+  (résultats de recherche ; pages non ouvertes).
+* Dépôt Lyxal : fichiers du §11, `crates/lyxal_secrets/README.md`, `crates/lyxal_auth/README.md`,
+  `crates/lyxal_core/functions/`, `apps/lyxal-server/src/http/`, plan de `lyxal_infra`
+  (`git show 2b24a47b7~1:crates/lyxal_infra/implementation_plan.md`).
