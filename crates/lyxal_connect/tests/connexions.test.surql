@@ -153,8 +153,8 @@ RETURN fn::connect_connection_list({ tenant: "auth_organization:alpha" }).error.
 -- test: préparation refusée : entrées hors schéma, opération inconnue, désignation mal formée, autre acteur
 -- en tant que: collegue
 {
-    LET $input = fn::connect_operation_prepare({ tenant: "auth_organization:alpha", connection: (SELECT VALUE membre FROM ONLY passe:c), operation: "test_echo@0/message_send", input: { channel: "Général!", inconnu: 1 } });
-    RETURN $input.error.code = "CONNECT_INPUT_INVALID" AND $input.error.details.fields.channel IS NOT NONE AND $input.error.details.fields.text == ["CORE_VALIDATION_REQUIRED"]
+    LET $refused_input = fn::connect_operation_prepare({ tenant: "auth_organization:alpha", connection: (SELECT VALUE membre FROM ONLY passe:c), operation: "test_echo@0/message_send", input: { channel: "Général!", inconnu: 1 } });
+    RETURN $refused_input.error.code = "CONNECT_INPUT_INVALID" AND $refused_input.error.details.fields.channel IS NOT NONE AND $refused_input.error.details.fields.text == ["CORE_VALIDATION_REQUIRED"]
         AND fn::connect_operation_prepare({ tenant: "auth_organization:alpha", connection: (SELECT VALUE membre FROM ONLY passe:c), operation: "test_echo@0/absente" }).error.code = "CONNECT_OPERATION_NOT_FOUND"
         AND fn::connect_operation_prepare({ tenant: "auth_organization:alpha", connection: (SELECT VALUE membre FROM ONLY passe:c), operation: "autre@0/ping" }).error.code = "CONNECT_OPERATION_NOT_FOUND"
         AND fn::connect_operation_prepare({ tenant: "auth_organization:alpha", connection: (SELECT VALUE membre FROM ONLY passe:c), operation: "ping" }).error.code = "CONNECT_INVALID_PARAMETERS"

@@ -123,12 +123,12 @@ RETURN fn::connect_definition_register({
         functions: (SELECT VALUE names FROM ONLY passe:functions), data: fn::connect_op_test_echo_v0_definition(), schemes: (SELECT * OMIT id FROM ONLY passe:schemes)
     });
     LET $row = (SELECT * FROM ONLY connect_definition:["test_echo", "0.1.0"]);
-    LET $event = (SELECT VALUE payload FROM event_outbox WHERE event_type = "connect.definition.published")[0];
+    LET $published = (SELECT VALUE payload FROM event_outbox WHERE event_type = "connect.definition.published")[0];
     RETURN $registered.ok AND $registered.data == { connector: "test_echo", version: "0.1.0", major: 0, fingerprint: string::repeat("a", 64), origin: "release", previous_version: NONE }
         AND $row.state = "in_service" AND $row.service_key = "test_echo@0" AND $row.origin = "release" AND $row.author = "system"
         AND array::len($row.functions) = 7 AND $row.data.destination = "declared" AND $row.data.stability = "beta"
-        AND $event == { connector: "test_echo", version: "0.1.0", major: 0, fingerprint: string::repeat("a", 64), origin: "release" }
-        AND !string::contains(<string> $event, "texte du fichier")
+        AND $published == { connector: "test_echo", version: "0.1.0", major: 0, fingerprint: string::repeat("a", 64), origin: "release" }
+        AND !string::contains(<string> $published, "texte du fichier")
         AND count(SELECT id FROM connect_audit WHERE event.action = "definition.publish" AND event.outcome = "success") = 1
         AND (SELECT VALUE consumed_at FROM ONLY <record> (SELECT VALUE value FROM ONLY passe:token)) IS NOT NONE;
 };
