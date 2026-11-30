@@ -10,8 +10,8 @@ use std::fmt;
 use crate::error::SecretsResult;
 use crate::keys::MasterKeys;
 use crate::models::{
-    ManagedTokenDeleteParams, SecretCreateParams, SecretGetParams, SecretPurged, SecretRecord,
-    Stage, VersionAdded,
+    ManagedTokenDeleteParams, SealedVersion, SecretCreateParams, SecretGetParams, SecretPurged,
+    SecretRecord, Stage, VersionAdded,
 };
 use crate::service::{PutValue, RevealRequest, RevealedValue, SecretsService};
 use crate::store::SecretsStore;
@@ -116,6 +116,20 @@ impl SecretsClient {
             stage: Stage::Current,
         })
         .await
+    }
+
+    /// Prochaine version d'un `managed_token` scellée mais pas écrite : le module l'écrit par le
+    /// contrat public `fn::secrets_version_add` dans sa propre transaction, sous sa propre garde
+    /// (ex. réservation du renouvellement), pour qu'un écrivain en retard ne remplace jamais une
+    /// valeur plus récente. `SECRETS_VERSION_CONFLICT` : une autre version a été écrite entre-temps
+    /// (ne pas resceller sur le numéro suivant) ; `SECRETS_TENANT_KEY_CONFLICT` : resceller.
+    pub async fn seal_managed_token(
+        &self,
+        tenant: Option<String>,
+        path: impl Into<String>,
+        value: &SecretBytes,
+    ) -> SecretsResult<SealedVersion> {
+        self.service.seal_managed(tenant, path.into(), value).await
     }
 
     /// Valeur en service d'un `managed_token`, sans ticket ni entrée de journal par lecture

@@ -240,3 +240,84 @@ async fn deleted_managed_token_is_purged_at_once_despite_purge_protection() {
         "SECRETS_CONSUMER_NOT_ALLOWED"
     );
 }
+
+#[tokio::test]
+async fn a_sealed_version_is_written_by_the_consumer_and_never_replaces_a_newer_one() {
+    use lyxal_secrets::models::SealedVersion;
+
+    let bench = bench().await;
+    let connect = SecretsClient::new(
+        bench.store.clone(),
+        Some(bench.master.clone()),
+        "lyxal_connect",
+    );
+    connect
+        .create_managed_token(Some(ALPHA.to_string()), PATH, None)
+        .await
+        .expect("fiche");
+    connect
+        .write_managed_token(
+            Some(ALPHA.to_string()),
+            PATH,
+            value(r#"{"access_token":"a1"}"#),
+        )
+        .await
+        .expect("première version");
+    // Deux écrivains scellent la même version suivante
+    let first = connect
+        .seal_managed_token(
+            Some(ALPHA.to_string()),
+            PATH,
+            &value(r#"{"access_token":"a2"}"#),
+        )
+        .await
+        .expect("scellée");
+    let late = connect
+        .seal_managed_token(
+            Some(ALPHA.to_string()),
+            PATH,
+            &value(r#"{"access_token":"en-retard"}"#),
+        )
+        .await
+        .expect("scellée");
+    assert_eq!((first.number, late.number), (2, 2));
+    assert_eq!(first.keys, Some(vec!["access_token".to_string()]));
+    assert!(!format!("{first:?}").contains(&first.envelope));
+    // Rien n'est écrit au scellement
+    assert_eq!(
+        connect
+            .read_managed_token(Some(ALPHA.to_string()), PATH)
+            .await
+            .expect("lecture")
+            .number,
+        1
+    );
+    // Écrite par le contrat public fn::secrets_version_add (transaction du consommateur)
+    let add = |sealed: &SealedVersion| {
+        format!(
+            "RETURN fn::secrets_version_add({{ secret: '{}', number: {}, envelope: '{}', key_id: '{}' }})",
+            sealed.secret, sealed.number, sealed.envelope, sealed.key_id
+        )
+    };
+    let written: bool = bench.value(&format!("{}.ok", add(&first))).await;
+    assert!(written);
+    let refused: String = bench.value(&format!("{}.error.code", add(&late))).await;
+    assert_eq!(refused, "SECRETS_VERSION_CONFLICT");
+    let read = connect
+        .read_managed_token(Some(ALPHA.to_string()), PATH)
+        .await
+        .expect("lecture");
+    assert_eq!(read.number, 2);
+    assert_eq!(read.value.expose_secret(), br#"{"access_token":"a2"}"#);
+
+    // Une autre sorte de secret n'est pas scellée ainsi
+    bench.secret(Some(ALPHA), "api/brevo").await;
+    assert_eq!(
+        code(
+            connect
+                .seal_managed_token(Some(ALPHA.to_string()), "api/brevo", &value("x"))
+                .await
+        ),
+        "SECRETS_INVALID_PARAMETERS"
+    );
+}

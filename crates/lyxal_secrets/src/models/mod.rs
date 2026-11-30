@@ -62,8 +62,8 @@ pub use share::{
 pub(crate) use share::{ShareCreateParams, ShareLoaded};
 pub use types::{SecretsDatetime, SecretsDuration, SecretsRecordId, SecretsValue};
 pub use version::{
-    LabelsResult, Resealed, SecretVersion, Stage, VersionAdded, VersionLabelParams, VersionList,
-    VersionListParams, VersionRefParams, VersionState, VersionSummary,
+    LabelsResult, Resealed, SealedVersion, SecretVersion, Stage, VersionAdded, VersionLabelParams,
+    VersionList, VersionListParams, VersionRefParams, VersionState, VersionSummary,
 };
 pub(crate) use version::{VersionAddParams, VersionResealParams};
 pub use worker::{PurgeDueParams, PurgeReport, TokenActivityParams, TokenActivityReport};
