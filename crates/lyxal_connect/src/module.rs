@@ -4,7 +4,8 @@
 //! connecteurs n'y figurent pas (le runtime les installerait à chaque release, avant tout
 //! contrôle, par-dessus une version publiée à chaud plus récente) : ils sont embarqués ici et
 //! installés par le hook `install`, à travers le même chemin que la publication
-//! ([`DefinitionInstaller`]). Hébergement par `lyxal-server` : PR 2 du plan.
+//! ([`DefinitionInstaller`]). Le même hook crée les planifications des tâches de fond
+//! ([`crate::tasks::ensure_schedules`]). Hébergé par `lyxal-server`.
 
 use async_trait::async_trait;
 use lyxal_runtime::descriptor::{ModuleDescriptor, ModuleDescriptorBuilder};
@@ -12,6 +13,8 @@ use lyxal_runtime::types::ModuleId;
 use lyxal_runtime::{LyxalModule, ModuleContext, RuntimeError};
 use surrealdb::engine::any::Any;
 use surrealdb::Surreal;
+
+use lyxal_scheduler::{SchedulerClient, SchedulerStore};
 
 use crate::installer::DefinitionInstaller;
 use crate::MODULE_ID;
@@ -82,9 +85,17 @@ impl LyxalModule for ConnectModule {
         &self.descriptor
     }
 
-    /// Connecteurs embarqués installés (rejouable : même version et même empreinte, rien ne
+    /// Planifications de `connect.refresh` et `connect.purge` créées si elles manquent, puis
+    /// connecteurs embarqués installés (rejouable : même version et même empreinte, rien ne
     /// change ; version plus récente publiée à chaud, gardée).
     async fn install(&self, _ctx: &ModuleContext) -> Result<(), RuntimeError> {
+        let scheduler = SchedulerClient::new(SchedulerStore::new(self.client.clone()));
+        crate::tasks::ensure_schedules(&scheduler)
+            .await
+            .map_err(|error| RuntimeError::InstallFailure {
+                module: ModuleId::new(MODULE_ID),
+                message: format!("planifications : {}", error.code()),
+            })?;
         let installer = DefinitionInstaller::new(self.client.clone());
         for connector in &self.connectors {
             installer

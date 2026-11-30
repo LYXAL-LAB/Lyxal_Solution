@@ -1,0 +1,300 @@
+//! Connexions côté hôte (plan §8.4, §8.6, décision L24) : [`Connections`].
+//!
+//! * **Création par clé, Basic ou Bearer** : `fn::connect_connection_create` au nom de l'appelant
+//!   (droits, connecteur, moyen) crée la connexion `pending` et rend le chemin de son secret ; la
+//!   valeur saisie est écrite dans `lyxal_secrets` par la session système (sorte ordinaire
+//!   `api_key`, `password` ou `token`, journal complet, `lyxal_connect` seul consommateur). Une
+//!   écriture du secret en échec retire la connexion. L'opération d'essai qui l'active arrive
+//!   avec l'exécution des opérations (PR 3).
+//! * **Révocation** : `fn::connect_connection_revoke` au nom de l'appelant, puis révocation au
+//!   mieux chez le fournisseur (point de révocation de la définition, RFC 7009) ; l'issue est
+//!   notée au journal (`fn::connect_connection_remote_revoke_record`), un échec n'empêche rien.
+//! * **Suppression** : `fn::connect_connection_delete` au nom de l'appelant, révocation au mieux,
+//!   puis destruction du secret : purge immédiate d'un `managed_token` (jetons OAuth, point 5 du
+//!   sous-plan §8.8) ; suppression douce d'un secret ordinaire (la protection contre la purge
+//!   s'applique, point ouvert du plan §21).
+
+use lyxal_outbound::auth::oauth2::{revoke, ClientAuth, OAuthClient};
+use lyxal_outbound::OutboundClient;
+use lyxal_secrets::models::{SecretCreateParams, SecretGetParams, SecretRefParams};
+use lyxal_secrets::{ClientRead, ClientWrite, SecretsClient, SecretsStore};
+use lyxal_surreal::ToSql;
+use serde_json::Value;
+use std::sync::Arc;
+
+use crate::credentials::{client_secret, OAuthTokens, StaticCredentials, SECRET_UNAVAILABLE};
+use crate::endpoints::Endpoints;
+use crate::error::{ConnectError, ConnectResult};
+use crate::models::{
+    AppRefParams, ConnectionCreateParams, ConnectionRefParams, ConnectionView,
+    DefinitionAuthParams, RemoteRevokeOutcome, RemoteRevokeParams,
+};
+use crate::store::ConnectStore;
+use crate::MODULE_ID;
+
+/// Moyen d'authentification sans rapport avec les identifiants remis.
+pub const AUTH_MODE_MISMATCH: &str = "CONNECT_INVALID_PARAMETERS";
+
+/// Connexions côté hôte, sur la session système.
+#[derive(Clone)]
+pub struct Connections {
+    system: ConnectStore,
+    secrets: SecretsClient,
+    vault: SecretsStore,
+    http: Arc<OutboundClient>,
+    endpoints: Endpoints,
+}
+
+impl Connections {
+    /// Service sur la session système `system` (store de `lyxal_connect` et `vault` de
+    /// `lyxal_secrets`), le client du coffre-fort du module et son client sortant.
+    pub fn new(
+        system: ConnectStore,
+        vault: SecretsStore,
+        secrets: SecretsClient,
+        http: Arc<OutboundClient>,
+        endpoints: Endpoints,
+    ) -> Self {
+        Self {
+            system,
+            secrets,
+            vault,
+            http,
+            endpoints,
+        }
+    }
+
+    /// Crée une connexion par clé, Basic ou Bearer au nom de l'appelant (`caller`) et range la
+    /// valeur saisie : connexion `pending` (activée par l'opération d'essai, PR 3).
+    pub async fn create_with_credentials(
+        &self,
+        caller: &ConnectStore,
+        params: ConnectionCreateParams,
+        credentials: StaticCredentials,
+    ) -> ConnectResult<ConnectionView> {
+        if !credentials.accepts(&params.auth_mode) {
+            return Err(ConnectError::refused(
+                AUTH_MODE_MISMATCH,
+                "identifiants sans rapport avec le moyen d'authentification",
+            ));
+        }
+        let created = caller.connection_create(params).await?;
+        let tenant = Some(created.tenant.to_sql());
+        let stored = async {
+            let mut fiche = SecretCreateParams::new(
+                tenant.clone(),
+                created.secret_path.clone(),
+                credentials.kind(),
+            );
+            fiche.consumers = vec![MODULE_ID.to_string()];
+            fiche.visibility = Some("restricted".to_string());
+            fiche.description = Some(format!(
+                "Identifiants d'une connexion {}",
+                created.connector
+            ));
+            self.vault
+                .secret_create(fiche)
+                .await
+                .map_err(lyxal_secrets::SecretsError::from)?;
+            self.secrets
+                .write(ClientWrite {
+                    tenant: tenant.clone(),
+                    path: created.secret_path.clone(),
+                    value: credentials
+                        .to_secret()
+                        .map_err(|_| lyxal_secrets::SecretsError::ValueCorrupted)?,
+                    stage: lyxal_secrets::models::Stage::Current,
+                })
+                .await
+        }
+        .await;
+        if let Err(error) = stored {
+            tracing::warn!(code = %error.code(), "identifiants d'une connexion non rangés");
+            // Connexion sans secret : retirée (suppression par la session système)
+            if let Err(cleanup) = self
+                .system
+                .connection_delete(ConnectionRefParams {
+                    connection: created.id.to_sql(),
+                    language: None,
+                })
+                .await
+            {
+                tracing::warn!(code = %ConnectError::from(cleanup).code(), "connexion sans secret non retirée");
+            }
+            return Err(ConnectError::refused(SECRET_UNAVAILABLE, error.code()));
+        }
+        Ok(created)
+    }
+
+    /// Révoque une connexion au nom de l'appelant, puis au mieux chez le fournisseur.
+    pub async fn revoke(
+        &self,
+        caller: &ConnectStore,
+        connection: &str,
+    ) -> ConnectResult<ConnectionView> {
+        let revoked = caller
+            .connection_revoke(ConnectionRefParams {
+                connection: connection.to_string(),
+                language: None,
+            })
+            .await?;
+        self.revoke_remote(&revoked).await;
+        Ok(revoked)
+    }
+
+    /// Supprime une connexion au nom de l'appelant : révocation au mieux chez le fournisseur
+    /// (si elle n'a pas déjà été révoquée), puis destruction de son secret.
+    pub async fn delete(
+        &self,
+        caller: &ConnectStore,
+        connection: &str,
+    ) -> ConnectResult<ConnectionView> {
+        let before = caller
+            .connection_get(ConnectionRefParams {
+                connection: connection.to_string(),
+                language: None,
+            })
+            .await?;
+        let deleted = caller
+            .connection_delete(ConnectionRefParams {
+                connection: connection.to_string(),
+                language: None,
+            })
+            .await?;
+        if before.revoked_at.is_none() {
+            self.revoke_remote(&deleted).await;
+        }
+        self.destroy_secret(&deleted).await?;
+        Ok(deleted)
+    }
+
+    /// Destruction du secret d'une connexion supprimée : purge immédiate d'un `managed_token`,
+    /// suppression douce d'un secret ordinaire ; absent : rien à faire.
+    async fn destroy_secret(&self, connection: &ConnectionView) -> ConnectResult<()> {
+        let tenant = Some(connection.tenant.to_sql());
+        let fiche = match self
+            .vault
+            .secret_get(SecretGetParams::by_path(
+                tenant.clone(),
+                connection.secret_path.clone(),
+            ))
+            .await
+            .map_err(lyxal_secrets::SecretsError::from)
+        {
+            Ok(fiche) => fiche,
+            Err(error) if error.is_code("SECRETS_SECRET_NOT_FOUND") => return Ok(()),
+            Err(error) => return Err(ConnectError::refused(SECRET_UNAVAILABLE, error.code())),
+        };
+        let destroyed = if fiche.kind == "managed_token" {
+            self.secrets
+                .delete_managed_token(tenant, connection.secret_path.clone())
+                .await
+                .map(|_| ())
+        } else if fiche.state == lyxal_secrets::models::SecretState::Deleted {
+            Ok(())
+        } else {
+            self.vault
+                .secret_delete(SecretRefParams {
+                    secret: fiche.id.to_sql(),
+                })
+                .await
+                .map(|_| ())
+                .map_err(lyxal_secrets::SecretsError::from)
+        };
+        destroyed.map_err(|error| {
+            tracing::warn!(code = %error.code(), "secret d'une connexion supprimée non détruit");
+            ConnectError::refused(SECRET_UNAVAILABLE, error.code())
+        })
+    }
+
+    /// Révocation au mieux chez le fournisseur (connexion OAuth à point de révocation déclaré) ;
+    /// l'issue est notée au journal, jamais rendue en erreur.
+    async fn revoke_remote(&self, connection: &ConnectionView) {
+        let outcome = match self.try_revoke_remote(connection).await {
+            Ok(outcome) => (outcome, None),
+            Err(error) => {
+                tracing::warn!(code = %error.code(), connector = %connection.connector, "révocation chez le fournisseur en échec");
+                (RemoteRevokeOutcome::Failed, Some(error.code()))
+            }
+        };
+        if let Err(error) = self
+            .system
+            .connection_remote_revoke_record(RemoteRevokeParams {
+                connection: connection.id.to_sql(),
+                outcome: outcome.0,
+                code: outcome.1,
+            })
+            .await
+        {
+            tracing::warn!(code = %ConnectError::from(error).code(), "issue de la révocation non journalisée");
+        }
+    }
+
+    async fn try_revoke_remote(
+        &self,
+        connection: &ConnectionView,
+    ) -> ConnectResult<RemoteRevokeOutcome> {
+        if connection.auth_mode != "oauth2_code" {
+            return Ok(RemoteRevokeOutcome::Unsupported);
+        }
+        let mode = self
+            .system
+            .definition_auth(DefinitionAuthParams {
+                connector: connection.connector.clone(),
+                major: connection.major,
+                kind: "oauth2_code".to_string(),
+            })
+            .await?;
+        let auth = mode.auth.into_json_value();
+        let Some(revoke_url) = auth.get("revoke_url").and_then(Value::as_str) else {
+            return Ok(RemoteRevokeOutcome::Unsupported);
+        };
+        let Some(app) = connection.app.as_ref() else {
+            return Ok(RemoteRevokeOutcome::Unsupported);
+        };
+        let revoke_url = self.endpoints.fixed(revoke_url)?;
+        let app = self
+            .system
+            .app_get(AppRefParams {
+                app: app.to_sql(),
+                language: None,
+            })
+            .await?;
+        let secret = self
+            .secrets
+            .read(ClientRead {
+                tenant: app.tenant.as_ref().map(ToSql::to_sql),
+                path: app.secret_path.clone(),
+                label: None,
+            })
+            .await
+            .map_err(|error| ConnectError::refused(SECRET_UNAVAILABLE, error.code()))?;
+        let secret = client_secret(&secret.value)?;
+        let read = self
+            .secrets
+            .read_managed_token(
+                Some(connection.tenant.to_sql()),
+                connection.secret_path.clone(),
+            )
+            .await
+            .map_err(|error| ConnectError::refused(SECRET_UNAVAILABLE, error.code()))?;
+        let tokens = OAuthTokens::from_secret(&read.value)?;
+        let client = OAuthClient {
+            client_id: &app.client_id,
+            client_secret: Some(&secret),
+            auth: match auth.get("client_auth").and_then(Value::as_str) {
+                Some("client_secret_post") => ClientAuth::Post,
+                _ => ClientAuth::Basic,
+            },
+        };
+        // Le jeton de renouvellement d'abord : sa révocation emporte les jetons d'accès (RFC 7009)
+        let (token, hint) = match tokens.refresh_token.as_ref() {
+            Some(refresh) => (refresh, "refresh_token"),
+            None => (&tokens.access_token, "access_token"),
+        };
+        revoke(&self.http, &revoke_url, &client, token, Some(hint))
+            .await
+            .map_err(|_| ConnectError::refused("CONNECT_REMOTE_REJECTED", "révocation refusée"))?;
+        Ok(RemoteRevokeOutcome::Revoked)
+    }
+}

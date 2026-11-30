@@ -18,32 +18,59 @@
 //! * [`ConnectorRunner`] : appel des fonctions d'un connecteur sous l'accès sans droits
 //!   `lyxal_connect_runner`, avec un délai d'instruction, et contrôle de la description de
 //!   requête rendue ([`RequestDescription`]) ;
+//! * [`OAuthFlow`] : parcours d'autorisation OAuth (PKCE S256, témoin de navigateur, échange du
+//!   code par `lyxal_outbound`, jetons rangés dans `lyxal_secrets` en `managed_token`) ;
+//! * [`TokenSource`] : jetons d'accès (cache par nœud, renouvellement réservé à génération) ;
+//! * [`Connections`] : connexions par clé, Basic ou Bearer (valeur rangée dans `lyxal_secrets`),
+//!   révocation chez le fournisseur au mieux, suppression et destruction du secret ;
+//! * [`tasks`] : tâche `connect.refresh` (handler) et planifications ;
+//! * [`ConnectHealthCheck`] : sonde (résumé, mode strict de la base) ;
 //! * [`ConnectModule`] : le module pour `lyxal_runtime`.
 //!
-//! Aucun appel HTTP dans cette version : le transport passera par `lyxal_outbound` (PR 3).
+//! Tout appel HTTP sortant passe par `lyxal_outbound` (adresses fixes des définitions) ;
+//! l'exécution des opérations arrive avec la PR 3.
 
 // `LyxalSurrealError` (erreur commune de `lyxal_surreal`) est rendue par les fonctions de ce
 // crate ; même règle que `lyxal_infra` et `lyxal_storage`.
 #![allow(clippy::result_large_err)]
 
 pub mod checker;
+pub mod connections;
+mod credentials;
+pub mod endpoints;
 pub mod error;
+pub mod health;
 pub mod installer;
 pub mod models;
 pub mod module;
+pub mod oauth;
 pub mod request;
 pub mod runner;
 pub mod schemes;
 pub mod store;
+pub mod tasks;
+pub mod tokens;
 
 pub use checker::{CheckedConnector, ConnectorChecker, Violation};
+pub use connections::Connections;
+pub use credentials::StaticCredentials;
+pub use endpoints::Endpoints;
 pub use error::{ConnectError, ConnectResult};
+pub use health::{declared_tables, ConnectHealthCheck};
 pub use installer::{DefinitionInstaller, InstallOutcome};
 pub use module::{ConnectModule, EmbeddedConnector, RELEASE_CONNECTORS, TEST_ECHO};
+pub use oauth::{
+    CallbackOutcome, CallbackRequest, OAuthFlow, StartRequest, Started, CALLBACK_PATH,
+};
 pub use request::{RequestBody, RequestDescription, RequestRules};
 pub use runner::{ConnectorRunner, RunnerKey, RUNNER_ACCESS};
 pub use schemes::Schemes;
 pub use store::ConnectStore;
+pub use tasks::RefreshHandler;
+pub use tokens::{AccessToken, RefreshOutcome, TokenSettings, TokenSource};
+
+/// Consommateur annoncé à `lyxal_secrets` (fiches des secrets des connexions et des applications).
+pub const SECRETS_CONSUMER: &str = MODULE_ID;
 
 /// Identifiant du module (égal à `id` de `manifest.toml`).
 pub const MODULE_ID: &str = "lyxal_connect";

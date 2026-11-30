@@ -75,6 +75,10 @@ pub struct TokenResponse {
     pub expires_in: Option<i64>,
     /// Portées accordées (séparées par des espaces).
     pub scope: Option<String>,
+    /// Autres champs de la réponse (compte extérieur : `team`, `account`…), sans les jetons
+    /// (`access_token`, `refresh_token`, `id_token` retirés) ; objet vide si la réponse n'en a
+    /// pas. Lus par l'appelant aux pointeurs JSON que déclare la définition d'un connecteur.
+    pub extra: Value,
 }
 
 impl fmt::Debug for TokenResponse {
@@ -88,6 +92,13 @@ impl fmt::Debug for TokenResponse {
             .field("token_type", &self.token_type)
             .field("expires_in", &self.expires_in)
             .field("scope", &self.scope)
+            .field(
+                "extra",
+                &self
+                    .extra
+                    .as_object()
+                    .map(|object| object.keys().cloned().collect::<Vec<_>>()),
+            )
             .finish()
     }
 }
@@ -199,12 +210,25 @@ fn token_response(body: Option<Vec<u8>>) -> Result<TokenResponse, TokenError> {
     let access_token =
         secret(text("access_token").ok_or(TokenError::InvalidResponse("jeton d'accès absent"))?)?;
     let refresh_token = text("refresh_token").map(secret).transpose()?;
+    let extra = match &value {
+        Value::Object(object) => Value::Object(
+            object
+                .iter()
+                .filter(|(name, _)| {
+                    !matches!(name.as_str(), "access_token" | "refresh_token" | "id_token")
+                })
+                .map(|(name, field)| (name.clone(), field.clone()))
+                .collect(),
+        ),
+        _ => Value::Object(serde_json::Map::new()),
+    };
     Ok(TokenResponse {
         access_token,
         refresh_token,
         token_type: text("token_type").map(str::to_string),
         expires_in: value.get("expires_in").and_then(Value::as_i64),
         scope: text("scope").map(str::to_string),
+        extra,
     })
 }
 
@@ -357,6 +381,9 @@ pub struct AuthorizationRequest<'a> {
     pub redirect_uri: &'a str,
     /// Portées demandées.
     pub scopes: &'a [&'a str],
+    /// Séparateur des portées dans `scope` (une espace selon la RFC 6749 §3.3 ; une virgule chez
+    /// Slack).
+    pub scope_separator: &'a str,
     /// `state` (gardé haché par l'appelant).
     pub state: &'a SecretString,
     /// PKCE S256 (absent seulement si le fournisseur ne le connaît pas).
@@ -376,7 +403,7 @@ impl fmt::Debug for AuthorizationRequest<'_> {
 
 /// Adresse d'autorisation (`response_type=code`) sur le point d'autorisation fixe `endpoint`.
 pub fn authorization_url(endpoint: &FixedUrl, request: &AuthorizationRequest<'_>) -> Url {
-    let scope = request.scopes.join(" ");
+    let scope = request.scopes.join(request.scope_separator);
     let challenge = request.pkce.map(Pkce::challenge);
     let mut pairs = vec![
         ("response_type", "code"),
@@ -553,6 +580,7 @@ mod tests {
                 client_id: "client-1",
                 redirect_uri: "https://console.exemple.fr/api/v1/connect/oauth/callback",
                 scopes: &["openid", "email"],
+                scope_separator: " ",
                 state: &state,
                 pkce: Some(&pkce),
                 extra: &[("access_type", "offline")],
@@ -580,6 +608,10 @@ mod tests {
         .expect("jetons");
         assert_eq!(tokens.access_token.expose_secret(), "acces-1");
         assert_eq!(tokens.expires_in, Some(3599));
+        assert_eq!(
+            tokens.extra,
+            serde_json::json!({ "expires_in": 3599, "token_type": "Bearer", "scope": "a b" })
+        );
         let shown = format!("{tokens:?}");
         assert!(
             !shown.contains("acces-1") && !shown.contains("renouv-1"),

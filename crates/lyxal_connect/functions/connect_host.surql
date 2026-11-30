@@ -1,0 +1,88 @@
+-- ============================================================================
+-- FONCTIONS : appui du code Rust de l'hôte (autorisation, révocation, sonde)
+-- MODULE    : lyxal_connect
+-- ============================================================================
+-- Fonctions de la session système (ou du compte de service connect.worker) appelées par le
+-- Rust de lyxal_connect hébergé par lyxal-server : moyen d'authentification d'une version en
+-- service (adresses de jeton et de révocation, sans secret), issue d'une révocation chez le
+-- fournisseur notée au journal, résumé de la sonde de santé. Jamais de secret.
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_definition_auth
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_definition_auth($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        connector: { checks: [|$v: any| fn::validation_snake_case_name($v, 1, 64)], required: true },
+        major: { checks: [|$v: any| fn::validation_integer($v, 0, 9999)], required: true },
+        kind: { checks: [|$v: any| fn::validation_enum($v, ["oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], true)], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    IF !fn::connect_can({ action: "worker" }) { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $definition = fn::connect_definition_current($p.connector, $p.major);
+    IF $definition IS NONE { RETURN fn::error_result("CONNECT_DEFINITION_NOT_FOUND", $p.language, { connector: $p.connector }); };
+    LET $mode = array::find($definition.data.auth ?? [], |$a| $a.kind = $p.kind);
+    IF $mode IS NONE { RETURN fn::connect_invalid($params, { kind: ["CONNECT_AUTH_MODE_UNSUPPORTED"] }); };
+    RETURN fn::result_ok({
+        connector: $definition.connector,
+        version: $definition.version,
+        major: $definition.major,
+        fingerprint: $definition.fingerprint,
+        hosts: $definition.data.hosts,
+        auth: $mode
+    });
+} COMMENT "Session système ou connect.worker : moyen d'authentification ({ connector, major, kind : oauth2_code, oauth2_client_credentials, oauth2_jwt_bearer }) de la version en service, tel que ses données le déclarent (adresses d'autorisation, de jeton et de révocation, PKCE, séparateur des portées, authentification du client, champs du compte extérieur, émetteur) : { connector, version, major, fingerprint, hosts, auth }. Aucun secret : les données d'un connecteur n'en portent jamais";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_connection_remote_revoke_record
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_connection_remote_revoke_record($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        connection: { checks: [|$v: any| fn::validation_record($v, "connect_connection")], required: true },
+        outcome: { checks: [|$v: any| fn::validation_enum($v, ["revoked", "failed", "unsupported"], true)], required: true },
+        code: { checks: [|$v: any| fn::validation_optional_string($v, 1, 128)] },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    -- Journal écrit par la fonction elle-même : session système seulement (les tables du journal
+    -- n'acceptent aucune écriture d'un utilisateur)
+    IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $row = (SELECT id, tenant, connector FROM ONLY $p.connection);
+    IF $row == NONE { RETURN fn::error_result("CONNECT_CONNECTION_NOT_FOUND", $p.language, {}); };
+    LET $entry = fn::connect_audit_write({
+        tenant: $row.tenant,
+        action: "connection.remote_revoke",
+        outcome: IF $p.outcome = "failed" { "failure" } ELSE { "success" },
+        target: <string> $row.id,
+        details: { connector: $row.connector, outcome: $p.outcome, code: $p.code }
+    });
+    RETURN fn::result_ok({ connection: $row.id, seq: $entry.seq });
+} COMMENT "Session système : note au journal l'issue de la révocation d'une connexion chez le fournisseur ({ connection, outcome : revoked, failed (au mieux : n'empêche ni la révocation ni la suppression ici), unsupported (aucun point de révocation déclaré), code (code d'erreur, sans détail sensible) }) ; { connection, seq }";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_health
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_health($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    IF !fn::connect_can({ action: "worker" }) { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $now = time::now();
+    RETURN fn::result_ok({
+        connections_active: count(SELECT id FROM connect_connection WHERE state = "active"),
+        refresh_exhausted: count(SELECT id FROM connect_connection WHERE refresh_exhausted = true AND state != "deleted"),
+        reauth_required: count(SELECT id FROM connect_connection WHERE state = "reauth_required"),
+        in_error: count(SELECT id FROM connect_connection WHERE state = "error"),
+        refresh_overdue: count(SELECT id FROM connect_connection WHERE state = "active" AND auth_mode = "oauth2_code"
+            AND token_expires_at IS NOT NONE AND token_expires_at < $now - 1h AND refresh_failing_since IS NOT NONE),
+        published_versions: count(SELECT id FROM connect_definition WHERE state = "in_service" AND origin = "publication"),
+        inbox_pending: count(SELECT id FROM connect_inbox WHERE state = "received" AND received_at < $now - 1h)
+    });
+} COMMENT "Session système ou connect.worker : résumé de la sonde de santé ({}) : connexions actives, connexions abandonnées (refresh_exhausted), à réautoriser, en erreur, dont le renouvellement échoue depuis plus d'une heure après l'échéance du jeton, versions en service publiées à chaud (pas dans le binaire), messages reçus non pris en compte depuis plus d'une heure. Des nombres seulement, jamais d'organisation, de compte ni de secret";

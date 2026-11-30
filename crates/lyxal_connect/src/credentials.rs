@@ -1,0 +1,227 @@
+//! Identifiants d'une connexion, tels qu'ils sont rangés dans `lyxal_secrets` (plan §8.5) :
+//! jetons OAuth (`managed_token`) `{ access_token, refresh_token, token_type, expires_at, scope }`,
+//! clé d'API `{ api_key }`, Basic `{ username, password }`, jeton fixe `{ token }`. Interne au
+//! crate : pas de `Serialize`, `Debug` masqué ; la valeur rangée est une [`SecretBytes`]
+//! (effacée à la libération) et chaque jeton lu une [`SecretString`].
+
+use lyxal_crypto::{SecretBytes, SecretString};
+use serde_json::{json, Value};
+use std::fmt;
+
+use crate::error::{ConnectError, ConnectResult};
+
+/// Code d'un secret de connexion illisible ou hors format.
+pub(crate) const SECRET_UNAVAILABLE: &str = "CONNECT_SECRET_UNAVAILABLE";
+
+/// Jetons OAuth d'une connexion.
+pub(crate) struct OAuthTokens {
+    pub access_token: SecretString,
+    pub refresh_token: Option<SecretString>,
+    pub token_type: Option<String>,
+    /// Échéance du jeton d'accès (secondes Unix).
+    pub expires_at: Option<i64>,
+    pub scope: Option<String>,
+}
+
+impl fmt::Debug for OAuthTokens {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("OAuthTokens")
+            .field("access_token", &"[REDACTED]")
+            .field(
+                "refresh_token",
+                &self.refresh_token.as_ref().map(|_| "[REDACTED]"),
+            )
+            .field("token_type", &self.token_type)
+            .field("expires_at", &self.expires_at)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Copie d'un secret (une nouvelle `SecretString`, effacée à son tour à la libération).
+pub(crate) fn copy(secret: &SecretString) -> ConnectResult<SecretString> {
+    SecretString::new(secret.expose_secret().to_string())
+        .map_err(|_| unavailable("valeur trop longue"))
+}
+
+fn unavailable(detail: &'static str) -> ConnectError {
+    ConnectError::refused(SECRET_UNAVAILABLE, detail)
+}
+
+fn secret(value: &Value, name: &str) -> ConnectResult<Option<SecretString>> {
+    match value.get(name) {
+        None | Some(Value::Null) => Ok(None),
+        Some(Value::String(text)) if !text.is_empty() => SecretString::new(text.clone())
+            .map(Some)
+            .map_err(|_| unavailable("valeur trop longue")),
+        Some(_) => Err(unavailable("champ hors format")),
+    }
+}
+
+/// Valeur JSON d'un secret lu (gardée le temps d'en extraire les champs en `SecretString`).
+fn parse(bytes: &SecretBytes) -> ConnectResult<Value> {
+    serde_json::from_slice::<Value>(bytes.expose_secret())
+        .map_err(|_| unavailable("secret illisible"))
+}
+
+/// Encode une valeur JSON de secret en [`SecretBytes`].
+fn encode(value: Value) -> ConnectResult<SecretBytes> {
+    let bytes =
+        serde_json::to_vec(&value).map_err(|_| unavailable("secret impossible à encoder"))?;
+    SecretBytes::new(bytes).map_err(|_| unavailable("secret trop long"))
+}
+
+impl OAuthTokens {
+    /// Jetons lus dans la valeur d'un `managed_token`.
+    pub fn from_secret(bytes: &SecretBytes) -> ConnectResult<Self> {
+        let value = parse(bytes)?;
+        let access_token =
+            secret(&value, "access_token")?.ok_or_else(|| unavailable("jeton d'accès absent"))?;
+        Ok(Self {
+            access_token,
+            refresh_token: secret(&value, "refresh_token")?,
+            token_type: value
+                .get("token_type")
+                .and_then(Value::as_str)
+                .map(str::to_string),
+            expires_at: value.get("expires_at").and_then(Value::as_i64),
+            scope: value
+                .get("scope")
+                .and_then(Value::as_str)
+                .map(str::to_string),
+        })
+    }
+
+    /// Valeur à ranger dans `lyxal_secrets`.
+    pub fn to_secret(&self) -> ConnectResult<SecretBytes> {
+        encode(json!({
+            "access_token": self.access_token.expose_secret(),
+            "refresh_token": self.refresh_token.as_ref().map(|token| token.expose_secret()),
+            "token_type": self.token_type,
+            "expires_at": self.expires_at,
+            "scope": self.scope,
+        }))
+    }
+}
+
+/// Identifiants saisis par une personne pour une connexion par clé, Basic ou Bearer.
+pub enum StaticCredentials {
+    /// Clé d'API (`api_key_header`, `api_key_query`).
+    ApiKey(SecretString),
+    /// Identifiant et mot de passe (`basic`).
+    Basic {
+        /// Identifiant (pas un secret, mais rangé avec le mot de passe).
+        username: String,
+        /// Mot de passe ou jeton.
+        password: SecretString,
+    },
+    /// Jeton fixe (`bearer`).
+    Bearer(SecretString),
+}
+
+impl fmt::Debug for StaticCredentials {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::ApiKey(_) => "StaticCredentials::ApiKey([REDACTED])",
+            Self::Basic { .. } => "StaticCredentials::Basic([REDACTED])",
+            Self::Bearer(_) => "StaticCredentials::Bearer([REDACTED])",
+        })
+    }
+}
+
+impl StaticCredentials {
+    /// Moyen d'authentification de la connexion qui reçoit ces identifiants.
+    pub fn accepts(&self, auth_mode: &str) -> bool {
+        matches!(
+            (self, auth_mode),
+            (Self::ApiKey(_), "api_key_header" | "api_key_query")
+                | (Self::Basic { .. }, "basic")
+                | (Self::Bearer(_), "bearer")
+        )
+    }
+
+    /// Sorte de la fiche dans `lyxal_secrets` (secret saisi par une personne : journal complet).
+    pub(crate) fn kind(&self) -> &'static str {
+        match self {
+            Self::ApiKey(_) => "api_key",
+            Self::Basic { .. } => "password",
+            Self::Bearer(_) => "token",
+        }
+    }
+
+    /// Valeur à ranger dans `lyxal_secrets`.
+    pub(crate) fn to_secret(&self) -> ConnectResult<SecretBytes> {
+        encode(match self {
+            Self::ApiKey(key) => json!({ "api_key": key.expose_secret() }),
+            Self::Basic { username, password } => {
+                json!({ "username": username, "password": password.expose_secret() })
+            }
+            Self::Bearer(token) => json!({ "token": token.expose_secret() }),
+        })
+    }
+}
+
+/// Secret client d'une application OAuth : `{ client_secret }` (ou la valeur brute).
+pub(crate) fn client_secret(bytes: &SecretBytes) -> ConnectResult<SecretString> {
+    match serde_json::from_slice::<Value>(bytes.expose_secret()) {
+        Ok(value) if value.is_object() => {
+            secret(&value, "client_secret")?.ok_or_else(|| unavailable("secret client absent"))
+        }
+        _ => {
+            let text = std::str::from_utf8(bytes.expose_secret())
+                .map_err(|_| unavailable("secret client illisible"))?;
+            SecretString::new(text.trim().to_string()).map_err(|_| unavailable("secret trop long"))
+        }
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::expect_used)]
+mod tests {
+    use super::*;
+
+    fn bytes(text: &str) -> SecretBytes {
+        SecretBytes::new(text.as_bytes().to_vec()).expect("valeur")
+    }
+
+    #[test]
+    fn oauth_tokens_round_trip_and_stay_hidden() {
+        let tokens = OAuthTokens::from_secret(&bytes(
+            r#"{"access_token":"a1","refresh_token":"r1","token_type":"Bearer","expires_at":1700000000,"scope":"x y"}"#,
+        ))
+        .expect("jetons");
+        assert_eq!(tokens.access_token.expose_secret(), "a1");
+        assert_eq!(tokens.expires_at, Some(1_700_000_000));
+        let shown = format!("{tokens:?}");
+        assert!(!shown.contains("a1") && !shown.contains("r1"), "{shown}");
+        let again = OAuthTokens::from_secret(&tokens.to_secret().expect("valeur")).expect("relu");
+        assert_eq!(
+            again
+                .refresh_token
+                .as_ref()
+                .map(|t| t.expose_secret().to_string()),
+            Some("r1".to_string())
+        );
+        assert!(OAuthTokens::from_secret(&bytes("{}")).is_err());
+        assert!(OAuthTokens::from_secret(&bytes("pas du JSON")).is_err());
+    }
+
+    #[test]
+    fn static_credentials_match_their_mode() {
+        let key = StaticCredentials::ApiKey(SecretString::new("k".into()).expect("clé"));
+        assert!(key.accepts("api_key_header") && !key.accepts("bearer"));
+        assert_eq!(key.kind(), "api_key");
+        assert_eq!(format!("{key:?}"), "StaticCredentials::ApiKey([REDACTED])");
+        assert_eq!(
+            client_secret(&bytes(r#"{"client_secret":"s"}"#))
+                .expect("secret")
+                .expose_secret(),
+            "s"
+        );
+        assert_eq!(
+            client_secret(&bytes("brut\n"))
+                .expect("secret")
+                .expose_secret(),
+            "brut"
+        );
+    }
+}

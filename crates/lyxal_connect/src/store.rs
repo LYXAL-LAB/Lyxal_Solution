@@ -29,6 +29,10 @@ use crate::models::{
     WebhookCreateParams, WebhookListParams, WebhookListResult, WebhookRefParams,
     WebhookResolveParams, WebhookResolved, WebhookView,
 };
+use crate::models::{
+    DefinitionAuth, DefinitionAuthParams, HealthParams, HealthSummary, RemoteRevokeParams,
+    RemoteRevokeRecorded,
+};
 
 /// Store de `lyxal_connect` sur un client SurrealDB (`Surreal<Any>`), ou sur le pool de
 /// connexions de la session système de l'hôte (`SurrealPool`) : chaque appel prend alors le
@@ -357,5 +361,28 @@ impl ConnectStore {
     /// `fn::connect_purge_due` : sessions, jetons et messages échus purgés.
     pub async fn purge_due(&self, params: PurgeParams) -> Call<PurgeResult> {
         self.call_fn("connect_purge_due", params).await
+    }
+
+    // ------------------------------------------------------------------ appui de l'hôte
+
+    /// `fn::connect_definition_auth` : moyen d'authentification de la version en service
+    /// (session système ou `connect.worker`).
+    pub async fn definition_auth(&self, params: DefinitionAuthParams) -> Call<DefinitionAuth> {
+        self.call_fn("connect_definition_auth", params).await
+    }
+
+    /// `fn::connect_connection_remote_revoke_record` : issue d'une révocation chez le
+    /// fournisseur notée au journal (session système).
+    pub async fn connection_remote_revoke_record(
+        &self,
+        params: RemoteRevokeParams,
+    ) -> Call<RemoteRevokeRecorded> {
+        self.call_fn("connect_connection_remote_revoke_record", params)
+            .await
+    }
+
+    /// `fn::connect_health` : résumé de la sonde (session système ou `connect.worker`).
+    pub async fn health(&self, params: HealthParams) -> Call<HealthSummary> {
+        self.call_fn("connect_health", params).await
     }
 }

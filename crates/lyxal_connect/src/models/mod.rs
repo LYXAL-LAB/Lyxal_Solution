@@ -7,6 +7,7 @@ mod app;
 mod audit;
 mod connection;
 mod definition;
+mod host;
 mod oauth;
 mod operation;
 mod publish;
@@ -31,6 +32,10 @@ pub use definition::{
     DefinitionSummary, DefinitionToggleParams, DefinitionToggleResult, DefinitionVersion,
     DefinitionVersionsParams, DefinitionVersionsResult, OperationGetParams, OperationResult,
     OperationSummary, SourceGetParams, SourceResult, TriggerSummary,
+};
+pub use host::{
+    DefinitionAuth, DefinitionAuthParams, HealthParams, HealthSummary, RemoteRevokeOutcome,
+    RemoteRevokeParams, RemoteRevokeRecorded,
 };
 pub use oauth::{
     AuthorizeData, OauthBeginParams, OauthBegun, OauthCompleteParams, OauthCompleted,
