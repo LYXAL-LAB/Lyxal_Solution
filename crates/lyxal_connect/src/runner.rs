@@ -18,9 +18,9 @@
 //! Limite constatée sur 3.3.4 (PR 1) : le `TIMEOUT` d'instruction rend bien l'erreur au client
 //! d'un serveur distant, mais le serveur continue le calcul d'une boucle pure jusqu'à son terme ;
 //! le moteur embarqué (`mem://`) ne l'interrompt pas du tout, et le délai posé ici par `tokio` ne
-//! peut pas préempter un calcul qui ne rend jamais la main. Une fonction de connecteur coûteuse
-//! en calcul n'est donc bornée que par la relecture et les limites d'allocation de la base
-//! (signalé au CTO, `README.md`).
+//! peut pas préempter un calcul qui ne rend jamais la main. D'où la décision L32 : le contrôle
+//! ([`crate::ConnectorChecker`]) refuse toute boucle, et le calcul d'une fonction de connecteur
+//! reste borné par la taille de ses entrées.
 
 use std::fmt;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};

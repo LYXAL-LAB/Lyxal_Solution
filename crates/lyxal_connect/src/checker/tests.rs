@@ -161,6 +161,10 @@ fn allowed_and_denied_paths() {
         "fn::connect_settings_get",
         "fn::validation_exists",
         "fn::validation_unique",
+        // Fabriquent un enregistrement : un accès à un champ lirait la ligne en base
+        "fn::validation_record",
+        "fn::validation_surql_record_string",
+        "fn::validation_record_id",
         "fn::connect_op_autre_v0_x",
         "encoding::cbor::decode",
     ] {

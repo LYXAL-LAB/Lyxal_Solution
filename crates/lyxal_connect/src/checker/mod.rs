@@ -13,16 +13,33 @@
 //!   `DEFINE FUNCTION OVERWRITE fn::connect_op_<id>_v<majeure>_<nom>(…) [-> type] { … }
 //!   COMMENT "…" [PERMISSIONS FULL];`, avec exactement une fonction de données
 //!   `…_definition` dont l'objet porte `id: "<id>"` et `version: "<x.y.z>"` en littéraux ;
-//! * dans le corps : expressions, `LET`, `IF`, `FOR`, `RETURN`, `THROW` ; fonctions des familles
+//! * dans le corps : expressions, `LET`, `IF`, `RETURN`, `THROW` ; fonctions des familles
 //!   pures de SurrealQL (`string`, `array`, `object`, `math`, `time`, `duration`, `type` sauf
 //!   celles qui fabriquent un enregistrement, `value`, `encoding::base64`, `parse::url`,
 //!   `parse::email`), primitives pures de `lyxal_core` (liste `core_allowlist.txt`, vérifiée par
-//!   la CI), `fn::result_ok`, `fn::error_result` et les fonctions du connecteur lui-même.
+//!   la CI : aucune ne fabrique d'enregistrement), `fn::result_ok`, `fn::error_result` et les
+//!   fonctions du connecteur lui-même ; les variables déclarées par la fonction (paramètres,
+//!   `LET`, paramètres d'une fermeture).
 //!
 //! Tout le reste est refusé : instructions d'écriture ou de lecture de table (`CREATE`,
 //! `SELECT`…), autres `DEFINE`, `REMOVE`, transactions, `SLEEP`, identifiant d'enregistrement
-//! littéral (`table:clé`, `r"…"`, `<record>`, `⟨…⟩`), parcours de graphe, `http::*` et toute autre
-//! fonction, variables de session (`$auth`, `$session`, `$token`, `$access`).
+//! littéral (`table:clé`, `table:clé.champ`, `r"…"`, `⟨…⟩`), type ou conversion `record` /
+//! `thing` (paramètres, type de retour, `<record>`, `<array<record>>`), parcours de graphe
+//! (`->`, `<-`), `http::*` et toute autre fonction, variables de session (`$auth`, `$session`,
+//! `$token`, `$access`) et toute variable non déclarée par la fonction.
+//!
+//! Aucune valeur d'enregistrement ne peut donc naître dans un connecteur : l'accès à un champ
+//! (`$x.champ`) ne lit jamais une ligne de la base. C'est ce qui permet d'exécuter la fonction de
+//! données par la session système, dans la transaction d'installation (elle doit y voir les
+//! fonctions qui viennent d'être définies, et une transaction ne change pas d'identité).
+//!
+//! Aucune boucle (décision L32 ; le `TIMEOUT` n'interrompt pas un calcul pur) : ni `FOR`, ni
+//! plage non littérale (`0..$n`, `0..` ; une tranche `$tableau[0..$n]` reste permise), ni
+//! générateur aux arguments non littéraux (`array::range`, `array::sequence`, `array::repeat`,
+//! `string::repeat`, `type::range`), ni appel récursif entre fonctions du connecteur, ni
+//! fermeture rangée dans une variable, un tableau ou un objet, appelée par une variable ou remise
+//! ailleurs qu'en dernier argument d'une fonction de SurrealQL ou du Core (une fermeture qui se
+//! recevrait elle-même pourrait s'appeler sans fin).
 
 mod lexer;
 
@@ -88,6 +105,18 @@ const BUILTIN_DENIED: &[&str] = &[
     "type::thing",
 ];
 
+/// Générateurs de valeurs (taille donnée par leurs arguments) : arguments littéraux seulement.
+const GENERATORS: &[&str] = &[
+    "array::range",
+    "array::repeat",
+    "array::sequence",
+    "string::repeat",
+    "type::range",
+];
+
+/// Types qui désignent un enregistrement (paramètre, type de retour, conversion).
+const RECORD_TYPES: &[&str] = &["record", "thing"];
+
 /// Variables de session refusées (identité de l'appelant).
 const FORBIDDEN_PARAMS: &[&str] = &["access", "auth", "session", "token"];
 
@@ -95,7 +124,7 @@ const FORBIDDEN_PARAMS: &[&str] = &["access", "auth", "session", "token"];
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Violation {
     /// Règle : `size`, `syntax`, `statement`, `prefix`, `definition`, `comment`, `keyword`,
-    /// `function`, `record_literal`, `graph`, `parameter`.
+    /// `function`, `record_literal`, `record_type`, `graph`, `parameter`, `loop`.
     pub rule: &'static str,
     /// Ligne (à partir de 1).
     pub line: usize,
@@ -148,6 +177,8 @@ impl Default for ConnectorChecker {
 struct Function {
     name: String,
     line: usize,
+    /// Paramètres et type de retour (de la parenthèse ouvrante à l'accolade du corps).
+    signature: std::ops::Range<usize>,
     body: std::ops::Range<usize>,
 }
 
@@ -194,6 +225,7 @@ impl ConnectorChecker {
             for function in &functions {
                 self.body(&tokens, function, checked, &mut violations);
             }
+            recursion(&tokens, &functions, &mut violations);
         }
         violations.sort_by(|a, b| a.line.cmp(&b.line).then(a.rule.cmp(b.rule)));
         match checked {
@@ -339,6 +371,32 @@ impl ConnectorChecker {
             }
         }
         let own = checked.prefix();
+        let signature = &tokens[function.signature.clone()];
+        // Type `record` d'un paramètre ou du retour : conversion d'une chaîne en enregistrement
+        for token in signature {
+            if let Kind::Ident(word) = &token.kind {
+                if RECORD_TYPES.contains(&word.to_ascii_lowercase().as_str()) {
+                    violations.push(violation("record_type", token.line, format!("type {word}")));
+                }
+            }
+        }
+        let closure_params = closures(body, &own, violations);
+        // Variables déclarées : paramètres, `LET`, paramètres des fermetures
+        let mut declared: BTreeSet<&str> = BTreeSet::new();
+        for (i, token) in signature.iter().chain(body.iter()).enumerate() {
+            if let Kind::Param(name) = &token.kind {
+                let in_body = i.checked_sub(signature.len());
+                let let_bound = in_body
+                    .and_then(|b| b.checked_sub(1))
+                    .is_some_and(|p| is_word(&body[p], "LET"));
+                if in_body.is_none()
+                    || let_bound
+                    || in_body.is_some_and(|b| closure_params.contains(&b))
+                {
+                    declared.insert(name.as_str());
+                }
+            }
+        }
         for (i, token) in body.iter().enumerate() {
             let next = body.get(i + 1);
             let previous = i.checked_sub(1).map(|p| &body[p]);
@@ -365,7 +423,16 @@ impl ConnectorChecker {
                         continue;
                     }
                     let upper = word.to_ascii_uppercase();
-                    if FORBIDDEN_KEYWORDS.contains(&upper.as_str()) {
+                    if upper == "FOR" {
+                        violations.push(violation("loop", token.line, upper));
+                    } else if RECORD_TYPES.contains(&word.to_ascii_lowercase().as_str()) {
+                        // `<record>`, `<array<record<t>>>`, `|$x: record|`
+                        violations.push(violation(
+                            "record_type",
+                            token.line,
+                            format!("type {word}"),
+                        ));
+                    } else if FORBIDDEN_KEYWORDS.contains(&upper.as_str()) {
                         violations.push(violation("keyword", token.line, upper));
                     } else if next.is_some_and(|n| n.kind == Kind::Punct('('))
                         && !KEYWORDS_BEFORE_PAREN.contains(&upper.as_str())
@@ -377,11 +444,31 @@ impl ConnectorChecker {
                 Kind::Path(path) => {
                     if !self.path_allowed(path, &own) {
                         violations.push(violation("function", token.line, path.clone()));
+                    } else if GENERATORS.contains(&path.to_ascii_lowercase().as_str())
+                        && !literal_arguments(body, i + 1)
+                    {
+                        violations.push(violation(
+                            "loop",
+                            token.line,
+                            format!("{path} : arguments littéraux seulement"),
+                        ));
                     }
                 }
                 Kind::Param(name) => {
                     if FORBIDDEN_PARAMS.contains(&name.to_ascii_lowercase().as_str()) {
                         violations.push(violation("parameter", token.line, format!("${name}")));
+                    } else if !declared.contains(name.as_str()) {
+                        violations.push(violation(
+                            "parameter",
+                            token.line,
+                            format!("variable non déclarée ${name}"),
+                        ));
+                    } else if next.is_some_and(|n| n.kind == Kind::Punct('(')) {
+                        violations.push(violation(
+                            "loop",
+                            token.line,
+                            format!("appel de la variable ${name}"),
+                        ));
                     }
                 }
                 Kind::Graph => violations.push(violation(
@@ -394,22 +481,12 @@ impl ConnectorChecker {
                     token.line,
                     "identifiant d'enregistrement littéral".to_string(),
                 )),
-                Kind::Punct('<') => {
-                    // Conversion en enregistrement : <record>, <record<table>>
-                    if let Some(Token {
-                        kind: Kind::Ident(word),
-                        ..
-                    }) = next
-                    {
-                        if word.eq_ignore_ascii_case("record") {
-                            violations.push(violation(
-                                "record_literal",
-                                token.line,
-                                "conversion <record>".to_string(),
-                            ));
-                        }
-                    }
-                }
+                Kind::Punct('.') if is_range(body, i) && !bounded_range(body, i) => violations
+                    .push(violation(
+                        "loop",
+                        token.line,
+                        "plage non littérale".to_string(),
+                    )),
                 _ => {}
             }
         }
@@ -467,6 +544,7 @@ fn parse_function(tokens: &[Token], at: usize) -> Result<(Function, usize), Stri
     if tokens.get(at + 4).map(|t| &t.kind) != Some(&Kind::Punct('(')) {
         return Err("liste de paramètres attendue".to_string());
     }
+    let signature_start = at + 4;
     let mut i = matching(tokens, at + 4, '(', ')').ok_or("parenthèse non fermée")? + 1;
     // Type de retour : jusqu'à l'accolade du corps
     if tokens.get(i).map(|t| &t.kind) == Some(&Kind::Graph) {
@@ -481,6 +559,7 @@ fn parse_function(tokens: &[Token], at: usize) -> Result<(Function, usize), Stri
         return Err("corps de fonction attendu".to_string());
     }
     let close = matching(tokens, i, '{', '}').ok_or("accolade non fermée")?;
+    let signature = signature_start..i;
     let body = i + 1..close;
     i = close + 1;
     let mut comment = false;
@@ -506,7 +585,231 @@ fn parse_function(tokens: &[Token], at: usize) -> Result<(Function, usize), Stri
     if !comment {
         return Err(format!("COMMENT obligatoire : {name}"));
     }
-    Ok((Function { name, line, body }, i + 1))
+    Ok((
+        Function {
+            name,
+            line,
+            signature,
+            body,
+        },
+        i + 1,
+    ))
+}
+
+fn is_word(token: &Token, expected: &str) -> bool {
+    matches!(&token.kind, Kind::Ident(w) if w.eq_ignore_ascii_case(expected))
+}
+
+/// Fin d'une valeur : ce qui précède `[` dans une tranche, ou `|` dans un « ou » (`||`).
+fn ends_value(token: &Token) -> bool {
+    match &token.kind {
+        Kind::Ident(word) => !KEYWORDS_BEFORE_PAREN.contains(&word.to_ascii_uppercase().as_str()),
+        Kind::Param(_) | Kind::Str | Kind::Number | Kind::Path(_) => true,
+        Kind::Punct(c) => matches!(c, ')' | ']' | '}'),
+        _ => false,
+    }
+}
+
+/// Premier point d'une plage `a..b` (deux points collés, pas trois).
+fn is_range(body: &[Token], i: usize) -> bool {
+    let glued = |a: usize, b: usize| match (body.get(a), body.get(b)) {
+        (Some(x), Some(y)) => {
+            x.kind == Kind::Punct('.') && y.kind == Kind::Punct('.') && x.end == y.start
+        }
+        _ => false,
+    };
+    glued(i, i + 1) && !(i > 0 && glued(i - 1, i)) && !glued(i + 1, i + 2)
+}
+
+/// Plage permise : bornes toutes deux littérales (`0..10`, `0>..=10`), ou tranche d'une valeur
+/// (`$tableau[0..$n]`), qui ne parcourt rien.
+fn bounded_range(body: &[Token], i: usize) -> bool {
+    let mut low = i.checked_sub(1);
+    if low.is_some_and(|l| body[l].kind == Kind::Punct('>')) {
+        low = low.and_then(|l| l.checked_sub(1));
+    }
+    let mut high = i + 2;
+    if body.get(high).is_some_and(|t| t.kind == Kind::Punct('=')) {
+        high += 1;
+    }
+    let operator = |t: &Token| matches!(t.kind, Kind::Punct(c) if "+-*/%^.".contains(c));
+    let low_literal = low.is_some_and(|l| {
+        body[l].kind == Kind::Number && l.checked_sub(1).is_none_or(|p| !operator(&body[p]))
+    });
+    let high_literal = body.get(high).is_some_and(|t| t.kind == Kind::Number)
+        && body
+            .get(high + 1)
+            .is_none_or(|t| matches!(t.kind, Kind::Punct(c) if ")],;}".contains(c)));
+    if low_literal && high_literal {
+        return true;
+    }
+    // Tranche : seule chose entre `[` et `]`, `[` collé à une valeur
+    let mut depth = 0i64;
+    let mut open = None;
+    for at in (0..i).rev() {
+        match body[at].kind {
+            Kind::Punct(')') | Kind::Punct(']') | Kind::Punct('}') => depth += 1,
+            Kind::Punct('(') | Kind::Punct('{') if depth == 0 => return false,
+            Kind::Punct('(') | Kind::Punct('{') | Kind::Punct('[') if depth > 0 => depth -= 1,
+            Kind::Punct('[') => {
+                open = Some(at);
+                break;
+            }
+            Kind::Punct(',') | Kind::Punct(';') | Kind::Punct('|') if depth == 0 => return false,
+            _ => {}
+        }
+    }
+    let Some(open) = open else { return false };
+    let glued_to_value = open
+        .checked_sub(1)
+        .is_some_and(|p| ends_value(&body[p]) && body[p].end == body[open].start);
+    if !glued_to_value {
+        return false;
+    }
+    let Some(close) = matching(body, open, '[', ']') else {
+        return false;
+    };
+    !(open + 1..close).any(|k| {
+        matches!(
+            body[k].kind,
+            Kind::Punct(',') | Kind::Punct(';') | Kind::Punct('|')
+        ) || (k != i && is_range(body, k))
+    })
+}
+
+/// Arguments littéraux de l'appel dont la parenthèse ouvrante est en `open` (nombres, chaînes,
+/// tableaux de littéraux).
+fn literal_arguments(body: &[Token], open: usize) -> bool {
+    if body.get(open).map(|t| &t.kind) != Some(&Kind::Punct('(')) {
+        return false;
+    }
+    let Some(close) = matching(body, open, '(', ')') else {
+        return false;
+    };
+    body[open + 1..close].iter().all(|t| match t.kind {
+        Kind::Number | Kind::Str => true,
+        Kind::Punct(c) => ",-[]".contains(c),
+        _ => false,
+    })
+}
+
+/// Repère les fermetures (`|$a, $b: type| …`) et rend les indices des paramètres qu'elles
+/// déclarent. Refuse (décision L32) celles qui ne sont pas le dernier argument d'une fonction de
+/// SurrealQL ou du Core : rangée dans une variable, un tableau ou un objet, rendue, ou remise à
+/// une fonction du connecteur, une fermeture pourrait se recevoir elle-même et s'appeler sans fin.
+fn closures(body: &[Token], own: &str, violations: &mut Vec<Violation>) -> BTreeSet<usize> {
+    let mut params = BTreeSet::new();
+    let mut i = 0;
+    while i < body.len() {
+        if body[i].kind != Kind::Punct('|') {
+            i += 1;
+            continue;
+        }
+        let previous = i.checked_sub(1).map(|p| &body[p]);
+        // `||` (ou logique) : premier `|` après une valeur, second collé au premier
+        if previous.is_some_and(|p| ends_value(p) || p.kind == Kind::Punct('|')) {
+            i += 1;
+            continue;
+        }
+        // En-tête : jusqu'au `|` fermant
+        let mut close = i + 1;
+        while close < body.len() && body[close].kind != Kind::Punct('|') {
+            if matches!(body[close].kind, Kind::Param(_))
+                && matches!(body[close - 1].kind, Kind::Punct('|') | Kind::Punct(','))
+            {
+                params.insert(close);
+            }
+            close += 1;
+        }
+        let argument =
+            previous.is_some_and(|p| matches!(p.kind, Kind::Punct('(') | Kind::Punct(',')));
+        if !argument || !last_argument_of_builtin(body, close + 1, own) {
+            violations.push(violation(
+                "loop",
+                body[i].line,
+                "fermeture hors du dernier argument d'une fonction de SurrealQL ou du Core"
+                    .to_string(),
+            ));
+        }
+        i = close + 1;
+    }
+    params
+}
+
+/// Vrai si l'expression qui commence en `from` se termine par la parenthèse fermante d'un appel
+/// de fonction de SurrealQL ou du Core (ou d'une méthode `.map(…)`), sans autre argument après.
+fn last_argument_of_builtin(body: &[Token], from: usize, own: &str) -> bool {
+    let mut depth = 0i64;
+    for at in from..body.len() {
+        match body[at].kind {
+            Kind::Punct('(') | Kind::Punct('[') | Kind::Punct('{') => depth += 1,
+            Kind::Punct(')') | Kind::Punct(']') | Kind::Punct('}') if depth > 0 => depth -= 1,
+            Kind::Punct(')') => return caller_is_builtin(body, at, own),
+            Kind::Punct(']') | Kind::Punct('}') => return false,
+            Kind::Punct(',') | Kind::Punct(';') if depth == 0 => return false,
+            _ => {}
+        }
+    }
+    false
+}
+
+/// La parenthèse fermante `close` termine l'appel d'une fonction de SurrealQL, du Core ou d'une
+/// méthode (jamais d'une fonction du connecteur).
+fn caller_is_builtin(body: &[Token], close: usize, own: &str) -> bool {
+    let mut level = 0i64;
+    for back in (0..close).rev() {
+        match body[back].kind {
+            Kind::Punct(')') => level += 1,
+            Kind::Punct('(') if level > 0 => level -= 1,
+            Kind::Punct('(') => {
+                return back.checked_sub(1).is_some_and(|c| match &body[c].kind {
+                    Kind::Path(path) => !path
+                        .strip_prefix("fn::")
+                        .is_some_and(|name| name.starts_with(own)),
+                    Kind::Ident(_) => c > 0 && body[c - 1].kind == Kind::Punct('.'),
+                    _ => false,
+                });
+            }
+            _ => {}
+        }
+    }
+    false
+}
+
+/// Appels entre fonctions du connecteur : tout cycle (une fonction qui s'appelle elle-même, ou
+/// plusieurs qui s'appellent l'une l'autre) est une boucle (décision L32).
+fn recursion(tokens: &[Token], functions: &[Function], violations: &mut Vec<Violation>) {
+    let calls: Vec<BTreeSet<usize>> = functions
+        .iter()
+        .map(|function| {
+            tokens[function.body.clone()]
+                .iter()
+                .filter_map(|t| match &t.kind {
+                    Kind::Path(path) => path.strip_prefix("fn::"),
+                    _ => None,
+                })
+                .filter_map(|name| functions.iter().position(|f| f.name == name))
+                .collect()
+        })
+        .collect();
+    for (start, function) in functions.iter().enumerate() {
+        // Parcours depuis les fonctions appelées par `start` : revient-on à `start` ?
+        let mut seen = BTreeSet::new();
+        let mut stack: Vec<usize> = calls[start].iter().copied().collect();
+        while let Some(at) = stack.pop() {
+            if at == start {
+                violations.push(violation(
+                    "loop",
+                    function.line,
+                    format!("appel récursif : {}", function.name),
+                ));
+                break;
+            }
+            if seen.insert(at) {
+                stack.extend(calls[at].iter().copied());
+            }
+        }
+    }
 }
 
 fn describe(token: Option<&Token>) -> String {

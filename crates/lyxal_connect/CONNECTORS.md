@@ -132,19 +132,32 @@ Tout autre résultat, un code hors liste, une erreur levée ou un délai dépass
 
 Appliquée à la CI, à l'installation et à la publication. Dans le corps d'une fonction :
 
-* **permis** : expressions, `LET`, `IF`, `FOR`, `RETURN`, `THROW` ; fonctions des familles
+* **permis** : expressions, `LET`, `IF`, `RETURN`, `THROW` ; fonctions des familles
   `string`, `array`, `object`, `math`, `time`, `duration`, `type` (sauf `type::record`,
   `type::thing`, `type::table`, `type::field(s)`, `type::file`), `value`, `encoding::base64`,
   `parse::url`, `parse::email` ; primitives pures de `lyxal_core`
   ([`src/checker/core_allowlist.txt`](src/checker/core_allowlist.txt)) ; `fn::result_ok`,
-  `fn::error_result` ; les fonctions du connecteur ; les fermetures (`|$x| …`) ;
+  `fn::error_result` ; les fonctions du connecteur ; les fermetures (`|$x| …`) en dernier
+  argument d'une fonction de SurrealQL ou du Core (`array::map($p.input.items, |$x| …)`,
+  `$tableau.map(|$x| …)`) ; les plages aux bornes littérales (`0..10`) et les tranches
+  (`$tableau[0..$n]`) ; les variables déclarées par la fonction (paramètres, `LET`, paramètres
+  d'une fermeture) ;
 * **refusé** (règle entre parenthèses) : `CREATE`, `UPDATE`, `UPSERT`, `DELETE`, `RELATE`,
   `INSERT`, `SELECT`, `FROM`, `DEFINE`, `REMOVE`, `ALTER`, `LIVE`, `KILL`, `USE`, `BEGIN`,
   `COMMIT`, `CANCEL`, `SLEEP`, `INFO`, `SHOW`, `OPTION`, `ACCESS`, `REBUILD` (`keyword`) ; toute
   autre fonction, dont `http::*`, `record::*`, `session::*`, `search::*`, `rand::*`, `crypto::*`
-  et les fonctions des modules (`function`) ; identifiant d'enregistrement littéral `table:clé`,
-  `r"…"`, `<record>`, `⟨…⟩` (`record_literal`) ; parcours de graphe `->`, `<-` (`graph`) ;
-  `$auth`, `$session`, `$token`, `$access` (`parameter`) ;
+  et les fonctions des modules (`function`) ; primitives du Core qui fabriquent un enregistrement
+  (`fn::validation_record`…, absentes de la liste) (`function`) ; identifiant d'enregistrement
+  littéral `table:clé`, `table:clé.champ`, `r"…"`, `⟨…⟩` (`record_literal`) ; type ou conversion
+  `record` / `thing` : paramètre, type de retour, `<record>`, `<array<record<t>>>` (`record_type`) ;
+  parcours de graphe `->`, `<-` (`graph`) ; `$auth`, `$session`, `$token`, `$access` et toute
+  variable non déclarée par la fonction (`parameter`) ;
+* **refusé, toute boucle** (décision L32, `loop`) : `FOR` ; plage aux bornes non littérales
+  (`0..$n`, `0..`) hors tranche ; `array::range`, `array::sequence`, `array::repeat`,
+  `string::repeat`, `type::range` aux arguments non littéraux ; fonction du connecteur qui
+  s'appelle elle-même ou appel croisé entre fonctions du connecteur ; fermeture rangée dans une
+  variable, un tableau ou un objet, remise à une fonction du connecteur ou ailleurs qu'en dernier
+  argument, ou variable appelée comme une fonction (`$f(1)`) ;
 * au niveau du fichier, toute instruction autre qu'un `DEFINE FUNCTION OVERWRITE` (`statement`),
   une fonction hors du préfixe (`prefix`), sans `COMMENT` (`statement`), sans fonction de données
   ou sans littéraux `id` et `version` (`definition`) ; fichier de plus de 256 Kio ou fonction de
@@ -154,9 +167,13 @@ Un mot-clé écrit dans une chaîne, un commentaire ou une clé d'objet (`{ sele
 une instruction. Écrire une clé d'objet avec une espace après les deux-points (`key: valeur`) :
 `clé:valeur` collé se lit comme un identifiant d'enregistrement.
 
-Les fonctions d'un connecteur s'exécutent sous l'accès sans droits `lyxal_connect_runner` (aucune
-table lisible ni modifiable, jamais la session système). Le `TIMEOUT` d'instruction n'interrompt
-pas un calcul pur : pas de boucle coûteuse (voir le `README.md`).
+Aucune valeur d'enregistrement ne peut naître dans un connecteur : un accès à un champ
+(`$x.champ`) ne lit donc jamais une ligne de la base. Les fonctions de requête et de réponse
+s'exécutent sous l'accès sans droits `lyxal_connect_runner` (aucune table lisible ni modifiable,
+jamais la session système) ; la fonction de données s'exécute dans la transaction d'installation,
+par la session système (elle doit y voir les fonctions qui viennent d'être définies), et n'est
+sûre que par ces règles. Le `TIMEOUT` d'instruction n'interrompt pas un calcul pur : d'où le
+refus de toute boucle (voir le `README.md`).
 
 ## 7. Les schémas spéciaux
 

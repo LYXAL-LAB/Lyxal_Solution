@@ -1,5 +1,5 @@
 -- Fichier de connecteur refusé : Conversion en enregistrement.
--- refus attendu : record_literal
+-- refus attendu : record_type
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_essai_v0_definition() -> object {
     RETURN {

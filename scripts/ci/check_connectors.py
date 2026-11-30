@@ -11,6 +11,11 @@ binaire `lyxal-connect-check` et vérifie que
 4. la liste des primitives de `lyxal_core` permises aux connecteurs (`core_allowlist.txt`) est
    exactement celle des fonctions pures du Core (ni lecture ni écriture de table, ni fonction de
    réseau, d'enregistrement, de session ou de recherche, n'appelant que des fonctions pures).
+   Une fonction qui fabrique ou désigne un enregistrement n'est pas pure : `type::record`,
+   `type::thing`, `type::table`, `type::field(s)`, `type::file`, conversion `<record>`, type
+   `record` d'un paramètre ou du retour, identifiant littéral `table:clé`, `r"…"`, `⟨…⟩`,
+   parcours de graphe ; l'accès à un champ d'un enregistrement lit la ligne en base, et la
+   fonction de données d'un connecteur s'exécute par la session système.
 """
 
 import json
@@ -31,12 +36,32 @@ IMPURE = re.compile(
     r"|\b(record|http|session|search|sleep)::|\$(auth|session|token|access)\b|->|<-|\bsleep\s*\(|\bcount\s*\(",
     re.I,
 )
+# Enregistrements : fabrication, conversion, type (signature comprise), `⟨…⟩`, `r"…"`
+RECORD = re.compile(
+    r"\btype::(record|thing|table|field|fields|file)\b"
+    r"|(?<![.$\w:])(record|thing)\b(?!\s*:(?!:))"
+    r"|⟨|RECORD_STRING",
+    re.I,
+)
+# Chaîne d'enregistrement ou de fichier (`r"…"`, `f"…"`) : marquée avant d'écarter les chaînes
+RECORD_STRING = re.compile(r"(?<![\w])[rf](?=[\"'])")
+# `table:clé` collé ; une clé d'objet (`{ clé:valeur`, `, clé:valeur`) n'en est pas un
+LITERAL = re.compile(r"(?<![\w:$.])[A-Za-z_]\w*:(?![:\s])(?:⟨|[\w\[{(`])")
 CALL = re.compile(r"fn::([a-z0-9_]+)\s*\(")
+
+
+def record_literal(chunk: str) -> bool:
+    """Identifiant d'enregistrement littéral hors position de clé d'objet."""
+    return any(
+        not chunk[:match.start()].rstrip().endswith(("{", ","))
+        for match in LITERAL.finditer(chunk)
+    )
 
 
 def core_pure() -> list[str]:
     """Fonctions pures de lyxal_core permises aux connecteurs (validation, sanitize, utils)."""
     bodies = {}
+    signatures = {}
     for domain in ("validations", "sanitize", "utils", "security"):
         for file in (CORE / domain / "functions").rglob("*.surql"):
             text = file.read_text()
@@ -44,8 +69,11 @@ def core_pure() -> list[str]:
             for i, match in enumerate(definitions):
                 end = definitions[i + 1].start() if i + 1 < len(definitions) else len(text)
                 chunk = text[match.end():end]
-                bodies[match.group(1)] = NOISE.sub(" ", chunk[chunk.index("{"):])
+                body = chunk[chunk.index("{"):]
+                bodies[match.group(1)] = NOISE.sub(" ", body)
+                signatures[match.group(1)] = NOISE.sub(" ", RECORD_STRING.sub(" RECORD_STRING ", chunk))
     impure = {name for name, body in bodies.items() if IMPURE.search(body)}
+    impure |= {name for name, chunk in signatures.items() if RECORD.search(chunk) or record_literal(chunk)}
     changed = True
     while changed:
         changed = False

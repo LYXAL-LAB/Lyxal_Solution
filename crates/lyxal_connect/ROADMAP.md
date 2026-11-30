@@ -45,5 +45,3 @@ dans le `README.md` et `CONNECTORS.md`).
 
 * Mode strict de la base : possible si `lyxal_error` définit `error_definition` avant que
   `lyxal_core` écrive ses définitions d'erreurs (ordre du socle, `lyxal_runtime`).
-* Calcul des fonctions de connecteurs : le `TIMEOUT` d'instruction ne l'interrompt pas (README) ;
-  bornes possibles à décider (règles supplémentaires du contrôle, relecture obligatoire).

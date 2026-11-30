@@ -114,7 +114,7 @@ Vérifiés en tête de PR 1 (plan §21), sur le binaire `surreal` 3.3.4 et le mo
 | Mode strict | `DEFINE DATABASE … STRICT` : toute table non définie est refusée (écriture et lecture). L'installation par le runtime **échoue** en l'état : `lyxal_core` écrit ses définitions d'erreurs avant que `lyxal_error` définisse `error_definition`. Avec ce seul ordre corrigé, tous les modules s'installent (seuls quelques essais SurrealQL écrivent dans des tables d'essai non déclarées) | **Repli du plan** : la base n'est pas en mode strict ; la sonde de la PR 2 comparera les tables de la base aux tables déclarées. Le passage au mode strict (ordre du socle) est soumis au CTO |
 | `DEFINE FUNCTION` dans une transaction annulée | Défait, comme les `REMOVE FUNCTION` (serveur et moteur embarqué) | Installation en une transaction (essai `refused_publication_keeps_previous_functions`) |
 | Analyseur SurrealQL dans le SDK 3.3 | `surrealdb::parse` n'expose que `value` ; l'analyseur d'instructions (`surrealdb-syn`) n'est pas exposé par le SDK | Contrôle par découpage lexical propre (`checker/lexer.rs`) ; syntaxe vérifiée ensuite par la base |
-| `TIMEOUT` d'instruction | Un serveur rend l'erreur au client, **mais continue** une boucle pure jusqu'à son terme ; le moteur embarqué ne l'interrompt pas (et un délai `tokio` ne préempte pas un calcul qui ne rend pas la main) | Limite connue, signalée au CTO : une fonction coûteuse en calcul n'est bornée que par la relecture et les limites d'allocation de la base |
+| `TIMEOUT` d'instruction | Un serveur rend l'erreur au client, **mais continue** une boucle pure jusqu'à son terme ; le moteur embarqué ne l'interrompt pas (et un délai `tokio` ne préempte pas un calcul qui ne rend pas la main) | Décision L32 : le contrôle refuse toute boucle (`FOR`, plage non littérale, générateur aux arguments non littéraux, appel récursif, fermeture qui pourrait se recevoir elle-même) ; le calcul d'une fonction est borné par la taille de ses entrées |
 
 Autres garde-fous : contrôle sur liste blanche à la CI, à l'installation et à la publication ;
 description de requête contrôlée en Rust (`RequestDescription`, `CONNECT_REQUEST_INVALID`) ;
@@ -127,7 +127,7 @@ secret visible d'elle.
 | Élément | Rôle |
 | :--- | :--- |
 | `ConnectStore` | Un appel typé d'une ligne par fonction publique (`call_fn`) ; modèles dans `src/models/` |
-| `ConnectorChecker` | Contrôle d'un fichier de connecteur (règles : `size`, `syntax`, `statement`, `prefix`, `definition`, `keyword`, `function`, `record_literal`, `graph`, `parameter`) ; primitives du Core permises : `src/checker/core_allowlist.txt`, comparée aux sources du Core par la CI |
+| `ConnectorChecker` | Contrôle d'un fichier de connecteur (règles : `size`, `syntax`, `statement`, `prefix`, `definition`, `keyword`, `function`, `record_literal`, `record_type`, `graph`, `parameter`, `loop`) ; primitives du Core permises : `src/checker/core_allowlist.txt`, comparée aux sources du Core par la CI |
 | `DefinitionInstaller` | `install_release(id, texte)`, `publish(&ConnectStore de l'appelant, texte)` → `InstallOutcome` |
 | `ConnectorRunner` | `install_access(système, &RunnerKey)` (rejouable), `connect(client, RunnerKey, délai)` (session à part sur la même connexion), `definition`, `request` (description contrôlée), `response` (résultat contrôlé), chacun avec l'empreinte en service |
 | `RunnerKey` | Clé HS256 de l'accès (32 caractères `A-Z a-z 0-9 _ -`), `Debug` masqué ; tirée par `OsRng` pour les essais, lue dans la configuration de l'hôte en PR 2 |
