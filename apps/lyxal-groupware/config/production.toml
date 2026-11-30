@@ -129,10 +129,15 @@ log_client_ip = "network"
 # [dns.publish]
 # spf = "v=spf1 include:spf.fournisseur.example -all"
 #
-# IMAP (lot 8), derrière un répartiteur qui envoie l'en-tête PROXY :
+# IMAP (lot 8), servi : mots de passe d'application (clé applicative de lyxal-server obligatoire,
+# comme pour submission), derrière un répartiteur qui envoie l'en-tête PROXY ; le répartiteur
+# garde les connexions inactives au moins 30 minutes (imap.authenticated_timeout_seconds) :
 # [[listeners]]
 # id = "imaps"
 # protocol = "imap"
 # bind = ["[::]:993"]
 # tls = "implicit"
 # proxy_networks = ["10.0.0.0/8"]
+# [imap]
+# max_connections_per_account = 20
+# authenticated_timeout_seconds = 1800

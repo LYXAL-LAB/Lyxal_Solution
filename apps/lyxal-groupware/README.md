@@ -117,8 +117,9 @@ arrête le démarrage, sans être écrite au journal).
 | `secrets` | section commune aux hôtes (`lyxal_host::services`) : `master_key_id`, `previous_master_key_id` ; les clés elles-mêmes **seulement** par `LYXAL_GROUPWARE__SECRETS__MASTER_KEY` et `LYXAL_GROUPWARE__SECRETS__PREVIOUS_MASTER_KEY` (32 octets en Base64 canonique, lues par `lyxal_crypto::EnvironmentKeyProvider`) : **la même clé que `lyxal-server`** (`LYXAL__SECRETS__MASTER_KEY`), sans quoi les fichiers écrits par l'un ne s'ouvrent pas chez l'autre |
 | `storage` | section commune aux hôtes (`lyxal_host::services`) : `disk.root` (support `default`, dossier partagé avec `lyxal-server`), `[storage.s3.<nom>]` (`endpoint`, `region`, `bucket`, `access_key_id`, `secret_access_key` par l'environnement seulement, `path_style`, `allow_http`), `antivirus` (`address` ou `socket`, `timeout_seconds`) : **les mêmes supports nommés que `lyxal-server`** |
 | `scheduler` | `workers` (places de chaque exécuteur de file sur ce nœud, 4 par défaut, de 1 à 64) |
-| `crypto` | section commune aux hôtes (`lyxal_host::services`) : `application_key_id` ; la clé applicative elle-même **seulement** par `LYXAL_GROUPWARE__CRYPTO__APPLICATION_KEY` (32 octets en Base64 canonique) : **la même clé que `lyxal-server`** (`LYXAL__CRYPTO__APPLICATION_KEY`), qui scelle les clés de signature des jetons de `lyxal_auth` ; **obligatoire** dès qu'une écoute `submission` existe (démarrage refusé sinon : `GROUPWARE_APPLICATION_KEY_MISSING`, décision E30) |
+| `crypto` | section commune aux hôtes (`lyxal_host::services`) : `application_key_id` ; la clé applicative elle-même **seulement** par `LYXAL_GROUPWARE__CRYPTO__APPLICATION_KEY` (32 octets en Base64 canonique) : **la même clé que `lyxal-server`** (`LYXAL__CRYPTO__APPLICATION_KEY`), qui scelle les clés de signature des jetons de `lyxal_auth` ; **obligatoire** dès qu'une écoute `submission` ou `imap` existe (démarrage refusé sinon : `GROUPWARE_APPLICATION_KEY_MISSING`, décisions E30 et I6) |
 | `mail` | `storage_backend` (support des fichiers du courrier, `default` par défaut ; doit exister dans `[storage]` dès qu'un support est déclaré) |
+| `imap` | IMAP (§4 quinquies) : `max_line_bytes` (65 536, 8 192 à 1 Mio), `max_command_bytes` (1 Mio, 64 Kio à 16 Mio), `max_append_bytes` (50 Mio, 1 Mio à 1 Gio), `max_auth_failures` (3, 1 à 10), `unauthenticated_timeout_seconds` (60, 10 à 600), `authenticated_timeout_seconds` (1 800, 1 800 à 7 200), `max_connections_per_account` (20, 1 à 1 000, par nœud), `commands_per_minute_per_account` (2 000, 10 à 100 000), `max_selected_messages` (2 000 000), `fetch_batch` (500, 50 à 5 000), `max_binary_bytes` (64 Mio), `max_copy_messages` (100 000), `write_attempts` (5, 1 à 10) ; contrôlés au démarrage, réglage fautif nommé |
 | `smtp` | réception SMTP (§4 bis) : `hostname` (**obligatoire** dès qu'une écoute `smtp` existe : bannière, `Received`, `authserv-id` ; nom de domaine en forme ASCII, celui du MX et du DNS inverse de l'adresse publique), `max_message_bytes` (52 428 800, de 1 Mio à 1 Gio, annoncé par `SIZE`), `max_recipients` (100, 1 à 1 000), `max_messages_per_session` (50, 1 à 1 000), `max_errors` (10, 1 à 100), `max_line_bytes` (4 096, 512 à 65 536), `command_timeout_seconds` (300, 30 à 3 600), `data_timeout_seconds` (180, 30 à 3 600), `session_max_seconds` (1 800, 60 à 86 400), `data_min_bytes_per_second` (1 024, 0 à 1 Mio), `messages_per_network_per_minute` (`[60, 180, 540]`, 1 à 1 000 000), `dmarc_enforce` (`true` ; `false` : résultat DMARC seulement, pour une mise en service progressive) |
 | `outbound` | envoi (§4 quater, lot 6) : `enabled` (`false`), `source_ipv4`, `source_ipv6`, `ip_families` (`["ipv4", "ipv6"]`), `smtp_port` (25 ; autre valeur : essais), `allow_private_networks` (`false` ; `true` : essais et développement), `tls` (`opportunistic` ; `disabled` : essais), `max_connections` (100, 1 à 10 000), `connections_per_destination` (4, 1 à 100), `messages_per_connection` (100, 1 à 10 000), `recipients_per_transaction` (100, 1 à 1 000), `claim_batch` (50, 1 à 500), `lease_seconds` (600, 60 à 1 800), `drain_seconds` (30, 1 à 300), délais du dialogue `connect_timeout_seconds` (30), `greeting_timeout_seconds` (300), `ehlo_timeout_seconds` (300), `starttls_timeout_seconds` (60), `mail_timeout_seconds` (300), `rcpt_timeout_seconds` (300), `data_timeout_seconds` (120), `data_block_timeout_seconds` (180), `data_end_timeout_seconds` (600), `idle_timeout_seconds` (60) ; `[[outbound.destinations]]` (`domain`, `connections`, `messages_per_minute`) ; `[outbound.relay]` (`host`, `port`, `tls` = `starttls` ou `implicit`, jamais en clair, vérifié par `webpki-roots` ; `credentials_path` : chemin `lyxal_secrets` de l'installation, `{ "username": …, "password": … }`). `smtp.hostname` est obligatoire avec `enabled = true` |
 | `dns` | résolveur du nœud (`hickory-resolver`, sans DNSSEC) : `servers` (`ip` ou `ip:port` ; vide : ceux du système, `/etc/resolv.conf`), `timeout_seconds` (5, 1 à 30), `attempts` (2, 1 à 5), `cache_size` (16 384, 0 à 1 000 000) ; un résolveur récursif local (Unbound) est recommandé |
@@ -221,8 +222,9 @@ destinataires, délais, limites de session). L'hôte lui remet :
 
 * la vérification des mots de passe d'application (décision E30) : `AppPasswordService` de
   `lyxal_auth`, construit sur la session système et la **clé applicative** de `lyxal-server`
-  (`[crypto]`, environnement seulement ; sans elle et avec une écoute `submission`, démarrage
-  refusé : `GROUPWARE_APPLICATION_KEY_MISSING`) ; adresse IP réelle du client (après PROXY),
+  (`[crypto]`, environnement seulement ; sans elle et avec une écoute `submission` ou `imap`,
+  démarrage refusé : `GROUPWARE_APPLICATION_KEY_MISSING`), un seul pour le dépôt et IMAP
+  (`src/login.rs`, contrat `lyxal_mail::login`) ; adresse IP réelle du client (après PROXY),
   protocole `smtp`, connexion chiffrée ; permission `mail.send` exigée ;
 * pour chaque connexion réussie, un client SurrealDB **au nom de l'utilisateur** : clone de la
   connexion fixe, authentifié par le jeton d'accès (accès `lyxal_auth_<emplacement>` défini par
@@ -235,6 +237,21 @@ destinataires, délais, limites de session). L'hôte lui remet :
 `/metrics` ajoute, sous `mail.submission`, les mesures du dépôt (sessions, messages mis en file
 et refusés par motif, authentifications par issue, usurpations refusées), sans adresse ni compte.
 Le message déposé est ensuite envoyé par le worker d'envoi (§ 4 quater).
+
+
+## 4 quinquies. IMAP (lot 8, sous-lot 8c)
+
+Les écoutes `protocol = "imap"` (143 en `starttls`, 993 en `implicit` ; `none` refusé, §5.1) sont
+servies par `lyxal_mail::imap::ImapHandler` (comportement complet : README de `lyxal_mail`,
+« `lyxal_mail::login` et `lyxal_mail::imap` »), avec les réglages de `[imap]`. L'hôte lui remet
+l'authentificateur commun (mots de passe d'application, permission `mail.mailbox.access`,
+protocole `imap` du journal de `lyxal_auth`, nom du logiciel donné par `ID`, client SurrealDB
+au nom de l'utilisateur), la lecture et le dépôt des messages (stockage chiffré de l'hôte) et le
+budget mémoire du nœud. Le refus poli « service indisponible » reste pour `pop3` et
+`managesieve`. `/metrics` ajoute, sous `mail.imap`, les mesures d'IMAP (sessions par état,
+authentifications par issue, commandes par nom et par issue, octets, messages lus, déposés,
+copiés, déplacés, effacés, conflits ; aucune adresse, aucun compte, aucun dossier). Veille
+(`IDLE`) et notifications : sous-lot 8d.
 
 ## 4 quater. Envoi (lot 6, sous-lot 6d)
 
@@ -403,7 +420,7 @@ installées avec le socle (hors empreinte du socle), contrôlées contre `src/er
 | `GROUPWARE_BIND_FAILED` | Port de courrier ou port HTTP indisponible |
 | `GROUPWARE_TLS_CERTIFICATE_INVALID` | Certificat illisible ou invalide, nom non couvert, clé lisible par d'autres comptes : arrêt au démarrage ; au rechargement, l'ancien reste et la santé passe à « dégradé » |
 | `GROUPWARE_MASTER_KEY_MISSING` | Aucune clé maîtresse du coffre-fort alors qu'un bucket chiffré existe dans la base : arrêt après l'installation des modules, rien n'est démarré |
-| `GROUPWARE_APPLICATION_KEY_MISSING` | Écoute `submission` déclarée sans la clé applicative de `lyxal-server` (mots de passe d'application) : arrêt avant l'installation des modules |
+| `GROUPWARE_APPLICATION_KEY_MISSING` | Écoute `submission` ou `imap` déclarée sans la clé applicative de `lyxal-server` (mots de passe d'application) : arrêt avant l'installation des modules |
 | `GROUPWARE_DNS_UNAVAILABLE` | Écoute `smtp` déclarée, mais résolveur DNS impossible à construire (configuration DNS du système illisible, aucun serveur) : arrêt avant l'installation des modules |
 | `GROUPWARE_SHUTDOWN_SIGNAL_FAILED` | Signal d'arrêt indisponible |
 | `GROUPWARE_TELEMETRY_INIT_FAILED` | Journal non initialisé |

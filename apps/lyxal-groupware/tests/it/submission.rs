@@ -35,11 +35,11 @@ use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncWrite, AsyncWriteExt, BufReader
 use tokio::net::TcpStream;
 
 /// Variable de la clé applicative lue par l'hôte (même valeur que celle de `lyxal-server`).
-const APPLICATION_KEY_VAR: &str = "LYXAL_GROUPWARE__CRYPTO__APPLICATION_KEY";
+pub(crate) const APPLICATION_KEY_VAR: &str = "LYXAL_GROUPWARE__CRYPTO__APPLICATION_KEY";
 /// Identifiant de connexion de jean (adresse de son identité).
-const JEAN_LOGIN: &str = "jean@exemple.fr";
+pub(crate) const JEAN_LOGIN: &str = "jean@exemple.fr";
 
-trait Stream: AsyncRead + AsyncWrite + Unpin + Send {}
+pub(crate) trait Stream: AsyncRead + AsyncWrite + Unpin + Send {}
 impl<T: AsyncRead + AsyncWrite + Unpin + Send> Stream for T {}
 
 /// Client SMTP d'essai, en clair puis chiffré.
@@ -136,7 +136,7 @@ impl Client {
 }
 
 /// Poignée de main TLS du client (configuration de `lyxal_crypto`, certificat d'essai accepté).
-async fn tls(stream: impl Stream + 'static) -> impl Stream {
+pub(crate) async fn tls(stream: impl Stream + 'static) -> impl Stream {
     let config = tls_client_config(&TlsClientOptions {
         verification: TlsServerVerification::Opportunistic,
         ..TlsClientOptions::default()
@@ -187,7 +187,7 @@ fn config(
         .expect("configuration valide")
 }
 
-async fn start(config: &GroupwareConfig, client: &Surreal<Any>) -> Started {
+pub(crate) async fn start(config: &GroupwareConfig, client: &Surreal<Any>) -> Started {
     let certificates =
         lyxal_groupware::net::certificates::Certificates::load(&config.tls).expect("certificats");
     lyxal_groupware::runtime::start(
@@ -215,16 +215,22 @@ async fn value<T: lyxal_surreal::SurrealValue>(client: &Surreal<Any>, query: &st
     value.expect("valeur")
 }
 
-/// Mots de passe d'application de jean : avec et sans `mail.send`.
-struct Passwords {
-    send: String,
-    read_only: String,
+/// Mots de passe d'application de jean : avec et sans `mail.send`, et pour l'envoi seul.
+pub(crate) struct Passwords {
+    pub(crate) send: String,
+    pub(crate) read_only: String,
+    /// Envoi seul (`mail.send`, sans `mail.mailbox.access`) : refusé par IMAP.
+    pub(crate) send_only: String,
 }
 
 /// Organisation, domaine de courrier, identités jean et paul (membres : `mail.send` par le rôle
 /// par défaut) avec leurs comptes ; clés de `lyxal_auth` créées et mots de passe d'application
 /// de jean émis, comme par `lyxal-server` sur la même base.
-async fn people(client: &Surreal<Any>, started: &Started, config: &GroupwareConfig) -> Passwords {
+pub(crate) async fn people(
+    client: &Surreal<Any>,
+    started: &Started,
+    config: &GroupwareConfig,
+) -> Passwords {
     run(
         client,
         "CREATE auth_organization:alpha CONTENT { slug: 'alpha', name: 'Alpha BTP' };
@@ -303,6 +309,7 @@ async fn people(client: &Surreal<Any>, started: &Started, config: &GroupwareConf
         )
         .await,
         read_only: issue("Liseuse", vec!["mail.mailbox.access".into()]).await,
+        send_only: issue("Imprimante", vec!["mail.send".into()]).await,
     }
 }
 

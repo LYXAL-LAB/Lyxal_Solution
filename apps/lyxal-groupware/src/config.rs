@@ -75,6 +75,71 @@ pub struct GroupwareConfig {
     /// Envoi (worker `lyxal_mail:mail.outbound`, lot 6) : limites, délais, TLS, relais.
     #[serde(default)]
     pub outbound: OutboundSection,
+    /// IMAP (écoutes `imap`, lot 8) : bornes de la syntaxe, délais, limites par compte, lots.
+    #[serde(default)]
+    pub imap: ImapSection,
+}
+
+/// IMAP (plan du lot 8, §15 et §18.2) : valeurs par défaut et bornes de
+/// `lyxal_mail::imap::ImapConfig`, contrôlées au démarrage (réglage fautif nommé).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct ImapSection {
+    pub max_line_bytes: usize,
+    pub max_command_bytes: usize,
+    pub max_append_bytes: u32,
+    pub max_auth_failures: u32,
+    pub unauthenticated_timeout_seconds: u64,
+    pub authenticated_timeout_seconds: u64,
+    pub max_connections_per_account: u32,
+    pub commands_per_minute_per_account: u32,
+    pub max_selected_messages: u32,
+    pub fetch_batch: u32,
+    pub max_binary_bytes: u64,
+    pub max_copy_messages: u32,
+    pub write_attempts: u32,
+}
+
+impl Default for ImapSection {
+    fn default() -> Self {
+        let d = lyxal_mail::imap::ImapConfig::default();
+        Self {
+            max_line_bytes: d.max_line_bytes,
+            max_command_bytes: d.max_command_bytes,
+            max_append_bytes: d.max_append_bytes,
+            max_auth_failures: d.max_auth_failures,
+            unauthenticated_timeout_seconds: d.unauthenticated_timeout.as_secs(),
+            authenticated_timeout_seconds: d.authenticated_timeout.as_secs(),
+            max_connections_per_account: d.max_connections_per_account,
+            commands_per_minute_per_account: d.commands_per_minute_per_account,
+            max_selected_messages: d.max_selected_messages,
+            fetch_batch: d.fetch_batch,
+            max_binary_bytes: d.max_binary_bytes,
+            max_copy_messages: d.max_copy_messages,
+            write_attempts: d.write_attempts,
+        }
+    }
+}
+
+impl ImapSection {
+    /// Réglages de la session IMAP.
+    pub fn imap_config(&self) -> lyxal_mail::imap::ImapConfig {
+        lyxal_mail::imap::ImapConfig {
+            max_line_bytes: self.max_line_bytes,
+            max_command_bytes: self.max_command_bytes,
+            max_append_bytes: self.max_append_bytes,
+            max_auth_failures: self.max_auth_failures,
+            unauthenticated_timeout: Duration::from_secs(self.unauthenticated_timeout_seconds),
+            authenticated_timeout: Duration::from_secs(self.authenticated_timeout_seconds),
+            max_connections_per_account: self.max_connections_per_account,
+            commands_per_minute_per_account: self.commands_per_minute_per_account,
+            max_selected_messages: self.max_selected_messages,
+            fetch_batch: self.fetch_batch,
+            max_binary_bytes: self.max_binary_bytes,
+            max_copy_messages: self.max_copy_messages,
+            write_attempts: self.write_attempts,
+        }
+    }
 }
 
 /// Envoi du courrier (plan du lot 6, §5.4, §6, §16.2) : valeurs par défaut et bornes de
@@ -803,6 +868,12 @@ impl GroupwareConfig {
         self.validate_services()?;
         self.validate_smtp()?;
         self.validate_outbound()?;
+        self.imap
+            .imap_config()
+            .validate()
+            .map_err(|error| GroupwareError::Configuration {
+                message: error.to_string(),
+            })?;
         self.validate_dns_publish()?;
 
         let mut ids = BTreeSet::new();
