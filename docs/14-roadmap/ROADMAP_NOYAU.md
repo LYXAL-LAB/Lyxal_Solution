@@ -89,9 +89,13 @@ Deux briques, plan validé par le CTO le 2026-11-30
 ([`crates/lyxal_connect/implementation_plan.md`](../../crates/lyxal_connect/implementation_plan.md),
 PR 0 à 6). La PR 0 est faite : le client HTTP sortant commun
 [`lyxal_outbound`](../../crates/lyxal_outbound/README.md) existe et `lyxal_notification` et
-`lyxal_infra` l'utilisent. Reste à créer `lyxal_connect` (catalogue des connecteurs, applications
-OAuth, connexions par organisation, autorisation et jetons dans `lyxal_secrets`, webhooks entrants,
-déclencheurs par interrogation ; PR 1 à 6). Préalable au module d'automatisation ci-dessous.
+`lyxal_infra` l'utilisent. La PR 1 a créé [`lyxal_connect`](../../crates/lyxal_connect/README.md)
+(SurrealQL complet sans interrogation, format des connecteurs en SurrealQL, contrôle sur liste
+blanche, installation et publication à chaud, exécutant sans droits). Restent l'autorisation et les
+jetons dans `lyxal_secrets` avec l'hébergement par `lyxal-server` (PR 2), l'exécution et les
+connecteurs de la V1 (PR 3), les webhooks entrants (PR 4), l'interrogation (PR 5) et les essais
+réels (PR 6) : [`crates/lyxal_connect/ROADMAP.md`](../../crates/lyxal_connect/ROADMAP.md).
+Préalable au module d'automatisation ci-dessous.
 
 ## Module à concevoir : automatisation (enchaînements entre services)
 
