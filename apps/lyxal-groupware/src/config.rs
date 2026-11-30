@@ -98,6 +98,13 @@ pub struct ImapSection {
     pub max_binary_bytes: u64,
     pub max_copy_messages: u32,
     pub write_attempts: u32,
+    /// Veille (`IDLE`, sous-lot 8d) : durée avant `* BYE` (300 à 7 200 s).
+    pub idle_timeout_seconds: u64,
+    /// Signe de vie pendant une veille (0 à 600 s ; 0 : aucun).
+    pub idle_keepalive_seconds: u64,
+    /// Relectures d'une session réveillée par les notifications, espacées d'au moins
+    /// (10 à 5 000 ms).
+    pub notify_coalesce_ms: u64,
 }
 
 impl Default for ImapSection {
@@ -117,6 +124,9 @@ impl Default for ImapSection {
             max_binary_bytes: d.max_binary_bytes,
             max_copy_messages: d.max_copy_messages,
             write_attempts: d.write_attempts,
+            idle_timeout_seconds: d.idle_timeout.as_secs(),
+            idle_keepalive_seconds: d.idle_keepalive.as_secs(),
+            notify_coalesce_ms: u64::try_from(d.notify_coalesce.as_millis()).unwrap_or(u64::MAX),
         }
     }
 }
@@ -138,6 +148,9 @@ impl ImapSection {
             max_binary_bytes: self.max_binary_bytes,
             max_copy_messages: self.max_copy_messages,
             write_attempts: self.write_attempts,
+            idle_timeout: Duration::from_secs(self.idle_timeout_seconds),
+            idle_keepalive: Duration::from_secs(self.idle_keepalive_seconds),
+            notify_coalesce: Duration::from_millis(self.notify_coalesce_ms),
         }
     }
 }
