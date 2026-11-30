@@ -1,0 +1,180 @@
+//! Sorte `managed_token` par le client d'un module (`SecretsClient`) : création, écritures et
+//! lectures sans entrée de journal par opération, deux versions gardées, refus journalisés,
+//! résumé journalier écrit par la maintenance.
+
+use lyxal_crypto::SecretBytes;
+use lyxal_runtime::worker::CancellationToken;
+use lyxal_secrets::{RotatorRegistry, SecretsClient, SecretsMaintenance};
+use lyxal_surreal::ToSql;
+
+use crate::support::{bench, code, ALPHA};
+
+const PATH: &str = "connect/connections/c1/credentials";
+
+fn value(text: &str) -> SecretBytes {
+    SecretBytes::new(text.as_bytes().to_vec()).expect("valeur")
+}
+
+#[tokio::test]
+async fn managed_token_is_written_and_read_without_an_entry_per_operation() {
+    let bench = bench().await;
+    let connect = SecretsClient::new(
+        bench.store.clone(),
+        Some(bench.master.clone()),
+        "lyxal_connect",
+    );
+    let record = connect
+        .create_managed_token(Some(ALPHA.to_string()), PATH, Some("Jeton d'essai".into()))
+        .await
+        .expect("fiche");
+    assert_eq!(record.kind, "managed_token");
+    assert_eq!(record.consumers, vec!["lyxal_connect".to_string()]);
+    assert_eq!(record.visibility, "restricted");
+
+    for round in 1..=4 {
+        connect
+            .write_managed_token(
+                Some(ALPHA.to_string()),
+                PATH,
+                value(&format!(r#"{{"access_token":"a{round}"}}"#)),
+            )
+            .await
+            .expect("écriture");
+    }
+    for _ in 0..3 {
+        let read = connect
+            .read_managed_token(Some(ALPHA.to_string()), PATH)
+            .await
+            .expect("lecture");
+        assert_eq!(read.number, 4);
+        assert_eq!(read.value.expose_secret(), br#"{"access_token":"a4"}"#);
+    }
+
+    let live: Vec<i64> = bench
+        .values(&format!(
+            "SELECT VALUE number FROM secrets_version WHERE secret = {} AND state != 'destroyed' ORDER BY number ASC",
+            record.id.to_sql()
+        ))
+        .await;
+    assert_eq!(live, vec![3, 4]);
+    let journal = bench.journal(Some(ALPHA)).await;
+    let actions: Vec<&str> = journal
+        .iter()
+        .filter_map(|e| e.event["action"].as_str())
+        .collect();
+    assert_eq!(
+        actions.iter().filter(|a| **a == "version.create").count(),
+        1
+    );
+    assert!(!actions.contains(&"version.destroy"));
+    assert!(!actions.contains(&"secret.read"));
+    let counted: (i64, i64) = (
+        bench
+            .value(&format!(
+                "RETURN (SELECT VALUE token_writes FROM ONLY {})",
+                record.id.to_sql()
+            ))
+            .await,
+        bench
+            .value(&format!(
+                "RETURN (SELECT VALUE token_reads FROM ONLY {})",
+                record.id.to_sql()
+            ))
+            .await,
+    );
+    assert_eq!(counted, (3, 1));
+}
+
+#[tokio::test]
+async fn another_consumer_is_refused_and_the_refusal_is_journaled() {
+    let bench = bench().await;
+    let connect = SecretsClient::new(
+        bench.store.clone(),
+        Some(bench.master.clone()),
+        "lyxal_connect",
+    );
+    connect
+        .create_managed_token(Some(ALPHA.to_string()), PATH, None)
+        .await
+        .expect("fiche");
+    connect
+        .write_managed_token(Some(ALPHA.to_string()), PATH, value("x"))
+        .await
+        .expect("écriture");
+    let other = SecretsClient::new(
+        bench.store.clone(),
+        Some(bench.master.clone()),
+        "lyxal_notification",
+    );
+    assert_eq!(
+        code(
+            other
+                .read_managed_token(Some(ALPHA.to_string()), PATH)
+                .await
+        ),
+        "SECRETS_CONSUMER_NOT_ALLOWED"
+    );
+    let journal = bench.journal(Some(ALPHA)).await;
+    assert!(journal
+        .iter()
+        .any(|e| e.event["action"] == "secret.read" && e.event["outcome"] == "denied"));
+    // Un secret ordinaire ne se lit pas sans ticket
+    let plain = bench.secret(Some(ALPHA), "api/brevo").await;
+    bench.put(&plain, b"cle").await;
+    assert_eq!(
+        code(
+            connect
+                .read_managed_token(Some(ALPHA.to_string()), "api/brevo")
+                .await
+        ),
+        "SECRETS_KIND_RESERVED"
+    );
+}
+
+#[tokio::test]
+async fn maintenance_writes_one_activity_entry_per_closed_day() {
+    let bench = bench().await;
+    let connect = SecretsClient::new(
+        bench.store.clone(),
+        Some(bench.master.clone()),
+        "lyxal_connect",
+    );
+    let record = connect
+        .create_managed_token(Some(ALPHA.to_string()), PATH, None)
+        .await
+        .expect("fiche");
+    for round in 0..3 {
+        connect
+            .write_managed_token(Some(ALPHA.to_string()), PATH, value(&format!("v{round}")))
+            .await
+            .expect("écriture");
+    }
+    let maintenance = SecretsMaintenance::new(
+        bench.store.clone(),
+        Some(bench.master.clone()),
+        RotatorRegistry::new(),
+        10,
+    );
+    let report = maintenance
+        .run(&CancellationToken::new())
+        .await
+        .expect("passage");
+    assert_eq!(report.tokens_summarized, 0, "jour en cours : pas de résumé");
+    bench
+        .run(&format!(
+            "UPDATE {} SET token_activity_from = time::floor(time::now(), 1d) - 1h",
+            record.id.to_sql()
+        ))
+        .await;
+    let report = maintenance
+        .run(&CancellationToken::new())
+        .await
+        .expect("passage");
+    assert_eq!(report.tokens_summarized, 1);
+    let journal = bench.journal(Some(ALPHA)).await;
+    let activity: Vec<_> = journal
+        .iter()
+        .filter(|e| e.event["action"] == "token.activity")
+        .collect();
+    assert_eq!(activity.len(), 1);
+}

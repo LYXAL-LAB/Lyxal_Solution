@@ -18,7 +18,9 @@
 //!    période de leur portée pour leur usage (avant le rescellement, qui suit au même passage) ;
 //! 8. accès avancés : demandes sans réponse expirées, accès finis ou retirés depuis plus de 30
 //!    jours retirés de la table (leur trace reste au journal) ;
-//! 9. partages à usage unique : partages échus expirés (copie effacée), partages finis depuis
+//! 9. résumé journalier des `managed_token` : une entrée `token.activity` par jeton et par jour
+//!    d'activité clos (écritures et lectures comptées), compteurs remis à zéro ;
+//! 10. partages à usage unique : partages échus expirés (copie effacée), partages finis depuis
 //!    plus de 30 jours retirés de la table.
 //!
 //! Sans clé maîtresse, seules la purge, les accès avancés, les partages et les alertes ont lieu. Un élément en échec est journalisé
@@ -37,7 +39,8 @@ use crate::keys::{MasterKeys, Scope, TenantKeys, TenantRing};
 use crate::models::{
     AccessDueParams, DueKind, DueListParams, DueMarkParams, KeyPurpose, PurgeDueParams,
     RewrapListParams, RewrapVersion, RotationBeginParams, RotationClaimParams, RotationState,
-    SecretGetParams, ShareDueParams, TenantKeyDestroyParams, VersionResealParams,
+    SecretGetParams, ShareDueParams, TenantKeyDestroyParams, TokenActivityParams,
+    VersionResealParams,
 };
 use crate::rotation::{RotationOutcome, RotationRunner, RotatorRegistry};
 use crate::store::SecretsStore;
@@ -71,6 +74,8 @@ pub struct MaintenanceReport {
     pub shares_expired: u64,
     /// Partages finis depuis plus de 30 jours, retirés de la table.
     pub shares_removed: u64,
+    /// `managed_token` dont le jour d'activité a été résumé au journal (`token.activity`).
+    pub tokens_summarized: u64,
 }
 
 /// Maintenance du coffre-fort.
@@ -112,6 +117,12 @@ impl SecretsMaintenance {
             if purged < limit {
                 break;
             }
+        }
+
+        // Résumé journalier des managed_token : en échec, journalisé, le reste du passage a lieu
+        if let Err(error) = self.token_activity(cancellation, &mut report).await {
+            report.failed += 1;
+            tracing::warn!(code = %error.code(), error = %error, "résumé journalier des jetons non écrit");
         }
 
         // Demandes et accès échus en échec : journalisés, le reste du passage a lieu quand même
@@ -215,6 +226,28 @@ impl SecretsMaintenance {
             }
         }
         Ok(report)
+    }
+
+    /// Résumé journalier des `managed_token` (une entrée `token.activity` par jeton et par jour
+    /// d'activité clos), par paquets tant qu'un paquet plein a été traité.
+    async fn token_activity(
+        &self,
+        cancellation: &CancellationToken,
+        report: &mut MaintenanceReport,
+    ) -> SecretsResult<()> {
+        let limit = i64::from(self.batch);
+        while !cancellation.is_cancelled() {
+            let done = self
+                .keys
+                .system()
+                .managed_token_activity(TokenActivityParams { limit: Some(limit) })
+                .await?;
+            report.tokens_summarized += u64::try_from(done.summarized).unwrap_or(0);
+            if done.summarized < limit {
+                break;
+            }
+        }
+        Ok(())
     }
 
     /// Demandes sans réponse expirées et anciens accès retirés, par paquets tant qu'un paquet

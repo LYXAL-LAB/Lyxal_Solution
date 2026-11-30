@@ -13,10 +13,11 @@ use std::collections::BTreeMap;
 use crate::error::{SecretsError, SecretsResult};
 use crate::keys::{MasterKeys, Scope, TenantKeys};
 use crate::models::{
-    AccessRequest, AuditDeniedParams, ChangeOperation, KeyPurpose, ReadBeginParams, ReadTicketRef,
-    RequestChangeParams, RotationBeginParams, RotationCheckParams, RotationCheckResult,
-    RotationClaimParams, RotationGetParams, RotationRecord, SecretGetParams, SecretRecord,
-    SettingsGetParams, Stage, TenantKeyCreated, TenantRef, VersionAddParams, VersionAdded,
+    AccessRequest, AuditDeniedParams, ChangeOperation, KeyPurpose, ManagedTokenReadParams,
+    ReadBeginParams, ReadTicketRef, RequestChangeParams, RotationBeginParams, RotationCheckParams,
+    RotationCheckResult, RotationClaimParams, RotationGetParams, RotationRecord, SecretGetParams,
+    SecretRecord, SettingsGetParams, Stage, TenantKeyCreated, TenantRef, VersionAddParams,
+    VersionAdded,
 };
 use crate::rotation::{RotationOutcome, RotationRunner, RotatorRegistry};
 use crate::store::SecretsStore;
@@ -311,6 +312,80 @@ impl SecretsService {
         opened
     }
 
+    /// Lecture d'un `managed_token` par son consommateur, sans ticket (session système) : la
+    /// version `current` est ouverte par la clé de l'organisation. Un refus de la base ou une
+    /// enveloppe illisible est journalisé comme une lecture refusée (`fn::secrets_audit_denied`).
+    pub(crate) async fn read_managed(
+        &self,
+        tenant: Option<String>,
+        path: String,
+        consumer: String,
+    ) -> SecretsResult<RevealedValue> {
+        self.keys.master()?;
+        let system = self.keys.system();
+        let sealed = match system
+            .managed_token_read(ManagedTokenReadParams {
+                secret: None,
+                tenant: tenant.clone(),
+                path: Some(path.clone()),
+                consumer: consumer.clone(),
+            })
+            .await
+        {
+            Ok(sealed) => sealed,
+            Err(error) => {
+                let error = SecretsError::from(error);
+                if error.is_business()
+                    && !error.is_code("SECRETS_SECRET_NOT_FOUND")
+                    && !error.is_code("SECRETS_INVALID_PARAMETERS")
+                {
+                    // Le refus porte sur une fiche existante : elle est relue pour le journal
+                    if let Ok(secret) = system
+                        .secret_get(SecretGetParams::by_path(tenant, path))
+                        .await
+                    {
+                        self.journal_denied(managed_denied(&secret.id.to_sql(), &error, &consumer))
+                            .await;
+                    }
+                }
+                return Err(error);
+            }
+        };
+        let secret = sealed.secret.to_sql();
+        let opened = async {
+            let context = &sealed.context;
+            let scope = Scope::from_context(&context.tenant)?;
+            let expected = scope.version_context(&sealed.secret, sealed.number)?;
+            let announced = lyxal_crypto::SecretContext::with_tenant(
+                &context.tenant,
+                &context.module,
+                &context.resource,
+                &context.record_id,
+                &context.field,
+            )?;
+            if expected != announced {
+                return Err(SecretsError::ValueCorrupted);
+            }
+            let ring = self.keys.ring(&scope).await?.ok_or_else(|| {
+                SecretsError::TenantKeyUnavailable("aucune clé pour cette portée".to_string())
+            })?;
+            let value = ring.open(&sealed.envelope, &expected)?;
+            Ok(RevealedValue {
+                number: sealed.number,
+                value,
+            })
+        }
+        .await;
+        if let Err(error) = &opened {
+            if !matches!(error, SecretsError::Surreal(_)) {
+                let mut params = managed_denied(&secret, error, &consumer);
+                params.version = Some(sealed.number);
+                self.journal_denied(params).await;
+            }
+        }
+        opened
+    }
+
     /// Nouvelle clé active pour une organisation (`None` : l'installation), à la demande d'une
     /// personne qui détient le droit de réglage ; la maintenance rescelle ensuite les versions (R3).
     pub async fn rotate_tenant_key(
@@ -463,6 +538,20 @@ impl SecretsService {
             let error = SecretsError::from(error);
             tracing::warn!(code = %code, journal = %error.code(), error = %error, "lecture refusée non journalisée");
         }
+    }
+}
+
+/// Lecture refusée d'un `managed_token`, au nom de la session système et du consommateur.
+fn managed_denied(secret: &str, error: &SecretsError, consumer: &str) -> AuditDeniedParams {
+    AuditDeniedParams {
+        secret: secret.to_string(),
+        code: error.code(),
+        session_kind: "system".to_string(),
+        actor: None,
+        application: None,
+        session: None,
+        consumer: Some(consumer.to_string()),
+        version: None,
     }
 }
 

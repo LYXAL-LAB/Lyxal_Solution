@@ -21,8 +21,8 @@ DEFINE FUNCTION OVERWRITE fn::secrets_secret_create_refusal($after: object) -> o
     IF !$caller.system AND ($after.owner != $caller.identity OR $after.owner_application != $caller.application) {
         RETURN "SECRETS_PERMISSION_DENIED";
     };
-    RETURN NONE;
-} COMMENT "Interne : refus de création d'une fiche ($after) : état initial imposé (active, sans version ni étiquette) ; propriétaire = appelant hors session système. NONE ou code d'erreur";
+    RETURN fn::secrets_managed_token_refusal(NONE, $after);
+} COMMENT "Interne : refus de création d'une fiche ($after) : état initial imposé (active, sans version ni étiquette) ; propriétaire = appelant hors session système ; règles de la sorte managed_token (fn::secrets_managed_token_refusal). NONE ou code d'erreur";
 
 -- ----------------------------------------------------------------------------
 -- fn::secrets_secret_update_refusal (interne, garde de modification)
@@ -31,6 +31,8 @@ DEFINE FUNCTION OVERWRITE fn::secrets_secret_create_refusal($after: object) -> o
 DEFINE FUNCTION OVERWRITE fn::secrets_secret_update_refusal($before: object, $after: object) -> option<string> {
     LET $system = fn::auth_session_valid({}).system;
     LET $tenant = $before.tenant;
+    LET $managed = fn::secrets_managed_token_refusal($before, $after);
+    IF $managed IS NOT NONE { RETURN $managed; };
     -- Propriétaire figé, sauf effacement par la suppression de l'identité ou de l'application
     LET $owner_moved = ($before.owner != $after.owner AND !($after.owner IS NONE AND $before.owner IS NOT NONE AND !record::exists($before.owner)))
         OR ($before.owner_application != $after.owner_application AND !($after.owner_application IS NONE AND $before.owner_application IS NOT NONE AND !record::exists($before.owner_application)));
@@ -99,7 +101,7 @@ DEFINE FUNCTION OVERWRITE fn::secrets_secret_update_refusal($before: object, $af
     };
     IF $deletion_changed { RETURN "SECRETS_SECRET_STATE_INVALID"; };
     RETURN IF fn::secrets_can({ action: "write", tenant: $tenant, path: $before.path }) { NONE } ELSE { "SECRETS_PERMISSION_DENIED" };
-} COMMENT "Interne : refus d'une modification de fiche ($before, $after) : propriétaire figé ; fiche supprimée intouchable (la session système peut seulement avancer ou reculer sa date de purge) ; métadonnées par l'écriture ; versions, étiquettes, calendrier de rotation et alertes par l'écriture ou le worker ; protections (fn::secrets_change_refusal : remplacement de la valeur en service, retour arrière, désactivation, suppression) ; transitions active ↔ disabled (écriture), → deleted (suppression, date de purge posée), deleted → état d'avant (restauration) ; dernière version : la suivante, existante ; étiquettes sur des versions non détruites. NONE ou code d'erreur";
+} COMMENT "Interne : refus d'une modification de fiche ($before, $after) : règles de la sorte managed_token (fn::secrets_managed_token_refusal) ; propriétaire figé ; fiche supprimée intouchable (la session système peut seulement avancer ou reculer sa date de purge) ; métadonnées par l'écriture ; versions, étiquettes, calendrier de rotation et alertes par l'écriture ou le worker ; protections (fn::secrets_change_refusal : remplacement de la valeur en service, retour arrière, désactivation, suppression) ; transitions active ↔ disabled (écriture), → deleted (suppression, date de purge posée), deleted → état d'avant (restauration) ; dernière version : la suivante, existante ; étiquettes sur des versions non détruites. NONE ou code d'erreur";
 
 -- ----------------------------------------------------------------------------
 -- fn::secrets_secret_delete_refusal (interne, garde de purge)
@@ -139,7 +141,7 @@ DEFINE FUNCTION OVERWRITE fn::secrets_secret_create($params: object) {
         fields: {
             tenant: { pipeline: [{ rule: "record", options: { expected_table: "auth_organization" } }] },
             path: { pipeline: [{ rule: "lyxal_storage_path", options: { allow_file_extension: true, max_length: 256 } }], required: true },
-            kind: { pipeline: [{ rule: "enum", options: { allowed: ["api_key", "password", "token", "oauth_client", "certificate", "private_key", "signing_key", "connection_string", "generic"], case_sensitive: true } }], required: true },
+            kind: { pipeline: [{ rule: "enum", options: { allowed: ["api_key", "password", "token", "oauth_client", "certificate", "private_key", "signing_key", "connection_string", "generic", "managed_token"], case_sensitive: true } }], required: true },
             description: { pipeline: [{ rule: "optional_string", options: { max_length: 1024 } }] },
             contact: { pipeline: [{ rule: "optional_string", options: { max_length: 254 } }] },
             consumers: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "array_length", options: { max_length: 20 } }, { rule: "each", options: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 128 } }] } }], default: [] },
@@ -160,6 +162,10 @@ DEFINE FUNCTION OVERWRITE fn::secrets_secret_create($params: object) {
         RETURN fn::error_result("SECRETS_INVALID_PARAMETERS", $p.language, { fields: { metadata: { code: "CORE_VALIDATION_TOO_LONG", details: { max_length: 32 } } } });
     };
     IF !fn::secrets_can({ action: "write", tenant: $p.tenant, path: $p.path }) { RETURN fn::error_result("SECRETS_PERMISSION_DENIED", $p.language, {}); };
+    -- managed_token : visibilité restricted par défaut ; règles de la sorte vérifiées avant l'écriture
+    LET $visibility = $p.visibility ?? IF $p.kind = "managed_token" { "restricted" } ELSE { fn::secrets_settings_effective({ tenant: $p.tenant }).default_visibility };
+    LET $reserved = fn::secrets_managed_token_refusal(NONE, { kind: $p.kind, consumers: array::distinct($p.consumers), visibility: $visibility, rotation_period: $p.rotation_period });
+    IF $reserved IS NOT NONE { RETURN fn::error_result($reserved, $p.language, { kind: $p.kind }); };
     LET $caller = fn::secrets_caller();
     LET $inserted = (INSERT IGNORE INTO secrets_secret {
         tenant: $p.tenant,
@@ -172,13 +178,13 @@ DEFINE FUNCTION OVERWRITE fn::secrets_secret_create($params: object) {
         consumers: array::distinct($p.consumers),
         tags: array::distinct($p.tags),
         metadata: $p.metadata,
-        visibility: $p.visibility ?? fn::secrets_settings_effective({ tenant: $p.tenant }).default_visibility,
+        visibility: $visibility,
         expires_at: $p.expires_at,
         rotation_period: $p.rotation_period
     });
     IF array::len($inserted) = 0 { RETURN fn::error_result("SECRETS_SECRET_EXISTS", $p.language, { path: $p.path }); };
     RETURN fn::result_ok(fn::secrets_secret_view($inserted[0].id));
-} COMMENT "Crée la fiche d'un secret, sans valeur ({ path, kind, tenant, description, contact, consumers, tags, metadata, visibility, expires_at, rotation_period }) ; chemin unique dans sa portée (SECRETS_SECRET_EXISTS) ; visibilité par défaut : celle des réglages. La valeur s'ajoute par fn::secrets_version_add. Droit : écriture";
+} COMMENT "Crée la fiche d'un secret, sans valeur ({ path, kind, tenant, description, contact, consumers, tags, metadata, visibility, expires_at, rotation_period }) ; chemin unique dans sa portée (SECRETS_SECRET_EXISTS) ; visibilité par défaut : celle des réglages (restricted pour un managed_token). Sorte managed_token : session système seulement, un seul consommateur, visibilité restricted, sans période de rotation (SECRETS_KIND_RESERVED). La valeur s'ajoute par fn::secrets_version_add. Droit : écriture";
 
 -- ----------------------------------------------------------------------------
 -- fn::secrets_secret_update
@@ -188,7 +194,7 @@ DEFINE FUNCTION OVERWRITE fn::secrets_secret_update($params: object) {
     LET $report = fn::validation_object_execute($params, {
         fields: {
             secret: { pipeline: [{ rule: "record", options: { expected_table: "secrets_secret" } }], required: true },
-            kind: { pipeline: [{ rule: "enum", options: { allowed: ["api_key", "password", "token", "oauth_client", "certificate", "private_key", "signing_key", "connection_string", "generic"], case_sensitive: true } }] },
+            kind: { pipeline: [{ rule: "enum", options: { allowed: ["api_key", "password", "token", "oauth_client", "certificate", "private_key", "signing_key", "connection_string", "generic", "managed_token"], case_sensitive: true } }] },
             description: { pipeline: [{ rule: "optional_string", options: { max_length: 1024 } }] },
             contact: { pipeline: [{ rule: "optional_string", options: { max_length: 254 } }] },
             consumers: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "array_length", options: { max_length: 20 } }, { rule: "each", options: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 128 } }] } }] },
@@ -214,6 +220,13 @@ DEFINE FUNCTION OVERWRITE fn::secrets_secret_update($params: object) {
     IF !fn::secrets_can({ action: "write", tenant: $secret.tenant, path: $secret.path }) { RETURN fn::error_result("SECRETS_PERMISSION_DENIED", $p.language, {}); };
     IF $secret.state = "deleted" { RETURN fn::error_result("SECRETS_SECRET_DELETED", $p.language, { secret: <string> $secret.id }); };
     LET $period = IF "rotation_period" IN $p.clear { NONE } ELSE { $p.rotation_period ?? $secret.rotation_period };
+    LET $reserved = fn::secrets_managed_token_refusal($secret, object::extend($secret, {
+        kind: $p.kind ?? $secret.kind,
+        consumers: IF $p.consumers IS NONE { $secret.consumers } ELSE { array::distinct($p.consumers) },
+        visibility: $p.visibility ?? $secret.visibility,
+        rotation_period: $period
+    }));
+    IF $reserved IS NOT NONE { RETURN fn::error_result($reserved, $p.language, { kind: $secret.kind }); };
     -- Prochaine rotation : date de la version courante (sinon maintenant) plus la période
     LET $current_at = IF $secret.labels.current IS NONE { NONE } ELSE {
         (SELECT VALUE created_at FROM ONLY secrets_version WHERE secret = $secret.id AND number = $secret.labels.current LIMIT 1)
@@ -237,7 +250,7 @@ DEFINE FUNCTION OVERWRITE fn::secrets_secret_update($params: object) {
         rotation_notified_at = IF $next != $secret.next_rotation_at { NONE } ELSE { rotation_notified_at });
     IF $updated == NONE { RETURN fn::error_result("SECRETS_WRITE_FORBIDDEN", $p.language, { table: "secrets_secret" }); };
     RETURN fn::result_ok(fn::secrets_secret_view($secret.id));
-} COMMENT "Modifie la fiche d'un secret ({ secret, kind, description, contact, consumers, tags, metadata, visibility, expires_at, rotation_period, clear }) : un champ absent est conservé, clear (description, contact, expires_at, rotation_period) efface ; le chemin ne change pas ; prochaine rotation recalculée ; une nouvelle échéance ou date de rotation remet ses alertes à zéro. Fiche supprimée : SECRETS_SECRET_DELETED. Droit : écriture";
+} COMMENT "Modifie la fiche d'un secret ({ secret, kind, description, contact, consumers, tags, metadata, visibility, expires_at, rotation_period, clear }) : un champ absent est conservé, clear (description, contact, expires_at, rotation_period) efface ; le chemin ne change pas ; prochaine rotation recalculée ; une nouvelle échéance ou date de rotation remet ses alertes à zéro. Fiche supprimée : SECRETS_SECRET_DELETED ; sorte managed_token prise ou quittée, ou règles de la sorte enfreintes : SECRETS_KIND_RESERVED. Droit : écriture";
 
 -- ----------------------------------------------------------------------------
 -- fn::secrets_secret_get

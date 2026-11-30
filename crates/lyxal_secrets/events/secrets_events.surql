@@ -95,6 +95,8 @@ THEN {
         ELSE IF $before.expiry_warned_at IS NONE AND $after.expiry_warned_at IS NOT NONE { "secret.expiring" }
         ELSE IF $before.rotation_notified_at IS NONE AND $after.rotation_notified_at IS NOT NONE { "secret.rotation_due" }
         ELSE IF $before.last_check_at != $after.last_check_at AND $after.last_check_at IS NOT NONE { "rotation.check" }
+        -- Résumé journalier d'un managed_token (fn::secrets_managed_token_activity)
+        ELSE IF $before.token_activity_from IS NOT NONE AND $after.token_activity_from IS NONE { "token.activity" }
         ELSE { "secret.update" };
     -- Mise à jour sans changement visible (updated_at seul) : rien à journaliser
     LET $fields = IF $event = "UPDATE" AND $action = "secret.update" {
@@ -114,6 +116,14 @@ THEN {
                 ELSE IF $action IN ["secret.expiring", "secret.expired"] { { expires_at: $after.expires_at } }
                 ELSE IF $action = "secret.rotation_due" { { next_rotation_at: $after.next_rotation_at } }
                 ELSE IF $action = "rotation.check" { { ok: $after.last_check_ok, code: $after.last_check_code } }
+                ELSE IF $action = "token.activity" { {
+                    writes: $before.token_writes,
+                    reads: $before.token_reads,
+                    first_at: $before.token_activity_from,
+                    last_write_at: $before.last_token_write_at,
+                    last_read_at: $before.last_token_read_at,
+                    labels: $after.labels
+                } }
                 ELSE { {} },
             outcome: IF $action = "rotation.check" AND !$after.last_check_ok { "failure" } ELSE { "success" }
         });
@@ -131,12 +141,13 @@ THEN {
             "secret.rotation_due": "secrets.secret.rotation_due",
             "rotation.check": "secrets.rotation.checked"
         }[$action];
-        fn::secrets_publish($event_type, $doc, IF $action = "version.label" { { labels: $after.labels } }
+        -- Le résumé journalier n'est pas publié : il n'a d'intérêt que pour le journal
+        IF $action != "token.activity" { fn::secrets_publish($event_type, $doc, IF $action = "version.label" { { labels: $after.labels } }
             ELSE IF $action = "secret.update" { { fields: $fields } }
             ELSE IF $action IN ["secret.expiring", "secret.expired"] { { expires_at: <string> $after.expires_at } }
             ELSE IF $action = "secret.rotation_due" { { next_rotation_at: <string> $after.next_rotation_at } }
             ELSE IF $action = "rotation.check" { { ok: $after.last_check_ok, code: $after.last_check_code } }
-            ELSE { {} });
+            ELSE { {} }); };
     };
 };
 
@@ -161,12 +172,16 @@ THEN {
 DEFINE EVENT OVERWRITE secrets_version_journal ON TABLE secrets_version
 WHEN $event = "CREATE" OR ($event = "UPDATE" AND ($before.state != $after.state OR $before.key_id != $after.key_id))
 THEN {
-    LET $secret = (SELECT id, tenant, path FROM ONLY $after.secret);
+    LET $secret = (SELECT id, tenant, path, kind FROM ONLY $after.secret);
+    -- managed_token écrit par la session système : ni entrée ni événement par version après la
+    -- première, ni par destruction de l'avant-dernière (comptées sur la fiche, résumé journalier)
+    LET $quiet = fn::secrets_managed_token_quiet($secret.kind)
+        AND (($event = "CREATE" AND $after.number > 1) OR ($event = "UPDATE" AND $after.state = "destroyed"));
     LET $action = IF $event = "CREATE" { "version.create" }
         ELSE IF $after.state = "destroyed" { "version.destroy" }
         ELSE IF $before.state != $after.state { IF $after.state = "disabled" { "version.disable" } ELSE { "version.enable" } }
         ELSE { "version.reseal" };
-    fn::secrets_audit_write({
+    IF !$quiet { fn::secrets_audit_write({
         tenant: $secret.tenant,
         action: $action,
         secret: $secret.id,
@@ -175,9 +190,9 @@ THEN {
         details: IF $action = "version.reseal" { { key_id_before: $before.key_id, key_id: $after.key_id } }
             ELSE IF $action = "version.create" { { key_id: $after.key_id } }
             ELSE { {} }
-    });
+    }); };
     -- Le rescellement ne change pas la valeur : rien à publier
-    IF $action != "version.reseal" {
+    IF $action != "version.reseal" AND !$quiet {
         fn::secrets_publish({
             "version.create": "secrets.version.created",
             "version.destroy": "secrets.version.destroyed",

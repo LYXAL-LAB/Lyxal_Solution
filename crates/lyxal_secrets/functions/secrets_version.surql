@@ -12,7 +12,7 @@
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::secrets_version_create_refusal($after: object) -> option<string> {
-    LET $secret = (SELECT tenant, path, state, latest_version FROM ONLY $after.secret);
+    LET $secret = (SELECT tenant, path, state, kind, latest_version FROM ONLY $after.secret);
     IF $secret == NONE { RETURN "SECRETS_SECRET_NOT_FOUND"; };
     IF $secret.state = "deleted" { RETURN "SECRETS_SECRET_DELETED"; };
     IF $after.tenant != $secret.tenant OR $after.state != "enabled" OR $after.envelope IS NONE
@@ -21,6 +21,8 @@ DEFINE FUNCTION OVERWRITE fn::secrets_version_create_refusal($after: object) -> 
     };
     IF $after.number != $secret.latest_version + 1 { RETURN "SECRETS_VERSION_CONFLICT"; };
     LET $caller = fn::secrets_caller();
+    -- managed_token : versions écrites par la session système seulement
+    IF $secret.kind = "managed_token" AND !$caller.system { RETURN "SECRETS_KIND_RESERVED"; };
     IF !$caller.system AND ($after.created_by != $caller.identity OR $after.created_by_application != $caller.application) {
         RETURN "SECRETS_PERMISSION_DENIED";
     };
@@ -31,7 +33,7 @@ DEFINE FUNCTION OVERWRITE fn::secrets_version_create_refusal($after: object) -> 
     -- Scellée par la clé active de l'organisation : une clé retirée ou détruite entre-temps est refusée
     IF !fn::secrets_key_is_active($after.scope_key, $after.key_id) { RETURN "SECRETS_TENANT_KEY_CONFLICT"; };
     RETURN NONE;
-} COMMENT "Interne : refus de création d'une version ($after) : secret existant et non supprimé, même organisation, version active avec enveloppe, numéro = dernière version + 1, auteur = appelant, écriture ou worker pendant une rotation à l'étape started, scellée par la clé active de l'organisation. NONE ou code d'erreur";
+} COMMENT "Interne : refus de création d'une version ($after) : secret existant et non supprimé, même organisation, version active avec enveloppe, numéro = dernière version + 1, auteur = appelant, écriture ou worker pendant une rotation à l'étape started, scellée par la clé active de l'organisation ; managed_token : session système seulement. NONE ou code d'erreur";
 
 -- ----------------------------------------------------------------------------
 -- fn::secrets_version_update_refusal (interne, garde de modification)
@@ -40,7 +42,7 @@ DEFINE FUNCTION OVERWRITE fn::secrets_version_create_refusal($after: object) -> 
 DEFINE FUNCTION OVERWRITE fn::secrets_version_update_refusal($before: object, $after: object) -> option<string> {
     LET $system = fn::auth_session_valid({}).system;
     LET $tenant = $before.tenant;
-    LET $secret = (SELECT id, labels, state, path FROM ONLY $before.secret);
+    LET $secret = (SELECT id, labels, state, path, kind, tenant FROM ONLY $before.secret);
     -- Auteur et noms de clés figés (sauf effacement de l'auteur par la suppression de son identité)
     LET $author_moved = ($before.created_by != $after.created_by AND !($after.created_by IS NONE AND $before.created_by IS NOT NONE AND !record::exists($before.created_by)))
         OR ($before.created_by_application != $after.created_by_application AND !($after.created_by_application IS NONE AND $before.created_by_application IS NOT NONE AND !record::exists($before.created_by_application)));
@@ -61,7 +63,7 @@ DEFINE FUNCTION OVERWRITE fn::secrets_version_update_refusal($before: object, $a
         IF $after.envelope IS NOT NONE OR $after.destroyed_at IS NONE { RETURN "SECRETS_VERSION_STATE_INVALID"; };
         IF $before.number INSIDE object::values($secret.labels) { RETURN "SECRETS_VERSION_LABELED"; };
         -- Conservation : au-delà du nombre de versions conservées, la destruction n'est pas un changement protégé
-        LET $max = fn::secrets_settings_effective({ tenant: $tenant }).max_versions;
+        LET $max = fn::secrets_versions_kept($secret);
         LET $live = (SELECT VALUE number FROM secrets_version WHERE secret = $before.secret AND state != "destroyed");
         LET $retention = array::len($live) >= $max;
         IF fn::secrets_can({ action: "delete", tenant: $tenant, path: $secret.path }) OR fn::secrets_can({ action: "worker", tenant: $tenant }) {
@@ -118,6 +120,11 @@ DEFINE FUNCTION OVERWRITE fn::secrets_version_add($params: object) {
     IF string::split($p.envelope, ":")[2] != $p.key_id { RETURN fn::error_result("SECRETS_ENVELOPE_INVALID", $p.language, { key_id: $p.key_id }); };
     LET $secret = (SELECT * FROM ONLY $p.secret);
     IF $secret == NONE { RETURN fn::error_result("SECRETS_SECRET_NOT_FOUND", $p.language, { secret: <string> $p.secret }); };
+    -- managed_token : écrit par la session système seulement, toujours en service (ni rotation, ni demande)
+    LET $managed = $secret.kind = "managed_token";
+    IF $managed AND (!fn::secrets_caller().system OR $p.stage != "current") {
+        RETURN fn::error_result("SECRETS_KIND_RESERVED", $p.language, { kind: $secret.kind });
+    };
     -- La nouvelle valeur d'une rotation (pending) est écrite par le worker ou la session système
     -- seulement, pendant une rotation à l'étape started (A2) ; le reste par l'écriture
     IF ($p.stage = "pending" AND !(fn::secrets_can({ action: "worker", tenant: $secret.tenant }) AND fn::secrets_rotation_started($secret.id)))
@@ -169,10 +176,14 @@ DEFINE FUNCTION OVERWRITE fn::secrets_version_add($params: object) {
         latest_version = $p.number,
         labels = $labels,
         next_rotation_at = IF $p.stage = "current" AND rotation_period IS NOT NONE { time::now() + rotation_period } ELSE { next_rotation_at },
-        rotation_notified_at = IF $p.stage = "current" { NONE } ELSE { rotation_notified_at });
+        rotation_notified_at = IF $p.stage = "current" { NONE } ELSE { rotation_notified_at },
+        -- managed_token : chaque version après la première est comptée, sans entrée de journal
+        token_writes = IF $managed AND $p.number > 1 { token_writes + 1 } ELSE { token_writes },
+        last_token_write_at = IF $managed AND $p.number > 1 { time::now() } ELSE { last_token_write_at },
+        token_activity_from = IF $managed AND $p.number > 1 { token_activity_from ?? time::now() } ELSE { token_activity_from });
     IF $updated == NONE { RETURN fn::error_result("SECRETS_WRITE_FORBIDDEN", $p.language, { table: "secrets_secret" }); };
     -- Conservation : au-delà du nombre de versions, les plus anciennes sans étiquette sont détruites
-    LET $max = fn::secrets_settings_effective({ tenant: $secret.tenant }).max_versions;
+    LET $max = fn::secrets_versions_kept($secret);
     LET $live = (SELECT VALUE number FROM secrets_version WHERE secret = $secret.id AND state != "destroyed" ORDER BY number ASC);
     LET $excess = array::len($live) - $max;
     LET $labeled = object::values($labels);
@@ -186,7 +197,7 @@ DEFINE FUNCTION OVERWRITE fn::secrets_version_add($params: object) {
         labels: $labels,
         destroyed: $doomed
     });
-} COMMENT "Ajoute une version scellée ({ secret, number (suivant attendu), envelope (enc:v2:<key_id>:…), key_id, keys (noms des clés d'une valeur JSON), stage : current (défaut, l'ancienne current devient previous), pending (rotation) ou proposed (valeur d'une demande de changement, mise en service à son application) }). Numéro différent du suivant : SECRETS_VERSION_CONFLICT ; clé qui n'est plus la clé active de l'organisation : SECRETS_TENANT_KEY_CONFLICT (le service relit et rescelle). Au-delà du nombre de versions conservées, les plus anciennes sans étiquette sont détruites. Appelée par le service Rust, qui seul scelle. Droit : écriture ; la version pending (rotation) est réservée au worker et à la session système, pendant une rotation à l'étape started";
+} COMMENT "Ajoute une version scellée ({ secret, number (suivant attendu), envelope (enc:v2:<key_id>:…), key_id, keys (noms des clés d'une valeur JSON), stage : current (défaut, l'ancienne current devient previous), pending (rotation) ou proposed (valeur d'une demande de changement, mise en service à son application) }). Numéro différent du suivant : SECRETS_VERSION_CONFLICT ; clé qui n'est plus la clé active de l'organisation : SECRETS_TENANT_KEY_CONFLICT (le service relit et rescelle). Au-delà du nombre de versions conservées (2 pour un managed_token), les plus anciennes sans étiquette sont détruites. managed_token : session système et étape current seulement (SECRETS_KIND_RESERVED), chaque version après la première comptée sur la fiche (token_writes, last_token_write_at) sans entrée de journal ni événement. Appelée par le service Rust, qui seul scelle. Droit : écriture ; la version pending (rotation) est réservée au worker et à la session système, pendant une rotation à l'étape started";
 
 -- ----------------------------------------------------------------------------
 -- fn::secrets_version_list
