@@ -8,12 +8,13 @@
 -- identité membre: { "id": "auth_session:membre", "pv": 1, "permissions": ["connect.catalog.read"] }
 -- identité autre: { "id": "auth_session:autre", "pv": 1, "permissions": ["connect.catalog.read", "connect.app.manage"] }
 -- identité plateforme: { "id": "auth_session:plateforme", "pv": 1, "permissions": ["connect.installation.manage"] }
+-- identité gerant: { "id": "auth_session:gerant", "pv": 1, "permissions": ["connect.catalog.read", "connect.app.manage"] }
 
 -- préparation: organisations, identités, sessions ; connecteur test_echo publié (release)
 {
     CREATE auth_organization:alpha CONTENT { slug: "alpha", name: "Alpha BTP" };
     CREATE auth_organization:beta CONTENT { slug: "beta", name: "Beta Bois" };
-    FOR $n IN ["admin", "membre"] {
+    FOR $n IN ["admin", "membre", "gerant"] {
         CREATE type::record("auth_identity", $n) CONTENT { schema: auth_identity_schema:default_v1, traits: { email: $n + "@lyxal.test" } };
         RELATE (type::record("auth_identity", $n))->auth_member_of->auth_organization:alpha;
         CREATE type::record("auth_session", $n) CONTENT { identity: type::record("auth_identity", $n), organization: auth_organization:alpha, idle_expires_at: time::now() + 1h, expires_at: time::now() + 1d };
@@ -116,6 +117,27 @@ RETURN fn::connect_app_resolve({ tenant: "auth_organization:alpha", connector: "
     AND fn::connect_app_load({ app: "connect_app:absente" }).error.error.code == "CONNECT_APP_NOT_FOUND"
     AND fn::connect_app_load({ app: 3 }).error.error.code == "CONNECT_INVALID_PARAMETERS";
 
+-- préparation: connexion privée active du membre, servie par l'application d'alpha, invisible du gérant des applications
+{
+    CREATE connect_connection:cachee CONTENT {
+        tenant: auth_organization:alpha, connector: "test_echo", major: 0, auth_mode: "oauth2_code", app: <record> (SELECT VALUE alpha FROM ONLY passe:apps),
+        owner: auth_identity:membre, visibility: "private", label: "Cachée", secret_path: "connect/connections/cachee/credentials", state: "active", created_by: "auth_identity:membre"
+    };
+};
+
+-- test: le gérant des applications ne voit pas la connexion privée : suppression refusée quand même
+-- en tant que: gerant
+-- attendu-erreur: CONNECT_APP_IN_USE
+RETURN fn::connect_app_delete({ app: (SELECT VALUE alpha FROM ONLY passe:apps) });
+
+-- test: application et connexion cachée intactes ; la connexion supprimée, l'application peut l'être
+{
+    LET $app = <record> (SELECT VALUE alpha FROM ONLY passe:apps);
+    LET $intact = record::exists($app) AND (SELECT VALUE app FROM ONLY connect_connection:cachee) = $app;
+    UPDATE connect_connection:cachee SET state = "deleted";
+    RETURN $intact;
+};
+
 -- test: suppression refusée tant qu'une connexion s'en sert, puis permise
 {
     LET $app = <record> (SELECT VALUE alpha FROM ONLY passe:apps);
@@ -124,7 +146,7 @@ RETURN fn::connect_app_resolve({ tenant: "auth_organization:alpha", connector: "
     UPDATE connect_connection:essai SET state = "deleted";
     LET $deleted = fn::connect_app_delete({ app: <string> $app });
     RETURN $refused.error.code = "CONNECT_APP_IN_USE" AND $deleted.ok AND string::ends_with($deleted.data.secret_path, "/client_secret")
-        AND (SELECT VALUE app FROM ONLY connect_connection:essai) IS NONE AND !record::exists($app);
+        AND (SELECT VALUE app FROM ONLY connect_connection:essai) IS NONE AND (SELECT VALUE app FROM ONLY connect_connection:cachee) IS NONE AND !record::exists($app);
 };
 
 -- test: application créée directement au chemin du secret client d'une autre, refusée
@@ -144,6 +166,35 @@ RETURN count(SELECT id FROM event_outbox WHERE event_type = "connect.app.created
     AND (SELECT VALUE event.action FROM connect_audit WHERE scope_key = "alpha" ORDER BY seq ASC)[0] = "app.created"
     AND "app.deleted" IN (SELECT VALUE event.action FROM connect_audit WHERE scope_key = "alpha")
     AND (SELECT VALUE event.action FROM connect_audit WHERE scope_key = "installation" AND event.action CONTAINS "app.")[0] = "app.created";
+
+-- préparation: connexion active d'alpha servie par l'application de l'installation (invisible de la plateforme)
+{
+    CREATE connect_connection:installation CONTENT {
+        tenant: auth_organization:alpha, connector: "test_echo", major: 0, auth_mode: "oauth2_code", app: <record> (SELECT VALUE installation FROM ONLY passe:apps),
+        owner: auth_identity:membre, label: "Installation", secret_path: "connect/connections/installation/credentials", state: "active", created_by: "auth_identity:membre"
+    };
+};
+
+-- test: la plateforme ne supprime pas l'application de l'installation qui sert une connexion d'une organisation
+-- en tant que: plateforme
+-- attendu-erreur: CONNECT_APP_IN_USE
+RETURN fn::connect_app_delete({ app: (SELECT VALUE installation FROM ONLY passe:apps) });
+
+-- test: application de l'installation intacte
+{
+    LET $intact = record::exists(<record> (SELECT VALUE installation FROM ONLY passe:apps));
+    UPDATE connect_connection:installation SET state = "deleted";
+    RETURN $intact;
+};
+
+-- test: organisation supprimée : ses applications et ses connexions encore actives partent avec elle
+{
+    CREATE auth_organization:gamma CONTENT { slug: "gamma", name: "Gamma" };
+    CREATE connect_app:gamma CONTENT { tenant: auth_organization:gamma, connector: "test_echo", label: "Gamma", client_id: "g", secret_path: "connect/apps/gamma/client_secret", created_by: "system" };
+    CREATE connect_connection:gamma CONTENT { tenant: auth_organization:gamma, connector: "test_echo", major: 0, auth_mode: "oauth2_code", app: connect_app:gamma, label: "Gamma", secret_path: "connect/connections/gamma/credentials", state: "active", created_by: "system" };
+    DELETE auth_organization:gamma;
+    RETURN !record::exists(connect_app:gamma) AND !record::exists(connect_connection:gamma);
+};
 
 -- préparation: écriture des applications refusée par la table
 {

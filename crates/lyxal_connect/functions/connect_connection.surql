@@ -354,7 +354,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_usable_list($params: object) {
 -- fonctions publiques de l'appelant écrivent : création pending sans champ du runtime ;
 -- libellé, visibilité, rôles et configuration ; révocation et suppression (état, horodatage,
 -- réservation libérée, compte libéré) ; application retirée d'une connexion supprimée
--- (REFERENCE ON DELETE UNSET). État, portées, compte extérieur, renouvellement, réservation,
+-- (référence de connect_connection.app). État, portées, compte extérieur, renouvellement, réservation,
 -- essais et dernier usage restent aux fonctions de la session système et du worker.
 
 DEFINE FUNCTION OVERWRITE fn::connect_connection_write_allowed($old_row: option<object>, $new_row: object) -> bool {

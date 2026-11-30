@@ -166,14 +166,15 @@ DEFINE FUNCTION OVERWRITE fn::connect_app_disable($params: object) {
 DEFINE FUNCTION OVERWRITE fn::connect_app_delete($params: object) {
     LET $loaded = fn::connect_app_load($params);
     IF $loaded.error IS NOT NONE { RETURN $loaded.error; };
-    -- Une application qui sert encore une connexion non supprimée reste en place
+    -- Une application qui sert encore une connexion non supprimée reste en place : connexions
+    -- visibles ici ; connexions invisibles de l'appelant refusées par la référence (connect_connection.app)
     IF array::len(SELECT VALUE id FROM connect_connection WHERE app = $loaded.app.id AND state != "deleted" LIMIT 1) > 0 {
         RETURN fn::error_result("CONNECT_APP_IN_USE", $loaded.language, {});
     };
     LET $deleted = (DELETE ONLY $loaded.app.id RETURN BEFORE);
     IF $deleted == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $loaded.language, { table: "connect_app" }); };
     RETURN fn::result_ok({ app: $deleted.id, secret_path: $deleted.secret_path });
-} COMMENT "Supprime une application ({ app }) qui ne sert plus aucune connexion (CONNECT_APP_IN_USE sinon) ; rend le chemin de son secret client, que l'hôte détruit. Droit connect.app.manage ; installation : connect.installation.manage";
+} COMMENT "Supprime une application ({ app }) qui ne sert plus aucune connexion non supprimée (CONNECT_APP_IN_USE sinon, rendu, ou levé par la référence de connect_connection.app pour une connexion que l'appelant ne voit pas) ; rend le chemin de son secret client, que l'hôte détruit. Droit connect.app.manage ; installation : connect.installation.manage";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_app_choose (interne)

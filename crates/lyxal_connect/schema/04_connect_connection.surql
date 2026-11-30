@@ -40,10 +40,20 @@ DEFINE FIELD OVERWRITE auth_mode ON TABLE connect_connection
     READONLY
     COMMENT "Moyen d'authentification (kind d'un moyen des données du connecteur)";
 
+-- Suppression d'une application : refusée tant qu'une connexion non supprimée s'en sert, que
+-- l'appelant la voie ou non (la référence est suivie par la base, sans les permissions de
+-- lecture) ; retirée des connexions supprimées. Suppression de l'organisation : applications et
+-- connexions partent ensemble.
 DEFINE FIELD OVERWRITE app ON TABLE connect_connection
     TYPE option<record<connect_app>>
-    REFERENCE ON DELETE UNSET
-    COMMENT "Application OAuth utilisée (OAuth seulement ; retirée d'une connexion supprimée quand l'application l'est)";
+    REFERENCE ON DELETE THEN {
+        -- Organisation en cours de suppression : la connexion part avec elle (tenant CASCADE)
+        IF record::exists($this.tenant) {
+            IF $this.state != "deleted" { THROW "CONNECT_APP_IN_USE"; };
+            UPDATE $this SET app = NONE;
+        };
+    }
+    COMMENT "Application OAuth utilisée (OAuth seulement) ; sa suppression est refusée (CONNECT_APP_IN_USE) tant qu'une connexion non supprimée s'en sert, et la retire des connexions supprimées";
 
 DEFINE FIELD OVERWRITE owner ON TABLE connect_connection
     TYPE option<record<auth_identity>>
