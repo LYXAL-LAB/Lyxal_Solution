@@ -37,6 +37,10 @@ use crate::models::{
     SubmissionBeginParams, SubmissionCanceled, SubmissionCommitParams, SubmissionQueued,
     SubmissionRefParams, SubmissionReleased, SubmissionReservation,
 };
+use crate::models::{
+    MessageFlagsPage, MessageSearchPage, MessageSearchParams, MessageUidPage,
+    SubscriptionListParams, SubscriptionPage, SubscriptionSetParams, SubscriptionState,
+};
 
 /// Store de `lyxal_mail` sur un client SurrealDB (`Surreal<Any>`), ou sur le pool de
 /// connexions de la session système de l'hôte (`SurrealPool`) : chaque appel prend alors le
@@ -193,7 +197,7 @@ impl MailStore {
         self.call_fn("mail_block_active", params).await
     }
 
-    /// `fn::mail_mailbox_create` : dossier créé.
+    /// `fn::mail_mailbox_create` : dossier créé (par nom, ou par chemin avec ses parents).
     pub async fn mailbox_create(&self, params: MailboxCreateParams) -> Call<Mailbox> {
         self.call_fn("mail_mailbox_create", params).await
     }
@@ -208,7 +212,7 @@ impl MailStore {
         self.call_fn("mail_mailbox_list", params).await
     }
 
-    /// `fn::mail_mailbox_update` : dossier modifié (renommé, déplacé).
+    /// `fn::mail_mailbox_update` : dossier modifié (renommé, déplacé, abonnements suivis).
     pub async fn mailbox_update(&self, params: MailboxUpdateParams) -> Call<Mailbox> {
         self.call_fn("mail_mailbox_update", params).await
     }
@@ -228,9 +232,24 @@ impl MailStore {
         self.call_fn("mail_message_get", params).await
     }
 
-    /// `fn::mail_message_list` : page de messages d'un dossier.
+    /// `fn::mail_message_list` : page de messages d'un dossier (projections `summary`, `full`).
     pub async fn message_list(&self, params: MessageListParams) -> Call<MessagePage> {
         self.call_fn("mail_message_list", params).await
+    }
+
+    /// `fn::mail_message_list` en projection `uid` (`fields: "uid"`) : UID seuls.
+    pub async fn message_list_uids(&self, params: MessageListParams) -> Call<MessageUidPage> {
+        self.call_fn("mail_message_list", params).await
+    }
+
+    /// `fn::mail_message_list` en projection `flags` (`fields: "flags"`) : drapeaux et mots-clés.
+    pub async fn message_list_flags(&self, params: MessageListParams) -> Call<MessageFlagsPage> {
+        self.call_fn("mail_message_list", params).await
+    }
+
+    /// `fn::mail_message_search` : UID d'une fenêtre du dossier qui satisfont les critères.
+    pub async fn message_search(&self, params: MessageSearchParams) -> Call<MessageSearchPage> {
+        self.call_fn("mail_message_search", params).await
     }
 
     /// `fn::mail_message_changes` : changements depuis un numéro de modification.
@@ -256,6 +275,19 @@ impl MailStore {
     /// `fn::mail_message_expunge` : messages effacés définitivement.
     pub async fn message_expunge(&self, params: ExpungeParams) -> Call<ExpungeResult> {
         self.call_fn("mail_message_expunge", params).await
+    }
+
+    /// `fn::mail_subscription_list` : abonnements IMAP d'un compte.
+    pub async fn subscription_list(
+        &self,
+        params: SubscriptionListParams,
+    ) -> Call<SubscriptionPage> {
+        self.call_fn("mail_subscription_list", params).await
+    }
+
+    /// `fn::mail_subscription_set` : chemin abonné ou désabonné.
+    pub async fn subscription_set(&self, params: SubscriptionSetParams) -> Call<SubscriptionState> {
+        self.call_fn("mail_subscription_set", params).await
     }
 
     /// `fn::mail_thread_get` : messages d'un fil.

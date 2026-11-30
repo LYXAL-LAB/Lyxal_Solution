@@ -268,6 +268,7 @@ async fn the_host_delivers_reads_and_maintains_encrypted_mail() {
         .message_expunge(ExpungeParams {
             mailbox: inbox,
             messages: Some(vec![message.id.to_sql()]),
+            ..ExpungeParams::default()
         })
         .await
         .expect("effacement");

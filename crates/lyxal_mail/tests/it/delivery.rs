@@ -9,7 +9,7 @@
 use bytes::Bytes;
 use lyxal_mail::models::{
     AccountRefParams, ContentBeginParams, ExpungeParams, FlagsSetParams, MailboxRefParams,
-    MessageListParams, MessageRefParams, TransferParams,
+    MessageListParams, MessageRefParams, MessageTarget, TransferParams,
 };
 use lyxal_mail::{Delivery, DeliveryFlags, MailContent, MailIngest, MailMaintenance, MAIL_BUCKET};
 use lyxal_runtime::worker::CancellationToken;
@@ -135,7 +135,9 @@ async fn a_message_is_delivered_listed_read_moved_expunged_and_purged() {
     let flags = jean
         .store
         .message_flags_set(FlagsSetParams {
-            messages: vec![id.clone()],
+            selection: MessageTarget::Messages {
+                messages: vec![id.clone()],
+            },
             add: Some(vec!["$seen".to_string()]),
             ..FlagsSetParams::default()
         })
@@ -155,8 +157,10 @@ async fn a_message_is_delivered_listed_read_moved_expunged_and_purged() {
     let moved = jean
         .store
         .message_move(TransferParams {
-            messages: vec![id.clone()],
-            mailbox: jean.archive.clone(),
+            selection: MessageTarget::Messages {
+                messages: vec![id.clone()],
+            },
+            target: jean.archive.clone(),
         })
         .await
         .expect("déplacement");
@@ -185,6 +189,7 @@ async fn a_message_is_delivered_listed_read_moved_expunged_and_purged() {
         .message_expunge(ExpungeParams {
             mailbox: jean.archive.clone(),
             messages: Some(vec![moved_id.clone()]),
+            ..ExpungeParams::default()
         })
         .await
         .expect("effacement");

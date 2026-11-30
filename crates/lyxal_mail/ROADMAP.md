@@ -88,9 +88,18 @@ Mesures : [`README.md`](README.md), section « Mesures ».
 * **Vue par date pour JMAP (lot 12).** `mail_message_date` sert les pages par date du lot 4 ;
   `Email/query` (tri par date dans tout le compte, filtres) et `Email/changes` sur `email_id`
   (un déplacement change l'identifiant de la fiche, pas `email_id`) se décident au lot 12.
-* **Effacement des messages `\Deleted` d'un grand dossier.** `fn::mail_message_expunge` sans liste
-  lit les messages `\Deleted` par l'index `(dossier, deleted)` : coût non mesuré sur une grande
-  boîte, à mesurer au lot 8.
+* **Effacement des messages `\Deleted` d'un grand dossier (mesuré au sous-lot 8b).** La lecture
+  des `\Deleted` passe par l'index `(dossier, deleted)` et ne coûte plus rien de notable ;
+  l'effacement lui-même coûte environ 6 ms par message, aussi sous la session système (gardes et
+  compteurs de chaque fiche) : 10 000 messages dans un dossier de 100 000 en 61 s, contre
+  l'objectif de 30 s (`README.md`, « Mesures d'IMAP »). À décider avec le CTO avant 8c : alléger
+  les écritures des événements d'effacement (pierres tombales et compteurs par lot plutôt que par
+  fiche), ou accepter le temps (`EXPUNGE` d'IMAP rend ses réponses lot par lot).
+* **Recherche et liste des UID d'une très grande boîte (sous-lot 8b).** `SEARCH UNSEEN` sur
+  100 000 messages en 5,8 s (objectif 2 s) et `SELECT` en 2,3 s sous un membre (objectif 1,5 s) :
+  le temps est celui de la lecture des fiches et de la règle de lecture (13 µs par fiche). Pistes,
+  à décider en 8e : lecture par l'index `(dossier, seen)` ou `(dossier, deleted)` pour les
+  critères simples ; mesure sur la machine de référence.
 * **Débit de remise (décisions C5, P7, P8, S11, S12).** Objectif P10 tenu (une remise seule en
   37 ms, environ 105 remises par seconde sur 4 cœurs partagés ; `README.md`, « Mesures de la
   remise »). Par la session SMTP (lot 5) : 88,6 messages par seconde (100 comptes, 50 clients),
@@ -109,16 +118,25 @@ Mesures : [`README.md`](README.md), section « Mesures ».
   deux machines, plus de 4 cœurs, support S3, messages réels ; cause du refus isolé `SURREAL_DATABASE_ERROR` (une remise sur 3 000, pool de
   4) non cherchée. Hors débit de remise : les 515 autres appels de
   `fn::validation_object_execute` paient le chargement de tout le catalogue (décision P2).
-* **Plage de 1 000 UID sous la session d'un membre.** Environ 0,3 ms de plus par fiche que sous
-  la session système, non expliqué par la règle de lecture (13 µs) : à analyser avant le lot 8
-  (`FETCH` de grandes plages).
+* **Lectures dans une fermeture sous la session d'un membre (cause de l'écart du lot 4, levé
+  pour les pages par UID au sous-lot 8b).** Une lecture faite dans une fermeture (`array::fold`,
+  `array::map`) évalue la règle de lecture de chaque fiche sans le cache de la session (environ
+  0,3 ms au lieu de 13 µs) ; `fn::mail_message_uid_page` lit ses deux premières fenêtres hors de
+  toute fermeture. Restent dans des fermetures : les fenêtres suivantes d'une page par UID d'un
+  dossier épars, et les fenêtres de la vue par date (`fn::mail_message_date_page`, pages de 50) :
+  à reprendre si une mesure les montre lentes.
 * **Contention entre deux nœuds (décisions M6, S11).** Le compteur reste par compte ; dans un
   nœud, l'ordre par compte supprime les conflits. Entre deux nœuds simulés dans un processus
   (base embarquée, un compte, 20 clients) : 1 remise refusée sur 1 000 après rejeu (0,1 %, sous
   le seuil de 1 % du repli), 199 conflits rejoués. À mesurer de nouveau avec deux vrais hôtes
   recevant par SMTP, y compris les conflits sur les compteurs de volume de `lyxal_storage`.
   Le dépôt par un titulaire (`MailIngest::deliver`, `APPEND` au lot 8) ne passe pas par l'ordre
-  par compte : à décider au lot 8.
+  par compte : tranché par le plan d'IMAP (rejeux, décision I24), mesuré en 8d.
+* **Noms de dossiers en forme NFC (lot 8, §4.4 du plan d'IMAP).** `lyxal_core` n'a pas de
+  primitive de normalisation Unicode NFC (`fn::sanitize_normalize_unicode` ne traite que les
+  espaces et caractères invisibles) : `fn::mail_mailbox_path_parse` range les noms tels que reçus
+  après ce nettoyage. Besoin du Core signalé au CTO (§5.7.7), non ajouté ; d'ici là, la session
+  IMAP (8c) met les noms en NFC avant l'appel.
 * **Domaines internationaux et parties locales UTF-8 (décisions M10, S16).** Adresses de Lyxal
   en ASCII ; domaines convertis en forme ASCII en Rust par la session SMTP (`idna`) ; aucune
   extension de `lyxal_core` au lot 5 ; saisie d'un domaine ou d'une adresse en Unicode par un

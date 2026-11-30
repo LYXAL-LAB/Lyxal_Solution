@@ -61,6 +61,11 @@ DEFINE FIELD OVERWRITE max_keywords_per_message ON TABLE mail_settings
     ASSERT $value IS NONE OR ($value >= 1 AND $value <= 1000)
     COMMENT "Nombre maximal de mots-clés d'un message (1 à 1 000)";
 
+DEFINE FIELD OVERWRITE max_keywords_per_mailbox ON TABLE mail_settings
+    TYPE option<int>
+    ASSERT $value IS NONE OR ($value >= 50 AND $value <= 10000)
+    COMMENT "Nombre maximal de mots-clés en usage dans un dossier (50 à 10 000 ; celui d'une organisation est plafonné par celui de l'installation)";
+
 DEFINE FIELD OVERWRITE postmaster ON TABLE mail_settings
     TYPE option<string>
     ASSERT $value IS NONE OR ($this.tenant IS NONE AND string::len($value) >= 3 AND string::len($value) <= 254 AND $value == string::lowercase($value))

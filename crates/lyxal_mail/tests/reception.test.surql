@@ -398,8 +398,8 @@ RETURN fn::mail_delivery_begin({ account: fn::essai_id("autre"), size: 100, deli
 -- en tant que: jean
 {
     LET $m1 = (SELECT VALUE message FROM ONLY passe:m1);
-    LET $copied = fn::mail_message_copy({ messages: [$m1], mailbox: fn::essai_id("jean_archive") }).data.copied[0].id;
-    LET $moved = fn::mail_message_move({ messages: [$m1], mailbox: fn::essai_id("jean_archive") }).data.moved[0].id;
+    LET $copied = fn::mail_message_copy({ messages: [$m1], target: fn::essai_id("jean_archive") }).data.copied[0].id;
+    LET $moved = fn::mail_message_move({ messages: [$m1], target: fn::essai_id("jean_archive") }).data.moved[0].id;
     RETURN (SELECT VALUE [origin, reception] FROM [$copied, $moved]) == [["copy", NONE], ["move", NONE]]
         AND (SELECT VALUE uid FROM ONLY $moved) == 2;
 };

@@ -41,6 +41,15 @@ THEN {
     fn::mail_counters_apply("mail_mailbox", $before, $after);
 };
 
+-- Abonnements IMAP (lot 8) : titulaire recopié du compte et clé tirée du chemin ; la fiche ne se
+-- modifie pas (permission), un renommage en inscrit une autre
+DEFINE EVENT OVERWRITE mail_subscription_guard ON TABLE mail_subscription
+WHEN $event = "CREATE"
+THEN {
+    LET $refusal = fn::mail_write_refusal("mail_subscription", $before, $after);
+    IF $refusal IS NOT NONE { THROW $refusal; };
+};
+
 DEFINE EVENT OVERWRITE mail_content_guard ON TABLE mail_content
 WHEN $event IN ["CREATE", "UPDATE"]
 THEN {

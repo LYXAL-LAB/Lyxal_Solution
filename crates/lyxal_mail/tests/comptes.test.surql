@@ -89,13 +89,17 @@
 RETURN array::len(SELECT * FROM mail_mailbox) == 0
     AND fn::mail_mailbox_list({ account: (SELECT VALUE jean FROM ONLY passe:ids) }).error.code == "MAIL_PERMISSION_DENIED";
 
--- test: jean voit ses six dossiers : noms anglais, rôles SPECIAL-USE, UIDVALIDITY tirées du compte
+-- test: jean voit ses six dossiers, abonnés : noms anglais, rôles SPECIAL-USE, UIDVALIDITY tirées du compte, compteurs à zéro
 -- en tant que: jean
-RETURN (SELECT VALUE [path, role, uid_validity, uid_next, total, subscribed] FROM mail_mailbox ORDER BY uid_validity) == [
-        ["INBOX", "inbox", 1, 1, 0, true], ["Drafts", "drafts", 2, 1, 0, true], ["Sent", "sent", 3, 1, 0, true],
-        ["Junk", "junk", 4, 1, 0, true], ["Trash", "trash", 5, 1, 0, true], ["Archive", "archive", 6, 1, 0, true]
+RETURN (SELECT VALUE [path, role, uid_validity, uid_next, total, deleted_count, keywords] FROM mail_mailbox ORDER BY uid_validity) == [
+        ["INBOX", "inbox", 1, 1, 0, 0, []], ["Drafts", "drafts", 2, 1, 0, 0, []], ["Sent", "sent", 3, 1, 0, 0, []],
+        ["Junk", "junk", 4, 1, 0, 0, []], ["Trash", "trash", 5, 1, 0, 0, []], ["Archive", "archive", 6, 1, 0, 0, []]
     ]
-    AND fn::mail_mailbox_list({}).data.path == ["Archive", "Drafts", "INBOX", "Junk", "Sent", "Trash"];
+    AND fn::mail_mailbox_list({}).data.path == ["Archive", "Drafts", "INBOX", "Junk", "Sent", "Trash"]
+    AND fn::mail_subscription_list({}).data.items == [
+        { path: "Archive", exists: true }, { path: "Drafts", exists: true }, { path: "INBOX", exists: true },
+        { path: "Junk", exists: true }, { path: "Sent", exists: true }, { path: "Trash", exists: true }
+    ];
 
 -- test: événements mail.account.created et mail.address.created, sans adresse
 RETURN (SELECT VALUE payload FROM event_outbox WHERE event_type = "mail.account.created") == [{ account_id: (SELECT VALUE jean FROM ONLY passe:ids), tenant: "auth_organization:alpha" }]

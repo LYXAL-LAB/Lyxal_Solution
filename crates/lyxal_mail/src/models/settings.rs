@@ -34,6 +34,8 @@ pub struct StoredSettings {
     pub max_addresses_per_account: Option<i64>,
     /// Mots-clés par message.
     pub max_keywords_per_message: Option<i64>,
+    /// Mots-clés en usage par dossier.
+    pub max_keywords_per_mailbox: Option<i64>,
     /// Installation seulement : adresse inscrite qui reçoit le destinataire `postmaster` écrit
     /// sans domaine.
     pub postmaster: Option<String>,
@@ -76,6 +78,8 @@ pub struct EffectiveSettings {
     pub max_addresses_per_account: i64,
     /// Mots-clés par message.
     pub max_keywords_per_message: i64,
+    /// Mots-clés en usage par dossier (plafonné par l'installation).
+    pub max_keywords_per_mailbox: i64,
     /// Destinataires d'un message déposé (plafonné par l'installation).
     pub send_recipients_per_message: i64,
     /// Messages déposés par un compte et par jour UTC.
@@ -123,6 +127,9 @@ pub struct SettingsSetParams {
     pub max_addresses_per_account: Option<i64>,
     /// Mots-clés par message (1 à 1 000).
     pub max_keywords_per_message: Option<i64>,
+    /// Mots-clés en usage par dossier (50 à 10 000 ; celui d'une organisation est plafonné par
+    /// celui de l'installation).
+    pub max_keywords_per_mailbox: Option<i64>,
     /// Installation seulement : adresse inscrite qui reçoit le destinataire `postmaster` écrit
     /// sans domaine (RFC 5321 §4.5.1).
     pub postmaster: Option<String>,
