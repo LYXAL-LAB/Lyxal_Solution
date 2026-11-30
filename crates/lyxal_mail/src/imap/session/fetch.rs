@@ -21,7 +21,7 @@ use std::collections::HashMap;
 use std::ops::Range;
 use time::OffsetDateTime;
 
-use super::write::{retry_writes, uid_list};
+use super::write::{retry_writes, uid_list, WRITE_BATCH};
 use super::{ErrorContext, Flow, ImapSession};
 use crate::error::MailError;
 use crate::imap::selected::{uid_of, FlagState};
@@ -395,11 +395,13 @@ impl ImapSession {
                 .copied()
                 .filter(|uid| rows.get(uid).is_some_and(|row| !row.flags.seen))
                 .collect();
-            if !unseen.is_empty() {
+            // Une écriture vise 500 messages au plus (`fn::mail_message_write_report`), quelle
+            // que soit la taille du lot de lecture (`imap.fetch_batch`, jusqu'à 5 000)
+            for part in unseen.chunks(WRITE_BATCH) {
                 let params = FlagsSetParams {
                     selection: MessageTarget::Uids {
                         mailbox: mailbox.to_string(),
-                        uids: uid_list(&unseen),
+                        uids: uid_list(part),
                     },
                     add: Some(vec!["$seen".to_string()]),
                     ..FlagsSetParams::default()

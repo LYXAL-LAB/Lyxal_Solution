@@ -946,6 +946,41 @@ async fn writes_store_copy_move_expunge_append() {
 }
 
 #[tokio::test]
+async fn fetch_sets_seen_by_write_batches() {
+    // Lots de lecture de 600 messages : le \Seen d'un lot dépasse les 500 UID d'une écriture
+    let config = ImapConfig {
+        fetch_batch: 600,
+        ..ImapConfig::default()
+    };
+    let (bench, jean, server, _) = setup(config, Tls::Implicit).await;
+    deliver(
+        &bench,
+        &jean,
+        &jean.inbox,
+        "From: a@b.test\r\nSubject: x\r\n\r\ny\r\n",
+    )
+    .await;
+    let (mut client, _) = Client::connect(&server).await;
+    client.login("jean@alpha.test").await;
+    client.command("a", "CREATE Lus").await;
+    client.command("b", "SELECT INBOX").await;
+    client.command("c", "COPY 1 Lus").await;
+    client.command("d", "SELECT Lus").await;
+    // Doublements : 512 messages non lus, servis en un seul lot de lecture
+    for _ in 0..9 {
+        let copied = client.command("e", "COPY 1:* Lus").await;
+        assert!(last(&copied).starts_with("e OK"), "{copied}");
+    }
+    let fetched = client.command("f", "FETCH 1:* BODY[]").await;
+    assert!(last(&fetched).starts_with("f OK"), "{}", last(&fetched));
+    assert_eq!(fetched.matches("FLAGS (\\Seen)").count(), 512);
+    let flags = client.command("g", "FETCH 1:* (FLAGS)").await;
+    assert_eq!(flags.matches("FLAGS (\\Seen)").count(), 512);
+    let status = client.command("h", "STATUS INBOX (UNSEEN)").await;
+    assert!(status.contains("UNSEEN 1"), "{status}");
+}
+
+#[tokio::test]
 async fn copy_and_delete_by_batches() {
     let (bench, jean, server, _) = setup(ImapConfig::default(), Tls::Implicit).await;
     deliver(
