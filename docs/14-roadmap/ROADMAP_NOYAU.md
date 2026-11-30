@@ -2,7 +2,7 @@
 
 Ordre de création des crates du noyau technique inscrits « à créer » dans
 `.agents/AGENTS.md` §6. Les crates du noyau déjà en place (`lyxal_error`, `lyxal_surreal`,
-`lyxal_crypto`, `lyxal_parsing`, `lyxal_event`, `lyxal_runtime`, `lyxal_base`, `lyxal_auth`,
+`lyxal_crypto`, `lyxal_parsing`, `lyxal_outbound`, `lyxal_event`, `lyxal_runtime`, `lyxal_base`, `lyxal_auth`,
 `lyxal_i18n`, `lyxal_storage`, `lyxal_secrets`, `lyxal_scheduler`, `lyxal_notification`,
 `lyxal_infra`) ont leur propre `ROADMAP.md`. `lyxal_i18n` est livré
 (langues, traductions, rendu, échange par fichier ; `lyxal_base` et `lyxal_notification` en
@@ -83,23 +83,23 @@ Module de gestion des noms de domaine (à concevoir, décision du CTO) : achat, 
 titulaire et contacts, transferts et délégation des domaines, distinct de `lyxal_infra` qui ne
 gère que le contenu DNS des zones qu'on lui confie.
 
-## Brique à concevoir : connecteurs sortants communs
+## Brique en cours : connecteurs vers les services extérieurs
 
-Brique du noyau (à concevoir, décision du CTO) qui réunit en un seul endroit ce que
-`lyxal_notification` (`src/outbound.rs`, `src/provider/http.rs`) et `lyxal_infra`
-(`src/provider/http.rs`) font aujourd'hui chacun de leur côté pour appeler un service extérieur :
-client HTTP sortant contrôlé (adresses autorisées, refus des réseaux internes, délais, taille des
-réponses, TLS par `lyxal_crypto`), débit par compte, nouvelles tentatives et `Retry-After`,
-identifiants lus dans `lyxal_secrets` et jamais ailleurs, classement des erreurs et journal sans
-secret. Préalable au module d'automatisation ci-dessous ; les deux modules existants y basculent
-dans le même chantier (régime pré-production, `.agents/AGENTS.md` §0).
+Deux briques, plan validé par le CTO le 2026-11-30
+([`crates/lyxal_connect/implementation_plan.md`](../../crates/lyxal_connect/implementation_plan.md),
+PR 0 à 6). La PR 0 est faite : le client HTTP sortant commun
+[`lyxal_outbound`](../../crates/lyxal_outbound/README.md) existe et `lyxal_notification` et
+`lyxal_infra` l'utilisent. Reste à créer `lyxal_connect` (catalogue des connecteurs, applications
+OAuth, connexions par organisation, autorisation et jetons dans `lyxal_secrets`, webhooks entrants,
+déclencheurs par interrogation ; PR 1 à 6). Préalable au module d'automatisation ci-dessous.
 
 ## Module à concevoir : automatisation (enchaînements entre services)
 
 Module d'automatisation à la manière de n8n (à concevoir, décision du CTO) : enchaînements
 déclenchés par un événement, une planification ou un appel, étapes et conditions, connecteurs
 vers des services extérieurs branchés sur les comptes de chaque organisation. Il s'appuie sur la
-brique de connecteurs sortants, sur `lyxal_event`, `lyxal_scheduler` et `lyxal_secrets`. Étude
+brique de connecteurs (`lyxal_outbound`, `lyxal_connect`), sur `lyxal_event`, `lyxal_scheduler` et
+`lyxal_secrets`. Étude
 préalable des produits existants (n8n, Windmill, Temporal, Activepieces…) puis plan soumis au
 CTO ; aucun code repris de n8n, dont la licence (« Sustainable Use License ») n'est pas libre.
 

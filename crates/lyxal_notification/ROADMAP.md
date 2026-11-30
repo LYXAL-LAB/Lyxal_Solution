@@ -53,9 +53,13 @@ en service »), une adresse de réception à soi.
 
 * **Connexions SMTP** : une connexion par envoi ; un groupe de connexions par intégration
   viendra si le débit l'exige.
-* **Appels sortants contrôlés** : un client HTTP par appel (connexion à l'adresse vérifiée) ;
-  aucun mandataire sortant possible pour les messageries et adresses web (il ferait sa propre
-  résolution) : à revoir si une installation impose un mandataire.
+* **Appels sortants contrôlés** (`lyxal_outbound`, régime « adresse choisie ») : un client HTTP
+  par appel (connexion à l'adresse vérifiée) ; aucun mandataire sortant possible pour les
+  messageries et adresses web (il ferait sa propre résolution) : à revoir dans `lyxal_outbound`
+  si une installation impose un mandataire.
+* **SMTP** : `lettre` construit lui-même sa configuration rustls (fournisseur `aws-lc-rs`) ; il
+  n'offre pas d'API pour recevoir celle de `lyxal_crypto::tls_client_config`. À reprendre si
+  `lettre` l'offre.
 * **Parties d'un SMS** : comptage simple (sans tenir compte d'un caractère d'extension coupé
   entre deux parties) ; à l'enregistrement, le texte du gabarit tel qu'écrit est compté (le
   texte rendu est recompté avant l'envoi).

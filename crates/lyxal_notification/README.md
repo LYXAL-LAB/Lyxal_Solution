@@ -20,8 +20,9 @@ SurrealDB (fonctions `fn::notification_*`) ; les attentes et la purge passent pa
 `lyxal_scheduler` ; le crate Rust ouvre et scelle les secrets (`lyxal_crypto`), rend les gabarits
 (MiniJinja), calcule les heures calmes dans le fuseau de l'abonné (`jiff`), signe les liens de
 désabonnement (`lyxal_crypto`), lit les identifiants des intégrations dans `lyxal_secrets`, envoie
-par SMTP (`lettre`) ou par les API des fournisseurs (`reqwest`), appelle les messageries et les
-adresses web par un client sortant contrôlé (SSRF), scelle les adresses et les jetons des
+par SMTP (`lettre`) ou par les API des fournisseurs, appelle les messageries et les adresses web
+avec contrôle SSRF (tous les appels HTTP par le client sortant commun
+[`lyxal_outbound`](../lyxal_outbound/README.md), TLS de `lyxal_crypto`), scelle les adresses et les jetons des
 appareils (`lyxal_crypto`), signe les jetons des services push et chiffre les messages Web Push
 (`lyxal_crypto`, décision K8) et vérifie les retours (`lyxal_crypto`). Modèle repris de Novu et
 Postal ([`MODELE_SOURCES.md`](MODELE_SOURCES.md)) ; évolutions à venir dans [`ROADMAP.md`](ROADMAP.md).
@@ -300,7 +301,7 @@ secrète).
   scellée. Telegram : l'adresse ne porte que l'identifiant du salon (`-100…` ou `@nom`).
   Modifier l'adresse : en créer une autre.
 * **Sécurité des appels sortants** (E3, K7) : messageries et adresses web passent par
-  `OutboundClient` : HTTPS seulement, ni identifiants dans l'adresse ni adresse IP ; hôtes
+  `lyxal_outbound::OutboundClient`, régime « adresse choisie par une personne » : HTTPS seulement, ni identifiants dans l'adresse ni adresse IP ; hôtes
   officiels pour Slack (`hooks.slack.com`), Teams (`*.webhook.office.com`, flux Power Automate
   `*.logic.azure.com` et `*.environment.api.powerplatform.com`), Discord (`discord.com`,
   `discordapp.com`), Google Chat (`chat.googleapis.com`), Telegram (`api.telegram.org`, fixe) ;
@@ -589,11 +590,18 @@ données.
   ouverture des adresses (`seal_endpoint_value`, `open_endpoint_value`, `EndpointField`) ;
   `generate_signing_key` (clé de signature d'une adresse web : `rand_core::OsRng`, vérifiée comme
   `HmacKey`).
-* `OutboundClient` (E3) : contrôles SSRF, résolution par `HostResolver` (`SystemResolver` ;
-  `StaticResolver` et `OutboundClient::for_local_tests` réservés aux tests : seule la boucle
-  locale s'ajoute aux adresses publiques), `forbidden_ip`, `HostRule`. Le relais SMTP passe par
-  la même résolution et le même `forbidden_ip` (H1, `SmtpProvider::with_resolver`,
-  `EmailProviders::with_resolver` pour les tests).
+* Client sortant (E3, K10, L3) : `lyxal_outbound` (contrôles SSRF, `HostResolver`,
+  `forbidden_ip`, `HostRule`, TLS de `lyxal_crypto`) ; `outbound_client` (production, résolution
+  du système) et `outbound_client_for_local_tests` (essais : `lyxal_outbound::StaticResolver`,
+  seule la boucle locale s'ajoute aux adresses publiques) avec les réglages `HTTP_SETTINGS`
+  (connexion et requête de 10 s, réponse de 64 Kio au plus, aucune reprise par le client : la
+  file reprend et bascule, HTTP/2 si le serveur l'accepte, `User-Agent: lyxal-notification`).
+  Échecs du client (sans code) traduits en `NOTIFICATION_DESTINATION_FORBIDDEN`,
+  `NOTIFICATION_CONFIGURATION_INVALID`, `NOTIFICATION_INTEGRATION_SECRET_INVALID` ou
+  `NOTIFICATION_PROVIDER_UNAVAILABLE` ; statuts classés comme avant (429 et 5xx temporaires,
+  autres refus définitifs). Le relais SMTP passe par la même résolution et le même
+  `forbidden_ip` (H1, `SmtpProvider::with_resolver`, `EmailProviders::with_resolver` pour les
+  tests).
 * `SmsApi` (Brevo, Twilio, Vonage ; `SmsEndpoints` fixes, `for_local_tests`), `SmsCredentials`,
   `SmsSegments` ; `ChatSender` (`ChatService`, `ChatTarget`, `chat_body`, appel signé
   `call_webhook`, `signature`) ; `ChannelDispatcher` : identifiants lus dans `lyxal_secrets`,
@@ -608,12 +616,16 @@ données.
   de la base (lien rendu refusé) est un échec définitif, une base indisponible laisse expirer la
   réservation. Appels du fil au nom de la personne : `feed_list`, `feed_counts`, `feed_mark`,
   `feed_snooze`, `feed_unsnooze`, `feed_delete`, `feed_action` (`models::Feed*`).
-* Push : `PushApi` (Web Push par `OutboundClient`, FCM, APNs en HTTP/2 ; adresses fixes,
+* Push : `PushApi` (Web Push par `OutboundClient`, FCM, APNs en HTTP/2 seulement, ALPN `h2` ;
+  adresses fixes,
   `PushEndpoints::local` et `PushApi::for_local_tests` réservés aux faux services ; horloge
   injectée `PushClock`), `PushCredentials` (clé VAPID `{ private_key }`, fichier du compte de
   service Google, clé APNs `{ key_id, private_key }`, `Debug` masqué), jetons `vapid_token`,
-  `fcm_assertion`, `apns_token` (`lyxal_crypto::EcdsaP256SigningKey`, `RsaSigningKey`), jeton
-  d'accès FCM et jeton du fournisseur APNs gardés en mémoire (`SecretString`), `PushMessage`
+  `apns_token` (ES256, `lyxal_crypto::EcdsaP256SigningKey`, JWS par `lyxal_outbound::jws_compact`),
+  jeton d'accès FCM obtenu par l'assertion RS256 du compte de service
+  (`lyxal_outbound::auth::oauth2::jwt_bearer_assertion` et `jwt_bearer`, RFC 7523), jeton d'accès
+  FCM et jeton du fournisseur APNs gardés en mémoire (`lyxal_outbound::auth::oauth2::TokenCache`,
+  horloge `PushClock`), `PushMessage`
   (`fitted` : 4 Kio, texte tronqué), `PushFailure` et `DeviceRemoval` (appareil à retirer) ;
   `PushDispatcher` (identifiants lus dans `lyxal_secrets`) ; `NotificationPushWorker` (canal
   `push`, heures calmes, `Renderer::render_push`, liens contrôlés, chaque appareil ouvert en
@@ -652,11 +664,12 @@ données.
   identifiant IANA (`UTC` par défaut). Un montant est un entier ou un texte décimal (`"1234.50"`).
 * `EmailProvider` (trait : `send(portée, réglages, EmailMessage, Credentials) -> ProviderReceipt`
   ou `ProviderError` ; `IntegrationScope` : `Installation` ou `Organization`, tirée de
-  l'intégration) et `EmailProviders` : `SmtpProvider` (`lettre`, TLS rustls, une connexion par
+  l'intégration) et `EmailProviders` : `SmtpProvider` (`lettre`, TLS rustls au fournisseur
+  `aws-lc-rs`, une connexion par
   envoi à l'adresse vérifiée du relais (H1) ; classement : connexion ou 4xx → `transient`, 550 / 551 / 553 → `recipient_rejected`,
   autre 5xx → `permanent` ; DKIM par le relais) et les API de Brevo, Mailgun, Postmark et Resend
-  (`reqwest`, rustls seulement, délai de 10 s, **aucune redirection suivie**, réponse lue sur
-  64 Kio au plus ; adresses fixes dans le code, HTTPS seulement ; `EmailProviders::for_local_tests`
+  (`lyxal_outbound`, TLS de `lyxal_crypto`, délai de 10 s, **aucune redirection suivie**, réponse
+  lue sur 64 Kio au plus ; adresses fixes dans le code (`FixedUrl`), HTTPS seulement ; `EmailProviders::for_local_tests`
   réservé aux faux fournisseurs de la boucle locale ; classement : 2xx accepté, 429 et 5xx
   temporaires, autres refus définitifs ; une réponse acceptée illisible ou trop grande n'est pas
   renvoyée). En-têtes `List-Unsubscribe` et `List-Unsubscribe-Post` quand le message a un lien.
