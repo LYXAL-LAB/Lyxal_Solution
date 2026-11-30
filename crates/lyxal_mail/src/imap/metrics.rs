@@ -3,8 +3,9 @@
 //! Mesures d'IMAP d'un nœud (plan du lot 8, §18.3) : sessions ouvertes et par état,
 //! authentifications par issue, commandes par nom et par issue, octets, messages lus, déposés,
 //! copiés, déplacés et effacés, conflits rejoués et refusés, codes inattendus ; veilles en cours,
-//! relectures après une notification et relectures de repli (sous-lot 8d). Aucune adresse,
-//! aucun compte, aucun dossier.
+//! relectures après une notification et relectures de repli (sous-lot 8d) ; recherches,
+//! messages parcourus en base, messages lus pour le texte et recherches refusées par une borne
+//! (sous-lot 8e). Aucune adresse, aucun compte, aucun dossier, aucun critère.
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
@@ -59,6 +60,10 @@ pub struct ImapMetrics {
     notified_reads: AtomicU64,
     refresh_failures: AtomicU64,
     fallback_reads: AtomicU64,
+    searches: AtomicU64,
+    search_scanned: AtomicU64,
+    search_content_read: AtomicU64,
+    search_limited: AtomicU64,
     /// Commandes par nom : `[ok, no, bad]`, et durée cumulée en microsecondes.
     commands: Mutex<BTreeMap<&'static str, ([u64; 3], u64)>>,
 }
@@ -196,6 +201,18 @@ impl ImapMetrics {
         bump(&self.fallback_reads, 1);
     }
 
+    /// Recherche menée à son terme : messages parcourus en base, messages lus pour le texte.
+    pub(crate) fn searched(&self, scanned: u64, content_read: u64) {
+        bump(&self.searches, 1);
+        bump(&self.search_scanned, scanned);
+        bump(&self.search_content_read, content_read);
+    }
+
+    /// Recherche refusée par une borne (`NO [LIMIT]`).
+    pub(crate) fn search_limited(&self) {
+        bump(&self.search_limited, 1);
+    }
+
     pub(crate) fn command(&self, name: &'static str, outcome: Outcome, micros: u64) {
         let mut commands = self
             .commands
@@ -289,6 +306,19 @@ impl ImapMetrics {
                 "idle.fallback_reads",
                 self.fallback_reads.load(Ordering::Relaxed),
             ),
+            ("search.done", self.searches.load(Ordering::Relaxed)),
+            (
+                "search.scanned",
+                self.search_scanned.load(Ordering::Relaxed),
+            ),
+            (
+                "search.content_read",
+                self.search_content_read.load(Ordering::Relaxed),
+            ),
+            (
+                "search.limited",
+                self.search_limited.load(Ordering::Relaxed),
+            ),
         ] {
             values.insert(name.to_string(), value);
         }
@@ -320,6 +350,8 @@ mod tests {
         metrics.auth_refused(LoginRefusal::Forbidden);
         metrics.command("UID FETCH", Outcome::Ok, 120);
         metrics.command("UID FETCH", Outcome::No, 30);
+        metrics.searched(5_000, 12);
+        metrics.search_limited();
         let values = metrics.snapshot();
         assert_eq!(values["sessions_open"], 1);
         assert_eq!(values["sessions_authenticated"], 1);
@@ -328,6 +360,10 @@ mod tests {
         assert_eq!(values["commands.uid_fetch.ok"], 1);
         assert_eq!(values["commands.uid_fetch.no"], 1);
         assert_eq!(values["commands.uid_fetch.micros"], 150);
+        assert_eq!(values["search.done"], 1);
+        assert_eq!(values["search.scanned"], 5_000);
+        assert_eq!(values["search.content_read"], 12);
+        assert_eq!(values["search.limited"], 1);
         metrics.session_closed(Gauge::Authenticated);
         assert_eq!(metrics.snapshot()["sessions_open"], 0);
     }

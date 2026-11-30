@@ -629,6 +629,27 @@ UPDATE type::record(fn::essai_id("full")) SET keywords = ["autre"], modseq = (SE
         AND $find([{ op: "uid", ranges: [{ min: 2, max: 3 }, { min: 5, max: 9 }] }]) == [2, 3, 5];
 };
 
+-- test: recherche : critères simples (\Seen, \Deleted, niés ou non, seuls ou à deux) lus par les index, en un appel ; tout autre programme parcouru par fenêtres
+-- en tant que: jean
+{
+    LET $box = fn::essai_id("recherche");
+    LET $id = type::record($box);
+    LET $find = |$criteria| fn::mail_message_search({ mailbox: $box, criteria: $criteria }).data;
+    RETURN fn::mail_search_indexed($id, [{ op: "flag", name: "seen" }], 1, 5) == [1, 4]
+        AND fn::mail_search_indexed($id, [{ op: "flag", name: "seen" }, { op: "not" }], 1, 5) == [2, 3, 5]
+        AND fn::mail_search_indexed($id, [{ op: "flag", name: "seen" }, { op: "not" }, { op: "flag", name: "deleted" }, { op: "not" }, { op: "and", count: 2 }], 1, 5) == [2, 5]
+        AND fn::mail_search_indexed($id, [{ op: "flag", name: "deleted" }], 2, 3) == [3]
+        AND fn::mail_search_indexed($id, [{ op: "flag", name: "deleted" }], 4, 5) == []
+        AND fn::mail_search_indexed($id, [{ op: "flag", name: "seen" }], 5, 4) == []
+        AND fn::mail_search_indexed($id, [{ op: "flag", name: "flagged" }], 1, 5) IS NONE
+        AND fn::mail_search_indexed($id, [{ op: "flag", name: "seen" }, { op: "not" }, { op: "not" }], 1, 5) IS NONE
+        AND fn::mail_search_indexed($id, [{ op: "flag", name: "seen" }, { op: "flag", name: "seen" }, { op: "and", count: 2 }], 1, 5) IS NONE
+        AND fn::mail_search_indexed($id, [{ op: "flag", name: "seen" }, { op: "flag", name: "deleted" }, { op: "or", count: 2 }], 1, 5) IS NONE
+        AND fn::mail_search_indexed($id, [{ op: "all" }], 1, 5) IS NONE
+        AND $find([{ op: "flag", name: "seen" }, { op: "not" }]) == { uids: [2, 3, 5], scanned: 3, next_uid: NONE }
+        AND $find([{ op: "flag", name: "deleted" }, { op: "not" }, { op: "flag", name: "draft" }, { op: "and", count: 2 }]) == { uids: [], scanned: 5, next_uid: NONE };
+};
+
 -- test: recherche : en-têtes de l'enveloppe (sous-chaîne sans casse, noms, adresses et groupes), not, or, and
 -- en tant que: jean
 {

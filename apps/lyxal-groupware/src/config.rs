@@ -105,6 +105,16 @@ pub struct ImapSection {
     /// Relectures d'une session réveillée par les notifications, espacées d'au moins
     /// (10 à 5 000 ms).
     pub notify_coalesce_ms: u64,
+    /// Recherche (`SEARCH`, sous-lot 8e) : messages parcourus en base au plus (100 à
+    /// 10 000 000) ; au-delà, `NO [LIMIT]`.
+    pub search_max_messages: u32,
+    /// Durée au plus d'une recherche (5 à 600 s).
+    pub search_timeout_seconds: u64,
+    /// Messages lus au plus pour chercher dans le texte (`BODY`, `TEXT`, `HEADER` hors
+    /// enveloppe), après les autres critères (0 à 20 000 ; 0 : toujours refusé).
+    pub search_content_max_messages: u32,
+    /// Octets lus au plus pour chercher dans le texte (0 à 1 Gio).
+    pub search_content_max_bytes: u64,
 }
 
 impl Default for ImapSection {
@@ -127,6 +137,10 @@ impl Default for ImapSection {
             idle_timeout_seconds: d.idle_timeout.as_secs(),
             idle_keepalive_seconds: d.idle_keepalive.as_secs(),
             notify_coalesce_ms: u64::try_from(d.notify_coalesce.as_millis()).unwrap_or(u64::MAX),
+            search_max_messages: d.search_max_messages,
+            search_timeout_seconds: d.search_timeout.as_secs(),
+            search_content_max_messages: d.search_content_max_messages,
+            search_content_max_bytes: d.search_content_max_bytes,
         }
     }
 }
@@ -151,6 +165,10 @@ impl ImapSection {
             idle_timeout: Duration::from_secs(self.idle_timeout_seconds),
             idle_keepalive: Duration::from_secs(self.idle_keepalive_seconds),
             notify_coalesce: Duration::from_millis(self.notify_coalesce_ms),
+            search_max_messages: self.search_max_messages,
+            search_timeout: Duration::from_secs(self.search_timeout_seconds),
+            search_content_max_messages: self.search_content_max_messages,
+            search_content_max_bytes: self.search_content_max_bytes,
         }
     }
 }

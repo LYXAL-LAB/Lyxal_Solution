@@ -235,13 +235,7 @@ impl ImapSession {
             self.finish(tag, StatusResponse::bad("No mailbox selected."));
             return Flow::Continue;
         };
-        let Some(mut targets) = view.resolve(&arguments.sequence_set, arguments.is_uid) else {
-            self.finish(
-                tag,
-                StatusResponse::bad("Saved search results are not available."),
-            );
-            return Flow::Continue;
-        };
+        let mut targets = view.resolve(&arguments.sequence_set, arguments.is_uid);
         let mailbox = view.id.clone();
         let set_seen = arguments.sets_seen() && !view.read_only;
         let store = match self.user_store(tag).await {

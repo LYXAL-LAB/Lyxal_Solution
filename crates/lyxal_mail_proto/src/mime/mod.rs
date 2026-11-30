@@ -18,6 +18,7 @@
 //! message est bornée par l'appelant (budget mémoire de `lyxal_mail`).
 
 mod build;
+pub mod search;
 
 pub(crate) use build::to_offset_date_time;
 use time::OffsetDateTime;

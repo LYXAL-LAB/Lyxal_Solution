@@ -112,16 +112,11 @@ impl ImapSession {
         }
     }
 
+    /// UID désignés par un ensemble (`$` compris) ; aucun dossier sélectionné : `BAD`.
     fn resolve(&mut self, tag: &str, set: &Sequence, is_uid: bool) -> Option<RoaringBitmap> {
-        let resolved = self
-            .selected
-            .as_ref()
-            .and_then(|view| view.resolve(set, is_uid));
+        let resolved = self.selected.as_ref().map(|view| view.resolve(set, is_uid));
         if resolved.is_none() {
-            self.finish(
-                tag,
-                StatusResponse::bad("Saved search results are not available."),
-            );
+            self.finish(tag, StatusResponse::bad("No mailbox selected."));
         }
         resolved
     }

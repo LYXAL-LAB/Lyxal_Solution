@@ -326,7 +326,7 @@ def main():
                "messages": args.messages, "measures": {}}
     measures = results["measures"]
     with modules.core.SurrealServer() as server:
-        database = modules.ModuleDatabase(server, "lyxal_mail", "banc")
+        database = modules.ModuleDatabase(server, "lyxal_mail", "banc", [])
         database.install()
         member = database.token({"id": "auth_session:jean", "pv": 1, "permissions": ["mail.mailbox.access"]})
         worker = database.token({"id": "auth_session:worker", "pv": 1, "permissions": ["mail.worker"]})
