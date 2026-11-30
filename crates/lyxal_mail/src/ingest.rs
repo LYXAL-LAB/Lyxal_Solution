@@ -308,7 +308,7 @@ impl MailIngest {
         let declared = i64::try_from(size).map_err(too_large)?;
         let reservation = match &self.memory {
             Some(budget) => {
-                let mut reservation = budget.reservation(MemoryClass::SmtpInbound, size);
+                let mut reservation = budget.reservation(MemoryClass::Inbound, size);
                 if reservation.try_reserve_within_limit(size).is_err() {
                     return Err(MailError::Unavailable(
                         "mémoire des dépôts épuisée".to_string(),

@@ -201,7 +201,9 @@ RETURN fn::mail_message_create({ content: fn::essai_id("big"), mailbox: fn::essa
         AND $removed.updated[0].modseq == $added.updated[0].modseq + 1
         AND $m1.{ seen, keywords } == { seen: false, keywords: [] }
         AND $m2.{ seen, flagged, draft, keywords } == { seen: false, flagged: true, draft: true, keywords: ["a", "z"] }
-        AND $replaced.updated[0].modseq == $m2.modseq;
+        AND $replaced.updated[0].modseq == $m2.modseq
+        -- Message déposé (sans contrôles de réception) : une mise à jour ne pose pas reception
+        AND $m1.reception IS NONE AND $m2.reception IS NONE;
 };
 
 -- test: un message inchangé n'est pas réécrit ; CONDSTORE : unchanged_since rend les conflits

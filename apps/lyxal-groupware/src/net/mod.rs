@@ -17,6 +17,7 @@ use crate::error::GroupwareError;
 use bind::BoundListener;
 use certificates::{Certificates, CertificatesSnapshot};
 use lyxal_host::net::IpNetwork;
+use lyxal_mail::imap::ImapHandler;
 use lyxal_mail::net::{
     ConnectionLimiter, IpRateLimiter, MailProtocol, MemoryBudget, SessionHandler, TlsMode,
     WindowLimit,
@@ -171,6 +172,8 @@ pub struct MailNet {
     smtp: Option<SmtpInboundHandler>,
     /// Dépôt authentifié du nœud, pour ses mesures.
     submission: Option<SubmissionHandler>,
+    /// IMAP du nœud, pour ses mesures.
+    imap: Option<ImapHandler>,
     outbound: Option<Arc<lyxal_mail::outbound::OutboundMetrics>>,
 }
 
@@ -262,6 +265,7 @@ impl MailNet {
             certificates,
             smtp: None,
             submission: None,
+            imap: None,
             outbound: None,
         })
     }
@@ -275,6 +279,12 @@ impl MailNet {
     /// Mesures du dépôt authentifié ajoutées à celles des écoutes (`/metrics`).
     pub fn with_submission_metrics(mut self, submission: Option<SubmissionHandler>) -> Self {
         self.submission = submission;
+        self
+    }
+
+    /// Mesures d'IMAP ajoutées à celles des écoutes (`/metrics`).
+    pub fn with_imap_metrics(mut self, imap: Option<ImapHandler>) -> Self {
+        self.imap = imap;
         self
     }
 
@@ -356,6 +366,7 @@ impl MailNet {
             certificates: self.certificates.as_ref().map(|c| c.snapshot()),
             smtp: self.smtp.as_ref().map(SmtpInboundHandler::snapshot),
             submission: self.submission.as_ref().map(SubmissionHandler::snapshot),
+            imap: self.imap.as_ref().map(ImapHandler::snapshot),
             outbound: self.outbound.as_ref().map(|metrics| metrics.snapshot()),
         }
     }
@@ -382,6 +393,10 @@ pub struct MailSnapshot {
     /// mis en file, refus par motif ; aucune adresse ni aucun compte) ; absent sans écoute
     /// `submission`.
     pub submission: Option<BTreeMap<String, u64>>,
+    /// IMAP (sessions par état, authentifications par issue, commandes par nom et par issue,
+    /// octets, messages lus, déposés, copiés, déplacés, effacés, conflits ; aucune adresse,
+    /// aucun compte, aucun dossier) ; absent sans écoute `imap`.
+    pub imap: Option<BTreeMap<String, u64>>,
     /// Envoi (destinataires remis, retentés, en échec par étape, connexions, TLS, avis, clés
     /// DKIM, réservations), sans adresse ni domaine ; absent si l'envoi n'est pas actif.
     pub outbound: Option<BTreeMap<String, u64>>,

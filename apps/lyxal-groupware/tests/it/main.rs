@@ -9,6 +9,7 @@
 mod binary;
 mod config;
 mod http_port;
+mod imap;
 mod limits;
 mod listeners;
 mod mail_service;

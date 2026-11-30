@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use super::AuthRefusal;
+use crate::login::LoginRefusal;
 
 /// Compteurs du dépôt authentifié d'un nœud.
 #[derive(Debug, Default)]
@@ -34,13 +34,13 @@ impl SubmissionMetrics {
         bump(&self.auth_succeeded, 1);
     }
 
-    pub(crate) fn auth_refused(&self, refusal: AuthRefusal) {
+    pub(crate) fn auth_refused(&self, refusal: LoginRefusal) {
         bump(
             match refusal {
-                AuthRefusal::Invalid => &self.auth_invalid,
-                AuthRefusal::Forbidden => &self.auth_forbidden,
-                AuthRefusal::Locked => &self.auth_locked,
-                AuthRefusal::Unavailable => &self.auth_unavailable,
+                LoginRefusal::Invalid => &self.auth_invalid,
+                LoginRefusal::Forbidden => &self.auth_forbidden,
+                LoginRefusal::Locked => &self.auth_locked,
+                LoginRefusal::Unavailable => &self.auth_unavailable,
             },
             1,
         );
@@ -111,8 +111,8 @@ mod tests {
     fn counters_are_named_without_personal_data() {
         let metrics = SubmissionMetrics::default();
         metrics.auth_succeeded();
-        metrics.auth_refused(AuthRefusal::Invalid);
-        metrics.auth_refused(AuthRefusal::Forbidden);
+        metrics.auth_refused(LoginRefusal::Invalid);
+        metrics.auth_refused(LoginRefusal::Forbidden);
         metrics.spoofing();
         metrics.queued(3);
         let values = metrics.snapshot();

@@ -18,6 +18,7 @@ use lyxal_host::services::{master_keys, storage_backends, storage_scanner};
 use lyxal_mail::auth::EmbeddedSuffixList;
 use lyxal_mail::dkim::{DkimKeyCache, DkimProvisioner, ProvisionReport};
 use lyxal_mail::dns::{HickoryResolver, MailResolver};
+use lyxal_mail::imap::{ImapHandler, ImapServices};
 use lyxal_mail::net::MemoryBudget;
 use lyxal_mail::outbound::{OutboundDispatcher, OutboundMetrics, OutboundServices};
 use lyxal_mail::smtp::{BlockList, BlockRefreshWorker, SmtpInboundHandler, SmtpServices};
@@ -83,6 +84,8 @@ pub struct MailHost {
     pub smtp: Option<SmtpInboundHandler>,
     /// Dépôt authentifié du nœud (écoutes `submission`), si une écoute `submission` est déclarée.
     pub submission: Option<SubmissionHandler>,
+    /// IMAP du nœud (écoutes `imap`), si une écoute `imap` est déclarée.
+    pub imap: Option<ImapHandler>,
     /// Liste de blocage du nœud, relue toutes les 30 s ; appliquée à l'acceptation de toutes
     /// les écoutes.
     pub blocks: BlockList,
@@ -220,6 +223,8 @@ pub fn register_services(
         }
         _ => None,
     };
+    // Mots de passe d'application : un authentificateur pour le dépôt et IMAP
+    let authenticator = crate::login::authenticator(config, database)?;
     let submission = crate::submission::submission_handler(
         config,
         database,
@@ -227,7 +232,29 @@ pub fn register_services(
         scanner.clone(),
         budget,
         &blocks,
+        authenticator.as_ref(),
     )?;
+    // IMAP (lot 8) : session des écoutes imap, au nom de l'utilisateur
+    let content = MailContent::new(storage.clone());
+    let imap = match &authenticator {
+        Some(authenticator) if config.has_imap_listener() => {
+            let handler = ImapHandler::new(
+                config.imap.imap_config(),
+                ImapServices {
+                    content: content.clone(),
+                    ingest: ingest.clone(),
+                    budget: budget.clone(),
+                    authenticator: authenticator.clone(),
+                },
+            )
+            .map_err(|error| GroupwareError::Configuration {
+                message: error.to_string(),
+            })?;
+            tracing::info!("IMAP actif (permission mail.mailbox.access)");
+            Some(handler)
+        }
+        _ => None,
+    };
     // Envoi (lot 6) : worker du nœud, TLS côté client de l'hôte, sonde
     let outbound = match (&config.smtp.hostname, &resolver) {
         (Some(hostname), Some(resolver)) if config.outbound.enabled => {
@@ -262,8 +289,9 @@ pub fn register_services(
     let mail = MailHost {
         submission,
         ingest,
-        content: MailContent::new(storage.clone()),
+        content,
         storage,
+        imap,
         maintenance: MailMaintenance::new(system.clone(), MAINTENANCE_BATCH),
         system: system.clone(),
         smtp,

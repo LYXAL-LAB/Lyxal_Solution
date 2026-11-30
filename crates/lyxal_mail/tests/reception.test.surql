@@ -440,13 +440,13 @@ RETURN (SELECT VALUE [origin, reception] FROM ONLY passe:append) == ["append", N
     };
 };
 
--- test: écriture directe : une remise sans tous ses résultats de réception est refusée, même par le service
+-- test: écriture directe : une remise sans ses résultats de réception est refusée, même par le service
+-- (des résultats incomplets sont refusés par le type du champ : objet littéral à sept champs)
 -- attendu-erreur: MAIL_WRITE_FORBIDDEN
 {
     LET $source = (SELECT * FROM ONLY mail_message WHERE account = type::record(fn::essai_id("jean")) AND mailbox = type::record(fn::essai_id("jean_inbox")) LIMIT 1);
     CREATE fn::mail_message_key($source.mailbox, 5000) CONTENT {
         tenant: $source.tenant, account: $source.account, owner: $source.owner, mailbox: $source.mailbox, content: $source.content, origin: "delivery",
-        reception: { spf: "pass", dkim: "pass" },
         uid: 5000, modseq: 100000, create_modseq: 100000, thread: "t", received_at: time::now(), size: $source.size
     };
 };
