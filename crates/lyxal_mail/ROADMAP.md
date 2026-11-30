@@ -133,10 +133,18 @@ Mesures : [`README.md`](README.md), section « Mesures ».
   Le dépôt par un titulaire (`MailIngest::deliver`, `APPEND` au lot 8) ne passe pas par l'ordre
   par compte : tranché par le plan d'IMAP (rejeux, décision I24), mesuré en 8d.
 * **Noms de dossiers en forme NFC (lot 8, §4.4 du plan d'IMAP).** `lyxal_core` n'a pas de
-  primitive de normalisation Unicode NFC (`fn::sanitize_normalize_unicode` ne traite que les
-  espaces et caractères invisibles) : `fn::mail_mailbox_path_parse` range les noms tels que reçus
-  après ce nettoyage. Besoin du Core signalé au CTO (§5.7.7), non ajouté ; d'ici là, la session
-  IMAP (8c) met les noms en NFC avant l'appel.
+  primitive de normalisation Unicode NFC : la session IMAP met les noms en NFC avant l'appel
+  (sous-lot 8c, crate `unicode-normalization`) ; `fn::mail_mailbox_path_parse` range ce qu'il
+  reçoit. Besoin du Core signalé au CTO (§5.7.7), non ajouté : un autre appelant (JMAP, lot 12)
+  devra lui aussi normaliser, ou le Core recevoir la primitive.
+* **Sous-lot 8c, laissé aux sous-lots suivants.** `CONDSTORE`, `QRESYNC` (dont la cohérence des
+  deux ensembles de `seq-match-data`), `IDLE` et ses notifications, mesure des conflits avec les
+  remises (8d) ; `SEARCH`, `SEARCHRES` (8e). La vue n'est relue qu'à `NOOP`, `CHECK` et après les
+  écritures de la session (aucune notification avant 8d). `BINARY` est décodé dans une mémoire
+  réservée et bornée (`imap.max_binary_bytes`), pas en flux. Mesures de bout en bout du §20 (dont
+  l'ouverture d'une session au nom de l'utilisateur, objectif 50 ms p95) non faites (banc
+  `imap_load.rs` à écrire) ; les temps de `SELECT`, `SEARCH` et `EXPUNGE` mesurés côté base au
+  sous-lot 8b restent hors objectif, les choix d'alors sont gardés.
 * **Domaines internationaux et parties locales UTF-8 (décisions M10, S16).** Adresses de Lyxal
   en ASCII ; domaines convertis en forme ASCII en Rust par la session SMTP (`idna`) ; aucune
   extension de `lyxal_core` au lot 5 ; saisie d'un domaine ou d'une adresse en Unicode par un

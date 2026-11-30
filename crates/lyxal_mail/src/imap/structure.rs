@@ -1,0 +1,607 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Ce que `FETCH` lit sans ouvrir le fichier, et ce qu'il fait des octets lus (plan du lot 8,
+//! §9.2 à §9.4) :
+//!
+//! * `ENVELOPE` et `BODYSTRUCTURE` rebâtis depuis l'enveloppe et la structure rangées en base
+//!   (décision M8) ; l'écriture est celle de `lyxal_mail_proto::imap::response::envelope`
+//!   (portée de Stalwart) ;
+//! * plage d'octets d'une section (`BODY[1.2]`, `BODY[HEADER]`, `BODY[2.MIME]`…) d'après les
+//!   positions des parties, pour ne déchiffrer que les segments utiles ;
+//! * champs choisis d'un en-tête (`HEADER.FIELDS`, `.NOT`) ;
+//! * décodage `BINARY` (Base64, quoted-printable).
+//!
+//! Écrit pour Lyxal OS sur le modèle de Stalwart (`imap/src/op/fetch/section.rs`) et de la RFC
+//! 9051 §6.4.5 ; les types de Stalwart (`email::message::metadata`) n'ont pas d'équivalent ici,
+//! la navigation est donc écrite sur `lyxal_mail_proto::mime`.
+
+use base64::Engine as _;
+use lyxal_mail_proto::imap::response::fetch::Section;
+use lyxal_mail_proto::mime::{
+    AddressEntry, BodyPart, EmbeddedMessage, Envelope, MailAddress, Parameter, PartBody,
+    PartPosition,
+};
+use lyxal_surreal::Value;
+use std::ops::Range;
+use std::time::{Duration, UNIX_EPOCH};
+
+use crate::models::{EnvelopeAddress, MessageEnvelope};
+
+fn text(object: &surrealdb::types::Object, key: &str) -> Option<String> {
+    match object.get(key) {
+        Some(Value::String(value)) => Some(value.clone()),
+        _ => None,
+    }
+}
+
+fn number(object: &surrealdb::types::Object, key: &str) -> Option<u64> {
+    match object.get(key) {
+        Some(Value::Number(value)) => value.to_int().and_then(|n| u64::try_from(n).ok()),
+        _ => None,
+    }
+}
+
+fn flag(object: &surrealdb::types::Object, key: &str) -> bool {
+    matches!(object.get(key), Some(Value::Bool(true)))
+}
+
+fn strings(object: &surrealdb::types::Object, key: &str) -> Vec<String> {
+    match object.get(key) {
+        Some(Value::Array(items)) => items
+            .iter()
+            .filter_map(|item| match item {
+                Value::String(value) => Some(value.clone()),
+                _ => None,
+            })
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+fn parameters(object: &surrealdb::types::Object, key: &str) -> Vec<Parameter> {
+    match object.get(key) {
+        Some(Value::Array(items)) => items
+            .iter()
+            .filter_map(|item| match item {
+                Value::Object(parameter) => Some(Parameter {
+                    name: text(parameter, "name")?,
+                    value: text(parameter, "value").unwrap_or_default(),
+                }),
+                _ => None,
+            })
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// Adresses à plat de la base → liste d'IMAP : les membres consécutifs d'un même groupe sont
+/// regroupés ; un groupe sans membre n'a que son nom.
+fn address_entries(list: &[EnvelopeAddress]) -> Vec<AddressEntry> {
+    let mut entries: Vec<AddressEntry> = Vec::new();
+    for address in list {
+        let mailbox = MailAddress {
+            name: address.name.clone(),
+            address: address.address.clone(),
+        };
+        let is_member = mailbox.name.is_some() || mailbox.address.is_some();
+        match &address.group {
+            None => entries.push(AddressEntry::Mailbox(mailbox)),
+            Some(group) => {
+                if let Some(AddressEntry::Group { name, members }) = entries.last_mut() {
+                    if name == group {
+                        if is_member {
+                            members.push(mailbox);
+                        }
+                        continue;
+                    }
+                }
+                entries.push(AddressEntry::Group {
+                    name: group.clone(),
+                    members: if is_member { vec![mailbox] } else { Vec::new() },
+                });
+            }
+        }
+    }
+    entries
+}
+
+fn addresses_value(object: &surrealdb::types::Object, key: &str) -> Vec<AddressEntry> {
+    let Some(Value::Array(items)) = object.get(key) else {
+        return Vec::new();
+    };
+    let flat: Vec<EnvelopeAddress> = items
+        .iter()
+        .filter_map(|item| match item {
+            Value::Object(address) => Some(EnvelopeAddress {
+                name: text(address, "name"),
+                address: text(address, "address"),
+                group: text(address, "group"),
+            }),
+            _ => None,
+        })
+        .collect();
+    address_entries(&flat)
+}
+
+/// Date de l'en-tête `Date` (rangée en date) écrite comme un champ RFC 5322.
+fn date_text(date: &crate::models::MailDatetime) -> Option<String> {
+    let seconds = u64::try_from(date.timestamp()).ok()?;
+    Some(crate::smtp::rfc5322_date(
+        UNIX_EPOCH + Duration::from_secs(seconds),
+    ))
+}
+
+/// Enveloppe d'IMAP depuis l'enveloppe rangée.
+pub(crate) fn envelope(stored: &MessageEnvelope) -> Envelope {
+    let list = |value: &Option<Vec<EnvelopeAddress>>| {
+        address_entries(value.as_deref().unwrap_or_default())
+    };
+    Envelope {
+        date: stored.date.as_ref().and_then(date_text),
+        subject: stored.subject.clone(),
+        from: list(&stored.from),
+        sender: list(&stored.sender),
+        reply_to: list(&stored.reply_to),
+        to: list(&stored.to),
+        cc: list(&stored.cc),
+        bcc: list(&stored.bcc),
+        message_id: stored.message_id.clone(),
+        in_reply_to: stored.in_reply_to.clone().unwrap_or_default(),
+        references: stored.references.clone().unwrap_or_default(),
+    }
+}
+
+fn embedded_envelope(object: &surrealdb::types::Object) -> Envelope {
+    Envelope {
+        date: text(object, "date"),
+        subject: text(object, "subject"),
+        from: addresses_value(object, "from"),
+        sender: addresses_value(object, "sender"),
+        reply_to: addresses_value(object, "reply_to"),
+        to: addresses_value(object, "to"),
+        cc: addresses_value(object, "cc"),
+        bcc: addresses_value(object, "bcc"),
+        message_id: text(object, "message_id"),
+        in_reply_to: strings(object, "in_reply_to"),
+        references: strings(object, "references"),
+    }
+}
+
+/// Profondeur maximale relue (celle de la lecture MIME : 20 niveaux).
+const MAX_DEPTH: usize = 32;
+
+/// Structure d'IMAP depuis la structure rangée (`crate::mime::structure`) ; `None` si elle
+/// est illisible.
+pub(crate) fn body_part(value: &Value) -> Option<BodyPart> {
+    part_at(value, 0)
+}
+
+fn part_at(value: &Value, depth: usize) -> Option<BodyPart> {
+    let Value::Object(object) = value else {
+        return None;
+    };
+    if depth > MAX_DEPTH {
+        return None;
+    }
+    let position = match object.get("position") {
+        Some(Value::Object(offsets)) => Some(PartPosition {
+            header_offset: number(offsets, "header")?,
+            body_offset: number(offsets, "body")?,
+            end_offset: number(offsets, "end")?,
+        }),
+        _ => None,
+    };
+    let media_type = text(object, "type")?;
+    let body = if let Some(Value::Array(children)) = object.get("parts") {
+        PartBody::Multipart(
+            children
+                .iter()
+                .map(|child| part_at(child, depth + 1))
+                .collect::<Option<Vec<_>>>()?,
+        )
+    } else if let Some(Value::Object(message)) = object.get("message") {
+        let envelope = match message.get("envelope") {
+            Some(Value::Object(envelope)) => embedded_envelope(envelope),
+            _ => Envelope::default(),
+        };
+        let structure = part_at(message.get("structure")?, depth + 1)?;
+        PartBody::Message(Box::new(EmbeddedMessage {
+            envelope,
+            structure,
+        }))
+    } else if media_type == "multipart" {
+        PartBody::Multipart(Vec::new())
+    } else {
+        PartBody::Single
+    };
+    Some(BodyPart {
+        media_type,
+        media_subtype: text(object, "subtype").unwrap_or_default(),
+        parameters: parameters(object, "parameters"),
+        disposition: text(object, "disposition"),
+        disposition_parameters: parameters(object, "disposition_parameters"),
+        file_name: text(object, "file_name"),
+        content_id: text(object, "content_id"),
+        description: text(object, "description"),
+        languages: strings(object, "languages"),
+        location: text(object, "location"),
+        transfer_encoding: text(object, "transfer_encoding"),
+        position,
+        size: number(object, "size").unwrap_or(0),
+        lines: number(object, "lines"),
+        is_attachment: flag(object, "attachment"),
+        malformed: flag(object, "malformed"),
+        body,
+    })
+}
+
+/// Ce que désigne une section.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum SectionTarget {
+    /// Plage d'octets du message brut.
+    Range(Range<u64>),
+    /// Champs choisis d'un en-tête (plage de l'en-tête).
+    HeaderFields {
+        range: Range<u64>,
+        not: bool,
+        fields: Vec<String>,
+    },
+}
+
+/// Partie désignée par des numéros (RFC 9051 §6.4.5) ; `None` si elle n'existe pas.
+pub(crate) fn locate<'a>(root: &'a BodyPart, numbers: &[u32]) -> Option<&'a BodyPart> {
+    let mut node = root;
+    let mut at_message_root = true;
+    for &number in numbers {
+        let index = usize::try_from(number.checked_sub(1)?).ok()?;
+        let container = if at_message_root {
+            node
+        } else {
+            match &node.body {
+                PartBody::Message(message) => &message.structure,
+                _ => return None,
+            }
+        };
+        node = match &container.body {
+            PartBody::Multipart(parts) => parts.get(index)?,
+            _ if index == 0 => container,
+            _ => return None,
+        };
+        at_message_root = false;
+    }
+    Some(node)
+}
+
+fn body_range(position: PartPosition) -> Range<u64> {
+    position.body_offset..position.end_offset
+}
+
+/// Plage d'une section dans un message de `size` octets ; `None` si la partie n'existe pas,
+/// si la section ne s'y applique pas (`HEADER` d'une partie qui n'est pas un message joint) ou
+/// si ses positions sont inconnues (partie d'un message joint encodé) : la section est alors
+/// rendue `NIL`.
+pub(crate) fn section_target(
+    root: Option<&BodyPart>,
+    size: u64,
+    sections: &[Section],
+) -> Option<SectionTarget> {
+    let numbers: Vec<u32> = sections
+        .iter()
+        .filter_map(|section| match section {
+            Section::Part { num } => Some(*num),
+            _ => None,
+        })
+        .collect();
+    let specifier = sections
+        .iter()
+        .find(|section| !matches!(section, Section::Part { .. }));
+    if numbers.is_empty() && specifier.is_none() {
+        return Some(SectionTarget::Range(0..size));
+    }
+    let root = root?;
+    // Message visé par HEADER, TEXT et HEADER.FIELDS : le message entier, ou le message joint
+    // d'une partie message/rfc822
+    let message_root = |numbers: &[u32]| -> Option<(Range<u64>, Range<u64>)> {
+        if numbers.is_empty() {
+            let position = root.position?;
+            return Some((
+                0..position.body_offset,
+                position.body_offset..position.end_offset,
+            ));
+        }
+        let part = locate(root, numbers)?;
+        let PartBody::Message(message) = &part.body else {
+            return None;
+        };
+        let position = message.structure.position?;
+        Some((
+            position.header_offset..position.body_offset,
+            body_range(position),
+        ))
+    };
+    let target = match specifier {
+        None => SectionTarget::Range(body_range(locate(root, &numbers)?.position?)),
+        Some(Section::Header) => SectionTarget::Range(message_root(&numbers)?.0),
+        Some(Section::Text) => SectionTarget::Range(message_root(&numbers)?.1),
+        Some(Section::HeaderFields { not, fields }) => SectionTarget::HeaderFields {
+            range: message_root(&numbers)?.0,
+            not: *not,
+            fields: fields.clone(),
+        },
+        Some(Section::Mime) => {
+            let position = locate(root, &numbers)?.position?;
+            SectionTarget::Range(position.header_offset..position.body_offset)
+        }
+        Some(Section::Part { .. }) => return None,
+    };
+    // Positions incohérentes avec la taille : rien n'est lu au-delà du message
+    match &target {
+        SectionTarget::Range(range) | SectionTarget::HeaderFields { range, .. }
+            if range.start > range.end || range.end > size =>
+        {
+            None
+        }
+        _ => Some(target),
+    }
+}
+
+/// Champs d'un en-tête choisis par nom, sans égard à la casse (`HEADER.FIELDS`), ou tous sauf
+/// ceux-là (`HEADER.FIELDS.NOT`) ; la ligne vide de fin est ajoutée (RFC 9051 §6.4.5).
+pub(crate) fn header_fields(header: &[u8], not: bool, fields: &[String]) -> Vec<u8> {
+    let mut out = Vec::new();
+    let mut keep = false;
+    for line in header.split_inclusive(|&byte| byte == b'\n') {
+        let blank = line == b"\r\n" || line == b"\n";
+        if blank {
+            break;
+        }
+        if !matches!(line.first(), Some(b' ' | b'\t')) {
+            let name = line
+                .iter()
+                .position(|&byte| byte == b':')
+                .map(|end| line[..end].trim_ascii())
+                .unwrap_or_default();
+            let listed = fields
+                .iter()
+                .any(|field| field.as_bytes().eq_ignore_ascii_case(name));
+            keep = !name.is_empty() && listed != not;
+        }
+        if keep {
+            out.extend_from_slice(line);
+            if !line.ends_with(b"\n") {
+                out.extend_from_slice(b"\r\n");
+            }
+        }
+    }
+    out.extend_from_slice(b"\r\n");
+    out
+}
+
+/// Encodage de transfert d'une partie pour `BINARY`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum TransferEncoding {
+    Identity,
+    Base64,
+    QuotedPrintable,
+}
+
+impl TransferEncoding {
+    /// Encodage déclaré ; `None` pour un encodage inconnu (`NO [UNKNOWN-CTE]`).
+    pub(crate) fn of(part: &BodyPart) -> Option<Self> {
+        match part.transfer_encoding.as_deref() {
+            None | Some("7bit" | "8bit" | "binary") => Some(Self::Identity),
+            Some("base64") => Some(Self::Base64),
+            Some("quoted-printable") => Some(Self::QuotedPrintable),
+            Some(_) => None,
+        }
+    }
+
+    /// Corps décodé (Base64 lu sans tenir compte des blancs ni du remplissage ; octets
+    /// invalides ignorés, comme les lecteurs de courrier).
+    pub(crate) fn decode(self, body: &[u8]) -> Vec<u8> {
+        match self {
+            Self::Identity => body.to_vec(),
+            Self::Base64 => decode_base64(body),
+            Self::QuotedPrintable => decode_quoted_printable(body),
+        }
+    }
+}
+
+fn decode_base64(body: &[u8]) -> Vec<u8> {
+    let mut clean: Vec<u8> = body
+        .iter()
+        .copied()
+        .filter(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'+' | b'/'))
+        .collect();
+    // Reste impossible (un seul caractère de trop) : retiré
+    if clean.len() % 4 == 1 {
+        clean.pop();
+    }
+    base64::engine::general_purpose::STANDARD_NO_PAD
+        .decode(&clean)
+        .unwrap_or_default()
+}
+
+fn hex(byte: u8) -> Option<u8> {
+    match byte {
+        b'0'..=b'9' => Some(byte - b'0'),
+        b'A'..=b'F' => Some(byte - b'A' + 10),
+        b'a'..=b'f' => Some(byte - b'a' + 10),
+        _ => None,
+    }
+}
+
+/// Quoted-printable (RFC 2045 §6.7) : `=XX`, fins de ligne douces `=\r\n` retirées, blancs de
+/// fin de ligne retirés.
+fn decode_quoted_printable(body: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(body.len());
+    for line in body.split_inclusive(|&byte| byte == b'\n') {
+        let (content, eol) = match line.strip_suffix(b"\r\n") {
+            Some(content) => (content, true),
+            None => match line.strip_suffix(b"\n") {
+                Some(content) => (content, true),
+                None => (line, false),
+            },
+        };
+        let content = content.trim_ascii_end();
+        let (content, soft) = match content.strip_suffix(b"=") {
+            Some(content) => (content, true),
+            None => (content, false),
+        };
+        let mut index = 0;
+        while index < content.len() {
+            let byte = content[index];
+            if byte == b'=' {
+                if let (Some(high), Some(low)) = (
+                    content.get(index + 1).copied().and_then(hex),
+                    content.get(index + 2).copied().and_then(hex),
+                ) {
+                    out.push(high << 4 | low);
+                    index += 3;
+                    continue;
+                }
+            }
+            out.push(byte);
+            index += 1;
+        }
+        if eol && !soft {
+            out.extend_from_slice(b"\r\n");
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+#[allow(clippy::expect_used, clippy::unwrap_used, clippy::panic)]
+mod tests {
+    use super::*;
+    use lyxal_mail_proto::mime::{parse, MimeLimits};
+
+    const MESSAGE: &[u8] = b"From: Jean <jean@alpha.test>\r\n\
+To: Equipe: marie@alpha.test, paul@alpha.test;, Vide:;\r\n\
+Subject: Devis\r\n\
+Date: Tue, 3 Nov 2026 10:00:00 +0100\r\n\
+Message-ID: <m2@alpha.test>\r\n\
+MIME-Version: 1.0\r\n\
+Content-Type: multipart/mixed; boundary=b\r\n\
+\r\n\
+--b\r\n\
+Content-Type: text/plain; charset=utf-8\r\n\
+Content-Transfer-Encoding: quoted-printable\r\n\
+\r\n\
+Caf=C3=A9 =\r\n\
+noir\r\n\
+--b\r\n\
+Content-Type: application/pdf; name=devis.pdf\r\n\
+Content-Transfer-Encoding: base64\r\n\
+Content-Disposition: attachment; filename=devis.pdf\r\n\
+\r\n\
+JVBERi0x\r\n\
+--b\r\n\
+Content-Type: message/rfc822\r\n\
+\r\n\
+From: Paul <paul@alpha.test>\r\n\
+Subject: Joint\r\n\
+\r\n\
+Corps joint\r\n\
+--b--\r\n";
+
+    fn stored() -> (BodyPart, BodyPart) {
+        let parsed = parse(MESSAGE, &MimeLimits::default()).expect("message");
+        let value = crate::mime::structure(&parsed.structure);
+        (
+            parsed.structure,
+            body_part(&value).expect("structure relue"),
+        )
+    }
+
+    fn slice(target: Option<SectionTarget>) -> &'static [u8] {
+        match target {
+            Some(SectionTarget::Range(range)) => &MESSAGE[range.start as usize..range.end as usize],
+            other => panic!("plage attendue : {other:?}"),
+        }
+    }
+
+    #[test]
+    fn the_stored_structure_reads_back_as_parsed() {
+        let (parsed, read) = stored();
+        assert_eq!(parsed, read);
+    }
+
+    #[test]
+    fn sections_designate_the_bytes_of_rfc_9051() {
+        let (_, root) = stored();
+        let size = MESSAGE.len() as u64;
+        let part = |num| Section::Part { num };
+        assert_eq!(slice(section_target(Some(&root), size, &[])), MESSAGE);
+        assert!(
+            slice(section_target(Some(&root), size, &[Section::Header])).starts_with(b"From: Jean")
+        );
+        assert!(slice(section_target(Some(&root), size, &[Section::Header]))
+            .ends_with(b"boundary=b\r\n\r\n"));
+        assert_eq!(
+            slice(section_target(Some(&root), size, &[part(1)])),
+            b"Caf=C3=A9 =\r\nnoir"
+        );
+        assert!(
+            slice(section_target(Some(&root), size, &[part(2), Section::Mime]))
+                .starts_with(b"Content-Type: application/pdf")
+        );
+        assert!(slice(section_target(
+            Some(&root),
+            size,
+            &[part(3), Section::Header]
+        ))
+        .starts_with(b"From: Paul"));
+        assert_eq!(
+            slice(section_target(Some(&root), size, &[part(3), Section::Text])),
+            b"Corps joint"
+        );
+        assert_eq!(
+            slice(section_target(Some(&root), size, &[part(3), part(1)])),
+            b"Corps joint"
+        );
+        assert_eq!(section_target(Some(&root), size, &[part(9)]), None);
+        assert_eq!(
+            section_target(Some(&root), size, &[part(1), Section::Header]),
+            None
+        );
+    }
+
+    #[test]
+    fn header_fields_are_chosen_without_case() {
+        let header = b"From: a\r\nSubject: un\r\n deux\r\nTo: b\r\n\r\n";
+        let fields = vec!["subject".to_string(), "TO".to_string()];
+        assert_eq!(
+            header_fields(header, false, &fields),
+            b"Subject: un\r\n deux\r\nTo: b\r\n\r\n"
+        );
+        assert_eq!(header_fields(header, true, &fields), b"From: a\r\n\r\n");
+    }
+
+    #[test]
+    fn binary_decoding_of_base64_and_quoted_printable() {
+        assert_eq!(decode_base64(b"JVBE\r\nRi0x"), b"%PDF-1");
+        assert_eq!(decode_base64(b"YQ=="), b"a");
+        assert_eq!(
+            decode_quoted_printable(b"Caf=C3=A9 =\r\nnoir\r\n"),
+            "Café noir\r\n".as_bytes()
+        );
+        let (_, root) = stored();
+        let pdf = locate(&root, &[2]).expect("partie 2");
+        assert_eq!(TransferEncoding::of(pdf), Some(TransferEncoding::Base64));
+        let mut unknown = pdf.clone();
+        unknown.transfer_encoding = Some("x-uuencode".into());
+        assert_eq!(TransferEncoding::of(&unknown), None);
+    }
+
+    #[test]
+    fn envelope_groups_are_rebuilt() {
+        let parsed = parse(MESSAGE, &MimeLimits::default()).expect("message");
+        let stored = crate::mime::envelope(&parsed.envelope, None);
+        let rebuilt = envelope(&stored);
+        assert_eq!(rebuilt.to, parsed.envelope.to);
+        assert_eq!(rebuilt.from, parsed.envelope.from);
+        assert_eq!(rebuilt.subject.as_deref(), Some("Devis"));
+    }
+}

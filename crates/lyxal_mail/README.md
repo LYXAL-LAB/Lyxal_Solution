@@ -806,7 +806,7 @@ session de `SmtpConfig`), dans son rôle « dépôt » :
 | :--- | :--- | :--- |
 | `EHLO` | `AUTH PLAIN LOGIN` annoncé **seulement sous TLS** ; `DSN` annoncé ; jamais `REQUIRETLS` | |
 | Avant TLS | `AUTH` et `MAIL` refusés | `530 5.7.0 Must issue a STARTTLS command first` |
-| `AUTH PLAIN` / `LOGIN` | échange de `lyxal_mail_proto` ; mot de passe d'application vérifié par l'hôte (`SubmissionAuthenticator`, service de `lyxal_auth`, droits recalculés par la base) ; permission `mail.send` exigée | `235 2.7.0` ; faux, révoqué ou sans `mail.send` : `535 5.7.8` ; adresse bloquée par `lyxal_auth` : `421 4.7.0` ; base indisponible : `454 4.7.0` ; troisième échec : `421 4.7.0` et fermeture ; déjà authentifié : `503 5.5.1` |
+| `AUTH PLAIN` / `LOGIN` | échange de `lyxal_mail_proto` ; mot de passe d'application vérifié par l'hôte (`lyxal_mail::login::MailAuthenticator`, commun au dépôt et à IMAP : service de `lyxal_auth`, droits recalculés par la base) ; permission `mail.send` exigée | `235 2.7.0` ; faux, révoqué ou sans `mail.send` : `535 5.7.8` ; adresse bloquée par `lyxal_auth` : `421 4.7.0` ; base indisponible : `454 4.7.0` ; troisième échec : `421 4.7.0` et fermeture ; déjà authentifié : `503 5.5.1` |
 | `MAIL FROM` | `AUTH` exigé ; `RET`, `ENVID`, `AUTH=` acceptés ; adresse contrôlée par `fn::mail_sender_check` **au nom de l'utilisateur** | `530 5.7.0 Authentication required` ; usurpation : `550 5.7.1 Sender address not allowed` |
 | `RCPT TO` | domaine extérieur : aucune vérification ; domaine de l'installation : `fn::mail_recipient_resolve` (session système) ; `NOTIFY`, `ORCPT` gardés ; adresse littérale, route source, `postmaster` seul refusés | inconnu `550 5.1.1`, désactivé `550 5.2.1`, invalide `553 5.1.3`, au-delà de `smtp.max_recipients` `452 4.5.3` |
 | Fin des données | lecture MIME ; exactement un `From`, un `Sender` au plus ; chaque adresse de `From`, `Sender`, `Resent-From`, `Resent-Sender` (10 au plus) contrôlée par `fn::mail_sender_check` ; antivirus ; `Received: from <EHLO> by <hostname> with ESMTPSA id <session>.<n>` **sans adresse IP ni compte** ; `Bcc` et `Resent-Bcc` retirés ; `Date` et `Message-ID: <UUID v7@hostname>` ajoutés s'ils manquent ; puis `MailIngest::queue_submission` | `250 2.0.0 Ok queued as <clé de l'envoi>` **après** l'inscription ; illisible `554 5.6.0` ; `From` absent, multiple ou sans adresse `550 5.6.0` ; usurpation `550 5.7.1` ; infecté `554 5.7.1` ; limite d'envoi `451 4.7.1` ; destinataires au-delà de la limite de l'organisation `550 5.5.3` ; taille `552 5.3.4` ; toute panne `451 4.3.0` |
@@ -832,6 +832,66 @@ refusées avant TLS ou avant `AUTH`, usurpations refusées (`submission_spoofing
 Essais : unitaires (adresses d'expéditeur, groupes, mots encodés, domaines Unicode, `Bcc`
 retiré, `Date` et `Message-ID` ajoutés) ; dans l'hôte, sur de vraies sockets
 (`apps/lyxal-groupware/tests/it/submission.rs`).
+
+## État actuel : `lyxal_mail::login` et `lyxal_mail::imap` (sous-lot 8c du lot 8)
+
+**Authentification commune** (`login`, décision I6) : `MailAuthenticator` (fourni par l'hôte :
+mots de passe d'application de `lyxal_auth`), `MailUser` (store SurrealDB **au nom de
+l'utilisateur**, jeton renouvelé), `LoginAttempt` (identifiants, adresse réelle, protocole, nom
+du logiciel donné par `ID`), `LoginRefusal` (`invalid`, `forbidden`, `locked`, `unavailable`) ;
+permission exigée par protocole (`required_permission` : `mail.send` pour le dépôt,
+`mail.mailbox.access` pour IMAP). Un authentificateur par hôte, partagé par les écoutes
+`submission` et `imap`.
+
+**Session IMAP** (`ImapHandler`, écoutes `protocol = "imap"`, réglages `ImapConfig` de la section
+`[imap]` de l'hôte) : IMAP4rev2 et IMAP4rev1 ; extensions du plan §3.2 **sauf** `CONDSTORE`,
+`QRESYNC`, `IDLE` (sous-lot 8d) et `ESEARCH`, `SEARCHRES`, `WITHIN` (recherche, sous-lot 8e),
+non annoncées.
+
+| Commandes | Règles | Réponses notables |
+| :--- | :--- | :--- |
+| Avant TLS (port 143) | `LOGINDISABLED`, aucun `AUTH=` ; `STARTTLS`, `CAPABILITY`, `NOOP`, `LOGOUT`, `ID` ; entrée lue d'avance après `STARTTLS` : fermeture | `LOGIN`, `AUTHENTICATE` : `NO [PRIVACYREQUIRED]` |
+| `LOGIN`, `AUTHENTICATE PLAIN` (SASL-IR ou continuation) | mot de passe d'application, `mail.mailbox.access` ; compte actif ; 20 connexions par compte et par nœud ; `APPENDLIMIT` = plus petite de `imap.max_append_bytes` et de la taille maximale de l'organisation | `OK [CAPABILITY …]` ; `NO [AUTHENTICATIONFAILED]` (faux, révoqué, sans permission ; `* BYE` au troisième) ; `NO [UNAVAILABLE]` (adresse bloquée par `lyxal_auth` : puis `* BYE` ; base indisponible ; compte désactivé) ; `NO [LIMIT]` puis `* BYE` (plafond du compte) |
+| `ENABLE` | `IMAP4rev2`, `UTF8=ACCEPT` | `CONDSTORE`, `QRESYNC` ignorés jusqu'à 8d |
+| `LIST` (LIST-EXTENDED, `RETURN (SUBSCRIBED CHILDREN SPECIAL-USE STATUS)`), `LSUB` | `fn::mail_mailbox_list` et `fn::mail_subscription_list` ; jokers en mémoire ; `\HasChildren`/`\HasNoChildren`, rôles, `\Subscribed`, `\NonExistent`, `CHILDINFO` ; jamais `\Noselect` hors LSUB | |
+| `STATUS` | compteurs tenus, lus tels quels | `DELETED-STORAGE` : `BAD` |
+| `CREATE` (CREATE-SPECIAL-USE), `RENAME`, `SUBSCRIBE`, `UNSUBSCRIBE` | nom mis en forme **NFC** (crate `unicode-normalization` ; `lyxal_core` n'a pas de primitive NFC), caractère de contrôle refusé ; parents créés par la base | `ALREADYEXISTS`, `USEATTR`, `LIMIT`, `CANNOT` (nom invalide, `RENAME INBOX`, X4) |
+| `DELETE` | `INBOX` refusée, parent refusé ; dossier vidé par lots de 500 (`fn::mail_message_expunge` en mode `all`), puis supprimé ; dossier sélectionné : retour à l'état authentifié | `CANNOT`, `HASCHILDREN`, `NONEXISTENT` |
+| `SELECT`, `EXAMINE` | UID du dossier par pages de 50 000 dans un `RoaringBitmap` (mémoire réservée sur le budget, 2 000 000 messages au plus) ; changements survenus pendant le chargement absorbés ; `FLAGS` et `PERMANENTFLAGS` avec les mots-clés en usage (`\*` retiré à la limite) ; rev2 : `LIST` et `OK [CLOSED]` ; rev1 : `RECENT 0` ; jamais `UNSEEN` (I16) | `OK [READ-WRITE]` / `[READ-ONLY]`, `MAILBOXID` |
+| `FETCH`, `UID FETCH` | lots de `imap.fetch_batch` (500 ; 1 000 au plus pour une liste d'UID épars) des projections `flags`, `summary` ou `full` ; `ENVELOPE` et `BODYSTRUCTURE` rebâtis depuis la base ; octets par plage du fichier chiffré, écrits en flux ; `HEADER.FIELDS` et `BINARY` dans une mémoire réservée (`imap.max_binary_bytes`) ; `\Seen` posé par lot et annoncé ; message effacé ailleurs : ignoré (UID) ou `OK [EXPUNGEISSUED]` ; segment altéré : connexion fermée | `NO [UNKNOWN-CTE]`, `BODY[n] NIL` (partie absente) ; `MODSEQ`, `CHANGEDSINCE` : `BAD` |
+| `STORE` | lots de 500 par `{ mailbox, uids }` ; drapeaux rendus par la base, sans relecture ; `.SILENT` ; changements de la session jamais annoncés deux fois | `NO [LIMIT]` (mots-clés) ; `UNCHANGEDSINCE` : `BAD` jusqu'à 8d |
+| `COPY`, `MOVE` | lots de 500 ; 100 000 messages au plus ; `COPY` en échec : copies effacées par leurs identifiants (compensation, I13) ; `MOVE` : chaque lot annoncé (`* OK [COPYUID …]` puis `EXPUNGE`), échec au milieu : lots faits gardés (I14) | `OK [COPYUID …]`, `TRYCREATE`, `CANNOT` (même dossier) |
+| `EXPUNGE`, `UID EXPUNGE`, `CLOSE`, `UNSELECT` | `\Deleted` effacés par lots de 500, annoncés lot par lot | |
+| `APPEND` | taille, quota restant et budget (classe « messages reçus ») contrôlés **avant** `+` ; `MailIngest::deliver` au nom de l'utilisateur ; **aucun antivirus** (I25) | `OK [APPENDUID …]`, `TOOBIG`, `OVERQUOTA`, `TRYCREATE`, `PARSE` |
+| `NAMESPACE`, `GETQUOTA`, `GETQUOTAROOT`, `SETQUOTA` | espace personnel seul ; une racine `""` par compte, `STORAGE` | `SETQUOTA` : `NO [NOPERM]` |
+| `SEARCH`, `IDLE` | sous-lots 8e et 8d | `NO [CANNOT]`, `BAD` |
+
+Vue du dossier sélectionné (`selected`) : numéros de séquence par `rank` et `select` ;
+relecture par `fn::mail_message_changes` à `NOOP`, `CHECK` et après chaque écriture de la session
+(effacements purgés : relecture complète des UID) ; règles de la RFC 9051 §7.5.1 (aucun
+`EXPUNGE` pendant `FETCH`, `STORE` non UID ; `EXISTS` jamais en baisse sans `EXPUNGE`) ; dossier
+sélectionné supprimé ailleurs : `* BYE`. Écritures rejouées sur conflit de transaction
+(`imap.write_attempts`, 5 ; 15 ms × essai ± 50 %), comptées (`conflicts_replayed`,
+`conflicts_refused`). Erreurs `MAIL_*` traduites code par code (`imap::errors`, plan §16.4) ; code
+inattendu : `NO [SERVERBUG]` compté (`unexpected_codes`).
+
+Bornes : celles de la syntaxe (plan §4.3) ; trois `BAD` consécutifs avant l'authentification ou
+dix après ferment la connexion ; 60 s avant l'authentification, 30 min ensuite ; cadence de
+2 000 commandes par minute et par compte (au-delà : commandes retardées, aucun refus). Journal :
+une ligne par session (réseau masqué, durée, commandes, octets, issue), par authentification et
+par commande lente, le nom de la commande au niveau `debug` ; ni adresse, ni identifiant, ni nom
+de dossier, ni étiquette. Mesures (`ImapHandler::snapshot`) : sessions par état,
+authentifications par issue, commandes par nom et par issue (et leur durée cumulée), octets,
+messages lus, déposés, copiés, déplacés, effacés, conflits, commandes retardées.
+
+Correctif du schéma fait en 8c : `mail_message.reception` est un **type d'objet littéral** (et
+non plus un objet aux champs imbriqués définis) : SurrealDB 3.3.4 posait `reception: {}` sur un
+message déposé à sa première mise à jour (drapeaux), illisible par le contrat Rust.
+
+Essais : unitaires (vue, sections, en-têtes, décodage, motifs, réglages, erreurs) ; dialogues
+scriptés sur une vraie socket (`tests/it/imap.rs` : TLS et STARTTLS d'essai, authentification,
+dossiers, lecture, écritures, lots, remises et effacements concurrents) ; dans l'hôte avec le vrai
+TLS et les vrais mots de passe d'application (`apps/lyxal-groupware/tests/it/imap.rs`).
 
 ## État actuel : retours, rétrodiffusion et transfert (sous-lot 6f du lot 6)
 
@@ -908,8 +968,8 @@ retiré de la copie transférée).
 | `MailProtocol`, `TlsMode`, `NetError` | Protocole et mode TLS d'une écoute ; erreurs du transport (internes : jamais renvoyées à un client ni écrites en base) |
 | `ConnectionLimiter`, `InFlight` | Plafond de connexions simultanées d'une écoute ; place rendue à la libération (porté de Stalwart) |
 | `IpRateLimiter`, `WindowLimit` | Limites par réseau à fenêtres fixes, trois niveaux (IPv4 `/32`, `/26`, `/21` ; IPv6 `/64`, `/48`, `/32`) ; fenêtre sans fin pour les connexions ouvertes ; nombre de réseaux suivis borné (transposé de Mox) |
-| `MemoryBudget`, `MemoryReservation`, `MemoryClass` | Budget mémoire du processus en deux classes (réception SMTP, lecture), plancher d'un quart par classe, réservations par pas de 64 Kio rendues à la libération, portée annulable ; la somme réservée ne dépasse jamais le budget (porté de Stalwart) |
-| `refusal_line`, `RefusalReason`, `UnavailableHandler` | Ligne de refus poli par protocole (`421` SMTP, `* BYE` IMAP, `-ERR` POP3, `BYE` ManageSieve), sans donnée du client ; handler « service indisponible » des protocoles pas encore écrits (retiré au lot 10) |
+| `MemoryBudget`, `MemoryReservation`, `MemoryClass` | Budget mémoire du processus en deux classes (messages reçus : réception SMTP, dépôt, `APPEND` ; lecture), plancher d'un quart par classe, réservations par pas de 64 Kio rendues à la libération, portée annulable ; la somme réservée ne dépasse jamais le budget (porté de Stalwart) |
+| `refusal_line`, `RefusalReason`, `UnavailableHandler` | Ligne de refus poli par protocole (`421` SMTP, `* BYE` IMAP, `-ERR` POP3, `BYE` ManageSieve), sans donnée du client ; handler « service indisponible » des protocoles pas encore écrits (POP3 et ManageSieve ; retiré au lot 10) |
 
 Dépendances du module `net` : `tokio`, `tokio-util`, `async-trait`, `thiserror` ; aucun crate
 Lyxal, aucune crate cryptographique.

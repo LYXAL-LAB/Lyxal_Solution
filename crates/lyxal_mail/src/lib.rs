@@ -43,6 +43,7 @@ pub mod dkim;
 pub mod dns;
 pub mod dsn;
 pub mod error;
+pub mod imap;
 pub mod ingest;
 pub mod login;
 pub mod maintenance;

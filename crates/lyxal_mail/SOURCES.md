@@ -301,6 +301,15 @@ aucun code n'est copié. Modèles :
 par destinataire, sous-lot 6c) : écrit pour Lyxal, sans modèle extérieur ; raison et mesures dans
 le `README.md` (« Mesure de la réservation »).
 
+### 3.6. Sous-lot 8c : session IMAP (`src/imap/`, `src/login.rs`)
+
+| Fichier Lyxal | Nature | Source |
+| :--- | :--- | :--- |
+| `src/imap/session.rs`, `src/imap/session/{mailbox,write}.rs`, `src/imap/selected.rs`, `src/imap/mod.rs` | modèle | Stalwart `imap/src/core/{session,client,view,mailbox}.rs`, `op/{list,select,store,copy_move,expunge,append}.rs` (`3adead9`, lus pour leur organisation) ; Mox `imapserver/server.go` (une commande à la fois, revalidation de la vue, `DELETE` d'un parent refusé, `RECENT` à 0, `EXPUNGEISSUED`) |
+| `src/imap/session/fetch.rs`, `src/imap/structure.rs` | écrit pour Lyxal sur la RFC 9051 §6.4.5 et la RFC 3516 | Stalwart `op/fetch/{section,structure}.rs` n'est **pas** porté (écart au plan §17.3) : ses types (`email::message::metadata`) n'ont pas d'équivalent ; la navigation dans les parties est écrite sur `lyxal_mail_proto::mime`, l'écriture d'`ENVELOPE` et de `BODYSTRUCTURE` est celle de `lyxal_mail_proto` (portée en 8a) |
+| `src/login.rs` | écrit pour Lyxal (traits du dépôt du lot 6, renommés et communs) | — |
+| `tests/it/imap.rs` | écrit pour Lyxal | dialogues inspirés des essais de Mox `imapserver/*_test.go`, sans cas transposé mot pour mot |
+
 Chaque fichier porté garde son en-tête `SPDX-FileCopyrightText` d'origine, déclare sa licence
 retenue (`AGPL-3.0-only` pour Stalwart, `MIT` pour Mox) et décrit ses modifications pour Lyxal
 OS. Textes des licences : `LICENSES/AGPL-3.0-only.txt` (copie de `LICENSES/AGPL-3.0-only.txt` de
