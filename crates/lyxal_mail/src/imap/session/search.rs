@@ -190,6 +190,9 @@ fn merge(node: Node) -> Node {
     }
 }
 
+/// Texte du refus d'une recherche qui dépasse `imap.search_timeout`.
+const SEARCH_TOO_LONG: &str = "Search took too long, narrow it down.";
+
 /// Refus de la recherche avant toute réponse.
 enum Refusal {
     /// Borne (`NO [LIMIT]`).
@@ -270,6 +273,11 @@ fn header_leaf(field: SearchHeader, value: &str) -> Program {
     })
 }
 
+/// Texte cherché dans un identifiant de message, sans les chevrons que la fiche ne garde pas.
+fn strip_angle_brackets(value: &str) -> String {
+    value.replace(['<', '>'], "")
+}
+
 /// Champ d'en-tête rangé dans l'enveloppe (recherche en base) ; sinon lu dans le message.
 fn envelope_field(field: &str) -> Option<SearchHeader> {
     Some(match field.to_ascii_lowercase().as_str() {
@@ -321,9 +329,22 @@ impl Translator<'_> {
             SearchKey::Cc(value) => Node::Db(header_leaf(SearchHeader::Cc, value)),
             SearchKey::Bcc(value) => Node::Db(header_leaf(SearchHeader::Bcc, value)),
             SearchKey::Subject(value) => Node::Db(header_leaf(SearchHeader::Subject, value)),
-            SearchKey::Header(field, value) => match envelope_field(field) {
+            SearchKey::Header(name, value) => match envelope_field(name) {
+                // Identifiants rangés sans chevrons : le texte cherché perd les siens
+                Some(
+                    field @ (SearchHeader::MessageId
+                    | SearchHeader::InReplyTo
+                    | SearchHeader::References),
+                ) => Node::Db(header_leaf(field, &strip_angle_brackets(value))),
+                // Adresses rangées en noms et adresses séparés : un texte qui porte la mise en
+                // forme du champ (chevrons, guillemets) est cherché dans le message lui-même
+                Some(
+                    SearchHeader::From | SearchHeader::To | SearchHeader::Cc | SearchHeader::Bcc,
+                ) if value.contains(['<', '>', '"']) => {
+                    self.content(ContentKey::Header(name.clone(), value.clone()))
+                }
                 Some(field) => Node::Db(header_leaf(field, value)),
-                None => self.content(ContentKey::Header(field.clone(), value.clone())),
+                None => self.content(ContentKey::Header(name.clone(), value.clone())),
             },
             SearchKey::Body(value) => self.content(ContentKey::Body(value.clone())),
             SearchKey::Text(value) => self.content(ContentKey::Text(value.clone())),
@@ -472,7 +493,17 @@ impl ImapSession {
             scanned: 0,
             content_read: 0,
         };
-        match self.search_uids(tag, &arguments, &mut budget).await {
+        // Délai absolu : couvre aussi chaque appel à la base en cours (parcours, lecture du
+        // contenu, `MODSEQ`), qu'un contrôle entre deux pages ne peut pas interrompre
+        let timeout = self.shared.config.search_timeout;
+        let outcome =
+            match tokio::time::timeout(timeout, self.search_uids(tag, &arguments, &mut budget))
+                .await
+            {
+                Ok(outcome) => outcome,
+                Err(_) => Err(Refusal::Limit(SEARCH_TOO_LONG)),
+            };
+        match outcome {
             Ok((found, modseq)) => {
                 self.shared
                     .metrics
@@ -706,7 +737,7 @@ impl ImapSession {
         let mut next = Some(i64::from(low));
         while let Some(uid_min) = next {
             if budget.started.elapsed() > self.shared.config.search_timeout {
-                return Err(Refusal::Limit("Search took too long, narrow it down."));
+                return Err(Refusal::Limit(SEARCH_TOO_LONG));
             }
             let page = store
                 .message_search(MessageSearchParams {
@@ -782,7 +813,7 @@ impl ImapSession {
         let mut memory = budget_memory.reservation(MemoryClass::Read, budget_memory.limit());
         for (uid, id, size) in messages {
             if budget.started.elapsed() > self.shared.config.search_timeout {
-                return Err(Refusal::Limit("Search took too long, narrow it down."));
+                return Err(Refusal::Limit(SEARCH_TOO_LONG));
             }
             if size == 0 {
                 continue;
@@ -1013,6 +1044,34 @@ mod tests {
             }
         );
         assert_eq!(uid_bounds(&program), None);
+    }
+
+    #[test]
+    fn header_criteria_keep_their_meaning_against_stored_values() {
+        let view = view(&[1, 2]);
+        // Identifiant : chevrons retirés, comme dans la fiche
+        let (node, contents) = translate(&view, "HEADER Message-ID \"<devis@ailleurs.test>\"");
+        assert!(contents.is_empty());
+        let Node::Db(program) = node else {
+            panic!("programme attendu");
+        };
+        assert_eq!(
+            program.nodes,
+            vec![SearchNode::Header {
+                field: SearchHeader::MessageId,
+                value: "devis@ailleurs.test".into()
+            }]
+        );
+        // Adresse mise en forme : cherchée dans le message
+        let (node, contents) = translate(&view, "HEADER From \"Jean <jean@\"");
+        assert!(node.has_content());
+        assert_eq!(
+            contents,
+            vec![ContentKey::Header("From".into(), "Jean <jean@".into())]
+        );
+        // Adresse seule : en base
+        let (_, contents) = translate(&view, "HEADER From \"jean@\"");
+        assert!(contents.is_empty());
     }
 
     #[test]

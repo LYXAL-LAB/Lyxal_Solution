@@ -52,6 +52,8 @@ async fn search_metadata_and_text_in_rev1_and_rev2() {
         ("FROM \"renée\"", "* SEARCH 3"),
         ("SUBJECT DEUX", "* SEARCH 2"),
         ("HEADER Message-ID devis@", "* SEARCH 1"),
+        ("HEADER Message-ID \"<devis@ailleurs.test>\"", "* SEARCH 1"),
+        ("HEADER From \"Paul <paul@\"", "* SEARCH 1"),
         ("BODY \"café\"", "* SEARCH 1"),
         ("BODY devis.pdf", "* SEARCH"),
         ("BODY mardi", "* SEARCH 3"),
