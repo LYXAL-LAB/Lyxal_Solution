@@ -6,7 +6,8 @@
 //! comme par `lyxal-server`, vérifiés par l'authentificateur commun de l'hôte (permission
 //! `mail.mailbox.access`) ; session de l'utilisateur ouverte sous son jeton ; message déposé par
 //! `APPEND`, chiffré par le stockage de l'hôte, relu par `FETCH` ; démarrage refusé sans clé
-//! applicative avec une écoute `imap` ; mesures `/metrics`.
+//! applicative avec une écoute `imap` ; veille (`IDLE`, sous-lot 8d) réveillée par la requête
+//! `LIVE` du worker `lyxal_mail:mail.imap_changes` de l'hôte ; mesures `/metrics`.
 
 use crate::mail_service::{test_master_key, MASTER_KEY_VAR};
 use crate::submission::{people, start, tls, Stream, APPLICATION_KEY_VAR, JEAN_LOGIN};
@@ -218,10 +219,45 @@ async fn people_read_and_file_mail_over_imap_on_ports_143_and_993() {
     let status = session.command("b", "STATUS Sent (MESSAGES UNSEEN)").await;
     assert!(status.contains("(MESSAGES 1 UNSEEN 0)"), "{status}");
 
+    // Veille sur une seconde connexion : un dépôt par la première apparaît dans la seconde
+    let (mut idle, _) = Client::implicit(implicit).await;
+    let ok = idle
+        .command("a", &format!("LOGIN {JEAN_LOGIN} {}", passwords.read_only))
+        .await;
+    assert!(ok.contains("IDLE") && ok.contains("QRESYNC"), "{ok}");
+    idle.command("b", "ENABLE QRESYNC").await;
+    let selected = idle.command("c", "SELECT Sent").await;
+    assert!(selected.contains("HIGHESTMODSEQ"), "{selected}");
+    idle.send("d IDLE\r\n").await;
+    assert_eq!(idle.line().await, "+ idling");
+    let started_at = std::time::Instant::now();
+    session
+        .send(&format!("c APPEND Sent {{{}}}\r\n", message.len()))
+        .await;
+    let plus = session.line().await;
+    assert!(plus.starts_with('+'), "{plus}");
+    session.send(&format!("{message}\r\n")).await;
+    let mut appended = session.line().await;
+    while !appended.starts_with("c ") {
+        appended = session.line().await;
+    }
+    assert!(appended.starts_with("c OK [APPENDUID "), "{appended}");
+    let exists = idle.line().await;
+    assert_eq!(exists, "* 2 EXISTS");
+    assert!(
+        started_at.elapsed() < std::time::Duration::from_secs(2),
+        "{:?}",
+        started_at.elapsed()
+    );
+    idle.send("DONE\r\n").await;
+    assert!(idle.line().await.starts_with("d OK"));
+
     let snapshot = started.mail.snapshot();
     let imap = snapshot.imap.expect("mesures d'IMAP");
     assert!(imap["auth.ok"] >= 2, "{imap:?}");
     assert_eq!(imap["auth.forbidden"], 1, "{imap:?}");
+    assert_eq!(imap["changes.live"], 1, "{imap:?}");
+    assert!(imap["changes.wakeups"] >= 1, "{imap:?}");
     started.runtime.stop_all().await.expect("arrêt");
     started.mail.close();
 }
@@ -262,4 +298,20 @@ fn imap_settings_are_bounded() {
     let error = GroupwareConfig::load_with_environment(directory.path(), Some(config::Map::new()))
         .expect_err("réglage hors bornes");
     assert!(error.to_string().contains("imap.fetch_batch"), "{error}");
+    // Réglages de la veille (sous-lot 8d)
+    let extra = format!(
+        "[imap]\nidle_timeout_seconds = 10\n{}",
+        certificates.tls_section()
+    );
+    fs::write(
+        directory.path().join("default.toml"),
+        toml("bornes", &extra),
+    )
+    .expect("toml");
+    let error = GroupwareConfig::load_with_environment(directory.path(), Some(config::Map::new()))
+        .expect_err("réglage hors bornes");
+    assert!(
+        error.to_string().contains("imap.idle_timeout_seconds"),
+        "{error}"
+    );
 }

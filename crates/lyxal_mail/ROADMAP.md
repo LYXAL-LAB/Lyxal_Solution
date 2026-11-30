@@ -131,20 +131,30 @@ Mesures : [`README.md`](README.md), section « Mesures ».
   le seuil de 1 % du repli), 199 conflits rejoués. À mesurer de nouveau avec deux vrais hôtes
   recevant par SMTP, y compris les conflits sur les compteurs de volume de `lyxal_storage`.
   Le dépôt par un titulaire (`MailIngest::deliver`, `APPEND` au lot 8) ne passe pas par l'ordre
-  par compte : tranché par le plan d'IMAP (rejeux, décision I24), mesuré en 8d.
+  par compte : tranché par le plan d'IMAP (rejeux, décision I24). Mesure du sous-lot 8d (base
+  embarquée, binaire d'essai non optimisé) : aucune écriture IMAP refusée, mais le banc n'a tenu
+  que 6 remises par seconde au lieu des 50 visées : à refaire en binaire optimisé sur un serveur
+  SurrealDB (`imap_load.rs`).
 * **Noms de dossiers en forme NFC (lot 8, §4.4 du plan d'IMAP).** `lyxal_core` n'a pas de
   primitive de normalisation Unicode NFC : la session IMAP met les noms en NFC avant l'appel
   (sous-lot 8c, crate `unicode-normalization`) ; `fn::mail_mailbox_path_parse` range ce qu'il
   reçoit. Besoin du Core signalé au CTO (§5.7.7), non ajouté : un autre appelant (JMAP, lot 12)
   devra lui aussi normaliser, ou le Core recevoir la primitive.
-* **Sous-lot 8c, laissé aux sous-lots suivants.** `CONDSTORE`, `QRESYNC` (dont la cohérence des
-  deux ensembles de `seq-match-data`), `IDLE` et ses notifications, mesure des conflits avec les
-  remises (8d) ; `SEARCH`, `SEARCHRES` (8e). La vue n'est relue qu'à `NOOP`, `CHECK` et après les
-  écritures de la session (aucune notification avant 8d). `BINARY` est décodé dans une mémoire
+* **Sous-lots 8c et 8d, laissé à 8e.** `SEARCH`, `SEARCHRES` (8e). `BINARY` est décodé dans une
+  mémoire
   réservée et bornée (`imap.max_binary_bytes`), pas en flux. Mesures de bout en bout du §20 (dont
   l'ouverture d'une session au nom de l'utilisateur, objectif 50 ms p95) non faites (banc
   `imap_load.rs` à écrire) ; les temps de `SELECT`, `SEARCH` et `EXPUNGE` mesurés côté base au
   sous-lot 8b restent hors objectif, les choix d'alors sont gardés.
+* **Veille d'IMAP (sous-lot 8d).** Délai entre une écriture et le réveil mesuré dans les essais
+  (base embarquée, binaire d'essai) : remise → `* n EXISTS` p95 0,16 à 0,2 s sur un nœud (temps
+  de la remise compris), dépôt sur un nœud → `EXISTS` sur un autre 0,3 s ; à mesurer sur un
+  serveur SurrealDB (`ws://`) avec plusieurs vrais hôtes, et pour 1 000 sessions en veille par
+  nœud (mémoire, processeur au repos : objectifs du §20 non mesurés). Comportement de `LIVE`
+  sur une base en grappe non vérifié. Une notification d'un autre dossier du compte coûte une
+  relecture (`fn::mail_message_changes`) à chaque session du compte : à revoir si la mesure la
+  montre chère (numéro du dossier dans la notification, plan à soumettre). `seq-match-data` de
+  `QRESYNC` est contrôlé mais pas exploité (pierres tombales ou liste exacte des UID).
 * **Domaines internationaux et parties locales UTF-8 (décisions M10, S16).** Adresses de Lyxal
   en ASCII ; domaines convertis en forme ASCII en Rust par la session SMTP (`idna`) ; aucune
   extension de `lyxal_core` au lot 5 ; saisie d'un domaine ou d'une adresse en Unicode par un

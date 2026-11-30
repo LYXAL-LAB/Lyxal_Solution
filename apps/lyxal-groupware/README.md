@@ -239,7 +239,7 @@ et refusés par motif, authentifications par issue, usurpations refusées), sans
 Le message déposé est ensuite envoyé par le worker d'envoi (§ 4 quater).
 
 
-## 4 quinquies. IMAP (lot 8, sous-lot 8c)
+## 4 quinquies. IMAP (lot 8, sous-lots 8c et 8d)
 
 Les écoutes `protocol = "imap"` (143 en `starttls`, 993 en `implicit` ; `none` refusé, §5.1) sont
 servies par `lyxal_mail::imap::ImapHandler` (comportement complet : README de `lyxal_mail`,
@@ -250,8 +250,19 @@ au nom de l'utilisateur), la lecture et le dépôt des messages (stockage chiffr
 budget mémoire du nœud. Le refus poli « service indisponible » reste pour `pop3` et
 `managesieve`. `/metrics` ajoute, sous `mail.imap`, les mesures d'IMAP (sessions par état,
 authentifications par issue, commandes par nom et par issue, octets, messages lus, déposés,
-copiés, déplacés, effacés, conflits ; aucune adresse, aucun compte, aucun dossier). Veille
-(`IDLE`) et notifications : sous-lot 8d.
+copiés, déplacés, effacés, conflits, veilles, relectures, et celles du hub des notifications
+`changes.*` ; aucune adresse, aucun compte, aucun dossier).
+
+Veille et notifications (sous-lot 8d) : avec une écoute `imap`, l'hôte inscrit le worker
+`lyxal_mail:mail.imap_changes` (`ImapChangesWorker`, criticité `Optional`), qui tient **une**
+requête `LIVE SELECT id, modseq FROM mail_account` sur la connexion fixe de la session système et
+réveille en mémoire les seules sessions du compte changé (hub `ChangeHub` remis au handler) ;
+aucune donnée de la boîte ne passe par elle. Sans requête active, les sessions en veille relisent
+leur dossier toutes les 30 s et la sonde de `lyxal_mail` passe à « dégradé » au-delà d'une
+minute. Réglages de `[imap]` : `idle_timeout_seconds` (1 800, 300 à 7 200),
+`idle_keepalive_seconds` (120, 0 à 600 ; un répartiteur garde les connexions inactives plus
+longtemps que ce délai), `notify_coalesce_ms` (100, 10 à 5 000). Sur plusieurs nœuds, chacun
+tient sa requête : une remise sur l'un réveille les veilles de l'autre.
 
 ## 4 quater. Envoi (lot 6, sous-lot 6d)
 

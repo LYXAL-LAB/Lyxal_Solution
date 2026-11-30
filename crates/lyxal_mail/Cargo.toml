@@ -67,7 +67,8 @@ lyxal_infra = { workspace = true, features = ["test-provider"] }
 # Réglages du client sortant commun passés au faux fournisseur de lyxal_infra (permissif).
 lyxal_outbound.workspace = true
 proptest = "1.5"
-# Dialogues SMTP des essais sur une vraie socket
-tokio = { workspace = true, features = ["net", "io-util"] }
+# Dialogues SMTP des essais sur une vraie socket ; temps simulé de la veille IMAP (test-util :
+# fonction de tokio, aucune crate nouvelle)
+tokio = { workspace = true, features = ["net", "io-util", "test-util"] }
 tempfile.workspace = true
 tracing-subscriber.workspace = true

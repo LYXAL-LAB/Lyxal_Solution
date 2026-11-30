@@ -2,7 +2,8 @@
 
 //! Mesures d'IMAP d'un nœud (plan du lot 8, §18.3) : sessions ouvertes et par état,
 //! authentifications par issue, commandes par nom et par issue, octets, messages lus, déposés,
-//! copiés, déplacés et effacés, conflits rejoués et refusés, codes inattendus. Aucune adresse,
+//! copiés, déplacés et effacés, conflits rejoués et refusés, codes inattendus ; veilles en cours,
+//! relectures après une notification et relectures de repli (sous-lot 8d). Aucune adresse,
 //! aucun compte, aucun dossier.
 
 use std::collections::BTreeMap;
@@ -53,6 +54,11 @@ pub struct ImapMetrics {
     conflicts_refused: AtomicU64,
     unexpected_codes: AtomicU64,
     commands_delayed: AtomicU64,
+    idle: AtomicI64,
+    idle_timeouts: AtomicU64,
+    notified_reads: AtomicU64,
+    refresh_failures: AtomicU64,
+    fallback_reads: AtomicU64,
     /// Commandes par nom : `[ok, no, bad]`, et durée cumulée en microsecondes.
     commands: Mutex<BTreeMap<&'static str, ([u64; 3], u64)>>,
 }
@@ -159,6 +165,37 @@ impl ImapMetrics {
         bump(&self.commands_delayed, 1);
     }
 
+    /// Veille commencée (`IDLE`).
+    pub(crate) fn idle_started(&self) {
+        self.idle.fetch_add(1, Ordering::Relaxed);
+    }
+
+    /// Veille finie (`DONE`, délai, fermeture).
+    pub(crate) fn idle_ended(&self) {
+        self.idle.fetch_sub(1, Ordering::Relaxed);
+    }
+
+    /// Veille fermée au bout de `imap.idle_timeout_seconds`.
+    pub(crate) fn idle_timeout(&self) {
+        bump(&self.idle_timeouts, 1);
+    }
+
+    /// Vue relue après une notification du hub.
+    pub(crate) fn notified_read(&self) {
+        bump(&self.notified_reads, 1);
+    }
+
+    /// Relecture de la vue pendant une veille en échec (base indisponible, lecture refusée) ;
+    /// elle est reprise après un délai.
+    pub(crate) fn refresh_failed(&self) {
+        bump(&self.refresh_failures, 1);
+    }
+
+    /// Dossier relu par le repli (requête `LIVE` inactive).
+    pub(crate) fn fallback_read(&self) {
+        bump(&self.fallback_reads, 1);
+    }
+
     pub(crate) fn command(&self, name: &'static str, outcome: Outcome, micros: u64) {
         let mut commands = self
             .commands
@@ -237,6 +274,20 @@ impl ImapMetrics {
             (
                 "commands_delayed",
                 self.commands_delayed.load(Ordering::Relaxed),
+            ),
+            ("sessions_idle", gauge(&self.idle)),
+            ("idle.timeouts", self.idle_timeouts.load(Ordering::Relaxed)),
+            (
+                "idle.notified_reads",
+                self.notified_reads.load(Ordering::Relaxed),
+            ),
+            (
+                "idle.refresh_failures",
+                self.refresh_failures.load(Ordering::Relaxed),
+            ),
+            (
+                "idle.fallback_reads",
+                self.fallback_reads.load(Ordering::Relaxed),
             ),
         ] {
             values.insert(name.to_string(), value);

@@ -18,7 +18,7 @@ use lyxal_host::services::{master_keys, storage_backends, storage_scanner};
 use lyxal_mail::auth::EmbeddedSuffixList;
 use lyxal_mail::dkim::{DkimKeyCache, DkimProvisioner, ProvisionReport};
 use lyxal_mail::dns::{HickoryResolver, MailResolver};
-use lyxal_mail::imap::{ImapHandler, ImapServices};
+use lyxal_mail::imap::{ChangeHub, ImapChangesWorker, ImapHandler, ImapServices};
 use lyxal_mail::net::MemoryBudget;
 use lyxal_mail::outbound::{OutboundDispatcher, OutboundMetrics, OutboundServices};
 use lyxal_mail::smtp::{BlockList, BlockRefreshWorker, SmtpInboundHandler, SmtpServices};
@@ -234,10 +234,17 @@ pub fn register_services(
         &blocks,
         authenticator.as_ref(),
     )?;
-    // IMAP (lot 8) : session des écoutes imap, au nom de l'utilisateur
+    // IMAP (lot 8) : session des écoutes imap, au nom de l'utilisateur ; notifications des
+    // changements par une requête LIVE du nœud (connexion fixe), répartie en mémoire
     let content = MailContent::new(storage.clone());
     let imap = match &authenticator {
         Some(authenticator) if config.has_imap_listener() => {
+            let changes = ChangeHub::default();
+            runtime.register_worker(Arc::new(ImapChangesWorker::new(
+                changes.clone(),
+                database.fixed().clone(),
+            )?))?;
+            probe = probe.with_imap_changes(changes.clone());
             let handler = ImapHandler::new(
                 config.imap.imap_config(),
                 ImapServices {
@@ -245,12 +252,15 @@ pub fn register_services(
                     ingest: ingest.clone(),
                     budget: budget.clone(),
                     authenticator: authenticator.clone(),
+                    changes,
                 },
             )
             .map_err(|error| GroupwareError::Configuration {
                 message: error.to_string(),
             })?;
-            tracing::info!("IMAP actif (permission mail.mailbox.access)");
+            tracing::info!(
+                "IMAP actif (permission mail.mailbox.access ; notifications : worker lyxal_mail:mail.imap_changes)"
+            );
             Some(handler)
         }
         _ => None,

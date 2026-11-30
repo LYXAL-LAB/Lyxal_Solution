@@ -833,7 +833,7 @@ Essais : unitaires (adresses d'expéditeur, groupes, mots encodés, domaines Uni
 retiré, `Date` et `Message-ID` ajoutés) ; dans l'hôte, sur de vraies sockets
 (`apps/lyxal-groupware/tests/it/submission.rs`).
 
-## État actuel : `lyxal_mail::login` et `lyxal_mail::imap` (sous-lot 8c du lot 8)
+## État actuel : `lyxal_mail::login` et `lyxal_mail::imap` (sous-lots 8c et 8d du lot 8)
 
 **Authentification commune** (`login`, décision I6) : `MailAuthenticator` (fourni par l'hôte :
 mots de passe d'application de `lyxal_auth`), `MailUser` (store SurrealDB **au nom de
@@ -844,31 +844,34 @@ permission exigée par protocole (`required_permission` : `mail.send` pour le d�
 `submission` et `imap`.
 
 **Session IMAP** (`ImapHandler`, écoutes `protocol = "imap"`, réglages `ImapConfig` de la section
-`[imap]` de l'hôte) : IMAP4rev2 et IMAP4rev1 ; extensions du plan §3.2 **sauf** `CONDSTORE`,
-`QRESYNC`, `IDLE` (sous-lot 8d) et `ESEARCH`, `SEARCHRES`, `WITHIN` (recherche, sous-lot 8e),
-non annoncées.
+`[imap]` de l'hôte) : IMAP4rev2 et IMAP4rev1 ; extensions du plan §3.2 **sauf** `ESEARCH`,
+`SEARCHRES`, `WITHIN` (recherche, sous-lot 8e), non annoncées.
 
 | Commandes | Règles | Réponses notables |
 | :--- | :--- | :--- |
 | Avant TLS (port 143) | `LOGINDISABLED`, aucun `AUTH=` ; `STARTTLS`, `CAPABILITY`, `NOOP`, `LOGOUT`, `ID` ; entrée lue d'avance après `STARTTLS` : fermeture | `LOGIN`, `AUTHENTICATE` : `NO [PRIVACYREQUIRED]` |
 | `LOGIN`, `AUTHENTICATE PLAIN` (SASL-IR ou continuation) | mot de passe d'application, `mail.mailbox.access` ; compte actif ; 20 connexions par compte et par nœud ; `APPENDLIMIT` = plus petite de `imap.max_append_bytes` et de la taille maximale de l'organisation | `OK [CAPABILITY …]` ; `NO [AUTHENTICATIONFAILED]` (faux, révoqué, sans permission ; `* BYE` au troisième) ; `NO [UNAVAILABLE]` (adresse bloquée par `lyxal_auth` : puis `* BYE` ; base indisponible ; compte désactivé) ; `NO [LIMIT]` puis `* BYE` (plafond du compte) |
-| `ENABLE` | `IMAP4rev2`, `UTF8=ACCEPT` | `CONDSTORE`, `QRESYNC` ignorés jusqu'à 8d |
+| `ENABLE` | `IMAP4rev2`, `UTF8=ACCEPT`, `CONDSTORE`, `QRESYNC` (qui active aussi `CONDSTORE`) | `* ENABLED …` |
 | `LIST` (LIST-EXTENDED, `RETURN (SUBSCRIBED CHILDREN SPECIAL-USE STATUS)`), `LSUB` | `fn::mail_mailbox_list` et `fn::mail_subscription_list` ; jokers en mémoire ; `\HasChildren`/`\HasNoChildren`, rôles, `\Subscribed`, `\NonExistent`, `CHILDINFO` ; jamais `\Noselect` hors LSUB | |
-| `STATUS` | compteurs tenus, lus tels quels | `DELETED-STORAGE` : `BAD` |
+| `STATUS` | compteurs tenus, lus tels quels ; `HIGHESTMODSEQ` active `CONDSTORE` | `DELETED-STORAGE` : `BAD` |
 | `CREATE` (CREATE-SPECIAL-USE), `RENAME`, `SUBSCRIBE`, `UNSUBSCRIBE` | nom mis en forme **NFC** (crate `unicode-normalization` ; `lyxal_core` n'a pas de primitive NFC), caractère de contrôle refusé ; parents créés par la base | `ALREADYEXISTS`, `USEATTR`, `LIMIT`, `CANNOT` (nom invalide, `RENAME INBOX`, X4) |
 | `DELETE` | `INBOX` refusée, parent refusé ; dossier vidé par lots de 500 (`fn::mail_message_expunge` en mode `all`), puis supprimé ; dossier sélectionné : retour à l'état authentifié | `CANNOT`, `HASCHILDREN`, `NONEXISTENT` |
-| `SELECT`, `EXAMINE` | UID du dossier par pages de 50 000 dans un `RoaringBitmap` (mémoire réservée sur le budget, 2 000 000 messages au plus) ; changements survenus pendant le chargement absorbés ; `FLAGS` et `PERMANENTFLAGS` avec les mots-clés en usage (`\*` retiré à la limite) ; rev2 : `LIST` et `OK [CLOSED]` ; rev1 : `RECENT 0` ; jamais `UNSEEN` (I16) | `OK [READ-WRITE]` / `[READ-ONLY]`, `MAILBOXID` |
-| `FETCH`, `UID FETCH` | lots de `imap.fetch_batch` (500 ; 1 000 au plus pour une liste d'UID épars) des projections `flags`, `summary` ou `full` ; `ENVELOPE` et `BODYSTRUCTURE` rebâtis depuis la base ; octets par plage du fichier chiffré, écrits en flux ; `HEADER.FIELDS` et `BINARY` dans une mémoire réservée (`imap.max_binary_bytes`) ; `\Seen` posé par lot et annoncé ; message effacé ailleurs : ignoré (UID) ou `OK [EXPUNGEISSUED]` ; segment altéré : connexion fermée | `NO [UNKNOWN-CTE]`, `BODY[n] NIL` (partie absente) ; `MODSEQ`, `CHANGEDSINCE` : `BAD` |
-| `STORE` | lots de 500 par `{ mailbox, uids }` ; drapeaux rendus par la base, sans relecture ; `.SILENT` ; changements de la session jamais annoncés deux fois | `NO [LIMIT]` (mots-clés) ; `UNCHANGEDSINCE` : `BAD` jusqu'à 8d |
+| `SELECT`, `EXAMINE` | UID du dossier par pages de 50 000 dans un `RoaringBitmap` (mémoire réservée sur le budget, 2 000 000 messages au plus) ; changements survenus pendant le chargement absorbés ; `FLAGS` et `PERMANENTFLAGS` avec les mots-clés en usage (`\*` retiré à la limite) ; rev2 : `LIST` et `OK [CLOSED]` (aussi en `QRESYNC`) ; rev1 : `RECENT 0` ; jamais `UNSEEN` (I16) ; `(CONDSTORE)` l'active ; `(QRESYNC (v m [uids [seq-match]]))` (après `ENABLE QRESYNC`, sinon `BAD` ; `seq-match-data` de longueurs différentes : `BAD`) : bonne `UIDVALIDITY` → `VANISHED (EARLIER)` des UID effacés depuis `m` puis `FETCH (UID FLAGS MODSEQ)` des modifiés, restreints aux UID connus ; pierres tombales purgées : UID connus (ou `1:UIDNEXT-1`) moins présents, puis tous les drapeaux | `OK [READ-WRITE]` / `[READ-ONLY]`, `MAILBOXID`, `HIGHESTMODSEQ` (en `CONDSTORE`) |
+| `FETCH`, `UID FETCH` | lots de `imap.fetch_batch` (500 ; 1 000 au plus pour une liste d'UID épars) des projections `flags`, `summary` ou `full` ; `ENVELOPE` et `BODYSTRUCTURE` rebâtis depuis la base ; octets par plage du fichier chiffré, écrits en flux ; `HEADER.FIELDS` et `BINARY` dans une mémoire réservée (`imap.max_binary_bytes`) ; `\Seen` posé par lot et annoncé ; message effacé ailleurs : ignoré (UID) ou `OK [EXPUNGEISSUED]` ; segment altéré : connexion fermée | `NO [UNKNOWN-CTE]`, `BODY[n] NIL` (partie absente) ; `MODSEQ`, `CHANGEDSINCE m` (messages modifiés depuis, `MODSEQ` ajouté) et `VANISHED` (`UID FETCH`, `QRESYNC` exigé, sinon `BAD`) : `CONDSTORE` activé, `* OK [HIGHESTMODSEQ]` la première fois dans l'état sélectionné |
+| `STORE` | lots de 500 par `{ mailbox, uids }` ; drapeaux rendus par la base, sans relecture ; `.SILENT` ; changements de la session jamais annoncés deux fois | `NO [LIMIT]` (mots-clés) ; `UNCHANGEDSINCE` : messages modifiés depuis laissés tels quels, `OK [MODIFIED …]` (UID, ou numéros pour `STORE`) ; en `CONDSTORE`, `MODSEQ` dans chaque `FETCH`, et `FETCH (UID MODSEQ)` même en `.SILENT` |
 | `COPY`, `MOVE` | lots de 500 ; 100 000 messages au plus ; `COPY` en échec : copies effacées par leurs identifiants (compensation, I13) ; `MOVE` : chaque lot annoncé (`* OK [COPYUID …]` puis `EXPUNGE`), échec au milieu : lots faits gardés (I14) | `OK [COPYUID …]`, `TRYCREATE`, `CANNOT` (même dossier) |
 | `EXPUNGE`, `UID EXPUNGE`, `CLOSE`, `UNSELECT` | `\Deleted` effacés par lots de 500, annoncés lot par lot | |
 | `APPEND` | taille, quota restant et budget (classe « messages reçus ») contrôlés **avant** `+` ; `MailIngest::deliver` au nom de l'utilisateur ; **aucun antivirus** (I25) | `OK [APPENDUID …]`, `TOOBIG`, `OVERQUOTA`, `TRYCREATE`, `PARSE` |
 | `NAMESPACE`, `GETQUOTA`, `GETQUOTAROOT`, `SETQUOTA` | espace personnel seul ; une racine `""` par compte, `STORAGE` | `SETQUOTA` : `NO [NOPERM]` |
-| `SEARCH`, `IDLE` | sous-lots 8e et 8d | `NO [CANNOT]`, `BAD` |
+| `IDLE` | états authentifié et sélectionné ; changements en attente annoncés, puis `+ idling` ; réveil par le hub des notifications (relecture si le numéro du compte dépasse celui de la vue, une par `imap.notify_coalesce_ms` au plus ; relecture en échec reprise de 250 ms en 250 ms doublés jusqu'à 8 s, la notification restant due jusqu'à ce que la vue soit à jour) ; signe de vie `* OK Still here` (`imap.idle_keepalive_seconds`) ; toutes les 30 s : jeton renouvelé, session révoquée → `* BYE`, et, sans requête `LIVE` active, `HIGHESTMODSEQ` du dossier relu ; `imap.idle_timeout_seconds` → `* BYE` ; compte dans la limite de connexions du compte | `DONE` : `OK` ; autre ligne : `BAD` |
+| `SEARCH` | sous-lot 8e | `NO [CANNOT]` |
 
 Vue du dossier sélectionné (`selected`) : numéros de séquence par `rank` et `select` ;
-relecture par `fn::mail_message_changes` à `NOOP`, `CHECK` et après chaque écriture de la session
-(effacements purgés : relecture complète des UID) ; règles de la RFC 9051 §7.5.1 (aucun
+relecture par `fn::mail_message_changes` à `NOOP`, `CHECK`, après chaque écriture de la session,
+pendant la veille et à la fin de toute commande quand le hub a signalé un changement du compte
+(annonces insérées avant la réponse étiquetée ; effacements purgés : relecture complète des UID) ;
+`MODSEQ` joint aux drapeaux annoncés en `CONDSTORE`, `VANISHED` au lieu d'`EXPUNGE` en
+`QRESYNC` ; règles de la RFC 9051 §7.5.1 (aucun
 `EXPUNGE` pendant `FETCH`, `STORE` non UID ; `EXISTS` jamais en baisse sans `EXPUNGE`) ; dossier
 sélectionné supprimé ailleurs : `* BYE`. Écritures rejouées sur conflit de transaction
 (`imap.write_attempts`, 5 ; 15 ms × essai ± 50 %), comptées (`conflicts_replayed`,
@@ -882,7 +885,29 @@ une ligne par session (réseau masqué, durée, commandes, octets, issue), par a
 par commande lente, le nom de la commande au niveau `debug` ; ni adresse, ni identifiant, ni nom
 de dossier, ni étiquette. Mesures (`ImapHandler::snapshot`) : sessions par état,
 authentifications par issue, commandes par nom et par issue (et leur durée cumulée), octets,
-messages lus, déposés, copiés, déplacés, effacés, conflits, commandes retardées.
+messages lus, déposés, copiés, déplacés, effacés, conflits, commandes retardées, veilles en
+cours (`sessions_idle`), fins de veille (`idle.timeouts`), relectures après notification et de
+repli, relectures après notification en échec (`idle.refresh_failures` ; en veille, reprises après un délai ; sinon à la fin de la commande suivante) ; hub : `changes.notifications`, `changes.wakeups`, `changes.live_opened`,
+`changes.live`, `changes.subscriptions`.
+
+**Notifications** (`imap::idle`, décision I9) : `ImapChangesWorker` (`LyxalWorker`
+`lyxal_mail:mail.imap_changes`, inscrit par l'hôte) tient `LIVE SELECT id, modseq FROM
+mail_account` (chaîne constante) sur la connexion fixe de la session système ; seuls
+l'identifiant du compte et son numéro circulent, chaque session relit ses changements sous sa
+propre session (permissions complètes). `ChangeHub` réveille les sessions du compte par un canal
+qui ne garde que le plus haut numéro ; une écriture de la session elle-même (numéro déjà couvert
+par sa vue) ne coûte aucune relecture ; requête rouverte après une coupure (erreur, fin du flux,
+requête absente de `INFO FOR TABLE` au contrôle de chaque minute ou à la demande) et toutes les
+sessions alors relues ; sans requête active, relecture de repli toutes les 30 s et sonde
+« dégradé » au-delà d'une minute (`MailHealthCheck::with_imap_changes`).
+
+Mesures du sous-lot 8d (base embarquée, binaire d'essai non optimisé, machine partagée ; à
+refaire sur la machine de référence) : remise → `* n EXISTS` en veille, même nœud, p50 0,15 s,
+p95 0,16 à 0,2 s (objectif ≤ 1 s ; temps de la remise compris) ; dépôt sur un nœud → `EXISTS`
+sur un autre nœud de la même base 0,3 s (objectif ≤ 2 s) ; rafale de 100 changements de
+drapeaux par une autre session : une relecture par intervalle de 100 ms au plus ; conflits
+(§10.5) : aucune écriture IMAP refusée, 3 rejeux, mais 6 remises par seconde seulement tenues
+par le banc au lieu de 50 (`ROADMAP.md`).
 
 Correctif du schéma fait en 8c : `mail_message.reception` est un **type d'objet littéral** (et
 non plus un objet aux champs imbriqués définis) : SurrealDB 3.3.4 posait `reception: {}` sur un
@@ -890,8 +915,11 @@ message déposé à sa première mise à jour (drapeaux), illisible par le contr
 
 Essais : unitaires (vue, sections, en-têtes, décodage, motifs, réglages, erreurs) ; dialogues
 scriptés sur une vraie socket (`tests/it/imap.rs` : TLS et STARTTLS d'essai, authentification,
-dossiers, lecture, écritures, lots, remises et effacements concurrents) ; dans l'hôte avec le vrai
-TLS et les vrais mots de passe d'application (`apps/lyxal-groupware/tests/it/imap.rs`).
+dossiers, lecture, écritures, lots, remises et effacements concurrents ; `tests/it/imap_sync.rs` :
+`CONDSTORE`, `QRESYNC` et son repli, `ENABLE`, veille, hub et repli sans requête `LIVE`, sonde,
+temps simulé (signe de vie, fin de veille, révocation), deux nœuds sur une base, conflits) ; dans
+l'hôte avec le vrai TLS, les vrais mots de passe d'application et le worker des notifications
+(`apps/lyxal-groupware/tests/it/imap.rs`).
 
 ## État actuel : retours, rétrodiffusion et transfert (sous-lot 6f du lot 6)
 

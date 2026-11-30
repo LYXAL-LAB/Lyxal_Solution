@@ -13,14 +13,14 @@ use async_trait::async_trait;
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
 use bytes::Bytes;
-use lyxal_mail::imap::{ImapConfig, ImapHandler, ImapServices};
+use lyxal_mail::imap::{ChangeHub, ImapConfig, ImapHandler, ImapServices};
 use lyxal_mail::login::{LoginAttempt, LoginRefusal, MailAuthenticator, MailUser};
-use lyxal_mail::models::{ExpungeParams, FlagsSetParams, MessageTarget};
+use lyxal_mail::models::{ExpungeParams, FlagsSetParams, Message, MessageTarget};
 use lyxal_mail::net::{
     BoxedStream, ConnectionInfo, MailProtocol, MemoryBudget, MemoryClass, NetError, Session,
     SessionHandler, SessionLimits, TlsInfo, TlsState, TlsUpgrade,
 };
-use lyxal_mail::{Delivery, DeliveryFlags, MailStore};
+use lyxal_mail::{Delivery, DeliveryFlags, MailError, MailIngest, MailResult, MailStore};
 use lyxal_runtime::worker::CancellationToken;
 use std::collections::HashMap;
 use std::net::SocketAddr;
@@ -33,9 +33,9 @@ use tokio::net::{TcpListener, TcpStream};
 
 use crate::support::{bench, Bench, Person};
 
-const PASSWORD: &str = "mot-de-passe-application";
+pub(crate) const PASSWORD: &str = "mot-de-passe-application";
 
-const MESSAGE: &str = "From: Paul <paul@ailleurs.test>\r\n\
+pub(crate) const MESSAGE: &str = "From: Paul <paul@ailleurs.test>\r\n\
 To: Jean <jean@alpha.test>\r\n\
 Subject: Devis\r\n\
 Date: Tue, 3 Nov 2026 10:00:00 +0100\r\n\
@@ -81,23 +81,26 @@ impl TlsUpgrade for EchoUpgrade {
 }
 
 /// Compte connu de l'authentificateur d'essai.
-struct Known {
-    store: MailStore,
+pub(crate) struct Known {
+    pub(crate) store: MailStore,
     /// Faux : le mot de passe n'a pas `mail.mailbox.access`.
-    permitted: bool,
+    pub(crate) permitted: bool,
     /// Session révoquée : le store est refusé à la commande suivante.
-    revoked: Arc<AtomicBool>,
+    pub(crate) revoked: Arc<AtomicBool>,
+    /// Base indisponible : le store est refusé (`Unavailable`) tant que l'indicateur est levé.
+    pub(crate) unavailable: Arc<AtomicBool>,
 }
 
 /// Authentificateur d'essai : identifiant → compte ; mot de passe unique.
 #[derive(Default)]
-struct FakeAuthenticator {
-    users: HashMap<String, Known>,
+pub(crate) struct FakeAuthenticator {
+    pub(crate) users: HashMap<String, Known>,
 }
 
 struct FakeUser {
     store: MailStore,
     revoked: Arc<AtomicBool>,
+    unavailable: Arc<AtomicBool>,
 }
 
 #[async_trait]
@@ -117,6 +120,7 @@ impl MailAuthenticator for FakeAuthenticator {
         Ok(Box::new(FakeUser {
             store: known.store.clone(),
             revoked: known.revoked.clone(),
+            unavailable: known.unavailable.clone(),
         }))
     }
 }
@@ -127,22 +131,25 @@ impl MailUser for FakeUser {
         if self.revoked.load(Ordering::SeqCst) {
             return Err(LoginRefusal::Invalid);
         }
+        if self.unavailable.load(Ordering::SeqCst) {
+            return Err(LoginRefusal::Unavailable);
+        }
         Ok(self.store.clone())
     }
 }
 
 /// Mode TLS de l'écoute d'essai.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Tls {
+pub(crate) enum Tls {
     /// Port 143 : clair, STARTTLS offert.
     StartTls,
     /// Port 993 : chiffré dès la connexion.
     Implicit,
 }
 
-struct Server {
-    address: SocketAddr,
-    handler: ImapHandler,
+pub(crate) struct Server {
+    pub(crate) address: SocketAddr,
+    pub(crate) handler: ImapHandler,
     budget: MemoryBudget,
     shutdown: CancellationToken,
 }
@@ -153,12 +160,13 @@ impl Drop for Server {
     }
 }
 
-async fn serve(
+pub(crate) async fn serve(
     bench: &Bench,
     authenticator: FakeAuthenticator,
     config: ImapConfig,
     tls: Tls,
     budget: MemoryBudget,
+    changes: ChangeHub,
 ) -> Server {
     let handler = ImapHandler::new(
         config,
@@ -167,6 +175,7 @@ async fn serve(
             ingest: bench.ingest.clone(),
             budget: budget.clone(),
             authenticator: Arc::new(authenticator),
+            changes,
         },
     )
     .expect("réglages");
@@ -225,13 +234,13 @@ async fn serve(
 }
 
 /// Client IMAP scripté.
-struct Client {
-    reader: BufReader<OwnedReadHalf>,
-    writer: OwnedWriteHalf,
+pub(crate) struct Client {
+    pub(crate) reader: BufReader<OwnedReadHalf>,
+    pub(crate) writer: OwnedWriteHalf,
 }
 
 impl Client {
-    async fn connect(server: &Server) -> (Self, String) {
+    pub(crate) async fn connect(server: &Server) -> (Self, String) {
         let stream = TcpStream::connect(server.address).await.expect("connexion");
         stream.set_nodelay(true).expect("TCP_NODELAY");
         let (read, write) = stream.into_split();
@@ -244,12 +253,13 @@ impl Client {
     }
 
     /// Une ligne de réponse, littéraux compris (leur contenu est recopié dans la ligne).
-    async fn line(&mut self) -> Option<String> {
+    pub(crate) async fn line(&mut self) -> Option<String> {
         let mut text = String::new();
         loop {
             let mut raw = Vec::new();
+            // Délai large : la suite entière tourne en parallèle sur une machine partagée
             let read = tokio::time::timeout(
-                Duration::from_secs(30),
+                Duration::from_secs(120),
                 self.reader.read_until(b'\n', &mut raw),
             )
             .await
@@ -282,7 +292,7 @@ impl Client {
         }
     }
 
-    async fn send(&mut self, text: &str) {
+    pub(crate) async fn send(&mut self, text: &str) {
         self.writer
             .write_all(text.as_bytes())
             .await
@@ -290,7 +300,7 @@ impl Client {
     }
 
     /// Lignes jusqu'à la réponse étiquetée `tag` (ou la fermeture : « fermée »).
-    async fn until(&mut self, tag: &str) -> String {
+    pub(crate) async fn until(&mut self, tag: &str) -> String {
         let mut lines = Vec::new();
         loop {
             match self.line().await {
@@ -309,17 +319,17 @@ impl Client {
         }
     }
 
-    async fn command(&mut self, tag: &str, command: &str) -> String {
+    pub(crate) async fn command(&mut self, tag: &str, command: &str) -> String {
         self.send(&format!("{tag} {command}\r\n")).await;
         self.until(tag).await
     }
 
-    async fn login(&mut self, user: &str) -> String {
+    pub(crate) async fn login(&mut self, user: &str) -> String {
         self.command("l", &format!("LOGIN {user} {PASSWORD}")).await
     }
 
     /// Vrai si le serveur ferme la connexion (les lignes qui restent, `* BYE`, sont lues).
-    async fn closed(&mut self) -> bool {
+    pub(crate) async fn closed(&mut self) -> bool {
         for _ in 0..4 {
             if self.line().await.is_none() {
                 return true;
@@ -330,30 +340,57 @@ impl Client {
 }
 
 /// Dernière ligne (réponse étiquetée).
-fn last(response: &str) -> &str {
+pub(crate) fn last(response: &str) -> &str {
     response.lines().last().unwrap_or_default()
 }
 
-async fn deliver(bench: &Bench, person: &Person, mailbox: &str, raw: &str) -> i64 {
-    bench
-        .ingest
-        .deliver(
-            &person.store,
-            Delivery {
-                account: person.account.clone(),
-                mailbox: mailbox.to_string(),
-                raw: Bytes::from(raw.to_string()),
-                received_at: None,
-                flags: DeliveryFlags::default(),
-            },
-        )
-        .await
-        .expect("dépôt")
-        .uid
+/// Essais d'une remise d'essai refusée pour conflit de transaction (le premier compris).
+const DELIVERY_ATTEMPTS: u32 = 8;
+
+/// Remise d'essai rejouée, comme les remises du service, tant que la base la refuse pour
+/// conflit de transaction passager (annulée par la base, sans effet) ; toute autre erreur est
+/// rendue telle quelle.
+pub(crate) async fn deliver_retrying(
+    ingest: &MailIngest,
+    store: &MailStore,
+    delivery: Delivery,
+) -> MailResult<Message> {
+    let mut attempt = 1;
+    loop {
+        match ingest.deliver(store, delivery.clone()).await {
+            Err(MailError::Surreal(error))
+                if attempt < DELIVERY_ATTEMPTS && error.is_transient_conflict() =>
+            {
+                tokio::time::sleep(Duration::from_millis(u64::from(attempt) * 15)).await;
+                attempt += 1;
+            }
+            other => return other,
+        }
+    }
+}
+
+pub(crate) async fn deliver(bench: &Bench, person: &Person, mailbox: &str, raw: &str) -> i64 {
+    deliver_retrying(
+        &bench.ingest,
+        &person.store,
+        Delivery {
+            account: person.account.clone(),
+            mailbox: mailbox.to_string(),
+            raw: Bytes::from(raw.to_string()),
+            received_at: None,
+            flags: DeliveryFlags::default(),
+        },
+    )
+    .await
+    .expect("dépôt")
+    .uid
 }
 
 /// Banc : jean (permis), marie (mot de passe sans `mail.mailbox.access`).
-async fn setup(config: ImapConfig, tls: Tls) -> (Bench, Person, Server, Arc<AtomicBool>) {
+pub(crate) async fn setup(
+    config: ImapConfig,
+    tls: Tls,
+) -> (Bench, Person, Server, Arc<AtomicBool>) {
     setup_with_budget(config, tls, MemoryBudget::new(256 << 20)).await
 }
 
@@ -375,6 +412,7 @@ async fn setup_with_budget(
             store: jean.store.clone(),
             permitted: true,
             revoked: revoked.clone(),
+            unavailable: Arc::new(AtomicBool::new(false)),
         },
     );
     authenticator.users.insert(
@@ -383,9 +421,18 @@ async fn setup_with_budget(
             store: marie.store.clone(),
             permitted: false,
             revoked: Arc::new(AtomicBool::new(false)),
+            unavailable: Arc::new(AtomicBool::new(false)),
         },
     );
-    let server = serve(&bench, authenticator, config, tls, budget).await;
+    let server = serve(
+        &bench,
+        authenticator,
+        config,
+        tls,
+        budget,
+        ChangeHub::default(),
+    )
+    .await;
     (bench, jean, server, revoked)
 }
 
@@ -431,10 +478,13 @@ async fn connection_tls_and_authentication() {
     let ok = client.until("g").await;
     assert!(last(&ok).starts_with("g OK [CAPABILITY IMAP4rev2"), "{ok}");
     assert!(
-        ok.contains("APPENDLIMIT=") && ok.contains("MOVE") && !ok.contains("IDLE"),
+        ok.contains("APPENDLIMIT=") && ok.contains("MOVE") && ok.contains("IDLE"),
         "{ok}"
     );
-    assert!(!ok.contains("CONDSTORE") && !ok.contains("QRESYNC"), "{ok}");
+    assert!(
+        ok.contains("CONDSTORE QRESYNC") && !ok.contains("ESEARCH"),
+        "{ok}"
+    );
     let again = client.login("jean@alpha.test").await;
     assert!(last(&again).starts_with("l BAD"), "{again}");
     // Session révoquée : BYE à la commande suivante
@@ -763,8 +813,10 @@ async fn select_and_fetch_every_item() {
     let flags = client.command("o", "FETCH 1:* (FLAGS)").await;
     assert!(flags.contains("* 1 FETCH (FLAGS (\\Seen))"), "{flags}");
     assert!(flags.contains("* 2 FETCH (FLAGS (\\Seen))"), "{flags}");
+    // MODSEQ active CONDSTORE : HIGHESTMODSEQ annoncé d'abord (sous-lot 8d)
     let modseq = client.command("p", "FETCH 1 (MODSEQ)").await;
-    assert!(last(&modseq).starts_with("p BAD"), "{modseq}");
+    assert!(modseq.starts_with("* OK [HIGHESTMODSEQ "), "{modseq}");
+    assert!(modseq.contains("* 1 FETCH (MODSEQ ("), "{modseq}");
     let search = client.command("q", "SEARCH ALL").await;
     assert!(last(&search).starts_with("q NO"), "{search}");
 }
@@ -1075,19 +1127,19 @@ async fn the_view_follows_concurrent_deliveries_and_expunges() {
         let inbox = jean.inbox.clone();
         tokio::spawn(async move {
             for _ in 0..10 {
-                ingest
-                    .deliver(
-                        &store,
-                        Delivery {
-                            account: account.clone(),
-                            mailbox: inbox.clone(),
-                            raw: Bytes::from_static(b"From: a@b.test\r\nSubject: r\r\n\r\nx\r\n"),
-                            received_at: None,
-                            flags: DeliveryFlags::default(),
-                        },
-                    )
-                    .await
-                    .expect("remise concurrente");
+                deliver_retrying(
+                    &ingest,
+                    &store,
+                    Delivery {
+                        account: account.clone(),
+                        mailbox: inbox.clone(),
+                        raw: Bytes::from_static(b"From: a@b.test\r\nSubject: r\r\n\r\nx\r\n"),
+                        received_at: None,
+                        flags: DeliveryFlags::default(),
+                    },
+                )
+                .await
+                .expect("remise concurrente");
             }
         })
     };
