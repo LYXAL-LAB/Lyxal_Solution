@@ -887,7 +887,7 @@ de dossier, ni étiquette. Mesures (`ImapHandler::snapshot`) : sessions par éta
 authentifications par issue, commandes par nom et par issue (et leur durée cumulée), octets,
 messages lus, déposés, copiés, déplacés, effacés, conflits, commandes retardées, veilles en
 cours (`sessions_idle`), fins de veille (`idle.timeouts`), relectures après notification et de
-repli, relectures de veille en échec (`idle.refresh_failures`, reprises après un délai) ; hub : `changes.notifications`, `changes.wakeups`, `changes.live_opened`,
+repli, relectures après notification en échec (`idle.refresh_failures` ; en veille, reprises après un délai ; sinon à la fin de la commande suivante) ; hub : `changes.notifications`, `changes.wakeups`, `changes.live_opened`,
 `changes.live`, `changes.subscriptions`.
 
 **Notifications** (`imap::idle`, décision I9) : `ImapChangesWorker` (`LyxalWorker`

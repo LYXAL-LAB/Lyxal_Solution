@@ -885,7 +885,8 @@ impl ImapSession {
     }
 
     /// Changements du dossier depuis la référence de la vue ; vrai si le dossier a disparu.
-    /// Effacements purgés (`MAIL_CHANGES_TOO_OLD`) : relecture complète des UID.
+    /// Effacements purgés (`MAIL_CHANGES_TOO_OLD`) : relecture complète des UID. Les
+    /// notifications prises restent dues (`view_behind`) tant que la lecture n'a pas réussi.
     pub(super) async fn read_changes(
         &mut self,
         store: &MailStore,
@@ -896,6 +897,18 @@ impl ImapSession {
         if let Some(user) = self.user.as_mut() {
             user.changes.mark_seen();
         }
+        self.view_behind = true;
+        let result = Self::read_change_pages(store, view).await;
+        if result.is_ok() {
+            self.view_behind = false;
+        }
+        result
+    }
+
+    async fn read_change_pages(
+        store: &MailStore,
+        view: &mut SelectedMailbox,
+    ) -> Result<bool, MailError> {
         loop {
             let params = MessageChangesParams {
                 mailbox: Some(view.id.clone()),
@@ -961,17 +974,22 @@ impl ImapSession {
     }
 
     /// Relecture après une écriture de la session : une panne est journalisée, la vue sera
-    /// rattrapée à la relecture suivante (la commande, faite, reste réussie).
-    pub(super) async fn refresh_quietly(&mut self, store: &MailStore) {
+    /// rattrapée à la relecture suivante (la commande, faite, reste réussie). Faux : la lecture
+    /// a échoué.
+    pub(super) async fn refresh_quietly(&mut self, store: &MailStore) -> bool {
         let Some(mut view) = self.selected.take() else {
-            return;
+            return true;
         };
         let result = self.read_changes(store, &mut view).await;
         self.selected = Some(view);
         match result {
-            Ok(_) => self.keep_view_memory(),
+            Ok(_) => {
+                self.keep_view_memory();
+                true
+            }
             Err(error) => {
                 tracing::warn!(code = %error.code(), "relecture du dossier sélectionné en échec");
+                false
             }
         }
     }

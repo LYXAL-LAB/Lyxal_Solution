@@ -609,6 +609,55 @@ async fn idle_retries_a_failed_refresh_until_the_delivery_is_announced() {
 }
 
 #[tokio::test]
+async fn end_of_command_announcement_stays_due_while_the_base_is_unavailable() {
+    let (bench, jean) = jean_bench().await;
+    deliver(&bench, &jean, &jean.inbox, MESSAGE).await;
+    let hub = ChangeHub::default();
+    let worker = run_worker(&hub, &bench);
+    until_live(&hub, 1).await;
+    let unavailable = Arc::new(AtomicBool::new(false));
+    let server = serve_with_flags(
+        &bench,
+        &jean,
+        ImapConfig::default(),
+        hub.clone(),
+        Arc::new(AtomicBool::new(false)),
+        unavailable.clone(),
+    )
+    .await;
+    let (mut client, _) = Client::connect(&server).await;
+    client.login("jean@alpha.test").await;
+    client.command("a", "SELECT INBOX").await;
+
+    // Remise signalée pendant que la base est indisponible : la commande suivante (sans
+    // lecture propre) ne peut pas relire la vue, l'annonce reste due
+    unavailable.store(true, Ordering::SeqCst);
+    let wakeups = server.handler.snapshot()["changes.wakeups"];
+    deliver(&bench, &jean, &jean.inbox, MESSAGE).await;
+    let started = Instant::now();
+    while server.handler.snapshot()["changes.wakeups"] == wakeups {
+        assert!(
+            started.elapsed() < Duration::from_secs(10),
+            "notification reçue"
+        );
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    let failures = server.handler.snapshot()["idle.refresh_failures"];
+    let missed = client.command("b", "CAPABILITY").await;
+    assert!(!missed.contains("EXISTS"), "{missed}");
+    assert!(
+        server.handler.snapshot()["idle.refresh_failures"] > failures,
+        "échec compté"
+    );
+    // Base revenue : la commande suivante annonce la remise, sans nouveau changement
+    unavailable.store(false, Ordering::SeqCst);
+    let announced = client.command("c", "CAPABILITY").await;
+    assert!(announced.contains("* 2 EXISTS"), "{announced}");
+    assert!(last(&announced).starts_with("c OK"), "{announced}");
+    worker.stop().await;
+}
+
+#[tokio::test]
 async fn idle_falls_back_to_rereading_without_a_live_query_and_the_probe_says_so() {
     let (bench, jean) = jean_bench().await;
     let settings = ChangeHubSettings {

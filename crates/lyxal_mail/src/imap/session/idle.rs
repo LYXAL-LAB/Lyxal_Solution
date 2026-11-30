@@ -75,33 +75,43 @@ enum Wake {
 }
 
 impl ImapSession {
-    /// Après une commande : si le hub a signalé un changement du compte, relit la vue et insère
-    /// les annonces dues avant la réponse étiquetée (aucune relecture sinon).
+    /// Après une commande : si le hub a signalé un changement du compte (ou si une relecture
+    /// précédente a échoué, `view_behind`), relit la vue et insère les annonces dues avant la
+    /// réponse étiquetée (aucune relecture sinon). Le signal reste dû tant que la vue n'a pas
+    /// été relue avec succès : la commande suivante, ou la veille, reprend la relecture.
     pub(super) async fn announce_notified(&mut self, command: Command) {
         if command == Command::Idle || self.selected.is_none() {
             return;
         }
         let covered = self.selected.as_ref().map_or(0, |view| view.modseq);
-        if !self
+        let signalled = self
             .user
             .as_mut()
-            .is_some_and(|user| user.changes.has_changed() && user.changes.take(covered))
-        {
+            .is_some_and(|user| user.changes.has_changed() && user.changes.take(covered));
+        if !signalled && !self.view_behind {
             return;
         }
+        self.view_behind = true;
         let Some(at) = self.tagged_at.filter(|at| *at <= self.io.out.len()) else {
             return;
         };
         let store = match self.user.as_mut() {
             Some(user) => match user.user.store().await {
                 Ok(store) => store,
-                // Session refusée ou base indisponible : la commande suivante le dira
-                Err(_) => return,
+                // Session refusée ou base indisponible : la commande suivante le dira (ou
+                // reprendra la relecture)
+                Err(_) => {
+                    self.shared.metrics.refresh_failed();
+                    tracing::warn!("annonce de fin de commande reportée : base indisponible");
+                    return;
+                }
             },
             None => return,
         };
         self.shared.metrics.notified_read();
-        self.refresh_quietly(&store).await;
+        if !self.refresh_quietly(&store).await {
+            self.shared.metrics.refresh_failed();
+        }
         let tagged = self.io.out.split_off(at);
         self.write_updates(allows_expunge(command));
         self.tagged_at = Some(self.io.out.len());
@@ -278,9 +288,11 @@ impl ImapSession {
                 // Signal pris dans tous les cas (il ne réveille plus la boucle) ; dû tant que la
                 // relecture n'a pas réussi
                 let needed = user.changes.take(covered);
-                if !needed && !pending {
+                if !needed && !pending && !self.view_behind {
                     return Ok(Refresh::Done);
                 }
+                // Dû jusqu'à une relecture réussie, même si la veille se termine avant
+                self.view_behind = true;
                 self.shared.metrics.notified_read();
                 self.idle_refresh().await
             }

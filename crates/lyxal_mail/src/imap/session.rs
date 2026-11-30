@@ -181,6 +181,9 @@ pub(crate) struct ImapSession {
     /// Position, dans les réponses en attente, de la réponse étiquetée de la commande en
     /// cours : les annonces dues à une notification y sont insérées avant elle.
     tagged_at: Option<usize>,
+    /// Notification du hub prise mais vue pas encore relue avec succès : la relecture est
+    /// reprise à la fin de la commande suivante (ou par la veille).
+    pub(super) view_behind: bool,
     bad: u32,
     auth_failures: u32,
     client_name: Option<String>,
@@ -218,6 +221,7 @@ impl ImapSession {
             condstore: false,
             qresync: false,
             tagged_at: None,
+            view_behind: false,
             bad: 0,
             auth_failures: 0,
             client_name: None,
