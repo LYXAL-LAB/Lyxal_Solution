@@ -1,11 +1,13 @@
 # `lyxal_mail_proto` — syntaxes du courrier
 
-**État : lot 6 du programme courrier réalisé (client SMTP, `AUTH`, avis de non-remise).** Crate
-Rust membre du workspace, sous licence `AGPL-3.0-only`. Il contient trois modules : `mime`, la
-lecture d'un message (lot 4) ; `smtp`, la syntaxe SMTP côté serveur (lot 5, `AUTH` au lot 6) et
-côté client (lot 6) ; `dsn`, l'écriture et la lecture des avis de non-remise (lot 6). Les
-syntaxes des autres protocoles arrivent avec les lots qui les servent (voir
-[`ROADMAP.md`](ROADMAP.md)).
+**État : lot 8 du programme courrier, sous-lot 8a réalisé (syntaxe IMAP).** Crate Rust membre
+du workspace, sous licence `AGPL-3.0-only`. Il contient cinq modules : `mime`, la lecture d'un
+message (lot 4) ; `smtp`, la syntaxe SMTP côté serveur (lot 5, `AUTH` au lot 6) et côté client
+(lot 6) ; `dsn`, l'écriture et la lecture des avis de non-remise (lot 6) ; `imap`, la syntaxe
+IMAP4rev2 et IMAP4rev1 côté serveur, portée de Stalwart `imap-proto` (lot 8) ; `sasl`, la
+lecture SASL commune à `AUTH` de SMTP et à `AUTHENTICATE` d'IMAP (lot 8). La session IMAP qui
+s'en sert arrive au sous-lot 8c (`lyxal_mail::imap`). Les syntaxes des autres protocoles
+arrivent avec les lots qui les servent (voir [`ROADMAP.md`](ROADMAP.md)).
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
 du CTO) est décrit par `implementation_plan.md` à la racine du dépôt. Utilisé par le dépôt d'un
@@ -93,7 +95,7 @@ de session ici : états, destinataires, politique et délais appartiennent à `l
 | `DataOutcome` | Taille, dépassement de `max_message_bytes`, CR isolé, LF isolé, octet nul |
 | `Response`, `EnhancedStatus` | Réponse sur une ou plusieurs lignes, code étendu (RFC 3463) ; texte assaini (ASCII imprimable, 512 octets par ligne) |
 | `ehlo_response`, `Extensions` | Réponse à `EHLO` : `PIPELINING`, `SIZE`, `8BITMIME`, `SMTPUTF8`, `ENHANCEDSTATUSCODES`, `STARTTLS` (selon l'écoute), `CHUNKING` (`Extensions::inbound`, décision S5) ; plus `DSN` et `AUTH PLAIN LOGIN` (session chiffrée) pour le dépôt authentifié (`Extensions::submission`, décisions E14, E22) ; `Response::greeting` : `220 <hostname> ESMTP` ; `Response::diagnostic` : la réponse sur une ligne, pour `Diagnostic-Code` |
-| `AuthExchange`, `AuthStep`, `Credentials`, `AuthError` | Échange `AUTH PLAIN` (RFC 4616) et `AUTH LOGIN` : voir plus bas |
+| `AuthExchange`, `AuthStep`, `AuthError` | Échange `AUTH PLAIN` (RFC 4616) et `AUTH LOGIN` : voir plus bas ; identifiants rendus en `sasl::Credentials` |
 | `CommandReceiver::ingest_line` | Ligne de réponse du client pendant `AUTH`, mêmes contrôles qu'une commande, rendue en `SaslData` |
 | `xtext` | Codage `xtext` (RFC 3461 §4) et adresses `utf-8-addr-xtext` / `utf-8-addr-unitext` (RFC 6533 §3) |
 | `SmtpError` | Refus sans donnée du client ; `response()` donne le code (`500 5.5.1`, `501 5.5.4`, `501 5.1.7`, `501 5.1.3`, `555 5.5.4`, `553 5.6.7`, `500 5.5.2`) |
@@ -139,8 +141,10 @@ en A-label (`idna`) est faite par `lyxal_mail` (décision S16).
 
 `AuthExchange::start(mécanisme, réponse initiale)` puis, tant qu'il rend un défi `334`,
 `AuthExchange::step` sur la ligne suivante (`CommandReceiver::ingest_line`). Le module ne vérifie
-aucun mot de passe : il rend `Credentials` (identifiant UTF-8, mot de passe en octets), vérifiés
-par `lyxal_mail` (mots de passe d'application de `lyxal_auth`).
+aucun mot de passe : il rend `sasl::Credentials` (identifiant UTF-8, mot de passe en octets),
+vérifiés par `lyxal_mail` (mots de passe d'application de `lyxal_auth`). Depuis le lot 8, la
+lecture des éléments de l'échange et de `PLAIN` est celle du module commun `sasl` (voir plus
+bas) ; `smtp::auth` n'ajoute que `LOGIN` et les réponses SMTP.
 
 * `PLAIN` : `[authzid] NUL authcid NUL passwd` ; `authzid` non vide et différent de `authcid`
   refusé (`535 5.7.8` : aucune connexion « au nom de ») ; sans réponse initiale, défi `334 ` vide.
@@ -195,6 +199,55 @@ rétrodiffusion de la réception).
   (`ignored_recipients`). Bornée : rapport de 64 Kio, 100 destinataires.
 * Dates des champs : `format_date`, `parse_date` (lecteur de `mail-parser`).
 
+## Syntaxe IMAP (`lyxal_mail_proto::imap`, lot 8)
+
+IMAP4rev2 (RFC 9051) et IMAP4rev1 (RFC 3501), extensions du plan du lot 8 (§3.2) ; **portée** de
+Stalwart `imap-proto` (décision I1, écarts dans `SOURCES.md` §6). Sans base, sans réseau, sans
+`tokio`, sans logique métier : le module dit si une commande est bien formée et écrit une
+réponse ; il ne décide pas si un dossier existe ni si la commande est permise dans l'état de la
+session.
+
+| Élément | Rôle |
+| :--- | :--- |
+| `Receiver::ingest` | Une commande à la fois (étiquette, commande, jetons : atome, chaîne, littéral, signes de `FETCH`), le reste de l'entrée laissé à l'appelant ; `Received::LiteralWanted` pour un littéral synchronisé (la session répond `+` puis `accept_literal`, ou refuse par `refuse_literal` sans recevoir un octet) ; `expect_line` puis `Received::Line` pour la réponse SASL d'`AUTHENTICATE` et le `DONE` d'`IDLE` ; `set_authenticated` change les bornes |
+| `ReceiveError` | Refus de lecture, texte fixe sans recopie de l'entrée, étiqueté si l'étiquette a été lue ; `is_fatal()` : la session répond puis ferme (`* BYE`) |
+| `Request::parse(ParseContext)` | Arguments typés de chaque commande (`ParsedCommand`) selon la version et `UTF8=ACCEPT` ; `ParseFailure` (`BAD`, `BAD [LIMIT]`, `NO [BADCHARSET]`) |
+| `response::*` | Arguments et réponses par commande : `CAPABILITY` (listes du port 143 avant TLS, avant et après authentification), `ENABLED`, `SELECT` (`EXISTS`, `FLAGS`, `LIST` en rev2, `RECENT 0` en rev1, `PERMANENTFLAGS`, `UIDVALIDITY`, `UIDNEXT`, `HIGHESTMODSEQ` ou `NOMODSEQ`, `MAILBOXID`, `CLOSED`), `LIST` / `LSUB` (attributs, `CHILDINFO`, `OLDNAME`, `STATUS` de `LIST-STATUS`), `STATUS`, `SEARCH` / `ESEARCH`, `EXPUNGE` / `VANISHED`, `FETCH` (dont `ENVELOPE` et `BODYSTRUCTURE` depuis les types de `mime`), `QUOTA`, `QUOTAROOT`, `NAMESPACE`, `ID`, codes de réponse (`ResponseCode`), continuation `+` |
+| `response::fetch::write_*_prefix`, `write_literal_header` | En-tête d'un littéral (`BODY[…] {n}`, `BINARY[…] ~{n}`, `RFC822 {n}`) : l'appelant envoie ensuite les octets en flux, aucune réponse entière en mémoire (décision I30) |
+| `utf7` | Noms de dossiers : UTF-7 modifié strict (forme non canonique refusée) pour une session rev1, UTF-8 sinon (décision I21) ; `INBOX` sans égard à la casse |
+| `date` | `date-time` et `date` lus et écrits par `time` |
+| `Flag`, `Keyword` | Drapeaux système et mots-clés (atomes de 128 octets au plus, règle `fn::mail_keywords_rule`) |
+| `Sequence`, `parse_sequence_set` | Ensembles de séquences (`*`, `$`, plages inversées), `resolve` en intervalles croissants |
+| `ImapLimits` | `max_line_bytes`, `max_command_bytes`, `max_append_bytes` (section `[imap]` de l'hôte, plan §15) |
+
+### Bornes (plan §4.3)
+
+| Borne | Valeur |
+| :--- | -: |
+| Ligne de commande, littéraux exclus (`max_line_bytes`) | 65 536 (8 192 à 1 Mio) |
+| Commande entière, littéraux compris, message d'`APPEND` exclu (`max_command_bytes`) | 1 Mio (64 Kio à 16 Mio) |
+| Commande avant authentification | 64 Kio |
+| Littéral hors message d'`APPEND` | 64 Kio |
+| Littéral non synchronisé (`LITERAL-`) | 4 096 octets ; au-delà, refus avant lecture et connexion fermée |
+| Message d'`APPEND` (`max_append_bytes`) | 50 Mio (1 Mio à 1 Gio) ; la session le réduit à l'`APPENDLIMIT` |
+| Étiquette | 128 octets |
+| Littéraux par commande | 1 000 |
+| Critères de `SEARCH` | 64 niveaux, 1 000 nœuds (pile explicite, aucune récursion) |
+| Ensemble de séquences | 10 000 éléments |
+
+Une erreur de lecture rend `BAD` avec un texte fixe et **saute le reste de sa ligne** (littéraux
+non synchronisés compris : la ligne suivante est bien une commande) ; seuls un littéral non
+synchronisé trop grand et une annonce de littéral illisible ferment la connexion. Le compte des
+`BAD` consécutifs (trois avant authentification, dix après) appartient à la session.
+
+## SASL commun (`lyxal_mail_proto::sasl`, lot 8)
+
+`decode_element` (Base64, `=` réponse vide, `*` annulation, 1 024 octets encodés au plus),
+`parse_plain` et `read_plain` (`[authzid] NUL authcid NUL passwd`, `authzid` différent de
+`authcid` refusé), `Credentials` (mot de passe en `Zeroizing<Vec<u8>>`, `Debug` masqué),
+`SaslData`. Employé par `smtp::AuthExchange` (`AUTH PLAIN` et `LOGIN`) et par la session IMAP
+pour `LOGIN` et `AUTHENTICATE PLAIN` (réponse initiale de `SASL-IR` ou ligne après `+`).
+
 ## Essais
 
 `cargo test -p lyxal_mail_proto` :
@@ -241,11 +294,34 @@ rétrodiffusion de la réception).
   soit le découpage ; fin de `DATA` sur la première occurrence de `CRLF.CRLF` seulement, contenu
   et fins isolées conformes à un modèle ; aller-retour du bourrage ; `BDAT` exact ; limite de
   ligne) ; 50 000 cas passés lors de la création ;
+* `tests/imap_receiver.rs` (lot 8) : découpage, chaînes et échappements, signes de `FETCH`,
+  une commande à la fois, littéraux synchronisés (attente, acceptation, refus), littéraux non
+  synchronisés lus ou refusés (`LITERAL-`, fermeture), littéral trop grand refusé avant
+  lecture, reprise après une erreur (ligne sautée, littéral non synchronisé compris), annonce
+  illisible, étiquette, `UID`, extensions écartées, octet nul, bornes de ligne, de commande
+  avant authentification et de nombre de littéraux, lignes brutes, `Debug` et réponses sans
+  recopie ;
+* `tests/imap_commands.rs` (lot 8) : chaque commande, exemples des RFC 9051 (§8), 7162, 5258,
+  5819, 6154 ; cas de Mox `imapserver/*_test.go` transposés (commandes acceptées et refusées
+  pour leur syntaxe) ; noms en UTF-7 modifié et UTF-8 ; arbre de `SEARCH` et ses bornes ;
+  ensembles de séquences ;
+* `tests/imap_responses.rs` (lot 8) : réponses d'état et codes, capacités, `SELECT`, `LIST` et
+  `STATUS`, `ESEARCH`, `EXPUNGE` et `VANISHED`, `QUOTA`, `FETCH` (dont en-têtes de littéral en
+  flux), `ENVELOPE` et `BODYSTRUCTURE` depuis des messages lus par `mime`, règles de guillemets
+  et de littéraux, cas de Mox `utf7_test.go`, dates ;
+* `tests/imap_properties.rs` (lot 8) : propriétés `proptest` (nom UTF-8 → UTF-7 modifié → UTF-8
+  inchangé ; aucun découpage ne change le résultat du récepteur ; aucun arrêt sur des octets
+  quelconques ; chaîne écrite puis relue par le récepteur ; ensemble de séquences et mot-clé
+  écrits puis relus) et cas de découpage trouvés par le fuzzing ;
 * `fuzz/` : cibles `cargo fuzz` `mime_parse` (lot 4), `smtp_request` et `smtp_data` (lot 5),
   `smtp_reply` (réponses, extensions, réécriture relue à l'identique, bourrage relu par le
-  serveur) et `dsn_parse` (avis, échanges `AUTH`) (lot 6), paquet hors du workspace ; cibles
-  SMTP et d'avis lancées 60 s chacune à leur création (sans incident), longuement au lot 21
-  (`cargo +nightly-2026-10-20 fuzz run <cible>`).
+  serveur) et `dsn_parse` (avis, échanges `AUTH`) (lot 6), `imap_receiver` (même résultat quel
+  que soit le découpage, littéraux acceptés ou refusés), `imap_command`, `imap_sequence_set`,
+  `imap_search` (profondeur et nœuds bornés) et `imap_utf7` (lot 8), paquet hors du workspace ;
+  cibles lancées 60 s chacune à leur création, longuement au lot 21
+  (`cargo +nightly-2026-10-20 fuzz run <cible>`). Au lot 8, `imap_receiver` a trouvé une
+  dépendance du point d'arrêt d'une borne au découpage de l'entrée (corrigée, couverte par un
+  essai), puis a tourné 120 s sans incident ; les quatre autres cibles IMAP, 60 s sans incident.
 
 ## Licence
 
@@ -254,7 +330,9 @@ rétrodiffusion de la réception).
 Stalwart (`smtp-proto` au lot 5 ; `imap-proto`, `sieve`, `smtp-report`, `jmap-proto` ensuite,
 publiés sous `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue) et de Mox (MIT). Les
 parties de Stalwart sous `LicenseRef-SEL` seule ne sont jamais utilisées (décision F5). La
-syntaxe SMTP ne recopie aucune ligne de Stalwart (`SOURCES.md` §4) ; le corpus d'essai repris de
+syntaxe SMTP ne recopie aucune ligne de Stalwart (`SOURCES.md` §4) ; la syntaxe IMAP est portée
+de `imap-proto`, chaque fichier gardant la mention de droit d'auteur de Stalwart et l'option
+`AGPL-3.0-only` (`SOURCES.md` §6) ; le corpus d'essai repris de
 `mail-parser` reste sous MIT (`LICENSES/MIT-mail-parser.txt`), les cas d'essai transposés de Mox
 aussi (`LICENSES/MIT-Mox.txt`). Exception nommée dans `deny.toml` ; aucun paquet sous licence
 permissive ne dépend de ce crate (`scripts/ci/check_agpl_isolation.py`).
@@ -264,7 +342,8 @@ permissive ne dépend de ce crate (`scripts/ci/check_agpl_isolation.py`).
 `mail-parser` 1.0.1 (`Apache-2.0 OR MIT` ; dépendances `encodify`, `hashify`, `memchr`,
 `simdutf8`, `encoding_rs`), `memchr` 2 (`Unlicense OR MIT`, syntaxe SMTP), `base64` 0.22
 (`MIT OR Apache-2.0`, `AUTH` et avis), `zeroize` 1 (`Apache-2.0 OR MIT`, effacement des mots de
-passe lus), `time`, `thiserror` ; en essai, `proptest`. Aucun crate Lyxal, aucune crate
+passe lus), `encodify` 1.0.2 (`Apache-2.0 OR MIT`, UTF-7 modifié des noms de dossiers IMAP ;
+déjà dans l'arbre par `mail-parser`), `time`, `thiserror` ; en essai, `proptest`. Aucun crate Lyxal, aucune crate
 cryptographique (`mail-auth` n'est jamais une dépendance).
 
 Consommateurs : `lyxal_mail` (dépôt d'un message, lot 4 ; session SMTP, lot 5 ; envoi, dépôt
