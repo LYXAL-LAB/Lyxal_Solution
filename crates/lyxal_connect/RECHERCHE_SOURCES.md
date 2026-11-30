@@ -1,14 +1,18 @@
 # `lyxal_connect` — recherche : connecteurs vers les services externes
 
-Recherche qui accompagne le plan [`implementation_plan.md`](implementation_plan.md) (soumis au
-CTO, non validé). Elle réunit :
+Recherche qui accompagne le plan [`implementation_plan.md`](implementation_plan.md) (validé par
+le CTO le 2026-11-30). Elle réunit :
 
 * **Partie A** (§1 à §4, 2026-11-08) : analyse en lecture seule des dépôts clonés de Composio,
   Activepieces et Nango (modèle de données des connexions, catalogue, mécanique OAuth) ;
 * **Partie B** (§5 à §14, 2026-11-30) : n8n, Activepieces (cadre des « pieces »), Windmill,
   Pipedream, Airbyte, Nango (catalogue `providers.yaml`), Kestra et Apache Camel, génération depuis
   OpenAPI ; règles des fournisseurs de la V1 (Google, Microsoft, Slack, Stripe) ; code sortant déjà
-  présent dans Lyxal ; essais sur SurrealDB 3.3.4.
+  présent dans Lyxal ; essais sur SurrealDB 3.3.4 ;
+* **Partie C** (§15 à §20, 2026-11-30) : étude demandée par le CTO, « SurrealDB peut-il faire
+  lui-même les appels sortants, pour écrire les connecteurs en `.surql` et les changer à chaud ? »
+  (modules Surrealism, fork de SurrealDB, appel dans une transaction ; modèle hybride retenu,
+  décision **L27** du plan).
 
 Les licences sont notées en une ligne par source, à titre de fait (§12) : leur appréciation
 appartient au CTO et n'a orienté aucune recommandation.
@@ -19,7 +23,8 @@ session (nom non résolu : hors du réseau autorisé). Le moteur de recherche et
 de GitHub (`raw.githubusercontent.com`) l'étaient : les faits marqués **[source]** ont été lus dans
 le code source à la date indiquée ; ceux marqués **[mémoire]** viennent de connaissances antérieures
 et sont **à vérifier** avant la PR qui s'en sert ; ceux marqués **[essai]** ont été constatés sur
-le binaire `surreal` 3.3.4 de la session.
+le binaire `surreal` 3.3.4 de la session. La partie C ajoute **[web]** (pages publiques de
+SurrealDB et de crates.io).
 
 ## Partie A — Analyse de Composio, Activepieces et Nango
 
@@ -138,8 +143,8 @@ par la recherche web (pages de documentation non ouvertes, voir l'en-tête).
 | `authenticate` de type `generic` | Règle **déclarative** d'injection : `header`, `qs`, `body` ou `auth` (Basic), valeurs prises dans `$credentials` | Notre « application » de l'authentification sera déclarative (en-tête, paramètre, Basic), jamais un gabarit libre qui verrait le secret |
 | `preAuthentication` | Fonction qui fabrique un jeton (échange préalable) et le range avec son expiration (`n8n_expires_at`) ; nouvel essai après un `401` (ou un autre code choisi, `preAuthenticationRetryStatusCode`) | Cas « jeton obtenu par un appel préalable » (jeton de session, `client_credentials`) : un genre d'authentification à part, renouvelé à l'expiration et une seule fois après un `401` |
 | `test` (`ICredentialTestRequest`) | Requête d'essai d'un identifiant, avec règles de réussite (`responseCode`, `responseSuccessBody`) | Chaque connecteur déclare une **opération d'essai** ; bouton « Tester la connexion » |
-| Nœud déclaratif : `requestDefaults` + `routing` | `requestDefaults` : adresse de base et en-têtes ; chaque opération porte un `routing` (requête, `preSend`, `postReceive`, `output`) ; expressions `={{$parameter...}}` | Modèle de définition en **données** ; mais n8n y mêle un **langage d'expressions** JavaScript : Lyxal s'en tient à des emplacements nommés (`{input.x}`) sans code |
-| Pagination déclarative | `generic` (`continue`, `request` recalculée) ou `offset` (`limitParameter`, `offsetParameter`, `pageSize`, `rootProperty`, emplacement `body` ou `query`), ou fonction | Vocabulaire fermé : `cursor`, `offset`, `page`, `link_header`, `next_url` |
+| Nœud déclaratif : `requestDefaults` + `routing` | `requestDefaults` : adresse de base et en-têtes ; chaque opération porte un `routing` (requête, `preSend`, `postReceive`, `output`) ; expressions `={{$parameter...}}` | Modèle de définition en **données** ; mais n8n y mêle un **langage d'expressions** JavaScript : Lyxal confie cette part à des fonctions SurrealQL pures, contrôlées sur liste blanche (partie C ; plan §7.5), jamais à JavaScript |
+| Pagination déclarative | `generic` (`continue`, `request` recalculée) ou `offset` (`limitParameter`, `offsetParameter`, `pageSize`, `rootProperty`, emplacement `body` ou `query`), ou fonction | Page suivante rendue par la fonction de réponse du connecteur et redonnée à sa fonction de requête, sous un plafond de pages (plan §7.2) |
 | Déclencheurs | `webhookMethods` (`checkExists`, `create`, `delete`) pour inscrire l'adresse chez le service ; `IPollFunctions` pour l'interrogation périodique | Cycle de vie d'un abonnement : vérifier, créer, supprimer, **renouveler** |
 | OAuth2 | Type `oAuth2Api` commun, étendu par chaque service (URL, scopes, `authQueryParameters`, `authentication: header|body`) ; inscription dynamique du client (`dynamicClientRegistration`) | Un seul moteur OAuth2 paramétré par le catalogue |
 
@@ -193,8 +198,9 @@ Lu dans `packages/providers/providers.yaml` (branche `master`, 2026-11-30) **[so
 
 Ce que montre ce fichier : **un fournisseur = données** (adresses, paramètres, pagination,
 reprises, métadonnées à garder de la réponse du jeton), et les cas particuliers (routage d'un
-webhook, action après connexion) sont des **scripts nommés** en petit nombre. C'est la forme
-retenue par le plan (définitions en données + « schémas » nommés en Rust).
+webhook, action après connexion) sont des **scripts nommés** en petit nombre. Le plan validé en
+garde l'idée (données du connecteur + schémas spéciaux nommés en Rust) et confie en plus la forme de
+chaque appel à deux fonctions SurrealQL pures (partie C).
 
 ## 9. Génération depuis OpenAPI
 
@@ -300,3 +306,151 @@ des flux de changements, `DEFINE API` derrière un mandataire, `http::*` en HTTP
 * Dépôt Lyxal : fichiers du §11, `crates/lyxal_secrets/README.md`, `crates/lyxal_auth/README.md`,
   `crates/lyxal_core/functions/`, `apps/lyxal-server/src/http/`, plan de `lyxal_infra`
   (`git show 2b24a47b7~1:crates/lyxal_infra/implementation_plan.md`).
+
+---
+
+## Partie C — SurrealDB peut-il faire lui-même les appels sortants ? (2026-11-30)
+
+Étude demandée par le CTO avant la validation du plan : au lieu de faire les appels en Rust,
+étendre SurrealDB pour que les connecteurs s'écrivent en `.surql` et se changent à chaud.
+Marqueurs : **[essai]** constaté sur le binaire `surreal` 3.3.4 ; **[source]** lu dans le code des
+crates `surrealdb-core` 3.3.5 et 4.0.1, `surrealism-runtime` 0.6.5, `surrealism` 0.6.5 ;
+**[web]** documentation de SurrealDB ou crates.io ; **[mémoire]** connaissance générale non
+vérifiée ici. Conclusion reprise par le plan : décision **L27** (modèle hybride), **L15**
+confirmée.
+
+## 15. Résultat en une table
+
+| Piste | Verdict | Raison principale |
+| :--- | :--- | :--- |
+| **Modules Surrealism** (extensions WASM) | **Écartée** | Expérimental en 3.3 et encore en 4.0.1 ; écrit en Rust compilé en WASM, donc à recompiler (pas du `.surql`) ; réseau limité à du TCP brut vers des adresses figées au chargement, sans DNS ; ni HTTP ni TLS fournis, et `lyxal_crypto` ne compile pas pour la cible ; absent du SDK embarqué de nos essais |
+| **Fork de SurrealDB** pour réparer `http::*` | **Écartée** | Statut, en-têtes et délai : petit travail ; mais secrets résolus à l'appel et listes d'adresses par espace de noms touchent le cœur du moteur et mettraient des clés dans la base ; versions toutes les 1 à 3 semaines à suivre, 4.0 en route, SDK embarqué à forker aussi |
+| **Appel dans une transaction** (toute variante où SurrealDB appelle) | **Bloquant** | Une transaction annulée ne défait pas l'appel ; une transaction rejouée après un conflit le renvoie |
+| **Définitions JSON du plan d'origine** | Bonne base, à compléter | Données exécutées par Rust ; mais installées comme seeds, donc pas modifiables à chaud |
+| **Hybride** | **Retenue** | SurrealQL décrit chaque appel par deux fonctions pures, remplaçables à chaud ; Rust fait le transport |
+
+Licences (constat, sans appréciation) : serveur SurrealDB, `surrealdb-core`, SDK `surrealdb` et
+crates Surrealism sous **Business Source License 1.1** (usage comme « Database Service » exclu par
+l'« Additional Use Grant », passage en Apache-2.0 le 1er janvier 2030 pour la 3.x) **[source]**
+(fichiers `LICENSE` des crates).
+
+## 16. Modules Surrealism
+
+| Point | Constat |
+| :--- | :--- |
+| Nature | Extension WebAssembly écrite en **Rust** avec la crate `surrealism` (0.6.x pour SurrealDB 3.3, 0.7.1 pour la 4.0), compilée en `wasm32-wasip2` par `surreal module build`, archive `.surli` ; moteur wasmtime 48 **[essai]** **[source]** ; seul Rust est pris en charge **[source]** |
+| Activation | Capacité expérimentale `--allow-experimental=surrealism,files` ; `--allow-all` ne suffit pas **[essai]** ; dossier d'un bucket local autorisé par `SURREAL_BUCKET_FOLDER_ALLOWLIST` **[essai]** ; feature Cargo `surrealism` de `surrealdb-core` **[source]** ; `surreal validate` refuse `DEFINE MODULE` (capacité non activée par l'outil) **[essai]** |
+| Stabilité | Expérimental en 3.3.x et en 4.0.1 (même garde `ExperimentalTarget::Surrealism`) **[source]** ; « experimental functionality under active development » **[web]** ; en 3.3.4, `DEFINE MODULE mod::x FROM f"bucket:/x.surli" UNSIGNED;` (`UNSIGNED` obligatoire) **[essai]** ; en 4.0, `DEFINE EXTENSION` avec `DIGEST`, `SIGNER`, `CAPABILITIES`, `BINDINGS`, définitions anciennes à réinstaller **[source]** |
+| SDK embarqué | `surrealdb` et `surrealdb-engine-local` 3.3.5 n'ont pas de feature `surrealism` : nos essais Rust en mémoire ne chargeraient pas de module **[source]** |
+| Réseau | TCP brut (WASI sockets) vers une cible d'`allow_net` : la réponse entière est visible (statut, `Retry-After`, corps) **[essai]** ; cible non déclarée refusée **[essai]** ; pas d'UDP ni d'écoute **[source]** ; `allow_net` doit être inclus dans l'autorisation réseau du serveur, donc réseau sortant du serveur ouvert **[source]** |
+| DNS | Aucun dans le module **[essai]** ; noms d'`allow_net` résolus une seule fois, au chargement **[source]** : inutilisable pour Google, Microsoft ou Slack |
+| HTTP et TLS | Pas de `wasi:http` **[source]** : HTTP et TLS à compiler dans le module ; `lyxal_crypto` ne compile pas pour `wasm32-wasip2` (`aws-lc-sys` sans cible WASI) **[essai]** ; `http::*` appelé depuis le module garde ses défauts (429 sans en-têtes) **[essai]** |
+| Requêtes | `sql()` dans la transaction de l'appelant : voit les lignes non validées, écritures annulées avec elle **[essai]** ; session de l'appelant **[essai]** ; `allow_arbitrary_queries` requis **[source]** |
+| Bornes | Délai par module (`max_execution_time`) : arrêt d'une boucle après 3 s **[essai]** ; lecture réseau bornée par le délai que le module fixe lui-même **[essai]** ; plafonds de mémoire par module et par serveur, aucun par défaut **[source]** |
+| Isolation | Cache et mémoire par espace de noms et base ; stockage clé-valeur propre au module, volatil **[source]** ; aucune vérification de signature en 3.3 **[source]** |
+
+## 17. Fork de SurrealDB
+
+* Code concerné : `surrealdb-core/src/fnc/http.rs` (142 lignes), `src/fnc/util/http/mod.rs`
+  (149 lignes : `error_for_status()` transforme tout code ≥ 400 en texte ; corps lu seulement si
+  JSON ou texte, sinon `NONE`), `src/http/mod.rs` (154 lignes : filtre DNS, redirections
+  revérifiées), `src/http/config.rs` (10 redirections, connexion 30 s) **[source]**.
+* Nuance au plan d'origine : `SELECT * FROM http::get(…) TIMEOUT 1s` s'arrête bien après 1 s
+  **[essai]** ; c'est un délai d'instruction, pas d'appel, et l'erreur ne dit pas que le réseau a
+  expiré.
+* Ampleur estimée : statut et en-têtes (nouvelle fonction rendant `{ status, headers, body }`),
+  délai par appel, taille maximale : **petit** (200 à 400 lignes) ; secrets résolus à l'appel
+  (clés maîtresses dans le processus SurrealDB, contraire au §11.3 des règles) et listes d'adresses
+  par espace de noms (nouvelle définition stockée, parseur, catalogue, export) : **gros**,
+  plusieurs milliers de lignes au jugé.
+* Entretien : versions 3.0.0 (17 février 2026), 3.1.0 (26 mai), 3.2.0 (2 juillet), 3.3.0
+  (24 septembre), 3.3.1 à 3.3.4 (7 au 13 octobre), 4.0.0 (3 novembre), 4.0.1 (9 novembre)
+  **[web]** ; passage à la 4.0 reporté par le dépôt (`docs/14-roadmap/SURREALDB_4.md`) ; le SDK
+  embarqué (`kv-mem`) compile `surrealdb-core`, donc `[patch.crates-io]` sur une dizaine de crates
+  et binaire serveur à construire nous-mêmes **[source]**.
+
+## 18. Le problème de fond : un appel dans une transaction
+
+1. **Annulation sans effet sur l'appel** : une fonction crée une ligne, appelle un serveur local,
+   lève une erreur ; la ligne disparaît, **le serveur a reçu la requête** **[essai]**.
+2. **Rejeu en cas de conflit** : Lyxal rejoue les transactions en conflit (`is_transient_conflict`
+   dans `lyxal_event`, `lyxal_notification`, `lyxal_storage`, `lyxal_runtime`) **[source]** ; un
+   appel dans la transaction part une fois par essai.
+3. **Transactions longues** : un appel de 2 à 30 s garde la transaction ouverte ; plus de conflits
+   avec un moteur optimiste, verrous tenus avec un moteur pessimiste **[mémoire]**.
+4. **Pas de reprise propre** : attendre un `Retry-After` de 42 s n'a pas de sens dans une
+   transaction ; il faut une file et un échéancier.
+5. **Bon schéma** : préparer (transaction courte), appeler (hors transaction), enregistrer le
+   résultat (transaction courte) : c'est celui du plan.
+
+Ce point vaut pour `http::*` d'origine, `http::*` forké et module WASM.
+
+## 19. Le modèle hybride retenu
+
+| Critère | Plan d'origine (JSON) | Surrealism | Fork | **Hybride** |
+| :--- | :--- | :--- | :--- | :--- |
+| Écrit en `.surql` | Non | Non | Oui | **Oui** |
+| Modifiable à chaud, sans recompiler | Non (seed par release) | Non | Oui | **Oui** |
+| Appel hors transaction | Oui | Non | Non | **Oui** |
+| Secrets jamais en SurrealQL | Oui | Non | Seulement avec un gros travail | **Oui** |
+| SSRF, TLS `lyxal_crypto`, `Retry-After`, délais, taille | Oui | Non | En partie | **Oui** |
+| Stable en 3.3.4 et en 4.0 | Oui | Non | Fork à suivre | **Oui** |
+| SDK embarqué des essais | Oui | Non | Fork requis | **Oui** |
+| Puissance d'expression | Faible (emplacements) | Totale | Totale | **Grande** (SurrealQL, `lyxal_core`) |
+
+* Chaque opération : une fonction pure qui construit la requête (méthode, chemin, paramètres,
+  en-têtes, corps, nom du moyen d'authentification, jamais de secret) et une qui transforme
+  `{ status, headers, body }` en `fn::result_ok` / `fn::error_result`. Remplacement à chaud par
+  `DEFINE FUNCTION OVERWRITE`.
+* Rust garde le transport : contrôle de la description, secret lu dans `lyxal_secrets`, envoi par
+  `lyxal_outbound` (TLS `lyxal_crypto`, SSRF, délai, taille, `Retry-After`, reprises), et les
+  mécanismes à état ou cryptographiques (signatures de webhooks, OAuth, abonnements).
+* Faisabilité **[essai]** : une fonction `fn::slack_chat_post_message_request` rend la requête
+  attendue (corps nettoyé par `string::trim`, `auth.scheme = "bearer"`, sans secret), appelée par
+  un utilisateur de base au rôle **VIEWER**.
+* Garde-fous constatés **[essai]** : sous VIEWER, une fonction qui fait `CREATE` **n'écrit aucune
+  ligne**, mais l'échec est **silencieux** (la fonction annonce « wrote ») et **la table est
+  définie** au passage ; d'où le mode strict ou les tables déclarées (plan, §7.5). En 3.3.4, les
+  instructions d'un bloc `BEGIN … CANCEL` **ne sont pas exécutées du tout** : une transaction
+  toujours annulée ne sert donc pas de garde-fou.
+* Limite : un aller-retour SurrealDB de plus par fonction appelée (requête, réponse), **non
+  mesuré** ; le plan le compte et le mesure en PR 3 (§4 du plan).
+
+## 20. Vérifié, non vérifié, sources
+
+**Vérifié par essai (3.3.4)** : activation de Surrealism par `--allow-experimental` et non par
+`--allow-all` ; syntaxe `FROM … UNSIGNED` ; refus par `surreal validate` ; module compilé et
+chargé depuis un bucket ; TCP brut avec `Retry-After` lisible ; cible non permise refusée ; pas de
+DNS ; `http::*` depuis un module avec ses défauts ; module dans la transaction de l'appelant ;
+**appel extérieur fait malgré l'annulation** ; délais du module et de son socket ; `TIMEOUT`
+d'instruction sur `http::get` ; `lyxal_crypto` non compilable en `wasm32-wasip2` ; fonction de
+requête sous VIEWER ; écriture sous VIEWER silencieuse avec table définie ; `BEGIN … CANCEL` sans
+exécution.
+
+**Lu dans le code source** : capacité expérimentale et feature Cargo ; toujours expérimental en
+4.0.1 ; `DEFINE EXTENSION` en 4.0 ; wasmtime 48 et WASI Preview 2 sans `wasi:http` ; résolution
+d'`allow_net` au chargement ; plafonds ; isolation ; stockage volatil ; pas de signature en 3.3 ;
+implémentation de `http::*` ; pas de feature `surrealism` dans le SDK embarqué ; rejeu des
+transactions dans les stores de Lyxal ; licences BSL 1.1.
+
+**Non vérifié** : verrous et conflits d'un appel long sur TiKV ou SurrealKV **[mémoire]** ;
+compilation d'`aws-lc-sys` en WASI avec `wasi-sdk` (probablement non) ; lecture réseau sans délai
+bloquée chez l'hôte ; chiffrage du fork (estimation) ; coût mesuré de l'aller-retour en plus ;
+lecture de toutes les tables par un utilisateur VIEWER sans permissions de table **[mémoire]** ;
+mode strict de 3.3.4 (à essayer en PR 1).
+
+**Repères dans le code source** (crates téléchargées) : `surrealdb-core-3.3.5/src/surrealism/`
+(`host.rs`, `config.rs`, `cache.rs`) ; `surrealism-runtime-0.6.5/src/{wasi_context,net_allow,epoch,controller}.rs` ;
+`surrealism-0.6.5/wit/surrealism.wit` (imports de l'hôte : `sql`, `run`, `kv-*`) ;
+`surrealdb-core-3.3.5/src/fnc/http.rs`, `src/fnc/util/http/mod.rs`, `src/http/{mod,config}.rs` ;
+`surrealdb-core-4.0.1/src/surrealism/` ; `surrealdb-rpc-3.3.5/src/capabilities/mod.rs`
+(`ExperimentalTarget { Files, Surrealism, Gql, KvExport }`).
+
+**Sources** :
+[surrealdb-core (crates.io, versions)](https://crates.io/crates/surrealdb-core/versions),
+[surrealdb (crates.io, versions)](https://crates.io/crates/surrealdb/versions),
+[surrealism (crates.io)](https://crates.io/crates/surrealism),
+[surrealism-runtime (crates.io)](https://crates.io/crates/surrealism-runtime),
+[dépôt surrealdb/surrealdb (GitHub)](https://github.com/surrealdb/surrealdb).
+Effets de bord de l'étude : rien de modifié dans le dépôt ; cible `wasm32-wasip2` ajoutée à la
+chaîne Rust de la session ; fichiers d'essai dans une zone de travail jetable.
