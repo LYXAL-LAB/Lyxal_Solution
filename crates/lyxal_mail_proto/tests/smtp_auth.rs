@@ -5,9 +5,10 @@
 
 mod smtp_support;
 
+use lyxal_mail_proto::sasl::{Credentials, SaslData, MAX_SASL_ELEMENT_BYTES};
 use lyxal_mail_proto::smtp::{
-    AuthError, AuthExchange, AuthStep, CommandReceiver, Credentials, Request, SaslData,
-    SaslMechanism, SmtpError, SmtpLimits, MAX_SASL_ELEMENT_BYTES,
+    AuthError, AuthExchange, AuthStep, CommandReceiver, Request, SaslMechanism, SmtpError,
+    SmtpLimits,
 };
 use smtp_support::command;
 

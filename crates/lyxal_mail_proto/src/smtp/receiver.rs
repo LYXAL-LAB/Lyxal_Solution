@@ -11,10 +11,10 @@
 
 use zeroize::Zeroize as _;
 
-use super::auth::SaslData;
 use super::command::{parse_command, Request};
 use super::error::SmtpError;
 use super::limits::SmtpLimits;
+use crate::sasl::SaslData;
 
 /// Résultat d'un appel à [`CommandReceiver::ingest`] ou à un récepteur de données.
 #[derive(Clone, Debug, PartialEq, Eq)]

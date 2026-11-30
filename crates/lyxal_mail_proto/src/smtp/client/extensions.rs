@@ -7,9 +7,9 @@
 //! annoncé, mots inconnus ignorés) et de Stalwart `smtp-proto` (`EhloResponse::parse` :
 //! mécanismes de `AUTH`, forme ancienne `AUTH=`).
 
-use super::super::auth::MAX_MECHANISM_BYTES;
 use super::super::command::is_mechanism_byte;
 use super::super::response::Response;
+use crate::sasl::MAX_MECHANISM_BYTES;
 
 /// Nombre maximal de mécanismes `AUTH` gardés ; les suivants sont ignorés.
 pub const MAX_AUTH_MECHANISMS: usize = 32;
