@@ -249,22 +249,25 @@ pub(crate) enum SectionTarget {
 }
 
 /// Partie désignée par des numéros (RFC 9051 §6.4.5) ; `None` si elle n'existe pas.
+///
+/// Chaque numéro choisit un enfant d'une multipartie, à toute profondeur. Le corps d'un
+/// message (la racine, ou une partie `message/rfc822`) est numéroté comme un message : ses
+/// parties si c'est une multipartie, sinon `1` pour le corps entier (`3.1` d'un message joint
+/// d'une seule partie). Une partie simple autre que ce corps n'a pas de sous-partie.
 pub(crate) fn locate<'a>(root: &'a BodyPart, numbers: &[u32]) -> Option<&'a BodyPart> {
     let mut node = root;
     let mut at_message_root = true;
     for &number in numbers {
         let index = usize::try_from(number.checked_sub(1)?).ok()?;
-        let container = if at_message_root {
-            node
-        } else {
-            match &node.body {
-                PartBody::Message(message) => &message.structure,
-                _ => return None,
-            }
+        // Contenant des numéros suivants : la partie elle-même, ou la structure du message
+        // qu'elle porte ; seule la structure d'un message a un `1` sans être une multipartie
+        let (container, message_body) = match &node.body {
+            PartBody::Message(message) if !at_message_root => (&message.structure, true),
+            _ => (node, at_message_root),
         };
         node = match &container.body {
             PartBody::Multipart(parts) => parts.get(index)?,
-            _ if index == 0 => container,
+            _ if message_body && index == 0 => container,
             _ => return None,
         };
         at_message_root = false;
@@ -566,6 +569,251 @@ Corps joint\r\n\
             section_target(Some(&root), size, &[part(1), Section::Header]),
             None
         );
+    }
+
+    /// Multiparties imbriquées (mixed > alternative, related > alternative), message joint
+    /// dans une multipartie, message joint qui contient une multipartie.
+    const NESTED: &[u8] = b"From: Jean <jean@alpha.test>\r\n\
+Subject: Imbrique\r\n\
+MIME-Version: 1.0\r\n\
+Content-Type: multipart/mixed; boundary=m\r\n\
+\r\n\
+--m\r\n\
+Content-Type: multipart/alternative; boundary=a\r\n\
+\r\n\
+--a\r\n\
+Content-Type: text/plain; charset=utf-8\r\n\
+\r\n\
+Texte\r\n\
+--a\r\n\
+Content-Type: text/html; charset=utf-8\r\n\
+\r\n\
+<p>Html</p>\r\n\
+--a--\r\n\
+--m\r\n\
+Content-Type: application/pdf; name=devis.pdf\r\n\
+Content-Transfer-Encoding: base64\r\n\
+\r\n\
+JVBERi0x\r\n\
+--m\r\n\
+Content-Type: multipart/related; boundary=r\r\n\
+\r\n\
+--r\r\n\
+Content-Type: multipart/alternative; boundary=r2\r\n\
+\r\n\
+--r2\r\n\
+Content-Type: text/plain\r\n\
+\r\n\
+Profond\r\n\
+--r2--\r\n\
+--r\r\n\
+Content-Type: message/rfc822\r\n\
+\r\n\
+From: Marie <marie@alpha.test>\r\n\
+Subject: Niche\r\n\
+\r\n\
+Corps niche\r\n\
+--r--\r\n\
+--m\r\n\
+Content-Type: message/rfc822\r\n\
+\r\n\
+From: Paul <paul@alpha.test>\r\n\
+Subject: Joint\r\n\
+MIME-Version: 1.0\r\n\
+Content-Type: multipart/mixed; boundary=j\r\n\
+\r\n\
+--j\r\n\
+Content-Type: text/plain\r\n\
+\r\n\
+Texte joint\r\n\
+--j\r\n\
+Content-Type: application/octet-stream\r\n\
+Content-Transfer-Encoding: base64\r\n\
+\r\n\
+YQ==\r\n\
+--j--\r\n\
+--m--\r\n";
+
+    fn nested() -> BodyPart {
+        let parsed = parse(NESTED, &MimeLimits::default()).expect("message");
+        let value = crate::mime::structure(&parsed.structure);
+        let read = body_part(&value).expect("structure relue");
+        assert_eq!(parsed.structure, read);
+        read
+    }
+
+    fn nested_slice(root: &BodyPart, sections: &[Section]) -> &'static [u8] {
+        match section_target(Some(root), NESTED.len() as u64, sections) {
+            Some(SectionTarget::Range(range)) => &NESTED[range.start as usize..range.end as usize],
+            other => panic!("plage attendue pour {sections:?} : {other:?}"),
+        }
+    }
+
+    fn path(numbers: &[u32], specifier: Option<Section>) -> Vec<Section> {
+        numbers
+            .iter()
+            .map(|&num| Section::Part { num })
+            .chain(specifier)
+            .collect()
+    }
+
+    #[test]
+    fn nested_multiparts_are_numbered_at_every_depth() {
+        let root = nested();
+        let body = |numbers: &[u32]| nested_slice(&root, &path(numbers, None));
+        assert_eq!(body(&[1, 1]), b"Texte");
+        assert_eq!(body(&[1, 2]), b"<p>Html</p>");
+        assert_eq!(body(&[2]), b"JVBERi0x");
+        // Profondeur 3
+        assert_eq!(body(&[3, 1, 1]), b"Profond");
+        // Message joint dans une multipartie imbriquée : HEADER, TEXT, n.1
+        assert!(
+            nested_slice(&root, &path(&[3, 2], Some(Section::Header))).starts_with(b"From: Marie")
+        );
+        assert_eq!(
+            nested_slice(&root, &path(&[3, 2], Some(Section::Text))),
+            b"Corps niche"
+        );
+        assert_eq!(body(&[3, 2, 1]), b"Corps niche");
+        // Message joint qui contient une multipartie
+        assert!(nested_slice(&root, &path(&[4], Some(Section::Header))).starts_with(b"From: Paul"));
+        assert!(nested_slice(&root, &path(&[4], Some(Section::Text))).starts_with(b"--j\r\n"));
+        assert_eq!(body(&[4, 1]), b"Texte joint");
+        assert_eq!(body(&[4, 2]), b"YQ==");
+        // MIME des parties imbriquées
+        assert_eq!(
+            nested_slice(&root, &path(&[1, 2], Some(Section::Mime))),
+            b"Content-Type: text/html; charset=utf-8\r\n\r\n"
+        );
+        assert_eq!(
+            nested_slice(&root, &path(&[3, 1, 1], Some(Section::Mime))),
+            b"Content-Type: text/plain\r\n\r\n"
+        );
+        assert!(nested_slice(&root, &path(&[4, 2], Some(Section::Mime)))
+            .starts_with(b"Content-Type: application/octet-stream"));
+        assert!(nested_slice(&root, &path(&[1], Some(Section::Mime)))
+            .starts_with(b"Content-Type: multipart/alternative"));
+        // Décodage BINARY d'une partie imbriquée
+        let attachment = locate(&root, &[4, 2]).expect("partie 4.2");
+        assert_eq!(
+            TransferEncoding::of(attachment).map(|encoding| encoding.decode(body(&[4, 2]))),
+            Some(b"a".to_vec())
+        );
+    }
+
+    #[test]
+    fn nested_paths_out_of_range_are_nil() {
+        let root = nested();
+        let size = NESTED.len() as u64;
+        for numbers in [
+            &[1, 3][..],
+            &[1, 1, 1],
+            &[2, 1],
+            &[3, 1, 2],
+            &[3, 2, 2],
+            &[4, 3],
+            &[4, 1, 1],
+            &[5],
+            &[0],
+            &[1, 0],
+        ] {
+            assert_eq!(
+                section_target(Some(&root), size, &path(numbers, None)),
+                None,
+                "{numbers:?}"
+            );
+            assert_eq!(locate(&root, numbers), None, "{numbers:?}");
+        }
+        // HEADER et TEXT d'une partie qui n'est pas un message joint
+        for specifier in [Section::Header, Section::Text] {
+            assert_eq!(
+                section_target(Some(&root), size, &path(&[1, 1], Some(specifier))),
+                None
+            );
+        }
+    }
+
+    /// Numéros de chaque partie, écrits d'après la RFC 9051 §6.4.5 indépendamment de
+    /// `locate` : enfants d'une multipartie numérotés à partir de 1 ; corps d'un message
+    /// joint numéroté comme la racine d'un message.
+    fn numbering<'a>(part: &'a BodyPart, prefix: &[u32], out: &mut Vec<(Vec<u32>, &'a BodyPart)>) {
+        let PartBody::Multipart(children) = &part.body else {
+            return;
+        };
+        for (index, child) in children.iter().enumerate() {
+            let mut numbers = prefix.to_vec();
+            numbers.push(u32::try_from(index + 1).expect("numéro"));
+            out.push((numbers.clone(), child));
+            match &child.body {
+                PartBody::Message(message)
+                    if matches!(message.structure.body, PartBody::Multipart(_)) =>
+                {
+                    numbering(&message.structure, &numbers, out)
+                }
+                PartBody::Message(message) => {
+                    numbers.push(1);
+                    out.push((numbers, &message.structure));
+                }
+                _ => numbering(child, &numbers, out),
+            }
+        }
+    }
+
+    #[test]
+    fn numbers_follow_the_bodystructure() {
+        let root = nested();
+        let mut parts = Vec::new();
+        numbering(&root, &[], &mut parts);
+        let found: Vec<Vec<u32>> = parts.iter().map(|(numbers, _)| numbers.clone()).collect();
+        assert_eq!(
+            found,
+            vec![
+                vec![1],
+                vec![1, 1],
+                vec![1, 2],
+                vec![2],
+                vec![3],
+                vec![3, 1],
+                vec![3, 1, 1],
+                vec![3, 2],
+                vec![3, 2, 1],
+                vec![4],
+                vec![4, 1],
+                vec![4, 2],
+            ]
+        );
+        for (numbers, part) in &parts {
+            let located = locate(&root, numbers).unwrap_or_else(|| panic!("{numbers:?}"));
+            assert!(std::ptr::eq(located, *part), "{numbers:?}");
+        }
+        // BODYSTRUCTURE : les feuilles y sont écrites dans l'ordre des numéros (le sous-type
+        // d'une multipartie suit ses enfants)
+        let mut buf = Vec::new();
+        lyxal_mail_proto::imap::response::fetch::DataItem::BodyStructure {
+            part: &root,
+            extensible: true,
+            is_utf8: false,
+        }
+        .serialize(&mut buf);
+        let text = String::from_utf8(buf).expect("UTF-8");
+        // 1.1, 1.2, 2, 3.1.1 (7 octets), 3.2, 4, 4.2
+        let order = [
+            "\"plain\" (\"charset\"",
+            "\"html\"",
+            "\"pdf\"",
+            "\"7bit\" 7 1",
+            "\"Niche\"",
+            "\"Joint\"",
+            "\"octet-stream\"",
+        ];
+        let positions: Vec<usize> = order
+            .iter()
+            .map(|needle| {
+                text.find(needle)
+                    .unwrap_or_else(|| panic!("{needle} : {text}"))
+            })
+            .collect();
+        assert!(positions.windows(2).all(|pair| pair[0] < pair[1]), "{text}");
     }
 
     #[test]
