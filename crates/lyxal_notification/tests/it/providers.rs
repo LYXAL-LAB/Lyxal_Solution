@@ -10,8 +10,8 @@ use lyxal_crypto::SecretBytes;
 use lyxal_notification::models::{FailureClass, IntegrationSettings};
 use lyxal_notification::{
     Credentials, EmailMessage, EmailProviders, IntegrationScope, Provider, RenderedEmail,
-    StaticResolver,
 };
+use lyxal_outbound::StaticResolver;
 use std::sync::Arc;
 
 use crate::fake_provider::{FakeProviders, Reply};

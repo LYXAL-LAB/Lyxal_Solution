@@ -58,6 +58,8 @@ time = { version = "0.3", default-features = false, features = ["std"] }
 # jamais l'inverse (scripts/ci/check_agpl_isolation.py). Le code du courrier n'en dépend pas
 # (contrat public SurrealQL seulement).
 lyxal_infra = { workspace = true, features = ["test-provider"] }
+# Réglages du client sortant commun passés au faux fournisseur de lyxal_infra (permissif).
+lyxal_outbound.workspace = true
 proptest = "1.5"
 # Dialogues SMTP des essais sur une vraie socket
 tokio = { workspace = true, features = ["net", "io-util"] }

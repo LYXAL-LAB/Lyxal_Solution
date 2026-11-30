@@ -15,8 +15,7 @@ use lyxal_infra::models::{
     ZoneMode, ZoneUpdateParams,
 };
 use lyxal_infra::provider::fake::FakeScaleway;
-use lyxal_infra::provider::http::{Endpoints, HttpSettings};
-use lyxal_infra::provider::ProviderRegistry;
+use lyxal_infra::provider::{Endpoints, ProviderRegistry};
 use lyxal_infra::verify::{StaticProbe, Verifier};
 use lyxal_infra::{InfraMetrics, InfraStore, Reconciler, SECRETS_CONSUMER};
 use lyxal_mail::dkim::DkimProvisioner;
@@ -25,6 +24,7 @@ use lyxal_mail::models::{
     DkimKeyListParams, DkimPendingParams, DkimSignersParams, DnsMxHost, DnsPublishConfig,
     DnsRecordState, DomainDnsState,
 };
+use lyxal_outbound::HttpSettings;
 use lyxal_runtime::worker::CancellationToken;
 use lyxal_secrets::models::{SecretCreateParams, Stage};
 use lyxal_secrets::{ClientWrite, MasterKeys, SecretsClient, SecretsStore};

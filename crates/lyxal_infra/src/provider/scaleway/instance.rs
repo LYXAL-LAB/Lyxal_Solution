@@ -22,11 +22,12 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use std::net::{Ipv4Addr, Ipv6Addr};
 
+use super::ApiCall;
 use super::ScalewayClient;
 use crate::models::{IpVersion, ScalewaySettings};
 use crate::provider::canonical;
-use crate::provider::http::{ApiCall, Method};
 use crate::provider::{HostingProvider, ProviderError, ProviderIp, ProviderIpRef, ProviderServer};
+use lyxal_outbound::Method;
 
 /// Taille d'une page des listes Instance et IPAM.
 const PAGE: usize = 50;
@@ -259,7 +260,7 @@ impl ScalewayHosting {
             let value = self
                 .client
                 .call(ApiCall {
-                    method: Method::Get,
+                    method: Method::GET,
                     path,
                     query,
                     body: None,
@@ -368,7 +369,7 @@ impl ScalewayHosting {
         })?;
         self.client
             .send(ApiCall {
-                method: Method::Patch,
+                method: Method::PATCH,
                 path,
                 query: Vec::new(),
                 body: Some(body),
@@ -487,7 +488,7 @@ impl HostingProvider for ScalewayHosting {
                 let current = self
                     .client
                     .call(ApiCall {
-                        method: Method::Get,
+                        method: Method::GET,
                         path: &path,
                         query: Vec::new(),
                         body: None,

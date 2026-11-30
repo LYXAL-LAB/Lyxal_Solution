@@ -1,0 +1,121 @@
+# `lyxal_outbound` — client HTTP sortant commun
+
+La seule façon, dans Lyxal OS, d'appeler un service extérieur en HTTP (décisions **L1** à **L7**
+du plan [`crates/lyxal_connect/implementation_plan.md`](../lyxal_connect/implementation_plan.md),
+PR 0). Bibliothèque Rust **sans base de données** : ni manifeste, ni table, ni fonction SurrealQL,
+ni code d'erreur. Licence `MIT OR Apache-2.0`.
+
+Utilisée par `lyxal_notification` (API d'e-mail et de SMS, messageries, adresses web, Web Push,
+FCM, APNs) et `lyxal_infra` (API Scaleway) ; `lyxal_connect` s'en servira pour ses connecteurs.
+
+## Place dans le noyau
+
+```text
+lyxal_crypto ──► lyxal_outbound ──► lyxal_infra, lyxal_notification (puis lyxal_connect)
+```
+
+Dépendances : `lyxal_crypto` (TLS, RS256, SHA-256, `SecretString`) et des crates déjà dans
+l'arbre (`reqwest` 0.12 sans fournisseur TLS propre, `tokio`, `tokio-util`, `base64`,
+`form_urlencoded`, `rand_core`, `fastrand`, `serde_json`, `zeroize`). Ni `lyxal_secrets` ni
+`lyxal_surreal` : les secrets sont remis par l'appelant en `SecretString`. Aucun paquet AGPL.
+
+## Régimes de destination (décision L5)
+
+| Régime | Qui choisit l'hôte | Contrôles |
+| :--- | :--- | :--- |
+| `Destination::Fixed(&FixedUrl)` | Le code (`FixedUrl::production`) | HTTPS, sans identifiants ; boucle locale en HTTP seulement par `FixedUrl::local` (essais) ; segments et paramètres ajoutés encodés, jamais l'hôte |
+| `Destination::Declared { url, hosts }` | La définition d'un connecteur (`HostRule::Listed` : noms exacts et suffixes ; `AnyPublic` refusé) | Comme ci-dessous, sans la liste de l'installation |
+| `Destination::UserChosen { url, hosts, allowed_hosts }` | Une personne ou un navigateur | HTTPS ; ni identifiants ni IP littérale ; hôte accepté par la règle du service (`Listed` ou `AnyPublic` dans la liste `allowed_hosts` de l'installation) ; nom **résolu à chaque appel**, **toutes** les adresses vérifiées par `forbidden_ip` (privées, boucle locale, lien local et métadonnées, partagées, multidiffusion, réservées, documentation, IPv4 portée par IPv6 : mappée, compatible, NAT64, 6to4, Teredo) ; connexion **à l'adresse vérifiée** (`resolve_to_addrs`), sans mandataire |
+
+Pour tous : **aucune redirection suivie** (une redirection vers le même hôte, permise par une
+définition, viendra avec `lyxal_connect`), `User-Agent` du module, délais de connexion et de
+requête, réponse bornée (`max_response_bytes`, 4 Mio par défaut, 32 Mio au plus). Une adresse
+n'apparaît jamais dans une erreur ni un journal ; `Debug` de `FixedUrl` et de `Destination` ne
+montre que le schéma et l'hôte, ou le régime.
+
+`OutboundClient::for_local_tests` (essais seulement) : noms résolus par une table
+(`StaticResolver`), boucle locale permise en plus des adresses publiques, adresse `https://`
+appelée en HTTP vers le faux service ; tous les autres contrôles restent appliqués.
+
+## TLS
+
+Toujours `lyxal_crypto::tls_client_config(WebPki)` (autorités figées de `webpki-roots`,
+fournisseur `aws-lc-rs`) remis à `reqwest` par `use_preconfigured_tls` : aucune configuration TLS
+n'est construite ici (§11.3 règle 10). ALPN selon `HttpSettings::version` : `Http1` (aucun ALPN,
+HTTP/1.1), `Auto` (`h2`, `http/1.1`), `Http2Only` (`h2` et connaissance préalable : APNs).
+
+## Réglages (`HttpSettings`)
+
+| Champ | Défaut | Rôle |
+| :--- | :--- | :--- |
+| `connect_timeout` | 10 s | Délai de connexion |
+| `request_timeout` | 30 s | Délai de la requête entière (et de la résolution d'un nom) |
+| `max_response_bytes` | 4 Mio | Taille lue au plus (plafond 32 Mio) |
+| `retry` | 3 essais, recul 1 s → 30 s, `Retry-After` ≤ 60 s | `RetryPolicy::NONE` : aucune reprise |
+| `version` | `Http1` | Voir TLS |
+| `system_proxy` | `false` | Adresses fixes de production par le mandataire du système ; jamais pour la boucle locale ni une destination vérifiée |
+
+## Requête, réponse, reprises (décisions L6, L7)
+
+`OutboundRequest::new(opération, méthode, destination)` puis `.auth(…)`, `.body(Body::json | form
+| bytes)`, `.header(…)`, `.effect(…)`, `.read(BodyRead::Strict | Lenient)`, `.classifier(fn)`,
+`.limiter(&RateLimiter)`, `.cancellation(&CancellationToken)` ; `OutboundClient::send` rend la
+réponse du dernier essai, **quel que soit son statut**, ou l'échec du dernier essai.
+
+* **Lecture** (`GET`, `HEAD`, `OPTIONS` par défaut) : reprise sur `429`, `5xx` (ou toute réponse
+  classée passagère par le `classifier` du service), nom introuvable, connexion impossible, délai,
+  réponse interrompue.
+* **Écriture** (autres méthodes) : reprise sur le seul `429` (refus certain avant exécution).
+  Partie sans réponse (délai, coupure, réponse interrompue ou trop grande) ou reçue en `5xx` :
+  `outcome_unknown`, **jamais rejouée**. Connexion impossible : rien n'est parti, issue certaine,
+  rendue sans reprise (règle I17 de `lyxal_infra`).
+* **Écriture idempotente** (`Effect::IdempotentWrite`) : la même clé (`Idempotency-Key`) est
+  envoyée à chaque essai ; reprise comme une lecture.
+* Attente : `Retry-After` (secondes) d'un `429`, borné par `max_retry_after`, sinon recul
+  exponentiel à gigue complète. Un `429` avec `Retry-After` met aussi le seau de débit en pause.
+* **Débit** : `RateLimiter` (seau à jetons, rafale du double), un par compte, connexion,
+  application ou fournisseur, gardé par l'appelant ; le débit d'un fournisseur pour toute
+  l'installation est divisé par l'appelant entre les nœuds vivants.
+* **Annulation** : vérifiée avant chaque envoi et pendant les attentes ; une lecture en cours est
+  abandonnée ; une écriture partie est menée à son terme.
+* **Mesures** : `OutboundClient::with_observer` reçoit chaque essai (réponse ou échec, durée).
+
+`OutboundResponse` : `status`, `headers` (sans `Set-Cookie`), `body` (`None` en lecture tolérante
+d'une réponse trop grande ou interrompue), `retry_after`, `class` (`None` pour un `2xx`),
+`outcome_unknown`, `attempts`. `Debug` ne montre ni en-têtes ni corps.
+
+## Erreurs sans code (décision L4)
+
+`OutboundError { failure, status, outcome_unknown, detail }` ; `failure` : `Forbidden`,
+`Invalid`, `Credentials`, `Resolve`, `Connect`, `Timeout`, `Interrupted`, `TooLarge`,
+`Cancelled` ; `class()` rend l'`ErrorClass` (`Transient`, `RateLimited`, `Auth`, `Permanent`,
+`Forbidden`, `Invalid`, `TooLarge`, `Cancelled`). `ErrorClass::of_status` classe un statut. Chaque
+module traduit en ses codes : `NOTIFICATION_*` (`provider/mod.rs`), `INFRA_*`
+(`provider/scaleway/mod.rs`), `CONNECT_*` (à venir).
+
+## Authentification sans état (§5.5 du plan)
+
+| Mécanisme | API |
+| :--- | :--- |
+| Clé d'API en en-tête ou en paramètre, Basic, Bearer | `Auth::ApiKeyHeader`, `ApiKeyQuery`, `Basic`, `Bearer` (appliquée au dernier moment, en-tête marqué sensible) |
+| `client_credentials` | `auth::oauth2::client_credentials` (`ClientAuth::Basic` ou `Post`) |
+| Assertion JWT RS256 d'un compte de service (RFC 7523) | `jwt_bearer_assertion` (signée par `lyxal_crypto::RsaSigningKey::sign_rs256`) puis `jwt_bearer` ; jeton d'accès FCM de `lyxal_notification` |
+| Code d'autorisation avec PKCE S256 (RFC 7636) | `Pkce::generate` (32 octets de `OsRng`, 43 caractères), `Pkce::challenge` (SHA-256 de `lyxal_crypto`, Base64url), `random_state` (256 bits), `authorization_url`, `exchange_code` |
+| Renouvellement, révocation (RFC 7009) | `refresh_token`, `revoke` ; `TokenError::is_invalid_grant` |
+| Jetons gardés en mémoire | `TokenCache` (clé et horloge de l'appelant, en-tête sensible) |
+| Jeton compact JWS | `jws_compact` (signature remise par l'appelant : RS256 ici, ES256 de VAPID et APNs dans `lyxal_notification`) |
+
+Les secrets restent en `SecretString` ; corps et en-têtes construits sont effacés à la
+libération (`Zeroizing`) ; `Debug` de `Auth`, `TokenResponse`, `Pkce`, `OAuthClient`,
+`OutboundResponse` masqué ; un refus du point de jeton ne rend que le code OAuth réduit
+(`invalid_grant`), jamais sa description.
+
+## Essais
+
+`cargo test -p lyxal_outbound` : adresses interdites, règles d'hôte, contrôle des adresses dans
+l'ordre, `FixedUrl`, débit et pause, recul et `Retry-After`, en-têtes sensibles, JWS, PKCE
+(vecteur RFC 7636 annexe B), lecture des jetons ; contre un faux serveur de la boucle locale :
+authentifications, reprises en lecture, écriture et écriture idempotente, `outcome_unknown`,
+délai, port fermé, réponses trop grandes, annulation, destinations choisies et déclarées
+(épinglage, adresses privées, liste de l'installation), clients de production construits avec la
+configuration TLS de `lyxal_crypto`, formulaires des subventions OAuth.

@@ -1,7 +1,8 @@
 //! Messageries d'équipe (Slack, Microsoft Teams, Discord, Mattermost, Google Chat, Telegram) et
-//! appel signé d'une adresse web (décision E4), par le client contrôlé
-//! [`OutboundClient`](crate::outbound::OutboundClient) (décision E3 : HTTPS, hôtes officiels ou
-//! publics, résolution vérifiée à chaque envoi, aucune redirection).
+//! appel signé d'une adresse web (décision E4), par le client sortant commun
+//! [`OutboundClient`] de `lyxal_outbound`, régime « adresse choisie par une personne »
+//! (décisions E3 et L5 : HTTPS, hôtes officiels ou publics, résolution vérifiée à chaque envoi,
+//! connexion à l'adresse vérifiée, aucune redirection, réponse lue sur 64 Kio au plus).
 //!
 //! Corps envoyés (texte simple ; le Markdown du service est laissé tel quel, décision E5) :
 //! * **Slack** (webhook entrant) : `{ "text" }` ;
@@ -21,13 +22,15 @@
 //! nouvel essai.
 
 use lyxal_crypto::{sign_hmac_sha256_hex, HmacKey, SecretBytes, SecretString};
-use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
-use reqwest::Url;
+use lyxal_outbound::header::{HeaderMap, HeaderName, HeaderValue, ACCEPT};
+use lyxal_outbound::{
+    Body, BodyRead, Destination, HostRule, Method, OutboundClient, OutboundRequest,
+    OutboundResponse, Url,
+};
 use serde::Deserialize;
 use serde_json::{json, Value};
 
 use super::{classify_status, ProviderError, ProviderReceipt};
-use crate::outbound::{HostRule, OutboundClient, OutboundResponse};
 
 /// Adresse de l'API des robots Telegram.
 pub const TELEGRAM_API: &str = "https://api.telegram.org/";
@@ -74,13 +77,13 @@ impl ChatService {
     /// Hôtes acceptés (mêmes listes que `fn::notification_endpoint_official_hosts`) : Teams
     /// accepte les connecteurs Office 365 (`<locataire>.webhook.office.com`) et les flux de
     /// travail Power Automate (`*.logic.azure.com`, `*.environment.api.powerplatform.com`).
-    pub fn rule(self) -> HostRule {
+    pub fn rule(self) -> HostRule<'static> {
         match self {
-            Self::Slack => HostRule::Official {
+            Self::Slack => HostRule::Listed {
                 exact: &["hooks.slack.com"],
                 suffixes: &[],
             },
-            Self::Teams => HostRule::Official {
+            Self::Teams => HostRule::Listed {
                 exact: &[],
                 suffixes: &[
                     ".webhook.office.com",
@@ -88,15 +91,15 @@ impl ChatService {
                     ".environment.api.powerplatform.com",
                 ],
             },
-            Self::Discord => HostRule::Official {
+            Self::Discord => HostRule::Listed {
                 exact: &["discord.com", "discordapp.com"],
                 suffixes: &[],
             },
-            Self::GoogleChat => HostRule::Official {
+            Self::GoogleChat => HostRule::Listed {
                 exact: &["chat.googleapis.com"],
                 suffixes: &[],
             },
-            Self::Telegram => HostRule::Official {
+            Self::Telegram => HostRule::Listed {
                 exact: &["api.telegram.org"],
                 suffixes: &[],
             },
@@ -219,6 +222,35 @@ impl ChatSender {
         })
     }
 
+    /// Poste le corps JSON à une adresse choisie par une personne : adresse vérifiée, hôte
+    /// résolu, chaque adresse obtenue vérifiée, appel à l'adresse vérifiée. Refus :
+    /// `NOTIFICATION_DESTINATION_FORBIDDEN` (définitif) ; nom introuvable, réseau ou délai :
+    /// temporaire.
+    async fn post_json(
+        &self,
+        operation: &'static str,
+        url: &str,
+        hosts: HostRule<'_>,
+        allowed_hosts: &[String],
+        headers: HeaderMap,
+        body: Vec<u8>,
+    ) -> Result<OutboundResponse, ProviderError> {
+        let request = OutboundRequest::new(
+            operation,
+            Method::POST,
+            Destination::UserChosen {
+                url,
+                hosts,
+                allowed_hosts,
+            },
+        )
+        .headers(headers)
+        .header(ACCEPT, HeaderValue::from_static("application/json"))
+        .body(Body::json_bytes(body))
+        .read(BodyRead::Lenient);
+        Ok(self.client.send(request).await?)
+    }
+
     /// Message à une adresse de messagerie : 2xx accepté ; 429 et 5xx temporaires ; autres
     /// refus définitifs (redirection comprise : jamais suivie).
     pub async fn send_chat(
@@ -253,8 +285,14 @@ impl ChatSender {
         let body = serde_json::to_vec(&chat_body(service, title, text, chat_id))
             .map_err(|_| ProviderError::configuration("message impossible à encoder"))?;
         let response = self
-            .client
-            .post_json(&url, service.rule(), allowed_hosts, HeaderMap::new(), body)
+            .post_json(
+                "chat",
+                &url,
+                service.rule(),
+                allowed_hosts,
+                HeaderMap::new(),
+                body,
+            )
             .await?;
         if !(200..300).contains(&response.status) {
             return Err(classify_status(response.status));
@@ -290,8 +328,8 @@ impl ChatSender {
                 .map_err(|_| ProviderError::configuration("identifiant de livraison invalide"))?,
         );
         let response = self
-            .client
             .post_json(
+                "webhook",
                 url.expose_secret(),
                 HostRule::AnyPublic,
                 allowed_hosts,

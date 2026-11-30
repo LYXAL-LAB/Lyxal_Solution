@@ -17,14 +17,15 @@ use async_trait::async_trait;
 use serde::Deserialize;
 use serde_json::{json, Value};
 
+use super::ApiCall;
 use super::ScalewayClient;
 use crate::models::{
     ChangeAction, DiscoveredZone, ObservedRecord, ProviderZoneStatus, ScalewaySettings, SentChange,
 };
 use crate::provider::canonical;
-use crate::provider::http::{ApiCall, Method};
 use crate::provider::{AccountProbe, DnsCapabilities, DnsProvider, ProviderError, ProviderKind};
 use crate::provider::{ProviderZone, ZoneRef, CODE_NOT_FOUND};
+use lyxal_outbound::Method;
 
 const DNS_ZONES: [&str; 3] = ["domain", "v2beta1", "dns-zones"];
 /// Taille d'une page de la liste des zones.
@@ -74,7 +75,7 @@ impl ScalewayDns {
         query.push(("page_size", ZONES_PAGE.to_string()));
         let value = self
             .call(ApiCall {
-                method: Method::Get,
+                method: Method::GET,
                 path: &DNS_ZONES,
                 query,
                 body: None,
@@ -98,7 +99,7 @@ impl ScalewayDns {
         loop {
             let value = self
                 .call(ApiCall {
-                    method: Method::Get,
+                    method: Method::GET,
                     path: &path,
                     query: vec![
                         ("page", page.to_string()),
@@ -386,7 +387,7 @@ impl DnsProvider for ScalewayDns {
         let body = self
             .client
             .send(ApiCall {
-                method: Method::Patch,
+                method: Method::PATCH,
                 path: &path,
                 query: Vec::new(),
                 body: Some(body),

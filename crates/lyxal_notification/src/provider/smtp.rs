@@ -5,7 +5,7 @@
 //! `recipient_rejected` (adresse supprimée) ; autre 5xx ou message refusé avant l'envoi →
 //! `permanent`. La signature DKIM est faite par le relais (décision N4).
 //!
-//! Appel sortant contrôlé (décision H1, mêmes plages que [`crate::outbound`]) : le nom du relais
+//! Appel sortant contrôlé (décision H1, mêmes plages que `lyxal_outbound`) : le nom du relais
 //! est **résolu à chaque envoi** et **toutes** les adresses obtenues sont vérifiées par
 //! [`forbidden_ip`] ; une seule adresse interdite refuse le relais
 //! (`NOTIFICATION_DESTINATION_FORBIDDEN`). La connexion se fait à l'adresse vérifiée (aucune
@@ -29,7 +29,7 @@ use super::{
     IntegrationScope, ProviderError, ProviderReceipt,
 };
 use crate::models::{FailureClass, IntegrationSettings};
-use crate::outbound::{forbidden_ip, HostResolver, SystemResolver};
+use lyxal_outbound::{forbidden_ip, HostResolver, SystemResolver};
 
 /// En-tête du lien de désabonnement (RFC 2369).
 const LIST_UNSUBSCRIBE: HeaderName = HeaderName::new_from_ascii_str("List-Unsubscribe");
@@ -84,7 +84,7 @@ impl SmtpProvider {
         }
     }
 
-    /// Même fournisseur, noms résolus par `resolver` (tests : [`crate::StaticResolver`]).
+    /// Même fournisseur, noms résolus par `resolver` (tests : `lyxal_outbound::StaticResolver`).
     pub fn with_resolver(mut self, resolver: Arc<dyn HostResolver>) -> Self {
         self.resolver = resolver;
         self
@@ -364,7 +364,7 @@ mod tests {
     }
 
     fn provider() -> SmtpProvider {
-        let resolver = crate::StaticResolver::new()
+        let resolver = lyxal_outbound::StaticResolver::new()
             .with("localhost", "127.0.0.1:25".parse().expect("adresse"))
             .with(
                 "smtp.interne.test",
@@ -509,7 +509,7 @@ mod tests {
     async fn next_vetted_address_is_tried_when_the_first_is_unreachable() {
         let port = fake_relay().await;
         // 127.0.0.2 : rien n'y écoute (connexion refusée) ; 127.0.0.1 : le relais
-        let resolver = crate::StaticResolver::new()
+        let resolver = lyxal_outbound::StaticResolver::new()
             .with("localhost", SocketAddr::from(([127, 0, 0, 2], port)))
             .with("localhost", SocketAddr::from(([127, 0, 0, 1], port)));
         let provider = SmtpProvider::new(Duration::from_secs(5)).with_resolver(Arc::new(resolver));

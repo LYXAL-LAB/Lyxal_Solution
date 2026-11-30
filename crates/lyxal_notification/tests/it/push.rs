@@ -10,11 +10,11 @@ use base64::Engine;
 use lyxal_crypto::{EcdsaP256SigningKey, SecretBytes, SecretString};
 use lyxal_notification::models::{ClaimedIntegration, IntegrationSaveParams, IntegrationSettings};
 use lyxal_notification::{
-    device_fingerprint, DeviceField, DeviceRemoval, JobOutcome, NotificationPushWorker,
-    NotificationStore, OutboundClient, PushApi, PushClock, PushCredentials, PushDispatcher,
+    device_fingerprint, outbound_client_for_local_tests, DeviceField, DeviceRemoval, JobOutcome,
+    NotificationPushWorker, NotificationStore, PushApi, PushClock, PushCredentials, PushDispatcher,
     PushEndpoints, PushMessage, PushService, PushTarget, SecretCodec, SendWorkerSettings,
-    StaticResolver,
 };
+use lyxal_outbound::StaticResolver;
 use lyxal_runtime::worker::CancellationToken;
 use serde_json::{json, Value};
 use std::net::SocketAddr;
@@ -97,7 +97,7 @@ fn api(fake: &FakeProviders, apns: &FakeApns, clock: &Clock) -> Arc<PushApi> {
     Arc::new(
         PushApi::for_local_tests(
             PushEndpoints::local(&fake.base, &apns.base).expect("adresses"),
-            Arc::new(OutboundClient::for_local_tests(resolver)),
+            Arc::new(outbound_client_for_local_tests(resolver).expect("client")),
             clock.push(),
         )
         .expect("client"),

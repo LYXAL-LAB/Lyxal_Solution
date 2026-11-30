@@ -11,11 +11,12 @@ use lyxal_notification::models::{
     EndpointCreateParams, FailureClass, IntegrationSaveParams, IntegrationSettings,
 };
 use lyxal_notification::{
-    generate_signing_key, ChannelDispatcher, ChatSender, ChatService, ChatTarget, EndpointField,
-    JobOutcome, NotificationChannelWorker, NotificationStore, OutboundClient, SecretCodec,
-    SendWorkerSettings, SmsApi, SmsCredentials, SmsMessage, SmsProvider, StaticResolver,
-    TextChannel, WebhookRequest,
+    generate_signing_key, outbound_client_for_local_tests, ChannelDispatcher, ChatSender,
+    ChatService, ChatTarget, EndpointField, JobOutcome, NotificationChannelWorker,
+    NotificationStore, SecretCodec, SendWorkerSettings, SmsApi, SmsCredentials, SmsMessage,
+    SmsProvider, TextChannel, WebhookRequest,
 };
+use lyxal_outbound::StaticResolver;
 use lyxal_runtime::worker::CancellationToken;
 use lyxal_surreal::ToSql;
 use std::net::SocketAddr;
@@ -144,7 +145,8 @@ fn secret(text: &str) -> SecretString {
 }
 
 fn sender(fake: &FakeProviders) -> ChatSender {
-    ChatSender::new(OutboundClient::for_local_tests(resolver(fake))).expect("client")
+    ChatSender::new(outbound_client_for_local_tests(resolver(fake)).expect("client"))
+        .expect("client")
 }
 
 #[tokio::test]

@@ -1,5 +1,5 @@
 //! Fournisseurs d'e-mail (décision K5) : SMTP (`lettre`) et API HTTP de Brevo, Mailgun, Postmark
-//! et Resend (`reqwest`, décision K10). [`EmailProviders`] choisit le fournisseur d'une
+//! et Resend (client sortant commun `lyxal_outbound`, décisions K10 et L3). [`EmailProviders`] choisit le fournisseur d'une
 //! intégration et [`EmailDispatcher`] lit ses identifiants dans `lyxal_secrets` (chemin tracé,
 //! module annoncé comme consommateur) avant l'envoi. Les identifiants restent en
 //! [`SecretString`] : jamais journalisés, jamais dans un `Debug`, jamais écrits dans une table du
@@ -16,6 +16,13 @@
 //! Notifications push : Web Push, FCM et APNs ([`PushApi`]) ; [`PushDispatcher`] lit les
 //! identifiants de l'intégration dans `lyxal_secrets` (clé VAPID, compte de service Google, clé
 //! APNs) avant l'envoi.
+//!
+//! Tous les appels HTTP passent par le client sortant commun ([`OutboundClient`] de
+//! `lyxal_outbound`, réglages [`HTTP_SETTINGS`]) : adresses fixes des API (régime « fixe »),
+//! adresses des messageries, des adresses web et des services Web Push choisies par une personne
+//! ou un navigateur (régime « choisie », contrôle SSRF), TLS par
+//! `lyxal_crypto::tls_client_config` (§11.3, règle 10). Ses échecs, sans code, sont traduits ici
+//! en codes `NOTIFICATION_*` ([`transport_error`]).
 
 mod chat;
 mod http;
@@ -25,6 +32,10 @@ mod smtp;
 
 use async_trait::async_trait;
 use lyxal_crypto::{SecretBytes, SecretString};
+use lyxal_outbound::{
+    ErrorClass, Failure, HostResolver, HttpSettings, HttpVersion, OutboundClient, OutboundError,
+    RetryPolicy, StaticResolver,
+};
 use lyxal_secrets::{ClientRead, SecretsClient};
 use lyxal_surreal::ToSql;
 use serde::Deserialize;
@@ -32,7 +43,7 @@ use std::fmt;
 use std::sync::Arc;
 use std::time::Duration;
 
-use crate::error::NotificationResult;
+use crate::error::{NotificationError, NotificationResult};
 use crate::models::{ClaimedIntegration, FailureClass, IntegrationSettings};
 use crate::render::RenderedEmail;
 use crate::webhook::{ProviderEvent, ProviderWebhook, WebhookError, WebhookRequest};
@@ -41,20 +52,96 @@ pub use self::chat::{
     chat_body, classify_webhook_status, signature, telegram_token, ChatSender, ChatService,
     ChatTarget, DELIVERY_HEADER, SIGNATURE_HEADER, TELEGRAM_API,
 };
-pub(crate) use self::http::{classify_status, read_bounded};
-pub use self::http::{ApiEndpoints, MAX_RESPONSE_BYTES, REQUEST_TIMEOUT};
+pub use self::http::ApiEndpoints;
 pub use self::push::{
-    apns_body, apns_refusal, apns_token, fcm_assertion, fcm_body, fcm_refusal, system_clock,
-    vapid_token, DeviceRemoval, PushApi, PushClock, PushCredentials, PushEndpoints, PushFailure,
-    PushMessage, PushService, PushTarget, APNS_PRODUCTION_URL, APNS_SANDBOX_URL,
-    APNS_TOKEN_RENEWAL_SECONDS, FCM_SCOPE, FCM_SEND_URL, FCM_TOKEN_URL, MAX_PUSH_PAYLOAD_BYTES,
-    PUSH_TTL_SECONDS, VAPID_LIFETIME_SECONDS, WEBPUSH_HOSTS,
+    apns_body, apns_refusal, apns_token, fcm_body, fcm_refusal, system_clock, vapid_token,
+    DeviceRemoval, PushApi, PushClock, PushCredentials, PushEndpoints, PushFailure, PushMessage,
+    PushService, PushTarget, APNS_PRODUCTION_URL, APNS_SANDBOX_URL, APNS_TOKEN_RENEWAL_SECONDS,
+    FCM_SCOPE, FCM_SEND_URL, FCM_TOKEN_URL, MAX_PUSH_PAYLOAD_BYTES, PUSH_TTL_SECONDS,
+    VAPID_LIFETIME_SECONDS, WEBPUSH_HOSTS,
 };
 pub use self::sms::{SmsApi, SmsCredentials, SmsEndpoints, SmsMessage, SmsProvider};
 pub use self::smtp::{classify_smtp_code, SmtpProvider, SmtpSecurity};
 
 /// Module annoncé à `lyxal_secrets` comme consommateur des identifiants.
 pub const SECRETS_CONSUMER: &str = "lyxal_notification";
+
+/// Délai d'une requête à un fournisseur (connexion, envoi et réponse ; commande SMTP).
+pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
+/// Taille maximale d'une réponse lue.
+pub const MAX_RESPONSE_BYTES: usize = 64 * 1024;
+/// `User-Agent` des appels sortants.
+pub const USER_AGENT: &str = "lyxal-notification";
+
+/// Réglages du client sortant (K10) : connexion et requête de 10 s, réponse de 64 Kio au plus
+/// (au-delà, lue comme absente), aucune reprise par le client (la file d'envoi reprend et bascule,
+/// D3), HTTP/2 si le serveur l'accepte, mandataire du système pour les adresses fixes de
+/// production (jamais pour une adresse choisie).
+pub const HTTP_SETTINGS: HttpSettings = HttpSettings {
+    connect_timeout: REQUEST_TIMEOUT,
+    request_timeout: REQUEST_TIMEOUT,
+    max_response_bytes: MAX_RESPONSE_BYTES,
+    retry: RetryPolicy::NONE,
+    version: HttpVersion::Auto,
+    system_proxy: true,
+};
+
+fn client_error(error: OutboundError) -> NotificationError {
+    NotificationError::Configuration(format!("client HTTP impossible ({})", error.detail))
+}
+
+/// Client sortant de production du module (noms résolus par le système).
+pub fn outbound_client() -> NotificationResult<OutboundClient> {
+    OutboundClient::new(USER_AGENT, HTTP_SETTINGS).map_err(client_error)
+}
+
+/// Réservé aux essais : client sortant dont les adresses choisies sont résolues par `resolver`,
+/// boucle locale permise et appelée en HTTP (voir `OutboundClient::for_local_tests`).
+pub fn outbound_client_for_local_tests(
+    resolver: StaticResolver,
+) -> NotificationResult<OutboundClient> {
+    OutboundClient::for_local_tests(USER_AGENT, HTTP_SETTINGS, resolver).map_err(client_error)
+}
+
+/// Traduction d'un échec du client sortant (sans code) en code `NOTIFICATION_*` : destination
+/// refusée `NOTIFICATION_DESTINATION_FORBIDDEN` (définitif) ; requête impossible
+/// `NOTIFICATION_CONFIGURATION_INVALID` ; identifiants inutilisables
+/// `NOTIFICATION_INTEGRATION_SECRET_INVALID` ; nom introuvable, délai, réseau
+/// `NOTIFICATION_PROVIDER_UNAVAILABLE` (détail `unreachable` pour une connexion impossible ou
+/// un échange interrompu).
+pub(crate) fn transport_error(error: OutboundError, unreachable: &str) -> ProviderError {
+    match error.failure {
+        Failure::Forbidden => ProviderError {
+            class: FailureClass::Permanent,
+            code: "NOTIFICATION_DESTINATION_FORBIDDEN".to_string(),
+            detail: error.detail.to_string(),
+        },
+        Failure::Invalid => ProviderError::configuration(error.detail),
+        Failure::Credentials => ProviderError::secret(error.detail),
+        Failure::Timeout => ProviderError::unavailable("délai dépassé"),
+        Failure::Connect | Failure::Interrupted => ProviderError::unavailable(unreachable),
+        Failure::Resolve | Failure::TooLarge | Failure::Cancelled => {
+            ProviderError::unavailable(error.detail)
+        }
+    }
+}
+
+impl From<OutboundError> for ProviderError {
+    fn from(error: OutboundError) -> Self {
+        transport_error(error, "service injoignable")
+    }
+}
+
+/// Classe d'une réponse refusée : 429 et 5xx temporaires, tout le reste définitif (400, 401,
+/// 403, 422, autre 4xx, redirection non suivie).
+pub(crate) fn classify_status(status: u16) -> ProviderError {
+    let detail = format!("HTTP {status}");
+    if ErrorClass::of_status(status).is_retryable() {
+        ProviderError::unavailable(detail)
+    } else {
+        ProviderError::rejected(detail)
+    }
+}
 
 /// Fournisseur d'une intégration.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -309,7 +396,10 @@ impl EmailProviders {
     pub fn new() -> NotificationResult<Self> {
         Ok(Self {
             smtp: SmtpProvider::new(REQUEST_TIMEOUT),
-            api: Arc::new(http::HttpApi::new(ApiEndpoints::production()?, true)?),
+            api: Arc::new(http::HttpApi::new(
+                ApiEndpoints::production()?,
+                outbound_client()?,
+            )),
         })
     }
 
@@ -319,13 +409,16 @@ impl EmailProviders {
     pub fn for_local_tests(base: &str) -> NotificationResult<Self> {
         Ok(Self {
             smtp: SmtpProvider::new(Duration::from_secs(5)),
-            api: Arc::new(http::HttpApi::new(ApiEndpoints::local(base)?, false)?),
+            api: Arc::new(http::HttpApi::new(
+                ApiEndpoints::local(base)?,
+                outbound_client()?,
+            )),
         })
     }
 
     /// Mêmes fournisseurs, noms des relais SMTP résolus par `resolver` (tests :
-    /// [`crate::StaticResolver`]).
-    pub fn with_resolver(mut self, resolver: Arc<dyn crate::HostResolver>) -> Self {
+    /// [`StaticResolver`]).
+    pub fn with_resolver(mut self, resolver: Arc<dyn HostResolver>) -> Self {
         self.smtp = self.smtp.with_resolver(resolver);
         self
     }
@@ -803,5 +896,61 @@ mod tests {
         );
         assert_eq!(normalize_message_id("<>"), None);
         assert!(unsubscribe_header("https://lyxal.test/u?t=a b").is_err());
+    }
+
+    #[test]
+    fn statuses_are_classified() {
+        for status in [429, 500, 502, 503] {
+            assert_eq!(
+                classify_status(status).class,
+                FailureClass::Transient,
+                "{status}"
+            );
+        }
+        for status in [301, 302, 400, 401, 403, 404, 413, 422] {
+            assert_eq!(
+                classify_status(status).class,
+                FailureClass::Permanent,
+                "{status}"
+            );
+        }
+        assert_eq!(classify_status(422).code, "NOTIFICATION_PROVIDER_REJECTED");
+        assert_eq!(
+            classify_status(503).code,
+            "NOTIFICATION_PROVIDER_UNAVAILABLE"
+        );
+    }
+
+    #[test]
+    fn transport_failures_keep_their_codes() {
+        let failed = |failure| OutboundError::new(failure, "détail court");
+        let forbidden = transport_error(failed(Failure::Forbidden), "x");
+        assert_eq!(
+            (forbidden.code.as_str(), forbidden.class),
+            (
+                "NOTIFICATION_DESTINATION_FORBIDDEN",
+                FailureClass::Permanent
+            )
+        );
+        assert_eq!(
+            transport_error(failed(Failure::Invalid), "x").code,
+            "NOTIFICATION_CONFIGURATION_INVALID"
+        );
+        assert_eq!(
+            transport_error(failed(Failure::Credentials), "x").code,
+            "NOTIFICATION_INTEGRATION_SECRET_INVALID"
+        );
+        let unreachable = transport_error(failed(Failure::Connect), "fournisseur injoignable");
+        assert_eq!(
+            (unreachable.code.as_str(), unreachable.detail.as_str()),
+            (
+                "NOTIFICATION_PROVIDER_UNAVAILABLE",
+                "fournisseur injoignable"
+            )
+        );
+        assert_eq!(
+            transport_error(failed(Failure::Timeout), "x").detail,
+            "délai dépassé"
+        );
     }
 }

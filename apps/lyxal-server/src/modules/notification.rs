@@ -29,13 +29,14 @@ use crate::modules::secrets::SecretsHost;
 use lyxal_crypto::{CryptoEngine, StaticKeyResolver};
 use lyxal_event::EventSubscription;
 use lyxal_host::database::Database;
+use lyxal_notification::outbound_client;
 use lyxal_notification::{
     BroadcastWorkerSettings, ChannelDispatcher, ChatSender, EmailDispatcher, EmailProviders,
     NotificationBroadcastWorker, NotificationChannelWorker, NotificationConsumer,
     NotificationEmailWorker, NotificationHealthCheck, NotificationModule, NotificationPushWorker,
-    NotificationStepWorker, NotificationStore, OutboundClient, PushApi, PushDispatcher,
-    SecretCodec, SendWorkerSettings, SmsApi, StepWorkerSettings, TextChannel, UnsubscribeLinks,
-    AUTH_HANDLER, AUTH_SUBSCRIPTIONS, CONSUMER_MODULE, SECRETS_CONSUMER,
+    NotificationStepWorker, NotificationStore, PushApi, PushDispatcher, SecretCodec,
+    SendWorkerSettings, SmsApi, StepWorkerSettings, TextChannel, UnsubscribeLinks, AUTH_HANDLER,
+    AUTH_SUBSCRIPTIONS, CONSUMER_MODULE, SECRETS_CONSUMER,
 };
 use lyxal_runtime::{LyxalModule, LyxalRuntime};
 use std::sync::Arc;
@@ -148,9 +149,9 @@ pub async fn register_services(
         .then(|| EmailDispatcher::new(providers, secrets.client(SECRETS_CONSUMER)));
     let public_url = config.notification.public_url.clone();
     let sms = Arc::new(SmsApi::new().map_err(|e| configuration_error("fournisseurs de SMS", e))?);
+    let chat_client = outbound_client().map_err(|e| configuration_error("messageries", e))?;
     let chat = Arc::new(
-        ChatSender::new(OutboundClient::new())
-            .map_err(|e| configuration_error("messageries", e.detail))?,
+        ChatSender::new(chat_client).map_err(|e| configuration_error("messageries", e.detail))?,
     );
     let channels = secrets.has_master_key().then(|| {
         ChannelDispatcher::new(
@@ -160,9 +161,9 @@ pub async fn register_services(
             public_url.as_deref(),
         )
     });
+    let push_client = outbound_client().map_err(|e| configuration_error("services push", e))?;
     let push_api = Arc::new(
-        PushApi::new(Arc::new(OutboundClient::new()))
-            .map_err(|e| configuration_error("services push", e))?,
+        PushApi::new(Arc::new(push_client)).map_err(|e| configuration_error("services push", e))?,
     );
     let push = secrets
         .has_master_key()

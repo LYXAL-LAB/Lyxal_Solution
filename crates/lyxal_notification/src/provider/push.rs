@@ -7,11 +7,13 @@
 //!   12 h, `sub` : contact de l'intégration) dans `Authorization: vapid t=<jeton>, k=<clé
 //!   publique>` ; corps chiffré pour les clés du navigateur, en-têtes `Content-Encoding:
 //!   aes128gcm`, `TTL`, `Urgency`. L'adresse donnée par le navigateur passe par le client
-//!   contrôlé ([`OutboundClient`]) : HTTPS, services push connus seulement, adresses
-//!   résolues vérifiées, aucune redirection. 404 et 410 : appareil retiré.
-//! * **FCM** : jeton RS256 du compte de service (portée `firebase.messaging`) échangé à
-//!   `oauth2.googleapis.com/token` contre un jeton d'accès gardé en mémoire jusqu'à son échéance
-//!   (une minute de marge), puis `POST fcm.googleapis.com/v1/projects/{projet}/messages:send`.
+//!   sortant commun ([`OutboundClient`], régime « adresse choisie ») : HTTPS, services push
+//!   connus seulement, adresses résolues vérifiées, aucune redirection. 404 et 410 : appareil
+//!   retiré.
+//! * **FCM** : assertion RS256 du compte de service (portée `firebase.messaging`, RFC 7523,
+//!   `lyxal_outbound::auth::oauth2`) échangée à `oauth2.googleapis.com/token` contre un jeton
+//!   d'accès gardé en mémoire jusqu'à son échéance (une minute de marge), puis
+//!   `POST fcm.googleapis.com/v1/projects/{projet}/messages:send`.
 //!   `UNREGISTERED`, `NOT_FOUND`, ou `INVALID_ARGUMENT` sur le jeton : appareil retiré ; 401 :
 //!   jeton d'accès oublié et un nouvel essai aussitôt.
 //! * **APNs** : jeton ES256 du fournisseur (`kid`, `iss` : équipe, `iat`) gardé en mémoire et
@@ -24,7 +26,8 @@
 //! ([`MAX_PUSH_PAYLOAD_BYTES`] avant chiffrement), texte tronqué proprement (`…`) au-delà ;
 //! impossible même texte vide : `NOTIFICATION_PUSH_TOO_LARGE`. Adresses de FCM et d'APNs fixées
 //! dans le code ; [`PushEndpoints::local`] et [`PushApi::for_local_tests`] servent les faux
-//! services des tests. L'heure vient d'une horloge injectée ([`PushClock`]).
+//! services des tests. L'heure vient d'une horloge injectée ([`PushClock`]). Tous les appels
+//! passent par `lyxal_outbound` (TLS de `lyxal_crypto`, HTTP/2 seulement pour APNs).
 
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
@@ -32,20 +35,25 @@ use lyxal_crypto::{
     webpush_encrypt, EcdsaP256SigningKey, RsaSigningKey, SecretBytes, SecretString,
     WEBPUSH_OVERHEAD_BYTES,
 };
-use reqwest::header::{HeaderMap, HeaderName, HeaderValue, ACCEPT, AUTHORIZATION, CONTENT_TYPE};
-use reqwest::redirect::Policy;
-use reqwest::{Client, RequestBuilder, Url};
+use lyxal_outbound::auth::oauth2::{
+    jwt_bearer, jwt_bearer_assertion, JwtClaims, TokenCache, TokenError,
+};
+use lyxal_outbound::header::{HeaderMap, HeaderName, HeaderValue, ACCEPT, AUTHORIZATION};
+use lyxal_outbound::{
+    bearer_header, jws_compact, sensitive_header, Body, BodyRead, Destination, FixedUrl, HostRule,
+    HttpSettings, HttpVersion, Method, OutboundClient, OutboundRequest, Url,
+};
 use serde::Deserialize;
 use serde_json::{json, Map, Value};
-use std::collections::HashMap;
 use std::fmt;
-use std::net::IpAddr;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
-use super::{classify_status, read_bounded, ProviderError, ProviderReceipt, REQUEST_TIMEOUT};
+use super::{
+    classify_status, outbound_client, transport_error, ProviderError, ProviderReceipt,
+    HTTP_SETTINGS, USER_AGENT,
+};
 use crate::error::{NotificationError, NotificationResult};
 use crate::models::{ClaimedIntegration, FailureClass};
-use crate::outbound::{HostRule, OutboundClient};
 
 /// Adresse d'échange du jeton du compte de service Google.
 pub const FCM_TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
@@ -70,7 +78,7 @@ pub const FCM_ASSERTION_SECONDS: i64 = 3600;
 pub const APNS_TOKEN_RENEWAL_SECONDS: i64 = 50 * 60;
 
 /// Services push connus de Web Push (mêmes listes que `fn::notification_endpoint_official_hosts`).
-pub const WEBPUSH_HOSTS: HostRule = HostRule::Official {
+pub const WEBPUSH_HOSTS: HostRule<'static> = HostRule::Listed {
     exact: &[
         "fcm.googleapis.com",
         "updates.push.services.mozilla.com",
@@ -405,26 +413,6 @@ impl PushCredentials {
     }
 }
 
-/// Jeton JWS compact (`en-tête.revendications.signature`, Base64url sans remplissage).
-fn jws(
-    header: &Value,
-    claims: &Value,
-    sign: impl FnOnce(&[u8]) -> Result<Vec<u8>, ProviderError>,
-) -> Result<SecretString, ProviderError> {
-    let encode = |value: &Value| {
-        serde_json::to_vec(value)
-            .map(|bytes| URL_SAFE_NO_PAD.encode(bytes))
-            .map_err(|_| ProviderError::configuration("jeton impossible à encoder"))
-    };
-    let signing_input = format!("{}.{}", encode(header)?, encode(claims)?);
-    let signature = sign(signing_input.as_bytes())?;
-    SecretString::new(format!(
-        "{signing_input}.{}",
-        URL_SAFE_NO_PAD.encode(signature)
-    ))
-    .map_err(|_| ProviderError::configuration("jeton trop long"))
-}
-
 fn es256(key: &EcdsaP256SigningKey) -> impl FnOnce(&[u8]) -> Result<Vec<u8>, ProviderError> + '_ {
     move |data| {
         key.sign_es256(data)
@@ -440,7 +428,7 @@ pub fn vapid_token(
     subject: &str,
     now: i64,
 ) -> Result<SecretString, ProviderError> {
-    jws(
+    jws_compact(
         &json!({ "typ": "JWT", "alg": "ES256" }),
         &json!({ "aud": audience, "exp": now + VAPID_LIFETIME_SECONDS, "sub": subject }),
         es256(key),
@@ -454,38 +442,10 @@ pub fn apns_token(
     team_id: &str,
     now: i64,
 ) -> Result<SecretString, ProviderError> {
-    jws(
+    jws_compact(
         &json!({ "alg": "ES256", "kid": key_id }),
         &json!({ "iss": team_id, "iat": now }),
         es256(key),
-    )
-}
-
-/// Jeton du compte de service Google (RFC 7523), échangé contre un jeton d'accès FCM.
-pub fn fcm_assertion(
-    key: &RsaSigningKey,
-    key_id: Option<&str>,
-    client_email: &str,
-    audience: &str,
-    now: i64,
-) -> Result<SecretString, ProviderError> {
-    let mut header = json!({ "alg": "RS256", "typ": "JWT" });
-    if let Some(kid) = key_id {
-        header["kid"] = json!(kid);
-    }
-    jws(
-        &header,
-        &json!({
-            "iss": client_email,
-            "scope": FCM_SCOPE,
-            "aud": audience,
-            "iat": now,
-            "exp": now + FCM_ASSERTION_SECONDS,
-        }),
-        |data| {
-            key.sign_rs256(data)
-                .map_err(|_| ProviderError::secret("signature RS256 impossible"))
-        },
     )
 }
 
@@ -497,14 +457,15 @@ fn origin(url: &Url) -> String {
 /// Adresses des services push.
 #[derive(Debug, Clone)]
 pub struct PushEndpoints {
-    fcm_token: Url,
-    fcm_send: Url,
-    apns_production: Url,
-    apns_sandbox: Url,
+    fcm_token: FixedUrl,
+    fcm_send: FixedUrl,
+    apns_production: FixedUrl,
+    apns_sandbox: FixedUrl,
 }
 
-fn parse(url: &str) -> NotificationResult<Url> {
-    Url::parse(url).map_err(|_| NotificationError::Configuration("adresse d'API invalide".into()))
+fn parse(url: &str) -> NotificationResult<FixedUrl> {
+    FixedUrl::production(url)
+        .map_err(|_| NotificationError::Configuration("adresse d'API invalide".into()))
 }
 
 impl PushEndpoints {
@@ -523,42 +484,20 @@ impl PushEndpoints {
     /// `/fcm/v1/projects/<projet>/messages:send`, `/apns/3/device/<jeton>` et
     /// `/apns-sandbox/3/device/<jeton>`. Toute adresse hors de la boucle locale est refusée.
     pub fn local(base: &str, apns_base: &str) -> NotificationResult<Self> {
-        let check = |text: &str| -> NotificationResult<Url> {
-            let parsed = parse(text)?;
-            let loopback = match parsed.host_str() {
-                Some("localhost") => true,
-                Some(host) => host
-                    .trim_start_matches('[')
-                    .trim_end_matches(']')
-                    .parse::<IpAddr>()
-                    .is_ok_and(|ip| ip.is_loopback()),
-                None => false,
-            };
-            if parsed.scheme() != "http" || !loopback {
-                return Err(NotificationError::Configuration(
+        let at = |root: &str, path: &str| {
+            FixedUrl::local(&format!("{}{path}", root.trim_end_matches('/'))).map_err(|_| {
+                NotificationError::Configuration(
                     "faux services push : http://127.0.0.1 seulement".into(),
-                ));
-            }
-            Ok(parsed)
-        };
-        let base = check(base)?;
-        let apns = check(apns_base)?;
-        let at = |root: &Url, path: &str| {
-            parse(&format!("{}{path}", root.as_str().trim_end_matches('/')))
+                )
+            })
         };
         Ok(Self {
-            fcm_token: at(&base, "/fcm-oauth/token")?,
-            fcm_send: at(&base, "/fcm/v1/projects/")?,
-            apns_production: at(&apns, "/apns/3/device/")?,
-            apns_sandbox: at(&apns, "/apns-sandbox/3/device/")?,
+            fcm_token: at(base, "/fcm-oauth/token")?,
+            fcm_send: at(base, "/fcm/v1/projects/")?,
+            apns_production: at(apns_base, "/apns/3/device/")?,
+            apns_sandbox: at(apns_base, "/apns-sandbox/3/device/")?,
         })
     }
-}
-
-/// Jeton gardé en mémoire avec son échéance (secondes Unix).
-struct CachedToken {
-    value: SecretString,
-    until: i64,
 }
 
 /// Client des services push : jetons d'accès FCM et jetons du fournisseur APNs gardés en
@@ -566,14 +505,14 @@ struct CachedToken {
 pub struct PushApi {
     endpoints: PushEndpoints,
     /// FCM (HTTPS ; HTTP/1.1 ou HTTP/2 selon le serveur).
-    http: Client,
+    http: OutboundClient,
     /// APNs : HTTP/2 seulement.
-    apns: Client,
-    /// Web Push : client contrôlé (SSRF).
+    apns: OutboundClient,
+    /// Web Push : adresses données par les navigateurs (régime « adresse choisie », SSRF).
     outbound: Arc<OutboundClient>,
     clock: PushClock,
-    fcm_tokens: Mutex<HashMap<String, CachedToken>>,
-    apns_tokens: Mutex<HashMap<String, CachedToken>>,
+    fcm_tokens: TokenCache,
+    apns_tokens: TokenCache,
 }
 
 impl fmt::Debug for PushApi {
@@ -584,31 +523,10 @@ impl fmt::Debug for PushApi {
     }
 }
 
-fn client(https_only: bool, http2_only: bool) -> NotificationResult<Client> {
-    let mut builder = Client::builder()
-        .use_rustls_tls()
-        .https_only(https_only)
-        .redirect(Policy::none())
-        .timeout(REQUEST_TIMEOUT)
-        .connect_timeout(REQUEST_TIMEOUT)
-        .user_agent("lyxal-notification");
-    if http2_only {
-        builder = builder.http2_prior_knowledge();
+impl From<lyxal_outbound::OutboundError> for PushFailure {
+    fn from(error: lyxal_outbound::OutboundError) -> Self {
+        ProviderError::from(error).into()
     }
-    if !https_only {
-        builder = builder.no_proxy();
-    }
-    builder.build().map_err(|_| {
-        NotificationError::Configuration("client HTTP des services push impossible".into())
-    })
-}
-
-/// Valeur d'en-tête marquée sensible.
-fn sensitive(value: &str) -> Result<HeaderValue, ProviderError> {
-    let mut header = HeaderValue::from_str(value)
-        .map_err(|_| ProviderError::secret("jeton inutilisable dans un en-tête"))?;
-    header.set_sensitive(true);
-    Ok(header)
 }
 
 /// Réponse lue : code, en-tête `apns-id`, corps JSON (64 Kio au plus).
@@ -618,28 +536,26 @@ struct Answer {
     body: Option<Value>,
 }
 
-/// Envoie la requête ; l'erreur de transport n'est jamais affichée (elle peut contenir le jeton).
-async fn exchange(request: RequestBuilder) -> Result<Answer, ProviderError> {
-    let response = request.send().await.map_err(|error| {
-        if error.is_builder() {
-            ProviderError::configuration("requête refusée avant l'envoi")
-        } else if error.is_timeout() {
-            ProviderError::unavailable("délai dépassé")
-        } else {
-            ProviderError::unavailable("service push injoignable")
-        }
-    })?;
-    let status = response.status().as_u16();
+/// Envoie la requête par `client` ; l'erreur de transport n'est jamais affichée (elle peut
+/// contenir le jeton).
+async fn exchange(
+    client: &OutboundClient,
+    request: OutboundRequest<'_>,
+) -> Result<Answer, ProviderError> {
+    let response = client
+        .send(request.read(BodyRead::Lenient))
+        .await
+        .map_err(|error| transport_error(error, "service push injoignable"))?;
     let apns_id = response
-        .headers()
+        .headers
         .get("apns-id")
         .and_then(|value| value.to_str().ok())
         .and_then(super::normalize_message_id);
-    let body = read_bounded(response)
-        .await
+    let body = response
+        .body
         .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
     Ok(Answer {
-        status,
+        status: response.status,
         apns_id,
         body,
     })
@@ -653,7 +569,7 @@ fn setting<'a>(value: &'a Option<String>, name: &str) -> Result<&'a str, Provide
 impl PushApi {
     /// Client de production : HTTPS seulement, adresses fixes, client contrôlé pour Web Push.
     pub fn new(outbound: Arc<OutboundClient>) -> NotificationResult<Self> {
-        Self::build(PushEndpoints::production()?, true, outbound, system_clock())
+        Self::build(PushEndpoints::production()?, outbound, system_clock())
     }
 
     /// Réservé aux tests : faux services de la boucle locale ([`PushEndpoints::local`]), client
@@ -663,23 +579,35 @@ impl PushApi {
         outbound: Arc<OutboundClient>,
         clock: PushClock,
     ) -> NotificationResult<Self> {
-        Self::build(endpoints, false, outbound, clock)
+        Self::build(endpoints, outbound, clock)
     }
 
     fn build(
         endpoints: PushEndpoints,
-        https_only: bool,
         outbound: Arc<OutboundClient>,
         clock: PushClock,
     ) -> NotificationResult<Self> {
+        let apns = OutboundClient::new(
+            USER_AGENT,
+            HttpSettings {
+                version: HttpVersion::Http2Only,
+                ..HTTP_SETTINGS
+            },
+        )
+        .map_err(|error| {
+            NotificationError::Configuration(format!(
+                "client HTTP des services push impossible ({})",
+                error.detail
+            ))
+        })?;
         Ok(Self {
             endpoints,
-            http: client(https_only, false)?,
-            apns: client(https_only, true)?,
+            http: outbound_client()?,
+            apns,
             outbound,
             clock,
-            fcm_tokens: Mutex::new(HashMap::new()),
-            apns_tokens: Mutex::new(HashMap::new()),
+            fcm_tokens: TokenCache::new(),
+            apns_tokens: TokenCache::new(),
         })
     }
 
@@ -767,7 +695,10 @@ impl PushApi {
         let mut headers = HeaderMap::new();
         headers.insert(
             AUTHORIZATION,
-            sensitive(&format!("vapid t={}, k={public}", token.expose_secret()))?,
+            sensitive_header(&zeroize::Zeroizing::new(format!(
+                "vapid t={}, k={public}",
+                token.expose_secret()
+            )))?,
         );
         headers.insert(
             HeaderName::from_static("content-encoding"),
@@ -781,17 +712,23 @@ impl PushApi {
             HeaderName::from_static("urgency"),
             HeaderValue::from_static(if message.urgent { "high" } else { "normal" }),
         );
-        let response = self
-            .outbound
-            .post(
-                endpoint.expose_secret(),
-                WEBPUSH_HOSTS,
-                &[],
-                headers,
-                HeaderValue::from_static("application/octet-stream"),
-                body,
-            )
-            .await?;
+        let request = OutboundRequest::new(
+            "webpush",
+            Method::POST,
+            Destination::UserChosen {
+                url: endpoint.expose_secret(),
+                hosts: WEBPUSH_HOSTS,
+                allowed_hosts: &[],
+            },
+        )
+        .headers(headers)
+        .header(ACCEPT, HeaderValue::from_static("application/json"))
+        .body(Body::bytes(
+            HeaderValue::from_static("application/octet-stream"),
+            body,
+        ))
+        .read(BodyRead::Lenient);
+        let response = self.outbound.send(request).await?;
         match response.status {
             200..=299 => Ok(ProviderReceipt {
                 message_id: None,
@@ -814,88 +751,40 @@ impl PushApi {
         account: &FcmAccount<'_>,
     ) -> Result<HeaderValue, ProviderError> {
         let now = self.now();
-        if let Some(header) = self.cached(&self.fcm_tokens, cache_key, now, "Bearer ")? {
+        if let Some(header) = self.fcm_tokens.header(cache_key, now, "Bearer ")? {
             return Ok(header);
         }
         let audience = self.endpoints.fcm_token.as_str().to_string();
-        let assertion = fcm_assertion(
+        let assertion = jwt_bearer_assertion(
             account.key,
-            account.key_id,
-            account.client_email,
-            &audience,
-            now,
+            &JwtClaims {
+                key_id: account.key_id,
+                issuer: account.client_email,
+                subject: None,
+                scope: FCM_SCOPE,
+                audience: &audience,
+                issued_at: now,
+                lifetime_seconds: FCM_ASSERTION_SECONDS,
+            },
         )?;
-        let form = zeroize::Zeroizing::new(format!(
-            "grant_type={}&assertion={}",
-            "urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer",
-            assertion.expose_secret()
-        ));
-        let answer = exchange(
-            self.http
-                .post(self.endpoints.fcm_token.clone())
-                .header(
-                    CONTENT_TYPE,
-                    HeaderValue::from_static("application/x-www-form-urlencoded"),
-                )
-                .header(ACCEPT, HeaderValue::from_static("application/json"))
-                .body(form.to_string()),
-        )
-        .await?;
-        if !(200..300).contains(&answer.status) {
-            let mut error = classify_status(answer.status);
-            error.detail = format!("jeton d'accès FCM refusé (HTTP {})", answer.status);
-            return Err(error);
-        }
-        let body = answer.body.unwrap_or(Value::Null);
-        let token = body
-            .get("access_token")
-            .and_then(Value::as_str)
-            .filter(|token| !token.is_empty())
-            .ok_or_else(|| ProviderError::unavailable("jeton d'accès FCM absent"))?;
-        let lifetime = body
-            .get("expires_in")
-            .and_then(Value::as_i64)
-            .unwrap_or(3600)
-            .clamp(60, 86_400);
-        let header = sensitive(&format!("Bearer {token}"))?;
-        let value = SecretString::new(token.to_string())
-            .map_err(|_| ProviderError::unavailable("jeton d'accès FCM trop long"))?;
-        if let Ok(mut cache) = self.fcm_tokens.lock() {
-            cache.insert(
-                cache_key.to_string(),
-                CachedToken {
-                    value,
-                    until: now + lifetime - 60,
-                },
-            );
-        }
+        let tokens = jwt_bearer(&self.http, &self.endpoints.fcm_token, &assertion)
+            .await
+            .map_err(|error| match error {
+                TokenError::Transport(error) => transport_error(error, "service push injoignable"),
+                TokenError::Refused { status, .. } => {
+                    let mut error = classify_status(status);
+                    error.detail = format!("jeton d'accès FCM refusé (HTTP {status})");
+                    error
+                }
+                TokenError::InvalidResponse(_) => {
+                    ProviderError::unavailable("jeton d'accès FCM absent")
+                }
+            })?;
+        let lifetime = tokens.expires_in.unwrap_or(3600).clamp(60, 86_400);
+        let header = bearer_header(&tokens.access_token)?;
+        self.fcm_tokens
+            .insert(cache_key, tokens.access_token, now + lifetime - 60);
         Ok(header)
-    }
-
-    /// Jeton gardé en mémoire encore valable à `now`, en en-tête (`prefix` + jeton).
-    fn cached(
-        &self,
-        cache: &Mutex<HashMap<String, CachedToken>>,
-        key: &str,
-        now: i64,
-        prefix: &str,
-    ) -> Result<Option<HeaderValue>, ProviderError> {
-        let guard = cache
-            .lock()
-            .map_err(|_| ProviderError::unavailable("mémoire des jetons inutilisable"))?;
-        match guard.get(key) {
-            Some(token) if token.until > now => Ok(Some(sensitive(&format!(
-                "{prefix}{}",
-                token.value.expose_secret()
-            ))?)),
-            _ => Ok(None),
-        }
-    }
-
-    fn forget(cache: &Mutex<HashMap<String, CachedToken>>, key: &str) {
-        if let Ok(mut guard) = cache.lock() {
-            guard.remove(key);
-        }
     }
 
     async fn send_fcm(
@@ -906,12 +795,11 @@ impl PushApi {
         message: &PushMessage,
     ) -> Result<ProviderReceipt, PushFailure> {
         let project = setting(&integration.settings.project_id, "project_id")?;
-        let mut url = self.endpoints.fcm_send.clone();
-        url.path_segments_mut()
-            .map_err(|_| ProviderError::configuration("adresse FCM invalide"))?
-            .pop_if_empty()
-            .push(project)
-            .push("messages:send");
+        let url = self
+            .endpoints
+            .fcm_send
+            .with_segments(&[project, "messages:send"])
+            .map_err(|_| ProviderError::configuration("adresse FCM invalide"))?;
         let body = serde_json::to_vec(&fcm_body(token.expose_secret(), message))
             .map(zeroize::Zeroizing::new)
             .map_err(|_| ProviderError::configuration("message impossible à encoder"))?;
@@ -924,12 +812,11 @@ impl PushApi {
         for attempt in 0..2 {
             let access = self.fcm_access(&cache_key, account).await?;
             let answer = exchange(
-                self.http
-                    .post(url.clone())
+                &self.http,
+                OutboundRequest::new("fcm_send", Method::POST, Destination::Fixed(&url))
                     .header(AUTHORIZATION, access)
-                    .header(CONTENT_TYPE, HeaderValue::from_static("application/json"))
                     .header(ACCEPT, HeaderValue::from_static("application/json"))
-                    .body(body.to_vec()),
+                    .body(Body::json_bytes(body.to_vec())),
             )
             .await?;
             if (200..300).contains(&answer.status) {
@@ -943,7 +830,7 @@ impl PushApi {
                 });
             }
             if answer.status == 401 && attempt == 0 {
-                Self::forget(&self.fcm_tokens, &cache_key);
+                self.fcm_tokens.forget(&cache_key);
                 continue;
             }
             return Err(fcm_refusal(answer.status, answer.body.as_ref()));
@@ -966,48 +853,49 @@ impl PushApi {
             "sandbox" => &self.endpoints.apns_sandbox,
             _ => &self.endpoints.apns_production,
         };
-        let mut url = base.clone();
-        url.path_segments_mut()
-            .map_err(|_| ProviderError::configuration("adresse APNs invalide"))?
-            .pop_if_empty()
-            .push(token.expose_secret());
-        let url = zeroize::Zeroizing::new(url.to_string());
+        let url = base
+            .with_segments(&[token.expose_secret()])
+            .map_err(|_| ProviderError::configuration("adresse APNs invalide"))?;
         let body = serde_json::to_vec(&apns_body(message))
             .map_err(|_| ProviderError::configuration("message impossible à encoder"))?;
         let cache_key = format!("{team_id}|{key_id}");
         // Jeton du fournisseur expiré ou refusé (403) : renouvelé et l'envoi refait une fois
         for attempt in 0..2 {
             let now = self.now();
-            let authorization = match self.cached(&self.apns_tokens, &cache_key, now, "bearer ")? {
+            let authorization = match self.apns_tokens.header(&cache_key, now, "bearer ")? {
                 Some(header) => header,
                 None => {
                     let fresh = apns_token(key, key_id, team_id, now)?;
-                    let header = sensitive(&format!("bearer {}", fresh.expose_secret()))?;
-                    if let Ok(mut cache) = self.apns_tokens.lock() {
-                        cache.insert(
-                            cache_key.clone(),
-                            CachedToken {
-                                value: fresh,
-                                until: now + APNS_TOKEN_RENEWAL_SECONDS,
-                            },
-                        );
-                    }
+                    let header = sensitive_header(&zeroize::Zeroizing::new(format!(
+                        "bearer {}",
+                        fresh.expose_secret()
+                    )))?;
+                    self.apns_tokens
+                        .insert(&cache_key, fresh, now + APNS_TOKEN_RENEWAL_SECONDS);
                     header
                 }
             };
             let answer = exchange(
-                self.apns
-                    .post(url.as_str())
+                &self.apns,
+                OutboundRequest::new("apns_send", Method::POST, Destination::Fixed(&url))
                     .header(AUTHORIZATION, authorization)
-                    .header("apns-topic", sensitive(topic)?)
-                    .header("apns-push-type", HeaderValue::from_static("alert"))
                     .header(
-                        "apns-priority",
+                        HeaderName::from_static("apns-topic"),
+                        sensitive_header(topic)?,
+                    )
+                    .header(
+                        HeaderName::from_static("apns-push-type"),
+                        HeaderValue::from_static("alert"),
+                    )
+                    .header(
+                        HeaderName::from_static("apns-priority"),
                         HeaderValue::from_static(if message.urgent { "10" } else { "5" }),
                     )
-                    .header("apns-expiration", HeaderValue::from(now + PUSH_TTL_SECONDS))
-                    .header(CONTENT_TYPE, HeaderValue::from_static("application/json"))
-                    .body(body.clone()),
+                    .header(
+                        HeaderName::from_static("apns-expiration"),
+                        HeaderValue::from(now + PUSH_TTL_SECONDS),
+                    )
+                    .body(Body::json_bytes(body.clone())),
             )
             .await?;
             if answer.status == 200 {
@@ -1028,7 +916,7 @@ impl PushApi {
                     "ExpiredProviderToken" | "InvalidProviderToken"
                 )
             {
-                Self::forget(&self.apns_tokens, &cache_key);
+                self.apns_tokens.forget(&cache_key);
                 if attempt == 0 && reason == "ExpiredProviderToken" {
                     continue;
                 }

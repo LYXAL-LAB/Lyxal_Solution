@@ -374,6 +374,33 @@ store.call_fn(...)
 
 ---
 
+## 11.6. Appels HTTP Sortants par `lyxal_outbound` (décision L3)
+
+Tout appel HTTP vers un service extérieur passe par le client sortant commun `lyxal_outbound`
+(`OutboundClient`, `OutboundRequest`), jamais par un client `reqwest` (ou autre) construit dans un
+module :
+
+1. **Destination** : adresse fixe du code (`FixedUrl`, régime `Fixed`), hôte déclaré par la
+   définition d'un connecteur (`Declared`) ou adresse choisie par une personne (`UserChosen` :
+   résolution vérifiée et épinglée, réseaux internes refusés par `forbidden_ip`). Aucune
+   redirection suivie ; une adresse n'apparaît jamais dans une erreur ni un journal.
+2. **TLS** : la configuration vient de `lyxal_crypto::tls_client_config` (§11.3, règle 10) ;
+   `lyxal_outbound` la remet à `reqwest`, aucun module ne choisit de fonctionnalité TLS de
+   `reqwest`.
+3. **Erreurs** : `lyxal_outbound` n'a pas de code ; chaque module traduit les classes
+   (`ErrorClass`, `Failure`) en ses codes `<MODULE>_*`, sans en masquer aucune (§11.4).
+4. **Secrets** : clés et jetons remis en `SecretString`, appliqués par `Auth` (en-tête sensible),
+   jamais journalisés.
+5. **Reprises** : lectures reprises sur `429`, `5xx` et panne réseau ; écritures sur `429`
+   seulement ; une écriture d'issue inconnue (`outcome_unknown`) n'est jamais rejouée.
+
+Exceptions : les protocoles qui ne sont pas HTTP (SMTP par `lettre` de `lyxal_notification`,
+courrier de `lyxal_mail`) et les écoutes des hôtes. Une primitive manquante (mécanisme
+d'authentification, régime) est ajoutée à `lyxal_outbound` sur plan validé, jamais recopiée dans
+un module.
+
+---
+
 # 📦 12. Structure & Conventions des Modèles de Domaine (`models/`)
 
 ## 12.1. Arborescence Modulaire par Domaine
@@ -553,6 +580,7 @@ Avant toute implémentation, Antigravity doit vérifier les points suivants.
 * [ ] Aucun `panic!`.
 * [ ] Aucun secret exposé.
 * [ ] Aucun `raw_query()` métier.
+* [ ] Tout appel HTTP sortant passe par `lyxal_outbound` (§11.6) ; aucun client `reqwest` construit dans le module.
 
 ## Error
 

@@ -20,8 +20,10 @@ Hors du workspace par construction : les paquets à leur propre `[workspace]` (c
 fuzzing, oracle différentiel DKIM `crates/lyxal_mail/tools/dkim_oracle`, qui dépend de mail-auth
 pour comparer, décision S2 du lot 5) ne sont pas lus par `cargo metadata` ; leurs sources .rs
 sont tout de même parcourues par le contrôle 2.
-Les crates de protocole qui amènent leur propre TLS (lettre, reqwest dans lyxal_notification)
-restent permises : ce sont des dépendances indirectes, validées en K10 / N4.
+Les crates de protocole qui amènent leur propre TLS restent permises : ce sont des dépendances
+indirectes. lettre (SMTP de lyxal_notification, N4) construit sa configuration rustls avec le
+fournisseur aws-lc-rs ; reqwest n'est déclaré que par lyxal_outbound (décision L3), sans
+fournisseur propre, avec la configuration de lyxal_crypto::tls_client_config.
 Lancé par scripts/ci/crypto_checks.sh (job « Cryptographie » de la CI et scripts/ci/ci_local.sh).
 """
 import json
