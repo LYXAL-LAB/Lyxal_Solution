@@ -374,7 +374,7 @@ impl TokenSource {
     async fn run_claimed(&self, claim: &RefreshClaim) -> ConnectResult<()> {
         let connection = claim.connection.to_sql();
         self.forget(&connection);
-        match self.hold(claim, self.refresh_claimed(claim)).await {
+        match self.refresh_claimed(claim).await {
             Ok(()) => Ok(()),
             // Réservation perdue : l'issue appartient au nœud qui la tient (rien à enregistrer)
             Err(failure) if failure.fenced => {
@@ -439,14 +439,15 @@ impl TokenSource {
         }
     }
 
-    /// Mène `work` sous la réservation `claim` en la prolongeant toutes les `heartbeat`
-    /// (`fn::connect_refresh_extend`) : les reprises de l'échange (`429`, `Retry-After`) ne la
-    /// laissent pas échoir. Réservation perdue (`CONNECT_REFRESH_FENCED`) : `work` est abandonné.
-    /// Une prolongation en panne (base injoignable) est journalisée et retentée au battement
-    /// suivant : l'écriture finale reste gardée par la réservation.
-    async fn hold<F>(&self, claim: &RefreshClaim, work: F) -> Result<(), Failure>
+    /// Mène l'échange chez le fournisseur (`work`) sous la réservation `claim` en la prolongeant
+    /// toutes les `heartbeat` (`fn::connect_refresh_extend`) : les reprises de l'échange (`429`,
+    /// `Retry-After`) ne la laissent pas échoir. Réservation perdue (`CONNECT_REFRESH_FENCED`) :
+    /// `work` est abandonné. Une prolongation en panne (base injoignable) est journalisée et
+    /// retentée au battement suivant : l'écriture finale reste gardée par la réservation. Cette
+    /// écriture n'est pas menée ici (une prolongation qui la suivrait la croirait perdue).
+    async fn hold<T, F>(&self, claim: &RefreshClaim, work: F) -> Result<T, Failure>
     where
-        F: std::future::Future<Output = Result<(), Failure>>,
+        F: std::future::Future<Output = Result<T, Failure>>,
     {
         tokio::pin!(work);
         let period = self.settings.heartbeat.max(Duration::from_millis(10));
@@ -541,17 +542,21 @@ impl TokenSource {
                 _ => ClientAuth::Basic,
             },
         };
-        let renewed = refresh_token(&self.http, &token_url, &client, refresh, &[])
-            .await
-            .map_err(|error| match &error {
-                TokenError::Refused { .. } if error.is_invalid_grant() => {
-                    Failure::reauth(ConnectError::refused(REAUTH_REQUIRED, "jeton refusé"))
-                }
-                _ => Failure::transient(ConnectError::refused(
-                    REFRESH_FAILED,
-                    "renouvellement refusé",
-                )),
-            })?;
+        // Échange sous réservation prolongée (reprises sur 429 et Retry-After de lyxal_outbound)
+        let exchange = async {
+            refresh_token(&self.http, &token_url, &client, refresh, &[])
+                .await
+                .map_err(|error| match &error {
+                    TokenError::Refused { .. } if error.is_invalid_grant() => {
+                        Failure::reauth(ConnectError::refused(REAUTH_REQUIRED, "jeton refusé"))
+                    }
+                    _ => Failure::transient(ConnectError::refused(
+                        REFRESH_FAILED,
+                        "renouvellement refusé",
+                    )),
+                })
+        };
+        let renewed = self.hold(claim, exchange).await?;
         let rotated = renewed.refresh_token.is_some();
         let separator = auth
             .get("scope_separator")
