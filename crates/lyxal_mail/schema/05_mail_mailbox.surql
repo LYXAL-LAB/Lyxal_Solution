@@ -7,17 +7,29 @@
 -- Un message appartient à un seul dossier (décision M5, modèle de Mox). Un dossier porte son
 -- chemin complet (délimiteur « / »), son rôle SPECIAL-USE (RFC 6154), son UIDVALIDITY (tirée du
 -- compteur du compte : un dossier recréé sous un ancien nom en reçoit une plus grande), et ses
--- compteurs tenus par les événements des messages (total, non lus, volume, prochain UID, plus haut
--- numéro de modification de ses messages). UID et UIDVALIDITY tiennent sur 32 bits non signés.
+-- compteurs tenus par les événements des messages (total, non lus, \Deleted, volume, prochain UID,
+-- plus haut numéro de modification de ses messages) et les mots-clés en usage. UID et UIDVALIDITY
+-- tiennent sur 32 bits non signés. Les abonnements IMAP sont à part (mail_subscription) : ils
+-- survivent au dossier et peuvent viser un nom qui n'existe pas (RFC 9051 §6.3.7).
 -- Lus et écrits par le seul titulaire du compte (et le compte de service) : l'administrateur de
 -- l'organisation ne voit pas les dossiers (décision M11). Les six dossiers du compte sont créés
 -- par l'événement de création du compte.
+
+-- Lecture contrôlée fiche par fiche par la règle allégée de mail_message (décision P1, même
+-- texte ; lot 8b, §7.1 du plan d'IMAP : LIST de 200 dossiers en 317 ms sous un membre avec
+-- fn::mail_can par fiche, contre l'objectif de 50 ms) : titulaire recopié du compte (owner,
+-- garde) avec mail.mailbox.access, ou compte de service. Écritures : contrôle complet.
 
 DEFINE TABLE OVERWRITE mail_mailbox
     TYPE NORMAL
     SCHEMAFULL
     PERMISSIONS
-        FOR select, create, update, delete WHERE fn::mail_can({ action: "mailbox", tenant: tenant, account: account })
+        FOR select WHERE type::is_record($auth, "auth_session") AND $auth.state = "active" AND $auth.expires_at > time::now() AND $auth.idle_expires_at > time::now()
+            AND ((owner IS NOT NONE AND $auth.identity = owner AND $auth.organization = tenant AND $token.permissions CONTAINS "mail.mailbox.access") OR $token.permissions CONTAINS "mail.worker")
+            AND ($auth.identity ?? $auth.application).state = "active"
+            AND (($auth.identity ?? $auth.application).not_before IS NONE OR $auth.created_at >= ($auth.identity ?? $auth.application).not_before)
+            AND type::is_int($token.pv) AND $token.pv >= ($auth.identity ?? $auth.application).permissions_version
+        FOR create, update, delete WHERE fn::mail_can({ action: "mailbox", tenant: tenant, account: account })
     COMMENT "Dossiers d'un compte";
 
 DEFINE FIELD OVERWRITE tenant ON TABLE mail_mailbox
@@ -31,6 +43,11 @@ DEFINE FIELD OVERWRITE account ON TABLE mail_mailbox
     REFERENCE ON DELETE CASCADE
     READONLY
     COMMENT "Compte";
+
+DEFINE FIELD OVERWRITE owner ON TABLE mail_mailbox
+    TYPE option<record<auth_identity>>
+    READONLY
+    COMMENT "Titulaire du compte (identité) à la création, recopié de mail_account.identity (garde) : clé du contrôle de lecture par fiche (décision P1)";
 
 DEFINE FIELD OVERWRITE parent ON TABLE mail_mailbox
     TYPE option<record<mail_mailbox>>
@@ -50,11 +67,6 @@ DEFINE FIELD OVERWRITE role ON TABLE mail_mailbox
     TYPE option<string>
     ASSERT $value IS NONE OR $value IN ["inbox", "drafts", "sent", "junk", "trash", "archive"]
     COMMENT "Rôle SPECIAL-USE (RFC 6154) et rôle JMAP : un dossier par rôle et par compte";
-
-DEFINE FIELD OVERWRITE subscribed ON TABLE mail_mailbox
-    TYPE bool
-    DEFAULT true
-    COMMENT "Abonnement IMAP";
 
 DEFINE FIELD OVERWRITE sort_order ON TABLE mail_mailbox
     TYPE int
@@ -78,7 +90,7 @@ DEFINE FIELD OVERWRITE uid_next ON TABLE mail_mailbox
 DEFINE FIELD OVERWRITE modseq ON TABLE mail_mailbox
     TYPE int
     ASSERT $value >= 1
-    COMMENT "Numéro de modification du dernier changement du dossier lui-même (création, nom, parent, rôle, abonnement, ordre)";
+    COMMENT "Numéro de modification du dernier changement du dossier lui-même (création, nom, parent, rôle, ordre)";
 
 DEFINE FIELD OVERWRITE highest_modseq ON TABLE mail_mailbox
     TYPE int
@@ -113,6 +125,19 @@ DEFINE FIELD OVERWRITE size ON TABLE mail_mailbox
     DEFAULT 0
     PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
     COMMENT "Volume des messages, en octets, tenu par les événements";
+
+DEFINE FIELD OVERWRITE deleted_count ON TABLE mail_mailbox
+    TYPE int
+    DEFAULT 0
+    PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
+    COMMENT "Nombre de messages \\Deleted (STATUS DELETED d'IMAP4rev2), tenu par les événements";
+
+DEFINE FIELD OVERWRITE keywords ON TABLE mail_mailbox
+    TYPE array<string>
+    DEFAULT []
+    ASSERT array::len($value) <= 10000
+    PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
+    COMMENT "Mots-clés posés au moins une fois sur un message du dossier (FLAGS et PERMANENTFLAGS d'IMAP), en minuscules, triés, tenus par les événements : jamais réduits, sauf quand le dossier se vide (RFC 9051 permet de garder un mot-clé sans message) ; au plus max_keywords_per_mailbox (MAIL_KEYWORD_LIMIT)";
 
 DEFINE FIELD OVERWRITE created_at ON TABLE mail_mailbox
     TYPE datetime

@@ -187,7 +187,7 @@ RETURN fn::mail_content_open({ message: fn::essai_id("m1") }).data.object == typ
 -- test: une copie partage le contenu ; l'effacement de l'une garde le contenu ; celui de la dernière le libère
 -- en tant que: jean
 {
-    LET $copy = fn::mail_message_copy({ messages: [fn::essai_id("m1")], mailbox: fn::essai_id("jean_archive") }).data.copied[0].id;
+    LET $copy = fn::mail_message_copy({ messages: [fn::essai_id("m1")], target: fn::essai_id("jean_archive") }).data.copied[0].id;
     LET $refs = (SELECT VALUE refs FROM ONLY type::record(fn::essai_id("c1")));
     fn::mail_message_expunge({ mailbox: fn::essai_id("jean_inbox"), messages: [fn::essai_id("m1")] });
     LET $kept = (SELECT VALUE [state, refs] FROM ONLY type::record(fn::essai_id("c1")));
@@ -325,7 +325,7 @@ RETURN (SELECT VALUE payload FROM event_outbox WHERE event_type = "mail.quota.ex
 
 -- test: quota : une copie compte à nouveau ; refus sans nouvel événement
 -- en tant que: jean
-RETURN fn::mail_message_copy({ messages: [fn::essai_id("q1")], mailbox: fn::essai_id("jean_inbox") }).error.code == "MAIL_QUOTA_EXCEEDED";
+RETURN fn::mail_message_copy({ messages: [fn::essai_id("q1")], target: fn::essai_id("jean_inbox") }).error.code == "MAIL_QUOTA_EXCEEDED";
 
 -- test: quota : un dépôt réservé avant un quota abaissé est refusé à l'inscription ; le quota changé, le refus publie à nouveau
 {

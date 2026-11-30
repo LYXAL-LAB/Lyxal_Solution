@@ -2,7 +2,8 @@
 
 //! Messages et fils (`fn::mail_message_*`, `fn::mail_thread_get`).
 
-use lyxal_surreal::SurrealValue;
+// `Value` : nommé par le code dérivé des types aplatis (`flatten`) et étiquetés (`tag`)
+use lyxal_surreal::{SurrealValue, Value};
 
 use super::reception::Reception;
 use super::types::{MailDatetime, MailRecordId, MailValue};
@@ -170,20 +171,24 @@ pub struct MessageCursor {
     pub id: String,
 }
 
-/// Paramètres de `fn::mail_message_list` : par date décroissante (`before`), ou par plage
-/// d'UID (`uid_min`, `uid_max`).
+/// Paramètres de `fn::mail_message_list` : par date décroissante (`before`), par plage d'UID
+/// (`uid_min`, `uid_max`), ou par liste d'UID (`uids`) ; une sélection au plus.
 #[derive(Debug, Clone, Default, SurrealValue)]
 pub struct MessageListParams {
     /// Dossier (`mail_mailbox:<clé>`).
     pub mailbox: String,
-    /// Curseur d'une page par date.
+    /// Curseur d'une page par date (projections `summary` et `full`).
     pub before: Option<MessageCursor>,
     /// Premier UID d'une page par UID.
     pub uid_min: Option<i64>,
     /// Dernier UID d'une page par UID.
     pub uid_max: Option<i64>,
-    /// Messages au plus (50 par défaut, 1 000 au plus).
+    /// UID épars (1 à 1 000) : ceux qui existent, par UID croissant, absents ignorés.
+    pub uids: Option<Vec<i64>>,
+    /// Messages au plus (50 par défaut ; 50 000 pour `uid`, 5 000 pour `flags`, 1 000 sinon).
     pub limit: Option<i64>,
+    /// Projection : `uid` ([`MailStore::message_list_uids`](crate::MailStore::message_list_uids)),
+    /// `flags` ([`MailStore::message_list_flags`](crate::MailStore::message_list_flags)),
     /// `summary` (sans enveloppe ni structure, par défaut) ou `full`.
     pub fields: Option<String>,
 }
@@ -197,12 +202,54 @@ pub struct MessagePageNext {
     pub uid_min: Option<i64>,
 }
 
-/// Résultat de `fn::mail_message_list`.
+/// Résultat de `fn::mail_message_list` (projections `summary` et `full`).
 #[derive(Debug, Clone, SurrealValue)]
 pub struct MessagePage {
     /// Messages.
     pub items: Vec<Message>,
     /// Page suivante, absente à la fin.
+    pub next: Option<MessagePageNext>,
+}
+
+/// Résultat de `fn::mail_message_list` en projection `uid` : UID seuls, croissants (`SELECT`
+/// d'IMAP).
+#[derive(Debug, Clone, PartialEq, SurrealValue)]
+pub struct MessageUidPage {
+    /// UID.
+    pub items: Vec<i64>,
+    /// Page suivante (`uid_min`), absente à la fin.
+    pub next: Option<MessagePageNext>,
+}
+
+/// Drapeaux et mots-clés d'un message (projection `flags`, état après un changement).
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct MessageFlagsRow {
+    /// Message.
+    pub id: MailRecordId,
+    /// UID.
+    pub uid: i64,
+    /// `MODSEQ`.
+    pub modseq: i64,
+    /// `\Seen`.
+    pub seen: bool,
+    /// `\Answered`.
+    pub answered: bool,
+    /// `\Flagged`.
+    pub flagged: bool,
+    /// `\Deleted`.
+    pub deleted: bool,
+    /// `\Draft`.
+    pub draft: bool,
+    /// Mots-clés, en minuscules, triés.
+    pub keywords: Vec<String>,
+}
+
+/// Résultat de `fn::mail_message_list` en projection `flags`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct MessageFlagsPage {
+    /// Drapeaux des messages, par UID croissant.
+    pub items: Vec<MessageFlagsRow>,
+    /// Page suivante (`uid_min`), absente à la fin.
     pub next: Option<MessagePageNext>,
 }
 
@@ -272,11 +319,39 @@ pub struct MessageChanges {
     pub more: bool,
 }
 
+/// Messages visés par une écriture : identifiants de fiches (forme de JMAP), ou UID d'un dossier
+/// (forme d'IMAP, décision I32 : la clé d'une fiche reste calculée par la base).
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+#[surreal(untagged)]
+pub enum MessageTarget {
+    /// Identifiants (`mail_message:<clé>`), 1 à 500, d'un même compte ; tous exigés.
+    Messages {
+        /// Messages.
+        messages: Vec<String>,
+    },
+    /// UID (1 à 500) d'un dossier (`mail_mailbox:<clé>`) ; UID absents ignorés.
+    Uids {
+        /// Dossier.
+        mailbox: String,
+        /// UID.
+        uids: Vec<i64>,
+    },
+}
+
+impl Default for MessageTarget {
+    fn default() -> Self {
+        Self::Messages {
+            messages: Vec::new(),
+        }
+    }
+}
+
 /// Paramètres de `fn::mail_message_flags_set` (`add`, `remove` ou `replace`).
 #[derive(Debug, Clone, Default, SurrealValue)]
 pub struct FlagsSetParams {
-    /// Messages d'un même compte (500 au plus).
-    pub messages: Vec<String>,
+    /// Messages visés (`messages`, ou `mailbox` et `uids`).
+    #[surreal(flatten)]
+    pub selection: MessageTarget,
     /// Drapeaux et mots-clés ajoutés (`$seen`, `$answered`, `$flagged`, `$deleted`, `$draft`, libres).
     pub add: Option<Vec<String>>,
     /// Drapeaux et mots-clés retirés.
@@ -298,22 +373,26 @@ pub struct MessageVersion {
     pub modseq: i64,
 }
 
-/// Résultat de `fn::mail_message_flags_set`.
+/// Résultat de `fn::mail_message_flags_set` : état après l'appel (réponse `FETCH` sans
+/// relecture).
 #[derive(Debug, Clone, SurrealValue)]
 pub struct FlagsSetResult {
-    /// Messages modifiés.
-    pub updated: Vec<MessageVersion>,
-    /// Messages modifiés depuis `unchanged_since`, laissés tels quels.
-    pub conflicts: Vec<MailRecordId>,
+    /// Messages modifiés (numéro de modification de l'appel).
+    pub updated: Vec<MessageFlagsRow>,
+    /// Messages visés déjà dans l'état demandé, non réécrits.
+    pub unchanged: Vec<MessageFlagsRow>,
+    /// Messages modifiés depuis `unchanged_since`, laissés tels quels (`MODIFIED`).
+    pub conflicts: Vec<MessageVersion>,
 }
 
 /// Paramètres de `fn::mail_message_move` et `fn::mail_message_copy`.
 #[derive(Debug, Clone, SurrealValue)]
 pub struct TransferParams {
-    /// Messages d'un même compte (500 au plus).
-    pub messages: Vec<String>,
+    /// Messages visés (`messages`, ou `mailbox` source et `uids`).
+    #[surreal(flatten)]
+    pub selection: MessageTarget,
     /// Dossier cible (`mail_mailbox:<clé>`).
-    pub mailbox: String,
+    pub target: String,
 }
 
 /// Message déplacé.
@@ -336,6 +415,8 @@ pub struct MovedMessage {
 pub struct MoveResult {
     /// Messages déplacés.
     pub moved: Vec<MovedMessage>,
+    /// `UIDVALIDITY` du dossier cible (`COPYUID`).
+    pub uid_validity: i64,
 }
 
 /// Message copié.
@@ -343,6 +424,8 @@ pub struct MoveResult {
 pub struct CopiedMessage {
     /// Message source.
     pub source: MailRecordId,
+    /// UID du message source.
+    pub source_uid: i64,
     /// Copie.
     pub id: MailRecordId,
     /// UID de la copie.
@@ -354,15 +437,22 @@ pub struct CopiedMessage {
 pub struct CopyResult {
     /// Copies.
     pub copied: Vec<CopiedMessage>,
+    /// `UIDVALIDITY` du dossier cible (`COPYUID`).
+    pub uid_validity: i64,
 }
 
-/// Paramètres de `fn::mail_message_expunge`.
-#[derive(Debug, Clone, SurrealValue)]
+/// Paramètres de `fn::mail_message_expunge` : une sélection au plus (`messages`, `uids` ou
+/// `all`) ; sans sélection, les messages `\Deleted` du dossier, 500 par appel.
+#[derive(Debug, Clone, Default, SurrealValue)]
 pub struct ExpungeParams {
     /// Dossier (`mail_mailbox:<clé>`).
     pub mailbox: String,
-    /// Messages à effacer (absent : les messages `\Deleted`, 500 par appel).
+    /// Messages à effacer, `\Deleted` ou non (1 à 500).
     pub messages: Option<Vec<String>>,
+    /// UID (1 à 500) : les `\Deleted` parmi eux (`UID EXPUNGE`), absents ignorés.
+    pub uids: Option<Vec<i64>>,
+    /// Tous les messages du dossier, 500 par appel (vidage avant suppression).
+    pub all: Option<bool>,
 }
 
 /// Résultat de `fn::mail_message_expunge`.
@@ -370,8 +460,170 @@ pub struct ExpungeParams {
 pub struct ExpungeResult {
     /// Messages effacés.
     pub expunged: Vec<MessageVersion>,
-    /// D'autres messages `\Deleted` restent.
+    /// D'autres messages à effacer restent (appel suivant).
     pub more: bool,
+}
+
+/// Drapeau système d'un critère de recherche.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
+#[surreal(untagged, rename_all = "snake_case")]
+pub enum SystemFlag {
+    /// `\Seen`.
+    Seen,
+    /// `\Answered`.
+    Answered,
+    /// `\Flagged`.
+    Flagged,
+    /// `\Deleted`.
+    Deleted,
+    /// `\Draft`.
+    Draft,
+}
+
+/// Champ de l'enveloppe d'un critère de recherche.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
+#[surreal(untagged, rename_all = "kebab-case")]
+pub enum SearchHeader {
+    /// `From`.
+    From,
+    /// `To`.
+    To,
+    /// `Cc`.
+    Cc,
+    /// `Bcc`.
+    Bcc,
+    /// `Subject`.
+    Subject,
+    /// `Message-ID`.
+    MessageId,
+    /// `In-Reply-To`.
+    InReplyTo,
+    /// `References`.
+    References,
+}
+
+/// Intervalle d'UID d'un critère de recherche (bornes comprises).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
+pub struct UidRange {
+    /// Premier UID.
+    pub min: i64,
+    /// Dernier UID.
+    pub max: i64,
+}
+
+/// Nœud d'un programme de critères de recherche, en notation postfixe (chaque opérateur après
+/// ses opérandes) : l'arbre de la commande `SEARCH` aplati par la session (`fn::mail_search_*`).
+#[derive(Debug, Clone, PartialEq, SurrealValue)]
+#[surreal(tag = "op", rename_all = "snake_case")]
+pub enum SearchNode {
+    /// Tous les messages (`ALL`).
+    All,
+    /// UID dans l'un des intervalles (1 à 1 000).
+    Uid {
+        /// Intervalles.
+        ranges: Vec<UidRange>,
+    },
+    /// Drapeau système posé (`SEEN`… ; `UNSEEN`… : suivi de [`SearchNode::Not`]).
+    Flag {
+        /// Drapeau.
+        name: SystemFlag,
+    },
+    /// Mot-clé posé (`KEYWORD`), sans casse.
+    Keyword {
+        /// Mot-clé.
+        value: String,
+    },
+    /// Taille en clair plus grande (`LARGER`).
+    Larger {
+        /// Octets.
+        value: i64,
+    },
+    /// Taille en clair plus petite (`SMALLER`).
+    Smaller {
+        /// Octets.
+        value: i64,
+    },
+    /// Date interne antérieure (`BEFORE`, `OLDER`).
+    ReceivedBefore {
+        /// Borne exclue.
+        value: MailDatetime,
+    },
+    /// Date interne au moins égale (`SINCE`, `YOUNGER` ; `ON` : avec `ReceivedBefore`).
+    ReceivedSince {
+        /// Borne comprise.
+        value: MailDatetime,
+    },
+    /// Date de l'en-tête `Date` antérieure (`SENTBEFORE`).
+    SentBefore {
+        /// Borne exclue.
+        value: MailDatetime,
+    },
+    /// Date de l'en-tête `Date` au moins égale (`SENTSINCE`).
+    SentSince {
+        /// Borne comprise.
+        value: MailDatetime,
+    },
+    /// Numéro de modification au moins égal (`MODSEQ`).
+    Modseq {
+        /// Numéro.
+        value: i64,
+    },
+    /// Identifiant JMAP (`EMAILID`).
+    EmailId {
+        /// Identifiant.
+        value: String,
+    },
+    /// Fil (`THREADID`).
+    ThreadId {
+        /// Fil.
+        value: String,
+    },
+    /// Sous-chaîne d'un champ de l'enveloppe, sans casse (`FROM`, `TO`, `CC`, `BCC`, `SUBJECT`,
+    /// `HEADER Message-ID`, `In-Reply-To`, `References`).
+    Header {
+        /// Champ.
+        field: SearchHeader,
+        /// Texte cherché (vide : présence du champ).
+        value: String,
+    },
+    /// Négation de l'opérande précédent (`NOT`).
+    Not,
+    /// Conjonction des `count` opérandes précédents.
+    And {
+        /// Opérandes (2 à 1 000).
+        count: i64,
+    },
+    /// Disjonction des `count` opérandes précédents (`OR`).
+    Or {
+        /// Opérandes (2 à 1 000).
+        count: i64,
+    },
+}
+
+/// Paramètres de `fn::mail_message_search` : une fenêtre du dossier par appel.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct MessageSearchParams {
+    /// Dossier (`mail_mailbox:<clé>`).
+    pub mailbox: String,
+    /// Programme de critères (1 000 nœuds, 64 niveaux de pile, 16 Kio au plus).
+    pub criteria: Vec<SearchNode>,
+    /// Premier UID parcouru.
+    pub uid_min: Option<i64>,
+    /// Dernier UID parcouru.
+    pub uid_max: Option<i64>,
+    /// Messages parcourus au plus (5 000 par défaut, de 1 000 à 50 000).
+    pub limit: Option<i64>,
+}
+
+/// Résultat de `fn::mail_message_search`.
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct MessageSearchPage {
+    /// UID qui satisfont les critères, croissants.
+    pub uids: Vec<i64>,
+    /// Messages parcourus.
+    pub scanned: i64,
+    /// `uid_min` de l'appel suivant (absent : fenêtre jusqu'à `uid_max` parcourue).
+    pub next_uid: Option<i64>,
 }
 
 /// Paramètres de `fn::mail_thread_get`.

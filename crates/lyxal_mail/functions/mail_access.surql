@@ -82,6 +82,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_settings_effective($params: object) -> object
         max_mailboxes_per_account: $own.max_mailboxes_per_account ?? $base.max_mailboxes_per_account ?? 1000,
         max_addresses_per_account: $own.max_addresses_per_account ?? $base.max_addresses_per_account ?? 100,
         max_keywords_per_message: $own.max_keywords_per_message ?? $base.max_keywords_per_message ?? 50,
+        -- Mots-clés d'un dossier (lot 8) : celui de l'organisation, plafonné par celui de l'installation
+        max_keywords_per_mailbox: math::min([$own.max_keywords_per_mailbox ?? 10000, $base.max_keywords_per_mailbox ?? 1000]),
         -- Limites d'envoi : celle de l'organisation, plafonnée par celle de l'installation (E16)
         send_recipients_per_message: math::min([$own.send_recipients_per_message ?? 1000, $base.send_recipients_per_message ?? 100]),
         send_messages_per_day: math::min([$own.send_messages_per_day ?? 1000000, $base.send_messages_per_day ?? 1000]),
@@ -94,7 +96,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_settings_effective($params: object) -> object
         delay_notice_hours: $base.delay_notice_hours ?? 4,
         expire_hours: $base.expire_hours ?? 120
     };
-} COMMENT "Interne : réglages effectifs ({ tenant }) : organisation, sinon installation, sinon valeurs par défaut (décision M18 : message de 50 Mio au plus, aucun quota par défaut ; 30 jours de conservation des effacements, M17 ; 1 000 dossiers, 100 adresses par compte, 50 mots-clés par message). Envoi (lot 6) : limites de l'organisation plafonnées par celles de l'installation (100 destinataires par message, 1 000 messages et 2 000 destinataires par compte et par jour, 10 000 messages des modules par heure, 10 000 transferts par jour) ; file réglée par l'installation (essais après 5, 10, 20, 40, 80 puis 120 min, ± 10 %, avis de retard à 4 h, expiration à 120 h)";
+} COMMENT "Interne : réglages effectifs ({ tenant }) : organisation, sinon installation, sinon valeurs par défaut (décision M18 : message de 50 Mio au plus, aucun quota par défaut ; 30 jours de conservation des effacements, M17 ; 1 000 dossiers, 100 adresses par compte, 50 mots-clés par message ; 1 000 mots-clés en usage par dossier, celui de l'organisation plafonné par celui de l'installation). Envoi (lot 6) : limites de l'organisation plafonnées par celles de l'installation (100 destinataires par message, 1 000 messages et 2 000 destinataires par compte et par jour, 10 000 messages des modules par heure, 10 000 transferts par jour) ; file réglée par l'installation (essais après 5, 10, 20, 40, 80 puis 120 min, ± 10 %, avis de retard à 4 h, expiration à 120 h)";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_session_account (interne)

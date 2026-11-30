@@ -111,8 +111,8 @@ RETURN (SELECT VALUE code FROM auth_permission WHERE module = "lyxal_mail" ORDER
         AND (SELECT VALUE message FROM ONLY error_definition:MAIL_QUOTA_EXCEEDED) == "Mail quota exceeded";
 };
 
--- test: 59 codes d'erreur MAIL_*, traduits en français et en anglais
-RETURN array::len(SELECT * FROM error_definition WHERE module = "mail") == 59
+-- test: 61 codes d'erreur MAIL_*, traduits en français et en anglais
+RETURN array::len(SELECT * FROM error_definition WHERE module = "mail") == 61
     AND (SELECT * FROM error_definition WHERE module = "mail").all(|$e| string::starts_with($e.code, "MAIL_") AND $e.translations.fr.label != NONE AND $e.translations.en.label != NONE)
     AND (SELECT VALUE code FROM error_definition WHERE module = "mail" AND retryable = true ORDER BY code) == ["MAIL_CONTENT_UNAVAILABLE", "MAIL_QUEUE_CLAIM_LOST", "MAIL_SCANNER_UNAVAILABLE", "MAIL_SEND_LIMIT_EXCEEDED"];
 
@@ -175,12 +175,21 @@ RETURN fn::mail_session_account(NONE) == type::record(fn::essai_id("jean"))
 -- en tant que: jean
 {
     LET $keywords = fn::validation_object_execute({ k: ["$Seen", "x]"] }, { fields: { k: fn::mail_keywords_rule() }, unknown_keys: "reject" }, 20);
-    LET $messages = fn::validation_object_execute({ m: [] }, { fields: { m: fn::mail_messages_rule() }, unknown_keys: "reject" }, 20);
-    LET $loaded = fn::mail_messages_load([type::record(fn::essai_id("m1"))]);
-    LET $missing = fn::mail_messages_load([type::record(fn::essai_id("m1")), mail_message:absent]);
-    RETURN $keywords.by_field.keys() == ["k[1]"] AND !$messages.valid
+    LET $checked = fn::validation_fields_execute({ k: ["$Seen", "x]"] }, { k: { checks: [|$v: any| fn::mail_keywords_check($v)] } }, "reject");
+    LET $targets = fn::mail_message_target_fields();
+    LET $messages = fn::validation_fields_execute({ messages: [] }, $targets, "reject");
+    LET $uids = fn::validation_fields_execute({ mailbox: fn::essai_id("jean_inbox"), uids: [1, 0] }, $targets, "reject");
+    LET $loaded = fn::mail_messages_load([type::record(fn::essai_id("m1"))], NONE);
+    LET $missing = fn::mail_messages_load([type::record(fn::essai_id("m1")), mail_message:absent], NONE);
+    LET $inbox = (SELECT id, tenant, account FROM ONLY type::record(fn::essai_id("jean_inbox")));
+    LET $by_uid = fn::mail_messages_load(fn::mail_message_uids_resolve($inbox.id, [1, 999]), $inbox);
+    RETURN $keywords.by_field.keys() == ["k[1]"] AND $checked.by_field.keys() == ["k[1]"] AND !$messages.valid AND $uids.by_field.keys() == ["uids"]
+        AND fn::mail_keyword_pattern() == fn::mail_keywords_rule().pipeline[1].options.pipeline[1].options.pattern
         AND $loaded.code IS NONE AND $loaded.account.id == type::record(fn::essai_id("jean")) AND array::len($loaded.rows) == 1
         AND $missing == { code: "MAIL_MESSAGE_NOT_FOUND", details: { messages: ["mail_message:absent"] } }
+        AND $by_uid.code IS NONE AND $by_uid.rows.uid == [1] AND $by_uid.account.id == $inbox.account
+        AND fn::mail_message_targets({ messages: [type::record(fn::essai_id("m1"))], uids: [1] }).code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_message_targets({ mailbox: $inbox.id, uids: [1] }).rows.uid == [1]
         AND fn::mail_flags_apply({ seen: false, answered: false, flagged: false, deleted: false, draft: false, keywords: ["b"] }, ["$SEEN", "A"], ["b"], NONE)
             == { seen: true, answered: false, flagged: false, deleted: false, draft: false, keywords: ["a"] };
 };
@@ -303,8 +312,8 @@ RETURN fn::mail_address_delete({ address: fn::essai_id("extra") }).error.code ==
         fn::mail_mailbox_update({ mailbox: fn::essai_id("jean_trash"), name: "Corbeille" }),
         fn::mail_content_begin({ account: fn::essai_id("jean"), size: 10 }),
         fn::mail_message_flags_set({ messages: [$m1], add: ["$seen"] }),
-        fn::mail_message_move({ messages: [$m1], mailbox: fn::essai_id("jean_archive") }),
-        fn::mail_message_copy({ messages: [$m1], mailbox: fn::essai_id("jean_archive") }),
+        fn::mail_message_move({ messages: [$m1], target: fn::essai_id("jean_archive") }),
+        fn::mail_message_copy({ messages: [$m1], target: fn::essai_id("jean_archive") }),
         fn::mail_message_expunge({ mailbox: fn::essai_id("jean_inbox"), messages: [$m1] }),
         fn::mail_mailbox_delete({ mailbox: fn::essai_id("jean_sent") })
     ];

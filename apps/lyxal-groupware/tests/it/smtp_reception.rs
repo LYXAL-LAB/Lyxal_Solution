@@ -83,6 +83,7 @@ async fn the_host_receives_smtp_mail_from_a_real_client() {
             before: None,
             uid_min: None,
             uid_max: None,
+            uids: None,
             limit: None,
             fields: None,
         })
@@ -223,6 +224,7 @@ async fn smtp_starttls_is_negotiated_and_the_message_is_marked_tls() {
             before: None,
             uid_min: None,
             uid_max: None,
+            uids: None,
             limit: None,
             fields: None,
         })

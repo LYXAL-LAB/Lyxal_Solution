@@ -210,8 +210,9 @@ RETURN fn::mail_message_create({ content: fn::essai_id("big"), mailbox: fn::essa
     LET $ids = fn::mail_message_list({ mailbox: fn::essai_id("jean_sent"), uid_min: 1 }).data.items;
     LET $same = fn::mail_message_flags_set({ messages: [<string> $ids[1].id], add: ["$flagged"] }).data;
     LET $guarded = fn::mail_message_flags_set({ messages: [<string> $ids[0].id, <string> $ids[2].id], add: ["$answered"], unchanged_since: $ids[2].modseq }).data;
-    RETURN $same == { updated: [], conflicts: [] }
-        AND $guarded.conflicts == [$ids[0].id] AND $guarded.updated.id == [$ids[2].id];
+    RETURN $same.updated == [] AND $same.conflicts == [] AND $same.unchanged == [$ids[1].{ id, uid, modseq, seen, answered, flagged, deleted, draft, keywords }]
+        AND $guarded.conflicts == [$ids[0].{ id, uid, modseq }] AND $guarded.updated.id == [$ids[2].id] AND $guarded.unchanged == []
+        AND $guarded.updated[0].{ uid, answered, seen } == { uid: $ids[2].uid, answered: true, seen: $ids[2].seen };
 };
 
 -- test: drapeaux : paramètres incohérents, message absent ou d'un autre compte, lot trop grand
@@ -231,7 +232,7 @@ RETURN fn::mail_message_create({ content: fn::essai_id("big"), mailbox: fn::essa
 {
     LET $id = fn::essai_id("m1");
     LET $original = fn::mail_message_get({ message: $id }).data;
-    LET $moved = fn::mail_message_move({ messages: [$id], mailbox: fn::essai_id("jean_archive") }).data.moved;
+    LET $moved = fn::mail_message_move({ messages: [$id], target: fn::essai_id("jean_archive") }).data.moved;
     LET $moved_row = fn::mail_message_get({ message: <string> $moved[0].id }).data;
     UPDATE passe:ids SET m1 = <string> $moved[0].id;
     LET $tomb = (SELECT kind, mailbox, uid, object, modseq FROM ONLY mail_tombstone WHERE object = $id LIMIT 1);
@@ -242,7 +243,7 @@ RETURN fn::mail_message_create({ content: fn::essai_id("big"), mailbox: fn::essa
         AND $moved_row.mailbox == type::record(fn::essai_id("jean_archive"))
         AND $tomb == { kind: "message", mailbox: fn::essai_id("jean_inbox"), uid: 1, object: $id, modseq: $moved_row.modseq }
         AND fn::mail_mailbox_get({ mailbox: fn::essai_id("jean_inbox") }).data.{ total, highest_modseq } == { total: 1, highest_modseq: $moved_row.modseq }
-        AND fn::mail_message_move({ messages: [<string> $moved[0].id], mailbox: fn::essai_id("marie_inbox") }).error.code == "MAIL_MAILBOX_NOT_FOUND"
+        AND fn::mail_message_move({ messages: [<string> $moved[0].id], target: fn::essai_id("marie_inbox") }).error.code == "MAIL_MAILBOX_NOT_FOUND"
         AND fn::essai_coherent(fn::essai_id("jean"));
 };
 
@@ -250,7 +251,7 @@ RETURN fn::mail_message_create({ content: fn::essai_id("big"), mailbox: fn::essa
 -- en tant que: jean
 {
     LET $id = fn::essai_id("m1");
-    LET $copied = fn::mail_message_copy({ messages: [$id], mailbox: fn::essai_id("jean_inbox") }).data.copied;
+    LET $copied = fn::mail_message_copy({ messages: [$id], target: fn::essai_id("jean_inbox") }).data.copied;
     LET $copy = fn::mail_message_get({ message: <string> $copied[0].id }).data;
     LET $source = fn::mail_message_get({ message: $id }).data;
     UPDATE passe:ids SET copie = <string> $copied[0].id;
@@ -339,8 +340,8 @@ RETURN fn::mail_message_expunge({ mailbox: fn::essai_id("jean_inbox"), messages:
     LET $id = <string> $f.parent.id;
     RETURN fn::mail_message_get({ message: $id }).error.code == "MAIL_MESSAGE_NOT_FOUND"
         AND fn::mail_message_flags_set({ messages: [$id], add: ["$seen"] }).error.code == "MAIL_MESSAGE_NOT_FOUND"
-        AND fn::mail_message_move({ messages: [$id], mailbox: fn::essai_id("marie_inbox") }).error.code == "MAIL_MESSAGE_NOT_FOUND"
-        AND fn::mail_message_copy({ messages: [$id], mailbox: fn::essai_id("marie_inbox") }).error.code == "MAIL_MESSAGE_NOT_FOUND"
+        AND fn::mail_message_move({ messages: [$id], target: fn::essai_id("marie_inbox") }).error.code == "MAIL_MESSAGE_NOT_FOUND"
+        AND fn::mail_message_copy({ messages: [$id], target: fn::essai_id("marie_inbox") }).error.code == "MAIL_MESSAGE_NOT_FOUND"
         AND fn::mail_message_list({ mailbox: fn::essai_id("jean_inbox") }).error.code == "MAIL_MAILBOX_NOT_FOUND"
         AND fn::mail_thread_get({ thread: $f.parent.thread }).error.code == "MAIL_MESSAGE_NOT_FOUND"
         AND fn::mail_thread_get({ thread: $f.parent.thread, account: fn::essai_id("jean") }).error.code == "MAIL_ACCOUNT_NOT_FOUND"
@@ -393,8 +394,8 @@ UPDATE type::record(fn::essai_id("jean_trash")) SET uid_next = 4294967296;
 {
     LET $f = (SELECT * FROM ONLY passe:fils);
     RETURN fn::mail_message_create({ content: fn::essai_id("c2"), mailbox: fn::essai_id("jean_trash"), received_at: time::now(), envelope: { subject: "x" }, structure: { type: "text/plain" } }).error.code == "MAIL_CONTENT_STATE_INVALID"
-        AND fn::mail_message_move({ messages: [<string> $f.parent.id], mailbox: fn::essai_id("jean_trash") }).error.code == "MAIL_MAILBOX_UID_EXHAUSTED"
-        AND fn::mail_message_copy({ messages: [<string> $f.parent.id], mailbox: fn::essai_id("jean_trash") }).error.code == "MAIL_MAILBOX_UID_EXHAUSTED";
+        AND fn::mail_message_move({ messages: [<string> $f.parent.id], target: fn::essai_id("jean_trash") }).error.code == "MAIL_MAILBOX_UID_EXHAUSTED"
+        AND fn::mail_message_copy({ messages: [<string> $f.parent.id], target: fn::essai_id("jean_trash") }).error.code == "MAIL_MAILBOX_UID_EXHAUSTED";
 };
 
 -- test: UID épuisés : l'inscription est refusée aussi
@@ -415,7 +416,7 @@ RETURN fn::mail_message_create({ content: (SELECT VALUE big FROM ONLY passe:ids)
     LET $b = fn::essai_id("lot_b");
     LET $initial = fn::mail_message_get({ message: $b }).data;
     LET $archive = fn::mail_mailbox_get({ mailbox: fn::essai_id("jean_archive") }).data;
-    LET $result = fn::mail_message_move({ messages: [$a, $b], mailbox: fn::essai_id("jean_archive") });
+    LET $result = fn::mail_message_move({ messages: [$a, $b], target: fn::essai_id("jean_archive") });
     UPDATE passe:ids SET lot_a = <string> $result.data.moved[0].id;
     LET $after_a = fn::mail_message_get({ message: <string> $result.data.moved[0].id }).data;
     LET $after_b = fn::mail_message_get({ message: $b }).data;
@@ -434,7 +435,7 @@ RETURN fn::mail_message_create({ content: (SELECT VALUE big FROM ONLY passe:ids)
 {
     LET $b = fn::essai_id("lot_b");
     LET $initial = fn::mail_message_get({ message: $b }).data;
-    LET $result = fn::mail_message_move({ messages: [$b], mailbox: fn::essai_id("jean_archive") });
+    LET $result = fn::mail_message_move({ messages: [$b], target: fn::essai_id("jean_archive") });
     RETURN $result.ok AND $result.data.moved == [] AND fn::mail_message_get({ message: $b }).data.{ uid, modseq } == $initial.{ uid, modseq };
 };
 

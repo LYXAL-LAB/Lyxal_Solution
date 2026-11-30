@@ -246,3 +246,30 @@ IF !record::exists(error_definition:MAIL_MAILBOX_UID_EXHAUSTED) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:MAIL_SUBSCRIPTION_LIMIT) THEN (
+    CREATE error_definition:MAIL_SUBSCRIPTION_LIMIT CONTENT {
+        code: "MAIL_SUBSCRIPTION_LIMIT",
+        module: "mail",
+        domain: "dossiers",
+        category: "business",
+        severity: "error",
+        message: "Subscription limit reached",
+        default_language: "fr",
+        http_status: 409,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Trop d'abonnements",
+                description: "Ce compte a atteint le nombre maximal d'abonnements à des dossiers (2 000).",
+                resolution: "Désabonnez-vous d'un dossier avant d'en ajouter un autre."
+            },
+            en: {
+                label: "Too many subscriptions",
+                description: "This account has reached the maximum number of mailbox subscriptions (2,000).",
+                resolution: "Unsubscribe from a mailbox before adding another one."
+            }
+        }
+    }
+) END;

@@ -115,7 +115,7 @@
     LET $ids = (SELECT VALUE id FROM mail_message WHERE account = type::record(fn::essai_id("jean")) ORDER BY uid);
     UPDATE passe:ids SET since1 = (SELECT VALUE modseq FROM ONLY type::record(fn::essai_id("jean"))), ids = $ids.map(|$i| <string> $i);
     fn::mail_message_flags_set({ messages: [<string> $ids[0]], add: ["$seen"] });
-    UPDATE passe:ids SET moved = <string> fn::mail_message_move({ messages: [<string> $ids[1]], mailbox: fn::essai_id("jean_archive") }).data.moved[0].id;
+    UPDATE passe:ids SET moved = <string> fn::mail_message_move({ messages: [<string> $ids[1]], target: fn::essai_id("jean_archive") }).data.moved[0].id;
     fn::mail_message_expunge({ mailbox: fn::essai_id("jean_inbox"), messages: [<string> $ids[2]] });
     fn::mail_mailbox_delete({ mailbox: fn::essai_id("projets") });
 };

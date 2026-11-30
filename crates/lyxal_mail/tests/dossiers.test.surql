@@ -88,10 +88,10 @@
 -- en tant que: jean
 {
     LET $projets = fn::mail_mailbox_create({ name: "  Projets " }).data;
-    LET $annee = fn::mail_mailbox_create({ name: "2026", parent: <string> $projets.id, subscribed: false }).data;
+    LET $annee = fn::mail_mailbox_create({ name: "2026", parent: <string> $projets.id }).data;
     UPDATE passe:ids SET projets = <string> $projets.id, annee = <string> $annee.id;
-    RETURN $projets.{ name, path, parent, role, uid_validity, uid_next, total, subscribed } == { name: "Projets", path: "Projets", parent: NONE, role: NONE, uid_validity: 7, uid_next: 1, total: 0, subscribed: true }
-        AND $annee.{ path, parent, uid_validity, subscribed } == { path: "Projets/2026", parent: $projets.id, uid_validity: 8, subscribed: false }
+    RETURN $projets.{ name, path, parent, role, uid_validity, uid_next, total, deleted_count, keywords, keywords_full } == { name: "Projets", path: "Projets", parent: NONE, role: NONE, uid_validity: 7, uid_next: 1, total: 0, deleted_count: 0, keywords: [], keywords_full: NONE }
+        AND $annee.{ path, parent, uid_validity } == { path: "Projets/2026", parent: $projets.id, uid_validity: 8 }
         AND $annee.modseq > $projets.modseq AND $projets.modseq > 6 AND $annee.highest_modseq == $annee.modseq
         AND fn::mail_account_get({}).data.{ mailbox_count, uid_validity_next, modseq } == { mailbox_count: 8, uid_validity_next: 9, modseq: $annee.modseq };
 };
@@ -140,13 +140,13 @@ RETURN fn::mail_mailbox_get({ mailbox: fn::essai_id("annee") }).data.path == "Pr
         AND fn::mail_mailbox_update({ mailbox: fn::essai_id("projets"), parent: fn::essai_id("marie_inbox") }).error.code == "MAIL_MAILBOX_NOT_FOUND";
 };
 
--- test: rôles, abonnement, ordre ; une modification sans effet ne prend pas de numéro de modification
+-- test: rôles, ordre ; une modification sans effet ne prend pas de numéro de modification
 -- en tant que: jean
 {
     LET $archive = fn::mail_mailbox_update({ mailbox: fn::essai_id("jean_archive"), clear: ["role"] }).data;
-    LET $role = fn::mail_mailbox_update({ mailbox: fn::essai_id("projets"), role: "archive", subscribed: false, sort_order: 9 }).data;
+    LET $role = fn::mail_mailbox_update({ mailbox: fn::essai_id("projets"), role: "archive", sort_order: 9 }).data;
     LET $same = fn::mail_mailbox_update({ mailbox: fn::essai_id("projets"), sort_order: 9 }).data;
-    RETURN $archive.role IS NONE AND $role.{ role, subscribed, sort_order } == { role: "archive", subscribed: false, sort_order: 9 }
+    RETURN $archive.role IS NONE AND $role.{ role, sort_order } == { role: "archive", sort_order: 9 }
         AND $same.modseq == $role.modseq
         AND fn::mail_mailbox_update({ mailbox: fn::essai_id("jean_archive"), role: "archive" }).error.code == "MAIL_MAILBOX_ROLE_TAKEN"
         AND fn::mail_mailbox_update({ mailbox: fn::essai_id("jean_archive"), name: "inbox" }).error.code == "MAIL_MAILBOX_EXISTS"
@@ -161,7 +161,7 @@ RETURN fn::mail_mailbox_get({ mailbox: fn::essai_id("annee") }).data.path == "Pr
     RETURN fn::mail_mailbox_update({ mailbox: $inbox, name: "Reçus" }).error.code == "MAIL_MAILBOX_PROTECTED"
         AND fn::mail_mailbox_update({ mailbox: $inbox, parent: fn::essai_id("jean_archive") }).error.code == "MAIL_MAILBOX_PROTECTED"
         AND fn::mail_mailbox_update({ mailbox: $inbox, clear: ["role"] }).error.code == "MAIL_MAILBOX_PROTECTED"
-        AND fn::mail_mailbox_update({ mailbox: $inbox, subscribed: false }).data.subscribed == false
+        AND fn::mail_mailbox_update({ mailbox: $inbox, sort_order: 3 }).data.sort_order == 3
         AND fn::mail_mailbox_delete({ mailbox: $inbox }).error.code == "MAIL_MAILBOX_PROTECTED";
 };
 

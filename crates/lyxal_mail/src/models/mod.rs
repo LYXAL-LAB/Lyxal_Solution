@@ -16,6 +16,7 @@ mod queue;
 mod reception;
 mod settings;
 mod submission;
+mod subscription;
 mod types;
 
 pub use account::{
@@ -51,9 +52,11 @@ pub use mailbox::{
 pub use message::{
     ChangedMessage, CopiedMessage, CopyResult, EnvelopeAddress, ExpungeParams, ExpungeResult,
     FlagsSetParams, FlagsSetResult, Message, MessageChanges, MessageChangesParams,
-    MessageCreateParams, MessageCursor, MessageEnvelope, MessageListParams, MessagePage,
-    MessagePageNext, MessageRefParams, MessageVersion, MoveResult, MovedMessage, RemovedEntry,
-    ThreadGetParams, ThreadMessages, TransferParams,
+    MessageCreateParams, MessageCursor, MessageEnvelope, MessageFlagsPage, MessageFlagsRow,
+    MessageListParams, MessagePage, MessagePageNext, MessageRefParams, MessageSearchPage,
+    MessageSearchParams, MessageTarget, MessageUidPage, MessageVersion, MoveResult, MovedMessage,
+    RemovedEntry, SearchHeader, SearchNode, SystemFlag, ThreadGetParams, ThreadMessages,
+    TransferParams, UidRange,
 };
 pub use queue::{
     ClaimedRecipient, DeliveredItem, DestinationFailure, DsnAction, DsnDoneParams, DsnDue,
@@ -77,5 +80,9 @@ pub use submission::{
     SubmissionBeginParams, SubmissionCanceled, SubmissionCommitParams, SubmissionOrigin,
     SubmissionQueued, SubmissionRecipient, SubmissionRefParams, SubmissionReleased,
     SubmissionReservation, SubmissionState, TlsInfo,
+};
+pub use subscription::{
+    Subscription, SubscriptionListParams, SubscriptionPage, SubscriptionSetParams,
+    SubscriptionState,
 };
 pub use types::{MailDatetime, MailRecordId, MailValue};

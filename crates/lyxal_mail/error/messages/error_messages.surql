@@ -165,3 +165,30 @@ IF !record::exists(error_definition:MAIL_KEYWORD_LIMIT) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:MAIL_SEARCH_LIMIT) THEN (
+    CREATE error_definition:MAIL_SEARCH_LIMIT CONTENT {
+        code: "MAIL_SEARCH_LIMIT",
+        module: "mail",
+        domain: "messages",
+        category: "business",
+        severity: "error",
+        message: "Search limit reached",
+        default_language: "fr",
+        http_status: 422,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Recherche trop vaste",
+                description: "Cette recherche dépasse les limites du serveur (messages parcourus, critères, ou texte des messages à lire).",
+                resolution: "Restreignez la recherche : dossier plus petit, période plus courte, critères plus simples."
+            },
+            en: {
+                label: "Search too broad",
+                description: "This search exceeds the server limits (messages scanned, criteria, or message text to read).",
+                resolution: "Narrow the search: smaller mailbox, shorter period, simpler criteria."
+            }
+        }
+    }
+) END;

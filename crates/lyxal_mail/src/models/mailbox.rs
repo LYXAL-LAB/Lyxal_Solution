@@ -23,8 +23,6 @@ pub struct Mailbox {
     pub path: String,
     /// Rôle `SPECIAL-USE` (`inbox`, `drafts`, `sent`, `junk`, `trash`, `archive`).
     pub role: Option<String>,
-    /// Abonné.
-    pub subscribed: bool,
     /// Ordre d'affichage.
     pub sort_order: i64,
     /// `UIDVALIDITY`.
@@ -39,27 +37,36 @@ pub struct Mailbox {
     pub total: i64,
     /// Messages non lus.
     pub unseen: i64,
+    /// Messages `\Deleted` (`STATUS DELETED`).
+    pub deleted_count: i64,
     /// Volume, en octets.
     pub size: i64,
+    /// Mots-clés en usage dans le dossier (`FLAGS`, `PERMANENTFLAGS`), en minuscules, triés.
+    pub keywords: Vec<String>,
+    /// Limite des mots-clés du dossier atteinte : aucun mot-clé nouveau (`\*` retiré de
+    /// `PERMANENTFLAGS`) ; rendu par `fn::mail_mailbox_get` et `fn::mail_mailbox_list`, absent
+    /// des résultats de création et de modification.
+    pub keywords_full: Option<bool>,
     /// Création.
     pub created_at: MailDatetime,
     /// Dernière modification.
     pub updated_at: MailDatetime,
 }
 
-/// Paramètres de `fn::mail_mailbox_create`.
+/// Paramètres de `fn::mail_mailbox_create` : un nom (et son parent), ou un chemin complet.
 #[derive(Debug, Clone, Default, SurrealValue)]
 pub struct MailboxCreateParams {
-    /// Compte (absent : celui de la session).
+    /// Compte (absent : celui du parent, sinon celui de la session).
     pub account: Option<String>,
-    /// Nom.
-    pub name: String,
+    /// Nom (segment du chemin).
+    pub name: Option<String>,
     /// Dossier parent.
     pub parent: Option<String>,
-    /// Rôle (`drafts`, `sent`, `junk`, `trash`, `archive`).
+    /// Chemin complet (`/`, 16 niveaux au plus) : parents manquants créés dans la même
+    /// transaction (`CREATE` d'IMAP) ; exclusif de `name` et `parent`.
+    pub path: Option<String>,
+    /// Rôle (`drafts`, `sent`, `junk`, `trash`, `archive`), posé sur le dernier dossier.
     pub role: Option<String>,
-    /// Abonné (vrai par défaut).
-    pub subscribed: Option<bool>,
 }
 
 /// Paramètres de `fn::mail_mailbox_get`.
@@ -85,10 +92,11 @@ pub struct MailboxUpdateParams {
     pub name: Option<String>,
     /// Nouveau parent.
     pub parent: Option<String>,
+    /// Nouveau chemin complet (renommage et déplacement en un appel, parents manquants créés :
+    /// `RENAME` d'IMAP) ; exclusif de `name`, `parent` et de l'effacement du parent.
+    pub path: Option<String>,
     /// Rôle.
     pub role: Option<String>,
-    /// Abonné.
-    pub subscribed: Option<bool>,
     /// Ordre d'affichage.
     pub sort_order: Option<i64>,
     /// Champs à effacer (`parent`, `role`).
@@ -100,7 +108,8 @@ pub struct MailboxUpdateParams {
 pub struct MailboxDeleteParams {
     /// Dossier (`mail_mailbox:<clé>`).
     pub mailbox: String,
-    /// Effacer aussi ses messages (5 000 au plus).
+    /// Effacer aussi ses messages (5 000 au plus ; au-delà, vider d'abord par
+    /// `fn::mail_message_expunge` en mode `all`).
     pub remove_messages: bool,
 }
 

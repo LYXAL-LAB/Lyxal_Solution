@@ -146,7 +146,7 @@ UPDATE passe:ids SET m1 = <string> fn::essai_message(fn::essai_id("jean"), fn::e
     RETURN (SELECT * FROM type::record("mail_message", fn::mail_message_key_text($inbox, 0)..fn::mail_message_key_text($inbox, 4294967296))) == []
         AND (SELECT * FROM type::record("mail_message_date", fn::mail_message_date_key_text($inbox, 0, 0)..fn::mail_message_date_key_text($inbox, 99999999999999999, 0))) == []
         AND (SELECT * FROM mail_message_date).all(|$d| $d.account == type::record(fn::essai_id("marie")))
-        AND fn::mail_message_uid_page($inbox, 1, 100, 10) == []
+        AND fn::mail_message_uid_page($inbox, 1, 100, 10, "full") == []
         AND fn::mail_message_date_page({ id: $inbox, total: 8, received_min: d"2020-01-01T00:00:00Z", received_max: d"2027-01-01T00:00:00Z" }, NONE, 10) == []
         AND (SELECT * FROM ONLY fn::mail_message_key($inbox, 1)) IS NONE
         AND fn::mail_message_list({ mailbox: fn::essai_id("jean_inbox") }).error.code == "MAIL_MAILBOX_NOT_FOUND";
@@ -192,10 +192,11 @@ UPDATE type::record(fn::essai_id("m1")) SET uid = 600, modseq = 2000;
     RETURN fn::essai_coherent(fn::essai_id("jean")) AND $box.received_min <= d"2025-08-05T00:00:00Z" AND $box.received_max >= d"2026-01-01T00:00:00Z";
 };
 
--- test: règle de lecture par fiche : même texte sur les trois tables
+-- test: règle de lecture par fiche : même texte sur les cinq tables (messages, vue par date, pierres tombales, dossiers, abonnements)
 {
     LET $rule = |$table| string::split(string::split((INFO FOR DB).tables[$table], "FOR select WHERE ")[1], ", FOR ")[0];
     RETURN $rule("mail_message") == $rule("mail_message_date") AND $rule("mail_message") == $rule("mail_tombstone")
+        AND $rule("mail_message") == $rule("mail_mailbox") AND $rule("mail_message") == $rule("mail_subscription")
         AND string::contains($rule("mail_message"), "owner");
 };
 

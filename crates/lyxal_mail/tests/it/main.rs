@@ -8,6 +8,7 @@
 mod delivery;
 mod dns;
 mod health;
+mod imap_store;
 mod measures;
 mod outbound;
 mod queue;

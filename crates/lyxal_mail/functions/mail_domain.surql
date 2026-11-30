@@ -42,6 +42,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_settings_set($params: object) {
             max_mailboxes_per_account: { pipeline: [{ rule: "integer", options: { min_value: 6, max_value: 10000 } }] },
             max_addresses_per_account: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 1000 } }] },
             max_keywords_per_message: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 1000 } }] },
+            max_keywords_per_mailbox: { pipeline: [{ rule: "integer", options: { min_value: 50, max_value: 10000 } }] },
             postmaster: { pipeline: [{ rule: "email", options: { max_length: 254 } }, { rule: "ascii", options: { trim_value: true, allow_blank: false } }] },
             send_recipients_per_message: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 1000 } }] },
             send_messages_per_day: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 1000000 } }] },
@@ -52,7 +53,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_settings_set($params: object) {
             retry_jitter_percent: { pipeline: [{ rule: "integer", options: { min_value: 0, max_value: 50 } }] },
             delay_notice_hours: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 72 } }] },
             expire_hours: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 720 } }] },
-            clear: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "each", options: { pipeline: [{ rule: "enum", options: { allowed: ["max_message_bytes", "default_quota_bytes", "tombstone_retention_days", "max_mailboxes_per_account", "max_addresses_per_account", "max_keywords_per_message", "postmaster", "send_recipients_per_message", "send_messages_per_day", "send_recipients_per_day", "module_messages_per_hour", "forward_messages_per_day", "retry_intervals", "retry_jitter_percent", "delay_notice_hours", "expire_hours"], case_sensitive: true } }] } }], default: [] },
+            clear: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "each", options: { pipeline: [{ rule: "enum", options: { allowed: ["max_message_bytes", "default_quota_bytes", "tombstone_retention_days", "max_mailboxes_per_account", "max_addresses_per_account", "max_keywords_per_message", "max_keywords_per_mailbox", "postmaster", "send_recipients_per_message", "send_messages_per_day", "send_recipients_per_day", "module_messages_per_hour", "forward_messages_per_day", "retry_intervals", "retry_jitter_percent", "delay_notice_hours", "expire_hours"], case_sensitive: true } }] } }], default: [] },
             language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
         },
         unknown_keys: "reject"
@@ -66,7 +67,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_settings_set($params: object) {
     LET $p = fn::sanitize_object_execute($report.value, { fields: { postmaster: { pipeline: [{ rule: "trim" }, { rule: "lowercase" }] } }, unknown_keys: "keep" }, 20);
     IF !fn::mail_can({ action: "manage", tenant: $p.tenant }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $scope = IF $p.tenant IS NONE { "installation" } ELSE { <string> record::id($p.tenant) };
-    LET $fields = ["max_message_bytes", "default_quota_bytes", "tombstone_retention_days", "max_mailboxes_per_account", "max_addresses_per_account", "max_keywords_per_message", "postmaster",
+    LET $fields = ["max_message_bytes", "default_quota_bytes", "tombstone_retention_days", "max_mailboxes_per_account", "max_addresses_per_account", "max_keywords_per_message", "max_keywords_per_mailbox", "postmaster",
         "send_recipients_per_message", "send_messages_per_day", "send_recipients_per_day", "module_messages_per_hour", "forward_messages_per_day",
         "retry_intervals", "retry_jitter_percent", "delay_notice_hours", "expire_hours"];
     -- Champ fourni : remplacé ; champ dans clear : effacé ; sinon conservé
@@ -82,7 +83,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_settings_set($params: object) {
     };
     IF $saved == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_settings" }); };
     RETURN fn::result_ok($saved);
-} COMMENT "Enregistre les réglages d'une portée ({ tenant, max_message_bytes, default_quota_bytes, tombstone_retention_days, max_mailboxes_per_account, max_addresses_per_account, max_keywords_per_message, postmaster (installation seulement : adresse inscrite qui reçoit le destinataire postmaster écrit sans domaine, rangée en minuscules), limites d'envoi (send_recipients_per_message, send_messages_per_day, send_recipients_per_day, module_messages_per_hour, forward_messages_per_day : celles d'une organisation sont plafonnées par celles de l'installation), file d'envoi (installation seulement : retry_intervals, retry_jitter_percent, delay_notice_hours, expire_hours), clear }) : un champ fourni est remplacé, un champ nommé dans clear est effacé, les autres sont conservés. Droit : gestion (mail.domain.manage ; mail.installation.manage sans tenant)";
+} COMMENT "Enregistre les réglages d'une portée ({ tenant, max_message_bytes, default_quota_bytes, tombstone_retention_days, max_mailboxes_per_account, max_addresses_per_account, max_keywords_per_message, max_keywords_per_mailbox (plafonné par celui de l'installation), postmaster (installation seulement : adresse inscrite qui reçoit le destinataire postmaster écrit sans domaine, rangée en minuscules), limites d'envoi (send_recipients_per_message, send_messages_per_day, send_recipients_per_day, module_messages_per_hour, forward_messages_per_day : celles d'une organisation sont plafonnées par celles de l'installation), file d'envoi (installation seulement : retry_intervals, retry_jitter_percent, delay_notice_hours, expire_hours), clear }) : un champ fourni est remplacé, un champ nommé dans clear est effacé, les autres sont conservés. Droit : gestion (mail.domain.manage ; mail.installation.manage sans tenant)";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_domain_create
