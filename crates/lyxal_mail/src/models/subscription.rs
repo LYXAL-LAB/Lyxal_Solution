@@ -9,6 +9,10 @@ use lyxal_surreal::SurrealValue;
 pub struct SubscriptionListParams {
     /// Compte (absent : celui de la session).
     pub account: Option<String>,
+    /// Curseur : chemin du dernier abonnement de la page précédente.
+    pub after: Option<String>,
+    /// Abonnements au plus (1 000 par défaut, 2 000 au plus).
+    pub limit: Option<i64>,
 }
 
 /// Chemin abonné.
@@ -20,11 +24,16 @@ pub struct Subscription {
     pub exists: bool,
 }
 
-/// Résultat de `fn::mail_subscription_list` : abonnements triés par chemin, 2 000 au plus.
+/// Résultat de `fn::mail_subscription_list` : une page d'abonnements triés par chemin.
+///
+/// Les abonnements des dossiers créés ne sont pas bornés par la limite des abonnements demandés :
+/// un appelant qui veut tous les abonnements (`LSUB`, `LIST (SUBSCRIBED)`) suit `next`.
 #[derive(Debug, Clone, SurrealValue)]
 pub struct SubscriptionPage {
     /// Abonnements.
     pub items: Vec<Subscription>,
+    /// Curseur de la page suivante (`after`), absent à la fin.
+    pub next: Option<String>,
 }
 
 /// Paramètres de `fn::mail_subscription_set` (idempotente).

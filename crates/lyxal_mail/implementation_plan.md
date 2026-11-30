@@ -867,7 +867,7 @@ transaction de chaque écriture de message, quelle qu'en soit l'origine ; le ban
 
 | Fonction | Paramètres → résultat | Droit |
 | :--- | :--- | :--- |
-| `fn::mail_subscription_list` | `{ account (absent : celui de la session), language }` → `{ items: [{ path, exists }] }` (2 000 au plus) | titulaire |
+| `fn::mail_subscription_list` | `{ account (absent : celui de la session), after (curseur : chemin), limit (1 000, 2 000 au plus), language }` → `{ items: [{ path, exists }], next }` (page par chemin ; l'abonnement automatique d'un dossier créé n'est pas borné par `MAIL_SUBSCRIPTION_LIMIT`, la session suit `next`) | titulaire |
 | `fn::mail_subscription_set` | `{ path, subscribed, account, language }` → `{ path, subscribed }` ; idempotente ; `MAIL_SUBSCRIPTION_LIMIT` | titulaire |
 | `fn::mail_message_search` | `{ mailbox, criteria (arbre borné : 64 niveaux, 1 000 nœuds, 16 Kio sérialisés), uid_min, uid_max, limit (1 000 à 50 000 messages parcourus par appel), language }` → `{ uids: [int], scanned, next_uid (NONE à la fin) }` ; critères du §13.1 sauf ceux du contenu ; parcours par plages d'UID bornées | titulaire |
 

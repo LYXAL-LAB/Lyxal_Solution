@@ -53,6 +53,26 @@ async fn imap_contracts_round_trip_through_rust_types() {
         .find(|item| item.path == "Projets/Futur")
         .expect("abonnement inexistant");
     assert!(!future.exists);
+    assert_eq!(page.next, None);
+    // Lecture page par page : le curseur rend tous les abonnements, sans doublon ni manque
+    let mut paged = Vec::new();
+    let mut after = None;
+    loop {
+        let part = store
+            .subscription_list(SubscriptionListParams {
+                after: after.take(),
+                limit: Some(3),
+                ..SubscriptionListParams::default()
+            })
+            .await
+            .expect("page d'abonnements");
+        paged.extend(part.items);
+        match part.next {
+            Some(next) => after = Some(next),
+            None => break,
+        }
+    }
+    assert_eq!(paged, page.items);
 
     // Dossiers par chemin : parents créés et abonnés, renommage suivi par les abonnements
     let created = store

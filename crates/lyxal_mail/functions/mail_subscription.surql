@@ -16,6 +16,8 @@
 DEFINE FUNCTION OVERWRITE fn::mail_subscription_list($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         account: { checks: [|$v: any| fn::validation_record($v, "mail_account")] },
+        after: { checks: [|$v: any| fn::validation_required_string($v, 1, 1024)] },
+        limit: { checks: [|$v: any| fn::validation_integer($v, 1, 2000)], default: 1000 },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid {
@@ -26,11 +28,17 @@ DEFINE FUNCTION OVERWRITE fn::mail_subscription_list($params: object) {
     LET $account = IF $target IS NONE { NONE } ELSE { (SELECT id, tenant FROM ONLY $target) };
     IF $account == NONE { RETURN fn::error_result("MAIL_ACCOUNT_NOT_FOUND", $p.language, {}); };
     IF !fn::mail_can({ action: "mailbox", tenant: $account.tenant, account: $account.id }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
-    -- Chemin unique dans le compte : l'ordre des chemins est total
-    LET $paths = (SELECT VALUE path FROM mail_subscription WHERE account = $account.id ORDER BY path LIMIT 2000);
+    -- Chemin unique dans le compte : l'ordre des chemins est total ; une page de plus que limit
+    -- dit s'il en reste (les abonnements automatiques des dossiers créés peuvent dépasser la
+    -- limite de 2 000 des abonnements demandés : rien n'est tronqué sans curseur)
+    LET $rows = (SELECT VALUE path FROM mail_subscription WHERE account = $account.id AND ($p.after IS NONE OR path > $p.after) ORDER BY path LIMIT $p.limit + 1);
+    LET $paths = array::slice($rows, 0, $p.limit);
     LET $existing = IF array::len($paths) = 0 { [] } ELSE { (SELECT VALUE path FROM mail_mailbox WHERE account = $account.id AND path IN $paths) };
-    RETURN fn::result_ok({ items: array::map($paths, |$path| { path: $path, exists: $path IN $existing }) });
-} COMMENT "Abonnements IMAP d'un compte ({ account }, absent : celui de la session), triés par chemin, 2 000 au plus : { items : [{ path, exists (faux : le dossier n'existe pas, \\NonExistent de LIST (SUBSCRIBED)) }] }. Droit : titulaire du compte";
+    RETURN fn::result_ok({
+        items: array::map($paths, |$path| { path: $path, exists: $path IN $existing }),
+        next: IF array::len($rows) > $p.limit { array::last($paths) } ELSE { NONE }
+    });
+} COMMENT "Abonnements IMAP d'un compte ({ account (absent : celui de la session), after (curseur : chemin), limit (1 000, 2 000 au plus) }), triés par chemin (unique dans le compte) : { items : [{ path, exists (faux : le dossier n'existe pas, \\NonExistent de LIST (SUBSCRIBED)) }], next (curseur de la page suivante, NONE à la fin) } ; tous les abonnements se lisent page par page, y compris ceux des dossiers créés au-delà de la limite des abonnements demandés. Droit : titulaire du compte";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_subscription_set

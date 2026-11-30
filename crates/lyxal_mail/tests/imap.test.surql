@@ -274,11 +274,46 @@ fn::mail_settings_set({ tenant: "auth_organization:alpha", clear: ["max_mailboxe
     LET $added = fn::mail_subscription_set({ path: "Encore", subscribed: true });
     RETURN $refused.error.{ code, details } == { code: "MAIL_SUBSCRIPTION_LIMIT", details: { max_subscriptions: 2000 } }
         AND $existing.ok AND $freed.ok AND $added.data.subscribed
-        AND array::len(fn::mail_subscription_list({}).data.items) == 2000;
+        AND array::len(fn::mail_subscription_list({ limit: 2000 }).data.items) == 2000
+        AND fn::mail_subscription_list({ limit: 2000 }).data.next IS NONE;
 };
 
--- préparation: abonnements de masse retirés (session système)
-DELETE mail_subscription WHERE string::starts_with(path, "Abonnement/") OR path = "Encore";
+-- test: au-delà de 2 000, un dossier créé est abonné quand même, et la liste le rend page par page (curseur, rien de tronqué)
+-- en tant que: jean
+{
+    LET $initial_count = count(SELECT id FROM mail_subscription);
+    LET $created = fn::mail_mailbox_create({ path: "Zèbre/Après la limite" });
+    LET $first = fn::mail_subscription_list({ limit: 2000 }).data;
+    LET $second = fn::mail_subscription_list({ limit: 2000, after: $first.next }).data;
+    LET $all = array::concat($first.items, $second.items).path;
+    LET $default = fn::mail_subscription_list({}).data;
+    LET $small = fn::mail_subscription_list({ limit: 1, after: "Zèbre" }).data;
+    RETURN $created.ok AND $initial_count >= 2000
+        AND array::len($first.items) == 2000 AND $first.next == $first.items[1999].path
+        AND $second.next IS NONE AND array::len($all) == $initial_count + 2
+        AND $all == array::sort::asc(array::distinct($all))
+        AND $all.filter(|$path| string::starts_with($path, "Zèbre")) == ["Zèbre", "Zèbre/Après la limite"]
+        AND count(SELECT id FROM mail_subscription) == $initial_count + 2
+        AND array::len($default.items) == 1000 AND $default.next == $default.items[999].path
+        AND $small.items == [{ path: "Zèbre/Après la limite", exists: true }]
+        AND fn::mail_subscription_list({ limit: 2001 }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_subscription_list({ limit: 0 }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_subscription_list({ after: "" }).error.code == "MAIL_INVALID_PARAMETERS";
+};
+
+-- test: un dossier supprimé au-delà de la limite garde son abonnement, toujours lisible par la liste (\NonExistent)
+-- en tant que: jean
+{
+    LET $box = (SELECT VALUE id FROM ONLY mail_mailbox WHERE path = "Zèbre/Après la limite" LIMIT 1);
+    LET $deleted = fn::mail_mailbox_delete({ mailbox: <string> $box });
+    RETURN $deleted.ok AND fn::mail_subscription_list({ limit: 1, after: "Zèbre" }).data.items == [{ path: "Zèbre/Après la limite", exists: false }];
+};
+
+-- préparation: abonnements de masse et dossiers du test retirés (session système)
+{
+    DELETE mail_mailbox WHERE string::starts_with(path, "Zèbre");
+    DELETE mail_subscription WHERE string::starts_with(path, "Abonnement/") OR path = "Encore" OR string::starts_with(path, "Zèbre");
+};
 
 -- test: garde : un abonnement écrit directement exige le titulaire recopié et la clé tirée du chemin
 -- attendu-erreur: MAIL_WRITE_FORBIDDEN

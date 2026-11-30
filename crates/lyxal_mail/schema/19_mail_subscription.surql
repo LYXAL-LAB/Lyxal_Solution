@@ -10,7 +10,10 @@
 -- à la suppression de son dossier et peut viser un nom qui n'existe pas (RFC 9051 §6.3.7,
 -- \NonExistent) ; un renommage déplace les abonnements du chemin et de ses sous-chemins
 -- (fn::mail_mailbox_update). Un dossier créé est abonné (événement des dossiers). 2 000 au plus
--- par compte pour un abonnement demandé (MAIL_SUBSCRIPTION_LIMIT). Le chemin ne change jamais :
+-- par compte pour un abonnement demandé (MAIL_SUBSCRIPTION_LIMIT) ; l'abonnement d'un dossier
+-- créé n'est pas borné par cette limite (un dossier est toujours abonné ; leur nombre suit les
+-- créations de dossiers), et la liste se lit page par page (fn::mail_subscription_list : curseur,
+-- jamais tronquée). Le chemin ne change jamais :
 -- un renommage retire la fiche et en inscrit une autre. Supprimés avec le compte.
 
 -- Lecture contrôlée fiche par fiche par la règle allégée de mail_message (décision P1, même texte) :
