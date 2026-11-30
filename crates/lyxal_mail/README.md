@@ -472,14 +472,14 @@ Relevé du sous-lot 8e (même machine, même banc) entre parenthèses quand il d
 
 | Mesure | Membre | Session système | Objectif |
 | :--- | -: | -: | :--- |
-| `SELECT` : liste des UID, projection `uid`, 2 pages de 50 000 | 2 345 ms | 828 ms | ≤ 1,5 s : **non tenu** (membre) |
-| `UID FETCH 1:* (UID FLAGS MODSEQ)` : projection `flags`, 20 pages de 5 000 | 3 790 ms | 2 766 ms | ≤ 10 s : **tenu** |
-| `UID STORE n +FLAGS` (`_flags_set` par UID, p50 / p95) | 17 / 21 ms | — | ≤ 30 ms : **tenu** |
-| `LIST` de 200 dossiers et de leurs abonnements (p50 / p95) | 33 / 39 ms | 34 / 43 ms | ≤ 50 ms : **tenu** (règle de lecture allégée, ci-dessous) |
+| `SELECT` : liste des UID, projection `uid`, 2 pages de 50 000 | 2 345 ms (8e : 2 327 ms) | 828 ms (8e : 875 ms) | ≤ 1,5 s : **non tenu** (membre) |
+| `UID FETCH 1:* (UID FLAGS MODSEQ)` : projection `flags`, 20 pages de 5 000 | 3 790 ms (8e : 4 262 ms) | 2 766 ms (8e : 3 250 ms) | ≤ 10 s : **tenu** |
+| `UID STORE n +FLAGS` (`_flags_set` par UID, p50 / p95) | 17 / 21 ms (8e : 13 / 16 ms) | — | ≤ 30 ms : **tenu** |
+| `LIST` de 200 dossiers et de leurs abonnements (p50 / p95) | 33 / 39 ms (8e : 38 / 48 ms) | 34 / 43 ms (8e : 39 / 45 ms) | ≤ 50 ms : **tenu** (règle de lecture allégée, ci-dessous) |
 | `SEARCH UNSEEN` sur 100 000 (2 fenêtres de 50 000 ; 8e : un appel par l'index `(dossier, seen)`, 66 667 trouvés) | 5 793 ms (8e : 2 514 ms) | 4 325 ms (8e : 561 ms) | ≤ 2 s : **non tenu** (membre, deux tiers non lus) |
-| `SEARCH FROM "x"` sur 100 000 | 8 760 ms | 7 725 ms | ≤ 10 s : **tenu** |
-| `SEARCH KEYWORD` sur 100 000 | 5 057 ms | 4 542 ms | — |
-| `EXPUNGE` de 10 000 messages `\Deleted` dans 100 000 (20 lots de 500) | 61 159 ms | — | ≤ 30 s : **non tenu** |
+| `SEARCH FROM "x"` sur 100 000 | 8 760 ms (8e : 9 325 ms) | 7 725 ms (8e : 8 099 ms) | ≤ 10 s : **tenu** |
+| `SEARCH KEYWORD` sur 100 000 | 5 057 ms (8e : 5 670 ms) | 4 542 ms (8e : 3 982 ms) | — |
+| `EXPUNGE` de 10 000 messages `\Deleted` dans 100 000 (20 lots de 500) | 61 159 ms (8e : 67 292 ms) | — | ≤ 30 s : **non tenu** |
 | Plage de 1 000 UID, projections `uid` / `flags` / `summary` / `full` (p50) | 29 / 46 / 93 / 119 ms | 31 / 44 / 84 / 112 ms | — |
 
 Compteurs `deleted_count`, `keywords` et abonnements égaux au contenu réel après les mesures.
@@ -1002,7 +1002,40 @@ Oracle `imap-codec` (`lyxal_mail_proto/tools/imap_oracle/`, résultat dans le RE
 `lyxal_mail_proto`) : 240 réponses relues sans erreur, 0 désaccord sur 60 commandes ; les
 réponses de 13 extensions ne sont pas lues par `imap-codec` 1.0.0.
 
-{{MESURES_BOUT_EN_BOUT}}
+### Mesures de bout en bout d'IMAP (`tests/it/imap_load.rs`, sous-lot 8e)
+
+Essai `#[ignore]` lancé à la main en binaire optimisé (`cargo test -p lyxal_mail --release --test
+it -- --ignored --nocapture --test-threads 1 imap_load`), 30 novembre 2026 : base embarquée
+(`mem://`), machine de développement à 4 cœurs partagés, clients et serveur dans le même
+processus sur de vraies sockets locales, chaque connexion ouvrant son client SurrealDB au nom de
+l'utilisateur. Boîte de réception de 100 000 messages chargée en écriture directe (un sur trois
+lu), plus 20 messages réels de 10 Kio et un de 25 Mio déposés par le service (contenu chiffré),
+200 dossiers. Objectifs : plan du lot 8, §20.
+
+| Mesure | Relevé | Objectif |
+| :--- | :--- | :--- |
+| `LOGIN` → `OK` (session au nom de l'utilisateur), 50 mesures | p50 39 ms, p95 46 ms | p95 ≤ 50 ms : **tenu** |
+| `SELECT` d'un dossier de 100 021 messages | p50 2,9 s, p95 3,0 s | p95 ≤ 1,5 s : **non tenu** |
+| `UID FETCH 1:* (UID FLAGS MODSEQ)` | 5,4 s | ≤ 10 s : **tenu** |
+| `UID FETCH` de 50 messages (métadonnées) | p50 12 ms, p95 31 ms | p95 ≤ 150 ms : **tenu** |
+| `UID FETCH n BODY.PEEK[]` (10 Kio, chiffré) | p50 49 ms, p95 52 ms | p95 ≤ 30 ms : **non tenu** |
+| `UID STORE n +FLAGS (\Seen)` | p50 41 ms, p95 52 ms | p95 ≤ 30 ms : **non tenu** |
+| `LIST "" "*" RETURN (STATUS …)`, 200 dossiers et plus | p50 20 ms, p95 25 ms | p95 ≤ 100 ms : **tenu** |
+| `SEARCH UNSEEN` (66 667 trouvés) | 3,2 s | ≤ 2 s : **non tenu** |
+| `SEARCH UNSEEN UNDELETED` | 4,9 s | — |
+| `SEARCH FROM "x"` (aucun index, enveloppe lue) | 15,1 s | ≤ 10 s : **non tenu** |
+| `UID SEARCH UID n:* BODY` (texte de 21 messages, 25,2 Mio déchiffrés) | 1,2 s | — |
+| 25 Mio lus par 50 sessions simultanées | 56,5 s ; pic du budget 4,9 Mio sur 512 Mio, rendu ensuite (0,1 Mio) | mémoire bornée : **tenu** |
+| Dépôt → `* n EXISTS` en veille (même nœud, dépôt compris), 20 mesures | p50 179 ms, p95 218 ms | p95 ≤ 1 s : **tenu** |
+| `EXPUNGE` de 10 000 messages `\Deleted` dans 100 000 | 102 s | ≤ 30 s : **non tenu** |
+| 1 000 sessions en veille sur un nœud | budget réservé 125 Mio (24 % de 512 Mio) ; processeur au repos 0,4 % d'un cœur ; mémoire résidente sans hausse mesurable (mémoire déjà prise par les mesures précédentes) | — |
+
+Les écarts suivent ceux de la base (« Mesures d'IMAP, côté base ») : règle de lecture des fiches
+sous la session d'un membre (`SELECT`, `SEARCH`), gardes et compteurs de chaque effacement
+(`EXPUNGE`, plus lent ici que côté base car la session annonce chaque `* n EXPUNGE` et met la
+vue à jour), écriture d'un numéro de modification par compte (`STORE`), lecture d'une fiche de
+contenu et déchiffrement (`BODY.PEEK[]`). Mesures à refaire sur la machine de référence avec un
+serveur SurrealDB (`LYXAL_SURREAL_WS_URL`) ; décisions à prendre avec le CTO (`ROADMAP.md`).
 
 ## État actuel : retours, rétrodiffusion et transfert (sous-lot 6f du lot 6)
 

@@ -1,7 +1,7 @@
 # Feuille de route — `lyxal_mail`
 
 Évolutions à venir du crate (contrat réseau réalisé au lot 3, socle courrier au lot 4,
-réception SMTP au lot 5, envoi au lot 6). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
+réception SMTP au lot 5, envoi au lot 6, IMAP au lot 8). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
 études et les mesures par [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md), la provenance des
 sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par `implementation_plan.md` à la
 racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute ligne de code
@@ -12,8 +12,7 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
 | 7 — Transport sûr et rapports | MTA-STS, DANE, TLS-RPT, rapports DMARC reçus et émis, ARC | Stalwart `smtp/reporting`, `outbound/{dane,mta_sts}` ; Mox | lot 6 |
-| 8 — IMAP | IMAP4rev2 et rev1, extensions (IDLE, CONDSTORE, QRESYNC, MOVE, UIDPLUS, SPECIAL-USE, QUOTA, ACL…) | Stalwart `imap` ; Mox `imapserver` | lots 1, 4 |
-| 9 — Recherche et POP3 | Texte des pièces jointes, index plein texte, recherche IMAP ; POP3 | Stalwart `text-extract`, `pop3`, `store/search` | lot 8 |
+| 9 — Recherche et POP3 | Texte des pièces jointes, index plein texte (remplace la lecture bornée du texte d'IMAP), `SORT`, `THREAD`, `ESORT` ; POP3 | Stalwart `text-extract`, `pop3`, `store/search` | lot 8 |
 | 10 — Sieve | Filtres à la réception, ManageSieve, réponse d'absence | Stalwart `managesieve`, `email/sieve` | lots 5, 8 |
 | 11 — Anti-spam | Règles, listes DNS, classement bayésien et apprentissage, réputation, quarantaine (sans la partie IA de Stalwart, propriétaire) | Stalwart `spam-filter`, `nlp` ; Mox `junk` | lot 5 |
 | 12 — JMAP courrier | Cœur JMAP, courrier, dépôt, identités, fils, push, WebSocket, blobs, quotas, Sieve | Stalwart `jmap` | lots 6, 8 |
@@ -88,18 +87,23 @@ Mesures : [`README.md`](README.md), section « Mesures ».
 * **Vue par date pour JMAP (lot 12).** `mail_message_date` sert les pages par date du lot 4 ;
   `Email/query` (tri par date dans tout le compte, filtres) et `Email/changes` sur `email_id`
   (un déplacement change l'identifiant de la fiche, pas `email_id`) se décident au lot 12.
-* **Effacement des messages `\Deleted` d'un grand dossier (mesuré au sous-lot 8b).** La lecture
-  des `\Deleted` passe par l'index `(dossier, deleted)` et ne coûte plus rien de notable ;
-  l'effacement lui-même coûte environ 6 ms par message, aussi sous la session système (gardes et
-  compteurs de chaque fiche) : 10 000 messages dans un dossier de 100 000 en 61 s, contre
-  l'objectif de 30 s (`README.md`, « Mesures d'IMAP »). À décider avec le CTO avant 8c : alléger
-  les écritures des événements d'effacement (pierres tombales et compteurs par lot plutôt que par
-  fiche), ou accepter le temps (`EXPUNGE` d'IMAP rend ses réponses lot par lot).
-* **Recherche et liste des UID d'une très grande boîte (sous-lot 8b).** `SEARCH UNSEEN` sur
-  100 000 messages en 5,8 s (objectif 2 s) et `SELECT` en 2,3 s sous un membre (objectif 1,5 s) :
-  le temps est celui de la lecture des fiches et de la règle de lecture (13 µs par fiche). Pistes,
-  à décider en 8e : lecture par l'index `(dossier, seen)` ou `(dossier, deleted)` pour les
-  critères simples ; mesure sur la machine de référence.
+* **Effacement des messages `\Deleted` d'un grand dossier (lot 8).** Environ 6 ms par message,
+  aussi sous la session système (gardes et compteurs de chaque fiche) : 10 000 messages d'un
+  dossier de 100 000 en 67 s au banc de la base, 102 s de bout en bout (`imap_load.rs`), contre
+  l'objectif de 30 s (`README.md`, « Mesures d'IMAP »). `EXPUNGE` rend ses réponses lot par lot. À décider avec le CTO : alléger les
+  écritures des événements d'effacement (pierres tombales et compteurs par lot plutôt que par
+  fiche), ou accepter le temps.
+* **Recherche et liste des UID d'une très grande boîte (lot 8).** `SEARCH UNSEEN` lit l'index
+  `(dossier, seen)` depuis 8e : 561 ms sous la session système, 2,5 s sous un membre pour 66 667
+  messages trouvés (objectif 2 s), le reste étant la règle de lecture des fiches trouvées ;
+  `SELECT` d'un dossier de 100 000 en 2,3 s sous un membre (objectif 1,5 s). De bout en bout
+  (`imap_load.rs`) : `SELECT` 3,0 s, `SEARCH UNSEEN` 3,2 s, `SEARCH FROM` 15 s (objectif 10 s).
+  À mesurer sur la machine de référence et un serveur SurrealDB ; pistes : règle de lecture
+  allégée pour les lectures du titulaire, index des adresses de l'enveloppe (plan à soumettre).
+* **Écritures et lectures unitaires d'IMAP (mesurées en 8e).** De bout en bout, base embarquée,
+  binaire optimisé : `UID STORE` d'un message p95 52 ms et `UID FETCH BODY.PEEK[]` de 10 Kio p95
+  52 ms, contre 30 ms visés (numéro de modification du compte, fiche de contenu et déchiffrement).
+  À refaire sur la machine de référence avant toute optimisation.
 * **Débit de remise (décisions C5, P7, P8, S11, S12).** Objectif P10 tenu (une remise seule en
   37 ms, environ 105 remises par seconde sur 4 cœurs partagés ; `README.md`, « Mesures de la
   remise »). Par la session SMTP (lot 5) : 88,6 messages par seconde (100 comptes, 50 clients),
@@ -131,26 +135,33 @@ Mesures : [`README.md`](README.md), section « Mesures ».
   le seuil de 1 % du repli), 199 conflits rejoués. À mesurer de nouveau avec deux vrais hôtes
   recevant par SMTP, y compris les conflits sur les compteurs de volume de `lyxal_storage`.
   Le dépôt par un titulaire (`MailIngest::deliver`, `APPEND` au lot 8) ne passe pas par l'ordre
-  par compte : tranché par le plan d'IMAP (rejeux, décision I24). Mesure du sous-lot 8d (base
-  embarquée, binaire d'essai non optimisé) : aucune écriture IMAP refusée, mais le banc n'a tenu
-  que 6 remises par seconde au lieu des 50 visées : à refaire en binaire optimisé sur un serveur
-  SurrealDB (`imap_load.rs`).
-* **Noms de dossiers en forme NFC (lot 8, §4.4 du plan d'IMAP).** `lyxal_core` n'a pas de
+  par compte : rejoué sur conflit (décision I24). Sous la charge d'`imaptest` (10 clients d'un
+  même dossier, binaire d'essai) : 2 écritures sur 3 172 refusées après cinq rejeux ; mesures de
+  `imap_load.rs` dans le `README.md` ; à refaire sur un serveur SurrealDB avec plusieurs vrais
+  hôtes.
+* **Noms de dossiers en forme NFC (lot 8, plan du lot 8 §4.4).** `lyxal_core` n'a pas de
   primitive de normalisation Unicode NFC : la session IMAP met les noms en NFC avant l'appel
-  (sous-lot 8c, crate `unicode-normalization`) ; `fn::mail_mailbox_path_parse` range ce qu'il
-  reçoit. Besoin du Core signalé au CTO (§5.7.7), non ajouté : un autre appelant (JMAP, lot 12)
-  devra lui aussi normaliser, ou le Core recevoir la primitive.
-* **Sous-lots 8c et 8d, laissé à 8e.** `SEARCH`, `SEARCHRES` (8e). `BINARY` est décodé dans une
-  mémoire
-  réservée et bornée (`imap.max_binary_bytes`), pas en flux. Mesures de bout en bout du §20 (dont
-  l'ouverture d'une session au nom de l'utilisateur, objectif 50 ms p95) non faites (banc
-  `imap_load.rs` à écrire) ; les temps de `SELECT`, `SEARCH` et `EXPUNGE` mesurés côté base au
-  sous-lot 8b restent hors objectif, les choix d'alors sont gardés.
+  (crate `unicode-normalization`) ; `fn::mail_mailbox_path_parse` range ce qu'il reçoit. Besoin du
+  Core signalé au CTO (§5.7.7), non ajouté : un autre appelant (JMAP, lot 12) devra lui aussi
+  normaliser, ou le Core recevoir la primitive.
+* **Date d'origine des messages (relevé par `imaptest`, 8e).** Le modèle du lot 4 range la date
+  de `Date` en UTC, sans le décalage écrit : `SENTBEFORE`, `SENTON` et `SENTSINCE` comparent le
+  jour UTC et non le jour de l'en-tête (RFC 9051 §6.4.4), et la date d'`ENVELOPE` est réécrite
+  en UTC. Garder le décalage dans la fiche (champ de `mail_message`, rupture coordonnée) :
+  plan à soumettre.
+* **Restes du lot 8.** `BINARY` décodé dans une mémoire réservée et bornée
+  (`imap.max_binary_bytes`), pas en flux. Texte cherché par lecture bornée des messages candidats
+  (`NO [LIMIT]` au-delà) jusqu'à l'index plein texte (lot 9). `\Recent` jamais posé (I16).
+  `MOVE` vers le dossier sélectionné refusé. Extensions non offertes : `ACL` et dossiers partagés,
+  `NOTIFY`, `METADATA`, `COMPRESS=DEFLATE`, `MULTIAPPEND`, `CATENATE`, `PREVIEW`, `SCRAM`,
+  `OAUTHBEARER`. Conformité `imaptest` (`README.md`) à repasser en binaire optimisé à chaque
+  changement de la session, et contre un serveur SurrealDB.
 * **Veille d'IMAP (sous-lot 8d).** Délai entre une écriture et le réveil mesuré dans les essais
   (base embarquée, binaire d'essai) : remise → `* n EXISTS` p95 0,16 à 0,2 s sur un nœud (temps
   de la remise compris), dépôt sur un nœud → `EXISTS` sur un autre 0,3 s ; à mesurer sur un
-  serveur SurrealDB (`ws://`) avec plusieurs vrais hôtes, et pour 1 000 sessions en veille par
-  nœud (mémoire, processeur au repos : objectifs du §20 non mesurés). Comportement de `LIVE`
+  serveur SurrealDB (`ws://`) avec plusieurs vrais hôtes. 1 000 sessions en veille sur un nœud
+  (`imap_load.rs`) : 125 Mio du budget réservés, 0,4 % d'un cœur au repos ; mémoire résidente à
+  mesurer dans un processus neuf. Comportement de `LIVE`
   sur une base en grappe non vérifié. Une notification d'un autre dossier du compte coûte une
   relecture (`fn::mail_message_changes`) à chaque session du compte : à revoir si la mesure la
   montre chère (numéro du dossier dans la notification, plan à soumettre). `seq-match-data` de

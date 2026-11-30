@@ -454,7 +454,35 @@ async fn imap_load() {
         "p95 ≤ 1 s",
     );
 
-    // Sessions en veille : mémoire du budget et du processus, processeur au repos
+    // EXPUNGE de 10 000 messages \Deleted dans le dossier chargé
+    let marked = (total / 10).min(10_000);
+    for chunk in 0..marked.div_ceil(500) {
+        let uids: Vec<String> = (chunk * 500..((chunk + 1) * 500).min(marked))
+            .map(|n| ((n + 1) * 10).to_string())
+            .collect();
+        timed(
+            &mut client,
+            &format!("d{chunk}"),
+            &format!("UID STORE {} +FLAGS.SILENT (\\Deleted)", uids.join(",")),
+        )
+        .await;
+    }
+    let (elapsed, response) = timed(&mut client, "x", "EXPUNGE").await;
+    let announced = response
+        .lines()
+        .filter(|line| line.starts_with("* ") && line.ends_with(" EXPUNGE"))
+        .count();
+    assert_eq!(announced, marked, "effacements annoncés");
+    once(
+        &format!("EXPUNGE de {marked} messages \\Deleted"),
+        elapsed,
+        "≤ 30 s",
+    );
+
+    // Sessions en veille, seules ouvertes sur le compte (plafond par compte : 1 000)
+    drop(client);
+    drop(idle);
+    tokio::time::sleep(Duration::from_secs(1)).await;
     let before_idle = process_usage();
     let budget_before = budget.used();
     let mut sleepers = Vec::with_capacity(idle_sessions);
@@ -487,30 +515,5 @@ async fn imap_load() {
         );
     }
     drop(sleepers);
-
-    // EXPUNGE de 10 000 messages \Deleted dans le dossier chargé
-    let marked = (total / 10).min(10_000);
-    for chunk in 0..marked.div_ceil(500) {
-        let uids: Vec<String> = (chunk * 500..((chunk + 1) * 500).min(marked))
-            .map(|n| ((n + 1) * 10).to_string())
-            .collect();
-        timed(
-            &mut client,
-            &format!("d{chunk}"),
-            &format!("UID STORE {} +FLAGS.SILENT (\\Deleted)", uids.join(",")),
-        )
-        .await;
-    }
-    let (elapsed, response) = timed(&mut client, "x", "EXPUNGE").await;
-    let announced = response
-        .lines()
-        .filter(|line| line.starts_with("* ") && line.ends_with(" EXPUNGE"))
-        .count();
-    assert_eq!(announced, marked, "effacements annoncés");
-    once(
-        &format!("EXPUNGE de {marked} messages \\Deleted"),
-        elapsed,
-        "≤ 30 s",
-    );
     worker.stop().await;
 }
