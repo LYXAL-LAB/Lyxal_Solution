@@ -1,0 +1,26 @@
+# Oracle différentiel de la syntaxe IMAP (plan du lot 8 du courrier, §4.5, décision I27) : fait
+# relire les réponses écrites par lyxal_mail_proto::imap par imap-codec 1.0.0 (crates.io,
+# MIT OR Apache-2.0, analyseur indépendant), et compare l'accueil des commandes par les deux
+# analyseurs. Lancé à la main (aucun accès à Internet en CI), résultat noté dans le README de
+# lyxal_mail_proto :
+#   cargo run --release
+# (depuis crates/lyxal_mail_proto/tools/imap_oracle). Paquet hors du workspace (son propre
+# `[workspace]`) : ni la CI, ni `cargo build --workspace`, ni check_crypto_dependencies.py, ni
+# check_agpl_isolation.py (qui ne lisent que les paquets du workspace) ne le voient. imap-codec
+# n'est une dépendance que de cet outil, jamais d'un paquet du workspace.
+[package]
+name = "lyxal_mail_proto-imap_oracle"
+version = "0.0.0"
+edition = "2021"
+# Lie lyxal_mail_proto (AGPL-3.0-only).
+license = "AGPL-3.0-only"
+publish = false
+
+[dependencies]
+lyxal_mail_proto = { path = "../.." }
+# MIT OR Apache-2.0 ; sans « quirk_crlf_relaxed » : fins de ligne CRLF strictes, comme Lyxal.
+imap-codec = { version = "=1.0.0", features = ["ext_condstore_qresync", "starttls"] }
+
+[workspace]
+members = ["."]
+resolver = "2"
