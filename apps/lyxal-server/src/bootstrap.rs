@@ -62,7 +62,8 @@ async fn run_inner() -> Result<(), ServerError> {
     .with_secrets(started.secrets)
     .with_scheduler(started.scheduler)
     .with_notification(started.notification)
-    .with_infra(started.infra);
+    .with_infra(started.infra)
+    .with_connect(started.connect);
     let router = http::build_router(context)?;
 
     let address = config.bind_address();

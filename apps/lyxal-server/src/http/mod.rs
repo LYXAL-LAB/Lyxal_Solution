@@ -1,6 +1,7 @@
 mod auth;
 mod auth_app_passwords;
 mod auth_mfa;
+mod connect;
 mod handlers;
 mod middleware;
 mod notification;

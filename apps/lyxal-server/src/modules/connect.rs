@@ -1,0 +1,205 @@
+//! Module `lyxal_connect` (connecteurs vers les services extérieurs) : implémentation
+//! `LyxalModule` (connecteurs embarqués et planifications de `connect.refresh` et
+//! `connect.purge` installés par le hook d'installation), client sortant du module
+//! (`lyxal_outbound`), parcours d'autorisation OAuth (routes `/api/v1/connect/oauth/*`), source
+//! des jetons et handler de la tâche `connect.refresh` inscrit au planificateur, connexions par
+//! clé, révocation et suppression (routes `/api/v1/connect/connections*`), sonde de santé.
+//!
+//! Les jetons et secrets des connexions sont lus et écrits dans `lyxal_secrets` par la session
+//! système, `lyxal_connect` annoncé comme consommateur : sans clé maîtresse du coffre-fort, aucun
+//! parcours n'aboutit (`CONNECT_SECRET_UNAVAILABLE`). Section `[connect]` : `public_base_url`
+//! (domaine de la console, exigé pour les parcours OAuth) et `runner_key` (clé de l'accès sans
+//! droits des fonctions de connecteurs, `LYXAL__CONNECT__RUNNER_KEY`, définie au démarrage).
+
+use crate::config::AppConfig;
+use crate::error::ServerError;
+use crate::modules::scheduler::SchedulerHost;
+use crate::modules::secrets::SecretsHost;
+use lyxal_connect::{
+    declared_tables, ConnectHealthCheck, ConnectModule, ConnectStore, Connections, ConnectorRunner,
+    Endpoints, OAuthFlow, RefreshHandler, RunnerKey, TokenSettings, TokenSource, SECRETS_CONSUMER,
+};
+use lyxal_host::database::Database;
+use lyxal_outbound::{HttpSettings, OutboundClient};
+use lyxal_runtime::{LyxalModule, LyxalRuntime};
+use lyxal_secrets::SecretsStore;
+use std::sync::Arc;
+use surrealdb::engine::any::Any;
+use surrealdb::Surreal;
+
+pub const MODULE_ID: &str = lyxal_connect::MODULE_ID;
+
+/// `User-Agent` des appels sortants du module.
+const USER_AGENT: &str = "lyxal-connect";
+
+/// Module sur la session système de l'hôte (connecteurs embarqués et planifications installés
+/// par le hook d'installation).
+pub fn module(client: &Surreal<Any>) -> Arc<dyn LyxalModule> {
+    Arc::new(ConnectModule::new(client.clone()))
+}
+
+/// Ce que l'hôte garde de `lyxal_connect` pour ses routes.
+#[derive(Clone)]
+pub struct ConnectHost {
+    /// Parcours d'autorisation ; absent sans `connect.public_base_url`.
+    pub oauth: Option<OAuthFlow>,
+    /// Connexions par clé, révocation, suppression.
+    pub connections: Connections,
+    /// Jetons d'accès des connexions OAuth (renouvellement réservé).
+    pub tokens: TokenSource,
+    /// Clé de l'accès des fonctions de connecteurs, définie au démarrage.
+    runner_key: Option<Arc<RunnerKey>>,
+}
+
+fn configuration_error(message: impl std::fmt::Display) -> ServerError {
+    ServerError::Configuration {
+        message: format!("connect : {message}"),
+    }
+}
+
+/// Client sortant, coffre-fort, parcours OAuth, source des jetons, handler de
+/// `connect.refresh` et sonde, sur les adresses déclarées par les connecteurs (production).
+pub fn register_services(
+    runtime: &LyxalRuntime,
+    database: &Database,
+    config: &AppConfig,
+    secrets: &SecretsHost,
+    scheduler: &SchedulerHost,
+) -> Result<ConnectHost, ServerError> {
+    let http = OutboundClient::new(USER_AGENT, HttpSettings::default())
+        .map_err(|error| configuration_error(error.detail))?;
+    register_services_with(
+        runtime,
+        database,
+        config,
+        secrets,
+        scheduler,
+        Arc::new(http),
+        Endpoints::production(),
+    )
+}
+
+/// Comme [`register_services`], sur le client sortant `http` et les adresses `endpoints` (les
+/// essais de l'hôte y passent un faux serveur d'autorisation sur la boucle locale).
+pub fn register_services_with(
+    runtime: &LyxalRuntime,
+    database: &Database,
+    config: &AppConfig,
+    secrets: &SecretsHost,
+    scheduler: &SchedulerHost,
+    http: Arc<OutboundClient>,
+    endpoints: Endpoints,
+) -> Result<ConnectHost, ServerError> {
+    let host = host_with(
+        database,
+        config,
+        secrets,
+        http,
+        endpoints,
+        runtime.node_id().as_ref(),
+    )?;
+    let mut registry = scheduler.handlers();
+    registry
+        .register(Arc::new(RefreshHandler::new(host.tokens.clone())))
+        .map_err(|error| ServerError::ModuleInstall {
+            module: MODULE_ID.to_string(),
+            message: format!("tâche connect.refresh : {}", error.code()),
+        })?;
+    // Tables déclarées par les manifestes de l'hôte : comparées par la sonde hors mode strict
+    let declared = declared_tables(
+        super::EMBEDDED_MODULES
+            .iter()
+            .flat_map(|module| module.files.iter().map(|(_, source)| *source)),
+    );
+    runtime
+        .health_registry()
+        .register_check(Arc::new(ConnectHealthCheck::new(
+            ConnectStore::new(database.clone()),
+            database.fixed().clone(),
+            Some(Arc::new(declared)),
+        )))?;
+    Ok(host)
+}
+
+/// Services de `lyxal_connect` sans inscription au runtime ni au planificateur (parcours OAuth,
+/// connexions, jetons du nœud `node`) : ce que reçoivent les routes de l'hôte.
+pub fn host_with(
+    database: &Database,
+    config: &AppConfig,
+    secrets: &SecretsHost,
+    http: Arc<OutboundClient>,
+    endpoints: Endpoints,
+    node: &str,
+) -> Result<ConnectHost, ServerError> {
+    let system = ConnectStore::new(database.clone());
+    let vault = secrets.client(SECRETS_CONSUMER);
+    if !secrets.has_master_key() {
+        tracing::warn!(
+            "connecteurs : clé maîtresse du coffre-fort absente (LYXAL__SECRETS__MASTER_KEY), aucun jeton ni secret de connexion n'est lu ni écrit"
+        );
+    }
+    let oauth = match &config.connect.public_base_url {
+        Some(public) => Some(OAuthFlow::new(
+            system.clone(),
+            vault.clone(),
+            http.clone(),
+            endpoints.clone(),
+            public,
+        )),
+        None => {
+            tracing::warn!(
+                "connecteurs : connect.public_base_url absent, les parcours d'autorisation OAuth sont refusés"
+            );
+            None
+        }
+    };
+    let tokens = TokenSource::new(
+        system.clone(),
+        vault.clone(),
+        http.clone(),
+        endpoints.clone(),
+        node,
+        TokenSettings::default(),
+    );
+    let connections = Connections::new(
+        system.clone(),
+        SecretsStore::new(database.clone()),
+        vault,
+        http,
+        endpoints,
+    );
+    let runner_key = match &config.connect.runner_key {
+        Some(key) => Some(Arc::new(RunnerKey::from_secret(key.to_secret()?).map_err(
+            |_| configuration_error("runner_key : 32 caractères A-Z a-z 0-9 _ -"),
+        )?)),
+        None => {
+            tracing::warn!(
+                "connecteurs : LYXAL__CONNECT__RUNNER_KEY absent, l'accès des fonctions de connecteurs n'est pas défini"
+            );
+            None
+        }
+    };
+    Ok(ConnectHost {
+        oauth,
+        connections,
+        tokens,
+        runner_key,
+    })
+}
+
+/// Définit l'accès sans droits `lyxal_connect_runner` avec la clé de la configuration
+/// (rejouable), après l'installation des modules.
+pub async fn install_runner_access(
+    database: &Database,
+    connect: &ConnectHost,
+) -> Result<(), ServerError> {
+    let Some(key) = &connect.runner_key else {
+        return Ok(());
+    };
+    ConnectorRunner::install_access(database.fixed(), key)
+        .await
+        .map_err(|error| ServerError::ModuleInstall {
+            module: MODULE_ID.to_string(),
+            message: format!("accès des connecteurs : {}", error.code()),
+        })
+}

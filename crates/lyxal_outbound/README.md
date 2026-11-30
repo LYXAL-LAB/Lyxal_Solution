@@ -100,7 +100,7 @@ module traduit en ses codes : `NOTIFICATION_*` (`provider/mod.rs`), `INFRA_*`
 | Clé d'API en en-tête ou en paramètre, Basic, Bearer | `Auth::ApiKeyHeader`, `ApiKeyQuery`, `Basic`, `Bearer` (appliquée au dernier moment, en-tête marqué sensible) |
 | `client_credentials` | `auth::oauth2::client_credentials` (`ClientAuth::Basic` ou `Post`) |
 | Assertion JWT RS256 d'un compte de service (RFC 7523) | `jwt_bearer_assertion` (signée par `lyxal_crypto::RsaSigningKey::sign_rs256`) puis `jwt_bearer` ; jeton d'accès FCM de `lyxal_notification` |
-| Code d'autorisation avec PKCE S256 (RFC 7636) | `Pkce::generate` (32 octets de `OsRng`, 43 caractères), `Pkce::challenge` (SHA-256 de `lyxal_crypto`, Base64url), `random_state` (256 bits), `authorization_url`, `exchange_code` |
+| Code d'autorisation avec PKCE S256 (RFC 7636) | `Pkce::generate` (32 octets de `OsRng`, 43 caractères), `Pkce::challenge` (SHA-256 de `lyxal_crypto`, Base64url), `random_state` (256 bits), `authorization_url` (séparateur des portées de l'appelant : une espace, ou la virgule de Slack), `exchange_code` ; `TokenResponse::extra` rend les autres champs de la réponse (compte extérieur), jetons retirés |
 | Renouvellement, révocation (RFC 7009) | `refresh_token`, `revoke` ; `TokenError::is_invalid_grant` |
 | Jetons gardés en mémoire | `TokenCache` (clé et horloge de l'appelant, en-tête sensible) |
 | Jeton compact JWS | `jws_compact` (signature remise par l'appelant : RS256 ici, ES256 de VAPID et APNs dans `lyxal_notification`) |

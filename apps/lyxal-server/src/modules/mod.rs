@@ -2,6 +2,7 @@
 //! (`build.rs`), implémentations `LyxalModule` et services propres à chaque module.
 
 pub mod auth;
+pub mod connect;
 mod i18n;
 pub mod infra;
 #[cfg(feature = "module-ingestion")]
@@ -127,6 +128,9 @@ fn implementation(
     if id == infra::MODULE_ID {
         return Ok(infra::module(client));
     }
+    if id == connect::MODULE_ID {
+        return Ok(connect::module(client));
+    }
     #[cfg(feature = "module-ingestion")]
     if id == ingestion::MODULE_ID {
         return Ok(ingestion::module());
@@ -148,6 +152,8 @@ pub struct HostedServices {
     pub notification: notification::NotificationHost,
     /// Pilotage de l'hébergeur : passe de réconciliation et mesures (document `/metrics`).
     pub infra: infra::InfraHost,
+    /// Connecteurs : parcours OAuth, connexions, jetons (routes `/connect/*`).
+    pub connect: connect::ConnectHost,
     #[cfg(feature = "module-ingestion")]
     publication: bool,
     /// Envoi des notifications configuré (clé applicative et clé maîtresse du coffre-fort).
@@ -180,6 +186,7 @@ pub async fn register_services(
     let notification =
         notification::register_services(runtime, database, config, crypto, &secrets).await?;
     let infra = infra::register_services(runtime, database, config, &secrets, &scheduler)?;
+    let connect = connect::register_services(runtime, database, config, &secrets, &scheduler)?;
     #[cfg(feature = "module-ingestion")]
     {
         let publication =
@@ -191,6 +198,7 @@ pub async fn register_services(
             scheduler,
             notification: notification.host,
             infra,
+            connect,
             publication,
             notification_delivery: notification.delivery,
         })
@@ -203,6 +211,7 @@ pub async fn register_services(
         scheduler,
         notification: notification.host,
         infra,
+        connect,
         notification_delivery: notification.delivery,
     })
 }
@@ -217,6 +226,7 @@ pub async fn complete_services(
     auth::complete_services(services.auth.as_ref()).await?;
     tasks::install(database, &services.scheduler).await?;
     infra::ensure_schedules(database, &services.scheduler).await?;
+    connect::install_runner_access(database, &services.connect).await?;
     scheduler::register_executors(runtime, &services.scheduler).await?;
     #[cfg(feature = "module-ingestion")]
     {

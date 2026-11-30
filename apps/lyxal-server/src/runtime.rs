@@ -27,6 +27,8 @@ pub struct Started {
     pub notification: modules::notification::NotificationHost,
     /// Pilotage de l'hébergeur : passe de réconciliation et mesures (document `/metrics`).
     pub infra: modules::infra::InfraHost,
+    /// Connecteurs : parcours OAuth, connexions, jetons (routes `/connect/*`).
+    pub connect: modules::connect::ConnectHost,
 }
 
 /// Construit le runtime, installe le noyau et les modules hébergés, puis les démarre.
@@ -127,5 +129,6 @@ pub async fn start_with(
         scheduler: services.scheduler,
         notification: services.notification,
         infra: services.infra,
+        connect: services.connect,
     })
 }

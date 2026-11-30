@@ -1,5 +1,5 @@
 use super::{
-    auth, handlers, middleware, notification, scheduler, secrets, storage, system, uploads,
+    auth, connect, handlers, middleware, notification, scheduler, secrets, storage, system, uploads,
 };
 use crate::{config::CorsConfig, context::AppContext, error::ServerError, modules};
 use axum::{
@@ -34,7 +34,8 @@ pub fn build_router(context: AppContext) -> Result<Router, ServerError> {
         .nest("/auth", auth::routes())
         .nest("/secrets", secrets::routes())
         .nest("/scheduler", scheduler::routes())
-        .nest("/notification", notification::routes());
+        .nest("/notification", notification::routes())
+        .nest("/connect", connect::routes());
 
     // Santé de l'hôte : `/live`, `/ready`, `/health` (composants et sondes du runtime)
     let health = HostHealth::new(

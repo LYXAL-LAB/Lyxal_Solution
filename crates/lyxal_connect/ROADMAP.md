@@ -3,25 +3,15 @@
 Évolutions à venir, d'après le plan validé ([`implementation_plan.md`](implementation_plan.md),
 §17). Ce qui existe est décrit par le [`README.md`](README.md).
 
-## PR 2 — autorisation, jetons, hébergement
-
-* Sous-plan `lyxal_secrets` : sorte `managed_token` (plan §8.8, décision L30).
-* `OAuthFlow` (début, retour, échange du code par `lyxal_outbound`, réautorisation), `TokenSource`
-  (cache, renouvellement réservé), connexions par clé avec opération d'essai, révocation.
-* Hébergement par `lyxal-server` : `ConnectModule`, section `[connect]` (`public_base_url` =
-  domaine de la console, clé de l'accès `lyxal_connect_runner`), `ConnectorRunner::install_access`
-  au démarrage, routes `/api/v1/connect/oauth/*`, `/connections`, tâches `connect.refresh` et
-  `connect.purge`, sonde `ConnectHealthCheck`.
-* Sonde : comparaison des tables de la base aux tables déclarées par les manifestes (repli du
-  mode strict, voir le `README.md`) ; connecteurs dont la version en service ne vient pas du
-  binaire.
-* `apps/lyxal-server/README.md` et `docs/PRODUCTION-CHECKLIST.md` : réseau sortant de SurrealDB
-  fermé, clé de l'accès des connecteurs, qui détient `connect.definition.publish`.
-
 ## PR 3 — exécution et connecteurs de la V1
 
 * `Catalog`, `ConnectClient::execute` (préparation, fonctions du connecteur, transport par
-  `lyxal_outbound`, classes, pagination par `next`), route `POST /api/v1/connect/definitions`.
+  `lyxal_outbound`, jeton par `TokenSource`, classes, pagination par `next`), route
+  `POST /api/v1/connect/definitions`.
+* Opération d'essai et route `POST /api/v1/connect/connections/{id}/test` : activation d'une
+  connexion par clé (`fn::connect_connection_activate`) ; compte extérieur lu par une opération
+  `whoami` quand la réponse du point de jeton ne le porte pas.
+* `client_credentials` et compte de service : jeton en mémoire seulement (`lyxal_outbound`).
 * Recherche plein texte du catalogue (libellés `fr` et `en`).
 * Mesure des allers-retours SurrealDB d'un appel (plan §4).
 * Connecteurs HTTP générique, Google, Microsoft Graph, Slack, Stripe (`connectors/*.surql`), cas
@@ -43,5 +33,6 @@ dans le `README.md` et `CONNECTORS.md`).
 
 ## Points soumis au CTO
 
-* Mode strict de la base : possible si `lyxal_error` définit `error_definition` avant que
-  `lyxal_core` écrive ses définitions d'erreurs (ordre du socle, `lyxal_runtime`).
+* Destruction immédiate d'un secret **ordinaire** (clé d'API, mot de passe) à la suppression
+  d'une connexion : aujourd'hui suppression douce, la protection contre la purge s'applique
+  (plan §8.6, §21).

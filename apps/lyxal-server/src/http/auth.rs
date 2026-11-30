@@ -18,6 +18,7 @@ use lyxal_auth::models::{
     ClientInfo, IdentityGetParams, OrganizationGetParams, SessionCaller, SessionListParams,
 };
 use lyxal_auth::{AuthError, CodeProof, IssuedTokens, LoginActions, LoginOutcome, LoginRequest};
+use lyxal_connect::ConnectError;
 use lyxal_crypto::SecretString;
 use lyxal_error::{LyxalError, LyxalResult};
 use lyxal_i18n::{accept_language, I18nStore, LocaleResolveParams};
@@ -91,6 +92,9 @@ pub enum ApiError {
     Scheduler(SchedulerError),
     /// Erreur métier ou du service des notifications.
     Notification(NotificationError),
+    /// Erreur métier ou du service des connecteurs (en boîte : l'erreur de transport commune est
+    /// grande).
+    Connect(Box<ConnectError>),
     /// Erreur de l'hôte.
     Server(ServerError),
 }
@@ -116,6 +120,12 @@ impl From<SchedulerError> for ApiError {
 impl From<NotificationError> for ApiError {
     fn from(error: NotificationError) -> Self {
         Self::Notification(error)
+    }
+}
+
+impl From<ConnectError> for ApiError {
+    fn from(error: ConnectError) -> Self {
+        Self::Connect(Box::new(error))
     }
 }
 
@@ -162,7 +172,8 @@ async fn business(
 }
 
 /// Erreur rendue au client : définition de master data résolue par la base pour un code
-/// `AUTH_*`, `STORAGE_*`, `SECRETS_*`, `SCHEDULER_*` ou `NOTIFICATION_*` ; erreur de l'hôte sinon.
+/// `AUTH_*`, `STORAGE_*`, `SECRETS_*`, `SCHEDULER_*`, `NOTIFICATION_*` ou `CONNECT_*` ; erreur de
+/// l'hôte sinon.
 /// Aucun détail interne.
 pub(super) async fn render_error(
     context: &AppContext,
@@ -223,6 +234,14 @@ pub(super) async fn render_error(
                 NotificationError::Surreal(inner) => business(context, inner, language).await,
                 // Erreurs du service Rust (rendu) : définition dans la master data du module
                 _ => resolve(context, &error.code(), language).await,
+            };
+            (resolved, error.code(), error.to_string())
+        }
+        ApiError::Connect(error) => {
+            let resolved = match error.as_ref() {
+                ConnectError::Surreal(inner) => business(context, inner, language).await,
+                // Refus constatés en Rust : définition dans la master data du module
+                ConnectError::Refused { .. } => resolve(context, &error.code(), language).await,
             };
             (resolved, error.code(), error.to_string())
         }
@@ -507,6 +526,7 @@ pub(super) async fn respond(
                     ApiError::Secrets(error) => error.to_string(),
                     ApiError::Scheduler(error) => error.to_string(),
                     ApiError::Notification(error) => error.to_string(),
+                    ApiError::Connect(error) => error.to_string(),
                     ApiError::Server(error) => error.to_string(),
                 };
                 tracing::warn!(error = %original, "erreur d'origine remplacée par une panne de lecture de la langue");
