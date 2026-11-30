@@ -30,12 +30,12 @@ use crate::imap::{
 use crate::support::{bench, Bench, Person};
 
 /// Worker des notifications en cours d'exécution (comme sous le superviseur du runtime).
-struct Running {
+pub(crate) struct Running {
     cancel: CancellationToken,
     tasks: JoinSet<Result<(), lyxal_runtime::RuntimeError>>,
 }
 
-fn run_worker(hub: &ChangeHub, bench: &Bench) -> Running {
+pub(crate) fn run_worker(hub: &ChangeHub, bench: &Bench) -> Running {
     let worker = ImapChangesWorker::new(hub.clone(), bench.client.clone()).expect("worker");
     let cancel = CancellationToken::new();
     let descriptor = worker.descriptor().clone();
@@ -51,7 +51,7 @@ fn run_worker(hub: &ChangeHub, bench: &Bench) -> Running {
 }
 
 impl Running {
-    async fn stop(mut self) {
+    pub(crate) async fn stop(mut self) {
         self.cancel.cancel();
         while let Some(result) = self.tasks.join_next().await {
             result.expect("tâche").expect("worker");

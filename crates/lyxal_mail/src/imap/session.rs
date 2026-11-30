@@ -39,6 +39,7 @@ use lyxal_surreal::ToSql;
 mod fetch;
 mod idle;
 mod mailbox;
+mod search;
 mod sync;
 mod write;
 
@@ -243,19 +244,10 @@ impl ImapSession {
         format!("{:x}", self.io.session.info.session_id)
     }
 
-    /// Capacités annoncées dans l'état courant (plan §3.2) ; la recherche étendue (8e) ne l'est
-    /// pas encore.
+    /// Capacités annoncées dans l'état courant (plan §3.2).
     pub(super) fn capabilities(&self) -> Vec<Capability> {
         match &self.user {
-            Some(user) => Capability::authenticated(user.append_limit)
-                .into_iter()
-                .filter(|capability| {
-                    !matches!(
-                        capability,
-                        Capability::ESearch | Capability::SearchRes | Capability::Within
-                    )
-                })
-                .collect(),
+            Some(user) => Capability::authenticated(user.append_limit),
             None if !self.is_tls() => Capability::before_tls()
                 .into_iter()
                 .filter(|capability| {
@@ -580,15 +572,7 @@ impl ImapSession {
                 Flow::Continue
             }
             ParsedCommand::Idle => self.idle(tag).await,
-            ParsedCommand::Search(_) => {
-                // Recherche : sous-lot 8e
-                self.finish(
-                    tag,
-                    StatusResponse::no("Server-side search is not available yet.")
-                        .with_code(ResponseCode::Cannot),
-                );
-                Flow::Continue
-            }
+            ParsedCommand::Search(arguments) => self.search(tag, arguments).await,
             ParsedCommand::Namespace => {
                 lyxal_mail_proto::imap::response::namespace::Response
                     .serialize_into(&mut self.io.out);

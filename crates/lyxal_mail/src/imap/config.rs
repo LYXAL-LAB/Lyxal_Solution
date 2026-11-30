@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 //! Réglages de la session IMAP (section `[imap]` de l'hôte, par nœud ; plan du lot 8, §15,
-//! décisions I22, I23, I31), veille (`IDLE`) et notifications comprises (sous-lot 8d). Les
-//! réglages de la recherche arrivent avec le sous-lot 8e.
+//! décisions I22, I23, I31), veille (`IDLE`) et notifications comprises (sous-lot 8d), bornes
+//! de la recherche (§13.2, décision I17, sous-lot 8e).
 
 use lyxal_mail_proto::imap::{
     ImapLimits, LimitError, DEFAULT_APPEND_BYTES, DEFAULT_COMMAND_BYTES, DEFAULT_LINE_BYTES,
@@ -37,6 +37,15 @@ pub const DEFAULT_IDLE_TIMEOUT: Duration = Duration::from_secs(1_800);
 pub const DEFAULT_IDLE_KEEPALIVE: Duration = Duration::from_secs(120);
 /// Réveils regroupés d'une session : une relecture au plus par intervalle (§12.3).
 pub const DEFAULT_NOTIFY_COALESCE: Duration = Duration::from_millis(100);
+/// Messages parcourus en base au plus par une recherche (§13.2).
+pub const DEFAULT_SEARCH_MAX_MESSAGES: u32 = 500_000;
+/// Durée au plus d'une recherche (§13.2).
+pub const DEFAULT_SEARCH_TIMEOUT: Duration = Duration::from_secs(30);
+/// Messages lus au plus pour chercher dans le texte (`BODY`, `TEXT`, `HEADER` hors enveloppe ;
+/// §13.2, question Q5).
+pub const DEFAULT_SEARCH_CONTENT_MAX_MESSAGES: u32 = 2_000;
+/// Octets lus au plus pour chercher dans le texte (§13.2).
+pub const DEFAULT_SEARCH_CONTENT_MAX_BYTES: u64 = 256 << 20;
 
 const AUTH_FAILURES: RangeInclusive<u32> = 1..=10;
 const UNAUTHENTICATED_TIMEOUT: RangeInclusive<u64> = 10..=600;
@@ -51,6 +60,10 @@ const WRITE_ATTEMPTS: RangeInclusive<u32> = 1..=10;
 const IDLE_TIMEOUT: RangeInclusive<u64> = 300..=7_200;
 const IDLE_KEEPALIVE: RangeInclusive<u64> = 0..=600;
 const NOTIFY_COALESCE: RangeInclusive<u64> = 10..=5_000;
+const SEARCH_MESSAGES: RangeInclusive<u32> = 100..=10_000_000;
+const SEARCH_TIMEOUT: RangeInclusive<u64> = 5..=600;
+const SEARCH_CONTENT_MESSAGES: RangeInclusive<u32> = 0..=20_000;
+const SEARCH_CONTENT_BYTES: RangeInclusive<u64> = 0..=(1 << 30);
 
 /// Réglage hors bornes ; le message nomme le réglage fautif.
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
@@ -107,6 +120,17 @@ pub struct ImapConfig {
     pub idle_keepalive: Duration,
     /// Intervalle minimal entre deux relectures d'une session réveillée (10 à 5 000 ms).
     pub notify_coalesce: Duration,
+    /// Messages parcourus en base au plus par une recherche (100 à 10 000 000) ; au-delà,
+    /// `NO [LIMIT]`.
+    pub search_max_messages: u32,
+    /// Durée au plus d'une recherche (5 à 600 s) ; au-delà, `NO [LIMIT]`.
+    pub search_timeout: Duration,
+    /// Messages lus au plus pour chercher dans le texte, après les autres critères (0 à
+    /// 20 000 ; 0 : recherche dans le texte toujours refusée) ; au-delà, `NO [LIMIT]` sans rien
+    /// lire.
+    pub search_content_max_messages: u32,
+    /// Octets lus au plus pour chercher dans le texte (0 à 1 Gio).
+    pub search_content_max_bytes: u64,
 }
 
 impl Default for ImapConfig {
@@ -128,6 +152,10 @@ impl Default for ImapConfig {
             idle_timeout: DEFAULT_IDLE_TIMEOUT,
             idle_keepalive: DEFAULT_IDLE_KEEPALIVE,
             notify_coalesce: DEFAULT_NOTIFY_COALESCE,
+            search_max_messages: DEFAULT_SEARCH_MAX_MESSAGES,
+            search_timeout: DEFAULT_SEARCH_TIMEOUT,
+            search_content_max_messages: DEFAULT_SEARCH_CONTENT_MAX_MESSAGES,
+            search_content_max_bytes: DEFAULT_SEARCH_CONTENT_MAX_BYTES,
         }
     }
 }
@@ -197,6 +225,26 @@ impl ImapConfig {
             u64::try_from(self.notify_coalesce.as_millis()).unwrap_or(u64::MAX),
             NOTIFY_COALESCE,
         )?;
+        check(
+            "search_max_messages",
+            self.search_max_messages,
+            SEARCH_MESSAGES,
+        )?;
+        check(
+            "search_timeout_seconds",
+            self.search_timeout.as_secs(),
+            SEARCH_TIMEOUT,
+        )?;
+        check(
+            "search_content_max_messages",
+            self.search_content_max_messages,
+            SEARCH_CONTENT_MESSAGES,
+        )?;
+        check(
+            "search_content_max_bytes",
+            self.search_content_max_bytes,
+            SEARCH_CONTENT_BYTES,
+        )?;
         Ok(())
     }
 
@@ -243,6 +291,18 @@ mod tests {
         assert!(error.contains("imap.notify_coalesce_ms"), "{error}");
         let config = ImapConfig {
             idle_keepalive: Duration::ZERO,
+            ..ImapConfig::default()
+        };
+        assert_eq!(config.validate(), Ok(()));
+        let config = ImapConfig {
+            search_timeout: Duration::from_secs(1),
+            ..ImapConfig::default()
+        };
+        let error = config.validate().unwrap_err().to_string();
+        assert!(error.contains("imap.search_timeout_seconds"), "{error}");
+        let config = ImapConfig {
+            search_content_max_messages: 0,
+            search_content_max_bytes: 0,
             ..ImapConfig::default()
         };
         assert_eq!(config.validate(), Ok(()));

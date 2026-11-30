@@ -221,3 +221,12 @@ Les cas d'essai de Mox transposés (`*_test.go`, `utf7_test.go`) relèvent de l'
 `LICENSES/MIT-Mox.txt`. Un cas de `utf7_test.go` n'est pas repris : `&Jjo-&-` (décalage jugé
 « superflu » par Mox) est la forme canonique de « ☺& » pour `encodify` et la RFC 3501 §5.1.3
 (`&-` représente `&`).
+
+## 7. Outils extérieurs (lot 8, décision I27)
+
+| Outil | Version | Licence | Usage |
+| :--- | :--- | :--- | :--- |
+| `imap-codec` (crates.io) | `=1.0.0` (`tools/imap_oracle/Cargo.lock`) | `MIT OR Apache-2.0` (crates.io, vérifié le 30 novembre 2026) | Oracle différentiel hors du workspace : relit les réponses de `imap::response` ; jamais une dépendance d'un paquet du workspace, aucun code repris |
+| `imaptest` (Dovecot) | commit `f0fbd425be10348a5fc95abdd440fc65d1aaedea` de `dovecot/imaptest`, avec les bibliothèques de `dovecot/core` au commit `bf4b1eadd502e25e63d94ddacc882e180dce81a3` | MIT (`COPYING`, `COPYING.MIT`) ; bibliothèques de Dovecot MIT ou LGPL-2.1 (même `COPYING`) | Banc de conformité extérieur (`scripts/conformance/imaptest.sh`), construit hors du dépôt suivi et lancé contre l'hôte ; jamais lié ni distribué, aucun code repris |
+
+`mime::search` (texte pour la recherche) est écrit pour Lyxal, sans code repris.

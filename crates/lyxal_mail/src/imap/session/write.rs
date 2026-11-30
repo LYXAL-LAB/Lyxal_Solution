@@ -112,16 +112,11 @@ impl ImapSession {
         }
     }
 
+    /// UID désignés par un ensemble (`$` compris) ; aucun dossier sélectionné : `BAD`.
     fn resolve(&mut self, tag: &str, set: &Sequence, is_uid: bool) -> Option<RoaringBitmap> {
-        let resolved = self
-            .selected
-            .as_ref()
-            .and_then(|view| view.resolve(set, is_uid));
+        let resolved = self.selected.as_ref().map(|view| view.resolve(set, is_uid));
         if resolved.is_none() {
-            self.finish(
-                tag,
-                StatusResponse::bad("Saved search results are not available."),
-            );
+            self.finish(tag, StatusResponse::bad("No mailbox selected."));
         }
         resolved
     }
@@ -189,6 +184,17 @@ impl ImapSession {
                 }
             }
             let condstore = self.condstore;
+            if !arguments.is_silent {
+                if let Some(view) = self.selected.as_mut() {
+                    let keywords: Vec<String> = result
+                        .updated
+                        .iter()
+                        .chain(result.unchanged.iter())
+                        .flat_map(|row| row.keywords.iter().cloned())
+                        .collect();
+                    view.announce_keywords(&mut self.io.out, &keywords);
+                }
+            }
             for (row, changed) in result
                 .updated
                 .iter()
@@ -692,7 +698,27 @@ impl ImapSession {
             received_at,
             flags,
         };
-        match self.shared.ingest.deliver(&store, delivery).await {
+        // Dépôt rejoué sur conflit de transaction (décision I24), comme les autres écritures :
+        // la transaction annulée n'a rien inscrit
+        let (metrics, attempts) = self.write_settings();
+        let mut attempt = 1;
+        let delivered = loop {
+            match self.shared.ingest.deliver(&store, delivery.clone()).await {
+                Err(MailError::Surreal(error)) if error.is_transient_conflict() => {
+                    if attempt >= attempts {
+                        metrics.conflict_refused();
+                        break Err(MailError::Surreal(error));
+                    }
+                    metrics.conflict_replayed();
+                    let base = 15 * u64::from(attempt);
+                    let jitter = fastrand::u64(0..=base);
+                    tokio::time::sleep(Duration::from_millis(base / 2 + jitter)).await;
+                    attempt += 1;
+                }
+                other => break other,
+            }
+        };
+        match delivered {
             Ok(message) => {
                 self.shared.metrics.appended();
                 if self
@@ -714,7 +740,12 @@ impl ImapSession {
                 };
                 self.finish(tag, response);
             }
-            Err(error) => self.finish_error(tag, &error, ErrorContext::Target),
+            Err(error) => {
+                if !error.is_business() {
+                    tracing::warn!(code = %error.code(), "dépôt IMAP en échec");
+                }
+                self.finish_error(tag, &error, ErrorContext::Target);
+            }
         }
         Flow::Continue
     }

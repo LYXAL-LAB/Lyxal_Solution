@@ -16,7 +16,7 @@ use crate::imap::response::rename::Arguments;
 pub fn parse(tokens: Vec<Token>, ctx: ParseContext) -> Result<Arguments> {
     let mut tokens = tokens.into_iter();
     let current = mailbox_name(tokens.next(), ctx)?;
-    let new_mailbox_name = mailbox_name(tokens.next(), ctx)?;
+    let new_mailbox_name = super::new_mailbox_name(tokens.next(), ctx)?;
     end(tokens)?;
     Ok(Arguments {
         mailbox_name: current,

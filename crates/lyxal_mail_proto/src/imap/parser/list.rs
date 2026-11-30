@@ -28,7 +28,7 @@ fn pattern(token: Option<Token>, ctx: ParseContext) -> Result<String> {
     if ctx.is_utf8() {
         utf7::decode_utf8(&raw)
     } else {
-        utf7::decode(&raw)
+        utf7::decode_lenient(&raw)
     }
 }
 

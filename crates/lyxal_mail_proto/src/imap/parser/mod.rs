@@ -222,14 +222,27 @@ pub(crate) fn string(token: Option<Token>) -> Result<String> {
     String::from_utf8(argument(token)?).map_err(|_| syntax("Invalid UTF-8 in argument."))
 }
 
-/// Nom de dossier (`mailbox`) : UTF-8 ou UTF-7 modifié selon la session (décision I21) ;
-/// `INBOX` sans égard à la casse est rendu en capitales (RFC 9051 §5.1).
+/// Nom d'un dossier désigné (`mailbox`) : UTF-8 ou UTF-7 modifié selon la session (décision
+/// I21), un nom illisible en UTF-7 modifié gardé tel quel ; `INBOX` sans égard à la casse est
+/// rendu en capitales (RFC 9051 §5.1).
 pub(crate) fn mailbox_name(token: Option<Token>, ctx: ParseContext) -> Result<String> {
+    named(token, ctx, false)
+}
+
+/// Nom d'un dossier à créer (`CREATE`, nouveau nom de `RENAME`) : UTF-7 modifié strict pour
+/// une session rev1.
+pub(crate) fn new_mailbox_name(token: Option<Token>, ctx: ParseContext) -> Result<String> {
+    named(token, ctx, true)
+}
+
+fn named(token: Option<Token>, ctx: ParseContext, strict: bool) -> Result<String> {
     let raw = argument(token)?;
     let name = if ctx.is_utf8() {
         super::utf7::decode_utf8(&raw)?
-    } else {
+    } else if strict {
         super::utf7::decode(&raw)?
+    } else {
+        super::utf7::decode_lenient(&raw)?
     };
     Ok(if name.eq_ignore_ascii_case("INBOX") {
         "INBOX".to_owned()

@@ -162,7 +162,7 @@ impl Drop for Server {
 
 pub(crate) async fn serve(
     bench: &Bench,
-    authenticator: FakeAuthenticator,
+    authenticator: impl MailAuthenticator + 'static,
     config: ImapConfig,
     tls: Tls,
     budget: MemoryBudget,
@@ -482,7 +482,7 @@ async fn connection_tls_and_authentication() {
         "{ok}"
     );
     assert!(
-        ok.contains("CONDSTORE QRESYNC") && !ok.contains("ESEARCH"),
+        ok.contains("CONDSTORE QRESYNC") && ok.contains("ESEARCH") && ok.contains("WITHIN"),
         "{ok}"
     );
     let again = client.login("jean@alpha.test").await;
@@ -818,7 +818,7 @@ async fn select_and_fetch_every_item() {
     assert!(modseq.starts_with("* OK [HIGHESTMODSEQ "), "{modseq}");
     assert!(modseq.contains("* 1 FETCH (MODSEQ ("), "{modseq}");
     let search = client.command("q", "SEARCH ALL").await;
-    assert!(last(&search).starts_with("q NO"), "{search}");
+    assert!(search.contains("* ESEARCH (TAG \"q\") ALL 1:2"), "{search}");
 }
 
 /// Message de trois pièces jointes Base64 de `decoded` octets chacune.

@@ -203,6 +203,18 @@ async fn people_read_and_file_mail_over_imap_on_ports_143_and_993() {
         .await;
     assert!(fetched.contains("FLAGS (\\Seen)"), "{fetched}");
     assert!(fetched.contains("Texte envoye."), "{fetched}");
+    // Recherche (sous-lot 8e) : métadonnées en base, texte lu dans le fichier chiffré
+    let found = session
+        .command("s1", "UID SEARCH SUBJECT copie BODY ENVOYE")
+        .await;
+    assert!(found.contains("* SEARCH 1"), "{found}");
+    let extended = session
+        .command("s2", "SEARCH RETURN (COUNT) NOT TEXT envoye")
+        .await;
+    assert!(
+        extended.contains("* ESEARCH (TAG \"s2\") COUNT 0"),
+        "{extended}"
+    );
     let logout = session.command("h", "LOGOUT").await;
     assert!(logout.contains("* BYE"), "{logout}");
 
@@ -257,6 +269,8 @@ async fn people_read_and_file_mail_over_imap_on_ports_143_and_993() {
     assert!(imap["auth.ok"] >= 2, "{imap:?}");
     assert_eq!(imap["auth.forbidden"], 1, "{imap:?}");
     assert_eq!(imap["changes.live"], 1, "{imap:?}");
+    assert_eq!(imap["search.done"], 2, "{imap:?}");
+    assert_eq!(imap["search.content_read"], 2, "{imap:?}");
     assert!(imap["changes.wakeups"] >= 1, "{imap:?}");
     started.runtime.stop_all().await.expect("arrêt");
     started.mail.close();
@@ -312,6 +326,22 @@ fn imap_settings_are_bounded() {
         .expect_err("réglage hors bornes");
     assert!(
         error.to_string().contains("imap.idle_timeout_seconds"),
+        "{error}"
+    );
+    // Réglages de la recherche (sous-lot 8e)
+    let extra = format!(
+        "[imap]\nsearch_content_max_bytes = 2147483648\n{}",
+        certificates.tls_section()
+    );
+    fs::write(
+        directory.path().join("default.toml"),
+        toml("bornes", &extra),
+    )
+    .expect("toml");
+    let error = GroupwareConfig::load_with_environment(directory.path(), Some(config::Map::new()))
+        .expect_err("réglage hors bornes");
+    assert!(
+        error.to_string().contains("imap.search_content_max_bytes"),
         "{error}"
     );
 }

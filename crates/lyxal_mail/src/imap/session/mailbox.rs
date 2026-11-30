@@ -817,6 +817,10 @@ impl ImapSession {
             );
             return Flow::Continue;
         }
+        view.set_keywords(
+            &mailbox.keywords,
+            !read_only && mailbox.keywords_full != Some(true),
+        );
         let mut flags = vec![
             Flag::Seen,
             Flag::Answered,

@@ -8,7 +8,9 @@
 -- lire aucun fichier ; le texte des messages (BODY, TEXT, autres en-têtes) est cherché par la
 -- session Rust, dans des bornes étroites, jusqu'à l'index du lot 9 (qui réécrira cette fonction
 -- en place). Parcours du dossier par plages d'UID bornées, une fenêtre par appel ; la session
--- enchaîne les appels (next_uid) et borne le total.
+-- enchaîne les appels (next_uid) et borne le total. Critères simples (\Seen, \Deleted, niés
+-- ou non, seuls ou à deux : SEARCH UNSEEN, UNDELETED…) : lecture des seuls messages trouvés par
+-- les index (dossier, seen) et (dossier, deleted), en un appel (sous-lot 8e).
 --
 -- Critères : un programme en notation postfixe (l'arbre de la recherche aplati, chaque nœud après
 -- ses opérandes), évalué par une pile d'ensembles d'UID, sans récursion : SurrealDB 3.3.4 refuse une fonction qui
@@ -55,6 +57,12 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_search($params: object) {
     -- Valeurs cherchées sans casse mises en minuscules une fois (mots-clés rangés en minuscules)
     LET $program = array::map($p.criteria, |$node| IF $node.op IN ["keyword", "header"] { object::extend($node, { value: string::lowercase($node.value) }) } ELSE { $node });
     LET $to = math::min([$p.uid_max ?? 4294967295, $mailbox.uid_next - 1]);
+    -- Critères simples (\Seen, \Deleted et leurs négations) : lecture par les index
+    -- (dossier, seen) et (dossier, deleted), des seuls messages trouvés (banc du sous-lot 8e)
+    LET $indexed = fn::mail_search_indexed($mailbox.id, $program, $p.uid_min ?? 1, $to);
+    IF $indexed IS NOT NONE {
+        RETURN fn::result_ok({ uids: $indexed, scanned: array::len($indexed), next_uid: NONE });
+    };
     LET $rows = fn::mail_message_uid_page($mailbox.id, $p.uid_min ?? 1, $to, $p.limit, "search");
     LET $last = array::last($rows);
     RETURN fn::result_ok({
@@ -62,11 +70,41 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_search($params: object) {
         scanned: array::len($rows),
         next_uid: IF array::len($rows) < $p.limit OR $last.uid >= $to { NONE } ELSE { $last.uid + 1 }
     });
-} COMMENT "Recherche sur les métadonnées des messages d'un dossier ({ mailbox, criteria (programme postfixe de critères : en-tête de functions/mail_search.surql ; 1 000 nœuds, 64 niveaux, 16 Kio au plus), uid_min, uid_max, limit (messages parcourus par appel : 5 000, de 1 000 à 50 000) }) : une fenêtre de messages par UID croissant, lue par plages d'identifiants bornées, aucun fichier lu ; { uids : UID qui satisfont les critères, scanned : messages parcourus, next_uid : uid_min de l'appel suivant (NONE : dossier parcouru jusqu'à uid_max) } ; MAIL_SEARCH_LIMIT au-delà de 5 000 000 évaluations ((nœuds + intervalles d'UID) × limit) par appel. Droit : titulaire du compte";
+} COMMENT "Recherche sur les métadonnées des messages d'un dossier ({ mailbox, criteria (programme postfixe de critères : en-tête de functions/mail_search.surql ; 1 000 nœuds, 64 niveaux, 16 Kio au plus), uid_min, uid_max, limit (messages parcourus par appel : 5 000, de 1 000 à 50 000) }) : une fenêtre de messages par UID croissant, lue par plages d'identifiants bornées, aucun fichier lu ; critères simples (conjonction d'une ou deux feuilles \\Seen et \\Deleted, niées ou non) lus en un appel par les index (dossier, seen) et (dossier, deleted), 500 000 trouvés au plus (fn::mail_search_indexed) ; { uids : UID qui satisfont les critères, scanned : messages parcourus (trouvés, pour une lecture par index), next_uid : uid_min de l'appel suivant (NONE : dossier parcouru jusqu'à uid_max) } ; MAIL_SEARCH_LIMIT au-delà de 5 000 000 évaluations ((nœuds + intervalles d'UID) × limit) par appel. Droit : titulaire du compte";
 
 -- ----------------------------------------------------------------------------
 -- Critères (internes)
 -- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::mail_search_indexed($mailbox: record<mail_mailbox>, $program: array, $from: int, $to: int) -> option<array> {
+    IF $from > $to { RETURN []; };
+    -- Programme réduit à une conjonction de feuilles \Seen et \Deleted, chacune niée ou non :
+    -- valeur voulue de chaque drapeau ; tout autre programme rend NONE (parcours par fenêtres)
+    LET $last = array::last($program);
+    LET $body = IF $last.op = "and" { array::slice($program, 0, array::len($program) - 1) } ELSE { $program };
+    LET $terms = array::fold($body, [], |$acc, $node| {
+        LET $top = array::last($acc);
+        RETURN IF $node.op = "flag" AND $node.name IN ["seen", "deleted"] { array::append($acc, { name: $node.name, want: true, negated: false }) }
+            ELSE IF $node.op = "not" AND $top IS NOT NONE AND $top.name IS NOT NONE AND !$top.negated { array::append(array::slice($acc, 0, array::len($acc) - 1), { name: $top.name, want: false, negated: true }) }
+            ELSE { array::append($acc, { name: NONE }) };
+    });
+    LET $names = $terms.name;
+    LET $simple = array::len($terms) > 0 AND array::len($terms) <= 2 AND array::all($names, |$n| $n IS NOT NONE) AND array::len(array::distinct($names)) = array::len($names)
+        AND (IF $last.op = "and" { $last.count = array::len($terms) } ELSE { array::len($terms) = 1 });
+    IF !$simple { RETURN NONE; };
+    LET $seen = $terms[WHERE name = "seen"][0].want;
+    LET $deleted = $terms[WHERE name = "deleted"][0].want;
+    -- Au-delà de 500 000 trouvés : parcours par fenêtres (les trouvés ne se lisent pas par pages
+    -- sans tri, et un tri par UID ferait parcourir l'index (dossier, uid))
+    LET $found = IF $seen IS NOT NONE AND $deleted IS NOT NONE {
+        (SELECT VALUE uid FROM mail_message WHERE mailbox = $mailbox AND seen = $seen AND deleted = $deleted AND uid >= $from AND uid <= $to LIMIT 500001)
+    } ELSE IF $seen IS NOT NONE {
+        (SELECT VALUE uid FROM mail_message WHERE mailbox = $mailbox AND seen = $seen AND uid >= $from AND uid <= $to LIMIT 500001)
+    } ELSE {
+        (SELECT VALUE uid FROM mail_message WHERE mailbox = $mailbox AND deleted = $deleted AND uid >= $from AND uid <= $to LIMIT 500001)
+    };
+    RETURN IF array::len($found) > 500000 { NONE } ELSE { array::sort::asc($found) };
+} COMMENT "Interne : UID croissants des messages du dossier $mailbox d'UID compris entre $from et $to qui satisfont le programme $program, lus par les index (dossier, seen) et (dossier, deleted) quand le programme est une conjonction d'une ou deux feuilles \\Seen et \\Deleted, niées ou non (SEARCH UNSEEN, UNDELETED…), 500 000 trouvés au plus, permissions de la table comprises ; NONE pour tout autre programme ou au-delà (parcours par fenêtres de fn::mail_message_search)";
 
 DEFINE FUNCTION OVERWRITE fn::mail_search_check($criteria: any) -> object {
     LET $leaves = ["all", "uid", "flag", "keyword", "larger", "smaller", "received_before", "received_since", "sent_before", "sent_since", "modseq", "email_id", "thread_id", "header"];
@@ -155,9 +193,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_match($program: array, $rows: array) -
             ELSE IF $node.field = "in-reply-to" { $rows[WHERE envelope.in_reply_to IS NOT NONE AND string::contains(string::lowercase(array::join(envelope.in_reply_to, " ")), $wanted)].uid }
             ELSE IF $node.field = "references" { $rows[WHERE envelope.references IS NOT NONE AND string::contains(string::lowercase(array::join(envelope.references, " ")), $wanted)].uid }
             ELSE {
-                -- Adresses : noms, adresses et groupes du champ, lignes séparées (un champ absent ne satisfait rien)
+                -- Adresses : noms, adresses et groupes du champ, lignes séparées (un champ absent ou sans
+                -- adresse ne satisfait rien, pas même HEADER To "")
                 LET $field = $node.field;
-                $rows[WHERE envelope[$field] IS NOT NONE AND string::contains(string::lowercase(array::join(array::flatten([envelope[$field].name, envelope[$field].address, envelope[$field].group])[WHERE $this IS NOT NONE], "\n")), $wanted)].uid
+                $rows[WHERE array::len(envelope[$field] ?? []) > 0 AND string::contains(string::lowercase(array::join(array::flatten([envelope[$field].name, envelope[$field].address, envelope[$field].group])[WHERE $this IS NOT NONE], "\n")), $wanted)].uid
             };
         RETURN array::append($stack, $hits);
     });

@@ -83,7 +83,7 @@ class Bench:
 
     def __init__(self, server: core.SurrealServer, name: str, timeout: float) -> None:
         self.server, self.timeout = server, timeout
-        self.database = mods.ModuleDatabase(server, MODULE, name)
+        self.database = mods.ModuleDatabase(server, MODULE, name, [])
         self.database.install()
 
     def sql(self, body: str) -> list:

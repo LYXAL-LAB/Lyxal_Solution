@@ -16,11 +16,15 @@
 //! compte (à la fin d'une commande ou pendant la veille). Une session `CONDSTORE` reçoit le
 //! `MODSEQ` des drapeaux changés ; une session `QRESYNC` reçoit `VANISHED` au lieu d'`EXPUNGE`
 //! (RFC 7162 §3.1, §3.2.10).
+//!
+//! Résultat gardé par `SEARCH … RETURN (SAVE)` (`SEARCHRES`, RFC 5182, sous-lot 8e) : les UID
+//! trouvés, désignés ensuite par `$` ; vide à la sélection ; les messages effacés en sortent
+//! (seuls les UID encore connus de la vue sont rendus).
 
 use lyxal_mail_proto::imap::response::{push_int, serialize_sequence, ObjectId};
-use lyxal_mail_proto::imap::{Flag, Keyword, Sequence};
+use lyxal_mail_proto::imap::{Flag, Keyword, ResponseCode, Sequence, StatusResponse};
 use roaring::RoaringBitmap;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use crate::models::{ChangedMessage, MessageChanges, MessageFlagsRow};
 
@@ -124,6 +128,18 @@ pub(crate) fn write_flags_fetch(
     out.extend_from_slice(b")\r\n");
 }
 
+/// Intervalles fermés et croissants des UID d'un ensemble compressé.
+pub(crate) fn bitmap_ranges(uids: &RoaringBitmap) -> Vec<(u32, u32)> {
+    let mut ranges: Vec<(u32, u32)> = Vec::new();
+    for uid in uids {
+        match ranges.last_mut() {
+            Some(last) if last.1.checked_add(1) == Some(uid) => last.1 = uid,
+            _ => ranges.push((uid, uid)),
+        }
+    }
+    ranges
+}
+
 /// UID d'un nombre rangé en entier signé ; `None` hors de 1 à 2^32 - 1.
 pub(crate) fn uid_of(value: i64) -> Option<u32> {
     u32::try_from(value).ok().filter(|uid| *uid > 0)
@@ -156,6 +172,12 @@ pub(crate) struct SelectedMailbox {
     announced: u64,
     /// Tailles décodées de `BINARY.SIZE` (UID, partie) → octets.
     binary_sizes: HashMap<(u32, Vec<u32>), u64>,
+    /// Résultat gardé de la dernière recherche `SAVE` (`$`, RFC 5182), en UID.
+    saved: RoaringBitmap,
+    /// Mots-clés annoncés au logiciel par `FLAGS` (sélection, puis chaque mot-clé nouveau).
+    keywords: BTreeSet<String>,
+    /// Mots-clés nouveaux permis (`\*` de `PERMANENTFLAGS`).
+    allow_new_keywords: bool,
 }
 
 impl SelectedMailbox {
@@ -180,12 +202,64 @@ impl SelectedMailbox {
             flag_updates: BTreeMap::new(),
             reported: HashMap::new(),
             binary_sizes: HashMap::new(),
+            saved: RoaringBitmap::new(),
+            keywords: BTreeSet::new(),
+            allow_new_keywords: false,
         }
     }
 
-    /// Octets de la vue (ensemble des UID, effacements en attente), pour le budget mémoire.
+    /// Mots-clés annoncés par la réponse de `SELECT`.
+    pub(crate) fn set_keywords(&mut self, keywords: &[String], allow_new: bool) {
+        self.keywords = keywords.iter().cloned().collect();
+        self.allow_new_keywords = allow_new;
+    }
+
+    /// Un mot-clé pas encore annoncé (posé par cette session ou par une autre) : `* FLAGS` et
+    /// `* OK [PERMANENTFLAGS]` d'abord (RFC 9051 §7.3.5 : un logiciel ne connaît un mot-clé que
+    /// par `FLAGS`), avant toute réponse `FETCH` qui le porte.
+    pub(crate) fn announce_keywords<'a>(
+        &mut self,
+        out: &mut Vec<u8>,
+        keywords: impl IntoIterator<Item = &'a String>,
+    ) {
+        let mut grew = false;
+        for keyword in keywords {
+            if !self.keywords.contains(keyword) {
+                self.keywords.insert(keyword.clone());
+                grew = true;
+            }
+        }
+        if !grew {
+            return;
+        }
+        let mut flags = vec![
+            Flag::Seen,
+            Flag::Answered,
+            Flag::Flagged,
+            Flag::Deleted,
+            Flag::Draft,
+        ];
+        let known: Vec<String> = self.keywords.iter().cloned().collect();
+        flags.extend(keyword_flags(&known));
+        out.extend_from_slice(b"* ");
+        Flag::write_fetch_item(out, flags.iter());
+        out.extend_from_slice(b"\r\n");
+        if !self.read_only {
+            StatusResponse::ok("Flags permitted.")
+                .with_code(ResponseCode::PermanentFlags {
+                    flags,
+                    allow_new: self.allow_new_keywords,
+                })
+                .serialize_into(out);
+        }
+    }
+
+    /// Octets de la vue (ensemble des UID, effacements en attente, résultat gardé), pour le
+    /// budget mémoire.
     pub(crate) fn memory_bytes(&self) -> u64 {
-        let bytes = self.uids.serialized_size() + self.pending_expunge.serialized_size();
+        let bytes = self.uids.serialized_size()
+            + self.pending_expunge.serialized_size()
+            + self.saved.serialized_size();
         u64::try_from(bytes).unwrap_or(u64::MAX)
     }
 
@@ -208,36 +282,71 @@ impl SelectedMailbox {
         }
     }
 
+    /// Garde le résultat d'une recherche (`SAVE`) : `$` désigne ensuite ces UID.
+    pub(crate) fn save_search(&mut self, uids: RoaringBitmap) {
+        self.saved = uids;
+    }
+
+    /// Résultat gardé, limité aux UID encore connus.
+    pub(crate) fn saved_search(&self) -> RoaringBitmap {
+        &self.saved & &self.uids
+    }
+
     /// UID désignés par un ensemble (numéros de séquence, ou UID si `is_uid`), parmi ceux que
-    /// connaît le logiciel ; `None` pour `$` (`SEARCHRES`, sous-lot 8e).
-    pub(crate) fn resolve(&self, set: &Sequence, is_uid: bool) -> Option<RoaringBitmap> {
+    /// connaît le logiciel ; `$` : le résultat gardé (RFC 5182 : des messages, numéros ou UID
+    /// selon la commande).
+    pub(crate) fn resolve(&self, set: &Sequence, is_uid: bool) -> RoaringBitmap {
         let mut targets = RoaringBitmap::new();
-        if is_uid {
-            let ranges = set.resolve(self.max_uid())?;
-            for (start, end) in ranges {
-                targets.insert_range(start..=end);
+        for (start, end) in self.uid_ranges(set, is_uid) {
+            targets.insert_range(start..=end);
+        }
+        targets &= &self.uids;
+        targets
+    }
+
+    /// Intervalles d'UID fermés et croissants désignés par un ensemble : UID tels quels (absents
+    /// compris, `*` valant le plus grand UID connu), ou numéros de séquence ramenés aux UID de
+    /// leurs bornes (entre deux UID connus, la base n'a aucun message que la vue ignore : un
+    /// message nouveau reçoit un UID plus grand que tous les autres) ; `$` : le résultat gardé.
+    pub(crate) fn uid_ranges(&self, set: &Sequence, is_uid: bool) -> Vec<(u32, u32)> {
+        let mut ranges = Vec::new();
+        self.collect_ranges(set, is_uid, &mut ranges);
+        ranges.sort_unstable();
+        let mut merged: Vec<(u32, u32)> = Vec::with_capacity(ranges.len());
+        for (start, end) in ranges {
+            match merged.last_mut() {
+                Some(last) if start <= last.1.saturating_add(1) => last.1 = last.1.max(end),
+                _ => merged.push((start, end)),
             }
-            targets &= &self.uids;
-        } else {
-            let count = self.exists();
-            if count == 0 {
-                return set.resolve(0).map(|_| targets);
-            }
-            for (start, end) in set.resolve(count)? {
-                let start = start.max(1);
-                let end = end.min(count);
-                if start > end {
-                    continue;
+        }
+        merged
+    }
+
+    fn collect_ranges(&self, set: &Sequence, is_uid: bool, ranges: &mut Vec<(u32, u32)>) {
+        match set {
+            Sequence::SavedSearch => ranges.extend(bitmap_ranges(&self.saved_search())),
+            Sequence::List { items } if set.is_saved_search() => {
+                for item in items {
+                    self.collect_ranges(item, is_uid, ranges);
                 }
-                // Numéros contigus → UID par `select`, en bloc
-                for position in start..=end {
-                    if let Some(uid) = self.uids.select(position - 1) {
-                        targets.insert(uid);
+            }
+            _ if is_uid => ranges.extend(set.resolve(self.max_uid()).unwrap_or_default()),
+            _ => {
+                let count = self.exists();
+                for (start, end) in set.resolve(count).unwrap_or_default() {
+                    let start = start.max(1);
+                    let end = end.min(count);
+                    if start > end {
+                        continue;
+                    }
+                    if let (Some(first), Some(last)) =
+                        (self.uids.select(start - 1), self.uids.select(end - 1))
+                    {
+                        ranges.push((first, last));
                     }
                 }
             }
         }
-        Some(targets)
     }
 
     /// Note des changements écrits par cette session et déjà annoncés.
@@ -348,7 +457,13 @@ impl SelectedMailbox {
             out.extend_from_slice(b" EXISTS\r\n");
             self.announced = self.uids.len();
         }
-        for (uid, (state, modseq)) in std::mem::take(&mut self.flag_updates) {
+        let updates = std::mem::take(&mut self.flag_updates);
+        let keywords: Vec<String> = updates
+            .values()
+            .flat_map(|(state, _)| state.keywords.iter().cloned())
+            .collect();
+        self.announce_keywords(out, &keywords);
+        for (uid, (state, modseq)) in updates {
             if self.pending_expunge.contains(uid) {
                 continue;
             }
@@ -381,14 +496,17 @@ mod tests {
     use lyxal_mail_proto::imap::parse_sequence_set;
 
     fn view(uids: &[u32]) -> SelectedMailbox {
-        SelectedMailbox::new(
+        let mut view = SelectedMailbox::new(
             "mail_mailbox:b".into(),
             None,
             false,
             7,
             uids.iter().copied().collect(),
             10,
-        )
+        );
+        // Mot-clé des changements d'essai déjà annoncé par SELECT
+        view.set_keywords(&["$label1".into()], true);
+        view
     }
 
     const EXPUNGE: UpdateMode = UpdateMode {
@@ -433,24 +551,54 @@ mod tests {
     #[test]
     fn sequence_numbers_and_uids_resolve_through_the_bitmap() {
         let view = view(&[3, 5, 9, 10]);
-        assert_eq!(uids(view.resolve(&set("2:3"), false).expect("set")), [5, 9]);
-        assert_eq!(uids(view.resolve(&set("*"), false).expect("set")), [10]);
-        assert_eq!(
-            uids(view.resolve(&set("1:*"), true).expect("set")),
-            [3, 5, 9, 10]
-        );
-        assert_eq!(uids(view.resolve(&set("6:*"), true).expect("set")), [9, 10]);
-        assert_eq!(uids(view.resolve(&set("20:*"), true).expect("set")), [10]);
-        assert_eq!(
-            uids(view.resolve(&set("4,7"), true).expect("set")),
-            Vec::<u32>::new()
-        );
-        assert_eq!(
-            uids(view.resolve(&set("3:99"), false).expect("set")),
-            [9, 10]
-        );
+        assert_eq!(uids(view.resolve(&set("2:3"), false)), [5, 9]);
+        assert_eq!(uids(view.resolve(&set("*"), false)), [10]);
+        assert_eq!(uids(view.resolve(&set("1:*"), true)), [3, 5, 9, 10]);
+        assert_eq!(uids(view.resolve(&set("6:*"), true)), [9, 10]);
+        assert_eq!(uids(view.resolve(&set("20:*"), true)), [10]);
+        assert_eq!(uids(view.resolve(&set("4,7"), true)), Vec::<u32>::new());
+        assert_eq!(uids(view.resolve(&set("3:99"), false)), [9, 10]);
         assert_eq!(view.sequence_of(9), Some(3));
-        assert!(view.resolve(&set("$"), true).is_none());
+        assert_eq!(view.uid_ranges(&set("2:3"), false), [(5, 9)]);
+        assert_eq!(view.uid_ranges(&set("1,4"), false), [(3, 3), (10, 10)]);
+        assert_eq!(view.uid_ranges(&set("4:6"), true), [(4, 6)]);
+    }
+
+    #[test]
+    fn new_keywords_are_announced_by_flags_once() {
+        let mut view = view(&[1, 2]);
+        let mut out = Vec::new();
+        view.announce_keywords(&mut out, &["$label1".to_string()]);
+        assert!(out.is_empty());
+        view.announce_keywords(&mut out, &["$label1".to_string(), "$hello".to_string()]);
+        let text = String::from_utf8(out).expect("texte");
+        assert!(
+            text.starts_with(
+                "* FLAGS (\\Seen \\Answered \\Flagged \\Deleted \\Draft $hello $label1)\r\n"
+            ),
+            "{text}"
+        );
+        assert!(text.contains("[PERMANENTFLAGS ("), "{text}");
+        let mut again = Vec::new();
+        view.announce_keywords(&mut again, &["$hello".to_string()]);
+        assert!(again.is_empty());
+    }
+
+    #[test]
+    fn the_saved_search_is_designated_by_dollar_and_loses_expunged_messages() {
+        let mut view = view(&[3, 5, 9, 10]);
+        assert!(view.resolve(&set("$"), true).is_empty());
+        view.save_search([5, 9, 10].into_iter().collect());
+        assert_eq!(uids(view.resolve(&set("$"), false)), [5, 9, 10]);
+        assert_eq!(uids(view.resolve(&set("$,1"), false)), [3, 5, 9, 10]);
+        assert_eq!(view.uid_ranges(&set("$"), true), [(5, 5), (9, 10)]);
+        view.note_expunged(9);
+        view.write_updates(&mut Vec::new(), EXPUNGE);
+        assert_eq!(uids(view.resolve(&set("$"), true)), [5, 10]);
+        assert_eq!(
+            bitmap_ranges(&[1, 2, 3, 7, 9, 10].into_iter().collect()),
+            [(1, 3), (7, 7), (9, 10)]
+        );
     }
 
     #[test]
