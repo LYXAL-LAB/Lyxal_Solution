@@ -5,8 +5,8 @@ racine, §4, §5 ligne « 8. IMAP », décisions **P2** à **P6**, **P8**, **P10
 décisions **M1** à **M19** du lot 4, **S1** à **S20** du lot 5, **E1** à **E32** du lot 6) : les
 personnes lisent et rangent enfin leur courrier avec leur logiciel habituel.
 
-> **État : soumis au CTO, non validé.** Aucune ligne de code avant la validation de ce plan
-> (`.agents/AGENTS.md` §3). Décisions **I1** à **I32** (§26) et questions **Q1** à **Q6** (§27).
+> **État : validé par le CTO** (décisions **I1** à **I32** et réponses **Q1** à **Q6** selon les
+> recommandations du plan ; Q3 : moyens réels fournis le moment venu, à la fusion de 8c).
 
 | Brique | Ce que c'est, en clair | Où |
 | :--- | :--- | :--- |
