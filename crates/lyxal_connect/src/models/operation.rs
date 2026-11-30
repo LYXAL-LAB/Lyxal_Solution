@@ -1,6 +1,7 @@
 //! Préparation d'un appel, dernier usage et renouvellement réservé
 //! (`fn::connect_operation_prepare`, `fn::connect_usage_touch`, `fn::connect_refresh_*`).
 
+use lyxal_secrets::models::SealedVersion;
 use lyxal_surreal::SurrealValue;
 
 use super::settings::HostList;
@@ -112,8 +113,37 @@ pub struct RefreshClaimParams {
     pub connection: String,
     /// Nœud qui réserve.
     pub node: String,
+    /// Durée de la réservation en secondes (1 à 300 ; 30 par défaut).
+    pub seconds: Option<i64>,
     /// Langue des messages d'erreur.
     pub language: Option<String>,
+}
+
+/// Paramètres de `fn::connect_refresh_extend`.
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct RefreshExtendParams {
+    /// Connexion.
+    pub connection: String,
+    /// Nœud qui tient la réservation.
+    pub node: String,
+    /// Génération de la réservation.
+    pub generation: i64,
+    /// Nouvelle durée de la réservation en secondes, comptée de maintenant (1 à 300 ; 30 par
+    /// défaut).
+    pub seconds: Option<i64>,
+    /// Langue des messages d'erreur.
+    pub language: Option<String>,
+}
+
+/// Résultat de `fn::connect_refresh_extend`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct RefreshExtended {
+    /// Connexion.
+    pub connection: ConnectRecordId,
+    /// Génération de la réservation.
+    pub generation: i64,
+    /// Nouvelle fin de la réservation.
+    pub until: ConnectDatetime,
 }
 
 /// Résultat de `fn::connect_refresh_claim`.
@@ -139,8 +169,9 @@ pub struct RefreshClaim {
     pub token_expires_at: Option<ConnectDatetime>,
 }
 
-/// Paramètres de `fn::connect_refresh_complete`.
-#[derive(Debug, Clone, Default, SurrealValue)]
+/// Paramètres de `fn::connect_refresh_complete` (session système) : la nouvelle valeur du
+/// jeton, scellée par `lyxal_secrets`, est écrite dans la transaction qui vérifie la réservation.
+#[derive(Debug, Clone, SurrealValue)]
 pub struct RefreshCompleteParams {
     /// Connexion.
     pub connection: String,
@@ -148,6 +179,9 @@ pub struct RefreshCompleteParams {
     pub node: String,
     /// Génération de la réservation.
     pub generation: i64,
+    /// Nouvelle version du secret de la connexion
+    /// ([`lyxal_secrets::SecretsClient::seal_managed_token`]).
+    pub version: SealedVersion,
     /// Nouvelle expiration du jeton d'accès.
     pub token_expires_at: Option<ConnectDatetime>,
     /// Portées accordées.
@@ -165,6 +199,8 @@ pub struct RefreshCompleted {
     pub state: ConnectionState,
     /// Expiration du jeton d'accès.
     pub token_expires_at: Option<ConnectDatetime>,
+    /// Numéro de la version du secret écrite.
+    pub version: i64,
 }
 
 /// Paramètres de `fn::connect_refresh_fail`.

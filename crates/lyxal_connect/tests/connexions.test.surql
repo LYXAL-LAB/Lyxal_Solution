@@ -277,16 +277,74 @@ RETURN fn::connect_usage_touch({ connection: (SELECT VALUE membre FROM ONLY pass
         AND fn::connect_refresh_claim({ connection: (SELECT VALUE membre FROM ONLY passe:c), node: "n1" }).error.code = "CONNECT_CONNECTION_STATE_INVALID";
 };
 
--- test: réservation échue reprise par un autre nœud : l'ancien est écarté (FENCED)
+-- préparation: jetons de la connexion OAuth rangés en managed_token (clé d'alpha, version 1)
+{
+    fn::secrets_tenant_key_create({ tenant: "auth_organization:alpha", purpose: "secrets", key_id: "k1", wrapped: "enc:v2:m1:K1" });
+    LET $fiche = fn::secrets_secret_create({ tenant: "auth_organization:alpha", path: "connect/connections/oauth/credentials", kind: "managed_token", consumers: ["lyxal_connect"] });
+    LET $first = fn::secrets_version_add({ secret: <string> $fiche.data.id, number: 1, envelope: "enc:v2:k1:V1", key_id: "k1" });
+    IF !$first.ok { THROW "PREPARATION_REFUSEE"; };
+    UPSERT passe:j SET secret = <string> $fiche.data.id;
+};
+
+-- test: prolongation de la réservation : par son nœud seulement, jamais une réservation échue
+{
+    LET $generation = (SELECT VALUE n1 FROM ONLY passe:g);
+    LET $until = (SELECT VALUE claim_until FROM ONLY connect_connection:oauth);
+    LET $extended = fn::connect_refresh_extend({ connection: "connect_connection:oauth", node: "n1", generation: $generation, seconds: 120 });
+    LET $other = fn::connect_refresh_extend({ connection: "connect_connection:oauth", node: "n2", generation: $generation });
+    LET $old = fn::connect_refresh_extend({ connection: "connect_connection:oauth", node: "n1", generation: $generation + 1 });
+    RETURN $extended.ok AND $extended.data.generation = $generation AND $extended.data.until > $until
+        AND $extended.data.until > time::now() + 100s
+        AND $other.error.code = "CONNECT_REFRESH_FENCED" AND $old.error.code = "CONNECT_REFRESH_FENCED"
+        AND fn::connect_refresh_extend({ connection: "connect_connection:oauth", node: "n1", generation: $generation, seconds: 0 }).error.code = "CONNECT_INVALID_PARAMETERS"
+        AND fn::connect_refresh_seconds_field().default = 30
+        AND fn::connect_refresh_held((SELECT * FROM ONLY connect_connection:oauth), "n1", $generation)
+        AND !fn::connect_refresh_held((SELECT * FROM ONLY connect_connection:oauth), "n2", $generation)
+        AND !fn::connect_refresh_held(NONE, "n1", $generation);
+};
+
+-- test: réservation échue reprise par un autre nœud : l'ancien est écarté (FENCED), ni prolongation ni écriture du secret
 {
     UPDATE connect_connection:oauth SET claim_until = time::now() - 1s;
-    LET $taken = fn::connect_refresh_claim({ connection: "connect_connection:oauth", node: "n2" });
-    LET $stale = fn::connect_refresh_complete({ connection: "connect_connection:oauth", node: "n1", generation: (SELECT VALUE n1 FROM ONLY passe:g), token_expires_at: time::now() + 1h });
+    LET $secret = (SELECT VALUE secret FROM ONLY passe:j);
+    LET $expired = fn::connect_refresh_extend({ connection: "connect_connection:oauth", node: "n1", generation: (SELECT VALUE n1 FROM ONLY passe:g) });
+    LET $taken = fn::connect_refresh_claim({ connection: "connect_connection:oauth", node: "n2", seconds: 60 });
+    LET $stale = fn::connect_refresh_complete({ connection: "connect_connection:oauth", node: "n1", generation: (SELECT VALUE n1 FROM ONLY passe:g),
+        version: { secret: $secret, number: 2, envelope: "enc:v2:k1:EN_RETARD", key_id: "k1" }, token_expires_at: time::now() + 1h });
     LET $stale_fail = fn::connect_refresh_fail({ connection: "connect_connection:oauth", node: "n1", generation: (SELECT VALUE n1 FROM ONLY passe:g), code: "X_Y" });
-    LET $done = fn::connect_refresh_complete({ connection: "connect_connection:oauth", node: "n2", generation: $taken.data.generation, token_expires_at: time::now() + 1h, scopes: ["echo:read", "echo:write"] });
-    RETURN $taken.data.generation = 2 AND $stale.error.code = "CONNECT_REFRESH_FENCED" AND $stale_fail.error.code = "CONNECT_REFRESH_FENCED"
-        AND $done.ok AND $done.data.state = "active"
-        AND (SELECT VALUE [claim_node, claim_until, scopes] FROM ONLY connect_connection:oauth) == [NONE, NONE, ["echo:read", "echo:write"]];
+    LET $unchanged = (SELECT VALUE [latest_version, labels] FROM ONLY <record> $secret);
+    LET $done = fn::connect_refresh_complete({ connection: "connect_connection:oauth", node: "n2", generation: $taken.data.generation,
+        version: { secret: $secret, number: 2, envelope: "enc:v2:k1:V2", key_id: "k1" }, token_expires_at: time::now() + 1h, scopes: ["echo:read", "echo:write"] });
+    RETURN $expired.error.code = "CONNECT_REFRESH_FENCED"
+        AND $taken.data.generation = 2 AND $taken.data.until > time::now() + 50s
+        AND $stale.error.code = "CONNECT_REFRESH_FENCED" AND $stale_fail.error.code = "CONNECT_REFRESH_FENCED"
+        AND $unchanged == [1, { current: 1 }]
+        AND $done.ok AND $done.data.state = "active" AND $done.data.version = 2
+        AND (SELECT VALUE [claim_node, claim_until, scopes] FROM ONLY connect_connection:oauth) == [NONE, NONE, ["echo:read", "echo:write"]]
+        AND (SELECT VALUE [latest_version, labels] FROM ONLY <record> $secret) == [2, { current: 2, previous: 1 }]
+        AND (SELECT VALUE envelope FROM ONLY secrets_version WHERE secret = <record> $secret AND number = 2 LIMIT 1) = "enc:v2:k1:V2";
+};
+
+-- test: écriture du secret refusée : version déjà écrite (écrivain en retard), autre secret, clé inconnue ; réservation gardée, rien d'écrit
+{
+    LET $secret = (SELECT VALUE secret FROM ONLY passe:j);
+    LET $claim = fn::connect_refresh_claim({ connection: "connect_connection:oauth", node: "n1" });
+    LET $late = fn::connect_refresh_complete({ connection: "connect_connection:oauth", node: "n1", generation: $claim.data.generation,
+        version: { secret: $secret, number: 2, envelope: "enc:v2:k1:EN_RETARD", key_id: "k1" } });
+    LET $key = fn::connect_refresh_complete({ connection: "connect_connection:oauth", node: "n1", generation: $claim.data.generation,
+        version: { secret: $secret, number: 3, envelope: "enc:v2:k9:V3", key_id: "k9" } });
+    LET $elsewhere = fn::connect_refresh_complete({ connection: "connect_connection:oauth", node: "n1", generation: $claim.data.generation,
+        version: { secret: "secrets_secret:autre", number: 3, envelope: "enc:v2:k1:V3", key_id: "k1" } });
+    LET $missing = fn::connect_refresh_complete({ connection: "connect_connection:oauth", node: "n1", generation: $claim.data.generation });
+    LET $held = (SELECT VALUE [claim_node, claim_generation] FROM ONLY connect_connection:oauth);
+    UPDATE connect_connection:oauth SET claim_until = time::now() - 1s;
+    RETURN $late.error.code = "CONNECT_SECRET_UNAVAILABLE" AND $late.error.details.cause = "SECRETS_VERSION_CONFLICT"
+        AND $key.error.code = "CONNECT_SECRET_UNAVAILABLE" AND $key.error.details.cause = "SECRETS_TENANT_KEY_CONFLICT"
+        AND $elsewhere.error.code = "CONNECT_INVALID_PARAMETERS"
+        AND $missing.error.code = "CONNECT_INVALID_PARAMETERS"
+        AND $held == ["n1", $claim.data.generation]
+        AND (SELECT VALUE latest_version FROM ONLY <record> $secret) = 2
+        AND (SELECT VALUE envelope FROM ONLY secrets_version WHERE secret = <record> $secret AND number = 2 LIMIT 1) = "enc:v2:k1:V2";
 };
 
 -- test: échecs du renouvellement : compte, puis abandon après les jours d'échecs continus
@@ -325,14 +383,19 @@ RETURN fn::connect_usage_touch({ connection: (SELECT VALUE membre FROM ONLY pass
 -- test: renouvellement réservé à la session système et à connect.worker
 -- en tant que: membre
 RETURN fn::connect_refresh_claim({ connection: "connect_connection:oauth", node: "n1" }).error.code == "CONNECT_PERMISSION_DENIED"
+    AND fn::connect_refresh_extend({ connection: "connect_connection:oauth", node: "n1", generation: 1 }).error.code == "CONNECT_PERMISSION_DENIED"
+    AND fn::connect_refresh_complete({ connection: "connect_connection:oauth", node: "n1", generation: 1, version: { secret: "secrets_secret:x" } }).error.code == "CONNECT_PERMISSION_DENIED"
     AND fn::connect_refresh_due({}).error.code == "CONNECT_PERMISSION_DENIED";
 
--- test: le compte de service connect.worker réserve et renouvelle
+-- test: le compte de service connect.worker réserve, prolonge et note un échec ; l'écriture du jeton reste à la session système
 -- en tant que: robot
 {
     LET $claim = fn::connect_refresh_claim({ connection: "connect_connection:oauth", node: "w1" });
-    LET $done = fn::connect_refresh_complete({ connection: "connect_connection:oauth", node: "w1", generation: $claim.data.generation, token_expires_at: time::now() + 1h });
-    RETURN $claim.ok AND $done.ok AND fn::connect_refresh_due({}).ok;
+    LET $extended = fn::connect_refresh_extend({ connection: "connect_connection:oauth", node: "w1", generation: $claim.data.generation });
+    LET $refused = fn::connect_refresh_complete({ connection: "connect_connection:oauth", node: "w1", generation: $claim.data.generation,
+        version: { secret: "secrets_secret:x", number: 3, envelope: "enc:v2:k1:V3", key_id: "k1" }, token_expires_at: time::now() + 1h });
+    LET $failed = fn::connect_refresh_fail({ connection: "connect_connection:oauth", node: "w1", generation: $claim.data.generation, code: "CONNECT_REMOTE_UNAVAILABLE" });
+    RETURN $claim.ok AND $extended.ok AND $refused.error.code = "CONNECT_PERMISSION_DENIED" AND $failed.ok AND fn::connect_refresh_due({}).ok;
 };
 
 -- test: révocation par le propriétaire
@@ -349,16 +412,35 @@ RETURN fn::connect_refresh_claim({ connection: "connect_connection:oauth", node:
 -- attendu-erreur: CONNECT_WRITE_FORBIDDEN
 UPDATE <record> (SELECT VALUE membre FROM ONLY passe:c) SET state = "active", revoked_at = NONE;
 
--- test: suppression par le propriétaire ; compte libéré ; aucune renaissance
+-- test: suppression par le propriétaire ; compte libéré ; rejouable tant que le secret n'est pas détruit ; aucune renaissance
 -- en tant que: membre
 {
     LET $connection = (SELECT VALUE membre FROM ONLY passe:c);
     LET $deleted = fn::connect_connection_delete({ connection: $connection });
+    LET $replayed = fn::connect_connection_delete({ connection: $connection });
     RETURN (SELECT VALUE state FROM ONLY <record> $connection) = "deleted"
-        AND $deleted.data.state = "deleted" AND $deleted.data.deleted_at IS NOT NONE
-        AND fn::connect_connection_delete({ connection: $connection }).error.code = "CONNECT_CONNECTION_STATE_INVALID"
+        AND $deleted.data.state = "deleted" AND $deleted.data.deleted_at IS NOT NONE AND $deleted.data.secret_destroyed_at IS NONE
+        AND $replayed.ok AND $replayed.data.deleted_at = $deleted.data.deleted_at
+        AND fn::connect_connection_secret_destroy({ connection: $connection }).error.code = "CONNECT_PERMISSION_DENIED"
         AND fn::connect_connection_update({ connection: $connection, label: "X" }).error.code = "CONNECT_CONNECTION_STATE_INVALID";
 };
+
+-- test: destruction du secret d'une connexion supprimée (session système) : notée, rejouable ; suppression close ensuite
+{
+    LET $connection = (SELECT VALUE membre FROM ONLY passe:c);
+    LET $destroyed = fn::connect_connection_secret_destroy({ connection: $connection });
+    LET $again = fn::connect_connection_secret_destroy({ connection: $connection });
+    RETURN $destroyed.ok AND $destroyed.data.secret_destroyed_at IS NOT NONE
+        AND $again.ok AND $again.data.secret_destroyed_at = $destroyed.data.secret_destroyed_at
+        AND fn::connect_connection_secret_destroy({ connection: "connect_connection:oauth" }).error.code = "CONNECT_CONNECTION_STATE_INVALID"
+        AND fn::connect_connection_secret_destroy({ connection: "connect_connection:absente" }).error.code = "CONNECT_CONNECTION_NOT_FOUND"
+        AND fn::connect_connection_secret_cleanup((SELECT * FROM ONLY connect_connection:oauth)).code = "CONNECT_CONNECTION_STATE_INVALID"
+        AND fn::connect_connection_secret_cleanup($destroyed.data).done;
+};
+
+-- test: suppression d'une connexion dont le secret est détruit : refusée
+-- en tant que: membre
+RETURN fn::connect_connection_delete({ connection: (SELECT VALUE membre FROM ONLY passe:c) }).error.code == "CONNECT_CONNECTION_STATE_INVALID";
 
 -- test: connexion supprimée : compte extérieur libéré, repris par une autre connexion
 RETURN (SELECT VALUE account_key FROM ONLY <record> (SELECT VALUE membre FROM ONLY passe:c)) IS NONE
@@ -390,6 +472,37 @@ RETURN count(SELECT id FROM event_outbox WHERE event_type = "connect.connection.
     AND "connection.scopes" IN (SELECT VALUE event.action FROM connect_audit WHERE scope_key = "alpha")
     AND "connection.revoked" IN (SELECT VALUE event.action FROM connect_audit WHERE scope_key = "alpha")
     AND fn::connect_audit_verify({ tenant: "auth_organization:alpha" }).data.valid;
+
+-- préparation: connexions supprimées dont le secret est resté en place (destruction en échec chez l'hôte) : jetons, secret ordinaire, suppression récente
+{
+    LET $managed = fn::secrets_secret_create({ tenant: "auth_organization:alpha", path: "connect/connections/vieille/credentials", kind: "managed_token", consumers: ["lyxal_connect"] });
+    LET $first = fn::secrets_version_add({ secret: <string> $managed.data.id, number: 1, envelope: "enc:v2:k1:T1", key_id: "k1" });
+    LET $plain = fn::secrets_secret_create({ tenant: "auth_organization:alpha", path: "connect/connections/ordinaire/credentials", kind: "api_key", consumers: ["lyxal_connect"] });
+    IF !$managed.ok OR !$first.ok OR !$plain.ok { THROW "PREPARATION_REFUSEE"; };
+    CREATE connect_connection:vieille CONTENT { tenant: auth_organization:alpha, connector: "test_echo", major: 0, auth_mode: "oauth2_code", label: "Vieille", secret_path: "connect/connections/vieille/credentials", state: "deleted", deleted_at: time::now() - 1h, created_by: "system" };
+    CREATE connect_connection:ordinaire CONTENT { tenant: auth_organization:alpha, connector: "test_echo", major: 0, auth_mode: "bearer", label: "Ordinaire", secret_path: "connect/connections/ordinaire/credentials", state: "deleted", deleted_at: time::now() - 1h, created_by: "system" };
+    CREATE connect_connection:recente CONTENT { tenant: auth_organization:alpha, connector: "test_echo", major: 0, auth_mode: "bearer", label: "Récente", secret_path: "connect/connections/recente/credentials", state: "deleted", deleted_at: time::now(), created_by: "system" };
+    UPSERT passe:p SET token = <string> $managed.data.id, plain = <string> $plain.data.id;
+};
+
+-- test: connect.purge sous le compte de service : secrets restés comptés en échec, rien détruit
+-- en tant que: robot
+{
+    LET $purged = fn::connect_purge_due({});
+    RETURN $purged.data.secrets_destroyed = 0 AND $purged.data.secrets_failed = 2;
+};
+
+-- test: connect.purge par la session système : jetons purgés, secret ordinaire en suppression douce, destruction notée ; suppression récente laissée à l'hôte
+{
+    LET $purged = fn::connect_purge_due({});
+    RETURN $purged.data.secrets_destroyed = 2 AND $purged.data.secrets_failed = 0
+        AND !record::exists(<record> (SELECT VALUE token FROM ONLY passe:p))
+        AND (SELECT VALUE state FROM ONLY <record> (SELECT VALUE plain FROM ONLY passe:p)) = "deleted"
+        AND (SELECT VALUE secret_destroyed_at FROM ONLY connect_connection:vieille) IS NOT NONE
+        AND (SELECT VALUE secret_destroyed_at FROM ONLY connect_connection:ordinaire) IS NOT NONE
+        AND (SELECT VALUE secret_destroyed_at FROM ONLY connect_connection:recente) IS NONE
+        AND fn::connect_purge_due({}).data == { oauth_sessions: 0, publications: 0, inbox: 0, secrets_destroyed: 0, secrets_failed: 0 };
+};
 
 -- préparation: écriture des connexions refusée par la table
 {

@@ -36,7 +36,7 @@ struct Seen {
 }
 
 /// Réponses préparées par chemin : statut et corps JSON.
-type Replies = HashMap<String, VecDeque<(u16, String)>>;
+type Replies = HashMap<String, VecDeque<(u16, String, Duration)>>;
 
 /// Faux serveur d'autorisation : réponses servies dans l'ordre par chemin, puis `200 {}`.
 #[derive(Clone)]
@@ -65,12 +65,18 @@ impl Fake {
     }
 
     fn reply(&self, path: &str, status: u16, body: &str) {
+        // Un peu de délai : deux renouvellements simultanés se recouvrent
+        self.reply_after(path, status, body, Duration::from_millis(50));
+    }
+
+    /// Réponse servie après `delay` (fournisseur lent, reprises sur `429`).
+    fn reply_after(&self, path: &str, status: u16, body: &str, delay: Duration) {
         self.replies
             .lock()
             .expect("verrou")
             .entry(path.to_string())
             .or_default()
-            .push_back((status, body.to_string()));
+            .push_back((status, body.to_string(), delay));
     }
 
     fn seen(&self, path: &str) -> Vec<Seen> {
@@ -130,15 +136,15 @@ impl Fake {
             authorization: headers.get("authorization").cloned(),
             form,
         });
-        let (status, body) = self
+        let (status, body, delay) = self
             .replies
             .lock()
             .expect("verrou")
             .get_mut(&path)
             .and_then(VecDeque::pop_front)
-            .unwrap_or((200, "{}".to_string()));
-        // Un peu de délai : deux renouvellements simultanés se recouvrent
-        tokio::time::sleep(Duration::from_millis(50)).await;
+            .unwrap_or((200, "{}".to_string(), Duration::from_millis(50)));
+        // Délai de la réponse préparée (50 ms par défaut)
+        tokio::time::sleep(delay).await;
         let out = format!(
             "HTTP/1.1 {status} X\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
             body.len()
@@ -169,6 +175,11 @@ impl World {
     }
 
     fn tokens(&self, node: &str) -> TokenSource {
+        self.tokens_with(node, Duration::from_secs(30), Duration::from_secs(10))
+    }
+
+    /// Source du nœud `node` avec une réservation de `claim`, prolongée toutes les `heartbeat`.
+    fn tokens_with(&self, node: &str, claim: Duration, heartbeat: Duration) -> TokenSource {
         TokenSource::new(
             self.bench.store.clone(),
             self.secrets.clone(),
@@ -179,8 +190,45 @@ impl World {
                 margin: Duration::from_secs(300),
                 wait: Duration::from_secs(5),
                 poll: Duration::from_millis(20),
+                claim,
+                heartbeat,
             },
         )
+    }
+
+    /// Vue de la connexion (session système).
+    async fn view(&self, connection: &str) -> lyxal_connect::models::ConnectionView {
+        self.bench
+            .store
+            .connection_get(ConnectionRefParams {
+                connection: connection.to_string(),
+                language: None,
+            })
+            .await
+            .expect("connexion")
+    }
+
+    /// Jetons rangés de la connexion (JSON) et numéro de leur version.
+    async fn stored(&self, connection: &str) -> (serde_json::Value, i64) {
+        let view = self.view(connection).await;
+        let read = self
+            .secrets
+            .read_managed_token(Some(TENANT.into()), view.secret_path)
+            .await
+            .expect("jetons");
+        (
+            serde_json::from_slice(read.value.expose_secret()).expect("JSON"),
+            read.number,
+        )
+    }
+
+    /// Demandes de renouvellement reçues par le faux fournisseur.
+    fn refreshes(&self) -> Vec<Seen> {
+        self.fake
+            .seen("/oauth/token")
+            .into_iter()
+            .filter(|seen| seen.form.get("grant_type").map(String::as_str) == Some("refresh_token"))
+            .collect()
     }
 
     fn connections(&self) -> Connections {
@@ -712,4 +760,280 @@ async fn the_probe_follows_strict_mode_and_abandoned_connections() {
         .message
         .as_deref()
         .is_some_and(|m| m.contains("abandonnée")));
+}
+
+const RENEWED: &str = r#"{"access_token":"acces-2","refresh_token":"renouv-2","expires_in":3600}"#;
+
+#[tokio::test]
+async fn a_long_exchange_keeps_its_reservation() {
+    let world = world().await;
+    let user = marie(&world).await;
+    let connection = authorize(&world, &user).await;
+    // Fournisseur lent (reprises sur 429 et Retry-After) : 2,5 s pour une réservation de 1 s
+    world
+        .fake
+        .reply_after("/oauth/token", 200, RENEWED, Duration::from_millis(2500));
+    let a = world.tokens_with("n1", Duration::from_secs(1), Duration::from_millis(200));
+    let b = world.tokens_with("n2", Duration::from_secs(1), Duration::from_millis(200));
+    let other = async {
+        tokio::time::sleep(Duration::from_millis(1500)).await;
+        b.refresh_once(&connection).await
+    };
+    let (first, second) = tokio::join!(a.refresh(&connection), other);
+    assert_eq!(
+        first.expect("renouvelé"),
+        lyxal_connect::RefreshOutcome::Refreshed
+    );
+    assert_eq!(
+        second.expect_err("réservation toujours tenue").code(),
+        "CONNECT_REFRESH_IN_PROGRESS"
+    );
+    assert_eq!(world.refreshes().len(), 1, "un seul échange");
+    let (stored, number) = world.stored(&connection).await;
+    assert_eq!(stored["access_token"], "acces-2");
+    assert_eq!(stored["refresh_token"], "renouv-2");
+    assert_eq!(number, 2);
+    let view = world.view(&connection).await;
+    assert!(view.refresh.last_success.is_some());
+    assert_eq!(view.refresh.attempts, 0);
+}
+
+#[tokio::test]
+async fn a_stale_reservation_writes_nothing() {
+    let world = world().await;
+    let user = marie(&world).await;
+    let connection = authorize(&world, &user).await;
+    // Réservation de 1 s jamais prolongée à temps : échue quand le fournisseur répond
+    world
+        .fake
+        .reply_after("/oauth/token", 200, RENEWED, Duration::from_millis(2000));
+    let late = world.tokens_with("n1", Duration::from_secs(1), Duration::from_secs(60));
+    let before = world.view(&connection).await.refresh;
+    let refused = late
+        .refresh(&connection)
+        .await
+        .expect_err("écriture refusée");
+    assert_eq!(refused.code(), "CONNECT_REFRESH_FENCED");
+    assert_eq!(world.refreshes().len(), 1);
+    let (stored, number) = world.stored(&connection).await;
+    assert_eq!(stored["access_token"], "acces-1", "secret inchangé");
+    assert_eq!(stored["refresh_token"], "renouv-1");
+    assert_eq!(number, 1);
+    // Rien n'est enregistré au nom d'une réservation perdue
+    let view = world.view(&connection).await;
+    assert_eq!(view.refresh.last_success, before.last_success);
+    assert_eq!(view.refresh.last_failure, before.last_failure);
+    assert_eq!(view.refresh.attempts, 0);
+    assert_eq!(view.state, ConnectionState::Active);
+}
+
+#[tokio::test]
+async fn an_unusable_connection_never_serves_its_token() {
+    let world = world().await;
+    let user = marie(&world).await;
+    let connections = world.connections();
+    let tokens = world.tokens("n1");
+
+    // Jeton gardé en cache, puis connexion révoquée : refus, cache vidé
+    let revoked = authorize(&world, &user).await;
+    let access = tokens.access_token(&revoked).await.expect("jeton");
+    assert_eq!(access.token.expose_secret(), "acces-1");
+    connections
+        .revoke(&user, &revoked)
+        .await
+        .expect("révocation");
+    assert_eq!(
+        tokens
+            .access_token(&revoked)
+            .await
+            .expect_err("révoquée")
+            .code(),
+        "CONNECT_CONNECTION_STATE_INVALID"
+    );
+
+    // Connexion supprimée : refus avant le coffre-fort
+    connections
+        .delete(&user, &revoked)
+        .await
+        .expect("suppression");
+    assert_eq!(
+        tokens
+            .access_token(&revoked)
+            .await
+            .expect_err("supprimée")
+            .code(),
+        "CONNECT_CONNECTION_STATE_INVALID"
+    );
+
+    // Connexion à réautoriser
+    let other = authorize(&world, &user).await;
+    tokens.access_token(&other).await.expect("jeton");
+    run(
+        &world.bench.client,
+        &format!("UPDATE {other} SET state = 'reauth_required';"),
+    )
+    .await;
+    assert_eq!(
+        tokens
+            .access_token(&other)
+            .await
+            .expect_err("réautoriser")
+            .code(),
+        "CONNECT_REAUTH_REQUIRED"
+    );
+    // En erreur de renouvellement : le jeton reste servi jusqu'à son échéance
+    run(
+        &world.bench.client,
+        &format!("UPDATE {other} SET state = 'error';"),
+    )
+    .await;
+    assert_eq!(
+        tokens
+            .access_token(&other)
+            .await
+            .expect("jeton")
+            .token
+            .expose_secret(),
+        "acces-1"
+    );
+}
+
+#[tokio::test]
+async fn a_refresh_finished_elsewhere_is_seen_at_once() {
+    let world = world().await;
+    let user = marie(&world).await;
+    let connection = authorize(&world, &user).await;
+    let a = world.tokens("n1");
+    let hold = format!(
+        "UPDATE {connection} SET claim_node = 'autre', claim_until = time::now() + 30s, claim_generation += 1;"
+    );
+    let finish = format!(
+        "UPDATE {connection} SET last_refresh_success = time::now(), claim_node = NONE, claim_until = NONE;"
+    );
+
+    // L'autre nœud termine pendant l'attente
+    run(&world.bench.client, &hold).await;
+    let started = std::time::Instant::now();
+    let finished = async {
+        tokio::time::sleep(Duration::from_millis(100)).await;
+        run(&world.bench.client, &finish).await;
+    };
+    let (outcome, ()) = tokio::join!(a.refresh(&connection), finished);
+    assert_eq!(
+        outcome.expect("renouvelé ailleurs"),
+        lyxal_connect::RefreshOutcome::RefreshedElsewhere
+    );
+    assert!(started.elapsed() < Duration::from_secs(2));
+
+    // L'autre nœud termine au même instant que la tentative de réservation : jamais d'attente
+    // jusqu'au délai (l'issue est comparée à l'état lu avant la tentative)
+    for _ in 0..10 {
+        world.fake.reply("/oauth/token", 200, RENEWED);
+    }
+    for _ in 0..10 {
+        run(&world.bench.client, &hold).await;
+        let started = std::time::Instant::now();
+        let (outcome, ()) = tokio::join!(a.refresh(&connection), run(&world.bench.client, &finish));
+        outcome.expect("renouvelé ici ou ailleurs");
+        assert!(
+            started.elapsed() < Duration::from_secs(2),
+            "attente inutile jusqu'au délai"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_failed_secret_destruction_is_replayed_and_resumed_by_the_purge() {
+    use lyxal_connect::models::PurgeParams;
+
+    let world = world().await;
+    let user = marie(&world).await;
+    let connections = world.connections();
+    let block = |path: &str, consumer: &str| {
+        format!("UPDATE secrets_secret SET consumers = ['{consumer}'] WHERE path = '{path}';")
+    };
+
+    // Coffre-fort qui refuse (consommateur changé) : connexion supprimée, secret en place
+    let connection = authorize(&world, &user).await;
+    let path = world.view(&connection).await.secret_path;
+    run(&world.bench.client, &block(&path, "autre")).await;
+    let refused = connections
+        .delete(&user, &connection)
+        .await
+        .expect_err("destruction refusée");
+    assert_eq!(refused.code(), "CONNECT_SECRET_UNAVAILABLE");
+    let view = world.view(&connection).await;
+    assert_eq!(view.state, ConnectionState::Deleted);
+    assert!(view.secret_destroyed_at.is_none());
+    // Suppression rejouée : toujours refusée, puis menée à terme une fois le coffre-fort réparé
+    assert_eq!(
+        connections
+            .delete(&user, &connection)
+            .await
+            .expect_err("toujours refusée")
+            .code(),
+        "CONNECT_SECRET_UNAVAILABLE"
+    );
+    run(&world.bench.client, &block(&path, "lyxal_connect")).await;
+    let deleted = connections
+        .delete(&user, &connection)
+        .await
+        .expect("suppression rejouée");
+    assert!(deleted.secret_destroyed_at.is_some());
+    assert_eq!(
+        world.fake.seen("/oauth/revoke").len(),
+        1,
+        "révoquée chez le fournisseur dès que le secret est lisible"
+    );
+    let gone = world
+        .vault
+        .secret_get(SecretGetParams::by_path(Some(TENANT.into()), path))
+        .await;
+    assert!(gone.is_err(), "jetons purgés");
+    assert_eq!(
+        connections
+            .delete(&user, &connection)
+            .await
+            .expect_err("close")
+            .code(),
+        "CONNECT_CONNECTION_STATE_INVALID"
+    );
+
+    // Reprise par la tâche connect.purge
+    let second = authorize(&world, &user).await;
+    let path = world.view(&second).await.secret_path;
+    run(&world.bench.client, &block(&path, "autre")).await;
+    connections
+        .delete(&user, &second)
+        .await
+        .expect_err("destruction refusée");
+    run(&world.bench.client, &block(&path, "lyxal_connect")).await;
+    let fresh = world
+        .bench
+        .store
+        .purge_due(PurgeParams::default())
+        .await
+        .expect("purge");
+    assert_eq!(
+        fresh.secrets_destroyed, 0,
+        "suppression récente laissée à l'hôte"
+    );
+    run(
+        &world.bench.client,
+        &format!("UPDATE {second} SET deleted_at = time::now() - 1h;"),
+    )
+    .await;
+    let purged = world
+        .bench
+        .store
+        .purge_due(PurgeParams::default())
+        .await
+        .expect("purge");
+    assert_eq!((purged.secrets_destroyed, purged.secrets_failed), (1, 0));
+    assert!(world.view(&second).await.secret_destroyed_at.is_some());
+    let gone = world
+        .vault
+        .secret_get(SecretGetParams::by_path(Some(TENANT.into()), path))
+        .await;
+    assert!(gone.is_err(), "jetons purgés par la tâche");
 }

@@ -9,12 +9,14 @@ use lyxal_connect::models::{
     HostList, InboxAckParams, InboxGetParams, InboxListParams, InboxRecordParams, InboxState,
     OauthBeginParams, OauthCompleteParams, OauthConsumeParams, OauthFailParams, OperationGetParams,
     OperationPrepareParams, PurgeParams, RefreshClaimParams, RefreshCompleteParams,
-    RefreshDueParams, RefreshFailParams, RenewDueParams, RenewedParams, SettingsGetParams,
-    SettingsSetParams, Subscriber, UsableListParams, UsageTouchParams, Visibility,
-    WebhookCreateParams, WebhookListParams, WebhookRefParams, WebhookResolveParams, WebhookState,
+    RefreshDueParams, RefreshExtendParams, RefreshFailParams, RenewDueParams, RenewedParams,
+    SettingsGetParams, SettingsSetParams, Subscriber, UsableListParams, UsageTouchParams,
+    Visibility, WebhookCreateParams, WebhookListParams, WebhookRefParams, WebhookResolveParams,
+    WebhookState,
 };
 use lyxal_connect::{ConnectStore, DefinitionInstaller, TEST_ECHO};
 use lyxal_crypto::sha256_hex;
+use lyxal_secrets::models::SealedVersion;
 use lyxal_surreal::{ToSql, Value};
 
 use crate::support::{bench, person, run, value};
@@ -339,28 +341,43 @@ async fn typed_contracts_round_trip() {
         .refresh_claim(RefreshClaimParams {
             connection: oauth_id.clone(),
             node: "n1".into(),
+            seconds: Some(60),
             language: None,
         })
         .await
         .expect("réservation");
-    let done = store
+    let extended = store
+        .refresh_extend(RefreshExtendParams {
+            connection: oauth_id.clone(),
+            node: "n1".into(),
+            generation: claim.generation,
+            seconds: Some(120),
+            language: None,
+        })
+        .await
+        .expect("prolongée");
+    assert_eq!(extended.generation, claim.generation);
+    assert!(extended.until > claim.until);
+    // Secret de la connexion absent du coffre-fort : rien n'est écrit, cause rendue
+    let missing = store
         .refresh_complete(RefreshCompleteParams {
             connection: oauth_id.clone(),
             node: "n1".into(),
             generation: claim.generation,
-            ..Default::default()
-        })
-        .await
-        .expect("renouvelé");
-    assert_eq!(done.state, ConnectionState::Active);
-    let claim = store
-        .refresh_claim(RefreshClaimParams {
-            connection: oauth_id.clone(),
-            node: "n1".into(),
+            version: SealedVersion {
+                secret: "secrets_secret:absent".into(),
+                number: 1,
+                envelope: "enc:v2:k1:V1".into(),
+                key_id: "k1".into(),
+                keys: None,
+            },
+            token_expires_at: None,
+            scopes: None,
             language: None,
         })
         .await
-        .expect("réservation");
+        .expect_err("secret absent");
+    assert!(missing.is_business_code("CONNECT_SECRET_UNAVAILABLE"));
     let failed = store
         .refresh_fail(RefreshFailParams {
             connection: oauth_id,

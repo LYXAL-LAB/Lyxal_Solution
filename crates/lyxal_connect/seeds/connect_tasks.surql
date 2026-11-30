@@ -30,7 +30,7 @@ IF !record::exists(scheduler_task:⟨connect.refresh⟩) THEN (
 ) END;
 
 -- Purge : sessions d'autorisation et jetons de publication échus, boîte d'arrivée au-delà de
--- sa conservation (fn::connect_purge_due).
+-- sa conservation, secrets des connexions supprimées restés à détruire (fn::connect_purge_due).
 IF !record::exists(scheduler_task:⟨connect.purge⟩) THEN (
     CREATE scheduler_task:⟨connect.purge⟩ CONTENT {
         module: "lyxal_connect",
@@ -47,7 +47,7 @@ IF !record::exists(scheduler_task:⟨connect.purge⟩) THEN (
         unique_for: NONE,
         scope: "installation",
         state: "active",
-        description: { fr: "Purge des connecteurs : sessions d'autorisation et jetons de publication échus, messages reçus au-delà de leur conservation", en: "Connectors purge: expired authorization sessions and publication tokens, received messages beyond their retention" },
+        description: { fr: "Purge des connecteurs : sessions d'autorisation et jetons de publication échus, messages reçus au-delà de leur conservation, secrets des connexions supprimées restés à détruire", en: "Connectors purge: expired authorization sessions and publication tokens, received messages beyond their retention, leftover secrets of deleted connections" },
         created_at: time::now(),
         updated_at: time::now()
     }

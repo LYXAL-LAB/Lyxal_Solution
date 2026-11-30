@@ -523,7 +523,7 @@ Le propriétaire d'une connexion `private` est seul à l'utiliser ; `organizatio
 | Webhooks | `connect_webhook_create`, `_get`, `_list`, `_delete` ; `connect_webhook_resolve` (session système : clé → schéma, chemin du secret, connexion) ; `connect_inbox_record` (session système : déduplication, événement) ; `connect_inbox_list`, `_get`, `_ack` ; `connect_webhook_renew_due`, `_renewed` |
 | Interrogation (PR 5) | `connect_trigger_subscribe`, `_unsubscribe`, `_list` ; `connect_poll_claim`, `_commit` |
 | Journal | `connect_audit_list`, `_verify` |
-| Maintenance | `connect_purge_due` (sessions expirées, boîte d'arrivée échue) |
+| Maintenance | `connect_purge_due` (sessions expirées, boîte d'arrivée échue, secrets des connexions supprimées restés à détruire) |
 
 Toutes : `fn::result_ok` / `fn::error_result`, `COMMENT`, moins de 300 lignes, entrées par le moteur
 du Core (§2.1), écriture principale vérifiée (`CONNECT_WRITE_FORBIDDEN`).
@@ -905,10 +905,18 @@ détruit au bout de 10 minutes.
   enregistré par `fn::connect_refresh_complete({ connection, generation, … })` **seulement** si la
   génération est toujours la sienne (`CONNECT_REFRESH_FENCED` sinon). Indispensable pour les
   fournisseurs qui **changent le jeton de renouvellement à chaque usage** (Microsoft ; Slack avec
-  rotation) : deux nœuds qui renouvellent ensemble perdraient la connexion.
-* **Ordre** : nouvelle valeur écrite dans `lyxal_secrets` **avant** `complete` ; si l'écriture
-  échoue après un renouvellement réussi chez un fournisseur à rotation, la connexion passe en
-  `reauth_required` (rien n'est masqué ; événement).
+  rotation) : deux nœuds qui renouvellent ensemble perdraient la connexion. Pendant l'échange, le
+  nœud **prolonge** sa réservation toutes les 10 s (`fn::connect_refresh_extend`, même garde) :
+  les reprises sur `429` et `Retry-After` (jusqu'à 60 s) ne la laissent pas échoir ; réservation
+  perdue : échange abandonné (relecture de PR 2).
+* **Écriture gardée** (relecture de PR 2) : la nouvelle valeur est scellée en Rust par
+  `lyxal_secrets` (`SecretsClient::seal_managed_token`, `SealedVersion`) puis écrite par
+  `fn::connect_refresh_complete` **dans la transaction qui vérifie la réservation**, par le contrat
+  public `fn::secrets_version_add` (numéro de version attendu) : un nœud qui a perdu sa
+  réservation, ou un écrivain en retard sur une valeur plus récente, n'écrit rien. Si l'écriture
+  est refusée après un renouvellement réussi chez un fournisseur à rotation, la connexion passe en
+  `reauth_required` (rien n'est masqué ; événement), sauf réservation perdue ou valeur plus récente
+  déjà écrite.
 * **Erreurs** : `invalid_grant` (ou `401` répété) → `reauth_required` ; autres échecs →
   `refresh_attempts` + 1, nouvel essai à l'usage suivant ou par la tâche ; après 4 jours d'échecs
   continus → `refresh_exhausted`, état `error`, événement `connect.connection.refresh_failed`.
@@ -958,6 +966,12 @@ Pour un `managed_token`, c'est une règle du sous-plan §8.8 (point 5). Pour un 
 (clé d'API, mot de passe), `lyxal_secrets` refuse aujourd'hui de détruire une version étiquetée
 `current`, et la purge anticipée demande `secrets.secret.purge` et cède à la protection contre la
 purge : la suppression douce s'applique alors, sans contournement (point ouvert, §21).
+
+Nettoyage repérable (relecture de PR 2) : la destruction est notée sur la connexion
+(`secret_destroyed_at`, par `fn::connect_connection_secret_destroy`, session système). Si le
+coffre-fort la refuse, la connexion reste `deleted` avec son secret marqué restant : la suppression
+est rejouable (révocation et destruction retentées) et la tâche `connect.purge` reprend la
+destruction des connexions supprimées depuis plus de 15 minutes.
 
 ### 8.7. Corps des webhooks reçus
 

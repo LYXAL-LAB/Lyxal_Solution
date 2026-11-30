@@ -7,7 +7,7 @@
 -- (connect/connections/<clé>/credentials). Visibilité : private (propriétaire seul),
 -- organization (titulaires de connect.connection.use / .read), roles (titulaires de l'un des
 -- rôles listés) ; connect.connection.manage voit et gère tout. Une connexion supprimée garde sa
--- ligne (état deleted) ; account_key n'est renseignée que hors de cet état, sous un index
+-- ligne (état deleted) et note la destruction de son secret (secret_destroyed_at) ; account_key n'est renseignée que hors de cet état, sous un index
 -- unique : un compte extérieur n'a qu'une connexion vivante par organisation et connecteur.
 -- La réservation de renouvellement (claim_*) suit le motif des baux : génération croissante,
 -- écriture refusée à une génération dépassée (CONNECT_REFRESH_FENCED).
@@ -122,10 +122,14 @@ DEFINE FIELD OVERWRITE created_at ON TABLE connect_connection TYPE datetime DEFA
 DEFINE FIELD OVERWRITE updated_at ON TABLE connect_connection TYPE datetime VALUE time::now() COMMENT "Dernière modification";
 DEFINE FIELD OVERWRITE revoked_at ON TABLE connect_connection TYPE option<datetime> COMMENT "Révocation";
 DEFINE FIELD OVERWRITE deleted_at ON TABLE connect_connection TYPE option<datetime> COMMENT "Suppression";
+DEFINE FIELD OVERWRITE secret_destroyed_at ON TABLE connect_connection
+    TYPE option<datetime>
+    COMMENT "Destruction du secret d'une connexion supprimée (fn::connect_connection_secret_destroy) ; absente sur une connexion supprimée : nettoyage restant, repris par la tâche connect.purge";
 
 DEFINE INDEX OVERWRITE connect_connection_account ON TABLE connect_connection FIELDS account_key UNIQUE;
 DEFINE INDEX OVERWRITE connect_connection_tenant ON TABLE connect_connection FIELDS tenant, connector;
 DEFINE INDEX OVERWRITE connect_connection_app ON TABLE connect_connection FIELDS app;
+DEFINE INDEX OVERWRITE connect_connection_cleanup ON TABLE connect_connection FIELDS state, secret_destroyed_at;
 
 -- Garde des champs gérés par le runtime (état, portées, compte extérieur, renouvellement,
 -- réservation, essais, dernier usage, chemin du secret) : hors session système et connect.worker,

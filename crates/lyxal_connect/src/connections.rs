@@ -10,13 +10,15 @@
 //!   mieux chez le fournisseur (point de révocation de la définition, RFC 7009) ; l'issue est
 //!   notée au journal (`fn::connect_connection_remote_revoke_record`), un échec n'empêche rien.
 //! * **Suppression** : `fn::connect_connection_delete` au nom de l'appelant, révocation au mieux,
-//!   puis destruction du secret : purge immédiate d'un `managed_token` (jetons OAuth, point 5 du
-//!   sous-plan §8.8) ; suppression douce d'un secret ordinaire (la protection contre la purge
-//!   s'applique, point ouvert du plan §21).
+//!   puis destruction du secret (`fn::connect_connection_secret_destroy`, session système) :
+//!   purge immédiate d'un `managed_token` (jetons OAuth, point 5 du sous-plan §8.8) ; suppression
+//!   douce d'un secret ordinaire (la protection contre la purge s'applique, point ouvert du plan
+//!   §21) ; destruction notée sur la connexion (`secret_destroyed_at`). En échec, la suppression
+//!   est rejouable et la tâche `connect.purge` reprend le nettoyage.
 
 use lyxal_outbound::auth::oauth2::{revoke, ClientAuth, OAuthClient};
 use lyxal_outbound::OutboundClient;
-use lyxal_secrets::models::{SecretCreateParams, SecretGetParams, SecretRefParams};
+use lyxal_secrets::models::SecretCreateParams;
 use lyxal_secrets::{ClientRead, ClientWrite, SecretsClient, SecretsStore};
 use lyxal_surreal::ToSql;
 use serde_json::Value;
@@ -110,8 +112,9 @@ impl Connections {
         .await;
         if let Err(error) = stored {
             tracing::warn!(code = %error.code(), "identifiants d'une connexion non rangés");
-            // Connexion sans secret : retirée (suppression par la session système)
-            if let Err(cleanup) = self
+            // Connexion sans secret : retirée (suppression par la session système), fiche
+            // éventuellement créée détruite ; un échec reste à nettoyer par `connect.purge`
+            match self
                 .system
                 .connection_delete(ConnectionRefParams {
                     connection: created.id.to_sql(),
@@ -119,7 +122,13 @@ impl Connections {
                 })
                 .await
             {
-                tracing::warn!(code = %ConnectError::from(cleanup).code(), "connexion sans secret non retirée");
+                Ok(deleted) => {
+                    // Échec journalisé par destroy_secret, repris par connect.purge
+                    let _ = self.destroy_secret(&deleted).await;
+                }
+                Err(cleanup) => {
+                    tracing::warn!(code = %ConnectError::from(cleanup).code(), "connexion sans secret non retirée");
+                }
             }
             return Err(ConnectError::refused(SECRET_UNAVAILABLE, error.code()));
         }
@@ -143,7 +152,10 @@ impl Connections {
     }
 
     /// Supprime une connexion au nom de l'appelant : révocation au mieux chez le fournisseur
-    /// (si elle n'a pas déjà été révoquée), puis destruction de son secret.
+    /// (si elle n'a pas déjà été révoquée), puis destruction de son secret. Rejouable : une
+    /// connexion déjà supprimée dont le secret n'est pas détruit (destruction précédente en
+    /// échec) retente la révocation et la destruction ; la tâche `connect.purge` reprend aussi la
+    /// destruction (sans révocation chez le fournisseur).
     pub async fn delete(
         &self,
         caller: &ConnectStore,
@@ -161,50 +173,30 @@ impl Connections {
                 language: None,
             })
             .await?;
+        // Suppression rejouée (secret encore en place) : la révocation est retentée, la
+        // précédente a pu échouer faute de lire le secret
         if before.revoked_at.is_none() {
             self.revoke_remote(&deleted).await;
         }
-        self.destroy_secret(&deleted).await?;
-        Ok(deleted)
+        self.destroy_secret(&deleted).await
     }
 
-    /// Destruction du secret d'une connexion supprimée : purge immédiate d'un `managed_token`,
-    /// suppression douce d'un secret ordinaire ; absent : rien à faire.
-    async fn destroy_secret(&self, connection: &ConnectionView) -> ConnectResult<()> {
-        let tenant = Some(connection.tenant.to_sql());
-        let fiche = match self
-            .vault
-            .secret_get(SecretGetParams::by_path(
-                tenant.clone(),
-                connection.secret_path.clone(),
-            ))
+    /// Destruction du secret d'une connexion supprimée (`fn::connect_connection_secret_destroy`,
+    /// session système) : purge immédiate d'un `managed_token`, suppression douce d'un secret
+    /// ordinaire ; absent : rien à faire ; destruction notée sur la connexion. Un refus du
+    /// coffre-fort laisse la connexion à nettoyer (`connect.purge` reprend) et est rendu.
+    async fn destroy_secret(&self, connection: &ConnectionView) -> ConnectResult<ConnectionView> {
+        self.system
+            .connection_secret_destroy(ConnectionRefParams {
+                connection: connection.id.to_sql(),
+                language: None,
+            })
             .await
-            .map_err(lyxal_secrets::SecretsError::from)
-        {
-            Ok(fiche) => fiche,
-            Err(error) if error.is_code("SECRETS_SECRET_NOT_FOUND") => return Ok(()),
-            Err(error) => return Err(ConnectError::refused(SECRET_UNAVAILABLE, error.code())),
-        };
-        let destroyed = if fiche.kind == "managed_token" {
-            self.secrets
-                .delete_managed_token(tenant, connection.secret_path.clone())
-                .await
-                .map(|_| ())
-        } else if fiche.state == lyxal_secrets::models::SecretState::Deleted {
-            Ok(())
-        } else {
-            self.vault
-                .secret_delete(SecretRefParams {
-                    secret: fiche.id.to_sql(),
-                })
-                .await
-                .map(|_| ())
-                .map_err(lyxal_secrets::SecretsError::from)
-        };
-        destroyed.map_err(|error| {
-            tracing::warn!(code = %error.code(), "secret d'une connexion supprimée non détruit");
-            ConnectError::refused(SECRET_UNAVAILABLE, error.code())
-        })
+            .map_err(|error| {
+                let error = ConnectError::from(error);
+                tracing::warn!(code = %error.code(), "secret d'une connexion supprimée non détruit");
+                error
+            })
     }
 
     /// Révocation au mieux chez le fournisseur (connexion OAuth à point de révocation déclaré) ;

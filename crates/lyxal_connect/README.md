@@ -49,10 +49,10 @@ opérations (et l'opération d'essai qui active une connexion par clé) arrive a
 | Catalogue | `connect_definition_list`, `_get`, `_operation_get`, `_enable`, `_disable`, `_versions`, `_source_get` |
 | Publication | `connect_definition_publish_begin`, `_register` (session système, dans la transaction d'installation), `_publish_fail` |
 | Applications | `connect_app_create`, `_update`, `_get`, `_list`, `_disable`, `_delete`, `_resolve` |
-| Connexions | `connect_connection_create`, `_activate`, `_get`, `_list`, `_update`, `_revoke`, `_delete`, `_test_record`, `_usable_list` |
+| Connexions | `connect_connection_create`, `_activate`, `_get`, `_list`, `_update`, `_revoke`, `_delete` (rejouable tant que le secret n'est pas détruit), `_secret_destroy` (session système), `_test_record`, `_usable_list` |
 | Autorisation | `connect_oauth_begin`, `_consume`, `_complete`, `_fail` |
 | Exécution | `connect_operation_prepare`, `connect_usage_touch` |
-| Renouvellement | `connect_refresh_claim`, `_complete`, `_fail`, `_due` |
+| Renouvellement | `connect_refresh_claim`, `_extend`, `_complete` (écrit le nouveau jeton ; session système), `_fail`, `_due` |
 | Webhooks | `connect_webhook_create`, `_get`, `_list`, `_delete`, `_resolve`, `_renew_due`, `_renewed` ; `connect_inbox_record`, `_list`, `_get`, `_ack` |
 | Journal, maintenance | `connect_audit_list`, `_verify` ; `connect_purge_due` |
 | Appui de l'hôte | `connect_definition_auth` (moyen d'authentification de la version en service : adresses d'autorisation, de jeton et de révocation, PKCE, séparateur des portées, authentification du client, champs du compte ; session système ou `connect.worker`), `connect_connection_remote_revoke_record` (issue d'une révocation chez le fournisseur au journal ; session système), `connect_health` (résumé de la sonde, des nombres seulement ; session système ou `connect.worker`) |
@@ -136,29 +136,45 @@ La route `POST /api/v1/connect/definitions` arrive avec la PR 3.
    (journalisé, code seulement) ; une nouvelle connexion refusée (compte déjà relié) voit ses
    jetons purgés. Lire le compte par une opération `whoami` arrive avec l'exécution (PR 3).
 
-**Jetons** (`TokenSource`, plan §8.3, décision L12) : jeton d'accès gardé en mémoire par nœud,
+**Jetons** (`TokenSource`, plan §8.3, décision L12) : jeton servi seulement pour une connexion
+active ou en erreur de renouvellement (état contrôlé avant le cache et le coffre-fort ; à
+réautoriser : `CONNECT_REAUTH_REQUIRED` ; en attente, révoquée ou supprimée :
+`CONNECT_CONNECTION_STATE_INVALID` ; cache vidé) ; jeton d'accès gardé en mémoire par nœud,
 clé `(connexion, version du secret)`, jusqu'à l'échéance moins la marge (5 min) ; à moins de la
 marge, renouvelé d'abord. Renouvellement sous réservation à génération (`fn::connect_refresh_claim`,
-30 s) ; une réservation tenue (ou prise au même instant : conflit de transaction) fait attendre
-l'issue de l'autre nœud sans second appel au fournisseur ; nouvelle valeur écrite dans
-`lyxal_secrets` **avant** `fn::connect_refresh_complete` (gardé par la génération) ;
-`invalid_grant`, ou jeton de renouvellement changé chez le fournisseur mais non rangé →
-`reauth_required` ; autre échec compté (`fn::connect_refresh_fail`, abandon après
-`refresh_failure_days`). `refresh_once` : sans attente (tâche de fond).
+30 s), **prolongée toutes les 10 s pendant l'échange** (`fn::connect_refresh_extend`, gardé par la
+génération) : les reprises de `lyxal_outbound` sur `429` et `Retry-After` (jusqu'à 60 s) ne la
+laissent pas échoir ; réservation perdue : échange abandonné. Une réservation tenue (ou prise au
+même instant : conflit de transaction) fait attendre l'issue de l'autre nœud, comparée à l'état lu
+avant la tentative, sans second appel au fournisseur. La nouvelle valeur est scellée par
+`lyxal_secrets` (`SecretsClient::seal_managed_token`) puis écrite par
+`fn::connect_refresh_complete` **dans la transaction qui vérifie la réservation** (contrat public
+`fn::secrets_version_add`, numéro de version attendu) : un nœud qui a perdu sa réservation, ou un
+écrivain en retard sur une valeur plus récente, n'écrit rien (`CONNECT_REFRESH_FENCED`,
+`CONNECT_SECRET_UNAVAILABLE` de cause `SECRETS_VERSION_CONFLICT`). `invalid_grant`, ou jeton de
+renouvellement changé chez le fournisseur mais non rangé → `reauth_required` ; autre échec compté
+(`fn::connect_refresh_fail`, abandon après `refresh_failure_days`). `refresh_once` : sans attente
+(tâche de fond).
 
 **Connexions** (`Connections`, plan §8.4, §8.6) : connexion par clé, Basic ou Bearer créée au nom
 de l'appelant (`pending`), valeur saisie rangée par la session système dans une fiche ordinaire
 (`api_key`, `password` ou `token`, journal complet, `lyxal_connect` seul consommateur ; une
 écriture en échec retire la connexion) ; révocation au nom de l'appelant puis au mieux chez le
 fournisseur (RFC 7009, jeton de renouvellement d'abord, issue au journal) ; suppression :
-révocation au mieux (si pas déjà révoquée), puis destruction du secret — `managed_token` purgé
-aussitôt (point 5 du sous-plan §8.8, validé par le CTO), secret saisi en suppression douce (la
-protection contre la purge s'applique ; point ouvert du plan §21).
+révocation au mieux (si pas déjà révoquée), puis destruction du secret
+(`fn::connect_connection_secret_destroy`, session système) — `managed_token` purgé aussitôt
+(point 5 du sous-plan §8.8, validé par le CTO), secret saisi en suppression douce (la protection
+contre la purge s'applique ; point ouvert du plan §21) — notée sur la connexion
+(`secret_destroyed_at`). Destruction refusée par le coffre-fort : connexion supprimée, secret
+marqué restant (`CONNECT_SECRET_UNAVAILABLE`) ; la suppression est rejouable (révocation et
+destruction retentées) et `connect.purge` reprend la destruction.
 
 **Tâches** (`tasks`, déclarées par `seeds/connect_tasks.surql`, planifiées par le hook
 d'installation) : `connect.refresh` (handler `RefreshHandler`, toutes les 15 minutes : connexions
 de `fn::connect_refresh_due`, renouvelées une à une sans attente) ; `connect.purge` (fonction
-`fn::connect_purge_due`, toutes les heures). Aucun `tokio::spawn`.
+`fn::connect_purge_due`, toutes les heures : aussi les secrets des connexions supprimées depuis
+plus de 15 minutes et restés à détruire, comptés dans `secrets_destroyed` et `secrets_failed`).
+Aucun `tokio::spawn`.
 
 **Sonde** (`ConnectHealthCheck`) : résumé `fn::connect_health` illisible → « malade » ; base hors
 mode strict (avec le nombre de tables absentes des tables déclarées par les manifestes de l'hôte,
@@ -215,7 +231,7 @@ utilisateur ; `connect_settings` ne porte que des réglages humains.
 | `lyxal-connect-check` | Binaire de la CI : verdict JSON de chaque fichier ; `--core-allowlist` |
 
 | `OAuthFlow` | `start(&session de l'appelant, StartRequest)` → `Started { authorize_url, browser_token, session, expires_at }` ; `callback(CallbackRequest)` → `CallbackOutcome { return_to, result }` ; `CALLBACK_PATH` |
-| `TokenSource` | `access_token(connexion)` → `AccessToken` (`Debug` masqué), `refresh` (avec attente d'un autre nœud), `refresh_once` (sans attente), `forget` ; réglages `TokenSettings` (marge, attente) |
+| `TokenSource` | `access_token(connexion)` → `AccessToken` (`Debug` masqué), `refresh` (avec attente d'un autre nœud), `refresh_once` (sans attente), `forget` ; réglages `TokenSettings` (marge, attente, durée et prolongation de la réservation) |
 | `Connections` | `create_with_credentials(&session, ConnectionCreateParams, StaticCredentials)`, `revoke`, `delete` |
 | `Endpoints` | adresses OAuth déclarées → `FixedUrl` de `lyxal_outbound` (production : HTTPS ; essais : faux service local) |
 | `tasks` | `RefreshHandler` (`connect.refresh`), `ensure_schedules` |
@@ -243,8 +259,11 @@ rangée en `SecretBytes` et jetons lus en `SecretString`. Aucun `panic!` hors de
   `managed_token`, témoin absent, `state` rejoué, refus de l'utilisateur, autre compte à la
   réautorisation (secret inchangé), deux renouvellements simultanés (un seul appel au
   fournisseur), `invalid_grant` → `reauth_required`, jeton proche de l'échéance renouvelé avant
-  usage, connexion par jeton, révocation et suppression (secret détruit), sonde (mode strict,
-  connexion abandonnée).
+  usage, échange long (réservation prolongée, toujours tenue), réservation échue (écriture
+  refusée, secret inchangé), connexion révoquée, supprimée ou à réautoriser (jeton jamais servi),
+  renouvellement terminé ailleurs constaté sans attente, connexion par jeton, révocation et
+  suppression (secret détruit ; destruction en échec rejouée puis reprise par la purge), sonde
+  (mode strict, connexion abandonnée).
 * Hôte : `apps/lyxal-server/tests/connect_http.rs` (routes, cookie, redirection, base stricte,
   planifications, sonde).
 * CI : `python3 -I scripts/ci/check_connectors.py`.

@@ -246,14 +246,14 @@ RETURN fn::connect_webhook_resolve({ key_hash: string::repeat("7", 64) }).error.
     UPSERT connect_settings:alpha MERGE { tenant: auth_organization:alpha, inbox_retention_days: 1 };
     CREATE connect_inbox:vieux CONTENT { tenant: auth_organization:alpha, webhook: <record> (SELECT VALUE first FROM ONLY passe:w), provider_event_id: "old", body_hash: string::repeat("3", 64), body: {}, received_at: time::now() - 2d };
     LET $purged = fn::connect_purge_due({});
-    RETURN $purged.data == { oauth_sessions: 1, publications: 1, inbox: 1 }
+    RETURN $purged.data == { oauth_sessions: 1, publications: 1, inbox: 1, secrets_destroyed: 0, secrets_failed: 0 }
         AND !record::exists(connect_inbox:vieux) AND record::exists(<record> (SELECT VALUE inbox FROM ONLY passe:w))
         AND !record::exists(connect_publication:vieux) AND !record::exists(connect_oauth_session:vieille);
 };
 
 -- test: le compte de service connect.worker purge
 -- en tant que: robot
-RETURN fn::connect_purge_due({ limit: 10 }).data == { oauth_sessions: 0, publications: 0, inbox: 0 };
+RETURN fn::connect_purge_due({ limit: 10 }).data == { oauth_sessions: 0, publications: 0, inbox: 0, secrets_destroyed: 0, secrets_failed: 0 };
 
 -- préparation: écritures des points d'arrivée et de la boîte d'arrivée refusées par la table
 {

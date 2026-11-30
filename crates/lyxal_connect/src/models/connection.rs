@@ -72,6 +72,8 @@ pub struct ConnectionView {
     pub revoked_at: Option<ConnectDatetime>,
     /// Suppression.
     pub deleted_at: Option<ConnectDatetime>,
+    /// Destruction du secret d'une connexion supprimée (absente : nettoyage restant).
+    pub secret_destroyed_at: Option<ConnectDatetime>,
 }
 
 /// Paramètres de `fn::connect_connection_create`.

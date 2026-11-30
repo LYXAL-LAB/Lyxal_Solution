@@ -23,11 +23,11 @@ use crate::models::{
     OperationGetParams, OperationPrepareParams, OperationPrepared, OperationResult,
     PublishBeginParams, PublishBegun, PublishFailParams, PublishFailed, PurgeParams, PurgeResult,
     RefreshClaim, RefreshClaimParams, RefreshCompleteParams, RefreshCompleted, RefreshDueList,
-    RefreshDueParams, RefreshFailParams, RefreshFailed, RenewDueList, RenewDueParams,
-    RenewedParams, SettingsGetParams, SettingsResult, SettingsSetParams, SourceGetParams,
-    SourceResult, UsableListParams, UsableListResult, UsageTouchParams, UsageTouched,
-    WebhookCreateParams, WebhookListParams, WebhookListResult, WebhookRefParams,
-    WebhookResolveParams, WebhookResolved, WebhookView,
+    RefreshDueParams, RefreshExtendParams, RefreshExtended, RefreshFailParams, RefreshFailed,
+    RenewDueList, RenewDueParams, RenewedParams, SettingsGetParams, SettingsResult,
+    SettingsSetParams, SourceGetParams, SourceResult, UsableListParams, UsableListResult,
+    UsageTouchParams, UsageTouched, WebhookCreateParams, WebhookListParams, WebhookListResult,
+    WebhookRefParams, WebhookResolveParams, WebhookResolved, WebhookView,
 };
 use crate::models::{
     DefinitionAuth, DefinitionAuthParams, HealthParams, HealthSummary, RemoteRevokeParams,
@@ -217,6 +217,16 @@ impl ConnectStore {
         self.call_fn("connect_connection_delete", params).await
     }
 
+    /// `fn::connect_connection_secret_destroy` : secret d'une connexion supprimée détruit
+    /// (session système ; rejouable).
+    pub async fn connection_secret_destroy(
+        &self,
+        params: ConnectionRefParams,
+    ) -> Call<ConnectionView> {
+        self.call_fn("connect_connection_secret_destroy", params)
+            .await
+    }
+
     /// `fn::connect_connection_test_record` : résultat d'une opération d'essai.
     pub async fn connection_test_record(
         &self,
@@ -274,7 +284,13 @@ impl ConnectStore {
         self.call_fn("connect_refresh_claim", params).await
     }
 
-    /// `fn::connect_refresh_complete` : renouvellement réussi enregistré.
+    /// `fn::connect_refresh_extend` : réservation prolongée pendant l'échange.
+    pub async fn refresh_extend(&self, params: RefreshExtendParams) -> Call<RefreshExtended> {
+        self.call_fn("connect_refresh_extend", params).await
+    }
+
+    /// `fn::connect_refresh_complete` : nouveau secret écrit et renouvellement enregistré, dans
+    /// la transaction qui vérifie la réservation.
     pub async fn refresh_complete(&self, params: RefreshCompleteParams) -> Call<RefreshCompleted> {
         self.call_fn("connect_refresh_complete", params).await
     }

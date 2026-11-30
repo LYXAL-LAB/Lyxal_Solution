@@ -44,7 +44,8 @@ pub use oauth::{
 pub use operation::{
     AccountRef, OperationPrepareParams, OperationPrepared, RefreshClaim, RefreshClaimParams,
     RefreshCompleteParams, RefreshCompleted, RefreshDueItem, RefreshDueList, RefreshDueParams,
-    RefreshFailParams, RefreshFailed, UsageTouchParams, UsageTouched,
+    RefreshExtendParams, RefreshExtended, RefreshFailParams, RefreshFailed, UsageTouchParams,
+    UsageTouched,
 };
 pub use publish::{
     CurrentVersion, InstallAction, PublishBeginParams, PublishBegun, PublishFailParams,

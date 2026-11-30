@@ -3,23 +3,30 @@
 //! * **Cache en mémoire** par nœud : jeton d'accès gardé jusqu'à son échéance moins la marge, clé
 //!   `(connexion, version du secret)` ; [`TokenSource::forget`] vide l'entrée (un `401` reçu).
 //! * **Renouvellement réservé** ([`TokenSource::refresh`]) : `fn::connect_refresh_claim` (30 s, à
-//!   génération croissante) ; réservation tenue par un autre nœud : attente, puis relecture du
-//!   secret (l'autre a renouvelé) ; jeton de renouvellement lu dans `lyxal_secrets`, échangé par
-//!   `lyxal_outbound` (adresse fixe de la définition), nouvelle valeur écrite dans `lyxal_secrets`
-//!   **avant** `fn::connect_refresh_complete` (gardé par la génération) ; `invalid_grant` →
-//!   `reauth_required` ; écriture du secret impossible après un renouvellement réussi chez un
-//!   fournisseur à rotation → `reauth_required` (rien n'est masqué) ; autre échec compté
-//!   (`fn::connect_refresh_fail`, abandon après les jours d'échecs réglés).
-//! * **Usage** ([`TokenSource::access_token`]) : jeton du cache, sinon du secret ; à moins de la
-//!   marge de son échéance, renouvelé d'abord.
+//!   génération croissante) ; réservation tenue par un autre nœud : attente de l'issue qu'il
+//!   enregistre (état de la connexion lu **avant** la tentative de réservation), puis relecture du
+//!   secret ; jeton de renouvellement lu dans `lyxal_secrets`, échangé par `lyxal_outbound`
+//!   (adresse fixe de la définition). **Pendant l'échange**, la réservation est prolongée toutes
+//!   les 10 s (`fn::connect_refresh_extend`, gardé par la génération) : les reprises sur `429` et
+//!   `Retry-After` (jusqu'à 60 s) ne la laissent pas échoir ; réservation perdue
+//!   (`CONNECT_REFRESH_FENCED`) : échange abandonné. La nouvelle valeur est scellée par
+//!   `lyxal_secrets` ([`SecretsClient::seal_managed_token`]) puis écrite **dans la transaction qui
+//!   vérifie la réservation** (`fn::connect_refresh_complete`, numéro de version attendu) : un nœud
+//!   qui a perdu sa réservation, ou en retard sur une valeur plus récente, n'écrit rien ;
+//!   `invalid_grant` → `reauth_required` ; écriture du secret refusée après un renouvellement
+//!   réussi chez un fournisseur à rotation → `reauth_required` (rien n'est masqué) ; autre échec
+//!   compté (`fn::connect_refresh_fail`, abandon après les jours d'échecs réglés).
+//! * **Usage** ([`TokenSource::access_token`]) : connexion active ou en erreur seulement (sinon
+//!   refus et cache vidé) ; jeton du cache, sinon du secret ; à moins de la marge de son échéance,
+//!   renouvelé d'abord.
 //!
 //! Aucun jeton dans une erreur, un journal ou un événement ; jetons en [`SecretString`].
 
-use lyxal_crypto::SecretString;
+use lyxal_crypto::{SecretBytes, SecretString};
 use lyxal_outbound::auth::oauth2::{refresh_token, ClientAuth, OAuthClient, TokenError};
 use lyxal_outbound::OutboundClient;
 use lyxal_secrets::{ClientRead, SecretsClient};
-use lyxal_surreal::{Datetime, ToSql};
+use lyxal_surreal::{Datetime, LyxalCallError, LyxalSurrealError, ToSql};
 use serde_json::Value;
 use std::collections::HashMap;
 use std::fmt;
@@ -31,7 +38,8 @@ use crate::endpoints::Endpoints;
 use crate::error::{ConnectError, ConnectResult};
 use crate::models::{
     AppRefParams, ConnectDatetime, ConnectionRefParams, ConnectionState, DefinitionAuthParams,
-    RefreshClaim, RefreshClaimParams, RefreshCompleteParams, RefreshFailParams,
+    RefreshClaim, RefreshClaimParams, RefreshCompleteParams, RefreshExtendParams,
+    RefreshFailParams, RefreshHealth,
 };
 use crate::store::ConnectStore;
 
@@ -41,6 +49,17 @@ pub const REFRESH_IN_PROGRESS: &str = "CONNECT_REFRESH_IN_PROGRESS";
 pub const REFRESH_FAILED: &str = "CONNECT_REFRESH_FAILED";
 /// Jeton refusé par le fournisseur : nouvelle autorisation nécessaire.
 pub const REAUTH_REQUIRED: &str = "CONNECT_REAUTH_REQUIRED";
+/// Réservation de renouvellement perdue (échue, reprise par un autre nœud, connexion révoquée).
+pub const REFRESH_FENCED: &str = "CONNECT_REFRESH_FENCED";
+/// Connexion inutilisable dans son état (en attente, révoquée, supprimée).
+pub const STATE_INVALID: &str = "CONNECT_CONNECTION_STATE_INVALID";
+
+/// Cause rendue par `lyxal_secrets` quand une autre version a été écrite entre-temps.
+const VERSION_CONFLICT: &str = "SECRETS_VERSION_CONFLICT";
+/// Cause rendue par `lyxal_secrets` quand la clé de l'organisation a changé : resceller.
+const TENANT_KEY_CONFLICT: &str = "SECRETS_TENANT_KEY_CONFLICT";
+/// Scellements d'une même valeur (clé d'organisation changée entre le scellement et l'écriture).
+const STORE_ATTEMPTS: usize = 3;
 
 /// Secondes Unix de l'horloge du nœud.
 pub(crate) fn now_unix() -> i64 {
@@ -72,10 +91,16 @@ pub struct TokenSettings {
     /// Marge avant l'échéance d'un jeton d'accès sous laquelle il est renouvelé (5 min).
     pub margin: Duration,
     /// Attente de la fin d'un renouvellement réservé par un autre nœud (35 s : la réservation
-    /// dure 30 s).
+    /// dure 30 s ; un échange plus long, prolongé, rend `CONNECT_REFRESH_IN_PROGRESS`).
     pub wait: Duration,
     /// Intervalle entre deux relectures pendant cette attente.
     pub poll: Duration,
+    /// Durée d'une réservation de renouvellement, à la prise et à chaque prolongation (30 s ;
+    /// 1 à 300 s).
+    pub claim: Duration,
+    /// Intervalle des prolongations pendant l'échange chez le fournisseur (10 s : trois chances
+    /// par réservation).
+    pub heartbeat: Duration,
 }
 
 impl Default for TokenSettings {
@@ -84,6 +109,8 @@ impl Default for TokenSettings {
             margin: Duration::from_secs(300),
             wait: Duration::from_secs(35),
             poll: Duration::from_millis(500),
+            claim: Duration::from_secs(30),
+            heartbeat: Duration::from_secs(10),
         }
     }
 }
@@ -178,21 +205,46 @@ impl TokenSource {
         i64::try_from(self.settings.margin.as_secs()).unwrap_or(i64::MAX)
     }
 
-    /// Jeton d'accès d'une connexion OAuth active : cache, sinon secret ; renouvelé d'abord s'il
-    /// expire dans la marge.
+    /// Durée d'une réservation, en secondes (1 à 300, bornes de `fn::connect_refresh_claim`).
+    fn claim_seconds(&self) -> i64 {
+        i64::try_from(self.settings.claim.as_secs())
+            .unwrap_or(i64::MAX)
+            .clamp(1, 300)
+    }
+
+    fn connection_ref(connection: &str) -> ConnectionRefParams {
+        ConnectionRefParams {
+            connection: connection.to_string(),
+            language: None,
+        }
+    }
+
+    /// Jeton d'accès d'une connexion OAuth active (ou en erreur de renouvellement, son jeton
+    /// restant utilisable jusqu'à son échéance) : cache, sinon secret ; renouvelé d'abord s'il
+    /// expire dans la marge. Connexion à réautoriser : `CONNECT_REAUTH_REQUIRED` ; en attente,
+    /// révoquée ou supprimée : `CONNECT_CONNECTION_STATE_INVALID` ; l'état est contrôlé avant le
+    /// cache et le coffre-fort, et un refus vide le cache.
     pub async fn access_token(&self, connection: &str) -> ConnectResult<AccessToken> {
         let view = self
             .system
-            .connection_get(ConnectionRefParams {
-                connection: connection.to_string(),
-                language: None,
-            })
+            .connection_get(Self::connection_ref(connection))
             .await?;
-        if view.state == ConnectionState::ReauthRequired {
-            return Err(ConnectError::refused(
-                REAUTH_REQUIRED,
-                "connexion à réautoriser",
-            ));
+        match view.state {
+            ConnectionState::Active | ConnectionState::Error => {}
+            ConnectionState::ReauthRequired => {
+                self.forget(connection);
+                return Err(ConnectError::refused(
+                    REAUTH_REQUIRED,
+                    "connexion à réautoriser",
+                ));
+            }
+            ConnectionState::Pending | ConnectionState::Revoked | ConnectionState::Deleted => {
+                self.forget(connection);
+                return Err(ConnectError::refused(
+                    STATE_INVALID,
+                    "connexion inutilisable dans son état",
+                ));
+            }
         }
         let now = now_unix();
         let margin = self.margin_seconds();
@@ -268,15 +320,14 @@ impl TokenSource {
     /// un autre nœud : attente de sa fin (au plus `wait`), puis [`RefreshOutcome::RefreshedElsewhere`] ;
     /// toujours tenue : `CONNECT_REFRESH_IN_PROGRESS`.
     pub async fn refresh(&self, connection: &str) -> ConnectResult<RefreshOutcome> {
-        let claim = match self
+        // Issue du renouvellement lue AVANT la tentative de réservation : un autre nœud qui
+        // termine entre son refus et cette lecture serait sinon attendu pour rien
+        let before = self
             .system
-            .refresh_claim(RefreshClaimParams {
-                connection: connection.to_string(),
-                node: self.node.clone(),
-                language: None,
-            })
-            .await
-        {
+            .connection_get(Self::connection_ref(connection))
+            .await?
+            .refresh;
+        let claim = match self.claim(connection).await {
             Ok(claim) => claim,
             Err(error) => {
                 // Réservation tenue, ou prise au même instant par un autre nœud (conflit de
@@ -287,31 +338,34 @@ impl TokenSource {
                     return Err(error);
                 }
                 let busy = ConnectError::refused(REFRESH_IN_PROGRESS, "renouvellement réservé");
-                return self.await_other(connection, busy).await;
+                return self.await_other(connection, before, busy).await;
             }
         };
         self.run_claimed(&claim).await?;
         Ok(RefreshOutcome::Refreshed)
     }
 
-    /// Renouvellement de fond (tâche `connect.refresh`) : sans attente ; une connexion réservée
-    /// par un autre nœud rend `CONNECT_REFRESH_IN_PROGRESS` aussitôt.
-    pub async fn refresh_once(&self, connection: &str) -> ConnectResult<()> {
-        let claim = self
-            .system
+    async fn claim(&self, connection: &str) -> Result<RefreshClaim, LyxalSurrealError> {
+        self.system
             .refresh_claim(RefreshClaimParams {
                 connection: connection.to_string(),
                 node: self.node.clone(),
+                seconds: Some(self.claim_seconds()),
                 language: None,
             })
             .await
-            .map_err(|error| {
-                if error.is_transient_conflict() {
-                    ConnectError::refused(REFRESH_IN_PROGRESS, "renouvellement réservé")
-                } else {
-                    error.into()
-                }
-            })?;
+    }
+
+    /// Renouvellement de fond (tâche `connect.refresh`) : sans attente ; une connexion réservée
+    /// par un autre nœud rend `CONNECT_REFRESH_IN_PROGRESS` aussitôt.
+    pub async fn refresh_once(&self, connection: &str) -> ConnectResult<()> {
+        let claim = self.claim(connection).await.map_err(|error| {
+            if error.is_transient_conflict() {
+                ConnectError::refused(REFRESH_IN_PROGRESS, "renouvellement réservé")
+            } else {
+                error.into()
+            }
+        })?;
         self.run_claimed(&claim).await
     }
 
@@ -320,8 +374,13 @@ impl TokenSource {
     async fn run_claimed(&self, claim: &RefreshClaim) -> ConnectResult<()> {
         let connection = claim.connection.to_sql();
         self.forget(&connection);
-        match self.refresh_claimed(claim).await {
+        match self.hold(claim, self.refresh_claimed(claim)).await {
             Ok(()) => Ok(()),
+            // Réservation perdue : l'issue appartient au nœud qui la tient (rien à enregistrer)
+            Err(failure) if failure.fenced => {
+                tracing::warn!(code = %failure.error.code(), "réservation de renouvellement perdue");
+                Err(failure.error)
+            }
             Err(failure) => {
                 let code = failure.error.code();
                 let recorded = self
@@ -345,25 +404,24 @@ impl TokenSource {
     }
 
     /// Renouvellement réservé par un autre nœud : attend qu'il enregistre son issue (dernier
-    /// succès ou dernier échec de la connexion changé), au plus `wait`, sans réserver ni appeler
-    /// le fournisseur (un seul renouvellement chez lui). Succès : le secret sera relu ; échec :
-    /// `CONNECT_REFRESH_FAILED` ; toujours en cours : `in_progress`.
+    /// succès ou dernier échec de la connexion changé depuis `before`, lu avant la tentative de
+    /// réservation), au plus `wait`, sans réserver ni appeler le fournisseur (un seul
+    /// renouvellement chez lui). Issue déjà enregistrée : constatée dès la première lecture.
+    /// Succès : le secret sera relu ; échec : `CONNECT_REFRESH_FAILED` ; toujours en cours :
+    /// `in_progress`.
     async fn await_other(
         &self,
         connection: &str,
+        before: RefreshHealth,
         in_progress: ConnectError,
     ) -> ConnectResult<RefreshOutcome> {
-        let read = || {
-            self.system.connection_get(ConnectionRefParams {
-                connection: connection.to_string(),
-                language: None,
-            })
-        };
-        let before = read().await?.refresh;
         let started = std::time::Instant::now();
-        while started.elapsed() < self.settings.wait {
-            tokio::time::sleep(self.settings.poll).await;
-            let now = read().await?.refresh;
+        loop {
+            let now = self
+                .system
+                .connection_get(Self::connection_ref(connection))
+                .await?
+                .refresh;
             if now.last_success != before.last_success {
                 self.forget(connection);
                 return Ok(RefreshOutcome::RefreshedElsewhere);
@@ -374,8 +432,51 @@ impl TokenSource {
                     "renouvellement en échec sur un autre nœud",
                 ));
             }
+            if started.elapsed() >= self.settings.wait {
+                return Err(in_progress);
+            }
+            tokio::time::sleep(self.settings.poll).await;
         }
-        Err(in_progress)
+    }
+
+    /// Mène `work` sous la réservation `claim` en la prolongeant toutes les `heartbeat`
+    /// (`fn::connect_refresh_extend`) : les reprises de l'échange (`429`, `Retry-After`) ne la
+    /// laissent pas échoir. Réservation perdue (`CONNECT_REFRESH_FENCED`) : `work` est abandonné.
+    /// Une prolongation en panne (base injoignable) est journalisée et retentée au battement
+    /// suivant : l'écriture finale reste gardée par la réservation.
+    async fn hold<F>(&self, claim: &RefreshClaim, work: F) -> Result<(), Failure>
+    where
+        F: std::future::Future<Output = Result<(), Failure>>,
+    {
+        tokio::pin!(work);
+        let period = self.settings.heartbeat.max(Duration::from_millis(10));
+        let mut beats = tokio::time::interval_at(tokio::time::Instant::now() + period, period);
+        beats.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        loop {
+            tokio::select! {
+                biased;
+                done = &mut work => return done,
+                _ = beats.tick() => {
+                    let extended = self
+                        .system
+                        .refresh_extend(RefreshExtendParams {
+                            connection: claim.connection.to_sql(),
+                            node: self.node.clone(),
+                            generation: claim.generation,
+                            seconds: Some(self.claim_seconds()),
+                            language: None,
+                        })
+                        .await;
+                    if let Err(error) = extended {
+                        let error = ConnectError::from(error);
+                        if error.is_code(REFRESH_FENCED) {
+                            return Err(Failure::fenced(error));
+                        }
+                        tracing::warn!(code = %error.code(), "réservation de renouvellement non prolongée");
+                    }
+                }
+            }
+        }
     }
 
     /// Renouvellement sous la réservation `claim` ; l'erreur dit si une nouvelle autorisation
@@ -477,41 +578,110 @@ impl TokenSource {
             expires_at,
             scope: renewed.scope.or(current.scope.clone()),
         };
-        // Nouvelle valeur écrite avant l'enregistrement du renouvellement
         let value = stored.to_secret().map_err(Failure::transient)?;
-        if let Err(error) = self
-            .secrets
-            .write_managed_token(tenant, claim.secret_path.clone(), value)
+        self.store_refreshed(claim, tenant, &value, expires_at, scopes)
             .await
-        {
-            let error = secret_unavailable(&error);
-            // Jeton de renouvellement changé chez le fournisseur mais non rangé : l'ancien ne
-            // vaut plus rien, une nouvelle autorisation est nécessaire
-            return Err(if rotated {
-                Failure::reauth(error)
-            } else {
-                Failure::transient(error)
-            });
-        }
-        self.system
-            .refresh_complete(RefreshCompleteParams {
-                connection: claim.connection.to_sql(),
-                node: self.node.clone(),
-                generation: claim.generation,
-                token_expires_at: expires_at.and_then(datetime_from_unix),
-                scopes,
-                language: None,
+            .map_err(|failure| match failure {
+                // Jeton de renouvellement changé chez le fournisseur mais non rangé : l'ancien
+                // ne vaut plus rien, une nouvelle autorisation est nécessaire ; sauf réservation
+                // perdue (l'issue appartient à l'autre nœud) ou valeur plus récente écrite
+                // entre-temps (nouvelle autorisation : elle reste valable)
+                Stored::Fenced(error) => Failure::fenced(error),
+                Stored::Superseded(error) => Failure::transient(error),
+                Stored::Refused(error) if rotated => Failure::reauth(error),
+                Stored::Refused(error) => Failure::transient(error),
             })
-            .await
-            .map_err(|error| Failure::transient(error.into()))?;
-        Ok(())
+    }
+
+    /// Écrit la nouvelle valeur et enregistre le renouvellement dans une seule transaction
+    /// gardée par la réservation (`fn::connect_refresh_complete`) : valeur scellée par
+    /// `lyxal_secrets` pour le numéro de version suivant ; clé de l'organisation changée entre
+    /// le scellement et l'écriture, ou conflit de transaction : rescellée et réécrite (3 fois au
+    /// plus).
+    async fn store_refreshed(
+        &self,
+        claim: &RefreshClaim,
+        tenant: Option<String>,
+        value: &SecretBytes,
+        expires_at: Option<i64>,
+        scopes: Option<Vec<String>>,
+    ) -> Result<(), Stored> {
+        let mut attempt = 0;
+        loop {
+            attempt += 1;
+            let version = self
+                .secrets
+                .seal_managed_token(tenant.clone(), claim.secret_path.clone(), value)
+                .await
+                .map_err(|error| Stored::Refused(secret_unavailable(&error)))?;
+            let completed = self
+                .system
+                .refresh_complete(RefreshCompleteParams {
+                    connection: claim.connection.to_sql(),
+                    node: self.node.clone(),
+                    generation: claim.generation,
+                    version,
+                    token_expires_at: expires_at.and_then(datetime_from_unix),
+                    scopes: scopes.clone(),
+                    language: None,
+                })
+                .await;
+            let error = match completed {
+                Ok(_) => return Ok(()),
+                Err(error) => error,
+            };
+            let conflict = error.is_transient_conflict();
+            let error = ConnectError::from(error);
+            let cause = secret_cause(&error);
+            if error.is_code(REFRESH_FENCED) {
+                return Err(Stored::Fenced(error));
+            }
+            if cause.as_deref() == Some(VERSION_CONFLICT) {
+                return Err(Stored::Superseded(error));
+            }
+            let reseal = conflict || cause.as_deref() == Some(TENANT_KEY_CONFLICT);
+            if !reseal || attempt >= STORE_ATTEMPTS {
+                tracing::warn!(code = %error.code(), cause = cause.as_deref().unwrap_or(""), "jeton renouvelé non rangé");
+                return Err(Stored::Refused(error));
+            }
+        }
     }
 }
 
-/// Échec d'un renouvellement : erreur et nouvelle autorisation nécessaire ou non.
+/// Écriture du jeton renouvelé refusée.
+enum Stored {
+    /// Réservation perdue : rien n'a été écrit.
+    Fenced(ConnectError),
+    /// Une autre valeur a été écrite entre le scellement et l'écriture (nouvelle autorisation) :
+    /// elle reste en place.
+    Superseded(ConnectError),
+    /// Coffre-fort ou base en échec.
+    Refused(ConnectError),
+}
+
+/// Code de `lyxal_secrets` porté par un refus `CONNECT_SECRET_UNAVAILABLE` de la base
+/// (`details.cause`).
+fn secret_cause(error: &ConnectError) -> Option<String> {
+    match error {
+        ConnectError::Surreal(LyxalSurrealError::Call(LyxalCallError::Business(business)))
+            if business.code == SECRET_UNAVAILABLE =>
+        {
+            business
+                .details
+                .get("cause")
+                .and_then(Value::as_str)
+                .map(str::to_string)
+        }
+        _ => None,
+    }
+}
+
+/// Échec d'un renouvellement : erreur, nouvelle autorisation nécessaire ou non, réservation
+/// perdue (rien à enregistrer) ou non.
 struct Failure {
     error: ConnectError,
     reauth: bool,
+    fenced: bool,
 }
 
 impl Failure {
@@ -519,6 +689,7 @@ impl Failure {
         Self {
             error,
             reauth: false,
+            fenced: false,
         }
     }
 
@@ -526,6 +697,15 @@ impl Failure {
         Self {
             error,
             reauth: true,
+            fenced: false,
+        }
+    }
+
+    fn fenced(error: ConnectError) -> Self {
+        Self {
+            error,
+            reauth: false,
+            fenced: true,
         }
     }
 }

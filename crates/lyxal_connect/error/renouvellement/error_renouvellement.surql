@@ -83,3 +83,30 @@ IF !record::exists(error_definition:CONNECT_REFRESH_EXHAUSTED) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:CONNECT_SECRET_UNAVAILABLE) THEN (
+    CREATE error_definition:CONNECT_SECRET_UNAVAILABLE CONTENT {
+        code: "CONNECT_SECRET_UNAVAILABLE",
+        module: "connect",
+        domain: "renouvellement",
+        category: "dependency",
+        severity: "error",
+        message: "Connection credentials unavailable",
+        default_language: "fr",
+        http_status: 503,
+        retryable: true,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Identifiants de la connexion indisponibles",
+                description: "Le coffre-fort a refusé de lire, d'écrire ou de détruire les identifiants de la connexion (code de lyxal_secrets dans le détail).",
+                resolution: "Vérifiez le coffre-fort ; le nettoyage d'une connexion supprimée est repris par la tâche connect.purge."
+            },
+            en: {
+                label: "Connection credentials unavailable",
+                description: "The vault refused to read, write or destroy the connection's credentials (lyxal_secrets code in the details).",
+                resolution: "Check the vault; the cleanup of a deleted connection is resumed by the connect.purge task."
+            }
+        }
+    }
+) END;
