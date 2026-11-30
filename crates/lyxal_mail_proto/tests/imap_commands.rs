@@ -358,6 +358,9 @@ fn select_condstore_and_qresync() {
         "a Select inbox (Qresync (1 1 1:*))",
         "a Select inbox (Qresync (1 1 1:6 (1:* 1:6)))",
         "a Select inbox (Qresync (1 1 1:6 (1:6 1:*)))",
+        // seq-match-data : autant de numéros que d'UID (RFC 7162 §3.2.5)
+        "a Select inbox (Qresync (1 1 1:6 (1:3 1:6)))",
+        "a Select inbox (Qresync (1 1 (1,2 4)))",
         "a Select inbox (Qresync (1 1) qresync (1 1))",
         "a Select inbox (Qresync (1))",
         "a Select inbox (Qresync)",

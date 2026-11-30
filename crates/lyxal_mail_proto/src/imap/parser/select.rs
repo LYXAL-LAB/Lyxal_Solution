@@ -7,7 +7,7 @@
 // commit 3adead9) ; paramètre `OBJECTID` propre à Stalwart retiré ; paramètre inconnu refusé
 // sans être recopié ; contrôles de `QRESYNC` repris des cas de Mox (`condstore_test.go`) :
 // `uidvalidity` et `modseq` non nuls, `*` refusé dans les ensembles connus, `QRESYNC` répété
-// refusé.
+// refusé ; ensembles de `seq-match-data` de même nombre d'éléments (sous-lot 8d).
 
 //! `SELECT` / `EXAMINE mailbox [(CONDSTORE | QRESYNC (…))]`.
 
@@ -76,6 +76,10 @@ fn parse_qresync(tokens: &mut Peekable<IntoIter<Token>>) -> Result<QResync> {
     let seq_match = if has_seq_match {
         let known_sequences = explicit_set(tokens.next())?;
         let known_uids = explicit_set(tokens.next())?;
+        // RFC 7162 §3.2.5 : chaque numéro de séquence a son UID
+        if element_count(&known_sequences) != element_count(&known_uids) {
+            return Err(syntax("seq-match-data sets differ in length."));
+        }
         if !tokens
             .next()
             .is_some_and(|token| token.is_parenthesis_close())
@@ -98,6 +102,20 @@ fn parse_qresync(tokens: &mut Peekable<IntoIter<Token>>) -> Result<QResync> {
         known_uids,
         seq_match,
     })
+}
+
+/// Nombre d'éléments d'un ensemble explicite, sans fusion des doublons (chaque élément de
+/// `known-sequence-set` répond à un élément de `known-uid-set`).
+fn element_count(set: &Sequence) -> u64 {
+    match set {
+        Sequence::Number { .. } => 1,
+        Sequence::Range {
+            start: Some(start),
+            end: Some(end),
+        } => u64::from(start.abs_diff(*end)) + 1,
+        Sequence::Range { .. } | Sequence::SavedSearch => 0,
+        Sequence::List { items } => items.iter().map(element_count).sum(),
+    }
 }
 
 /// Ensemble sans `*` ni `$` (`known-uids`, `seq-match-data`, RFC 7162 §3.2.5 : `sequence-set`
