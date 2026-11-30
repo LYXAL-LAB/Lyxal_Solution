@@ -1,0 +1,744 @@
+//! Client sortant contre un faux serveur HTTP de la boucle locale : régimes de destination,
+//! authentification, reprises (lecture, écriture, écriture idempotente), `Retry-After`,
+//! `outcome_unknown`, délais, réponses trop grandes, annulation, mesures par essai, OAuth 2.0
+//! (`client_credentials`, assertion JWT RS256, code avec PKCE, renouvellement refusé,
+//! révocation).
+
+use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
+use base64::Engine;
+use lyxal_crypto::{RsaSigningKey, SecretBytes, SecretString};
+use lyxal_outbound::auth::oauth2::{
+    client_credentials, exchange_code, jwt_bearer, jwt_bearer_assertion, refresh_token, revoke,
+    ClientAuth, JwtClaims, OAuthClient, Pkce, JWT_BEARER_GRANT,
+};
+use lyxal_outbound::header::{HeaderName, HeaderValue};
+use lyxal_outbound::{
+    AttemptObserver, Auth, Body, BodyRead, CancellationToken, Destination, Effect, ErrorClass,
+    Failure, FixedUrl, HostRule, HttpSettings, HttpVersion, Method, OutboundClient, OutboundError,
+    OutboundRequest, OutboundResponse, RateLimiter, RetryPolicy, StaticResolver,
+};
+use std::collections::{HashMap, VecDeque};
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::{TcpListener, TcpStream};
+
+const USER_AGENT: &str = "lyxal-essai";
+
+/// Réponse préparée du faux serveur.
+#[derive(Clone)]
+struct Reply {
+    status: u16,
+    headers: Vec<(&'static str, String)>,
+    body: Vec<u8>,
+    delay: Duration,
+}
+
+impl Reply {
+    fn status(status: u16) -> Self {
+        Self {
+            status,
+            headers: Vec::new(),
+            body: Vec::new(),
+            delay: Duration::ZERO,
+        }
+    }
+
+    fn json(status: u16, body: &str) -> Self {
+        Self {
+            body: body.as_bytes().to_vec(),
+            headers: vec![("content-type", "application/json".into())],
+            ..Self::status(status)
+        }
+    }
+
+    fn header(mut self, name: &'static str, value: &str) -> Self {
+        self.headers.push((name, value.to_string()));
+        self
+    }
+
+    fn delayed(mut self, delay: Duration) -> Self {
+        self.delay = delay;
+        self
+    }
+}
+
+/// Requête reçue.
+#[derive(Debug, Clone)]
+struct Seen {
+    method: String,
+    target: String,
+    headers: HashMap<String, String>,
+    body: Vec<u8>,
+}
+
+impl Seen {
+    fn form(&self) -> HashMap<String, String> {
+        form_urlencoded::parse(&self.body).into_owned().collect()
+    }
+}
+
+/// Faux serveur : réponses servies dans l'ordre, puis `200` vide.
+#[derive(Clone)]
+struct Fake {
+    base: String,
+    replies: Arc<Mutex<VecDeque<Reply>>>,
+    seen: Arc<Mutex<Vec<Seen>>>,
+}
+
+impl Fake {
+    async fn start(replies: Vec<Reply>) -> Self {
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("écoute");
+        let base = format!("http://{}", listener.local_addr().expect("adresse"));
+        let fake = Self {
+            base,
+            replies: Arc::new(Mutex::new(replies.into())),
+            seen: Arc::new(Mutex::new(Vec::new())),
+        };
+        let server = fake.clone();
+        tokio::spawn(async move {
+            while let Ok((stream, _)) = listener.accept().await {
+                let server = server.clone();
+                tokio::spawn(async move { server.serve(stream).await });
+            }
+        });
+        fake
+    }
+
+    async fn serve(&self, mut stream: TcpStream) {
+        let mut buffer = Vec::new();
+        let mut chunk = [0u8; 4096];
+        let head_end = loop {
+            if let Some(at) = buffer.windows(4).position(|w| w == b"\r\n\r\n") {
+                break at + 4;
+            }
+            match stream.read(&mut chunk).await {
+                Ok(0) | Err(_) => return,
+                Ok(n) => buffer.extend_from_slice(&chunk[..n]),
+            }
+        };
+        let head = String::from_utf8_lossy(&buffer[..head_end]).to_string();
+        let mut lines = head.split("\r\n");
+        let mut first = lines.next().unwrap_or_default().split(' ');
+        let method = first.next().unwrap_or_default().to_string();
+        let target = first.next().unwrap_or_default().to_string();
+        let headers: HashMap<String, String> = lines
+            .filter_map(|line| line.split_once(':'))
+            .map(|(name, value)| (name.trim().to_ascii_lowercase(), value.trim().to_string()))
+            .collect();
+        let length: usize = headers
+            .get("content-length")
+            .and_then(|value| value.parse().ok())
+            .unwrap_or(0);
+        while buffer.len() < head_end + length {
+            match stream.read(&mut chunk).await {
+                Ok(0) | Err(_) => return,
+                Ok(n) => buffer.extend_from_slice(&chunk[..n]),
+            }
+        }
+        self.seen.lock().expect("verrou").push(Seen {
+            method,
+            target,
+            headers,
+            body: buffer[head_end..head_end + length].to_vec(),
+        });
+        let reply = self
+            .replies
+            .lock()
+            .expect("verrou")
+            .pop_front()
+            .unwrap_or_else(|| Reply::status(200));
+        tokio::time::sleep(reply.delay).await;
+        let mut out = format!(
+            "HTTP/1.1 {} X\r\ncontent-length: {}\r\nconnection: close\r\n",
+            reply.status,
+            reply.body.len()
+        );
+        for (name, value) in &reply.headers {
+            out.push_str(&format!("{name}: {value}\r\n"));
+        }
+        out.push_str("\r\n");
+        let _ = stream.write_all(out.as_bytes()).await;
+        let _ = stream.write_all(&reply.body).await;
+        let _ = stream.shutdown().await;
+    }
+
+    fn url(&self, path: &str) -> FixedUrl {
+        FixedUrl::local(&format!("{}{path}", self.base)).expect("adresse locale")
+    }
+
+    fn seen(&self) -> Vec<Seen> {
+        self.seen.lock().expect("verrou").clone()
+    }
+}
+
+fn fast(attempts: u32) -> HttpSettings {
+    HttpSettings {
+        connect_timeout: Duration::from_secs(2),
+        request_timeout: Duration::from_secs(2),
+        max_response_bytes: 1024,
+        retry: RetryPolicy {
+            attempts,
+            base_delay: Duration::from_millis(5),
+            max_delay: Duration::from_millis(20),
+            max_retry_after: Duration::from_millis(50),
+        },
+        ..HttpSettings::default()
+    }
+}
+
+fn client(settings: HttpSettings) -> OutboundClient {
+    OutboundClient::new(USER_AGENT, settings).expect("client")
+}
+
+fn secret(text: &str) -> SecretString {
+    SecretString::new(text.to_string()).expect("secret")
+}
+
+/// Mesures par essai.
+#[derive(Default)]
+struct Counter {
+    ok: AtomicU32,
+    refused: AtomicU32,
+    failed: AtomicU32,
+}
+
+impl AttemptObserver for Counter {
+    fn attempt(
+        &self,
+        _operation: &'static str,
+        outcome: Result<&OutboundResponse, &OutboundError>,
+        _elapsed: Duration,
+    ) {
+        let counter = match outcome {
+            Ok(response) if response.is_success() => &self.ok,
+            Ok(_) => &self.refused,
+            Err(_) => &self.failed,
+        };
+        counter.fetch_add(1, Ordering::SeqCst);
+    }
+}
+
+#[tokio::test]
+async fn fixed_calls_carry_the_user_agent_the_auth_and_the_body() {
+    let fake = Fake::start(vec![Reply::json(201, r#"{"id":"m-1"}"#)]).await;
+    let http = client(fast(1));
+    let key = secret("cle-secrete");
+    let url = fake
+        .url("/v3/")
+        .with_segments(&["exemple.fr", "messages"])
+        .expect("chemin");
+    let response = http
+        .send(
+            OutboundRequest::new("envoi", Method::POST, Destination::Fixed(&url))
+                .auth(Auth::ApiKeyHeader {
+                    name: HeaderName::from_static("api-key"),
+                    key: &key,
+                })
+                .body(Body::form(&[("to", "a b"), ("text", "é&")])),
+        )
+        .await
+        .expect("réponse");
+    assert_eq!(response.status, 201);
+    assert!(response.is_success() && response.class.is_none());
+    assert_eq!(response.body_bytes(), br#"{"id":"m-1"}"#);
+    let seen = &fake.seen()[0];
+    assert_eq!(seen.method, "POST");
+    assert_eq!(seen.target, "/v3/exemple.fr/messages");
+    assert_eq!(seen.headers["user-agent"], USER_AGENT);
+    assert_eq!(seen.headers["api-key"], "cle-secrete");
+    assert_eq!(
+        seen.headers["content-type"],
+        "application/x-www-form-urlencoded"
+    );
+    assert_eq!(seen.form()["to"], "a b");
+    assert_eq!(seen.form()["text"], "é&");
+    // Clé en paramètre, Basic, Bearer
+    for auth in [
+        Auth::ApiKeyQuery {
+            name: "key",
+            key: &key,
+        },
+        Auth::Basic {
+            username: "api",
+            password: &key,
+        },
+        Auth::Bearer(&key),
+    ] {
+        http.send(
+            OutboundRequest::new("lecture", Method::GET, Destination::Fixed(&url)).auth(auth),
+        )
+        .await
+        .expect("réponse");
+    }
+    let seen = fake.seen();
+    assert_eq!(seen[1].target, "/v3/exemple.fr/messages?key=cle-secrete");
+    assert_eq!(
+        seen[2].headers["authorization"],
+        format!("Basic {}", STANDARD.encode("api:cle-secrete"))
+    );
+    assert_eq!(seen[3].headers["authorization"], "Bearer cle-secrete");
+}
+
+#[tokio::test]
+async fn reads_are_retried_on_rate_limits_server_errors_and_custom_classes() {
+    let fake = Fake::start(vec![
+        Reply::status(429).header("retry-after", "0"),
+        Reply::status(503),
+        Reply::json(409, r#"{"type":"transient_state"}"#),
+        Reply::json(200, "{}"),
+    ])
+    .await;
+    let counter = Arc::new(Counter::default());
+    let http = client(fast(4)).with_observer(counter.clone());
+    let limiter = RateLimiter::new(100);
+    let url = fake.url("/zones");
+    let response = http
+        .send(
+            OutboundRequest::new("zones", Method::GET, Destination::Fixed(&url))
+                .limiter(&limiter)
+                .classifier(|status, body| {
+                    if status == 409 && body.windows(9).any(|w| w == b"transient") {
+                        ErrorClass::Transient
+                    } else {
+                        ErrorClass::of_status(status)
+                    }
+                }),
+        )
+        .await
+        .expect("réponse");
+    assert_eq!((response.status, response.attempts), (200, 4));
+    assert_eq!(counter.refused.load(Ordering::SeqCst), 3);
+    assert_eq!(counter.ok.load(Ordering::SeqCst), 1);
+    // Essais épuisés : la dernière réponse est rendue, classée
+    let fake = Fake::start(vec![Reply::status(503), Reply::status(502)]).await;
+    let url = fake.url("/zones");
+    let response = client(fast(2))
+        .send(OutboundRequest::new(
+            "zones",
+            Method::GET,
+            Destination::Fixed(&url),
+        ))
+        .await
+        .expect("réponse");
+    assert_eq!(response.status, 502);
+    assert_eq!(response.class, Some(ErrorClass::Transient));
+    assert!(!response.outcome_unknown);
+    // Refus définitif : jamais repris
+    let fake = Fake::start(vec![Reply::status(404)]).await;
+    let url = fake.url("/zones");
+    let response = client(fast(3))
+        .send(OutboundRequest::new(
+            "zones",
+            Method::GET,
+            Destination::Fixed(&url),
+        ))
+        .await
+        .expect("réponse");
+    assert_eq!(
+        (response.attempts, response.class),
+        (1, Some(ErrorClass::Permanent))
+    );
+}
+
+#[tokio::test]
+async fn writes_are_retried_on_429_only_and_unknown_outcomes_never_replayed() {
+    let fake = Fake::start(vec![Reply::status(429), Reply::status(200)]).await;
+    let url = fake.url("/records");
+    let response = client(fast(3))
+        .send(OutboundRequest::new(
+            "records",
+            Method::PATCH,
+            Destination::Fixed(&url),
+        ))
+        .await
+        .expect("réponse");
+    assert_eq!((response.status, response.attempts), (200, 2));
+    // 5xx sur une écriture : issue inconnue, une seule requête
+    let fake = Fake::start(vec![Reply::status(500), Reply::status(200)]).await;
+    let url = fake.url("/records");
+    let response = client(fast(3))
+        .send(OutboundRequest::new(
+            "records",
+            Method::PATCH,
+            Destination::Fixed(&url),
+        ))
+        .await
+        .expect("réponse");
+    assert_eq!(response.status, 500);
+    assert!(response.outcome_unknown);
+    assert_eq!(fake.seen().len(), 1);
+    // Délai dépassé après l'envoi : issue inconnue, jamais rejouée
+    let fake = Fake::start(vec![Reply::status(200).delayed(Duration::from_millis(600))]).await;
+    let url = fake.url("/records");
+    let settings = HttpSettings {
+        request_timeout: Duration::from_millis(200),
+        ..fast(3)
+    };
+    let error = client(settings)
+        .send(OutboundRequest::new(
+            "records",
+            Method::PATCH,
+            Destination::Fixed(&url),
+        ))
+        .await
+        .expect_err("délai");
+    assert_eq!(error.failure, Failure::Timeout);
+    assert!(error.outcome_unknown);
+    assert_eq!(fake.seen().len(), 1);
+    // Écriture idempotente : reprise sur 5xx, même clé à chaque essai
+    let fake = Fake::start(vec![Reply::status(503), Reply::status(200)]).await;
+    let url = fake.url("/charges");
+    let response = client(fast(3))
+        .send(
+            OutboundRequest::new("charges", Method::POST, Destination::Fixed(&url)).effect(
+                Effect::IdempotentWrite {
+                    key_header: HeaderName::from_static("idempotency-key"),
+                    key: HeaderValue::from_static("cle-1"),
+                },
+            ),
+        )
+        .await
+        .expect("réponse");
+    assert_eq!(response.attempts, 2);
+    assert!(fake
+        .seen()
+        .iter()
+        .all(|seen| seen.headers["idempotency-key"] == "cle-1"));
+}
+
+#[tokio::test]
+async fn unreachable_services_fail_cleanly() {
+    // Port fermé : connexion impossible, rien n'est parti
+    let listener = TcpListener::bind("127.0.0.1:0").await.expect("écoute");
+    let address = listener.local_addr().expect("adresse");
+    drop(listener);
+    let url = FixedUrl::local(&format!("http://{address}/x")).expect("adresse");
+    let counter = Arc::new(Counter::default());
+    let http = client(fast(3)).with_observer(counter.clone());
+    let error = http
+        .send(OutboundRequest::new(
+            "lecture",
+            Method::GET,
+            Destination::Fixed(&url),
+        ))
+        .await
+        .expect_err("fermé");
+    assert_eq!(error.failure, Failure::Connect);
+    assert!(error.is_unsent());
+    assert_eq!(counter.failed.load(Ordering::SeqCst), 3, "lecture reprise");
+    let error = http
+        .send(OutboundRequest::new(
+            "écriture",
+            Method::PATCH,
+            Destination::Fixed(&url),
+        ))
+        .await
+        .expect_err("fermé");
+    assert_eq!(
+        (error.failure, error.outcome_unknown),
+        (Failure::Connect, false)
+    );
+    assert_eq!(
+        counter.failed.load(Ordering::SeqCst),
+        4,
+        "écriture non reprise"
+    );
+}
+
+#[tokio::test]
+async fn responses_are_bounded() {
+    let big = "x".repeat(2048);
+    let fake = Fake::start(vec![Reply::json(200, &big), Reply::json(200, &big)]).await;
+    let url = fake.url("/gros");
+    let http = client(fast(1));
+    let error = http
+        .send(OutboundRequest::new(
+            "gros",
+            Method::GET,
+            Destination::Fixed(&url),
+        ))
+        .await
+        .expect_err("trop grand");
+    assert_eq!(
+        (error.failure, error.status),
+        (Failure::TooLarge, Some(200))
+    );
+    let response = http
+        .send(
+            OutboundRequest::new("gros", Method::GET, Destination::Fixed(&url))
+                .read(BodyRead::Lenient),
+        )
+        .await
+        .expect("réponse");
+    assert_eq!((response.status, response.body.is_none()), (200, true));
+}
+
+#[tokio::test]
+async fn cancellation_stops_waits_and_reads() {
+    let fake = Fake::start(vec![Reply::status(200).delayed(Duration::from_secs(1))]).await;
+    let url = fake.url("/lent");
+    let http = client(fast(1));
+    let token = CancellationToken::new();
+    token.cancel();
+    let error = http
+        .send(
+            OutboundRequest::new("lent", Method::GET, Destination::Fixed(&url))
+                .cancellation(&token),
+        )
+        .await
+        .expect_err("annulé");
+    assert_eq!(error.failure, Failure::Cancelled);
+    assert!(fake.seen().is_empty(), "rien n'est parti");
+    let token = CancellationToken::new();
+    let stopper = token.clone();
+    tokio::spawn(async move {
+        tokio::time::sleep(Duration::from_millis(100)).await;
+        stopper.cancel();
+    });
+    let started = Instant::now();
+    let error = http
+        .send(
+            OutboundRequest::new("lent", Method::GET, Destination::Fixed(&url))
+                .cancellation(&token),
+        )
+        .await
+        .expect_err("annulé");
+    assert_eq!(error.class(), ErrorClass::Cancelled);
+    assert!(started.elapsed() < Duration::from_millis(800));
+}
+
+#[tokio::test]
+async fn chosen_and_declared_destinations_are_vetted_and_pinned() {
+    let fake = Fake::start(vec![Reply::status(204)]).await;
+    let port = fake.base.rsplit(':').next().expect("port");
+    let resolver = StaticResolver::new()
+        .with(
+            "hooks.exemple.fr",
+            format!("127.0.0.1:{port}").parse().expect("a"),
+        )
+        .with("prive.exemple.fr", "10.0.0.7:443".parse().expect("a"))
+        .with("melange.exemple.fr", "8.8.8.8:443".parse().expect("a"))
+        .with("melange.exemple.fr", "[fd00::1]:443".parse().expect("a"));
+    let http = OutboundClient::for_local_tests(USER_AGENT, fast(1), resolver).expect("client");
+    let response = http
+        .send(OutboundRequest::new(
+            "adresse web",
+            Method::POST,
+            Destination::UserChosen {
+                url: "https://hooks.exemple.fr/lyxal",
+                hosts: HostRule::AnyPublic,
+                allowed_hosts: &[],
+            },
+        ))
+        .await
+        .expect("réponse");
+    assert_eq!(response.status, 204);
+    assert_eq!(fake.seen()[0].headers["host"], "hooks.exemple.fr");
+    let listed = HostRule::Listed {
+        exact: &["hooks.exemple.fr"],
+        suffixes: &[".exemple.fr"],
+    };
+    for (destination, detail) in [
+        (
+            Destination::UserChosen {
+                url: "https://prive.exemple.fr/x",
+                hosts: HostRule::AnyPublic,
+                allowed_hosts: &[],
+            },
+            "adresse résolue privée, locale ou réservée",
+        ),
+        (
+            Destination::UserChosen {
+                url: "https://melange.exemple.fr/x",
+                hosts: HostRule::AnyPublic,
+                allowed_hosts: &[],
+            },
+            "adresse résolue privée, locale ou réservée",
+        ),
+        (
+            Destination::UserChosen {
+                url: "https://hooks.exemple.fr/x",
+                hosts: HostRule::AnyPublic,
+                allowed_hosts: &["autre.exemple.fr".to_string()],
+            },
+            "hôte non autorisé pour ce service",
+        ),
+        (
+            Destination::Declared {
+                url: "https://api.pirate.test/x",
+                hosts: listed,
+            },
+            "hôte non autorisé pour ce service",
+        ),
+        (
+            Destination::Declared {
+                url: "https://hooks.exemple.fr/x",
+                hosts: HostRule::AnyPublic,
+            },
+            "hôtes non déclarés",
+        ),
+        (
+            Destination::Declared {
+                url: "http://hooks.exemple.fr/x",
+                hosts: listed,
+            },
+            "HTTPS seulement",
+        ),
+    ] {
+        let error = http
+            .send(OutboundRequest::new("essai", Method::GET, destination))
+            .await
+            .expect_err(detail);
+        assert_eq!((error.failure, error.detail), (Failure::Forbidden, detail));
+    }
+    let error = http
+        .send(OutboundRequest::new(
+            "essai",
+            Method::GET,
+            Destination::Declared {
+                url: "https://inconnu.exemple.fr/x",
+                hosts: listed,
+            },
+        ))
+        .await
+        .expect_err("inconnu");
+    assert_eq!(error.failure, Failure::Resolve);
+    assert_eq!(fake.seen().len(), 1);
+}
+
+#[tokio::test]
+async fn production_clients_build_with_lyxal_crypto_and_refuse_the_loopback() {
+    for version in [
+        HttpVersion::Http1,
+        HttpVersion::Auto,
+        HttpVersion::Http2Only,
+    ] {
+        let settings = HttpSettings {
+            version,
+            ..HttpSettings::default()
+        };
+        assert!(
+            OutboundClient::new(USER_AGENT, settings).is_ok(),
+            "{version:?}"
+        );
+    }
+    let http = client(fast(1));
+    let error = http
+        .send(OutboundRequest::new(
+            "essai",
+            Method::GET,
+            Destination::UserChosen {
+                url: "https://localhost/x",
+                hosts: HostRule::AnyPublic,
+                allowed_hosts: &[],
+            },
+        ))
+        .await
+        .expect_err("boucle locale");
+    assert_eq!(error.failure, Failure::Forbidden);
+}
+
+const RSA_PKCS8_B64: &str =
+    include_str!("../../lyxal_crypto/tests/fixtures/rsa2048_test_only.pkcs8.b64");
+
+#[tokio::test]
+async fn oauth2_grants_send_the_expected_forms() {
+    let fake = Fake::start(vec![
+        Reply::json(
+            200,
+            r#"{"access_token":"a-1","expires_in":3600,"token_type":"Bearer"}"#,
+        ),
+        Reply::json(200, r#"{"access_token":"a-2","expires_in":3600}"#),
+        Reply::json(200, r#"{"access_token":"a-3","refresh_token":"r-3"}"#),
+        Reply::json(
+            400,
+            r#"{"error":"invalid_grant","error_description":"Bad Request"}"#,
+        ),
+        Reply::status(200),
+    ])
+    .await;
+    let http = client(fast(1));
+    let token_url = fake.url("/token");
+    let client_secret = secret("secret-client");
+    let basic = OAuthClient {
+        client_id: "id client",
+        client_secret: Some(&client_secret),
+        auth: ClientAuth::Basic,
+    };
+    let post = OAuthClient {
+        auth: ClientAuth::Post,
+        ..basic
+    };
+    let tokens = client_credentials(&http, &token_url, &basic, &["a", "b"])
+        .await
+        .expect("jeton");
+    assert_eq!(tokens.access_token.expose_secret(), "a-1");
+    // Assertion JWT RS256 signée par lyxal_crypto
+    let key = RsaSigningKey::import_pkcs8(
+        SecretBytes::new(STANDARD.decode(RSA_PKCS8_B64.trim()).expect("clé")).expect("clé"),
+    )
+    .expect("clé");
+    let assertion = jwt_bearer_assertion(
+        &key,
+        &JwtClaims {
+            key_id: Some("k1"),
+            issuer: "robot@exemple.iam",
+            subject: None,
+            scope: "https://www.googleapis.com/auth/calendar",
+            audience: "https://oauth2.exemple.fr/token",
+            issued_at: 1_800_000_000,
+            lifetime_seconds: 3600,
+        },
+    )
+    .expect("assertion");
+    let parts: Vec<&str> = assertion.expose_secret().split('.').collect();
+    let claims: serde_json::Value =
+        serde_json::from_slice(&URL_SAFE_NO_PAD.decode(parts[1]).expect("b64")).expect("json");
+    assert_eq!(claims["exp"], 1_800_003_600);
+    assert_eq!(URL_SAFE_NO_PAD.decode(parts[2]).expect("b64").len(), 256);
+    jwt_bearer(&http, &token_url, &assertion)
+        .await
+        .expect("jeton");
+    let pkce = Pkce::generate().expect("pkce");
+    let tokens = exchange_code(
+        &http,
+        &token_url,
+        &post,
+        &secret("code-1"),
+        "https://console.exemple.fr/retour",
+        Some(&pkce),
+    )
+    .await
+    .expect("jetons");
+    let refresh = tokens.refresh_token.expect("renouvellement");
+    let error = refresh_token(&http, &token_url, &post, &refresh, &[])
+        .await
+        .expect_err("refusé");
+    assert!(error.is_invalid_grant());
+    assert!(!error.to_string().contains("Bad Request"));
+    revoke(&http, &token_url, &post, &refresh, Some("refresh_token"))
+        .await
+        .expect("révoqué");
+    let seen = fake.seen();
+    let form = seen[0].form();
+    assert_eq!(form["grant_type"], "client_credentials");
+    assert_eq!(form["scope"], "a b");
+    assert!(!form.contains_key("client_secret"));
+    assert_eq!(
+        seen[0].headers["authorization"],
+        format!("Basic {}", STANDARD.encode("id+client:secret-client"))
+    );
+    assert_eq!(seen[0].headers["accept"], "application/json");
+    let form = seen[1].form();
+    assert_eq!(form["grant_type"], JWT_BEARER_GRANT);
+    assert_eq!(form["assertion"], assertion.expose_secret());
+    let form = seen[2].form();
+    assert_eq!(form["grant_type"], "authorization_code");
+    assert_eq!(form["code_verifier"], pkce.verifier().expose_secret());
+    assert_eq!(form["client_secret"], "secret-client");
+    assert!(!seen[2].headers.contains_key("authorization"));
+    assert_eq!(seen[3].form()["grant_type"], "refresh_token");
+    assert_eq!(seen[4].form()["token_type_hint"], "refresh_token");
+}

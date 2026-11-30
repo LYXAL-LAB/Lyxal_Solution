@@ -1,0 +1,35 @@
+[package]
+name = "lyxal_outbound"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Client HTTP sortant commun du Noyau Technique Lyxal OS : trois régimes de destination (fixe, déclarée, choisie par une personne, contrôle SSRF), TLS par lyxal_crypto, délais, réponses bornées, débit, reprises, erreurs classées sans code, mécanismes d'authentification sans état (clé, Basic, Bearer, OAuth 2.0)"
+
+[dependencies]
+# TLS (tls_client_config), signatures RS256 (assertion JWT), SHA-256 (PKCE), types sensibles
+lyxal_crypto = { workspace = true }
+async-trait = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+# Jeton d'annulation des appels (même type que lyxal_runtime::worker::CancellationToken)
+tokio-util = { workspace = true }
+tracing = { workspace = true }
+# Gigue du recul (tirage non cryptographique)
+fastrand = { workspace = true }
+zeroize = "1.8"
+# Vérificateur PKCE et `state` tirés du générateur du système (§11.3, règle 7)
+rand_core = { version = "0.6", features = ["getrandom"] }
+# Base64 (en-tête Basic, JWS, PKCE) : encodage, pas de cryptographie
+base64 = "0.22"
+# Corps et paramètres en formulaire, déjà dans l'arbre par reqwest
+form_urlencoded = "1.2"
+# HTTP : rustls sans fournisseur propre, configuration TLS remise par
+# lyxal_crypto::tls_client_config (use_preconfigured_tls) ; HTTP/2 négocié par ALPN ou imposé
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-no-provider", "http2"] }
+
+[dev-dependencies]
+# Faux serveurs HTTP des essais, sur la boucle locale
+tokio = { workspace = true, features = ["net", "io-util"] }

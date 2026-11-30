@@ -1,0 +1,703 @@
+//! Client sortant : un par module, partagé ([`OutboundClient`]).
+//!
+//! * TLS : toujours `lyxal_crypto::tls_client_config(WebPki)` (autorités figées de
+//!   `webpki-roots`, fournisseur `aws-lc-rs`) remis à `reqwest` par `use_preconfigured_tls` ;
+//!   aucune configuration TLS n'est construite ici (§11.3, règle 10).
+//! * Aucune redirection suivie, `User-Agent` du module, délais de connexion et de requête,
+//!   réponse lue jusqu'à la limite des réglages ([`BodyRead`]).
+//! * Reprises (décision L6) : une **lecture** (et une écriture idempotente, clé renvoyée à chaque
+//!   essai) est reprise sur `429`, `5xx` (ou toute réponse classée passagère par l'appelant),
+//!   panne de réseau ou délai ; une **écriture** seulement sur `429` (refus certain avant
+//!   exécution) : partie sans réponse (coupure, délai, réponse interrompue ou trop grande, `5xx`),
+//!   elle porte `outcome_unknown` et n'est jamais rejouée. `Retry-After` (en secondes) respecté et
+//!   borné, sinon recul exponentiel à gigue complète ; un `429` avec `Retry-After` met aussi le
+//!   seau de débit en pause.
+//! * Annulation : vérifiée avant chaque envoi et pendant les attentes ; une lecture en cours est
+//!   abandonnée ; une écriture partie est menée à son terme (son issue doit être connue).
+//! * Un statut HTTP reçu n'est pas une erreur : la réponse est rendue (dernier essai), classée
+//!   ([`OutboundResponse::class`]) ; l'appelant traduit en ses codes.
+
+use lyxal_crypto::rustls::ClientConfig;
+use lyxal_crypto::{tls_client_config, TlsClientOptions, TlsServerVerification};
+use reqwest::header::{HeaderMap, HeaderName, HeaderValue, CONTENT_TYPE, RETRY_AFTER, SET_COOKIE};
+use reqwest::redirect::Policy;
+use reqwest::{Client, Method, Url};
+use std::fmt;
+use std::net::SocketAddr;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+use tokio_util::sync::CancellationToken;
+use zeroize::Zeroizing;
+
+use crate::auth::Auth;
+use crate::destination::{vet, Destination, HostRule};
+use crate::error::{ErrorClass, Failure, OutboundError};
+use crate::limiter::RateLimiter;
+use crate::resolve::{forbidden_ip, HostResolver, SystemResolver};
+use crate::settings::{HttpSettings, HttpVersion, MAX_RESPONSE_BYTES_LIMIT};
+
+/// Effet d'une requête sur le service : décide des reprises.
+#[derive(Clone)]
+pub enum Effect {
+    /// Lecture : reprise sur `429`, réponse passagère, panne de réseau ou délai.
+    Read,
+    /// Écriture : reprise sur `429` seulement ; issue inconnue jamais rejouée.
+    Write,
+    /// Écriture idempotente : la même clé est envoyée à chaque essai (`Idempotency-Key`) ;
+    /// reprise comme une lecture.
+    IdempotentWrite {
+        /// En-tête de la clé.
+        key_header: HeaderName,
+        /// Clé (de l'appelant, ou tirée par le générateur du système).
+        key: HeaderValue,
+    },
+}
+
+impl fmt::Debug for Effect {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Read => "Read",
+            Self::Write => "Write",
+            Self::IdempotentWrite { .. } => "IdempotentWrite",
+        })
+    }
+}
+
+/// Lecture du corps de la réponse.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BodyRead {
+    /// Réponse trop grande ou interrompue : erreur (`TooLarge`, `Interrupted`).
+    Strict,
+    /// Réponse trop grande ou interrompue : corps absent (`None`), statut gardé.
+    Lenient,
+}
+
+/// Corps d'une requête, effacé de la mémoire à la libération.
+pub struct Body {
+    content_type: HeaderValue,
+    bytes: Zeroizing<Vec<u8>>,
+}
+
+impl fmt::Debug for Body {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Body")
+            .field("content_type", &self.content_type)
+            .field("len", &self.bytes.len())
+            .finish()
+    }
+}
+
+impl Body {
+    /// Document JSON (`application/json`).
+    pub fn json(value: &serde_json::Value) -> Result<Self, OutboundError> {
+        serde_json::to_vec(value)
+            .map(Self::json_bytes)
+            .map_err(|_| OutboundError::invalid("corps impossible à encoder"))
+    }
+
+    /// Octets d'un document JSON déjà encodé.
+    pub fn json_bytes(bytes: Vec<u8>) -> Self {
+        Self::bytes(HeaderValue::from_static("application/json"), bytes)
+    }
+
+    /// Formulaire (`application/x-www-form-urlencoded`), champs encodés.
+    pub fn form(pairs: &[(&str, &str)]) -> Self {
+        let mut serializer = form_urlencoded::Serializer::new(String::new());
+        for (name, value) in pairs {
+            serializer.append_pair(name, value);
+        }
+        Self::bytes(
+            HeaderValue::from_static("application/x-www-form-urlencoded"),
+            serializer.finish().into_bytes(),
+        )
+    }
+
+    /// Octets avec leur type.
+    pub fn bytes(content_type: HeaderValue, bytes: Vec<u8>) -> Self {
+        Self {
+            content_type,
+            bytes: Zeroizing::new(bytes),
+        }
+    }
+}
+
+/// Classement d'une réponse hors `2xx` propre à un service (type d'erreur lu dans le corps).
+pub type Classifier = fn(u16, &[u8]) -> ErrorClass;
+
+fn status_class(status: u16, _body: &[u8]) -> ErrorClass {
+    ErrorClass::of_status(status)
+}
+
+/// Requête sortante.
+pub struct OutboundRequest<'a> {
+    destination: Destination<'a>,
+    method: Method,
+    effect: Effect,
+    headers: HeaderMap,
+    auth: Option<Auth<'a>>,
+    body: Option<Body>,
+    operation: &'static str,
+    read: BodyRead,
+    classifier: Classifier,
+    limiter: Option<&'a RateLimiter>,
+    cancellation: Option<&'a CancellationToken>,
+}
+
+impl fmt::Debug for OutboundRequest<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("OutboundRequest")
+            .field("operation", &self.operation)
+            .field("method", &self.method)
+            .field("destination", &self.destination)
+            .field("effect", &self.effect)
+            .finish_non_exhaustive()
+    }
+}
+
+impl<'a> OutboundRequest<'a> {
+    /// Requête `method` vers `destination` ; `operation` nomme l'appel dans les mesures et les
+    /// journaux (jamais d'adresse). Effet par défaut : lecture pour `GET`, `HEAD`, `OPTIONS`,
+    /// écriture sinon. Corps lu strictement, statuts classés par [`ErrorClass::of_status`].
+    pub fn new(operation: &'static str, method: Method, destination: Destination<'a>) -> Self {
+        let effect = if matches!(method, Method::GET | Method::HEAD | Method::OPTIONS) {
+            Effect::Read
+        } else {
+            Effect::Write
+        };
+        Self {
+            destination,
+            method,
+            effect,
+            headers: HeaderMap::new(),
+            auth: None,
+            body: None,
+            operation,
+            read: BodyRead::Strict,
+            classifier: status_class,
+            limiter: None,
+            cancellation: None,
+        }
+    }
+
+    /// Effet déclaré.
+    pub fn effect(mut self, effect: Effect) -> Self {
+        self.effect = effect;
+        self
+    }
+
+    /// En-tête ajouté (valeur sensible déjà marquée par l'appelant).
+    pub fn header(mut self, name: HeaderName, value: HeaderValue) -> Self {
+        self.headers.insert(name, value);
+        self
+    }
+
+    /// En-têtes ajoutés.
+    pub fn headers(mut self, headers: HeaderMap) -> Self {
+        self.headers.extend(headers);
+        self
+    }
+
+    /// Authentification appliquée au dernier moment.
+    pub fn auth(mut self, auth: Auth<'a>) -> Self {
+        self.auth = Some(auth);
+        self
+    }
+
+    /// Corps.
+    pub fn body(mut self, body: Body) -> Self {
+        self.body = Some(body);
+        self
+    }
+
+    /// Lecture du corps de la réponse.
+    pub fn read(mut self, read: BodyRead) -> Self {
+        self.read = read;
+        self
+    }
+
+    /// Classement des réponses hors `2xx` propre au service.
+    pub fn classifier(mut self, classifier: Classifier) -> Self {
+        self.classifier = classifier;
+        self
+    }
+
+    /// Seau de débit à respecter avant chaque essai.
+    pub fn limiter(mut self, limiter: &'a RateLimiter) -> Self {
+        self.limiter = Some(limiter);
+        self
+    }
+
+    /// Jeton d'annulation.
+    pub fn cancellation(mut self, cancellation: &'a CancellationToken) -> Self {
+        self.cancellation = Some(cancellation);
+        self
+    }
+
+    fn is_write(&self) -> bool {
+        matches!(self.effect, Effect::Write)
+    }
+
+    fn is_cancelled(&self) -> bool {
+        self.cancellation
+            .is_some_and(CancellationToken::is_cancelled)
+    }
+}
+
+/// Réponse reçue (dernier essai).
+pub struct OutboundResponse {
+    /// Statut HTTP.
+    pub status: u16,
+    /// En-têtes (sans `Set-Cookie`).
+    pub headers: HeaderMap,
+    /// Corps ; `None` en lecture tolérante d'une réponse trop grande ou interrompue.
+    pub body: Option<Vec<u8>>,
+    /// Attente demandée (`Retry-After` en secondes).
+    pub retry_after: Option<Duration>,
+    /// Classe d'une réponse hors `2xx` (`None` : succès).
+    pub class: Option<ErrorClass>,
+    /// Écriture qui a reçu un `5xx` : elle a pu être appliquée, jamais rejouée.
+    pub outcome_unknown: bool,
+    /// Essais faits.
+    pub attempts: u32,
+}
+
+impl fmt::Debug for OutboundResponse {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        // Ni en-têtes ni corps : ils peuvent porter un jeton
+        f.debug_struct("OutboundResponse")
+            .field("status", &self.status)
+            .field("class", &self.class)
+            .field("body_len", &self.body.as_ref().map(Vec::len))
+            .field("outcome_unknown", &self.outcome_unknown)
+            .field("attempts", &self.attempts)
+            .finish_non_exhaustive()
+    }
+}
+
+impl OutboundResponse {
+    /// Statut `2xx`.
+    pub fn is_success(&self) -> bool {
+        (200..300).contains(&self.status)
+    }
+
+    /// Corps lu (vide s'il est absent).
+    pub fn body_bytes(&self) -> &[u8] {
+        self.body.as_deref().unwrap_or_default()
+    }
+}
+
+/// Observation de chaque essai (mesures d'un module) : réponse reçue ou échec, durée.
+pub trait AttemptObserver: Send + Sync {
+    /// Un essai de l'opération `operation` est terminé.
+    fn attempt(
+        &self,
+        operation: &'static str,
+        outcome: Result<&OutboundResponse, &OutboundError>,
+        elapsed: Duration,
+    );
+}
+
+/// Client sortant d'un module.
+pub struct OutboundClient {
+    user_agent: &'static str,
+    settings: HttpSettings,
+    tls: Arc<ClientConfig>,
+    /// Adresses fixes de production (HTTPS seulement).
+    fixed: Client,
+    /// Adresses fixes de la boucle locale des essais (HTTP, sans mandataire).
+    local: Client,
+    resolver: Arc<dyn HostResolver>,
+    local_tests: bool,
+    observer: Option<Arc<dyn AttemptObserver>>,
+}
+
+impl fmt::Debug for OutboundClient {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("OutboundClient")
+            .field("user_agent", &self.user_agent)
+            .field("local_tests", &self.local_tests)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Client `reqwest` avec la configuration TLS de `lyxal_crypto`.
+fn http_client(
+    tls: &ClientConfig,
+    user_agent: &'static str,
+    settings: &HttpSettings,
+    https_only: bool,
+    proxy: bool,
+    pinned: Option<(&str, &[SocketAddr])>,
+) -> Result<Client, OutboundError> {
+    let mut builder = Client::builder()
+        .use_preconfigured_tls(tls.clone())
+        .https_only(https_only)
+        .redirect(Policy::none())
+        .connect_timeout(settings.connect_timeout)
+        .timeout(settings.request_timeout)
+        .user_agent(user_agent);
+    if !proxy {
+        builder = builder.no_proxy();
+    }
+    builder = match settings.version {
+        HttpVersion::Http1 => builder.http1_only(),
+        HttpVersion::Auto => builder,
+        HttpVersion::Http2Only => builder.http2_prior_knowledge(),
+    };
+    if let Some((host, addresses)) = pinned {
+        builder = builder.resolve_to_addrs(host, addresses);
+    }
+    builder
+        .build()
+        .map_err(|_| OutboundError::invalid("client HTTP impossible"))
+}
+
+impl OutboundClient {
+    /// Client de production : noms résolus par le système, `User-Agent: user_agent`
+    /// (`lyxal-<module>`).
+    pub fn new(user_agent: &'static str, settings: HttpSettings) -> Result<Self, OutboundError> {
+        Self::build(user_agent, settings, Arc::new(SystemResolver), false)
+    }
+
+    /// Réservé aux essais : noms des destinations déclarées ou choisies résolus par `resolver` ;
+    /// seule la boucle locale est permise en plus des adresses publiques, et l'appel d'une
+    /// adresse `https://` est fait en HTTP vers le faux service local. Tous les autres contrôles
+    /// restent appliqués.
+    pub fn for_local_tests(
+        user_agent: &'static str,
+        settings: HttpSettings,
+        resolver: impl HostResolver + 'static,
+    ) -> Result<Self, OutboundError> {
+        Self::build(user_agent, settings, Arc::new(resolver), true)
+    }
+
+    fn build(
+        user_agent: &'static str,
+        mut settings: HttpSettings,
+        resolver: Arc<dyn HostResolver>,
+        local_tests: bool,
+    ) -> Result<Self, OutboundError> {
+        settings.max_response_bytes = settings.max_response_bytes.min(MAX_RESPONSE_BYTES_LIMIT);
+        settings.retry.attempts = settings.retry.attempts.max(1);
+        let alpn_protocols = match settings.version {
+            HttpVersion::Http1 => Vec::new(),
+            HttpVersion::Auto => vec![b"h2".to_vec(), b"http/1.1".to_vec()],
+            HttpVersion::Http2Only => vec![b"h2".to_vec()],
+        };
+        let tls = tls_client_config(&TlsClientOptions {
+            verification: TlsServerVerification::WebPki,
+            alpn_protocols,
+            ..TlsClientOptions::default()
+        })
+        .map_err(|_| OutboundError::invalid("configuration TLS impossible"))?;
+        let fixed = http_client(
+            &tls,
+            user_agent,
+            &settings,
+            true,
+            settings.system_proxy,
+            None,
+        )?;
+        let local = http_client(&tls, user_agent, &settings, false, false, None)?;
+        Ok(Self {
+            user_agent,
+            settings,
+            tls,
+            fixed,
+            local,
+            resolver,
+            local_tests,
+            observer: None,
+        })
+    }
+
+    /// Même client, chaque essai observé (mesures).
+    pub fn with_observer(mut self, observer: Arc<dyn AttemptObserver>) -> Self {
+        self.observer = Some(observer);
+        self
+    }
+
+    /// Réglages.
+    pub fn settings(&self) -> &HttpSettings {
+        &self.settings
+    }
+
+    /// Envoie la requête avec débit, reprises et annulation ; rend la réponse du dernier essai
+    /// (tout statut) ou l'échec du dernier essai.
+    pub async fn send(
+        &self,
+        request: OutboundRequest<'_>,
+    ) -> Result<OutboundResponse, OutboundError> {
+        let retry = self.settings.retry;
+        let mut attempt = 1;
+        loop {
+            match (request.limiter, request.cancellation) {
+                (Some(limiter), Some(cancellation)) => tokio::select! {
+                    biased;
+                    _ = cancellation.cancelled() => return Err(OutboundError::cancelled()),
+                    _ = limiter.acquire() => {}
+                },
+                (Some(limiter), None) => limiter.acquire().await,
+                (None, _) if request.is_cancelled() => return Err(OutboundError::cancelled()),
+                (None, _) => {}
+            }
+            let started = Instant::now();
+            let outcome = match request.cancellation {
+                // Une écriture partie n'est jamais abandonnée : son issue serait inconnue
+                Some(cancellation) if !request.is_write() => tokio::select! {
+                    biased;
+                    _ = cancellation.cancelled() => return Err(OutboundError::cancelled()),
+                    outcome = self.once(&request, attempt) => outcome,
+                },
+                _ => self.once(&request, attempt).await,
+            };
+            if let Some(observer) = &self.observer {
+                observer.attempt(request.operation, outcome.as_ref(), started.elapsed());
+            }
+            let (retryable, class, retry_after, status) = match &outcome {
+                Ok(response) if response.is_success() => return outcome,
+                Ok(response) => {
+                    let class = response.class.unwrap_or(ErrorClass::Permanent);
+                    let retryable = if request.is_write() {
+                        class == ErrorClass::RateLimited
+                    } else {
+                        class.is_retryable()
+                    };
+                    let retry_after =
+                        (class == ErrorClass::RateLimited).then_some(response.retry_after);
+                    (
+                        retryable,
+                        class,
+                        retry_after.flatten(),
+                        Some(response.status),
+                    )
+                }
+                Err(error) => {
+                    // Écriture : jamais reprise sur un échec de transport (décision I17)
+                    let retryable = !request.is_write()
+                        && matches!(
+                            error.failure,
+                            Failure::Resolve
+                                | Failure::Connect
+                                | Failure::Timeout
+                                | Failure::Interrupted
+                        );
+                    (retryable, error.class(), None, error.status)
+                }
+            };
+            if !retryable || attempt >= retry.attempts {
+                return outcome;
+            }
+            let wait = retry.wait(retry_after, attempt);
+            if let (Some(limiter), Some(_)) = (request.limiter, retry_after) {
+                limiter.pause(wait).await;
+            }
+            tracing::info!(
+                operation = request.operation,
+                class = ?class,
+                status,
+                attempt,
+                wait_ms = u64::try_from(wait.as_millis()).unwrap_or(u64::MAX),
+                "appel sortant repris"
+            );
+            match request.cancellation {
+                Some(cancellation) => tokio::select! {
+                    biased;
+                    _ = cancellation.cancelled() => return Err(OutboundError::cancelled()),
+                    _ = tokio::time::sleep(wait) => {}
+                },
+                None => tokio::time::sleep(wait).await,
+            }
+            attempt += 1;
+        }
+    }
+
+    /// Un essai.
+    async fn once(
+        &self,
+        request: &OutboundRequest<'_>,
+        attempt: u32,
+    ) -> Result<OutboundResponse, OutboundError> {
+        let write = request.is_write();
+        let (client, mut url) = match request.destination {
+            Destination::Fixed(fixed) => {
+                let client = if fixed.is_local() {
+                    self.local.clone()
+                } else {
+                    self.fixed.clone()
+                };
+                (client, Url::clone(fixed))
+            }
+            Destination::Declared { url, hosts } => {
+                if hosts == HostRule::AnyPublic {
+                    return Err(OutboundError::forbidden("hôtes non déclarés"));
+                }
+                self.pinned(url, hosts, &[]).await?
+            }
+            Destination::UserChosen {
+                url,
+                hosts,
+                allowed_hosts,
+            } => self.pinned(url, hosts, allowed_hosts).await?,
+        };
+        let mut builder_headers = request.headers.clone();
+        if let Some(auth) = &request.auth {
+            if let Auth::ApiKeyQuery { name, key } = auth {
+                url.query_pairs_mut().append_pair(name, key.expose_secret());
+            }
+            if let Some((name, value)) = auth.header()? {
+                builder_headers.insert(name, value);
+            }
+        }
+        if let Effect::IdempotentWrite { key_header, key } = &request.effect {
+            builder_headers.insert(key_header.clone(), key.clone());
+        }
+        let mut builder = client.request(request.method.clone(), url);
+        if let Some(body) = &request.body {
+            builder_headers.insert(CONTENT_TYPE, body.content_type.clone());
+            builder = builder.body(body.bytes.to_vec());
+        }
+        let mut response = builder
+            .headers(builder_headers)
+            .send()
+            .await
+            .map_err(|error| {
+                // L'erreur n'est jamais affichée : elle peut contenir l'adresse (un secret)
+                if error.is_builder() {
+                    OutboundError::invalid("requête refusée avant l'envoi")
+                } else if error.is_connect() {
+                    OutboundError::new(Failure::Connect, "connexion impossible")
+                } else if error.is_timeout() {
+                    OutboundError {
+                        outcome_unknown: write,
+                        ..OutboundError::new(Failure::Timeout, "délai dépassé")
+                    }
+                } else {
+                    OutboundError {
+                        outcome_unknown: write,
+                        ..OutboundError::new(Failure::Interrupted, "échange interrompu")
+                    }
+                }
+            })?;
+        let status = response.status().as_u16();
+        let retry_after = response
+            .headers()
+            .get(RETRY_AFTER)
+            .and_then(|value| value.to_str().ok())
+            .and_then(|value| value.trim().parse::<u64>().ok())
+            .map(Duration::from_secs);
+        let mut headers = response.headers().clone();
+        headers.remove(SET_COOKIE);
+        let body = read_body(
+            &mut response,
+            self.settings.max_response_bytes,
+            request.read,
+            write,
+            status,
+        )
+        .await?;
+        let class = (!(200..300).contains(&status))
+            .then(|| (request.classifier)(status, body.as_deref().unwrap_or_default()));
+        Ok(OutboundResponse {
+            status,
+            headers,
+            body,
+            retry_after,
+            class,
+            // 5xx : le service a pu appliquer l'écriture avant d'échouer
+            outcome_unknown: write && status >= 500,
+            attempts: attempt,
+        })
+    }
+
+    /// Destination déclarée ou choisie : adresse vérifiée, nom résolu, chaque adresse obtenue
+    /// vérifiée ; client épinglé sur ces adresses, sans mandataire.
+    async fn pinned(
+        &self,
+        url: &str,
+        hosts: HostRule<'_>,
+        allowed_hosts: &[String],
+    ) -> Result<(Client, Url), OutboundError> {
+        let mut vetted = vet(url, hosts, allowed_hosts)?;
+        let addresses = tokio::time::timeout(
+            self.settings.request_timeout,
+            self.resolver.lookup(&vetted.host, vetted.port),
+        )
+        .await
+        .map_err(|_| OutboundError::new(Failure::Resolve, "résolution trop longue"))?
+        .map_err(|_| OutboundError::new(Failure::Resolve, "nom introuvable"))?;
+        if addresses.is_empty() {
+            return Err(OutboundError::new(Failure::Resolve, "nom introuvable"));
+        }
+        let allowed = |address: &SocketAddr| {
+            let ip = address.ip();
+            !forbidden_ip(ip) || (self.local_tests && ip.is_loopback())
+        };
+        if !addresses.iter().all(allowed) {
+            return Err(OutboundError::forbidden(
+                "adresse résolue privée, locale ou réservée",
+            ));
+        }
+        if self.local_tests {
+            // Faux service local en HTTP : même chemin, même hôte annoncé
+            vetted
+                .url
+                .set_scheme("http")
+                .map_err(|_| OutboundError::invalid("adresse de test invalide"))?;
+        }
+        let client = http_client(
+            &self.tls,
+            self.user_agent,
+            &self.settings,
+            !self.local_tests,
+            false,
+            Some((&vetted.host, &addresses)),
+        )?;
+        Ok((client, vetted.url))
+    }
+}
+
+/// Corps d'une réponse, `limit` octets au plus.
+async fn read_body(
+    response: &mut reqwest::Response,
+    limit: usize,
+    read: BodyRead,
+    write: bool,
+    status: u16,
+) -> Result<Option<Vec<u8>>, OutboundError> {
+    let failed = |failure: Failure, detail: &'static str| OutboundError {
+        failure,
+        status: Some(status),
+        // Écriture reçue, réponse illisible : issue inconnue
+        outcome_unknown: write,
+        detail,
+    };
+    let too_large = || match read {
+        BodyRead::Strict => Err(failed(Failure::TooLarge, "réponse trop grande")),
+        BodyRead::Lenient => Ok(None),
+    };
+    if response
+        .content_length()
+        .is_some_and(|length| length > limit as u64)
+    {
+        return too_large();
+    }
+    let mut body = Vec::new();
+    loop {
+        match response.chunk().await {
+            Ok(Some(chunk)) => {
+                if body.len() + chunk.len() > limit {
+                    return too_large();
+                }
+                body.extend_from_slice(&chunk);
+            }
+            Ok(None) => return Ok(Some(body)),
+            Err(_) => {
+                return match read {
+                    BodyRead::Strict => Err(failed(Failure::Interrupted, "réponse interrompue")),
+                    BodyRead::Lenient => Ok(None),
+                }
+            }
+        }
+    }
+}
