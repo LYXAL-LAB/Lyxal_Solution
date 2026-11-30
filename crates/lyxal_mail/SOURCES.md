@@ -309,6 +309,9 @@ le `README.md` (« Mesure de la réservation »).
 | `src/imap/session/fetch.rs`, `src/imap/structure.rs` | écrit pour Lyxal sur la RFC 9051 §6.4.5 et la RFC 3516 | Stalwart `op/fetch/{section,structure}.rs` n'est **pas** porté (écart au plan §17.3) : ses types (`email::message::metadata`) n'ont pas d'équivalent ; la navigation dans les parties est écrite sur `lyxal_mail_proto::mime`, l'écriture d'`ENVELOPE` et de `BODYSTRUCTURE` est celle de `lyxal_mail_proto` (portée en 8a) |
 | `src/login.rs` | écrit pour Lyxal (traits du dépôt du lot 6, renommés et communs) | — |
 | `tests/it/imap.rs` | écrit pour Lyxal | dialogues inspirés des essais de Mox `imapserver/*_test.go`, sans cas transposé mot pour mot |
+| `src/imap/session/{sync,idle}.rs` (sous-lot 8d) | écrit pour Lyxal sur les RFC 7162 et 2177 | fonctionnement repris de Stalwart `op/idle.rs` et de Mox `imapserver/server.go` (lus pour leur organisation : relecture à la fin des commandes, `MODSEQ` même en `.SILENT`, `VANISHED` des effacements) |
+| `src/imap/idle.rs` (sous-lot 8d) | écrit pour Lyxal | modèle interne : `FeedHubWorker` de `lyxal-server` (requête `LIVE` unique, reprise, contrôle par `INFO FOR TABLE`) |
+| `tests/it/imap_sync.rs` (sous-lot 8d) | écrit pour Lyxal | exemples de la RFC 7162 (§3.1, §3.2.5) adaptés |
 
 Chaque fichier porté garde son en-tête `SPDX-FileCopyrightText` d'origine, déclare sa licence
 retenue (`AGPL-3.0-only` pour Stalwart, `MIT` pour Mox) et décrit ses modifications pour Lyxal
