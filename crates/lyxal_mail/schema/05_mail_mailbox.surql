@@ -18,7 +18,10 @@
 -- Lecture contrôlée fiche par fiche par la règle allégée de mail_message (décision P1, même
 -- texte ; lot 8b, §7.1 du plan d'IMAP : LIST de 200 dossiers en 317 ms sous un membre avec
 -- fn::mail_can par fiche, contre l'objectif de 50 ms) : titulaire recopié du compte (owner,
--- garde) avec mail.mailbox.access, ou compte de service. Écritures : contrôle complet.
+-- garde) avec mail.mailbox.access, ou compte de service. La règle allégée ne lit pas le niveau
+-- d'assurance (min_aal) : chaque fonction publique qui lit un dossier contrôle fn::mail_can une
+-- fois par appel, avant de rendre quoi que ce soit (MAIL_PERMISSION_DENIED). Écritures :
+-- contrôle complet.
 
 DEFINE TABLE OVERWRITE mail_mailbox
     TYPE NORMAL

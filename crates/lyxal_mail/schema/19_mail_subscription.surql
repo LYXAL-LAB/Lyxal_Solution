@@ -15,7 +15,9 @@
 
 -- Lecture contrôlée fiche par fiche par la règle allégée de mail_message (décision P1, même texte) :
 -- titulaire de la boîte (owner, recopié du compte, garde) avec mail.mailbox.access, ou compte de
--- service. Écritures : fonctions publiques et événement des dossiers, sous le contrôle complet.
+-- service ; sans le niveau d'assurance (min_aal), contrôlé par fn::mail_can une fois par appel
+-- dans les fonctions publiques. Écritures : fonctions publiques et événement des dossiers, sous le
+-- contrôle complet.
 
 DEFINE TABLE OVERWRITE mail_subscription
     TYPE NORMAL

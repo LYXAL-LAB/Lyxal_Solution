@@ -495,7 +495,11 @@ environ 1,3 s pour 100 000 messages.
 **Règle de lecture allégée sur `mail_mailbox` (§7.1).** Mesuré d'abord avec `fn::mail_can` par
 fiche : `LIST` de 200 dossiers en 317 ms (dossiers 156 ms, abonnements 157 ms : l'existence de
 chaque chemin abonné lit les dossiers). `mail_mailbox` reçoit donc `owner` et la règle de lecture
-de `mail_message` (même texte, vérifié par le banc `plages`) : 33 ms.
+de `mail_message` (même texte, vérifié par le banc `plages`) : 33 ms. Cette règle ne lit pas le
+niveau d'assurance exigé par la permission (`min_aal`) : toute fonction publique qui lit un
+dossier, ses messages ou ses abonnements contrôle `fn::mail_can` une fois par appel (permission,
+organisation, `min_aal`) avant de rendre quoi que ce soit (`MAIL_PERMISSION_DENIED`), vérifié par
+`imap.test.surql` avec `min_aal: 2`.
 
 **Recherche.** Évaluée d'abord message par message (pile dans une fermeture) : 110 µs par message
 (`SEARCH UNSEEN` en 12,5 s). Elle est maintenant évaluée par ensembles d'UID sur toute la fenêtre

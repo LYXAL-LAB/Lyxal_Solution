@@ -6,13 +6,16 @@
 -- projections uid et flags, uids épars et absents ; { mailbox, uids } des quatre écritures ;
 -- effacement en mode all par lots ; recherche (chaque critère, not, or, pile trop haute, plages,
 -- next_uid, MAIL_SEARCH_LIMIT) ; droits (titulaire, autre membre, administrateur, autre
--- organisation, compte de service, session système) ; écritures filtrées (MAIL_WRITE_FORBIDDEN).
+-- organisation, compte de service, session système, niveau d'assurance exigé par la permission :
+-- AAL 1 refusé, AAL 2 permis) ; écritures filtrées (MAIL_WRITE_FORBIDDEN).
 --
 -- identité admin: { "id": "auth_session:admin", "pv": 1, "permissions": ["mail.domain.manage", "mail.mailbox.access", "auth.member.read", "auth.organization.settings.manage"] }
 -- identité jean: { "id": "auth_session:jean", "pv": 1, "permissions": ["mail.mailbox.access"] }
 -- identité marie: { "id": "auth_session:marie", "pv": 1, "permissions": ["mail.mailbox.access"] }
 -- identité autre: { "id": "auth_session:autre", "pv": 1, "permissions": ["mail.domain.manage", "mail.mailbox.access", "auth.member.read", "auth.organization.settings.manage"] }
 -- identité worker: { "id": "auth_session:worker", "pv": 1, "permissions": ["mail.worker"] }
+-- identité jean_aal2: { "id": "auth_session:jean_aal2", "pv": 1, "permissions": ["mail.mailbox.access"] }
+-- identité jean_gestion: { "id": "auth_session:jean_gestion", "pv": 1, "permissions": ["mail.mailbox.access", "mail.domain.manage"] }
 
 -- préparation: organisations alpha et beta, identités et sessions lyxal_auth, domaines vérifiés, table de passage
 {
@@ -707,6 +710,85 @@ RETURN fn::mail_subscription_list({ account: fn::essai_id("jean") }).error.code 
 RETURN array::len(fn::mail_subscription_list({ account: fn::essai_id("jean") }).data.items) > 6
     AND fn::mail_message_search({ mailbox: fn::essai_id("recherche"), criteria: [{ op: "flag", name: "seen" }] }).data.uids == [1, 4]
     AND fn::mail_subscription_list({}).error.code == "MAIL_ACCOUNT_NOT_FOUND";
+
+-- préparation: mail.mailbox.access exige l'AAL 2 (plus de mot de passe d'application) ; sessions de jean à l'AAL 2 et à l'AAL 1 avec la gestion du domaine ; contenu, fil et dossier à supprimer
+{
+    UPDATE type::record("auth_permission", "mail.mailbox.access") SET app_password = false, min_aal = 2;
+    CREATE auth_session:jean_aal2 CONTENT { identity: auth_identity:jean, organization: auth_organization:alpha, aal: 2, idle_expires_at: time::now() + 1h, expires_at: time::now() + 1d };
+    CREATE auth_session:jean_gestion CONTENT { identity: auth_identity:jean, organization: auth_organization:alpha, idle_expires_at: time::now() + 1h, expires_at: time::now() + 1d };
+    LET $account = fn::essai_id("jean");
+    UPDATE passe:ids SET aal_content = fn::essai_contenu($account, 100), aal_content_low = fn::essai_contenu($account, 100),
+        aal_box = <string> fn::mail_mailbox_create({ account: $account, name: "Assurance" }).data.id,
+        aal_thread = (SELECT VALUE thread FROM ONLY mail_message WHERE mailbox = type::record(fn::essai_id("recherche")) LIMIT 1);
+};
+
+-- test: niveau d'assurance : à l'AAL 1, chaque fonction qui lit un dossier, ses messages ou ses abonnements refuse (règle de lecture allégée, contrôle complet par appel) ; rien n'est écrit
+-- en tant que: jean
+{
+    LET $box = fn::essai_id("recherche");
+    LET $results = [
+        fn::mail_mailbox_get({ mailbox: $box }),
+        fn::mail_mailbox_update({ mailbox: $box, sort_order: 0 }),
+        fn::mail_mailbox_update({ mailbox: $box, name: "Recherche 2" }),
+        fn::mail_mailbox_delete({ mailbox: fn::essai_id("aal_box") }),
+        fn::mail_message_list({ mailbox: $box, fields: "uid" }),
+        fn::mail_message_list({ mailbox: $box }),
+        fn::mail_message_create({ content: fn::essai_id("aal_content_low"), mailbox: $box, received_at: time::now(), envelope: {}, structure: { type: "text/plain" } }),
+        fn::mail_message_expunge({ mailbox: $box, uids: [99] }),
+        fn::mail_message_search({ mailbox: $box, criteria: [{ op: "all" }] })
+    ];
+    RETURN $results.map(|$r| $r.error.code) == array::repeat("MAIL_PERMISSION_DENIED", 9)
+        AND fn::mail_message_flags_set({ mailbox: $box, uids: [1], add: ["$flagged"] }).error.code == "MAIL_MAILBOX_NOT_FOUND"
+        AND fn::mail_message_copy({ mailbox: $box, uids: [1], target: fn::essai_id("jean_trash") }).error.code == "MAIL_MAILBOX_NOT_FOUND"
+        AND fn::mail_message_move({ mailbox: $box, uids: [1], target: fn::essai_id("jean_trash") }).error.code == "MAIL_MAILBOX_NOT_FOUND"
+        AND fn::mail_subscription_list({}).error.code == "MAIL_ACCOUNT_NOT_FOUND"
+        AND fn::mail_subscription_set({ path: "Assurance", subscribed: false }).error.code == "MAIL_ACCOUNT_NOT_FOUND"
+        AND fn::mail_mailbox_list({}).error.code == "MAIL_ACCOUNT_NOT_FOUND"
+        AND fn::mail_thread_get({ thread: fn::essai_id("aal_thread") }).error.code == "MAIL_ACCOUNT_NOT_FOUND";
+};
+
+-- test: niveau d'assurance : à l'AAL 1, le compte lisible par la gestion du domaine ne suffit pas (dossiers, abonnements, fil, changements refusés)
+-- en tant que: jean_gestion
+{
+    LET $jean = fn::essai_id("jean");
+    RETURN fn::mail_mailbox_list({ account: $jean }).error.code == "MAIL_PERMISSION_DENIED"
+        AND fn::mail_subscription_list({ account: $jean }).error.code == "MAIL_PERMISSION_DENIED"
+        AND fn::mail_subscription_set({ account: $jean, path: "Assurance", subscribed: false }).error.code == "MAIL_PERMISSION_DENIED"
+        AND fn::mail_thread_get({ thread: fn::essai_id("aal_thread"), account: $jean }).error.code == "MAIL_PERMISSION_DENIED"
+        AND fn::mail_message_changes({ account: $jean, since: 0 }).error.code == "MAIL_PERMISSION_DENIED"
+        AND fn::mail_mailbox_get({ mailbox: fn::essai_id("recherche") }).error.code == "MAIL_PERMISSION_DENIED";
+};
+
+-- test: niveau d'assurance : rien n'a changé après les refus à l'AAL 1 (session système)
+RETURN (SELECT VALUE path FROM ONLY type::record(fn::essai_id("recherche"))) == "Recherche"
+    AND record::exists(type::record(fn::essai_id("aal_box")))
+    AND (SELECT VALUE state FROM ONLY type::record(fn::essai_id("aal_content_low"))) == "stored"
+    AND fn::mail_message_search({ mailbox: fn::essai_id("recherche"), criteria: [{ op: "flag", name: "flagged" }] }).data.uids == [2];
+
+-- test: niveau d'assurance : à l'AAL 2, les mêmes fonctions répondent
+-- en tant que: jean_aal2
+{
+    LET $box = fn::essai_id("recherche");
+    LET $jean = fn::essai_id("jean");
+    RETURN fn::mail_mailbox_get({ mailbox: $box }).data.path == "Recherche"
+        AND fn::mail_mailbox_update({ mailbox: $box, sort_order: 0 }).data.path == "Recherche"
+        AND fn::mail_mailbox_delete({ mailbox: fn::essai_id("aal_box") }).data == { deleted: true, expunged: 0 }
+        AND fn::mail_message_list({ mailbox: $box, fields: "uid" }).data.items == [1, 2, 3, 4, 5]
+        AND array::len(fn::mail_message_list({ mailbox: $box }).data.items) == 5
+        AND fn::mail_message_search({ mailbox: $box, criteria: [{ op: "all" }] }).data.uids == [1, 2, 3, 4, 5]
+        AND fn::mail_message_expunge({ mailbox: $box, uids: [99] }).data == { expunged: [], more: false }
+        AND fn::mail_mailbox_list({}).ok AND fn::mail_mailbox_list({ account: $jean }).ok
+        AND fn::mail_subscription_list({}).ok
+        AND fn::mail_subscription_set({ path: "Assurance", subscribed: false }).ok
+        AND array::len(fn::mail_thread_get({ thread: fn::essai_id("aal_thread") }).data.messages) >= 1
+        AND fn::mail_message_changes({ account: $jean, since: 0 }).ok
+        AND fn::mail_message_flags_set({ mailbox: $box, uids: [5], add: ["$flagged"] }).ok
+        AND fn::mail_message_flags_set({ mailbox: $box, uids: [5], remove: ["$flagged"] }).ok
+        AND fn::mail_message_create({ content: fn::essai_id("aal_content"), mailbox: fn::essai_id("jean_trash"), received_at: time::now(), envelope: {}, structure: { type: "text/plain" } }).data.uid >= 1;
+};
+
+-- préparation: mail.mailbox.access rendue à l'AAL 1 (mot de passe d'application permis)
+UPDATE type::record("auth_permission", "mail.mailbox.access") SET min_aal = 1, app_password = true;
 
 -- test: la session système lit et écrit tout
 RETURN fn::mail_subscription_set({ account: fn::essai_id("jean"), path: "Système", subscribed: true }).ok

@@ -55,8 +55,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_create($params: object) {
         RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
     };
     LET $p = $report.value;
-    LET $mailbox = (SELECT id, account, uid_next FROM ONLY $p.mailbox);
+    LET $mailbox = (SELECT id, tenant, account, uid_next FROM ONLY $p.mailbox);
     IF $mailbox == NONE { RETURN fn::error_result("MAIL_MAILBOX_NOT_FOUND", $p.language, { mailbox: <string> $p.mailbox }); };
+    -- Contrôle complet une fois par appel (min_aal compris) : la lecture du dossier n'a passé que la règle allégée
+    IF !fn::mail_can({ action: "mailbox", tenant: $mailbox.tenant, account: $mailbox.account }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $account = (SELECT id, tenant, identity, state, used_bytes, quota_bytes, quota_exceeded_at FROM ONLY $mailbox.account);
     IF $account.state != "active" { RETURN fn::error_result(IF $account.state = "deleting" { "MAIL_ACCOUNT_DELETING" } ELSE { "MAIL_ACCOUNT_DISABLED" }, $p.language, {}); };
     LET $content = (SELECT id, account, state, size, refs, protection FROM ONLY $p.content);
@@ -145,8 +147,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_list($params: object) {
         ELSE IF $p.limit > { uid: 50000, flags: 5000, summary: 1000, full: 1000 }[$p.fields] { { limit: ["too_large_for_fields"] } }
         ELSE { NONE };
     IF $refusal IS NOT NONE { RETURN fn::error_result("MAIL_INVALID_PARAMETERS", $p.language, { fields: $refusal }); };
-    LET $mailbox = (SELECT id, account, uid_next, total, received_min, received_max FROM ONLY $p.mailbox);
+    LET $mailbox = (SELECT id, tenant, account, uid_next, total, received_min, received_max FROM ONLY $p.mailbox);
     IF $mailbox == NONE { RETURN fn::error_result("MAIL_MAILBOX_NOT_FOUND", $p.language, { mailbox: <string> $p.mailbox }); };
+    -- Contrôle complet une fois par appel (min_aal compris) : la lecture du dossier n'a passé que la règle allégée
+    IF !fn::mail_can({ action: "mailbox", tenant: $mailbox.tenant, account: $mailbox.account }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $by_uid = $by_range OR $p.fields IN ["uid", "flags"];
     -- Lectures par identifiants (décision P1) : seules les fiches lues sont parcourues
     LET $rows = IF $p.uids IS NOT NONE {
@@ -398,8 +402,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_expunge($params: object) {
         RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: IF $report.valid { { all: ["messages_uids_or_all"] } } ELSE { $report.by_field } });
     };
     LET $p = $report.value;
-    LET $mailbox = (SELECT id, account, uid_next FROM ONLY $p.mailbox);
+    LET $mailbox = (SELECT id, tenant, account, uid_next FROM ONLY $p.mailbox);
     IF $mailbox == NONE { RETURN fn::error_result("MAIL_MAILBOX_NOT_FOUND", $p.language, { mailbox: <string> $p.mailbox }); };
+    -- Contrôle complet une fois par appel (min_aal compris) : la lecture du dossier n'a passé que la règle allégée
+    IF !fn::mail_can({ action: "mailbox", tenant: $mailbox.tenant, account: $mailbox.account }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $account = (SELECT id, state, modseq FROM ONLY $mailbox.account);
     IF $account.state != "active" { RETURN fn::error_result(IF $account.state = "deleting" { "MAIL_ACCOUNT_DELETING" } ELSE { "MAIL_ACCOUNT_DISABLED" }, $p.language, {}); };
     -- Messages nommés (effacés, \Deleted ou non) ; UID nommés \Deleted (UID EXPUNGE, RFC 4315 ;
@@ -453,6 +459,9 @@ DEFINE FUNCTION OVERWRITE fn::mail_thread_get($params: object) {
     LET $target = fn::mail_session_account($p.account);
     LET $account = IF $target IS NONE { NONE } ELSE { (SELECT id, tenant FROM ONLY $target) };
     IF $account == NONE { RETURN fn::error_result("MAIL_ACCOUNT_NOT_FOUND", $p.language, {}); };
+    -- Contrôle complet une fois par appel (min_aal compris) : le compte peut être lisible par la
+    -- gestion du domaine, les messages ne passent que la règle allégée
+    IF !fn::mail_can({ action: "mailbox", tenant: $account.tenant, account: $account.id }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $messages = (SELECT VALUE id FROM mail_message WHERE account = $account.id AND thread = <string> $p.thread ORDER BY received_at, id);
     IF array::len($messages) = 0 { RETURN fn::error_result("MAIL_MESSAGE_NOT_FOUND", $p.language, {}); };
     RETURN fn::result_ok({ messages: $messages });

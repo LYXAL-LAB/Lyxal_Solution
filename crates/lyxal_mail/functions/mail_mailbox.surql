@@ -81,6 +81,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_mailbox_get($params: object) {
     LET $p = $report.value;
     LET $mailbox = (SELECT * FROM ONLY $p.mailbox);
     IF $mailbox == NONE { RETURN fn::error_result("MAIL_MAILBOX_NOT_FOUND", $p.language, { mailbox: <string> $p.mailbox }); };
+    -- Contrôle complet une fois par appel (min_aal compris) : la lecture du dossier n'a passé que la règle allégée
+    IF !fn::mail_can({ action: "mailbox", tenant: $mailbox.tenant, account: $mailbox.account }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $max = fn::mail_settings_effective({ tenant: $mailbox.tenant }).max_keywords_per_mailbox;
     RETURN fn::result_ok(object::extend($mailbox, { keywords_full: array::len($mailbox.keywords) >= $max }));
 } COMMENT "Dossier ({ mailbox }) et ses compteurs tenus (total, unseen, deleted_count, size, uid_next, uid_validity, highest_modseq), mots-clés en usage (keywords) et keywords_full (limite de l'organisation atteinte : aucun mot-clé nouveau, \\* retiré de PERMANENTFLAGS). Droit : titulaire du compte";
@@ -134,6 +136,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_mailbox_update($params: object) {
     };
     LET $mailbox = (SELECT * FROM ONLY $p.mailbox);
     IF $mailbox == NONE { RETURN fn::error_result("MAIL_MAILBOX_NOT_FOUND", $p.language, { mailbox: <string> $p.mailbox }); };
+    -- Contrôle complet une fois par appel (min_aal compris) : la lecture du dossier n'a passé que la règle allégée
+    IF !fn::mail_can({ action: "mailbox", tenant: $mailbox.tenant, account: $mailbox.account }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $holder = (SELECT id, tenant, identity, state FROM ONLY $mailbox.account);
     IF $holder.state != "active" { RETURN fn::error_result(IF $holder.state = "deleting" { "MAIL_ACCOUNT_DELETING" } ELSE { "MAIL_ACCOUNT_DISABLED" }, $p.language, {}); };
     -- Nouveau chemin : donné, ou calculé depuis le nom et le parent
@@ -246,8 +250,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_mailbox_delete($params: object) {
         RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
     };
     LET $p = $report.value;
-    LET $mailbox = (SELECT id, account, role, total FROM ONLY $p.mailbox);
+    LET $mailbox = (SELECT id, tenant, account, role, total FROM ONLY $p.mailbox);
     IF $mailbox == NONE { RETURN fn::error_result("MAIL_MAILBOX_NOT_FOUND", $p.language, { mailbox: <string> $p.mailbox }); };
+    -- Contrôle complet une fois par appel (min_aal compris) : la lecture du dossier n'a passé que la règle allégée
+    IF !fn::mail_can({ action: "mailbox", tenant: $mailbox.tenant, account: $mailbox.account }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $state = (SELECT VALUE state FROM ONLY $mailbox.account);
     IF $state != "active" { RETURN fn::error_result(IF $state = "deleting" { "MAIL_ACCOUNT_DELETING" } ELSE { "MAIL_ACCOUNT_DISABLED" }, $p.language, {}); };
     IF $mailbox.role = "inbox" { RETURN fn::error_result("MAIL_MAILBOX_PROTECTED", $p.language, {}); };

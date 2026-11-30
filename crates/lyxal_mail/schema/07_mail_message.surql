@@ -29,9 +29,10 @@
 -- jour, puis titulaire de la boîte (owner, recopié du compte) dans son organisation active avec
 -- mail.mailbox.access, ou compte de service (mail.worker) ; même portée que
 -- fn::mail_can({ action: "mailbox" }), lue par chemins sur la session (environ 13 µs par fiche,
--- contre 360 µs pour fn::mail_can). Les permissions du courrier n'exigent aucun niveau
--- d'assurance (banc plages). Les fonctions publiques contrôlent en plus fn::mail_can une fois par
--- appel (dossier, compte ou message visé). Les règles de validité de la session sont celles de
+-- contre 360 µs pour fn::mail_can). La règle allégée ne lit pas le niveau d'assurance exigé par
+-- la permission (min_aal) : chaque fonction publique qui lit ces tables contrôle fn::mail_can une
+-- fois par appel (dossier, compte ou message visé), min_aal compris, avant de rendre quoi que ce
+-- soit (MAIL_PERMISSION_DENIED). Les règles de validité de la session sont celles de
 -- lyxal_auth, recopiées (décision P6) : toute évolution de fn::auth_session_valid met à jour
 -- cette règle dans le même changement.
 
