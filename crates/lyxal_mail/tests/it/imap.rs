@@ -15,12 +15,12 @@ use base64::Engine;
 use bytes::Bytes;
 use lyxal_mail::imap::{ChangeHub, ImapConfig, ImapHandler, ImapServices};
 use lyxal_mail::login::{LoginAttempt, LoginRefusal, MailAuthenticator, MailUser};
-use lyxal_mail::models::{ExpungeParams, FlagsSetParams, MessageTarget};
+use lyxal_mail::models::{ExpungeParams, FlagsSetParams, Message, MessageTarget};
 use lyxal_mail::net::{
     BoxedStream, ConnectionInfo, MailProtocol, MemoryBudget, MemoryClass, NetError, Session,
     SessionHandler, SessionLimits, TlsInfo, TlsState, TlsUpgrade,
 };
-use lyxal_mail::{Delivery, DeliveryFlags, MailStore};
+use lyxal_mail::{Delivery, DeliveryFlags, MailError, MailIngest, MailResult, MailStore};
 use lyxal_runtime::worker::CancellationToken;
 use std::collections::HashMap;
 use std::net::SocketAddr;
@@ -344,22 +344,46 @@ pub(crate) fn last(response: &str) -> &str {
     response.lines().last().unwrap_or_default()
 }
 
+/// Essais d'une remise d'essai refusée pour conflit de transaction (le premier compris).
+const DELIVERY_ATTEMPTS: u32 = 8;
+
+/// Remise d'essai rejouée, comme les remises du service, tant que la base la refuse pour
+/// conflit de transaction passager (annulée par la base, sans effet) ; toute autre erreur est
+/// rendue telle quelle.
+pub(crate) async fn deliver_retrying(
+    ingest: &MailIngest,
+    store: &MailStore,
+    delivery: Delivery,
+) -> MailResult<Message> {
+    let mut attempt = 1;
+    loop {
+        match ingest.deliver(store, delivery.clone()).await {
+            Err(MailError::Surreal(error))
+                if attempt < DELIVERY_ATTEMPTS && error.is_transient_conflict() =>
+            {
+                tokio::time::sleep(Duration::from_millis(u64::from(attempt) * 15)).await;
+                attempt += 1;
+            }
+            other => return other,
+        }
+    }
+}
+
 pub(crate) async fn deliver(bench: &Bench, person: &Person, mailbox: &str, raw: &str) -> i64 {
-    bench
-        .ingest
-        .deliver(
-            &person.store,
-            Delivery {
-                account: person.account.clone(),
-                mailbox: mailbox.to_string(),
-                raw: Bytes::from(raw.to_string()),
-                received_at: None,
-                flags: DeliveryFlags::default(),
-            },
-        )
-        .await
-        .expect("dépôt")
-        .uid
+    deliver_retrying(
+        &bench.ingest,
+        &person.store,
+        Delivery {
+            account: person.account.clone(),
+            mailbox: mailbox.to_string(),
+            raw: Bytes::from(raw.to_string()),
+            received_at: None,
+            flags: DeliveryFlags::default(),
+        },
+    )
+    .await
+    .expect("dépôt")
+    .uid
 }
 
 /// Banc : jean (permis), marie (mot de passe sans `mail.mailbox.access`).
@@ -1103,19 +1127,19 @@ async fn the_view_follows_concurrent_deliveries_and_expunges() {
         let inbox = jean.inbox.clone();
         tokio::spawn(async move {
             for _ in 0..10 {
-                ingest
-                    .deliver(
-                        &store,
-                        Delivery {
-                            account: account.clone(),
-                            mailbox: inbox.clone(),
-                            raw: Bytes::from_static(b"From: a@b.test\r\nSubject: r\r\n\r\nx\r\n"),
-                            received_at: None,
-                            flags: DeliveryFlags::default(),
-                        },
-                    )
-                    .await
-                    .expect("remise concurrente");
+                deliver_retrying(
+                    &ingest,
+                    &store,
+                    Delivery {
+                        account: account.clone(),
+                        mailbox: inbox.clone(),
+                        raw: Bytes::from_static(b"From: a@b.test\r\nSubject: r\r\n\r\nx\r\n"),
+                        received_at: None,
+                        flags: DeliveryFlags::default(),
+                    },
+                )
+                .await
+                .expect("remise concurrente");
             }
         })
     };
