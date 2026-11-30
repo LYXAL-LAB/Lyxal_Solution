@@ -9,7 +9,8 @@
 use libfuzzer_sys::fuzz_target;
 use lyxal_mail_proto::dsn::{parse_dsn, MAX_DSN_RECIPIENTS, MAX_FIELD_BYTES};
 use lyxal_mail_proto::mime::{parse, MimeLimits};
-use lyxal_mail_proto::smtp::{AuthExchange, SaslData};
+use lyxal_mail_proto::sasl::SaslData;
+use lyxal_mail_proto::smtp::AuthExchange;
 
 fn check(raw: &[u8]) {
     let Ok(parsed) = parse(raw, &MimeLimits::default()) else {

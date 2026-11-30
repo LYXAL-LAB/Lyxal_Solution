@@ -8,7 +8,8 @@
 //! Écrit pour Lyxal OS sur le modèle de Stalwart (`smtp/src/inbound/auth.rs`, `mail.rs`) et de
 //! Mox (`smtpserver/server.go`, `cmdAuth`, `submit`), sans code repris ; RFC 4954, 6409, 8314.
 
-use lyxal_mail_proto::smtp::{AuthError, AuthExchange, AuthStep, Credentials, DsnRet, SaslData};
+use lyxal_mail_proto::sasl::{Credentials, SaslData};
+use lyxal_mail_proto::smtp::{AuthError, AuthExchange, AuthStep, DsnRet};
 use lyxal_surreal::ToSql;
 
 use super::*;

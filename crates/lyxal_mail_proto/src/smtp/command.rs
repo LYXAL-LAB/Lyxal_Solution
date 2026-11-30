@@ -16,12 +16,12 @@ use super::address::{
     parse_domain_or_literal, parse_forward_path, parse_reverse_path, Domain, ForwardPath, Mailbox,
     ReversePath,
 };
-use super::auth::{SaslData, MAX_MECHANISM_BYTES};
 use super::error::SmtpError;
 use super::xtext::{
     decode_utf8_addr, decode_xtext, encode_utf8_addr_xtext, encode_xtext, is_xtext,
 };
 use crate::dsn::DsnAddress;
+use crate::sasl::{SaslData, MAX_MECHANISM_BYTES};
 
 /// Nombre maximal de chiffres de `SIZE=` (RFC 1870 §5 : 20 chiffres au plus).
 const MAX_SIZE_DIGITS: usize = 20;

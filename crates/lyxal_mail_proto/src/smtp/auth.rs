@@ -18,64 +18,18 @@
 //! 4. [`AuthStep::Credentials`] : identifiant et mot de passe ; une [`AuthError`] donne la
 //!    réponse par [`AuthError::response`] et termine l'échange.
 //!
-//! **Secrets** : la réponse initiale, chaque ligne de l'échange et le mot de passe sont gardés
-//! dans des tampons effacés à leur libération ([`SaslData`], [`Credentials`]) et n'apparaissent
-//! jamais dans un `Debug`.
+//! **Secrets** : la lecture des éléments de l'échange, de `PLAIN` et des identifiants est celle
+//! du module commun [`crate::sasl`] (tampons effacés, `Debug` masqué) ; ce module n'ajoute que
+//! le mécanisme `LOGIN` et les réponses SMTP.
 
-use std::fmt;
-
-use base64::alphabet;
-use base64::engine::{DecodePaddingMode, GeneralPurpose, GeneralPurposeConfig};
-use base64::Engine as _;
-use zeroize::Zeroizing;
+use crate::sasl::{self, Credentials, SaslData, SaslError};
 
 use super::response::{EnhancedStatus, Response};
-
-/// Longueur maximale d'un élément Base64 de l'échange (réponse initiale ou ligne), en octets
-/// encodés.
-pub const MAX_SASL_ELEMENT_BYTES: usize = 1_024;
-
-/// Longueur maximale d'un nom de mécanisme SASL (RFC 4422 §3.1 : 20 caractères).
-pub const MAX_MECHANISM_BYTES: usize = 20;
 
 /// Défi `LOGIN` « Username: » en Base64.
 const LOGIN_USERNAME: &str = "VXNlcm5hbWU6";
 /// Défi `LOGIN` « Password: » en Base64.
 const LOGIN_PASSWORD: &str = "UGFzc3dvcmQ6";
-
-/// Base64 standard, remplissage `=` facultatif à la lecture (logiciels réels).
-const BASE64_LENIENT: GeneralPurpose = GeneralPurpose::new(
-    &alphabet::STANDARD,
-    GeneralPurposeConfig::new().with_decode_padding_mode(DecodePaddingMode::Indifferent),
-);
-
-/// Données SASL reçues (réponse initiale de `AUTH` ou ligne de l'échange), telles que reçues,
-/// sans CRLF. Effacées à leur libération ; jamais affichées.
-#[derive(Clone, PartialEq, Eq)]
-pub struct SaslData(Zeroizing<Vec<u8>>);
-
-impl SaslData {
-    /// Données reçues.
-    pub fn new(bytes: Vec<u8>) -> Self {
-        Self(Zeroizing::new(bytes))
-    }
-
-    /// Octets reçus.
-    pub fn as_bytes(&self) -> &[u8] {
-        &self.0
-    }
-
-    /// Vrai pour `*` : le client annule l'échange (RFC 4954 §4).
-    pub fn is_cancel(&self) -> bool {
-        self.0.as_slice() == b"*"
-    }
-}
-
-impl fmt::Debug for SaslData {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("SaslData([REDACTED])")
-    }
-}
 
 /// Mécanisme pris en charge.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -107,35 +61,6 @@ impl SaslMechanism {
     }
 }
 
-/// Identifiant et mot de passe lus. Le mot de passe est effacé à la libération et masqué dans
-/// le `Debug`.
-#[derive(Clone, PartialEq, Eq)]
-pub struct Credentials {
-    authcid: String,
-    password: Zeroizing<Vec<u8>>,
-}
-
-impl Credentials {
-    /// Identifiant d'authentification (`authcid`), UTF-8, tel que reçu.
-    pub fn authcid(&self) -> &str {
-        &self.authcid
-    }
-
-    /// Mot de passe, tel que reçu (octets).
-    pub fn password(&self) -> &[u8] {
-        &self.password
-    }
-}
-
-impl fmt::Debug for Credentials {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("Credentials")
-            .field("authcid", &self.authcid)
-            .field("password", &"[REDACTED]")
-            .finish()
-    }
-}
-
 /// Étape suivante de l'échange.
 #[derive(Debug, PartialEq, Eq)]
 pub enum AuthStep {
@@ -154,7 +79,7 @@ pub enum AuthError {
     /// Le client a annulé l'échange (`*`).
     #[error("échange SASL annulé")]
     Cancelled,
-    /// Élément Base64 plus long que [`MAX_SASL_ELEMENT_BYTES`].
+    /// Élément Base64 plus long que [`crate::sasl::MAX_SASL_ELEMENT_BYTES`].
     #[error("élément SASL trop long")]
     TooLong,
     /// Élément qui n'est pas du Base64 valide.
@@ -170,6 +95,18 @@ pub enum AuthError {
     /// Échange déjà terminé.
     #[error("échange SASL terminé")]
     Finished,
+}
+
+impl From<SaslError> for AuthError {
+    fn from(error: SaslError) -> Self {
+        match error {
+            SaslError::Cancelled => Self::Cancelled,
+            SaslError::TooLong => Self::TooLong,
+            SaslError::InvalidBase64 => Self::InvalidBase64,
+            SaslError::Malformed => Self::Malformed,
+            SaslError::AuthzidRefused => Self::AuthzidRefused,
+        }
+    }
 }
 
 impl AuthError {
@@ -234,25 +171,20 @@ impl AuthExchange {
         if matches!(state, State::Done) {
             return Err(AuthError::Finished);
         }
-        if response.is_cancel() {
-            return Err(AuthError::Cancelled);
-        }
-        let decoded = decode(response.as_bytes())?;
         match state {
-            State::Plain => parse_plain(&decoded).map(AuthStep::Credentials),
+            State::Plain => Ok(AuthStep::Credentials(sasl::read_plain(response)?)),
             State::LoginUsername => {
-                let authcid = utf8_identity(&decoded)?;
+                let decoded = sasl::decode_element(response)?;
+                let authcid = sasl::utf8_identity(&decoded)?;
                 self.state = State::LoginPassword { authcid };
                 Ok(self.challenge())
             }
             State::LoginPassword { authcid } => {
-                if decoded.is_empty() {
-                    return Err(AuthError::Malformed);
-                }
-                Ok(AuthStep::Credentials(Credentials {
-                    authcid,
-                    password: decoded,
-                }))
+                let password = sasl::decode_element(response)?;
+                Ok(AuthStep::Credentials(Credentials::new(
+                    authcid.as_bytes(),
+                    password,
+                )?))
             }
             State::Done => Err(AuthError::Finished),
         }
@@ -266,53 +198,4 @@ impl AuthExchange {
         };
         AuthStep::Challenge(Response::continuation(text))
     }
-}
-
-/// Décode un élément Base64 ; `=` seul est la réponse vide (RFC 4954 §4).
-fn decode(encoded: &[u8]) -> Result<Zeroizing<Vec<u8>>, AuthError> {
-    if encoded.len() > MAX_SASL_ELEMENT_BYTES {
-        return Err(AuthError::TooLong);
-    }
-    if encoded == b"=" {
-        return Ok(Zeroizing::new(Vec::new()));
-    }
-    let mut decoded = Zeroizing::new(Vec::with_capacity(encoded.len() / 4 * 3 + 3));
-    BASE64_LENIENT
-        .decode_vec(encoded, &mut decoded)
-        .map_err(|_| AuthError::InvalidBase64)?;
-    Ok(decoded)
-}
-
-/// `message = [authzid] UTF8NUL authcid UTF8NUL passwd` (RFC 4616 §2).
-fn parse_plain(message: &[u8]) -> Result<Credentials, AuthError> {
-    let mut fields = message.splitn(3, |&b| b == 0);
-    let (Some(authzid), Some(authcid), Some(password)) =
-        (fields.next(), fields.next(), fields.next())
-    else {
-        return Err(AuthError::Malformed);
-    };
-    if password.is_empty() || password.contains(&0) {
-        return Err(AuthError::Malformed);
-    }
-    let authcid = utf8_identity(authcid)?;
-    if !authzid.is_empty() {
-        let authzid = std::str::from_utf8(authzid).map_err(|_| AuthError::Malformed)?;
-        if authzid != authcid {
-            return Err(AuthError::AuthzidRefused);
-        }
-    }
-    Ok(Credentials {
-        authcid,
-        password: Zeroizing::new(password.to_vec()),
-    })
-}
-
-/// Identifiant non vide, UTF-8 valide, sans octet nul ni caractère de commande, 255 octets au
-/// plus (RFC 4616 §2).
-fn utf8_identity(bytes: &[u8]) -> Result<String, AuthError> {
-    let text = std::str::from_utf8(bytes).map_err(|_| AuthError::Malformed)?;
-    if text.is_empty() || text.len() > 255 || text.chars().any(char::is_control) {
-        return Err(AuthError::Malformed);
-    }
-    Ok(text.to_owned())
 }

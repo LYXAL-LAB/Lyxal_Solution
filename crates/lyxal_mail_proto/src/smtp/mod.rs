@@ -51,10 +51,7 @@ pub use address::{
     Domain, ForwardPath, Mailbox, ReversePath, MAX_DOMAIN_BYTES, MAX_LABEL_BYTES,
     MAX_LOCAL_PART_BYTES, MAX_PATH_BYTES,
 };
-pub use auth::{
-    AuthError, AuthExchange, AuthStep, Credentials, SaslData, SaslMechanism, MAX_MECHANISM_BYTES,
-    MAX_SASL_ELEMENT_BYTES,
-};
+pub use auth::{AuthError, AuthExchange, AuthStep, SaslMechanism};
 pub use command::{parse_command, Body, DsnNotify, DsnOrcpt, DsnRet, MailFrom, RcptTo, Request};
 pub use data::{BdatReceiver, BdatStateError, DataOutcome, DataReceiver};
 pub use error::SmtpError;

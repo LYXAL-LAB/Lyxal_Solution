@@ -44,12 +44,27 @@ Lot 6 (`smtp::client`, `AUTH`, `dsn`) : `base64` 0.22 (`MIT OR Apache-2.0`) et `
 dépendances directes ; aucune autre dépendance, aucun paquet ajouté à l'arbre. `mail-auth` n'est
 jamais utilisé.
 
+Lot 8 (`imap`, `sasl`) : `encodify` 1.0.2 (`Apache-2.0 OR MIT`, déjà dans l'arbre par
+`mail-parser`) devient une dépendance directe (UTF-7 modifié des noms de dossiers) ; aucun
+paquet ajouté à l'arbre (`Cargo.lock` : une ligne de dépendance, aucune entrée nouvelle).
+`hashify` et `bytes`, cités par le plan (§17.4), ne sont finalement pas employés : les tables de
+mots-clés sont de simples comparaisons sans égard à la casse, les tampons des `Vec<u8>`.
+
+**Tri revérifié au sous-lot 8a** (30 novembre 2026, plan §4.1) : `strip_sel.py --check` sur la
+copie triée de Stalwart (`.sources/stalwart`) rend 0 partie propriétaire restante ; les
+51 fichiers `.rs` de `crates/imap-proto` portent tous la première ligne SPDX
+`AGPL-3.0-only OR LicenseRef-SEL` ; aucun bloc `SPDX-Snippet` ; `imap-proto` figure parmi les
+crates sans aucune partie propriétaire du rapport `.sources/reports/stalwart_sel.md`. Aucun
+extrait `LicenseRef-SEL` n'a été lu ni porté ; `crates/imap` (extraits retirés de
+`op/{acl,append,copy_move}.rs`) n'a pas été ouvert dans ce sous-lot.
+
 ## 3. Éléments repris
 
 La lecture MIME (lot 4) est écrite pour Lyxal OS autour de la dépendance `mail-parser`. La
 syntaxe SMTP (lots 5 et 6) et les avis de non-remise (lot 6) sont écrits pour Lyxal OS sur le
 **modèle** de Stalwart `smtp-proto` et de Mox : aucune ligne de code n'est recopiée (voir §4 et
-§5). Chaque lot ajoute ses lignes.
+§5). La syntaxe IMAP (lot 8) est au contraire **portée** de Stalwart `imap-proto` (décision I1,
+voir §6). Chaque lot ajoute ses lignes.
 
 | Élément de Lyxal (fichier ou dossier) | Projet | Commit | Licence | Chemin d'origine | Nature (porté / modèle / copié) | Lot |
 | :--- | :--- | :--- | :--- | :--- | :--- | :- |
@@ -71,6 +86,19 @@ syntaxe SMTP (lots 5 et 6) et les avis de non-remise (lot 6) sont écrits pour L
 | `src/dsn/` (`DsnBuilder`, `parse_dsn`) | Mox | `b32f0de` | MIT | `dsn/dsn.go` (`Compose`), `dsn/parse.go` (`Parse`, `Decode`, `parseRecipientHeader`, `removeComments`) | modèle | 6 |
 | `tests/smtp_client.rs` (`mox_error_cases`, `ehlo_extensions_mox`) | Mox | `b32f0de` | MIT | `smtpclient/client_test.go` (`TestErrors`, `TestClient`) | porté (réponses des dialogues transposées en lectures) | 6 |
 | `tests/dsn.rs` (`mox_ascii_dsn`, `mox_utf8_dsn`) | Mox | `b32f0de` | MIT | `dsn/dsn_test.go` (`TestDSN`) | porté (messages et vérifications des parties transposés) | 6 |
+| `src/sasl.rs` (éléments SASL, `PLAIN`) | Stalwart `smtp-proto` et `smtp` ; Mox | `3adead9` ; `b32f0de` | `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue ; MIT | comme `src/smtp/auth.rs` (lot 6), dont il est sorti ; `imapserver/server.go` (`cmdAuthenticate`) | modèle (déplacement du code du lot 6, sans ligne nouvelle de Stalwart ni de Mox) | 8 |
+| `src/imap/mod.rs` (`Command`, `ResponseCode`, `StatusResponse`) | Stalwart `imap-proto` | `3adead9` | `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue | `crates/imap-proto/src/lib.rs` | porté | 8 |
+| `src/imap/receiver.rs` (`Receiver`, `Token`, `Request`) | Stalwart `imap-proto` | `3adead9` | idem | `crates/imap-proto/src/receiver.rs` | porté (§6) | 8 |
+| `src/imap/flag.rs` (`Flag`, `Keyword`) | Stalwart `imap-proto` | `3adead9` | idem | `crates/imap-proto/src/protocol/mod.rs` (`Flag`), `src/parser/mod.rs` (`Flag::parse_imap`) | porté (`types::keyword::Keyword` remplacé) | 8 |
+| `src/imap/sequence.rs` (`Sequence`, `parse_sequence_set`) | Stalwart `imap-proto` | `3adead9` | idem | `crates/imap-proto/src/protocol/mod.rs` (`Sequence`), `src/parser/mod.rs` (`parse_sequence_set`, chemin rapide), `src/protocol/expunge.rs` (`VanishedFilter`, devenu `Sequence::resolve`) | porté | 8 |
+| `src/imap/date.rs` | Stalwart `imap-proto` | `3adead9` | idem | `crates/imap-proto/src/parser/mod.rs` (`parse_datetime`, `parse_date`), `src/protocol/mod.rs` (`quoted_timestamp`) | porté (`jiff` remplacé par `time`) | 8 |
+| `src/imap/utf7.rs` | Stalwart `imap-proto` | `3adead9` | idem | `crates/imap-proto/src/receiver.rs` (`unwrap_mailbox_name_strict`), `src/protocol/mod.rs` (`quoted_mailbox_name`) | porté | 8 |
+| `src/imap/parser/` (`append`, `authenticate`, `copy_move`, `create`, `enable`, `fetch`, `id`, `list`, `login`, `mailbox`, `quota`, `rename`, `search`, `select`, `status`, `store`, `mod`) | Stalwart `imap-proto` | `3adead9` | idem | `crates/imap-proto/src/parser/{append,authenticate,copy_move,create,enable,fetch,id,list,lsub,login,delete,subscribe,quota,rename,search,select,status,store,mod}.rs` ; `acl`, `metadata`, `sort`, `thread`, `uidbatches` non portés (décision I3) | porté (§6) | 8 |
+| `src/imap/response/` (`append`, `authenticate`, `capability`, `copy_move`, `create`, `delete`, `enable`, `expunge`, `fetch`, `id`, `list`, `login`, `namespace`, `quota`, `rename`, `search`, `select`, `status`, `store`, `subscribe`, `mod`) | Stalwart `imap-proto` | `3adead9` | idem | `crates/imap-proto/src/protocol/*.rs` (mêmes noms) ; `acl`, `metadata`, `thread`, `uidbatches` non portés | porté (§6) | 8 |
+| `src/imap/response/envelope.rs` (`ENVELOPE`, `BODYSTRUCTURE`) | — | — | — | grammaire de la RFC 9051 (§7.5.2, §9) | écrit pour Lyxal depuis les types de `mime` ; choix du réencodage RFC 2047 repris de `imap-proto` (`quoted_or_literal_encoded_string`) | 8 |
+| `src/imap/error.rs`, `src/imap/limits.rs` | — | — | — | remplacent `trc` (journal de Stalwart, jamais lu) et les constantes de `receiver.rs` | écrit pour Lyxal | 8 |
+| `tests/imap_commands.rs` (listes `bad` et cas acceptés), `tests/imap_responses.rs` (`mox_utf7_cases`) | Mox | `b32f0de` | MIT | `imapserver/{fetch,store,status,list,condstore,server,delete,rename,subscribe,unsubscribe,expunge,unselect,quota,authenticate,copy,move,lsub}_test.go` (commandes de `transactf` dont l'issue tient à la syntaxe), `imapserver/utf7_test.go` (`TestUTF7`) | porté (cas transposés en lectures de commandes ; issues tenant à l'état de la session écartées) | 8 |
+| `tests/imap_commands.rs`, `tests/imap_responses.rs` (exemples) | RFC 9051 (§6.3, §6.4, §7, §8), 7162 (§3.1.5, §3.2.5), 4315, 5258 (§5), 5819, 6154 (§6), 4731 | — | IETF Trust (extraits courts cités) | exemples des RFC | copié (commandes et réponses transcrites) | 8 |
 
 « Porté » : code repris et adapté. « Modèle » : fonctionnement repris, code réécrit. « Copié » :
 fichier repris tel quel. Les mentions de droit d'auteur et de licence des fichiers portés sont
@@ -122,3 +150,74 @@ voulus à la source :
 
 Les cas d'essai de Mox transposés (`client_test.go`, `dsn_test.go`) relèvent de l'avis
 `LICENSES/MIT-Mox.txt`.
+
+## 6. Syntaxe IMAP : portage de Stalwart `imap-proto` (lot 8, décision I1)
+
+Source : `crates/imap-proto/` de la copie triée (`3adead9`), 51 fichiers sous
+`AGPL-3.0-only OR LicenseRef-SEL`, sans aucune partie propriétaire (tri revérifié, §2).
+**Chaque fichier porté garde la mention `SPDX-FileCopyrightText: 2020 Stalwart Labs LLC`,
+déclare `SPDX-License-Identifier: AGPL-3.0-only` (option AGPL de la double licence) et porte une
+ligne « Modifié pour Lyxal OS » qui résume ses changements.** Texte de la licence :
+`LICENSES/AGPL-3.0-only.txt` (déjà présent) ; aucun avis nouveau n'est nécessaire.
+
+Les trois crates internes de Stalwart sont remplacés : `trc` (journal, contient des extraits
+propriétaires ailleurs, jamais lu) par `ImapParseError`, `ParseFailure`, `ReceiveError`
+(texte fixe, aucune donnée du client) ; `types` (`Keyword`, `Id`, `Acl`) par `imap::Keyword`
+(atome de 128 octets au plus, comme `fn::mail_keywords_rule`) et `ObjectId` (RFC 8474) ;
+`utils` (`ChainedBytes`, `bitmap`) par des tranches empruntées et l'écriture en flux des
+littéraux. Dépendances externes de Stalwart non reprises : `jiff` (remplacé par `time`),
+`ahash`, `compact_str`, `smallvec`, `itoa`, `hashify`.
+
+Écarts voulus à la source, outre la réduction aux extensions du plan §3.2 (`ACL`, `METADATA`,
+`SORT`, `THREAD`, `UIDBATCHES`, `UIDONLY`, `PREVIEW`, `MULTIAPPEND`, `UNAUTHENTICATE`,
+`JMAPACCESS`, `MESSAGELIMIT` retirés) :
+
+* **Récepteur** : bornes du plan §4.3 (ligne `max_line_bytes`, commande `max_command_bytes`,
+  64 Kio avant authentification, littéral 64 Kio hors message d'`APPEND`, 1 000 littéraux,
+  étiquette 128 octets) ; **`LITERAL-`** (décision I4) : un littéral non synchronisé de plus de
+  4 096 octets est refusé avant lecture et ferme la connexion (Stalwart annonce `LITERAL+` et
+  saute le littéral) ; le littéral synchronisé est remis à la décision de la session
+  (`LiteralWanted`, `accept_literal`, `refuse_literal`) au lieu d'un `+` implicite ; **une erreur
+  saute le reste de sa ligne** (littéraux non synchronisés compris) — Stalwart relisait la suite
+  de la ligne comme une nouvelle commande, d'où plusieurs `BAD` pour une ligne ; le point d'arrêt
+  d'une borne dépassée ne dépend pas du découpage de l'entrée (défaut trouvé par la cible de
+  fuzzing `imap_receiver`, corrigé et couvert par un essai) ; annonce de littéral illisible
+  (taille de plus de dix chiffres, autre chose que CRLF après `}`) : connexion fermée (note de
+  Mox) ; étiquette contrôlée (`tag` de la RFC 9051 §9), ligne vide après l'étiquette, `UID`
+  seul et `UID UID` refusés (Stalwart avalait la fin de ligne et lisait la ligne suivante comme
+  la commande), octet nul refusé hors littéral, CR refusé dans une chaîne entre guillemets ;
+  jetons distinguant atome, chaîne et littéral (`NIL` et `"NIL"` ne se confondent plus) ;
+  dans la liste entre parenthèses d'une section de `FETCH` (`HEADER.FIELDS (X.Example)`), `.`,
+  `<`, `>`, `[` et `]` lus comme caractères du nom de champ (Stalwart coupait `X.Example`) ;
+  lecture d'une ligne brute pour `AUTHENTICATE` et `DONE` ; tampons effacés (`zeroize`) et
+  `Debug` sans les arguments (mots de passe de `LOGIN`).
+* **Analyseurs** : messages d'erreur fixes, jamais une recopie de l'entrée (Stalwart y recopiait
+  les arguments) ; argument de trop refusé partout ; `SEARCH` rendu en arbre par une pile
+  explicite, 64 niveaux et 1 000 nœuds (Stalwart : liste à marqueurs, 32 niveaux, nœuds non
+  bornés) ; `CHARSET` inconnu refusé `NO [BADCHARSET]` (Stalwart l'ignorait) ; `APPEND` réduit à
+  un message, littéral exigé ; `ID` garde le nom du logiciel (64 caractères, sans caractère de
+  commande) ; contrôles repris des cas de Mox : `CHANGEDSINCE 0`, `VANISHED` sans
+  `CHANGEDSINCE`, `QRESYNC` à zéro, `*` dans les ensembles de `QRESYNC`, `QRESYNC` répété, champ
+  d'`ID` répété, `RECURSIVEMATCH` sans option de base, macros de `FETCH` dans une liste ;
+  `UID` ajouté d'office à `UID FETCH` ; noms de dossiers en UTF-7 modifié décodés strictement
+  (forme non canonique refusée ; Stalwart est tolérant hors de `CREATE`), UTF-8 brut d'une
+  session rev1 toléré comme Stalwart, `INBOX` sans égard à la casse.
+* **Réponses** : chaînes entre guillemets sans CR ni LF (une chaîne qui en porte devient un
+  littéral ; Stalwart pouvait écrire un CRLF entre guillemets) ; texte des réponses d'état
+  nettoyé ; `OBJECTID` de Stalwart (identifiants base32 de son magasin) remplacé par `MAILBOXID`,
+  `EMAILID`, `THREADID` de la RFC 8474 ; noms des réponses `STATUS` de `LIST-STATUS` écrits dans
+  le codage de la réponse `LIST` (Stalwart y passait la version) ; `INTERNALDATE` écrite avec son
+  décalage ; `PERMANENTFLAGS`, `UIDNEXT`, `UIDVALIDITY`, `HIGHESTMODSEQ`, `NOMODSEQ` en codes de
+  réponse ; jamais de `\Recent` ni de code `UNSEEN` (décision I16) ; en-têtes de littéral
+  séparés pour l'écriture en flux des grands contenus (décision I30).
+
+Tolérances gardées de Stalwart, plus larges que Mox : blancs en fin de commande, LF seul en fin
+de ligne (aucune contrebande possible : un serveur IMAP ne relaie rien), échappement d'un autre
+caractère que `"` ou `\` dans une chaîne. Le numéro de séquence `0`, lu par Stalwart, est
+refusé à la lecture, comme tout zéro en tête (`nz-number`, RFC 9051 §9) : `0:*` couvrait tout
+le dossier.
+
+Les cas d'essai de Mox transposés (`*_test.go`, `utf7_test.go`) relèvent de l'avis
+`LICENSES/MIT-Mox.txt`. Un cas de `utf7_test.go` n'est pas repris : `&Jjo-&-` (décalage jugé
+« superflu » par Mox) est la forme canonique de « ☺& » pour `encodify` et la RFC 3501 §5.1.3
+(`&-` représente `&`).

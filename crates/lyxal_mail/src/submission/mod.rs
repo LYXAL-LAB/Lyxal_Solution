@@ -35,7 +35,7 @@ mod queue;
 pub use metrics::SubmissionMetrics;
 
 use async_trait::async_trait;
-use lyxal_mail_proto::smtp::Credentials;
+use lyxal_mail_proto::sasl::Credentials;
 use lyxal_storage::ContentScanner;
 use std::collections::BTreeMap;
 use std::net::IpAddr;

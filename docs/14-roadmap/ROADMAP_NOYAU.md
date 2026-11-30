@@ -83,6 +83,26 @@ Module de gestion des noms de domaine (à concevoir, décision du CTO) : achat, 
 titulaire et contacts, transferts et délégation des domaines, distinct de `lyxal_infra` qui ne
 gère que le contenu DNS des zones qu'on lui confie.
 
+## Brique à concevoir : connecteurs sortants communs
+
+Brique du noyau (à concevoir, décision du CTO) qui réunit en un seul endroit ce que
+`lyxal_notification` (`src/outbound.rs`, `src/provider/http.rs`) et `lyxal_infra`
+(`src/provider/http.rs`) font aujourd'hui chacun de leur côté pour appeler un service extérieur :
+client HTTP sortant contrôlé (adresses autorisées, refus des réseaux internes, délais, taille des
+réponses, TLS par `lyxal_crypto`), débit par compte, nouvelles tentatives et `Retry-After`,
+identifiants lus dans `lyxal_secrets` et jamais ailleurs, classement des erreurs et journal sans
+secret. Préalable au module d'automatisation ci-dessous ; les deux modules existants y basculent
+dans le même chantier (régime pré-production, `.agents/AGENTS.md` §0).
+
+## Module à concevoir : automatisation (enchaînements entre services)
+
+Module d'automatisation à la manière de n8n (à concevoir, décision du CTO) : enchaînements
+déclenchés par un événement, une planification ou un appel, étapes et conditions, connecteurs
+vers des services extérieurs branchés sur les comptes de chaque organisation. Il s'appuie sur la
+brique de connecteurs sortants, sur `lyxal_event`, `lyxal_scheduler` et `lyxal_secrets`. Étude
+préalable des produits existants (n8n, Windmill, Temporal, Activepieces…) puis plan soumis au
+CTO ; aucun code repris de n8n, dont la licence (« Sustainable Use License ») n'est pas libre.
+
 ---
 
 ## Critère « créé », commun à ces crates
