@@ -369,8 +369,26 @@ laisse le DNS fonctionner : l'inventaire seul est en échec (`inventory_error`, 
   autres adresses du préfixe, nom refusé par l'hébergeur (`failed`, plus retenté), clé refusée
   (compte et DNS inchangés), annulation avant et pendant une lecture lente, handler ; unitaires
   de l'adaptateur (nom par défaut, préfixes IPv6, adresses des serveurs, groupe sans champ :
-  bloquant) et de la vérification (`forward`, `reverse`). Essai réel en lecture seule `live_scaleway_read_only`, ignoré par défaut, lancé par
-  les variables d'environnement `LYXAL_INFRA_LIVE_*` (aucune clé dans le code).
+  bloquant) et de la vérification (`forward`, `reverse`).
+* **Essais réels** (`tests/it/live.rs`, ignorés par défaut ; variables
+  `LYXAL_INFRA_LIVE_SECRET_KEY`, `LYXAL_INFRA_LIVE_PROJECT_ID`, `LYXAL_INFRA_LIVE_ZONE`, aucune
+  clé dans le code ; une variable absente : essai arrêté sans échec) :
+  `live_scaleway_read_only` (essai du compte, zone et lignes lues) et `live_scaleway_full_cycle`,
+  par le code réel (coffre-fort, `ProviderRegistry` en production, `Reconciler`, `HickoryProbe`)
+  sur la zone d'essai : observation sans écriture (zone relue inchangée), passe gérée qui écrit
+  en une requête un `A`, un TXT court et un TXT de plus de 255 octets marqués `lyxal:`, seconde
+  passe sans écriture, publication attendue sur tous les serveurs faisant autorité (10 min au
+  plus, toutes les 15 s ; TXT long relu égal), ligne humaine sans marque écrite par l'adaptateur
+  puis déclaration contraire (`conflict`, ligne humaine intacte ; étape sautée si Scaleway
+  refuse un commentaire vide), retrait (lignes de Lyxal supprimées, ligne humaine gardée). Tous
+  les noms commencent par une étiquette tirée au sort (`essai-<8 hex>`) ; à la fin, même après
+  un échec, toutes les lignes de cette étiquette sont supprimées, aucune autre n'est touchée.
+  Ils demandent un accès direct à l'API et au DNS (le client refuse tout mandataire) : sur une
+  Instance Scaleway Ubuntu 24.04, `tests/live/run_on_instance.sh` (données utilisateur
+  cloud-init : outils, Rust, clonage, `cargo test -p lyxal_infra --all-features --test it
+  live_scaleway -- --ignored --nocapture --test-threads=1`, journal dans
+  `/var/log/lyxal-essai.log` et sur la console série, résultat publié en TXT
+  `_lyxal-essai-resultat` dans la zone, lisible par l'API).
 * **Hôte** (`cargo test -p lyxal-server`) : module installé et démarré, sonde « dégradé » sans
   clé maîtresse (`tests/it/startup.rs`) ; `tests/infra.rs` : planifications (passage et
   inventaire du serveur suspendus pendant l'essai : aucun appel réel), handlers, sonde, bout en
