@@ -117,6 +117,19 @@ DEFINE INDEX OVERWRITE connect_connection_account ON TABLE connect_connection FI
 DEFINE INDEX OVERWRITE connect_connection_tenant ON TABLE connect_connection FIELDS tenant, connector;
 DEFINE INDEX OVERWRITE connect_connection_app ON TABLE connect_connection FIELDS app;
 
+-- Garde des champs gérés par le runtime (état, portées, compte extérieur, renouvellement,
+-- réservation, essais, dernier usage, chemin du secret) : hors session système et connect.worker,
+-- une écriture directe est refusée si elle sort de ce que font les fonctions publiques de
+-- l'appelant (fn::connect_connection_write_allowed). Les permissions de la table disent qui écrit
+-- une ligne ; cette garde dit quels champs.
+DEFINE EVENT OVERWRITE connect_connection_fields_guard ON TABLE connect_connection
+WHEN $event IN ["CREATE", "UPDATE"] AND !fn::connect_can({ action: "worker" })
+THEN {
+    IF !fn::connect_connection_write_allowed(IF $event = "CREATE" { NONE } ELSE { $before }, $after) {
+        THROW "CONNECT_WRITE_FORBIDDEN";
+    };
+};
+
 -- Garde : une connexion supprimée ne revit pas
 DEFINE EVENT OVERWRITE connect_connection_guard ON TABLE connect_connection
 WHEN $event = "UPDATE" AND $before.state = "deleted" AND $after.state != "deleted"

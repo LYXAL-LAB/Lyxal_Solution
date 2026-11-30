@@ -118,6 +118,64 @@ RETURN fn::connect_connection_get({ connection: (SELECT VALUE membre FROM ONLY p
         AND fn::connect_connection_revoke({ connection: (SELECT VALUE membre FROM ONLY passe:c) }).error.code = "CONNECT_PERMISSION_DENIED";
 };
 
+-- test: propriétaire : portées inventées par écriture directe, refusées (champ géré par le runtime)
+-- en tant que: membre
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+UPDATE <record> (SELECT VALUE membre FROM ONLY passe:c) SET scopes = ["echo:write"];
+
+-- test: propriétaire : compte extérieur changé par écriture directe, refusé
+-- en tant que: membre
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+UPDATE <record> (SELECT VALUE membre FROM ONLY passe:c) SET account_id = "acct-2", account_key = "alpha|test_echo|acct-2";
+
+-- test: propriétaire : réservation de renouvellement forgée, refusée
+-- en tant que: membre
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+UPDATE <record> (SELECT VALUE membre FROM ONLY passe:c) SET claim_generation = 99, claim_node = "pirate", claim_until = time::now() + 1h;
+
+-- test: administrateur : état et essai forgés par écriture directe, refusés
+-- en tant que: admin
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+UPDATE <record> (SELECT VALUE doublon FROM ONLY passe:c) SET state = "active", last_test_ok = true;
+
+-- test: création directe d'une connexion active à portées inventées, refusée
+-- en tant que: membre
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+CREATE connect_connection:forgee CONTENT {
+    tenant: auth_organization:alpha, connector: "test_echo", major: 0, auth_mode: "bearer", owner: auth_identity:membre,
+    label: "Forgée", secret_path: "connect/connections/forgee/credentials", state: "active", scopes: ["echo:write"],
+    account_id: "acct-9", account_key: "alpha|test_echo|acct-9", created_by: "auth_identity:membre"
+};
+
+-- test: création directe d'une connexion au chemin du secret d'une autre, refusée
+-- en tant que: membre
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+CREATE connect_connection:voleuse CONTENT {
+    tenant: auth_organization:alpha, connector: "test_echo", major: 0, auth_mode: "bearer", owner: auth_identity:membre,
+    label: "Voleuse", secret_path: "connect/connections/" + record::id(<record> (SELECT VALUE doublon FROM ONLY passe:c)) + "/credentials",
+    state: "pending", created_by: "auth_identity:membre"
+};
+
+-- test: création directe au nom d'un autre propriétaire, refusée
+-- en tant que: membre
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+CREATE connect_connection:pretee CONTENT {
+    tenant: auth_organization:alpha, connector: "test_echo", major: 0, auth_mode: "bearer", owner: auth_identity:collegue,
+    label: "Prêtée", secret_path: "connect/connections/pretee/credentials", state: "pending", created_by: "auth_identity:collegue"
+};
+
+-- test: écritures directes refusées sans effet ; les fonctions publiques du propriétaire restent permises
+-- en tant que: membre
+{
+    LET $connection = (SELECT VALUE membre FROM ONLY passe:c);
+    LET $row = (SELECT * FROM ONLY <record> $connection);
+    LET $renamed = fn::connect_connection_update({ connection: $connection, label: "Écho renommé", config: { region: "be" } });
+    LET $back = fn::connect_connection_update({ connection: $connection, label: "Écho du membre", config: { region: "fr" } });
+    RETURN $row.scopes == [] AND $row.account_id = "acct-1" AND $row.claim_generation = 0 AND $row.claim_node IS NONE
+        AND $renamed.ok AND $renamed.data.label = "Écho renommé" AND $back.ok AND $back.data.config == { region: "fr" }
+        AND array::len(SELECT id FROM connect_connection WHERE id IN [connect_connection:forgee, connect_connection:voleuse, connect_connection:pretee]) = 0;
+};
+
 -- test: connexions utilisables au nom d'un acteur (session système) : permission effective et visibilité
 RETURN array::len(fn::connect_connection_usable_list({ tenant: "auth_organization:alpha", connector: "test_echo", actor: "auth_identity:collegue" }).data.items) = 1
     AND fn::connect_connection_usable_list({ tenant: "auth_organization:alpha", actor: "auth_identity:lecteur" }).error.code = "CONNECT_PERMISSION_DENIED"
@@ -277,14 +335,26 @@ RETURN fn::connect_refresh_claim({ connection: "connect_connection:oauth", node:
     RETURN $claim.ok AND $done.ok AND fn::connect_refresh_due({}).ok;
 };
 
--- test: révocation puis suppression par le propriétaire ; compte libéré ; aucune renaissance
+-- test: révocation par le propriétaire
 -- en tant que: membre
 {
     LET $connection = (SELECT VALUE membre FROM ONLY passe:c);
     LET $revoked = fn::connect_connection_revoke({ connection: $connection });
     LET $again = fn::connect_connection_revoke({ connection: $connection });
+    RETURN $revoked.data.state = "revoked" AND $revoked.data.revoked_at IS NOT NONE AND $again.error.code = "CONNECT_CONNECTION_STATE_INVALID";
+};
+
+-- test: connexion révoquée : réactivation par écriture directe du propriétaire, refusée
+-- en tant que: membre
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+UPDATE <record> (SELECT VALUE membre FROM ONLY passe:c) SET state = "active", revoked_at = NONE;
+
+-- test: suppression par le propriétaire ; compte libéré ; aucune renaissance
+-- en tant que: membre
+{
+    LET $connection = (SELECT VALUE membre FROM ONLY passe:c);
     LET $deleted = fn::connect_connection_delete({ connection: $connection });
-    RETURN $revoked.data.state = "revoked" AND $revoked.data.revoked_at IS NOT NONE AND $again.error.code = "CONNECT_CONNECTION_STATE_INVALID"
+    RETURN (SELECT VALUE state FROM ONLY <record> $connection) = "deleted"
         AND $deleted.data.state = "deleted" AND $deleted.data.deleted_at IS NOT NONE
         AND fn::connect_connection_delete({ connection: $connection }).error.code = "CONNECT_CONNECTION_STATE_INVALID"
         AND fn::connect_connection_update({ connection: $connection, label: "X" }).error.code = "CONNECT_CONNECTION_STATE_INVALID";

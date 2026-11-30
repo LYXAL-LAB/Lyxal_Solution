@@ -109,6 +109,16 @@ DEFINE TABLE OVERWRITE connect_publication
         FOR delete WHERE fn::connect_can({ action: "worker" })
     COMMENT "Jetons de publication d'un connecteur (60 s, usage unique)";
 
+-- Garde : un jeton créé directement suit fn::connect_definition_publish_begin
+-- (fn::connect_publication_write_allowed)
+DEFINE EVENT OVERWRITE connect_publication_guard ON TABLE connect_publication
+WHEN $event = "CREATE" AND !fn::connect_caller().system
+THEN {
+    IF !fn::connect_publication_write_allowed($after) {
+        THROW "CONNECT_WRITE_FORBIDDEN";
+    };
+};
+
 DEFINE FIELD OVERWRITE connector ON TABLE connect_publication TYPE string READONLY COMMENT "Connecteur";
 DEFINE FIELD OVERWRITE version ON TABLE connect_publication TYPE string READONLY COMMENT "Version annoncée";
 DEFINE FIELD OVERWRITE fingerprint ON TABLE connect_publication TYPE string READONLY COMMENT "Empreinte annoncée du texte";

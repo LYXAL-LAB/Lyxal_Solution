@@ -108,6 +108,11 @@ RETURN fn::connect_webhook_resolve({ key_hash: string::repeat("a", 64) }).error.
         AND fn::connect_inbox_ack({ inbox: $inbox, state: "failed" }).data.state = "failed";
 };
 
+-- test: message reçu remis à « received » par écriture directe, refusé
+-- en tant que: admin
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+UPDATE <record> (SELECT VALUE inbox FROM ONLY passe:w) SET state = "received", acknowledged_at = NONE;
+
 -- test: une autre organisation ne lit pas le message
 -- en tant que: autre
 RETURN fn::connect_inbox_get({ inbox: (SELECT VALUE inbox FROM ONLY passe:w) }).error.code == "CONNECT_WEBHOOK_NOT_FOUND"
@@ -162,6 +167,33 @@ RETURN fn::connect_webhook_renew_due({ within: 30d }).data.items.webhook == [<re
     RETURN $deleted.data.state = "deleted" AND fn::connect_webhook_delete({ webhook: (SELECT VALUE first FROM ONLY passe:w) }).error.code = "CONNECT_WEBHOOK_NOT_FOUND"
         AND fn::connect_webhook_list({ tenant: "auth_organization:alpha", state: "deleted" }).data.total = 1;
 };
+
+-- test: point d'arrivée retiré : réactivation par écriture directe, refusée
+-- en tant que: admin
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+UPDATE <record> (SELECT VALUE first FROM ONLY passe:w) SET state = "active";
+
+-- test: échéance d'un abonnement prolongée par écriture directe, refusée
+-- en tant que: admin
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+UPDATE <record> (SELECT VALUE soon FROM ONLY passe:w) SET expires_at = time::now() + 365d, renewed_at = time::now();
+
+-- test: point d'arrivée créé directement au chemin du secret de signature d'un autre, refusé
+-- en tant que: admin
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+CREATE connect_webhook:voleur CONTENT {
+    tenant: auth_organization:alpha, connection: connect_connection:echo, connector: "test_echo", major: 0, trigger: "event",
+    kind: "webhook_manual", verification: "hmac_sha256_hex", key_hash: string::repeat("9", 64),
+    secret_path: "connect/webhooks/" + record::id(<record> (SELECT VALUE soon FROM ONLY passe:w)) + "/signing_secret",
+    state: "active", created_by: "auth_identity:admin"
+};
+
+-- test: écritures directes sans effet
+-- en tant que: admin
+RETURN (SELECT VALUE state FROM ONLY <record> (SELECT VALUE first FROM ONLY passe:w)) = "deleted"
+    AND (SELECT VALUE expires_at FROM ONLY <record> (SELECT VALUE soon FROM ONLY passe:w)) < time::now() + 30d
+    AND (SELECT VALUE state FROM ONLY <record> (SELECT VALUE inbox FROM ONLY passe:w)) = "failed"
+    AND array::len(SELECT id FROM connect_webhook WHERE id = connect_webhook:voleur) = 0;
 
 -- test: adresse retirée : résolution et rangement refusés
 RETURN fn::connect_webhook_resolve({ key_hash: string::repeat("a", 64) }).error.code == "CONNECT_WEBHOOK_NOT_FOUND"

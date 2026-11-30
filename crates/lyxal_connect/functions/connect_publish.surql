@@ -324,3 +324,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_publish_fail($params: object) {
     });
     RETURN fn::result_ok({ recorded: true, seq: $entry.seq });
 } COMMENT "Session système : journalise une installation ou publication refusée ou interrompue ({ token, connector, version, fingerprint, code, rule et line (règle du contrôle du fichier et ligne), actor (auteur, sans jeton) }) ; le jeton est consommé ; jamais le texte du fichier. { recorded, seq }";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_publication_write_allowed (interne, garde de la table)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_publication_write_allowed($new_row: object) -> bool {
+    RETURN $new_row.origin = "publication" AND $new_row.actor = fn::connect_caller().actor
+        AND $new_row.consumed_at IS NONE AND $new_row.expires_at <= time::now() + 60s
+        AND fn::auth_assurance_check({ min_aal: "highest_available", fresh: true }).ok;
+} COMMENT "Interne (garde de connect_publication, création hors session système) : vrai si le jeton est une publication de l'appelant, neuve (60 s au plus, non consommée), ouverte avec l'assurance exigée par fn::connect_definition_publish_begin (la plus haute disponible et récente)";

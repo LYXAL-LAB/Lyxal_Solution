@@ -61,6 +61,16 @@ RETURN fn::connect_definition_publish_begin({ connector: "test_echo", version: "
 -- en tant que: perime
 RETURN fn::connect_definition_publish_begin({ connector: "test_echo", version: "0.1.0", fingerprint: string::repeat("a", 64) }).error.code == "AUTH_REAUTHENTICATION_REQUIRED";
 
+-- test: jeton de publication créé directement sans authentification récente, refusé
+-- en tant que: perime
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+CREATE connect_publication CONTENT { connector: "test_echo", version: "9.0.0", fingerprint: string::repeat("b", 64), origin: "publication", actor: "auth_identity:perime", expires_at: time::now() + 60s };
+
+-- test: jeton de publication créé directement comme une release, refusé
+-- en tant que: auteur
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+CREATE connect_publication CONTENT { connector: "test_echo", version: "9.0.0", fingerprint: string::repeat("b", 64), origin: "release", actor: "system", expires_at: time::now() + 1d };
+
 -- test: paramètres refusés par lyxal_core
 RETURN fn::connect_definition_publish_begin({ connector: "Echo", version: "1.0", fingerprint: "zz" }).error.code == "CONNECT_INVALID_PARAMETERS"
     AND fn::connect_definition_publish_begin({ connector: "test_echo", version: "0.1.0", fingerprint: string::repeat("a", 64), extra: 1 }).error.code == "CONNECT_INVALID_PARAMETERS";

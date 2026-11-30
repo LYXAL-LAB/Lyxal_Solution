@@ -58,4 +58,13 @@ DEFINE FIELD OVERWRITE created_by ON TABLE connect_app TYPE string READONLY COMM
 DEFINE FIELD OVERWRITE created_at ON TABLE connect_app TYPE datetime DEFAULT time::now() READONLY COMMENT "Création";
 DEFINE FIELD OVERWRITE updated_at ON TABLE connect_app TYPE datetime VALUE time::now() COMMENT "Dernière modification";
 
+-- Garde : une application créée directement garde le chemin de son propre secret client
+DEFINE EVENT OVERWRITE connect_app_fields_guard ON TABLE connect_app
+WHEN $event = "CREATE" AND !fn::connect_caller().system
+THEN {
+    IF !fn::connect_app_write_allowed($after) {
+        THROW "CONNECT_WRITE_FORBIDDEN";
+    };
+};
+
 DEFINE INDEX OVERWRITE connect_app_scope ON TABLE connect_app FIELDS tenant, connector;

@@ -122,6 +122,23 @@ résultat d'une fonction de réponse limité à `fn::result_ok({ output, next })
 liste fermée (`CONNECT_CONNECTOR_FAILED` sinon) ; hôte jamais choisi par la fonction ; aucun
 secret visible d'elle.
 
+Gardes des champs : les permissions d'une table disent qui écrit une ligne, un `DEFINE EVENT` de
+garde dit quels champs. Hors session système (et `connect.worker` pour les connexions, les points
+d'arrivée et la boîte d'arrivée), une écriture directe qui sort de ce que font les fonctions
+publiques de l'appelant est refusée (`CONNECT_WRITE_FORBIDDEN`) :
+
+| Table | Écriture directe permise |
+| :--- | :--- |
+| `connect_connection` | Création `pending` sans champ du runtime, propriétaire et auteur = appelant, chemin du secret de la connexion elle-même ; libellé, visibilité, rôles, configuration ; révocation ; suppression. État, portées, compte extérieur, renouvellement, réservation, essais, dernier usage : session système et worker seulement |
+| `connect_webhook` | Création active, auteur = appelant, chemin du secret de signature du point lui-même, connexion ou application de la même portée ; ensuite, retrait seulement |
+| `connect_inbox` | Prise en compte (`dispatched` ou `failed`, horodatée) |
+| `connect_app` | Création au chemin du secret client de l'application elle-même |
+| `connect_oauth_session` | Parcours de l'appelant (identité, session), neuf, 10 minutes au plus ; réautorisation d'une connexion dont il est propriétaire, à sa propre clé. Au retour, une clé de nouvelle connexion qui désigne une connexion existante est refusée (`CONNECT_OAUTH_STATE_INVALID`) |
+| `connect_publication` | Publication de l'appelant, 60 s au plus, avec l'assurance exigée par `fn::connect_definition_publish_begin` |
+
+`connect_definition`, `connect_audit` et `connect_audit_head` n'acceptent aucune écriture d'un
+utilisateur ; `connect_settings` ne porte que des réglages humains.
+
 ## Rust
 
 | Élément | Rôle |

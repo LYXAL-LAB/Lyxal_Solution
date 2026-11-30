@@ -370,3 +370,29 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_renewed($params: object) {
     IF $updated == NONE { RETURN fn::error_result("CONNECT_WEBHOOK_NOT_FOUND", $p.language, {}); };
     RETURN fn::result_ok(fn::connect_webhook_view($updated));
 } COMMENT "Enregistre le renouvellement d'un abonnement chez le fournisseur ({ webhook, expires_at (futur), subscription_id }). Point d'arrivée retiré ou expiré : CONNECT_WEBHOOK_NOT_FOUND. Session système ou connect.worker";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_webhook_write_allowed (interne, garde de la table)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_webhook_write_allowed($old_row: option<object>, $new_row: object) -> bool {
+    IF $old_row IS NONE {
+        LET $connection = IF $new_row.connection IS NONE { NONE } ELSE { (SELECT tenant FROM ONLY $new_row.connection) };
+        LET $app = IF $new_row.app IS NONE { NONE } ELSE { (SELECT tenant FROM ONLY $new_row.app) };
+        RETURN $new_row.state = "active" AND $new_row.renewed_at IS NONE
+            AND $new_row.created_by = fn::connect_caller().actor
+            AND $new_row.secret_path = "connect/webhooks/" + <string> record::id($new_row.id) + "/signing_secret"
+            AND ($new_row.connection IS NONE OR ($connection != NONE AND $connection.tenant == $new_row.tenant))
+            AND ($new_row.app IS NONE OR ($app != NONE AND $app.tenant == $new_row.tenant));
+    };
+    RETURN fn::connect_changed_fields($old_row, $new_row) == ["state"] AND $new_row.state = "deleted";
+} COMMENT "Interne (garde de connect_webhook, hors session système et connect.worker) : vrai si l'écriture directe ($old_row NONE : création) suit les fonctions publiques : création active, auteur = appelant, chemin du secret de signature du point lui-même, connexion ou application de la même portée ; ensuite, retrait seulement (état deleted). Échéance, abonnement et renouvellement restent au worker";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_inbox_write_allowed (interne, garde de la table)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_inbox_write_allowed($old_row: object, $new_row: object) -> bool {
+    RETURN array::len(array::complement(fn::connect_changed_fields($old_row, $new_row), ["state", "acknowledged_at"])) = 0
+        AND $new_row.state IN ["dispatched", "failed"] AND $new_row.acknowledged_at IS NOT NONE;
+} COMMENT "Interne (garde de connect_inbox, hors session système et connect.worker) : vrai si l'écriture directe est une prise en compte (fn::connect_inbox_ack : état dispatched ou failed, horodatée)";

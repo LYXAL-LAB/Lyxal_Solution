@@ -49,4 +49,13 @@ DEFINE FIELD OVERWRITE consumed_at ON TABLE connect_oauth_session TYPE option<da
 DEFINE FIELD OVERWRITE outcome ON TABLE connect_oauth_session TYPE option<string> COMMENT "Issue : completed ou code d'erreur";
 DEFINE FIELD OVERWRITE created_at ON TABLE connect_oauth_session TYPE datetime DEFAULT time::now() READONLY COMMENT "Ouverture";
 
+-- Garde : un parcours créé directement est celui de l'appelant (fn::connect_oauth_write_allowed)
+DEFINE EVENT OVERWRITE connect_oauth_session_guard ON TABLE connect_oauth_session
+WHEN $event = "CREATE" AND !fn::connect_caller().system
+THEN {
+    IF !fn::connect_oauth_write_allowed($after) {
+        THROW "CONNECT_WRITE_FORBIDDEN";
+    };
+};
+
 DEFINE INDEX OVERWRITE connect_oauth_session_state ON TABLE connect_oauth_session FIELDS state_hash UNIQUE;

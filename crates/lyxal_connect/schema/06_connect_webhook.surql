@@ -51,5 +51,15 @@ DEFINE FIELD OVERWRITE created_by ON TABLE connect_webhook TYPE string READONLY 
 DEFINE FIELD OVERWRITE created_at ON TABLE connect_webhook TYPE datetime DEFAULT time::now() READONLY COMMENT "Création";
 DEFINE FIELD OVERWRITE updated_at ON TABLE connect_webhook TYPE datetime VALUE time::now() COMMENT "Dernière modification";
 
+-- Garde des champs : hors session système et connect.worker, création conforme et retrait
+-- seulement (fn::connect_webhook_write_allowed)
+DEFINE EVENT OVERWRITE connect_webhook_fields_guard ON TABLE connect_webhook
+WHEN $event IN ["CREATE", "UPDATE"] AND !fn::connect_can({ action: "worker" })
+THEN {
+    IF !fn::connect_webhook_write_allowed(IF $event = "CREATE" { NONE } ELSE { $before }, $after) {
+        THROW "CONNECT_WRITE_FORBIDDEN";
+    };
+};
+
 DEFINE INDEX OVERWRITE connect_webhook_key ON TABLE connect_webhook FIELDS key_hash UNIQUE;
 DEFINE INDEX OVERWRITE connect_webhook_tenant ON TABLE connect_webhook FIELDS tenant, state;

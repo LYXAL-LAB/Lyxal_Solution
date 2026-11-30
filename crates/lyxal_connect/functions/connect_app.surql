@@ -209,3 +209,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_app_resolve($params: object) {
     IF $chosen.code IS NOT NONE { RETURN fn::error_result($chosen.code, $p.language, { connector: $p.connector }); };
     RETURN fn::result_ok({ app: fn::connect_app_view($chosen.app), scope: IF $chosen.app.tenant IS NONE { "installation" } ELSE { "organization" } });
 } COMMENT "Session système : application à utiliser pour une organisation et un connecteur ({ tenant, connector }) : la première active de l'organisation, sinon de l'installation ; { app, scope (installation, organization) }. CONNECT_APP_NOT_CONFIGURED (aucune), CONNECT_APP_DISABLED (toutes désactivées)";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_app_write_allowed (interne, garde de la table)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_app_write_allowed($new_row: object) -> bool {
+    RETURN $new_row.created_by = fn::connect_caller().actor
+        AND $new_row.secret_path = "connect/apps/" + <string> record::id($new_row.id) + "/client_secret";
+} COMMENT "Interne (garde de connect_app, création hors session système) : vrai si l'auteur est l'appelant et si le chemin du secret client est celui de l'application elle-même (jamais celui d'une autre, que l'hôte écraserait)";

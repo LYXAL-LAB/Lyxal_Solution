@@ -127,6 +127,15 @@ RETURN fn::connect_app_resolve({ tenant: "auth_organization:alpha", connector: "
         AND (SELECT VALUE app FROM ONLY connect_connection:essai) IS NONE AND !record::exists($app);
 };
 
+-- test: application créée directement au chemin du secret client d'une autre, refusée
+-- en tant que: plateforme
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+CREATE connect_app:voleuse CONTENT {
+    connector: "test_echo", label: "Voleuse", client_id: "x",
+    secret_path: "connect/apps/" + record::id(<record> (SELECT VALUE installation FROM ONLY passe:apps)) + "/client_secret",
+    state: "active", created_by: "auth_identity:plateforme"
+};
+
 -- test: événements sans secret ni libellé ; journal de l'organisation et de l'installation
 RETURN count(SELECT id FROM event_outbox WHERE event_type = "connect.app.created") = 2
     AND count(SELECT id FROM event_outbox WHERE event_type = "connect.app.disabled") >= 2

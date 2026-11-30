@@ -89,6 +89,16 @@ DEFINE FUNCTION OVERWRITE fn::connect_visible($params: object) -> bool {
 } COMMENT "Interne : vrai si une connexion ({ owner, visibility, roles, tenant }) est visible de l'identité (identity, sinon l'identité de l'appelant) : propriétaire, visibilité organization, ou visibilité roles et l'un des rôles de l'identité dans l'organisation. Jamais d'erreur";
 
 -- ----------------------------------------------------------------------------
+-- fn::connect_changed_fields (interne, gardes des tables)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_changed_fields($old_row: any, $new_row: any) -> array<string> {
+    LET $old = IF type::is_object($old_row) { $old_row } ELSE { {} };
+    LET $new = IF type::is_object($new_row) { $new_row } ELSE { {} };
+    RETURN array::filter(array::union(object::keys($old), object::keys($new)), |$k| $k != "updated_at" AND $old[$k] != $new[$k]);
+} COMMENT "Interne (gardes des tables) : champs dont la valeur diffère entre deux états d'une ligne (updated_at, posé par la base, exclu)";
+
+-- ----------------------------------------------------------------------------
 -- fn::connect_language (interne)
 -- ----------------------------------------------------------------------------
 

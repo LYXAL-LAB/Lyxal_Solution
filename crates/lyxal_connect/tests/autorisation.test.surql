@@ -107,6 +107,40 @@ RETURN fn::connect_oauth_consume({ state_hash: string::repeat("1", 64), browser_
         AND fn::connect_oauth_complete({ session: (SELECT VALUE second FROM ONLY passe:o), account_id: "acct-9" }).error.code = "CONNECT_OAUTH_STATE_INVALID";
 };
 
+-- test: parcours créé directement au nom d'une autre identité, refusé
+-- en tant que: membre
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+CREATE connect_oauth_session:usurpe CONTENT {
+    tenant: auth_organization:alpha, identity: auth_identity:lecteur, session: auth_session:lecteur, connector: "test_echo", major: 0,
+    app: (SELECT VALUE id FROM connect_app LIMIT 1)[0], connection_key: "kusurpe", scopes: ["echo:read"], return_to: "/",
+    state_hash: string::repeat("ba", 32), code_verifier: string::repeat("z", 43), browser_hash: string::repeat("ba", 32), expires_at: time::now() + 5m
+};
+
+-- test: parcours créé directement pour une durée hors limite, refusé
+-- en tant que: membre
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+CREATE connect_oauth_session:eternel CONTENT {
+    tenant: auth_organization:alpha, identity: auth_identity:membre, session: auth_session:membre, connector: "test_echo", major: 0,
+    app: (SELECT VALUE id FROM connect_app LIMIT 1)[0], connection_key: "keternel", scopes: ["echo:read"], return_to: "/",
+    state_hash: string::repeat("eb", 32), code_verifier: string::repeat("z", 43), browser_hash: string::repeat("eb", 32), expires_at: time::now() + 365d
+};
+
+-- préparation: parcours créé directement par le membre, à la clé d'une connexion existante
+-- en tant que: membre
+{
+    CREATE connect_oauth_session:collision CONTENT {
+        tenant: auth_organization:alpha, identity: auth_identity:membre, session: auth_session:membre, connector: "test_echo", major: 0,
+        app: (SELECT VALUE id FROM connect_app LIMIT 1)[0], connection_key: <string> record::id(<record> (SELECT VALUE connection FROM ONLY passe:o)),
+        scopes: ["echo:read"], return_to: "/", state_hash: string::repeat("ca", 32), code_verifier: string::repeat("z", 43),
+        browser_hash: string::repeat("da", 32), expires_at: time::now() + 5m
+    };
+};
+
+-- test: retour d'un parcours dont la clé désigne une connexion existante : refusé (secret d'une autre)
+RETURN fn::connect_oauth_consume({ state_hash: string::repeat("ca", 32), browser_hash: string::repeat("da", 32) }).error.code == "CONNECT_OAUTH_STATE_INVALID"
+    AND (SELECT VALUE outcome FROM ONLY connect_oauth_session:collision) = "CONNECT_OAUTH_STATE_INVALID"
+    AND !fn::connect_oauth_write_allowed({ tenant: auth_organization:alpha, app: connect_app:absente, expires_at: time::now() });
+
 -- test: réautorisation par le propriétaire : portées accrues, même compte exigé
 -- en tant que: membre
 {

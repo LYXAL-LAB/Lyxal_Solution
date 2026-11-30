@@ -123,6 +123,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_oauth_consume($params: object) {
         UPDATE $flow.id SET outcome = "CONNECT_OAUTH_STATE_INVALID";
         RETURN fn::error_result("CONNECT_OAUTH_STATE_INVALID", $p.language, {});
     };
+    -- Nouvelle connexion : sa clé ne désigne aucune connexion existante (sinon le jeton reçu
+    -- écraserait le secret d'une autre, au chemin dérivé de la clé)
+    IF $flow.connection IS NONE AND record::exists(type::record("connect_connection", $flow.connection_key)) {
+        UPDATE $flow.id SET outcome = "CONNECT_OAUTH_STATE_INVALID";
+        RETURN fn::error_result("CONNECT_OAUTH_STATE_INVALID", $p.language, {});
+    };
     IF $p.error IS NOT NONE {
         UPDATE $flow.id SET outcome = "CONNECT_OAUTH_DENIED";
         RETURN fn::error_result("CONNECT_OAUTH_DENIED", $p.language, { return_to: $flow.return_to });
@@ -250,3 +256,22 @@ DEFINE FUNCTION OVERWRITE fn::connect_oauth_fail($params: object) {
     });
     RETURN fn::result_ok({ session: $flow.id, return_to: $flow.return_to, seq: $entry.seq });
 } COMMENT "Session système : conclut en échec un parcours d'autorisation ({ session, code (CONNECT_OAUTH_EXCHANGE_FAILED…) }) ; journalisé sans détail sensible. Rend l'adresse de retour de la console";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_oauth_write_allowed (interne, garde de la table)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_oauth_write_allowed($new_row: object) -> bool {
+    LET $caller = fn::connect_caller();
+    LET $connection = IF $new_row.connection IS NONE { NONE } ELSE { (SELECT tenant, owner FROM ONLY $new_row.connection) };
+    LET $app = (SELECT tenant FROM ONLY $new_row.app);
+    RETURN $new_row.identity == $caller.identity AND $new_row.session == $caller.session
+        AND $new_row.consumed_at IS NONE AND $new_row.outcome IS NONE
+        AND $new_row.expires_at <= time::now() + 10m
+        AND $app != NONE AND ($app.tenant IS NONE OR $app.tenant == $new_row.tenant)
+        AND ($new_row.connection IS NONE OR (
+            $connection != NONE AND $connection.tenant == $new_row.tenant
+            AND $new_row.connection_key = <string> record::id($new_row.connection)
+            AND ($connection.owner == $caller.identity OR fn::connect_can({ action: "connection_manage", tenant: $new_row.tenant }))
+        ));
+} COMMENT "Interne (garde de connect_oauth_session, création hors session système) : vrai si le parcours est celui de l'appelant (identité, session), neuf (ni consommé ni conclu, 10 minutes au plus), sur une application visible de la même portée, et, pour une réautorisation, sur une connexion de la même organisation dont l'appelant est propriétaire (ou connect.connection.manage), à sa propre clé";

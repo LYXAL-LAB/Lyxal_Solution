@@ -346,3 +346,39 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_usable_list($params: object) {
         AND ($manage OR fn::connect_visible({ owner: $r.owner, visibility: $r.visibility, roles: $r.roles, tenant: $r.tenant, identity: $actor })));
     RETURN fn::result_ok({ items: array::map($usable, |$r| fn::connect_connection_view($r)) });
 } COMMENT "Connexions actives qu'un acteur peut utiliser ({ tenant, connector, major, actor (session système : obligatoire ; sinon l'appelant) }), par libellé : connecteur permis, connect.connection.use et connexion visible de l'acteur (toutes avec connect.connection.manage). { items }";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_connection_write_allowed (interne, garde de la table)
+-- ----------------------------------------------------------------------------
+-- Hors session système et connect.worker, une écriture directe ne touche que les champs que les
+-- fonctions publiques de l'appelant écrivent : création pending sans champ du runtime ;
+-- libellé, visibilité, rôles et configuration ; révocation et suppression (état, horodatage,
+-- réservation libérée, compte libéré) ; application retirée d'une connexion supprimée
+-- (REFERENCE ON DELETE UNSET). État, portées, compte extérieur, renouvellement, réservation,
+-- essais et dernier usage restent aux fonctions de la session système et du worker.
+
+DEFINE FUNCTION OVERWRITE fn::connect_connection_write_allowed($old_row: option<object>, $new_row: object) -> bool {
+    LET $caller = fn::connect_caller();
+    IF $old_row IS NONE {
+        LET $fresh = {
+            account_id: NONE, account_label: NONE, account_key: NONE, scopes: [], state: "pending",
+            token_expires_at: NONE, last_refresh_success: NONE, last_refresh_failure: NONE, refresh_failing_since: NONE,
+            refresh_attempts: 0, refresh_exhausted: false, last_error_code: NONE,
+            claim_node: NONE, claim_until: NONE, claim_generation: 0,
+            last_test_at: NONE, last_test_ok: NONE, last_used_at: NONE, revoked_at: NONE, deleted_at: NONE
+        };
+        RETURN array::all(object::keys($fresh), |$k| $new_row[$k] == $fresh[$k])
+            AND $new_row.owner == $caller.identity
+            AND $new_row.created_by = $caller.actor
+            AND $new_row.secret_path = "connect/connections/" + <string> record::id($new_row.id) + "/credentials";
+    };
+    LET $released = $new_row.claim_node IS NONE AND $new_row.claim_until IS NONE;
+    LET $lifecycle = IF $new_row.state = "revoked" AND $old_row.state NOT IN ["revoked", "deleted"] AND $released AND $new_row.revoked_at IS NOT NONE {
+        ["state", "revoked_at", "claim_node", "claim_until"]
+    } ELSE IF $new_row.state = "deleted" AND $old_row.state != "deleted" AND $released AND $new_row.deleted_at IS NOT NONE AND $new_row.account_key IS NONE {
+        ["state", "deleted_at", "account_key", "claim_node", "claim_until"]
+    } ELSE { [] };
+    LET $unset_app = IF $old_row.state = "deleted" AND $new_row.app IS NONE { ["app"] } ELSE { [] };
+    LET $allowed = array::concat(["label", "visibility", "roles", "config"], $lifecycle, $unset_app);
+    RETURN array::len(array::complement(fn::connect_changed_fields($old_row, $new_row), $allowed)) = 0;
+} COMMENT "Interne (garde de connect_connection, hors session système et connect.worker) : vrai si l'écriture directe ($old_row NONE : création) ne touche que les champs des fonctions publiques de l'appelant : création pending sans champ du runtime, propriétaire et auteur = appelant, chemin du secret de la connexion elle-même ; libellé, visibilité, rôles, configuration ; révocation ; suppression ; application retirée d'une connexion supprimée";
