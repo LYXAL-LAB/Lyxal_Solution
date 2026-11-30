@@ -28,8 +28,7 @@
 - [ ] port HTTP de santé lié à une adresse interne (`127.0.0.1:8090` par défaut) ; `/live`,
       `/ready`, `/health`, `/metrics` supervisés ;
 - [ ] écoutes de courrier déclarées une à une ; pare-feu ouvert pour les seuls ports déclarés ;
-      ports des protocoles pas encore écrits (soumission, IMAP, POP3, ManageSieve) fermés sur
-      Internet ;
+      ports des protocoles pas encore écrits (POP3, ManageSieve) fermés sur Internet ;
 - [ ] réception SMTP (port 25) : `smtp.hostname` renseigné (nom du MX du domaine, égal au DNS
       inverse de l'adresse publique) ; enregistrement MX publié ; hébergeur qui laisse passer le
       port 25 entrant ; écoute `smtp` en `starttls` avec un certificat couvrant `hostname` ;
@@ -85,5 +84,45 @@
       `/health` sans « dégradé » ; contrôle par `openssl s_client` (TLS implicite et STARTTLS) ;
 - [ ] derrière un répartiteur de charge : `proxy_networks` des écoutes limité à ses seules
       adresses, répartiteur réglé pour envoyer l'en-tête PROXY (v1 ou v2) en mode TCP ;
+- [ ] **IMAP** (lot 8) : écoute `imaps` sur le port **993** en `tls = "implicit"` (et, si voulu,
+      `imap` sur 143 en `starttls` ; `none` refusé) ; certificat **reconnu** (autorité publique,
+      Let's Encrypt par exemple) couvrant le nom saisi dans les logiciels (`imap.<domaine>` ou le
+      nom du MX) : Outlook et Mail d'iOS refusent un certificat auto-signé ou demandent une
+      confirmation ; clé applicative fournie (`LYXAL_GROUPWARE__CRYPTO__APPLICATION_KEY`, la même
+      que `lyxal-server`), sinon démarrage refusé (`GROUPWARE_APPLICATION_KEY_MISSING`) ;
+      `[imap]` relu (connexions par compte, cadence, délais, veille, bornes de la recherche :
+      `search_content_max_messages`, `search_content_max_bytes`) ; worker
+      `lyxal_mail:mail.imap_changes` « en service » dans `/health` (« dégradé » : requête `LIVE`
+      inactive depuis plus d'une minute, veilles relues toutes les 30 s) ;
+- [ ] **répartiteur devant IMAP** : mode TCP, en-tête PROXY envoyé (`proxy_networks` réduit à ses
+      adresses), **délai d'inactivité supérieur à `imap.idle_keepalive_seconds`** (120 s par
+      défaut ; sinon la veille `IDLE` est coupée) et au moins égal à
+      `imap.authenticated_timeout_seconds` (30 min) pour les connexions qui ne veillent pas ;
+- [ ] **essais réels IMAP** avant d'annoncer le service (moyens du CTO, décision P11 ; résultats
+      notés dans `crates/lyxal_mail/README.md`) :
+  1. certificat : `openssl s_client -connect <nom>:993 -servername <nom>` → chaîne complète et
+     vérifiée (`Verify return code: 0`), `* OK [CAPABILITY IMAP4rev2 …]` ;
+     `openssl s_client -starttls imap -connect <nom>:143` pour l'écoute 143 ;
+  2. compte : un membre crée dans `lyxal-server` un **mot de passe d'application** avec
+     `mail.mailbox.access` (et `mail.send` pour le dépôt 587/465) ; identifiant = son adresse ;
+  3. **Thunderbird** (dernière version, Windows ou Linux) : serveurs saisis à la main (IMAP 993
+     SSL/TLS, « mot de passe normal » ; SMTP 465 ou 587) ; lire, marquer lu et important,
+     déplacer, supprimer, vider la corbeille, chercher sur le serveur (expéditeur, sujet ; texte
+     d'un petit dossier ; `NO [LIMIT]` sur une grande boîte rendu proprement), laisser en veille
+     une nuit : nouveau courrier en quelques secondes, aucun message en double ni perdu ;
+  4. **Apple Mail** (macOS) et **Mail d'iOS** : idem ; dossiers « Envoyés », « Brouillons »,
+     « Corbeille », « Indésirables », « Archives » reconnus par leur rôle ; brouillons et envoyés
+     déposés par `APPEND` ;
+  5. **Outlook classique** (Windows) et **nouvel Outlook** (ce dernier et Outlook pour mobile se
+     connectent par les serveurs de Microsoft : le port 993 doit être joignable depuis Internet) ;
+     dossiers créés par Outlook reconnus ; `LITERAL-` sans gêne ;
+  6. **Thunderbird pour Android** (ex-K-9) et **Gmail** (compte IMAP) : coupures de réseau,
+     reprise rapide, veille tenue derrière le réseau mobile ;
+  7. deux logiciels sur la même boîte : marquer lu sur l'un, effacer sur l'autre → état égal sur
+     les deux en une seconde ; boîte de 100 000 messages importée : première synchronisation de
+     Thunderbird chronométrée ;
+  8. derrière le répartiteur : adresse réelle du client dans le journal des connexions de
+     `lyxal_auth` ;
+  9. `/metrics` (`mail.imap`) relevé : aucun `unexpected_codes`, aucun `conflicts_refused` ;
 - [ ] licences contrôlées (`cargo deny check licenses`, `scripts/ci/check_agpl_isolation.py`) ;
       offre du code source (AGPL, article 13) tranchée par le CTO.

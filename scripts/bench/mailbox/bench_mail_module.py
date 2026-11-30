@@ -18,7 +18,7 @@ vu par le client, connexion gardée ouverte) :
     et sous la session système : l'écart est le coût des permissions des tables, évaluées sur
     les seules fiches lues (plages d'identifiants bornées, décision P1).
 
-Avec `--imap` (lot 8b, plan d'IMAP §20 côté base, à lancer avec `--fast-load` pour une grande
+Avec `--imap` (lot 8b, plan du lot 8, §20 côté base, à lancer avec `--fast-load` pour une grande
 boîte) : liste des UID du dossier (`SELECT`, projection `uid` par pages de 50 000), drapeaux de
 tout le dossier (`UID FETCH 1:* (UID FLAGS MODSEQ)`, projection `flags` par pages de 5 000),
 changement d'un drapeau par UID (`UID STORE`), `LIST` de 200 dossiers avec leurs abonnements,
@@ -240,7 +240,7 @@ def walk(client, call, field):
 
 
 def imap(root, jean, account, inbox, repetitions):
-    """Mesures du lot 8b (plan d'IMAP §20 côté base) sur la boîte de réception chargée."""
+    """Mesures du lot 8b (plan du lot 8, §20 côté base) sur la boîte de réception chargée."""
     measures = {}
     total = root.one(f"RETURN (SELECT VALUE total FROM ONLY {inbox});")[0]
     # Un message sur trois lu, un sur sept avec un mot-clé : critères de recherche variés
@@ -318,7 +318,7 @@ def main():
     parser.add_argument("--delivery", type=int, default=300)
     parser.add_argument("--repeat", type=int, default=30)
     parser.add_argument("--fast-load", action="store_true", help="charger la boîte par écriture directe (session système)")
-    parser.add_argument("--imap", action="store_true", help="mesures du lot 8b (plan d'IMAP §20 côté base)")
+    parser.add_argument("--imap", action="store_true", help="mesures du lot 8b (plan du lot 8, §20 côté base)")
     parser.add_argument("--imap-only", action="store_true", help="mesures du lot 8b seulement, sans celles du lot 4c")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()

@@ -1,7 +1,8 @@
 # Feuille de route — `lyxal_mail_proto`
 
 Évolutions à venir du crate. Son état (lecture MIME, lot 4 ; syntaxe SMTP, lot 5 ; client SMTP,
-`AUTH` et avis de non-remise, lot 6 ; syntaxe IMAP et SASL commun, sous-lot 8a) est décrit par
+`AUTH` et avis de non-remise, lot 6 ; syntaxe IMAP, SASL commun, texte pour la recherche et
+oracle `imap-codec`, lot 8) est décrit par
 le [`README.md`](README.md), la provenance
 de ses sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par
 `implementation_plan.md` à la racine du dépôt ; chaque lot a son propre plan, validé par le CTO
@@ -12,7 +13,6 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 | Lot | Contenu pour ce crate | Source | Prérequis |
 | :- | :--- | :--- | :--- |
 | 7 — Transport sûr et rapports | Formats des rapports DMARC et TLS-RPT ; paramètre `REQUIRETLS` de `MAIL FROM` lu (refusé au lot 6, décision E26) | Stalwart `smtp-report` | lot 6 |
-| 8e — IMAP, conformité | Oracle différentiel `tools/imap_oracle/` : réponses relues par `imap-codec` (décision I27), corrections | `imap-codec` (outil hors du workspace) | sous-lot 8a |
 | 9 — Recherche et POP3 | Syntaxe POP3 ; `SORT`, `THREAD`, `ESORT` (écart X3 du lot 8) | Stalwart `pop3`, `imap-proto` (`sort.rs`, `thread.rs`) | lot 8 |
 | 10 — Sieve | Interprète Sieve et extensions, syntaxe ManageSieve | Stalwart `sieve`, `managesieve` | lots 5, 8 |
 | 12 — JMAP courrier | Types JMAP (cœur, courrier) | Stalwart `jmap-proto` | lots 6, 8 |
@@ -23,7 +23,7 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 
 * **Sujet de base** : celui de `mail-parser` (`thread_name`) ; à comparer à la RFC 5256 §2.1
   (suffixe `(fwd)`, crochets `[...]` en tête) au lot 9, avec `THREAD` et `SORT` (écart X3 du
-  plan du lot 8).
+  plan du lot 8, supprimé après le lot ; texte dans l'historique Git).
 * **Dates** : seule la date de `Date` est lue (`sent_at`) ; la date de réception est celle du
   dépôt (`lyxal_mail`).
 * **Fuzzing** : cible `fuzz/` préparée, lancée au lot 21.
@@ -56,16 +56,20 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 * **Fuzzing** : cibles `smtp_reply` et `dsn_parse` lancées 60 s à leur création, longuement au
   lot 21.
 
-## Syntaxe IMAP : points ouverts (sous-lot 8a)
+## Syntaxe IMAP : points ouverts (lot 8)
 
 * **Tolérances de Stalwart gardées** (`SOURCES.md` §6) : LF seul en fin de ligne, blancs en fin
   de commande, échappement d'un caractère quelconque dans une chaîne ; Mox est plus strict.
   Le numéro de séquence `0` (et tout zéro en tête) n'est plus toléré : refusé à la lecture
-  (`nz-number`). À confronter aux dialogues réels (essais du
-  lot 8, §24 de son plan) et à `imaptest` (sous-lot 8e).
-* **Oracle `imap-codec`** (décision I27) : version et licence (`MIT OR Apache-2.0`, 1.0.0 d'après
-  l'étude du lot 0) à revérifier à l'écriture de l'outil (8e) ; aucune réponse n'a encore été
-  relue par un analyseur indépendant.
+  (`nz-number`). À confronter aux dialogues des logiciels réels (essais réels, ci-dessous).
+* **Oracle `imap-codec`** (`README.md`, « Oracle différentiel ») : 0 désaccord, mais
+  `imap-codec` 1.0.0 ne lit pas les réponses de 13 extensions annoncées (`ESEARCH`, `VANISHED`,
+  `ID`, `NAMESPACE`, `LIST-EXTENDED`, `CONDSTORE` en partie, `STATUS=SIZE`, `OBJECTID`,
+  `BINARY`, `UTF8=ACCEPT`…) : à relire par `imap-codec` 2.0 quand il sera publié en version
+  stable (2.0.0-alpha.10 au 30 novembre 2026), ou par un autre analyseur indépendant (lot 21).
+* **`CHARSET`** : un jeu de caractères connu de `mail-parser` est accepté et le texte cherché
+  décodé (le plan annonçait `UTF-8` et `US-ASCII` seulement) ; `NO [BADCHARSET]` sans la liste
+  des jeux acceptés.
 * **`ENVELOPE`** : adresse sans domaine écrite avec un hôte vide (`""`, `NIL` marquant un
   groupe) ; nom affiché et sujet non ASCII réencodés en mots RFC 2047 pour une session sans
   UTF-8 (comme Stalwart) ; date rendue telle qu'écrite dans le message. À vérifier avec les
@@ -73,11 +77,13 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 * **`BODYSTRUCTURE`** : empreinte MD5 toujours `NIL` ; partie vide `text/plain` écrite pour un
   `multipart` sans partie lisible et pour un message joint illisible (la grammaire exige une
   partie) ; nombre de lignes 0 quand `mime` ne le connaît pas.
-* **Cohérence de `seq-match-data`** (`QRESYNC`, même nombre d'éléments dans les deux ensembles)
-  laissée à la session (sous-lot 8d), comme la vérification des numéros de séquence existants.
-* **Points de norme lus de mémoire**, à relire pendant 8c à 8e (plan §25) : RFC 7888 §4
-  (`LITERAL-`), RFC 6855 §4 (`APPEND … UTF8 (~{n})`), RFC 7162 §3.1.5 (`MODSEQ` avec entrée de
-  drapeau), RFC 9208 (`DELETED-STORAGE`), RFC 8474 (`MAILBOXID`, `EMAILID`, `THREADID`).
+* **Recherche dans le texte** (`mime::search`) : minuscules Unicode simples (pas la
+  comparaison `i;unicode-casemap` de la RFC 5051) ; HTML cherché balises comprises ; pièces
+  jointes non lues : index plein texte du lot 9.
+* **Points de norme lus de mémoire** (à relire au lot 21) : RFC 7888 §4 (`LITERAL-`), RFC 6855
+  §4 (`APPEND … UTF8 (~{n})`), RFC 7162 §3.1.5 (`MODSEQ` avec entrée de drapeau), RFC 9208
+  (`DELETED-STORAGE`), RFC 8474 (`MAILBOXID`, `EMAILID`, `THREADID`), RFC 5182 §2.4 (`SAVE` avec
+  `MIN` ou `MAX`), RFC 5032 (`OLDER`, `YOUNGER`).
 * **Fuzzing** : cibles `imap_receiver`, `imap_command`, `imap_sequence_set`, `imap_search`,
   `imap_utf7` lancées 60 à 120 s à leur création, longuement au lot 21.
 

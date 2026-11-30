@@ -1,12 +1,13 @@
 # `lyxal_mail_proto` — syntaxes du courrier
 
-**État : lot 8 du programme courrier, sous-lot 8a réalisé (syntaxe IMAP).** Crate Rust membre
+**État : lot 8 du programme courrier réalisé (syntaxe IMAP, SASL commun, texte d'un message
+pour la recherche, oracle `imap-codec`).** Crate Rust membre
 du workspace, sous licence `AGPL-3.0-only`. Il contient cinq modules : `mime`, la lecture d'un
 message (lot 4) ; `smtp`, la syntaxe SMTP côté serveur (lot 5, `AUTH` au lot 6) et côté client
 (lot 6) ; `dsn`, l'écriture et la lecture des avis de non-remise (lot 6) ; `imap`, la syntaxe
 IMAP4rev2 et IMAP4rev1 côté serveur, portée de Stalwart `imap-proto` (lot 8) ; `sasl`, la
 lecture SASL commune à `AUTH` de SMTP et à `AUTHENTICATE` d'IMAP (lot 8). La session IMAP qui
-s'en sert arrive au sous-lot 8c (`lyxal_mail::imap`). Les syntaxes des autres protocoles
+s'en sert est `lyxal_mail::imap`. Les syntaxes des autres protocoles
 arrivent avec les lots qui les servent (voir [`ROADMAP.md`](ROADMAP.md)).
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
@@ -50,6 +51,18 @@ aperçu, décision M8) :
 partie coupée, type incomplet, date illisible). `MimeError` seulement pour un message vide, sans
 aucun champ d'en-tête lisible, ou au-delà des limites ; `lyxal_mail` la traduit en
 `MAIL_MESSAGE_MALFORMED`. Les erreurs ne contiennent aucune donnée du message.
+
+### Texte pour la recherche (`mime::search`, lot 8)
+
+`SearchableMessage::parse` puis `header_contains(champ, texte)`, `body_contains(texte)`,
+`text_contains(texte)` : critères `HEADER`, `BODY` et `TEXT` de `SEARCH` (RFC 9051 §6.4.4) quand
+ils lisent le message lui-même (la session IMAP de `lyxal_mail` cherche l'enveloppe en base et
+n'appelle ce module que pour les candidats, dans ses bornes). Sous-chaîne sans casse (minuscules
+Unicode des deux côtés, texte cherché mis en forme par `normalize_needle`) ; en-têtes : valeur
+brute dépliée et valeur décodée (mots RFC 2047) ; corps : texte décodé de chaque partie `text/*`
+(encodage de transfert et jeu de caractères par `mail-parser`), messages joints compris, HTML
+cherché balises comprises ; pièces jointes binaires non lues (texte des pièces jointes : lot 9).
+Rien n'est gardé ; `Debug` sans contenu.
 
 ### Limites
 
@@ -322,6 +335,27 @@ pour `LOGIN` et `AUTHENTICATE PLAIN` (réponse initiale de `SASL-IR` ou ligne ap
   (`cargo +nightly-2026-10-20 fuzz run <cible>`). Au lot 8, `imap_receiver` a trouvé une
   dépendance du point d'arrêt d'une borne au découpage de l'entrée (corrigée, couverte par un
   essai), puis a tourné 120 s sans incident ; les quatre autres cibles IMAP, 60 s sans incident.
+
+### Oracle différentiel `imap-codec` (`tools/imap_oracle/`, décision I27)
+
+Paquet hors du workspace (son propre `[workspace]`, `Cargo.lock` gardé), seul à dépendre
+d'`imap-codec` (`=1.0.0`, crates.io, `MIT OR Apache-2.0`, vérifié le 30 novembre 2026 ;
+fonctionnalités `ext_condstore_qresync` et `starttls`, fins de ligne strictes) ; lancé à la main
+(`cargo run --release` dans le dossier). Il fait relire par `imap-codec` chaque réponse écrite par
+`imap::response` (codes, capacités, `SELECT` rev1 et rev2, `LIST` / `LSUB` / `STATUS`, `SEARCH`,
+`ESEARCH`, `EXPUNGE`, `VANISHED`, `QUOTA`, `FETCH` de chaque élément, `ENVELOPE` et
+`BODYSTRUCTURE` des 33 messages lisibles du corpus, UTF-7 modifié et UTF-8, salutation,
+continuation) et compare l'accueil de 60 commandes (dont 14 fautives) par les deux analyseurs.
+
+Résultat du 30 novembre 2026 : **240 réponses relues sans erreur, 0 désaccord** ; 23 cas à part,
+tous expliqués : réponses d'extensions qu'`imap-codec` 1.0.0 ne lit pas (`ESEARCH`, `VANISHED`,
+`ID`, `NAMESPACE`, données étendues et `OLDNAME` de `LIST`, `HIGHESTMODSEQ` de `STATUS`, `MODSEQ`
+de `FETCH` et de `SEARCH`, `STATUS=SIZE` et `DELETED`, `OBJECTID`, `BINARY`, noms UTF-8 de
+`UTF8=ACCEPT`), commandes de `CONDSTORE` qu'il ne lit pas (`(CONDSTORE)`, `SEARCH MODSEQ`,
+`CHANGEDSINCE`), et deux refus voulus de Lyxal, plus strict que lui : drapeau système inconnu
+dans `STORE` (`\Inconnu`, `BAD`) et `STATUS INBOX ()` (la grammaire exige un élément). Ces
+réponses-là n'ont donc pas d'oracle indépendant (`imap-codec` 2.0, encore en version alpha, à
+essayer quand il sera stable : `ROADMAP.md`).
 
 ## Licence
 

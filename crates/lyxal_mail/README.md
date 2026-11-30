@@ -4,7 +4,9 @@
 (lot 3), réception SMTP (lot 5, réalisé : DNS, SPF, DKIM, DMARC, nom inverse, résolution des
 destinataires, remise groupée et idempotente, liste de blocage, session SMTP entrante, chaîne de
 remise) et envoi (lot 6, réalisé : file, envoi vers les MX, dépôt authentifié, DKIM, avis,
-adresses de retour, transfert d'alias) ; publication DNS des domaines par `lyxal_infra` (lot 2 de
+adresses de retour, transfert d'alias), IMAP (lot 8, réalisé : IMAP4rev2 et rev1 des ports 143 et
+993, lecture, rangement, synchronisation rapide, veille, recherche, § « `lyxal_mail::login` et
+`lyxal_mail::imap` ») ; publication DNS des domaines par `lyxal_infra` (lot 2 de
 `lyxal_infra`, réalisé : MX, SPF, DMARC et clés DKIM déclarés par son contrat public SurrealQL, §
 « État actuel : publication DNS »).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
 permissions (`manifest.toml`, `[resources]`) ; son service Rust reçoit le courrier d'Internet
@@ -464,8 +466,9 @@ dossier, une fiche de la vue par date par message.
 
 Mesures du 30 novembre 2026, SurrealDB 3.3.4 en mémoire, machine de développement à 4 cœurs
 partagés (banc et serveur sur la même machine), boîte de réception de 100 000 messages chargée
-par `--fast-load`, temps vus par le client (connexion HTTP gardée ouverte). Objectifs : plan
-d'IMAP §20 (côté base seulement ; les mesures de bout en bout viennent en 8c à 8e).
+par `--fast-load`, temps vus par le client (connexion HTTP gardée ouverte). Objectifs : plan du
+lot 8, §20 (côté base seulement ; mesures de bout en bout : « Mesures de bout en bout d'IMAP »).
+Relevé du sous-lot 8e (même machine, même banc) entre parenthèses quand il diffère.
 
 | Mesure | Membre | Session système | Objectif |
 | :--- | -: | -: | :--- |
@@ -473,7 +476,7 @@ d'IMAP §20 (côté base seulement ; les mesures de bout en bout viennent en 8c 
 | `UID FETCH 1:* (UID FLAGS MODSEQ)` : projection `flags`, 20 pages de 5 000 | 3 790 ms | 2 766 ms | ≤ 10 s : **tenu** |
 | `UID STORE n +FLAGS` (`_flags_set` par UID, p50 / p95) | 17 / 21 ms | — | ≤ 30 ms : **tenu** |
 | `LIST` de 200 dossiers et de leurs abonnements (p50 / p95) | 33 / 39 ms | 34 / 43 ms | ≤ 50 ms : **tenu** (règle de lecture allégée, ci-dessous) |
-| `SEARCH UNSEEN` sur 100 000 (2 fenêtres de 50 000) | 5 793 ms | 4 325 ms | ≤ 2 s : **non tenu** |
+| `SEARCH UNSEEN` sur 100 000 (2 fenêtres de 50 000 ; 8e : un appel par l'index `(dossier, seen)`, 66 667 trouvés) | 5 793 ms (8e : 2 514 ms) | 4 325 ms (8e : 561 ms) | ≤ 2 s : **non tenu** (membre, deux tiers non lus) |
 | `SEARCH FROM "x"` sur 100 000 | 8 760 ms | 7 725 ms | ≤ 10 s : **tenu** |
 | `SEARCH KEYWORD` sur 100 000 | 5 057 ms | 4 542 ms | — |
 | `EXPUNGE` de 10 000 messages `\Deleted` dans 100 000 (20 lots de 500) | 61 159 ms | — | ≤ 30 s : **non tenu** |
@@ -505,8 +508,10 @@ organisation, `min_aal`) avant de rendre quoi que ce soit (`MAIL_PERMISSION_DENI
 (`SEARCH UNSEEN` en 12,5 s). Elle est maintenant évaluée par ensembles d'UID sur toute la fenêtre
 (filtres natifs `$rows[WHERE …]`, complément, union) : le temps restant est la lecture des fiches
 (projection `search`, enveloppe comprise, environ 45 µs par message). `SEARCH UNSEEN` à 2 s
-demanderait une lecture par l'index `(dossier, seen)` pour les critères simples (à décider avec la
-recherche de la session, 8e).
+demandait une lecture par l'index `(dossier, seen)` pour les critères simples : faite au
+sous-lot 8e (`fn::mail_search_indexed`) ; le temps restant est la règle de lecture des fiches
+trouvées sous la session d'un membre (environ 35 µs par fiche trouvée ; 561 ms pour la session
+système) : une boîte réelle, qui a peu de non lus, répond bien plus vite.
 
 **Effacement.** La lecture des `\Deleted` passait par l'index `(dossier, uid)` à cause d'un tri
 par UID (6 s par lot de 500, tout le dossier parcouru) ; sans tri, par l'index
@@ -833,7 +838,11 @@ Essais : unitaires (adresses d'expéditeur, groupes, mots encodés, domaines Uni
 retiré, `Date` et `Message-ID` ajoutés) ; dans l'hôte, sur de vraies sockets
 (`apps/lyxal-groupware/tests/it/submission.rs`).
 
-## État actuel : `lyxal_mail::login` et `lyxal_mail::imap` (sous-lots 8c et 8d du lot 8)
+## État actuel : `lyxal_mail::login` et `lyxal_mail::imap` (lot 8)
+
+Décisions du CTO I1 à I32 et réponses Q1 à Q6 (plan du lot 8, validé le 30 novembre 2026 et
+supprimé après le lot ; son texte reste dans l'historique Git ; les commentaires du code citent
+ses paragraphes, « plan du lot 8, §n »).
 
 **Authentification commune** (`login`, décision I6) : `MailAuthenticator` (fourni par l'hôte :
 mots de passe d'application de `lyxal_auth`), `MailUser` (store SurrealDB **au nom de
@@ -844,8 +853,13 @@ permission exigée par protocole (`required_permission` : `mail.send` pour le d�
 `submission` et `imap`.
 
 **Session IMAP** (`ImapHandler`, écoutes `protocol = "imap"`, réglages `ImapConfig` de la section
-`[imap]` de l'hôte) : IMAP4rev2 et IMAP4rev1 ; extensions du plan §3.2 **sauf** `ESEARCH`,
-`SEARCHRES`, `WITHIN` (recherche, sous-lot 8e), non annoncées.
+`[imap]` de l'hôte) : IMAP4rev2 et IMAP4rev1 ; après authentification : `LITERAL-`, `ID`,
+`ENABLE`, `IDLE`, `NAMESPACE`, `CHILDREN`, `UNSELECT`, `UIDPLUS`, `MOVE`, `ESEARCH`, `SEARCHRES`,
+`WITHIN`, `BINARY`, `LIST-EXTENDED`, `LIST-STATUS`, `SPECIAL-USE`, `CREATE-SPECIAL-USE`,
+`STATUS=SIZE`, `CONDSTORE`, `QRESYNC`, `QUOTA`, `QUOTA=RES-STORAGE`, `APPENDLIMIT=<n>`,
+`UTF8=ACCEPT`, `OBJECTID`. Non offerts : `ACL` et dossiers partagés, `SORT`, `THREAD`, `ESORT`
+(lot 9), `NOTIFY`, `METADATA`, `COMPRESS=DEFLATE`, `MULTIAPPEND`, `CATENATE`, `PREVIEW`,
+`SCRAM`, `OAUTHBEARER`.
 
 | Commandes | Règles | Réponses notables |
 | :--- | :--- | :--- |
@@ -864,7 +878,7 @@ permission exigée par protocole (`required_permission` : `mail.send` pour le d�
 | `APPEND` | taille, quota restant et budget (classe « messages reçus ») contrôlés **avant** `+` ; `MailIngest::deliver` au nom de l'utilisateur ; **aucun antivirus** (I25) | `OK [APPENDUID …]`, `TOOBIG`, `OVERQUOTA`, `TRYCREATE`, `PARSE` |
 | `NAMESPACE`, `GETQUOTA`, `GETQUOTAROOT`, `SETQUOTA` | espace personnel seul ; une racine `""` par compte, `STORAGE` | `SETQUOTA` : `NO [NOPERM]` |
 | `IDLE` | états authentifié et sélectionné ; changements en attente annoncés, puis `+ idling` ; réveil par le hub des notifications (relecture si le numéro du compte dépasse celui de la vue, une par `imap.notify_coalesce_ms` au plus ; relecture en échec reprise de 250 ms en 250 ms doublés jusqu'à 8 s, la notification restant due jusqu'à ce que la vue soit à jour) ; signe de vie `* OK Still here` (`imap.idle_keepalive_seconds`) ; toutes les 30 s : jeton renouvelé, session révoquée → `* BYE`, et, sans requête `LIVE` active, `HIGHESTMODSEQ` du dossier relu ; `imap.idle_timeout_seconds` → `* BYE` ; compte dans la limite de connexions du compte | `DONE` : `OK` ; autre ligne : `BAD` |
-| `SEARCH` | sous-lot 8e | `NO [CANNOT]` |
+| `SEARCH`, `UID SEARCH` | métadonnées en SurrealQL, texte dans des bornes (ci-dessous) ; `RETURN (MIN MAX COUNT ALL SAVE)` ; `$` dans toute commande ; `CHARSET` : `UTF-8`, `US-ASCII` et les jeux de `mail-parser` | `* SEARCH` (rev1), `* ESEARCH` (rev2 ou `RETURN`), `(MODSEQ n)` ; `NO [LIMIT]` au-delà des bornes ; `NO [BADCHARSET]` |
 
 Vue du dossier sélectionné (`selected`) : numéros de séquence par `rank` et `select` ;
 relecture par `fn::mail_message_changes` à `NOOP`, `CHECK`, après chaque écriture de la session,
@@ -909,6 +923,30 @@ drapeaux par une autre session : une relecture par intervalle de 100 ms au plus 
 (§10.5) : aucune écriture IMAP refusée, 3 rejeux, mais 6 remises par seconde seulement tenues
 par le banc au lieu de 50 (`ROADMAP.md`).
 
+**Recherche** (`imap::session::search`, décision I17, question Q5) : l'arbre des critères est
+aplati en programme postfixe (piles bornées à 64, conjonctions regroupées par 31) et évalué par
+`fn::mail_message_search` au nom de l'utilisateur, fenêtre par fenêtre (5 000 000
+d'évaluations par appel au plus), borné aux UID de la vue et aux intervalles `UID` de premier
+niveau ; `\Seen` et `\Deleted` (et leurs négations, seuls ou à deux) sont lus par les index
+`(dossier, seen)` et `(dossier, deleted)` (`fn::mail_search_indexed`). Numéros de séquence
+ramenés aux UID de leurs bornes ; `$` (`SEARCHRES`) gardé en UID dans la vue, vide à la
+sélection, vidé par une recherche `SAVE` en échec ; `SAVE` avec `MIN` ou `MAX` seuls garde ces
+messages (RFC 5182 §2.4) ; `RETURN (SAVE)` seul ne rend aucune réponse. Dates sans heure ni
+fuseau prises à minuit UTC ; `OLDER` / `YOUNGER` en secondes depuis maintenant ; `RECENT` et
+`NEW` ne trouvent rien (I16). **Texte** (`BODY`, `TEXT`, `HEADER` d'un champ absent de
+l'enveloppe rangée) : programme « relâché » (critère de texte vrai sous un nombre pair de `NOT`,
+faux sinon) qui rend les candidats, puis lecture de chaque candidat par plage du fichier chiffré
+(mémoire réservée sur le budget, un message à la fois) et comparaison par
+`lyxal_mail_proto::mime::search` ; au-delà de `imap.search_content_max_messages` (2 000) ou
+`imap.search_content_max_bytes` (256 Mio) candidats, `NO [LIMIT]` sans rien lire ; 0 : texte
+toujours refusé (variante de Q5). Bornes du parcours : `imap.search_max_messages` (500 000) et
+`imap.search_timeout_seconds` (30 s) ; une recherche ne rend jamais un résultat partiel. Mesures
+`search.done`, `search.scanned`, `search.content_read`, `search.limited` ; aucun critère au
+journal (essai `text_search_can_be_refused_entirely_and_criteria_never_reach_the_log`).
+
+**Mots-clés nouveaux** : un mot-clé posé par cette session ou une autre est annoncé par
+`* FLAGS` et `* OK [PERMANENTFLAGS]` avant la première réponse `FETCH` qui le porte.
+
 Correctif du schéma fait en 8c : `mail_message.reception` est un **type d'objet littéral** (et
 non plus un objet aux champs imbriqués définis) : SurrealDB 3.3.4 posait `reception: {}` sur un
 message déposé à sa première mise à jour (drapeaux), illisible par le contrat Rust.
@@ -919,7 +957,52 @@ dossiers, lecture, écritures, lots, remises et effacements concurrents ; `tests
 `CONDSTORE`, `QRESYNC` et son repli, `ENABLE`, veille, hub et repli sans requête `LIVE`, sonde,
 temps simulé (signe de vie, fin de veille, révocation), deux nœuds sur une base, conflits) ; dans
 l'hôte avec le vrai TLS, les vrais mots de passe d'application et le worker des notifications
-(`apps/lyxal-groupware/tests/it/imap.rs`).
+(`apps/lyxal-groupware/tests/it/imap.rs`) ; recherche (`tests/it/imap_search.rs` : chaque
+critère, texte décodé et chiffré au repos, `NOT` et `OR` mêlés, rev1 et rev2, `RETURN`, `SAVE`
+et `$`, `CHARSET`, bornes, journal) ; banc `imap.test.surql` (lecture par index comprise).
+
+### Conformité : `imaptest` et oracle `imap-codec` (sous-lot 8e, décision I27)
+
+`scripts/conformance/imaptest.sh` (outil extérieur, hors CI : construit à des commits figés de
+`dovecot/imaptest` et `dovecot/core`, `lyxal_mail_proto/SOURCES.md` §7) lance l'hôte complet
+(`imaptest_server` de `apps/lyxal-groupware/tests/it/imaptest.rs` : base embarquée, stockage
+chiffré, vrais mots de passe d'application, TLS implicite) puis `imaptest`. Passage à la main du
+30 novembre 2026 (binaire d'essai non optimisé) :
+
+* **Scripts de conformité** (72 scripts du dépôt d'`imaptest`, chacun lancé seul) : 32 sautés
+  par `imaptest` faute de la capacité (`SORT`, `THREAD`, `ESORT`, `CATENATE`, `MULTIAPPEND`,
+  `NOTIFY`, `CONTEXT=SEARCH`, `PARTIAL`, `UIDBATCHES`, `URLAUTH` : non annoncées, §3.3 du plan) ;
+  1 écarté (`append-binary` : `imaptest` s'arrête sur un littéral dans une commande sans
+  `LITERAL+`, Lyxal annonce `LITERAL-`, décision I4) ; **41 lancés, 33 sans échec, 554 commandes
+  réussies sur 592**. Les 38 échecs restants sont tous des écarts voulus ou connus :
+  * `\Recent` jamais posé (décision I16) : `select` (3), `copy` (4), `search-flags` (3) ;
+  * `SENTBEFORE`, `SENTON`, `SENTSINCE` comparés à la date de `Date` ramenée en UTC, et non au
+    jour écrit dans le fuseau de l'en-tête (RFC 9051 §6.4.4) : `search-date` (18) ;
+  * date d'`ENVELOPE` réécrite en UTC (le modèle du lot 4 range la date, pas le texte de
+    l'en-tête) : `fetch-envelope` (1) ;
+  * dossier créé abonné (plan §7.2, comme Mox) : `listext` (5), `subscribe` (2) ;
+  * `MOVE` vers le dossier sélectionné refusé (`NO [CANNOT]`, plan §10.2) : `move` (2).
+  Corrigés pendant le passage : `* FLAGS` d'un mot-clé nouveau avant le `FETCH` qui le porte
+  (`search-flags`), nom de dossier illisible en UTF-7 modifié (`atoms` : `NO` au lieu de `BAD`),
+  `HEADER To ""` sur un message sans `To` (`search-addresses`), `MODSEQ` d'`ESEARCH` réduit aux
+  messages rendus (`esearch-condstore`), connexions simultanées d'un même mot de passe
+  d'application (`append` : `NO [UNAVAILABLE]`, conflit de transaction de `lyxal_auth`, vérification
+  rejouée par l'hôte). Les deux premiers écarts (`SENT*`, date d'`ENVELOPE`) demandent de garder
+  le décalage horaire de `Date` dans le modèle : `ROADMAP.md`.
+* **Charge** (10 clients × 5 minutes, boîte de départ `dovecot-crlf`, un seul compte et un seul
+  dossier) : **aucune erreur de protocole, aucune incohérence signalée par le suivi d'état
+  d'`imaptest`** ; 2 écritures (un `STORE`, un `EXPUNGE`) sur 3 172 commandes rendues `NO [UNAVAILABLE]` après
+  cinq rejeux (conflits du numéro de modification du compte, M6, sous dix écrivains d'un même
+  dossier en binaire d'essai). Un premier passage avait relevé 147 `APPEND` en
+  `NO [UNAVAILABLE]` (dépôt pas encore rejoué sur conflit) et 186 `FETCH` en
+  `NO [EXPUNGEISSUED]` (message effacé entre sa fiche et son contenu) : corrigés (dépôt rejoué,
+  décision I24 ; message ignoré ou `OK [EXPUNGEISSUED]`).
+
+Oracle `imap-codec` (`lyxal_mail_proto/tools/imap_oracle/`, résultat dans le README de
+`lyxal_mail_proto`) : 240 réponses relues sans erreur, 0 désaccord sur 60 commandes ; les
+réponses de 13 extensions ne sont pas lues par `imap-codec` 1.0.0.
+
+{{MESURES_BOUT_EN_BOUT}}
 
 ## État actuel : retours, rétrodiffusion et transfert (sous-lot 6f du lot 6)
 
@@ -1090,7 +1173,7 @@ dans [`SOURCES.md`](SOURCES.md). Les conséquences de licence sont traitées par
 | 5 — Réception SMTP (réalisé) | Serveur SMTP entrant, SPF / DKIM / DMARC, antivirus, remise en boîte |
 | 6 — Envoi (réalisé) | File par destination, envoi vers les MX, relais facultatif, route locale, dépôt authentifié, signature DKIM, avis de non-remise produits et reçus, adresses de retour, rétrodiffusion, transfert d'alias |
 | 7 — Transport sûr et rapports | MTA-STS, DANE, TLS-RPT, rapports DMARC, ARC |
-| 8 — IMAP | Serveur IMAP4rev2 et rev1, extensions |
+| 8 — IMAP (réalisé) | Serveur IMAP4rev2 et rev1, extensions, recherche bornée, conformité `imaptest` |
 | 9 — Recherche et POP3 | Texte des pièces jointes, index plein texte, POP3 |
 | 10 — Sieve | Filtres à la réception, ManageSieve, réponse d'absence |
 | 11 — Anti-spam | Règles, listes DNS, classement bayésien, réputation, quarantaine |
