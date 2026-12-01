@@ -93,6 +93,14 @@ DEFINE FUNCTION OVERWRITE fn::connect_health($params: object) {
         -- Abonnements que la tâche connect.webhook_renew aurait dû renouveler : échéance dans
         -- moins d'une heure (elle les prend 24 h avant), ou demande du fournisseur vieille d'une heure
         webhooks_overdue: count(SELECT id FROM connect_webhook WHERE state = "active" AND kind = "webhook_subscription"
-            AND ((expires_at IS NOT NONE AND expires_at < $now + 1h) OR (renew_requested_at IS NOT NONE AND renew_requested_at < $now - 1h)))
+            AND ((expires_at IS NOT NONE AND expires_at < $now + 1h) OR (renew_requested_at IS NOT NONE AND renew_requested_at < $now - 1h))),
+        polls_active: count(SELECT id FROM connect_poll_state WHERE connection.state = "active"),
+        -- Abonnements d'interrogation que la tâche connect.poll (chaque minute) aurait dû passer :
+        -- dus depuis plus de 15 minutes, connexion active, sans réservation en cours
+        polls_overdue: count(SELECT id FROM connect_poll_state WHERE connection.state = "active" AND next_run_at < $now - 15m
+            AND (claim_until IS NONE OR claim_until <= $now)),
+        -- En échec répété : 5 passes de suite au moins, connexion active (une connexion à
+        -- réautoriser est déjà comptée à part et suspend ses abonnements)
+        polls_failing: count(SELECT id FROM connect_poll_state WHERE connection.state = "active" AND failures >= 5)
     });
-} COMMENT "Session système ou connect.worker : résumé de la sonde de santé ({}) : connexions actives, connexions abandonnées (refresh_exhausted), à réautoriser, en erreur, dont le renouvellement échoue depuis plus d'une heure après l'échéance du jeton, versions en service publiées à chaud (pas dans le binaire), messages reçus non pris en compte depuis plus d'une heure, abonnements de webhooks en retard de renouvellement (échéance à moins d'une heure, ou demande du fournisseur de plus d'une heure). Des nombres seulement, jamais d'organisation, de compte ni de secret";
+} COMMENT "Session système ou connect.worker : résumé de la sonde de santé ({}) : connexions actives, connexions abandonnées (refresh_exhausted), à réautoriser, en erreur, dont le renouvellement échoue depuis plus d'une heure après l'échéance du jeton, versions en service publiées à chaud (pas dans le binaire), messages reçus non pris en compte depuis plus d'une heure, abonnements de webhooks en retard de renouvellement (échéance à moins d'une heure, ou demande du fournisseur de plus d'une heure), abonnements d'interrogation d'une connexion active (polls_active), en retard (dus depuis plus de 15 minutes, sans réservation en cours : polls_overdue) ou en échec répété (5 passes de suite au moins : polls_failing). Des nombres seulement, jamais d'organisation, de compte ni de secret";

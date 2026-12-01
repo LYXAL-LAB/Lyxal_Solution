@@ -32,8 +32,11 @@ use crate::models::{
     WebhookSystemParams, WebhookView,
 };
 use crate::models::{
-    DefinitionAuth, DefinitionAuthParams, HealthParams, HealthSummary, RemoteRevokeParams,
-    RemoteRevokeRecorded,
+    DefinitionAuth, DefinitionAuthParams, HealthParams, HealthSummary, PollClaim, PollClaimParams,
+    PollCommitParams, PollCommitted, PollRefParams, PollView, RemoteDeleteParams,
+    RemoteDeleteRecorded, RemoteRevokeParams, RemoteRevokeRecorded, TeardownList,
+    TeardownListParams, TriggerListParams, TriggerListResult, TriggerSubscribeParams,
+    WebhookTeardownParams,
 };
 
 /// Store de `lyxal_connect` sur un client SurrealDB (`Surreal<Any>`), ou sur le pool de
@@ -390,6 +393,59 @@ impl ConnectStore {
     /// `fn::connect_webhook_renewed` : renouvellement d'un abonnement enregistré.
     pub async fn webhook_renewed(&self, params: RenewedParams) -> Call<WebhookView> {
         self.call_fn("connect_webhook_renewed", params).await
+    }
+
+    /// `fn::connect_webhook_call_prepare` en mode suppression d'une connexion (session système) :
+    /// contexte de la suppression d'un abonnement chez le fournisseur.
+    pub async fn webhook_teardown_prepare(
+        &self,
+        params: WebhookTeardownParams,
+    ) -> Call<WebhookCallPrepared> {
+        self.call_fn("connect_webhook_call_prepare", params).await
+    }
+
+    /// `fn::connect_webhook_teardown_list` : points d'arrivée à abonnement d'une connexion
+    /// supprimée (session système).
+    pub async fn webhook_teardown_list(&self, params: TeardownListParams) -> Call<TeardownList> {
+        self.call_fn("connect_webhook_teardown_list", params).await
+    }
+
+    /// `fn::connect_webhook_remote_delete_record` : issue de la suppression d'un abonnement
+    /// chez le fournisseur notée au journal (session système).
+    pub async fn webhook_remote_delete_record(
+        &self,
+        params: RemoteDeleteParams,
+    ) -> Call<RemoteDeleteRecorded> {
+        self.call_fn("connect_webhook_remote_delete_record", params)
+            .await
+    }
+
+    // ------------------------------------------------------------------ interrogation
+
+    /// `fn::connect_trigger_subscribe` : abonnement d'une connexion à un déclencheur polling.
+    pub async fn trigger_subscribe(&self, params: TriggerSubscribeParams) -> Call<PollView> {
+        self.call_fn("connect_trigger_subscribe", params).await
+    }
+
+    /// `fn::connect_trigger_unsubscribe` : désabonnement.
+    pub async fn trigger_unsubscribe(&self, params: PollRefParams) -> Call<PollView> {
+        self.call_fn("connect_trigger_unsubscribe", params).await
+    }
+
+    /// `fn::connect_trigger_list` : abonnements d'interrogation d'une organisation.
+    pub async fn trigger_list(&self, params: TriggerListParams) -> Call<TriggerListResult> {
+        self.call_fn("connect_trigger_list", params).await
+    }
+
+    /// `fn::connect_poll_claim` : abonnements dus réservés sous bail à génération (session
+    /// système).
+    pub async fn poll_claim(&self, params: PollClaimParams) -> Call<PollClaim> {
+        self.call_fn("connect_poll_claim", params).await
+    }
+
+    /// `fn::connect_poll_commit` : page d'une passe enregistrée (session système).
+    pub async fn poll_commit(&self, params: PollCommitParams) -> Call<PollCommitted> {
+        self.call_fn("connect_poll_commit", params).await
     }
 
     // ------------------------------------------------------------------ journal, maintenance

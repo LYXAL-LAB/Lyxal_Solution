@@ -14,7 +14,8 @@
 //! * `POST /connections/{id}/test` (session) : opération d'essai (et « qui suis-je ») ; résultat
 //!   `{ ok, code, connection }` sans détail sensible ; active une connexion par clé en attente ;
 //! * `POST /connections/{id}/revoke` et `DELETE /connections/{id}` (session) : révocation au
-//!   mieux chez le fournisseur ; suppression et destruction du secret ;
+//!   mieux chez le fournisseur ; suppression (abonnements de ses points d'arrivée supprimés
+//!   d'abord chez le fournisseur, au mieux), révocation, destruction des secrets ;
 //! * `POST /definitions` (session : `connect.definition.publish` et assurance la plus haute et
 //!   récente) : publication à chaud d'un fichier de connecteur (texte dans le corps, 256 Kio au
 //!   plus) ; rend la version, l'empreinte et l'action, ou la règle refusée et sa ligne ;
@@ -25,6 +26,11 @@
 //!   **une seule fois** ;
 //! * `DELETE /endpoints/{id}` (session) : point retiré, abonnement supprimé au mieux chez le
 //!   fournisseur, secret de signature détruit aussitôt ;
+//! * `POST /triggers` (session : `connect.webhook.manage` et usage de la connexion) : abonnement
+//!   d'une connexion à un déclencheur par interrogation (déclencheur, configuration, intervalle,
+//!   abonné) ; première passe lancée tout de suite, sans rien signaler de l'existant ;
+//! * `GET /triggers?tenant&connection&limit&start` (session) : abonnements d'interrogation ;
+//! * `DELETE /triggers/{id}` (session) : désabonnement ;
 //! * `POST /webhooks/{clé}` (sans session : signature) : réception d'un webhook (débit, `404`
 //!   identique, taille bornée avant lecture, poignée de main, vérification, boîte d'arrivée
 //!   dédoublonnée) ; réponses sans corps hors poignée de main.
@@ -46,7 +52,8 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post};
 use axum::Router;
 use lyxal_connect::models::{
-    ConnectionCreateParams, ConnectionView, InstallAction, Subscriber, Visibility,
+    ConnectionCreateParams, ConnectionView, InstallAction, Subscriber, TriggerListParams,
+    TriggerSubscribeParams, Visibility,
 };
 use lyxal_connect::{
     CallbackRequest, ConnectError, ConnectStore, Incoming, Reply, StartRequest, StaticCredentials,
@@ -81,6 +88,8 @@ pub fn routes() -> Router<AppContext> {
         )
         .route("/endpoints", post(endpoint_create))
         .route("/endpoints/:id", delete(endpoint_delete))
+        .route("/triggers", post(trigger_subscribe).get(trigger_list))
+        .route("/triggers/:id", delete(trigger_unsubscribe))
         // Corps lu par la route elle-même, borné au réglage du point d'arrivée
         .route(
             "/webhooks/:key",
@@ -590,6 +599,101 @@ async fn endpoint_delete(
         let deleted = host
             .webhooks
             .delete(&user, &record_of("connect_webhook", &id))
+            .await?;
+        ok(StatusCode::OK, deleted.into_value().into_json_value())
+    })
+    .await
+}
+
+/// `POST /connect/triggers` : `{ tenant, connection, trigger, config, interval_seconds,
+/// subscriber }` → abonnement d'interrogation créé (201), première passe lancée tout de suite.
+/// Organisation : celle du corps, sinon celle de la session.
+async fn trigger_subscribe(
+    State(context): State<AppContext>,
+    headers: HeaderMap,
+    bytes: Bytes,
+) -> Response {
+    handle(context, headers, |host, caller, user| async move {
+        let object = body(&bytes)?;
+        let interval_seconds = match object.get("interval_seconds") {
+            None | Some(Value::Null) => None,
+            Some(value) => Some(
+                value
+                    .as_i64()
+                    .ok_or_else(|| invalid("interval_seconds : entier attendu"))?,
+            ),
+        };
+        let created = host
+            .triggers
+            .subscribe(
+                &user,
+                TriggerSubscribeParams {
+                    tenant: tenant(&object, &caller)?,
+                    connection: record(&required(&object, "connection")?),
+                    trigger: required(&object, "trigger")?,
+                    config: object.get("config").cloned().map(SurrealValue::into_value),
+                    interval_seconds,
+                    subscriber: subscriber(&object)?,
+                    language: None,
+                },
+            )
+            .await?;
+        ok(StatusCode::CREATED, created.into_value().into_json_value())
+    })
+    .await
+}
+
+/// `GET /connect/triggers?tenant&connection&limit&start` : abonnements d'interrogation de
+/// l'organisation (celle de la session sans `tenant`) → `{ items, total }`.
+async fn trigger_list(
+    State(context): State<AppContext>,
+    headers: HeaderMap,
+    Query(query): Query<HashMap<String, String>>,
+) -> Response {
+    handle(context, headers, |host, caller, user| async move {
+        let mut object = Map::new();
+        if let Some(tenant) = query.get("tenant") {
+            object.insert("tenant".into(), Value::String(tenant.clone()));
+        }
+        let number = |name: &str| -> Result<Option<i64>, ApiError> {
+            query
+                .get(name)
+                .map(|value| {
+                    value
+                        .parse::<i64>()
+                        .map_err(|_| invalid("limit, start : entiers attendus"))
+                })
+                .transpose()
+        };
+        let listed = host
+            .triggers
+            .list(
+                &user,
+                TriggerListParams {
+                    tenant: tenant(&object, &caller)?,
+                    connection: query.get("connection").map(|id| record(id)),
+                    limit: number("limit")?,
+                    start: number("start")?,
+                    language: None,
+                },
+            )
+            .await?;
+        ok(StatusCode::OK, listed.into_value().into_json_value())
+    })
+    .await
+}
+
+/// `DELETE /connect/triggers/{id}` : désabonnement (les éléments déjà rangés restent dans la
+/// boîte d'arrivée jusqu'à leur purge).
+async fn trigger_unsubscribe(
+    State(context): State<AppContext>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> Response {
+    handle(context, headers, |host, _, user| async move {
+        let deleted = host
+            .triggers
+            .unsubscribe(&user, &record_of("connect_poll_state", &id))
             .await?;
         ok(StatusCode::OK, deleted.into_value().into_json_value())
     })

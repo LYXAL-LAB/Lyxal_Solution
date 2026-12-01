@@ -1,6 +1,8 @@
 //! Compteurs des webhooks reçus par le nœud (plan §9.1 : « échec → compteur pour la sonde »),
 //! sans organisation, adresse ni point d'arrivée : totaux depuis le démarrage et, pour la sonde,
-//! messages acceptés et refusés (signature ou horodatage) des 5 dernières minutes.
+//! messages acceptés et refusés (signature ou horodatage) des 5 dernières minutes ; abonnements
+//! supprimés chez le fournisseur, ou dont la suppression a échoué (retrait d'un point d'arrivée,
+//! suppression d'une connexion).
 
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -62,6 +64,10 @@ pub struct WebhookCounts {
     pub recent_accepted: u64,
     /// Refus de signature ou d'horodatage des 5 dernières minutes.
     pub recent_rejected: u64,
+    /// Abonnements supprimés chez le fournisseur.
+    pub remote_deleted: u64,
+    /// Suppressions d'abonnements chez le fournisseur en échec (au mieux, jamais bloquantes).
+    pub remote_delete_failed: u64,
 }
 
 /// Compteurs des webhooks reçus.
@@ -69,6 +75,8 @@ pub struct WebhookStats {
     started: Instant,
     totals: [AtomicU64; 10],
     recent: Mutex<VecDeque<(u64, u64, u64)>>,
+    remote_deleted: AtomicU64,
+    remote_delete_failed: AtomicU64,
 }
 
 impl std::fmt::Debug for WebhookStats {
@@ -92,6 +100,8 @@ impl WebhookStats {
             started: Instant::now(),
             totals: Default::default(),
             recent: Mutex::new(VecDeque::new()),
+            remote_deleted: AtomicU64::new(0),
+            remote_delete_failed: AtomicU64::new(0),
         }
     }
 
@@ -124,6 +134,16 @@ impl WebhookStats {
         }
     }
 
+    /// Compte la suppression d'un abonnement chez le fournisseur (réussie ou en échec).
+    pub fn record_remote_delete(&self, removed: bool) {
+        let counter = if removed {
+            &self.remote_deleted
+        } else {
+            &self.remote_delete_failed
+        };
+        counter.fetch_add(1, Ordering::Relaxed);
+    }
+
     /// Compteurs du moment.
     pub fn counts(&self) -> WebhookCounts {
         let total = |outcome: Outcome| self.totals[outcome as usize].load(Ordering::Relaxed);
@@ -148,6 +168,8 @@ impl WebhookStats {
             unavailable: total(Outcome::Unavailable),
             recent_accepted,
             recent_rejected,
+            remote_deleted: self.remote_deleted.load(Ordering::Relaxed),
+            remote_delete_failed: self.remote_delete_failed.load(Ordering::Relaxed),
         }
     }
 }
@@ -171,5 +193,10 @@ mod tests {
         assert_eq!(counts.not_found, 1);
         assert_eq!(counts.recent_accepted, 2);
         assert_eq!(counts.recent_rejected, 2);
+        stats.record_remote_delete(true);
+        stats.record_remote_delete(false);
+        stats.record_remote_delete(false);
+        let counts = stats.counts();
+        assert_eq!((counts.remote_deleted, counts.remote_delete_failed), (1, 2));
     }
 }

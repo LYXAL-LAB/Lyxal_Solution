@@ -2,7 +2,7 @@ manifest_version = 1
 id = "lyxal_connect"
 name = "Lyxal Connect"
 version = "0.1.0"
-description = "Connecteurs vers les services extérieurs : catalogue, connexions par organisation, autorisation, webhooks entrants"
+description = "Connecteurs vers les services extérieurs : catalogue, connexions par organisation, autorisation, webhooks entrants, déclencheurs par interrogation"
 capabilities = ["database", "events"]
 
 [runtime]
@@ -47,8 +47,9 @@ schemas = [
     "schema/04_connect_connection.surql",
     "schema/05_connect_oauth_session.surql",
     "schema/06_connect_webhook.surql",
-    "schema/07_connect_inbox.surql",
-    "schema/08_connect_audit.surql"
+    "schema/07_connect_poll_state.surql",
+    "schema/08_connect_inbox.surql",
+    "schema/09_connect_audit.surql"
 ]
 functions = [
     "functions/connect_access.surql",
@@ -62,6 +63,7 @@ functions = [
     "functions/connect_operation.surql",
     "functions/connect_refresh.surql",
     "functions/connect_webhook.surql",
+    "functions/connect_trigger.surql",
     "functions/connect_purge.surql",
     "functions/connect_host.surql"
 ]
@@ -76,7 +78,8 @@ error_definitions = [
     "error/autorisation/error_autorisation.surql",
     "error/renouvellement/error_renouvellement.surql",
     "error/appels/error_appels.surql",
-    "error/webhooks/error_webhooks.surql"
+    "error/webhooks/error_webhooks.surql",
+    "error/declencheurs/error_declencheurs.surql"
 ]
 events = ["events/connect_events.surql"]
 seeds = ["seeds/connect_auth.surql", "seeds/connect_i18n.surql", "seeds/connect_tasks.surql"]

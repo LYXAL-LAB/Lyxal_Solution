@@ -272,10 +272,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_delete($params: object) {
     IF $row.state = "deleted" { RETURN fn::error_result("CONNECT_CONNECTION_STATE_INVALID", $loaded.language, { state: $row.state }); };
     LET $updated = (UPDATE ONLY $row.id SET state = "deleted", deleted_at = time::now(), account_key = NONE, claim_until = NONE, claim_node = NONE RETURN AFTER);
     IF $updated == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $loaded.language, { table: "connect_connection" }); };
-    -- Points d'arrivée de la connexion retirés avec elle
+    -- Points d'arrivée et abonnements d'interrogation de la connexion retirés avec elle (sans
+    -- connect.webhook.manage, la table les laisse : fn::connect_connection_secret_cleanup les
+    -- retire par la session système)
     UPDATE connect_webhook SET state = "deleted" WHERE connection = $row.id AND state != "deleted";
+    DELETE connect_poll_state WHERE connection = $row.id;
     RETURN fn::result_ok(fn::connect_connection_view($updated));
-} COMMENT "Supprime une connexion ({ connection }) : état deleted, compte extérieur libéré, points d'arrivée retirés ; l'hôte révoque au mieux chez le fournisseur puis détruit le secret (fn::connect_connection_secret_destroy). Rejouable sur une connexion déjà supprimée dont le secret n'est pas détruit (rend la connexion telle quelle) ; secret détruit : CONNECT_CONNECTION_STATE_INVALID. Propriétaire ou connect.connection.manage";
+} COMMENT "Supprime une connexion ({ connection }) : état deleted, compte extérieur libéré, points d'arrivée retirés, abonnements d'interrogation supprimés ; l'hôte supprime au mieux les abonnements de ses points d'arrivée chez le fournisseur (décision du CTO), puis révoque au mieux le jeton chez le fournisseur, puis détruit les secrets (fn::connect_connection_secret_destroy). Rejouable sur une connexion déjà supprimée dont le secret n'est pas détruit (rend la connexion telle quelle) ; secret détruit : CONNECT_CONNECTION_STATE_INVALID. Propriétaire ou connect.connection.manage";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_secret_cleanup (interne)
@@ -287,8 +290,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_secret_cleanup($row: object) ->
     IF $row.secret_destroyed_at IS NOT NONE { RETURN { done: true, code: NONE, row: $row }; };
     IF $row.state != "deleted" { RETURN { done: false, code: "CONNECT_CONNECTION_STATE_INVALID", row: $row }; };
     IF !fn::connect_caller().system { RETURN { done: false, code: "CONNECT_PERMISSION_DENIED", row: $row }; };
-    -- Points d'arrivée de la connexion : retirés avec elle, secrets de signature détruits d'abord
+    -- Points d'arrivée de la connexion : retirés avec elle, secrets de signature détruits d'abord ;
+    -- abonnements d'interrogation supprimés
     UPDATE connect_webhook SET state = "deleted" WHERE connection = $row.id AND state = "active";
+    DELETE connect_poll_state WHERE connection = $row.id;
     LET $hooks = (SELECT * FROM connect_webhook WHERE connection = $row.id AND secret_destroyed_at IS NONE);
     LET $left = array::filter(array::map($hooks, |$h| fn::connect_webhook_secret_cleanup($h)), |$c| !$c.done);
     IF array::len($left) > 0 { RETURN { done: false, code: $left[0].code, row: $row }; };
@@ -304,7 +309,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_secret_cleanup($row: object) ->
     LET $marked = (UPDATE ONLY $row.id SET secret_destroyed_at = time::now() RETURN AFTER);
     IF $marked == NONE { RETURN { done: false, code: "CONNECT_WRITE_FORBIDDEN", row: $row }; };
     RETURN { done: true, code: NONE, row: $marked };
-} COMMENT "Interne : détruit aussitôt les secrets d'une connexion supprimée ($row) par les contrats publics de lyxal_secrets (décision du CTO, plan §8.6) : d'abord les secrets de signature de ses points d'arrivée (retirés avec elle), puis son propre secret (managed_token et secret ordinaire purgés sans protection contre la purge ; fiche absente : rien à faire), puis note secret_destroyed_at ; déjà détruit : rien. Session système seulement. { done, code (refus, code de lyxal_secrets ou CONNECT_*), row }";
+} COMMENT "Interne : détruit aussitôt les secrets d'une connexion supprimée ($row) par les contrats publics de lyxal_secrets (décision du CTO, plan §8.6) : supprime ses abonnements d'interrogation, puis détruit d'abord les secrets de signature de ses points d'arrivée (retirés avec elle), puis son propre secret (managed_token et secret ordinaire purgés sans protection contre la purge ; fiche absente : rien à faire), puis note secret_destroyed_at ; déjà détruit : rien. Session système seulement. { done, code (refus, code de lyxal_secrets ou CONNECT_*), row }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_secret_destroy

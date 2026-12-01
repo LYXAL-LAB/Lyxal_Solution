@@ -4,6 +4,7 @@ mod execute;
 mod installer;
 mod measure;
 mod oauth;
+mod polling;
 mod provider;
 mod runner;
 mod store;

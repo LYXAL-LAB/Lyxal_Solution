@@ -222,6 +222,72 @@ pub struct WebhookSystemParams {
     pub language: Option<String>,
 }
 
+/// Paramètres de `fn::connect_webhook_call_prepare` pour supprimer chez le fournisseur
+/// l'abonnement d'un point d'arrivée d'une connexion supprimée (session système, décision du
+/// CTO : avant la révocation du jeton et la destruction des secrets).
+#[derive(Debug, Clone, SurrealValue)]
+pub struct WebhookTeardownParams {
+    /// Point d'arrivée.
+    pub webhook: String,
+    /// Toujours vrai : connexion supprimée, secrets pas encore détruits.
+    pub teardown: bool,
+}
+
+/// Paramètres de `fn::connect_webhook_teardown_list` (session système).
+#[derive(Debug, Clone, SurrealValue)]
+pub struct TeardownListParams {
+    /// Connexion supprimée.
+    pub connection: String,
+}
+
+/// Point d'arrivée dont l'abonnement chez le fournisseur est à supprimer.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct TeardownItem {
+    /// Point d'arrivée.
+    pub webhook: ConnectRecordId,
+    /// Connecteur.
+    pub connector: String,
+    /// Déclencheur.
+    pub trigger: String,
+}
+
+/// Résultat de `fn::connect_webhook_teardown_list`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct TeardownList {
+    /// Points d'arrivée à abonnement de la connexion supprimée.
+    pub items: Vec<TeardownItem>,
+}
+
+/// Issue de la suppression d'un abonnement chez le fournisseur.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
+#[surreal(untagged, rename_all = "snake_case")]
+pub enum RemoteDeleteOutcome {
+    /// Supprimé (ou déjà absent chez le fournisseur).
+    Removed,
+    /// En échec (au mieux : rien n'est bloqué).
+    Failed,
+}
+
+/// Paramètres de `fn::connect_webhook_remote_delete_record` (session système).
+#[derive(Debug, Clone, SurrealValue)]
+pub struct RemoteDeleteParams {
+    /// Point d'arrivée.
+    pub webhook: String,
+    /// Issue.
+    pub outcome: RemoteDeleteOutcome,
+    /// Code de l'échec, sans détail sensible.
+    pub code: Option<String>,
+}
+
+/// Résultat de `fn::connect_webhook_remote_delete_record`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct RemoteDeleteRecorded {
+    /// Point d'arrivée.
+    pub webhook: ConnectRecordId,
+    /// Numéro de l'entrée du journal.
+    pub seq: i64,
+}
+
 /// Point d'arrivée vu par le cycle de vie de son abonnement.
 #[derive(Debug, Clone, SurrealValue)]
 pub struct WebhookCallTarget {
@@ -290,11 +356,13 @@ pub struct InboxView {
     pub id: ConnectRecordId,
     /// Organisation.
     pub tenant: Option<ConnectRecordId>,
-    /// Point d'arrivée.
-    pub webhook: ConnectRecordId,
+    /// Point d'arrivée (message reçu par webhook).
+    pub webhook: Option<ConnectRecordId>,
+    /// Abonnement d'interrogation (élément trouvé par interrogation).
+    pub poll: Option<ConnectRecordId>,
     /// Connexion.
     pub connection: Option<ConnectRecordId>,
-    /// Identifiant chez le fournisseur.
+    /// Identifiant chez le fournisseur (clé de l'élément pour une interrogation).
     pub provider_event_id: String,
     /// Type d'événement chez le fournisseur.
     pub event_type: Option<String>,
@@ -319,6 +387,8 @@ pub struct InboxListParams {
     pub tenant: Option<String>,
     /// Point d'arrivée.
     pub webhook: Option<String>,
+    /// Abonnement d'interrogation.
+    pub poll: Option<String>,
     /// État.
     pub state: Option<InboxState>,
     /// Taille de la page.

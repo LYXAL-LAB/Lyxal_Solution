@@ -13,7 +13,7 @@
 {
     LET $data = fn::connect_op_google_v0_definition();
     RETURN $data.id = "google" AND $data.version = "0.1.0"
-        AND array::len($data.operations) = 12
+        AND array::len($data.operations) = 14
         AND $data.test.operation = "userinfo" AND $data.whoami.operation = "userinfo"
         AND $data.auth[0].pkce = "S256" AND $data.auth[0].authorize_params.access_type = "offline"
         AND $data.auth[0].default_scopes == ["openid", "email"]
@@ -153,6 +153,77 @@ RETURN fn::connect_op_google_v0_gmail_message_list_request({ input: { query: "is
             == { output: { id: "m1", thread_id: "t1", label_ids: ["INBOX"], snippet: "Bonjour", headers: { From: "client@exemple.fr", Subject: "Devis" } } }
         AND fn::connect_op_google_v0_gmail_message_get_response({ response: { status: 200, headers: {}, body: $message }, input: { format: "full" }, language: "fr" }).data.output.payload.mimeType == "text/plain"
         AND fn::connect_op_google_v0_gmail_message_get_response({ response: { status: 404, headers: {}, body: {} }, input: { format: "full" }, language: "fr" }).error.code == "CONNECT_REMOTE_REJECTED";
+};
+
+-- test: gmail_history_list : premier passage (profil, historyId seul), messages ajoutés depuis le curseur, page suivante, historique inconnu
+-- en tant que: runner
+{
+    LET $base = { label_id: "INBOX", page_size: 100 };
+    LET $history = {
+        history: [
+            { id: "11", messagesAdded: [{ message: { id: "m1", threadId: "t1", labelIds: ["INBOX", "UNREAD"] } }] },
+            { id: "12", messagesAdded: [{ message: { id: "m2", threadId: "t2" } }, { message: { id: "m3", threadId: "t2", labelIds: ["INBOX"] } }] },
+            { id: "13", labelsAdded: [{ message: { id: "m1" } }] }
+        ],
+        historyId: "13",
+        nextPageToken: "p2"
+    };
+    RETURN fn::connect_op_google_v0_gmail_history_list_request({ input: $base, config: {}, account: {}, language: "fr" })
+            == { method: "GET", path: ["gmail", "v1", "users", "me", "profile"], auth: "default" }
+        AND fn::connect_op_google_v0_gmail_history_list_request({ input: object::extend($base, { cursor: "10" }), config: {}, account: {}, page: { page_token: "p2" }, language: "fr" })
+            == { method: "GET", path: ["gmail", "v1", "users", "me", "history"], query: { startHistoryId: "10", historyTypes: "messageAdded", labelId: "INBOX", maxResults: "100", pageToken: "p2" }, auth: "default" }
+        AND fn::connect_op_google_v0_gmail_history_list_response({ response: { status: 200, headers: {}, body: { emailAddress: "marie@dupont.fr", historyId: 10 } }, input: $base, language: "fr" }).data
+            == { output: { items: [], cursor: "10" } }
+        AND fn::connect_op_google_v0_gmail_history_list_response({ response: { status: 200, headers: {}, body: $history }, input: object::extend($base, { cursor: "10" }), language: "fr" }).data
+            == { output: { items: [
+                    { key: "m1", type: "message_added", data: { id: "m1", thread_id: "t1", label_ids: ["INBOX", "UNREAD"] } },
+                    { key: "m2", type: "message_added", data: { id: "m2", thread_id: "t2", label_ids: [] } },
+                    { key: "m3", type: "message_added", data: { id: "m3", thread_id: "t2", label_ids: ["INBOX"] } }
+                ], cursor: "13" }, next: { page_token: "p2" } }
+        AND fn::connect_op_google_v0_gmail_history_list_response({ response: { status: 200, headers: {}, body: { historyId: "13" } }, input: object::extend($base, { cursor: "13" }), language: "fr" }).data
+            == { output: { items: [], cursor: "13" } }
+        AND fn::connect_op_google_v0_gmail_history_list_response({ response: { status: 404, headers: {}, body: { error: { code: 404 } } }, input: object::extend($base, { cursor: "1" }), language: "fr" }).error.code == "CONNECT_POLL_CURSOR_INVALID"
+        AND fn::connect_op_google_v0_gmail_history_list_response({ response: { status: 404, headers: {}, body: {} }, input: $base, language: "fr" }).error.code == "CONNECT_REMOTE_REJECTED"
+        AND fn::connect_op_google_v0_gmail_history_list_response({ response: { status: 200, headers: {}, body: {} }, input: $base, language: "fr" }).error.code == "CONNECT_RESPONSE_INVALID"
+        AND fn::connect_op_google_v0_gmail_history_list_response({ response: { status: 401, headers: {}, body: {} }, input: $base, language: "fr" }).error.code == "CONNECT_REMOTE_AUTH_FAILED";
+};
+
+-- test: calendar_event_changes : synchronisation complète, changements depuis le syncToken, curseur de la dernière page, jeton périmé (410)
+-- en tant que: runner
+{
+    LET $base = { calendar_id: "primary", page_size: 250 };
+    LET $page = {
+        items: [
+            { id: "e1", status: "confirmed", summary: "Réunion", updated: "2026-12-01T09:00:00.000Z", start: { dateTime: "2026-12-02T09:00:00Z" }, end: { dateTime: "2026-12-02T10:00:00Z" }, htmlLink: "https://www.google.com/calendar/event?eid=e1", attendees: [{ email: "x@exemple.fr" }] },
+            { id: "e2", status: "cancelled", updated: "2026-12-01T10:00:00.000Z" }
+        ],
+        nextSyncToken: "sync-2"
+    };
+    LET $changes = fn::connect_op_google_v0_calendar_event_changes_response({ response: { status: 200, headers: {}, body: $page }, input: object::extend($base, { cursor: "sync-1" }), language: "fr" });
+    RETURN fn::connect_op_google_v0_calendar_event_changes_request({ input: $base, config: {}, account: {}, language: "fr" })
+            == { method: "GET", path: ["calendar", "v3", "calendars", "primary", "events"], query: { maxResults: "250" }, auth: "default" }
+        AND fn::connect_op_google_v0_calendar_event_changes_request({ input: object::extend($base, { cursor: "sync-1" }), config: {}, account: {}, page: { page_token: "p2" }, language: "fr" }).query
+            == { maxResults: "250", syncToken: "sync-1", pageToken: "p2" }
+        AND $changes.data == { output: { items: [
+                { key: "e1@2026-12-01T09:00:00.000Z", at: "2026-12-01T09:00:00.000Z", type: "confirmed", data: { id: "e1", status: "confirmed", summary: "Réunion", start: { dateTime: "2026-12-02T09:00:00Z" }, end: { dateTime: "2026-12-02T10:00:00Z" }, updated: "2026-12-01T09:00:00.000Z", html_link: "https://www.google.com/calendar/event?eid=e1" } },
+                { key: "e2@2026-12-01T10:00:00.000Z", at: "2026-12-01T10:00:00.000Z", type: "cancelled", data: { id: "e2", status: "cancelled", updated: "2026-12-01T10:00:00.000Z" } }
+            ], cursor: "sync-2" } }
+        AND fn::connect_op_google_v0_calendar_event_changes_response({ response: { status: 200, headers: {}, body: { items: [{ id: "e3", updated: "2026-12-01T11:00:00Z" }], nextPageToken: "p2" } }, input: $base, language: "fr" }).data
+            == { output: { items: [{ key: "e3@2026-12-01T11:00:00Z", at: "2026-12-01T11:00:00Z", type: "confirmed", data: { id: "e3", updated: "2026-12-01T11:00:00Z" } }] }, next: { page_token: "p2" } }
+        AND fn::connect_op_google_v0_calendar_event_changes_response({ response: { status: 410, headers: {}, body: { error: { code: 410, errors: [{ reason: "fullSyncRequired" }] } } }, input: object::extend($base, { cursor: "sync-0" }), language: "fr" }).error.code == "CONNECT_POLL_CURSOR_INVALID"
+        AND fn::connect_op_google_v0_calendar_event_changes_response({ response: { status: 429, headers: { "retry-after": "5" }, body: {} }, input: $base, language: "fr" }).error.code == "CONNECT_REMOTE_RATE_LIMITED";
+};
+
+-- test: déclencheurs par interrogation de Gmail et de l'Agenda : opération de liste, déduplication, configuration, portées
+-- en tant que: runner
+{
+    LET $data = fn::connect_op_google_v0_definition();
+    LET $gmail = array::find($data.triggers, |$t| $t.id = "gmail_messages");
+    LET $calendar = array::find($data.triggers, |$t| $t.id = "calendar_changes");
+    RETURN $gmail.kind = "polling" AND $gmail.operation = "gmail_history_list" AND $gmail.dedup = "key" AND $gmail.interval_seconds = 300
+        AND $gmail.scopes == ["https://www.googleapis.com/auth/gmail.readonly"] AND object::keys($gmail.config.fields) == ["label_id"]
+        AND $calendar.kind = "polling" AND $calendar.operation = "calendar_event_changes" AND $calendar.dedup = "key"
+        AND object::keys($calendar.config.fields) == ["calendar_id"];
 };
 
 -- test: aides : page, paramètres de page, objet compact, instant, événement, sortie d'événement, erreurs

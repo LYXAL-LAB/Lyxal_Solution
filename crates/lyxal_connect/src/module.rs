@@ -90,7 +90,7 @@ impl ConnectModule {
         let descriptor = ModuleDescriptorBuilder::new(ModuleId::new(MODULE_ID), "0.1.0")
             .name("Lyxal Connect")
             .description(
-                "Connecteurs vers les services extérieurs : catalogue, connexions par organisation, autorisation, webhooks entrants",
+                "Connecteurs vers les services extérieurs : catalogue, connexions par organisation, autorisation, webhooks entrants, déclencheurs par interrogation",
             )
             .capability("database")
             .capability("events")
@@ -122,7 +122,8 @@ impl LyxalModule for ConnectModule {
         &self.descriptor
     }
 
-    /// Planifications de `connect.refresh` et `connect.purge` créées si elles manquent, puis
+    /// Planifications de `connect.poll`, `connect.refresh`, `connect.webhook_renew` et
+    /// `connect.purge` créées si elles manquent, puis
     /// connecteurs embarqués installés (rejouable : même version et même empreinte, rien ne
     /// change ; version plus récente publiée à chaud, gardée).
     async fn install(&self, _ctx: &ModuleContext) -> Result<(), RuntimeError> {

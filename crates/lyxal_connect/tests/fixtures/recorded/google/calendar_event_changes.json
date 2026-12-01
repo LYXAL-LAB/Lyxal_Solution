@@ -1,0 +1,52 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/calendar.events"
+  ],
+  "input": {
+    "cursor": "sync-1",
+    "page_size": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/calendar/v3/calendars/primary/events",
+    "query": {
+      "maxResults": "100",
+      "syncToken": "sync-1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "id": "e1",
+          "status": "cancelled",
+          "updated": "2026-12-01T10:00:00.000Z"
+        }
+      ],
+      "nextSyncToken": "sync-2"
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "e1@2026-12-01T10:00:00.000Z",
+        "at": "2026-12-01T10:00:00.000Z",
+        "type": "cancelled",
+        "data": {
+          "id": "e1",
+          "status": "cancelled",
+          "updated": "2026-12-01T10:00:00.000Z"
+        }
+      }
+    ],
+    "cursor": "sync-2"
+  }
+}

@@ -59,6 +59,8 @@ pub const RESPONSE_CODES: &[&str] = &[
     "CONNECT_SCOPE_MISSING",
     "CONNECT_RESPONSE_INVALID",
     "CONNECT_INPUT_INVALID",
+    // Curseur d'un déclencheur par interrogation refusé par le fournisseur (plan §9.2)
+    "CONNECT_POLL_CURSOR_INVALID",
 ];
 
 /// Clé HS256 de l'accès `lyxal_connect_runner` : 32 caractères `A-Z a-z 0-9 _ -`. `Debug`

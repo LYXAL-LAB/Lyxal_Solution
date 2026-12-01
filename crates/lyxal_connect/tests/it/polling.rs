@@ -1,0 +1,729 @@
+//! Déclencheurs par interrogation (PR 5) contre un faux fournisseur sur la boucle locale :
+//! premier passage silencieux, nouveautés signalées une fois, curseur gardé, pagination suivie,
+//! curseur refusé repris neuf, passe en échec comptée, réservation concurrente (une seule passe),
+//! garde de génération, interrogation de l'historique Gmail, et suppression d'une connexion qui
+//! supprime d'abord ses abonnements chez le fournisseur (décision du CTO).
+
+use std::sync::Arc;
+use std::time::Duration;
+
+use lyxal_connect::models::{
+    InboxListParams, PollClaimParams, PollCommitParams, TriggerListParams, TriggerSubscribeParams,
+};
+use lyxal_connect::{
+    ConnectStore, PollHandler, RateLimits, StaticCredentials, Triggers, WebhookReceiver,
+    WebhookRequest, WebhookStats, Webhooks, GOOGLE, TEST_ECHO,
+};
+use lyxal_crypto::SecretString;
+use lyxal_outbound::CancellationToken;
+use lyxal_surreal::ToSql;
+use serde_json::{json, Value};
+
+use crate::execute::{world, World, TENANT};
+use crate::provider::Reply;
+use crate::support::{person, run, value, values};
+
+const CHANGES: &str = "/v1/lists/commandes/changes";
+
+/// Session de Paul : gère les déclencheurs et utilise les connexions d'alpha.
+async fn paul(world: &World) -> ConnectStore {
+    let session = person(
+        &world.bench.client,
+        "paul",
+        &[
+            "connect.catalog.read",
+            "connect.connection.read",
+            "connect.connection.create",
+            "connect.connection.use",
+            "connect.connection.manage",
+            "connect.webhook.manage",
+        ],
+    )
+    .await;
+    run(
+        &world.bench.client,
+        "RELATE (SELECT VALUE id FROM ONLY auth_member_of WHERE in = auth_identity:paul LIMIT 1)->auth_has_role->auth_role:organization_admin;",
+    )
+    .await;
+    ConnectStore::new(session)
+}
+
+fn handler(world: &World, node: &str) -> PollHandler {
+    PollHandler::new(world.client.clone(), world.bench.store.clone(), node)
+}
+
+async fn echo_connection(world: &World, user: &ConnectStore) -> String {
+    world
+        .static_connection(
+            user,
+            "test_echo",
+            "bearer",
+            StaticCredentials::Bearer(SecretString::new("jeton-echo".into()).expect("secret")),
+            json!({}),
+        )
+        .await
+}
+
+async fn subscribe(user: &ConnectStore, connection: &str, trigger: &str, config: Value) -> String {
+    Triggers::new(None)
+        .subscribe(
+            user,
+            TriggerSubscribeParams {
+                tenant: TENANT.into(),
+                connection: connection.into(),
+                trigger: trigger.into(),
+                config: Some(lyxal_surreal::SurrealValue::into_value(config)),
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("abonnement")
+        .id
+        .to_sql()
+}
+
+/// Rend dus tous les abonnements d'interrogation.
+async fn due(world: &World) {
+    run(
+        &world.bench.client,
+        "UPDATE connect_poll_state SET next_run_at = time::now() - 1s;",
+    )
+    .await;
+}
+
+async fn inbox_keys(world: &World, poll: &str) -> Vec<String> {
+    let mut keys: Vec<String> = world
+        .bench
+        .store
+        .inbox_list(InboxListParams {
+            tenant: Some(TENANT.into()),
+            poll: Some(poll.into()),
+            ..Default::default()
+        })
+        .await
+        .expect("boîte d'arrivée")
+        .items
+        .into_iter()
+        .map(|item| item.provider_event_id)
+        .collect();
+    keys.sort();
+    keys
+}
+
+async fn events(world: &World, kind: &str) -> i64 {
+    value(
+        &world.bench.client,
+        &format!("RETURN count(SELECT id FROM event_outbox WHERE event_type = '{kind}');"),
+    )
+    .await
+}
+
+fn changes(items: &[&str], cursor: Option<&str>, next_page: Option<&str>) -> Reply {
+    let mut body = json!({
+        "changes": items.iter().map(|id| json!({ "id": id, "at": "2026-12-01T10:00:00Z", "kind": "created", "titre": format!("élément {id}") })).collect::<Vec<_>>(),
+    });
+    if let Some(cursor) = cursor {
+        body["cursor"] = json!(cursor);
+    }
+    if let Some(next) = next_page {
+        body["next_page"] = json!(next);
+    }
+    Reply::json(200, body)
+}
+
+#[tokio::test]
+async fn the_first_pass_is_silent_then_new_items_are_reported_once() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = paul(&world).await;
+    let connection = echo_connection(&world, &user).await;
+    let poll = subscribe(
+        &user,
+        &connection,
+        "changes",
+        json!({ "list": "commandes" }),
+    )
+    .await;
+    let stop = CancellationToken::new();
+
+    // Premier passage : curseur courant pris, l'existant n'est pas signalé
+    world
+        .provider
+        .reply(CHANGES, changes(&["ancien"], Some("c1"), None));
+    let first = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!((first.claimed, first.done, first.emitted), (1, 1, 0));
+    let seen = world.provider.received(CHANGES);
+    assert_eq!(seen.len(), 1);
+    assert_eq!(
+        seen[0].query,
+        vec![("current".to_string(), "true".to_string())]
+    );
+    assert_eq!(seen[0].header("authorization"), Some("Bearer jeton-echo"));
+    assert!(inbox_keys(&world, &poll).await.is_empty());
+
+    // Pas encore dû : rien
+    let idle = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!(idle.claimed, 0);
+    assert_eq!(world.provider.received(CHANGES).len(), 1);
+
+    // Passe suivante : depuis le curseur gardé ; nouveautés rangées une fois, lot signalé
+    due(&world).await;
+    world
+        .provider
+        .reply(CHANGES, changes(&["ancien", "b", "c"], Some("c2"), None));
+    let second = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!(second.emitted, 2);
+    let seen = world.provider.received(CHANGES);
+    assert_eq!(seen[1].query, vec![("since".to_string(), "c1".to_string())]);
+    assert_eq!(inbox_keys(&world, &poll).await, vec!["b", "c"]);
+    assert_eq!(events(&world, "connect.trigger.items").await, 1);
+    let payload: Vec<Value> = values(
+        &world.bench.client,
+        "SELECT VALUE payload FROM event_outbox WHERE event_type = 'connect.trigger.items';",
+    )
+    .await;
+    let text = serde_json::to_string(&payload).expect("charge");
+    assert!(!text.contains("élément"), "aucune donnée dans l'événement");
+    assert!(!text.contains("jeton"), "aucun secret dans l'événement");
+
+    // Mêmes éléments rendus de nouveau : rien de plus
+    due(&world).await;
+    world
+        .provider
+        .reply(CHANGES, changes(&["b", "c"], Some("c3"), None));
+    let third = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!(third.emitted, 0);
+    assert_eq!(events(&world, "connect.trigger.items").await, 1);
+    let cursor: Option<String> = value(
+        &world.bench.client,
+        &format!("RETURN (SELECT VALUE cursor FROM ONLY {poll});"),
+    )
+    .await;
+    assert_eq!(cursor.as_deref(), Some("c3"));
+}
+
+#[tokio::test]
+async fn pages_are_followed_and_the_cursor_kept_at_the_end_of_the_pass() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = paul(&world).await;
+    let connection = echo_connection(&world, &user).await;
+    let poll = subscribe(
+        &user,
+        &connection,
+        "changes",
+        json!({ "list": "commandes" }),
+    )
+    .await;
+    let stop = CancellationToken::new();
+    world
+        .provider
+        .reply(CHANGES, changes(&[], Some("c1"), None));
+    handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("premier passage");
+
+    due(&world).await;
+    world
+        .provider
+        .reply(CHANGES, changes(&["x"], Some("ignoré"), Some("p2")));
+    world
+        .provider
+        .reply(CHANGES, changes(&["y"], Some("c2"), None));
+    let pass = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!((pass.done, pass.emitted), (1, 2));
+    let seen = world.provider.received(CHANGES);
+    assert_eq!(seen.len(), 3);
+    let mut query = seen[2].query.clone();
+    query.sort();
+    assert_eq!(
+        query,
+        vec![
+            ("page_token".to_string(), "p2".to_string()),
+            ("since".to_string(), "c1".to_string())
+        ]
+    );
+    assert_eq!(inbox_keys(&world, &poll).await, vec!["x", "y"]);
+    // Deux pages, deux lots ; curseur de la dernière page seulement
+    assert_eq!(events(&world, "connect.trigger.items").await, 2);
+    let cursor: Option<String> = value(
+        &world.bench.client,
+        &format!("RETURN (SELECT VALUE cursor FROM ONLY {poll});"),
+    )
+    .await;
+    assert_eq!(cursor.as_deref(), Some("c2"));
+    let finished: bool = value(
+        &world.bench.client,
+        &format!("RETURN (SELECT VALUE page FROM ONLY {poll}) IS NONE;"),
+    )
+    .await;
+    assert!(finished, "page suivante effacée à la fin de la passe");
+}
+
+#[tokio::test]
+async fn a_cursor_refused_by_the_provider_is_taken_fresh_without_reporting() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = paul(&world).await;
+    let connection = echo_connection(&world, &user).await;
+    let poll = subscribe(
+        &user,
+        &connection,
+        "changes",
+        json!({ "list": "commandes" }),
+    )
+    .await;
+    let stop = CancellationToken::new();
+    world
+        .provider
+        .reply(CHANGES, changes(&[], Some("c1"), None));
+    handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("premier passage");
+
+    due(&world).await;
+    world
+        .provider
+        .reply(CHANGES, Reply::json(410, json!({ "error": "gone" })));
+    world
+        .provider
+        .reply(CHANGES, changes(&["a", "b"], Some("neuf"), None));
+    let pass = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!((pass.resets, pass.done, pass.emitted), (1, 1, 0));
+    let seen = world.provider.received(CHANGES);
+    assert_eq!(seen[1].query, vec![("since".to_string(), "c1".to_string())]);
+    assert_eq!(
+        seen[2].query,
+        vec![("current".to_string(), "true".to_string())]
+    );
+    assert!(inbox_keys(&world, &poll).await.is_empty());
+    assert_eq!(events(&world, "connect.trigger.cursor_reset").await, 1);
+    let cursor: Option<String> = value(
+        &world.bench.client,
+        &format!("RETURN (SELECT VALUE cursor FROM ONLY {poll});"),
+    )
+    .await;
+    assert_eq!(cursor.as_deref(), Some("neuf"));
+}
+
+#[tokio::test]
+async fn a_failing_pass_is_counted_and_delayed() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = paul(&world).await;
+    let connection = echo_connection(&world, &user).await;
+    let poll = subscribe(
+        &user,
+        &connection,
+        "changes",
+        json!({ "list": "commandes" }),
+    )
+    .await;
+    let stop = CancellationToken::new();
+    world
+        .provider
+        .reply(CHANGES, Reply::json(403, json!({ "error": "interdit" })));
+    let pass = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!((pass.claimed, pass.failed), (1, 1));
+    let listed = Triggers::new(None)
+        .list(
+            &user,
+            TriggerListParams {
+                tenant: TENANT.into(),
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("liste");
+    assert_eq!(listed.items[0].failures, 1);
+    assert_eq!(
+        listed.items[0].last_error_code.as_deref(),
+        Some("CONNECT_REMOTE_REJECTED")
+    );
+    assert!(!listed.items[0].primed);
+    // Réponse hors contrat : comptée aussi
+    due(&world).await;
+    world.provider.reply(
+        CHANGES,
+        Reply::json(200, json!({ "changes": [{ "titre": "sans identifiant" }] })),
+    );
+    let pass = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!(pass.failed, 1);
+    let failures: i64 = value(
+        &world.bench.client,
+        &format!("RETURN (SELECT VALUE failures FROM ONLY {poll});"),
+    )
+    .await;
+    assert_eq!(failures, 2);
+}
+
+#[tokio::test]
+async fn concurrent_passes_reserve_a_subscription_once() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = paul(&world).await;
+    let connection = echo_connection(&world, &user).await;
+    subscribe(
+        &user,
+        &connection,
+        "changes",
+        json!({ "list": "commandes" }),
+    )
+    .await;
+    world.provider.reply(
+        CHANGES,
+        changes(&[], Some("c1"), None).after(Duration::from_millis(300)),
+    );
+    let stop = CancellationToken::new();
+    let (a, b) = (handler(&world, "nœud-a"), handler(&world, "nœud-b"));
+    let (first, second) = tokio::join!(a.poll(None, &stop), b.poll(None, &stop));
+    // Réservations au même instant : l'une prend l'abonnement, l'autre ne le voit plus dû (ou
+    // perd la transaction en conflit) ; jamais deux passes
+    let claimed = first.as_ref().map(|c| c.claimed).unwrap_or(0)
+        + second.as_ref().map(|c| c.claimed).unwrap_or(0);
+    assert_eq!(claimed, 1, "{first:?} {second:?}");
+    assert_eq!(world.provider.received(CHANGES).len(), 1);
+    // Passe lancée tout de suite pendant qu'une autre tourne : rien
+    let busy = Arc::new(handler(&world, "nœud-c"));
+    let poll: String = value(
+        &world.bench.client,
+        "RETURN <string> (SELECT VALUE id FROM connect_poll_state LIMIT 1)[0];",
+    )
+    .await;
+    run(
+        &world.bench.client,
+        &format!("UPDATE {poll} SET claim_until = time::now() + 1m;"),
+    )
+    .await;
+    let skipped = busy.poll(Some(poll), &stop).await.expect("passe");
+    assert_eq!(skipped.claimed, 0);
+}
+
+#[tokio::test]
+async fn a_stale_generation_cannot_commit() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = paul(&world).await;
+    let connection = echo_connection(&world, &user).await;
+    let poll = subscribe(
+        &user,
+        &connection,
+        "changes",
+        json!({ "list": "commandes" }),
+    )
+    .await;
+    let store = &world.bench.store;
+    let first = store
+        .poll_claim(PollClaimParams {
+            node: "nœud-a".into(),
+            ..Default::default()
+        })
+        .await
+        .expect("réservation");
+    assert_eq!(first.items.len(), 1);
+    // Réservation échue (nœud a figé), reprise par le nœud b
+    run(
+        &world.bench.client,
+        &format!("UPDATE {poll} SET claim_until = time::now() - 1s;"),
+    )
+    .await;
+    let second = store
+        .poll_claim(PollClaimParams {
+            node: "nœud-b".into(),
+            ..Default::default()
+        })
+        .await
+        .expect("réservation");
+    assert_eq!(second.items[0].generation, first.items[0].generation + 1);
+    let stale = store
+        .poll_commit(PollCommitParams {
+            poll: poll.clone(),
+            generation: first.items[0].generation,
+            cursor: Some("périmé".into()),
+            ..Default::default()
+        })
+        .await
+        .expect_err("génération dépassée");
+    assert!(lyxal_connect::ConnectError::from(stale).is_code("CONNECT_POLL_FENCED"));
+    store
+        .poll_commit(PollCommitParams {
+            poll: poll.clone(),
+            generation: second.items[0].generation,
+            cursor: Some("c1".into()),
+            ..Default::default()
+        })
+        .await
+        .expect("génération courante");
+    let cursor: Option<String> = value(
+        &world.bench.client,
+        &format!("RETURN (SELECT VALUE cursor FROM ONLY {poll});"),
+    )
+    .await;
+    assert_eq!(cursor.as_deref(), Some("c1"));
+}
+
+#[tokio::test]
+async fn gmail_history_is_polled_from_the_profile_history_id() {
+    let world = world(&[GOOGLE]).await;
+    let user = paul(&world).await;
+    let connection = world
+        .oauth_connection(
+            "gmail",
+            "google",
+            &["https://www.googleapis.com/auth/gmail.readonly"],
+            "jeton-gmail",
+        )
+        .await;
+    let poll = subscribe(&user, &connection, "gmail_messages", json!({})).await;
+    let stop = CancellationToken::new();
+    world.provider.reply(
+        "/gmail/v1/users/me/profile",
+        Reply::json(
+            200,
+            json!({ "emailAddress": "marie@dupont.test", "historyId": "1000" }),
+        ),
+    );
+    let first = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!((first.done, first.emitted), (1, 0));
+    assert_eq!(
+        world.provider.received("/gmail/v1/users/me/profile")[0].header("authorization"),
+        Some("Bearer jeton-gmail")
+    );
+
+    due(&world).await;
+    world.provider.reply(
+        "/gmail/v1/users/me/history",
+        Reply::json(
+            200,
+            json!({
+                "history": [
+                    { "id": "1001", "messagesAdded": [{ "message": { "id": "m1", "threadId": "t1", "labelIds": ["INBOX"] } }] },
+                    { "id": "1002", "messagesAdded": [{ "message": { "id": "m2", "threadId": "t2", "labelIds": ["INBOX"] } }] }
+                ],
+                "historyId": "1002"
+            }),
+        ),
+    );
+    let second = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!(second.emitted, 2);
+    let request = &world.provider.received("/gmail/v1/users/me/history")[0];
+    let mut query = request.query.clone();
+    query.sort();
+    assert_eq!(
+        query,
+        vec![
+            ("historyTypes".to_string(), "messageAdded".to_string()),
+            ("labelId".to_string(), "INBOX".to_string()),
+            ("maxResults".to_string(), "100".to_string()),
+            ("startHistoryId".to_string(), "1000".to_string()),
+        ]
+    );
+    assert_eq!(inbox_keys(&world, &poll).await, vec!["m1", "m2"]);
+
+    // Historique trop ancien (404) : curseur repris par le profil, rien de signalé
+    due(&world).await;
+    world.provider.reply(
+        "/gmail/v1/users/me/history",
+        Reply::json(
+            404,
+            json!({ "error": { "code": 404, "status": "NOT_FOUND" } }),
+        ),
+    );
+    world.provider.reply(
+        "/gmail/v1/users/me/profile",
+        Reply::json(200, json!({ "historyId": "5000" })),
+    );
+    let third = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!((third.resets, third.emitted), (1, 0));
+    let cursor: Option<String> = value(
+        &world.bench.client,
+        &format!("RETURN (SELECT VALUE cursor FROM ONLY {poll});"),
+    )
+    .await;
+    assert_eq!(cursor.as_deref(), Some("5000"));
+}
+
+#[tokio::test]
+async fn deleting_a_connection_removes_its_provider_subscriptions_first() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = paul(&world).await;
+    let receiver = Arc::new(WebhookReceiver::new(
+        world.bench.store.clone(),
+        world.secrets.clone(),
+        RateLimits::default(),
+        Arc::new(WebhookStats::new()),
+    ));
+    let webhooks = Webhooks::new(
+        world.bench.store.clone(),
+        world.vault.clone(),
+        world.secrets.clone(),
+        Some(world.client.clone()),
+        Some("https://console.lyxal.test".to_string()),
+    )
+    .with_receiver(receiver.clone());
+    let connection = echo_connection(&world, &user).await;
+    let expiration = (std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .expect("horloge")
+        .as_secs()
+        + 86400)
+        * 1000;
+    world.provider.reply(
+        "/v1/lists/commandes/watch",
+        Reply::json(
+            200,
+            json!({ "id": "canal-1", "resourceId": "ressource-1", "expiration": expiration.to_string() }),
+        ),
+    );
+    let created = webhooks
+        .create(
+            &user,
+            WebhookRequest {
+                tenant: Some(TENANT.into()),
+                connection: Some(connection.clone()),
+                trigger: "watch".into(),
+                config: Some(json!({ "list": "commandes" })),
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("canal");
+    assert_eq!(created.webhook.subscription_id.as_deref(), Some("canal-1"));
+    subscribe(
+        &user,
+        &connection,
+        "changes",
+        json!({ "list": "commandes" }),
+    )
+    .await;
+
+    // Le fournisseur refuse d'abord l'arrêt : échec journalisé et compté, jamais bloquant
+    world.provider.reply(
+        "/v1/channels/stop",
+        Reply::json(500, json!({ "error": "indisponible" })),
+    );
+    world
+        .provider
+        .reply("/v1/channels/stop", Reply::json(500, json!({})));
+    world
+        .provider
+        .reply("/v1/channels/stop", Reply::json(500, json!({})));
+    let deleted = world
+        .connections()
+        .with_webhooks(webhooks.clone())
+        .delete(&user, &connection)
+        .await
+        .expect("suppression");
+    assert!(
+        deleted.secret_destroyed_at.is_some(),
+        "secrets détruits ensuite"
+    );
+    let stops = world.provider.received("/v1/channels/stop");
+    assert!(!stops.is_empty(), "abonnement supprimé chez le fournisseur");
+    // L'arrêt est parti avec le jeton encore en place : avant la destruction des secrets
+    assert_eq!(stops[0].header("authorization"), Some("Bearer jeton-echo"));
+    assert_eq!(stops[0].json()["id"], "canal-1");
+    assert_eq!(stops[0].json()["resourceId"], "ressource-1");
+    assert_eq!(receiver.stats().counts().remote_delete_failed, 1);
+    let polls: i64 = value(
+        &world.bench.client,
+        &format!(
+            "RETURN count(SELECT id FROM connect_poll_state WHERE connection = {connection});"
+        ),
+    )
+    .await;
+    assert_eq!(polls, 0, "abonnements d'interrogation supprimés");
+    let journal: Vec<String> = values(
+        &world.bench.client,
+        "SELECT VALUE event.outcome FROM connect_audit WHERE event.action = 'webhook.remote_delete';",
+    )
+    .await;
+    assert_eq!(journal, vec!["failure".to_string()]);
+}
+
+#[tokio::test]
+async fn a_removed_subscription_is_recorded_when_the_provider_accepts() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = paul(&world).await;
+    let receiver = Arc::new(WebhookReceiver::new(
+        world.bench.store.clone(),
+        world.secrets.clone(),
+        RateLimits::default(),
+        Arc::new(WebhookStats::new()),
+    ));
+    let webhooks = Webhooks::new(
+        world.bench.store.clone(),
+        world.vault.clone(),
+        world.secrets.clone(),
+        Some(world.client.clone()),
+        Some("https://console.lyxal.test".to_string()),
+    )
+    .with_receiver(receiver.clone());
+    let connection = echo_connection(&world, &user).await;
+    world.provider.reply(
+        "/v1/subscriptions",
+        Reply::json(
+            201,
+            json!({ "id": "abonnement-1", "expirationDateTime": "2099-01-01T00:00:00Z" }),
+        ),
+    );
+    let created = webhooks
+        .create(
+            &user,
+            WebhookRequest {
+                tenant: Some(TENANT.into()),
+                connection: Some(connection.clone()),
+                trigger: "graph".into(),
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("abonnement");
+    assert_eq!(
+        created.webhook.subscription_id.as_deref(),
+        Some("abonnement-1")
+    );
+    world.provider.reply(
+        "/v1/subscriptions/abonnement-1",
+        Reply::json(204, Value::Null),
+    );
+    world
+        .connections()
+        .with_webhooks(webhooks)
+        .delete(&user, &connection)
+        .await
+        .expect("suppression");
+    let removed = world.provider.received("/v1/subscriptions/abonnement-1");
+    assert_eq!(removed.len(), 1);
+    assert_eq!(removed[0].method, "DELETE");
+    assert_eq!(receiver.stats().counts().remote_deleted, 1);
+}

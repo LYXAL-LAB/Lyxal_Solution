@@ -152,11 +152,12 @@ THEN {
 };
 
 -- ----------------------------------------------------------------------------
--- connect.webhook.received
+-- connect.webhook.received (les éléments trouvés par interrogation sont signalés par lot :
+-- connect.trigger.items)
 -- ----------------------------------------------------------------------------
 
 DEFINE EVENT OVERWRITE connect_inbox_received_event ON TABLE connect_inbox
-WHEN $event = "CREATE"
+WHEN $event = "CREATE" AND $after.webhook IS NOT NONE
 THEN {
     LET $webhook = (SELECT connector, trigger, subscriber FROM ONLY $after.webhook);
     fn::connect_emit("connect.webhook.received", $after.id, {
@@ -169,4 +170,43 @@ THEN {
         subscriber: $webhook.subscriber.module,
         provider_event_type: $after.event_type
     });
+};
+
+-- ----------------------------------------------------------------------------
+-- Abonnements d'interrogation : abonnement et désabonnement journalisés ;
+-- connect.trigger.items (nouveautés d'une passe, en un lot) ; connect.trigger.cursor_reset
+-- (curseur refusé par le fournisseur, repris neuf : des changements peuvent manquer)
+-- ----------------------------------------------------------------------------
+
+DEFINE EVENT OVERWRITE connect_poll_state_event ON TABLE connect_poll_state
+WHEN $event IN ["CREATE", "DELETE"]
+    OR ($event = "UPDATE" AND ($after.batch_seq != $before.batch_seq OR $after.cursor_resets != $before.cursor_resets))
+THEN {
+    LET $row = IF $event = "DELETE" { $before } ELSE { $after };
+    LET $payload = {
+        poll: <string> $row.id,
+        tenant: <string> $row.tenant,
+        connection: <string> $row.connection,
+        connector: $row.connector,
+        trigger: $row.trigger,
+        subscriber: $row.subscriber.module
+    };
+    IF $event IN ["CREATE", "DELETE"] {
+        fn::connect_audit_write({
+            tenant: $row.tenant,
+            action: IF $event = "CREATE" { "trigger.subscribe" } ELSE { "trigger.unsubscribe" },
+            target: <string> $row.id,
+            details: { connector: $row.connector, trigger: $row.trigger, connection: <string> $row.connection, interval_seconds: $row.interval_seconds }
+        });
+    };
+    IF $event = "UPDATE" AND $after.batch_seq != $before.batch_seq {
+        fn::connect_emit("connect.trigger.items", $after.id, object::extend($payload, {
+            batch: $after.batch.seq,
+            count: $after.batch.count,
+            inbox: $after.batch.inbox
+        }));
+    };
+    IF $event = "UPDATE" AND $after.cursor_resets != $before.cursor_resets {
+        fn::connect_emit("connect.trigger.cursor_reset", $after.id, object::extend($payload, { code: "CONNECT_POLL_CURSOR_INVALID" }));
+    };
 };

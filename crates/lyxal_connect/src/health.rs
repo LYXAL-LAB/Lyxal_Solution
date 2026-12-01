@@ -10,6 +10,12 @@
 //!   abonnements de webhooks en retard de renouvellement, refus de webhooks répétés sur le nœud
 //!   (20 au moins en 5 minutes, plus que de messages acceptés : falsification probable ou secret
 //!   changé chez l'expéditeur) → « dégradé » ;
+//! * abonnements d'interrogation en retard (dus depuis plus de 15 minutes sans réservation en
+//!   cours : la tâche `connect.poll`, planifiée chaque minute, ne tourne plus) ou en échec
+//!   répété (5 passes de suite au moins, connexion active) → « dégradé » ; une connexion à
+//!   réautoriser suspend ses abonnements sans les compter (elle est comptée à part) ;
+//! * abonnements chez le fournisseur dont la suppression a échoué sur ce nœud (retrait d'un
+//!   point d'arrivée, suppression d'une connexion) : information ;
 //! * versions en service publiées à chaud (absentes du binaire) : information.
 
 use async_trait::async_trait;
@@ -172,8 +178,22 @@ impl ModuleHealthCheck for ConnectHealthCheck {
                 summary.webhooks_overdue
             ));
         }
+        if summary.polls_overdue > 0 {
+            problems.push(format!(
+                "{} abonnement(s) d'interrogation en retard de plus de 15 minutes",
+                summary.polls_overdue
+            ));
+        }
+        if summary.polls_failing > 0 {
+            problems.push(format!(
+                "{} abonnement(s) d'interrogation en échec répété (5 passes de suite au moins)",
+                summary.polls_failing
+            ));
+        }
+        let mut remote_delete_failed = 0;
         if let Some(stats) = &self.webhooks {
             let counts = stats.counts();
+            remote_delete_failed = counts.remote_delete_failed;
             if counts.recent_rejected >= REJECTED_ALERT
                 && counts.recent_rejected > counts.recent_accepted
             {
@@ -189,13 +209,19 @@ impl ModuleHealthCheck for ConnectHealthCheck {
                 summary.inbox_pending
             ));
         }
-        let information = format!(
-            "{} connexion(s) active(s), {} à réautoriser, {} en erreur, {} version(s) publiée(s) à chaud",
+        let mut information = format!(
+            "{} connexion(s) active(s), {} à réautoriser, {} en erreur, {} version(s) publiée(s) à chaud, {} abonnement(s) d'interrogation",
             summary.connections_active,
             summary.reauth_required,
             summary.in_error,
-            summary.published_versions
+            summary.published_versions,
+            summary.polls_active
         );
+        if remote_delete_failed > 0 {
+            information.push_str(&format!(
+                ", {remote_delete_failed} abonnement(s) non supprimé(s) chez le fournisseur"
+            ));
+        }
         Ok(if problems.is_empty() {
             HealthCheckResult::healthy(self.module_id.clone(), elapsed(), Some(information))
         } else {

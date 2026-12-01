@@ -6,6 +6,8 @@
 //!   autre nœud est laissée à ce nœud) ; inscrite par l'hôte qui a ce code (`lyxal-server`) ;
 //! * `connect.webhook_renew` (handler, toutes les heures) : abonnements des webhooks renouvelés
 //!   avant leur échéance ([`WebhookRenewHandler`]) ;
+//! * `connect.poll` (handler, chaque minute, et tout de suite pour un abonnement neuf) :
+//!   passes des abonnements d'interrogation ([`crate::polling::PollHandler`]) ;
 //! * `connect.purge` (fonction `fn::connect_purge_due`, toutes les heures) : aucun code Rust.
 //!
 //! Les planifications sont créées par le hook d'installation de [`crate::ConnectModule`]
@@ -55,8 +57,9 @@ async fn ensure(client: &SchedulerClient, params: ScheduleCreateParams) -> Sched
     }
 }
 
-/// Crée, s'ils sont absents, la planification de `connect.refresh` (toutes les 15 minutes), et
-/// celles de `connect.purge` et `connect.webhook_renew` (toutes les heures), sans chevauchement.
+/// Crée, s'ils sont absents, la planification de `connect.poll` (chaque minute), celle de
+/// `connect.refresh` (toutes les 15 minutes), et celles de `connect.purge` et
+/// `connect.webhook_renew` (toutes les heures), sans chevauchement.
 /// Rend le nombre créé.
 /// Rejouable.
 pub async fn ensure_schedules(client: &SchedulerClient) -> SchedulerResult<u32> {
@@ -72,8 +75,16 @@ pub async fn ensure_schedules(client: &SchedulerClient) -> SchedulerResult<u32> 
     renew.every = vec![Duration::from_secs(60 * 60).into()];
     let mut renew = ScheduleCreateParams::new(WEBHOOK_RENEW_SCHEDULE, WEBHOOK_RENEW_TASK, renew);
     renew.overlap = Some(Overlap::Skip);
+    let mut poll = ScheduleSpec::new("UTC");
+    poll.every = vec![Duration::from_secs(60).into()];
+    let mut poll = ScheduleCreateParams::new(
+        crate::polling::POLL_SCHEDULE,
+        crate::polling::POLL_TASK,
+        poll,
+    );
+    poll.overlap = Some(Overlap::Skip);
     let mut created = 0;
-    for params in [refresh, purge, renew] {
+    for params in [refresh, purge, renew, poll] {
         if ensure(client, params).await? {
             created += 1;
         }

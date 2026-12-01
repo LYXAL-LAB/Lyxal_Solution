@@ -12,6 +12,7 @@ mod oauth;
 mod operation;
 mod publish;
 mod settings;
+mod trigger;
 mod types;
 mod webhook;
 
@@ -54,15 +55,20 @@ pub use publish::{
 pub use settings::{
     HostList, SettingsEffective, SettingsGetParams, SettingsResult, SettingsSetParams,
 };
+pub use trigger::{
+    PollClaim, PollClaimItem, PollClaimParams, PollCommitParams, PollCommitted, PollItem,
+    PollRefParams, PollView, TriggerListParams, TriggerListResult, TriggerSubscribeParams,
+};
 pub use types::{
     ConnectDatetime, ConnectRecordId, ConnectValue, ConnectionState, InboxState, Visibility,
     WebhookState,
 };
 pub use webhook::{
     InboxAckParams, InboxGetParams, InboxListParams, InboxListResult, InboxRecordParams,
-    InboxRecorded, InboxView, LifecycleEvent, PurgeParams, PurgeResult, RenewDueItem, RenewDueList,
-    RenewDueParams, RenewedParams, Subscriber, WebhookCallPrepared, WebhookCallTarget,
-    WebhookCreateParams, WebhookCreated, WebhookLifecycleParams, WebhookListParams,
-    WebhookListResult, WebhookRefParams, WebhookResolveParams, WebhookResolved,
-    WebhookSystemParams, WebhookView,
+    InboxRecorded, InboxView, LifecycleEvent, PurgeParams, PurgeResult, RemoteDeleteOutcome,
+    RemoteDeleteParams, RemoteDeleteRecorded, RenewDueItem, RenewDueList, RenewDueParams,
+    RenewedParams, Subscriber, TeardownItem, TeardownList, TeardownListParams, WebhookCallPrepared,
+    WebhookCallTarget, WebhookCreateParams, WebhookCreated, WebhookLifecycleParams,
+    WebhookListParams, WebhookListResult, WebhookRefParams, WebhookResolveParams, WebhookResolved,
+    WebhookSystemParams, WebhookTeardownParams, WebhookView,
 };

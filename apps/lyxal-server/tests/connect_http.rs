@@ -618,7 +618,12 @@ async fn connectors_are_hosted_and_served_through_http() {
     let schedules: Vec<String> = response.take(0).expect("planifications");
     assert_eq!(
         schedules,
-        vec!["connect-purge", "connect-refresh", "connect-webhook-renew"]
+        vec![
+            "connect-poll",
+            "connect-purge",
+            "connect-refresh",
+            "connect-webhook-renew"
+        ]
     );
     // Connecteurs de la V1 installés par le hook (release)
     let mut response = client
@@ -981,6 +986,102 @@ async fn connectors_are_hosted_and_served_through_http() {
     // --- Webhooks entrants ---------------------------------------------------------------------
     webhooks(&router, &token, &fake, &host, &system, &location).await;
 
+    // --- Déclencheurs par interrogation --------------------------------------------------------
+    let subscribed = send(
+        &router,
+        "POST",
+        "/api/v1/connect/triggers",
+        Some(&token),
+        None,
+        Some(json!({ "connection": id, "trigger": "changes", "config": { "list": "commandes" }, "interval_seconds": 600, "subscriber": { "module": "lyxal_essai" } })),
+    )
+    .await;
+    assert_eq!(
+        subscribed.status,
+        StatusCode::CREATED,
+        "{}",
+        subscribed.body
+    );
+    assert_eq!(subscribed.header("cache-control"), "no-store");
+    assert_eq!(subscribed.json()["data"]["interval_seconds"], 600);
+    assert_eq!(subscribed.json()["data"]["primed"], false);
+    assert!(subscribed.json()["data"].get("cursor").is_none());
+    let poll = subscribed.json()["data"]["id"]
+        .as_str()
+        .expect("abonnement")
+        .to_string();
+    // Première passe lancée tout de suite par le planificateur
+    let mut response = client
+        .query("RETURN count(SELECT id FROM scheduler_run WHERE task = scheduler_task:⟨connect.poll⟩ AND args.poll = $poll);")
+        .bind(("poll", poll.clone()))
+        .await
+        .expect("exécutions");
+    let launched: Option<i64> = response.take(0).expect("exécutions");
+    assert_eq!(launched, Some(1));
+    let twice = send(
+        &router,
+        "POST",
+        "/api/v1/connect/triggers",
+        Some(&token),
+        None,
+        Some(json!({ "connection": id, "trigger": "changes", "config": { "list": "commandes" } })),
+    )
+    .await;
+    assert_eq!(twice.status, StatusCode::CONFLICT, "{}", twice.body);
+    assert_eq!(twice.json()["error"]["code"], "CONNECT_TRIGGER_EXISTS");
+    let unknown = send(
+        &router,
+        "POST",
+        "/api/v1/connect/triggers",
+        Some(&token),
+        None,
+        Some(json!({ "connection": id, "trigger": "event" })),
+    )
+    .await;
+    assert_eq!(unknown.json()["error"]["code"], "CONNECT_TRIGGER_NOT_FOUND");
+    let listed = send(
+        &router,
+        "GET",
+        &format!("/api/v1/connect/triggers?connection={id}&limit=10"),
+        Some(&token),
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(listed.status, StatusCode::OK, "{}", listed.body);
+    assert_eq!(listed.json()["data"]["total"], 1);
+    let removed = send(
+        &router,
+        "DELETE",
+        &format!("/api/v1/connect/triggers/{poll}"),
+        Some(&token),
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(removed.status, StatusCode::OK, "{}", removed.body);
+    let again = send(
+        &router,
+        "DELETE",
+        &format!("/api/v1/connect/triggers/{poll}"),
+        Some(&token),
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(again.status, StatusCode::NOT_FOUND, "{}", again.body);
+    // Abonnement gardé jusqu'à la suppression de sa connexion (vérifié plus bas)
+    let kept = send(
+        &router,
+        "POST",
+        "/api/v1/connect/triggers",
+        Some(&token),
+        None,
+        Some(json!({ "connection": id, "trigger": "recent", "config": { "list": "commandes" } })),
+    )
+    .await;
+    assert_eq!(kept.status, StatusCode::CREATED, "{}", kept.body);
+
     // --- Révocation et suppression -----------------------------------------------------------
     let oauth = location
         .split("connection=")
@@ -1011,6 +1112,13 @@ async fn connectors_are_hosted_and_served_through_http() {
     .await;
     assert_eq!(deleted.status, StatusCode::OK, "{}", deleted.body);
     assert_eq!(deleted.json()["data"]["state"], "deleted");
+    // Abonnements d'interrogation supprimés avec la connexion
+    let mut response = client
+        .query("RETURN count(SELECT id FROM connect_poll_state);")
+        .await
+        .expect("abonnements");
+    let polls: Option<i64> = response.take(0).expect("abonnements");
+    assert_eq!(polls, Some(0));
 
     started.runtime.stop_all().await.expect("arrêt");
 }
