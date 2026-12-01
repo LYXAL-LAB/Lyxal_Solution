@@ -1,7 +1,7 @@
 # Feuille de route — `lyxal_mail`
 
 Évolutions à venir du crate (contrat réseau réalisé au lot 3, socle courrier au lot 4,
-réception SMTP au lot 5, envoi au lot 6, IMAP au lot 8). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
+réception SMTP au lot 5, envoi au lot 6, IMAP au lot 8, socle SurrealQL de l'index plein texte au sous-lot 9a). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
 études et les mesures par [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md), la provenance des
 sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par `implementation_plan.md` à la
 racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute ligne de code
@@ -12,13 +12,48 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
 | 7 — Transport sûr et rapports | MTA-STS, DANE, TLS-RPT, rapports DMARC reçus et émis, ARC | Stalwart `smtp/reporting`, `outbound/{dane,mta_sts}` ; Mox | lot 6 |
-| 9 — Recherche et POP3 | Texte des pièces jointes, index plein texte (remplace la lecture bornée du texte d'IMAP), `SORT`, `THREAD`, `ESORT` ; POP3 | Stalwart `text-extract`, `pop3`, `store/search` | lot 8 |
+| 9 — Recherche et POP3 (en cours, plan validé) | Jetons et indexation, texte des pièces jointes, recherche d'IMAP par l'index (remplace la lecture bornée du texte), `SORT`, `THREAD`, `ESORT` ; POP3 (socle SurrealQL de l'index : sous-lot 9a réalisé) | Stalwart `text-extract`, `nlp`, `pop3`, `imap-proto` | lot 8 |
 | 10 — Sieve | Filtres à la réception, ManageSieve, réponse d'absence | Stalwart `managesieve`, `email/sieve` | lots 5, 8 |
 | 11 — Anti-spam | Règles, listes DNS, classement bayésien et apprentissage, réputation, quarantaine (sans la partie IA de Stalwart, propriétaire) | Stalwart `spam-filter`, `nlp` ; Mox `junk` | lot 5 |
 | 12 — JMAP courrier | Cœur JMAP, courrier, dépôt, identités, fils, push, WebSocket, blobs, quotas, Sieve | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
+
+## Lot 9 : sous-lots restants (plan du lot 9, `implementation_plan.md` de ce crate)
+
+Le sous-lot 9a (socle SurrealQL de l'index, README « État actuel : index plein texte ») est fait.
+Restent, dans l'ordre du plan (§7) :
+
+* **9b — Jetons et indexation.** `HmacKey::seal` / `open` (`lyxal_crypto`) et
+  `FileKeys::seal_hmac_key` / `open_hmac_key` (`lyxal_secrets`), d'abord ;
+  `lyxal_mail_proto::text` (découpage, normalisation, langue, racines, porté de Stalwart `nlp`) ;
+  `lyxal_mail::search` : clés de recherche et cache, calcul des jetons, étape **index** de la
+  chaîne de remise (écriture après l'inscription), worker `mail.search_index`, rattrapage des
+  contenus existants ; recherche d'IMAP par l'index (`SearchNode::Text`, `text_version`) avec
+  vérification bornée des UID rendus dans `unindexed` ; section `[search]` de l'hôte ; sens
+  « mots » et « débuts de mots » des critères (R3) à écrire dans les réponses et le README.
+* **9c — Texte des pièces jointes** (`lyxal_mail_proto::extract`, sans `pdf/crypt`).
+* **9d — `SORT`, `THREAD`, `ESORT`** ; clés de tri et `sent_offset` dans `mail_message`
+  (corrige `SENT*` et `ENVELOPE`, point « Date d'origine des messages » ci-dessous).
+* **9e — POP3.**
+* **9f — Conformité, mesures de bout en bout, documents définitifs.**
+
+Points relevés au sous-lot 9a :
+
+* **Coût d'une écriture de document.** Une mise à jour d'une fiche `mail_search_doc` coûte de 2
+  à 7 ms côté serveur (moteur en mémoire puis RocksDB) même sans recalcul de l'index (gardes,
+  liens, fiche de 4 Kio de jetons) ; la réservation du worker (32 documents : environ 0,1 s) et
+  la réindexation (environ 2 ms par document) sont à mesurer de nouveau en 9b avec le débit de
+  rattrapage visé (≥ 100 messages par seconde et par nœud).
+* **Mot fréquent dans un gros dossier.** Les documents d'un mot présent dans la moitié d'une boîte
+  de 100 000 messages se lisent en environ 1,5 s sous la session d'un membre (permission de lecture
+  de chaque fiche) ; une feuille `text` combinée à d'autres critères parcourt le dossier par
+  fenêtres et relit l'index à chaque fenêtre (mesures du README) : à reprendre en 9b (fenêtre
+  unique quand la feuille `text` est en tête, ou ensembles gardés par la session).
+* **Place sur disque après compactage.** SurrealDB 3.3.4 n'offre pas de compactage à la demande :
+  la place est mesurée après un redémarrage et un temps de repos (README) ; objectif à fixer par
+  le CTO sur cette mesure (plan §9.4).
 
 ## Publication DNS par `lyxal_infra` (après son lot 2)
 
@@ -53,10 +88,9 @@ publication DNS »). Restent :
 Mesures et essais détaillés dans [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md) (section
 « Mesures SurrealDB ») et dans le compte rendu du lot 0.
 
-* **Recherche (lot 9).** Sans index plein texte, une recherche de sous-chaîne parcourt le
-  dossier. L'index plein texte de SurrealDB 3.3.4 répond vite sur un mot, mais combiner un mot
-  fréquent, un dossier et un tri par date est lent : à mesurer de nouveau avec le moteur de
-  recherche retenu au lot 9.
+* **Recherche (lot 9).** Moteur retenu (R1) : index plein texte de SurrealDB sur des jetons
+  opaques par compte (sous-lot 9a, mesures du README) ; le tri par date d'un mot fréquent reste
+  cher et sera repris au lot 12 pour `Email/query` (plan du lot 9, §3.2).
 * **Liste des suffixes publics (décision S4).** Embarquée par la crate `psl` à version figée
   (`EmbeddedSuffixList`) : la liste vieillit avec la version ; sa mise à jour (changement de
   version, par plan, décision P14) est à inscrire dans les procédures d'exploitation. La crate

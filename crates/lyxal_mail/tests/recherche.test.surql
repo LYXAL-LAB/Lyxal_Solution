@@ -223,9 +223,9 @@ UPDATE type::record(fn::essai_id("jean")) SET search_key = NONE;
 {
     LET $key = (SELECT VALUE search_key FROM ONLY type::record(fn::essai_id("jean")));
     UPDATE type::record(fn::essai_id("jean")) SET search_key = { sealed: "enc:v2:files-2:QUJDREVG", key_id: "files-2", created_at: $key.created_at };
-    LET $after = fn::mail_search_key_get({ account: fn::essai_id("jean") }).data;
+    LET $resealed = fn::mail_search_key_get({ account: fn::essai_id("jean") }).data;
     UPDATE type::record(fn::essai_id("jean")) SET search_key = $key;
-    RETURN $after.key_id == "files-2" AND $after.created_at == $key.created_at;
+    RETURN $resealed.key_id == "files-2" AND $resealed.created_at == $key.created_at;
 };
 
 -- ============================================================================
