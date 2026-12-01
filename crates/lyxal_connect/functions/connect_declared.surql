@@ -23,35 +23,35 @@
 -- fn::connect_declared_compact (interne)
 -- ----------------------------------------------------------------------------
 
-DEFINE FUNCTION OVERWRITE fn::connect_declared_compact($value: object) -> object {
-    RETURN object::from_entries(array::filter(object::entries($value), |$e| $e[1] IS NOT NONE));
+DEFINE FUNCTION OVERWRITE fn::connect_declared_compact($data: object) -> object {
+    RETURN object::from_entries(array::filter(object::entries($data), |$e| $e[1] IS NOT NONE));
 } COMMENT "Interne (opérations déclarées) : objet sans ses champs absents (NONE)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_bind (interne)
 -- ----------------------------------------------------------------------------
 
-DEFINE FUNCTION OVERWRITE fn::connect_declared_bind($value: any, $p: object) -> any {
-    IF type::is_object($value) AND object::keys($value) = ["$value"] { RETURN $value["$value"]; };
-    IF type::is_string($value) AND string::matches($value, "^(input|config|account|page)(\\.[A-Za-z0-9_-]{1,64})+$") {
-        RETURN array::fold(string::split($value, "."), $p, |$at, $key| IF type::is_object($at) { $at[$key] } ELSE { NONE });
+DEFINE FUNCTION OVERWRITE fn::connect_declared_bind($data: any, $p: object) -> any {
+    IF type::is_object($data) AND object::keys($data) = ["$value"] { RETURN $data["$value"]; };
+    IF type::is_string($data) AND string::matches($data, "^(input|config|account|page)(\\.[A-Za-z0-9_-]{1,64})+$") {
+        RETURN array::fold(string::split($data, "."), $p, |$at, $key| IF type::is_object($at) { $at[$key] } ELSE { NONE });
     };
-    RETURN $value;
-} COMMENT "Interne (opérations déclarées) : valeur d'une liaison ($value) dans les paramètres ($p) : chemin input.…, config.…, account.…, page.… (NONE si absent), littéral { \"$value\": x }, sinon le littéral lui-même";
+    RETURN $data;
+} COMMENT "Interne (opérations déclarées) : valeur d'une liaison ($data) dans les paramètres ($p) : chemin input.…, config.…, account.…, page.… (NONE si absent), littéral { \"$value\": x }, sinon le littéral lui-même";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_text (interne)
 -- ----------------------------------------------------------------------------
 
-DEFINE FUNCTION OVERWRITE fn::connect_declared_text($value: any) -> any {
-    IF $value IS NONE OR $value = NULL { RETURN NONE; };
-    IF type::is_string($value) { RETURN $value; };
-    IF type::is_bool($value) { RETURN IF $value { "true" } ELSE { "false" }; };
-    IF type::is_int($value) { RETURN <string> $value; };
-    IF type::is_number($value) { RETURN <string> <decimal> $value; };
-    IF type::is_array($value) { RETURN array::filter(array::map($value, |$item| fn::connect_declared_text($item)), |$item| $item IS NOT NONE); };
+DEFINE FUNCTION OVERWRITE fn::connect_declared_text($data: any) -> any {
+    IF $data IS NONE OR $data = NULL { RETURN NONE; };
+    IF type::is_string($data) { RETURN $data; };
+    IF type::is_bool($data) { RETURN IF $data { "true" } ELSE { "false" }; };
+    IF type::is_int($data) { RETURN <string> $data; };
+    IF type::is_number($data) { RETURN <string> <decimal> $data; };
+    IF type::is_array($data) { RETURN array::filter(array::map($data, |$item| fn::connect_declared_text($item)), |$item| $item IS NOT NONE); };
     -- Objet : rendu tel quel, refusé par le contrôle de la description en Rust
-    RETURN $value;
+    RETURN $data;
 } COMMENT "Interne (opérations déclarées) : texte d'un paramètre, d'un en-tête ou d'un segment : texte tel quel, booléen true / false, entier, nombre décimal sans suffixe, liste de textes ; NONE et NULL : NONE (omis)";
 
 -- ----------------------------------------------------------------------------
@@ -69,21 +69,21 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_fields($fields: any, $p: object) 
 -- fn::connect_declared_template (interne)
 -- ----------------------------------------------------------------------------
 
-DEFINE FUNCTION OVERWRITE fn::connect_declared_template($value: any, $p: object, $depth: int) -> any {
+DEFINE FUNCTION OVERWRITE fn::connect_declared_template($data: any, $p: object, $depth: int) -> any {
     -- Profondeur bornée (le contrôle du paquet refuse un gabarit de plus de 8 niveaux)
     IF $depth > 8 { RETURN NONE; };
-    IF type::is_object($value) {
-        IF object::keys($value) = ["$value"] { RETURN $value["$value"]; };
+    IF type::is_object($data) {
+        IF object::keys($data) = ["$value"] { RETURN $data["$value"]; };
         RETURN object::from_entries(array::filter(
-            array::map(object::entries($value), |$e| [$e[0], fn::connect_declared_template($e[1], $p, $depth + 1)]),
+            array::map(object::entries($data), |$e| [$e[0], fn::connect_declared_template($e[1], $p, $depth + 1)]),
             |$e| $e[1] IS NOT NONE
         ));
     };
-    IF type::is_array($value) {
-        RETURN array::filter(array::map($value, |$item| fn::connect_declared_template($item, $p, $depth + 1)), |$item| $item IS NOT NONE);
+    IF type::is_array($data) {
+        RETURN array::filter(array::map($data, |$item| fn::connect_declared_template($item, $p, $depth + 1)), |$item| $item IS NOT NONE);
     };
-    RETURN fn::connect_declared_bind($value, $p);
-} COMMENT "Interne (opérations déclarées) : gabarit d'un corps JSON, d'une valeur d'encodeur ou d'un en-tête JSON ($value) rempli par les paramètres ($p) : liaisons aux feuilles, littéraux gardés, valeurs absentes omises ; une valeur liée (objet, liste) est rendue telle quelle, jamais relue comme gabarit";
+    RETURN fn::connect_declared_bind($data, $p);
+} COMMENT "Interne (opérations déclarées) : gabarit d'un corps JSON, d'une valeur d'encodeur ou d'un en-tête JSON ($data) rempli par les paramètres ($p) : liaisons aux feuilles, littéraux gardés, valeurs absentes omises ; une valeur liée (objet, liste) est rendue telle quelle, jamais relue comme gabarit";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_pointer (interne)
@@ -156,7 +156,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_failure($errors: object, $respons
 -- fn::connect_declared_next (interne)
 -- ----------------------------------------------------------------------------
 
-DEFINE FUNCTION OVERWRITE fn::connect_declared_next($pagination: any, $p: object, $value: any) -> any {
+DEFINE FUNCTION OVERWRITE fn::connect_declared_next($pagination: any, $p: object, $data: any) -> any {
     IF $pagination IS NONE OR $pagination.style = "none" { RETURN NONE; };
     LET $style = $pagination.style;
     LET $body = $p.response.body;
@@ -172,7 +172,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_next($pagination: any, $p: object
         RETURN IF type::is_string($url) AND string::len($url) > 0 { { url: $url } } ELSE { NONE };
     };
     IF $style IN ["offset_limit", "page_number"] {
-        LET $items = IF $pagination.items IS NONE { $value } ELSE { fn::connect_declared_pointer($body, $pagination.items) };
+        LET $items = IF $pagination.items IS NONE { $data } ELSE { fn::connect_declared_pointer($body, $pagination.items) };
         IF !type::is_array($items) OR array::len($items) = 0 { RETURN NONE; };
         LET $size = IF type::is_number($pagination.size) { $pagination.size } ELSE { fn::connect_declared_bind($pagination.size, $p) };
         IF type::is_number($size) AND array::len($items) < $size { RETURN NONE; };
@@ -181,7 +181,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_next($pagination: any, $p: object
         RETURN object::from_entries([[$pagination.param, $next]]);
     };
     RETURN NONE;
-} COMMENT "Interne (opérations déclarées) : page suivante selon la pagination déclarée ($pagination), la réponse ($p) et la sortie ($value) : { <param> : curseur ou jeton } (cursor_param, page_token), { <field> : curseur } (body_cursor), { cursor } (continue_operation), { url } (next_url, link_header), { <param> : décalage ou numéro } (offset_limit, page_number : page pleine seulement) ; NONE sur la dernière page (has_more faux, valeur absente ou vide)";
+} COMMENT "Interne (opérations déclarées) : page suivante selon la pagination déclarée ($pagination), la réponse ($p) et la sortie ($data) : { <param> : curseur ou jeton } (cursor_param, page_token), { <field> : curseur } (body_cursor), { cursor } (continue_operation), { url } (next_url, link_header), { <param> : décalage ou numéro } (offset_limit, page_number : page pleine seulement) ; NONE sur la dernière page (has_more faux, valeur absente ou vide)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_body (interne)
@@ -237,9 +237,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_response($op: object, $p: object)
     LET $failure = fn::connect_declared_failure($op.errors ?? { style: "http_status" }, $p.response);
     IF $failure IS NOT NONE { RETURN fn::error_result($failure.code, $language, $failure.details); };
     LET $pointer = $op.output.pointer ?? "";
-    LET $value = fn::connect_declared_pointer($p.response.body, $pointer);
-    IF $pointer != "" AND $value IS NONE { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $language, { status: $p.response.status }); };
-    LET $output = IF $op.output.key IS NONE { $value } ELSE { object::from_entries([[$op.output.key, $value]]) };
-    LET $next = fn::connect_declared_next($op.pagination, $p, $value);
+    LET $data = fn::connect_declared_pointer($p.response.body, $pointer);
+    IF $pointer != "" AND $data IS NONE { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $language, { status: $p.response.status }); };
+    LET $output = IF $op.output.key IS NONE { $data } ELSE { object::from_entries([[$op.output.key, $data]]) };
+    LET $next = fn::connect_declared_next($op.pagination, $p, $data);
     RETURN fn::result_ok(IF $next IS NONE { { output: $output } } ELSE { { output: $output, next: $next } });
 } COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : lit la réponse d'une opération déclarée ($op : errors, output, pagination) avec les paramètres ($p : response, input, page, language) : échec selon le style d'erreur (code de la liste fermée), sinon fn::result_ok({ output (valeur au pointeur, sous la clé déclarée ; corps entier par défaut ; pointeur sans valeur : CONNECT_RESPONSE_INVALID), next (page suivante déclarée) })";

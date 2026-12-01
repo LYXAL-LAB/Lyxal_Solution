@@ -7,11 +7,11 @@
 -- et « qui suis-je », la réponse du point de jeton ne le portant pas). Authentification :
 -- OAuth 2.0 de la plateforme d'identité Microsoft (point « common » : comptes de toute
 -- organisation), PKCE S256, offline_access ; le jeton de renouvellement change à chaque usage
--- (renouvellement réservé à génération, plan §8.3) et vit 90 jours glissants
+-- (renouvellement réservé à génération) et vit 90 jours glissants
 -- (keep_alive_days : renouvellement de fond au-delà de 30 jours sans usage). Pagination par
 -- @odata.nextLink, dont les paramètres sont remis tels quels (même chemin). Déclencheurs
 -- mail_messages et calendar_events : abonnements Graph (schéma ms_graph_subscription) ;
--- client_credentials par locataire : plus tard (plan §8.4, adresse du locataire à déclarer).
+-- client_credentials par locataire : plus tard (adresse du locataire à déclarer).
 --
 -- Documentation du fournisseur : https://learn.microsoft.com/graph/api/overview,
 -- https://learn.microsoft.com/entra/identity-platform/v2-oauth2-auth-code-flow,

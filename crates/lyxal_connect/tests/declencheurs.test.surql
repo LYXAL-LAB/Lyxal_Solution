@@ -1,5 +1,5 @@
 -- lyxal-test: assertions
--- Déclencheurs par interrogation (PR 5, plan §9.2) : abonnement d'une connexion à un
+-- Déclencheurs par interrogation (PR 5) : abonnement d'une connexion à un
 -- déclencheur polling (droits, état, portées, configuration, unicité), liste, désabonnement ;
 -- réservation sous bail à génération par la session système ; passes : premier passage sans rien
 -- signaler, nouveautés rangées une fois dans la boîte d'arrivée et signalées en un lot,

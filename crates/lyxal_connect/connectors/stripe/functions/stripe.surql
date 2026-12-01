@@ -6,8 +6,9 @@
 -- lire le compte (essai et « qui suis-je »). Authentification : clé secrète ou, de préférence,
 -- clé restreinte (Bearer), mode test (sk_test_…, rk_test_…) ou réel. Corps des écritures en
 -- formulaire ; chaque écriture porte un en-tête Idempotency-Key (clé de l'appelant, sinon
--- tirée par Rust), ce qui permet de la reprendre sans double effet. Pagination par
--- starting_after (identifiant du dernier élément). Déclencheur events : signature v1
+-- tirée par Rust), ce qui permet de la reprendre sans double effet. Listes des clients et des
+-- paiements : opérations déclarées (services/core.json : pagination par starting_after,
+-- erreurs de style stripe), sans fonction ici. Déclencheur events : signature v1
 -- (Stripe-Signature) ; point d'arrivée créé par l'API si la clé le permet (secret rendu une
 -- seule fois, rangé dans lyxal_secrets), sinon secret d'un point créé à la main saisi.
 --
@@ -19,7 +20,7 @@
 -- (liste blanche de ConnectorChecker, CONNECTORS.md).
 
 -- ----------------------------------------------------------------------------
--- Aides : erreurs, métadonnées, page suivante
+-- Aides : erreurs, métadonnées
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_stripe_v0_error($p: object) -> object {

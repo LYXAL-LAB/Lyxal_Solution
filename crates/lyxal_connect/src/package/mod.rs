@@ -364,7 +364,10 @@ impl ConnectorPackage {
                 violations.push(rule(
                     "declaration",
                     "connector.json",
-                    format!("moyen d'authentification inconnu du binaire : {}", auth.kind),
+                    format!(
+                        "moyen d'authentification inconnu du binaire : {}",
+                        auth.kind
+                    ),
                 ));
             }
         }
@@ -461,11 +464,7 @@ impl ConnectorPackage {
             violations.push(rule("layout", "connector.json", "fichier absent"));
         }
         if files.len() > MAX_FILES {
-            violations.push(rule(
-                "size",
-                "",
-                format!("{MAX_FILES} fichiers au plus"),
-            ));
+            violations.push(rule("size", "", format!("{MAX_FILES} fichiers au plus")));
         }
         let total: usize = files.iter().map(|(p, t)| p.len() + t.len()).sum();
         if total > MAX_PACKAGE_BYTES {
@@ -498,8 +497,9 @@ fn service_file(path: &str) -> Option<&str> {
 /// Version majeure d'un numéro `MAJEURE.MINEURE.CORRECTIF` (chiffres seulement).
 pub fn version_major(version: &str) -> Option<u32> {
     let parts: Vec<&str> = version.split('.').collect();
-    let numeric =
-        |part: &&str| !part.is_empty() && part.len() <= 6 && part.bytes().all(|b| b.is_ascii_digit());
+    let numeric = |part: &&str| {
+        !part.is_empty() && part.len() <= 6 && part.bytes().all(|b| b.is_ascii_digit())
+    };
     match parts.as_slice() {
         [major, _, _] if parts.iter().all(numeric) => major.parse().ok(),
         _ => None,
@@ -510,13 +510,20 @@ pub fn version_major(version: &str) -> Option<u32> {
 fn json_detail(error: &serde_json::Error) -> String {
     // Le message de serde nomme la clé ou le type en cause, jamais une valeur
     let text = error.to_string();
-    text.split(" at line ").next().unwrap_or("JSON invalide").to_string()
+    text.split(" at line ")
+        .next()
+        .unwrap_or("JSON invalide")
+        .to_string()
 }
 
 fn labels_check(labels: &format::Labels, file: &str, violations: &mut Vec<Violation>) {
     let ok = |text: &str| !text.trim().is_empty() && text.chars().count() <= 200;
     if !ok(&labels.fr) || !ok(&labels.en) {
-        violations.push(rule("declaration", file, "libellés fr et en de 1 à 200 caractères"));
+        violations.push(rule(
+            "declaration",
+            file,
+            "libellés fr et en de 1 à 200 caractères",
+        ));
     }
 }
 
@@ -601,7 +608,10 @@ fn operation_check(
             refuse("pagination inutile avec deux fonctions propres".into());
         }
         if !PAGINATION_STYLES.contains(&pagination.style.as_str()) {
-            refuse(format!("pagination.style hors liste : {}", pagination.style));
+            refuse(format!(
+                "pagination.style hors liste : {}",
+                pagination.style
+            ));
             return;
         }
         let style = pagination.style.as_str();
@@ -614,20 +624,27 @@ fn operation_check(
             "cursor_param" | "page_token" | "next_url" | "body_cursor" | "continue_operation"
         );
         let needs_size = matches!(style, "offset_limit" | "page_number");
-        if needs_param != pagination.param.as_deref().is_some_and(|p| !p.is_empty() && p.len() <= 64)
+        if needs_param
+            != pagination
+                .param
+                .as_deref()
+                .is_some_and(|p| !p.is_empty() && p.len() <= 64)
         {
             refuse(format!("pagination.param : exigé par {style} seulement"));
         }
         if needs_next != pagination.next.as_deref().is_some_and(pointer) {
-            refuse(format!("pagination.next : pointeur exigé par {style} seulement"));
+            refuse(format!(
+                "pagination.next : pointeur exigé par {style} seulement"
+            ));
         }
         if needs_size
-            != pagination
-                .size
-                .as_ref()
-                .is_some_and(|s| s.as_u64().is_some_and(|n| n > 0) || s.as_str().is_some_and(is_binding))
+            != pagination.size.as_ref().is_some_and(|s| {
+                s.as_u64().is_some_and(|n| n > 0) || s.as_str().is_some_and(is_binding)
+            })
         {
-            refuse(format!("pagination.size : liaison ou nombre exigé par {style} seulement"));
+            refuse(format!(
+                "pagination.size : liaison ou nombre exigé par {style} seulement"
+            ));
         }
         if pagination.has_more.as_deref().is_some_and(|p| !pointer(p))
             || pagination.items.as_deref().is_some_and(|p| !pointer(p))
@@ -695,8 +712,7 @@ fn http_check(http: &Http, refuse: &mut impl FnMut(String)) {
     let headers = http.headers.keys().chain(http.json_headers.keys());
     let mut names = BTreeSet::new();
     for name in headers {
-        if !header_name(name) || RESERVED_HEADERS.contains(&name.as_str()) || !names.insert(name)
-        {
+        if !header_name(name) || RESERVED_HEADERS.contains(&name.as_str()) || !names.insert(name) {
             refuse(format!("en-tête refusé : {name}"));
         }
     }

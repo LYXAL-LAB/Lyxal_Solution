@@ -2,9 +2,9 @@
 -- CONNECTEUR : test_echo, fonctions propres (cas particuliers et aides)
 -- MODULE     : lyxal_connect
 -- ============================================================================
--- Connecteur d'essai : il éprouve le format des fichiers de connecteurs (données, fonctions de
--- requête et de réponse, pagination, erreurs du fournisseur, déclencheur webhook) sans jamais
--- être appelé chez un vrai service (hôte echo.lyxal.test, domaine réservé aux essais). Il n'est
+-- Connecteur d'essai : il éprouve le format des paquets de connecteurs (opérations déclarées
+-- dans services/echo.json, fonctions propres de requête et de réponse ci-dessous, pagination,
+-- erreurs du fournisseur, déclencheurs) sans jamais être appelé chez un vrai service (hôte echo.lyxal.test, domaine réservé aux essais). Il n'est
 -- pas installé par la release : seuls les essais l'installent. Guide d'écriture : CONNECTORS.md.
 --
 -- Fonctions pures seulement : ni écriture, ni lecture de table, ni http::*, ni secret

@@ -120,7 +120,7 @@ pub struct CallTimings {
     pub round_trips: u32,
 }
 
-/// Demande d'exécution d'une opération (contrat des autres modules, plan §14).
+/// Demande d'exécution d'une opération (contrat des autres modules).
 #[derive(Debug, Clone, Default)]
 pub struct ExecuteRequest {
     /// Organisation (`auth_organization:<clé>`).
@@ -1119,9 +1119,8 @@ impl ConnectClient {
         let mut url = match &description.url {
             // Adresse complète d'une page suivante : hôte contrôlé ci-dessous comme celui de
             // l'adresse de base (destination déclarée ou choisie)
-            Some(next) => {
-                Url::parse(next).map_err(|_| OutboundError::invalid("adresse suivante illisible"))?
-            }
+            Some(next) => Url::parse(next)
+                .map_err(|_| OutboundError::invalid("adresse suivante illisible"))?,
             None => {
                 let mut url = Url::parse(target.base_url)
                     .map_err(|_| OutboundError::invalid("adresse de base illisible"))?;

@@ -1,13 +1,14 @@
 //! Module `lyxal_connect` (connecteurs vers les services extérieurs) : implémentation
-//! `LyxalModule` (connecteurs de la V1 et planifications de `connect.refresh` et
-//! `connect.purge` installés par le hook d'installation), client sortant du module
+//! `LyxalModule` (paquets des connecteurs de la V1 enregistrés au catalogue et planifications des
+//! tâches créées par le hook d'installation), client sortant du module
 //! (`lyxal_outbound`), parcours d'autorisation OAuth (routes `/api/v1/connect/oauth/*`), source
 //! des jetons et handler de la tâche `connect.refresh` inscrit au planificateur, exécution des
 //! opérations (`ConnectClient` : essai et activation des connexions par clé, « qui suis-je »
 //! des autorisations OAuth), connexions par clé, essai, révocation et suppression (routes
 //! `/api/v1/connect/connections*` ; la suppression supprime d'abord les abonnements de ses points
-//! d'arrivée chez le fournisseur), publication à chaud d'un connecteur
-//! (`/api/v1/connect/definitions`), déclencheurs par interrogation (`/api/v1/connect/triggers*`,
+//! d'arrivée chez le fournisseur), installation des paquets à l'activation, publication à chaud
+//! d'un paquet (`/api/v1/connect/definitions`), handler de `connect.catalog_install`,
+//! déclencheurs par interrogation (`/api/v1/connect/triggers*`,
 //! handler de la tâche `connect.poll` inscrit au planificateur, première passe lancée tout de
 //! suite), sonde de santé.
 //!
@@ -24,10 +25,10 @@ use crate::error::ServerError;
 use crate::modules::scheduler::SchedulerHost;
 use crate::modules::secrets::SecretsHost;
 use lyxal_connect::{
-    declared_tables, ClientParts, ConnectClient, ConnectHealthCheck, ConnectModule, ConnectStore,
-    Connections, ConnectorRunner, DefinitionInstaller, Endpoints, OAuthFlow, PollHandler,
-    RateLimits, RefreshHandler, RunnerKey, TokenSettings, TokenSource, Triggers, WebhookReceiver,
-    WebhookRenewHandler, WebhookStats, Webhooks, SECRETS_CONSUMER,
+    CatalogInstallHandler, ClientParts, ConnectClient, ConnectHealthCheck, ConnectModule,
+    ConnectStore, Connections, ConnectorRunner, DefinitionInstaller, Endpoints, OAuthFlow,
+    PollHandler, RateLimits, RefreshHandler, RunnerKey, TokenSettings, TokenSource, Triggers,
+    WebhookReceiver, WebhookRenewHandler, WebhookStats, Webhooks, SECRETS_CONSUMER,
 };
 use lyxal_host::database::Database;
 use lyxal_outbound::{HttpSettings, OutboundClient};
@@ -43,8 +44,8 @@ pub const MODULE_ID: &str = lyxal_connect::MODULE_ID;
 /// `User-Agent` des appels sortants du module.
 const USER_AGENT: &str = "lyxal-connect";
 
-/// Module sur la session système de l'hôte (connecteurs embarqués et planifications installés
-/// par le hook d'installation).
+/// Module sur la session système de l'hôte (paquets embarqués enregistrés et planifications
+/// créées par le hook d'installation).
 pub fn module(client: &Surreal<Any>) -> Arc<dyn LyxalModule> {
     Arc::new(ConnectModule::new(client.clone()))
 }
@@ -61,7 +62,8 @@ pub struct ConnectHost {
     /// Exécution des opérations (essais, « qui suis-je », modules appelants) ; absente sans
     /// `connect.runner_key`.
     pub client: Option<Arc<ConnectClient>>,
-    /// Installation et publication à chaud des connecteurs (session système, connexion fixe).
+    /// Installation des paquets à l'activation et publication à chaud (session système,
+    /// connexion fixe).
     pub installer: DefinitionInstaller,
     /// Création et suppression des points d'arrivée des webhooks, abonnements chez les
     /// fournisseurs.
@@ -137,6 +139,12 @@ pub fn register_services_with(
             module: MODULE_ID.to_string(),
             message: format!("tâche connect.webhook_renew : {}", error.code()),
         })?;
+    registry
+        .register(Arc::new(CatalogInstallHandler::new(host.installer.clone())))
+        .map_err(|error| ServerError::ModuleInstall {
+            module: MODULE_ID.to_string(),
+            message: format!("tâche connect.catalog_install : {}", error.code()),
+        })?;
     // Interrogation : seulement avec l'exécution des opérations (clé de l'exécutant) ; sans
     // elle, les abonnements attendent et la sonde les signale en retard
     if let Some(client) = &host.client {
@@ -151,17 +159,10 @@ pub fn register_services_with(
                 message: format!("tâche connect.poll : {}", error.code()),
             })?;
     }
-    // Tables déclarées par les manifestes de l'hôte : comparées par la sonde hors mode strict
-    let declared = declared_tables(
-        super::EMBEDDED_MODULES
-            .iter()
-            .flat_map(|module| module.files.iter().map(|(_, source)| *source)),
-    );
     runtime.health_registry().register_check(Arc::new(
         ConnectHealthCheck::new(
             ConnectStore::new(database.clone()),
             database.fixed().clone(),
-            Some(Arc::new(declared)),
         )
         .with_webhook_stats(host.receiver.stats().clone()),
     ))?;

@@ -132,12 +132,12 @@ fn failed(function: &str, reason: &str) -> ConnectError {
 fn function_name_valid(name: &str) -> bool {
     DECLARED_FUNCTIONS.contains(&name)
         || name.len() <= 200
-        && name.strip_prefix("connect_op_").is_some_and(|rest| {
-            !rest.is_empty()
-                && rest
-                    .bytes()
-                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
-        })
+            && name.strip_prefix("connect_op_").is_some_and(|rest| {
+                !rest.is_empty()
+                    && rest
+                        .bytes()
+                        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+            })
 }
 
 /// Résultat d'une fonction de connecteur et empreinte de la version en service lue dans la
@@ -334,7 +334,10 @@ impl ConnectorRunner {
         }
         let declared = DECLARED_FUNCTIONS.contains(&function);
         if declared != declaration.is_some() {
-            return Err(failed(function, "déclaration attendue des seules fonctions déclarées"));
+            return Err(failed(
+                function,
+                "déclaration attendue des seules fonctions déclarées",
+            ));
         }
         let call = if declared {
             format!("fn::{function}($op, $p)")

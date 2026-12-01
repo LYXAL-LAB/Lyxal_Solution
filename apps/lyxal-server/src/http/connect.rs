@@ -1,4 +1,4 @@
-//! Routes des connecteurs `/connect/*` (`lyxal_connect`, plan §11) :
+//! Routes des connecteurs `/connect/*` (`lyxal_connect`) :
 //!
 //! * `POST /oauth/start` (session) : début d'un parcours d'autorisation ; rend l'adresse du
 //!   fournisseur et pose le témoin du navigateur dans un cookie `__Host-` (`HttpOnly`, `Secure`,
@@ -17,8 +17,9 @@
 //!   mieux chez le fournisseur ; suppression (abonnements de ses points d'arrivée supprimés
 //!   d'abord chez le fournisseur, au mieux), révocation, destruction des secrets ;
 //! * `POST /definitions` (session : `connect.definition.publish` et assurance la plus haute et
-//!   récente) : publication à chaud d'un fichier de connecteur (texte dans le corps, 256 Kio au
-//!   plus) ; rend la version, l'empreinte et l'action, ou la règle refusée et sa ligne ;
+//!   récente) : publication à chaud d'un paquet de connecteur (fichiers du répertoire dans le
+//!   corps JSON `{ files: { <chemin>: <texte> } }`, 16 Mio de fichiers au plus) ; rend la
+//!   version, l'empreinte et l'action, ou la règle refusée, son fichier et sa ligne ;
 //! * `POST /endpoints` (session : `connect.webhook.manage`) : point d'arrivée d'un webhook
 //!   (connexion, application ou connecteur de réception seule, déclencheur, configuration,
 //!   abonné, secret de signature saisi si le déclencheur l'exige) ; abonnement créé chez le
@@ -34,6 +35,12 @@
 //! * `POST /webhooks/{clé}` (sans session : signature) : réception d'un webhook (débit, `404`
 //!   identique, taille bornée avant lecture, poignée de main, vérification, boîte d'arrivée
 //!   dédoublonnée) ; réponses sans corps hors poignée de main.
+//!
+//! Installation à l'activation (décision L36) : `POST /oauth/start`, `POST /connections` et
+//! `POST /endpoints` pour un connecteur de réception seule installent d'abord, par la session
+//! système, le paquet enregistré du connecteur s'il n'est pas la version en service
+//! (`DefinitionInstaller::ensure_installed`) ; un connecteur sans paquet est refusé ensuite par
+//! la fonction SurrealQL (`CONNECT_DEFINITION_NOT_FOUND`).
 //!
 //! Les droits sont ceux des fonctions `fn::connect_*` appelées au nom de l'appelant ; le reste
 //! (listes, réglages, partage, catalogue) passe par les fonctions SurrealQL, que la console
@@ -70,8 +77,9 @@ use std::net::SocketAddr;
 pub const OAUTH_COOKIE: &str = "__Host-lyxal_connect_oauth";
 /// Durée de vie du témoin (celle du parcours).
 const OAUTH_COOKIE_SECONDS: u32 = 600;
-/// Taille maximale d'un fichier de connecteur publié (celle du contrôle, plan §7.5).
-const DEFINITION_BODY_LIMIT: usize = 256 * 1024;
+/// Taille maximale du corps d'une publication : 16 Mio de fichiers (limite du contrôle du
+/// paquet, décision L40) et leur enveloppe JSON (échappements).
+const DEFINITION_BODY_LIMIT: usize = 2 * lyxal_connect::package::MAX_PACKAGE_BYTES;
 
 /// Routes `/connect/*`.
 pub fn routes() -> Router<AppContext> {
@@ -170,6 +178,18 @@ fn tenant(
     }
 }
 
+/// Installation à l'activation : le paquet enregistré du connecteur est installé s'il n'est pas
+/// la version en service. Connecteur sans paquet : rien ici, la fonction SurrealQL appelée
+/// ensuite le refuse.
+async fn activate(host: &ConnectHost, connector: &str, major: Option<i64>) -> Result<(), ApiError> {
+    let major = major.and_then(|m| u32::try_from(m).ok());
+    match host.installer.ensure_installed(connector, major).await {
+        Ok(_) => Ok(()),
+        Err(error) if error.is_code("CONNECT_PACKAGE_NOT_FOUND") => Ok(()),
+        Err(error) => Err(error.into()),
+    }
+}
+
 fn connection_json(view: ConnectionView) -> Value {
     view.into_value().into_json_value()
 }
@@ -205,13 +225,16 @@ async fn oauth_start(
             })
         })?;
         let object = body(&bytes)?;
+        let connector = required(&object, "connector")?;
+        let major = object.get("major").and_then(Value::as_i64);
+        activate(&host, &connector, major).await?;
         let started = flow
             .start(
                 &user,
                 StartRequest {
                     tenant: tenant(&object, &caller)?,
-                    connector: required(&object, "connector")?,
-                    major: object.get("major").and_then(Value::as_i64),
+                    connector,
+                    major,
                     scopes: texts(&object, "scopes")?.unwrap_or_default(),
                     return_to: text(&object, "return_to")?,
                     label: text(&object, "label")?,
@@ -394,6 +417,7 @@ async fn connection_create(
             app: text(&object, "app")?,
             language: None,
         };
+        activate(&host, &params.connector, params.major).await?;
         let created = if params.auth_mode == "none" {
             user.connection_create(params)
                 .await
@@ -444,21 +468,30 @@ async fn connection_test(
     .await
 }
 
-/// `POST /connect/definitions` : texte d'un fichier de connecteur (UTF-8, 256 Kio au plus) →
-/// `{ connector, version, major, fingerprint, action, previous_version }` (201 si la version a
-/// été installée).
+/// `POST /connect/definitions` : paquet de connecteur `{ files: { <chemin>: <texte> } }`
+/// (`connector.json`, `services/*.json`, `functions/*.surql`) → `{ connector, version, major,
+/// fingerprint, action, previous_version }` (201 si la version a été installée).
 async fn definition_publish(
     State(context): State<AppContext>,
     headers: HeaderMap,
     bytes: Bytes,
 ) -> Response {
     handle(context, headers, |host, _, user| async move {
-        let source = std::str::from_utf8(&bytes)
-            .map_err(|_| invalid("fichier de connecteur : texte UTF-8 attendu"))?;
-        if source.trim().is_empty() {
-            return Err(invalid("fichier de connecteur absent"));
+        let object = body(&bytes)?;
+        let Some(Value::Object(listed)) = object.get("files") else {
+            return Err(invalid("paquet de connecteur : files attendu"));
+        };
+        let mut files = std::collections::BTreeMap::new();
+        for (path, text) in listed {
+            let text = text
+                .as_str()
+                .ok_or_else(|| invalid("paquet de connecteur : textes attendus"))?;
+            files.insert(path.clone(), text.to_string());
         }
-        let outcome = host.installer.publish(&user, source).await?;
+        if files.is_empty() {
+            return Err(invalid("paquet de connecteur absent"));
+        }
+        let outcome = host.installer.publish(&user, files).await?;
         let status = match outcome.action {
             InstallAction::Install => StatusCode::CREATED,
             InstallAction::Unchanged | InstallAction::KeepNewer => StatusCode::OK,
@@ -554,6 +587,9 @@ async fn endpoint_create(
         }
         let object = body(&bytes)?;
         let app = text(&object, "app")?;
+        if let Some(connector) = text(&object, "connector")? {
+            activate(&host, &connector, None).await?;
+        }
         let tenant = match (text(&object, "tenant")?, &app) {
             (Some(tenant), _) => Some(tenant),
             (None, Some(_)) => None,

@@ -22,15 +22,15 @@ use crate::models::{
     OauthCompleted, OauthConsumeParams, OauthConsumed, OauthFailParams, OauthFailed,
     OperationGetParams, OperationPrepareParams, OperationPrepared, OperationResult,
     OperationSearchParams, OperationSearchResult, PackageGetParams, PackageListParams,
-    PackageListResult, PackageRegisterParams, PackageRegistered, PackageView, PublishBeginParams, PublishBegun, PublishFailParams, PublishFailed, PurgeParams, PurgeResult,
-    RefreshClaim, RefreshClaimParams, RefreshCompleteParams, RefreshCompleted, RefreshDueList,
-    RefreshDueParams, RefreshExtendParams, RefreshExtended, RefreshFailParams, RefreshFailed,
-    RefreshReleaseParams, RefreshReleased, RenewDueList, RenewDueParams, RenewedParams,
-    SettingsGetParams, SettingsResult, SettingsSetParams, SourceGetParams, SourceResult,
-    UsableListParams, UsableListResult, UsageTouchParams, UsageTouched, WebhookCallPrepared,
-    WebhookCreateParams, WebhookCreated, WebhookLifecycleParams, WebhookListParams,
-    WebhookListResult, WebhookRefParams, WebhookResolveParams, WebhookResolved,
-    WebhookSystemParams, WebhookView,
+    PackageListResult, PackageRegisterParams, PackageRegistered, PackageView, PublishBeginParams,
+    PublishBegun, PublishFailParams, PublishFailed, PurgeParams, PurgeResult, RefreshClaim,
+    RefreshClaimParams, RefreshCompleteParams, RefreshCompleted, RefreshDueList, RefreshDueParams,
+    RefreshExtendParams, RefreshExtended, RefreshFailParams, RefreshFailed, RefreshReleaseParams,
+    RefreshReleased, RenewDueList, RenewDueParams, RenewedParams, SettingsGetParams,
+    SettingsResult, SettingsSetParams, SourceGetParams, SourceResult, UsableListParams,
+    UsableListResult, UsageTouchParams, UsageTouched, WebhookCallPrepared, WebhookCreateParams,
+    WebhookCreated, WebhookLifecycleParams, WebhookListParams, WebhookListResult, WebhookRefParams,
+    WebhookResolveParams, WebhookResolved, WebhookSystemParams, WebhookView,
 };
 use crate::models::{
     DefinitionAuth, DefinitionAuthParams, HealthParams, HealthSummary, PollClaim, PollClaimParams,
@@ -101,10 +101,7 @@ impl ConnectStore {
     }
 
     /// `fn::connect_package_register` (session système) : paquet enregistré au catalogue.
-    pub async fn package_register(
-        &self,
-        params: PackageRegisterParams,
-    ) -> Call<PackageRegistered> {
+    pub async fn package_register(&self, params: PackageRegisterParams) -> Call<PackageRegistered> {
         self.call_fn("connect_package_register", params).await
     }
 

@@ -1,4 +1,4 @@
-//! Compteurs des webhooks reçus par le nœud (plan §9.1 : « échec → compteur pour la sonde »),
+//! Compteurs des webhooks reçus par le nœud (« échec → compteur pour la sonde »),
 //! sans organisation, adresse ni point d'arrivée : totaux depuis le démarrage et, pour la sonde,
 //! messages acceptés et refusés (signature ou horodatage) des 5 dernières minutes ; abonnements
 //! supprimés chez le fournisseur, ou dont la suppression a échoué (retrait d'un point d'arrivée,

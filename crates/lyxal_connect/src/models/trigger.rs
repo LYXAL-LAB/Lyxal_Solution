@@ -1,5 +1,5 @@
 //! Déclencheurs par interrogation (`fn::connect_trigger_*`, `fn::connect_poll_claim`,
-//! `fn::connect_poll_commit`, plan §9.2).
+//! `fn::connect_poll_commit`).
 
 use lyxal_surreal::SurrealValue;
 

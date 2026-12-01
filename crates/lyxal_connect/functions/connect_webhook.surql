@@ -505,7 +505,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_secret_cleanup($row: object) -> ob
     IF $row.state NOT IN ["deleted", "expired"] { RETURN { done: false, code: "CONNECT_WEBHOOK_STATE_INVALID", row: $row }; };
     IF !fn::connect_caller().system { RETURN { done: false, code: "CONNECT_PERMISSION_DENIED", row: $row }; };
     -- Contrat public de lyxal_secrets : destruction immédiate par le seul consommateur (décision
-    -- du CTO, plan §8.6) ; fiche absente (jamais rangée) : rien à détruire
+    -- du CTO) ; fiche absente (jamais rangée) : rien à détruire
     LET $destroyed = fn::secrets_consumer_secret_destroy(object::extend(
         IF $row.tenant IS NONE { {} } ELSE { { tenant: <string> $row.tenant } },
         { path: $row.secret_path, consumer: "lyxal_connect" }

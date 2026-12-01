@@ -25,13 +25,15 @@
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
 
-use lyxal_surreal::thrown_code;
+use lyxal_surreal::{thrown_code, SurrealValue};
 use serde_json::Value;
 use surrealdb::engine::any::Any;
 use surrealdb::Surreal;
 
 use crate::checker::Violation;
-use crate::error::{forbidden_code, ConnectError, ConnectResult, DEFINITION_INVALID, PACKAGE_INVALID};
+use crate::error::{
+    forbidden_code, ConnectError, ConnectResult, DEFINITION_INVALID, PACKAGE_INVALID,
+};
 use crate::models::{
     InstallAction, PackageAction, PackageGetParams, PackageListParams, PackageRegisterParams,
     PackageView, PublishBeginParams, PublishBegun, PublishFailParams, PublishOrigin,
@@ -92,7 +94,10 @@ impl PackageRegistry {
     }
 
     /// Enregistre un paquet embarqué (release) : contrôlé, puis `fn::connect_package_register`.
-    pub async fn register_embedded(&self, package: &EmbeddedPackage) -> ConnectResult<PackageOutcome> {
+    pub async fn register_embedded(
+        &self,
+        package: &EmbeddedPackage,
+    ) -> ConnectResult<PackageOutcome> {
         let checked = ConnectorPackage::from_bundle(package.bundle, Some(package.id))?;
         self.register(&checked, PublishOrigin::Release, None).await
     }
@@ -110,8 +115,12 @@ impl PackageRegistry {
                 connector: package.id.clone(),
                 version: package.version.clone(),
                 fingerprint: package.fingerprint.clone(),
-                header: package.header.clone().into(),
-                operations: package.summaries().into_iter().map(Into::into).collect(),
+                header: package.header.clone().into_value(),
+                operations: package
+                    .summaries()
+                    .into_iter()
+                    .map(SurrealValue::into_value)
+                    .collect(),
                 bundle: package.bundle_base64(),
                 origin,
                 actor,
@@ -172,12 +181,25 @@ impl DefinitionInstaller {
 
     /// Enregistre puis installe un paquet embarqué (essais, et connecteurs qu'un hôte veut
     /// disponibles d'emblée). Rejouable : même version et même empreinte, rien ne change.
-    pub async fn install_release(&self, package: &EmbeddedPackage) -> ConnectResult<InstallOutcome> {
+    pub async fn install_release(
+        &self,
+        package: &EmbeddedPackage,
+    ) -> ConnectResult<InstallOutcome> {
         let checked = ConnectorPackage::from_bundle(package.bundle, Some(package.id))?;
         self.registry
             .register(&checked, PublishOrigin::Release, None)
             .await?;
-        self.install_package(&checked.id, Some(checked.major)).await
+        let begun = self
+            .store
+            .definition_publish_begin(PublishBeginParams {
+                connector: checked.id.clone(),
+                version: checked.version.clone(),
+                fingerprint: checked.fingerprint.clone(),
+                origin: Some(PublishOrigin::Release),
+                language: None,
+            })
+            .await?;
+        self.apply(&checked, begun).await
     }
 
     /// Installe le paquet enregistré d'un connecteur (majeure la plus haute si `None`) :
@@ -256,8 +278,15 @@ impl DefinitionInstaller {
             Ok(package) => package,
             Err(violations) => {
                 let first = first_violation(violations);
-                self.fail(None, &connector, None, None, forbidden_code(&first), Some(&first))
-                    .await?;
+                self.fail(
+                    None,
+                    &connector,
+                    None,
+                    None,
+                    forbidden_code(&first),
+                    Some(&first),
+                )
+                .await?;
                 return Err(ConnectError::Forbidden(first));
             }
         };
@@ -270,19 +299,21 @@ impl DefinitionInstaller {
                 language: None,
             })
             .await?;
-        if begun.action == InstallAction::Install {
+        let actor = begun.actor.clone();
+        let installed = self.apply(&package, begun).await?;
+        // Paquet enregistré au catalogue une fois installé : un paquet refusé n'y entre jamais
+        if installed.action == InstallAction::Install {
             self.registry
-                .register(&package, PublishOrigin::Publication, begun.actor.clone())
+                .register(&package, PublishOrigin::Publication, actor)
                 .await?;
         }
-        self.apply(&package, begun).await
+        Ok(installed)
     }
 
     async fn install_view(&self, view: PackageView) -> ConnectResult<InstallOutcome> {
         let files = files_from_bundle_base64(&view.bundle)?;
-        let package = ConnectorPackage::check(files, Some(&view.connector)).map_err(|violations| {
-            ConnectError::Forbidden(first_violation(violations))
-        })?;
+        let package = ConnectorPackage::check(files, Some(&view.connector))
+            .map_err(|violations| ConnectError::Forbidden(first_violation(violations)))?;
         if package.fingerprint != view.fingerprint {
             return Err(ConnectError::refused(
                 PACKAGE_INVALID,
@@ -436,10 +467,9 @@ impl DefinitionInstaller {
     /// la base (syntaxe, schéma d'entrée invalide) traduit en `CONNECT_DEFINITION_INVALID`.
     fn refusal(error: surrealdb::Error) -> ConnectError {
         match thrown_code(error.is_thrown(), error.message()) {
-            Some(code) if code.starts_with("CONNECT_") => ConnectError::refused(
-                static_code(code),
-                "installation refusée par lyxal_connect",
-            ),
+            Some(code) if code.starts_with("CONNECT_") => {
+                ConnectError::refused(static_code(code), "installation refusée par lyxal_connect")
+            }
             Some(code) => {
                 ConnectError::refused(DEFINITION_INVALID, format!("installation refusée ({code})"))
             }

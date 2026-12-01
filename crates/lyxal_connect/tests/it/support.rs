@@ -32,7 +32,7 @@ pub async fn bench() -> Bench {
 }
 
 /// Banc sur un serveur SurrealDB (`ws://…`, session racine : `LYXAL_SURREAL_USER` et
-/// `LYXAL_SURREAL_PASS`, `root` par défaut), base `connect/test` recréée (mesures du plan §4).
+/// `LYXAL_SURREAL_PASS`, `root` par défaut), base `connect/test` recréée (mesure des allers-retours).
 pub async fn bench_at(endpoint: &str) -> Bench {
     let username = std::env::var("LYXAL_SURREAL_USER").unwrap_or_else(|_| "root".into());
     let password = std::env::var("LYXAL_SURREAL_PASS").unwrap_or_else(|_| "root".into());
@@ -99,6 +99,13 @@ async fn install(client: &Surreal<Any>) {
             .await
             .unwrap_or_else(|e| panic!("{name} : {e}"));
     }
+}
+
+/// Empreinte du paquet d'essai `test_echo` embarqué.
+pub fn echo_fingerprint() -> String {
+    lyxal_connect::ConnectorPackage::from_bundle(lyxal_connect::TEST_ECHO.bundle, Some("test_echo"))
+        .expect("paquet test_echo")
+        .fingerprint
 }
 
 /// Exécute une requête de préparation (session système) et vérifie qu'elle a réussi.

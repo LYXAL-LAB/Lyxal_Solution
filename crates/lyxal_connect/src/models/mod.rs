@@ -45,10 +45,9 @@ pub use oauth::{
 };
 pub use operation::{
     AccountRef, OperationCall, OperationPrepareParams, OperationPrepared, RefreshClaim,
-    RefreshClaimParams,
-    RefreshCompleteParams, RefreshCompleted, RefreshDueItem, RefreshDueList, RefreshDueParams,
-    RefreshExtendParams, RefreshExtended, RefreshFailParams, RefreshFailed, RefreshReleaseParams,
-    RefreshReleased, UsageTouchParams, UsageTouched,
+    RefreshClaimParams, RefreshCompleteParams, RefreshCompleted, RefreshDueItem, RefreshDueList,
+    RefreshDueParams, RefreshExtendParams, RefreshExtended, RefreshFailParams, RefreshFailed,
+    RefreshReleaseParams, RefreshReleased, UsageTouchParams, UsageTouched,
 };
 pub use package::{
     InstalledVersion, OperationHit, OperationSearchParams, OperationSearchResult, PackageAction,

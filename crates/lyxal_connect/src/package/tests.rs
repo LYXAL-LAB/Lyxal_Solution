@@ -1,0 +1,235 @@
+use super::*;
+use crate::module::{RELEASE_CONNECTORS, TEST_ECHO};
+
+fn echo_files() -> BTreeMap<String, String> {
+    files_from_bundle(TEST_ECHO.bundle).expect("liasse de test_echo")
+}
+
+fn refused(files: BTreeMap<String, String>) -> Vec<Violation> {
+    ConnectorPackage::check(files, Some("test_echo")).expect_err("paquet refusé")
+}
+
+fn has(violations: &[Violation], rule: &str, detail: &str) -> bool {
+    violations
+        .iter()
+        .any(|v| v.rule == rule && v.detail.contains(detail))
+}
+
+fn edit_service(files: &mut BTreeMap<String, String>, edit: impl FnOnce(&mut Value)) {
+    let mut service: Value =
+        serde_json::from_str(&files["services/echo.json"]).expect("services/echo.json");
+    edit(&mut service);
+    files.insert(
+        "services/echo.json".into(),
+        serde_json::to_string(&service).expect("JSON"),
+    );
+}
+
+#[test]
+fn embedded_packages_are_accepted() {
+    for package in RELEASE_CONNECTORS.iter().chain([&TEST_ECHO]) {
+        let checked =
+            ConnectorPackage::from_bundle(package.bundle, Some(package.id)).expect(package.id);
+        assert_eq!(checked.id, package.id);
+        assert_eq!(checked.version, "0.1.0");
+        assert_eq!(checked.fingerprint.len(), 64);
+    }
+    let echo = ConnectorPackage::check(echo_files(), Some("test_echo")).expect("test_echo");
+    assert_eq!(echo.services, vec!["echo"]);
+    assert_eq!(echo.operations.len(), 9);
+    assert!(echo.operations.iter().all(|op| op["service"] == "echo"));
+    assert_eq!(echo.summaries()[0]["id"], "ping");
+    assert_eq!(echo.profiles()[3]["inputs"], json!(["cursor", "list"]));
+    assert!(echo
+        .surql()
+        .contains("fn::connect_op_test_echo_v0_changes_list_request"));
+}
+
+#[test]
+fn the_fingerprint_follows_every_file_and_the_bundle_round_trips() {
+    let files = echo_files();
+    let first = fingerprint(&files);
+    let mut changed = files.clone();
+    changed.insert(
+        "functions/test_echo.surql".into(),
+        format!("{}\n-- commentaire\n", files["functions/test_echo.surql"]),
+    );
+    assert_ne!(fingerprint(&changed), first);
+    let package = ConnectorPackage::check(files.clone(), None).expect("paquet");
+    assert_eq!(files_from_bundle(&package.bundle()).expect("liasse"), files);
+    assert_eq!(
+        files_from_bundle_base64(&package.bundle_base64()).expect("liasse"),
+        files
+    );
+    assert!(files_from_bundle(b"pas une liasse").is_err());
+}
+
+#[test]
+fn layout_rules() {
+    let mut extra = echo_files();
+    extra.insert("README.md".into(), "texte".into());
+    assert!(has(&refused(extra), "layout", "disposition"));
+    let mut missing = echo_files();
+    missing.remove("services/echo.json");
+    assert!(has(&refused(missing), "layout", "services/echo.json"));
+    let mut undeclared = echo_files();
+    undeclared.insert("services/autre.json".into(), "{\"operations\":[]}".into());
+    assert!(has(&refused(undeclared), "layout", "service absent"));
+    let mut header = echo_files();
+    header.remove("connector.json");
+    assert!(has(&refused(header), "layout", "absent"));
+    assert!(has(
+        &ConnectorPackage::check(echo_files(), Some("autre")).expect_err("refusé"),
+        "declaration",
+        "répertoire"
+    ));
+}
+
+#[test]
+fn closed_json_rules() {
+    let mut unknown = echo_files();
+    let header = unknown["connector.json"].replacen("\"id\":", "\"inconnu\": 1, \"id\":", 1);
+    unknown.insert("connector.json".into(), header);
+    let violations = refused(unknown);
+    assert!(
+        violations
+            .iter()
+            .any(|v| v.rule == "json" && v.file == "connector.json"),
+        "{violations:?}"
+    );
+    let mut field = echo_files();
+    edit_service(&mut field, |s| {
+        s["operations"][0]["output_example"] = json!({})
+    });
+    assert!(refused(field).iter().any(|v| v.rule == "json"));
+}
+
+#[test]
+fn declaration_rules() {
+    let check = |edit: &dyn Fn(&mut Value), detail: &str| {
+        let mut files = echo_files();
+        edit_service(&mut files, |s| edit(s));
+        let violations = refused(files);
+        assert!(
+            has(&violations, "declaration", detail),
+            "{detail} : {violations:?}"
+        );
+    };
+    // items_list : opération déclarée
+    check(
+        &|s| s["operations"][2]["http"]["method"] = json!("TRACE"),
+        "method",
+    );
+    check(
+        &|s| s["operations"][2]["http"]["headers"] = json!({ "authorization": "input.x" }),
+        "en-tête refusé",
+    );
+    check(
+        &|s| s["operations"][2]["pagination"]["style"] = json!("magique"),
+        "pagination.style",
+    );
+    check(
+        &|s| s["operations"][2]["pagination"] = json!({ "style": "cursor_param", "next": "/x" }),
+        "pagination.param",
+    );
+    check(
+        &|s| s["operations"][2]["errors"] = json!({ "style": "json_pointer" }),
+        "errors.code",
+    );
+    check(
+        &|s| s["operations"][2]["output"]["pointer"] = json!("data"),
+        "output",
+    );
+    check(
+        &|s| s["operations"][2]["max_pages"] = json!(500),
+        "max_pages",
+    );
+    check(
+        &|s| s["operations"][2]["functions"] = json!({ "request": true }),
+        "exclusifs",
+    );
+    check(
+        &|s| s["operations"][2]["http"]["body"] = json!({ "json": {}, "form": {} }),
+        "http.body",
+    );
+    check(
+        &|s| s["operations"][2]["http"]["body"] = json!({ "encoder": "inconnu", "value": {} }),
+        "encoder",
+    );
+    check(
+        &|s| s["operations"][2]["http"]["path"] = json!(["..", "admin"]),
+        "http.path",
+    );
+    // message_send : fonctions propres absentes ou non déclarées
+    check(
+        &|s| s["operations"][1]["functions"] = json!({ "request": true }),
+        "fonction propre non déclarée",
+    );
+    check(
+        &|s| s["operations"][1]["id"] = json!("message_renomme"),
+        "absente",
+    );
+    // folder_list : suite inconnue
+    check(
+        &|s| s["operations"][7]["pagination"]["operation"] = json!("absente"),
+        "pagination.operation",
+    );
+    // Identifiant répété
+    check(
+        &|s| {
+            let first = s["operations"][0].clone();
+            s["operations"].as_array_mut().expect("liste").push(first)
+        },
+        "répété",
+    );
+}
+
+#[test]
+fn header_references_and_limits() {
+    let mut files = echo_files();
+    let header = files["connector.json"].replacen(
+        "\"operation\": \"ping\"",
+        "\"operation\": \"absente\"",
+        1,
+    );
+    files.insert("connector.json".into(), header);
+    assert!(has(&refused(files), "declaration", "opération inconnue"));
+    let mut big = echo_files();
+    big.insert(
+        "functions/gros.surql".into(),
+        "-- ".to_string() + &"x".repeat(MAX_PACKAGE_BYTES),
+    );
+    assert!(refused(big)
+        .iter()
+        .any(|v| v.rule == "size" && v.file.is_empty()));
+    let mut surql = echo_files();
+    surql.insert(
+        "functions/ecrit.surql".into(),
+        "DEFINE FUNCTION OVERWRITE fn::connect_op_test_echo_v0_ecrit() { DELETE connect_audit; } COMMENT \"x\";".into(),
+    );
+    let violations = refused(surql);
+    assert!(
+        violations
+            .iter()
+            .any(|v| v.rule == "keyword" && v.file == "functions/ecrit.surql"),
+        "{violations:?}"
+    );
+    assert_eq!(
+        crate::error::forbidden_code(&violations[0]),
+        crate::error::FORBIDDEN_STATEMENT
+    );
+}
+
+#[test]
+fn bindings_and_versions() {
+    assert!(is_binding("input.limit"));
+    assert!(is_binding("page.starting_after"));
+    assert!(is_binding("config.region"));
+    assert!(!is_binding("input"));
+    assert!(!is_binding("secret.token"));
+    assert!(!is_binding("input..x"));
+    assert!(!is_binding("application/json"));
+    assert_eq!(version_major("2.10.3"), Some(2));
+    assert_eq!(version_major("2.10"), None);
+    assert_eq!(version_major("v2.1.0"), None);
+}

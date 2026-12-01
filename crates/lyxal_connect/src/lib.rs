@@ -97,10 +97,10 @@ pub use module::{
     ConnectModule, EmbeddedPackage, GOOGLE, HTTP, MICROSOFT, RELEASE_CONNECTORS, SLACK, STRIPE,
     TEST_ECHO, WEBHOOK,
 };
-pub use package::ConnectorPackage;
 pub use oauth::{
     CallbackOutcome, CallbackRequest, OAuthFlow, StartRequest, Started, CALLBACK_PATH,
 };
+pub use package::ConnectorPackage;
 pub use polling::{PollCounts, PollHandler, Triggers, PAGES_PER_PASS, POLL_TASK};
 pub use request::{RequestBody, RequestDescription, RequestRules};
 pub use runner::{ConnectorRunner, RunnerKey, RUNNER_ACCESS};

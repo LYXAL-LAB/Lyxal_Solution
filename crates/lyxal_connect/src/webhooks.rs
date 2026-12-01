@@ -1,4 +1,4 @@
-//! Points d'arrivée des webhooks côté hôte (plan §9.1, §8.6) : [`Webhooks`].
+//! Points d'arrivée des webhooks côté hôte : [`Webhooks`].
 //!
 //! * **Création** au nom de l'appelant (`fn::connect_webhook_create` : droits, connecteur
 //!   permis, déclencheur, configuration) : clé de l'adresse tirée par `OsRng` (256 bits), seule

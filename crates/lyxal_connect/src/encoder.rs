@@ -1,4 +1,4 @@
-//! Encodeurs de corps nommés (décision L9, plan §7.3) : une fonction de requête de connecteur
+//! Encodeurs de corps nommés (décision L9) : une fonction de requête de connecteur
 //! rend `body: { encoder, value }` quand le corps attendu par le service ne peut pas être
 //! fabriqué en SurrealQL pur. Liste fermée ([`crate::schemes::ENCODER`]) ; ajouter un encodeur
 //! demande une PR relue.
@@ -179,7 +179,9 @@ fn base64_content(value: &Value) -> ConnectResult<Vec<u8>> {
 fn form_name_valid(name: &str) -> bool {
     !name.is_empty()
         && name.len() <= 255
-        && !name.chars().any(|c| c == '"' || c == '\\' || c.is_control())
+        && !name
+            .chars()
+            .any(|c| c == '"' || c == '\\' || c.is_control())
 }
 
 /// Parties texte au plus d'un formulaire `multipart/form-data`.

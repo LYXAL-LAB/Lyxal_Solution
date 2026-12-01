@@ -1,4 +1,4 @@
-//! Schémas spéciaux écrits une fois en Rust (décision L9, plan §7.3) : la liste fermée de ce que
+//! Schémas spéciaux écrits une fois en Rust (décision L9) : la liste fermée de ce que
 //! le binaire sait faire. Les données d'un connecteur les désignent par leur nom ; une définition
 //! qui nomme un schéma absent d'ici est refusée à l'enregistrement
 //! (`fn::connect_definition_register`, `CONNECT_DEFINITION_INVALID`). Ajouter une valeur = une

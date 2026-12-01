@@ -1,4 +1,4 @@
-//! Débit des webhooks reçus, par nœud (plan §9.1, §12 « déni de service ») : une fenêtre d'une
+//! Débit des webhooks reçus, par nœud : une fenêtre d'une
 //! minute par adresse IP de l'expéditeur et une par point d'arrivée (empreinte de sa clé),
 //! chacune avec son plafond. Au-delà : `429`, le fournisseur réessaie. Les fenêtres sont gardées
 //! en mémoire, 10 000 au plus par sorte : pleine, la table oublie les fenêtres échues ; si aucune

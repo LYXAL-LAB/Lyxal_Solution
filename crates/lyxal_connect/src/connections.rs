@@ -1,4 +1,4 @@
-//! Connexions côté hôte (plan §8.4, §8.6, décision L24) : [`Connections`].
+//! Connexions côté hôte (décision L24) : [`Connections`].
 //!
 //! * **Création par clé, Basic ou Bearer** : `fn::connect_connection_create` au nom de l'appelant
 //!   (droits, connecteur, moyen) crée la connexion `pending` et rend le chemin de son secret ; la
@@ -15,8 +15,8 @@
 //!   abonnement Microsoft Graph, point d'arrivée Stripe créé par l'API :
 //!   [`crate::Webhooks::teardown_connection`], échec journalisé et compté, jamais bloquant),
 //!   puis révocation du jeton au mieux, puis destruction du secret (`fn::connect_connection_secret_destroy`, session système) :
-//!   purge immédiate d'un `managed_token` (jetons OAuth, point 5 du sous-plan §8.8) et d'un
-//!   secret ordinaire (`fn::secrets_consumer_secret_destroy`, décision du CTO, plan §8.6), ainsi
+//!   purge immédiate d'un `managed_token` (jetons OAuth, décision L30) et d'un
+//!   secret ordinaire (`fn::secrets_consumer_secret_destroy`, décision du CTO), ainsi
 //!   que des secrets de signature de ses points d'arrivée, sans protection contre la purge ;
 //!   destruction notée sur la connexion (`secret_destroyed_at`). En échec, la suppression est
 //!   rejouable et la tâche `connect.purge` reprend le nettoyage.

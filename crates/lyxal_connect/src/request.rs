@@ -219,8 +219,8 @@ impl RequestDescription {
             if !item.is_object() {
                 return Err(invalid("json_headers : objets attendus"));
             }
-            let json =
-                serde_json::to_string(item).map_err(|_| invalid("json_headers : JSON illisible"))?;
+            let json = serde_json::to_string(item)
+                .map_err(|_| invalid("json_headers : JSON illisible"))?;
             serialized.insert(name.clone(), Value::String(ascii_json(&json)));
         }
         let mut extra = Self::headers(Some(&Value::Object(serialized)), rules)?;
@@ -471,7 +471,10 @@ mod tests {
             &RULES,
         )
         .expect("adresse complète");
-        assert_eq!(next.url.as_deref(), Some("https://api.test/v1/items?page=2"));
+        assert_eq!(
+            next.url.as_deref(),
+            Some("https://api.test/v1/items?page=2")
+        );
         assert!(next.path.is_empty() && next.query.is_empty());
         let arg = RequestDescription::parse(
             &json!({ "method": "POST", "path": ["files", "download"], "auth": "default",
@@ -512,7 +515,9 @@ mod tests {
         refused(json!({ "method": "GET", "path": [], "auth": "bearer" }));
         refused(json!({ "method": "GET", "path": [], "auth": "default", "query": { "a": 1 } }));
         refused(json!({ "method": "GET", "url": "http://api.test/x", "auth": "default" }));
-        refused(json!({ "method": "GET", "url": "https://api.test/x", "path": ["a"], "auth": "default" }));
+        refused(
+            json!({ "method": "GET", "url": "https://api.test/x", "path": ["a"], "auth": "default" }),
+        );
         refused(json!({ "method": "GET", "path": [], "auth": "default",
                         "json_headers": { "authorization": { "a": 1 } } }));
         refused(json!({ "method": "GET", "path": [], "auth": "default",

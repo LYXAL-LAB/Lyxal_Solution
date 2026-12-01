@@ -245,7 +245,7 @@ impl World {
 async fn world() -> World {
     let bench = bench().await;
     DefinitionInstaller::new(bench.client.clone())
-        .install_release("test_echo", TEST_ECHO.source)
+        .install_release(&TEST_ECHO)
         .await
         .expect("connecteur d'essai");
     let master = MasterKeys::from_keys(
@@ -678,7 +678,7 @@ async fn key_connections_store_their_secret_and_deletion_destroys_it() {
     assert_eq!(fiche.kind, "token");
     assert_eq!(fiche.consumers, vec!["lyxal_connect".to_string()]);
 
-    // Suppression : secret ordinaire détruit aussitôt (décision du CTO, plan §8.6), aucune
+    // Suppression : secret ordinaire détruit aussitôt (décision du CTO), aucune
     // révocation chez le fournisseur
     connections
         .delete(&user, &created.id.to_sql())
@@ -721,27 +721,24 @@ async fn key_connections_store_their_secret_and_deletion_destroys_it() {
 
 #[tokio::test]
 async fn the_probe_follows_strict_mode_and_abandoned_connections() {
-    use lyxal_connect::{declared_tables, ConnectHealthCheck};
+    use lyxal_connect::ConnectHealthCheck;
     use lyxal_runtime::health::{HealthStatus, ModuleHealthCheck};
     use lyxal_runtime::{ModuleContext, ModuleId};
 
     let world = world().await;
-    let declared = Arc::new(declared_tables([
-        "DEFINE TABLE OVERWRITE connect_app SCHEMAFULL;",
-    ]));
-    let probe = ConnectHealthCheck::new(
-        world.bench.store.clone(),
-        world.bench.client.clone(),
-        Some(declared),
-    );
+    let probe = ConnectHealthCheck::new(world.bench.store.clone(), world.bench.client.clone());
     let ctx = ModuleContext::new(ModuleId::new("lyxal_connect"));
-    // Banc hors mode strict : dégradé, avec les tables non déclarées comptées
+    // Banc hors mode strict : dégradé, tables du module toutes présentes (INFO FOR TABLE)
     let result = probe.check(&ctx).await.expect("sonde");
     assert_eq!(result.status, HealthStatus::Degraded);
     assert!(result
         .message
         .as_deref()
-        .is_some_and(|m| m.contains("hors mode strict")));
+        .is_some_and(|m| m.contains("hors mode strict (0 table(s) de lyxal_connect absente(s))")));
+    let missing = lyxal_connect::health::missing_tables(&world.bench.client)
+        .await
+        .expect("tables");
+    assert!(missing.is_empty(), "{missing:?}");
     lyxal_runtime::schema::enable_strict_mode(&world.bench.client)
         .await
         .expect("mode strict");

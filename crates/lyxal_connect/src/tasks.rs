@@ -264,11 +264,15 @@ impl TaskHandler for CatalogInstallHandler {
     }
 
     async fn run(&self, _ctx: RunContext) -> Result<TaskOutput, TaskFailure> {
-        let counts = self.installer.reinstall_stale().await.map_err(|error| TaskFailure {
-            code: error.code(),
-            message: error.to_string(),
-            retryable: error.is_retryable(),
-        })?;
+        let counts = self
+            .installer
+            .reinstall_stale()
+            .await
+            .map_err(|error| TaskFailure {
+                code: error.code(),
+                message: error.to_string(),
+                retryable: error.is_retryable(),
+            })?;
         let mut object = Object::new();
         object.insert("installed", number(u64::from(counts.installed)));
         object.insert("failed", number(u64::from(counts.failed)));

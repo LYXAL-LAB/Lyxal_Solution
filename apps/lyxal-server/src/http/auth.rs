@@ -242,12 +242,13 @@ pub(super) async fn render_error(
                 ConnectError::Surreal(inner) => business(context, inner, language).await,
                 // Refus constatés en Rust : définition dans la master data du module
                 ConnectError::Refused { .. } => resolve(context, &error.code(), language).await,
-                // Fichier de connecteur refusé : règle enfreinte et sa ligne
+                // Paquet de connecteur refusé : règle enfreinte, fichier et ligne
                 ConnectError::Forbidden(violation) => resolve(context, &error.code(), language)
                     .await
                     .map(|mut localized| {
                         localized.details = json!({ "fields": {
                             "rule": violation.rule,
+                            "file": violation.file,
                             "line": violation.line,
                         } });
                         localized
