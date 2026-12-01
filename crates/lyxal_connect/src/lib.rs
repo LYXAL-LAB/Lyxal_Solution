@@ -15,6 +15,10 @@
 //!   endroit de ces règles : CI, installation, publication) ;
 //! * [`DefinitionInstaller`] : installation (hook `install`) et publication à chaud dans une
 //!   seule transaction, version et empreinte gardées ;
+//! * [`ConnectClient`] : exécution d'une opération (préparation, fonctions du connecteur,
+//!   transport par `lyxal_outbound`, classes traduites en codes `CONNECT_*`, pagination par
+//!   `next`), essai d'une connexion et opération « qui suis-je » ; [`Catalog`] : profils
+//!   d'exécution et recherche dans le catalogue ;
 //! * [`ConnectorRunner`] : appel des fonctions d'un connecteur sous l'accès sans droits
 //!   `lyxal_connect_runner`, avec un délai d'instruction, et contrôle de la description de
 //!   requête rendue ([`RequestDescription`]) ;
@@ -27,16 +31,20 @@
 //! * [`ConnectHealthCheck`] : sonde (résumé, mode strict de la base) ;
 //! * [`ConnectModule`] : le module pour `lyxal_runtime`.
 //!
-//! Tout appel HTTP sortant passe par `lyxal_outbound` (adresses fixes des définitions) ;
-//! l'exécution des opérations arrive avec la PR 3.
+//! Tout appel HTTP sortant passe par `lyxal_outbound` : adresses fixes des points OAuth,
+//! destinations déclarées par les données d'un connecteur, ou choisie (connecteur HTTP générique,
+//! contrôle SSRF complet).
 
 // `LyxalSurrealError` (erreur commune de `lyxal_surreal`) est rendue par les fonctions de ce
 // crate ; même règle que `lyxal_infra` et `lyxal_storage`.
 #![allow(clippy::result_large_err)]
 
+pub mod catalog;
 pub mod checker;
+pub mod client;
 pub mod connections;
 mod credentials;
+pub mod encoder;
 pub mod endpoints;
 pub mod error;
 pub mod health;
@@ -51,14 +59,22 @@ pub mod store;
 pub mod tasks;
 pub mod tokens;
 
+pub use catalog::{Catalog, Profile, RateLevel, RateSpec};
 pub use checker::{CheckedConnector, ConnectorChecker, Violation};
+pub use client::{
+    Account, CallTimings, ClientParts, ConnectClient, DefinitionRef, ExecuteError, ExecuteOutput,
+    ExecuteRequest, TestOutcome, MAX_PAGES,
+};
 pub use connections::Connections;
 pub use credentials::StaticCredentials;
 pub use endpoints::Endpoints;
 pub use error::{ConnectError, ConnectResult};
 pub use health::{declared_tables, ConnectHealthCheck};
 pub use installer::{DefinitionInstaller, InstallOutcome};
-pub use module::{ConnectModule, EmbeddedConnector, RELEASE_CONNECTORS, TEST_ECHO};
+pub use module::{
+    ConnectModule, EmbeddedConnector, GOOGLE, HTTP, MICROSOFT, RELEASE_CONNECTORS, SLACK, STRIPE,
+    TEST_ECHO,
+};
 pub use oauth::{
     CallbackOutcome, CallbackRequest, OAuthFlow, StartRequest, Started, CALLBACK_PATH,
 };

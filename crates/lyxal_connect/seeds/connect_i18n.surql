@@ -4,8 +4,9 @@
 -- TABLES : i18n_namespace, i18n_key, i18n_translation
 -- ============================================================================
 -- Rejouable et non destructif (CREATE protégé par record::exists). Espace de noms connect,
--- langue source fr, traduction anglaise fournie : catégories du catalogue et libellés du
--- connecteur d'essai test_echo. Les libellés d'un connecteur publié à chaud sont des clés de cet
+-- langue source fr, traduction anglaise fournie : catégories du catalogue, libellés du
+-- connecteur d'essai test_echo et des connecteurs de la V1 (http, slack, stripe, google,
+-- microsoft : nom, description, opérations). Les libellés d'un connecteur publié à chaud sont des clés de cet
 -- espace, ajoutées par lyxal_i18n (CONNECTORS.md).
 
 IF !record::exists(i18n_namespace:connect) THEN (
@@ -150,4 +151,386 @@ IF !record::exists(i18n_translation:["connect.test_echo.event", "fr", "installat
 ) END;
 IF !record::exists(i18n_translation:["connect.test_echo.event", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.test_echo.event", "en", "installation"] CONTENT { key: i18n_key:⟨connect.test_echo.event⟩, locale: i18n_locale:⟨en⟩, text: "Event received", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement reçu"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+-- Libellés des connecteurs de la V1 (PR 3) : nom, description, opérations
+
+IF !record::exists(i18n_key:⟨connect.http.name⟩) THEN (
+    CREATE i18n_key:⟨connect.http.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "http.name", full_key: "connect.http.name", description: "Nom du connecteur http générique", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.http.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.http.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.http.name⟩, locale: i18n_locale:⟨fr⟩, text: "HTTP générique", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("HTTP générique"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.http.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.http.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.http.name⟩, locale: i18n_locale:⟨en⟩, text: "Generic HTTP", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("HTTP générique"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.http.description⟩) THEN (
+    CREATE i18n_key:⟨connect.http.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "http.description", full_key: "connect.http.description", description: "Description du connecteur http générique", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.http.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.http.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.http.description⟩, locale: i18n_locale:⟨fr⟩, text: "Requêtes HTTPS vers un service choisi, avec ou sans clé d'API", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Requêtes HTTPS vers un service choisi, avec ou sans clé d'API"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.http.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.http.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.http.description⟩, locale: i18n_locale:⟨en⟩, text: "HTTPS requests to a chosen service, with or without an API key", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Requêtes HTTPS vers un service choisi, avec ou sans clé d'API"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.http.request⟩) THEN (
+    CREATE i18n_key:⟨connect.http.request⟩ CONTENT { namespace: i18n_namespace:connect, name: "http.request", full_key: "connect.http.request", description: "Opération du connecteur http générique", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.http.request", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.http.request", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.http.request⟩, locale: i18n_locale:⟨fr⟩, text: "Envoyer une requête HTTP", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Envoyer une requête HTTP"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.http.request", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.http.request", "en", "installation"] CONTENT { key: i18n_key:⟨connect.http.request⟩, locale: i18n_locale:⟨en⟩, text: "Send an HTTP request", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Envoyer une requête HTTP"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.slack.name⟩) THEN (
+    CREATE i18n_key:⟨connect.slack.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "slack.name", full_key: "connect.slack.name", description: "Nom du connecteur slack", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.slack.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.slack.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.slack.name⟩, locale: i18n_locale:⟨fr⟩, text: "Slack", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Slack"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.slack.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.slack.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.slack.name⟩, locale: i18n_locale:⟨en⟩, text: "Slack", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Slack"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.slack.description⟩) THEN (
+    CREATE i18n_key:⟨connect.slack.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "slack.description", full_key: "connect.slack.description", description: "Description du connecteur slack", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.slack.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.slack.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.slack.description⟩, locale: i18n_locale:⟨fr⟩, text: "Messagerie d'équipe Slack : publier des messages, lister les canaux", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Messagerie d'équipe Slack : publier des messages, lister les canaux"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.slack.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.slack.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.slack.description⟩, locale: i18n_locale:⟨en⟩, text: "Slack team messaging: post messages, list channels", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Messagerie d'équipe Slack : publier des messages, lister les canaux"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.slack.auth_test⟩) THEN (
+    CREATE i18n_key:⟨connect.slack.auth_test⟩ CONTENT { namespace: i18n_namespace:connect, name: "slack.auth_test", full_key: "connect.slack.auth_test", description: "Opération du connecteur slack", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.slack.auth_test", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.slack.auth_test", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.slack.auth_test⟩, locale: i18n_locale:⟨fr⟩, text: "Vérifier la connexion Slack", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Vérifier la connexion Slack"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.slack.auth_test", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.slack.auth_test", "en", "installation"] CONTENT { key: i18n_key:⟨connect.slack.auth_test⟩, locale: i18n_locale:⟨en⟩, text: "Check the Slack connection", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Vérifier la connexion Slack"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.slack.chat_post_message⟩) THEN (
+    CREATE i18n_key:⟨connect.slack.chat_post_message⟩ CONTENT { namespace: i18n_namespace:connect, name: "slack.chat_post_message", full_key: "connect.slack.chat_post_message", description: "Opération du connecteur slack", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.slack.chat_post_message", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.slack.chat_post_message", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.slack.chat_post_message⟩, locale: i18n_locale:⟨fr⟩, text: "Publier un message dans un canal", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Publier un message dans un canal"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.slack.chat_post_message", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.slack.chat_post_message", "en", "installation"] CONTENT { key: i18n_key:⟨connect.slack.chat_post_message⟩, locale: i18n_locale:⟨en⟩, text: "Post a message to a channel", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Publier un message dans un canal"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.slack.conversations_list⟩) THEN (
+    CREATE i18n_key:⟨connect.slack.conversations_list⟩ CONTENT { namespace: i18n_namespace:connect, name: "slack.conversations_list", full_key: "connect.slack.conversations_list", description: "Opération du connecteur slack", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.slack.conversations_list", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.slack.conversations_list", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.slack.conversations_list⟩, locale: i18n_locale:⟨fr⟩, text: "Lister les canaux", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les canaux"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.slack.conversations_list", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.slack.conversations_list", "en", "installation"] CONTENT { key: i18n_key:⟨connect.slack.conversations_list⟩, locale: i18n_locale:⟨en⟩, text: "List channels", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les canaux"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.stripe.name⟩) THEN (
+    CREATE i18n_key:⟨connect.stripe.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "stripe.name", full_key: "connect.stripe.name", description: "Nom du connecteur stripe", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stripe.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stripe.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.stripe.name⟩, locale: i18n_locale:⟨fr⟩, text: "Stripe", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Stripe"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stripe.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stripe.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.stripe.name⟩, locale: i18n_locale:⟨en⟩, text: "Stripe", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Stripe"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.stripe.description⟩) THEN (
+    CREATE i18n_key:⟨connect.stripe.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "stripe.description", full_key: "connect.stripe.description", description: "Description du connecteur stripe", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stripe.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stripe.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.stripe.description⟩, locale: i18n_locale:⟨fr⟩, text: "Paiements en ligne Stripe : clients, paiements, factures", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Paiements en ligne Stripe : clients, paiements, factures"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stripe.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stripe.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.stripe.description⟩, locale: i18n_locale:⟨en⟩, text: "Stripe online payments: customers, payments, invoices", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Paiements en ligne Stripe : clients, paiements, factures"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.stripe.account_get⟩) THEN (
+    CREATE i18n_key:⟨connect.stripe.account_get⟩ CONTENT { namespace: i18n_namespace:connect, name: "stripe.account_get", full_key: "connect.stripe.account_get", description: "Opération du connecteur stripe", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stripe.account_get", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stripe.account_get", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.stripe.account_get⟩, locale: i18n_locale:⟨fr⟩, text: "Lire le compte Stripe", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lire le compte Stripe"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stripe.account_get", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stripe.account_get", "en", "installation"] CONTENT { key: i18n_key:⟨connect.stripe.account_get⟩, locale: i18n_locale:⟨en⟩, text: "Read the Stripe account", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lire le compte Stripe"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.stripe.customer_list⟩) THEN (
+    CREATE i18n_key:⟨connect.stripe.customer_list⟩ CONTENT { namespace: i18n_namespace:connect, name: "stripe.customer_list", full_key: "connect.stripe.customer_list", description: "Opération du connecteur stripe", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stripe.customer_list", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stripe.customer_list", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.stripe.customer_list⟩, locale: i18n_locale:⟨fr⟩, text: "Lister les clients", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les clients"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stripe.customer_list", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stripe.customer_list", "en", "installation"] CONTENT { key: i18n_key:⟨connect.stripe.customer_list⟩, locale: i18n_locale:⟨en⟩, text: "List customers", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les clients"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.stripe.payment_intent_list⟩) THEN (
+    CREATE i18n_key:⟨connect.stripe.payment_intent_list⟩ CONTENT { namespace: i18n_namespace:connect, name: "stripe.payment_intent_list", full_key: "connect.stripe.payment_intent_list", description: "Opération du connecteur stripe", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stripe.payment_intent_list", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stripe.payment_intent_list", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.stripe.payment_intent_list⟩, locale: i18n_locale:⟨fr⟩, text: "Lister les paiements", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les paiements"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stripe.payment_intent_list", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stripe.payment_intent_list", "en", "installation"] CONTENT { key: i18n_key:⟨connect.stripe.payment_intent_list⟩, locale: i18n_locale:⟨en⟩, text: "List payments", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les paiements"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.stripe.customer_create⟩) THEN (
+    CREATE i18n_key:⟨connect.stripe.customer_create⟩ CONTENT { namespace: i18n_namespace:connect, name: "stripe.customer_create", full_key: "connect.stripe.customer_create", description: "Opération du connecteur stripe", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stripe.customer_create", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stripe.customer_create", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.stripe.customer_create⟩, locale: i18n_locale:⟨fr⟩, text: "Créer un client", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Créer un client"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stripe.customer_create", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stripe.customer_create", "en", "installation"] CONTENT { key: i18n_key:⟨connect.stripe.customer_create⟩, locale: i18n_locale:⟨en⟩, text: "Create a customer", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Créer un client"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.stripe.invoice_create⟩) THEN (
+    CREATE i18n_key:⟨connect.stripe.invoice_create⟩ CONTENT { namespace: i18n_namespace:connect, name: "stripe.invoice_create", full_key: "connect.stripe.invoice_create", description: "Opération du connecteur stripe", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stripe.invoice_create", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stripe.invoice_create", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.stripe.invoice_create⟩, locale: i18n_locale:⟨fr⟩, text: "Créer une facture brouillon", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Créer une facture brouillon"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stripe.invoice_create", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stripe.invoice_create", "en", "installation"] CONTENT { key: i18n_key:⟨connect.stripe.invoice_create⟩, locale: i18n_locale:⟨en⟩, text: "Create a draft invoice", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Créer une facture brouillon"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.google.name⟩) THEN (
+    CREATE i18n_key:⟨connect.google.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "google.name", full_key: "connect.google.name", description: "Nom du connecteur google", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.google.name⟩, locale: i18n_locale:⟨fr⟩, text: "Google Workspace", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Google Workspace"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.google.name⟩, locale: i18n_locale:⟨en⟩, text: "Google Workspace", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Google Workspace"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.google.description⟩) THEN (
+    CREATE i18n_key:⟨connect.google.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "google.description", full_key: "connect.google.description", description: "Description du connecteur google", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.google.description⟩, locale: i18n_locale:⟨fr⟩, text: "Google : agenda, fichiers Drive et courriels Gmail", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Google : agenda, fichiers Drive et courriels Gmail"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.google.description⟩, locale: i18n_locale:⟨en⟩, text: "Google: Calendar, Drive files and Gmail email", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Google : agenda, fichiers Drive et courriels Gmail"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.google.userinfo⟩) THEN (
+    CREATE i18n_key:⟨connect.google.userinfo⟩ CONTENT { namespace: i18n_namespace:connect, name: "google.userinfo", full_key: "connect.google.userinfo", description: "Opération du connecteur google", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.userinfo", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.userinfo", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.google.userinfo⟩, locale: i18n_locale:⟨fr⟩, text: "Lire le compte Google", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lire le compte Google"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.userinfo", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.userinfo", "en", "installation"] CONTENT { key: i18n_key:⟨connect.google.userinfo⟩, locale: i18n_locale:⟨en⟩, text: "Read the Google account", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lire le compte Google"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.google.calendar_event_list⟩) THEN (
+    CREATE i18n_key:⟨connect.google.calendar_event_list⟩ CONTENT { namespace: i18n_namespace:connect, name: "google.calendar_event_list", full_key: "connect.google.calendar_event_list", description: "Opération du connecteur google", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.calendar_event_list", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.calendar_event_list", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.google.calendar_event_list⟩, locale: i18n_locale:⟨fr⟩, text: "Lister les événements d'agenda", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les événements d'agenda"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.calendar_event_list", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.calendar_event_list", "en", "installation"] CONTENT { key: i18n_key:⟨connect.google.calendar_event_list⟩, locale: i18n_locale:⟨en⟩, text: "List calendar events", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les événements d'agenda"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.google.calendar_event_create⟩) THEN (
+    CREATE i18n_key:⟨connect.google.calendar_event_create⟩ CONTENT { namespace: i18n_namespace:connect, name: "google.calendar_event_create", full_key: "connect.google.calendar_event_create", description: "Opération du connecteur google", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.calendar_event_create", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.calendar_event_create", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.google.calendar_event_create⟩, locale: i18n_locale:⟨fr⟩, text: "Créer un événement d'agenda", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Créer un événement d'agenda"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.calendar_event_create", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.calendar_event_create", "en", "installation"] CONTENT { key: i18n_key:⟨connect.google.calendar_event_create⟩, locale: i18n_locale:⟨en⟩, text: "Create a calendar event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Créer un événement d'agenda"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.google.calendar_event_update⟩) THEN (
+    CREATE i18n_key:⟨connect.google.calendar_event_update⟩ CONTENT { namespace: i18n_namespace:connect, name: "google.calendar_event_update", full_key: "connect.google.calendar_event_update", description: "Opération du connecteur google", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.calendar_event_update", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.calendar_event_update", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.google.calendar_event_update⟩, locale: i18n_locale:⟨fr⟩, text: "Modifier un événement d'agenda", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Modifier un événement d'agenda"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.calendar_event_update", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.calendar_event_update", "en", "installation"] CONTENT { key: i18n_key:⟨connect.google.calendar_event_update⟩, locale: i18n_locale:⟨en⟩, text: "Update a calendar event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Modifier un événement d'agenda"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.google.calendar_event_delete⟩) THEN (
+    CREATE i18n_key:⟨connect.google.calendar_event_delete⟩ CONTENT { namespace: i18n_namespace:connect, name: "google.calendar_event_delete", full_key: "connect.google.calendar_event_delete", description: "Opération du connecteur google", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.calendar_event_delete", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.calendar_event_delete", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.google.calendar_event_delete⟩, locale: i18n_locale:⟨fr⟩, text: "Supprimer un événement d'agenda", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Supprimer un événement d'agenda"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.calendar_event_delete", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.calendar_event_delete", "en", "installation"] CONTENT { key: i18n_key:⟨connect.google.calendar_event_delete⟩, locale: i18n_locale:⟨en⟩, text: "Delete a calendar event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Supprimer un événement d'agenda"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.google.calendar_freebusy⟩) THEN (
+    CREATE i18n_key:⟨connect.google.calendar_freebusy⟩ CONTENT { namespace: i18n_namespace:connect, name: "google.calendar_freebusy", full_key: "connect.google.calendar_freebusy", description: "Opération du connecteur google", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.calendar_freebusy", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.calendar_freebusy", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.google.calendar_freebusy⟩, locale: i18n_locale:⟨fr⟩, text: "Consulter les disponibilités", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Consulter les disponibilités"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.calendar_freebusy", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.calendar_freebusy", "en", "installation"] CONTENT { key: i18n_key:⟨connect.google.calendar_freebusy⟩, locale: i18n_locale:⟨en⟩, text: "Check availability", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Consulter les disponibilités"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.google.drive_file_list⟩) THEN (
+    CREATE i18n_key:⟨connect.google.drive_file_list⟩ CONTENT { namespace: i18n_namespace:connect, name: "google.drive_file_list", full_key: "connect.google.drive_file_list", description: "Opération du connecteur google", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.drive_file_list", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.drive_file_list", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.google.drive_file_list⟩, locale: i18n_locale:⟨fr⟩, text: "Lister les fichiers Drive", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les fichiers Drive"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.drive_file_list", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.drive_file_list", "en", "installation"] CONTENT { key: i18n_key:⟨connect.google.drive_file_list⟩, locale: i18n_locale:⟨en⟩, text: "List Drive files", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les fichiers Drive"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.google.drive_file_get⟩) THEN (
+    CREATE i18n_key:⟨connect.google.drive_file_get⟩ CONTENT { namespace: i18n_namespace:connect, name: "google.drive_file_get", full_key: "connect.google.drive_file_get", description: "Opération du connecteur google", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.drive_file_get", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.drive_file_get", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.google.drive_file_get⟩, locale: i18n_locale:⟨fr⟩, text: "Lire les informations d'un fichier Drive", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lire les informations d'un fichier Drive"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.drive_file_get", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.drive_file_get", "en", "installation"] CONTENT { key: i18n_key:⟨connect.google.drive_file_get⟩, locale: i18n_locale:⟨en⟩, text: "Read a Drive file's details", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lire les informations d'un fichier Drive"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.google.drive_file_upload⟩) THEN (
+    CREATE i18n_key:⟨connect.google.drive_file_upload⟩ CONTENT { namespace: i18n_namespace:connect, name: "google.drive_file_upload", full_key: "connect.google.drive_file_upload", description: "Opération du connecteur google", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.drive_file_upload", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.drive_file_upload", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.google.drive_file_upload⟩, locale: i18n_locale:⟨fr⟩, text: "Téléverser un fichier dans Drive", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Téléverser un fichier dans Drive"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.drive_file_upload", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.drive_file_upload", "en", "installation"] CONTENT { key: i18n_key:⟨connect.google.drive_file_upload⟩, locale: i18n_locale:⟨en⟩, text: "Upload a file to Drive", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Téléverser un fichier dans Drive"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.google.gmail_message_send⟩) THEN (
+    CREATE i18n_key:⟨connect.google.gmail_message_send⟩ CONTENT { namespace: i18n_namespace:connect, name: "google.gmail_message_send", full_key: "connect.google.gmail_message_send", description: "Opération du connecteur google", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.gmail_message_send", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.gmail_message_send", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.google.gmail_message_send⟩, locale: i18n_locale:⟨fr⟩, text: "Envoyer un courriel", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Envoyer un courriel"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.gmail_message_send", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.gmail_message_send", "en", "installation"] CONTENT { key: i18n_key:⟨connect.google.gmail_message_send⟩, locale: i18n_locale:⟨en⟩, text: "Send an email", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Envoyer un courriel"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.google.gmail_message_list⟩) THEN (
+    CREATE i18n_key:⟨connect.google.gmail_message_list⟩ CONTENT { namespace: i18n_namespace:connect, name: "google.gmail_message_list", full_key: "connect.google.gmail_message_list", description: "Opération du connecteur google", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.gmail_message_list", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.gmail_message_list", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.google.gmail_message_list⟩, locale: i18n_locale:⟨fr⟩, text: "Lister les courriels", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les courriels"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.gmail_message_list", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.gmail_message_list", "en", "installation"] CONTENT { key: i18n_key:⟨connect.google.gmail_message_list⟩, locale: i18n_locale:⟨en⟩, text: "List emails", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les courriels"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.google.gmail_message_get⟩) THEN (
+    CREATE i18n_key:⟨connect.google.gmail_message_get⟩ CONTENT { namespace: i18n_namespace:connect, name: "google.gmail_message_get", full_key: "connect.google.gmail_message_get", description: "Opération du connecteur google", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.gmail_message_get", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.gmail_message_get", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.google.gmail_message_get⟩, locale: i18n_locale:⟨fr⟩, text: "Lire un courriel", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lire un courriel"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.gmail_message_get", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.gmail_message_get", "en", "installation"] CONTENT { key: i18n_key:⟨connect.google.gmail_message_get⟩, locale: i18n_locale:⟨en⟩, text: "Read an email", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lire un courriel"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.microsoft.name⟩) THEN (
+    CREATE i18n_key:⟨connect.microsoft.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "microsoft.name", full_key: "connect.microsoft.name", description: "Nom du connecteur microsoft graph", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.name⟩, locale: i18n_locale:⟨fr⟩, text: "Microsoft 365", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Microsoft 365"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.name⟩, locale: i18n_locale:⟨en⟩, text: "Microsoft 365", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Microsoft 365"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.microsoft.description⟩) THEN (
+    CREATE i18n_key:⟨connect.microsoft.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "microsoft.description", full_key: "connect.microsoft.description", description: "Description du connecteur microsoft graph", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.description⟩, locale: i18n_locale:⟨fr⟩, text: "Microsoft 365 : courriels Outlook, agenda et fichiers OneDrive", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Microsoft 365 : courriels Outlook, agenda et fichiers OneDrive"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.description⟩, locale: i18n_locale:⟨en⟩, text: "Microsoft 365: Outlook email, calendar and OneDrive files", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Microsoft 365 : courriels Outlook, agenda et fichiers OneDrive"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.microsoft.me⟩) THEN (
+    CREATE i18n_key:⟨connect.microsoft.me⟩ CONTENT { namespace: i18n_namespace:connect, name: "microsoft.me", full_key: "connect.microsoft.me", description: "Opération du connecteur microsoft graph", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.me", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.me", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.me⟩, locale: i18n_locale:⟨fr⟩, text: "Lire le compte Microsoft", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lire le compte Microsoft"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.me", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.me", "en", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.me⟩, locale: i18n_locale:⟨en⟩, text: "Read the Microsoft account", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lire le compte Microsoft"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.microsoft.mail_send⟩) THEN (
+    CREATE i18n_key:⟨connect.microsoft.mail_send⟩ CONTENT { namespace: i18n_namespace:connect, name: "microsoft.mail_send", full_key: "connect.microsoft.mail_send", description: "Opération du connecteur microsoft graph", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.mail_send", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.mail_send", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.mail_send⟩, locale: i18n_locale:⟨fr⟩, text: "Envoyer un courriel", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Envoyer un courriel"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.mail_send", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.mail_send", "en", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.mail_send⟩, locale: i18n_locale:⟨en⟩, text: "Send an email", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Envoyer un courriel"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.microsoft.mail_message_list⟩) THEN (
+    CREATE i18n_key:⟨connect.microsoft.mail_message_list⟩ CONTENT { namespace: i18n_namespace:connect, name: "microsoft.mail_message_list", full_key: "connect.microsoft.mail_message_list", description: "Opération du connecteur microsoft graph", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.mail_message_list", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.mail_message_list", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.mail_message_list⟩, locale: i18n_locale:⟨fr⟩, text: "Lister les courriels", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les courriels"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.mail_message_list", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.mail_message_list", "en", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.mail_message_list⟩, locale: i18n_locale:⟨en⟩, text: "List emails", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les courriels"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.microsoft.calendar_event_create⟩) THEN (
+    CREATE i18n_key:⟨connect.microsoft.calendar_event_create⟩ CONTENT { namespace: i18n_namespace:connect, name: "microsoft.calendar_event_create", full_key: "connect.microsoft.calendar_event_create", description: "Opération du connecteur microsoft graph", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.calendar_event_create", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.calendar_event_create", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.calendar_event_create⟩, locale: i18n_locale:⟨fr⟩, text: "Créer un événement d'agenda", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Créer un événement d'agenda"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.calendar_event_create", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.calendar_event_create", "en", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.calendar_event_create⟩, locale: i18n_locale:⟨en⟩, text: "Create a calendar event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Créer un événement d'agenda"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.microsoft.calendar_event_list⟩) THEN (
+    CREATE i18n_key:⟨connect.microsoft.calendar_event_list⟩ CONTENT { namespace: i18n_namespace:connect, name: "microsoft.calendar_event_list", full_key: "connect.microsoft.calendar_event_list", description: "Opération du connecteur microsoft graph", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.calendar_event_list", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.calendar_event_list", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.calendar_event_list⟩, locale: i18n_locale:⟨fr⟩, text: "Lister les événements d'agenda", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les événements d'agenda"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.calendar_event_list", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.calendar_event_list", "en", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.calendar_event_list⟩, locale: i18n_locale:⟨en⟩, text: "List calendar events", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les événements d'agenda"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.microsoft.drive_item_list⟩) THEN (
+    CREATE i18n_key:⟨connect.microsoft.drive_item_list⟩ CONTENT { namespace: i18n_namespace:connect, name: "microsoft.drive_item_list", full_key: "connect.microsoft.drive_item_list", description: "Opération du connecteur microsoft graph", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.drive_item_list", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.drive_item_list", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.drive_item_list⟩, locale: i18n_locale:⟨fr⟩, text: "Lister un dossier OneDrive", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister un dossier OneDrive"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.drive_item_list", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.drive_item_list", "en", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.drive_item_list⟩, locale: i18n_locale:⟨en⟩, text: "List a OneDrive folder", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister un dossier OneDrive"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.microsoft.drive_file_upload⟩) THEN (
+    CREATE i18n_key:⟨connect.microsoft.drive_file_upload⟩ CONTENT { namespace: i18n_namespace:connect, name: "microsoft.drive_file_upload", full_key: "connect.microsoft.drive_file_upload", description: "Opération du connecteur microsoft graph", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.drive_file_upload", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.drive_file_upload", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.drive_file_upload⟩, locale: i18n_locale:⟨fr⟩, text: "Téléverser un fichier dans OneDrive", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Téléverser un fichier dans OneDrive"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.drive_file_upload", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.drive_file_upload", "en", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.drive_file_upload⟩, locale: i18n_locale:⟨en⟩, text: "Upload a file to OneDrive", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Téléverser un fichier dans OneDrive"), created_at: time::now(), updated_at: time::now() }
 ) END;

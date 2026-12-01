@@ -1,0 +1,31 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "channel": "C1",
+    "text": "Bonjour"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/chat.postMessage",
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body_json": {
+      "channel": "C1",
+      "text": "Bonjour"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ok": false,
+      "error": "channel_not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

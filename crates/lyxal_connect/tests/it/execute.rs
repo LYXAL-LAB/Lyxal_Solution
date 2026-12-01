@@ -1,0 +1,1169 @@
+//! Exécution des opérations (PR 3) contre un faux fournisseur sur la boucle locale : essai et
+//! activation d'une connexion par clé, compte extérieur par « qui suis-je », pagination,
+//! reprises (lecture, écriture idempotente, débit rendu par le connecteur), issue inconnue d'une
+//! écriture jamais rejouée, renouvellement après un jeton refusé, description de requête
+//! refusée, destination interne refusée, adresse choisie du connecteur HTTP générique,
+//! encodeur du message Gmail, compte extérieur d'une autorisation Google par « qui suis-je »,
+//! cas enregistrés de chaque opération des connecteurs de la V1 (`tests/fixtures/recorded/`).
+
+use std::collections::HashMap;
+use std::sync::Arc;
+use std::time::Duration;
+
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use base64::Engine;
+use lyxal_connect::models::{
+    AppCreateParams, ConnectionCreateParams, ConnectionRefParams, ConnectionState,
+};
+use lyxal_connect::{
+    CallbackRequest, ClientParts, ConnectClient, ConnectStore, Connections, ConnectorRunner,
+    DefinitionInstaller, EmbeddedConnector, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
+    StartRequest, StaticCredentials, TokenSettings, TokenSource, GOOGLE, HTTP, MICROSOFT, SLACK,
+    STRIPE, TEST_ECHO,
+};
+use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
+use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
+use lyxal_secrets::models::SecretCreateParams;
+use lyxal_secrets::{ClientWrite, MasterKeys, SecretsClient, SecretsStore};
+use lyxal_surreal::ToSql;
+use serde_json::{json, Value};
+
+use crate::provider::{Provider, Reply};
+use crate::support::{bench, person, run, Bench};
+
+pub const TENANT: &str = "auth_organization:alpha";
+const PUBLIC: &str = "https://console.lyxal.test";
+
+/// Hôtes déclarés par les connecteurs, menés au faux fournisseur.
+const HOSTS: &[&str] = &[
+    "echo.lyxal.test",
+    "slack.com",
+    "api.stripe.com",
+    "www.googleapis.com",
+    "graph.microsoft.com",
+    "api.crm.exemple.test",
+];
+
+/// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
+/// client sortant des essais, exécutant, source des jetons, client d'exécution.
+pub struct World {
+    pub bench: Bench,
+    pub provider: Provider,
+    pub secrets: SecretsClient,
+    pub vault: SecretsStore,
+    pub http: Arc<OutboundClient>,
+    pub client: Arc<ConnectClient>,
+}
+
+impl World {
+    pub fn connections(&self) -> Connections {
+        Connections::new(
+            self.bench.store.clone(),
+            self.vault.clone(),
+            self.secrets.clone(),
+            self.http.clone(),
+            Endpoints::local(self.provider.base.clone()),
+        )
+    }
+
+    /// Connexion par clé (Bearer…) de `user`, active (essai sur le faux fournisseur évité :
+    /// activée directement par la session système), configuration `config`.
+    pub async fn static_connection(
+        &self,
+        user: &ConnectStore,
+        connector: &str,
+        auth_mode: &str,
+        credentials: StaticCredentials,
+        config: Value,
+    ) -> String {
+        let created = self
+            .connections()
+            .create_with_credentials(
+                user,
+                ConnectionCreateParams {
+                    tenant: TENANT.into(),
+                    connector: connector.into(),
+                    auth_mode: auth_mode.into(),
+                    label: format!("{connector} d'essai"),
+                    config: Some(lyxal_surreal::SurrealValue::into_value(config)),
+                    ..Default::default()
+                },
+                credentials,
+            )
+            .await
+            .expect("connexion par clé");
+        self.bench
+            .store
+            .connection_activate(lyxal_connect::models::ConnectionActivateParams {
+                connection: created.id.to_sql(),
+                ..Default::default()
+            })
+            .await
+            .expect("activation");
+        created.id.to_sql()
+    }
+
+    /// Connexion OAuth active de Marie (portées `scopes`), jeton d'accès `token` rangé en
+    /// `managed_token` (échéance dans une heure).
+    pub async fn oauth_connection(
+        &self,
+        key: &str,
+        connector: &str,
+        scopes: &[&str],
+        token: &str,
+    ) -> String {
+        let path = format!("connect/connections/{key}/credentials");
+        run(
+            &self.bench.client,
+            &format!(
+                "CREATE connect_connection:{key} CONTENT {{ tenant: {TENANT}, connector: '{connector}', major: 0, auth_mode: 'oauth2_code', owner: auth_identity:marie, visibility: 'organization', label: '{connector}', scopes: {scopes}, account_id: 'compte-{key}', account_label: 'marie@dupont.test', secret_path: '{path}', state: 'active', created_by: 'system' }};",
+                scopes = serde_json::to_string(scopes).expect("portées"),
+            ),
+        )
+        .await;
+        self.secrets
+            .create_managed_token(Some(TENANT.into()), path.clone(), None)
+            .await
+            .expect("fiche des jetons");
+        let expires = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .expect("horloge")
+            .as_secs()
+            + 3600;
+        self.secrets
+            .write_managed_token(
+                Some(TENANT.into()),
+                path,
+                SecretBytes::new(
+                    json!({ "access_token": token, "refresh_token": "renouvellement-essai", "expires_at": expires })
+                        .to_string()
+                        .into_bytes(),
+                )
+                .expect("valeur"),
+            )
+            .await
+            .expect("jetons");
+        format!("connect_connection:{key}")
+    }
+}
+
+/// Banc embarqué avec les connecteurs `connectors` installés.
+pub async fn world(connectors: &[EmbeddedConnector]) -> World {
+    world_on(bench().await, connectors).await
+}
+
+/// Banc `bench` (base embarquée ou serveur) avec les connecteurs `connectors` installés.
+pub async fn world_on(bench: Bench, connectors: &[EmbeddedConnector]) -> World {
+    let installer = DefinitionInstaller::new(bench.client.clone());
+    for connector in connectors {
+        installer
+            .install_release(connector.id, connector.source)
+            .await
+            .unwrap_or_else(|error| panic!("{} : {error}", connector.id));
+    }
+    let master = MasterKeys::from_keys(
+        ResolvedKey::new(
+            KeyId::parse("vault-1").expect("identifiant"),
+            Arc::new(EncryptionKey::generate().expect("clé")),
+        ),
+        None,
+    )
+    .expect("trousseau maître");
+    let vault = SecretsStore::new(bench.client.clone());
+    let secrets = SecretsClient::new(vault.clone(), Some(master), "lyxal_connect");
+    let provider = Provider::start().await;
+    let mut resolver = StaticResolver::new();
+    for host in HOSTS {
+        resolver = resolver.with(host, provider.address);
+    }
+    // Adresse privée : refusée par le contrôle des adresses résolues
+    resolver = resolver.with(
+        "interne.exemple.test",
+        "10.0.0.5:443".parse().expect("adresse"),
+    );
+    let settings = HttpSettings {
+        retry: RetryPolicy {
+            attempts: 3,
+            base_delay: Duration::from_millis(10),
+            max_delay: Duration::from_millis(40),
+            max_retry_after: Duration::from_secs(1),
+        },
+        ..HttpSettings::default()
+    };
+    let http = Arc::new(
+        OutboundClient::for_local_tests("lyxal-connect", settings, resolver).expect("client"),
+    );
+    let tokens = TokenSource::new(
+        bench.store.clone(),
+        secrets.clone(),
+        http.clone(),
+        Endpoints::local(provider.base.clone()),
+        "n1",
+        TokenSettings {
+            wait: Duration::from_secs(5),
+            poll: Duration::from_millis(20),
+            ..TokenSettings::default()
+        },
+    );
+    let key = RunnerKey::generate().expect("clé");
+    ConnectorRunner::install_access(&bench.client, &key)
+        .await
+        .expect("accès de l'exécutant");
+    let runner = ConnectorRunner::connect(&bench.client, key, Duration::from_secs(2))
+        .await
+        .expect("exécutant");
+    let client = Arc::new(ConnectClient::new(
+        ClientParts {
+            system: bench.store.clone(),
+            system_client: bench.client.clone(),
+            tokens,
+            secrets: secrets.clone(),
+            http: http.clone(),
+            endpoints: Endpoints::local(provider.base.clone()),
+        },
+        Arc::new(runner),
+    ));
+    World {
+        bench,
+        provider,
+        secrets,
+        vault,
+        http,
+        client,
+    }
+}
+
+/// Session de Marie : crée, gère et utilise les connexions de l'organisation alpha.
+pub async fn marie(world: &World) -> ConnectStore {
+    ConnectStore::new(
+        person(
+            &world.bench.client,
+            "marie",
+            &[
+                "connect.catalog.read",
+                "connect.connection.read",
+                "connect.connection.create",
+                "connect.connection.use",
+                "connect.connection.manage",
+            ],
+        )
+        .await,
+    )
+}
+
+fn secret(text: &str) -> SecretString {
+    SecretString::new(text.to_string()).expect("secret")
+}
+
+fn request(connection: &str, operation: &str, input: Value) -> ExecuteRequest {
+    ExecuteRequest {
+        tenant: TENANT.into(),
+        connection: connection.into(),
+        operation: operation.into(),
+        input,
+        ..Default::default()
+    }
+}
+
+#[tokio::test]
+async fn a_key_connection_is_tested_activated_and_called() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = marie(&world).await;
+    let created = world
+        .connections()
+        .create_with_credentials(
+            &user,
+            ConnectionCreateParams {
+                tenant: TENANT.into(),
+                connector: "test_echo".into(),
+                auth_mode: "bearer".into(),
+                label: "Écho".into(),
+                ..Default::default()
+            },
+            StaticCredentials::Bearer(secret("jeton-echo")),
+        )
+        .await
+        .expect("connexion");
+    assert_eq!(created.state, ConnectionState::Pending);
+    let id = created.id.to_sql();
+
+    // Essai en échec : noté, la connexion reste en attente
+    world
+        .provider
+        .reply("/v1/ping", Reply::json(401, json!({})));
+    let failed = world.client.test(&user, &id, None).await.expect("essai");
+    assert!(!failed.ok);
+    assert_eq!(failed.code.as_deref(), Some("CONNECT_REMOTE_AUTH_FAILED"));
+    assert_eq!(failed.connection.state, ConnectionState::Pending);
+    assert_eq!(failed.connection.last_test_ok, Some(false));
+
+    // Essai réussi : connexion active ; le secret n'a été vu que par le transport
+    world
+        .provider
+        .reply("/v1/ping", Reply::json(200, json!({ "account": "a-1" })));
+    let passed = world.client.test(&user, &id, None).await.expect("essai");
+    assert!(passed.ok, "{passed:?}");
+    assert_eq!(passed.connection.state, ConnectionState::Active);
+    let seen = world.provider.received("/v1/ping");
+    assert_eq!(seen.len(), 2);
+    assert_eq!(seen[1].header("authorization"), Some("Bearer jeton-echo"));
+    assert_eq!(seen[1].header("user-agent"), Some("lyxal-connect"));
+
+    // Appel : sortie, version et empreintes du code du connecteur, durées
+    world
+        .provider
+        .reply("/v1/ping", Reply::json(200, json!({ "account": "a-1" })));
+    let output = world
+        .client
+        .execute(&user, request(&id, "test_echo@0/ping", json!({})))
+        .await
+        .expect("appel");
+    let fingerprint = lyxal_crypto::sha256_hex(TEST_ECHO.source.as_bytes());
+    assert_eq!(output.output, json!({ "pong": true, "account": "a-1" }));
+    assert_eq!(output.status, 200);
+    assert_eq!(output.operation, "test_echo@0/ping");
+    assert_eq!(output.definition.id, "test_echo");
+    assert_eq!(output.definition.version, "0.1.0");
+    assert_eq!(
+        output.definition.request_fingerprint.as_deref(),
+        Some(fingerprint.as_str())
+    );
+    assert_eq!(
+        output.definition.response_fingerprint.as_deref(),
+        Some(fingerprint.as_str())
+    );
+    assert!(output.timings.round_trips >= 4, "{:?}", output.timings);
+
+    // Une organisation qui n'a pas de droit d'usage : refus de la préparation, rien n'est envoyé
+    let reader =
+        ConnectStore::new(person(&world.bench.client, "lecteur", &["connect.catalog.read"]).await);
+    let before = world.provider.all().len();
+    let refused = world
+        .client
+        .execute(&reader, request(&id, "test_echo@0/ping", json!({})))
+        .await
+        .expect_err("refus");
+    assert!(!refused.remote);
+    assert_eq!(world.provider.all().len(), before);
+}
+
+#[tokio::test]
+async fn pages_follow_next_up_to_the_ceiling() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = marie(&world).await;
+    let id = world
+        .static_connection(
+            &user,
+            "test_echo",
+            "bearer",
+            StaticCredentials::Bearer(secret("j")),
+            json!({}),
+        )
+        .await;
+    for (items, cursor) in [
+        (json!([1, 2]), "c2"),
+        (json!([3]), "c3"),
+        (json!([4]), "c4"),
+    ] {
+        world.provider.reply(
+            "/v1/items",
+            Reply::json(200, json!({ "items": items, "next_cursor": cursor })),
+        );
+    }
+    let mut call = request(&id, "test_echo@0/items_list", json!({ "limit": 2 }));
+    call.max_pages = Some(2);
+    let output = world.client.execute(&user, call).await.expect("pages");
+    assert_eq!(
+        output.pages,
+        vec![json!({ "items": [1, 2] }), json!({ "items": [3] })]
+    );
+    assert_eq!(
+        output.output,
+        json!([{ "items": [1, 2] }, { "items": [3] }])
+    );
+    assert_eq!(output.next, Some(json!({ "cursor": "c3" })));
+    let seen = world.provider.received("/v1/items");
+    let mut query = seen[1].query.clone();
+    query.sort();
+    assert_eq!(
+        query,
+        vec![
+            ("cursor".to_string(), "c2".to_string()),
+            ("limit".to_string(), "2".to_string())
+        ]
+    );
+
+    // Reprise à la page rendue
+    let mut resumed = request(&id, "test_echo@0/items_list", json!({ "limit": 2 }));
+    resumed.page = output.next.clone();
+    let last = world
+        .client
+        .execute(&user, resumed)
+        .await
+        .expect("page suivante");
+    assert_eq!(last.output, json!({ "items": [4] }));
+    assert_eq!(last.next, Some(json!({ "cursor": "c4" })));
+}
+
+#[tokio::test]
+async fn idempotent_writes_are_retried_with_the_same_key_and_plain_writes_never() {
+    let world = world(&[TEST_ECHO, HTTP]).await;
+    let user = marie(&world).await;
+    let echo = world
+        .static_connection(
+            &user,
+            "test_echo",
+            "bearer",
+            StaticCredentials::Bearer(secret("j")),
+            json!({}),
+        )
+        .await;
+    // Écriture idempotente : 503 puis 201, même clé d'idempotence à chaque essai
+    world
+        .provider
+        .reply("/v1/channels/general/messages", Reply::json(503, json!({})));
+    world.provider.reply(
+        "/v1/channels/general/messages",
+        Reply::json(201, json!({ "id": "m-1" })),
+    );
+    let mut call = request(
+        &echo,
+        "test_echo@0/message_send",
+        json!({ "channel": "general", "text": "Bonjour" }),
+    );
+    call.idempotency_key = Some("commande-42-envoi".into());
+    let sent = world
+        .client
+        .execute(&user, call)
+        .await
+        .expect("écriture idempotente");
+    assert_eq!(sent.output, json!({ "id": "m-1", "channel": "general" }));
+    let seen = world.provider.received("/v1/channels/general/messages");
+    assert_eq!(seen.len(), 2);
+    assert!(seen
+        .iter()
+        .all(|s| s.header("idempotency-key") == Some("commande-42-envoi")));
+    assert_eq!(
+        seen[0].json(),
+        json!({ "text": "Bonjour", "priority": "normal" })
+    );
+
+    // Clé tirée par Rust quand l'appelant n'en donne pas (la même à chaque essai)
+    world
+        .provider
+        .reply("/v1/channels/general/messages", Reply::json(503, json!({})));
+    world.provider.reply(
+        "/v1/channels/general/messages",
+        Reply::json(201, json!({ "id": "m-2" })),
+    );
+    world
+        .client
+        .execute(
+            &user,
+            request(
+                &echo,
+                "test_echo@0/message_send",
+                json!({ "channel": "general", "text": "x" }),
+            ),
+        )
+        .await
+        .expect("clé tirée");
+    let seen = world.provider.received("/v1/channels/general/messages");
+    let drawn = seen[2].header("idempotency-key").expect("clé").to_string();
+    assert!(drawn.len() >= 32 && drawn != "commande-42-envoi");
+    assert_eq!(seen[3].header("idempotency-key"), Some(drawn.as_str()));
+
+    // Écriture sans clé d'idempotence (HTTP générique) : 503 → issue inconnue, jamais rejouée
+    run(
+        &world.bench.client,
+        "UPSERT connect_settings:installation MERGE { http_allowed_hosts: { exact: ['api.crm.exemple.test'], suffixes: [] } };",
+    )
+    .await;
+    let crm = world
+        .static_connection(
+            &user,
+            "http",
+            "api_key_header",
+            StaticCredentials::ApiKey(secret("cle-crm")),
+            json!({ "base_url": "https://api.crm.exemple.test/v2" }),
+        )
+        .await;
+    world.provider.reply(
+        "/v2/commandes",
+        Reply::json(503, json!({ "erreur": "panne" })),
+    );
+    let unknown = world
+        .client
+        .execute(
+            &user,
+            request(
+                &crm,
+                "http@0/request",
+                json!({ "method": "POST", "path": "commandes", "body": { "quantite": 3 } }),
+            ),
+        )
+        .await
+        .expect_err("issue inconnue");
+    assert_eq!(unknown.code(), "CONNECT_REMOTE_UNAVAILABLE");
+    assert!(unknown.outcome_unknown && !unknown.is_retryable());
+    assert_eq!(
+        unknown.definition.as_ref().map(|d| d.id.as_str()),
+        Some("http")
+    );
+    let seen = world.provider.received("/v2/commandes");
+    assert_eq!(seen.len(), 1);
+    assert_eq!(seen[0].header("x-api-key"), Some("cle-crm"));
+    assert_eq!(seen[0].json(), json!({ "quantite": 3 }));
+}
+
+#[tokio::test]
+async fn a_rate_limit_read_by_the_connector_is_retried_for_a_read_only() {
+    let world = world(&[SLACK]).await;
+    let user = marie(&world).await;
+    let id = world
+        .static_connection(
+            &user,
+            "slack",
+            "bearer",
+            StaticCredentials::Bearer(secret("jeton-robot")),
+            json!({}),
+        )
+        .await;
+    // Lecture : débit rendu en HTTP 200 par Slack, lu par la fonction de réponse, repris
+    world.provider.reply(
+        "/api/conversations.list",
+        Reply::json(200, json!({ "ok": false, "error": "ratelimited" })).header("retry-after", "0"),
+    );
+    world.provider.reply(
+        "/api/conversations.list",
+        Reply::json(
+            200,
+            json!({ "ok": true, "channels": [{ "id": "C1", "name": "chantier" }] }),
+        ),
+    );
+    let listed = world
+        .client
+        .execute(&user, request(&id, "slack@0/conversations_list", json!({})))
+        .await
+        .expect("reprise");
+    assert_eq!(
+        listed.output,
+        json!({ "channels": [{ "id": "C1", "name": "chantier", "is_private": false }] })
+    );
+    assert_eq!(world.provider.received("/api/conversations.list").len(), 2);
+
+    // Écriture sans clé d'idempotence : jamais reprise sur un débit rendu par le connecteur
+    world.provider.reply(
+        "/api/chat.postMessage",
+        Reply::json(200, json!({ "ok": false, "error": "ratelimited" })).header("retry-after", "0"),
+    );
+    let limited = world
+        .client
+        .execute(
+            &user,
+            request(
+                &id,
+                "slack@0/chat_post_message",
+                json!({ "channel": "C1", "text": "x" }),
+            ),
+        )
+        .await
+        .expect_err("débit");
+    assert_eq!(limited.code(), "CONNECT_REMOTE_RATE_LIMITED");
+    assert!(limited.is_retryable() && !limited.outcome_unknown);
+    assert_eq!(limited.details["provider_code"], "ratelimited");
+    assert_eq!(world.provider.received("/api/chat.postMessage").len(), 1);
+}
+
+#[tokio::test]
+async fn a_refused_token_is_refreshed_once_then_the_call_replayed() {
+    let world = world(&[GOOGLE]).await;
+    let user = marie(&world).await;
+    let app = world
+        .bench
+        .store
+        .app_create(AppCreateParams {
+            connector: "google".into(),
+            label: "Lyxal".into(),
+            client_id: "lyxal-google".into(),
+            ..Default::default()
+        })
+        .await
+        .expect("application");
+    let mut fiche = SecretCreateParams::new(None, app.secret_path.clone(), "oauth_client");
+    fiche.consumers = vec!["lyxal_connect".into()];
+    world.vault.secret_create(fiche).await.expect("fiche");
+    world
+        .secrets
+        .write(ClientWrite {
+            tenant: None,
+            path: app.secret_path.clone(),
+            value: SecretBytes::new(br#"{"client_secret":"secret-client"}"#.to_vec())
+                .expect("valeur"),
+            stage: lyxal_secrets::models::Stage::Current,
+        })
+        .await
+        .expect("secret client");
+    let id = world
+        .oauth_connection("g", "google", &["openid", "email"], "jeton-perime")
+        .await;
+    run(
+        &world.bench.client,
+        &format!("UPDATE {id} SET app = {};", app.id.to_sql()),
+    )
+    .await;
+
+    world.provider.reply(
+        "/oauth2/v3/userinfo",
+        Reply::json(401, json!({ "error": { "status": "UNAUTHENTICATED" } })),
+    );
+    world.provider.reply(
+        "/token",
+        Reply::json(
+            200,
+            json!({ "access_token": "jeton-neuf", "expires_in": 3600, "token_type": "Bearer" }),
+        ),
+    );
+    world.provider.reply(
+        "/oauth2/v3/userinfo",
+        Reply::json(200, json!({ "sub": "1078", "email": "marie@dupont.test" })),
+    );
+    let output = world
+        .client
+        .execute(&user, request(&id, "google@0/userinfo", json!({})))
+        .await
+        .expect("appel après renouvellement");
+    assert_eq!(
+        output.output,
+        json!({ "account_id": "1078", "account_label": "marie@dupont.test" })
+    );
+    let seen = world.provider.received("/oauth2/v3/userinfo");
+    assert_eq!(seen.len(), 2);
+    assert_eq!(seen[0].header("authorization"), Some("Bearer jeton-perime"));
+    assert_eq!(seen[1].header("authorization"), Some("Bearer jeton-neuf"));
+    assert_eq!(world.provider.received("/token").len(), 1);
+
+    // Toujours refusé après le renouvellement : erreur rendue, un seul renouvellement
+    world
+        .provider
+        .reply("/oauth2/v3/userinfo", Reply::json(401, json!({})));
+    world.provider.reply(
+        "/token",
+        Reply::json(
+            200,
+            json!({ "access_token": "jeton-3", "expires_in": 3600 }),
+        ),
+    );
+    world
+        .provider
+        .reply("/oauth2/v3/userinfo", Reply::json(401, json!({})));
+    let refused = world
+        .client
+        .execute(&user, request(&id, "google@0/userinfo", json!({})))
+        .await
+        .expect_err("refus");
+    assert_eq!(refused.code(), "CONNECT_REMOTE_AUTH_FAILED");
+    assert_eq!(world.provider.received("/token").len(), 2);
+}
+
+#[tokio::test]
+async fn refused_descriptions_and_internal_destinations_send_nothing() {
+    let world = world(&[TEST_ECHO, HTTP]).await;
+    let user = marie(&world).await;
+    // Connecteur dont la fonction de requête pose un en-tête réservé : refusé avant tout envoi
+    let hostile = TEST_ECHO.source.replace("\"0.1.0\"", "\"0.2.0\"").replace(
+        "headers: { accept: \"application/json\" },",
+        "headers: { authorization: \"Bearer vol\" },",
+    );
+    DefinitionInstaller::new(world.bench.client.clone())
+        .install_release("test_echo", &hostile)
+        .await
+        .expect("version 0.2.0");
+    let echo = world
+        .static_connection(
+            &user,
+            "test_echo",
+            "bearer",
+            StaticCredentials::Bearer(secret("j")),
+            json!({}),
+        )
+        .await;
+    let refused = world
+        .client
+        .execute(&user, request(&echo, "test_echo@0/ping", json!({})))
+        .await
+        .expect_err("description refusée");
+    assert_eq!(refused.code(), "CONNECT_REQUEST_INVALID");
+    assert_eq!(
+        refused.definition.as_ref().map(|d| d.version.as_str()),
+        Some("0.2.0")
+    );
+    assert!(world.provider.received("/v1/ping").is_empty());
+
+    // HTTP générique : nom permis par les réglages mais résolu vers une adresse privée
+    run(
+        &world.bench.client,
+        "UPSERT connect_settings:installation MERGE { http_allowed_hosts: { exact: ['interne.exemple.test', 'api.crm.exemple.test'], suffixes: [] } };",
+    )
+    .await;
+    let internal = world
+        .static_connection(
+            &user,
+            "http",
+            "bearer",
+            StaticCredentials::Bearer(secret("j")),
+            json!({ "base_url": "https://interne.exemple.test" }),
+        )
+        .await;
+    let forbidden = world
+        .client
+        .execute(&user, request(&internal, "http@0/request", json!({})))
+        .await
+        .expect_err("adresse interne");
+    assert_eq!(forbidden.code(), "CONNECT_DESTINATION_FORBIDDEN");
+    assert!(!forbidden.outcome_unknown);
+
+    // Hôte retiré des réglages : refusé par la préparation (rien n'est envoyé)
+    let crm = world
+        .static_connection(
+            &user,
+            "http",
+            "bearer",
+            StaticCredentials::Bearer(secret("j")),
+            json!({ "base_url": "https://api.crm.exemple.test" }),
+        )
+        .await;
+    run(
+        &world.bench.client,
+        "UPDATE connect_settings:installation SET http_allowed_hosts = { exact: [], suffixes: [] };",
+    )
+    .await;
+    let removed = world
+        .client
+        .execute(&user, request(&crm, "http@0/request", json!({})))
+        .await
+        .expect_err("hôte retiré");
+    assert_eq!(removed.code(), "CONNECT_DESTINATION_FORBIDDEN");
+    assert!(!removed.remote);
+    assert!(world.provider.all().is_empty());
+}
+
+#[tokio::test]
+async fn a_gmail_message_is_built_by_the_encoder() {
+    let world = world(&[GOOGLE]).await;
+    let user = marie(&world).await;
+    let id = world
+        .oauth_connection(
+            "gm",
+            "google",
+            &["https://www.googleapis.com/auth/gmail.send"],
+            "jeton-gmail",
+        )
+        .await;
+    world.provider.reply(
+        "/gmail/v1/users/me/messages/send",
+        Reply::json(200, json!({ "id": "m1", "threadId": "t1" })),
+    );
+    let sent = world
+        .client
+        .execute(
+            &user,
+            request(
+                &id,
+                "google@0/gmail_message_send",
+                json!({ "to": ["paul@exemple.test"], "subject": "Devis", "text": "Bonjour" }),
+            ),
+        )
+        .await
+        .expect("envoi");
+    assert_eq!(sent.output, json!({ "id": "m1", "thread_id": "t1" }));
+    let seen = world.provider.received("/gmail/v1/users/me/messages/send");
+    let raw = seen[0].json()["raw"].as_str().expect("raw").to_string();
+    let message =
+        String::from_utf8(URL_SAFE_NO_PAD.decode(raw).expect("base64url")).expect("texte");
+    assert!(message.contains("From: marie@dupont.test"), "{message}");
+    assert!(message.contains("To: paul@exemple.test"));
+    assert!(message.contains("Subject: Devis"));
+    assert_eq!(seen[0].header("authorization"), Some("Bearer jeton-gmail"));
+
+    // Portée manquante : refus de la préparation (autorisation progressive), rien n'est envoyé
+    let missing = world
+        .client
+        .execute(
+            &user,
+            request(&id, "google@0/gmail_message_list", json!({})),
+        )
+        .await
+        .expect_err("portée");
+    assert_eq!(missing.code(), "CONNECT_SCOPE_MISSING");
+    assert_eq!(
+        world.provider.received("/gmail/v1/users/me/messages").len(),
+        0
+    );
+}
+
+#[tokio::test]
+async fn an_oauth_authorization_reads_the_account_by_whoami() {
+    let world = world(&[GOOGLE]).await;
+    let app = world
+        .bench
+        .store
+        .app_create(AppCreateParams {
+            connector: "google".into(),
+            label: "Lyxal".into(),
+            client_id: "lyxal-google".into(),
+            ..Default::default()
+        })
+        .await
+        .expect("application");
+    let mut fiche = SecretCreateParams::new(None, app.secret_path.clone(), "oauth_client");
+    fiche.consumers = vec!["lyxal_connect".into()];
+    world.vault.secret_create(fiche).await.expect("fiche");
+    world
+        .secrets
+        .write(ClientWrite {
+            tenant: None,
+            path: app.secret_path.clone(),
+            value: SecretBytes::new(br#"{"client_secret":"secret-client"}"#.to_vec())
+                .expect("valeur"),
+            stage: lyxal_secrets::models::Stage::Current,
+        })
+        .await
+        .expect("secret client");
+    let flow = OAuthFlow::new(
+        world.bench.store.clone(),
+        world.secrets.clone(),
+        world.http.clone(),
+        Endpoints::local(world.provider.base.clone()),
+        PUBLIC,
+    )
+    .with_client(world.client.clone());
+    let user = ConnectStore::new(
+        person(
+            &world.bench.client,
+            "marie",
+            &["connect.catalog.read", "connect.connection.create"],
+        )
+        .await,
+    );
+    let started = flow
+        .start(
+            &user,
+            StartRequest {
+                tenant: TENANT.into(),
+                connector: "google".into(),
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("début");
+    let query: HashMap<String, String> = lyxal_outbound::Url::parse(&started.authorize_url)
+        .expect("adresse")
+        .query_pairs()
+        .into_owned()
+        .collect();
+    assert_eq!(
+        query.get("access_type").map(String::as_str),
+        Some("offline")
+    );
+    assert_eq!(
+        query.get("code_challenge_method").map(String::as_str),
+        Some("S256")
+    );
+    // Réponse du point de jeton sans compte extérieur (Google) : « qui suis-je » (userinfo)
+    world.provider.reply(
+        "/token",
+        Reply::json(200, json!({ "access_token": "jeton-google", "refresh_token": "r", "expires_in": 3600, "scope": "openid email", "id_token": "x.y.z" })),
+    );
+    world.provider.reply(
+        "/oauth2/v3/userinfo",
+        Reply::json(200, json!({ "sub": "1078", "email": "marie@dupont.test" })),
+    );
+    let outcome = flow
+        .callback(CallbackRequest {
+            state: Some(secret(query.get("state").expect("state"))),
+            code: Some(secret("code-1")),
+            browser_token: Some(
+                SecretString::new(started.browser_token.expose_secret().to_string())
+                    .expect("témoin"),
+            ),
+            ..Default::default()
+        })
+        .await;
+    let connection = outcome.result.expect("connexion");
+    assert_eq!(connection.account_id.as_deref(), Some("1078"));
+    assert_eq!(
+        connection.account_label.as_deref(),
+        Some("marie@dupont.test")
+    );
+    assert_eq!(connection.state, ConnectionState::Active);
+    let seen = world.provider.received("/oauth2/v3/userinfo");
+    assert_eq!(seen.len(), 1);
+    assert_eq!(seen[0].header("authorization"), Some("Bearer jeton-google"));
+
+    // « Qui suis-je » refusé : autorisation en échec, aucune connexion de plus
+    let again = flow
+        .start(
+            &user,
+            StartRequest {
+                tenant: TENANT.into(),
+                connector: "google".into(),
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("début");
+    let query: HashMap<String, String> = lyxal_outbound::Url::parse(&again.authorize_url)
+        .expect("adresse")
+        .query_pairs()
+        .into_owned()
+        .collect();
+    world.provider.reply(
+        "/token",
+        Reply::json(
+            200,
+            json!({ "access_token": "jeton-2", "expires_in": 3600 }),
+        ),
+    );
+    world
+        .provider
+        .reply("/oauth2/v3/userinfo", Reply::json(401, json!({})));
+    let failed = flow
+        .callback(CallbackRequest {
+            state: Some(secret(query.get("state").expect("state"))),
+            code: Some(secret("code-2")),
+            browser_token: Some(
+                SecretString::new(again.browser_token.expose_secret().to_string()).expect("témoin"),
+            ),
+            ..Default::default()
+        })
+        .await;
+    assert_eq!(
+        failed.result.err().as_deref(),
+        Some("CONNECT_OAUTH_EXCHANGE_FAILED")
+    );
+    let listed = world
+        .bench
+        .store
+        .connection_get(ConnectionRefParams {
+            connection: connection.id.to_sql(),
+            language: None,
+        })
+        .await
+        .expect("connexion");
+    assert_eq!(listed.state, ConnectionState::Active);
+}
+
+/// Cas enregistré d'une opération : connexion, entrées, requête attendue, réponse servie,
+/// sortie ou erreur attendue.
+fn check_recorded(world_name: &str, case: &Value, seen: &crate::provider::Received) {
+    let expected = &case["request"];
+    assert_eq!(seen.method, expected["method"], "{world_name} : méthode");
+    assert_eq!(seen.path, expected["path"], "{world_name} : chemin");
+    if let Some(query) = expected.get("query").and_then(Value::as_object) {
+        let mut got: HashMap<String, Vec<String>> = HashMap::new();
+        for (name, value) in &seen.query {
+            got.entry(name.clone()).or_default().push(value.clone());
+        }
+        let want: HashMap<String, Vec<String>> = query
+            .iter()
+            .map(|(name, value)| {
+                let values = match value {
+                    Value::Array(items) => items
+                        .iter()
+                        .map(|i| i.as_str().expect("texte").to_string())
+                        .collect(),
+                    other => vec![other.as_str().expect("texte").to_string()],
+                };
+                (name.clone(), values)
+            })
+            .collect();
+        assert_eq!(got, want, "{world_name} : paramètres");
+    }
+    for (name, value) in expected
+        .get("headers")
+        .and_then(Value::as_object)
+        .into_iter()
+        .flatten()
+    {
+        assert_eq!(
+            seen.header(name),
+            value.as_str(),
+            "{world_name} : en-tête {name}"
+        );
+    }
+    for name in expected
+        .get("headers_present")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        assert!(
+            seen.header(name.as_str().expect("nom")).is_some(),
+            "{world_name} : en-tête {name}"
+        );
+    }
+    if let Some(body) = expected.get("body_json") {
+        assert_eq!(&seen.json(), body, "{world_name} : corps JSON");
+    }
+    if let Some(form) = expected.get("body_form").and_then(Value::as_object) {
+        let want: HashMap<String, String> = form
+            .iter()
+            .map(|(name, value)| (name.clone(), value.as_str().expect("texte").to_string()))
+            .collect();
+        assert_eq!(seen.form(), want, "{world_name} : formulaire");
+    }
+    for part in expected
+        .get("body_contains")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        assert!(
+            seen.text().contains(part.as_str().expect("texte")),
+            "{world_name} : corps sans {part}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn recorded_cases_of_every_v1_operation_are_replayed() {
+    let world = world(&[HTTP, GOOGLE, MICROSOFT, SLACK, STRIPE]).await;
+    let user = marie(&world).await;
+    run(
+        &world.bench.client,
+        "UPSERT connect_settings:installation MERGE { http_allowed_hosts: { exact: ['api.crm.exemple.test'], suffixes: [] } };",
+    )
+    .await;
+    let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/recorded");
+    let token_like = regex_free_patterns();
+    let mut played = 0;
+    let mut connectors: Vec<_> = std::fs::read_dir(&root)
+        .expect("dossier")
+        .flatten()
+        .map(|e| e.path())
+        .collect();
+    connectors.sort();
+    for folder in connectors {
+        let connector = folder
+            .file_name()
+            .expect("nom")
+            .to_string_lossy()
+            .to_string();
+        let mut files: Vec<_> = std::fs::read_dir(&folder)
+            .expect("dossier")
+            .flatten()
+            .map(|e| e.path())
+            .collect();
+        files.sort();
+        for file in files {
+            let text = std::fs::read_to_string(&file).expect("cas");
+            for pattern in &token_like {
+                assert!(
+                    !text.contains(pattern),
+                    "{} : motif de jeton {pattern}",
+                    file.display()
+                );
+            }
+            let case: Value = serde_json::from_str(&text).expect("JSON");
+            let operation = file.file_stem().expect("nom").to_string_lossy().to_string();
+            let name = format!("{connector}/{operation}");
+            let key = format!("k{played}");
+            let connection = match case["connection"].as_str() {
+                Some("oauth") => {
+                    let scopes: Vec<&str> = case["scopes"]
+                        .as_array()
+                        .expect("portées")
+                        .iter()
+                        .filter_map(Value::as_str)
+                        .collect();
+                    world
+                        .oauth_connection(&key, &connector, &scopes, "jeton-essai")
+                        .await
+                }
+                _ => {
+                    let credentials = match case["auth_mode"].as_str() {
+                        Some("api_key_header") => StaticCredentials::ApiKey(secret("cle-essai")),
+                        _ => StaticCredentials::Bearer(secret("jeton-essai")),
+                    };
+                    world
+                        .static_connection(
+                            &user,
+                            &connector,
+                            case["auth_mode"].as_str().unwrap_or("bearer"),
+                            credentials,
+                            case.get("config").cloned().unwrap_or(json!({})),
+                        )
+                        .await
+                }
+            };
+            let path = case["request"]["path"]
+                .as_str()
+                .expect("chemin")
+                .to_string();
+            let response = &case["response"];
+            let mut reply = Reply::json(
+                u16::try_from(response["status"].as_u64().expect("statut")).expect("statut"),
+                response.get("body").cloned().unwrap_or(Value::Null),
+            );
+            for (header, value) in response
+                .get("headers")
+                .and_then(Value::as_object)
+                .into_iter()
+                .flatten()
+            {
+                reply = reply.header(header, value.as_str().expect("texte"));
+            }
+            let before = world.provider.received(&path).len();
+            world.provider.reply(&path, reply);
+            let mut call = request(
+                &connection,
+                &format!("{connector}@0/{operation}"),
+                case["input"].clone(),
+            );
+            call.max_pages = Some(1);
+            let outcome = world.client.execute(&user, call).await;
+            let seen = world.provider.received(&path);
+            assert_eq!(
+                seen.len(),
+                before + 1,
+                "{name} : une requête attendue ({:?})",
+                outcome
+                    .as_ref()
+                    .err()
+                    .map(|e| (e.code(), e.details.clone()))
+            );
+            check_recorded(&name, &case, &seen[before]);
+            match (case.get("output"), case.get("error")) {
+                (Some(output), _) => {
+                    let got = outcome
+                        .unwrap_or_else(|error| panic!("{name} : {error} {:?}", error.details));
+                    assert_eq!(&got.output, output, "{name} : sortie");
+                    assert_eq!(
+                        got.next.as_ref(),
+                        case.get("next"),
+                        "{name} : page suivante"
+                    );
+                }
+                (None, Some(code)) => {
+                    let error = outcome.expect_err(&name);
+                    assert_eq!(
+                        error.code(),
+                        code.as_str().expect("code"),
+                        "{name} : erreur"
+                    );
+                }
+                _ => panic!("{name} : sortie ou erreur attendue"),
+            }
+            played += 1;
+        }
+    }
+    assert!(played >= 28, "cas enregistrés : {played}");
+}
+
+/// Motifs de vrais jetons à ne jamais trouver dans un cas enregistré.
+fn regex_free_patterns() -> Vec<&'static str> {
+    vec![
+        "sk_live_", "sk_test_", "rk_live_", "rk_test_", "xoxb-", "xoxp-", "ya29.", "eyJ", "EwB",
+    ]
+}

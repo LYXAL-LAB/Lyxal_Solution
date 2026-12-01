@@ -1,0 +1,49 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/calendar.events"
+  ],
+  "input": {
+    "summary": "Réunion",
+    "start": "2026-12-01T09:00:00",
+    "end": "2026-12-01T10:00:00",
+    "time_zone": "Europe/Paris"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/calendar/v3/calendars/primary/events",
+    "query": {
+      "sendUpdates": "all"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "body_json": {
+      "summary": "Réunion",
+      "start": {
+        "dateTime": "2026-12-01T09:00:00",
+        "timeZone": "Europe/Paris"
+      },
+      "end": {
+        "dateTime": "2026-12-01T10:00:00",
+        "timeZone": "Europe/Paris"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "e2",
+      "htmlLink": "https://www.google.com/calendar/event?eid=e2",
+      "status": "confirmed"
+    }
+  },
+  "output": {
+    "id": "e2",
+    "html_link": "https://www.google.com/calendar/event?eid=e2",
+    "status": "confirmed"
+  }
+}

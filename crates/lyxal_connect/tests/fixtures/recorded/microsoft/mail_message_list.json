@@ -1,0 +1,62 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "Mail.Read"
+  ],
+  "input": {
+    "top": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/me/mailFolders/inbox/messages",
+    "query": {
+      "$top": "1",
+      "$select": "id,subject,from,receivedDateTime,isRead,bodyPreview",
+      "$orderby": "receivedDateTime desc"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "value": [
+        {
+          "id": "m1",
+          "subject": "Devis",
+          "from": {
+            "emailAddress": {
+              "address": "client@exemple.test"
+            }
+          },
+          "receivedDateTime": "2026-11-30T08:00:00Z",
+          "isRead": false,
+          "bodyPreview": "Bonjour"
+        }
+      ],
+      "@odata.nextLink": "https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages?%24top=1&%24skiptoken=ab%3D"
+    }
+  },
+  "output": {
+    "messages": [
+      {
+        "id": "m1",
+        "subject": "Devis",
+        "from": "client@exemple.test",
+        "received_at": "2026-11-30T08:00:00Z",
+        "is_read": false,
+        "preview": "Bonjour"
+      }
+    ]
+  },
+  "next": {
+    "query": {
+      "$top": "1",
+      "$skiptoken": "ab="
+    }
+  }
+}

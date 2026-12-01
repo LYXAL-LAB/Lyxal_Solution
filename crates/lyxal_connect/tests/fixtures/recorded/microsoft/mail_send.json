@@ -1,0 +1,45 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "Mail.Send"
+  ],
+  "input": {
+    "to": [
+      "paul@exemple.test"
+    ],
+    "subject": "Devis",
+    "body": "Bonjour"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1.0/me/sendMail",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "body_json": {
+      "message": {
+        "subject": "Devis",
+        "body": {
+          "contentType": "Text",
+          "content": "Bonjour"
+        },
+        "toRecipients": [
+          {
+            "emailAddress": {
+              "address": "paul@exemple.test"
+            }
+          }
+        ],
+        "ccRecipients": []
+      },
+      "saveToSentItems": true
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {}
+  },
+  "output": {
+    "sent": true
+  }
+}

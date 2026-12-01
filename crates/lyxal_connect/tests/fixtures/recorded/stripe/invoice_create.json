@@ -1,0 +1,41 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "customer": "cus_2"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/invoices",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ],
+    "body_form": {
+      "customer": "cus_2",
+      "auto_advance": "false",
+      "collection_method": "send_invoice",
+      "days_until_due": "30"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "in_1",
+      "status": "draft",
+      "customer": "cus_2",
+      "livemode": false
+    }
+  },
+  "output": {
+    "id": "in_1",
+    "status": "draft",
+    "customer": "cus_2",
+    "livemode": false
+  }
+}

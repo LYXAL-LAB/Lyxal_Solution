@@ -30,8 +30,24 @@ pub struct DefinitionAuth {
     pub fingerprint: String,
     /// Hôtes déclarés (`{ exact, suffixes }`).
     pub hosts: ConnectValue,
+    /// Adresse de base déclarée.
+    pub base_url: Option<String>,
     /// Entrée du moyen dans les données du connecteur.
     pub auth: ConnectValue,
+    /// Opération « qui suis-je » : lit le compte extérieur quand la réponse du point de jeton ne
+    /// le porte pas.
+    pub whoami: Option<WhoamiFunctions>,
+}
+
+/// Opération « qui suis-je » d'un connecteur et ses deux fonctions.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct WhoamiFunctions {
+    /// Opération.
+    pub operation: String,
+    /// Fonction de requête (sans `fn::`).
+    pub request_function: String,
+    /// Fonction de réponse (sans `fn::`).
+    pub response_function: String,
 }
 
 /// Issue d'une révocation chez le fournisseur.

@@ -5,6 +5,8 @@
 
 use lyxal_surreal::{LyxalCallError, LyxalSurrealError};
 
+use crate::checker::Violation;
+
 /// Erreur de `lyxal_connect`.
 #[derive(Debug, thiserror::Error)]
 // Même règle que lyxal_surreal : l'erreur commune de transport est grande par nature
@@ -13,6 +15,10 @@ pub enum ConnectError {
     /// Fonction SurrealQL refusée (code `CONNECT_*`, `AUTH_*`) ou base injoignable.
     #[error(transparent)]
     Surreal(#[from] LyxalSurrealError),
+    /// Fichier de connecteur refusé par le contrôle sur liste blanche
+    /// (`CONNECT_DEFINITION_FORBIDDEN_STATEMENT`) : première règle enfreinte et sa ligne.
+    #[error("CONNECT_DEFINITION_FORBIDDEN_STATEMENT : règle {} ligne {} : {}", .0.rule, .0.line, .0.detail)]
+    Forbidden(Violation),
     /// Refus constaté en Rust : code `CONNECT_*` et détail court, sans secret.
     #[error("{code} : {detail}")]
     Refused {
@@ -34,6 +40,32 @@ pub const DEFINITION_INVALID: &str = "CONNECT_DEFINITION_INVALID";
 pub const REQUEST_INVALID: &str = "CONNECT_REQUEST_INVALID";
 /// Fonction de connecteur en erreur, hors délai ou hors contrat.
 pub const CONNECTOR_FAILED: &str = "CONNECT_CONNECTOR_FAILED";
+/// Destination refusée (hôte non déclaré ou non permis, adresse interne) : rien n'est parti.
+pub const DESTINATION_FORBIDDEN: &str = "CONNECT_DESTINATION_FORBIDDEN";
+/// Service extérieur indisponible (réseau, délai, `5xx`).
+pub const REMOTE_UNAVAILABLE: &str = "CONNECT_REMOTE_UNAVAILABLE";
+/// Débit dépassé chez le service extérieur.
+pub const REMOTE_RATE_LIMITED: &str = "CONNECT_REMOTE_RATE_LIMITED";
+/// Identifiants refusés par le service extérieur.
+pub const REMOTE_AUTH_FAILED: &str = "CONNECT_REMOTE_AUTH_FAILED";
+/// Écriture partie sans réponse lisible : jamais rejouée.
+pub const OUTCOME_UNKNOWN: &str = "CONNECT_OUTCOME_UNKNOWN";
+/// Réponse plus grande que la limite.
+pub const RESPONSE_TOO_LARGE: &str = "CONNECT_RESPONSE_TOO_LARGE";
+/// Appel arrêté par le jeton d'annulation.
+pub const CANCELLED: &str = "CONNECT_CANCELLED";
+/// Secret de la connexion illisible ou inutilisable.
+pub const SECRET_UNAVAILABLE: &str = "CONNECT_SECRET_UNAVAILABLE";
+
+/// Refus locaux qu'une nouvelle tentative peut lever (même règle que leur master data :
+/// indisponibilité, débit, renouvellement en cours, secret momentanément illisible).
+const RETRYABLE: &[&str] = &[
+    REMOTE_UNAVAILABLE,
+    REMOTE_RATE_LIMITED,
+    "CONNECT_REFRESH_IN_PROGRESS",
+    "CONNECT_REFRESH_FAILED",
+    SECRET_UNAVAILABLE,
+];
 
 impl ConnectError {
     /// Refus local de code `code`.
@@ -55,6 +87,7 @@ impl ConnectError {
                 .map_or("ERROR_INVALID_FUNCTION_RESPONSE", |info| info.code)
                 .to_string(),
             Self::Refused { code, .. } => (*code).to_string(),
+            Self::Forbidden(_) => FORBIDDEN_STATEMENT.to_string(),
         }
     }
 
@@ -63,18 +96,21 @@ impl ConnectError {
         match self {
             Self::Surreal(error) => error.is_business_code(code),
             Self::Refused { code: own, .. } => *own == code,
+            Self::Forbidden(_) => code == FORBIDDEN_STATEMENT,
         }
     }
 
     /// Vrai si une nouvelle tentative peut réussir : refus métier selon sa master data ; panne
-    /// de la base toujours ; refus local jamais (le contenu doit changer).
+    /// de la base toujours ; refus local selon son code (indisponibilité, débit, renouvellement
+    /// en cours, secret momentanément illisible), jamais pour un contenu à changer.
     pub fn is_retryable(&self) -> bool {
         match self {
             Self::Surreal(LyxalSurrealError::Call(LyxalCallError::Business(business))) => {
                 business.retryable
             }
             Self::Surreal(_) => true,
-            Self::Refused { .. } => false,
+            Self::Refused { code, .. } => RETRYABLE.contains(code),
+            Self::Forbidden(_) => false,
         }
     }
 }

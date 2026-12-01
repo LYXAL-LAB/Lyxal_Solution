@@ -1,0 +1,551 @@
+-- ============================================================================
+-- CONNECTEUR : google, version 0.1.0
+-- MODULE     : lyxal_connect
+-- ============================================================================
+-- Google : Agenda (lister, créer, modifier, supprimer un événement, disponibilités), Drive
+-- (lister, lire les métadonnées, téléverser un petit fichier), Gmail (envoyer, lister, lire),
+-- compte de la personne (userinfo : essai et « qui suis-je », la réponse du point de jeton ne le
+-- portant pas). Authentification : OAuth 2.0 avec PKCE S256, accès hors ligne (jeton de
+-- renouvellement), portées progressives (chaque opération déclare les siennes ;
+-- include_granted_scopes). Une seule adresse de base (www.googleapis.com) : Agenda, Drive,
+-- téléversement Drive, Gmail et userinfo y sont servis. Pagination par nextPageToken. Message
+-- Gmail fabriqué par Rust (encodeur mime_base64url, lettre) ; corps du téléversement Drive
+-- (multipart/related) par l'encodeur multipart_related. Abonnements watch : PR 4 ;
+-- interrogation Gmail (historyId) : PR 5 ; compte de service (JWT) : V1.1.
+--
+-- Documentation du fournisseur : https://developers.google.com/identity/protocols/oauth2/web-server,
+-- https://developers.google.com/calendar/api/v3/reference,
+-- https://developers.google.com/drive/api/reference/rest/v3,
+-- https://developers.google.com/gmail/api/reference/rest,
+-- https://developers.google.com/identity/openid-connect/openid-connect#obtaininguserprofileinformation.
+--
+-- Fonctions pures seulement : ni écriture, ni lecture de table, ni http::*, ni secret
+-- (liste blanche de ConnectorChecker, CONNECTORS.md).
+
+-- ----------------------------------------------------------------------------
+-- Données du connecteur
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_definition() -> object {
+    LET $calendar = { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 256 } }], default: "primary" };
+    LET $event_id = { pipeline: [{ rule: "regex", options: { pattern: "^[A-Za-z0-9_-]{1,1024}$" } }], required: true };
+    -- Date et heure ISO 8601, décalage facultatif (heure locale avec le fuseau time_zone)
+    LET $instant = { pipeline: [{ rule: "regex", options: { pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?(Z|[+-][0-9]{2}:[0-9]{2})?$" } }] };
+    LET $text = { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 8192 } }] };
+    LET $timezone = { pipeline: [{ rule: "timezone", options: { allow_utc: true } }] };
+    LET $attendees = { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "array_length", options: { max_length: 100 } }, { rule: "each", options: { pipeline: [{ rule: "email", options: { max_length: 254 } }] } }] };
+    LET $recipients = { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "array_length", options: { max_length: 100 } }, { rule: "each", options: { pipeline: [{ rule: "email", options: { max_length: 254 } }] } }], default: [] };
+    LET $page_size = { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 250 } }], default: 50 };
+    LET $file_id = { pipeline: [{ rule: "regex", options: { pattern: "^[A-Za-z0-9_-]{1,256}$" } }], required: true };
+    LET $events = "https://www.googleapis.com/auth/calendar.events";
+    RETURN {
+        id: "google",
+        version: "0.1.0",
+        labels: { name: "connect.google.name", description: "connect.google.description" },
+        categories: ["calendar", "storage", "email"],
+        stability: "beta",
+        maintainers: ["équipe noyau"],
+        documentation: "https://developers.google.com/workspace",
+        hosts: { exact: ["www.googleapis.com", "oauth2.googleapis.com", "accounts.google.com"], suffixes: [] },
+        base_url: "https://www.googleapis.com",
+        auth: [{
+            kind: "oauth2_code",
+            apply: "bearer",
+            authorize_url: "https://accounts.google.com/o/oauth2/v2/auth",
+            token_url: "https://oauth2.googleapis.com/token",
+            revoke_url: "https://oauth2.googleapis.com/revoke",
+            pkce: "S256",
+            scope_separator: " ",
+            client_auth: "client_secret_post",
+            default_scopes: ["openid", "email"],
+            authorize_params: { access_type: "offline", prompt: "consent", include_granted_scopes: "true" },
+            issuer: "https://accounts.google.com",
+            keep_alive_days: 90
+        }],
+        rate_limit: { per_second: 10, level: "connection" },
+        test: { operation: "userinfo" },
+        whoami: { operation: "userinfo" },
+        operations: [
+            {
+                id: "userinfo",
+                effect: "read",
+                scopes: ["openid", "email"],
+                labels: { name: "connect.google.userinfo" },
+                input: { fields: {}, unknown_keys: "reject" },
+                output_example: { account_id: "1234567890", account_label: "marie@dupont.fr" }
+            },
+            {
+                id: "calendar_event_list",
+                effect: "read",
+                scopes: [$events],
+                max_pages: 20,
+                labels: { name: "connect.google.calendar_event_list" },
+                input: {
+                    fields: { calendar_id: $calendar, time_min: $instant, time_max: $instant, page_size: $page_size },
+                    unknown_keys: "reject"
+                },
+                output_example: { events: [{ id: "evt1", summary: "Réunion de chantier", start: { dateTime: "2026-12-01T09:00:00+01:00" } }] }
+            },
+            {
+                id: "calendar_event_create",
+                effect: "write",
+                scopes: [$events],
+                labels: { name: "connect.google.calendar_event_create" },
+                input: {
+                    fields: {
+                        calendar_id: $calendar,
+                        summary: object::extend($text, { required: true }),
+                        description: $text,
+                        location: $text,
+                        start: object::extend($instant, { required: true }),
+                        end: object::extend($instant, { required: true }),
+                        time_zone: $timezone,
+                        attendees: $attendees
+                    },
+                    unknown_keys: "reject"
+                },
+                output_example: { id: "evt1", html_link: "https://www.google.com/calendar/event?eid=…", status: "confirmed" }
+            },
+            {
+                id: "calendar_event_update",
+                effect: "write",
+                scopes: [$events],
+                labels: { name: "connect.google.calendar_event_update" },
+                input: {
+                    fields: {
+                        calendar_id: $calendar,
+                        event_id: $event_id,
+                        summary: $text,
+                        description: $text,
+                        location: $text,
+                        start: $instant,
+                        end: $instant,
+                        time_zone: $timezone
+                    },
+                    unknown_keys: "reject"
+                },
+                output_example: { id: "evt1", html_link: "https://www.google.com/calendar/event?eid=…", status: "confirmed" }
+            },
+            {
+                id: "calendar_event_delete",
+                effect: "write",
+                scopes: [$events],
+                labels: { name: "connect.google.calendar_event_delete" },
+                input: { fields: { calendar_id: $calendar, event_id: $event_id }, unknown_keys: "reject" },
+                output_example: { deleted: true }
+            },
+            {
+                id: "calendar_freebusy",
+                effect: "read",
+                scopes: ["https://www.googleapis.com/auth/calendar.freebusy"],
+                labels: { name: "connect.google.calendar_freebusy" },
+                input: {
+                    fields: {
+                        time_min: object::extend($instant, { required: true }),
+                        time_max: object::extend($instant, { required: true }),
+                        calendars: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: false } }, { rule: "array_length", options: { max_length: 50 } }], default: ["primary"] }
+                    },
+                    unknown_keys: "reject"
+                },
+                output_example: { calendars: { primary: { busy: [{ start: "2026-12-01T09:00:00Z", end: "2026-12-01T10:00:00Z" }] } } }
+            },
+            {
+                id: "drive_file_list",
+                effect: "read",
+                scopes: ["https://www.googleapis.com/auth/drive.metadata.readonly"],
+                max_pages: 20,
+                labels: { name: "connect.google.drive_file_list" },
+                input: {
+                    fields: {
+                        query: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 2048 } }] },
+                        page_size: $page_size
+                    },
+                    unknown_keys: "reject"
+                },
+                output_example: { files: [{ id: "f1", name: "Devis.pdf", mimeType: "application/pdf" }] }
+            },
+            {
+                id: "drive_file_get",
+                effect: "read",
+                scopes: ["https://www.googleapis.com/auth/drive.metadata.readonly"],
+                labels: { name: "connect.google.drive_file_get" },
+                input: { fields: { file_id: $file_id }, unknown_keys: "reject" },
+                output_example: { id: "f1", name: "Devis.pdf", mimeType: "application/pdf", size: "2048" }
+            },
+            {
+                id: "drive_file_upload",
+                effect: "write",
+                scopes: ["https://www.googleapis.com/auth/drive.file"],
+                labels: { name: "connect.google.drive_file_upload" },
+                input: {
+                    fields: {
+                        name: { pipeline: [{ rule: "filename", options: { min_length: 1, max_length: 255 } }], required: true },
+                        mime_type: { pipeline: [{ rule: "mime_type" }], required: true },
+                        content_base64: { pipeline: [{ rule: "max_length", options: { max_length: 4000000 } }, { rule: "base64", options: { url_safe: false, require_padding: false } }], required: true },
+                        parent_id: { pipeline: [{ rule: "regex", options: { pattern: "^[A-Za-z0-9_-]{1,256}$" } }] }
+                    },
+                    unknown_keys: "reject"
+                },
+                output_example: { id: "f1", name: "Devis.pdf", mimeType: "application/pdf" }
+            },
+            {
+                id: "gmail_message_send",
+                effect: "write",
+                scopes: ["https://www.googleapis.com/auth/gmail.send"],
+                labels: { name: "connect.google.gmail_message_send" },
+                input: {
+                    fields: {
+                        to: $recipients,
+                        cc: $recipients,
+                        bcc: $recipients,
+                        subject: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 998 } }], required: true },
+                        text: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 1000000 } }] },
+                        html: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 1000000 } }] },
+                        thread_id: { pipeline: [{ rule: "regex", options: { pattern: "^[A-Za-z0-9]{1,64}$" } }] }
+                    },
+                    unknown_keys: "reject"
+                },
+                output_example: { id: "18c…", thread_id: "18c…" }
+            },
+            {
+                id: "gmail_message_list",
+                effect: "read",
+                scopes: ["https://www.googleapis.com/auth/gmail.readonly"],
+                max_pages: 20,
+                labels: { name: "connect.google.gmail_message_list" },
+                input: {
+                    fields: {
+                        query: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 1024 } }] },
+                        page_size: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 500 } }], default: 50 }
+                    },
+                    unknown_keys: "reject"
+                },
+                output_example: { messages: [{ id: "18c…", threadId: "18c…" }] }
+            },
+            {
+                id: "gmail_message_get",
+                effect: "read",
+                scopes: ["https://www.googleapis.com/auth/gmail.readonly"],
+                labels: { name: "connect.google.gmail_message_get" },
+                input: {
+                    fields: {
+                        message_id: { pipeline: [{ rule: "regex", options: { pattern: "^[A-Za-z0-9]{1,64}$" } }], required: true },
+                        format: { pipeline: [{ rule: "enum", options: { allowed: ["metadata", "full", "minimal"], case_sensitive: true } }], default: "metadata" }
+                    },
+                    unknown_keys: "reject"
+                },
+                output_example: { id: "18c…", threadId: "18c…", snippet: "Bonjour…", headers: { From: "client@exemple.fr", Subject: "Devis" } }
+            }
+        ]
+    };
+} COMMENT "Google 0.1.0 : données du connecteur (Agenda, Drive, Gmail ; OAuth 2.0 avec PKCE S256)" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- Aides : erreurs, page suivante, événement d'agenda
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_error($p: object) -> object {
+    LET $language = $p.language ?? "fr";
+    LET $status = $p.response.status;
+    LET $error = $p.response.body.error;
+    LET $reason = $error.errors[0].reason ?? $error.details[0].reason;
+    LET $details = { status: $status, provider_code: $reason ?? $error.status };
+    IF $status = 401 { RETURN fn::error_result("CONNECT_REMOTE_AUTH_FAILED", $language, $details); };
+    IF $status = 429 OR ($status = 403 AND $reason IN ["rateLimitExceeded", "userRateLimitExceeded", "RATE_LIMIT_EXCEEDED"]) {
+        RETURN fn::error_result("CONNECT_REMOTE_RATE_LIMITED", $language, object::extend($details, { retry_after: $p.response.headers["retry-after"] }));
+    };
+    IF $status = 403 AND $reason IN ["insufficientPermissions", "ACCESS_TOKEN_SCOPE_INSUFFICIENT"] {
+        RETURN fn::error_result("CONNECT_SCOPE_MISSING", $language, $details);
+    };
+    IF $status >= 500 { RETURN fn::error_result("CONNECT_REMOTE_UNAVAILABLE", $language, $details); };
+    RETURN fn::error_result("CONNECT_REMOTE_REJECTED", $language, $details);
+} COMMENT "Google : erreur d'une réponse hors 2xx (jeton refusé, débit (429 ou 403 rateLimitExceeded), portée insuffisante, indisponibilité, autre refus avec la raison de Google)" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_paged($p: object, $output: object) -> object {
+    LET $next_token = $p.response.body.nextPageToken;
+    LET $page = { output: $output };
+    RETURN fn::result_ok(IF type::is_string($next_token) AND string::len($next_token) > 0 { object::extend($page, { next: { page_token: $next_token } }) } ELSE { $page });
+} COMMENT "Google : page de résultat ($output) et page suivante (nextPageToken → { page_token })" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_with_page($p: object, $query: object) -> object {
+    RETURN IF $p.page.page_token IS NONE { $query } ELSE { object::extend($query, { pageToken: $p.page.page_token }) };
+} COMMENT "Google : paramètres d'une liste, avec pageToken de la page suivante" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_compact($value: object) -> object {
+    RETURN object::from_entries(array::filter(object::entries($value), |$e| $e[1] IS NOT NONE));
+} COMMENT "Google : objet sans ses champs absents" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_instant($at: any, $zone: any) -> any {
+    IF $at IS NONE { RETURN NONE; };
+    RETURN fn::connect_op_google_v0_compact({ dateTime: $at, timeZone: $zone });
+} COMMENT "Google Agenda : début ou fin d'un événement ({ dateTime, timeZone }) ; NONE si l'instant est absent" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_event($input: object) -> object {
+    RETURN fn::connect_op_google_v0_compact({
+        summary: $input.summary,
+        description: $input.description,
+        location: $input.location,
+        start: fn::connect_op_google_v0_instant($input.start, $input.time_zone),
+        end: fn::connect_op_google_v0_instant($input.end, $input.time_zone),
+        attendees: IF $input.attendees IS NONE { NONE } ELSE { array::map($input.attendees, |$email| { email: $email }) }
+    });
+} COMMENT "Google Agenda : événement à partir des entrées (titre, description, lieu, début et fin avec le fuseau, participants), champs absents retirés" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_event_output($p: object) -> object {
+    IF $p.response.status != 200 { RETURN fn::connect_op_google_v0_error($p); };
+    LET $saved = $p.response.body;
+    RETURN fn::result_ok({ output: { id: $saved.id, html_link: $saved.htmlLink, status: $saved.status } });
+} COMMENT "Google Agenda : sortie d'un événement créé ou modifié (identifiant, lien, état)" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- userinfo : essai et « qui suis-je »
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_userinfo_request($p: object) -> object {
+    RETURN { method: "GET", path: ["oauth2", "v3", "userinfo"], auth: "default" };
+} COMMENT "Google userinfo (OpenID Connect) : construit la requête (aucune entrée)" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_userinfo_response($p: object) -> object {
+    IF $p.response.status != 200 { RETURN fn::connect_op_google_v0_error($p); };
+    IF !type::is_string($p.response.body.sub) { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
+    RETURN fn::result_ok({ output: { account_id: $p.response.body.sub, account_label: $p.response.body.email } });
+} COMMENT "Google userinfo : lit la réponse (sub : account_id, adresse : account_label)" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- calendar_event_list : lister les événements
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_event_list_request($p: object) -> object {
+    LET $query = fn::connect_op_google_v0_compact({
+        maxResults: <string> $p.input.page_size,
+        singleEvents: "true",
+        timeMin: $p.input.time_min,
+        timeMax: $p.input.time_max
+    });
+    RETURN {
+        method: "GET",
+        path: ["calendar", "v3", "calendars", $p.input.calendar_id, "events"],
+        query: fn::connect_op_google_v0_with_page($p, $query),
+        auth: "default"
+    };
+} COMMENT "Google Agenda events.list : construit la requête ({ input : calendar_id, time_min, time_max, page_size ; page : { page_token } })" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_event_list_response($p: object) -> object {
+    IF $p.response.status != 200 { RETURN fn::connect_op_google_v0_error($p); };
+    RETURN fn::connect_op_google_v0_paged($p, { events: $p.response.body.items ?? [] });
+} COMMENT "Google Agenda events.list : lit la réponse (événements ; page suivante)" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- calendar_event_create : créer un événement
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_event_create_request($p: object) -> object {
+    RETURN {
+        method: "POST",
+        path: ["calendar", "v3", "calendars", $p.input.calendar_id, "events"],
+        query: { sendUpdates: "all" },
+        body: { json: fn::connect_op_google_v0_event($p.input) },
+        auth: "default"
+    };
+} COMMENT "Google Agenda events.insert : construit la requête ({ input : calendar_id, summary, description, location, start, end, time_zone, attendees } ; participants prévenus)" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_event_create_response($p: object) -> object {
+    RETURN fn::connect_op_google_v0_event_output($p);
+} COMMENT "Google Agenda events.insert : lit la réponse (identifiant, lien, état)" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- calendar_event_update : modifier un événement
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_event_update_request($p: object) -> object {
+    RETURN {
+        method: "PATCH",
+        path: ["calendar", "v3", "calendars", $p.input.calendar_id, "events", $p.input.event_id],
+        query: { sendUpdates: "all" },
+        body: { json: fn::connect_op_google_v0_event($p.input) },
+        auth: "default"
+    };
+} COMMENT "Google Agenda events.patch : construit la requête (champs donnés seulement ; { input : calendar_id, event_id, summary, description, location, start, end, time_zone })" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_event_update_response($p: object) -> object {
+    RETURN fn::connect_op_google_v0_event_output($p);
+} COMMENT "Google Agenda events.patch : lit la réponse (identifiant, lien, état)" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- calendar_event_delete : supprimer un événement
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_event_delete_request($p: object) -> object {
+    RETURN {
+        method: "DELETE",
+        path: ["calendar", "v3", "calendars", $p.input.calendar_id, "events", $p.input.event_id],
+        query: { sendUpdates: "all" },
+        auth: "default"
+    };
+} COMMENT "Google Agenda events.delete : construit la requête ({ input : calendar_id, event_id })" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_event_delete_response($p: object) -> object {
+    -- 204 : supprimé ; 410 : déjà supprimé (même issue pour l'appelant)
+    IF $p.response.status IN [200, 204, 410] { RETURN fn::result_ok({ output: { deleted: true } }); };
+    RETURN fn::connect_op_google_v0_error($p);
+} COMMENT "Google Agenda events.delete : lit la réponse (supprimé, ou déjà supprimé : 410)" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- calendar_freebusy : disponibilités
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_freebusy_request($p: object) -> object {
+    RETURN {
+        method: "POST",
+        path: ["calendar", "v3", "freeBusy"],
+        body: { json: { timeMin: $p.input.time_min, timeMax: $p.input.time_max, items: array::map($p.input.calendars, |$id| { id: $id }) } },
+        auth: "default"
+    };
+} COMMENT "Google Agenda freebusy.query : construit la requête ({ input : time_min, time_max, calendars })" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_freebusy_response($p: object) -> object {
+    IF $p.response.status != 200 { RETURN fn::connect_op_google_v0_error($p); };
+    RETURN fn::result_ok({ output: { calendars: $p.response.body.calendars ?? {} } });
+} COMMENT "Google Agenda freebusy.query : lit la réponse (créneaux occupés par agenda)" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- drive_file_list : lister les fichiers
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_drive_file_list_request($p: object) -> object {
+    LET $query = fn::connect_op_google_v0_compact({
+        pageSize: <string> $p.input.page_size,
+        fields: "nextPageToken, files(id, name, mimeType, modifiedTime, size)",
+        q: $p.input.query
+    });
+    RETURN {
+        method: "GET",
+        path: ["drive", "v3", "files"],
+        query: fn::connect_op_google_v0_with_page($p, $query),
+        auth: "default"
+    };
+} COMMENT "Google Drive files.list : construit la requête ({ input : query (syntaxe de recherche de Drive), page_size ; page : { page_token } })" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_drive_file_list_response($p: object) -> object {
+    IF $p.response.status != 200 { RETURN fn::connect_op_google_v0_error($p); };
+    RETURN fn::connect_op_google_v0_paged($p, { files: $p.response.body.files ?? [] });
+} COMMENT "Google Drive files.list : lit la réponse (fichiers ; page suivante)" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- drive_file_get : métadonnées d'un fichier
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_drive_file_get_request($p: object) -> object {
+    RETURN {
+        method: "GET",
+        path: ["drive", "v3", "files", $p.input.file_id],
+        query: { fields: "id, name, mimeType, modifiedTime, size, parents, webViewLink" },
+        auth: "default"
+    };
+} COMMENT "Google Drive files.get : construit la requête des métadonnées ({ input : file_id })" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_drive_file_get_response($p: object) -> object {
+    IF $p.response.status != 200 { RETURN fn::connect_op_google_v0_error($p); };
+    RETURN fn::result_ok({ output: $p.response.body });
+} COMMENT "Google Drive files.get : lit la réponse (métadonnées du fichier)" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- drive_file_upload : téléverser un petit fichier (multipart/related)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_drive_file_upload_request($p: object) -> object {
+    RETURN {
+        method: "POST",
+        path: ["upload", "drive", "v3", "files"],
+        query: { uploadType: "multipart", fields: "id, name, mimeType" },
+        body: { encoder: "multipart_related", value: {
+            metadata: fn::connect_op_google_v0_compact({
+                name: $p.input.name,
+                mimeType: $p.input.mime_type,
+                parents: IF $p.input.parent_id IS NONE { NONE } ELSE { [$p.input.parent_id] }
+            }),
+            content_base64: $p.input.content_base64,
+            content_type: $p.input.mime_type
+        } },
+        auth: "default"
+    };
+} COMMENT "Google Drive files.create (téléversement multipart, 4 Mio au plus) : construit la requête ; corps multipart/related (métadonnées JSON, contenu) fabriqué par l'encodeur multipart_related ({ input : name, mime_type, content_base64, parent_id })" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_drive_file_upload_response($p: object) -> object {
+    IF $p.response.status != 200 { RETURN fn::connect_op_google_v0_error($p); };
+    RETURN fn::result_ok({ output: { id: $p.response.body.id, name: $p.response.body.name, mimeType: $p.response.body.mimeType } });
+} COMMENT "Google Drive files.create : lit la réponse (identifiant, nom, type du fichier créé)" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- gmail_message_send : envoyer un message
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_gmail_message_send_request($p: object) -> object {
+    RETURN {
+        method: "POST",
+        path: ["gmail", "v1", "users", "me", "messages", "send"],
+        body: { encoder: "mime_base64url", value: fn::connect_op_google_v0_compact({
+            from: $p.account.label,
+            to: $p.input.to,
+            cc: $p.input.cc,
+            bcc: $p.input.bcc,
+            subject: $p.input.subject,
+            text: $p.input.text,
+            html: $p.input.html,
+            thread_id: $p.input.thread_id
+        }) },
+        auth: "default"
+    };
+} COMMENT "Gmail users.messages.send : construit la requête ; message fabriqué par l'encodeur mime_base64url (expéditeur : le compte de la connexion ; { input : to, cc, bcc, subject, text, html, thread_id })" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_gmail_message_send_response($p: object) -> object {
+    IF $p.response.status != 200 { RETURN fn::connect_op_google_v0_error($p); };
+    RETURN fn::result_ok({ output: { id: $p.response.body.id, thread_id: $p.response.body.threadId } });
+} COMMENT "Gmail users.messages.send : lit la réponse (identifiant du message et du fil)" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- gmail_message_list : lister les messages
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_gmail_message_list_request($p: object) -> object {
+    LET $query = fn::connect_op_google_v0_compact({ maxResults: <string> $p.input.page_size, q: $p.input.query });
+    RETURN {
+        method: "GET",
+        path: ["gmail", "v1", "users", "me", "messages"],
+        query: fn::connect_op_google_v0_with_page($p, $query),
+        auth: "default"
+    };
+} COMMENT "Gmail users.messages.list : construit la requête ({ input : query (syntaxe de recherche de Gmail), page_size ; page : { page_token } })" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_gmail_message_list_response($p: object) -> object {
+    IF $p.response.status != 200 { RETURN fn::connect_op_google_v0_error($p); };
+    RETURN fn::connect_op_google_v0_paged($p, { messages: $p.response.body.messages ?? [] });
+} COMMENT "Gmail users.messages.list : lit la réponse (identifiants des messages ; page suivante)" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- gmail_message_get : lire un message
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_gmail_message_get_request($p: object) -> object {
+    LET $query = { format: $p.input.format };
+    RETURN {
+        method: "GET",
+        path: ["gmail", "v1", "users", "me", "messages", $p.input.message_id],
+        query: IF $p.input.format = "metadata" { object::extend($query, { metadataHeaders: ["From", "To", "Subject", "Date"] }) } ELSE { $query },
+        auth: "default"
+    };
+} COMMENT "Gmail users.messages.get : construit la requête ({ input : message_id, format (metadata : en-têtes From, To, Subject, Date) })" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_gmail_message_get_response($p: object) -> object {
+    IF $p.response.status != 200 { RETURN fn::connect_op_google_v0_error($p); };
+    LET $message = $p.response.body;
+    LET $headers = object::from_entries(array::map($message.payload.headers ?? [], |$h| [$h.name, $h.value]));
+    LET $output = {
+        id: $message.id,
+        thread_id: $message.threadId,
+        label_ids: $message.labelIds ?? [],
+        snippet: $message.snippet,
+        headers: $headers
+    };
+    RETURN fn::result_ok({ output: IF $p.input.format = "full" { object::extend($output, { payload: $message.payload }) } ELSE { $output } });
+} COMMENT "Gmail users.messages.get : lit la réponse (identifiants, étiquettes, extrait, en-têtes ; contenu complet pour format full)" PERMISSIONS FULL;

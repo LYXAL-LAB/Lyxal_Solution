@@ -24,10 +24,11 @@ use crate::models::{
     PublishBeginParams, PublishBegun, PublishFailParams, PublishFailed, PurgeParams, PurgeResult,
     RefreshClaim, RefreshClaimParams, RefreshCompleteParams, RefreshCompleted, RefreshDueList,
     RefreshDueParams, RefreshExtendParams, RefreshExtended, RefreshFailParams, RefreshFailed,
-    RenewDueList, RenewDueParams, RenewedParams, SettingsGetParams, SettingsResult,
-    SettingsSetParams, SourceGetParams, SourceResult, UsableListParams, UsableListResult,
-    UsageTouchParams, UsageTouched, WebhookCreateParams, WebhookListParams, WebhookListResult,
-    WebhookRefParams, WebhookResolveParams, WebhookResolved, WebhookView,
+    RefreshReleaseParams, RefreshReleased, RenewDueList, RenewDueParams, RenewedParams,
+    SettingsGetParams, SettingsResult, SettingsSetParams, SourceGetParams, SourceResult,
+    UsableListParams, UsableListResult, UsageTouchParams, UsageTouched, WebhookCreateParams,
+    WebhookListParams, WebhookListResult, WebhookRefParams, WebhookResolveParams, WebhookResolved,
+    WebhookView,
 };
 use crate::models::{
     DefinitionAuth, DefinitionAuthParams, HealthParams, HealthSummary, RemoteRevokeParams,
@@ -298,6 +299,12 @@ impl ConnectStore {
     /// `fn::connect_refresh_fail` : renouvellement en échec enregistré.
     pub async fn refresh_fail(&self, params: RefreshFailParams) -> Call<RefreshFailed> {
         self.call_fn("connect_refresh_fail", params).await
+    }
+
+    /// `fn::connect_refresh_release` : réservation libérée sans issue (jeton remplacé
+    /// entre-temps par une valeur plus récente).
+    pub async fn refresh_release(&self, params: RefreshReleaseParams) -> Call<RefreshReleased> {
+        self.call_fn("connect_refresh_release", params).await
     }
 
     /// `fn::connect_refresh_due` : connexions à renouveler par la tâche de fond.

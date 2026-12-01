@@ -1,0 +1,31 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "customer": "cus_1"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/payment_intents",
+    "query": {
+      "limit": "20",
+      "customer": "cus_1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 401,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "type": "invalid_request_error",
+        "message": "Invalid API Key provided"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_AUTH_FAILED"
+}

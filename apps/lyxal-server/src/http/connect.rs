@@ -1,4 +1,4 @@
-//! Routes des connecteurs `/connect/*` (`lyxal_connect`, PR 2 du plan, §11) :
+//! Routes des connecteurs `/connect/*` (`lyxal_connect`, plan §11) :
 //!
 //! * `POST /oauth/start` (session) : début d'un parcours d'autorisation ; rend l'adresse du
 //!   fournisseur et pose le témoin du navigateur dans un cookie `__Host-` (`HttpOnly`, `Secure`,
@@ -7,11 +7,17 @@
 //!   échange du code, jetons rangés dans `lyxal_secrets` ; redirection `303` vers la console
 //!   (`connect.public_base_url` + adresse de retour du parcours) avec `connect=ok` et la
 //!   connexion, ou `connect_error=<CODE>` ; jamais de jeton ;
-//! * `POST /connections` (session) : connexion par clé, Basic ou Bearer, valeur saisie dans le
-//!   corps, rangée dans `lyxal_secrets` ; connexion `pending` (l'opération d'essai qui l'active
-//!   arrive avec l'exécution des opérations, PR 3) ;
+//! * `POST /connections` (session) : connexion par clé, Basic ou Bearer (valeur saisie dans le
+//!   corps, rangée dans `lyxal_secrets`) ou sans authentification, puis opération d'essai : la
+//!   connexion est rendue `active` si l'essai réussit (compte extérieur lu par « qui suis-je »),
+//!   sinon `pending` avec le code de l'échec (`last_test_ok`, `last_error_code`) ;
+//! * `POST /connections/{id}/test` (session) : opération d'essai (et « qui suis-je ») ; résultat
+//!   `{ ok, code, connection }` sans détail sensible ; active une connexion par clé en attente ;
 //! * `POST /connections/{id}/revoke` et `DELETE /connections/{id}` (session) : révocation au
-//!   mieux chez le fournisseur ; suppression et destruction du secret.
+//!   mieux chez le fournisseur ; suppression et destruction du secret ;
+//! * `POST /definitions` (session : `connect.definition.publish` et assurance la plus haute et
+//!   récente) : publication à chaud d'un fichier de connecteur (texte dans le corps, 256 Kio au
+//!   plus) ; rend la version, l'empreinte et l'action, ou la règle refusée et sa ligne.
 //!
 //! Les droits sont ceux des fonctions `fn::connect_*` appelées au nom de l'appelant ; le reste
 //! (listes, réglages, partage, catalogue) passe par les fonctions SurrealQL, que la console
@@ -23,14 +29,14 @@ use crate::context::AppContext;
 use crate::error::ServerError;
 use crate::modules::connect::ConnectHost;
 use axum::body::Bytes;
-use axum::extract::{Path, Query, State};
+use axum::extract::{DefaultBodyLimit, Path, Query, State};
 use axum::http::header::{LOCATION, SET_COOKIE};
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post};
 use axum::Router;
-use lyxal_connect::models::{ConnectionCreateParams, ConnectionView, Visibility};
-use lyxal_connect::{CallbackRequest, ConnectStore, StartRequest, StaticCredentials};
+use lyxal_connect::models::{ConnectionCreateParams, ConnectionView, InstallAction, Visibility};
+use lyxal_connect::{CallbackRequest, ConnectError, ConnectStore, StartRequest, StaticCredentials};
 use lyxal_crypto::SecretString;
 use lyxal_surreal::{SurrealValue, ToSql};
 use serde_json::{json, Map, Value};
@@ -41,6 +47,8 @@ use std::collections::HashMap;
 pub const OAUTH_COOKIE: &str = "__Host-lyxal_connect_oauth";
 /// Durée de vie du témoin (celle du parcours).
 const OAUTH_COOKIE_SECONDS: u32 = 600;
+/// Taille maximale d'un fichier de connecteur publié (celle du contrôle, plan §7.5).
+const DEFINITION_BODY_LIMIT: usize = 256 * 1024;
 
 /// Routes `/connect/*`.
 pub fn routes() -> Router<AppContext> {
@@ -50,6 +58,11 @@ pub fn routes() -> Router<AppContext> {
         .route("/connections", post(connection_create))
         .route("/connections/:id", delete(connection_delete))
         .route("/connections/:id/revoke", post(connection_revoke))
+        .route("/connections/:id/test", post(connection_test))
+        .route(
+            "/definitions",
+            post(definition_publish).layer(DefaultBodyLimit::max(DEFINITION_BODY_LIMIT)),
+        )
         .layer(axum::middleware::map_response(auth::no_store))
 }
 
@@ -324,7 +337,9 @@ fn visibility(object: &Map<String, Value>) -> Result<Option<Visibility>, ApiErro
 }
 
 /// `POST /connect/connections` : `{ tenant, connector, major, auth_mode, label, visibility, roles,
-/// config, credentials }` → connexion `pending` (201).
+/// config, credentials }` (sans `credentials` pour `auth_mode: none`) → connexion après
+/// l'opération d'essai (201) : `active` si l'essai a réussi, sinon `pending` avec le code de
+/// l'échec. Sans exécutant (`connect.runner_key` absent) : `pending`, sans essai.
 async fn connection_create(
     State(context): State<AppContext>,
     headers: HeaderMap,
@@ -347,11 +362,90 @@ async fn connection_create(
             app: text(&object, "app")?,
             language: None,
         };
-        let created = host
-            .connections
-            .create_with_credentials(&user, params, credentials(&object)?)
-            .await?;
-        ok(StatusCode::CREATED, connection_json(created))
+        let created = if params.auth_mode == "none" {
+            user.connection_create(params)
+                .await
+                .map_err(ConnectError::from)?
+        } else {
+            host.connections
+                .create_with_credentials(&user, params, credentials(&object)?)
+                .await?
+        };
+        let tested = match &host.client {
+            Some(client) => {
+                client
+                    .test(&user, &created.id.to_sql(), None)
+                    .await?
+                    .connection
+            }
+            None => created,
+        };
+        ok(StatusCode::CREATED, connection_json(tested))
+    })
+    .await
+}
+
+/// `POST /connect/connections/{id}/test` : opération d'essai de la connexion (et « qui
+/// suis-je ») → `{ ok, code, connection }`.
+async fn connection_test(
+    State(context): State<AppContext>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> Response {
+    handle(context, headers, |host, _, user| async move {
+        let client = host.client.as_ref().ok_or_else(|| {
+            ApiError::Server(ServerError::Configuration {
+                message: "connect.runner_key absent : exécution des opérations désactivée"
+                    .to_string(),
+            })
+        })?;
+        let tested = client.test(&user, &record(&id), None).await?;
+        ok(
+            StatusCode::OK,
+            json!({
+                "ok": tested.ok,
+                "code": tested.code,
+                "connection": connection_json(tested.connection),
+            }),
+        )
+    })
+    .await
+}
+
+/// `POST /connect/definitions` : texte d'un fichier de connecteur (UTF-8, 256 Kio au plus) →
+/// `{ connector, version, major, fingerprint, action, previous_version }` (201 si la version a
+/// été installée).
+async fn definition_publish(
+    State(context): State<AppContext>,
+    headers: HeaderMap,
+    bytes: Bytes,
+) -> Response {
+    handle(context, headers, |host, _, user| async move {
+        let source = std::str::from_utf8(&bytes)
+            .map_err(|_| invalid("fichier de connecteur : texte UTF-8 attendu"))?;
+        if source.trim().is_empty() {
+            return Err(invalid("fichier de connecteur absent"));
+        }
+        let outcome = host.installer.publish(&user, source).await?;
+        let status = match outcome.action {
+            InstallAction::Install => StatusCode::CREATED,
+            InstallAction::Unchanged | InstallAction::KeepNewer => StatusCode::OK,
+        };
+        ok(
+            status,
+            json!({
+                "connector": outcome.connector,
+                "version": outcome.version,
+                "major": outcome.major,
+                "fingerprint": outcome.fingerprint,
+                "action": match outcome.action {
+                    InstallAction::Install => "install",
+                    InstallAction::Unchanged => "unchanged",
+                    InstallAction::KeepNewer => "keep_newer",
+                },
+                "previous_version": outcome.previous_version,
+            }),
+        )
     })
     .await
 }

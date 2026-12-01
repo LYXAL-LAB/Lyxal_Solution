@@ -1,0 +1,35 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "Calendars.Read"
+  ],
+  "input": {
+    "start": "2026-12-01T00:00:00Z",
+    "end": "2026-12-08T00:00:00Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/me/calendarView",
+    "query": {
+      "$top": "25",
+      "$select": "id,subject,start,end,location,webLink",
+      "startDateTime": "2026-12-01T00:00:00Z",
+      "endDateTime": "2026-12-08T00:00:00Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error": {
+        "code": "ErrorInvalidParameter"
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

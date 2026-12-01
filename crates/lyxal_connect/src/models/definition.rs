@@ -13,6 +13,8 @@ pub struct DefinitionListParams {
     pub category: Option<String>,
     /// Connecteur.
     pub connector: Option<String>,
+    /// Recherche plein texte (identifiants et libellés traduits en français et en anglais).
+    pub query: Option<String>,
     /// Montrer aussi les connecteurs désactivés (administration).
     pub include_disabled: Option<bool>,
     /// Taille de la page (500 au plus).

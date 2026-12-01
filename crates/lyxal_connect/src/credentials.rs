@@ -11,7 +11,7 @@ use std::fmt;
 use crate::error::{ConnectError, ConnectResult};
 
 /// Code d'un secret de connexion illisible ou hors format.
-pub(crate) const SECRET_UNAVAILABLE: &str = "CONNECT_SECRET_UNAVAILABLE";
+pub(crate) use crate::error::SECRET_UNAVAILABLE;
 
 /// Jetons OAuth d'une connexion.
 pub(crate) struct OAuthTokens {
@@ -145,6 +145,28 @@ impl StaticCredentials {
             Self::ApiKey(_) => "api_key",
             Self::Basic { .. } => "password",
             Self::Bearer(_) => "token",
+        }
+    }
+
+    /// Identifiants lus dans la valeur rangée (`{ api_key }`, `{ username, password }`,
+    /// `{ token }`).
+    pub(crate) fn from_secret(bytes: &SecretBytes) -> ConnectResult<Self> {
+        let value = parse(bytes)?;
+        if let Some(key) = secret(&value, "api_key")? {
+            return Ok(Self::ApiKey(key));
+        }
+        if let Some(token) = secret(&value, "token")? {
+            return Ok(Self::Bearer(token));
+        }
+        match (
+            value.get("username").and_then(Value::as_str),
+            secret(&value, "password")?,
+        ) {
+            (Some(username), Some(password)) => Ok(Self::Basic {
+                username: username.to_string(),
+                password,
+            }),
+            _ => Err(unavailable("identifiants hors format")),
         }
     }
 

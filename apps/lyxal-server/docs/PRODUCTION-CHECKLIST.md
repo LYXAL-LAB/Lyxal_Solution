@@ -38,10 +38,15 @@
       `fn::connect_app_create` (sorte `oauth_client`, consommateur `lyxal_connect`) ;
       `LYXAL__CONNECT__RUNNER_KEY` fournie par l'environnement (32 caractères tirés au hasard, la
       même pour tous les nœuds, jamais dans un fichier) : clé de l'accès sans droits
-      `lyxal_connect_runner` ; clé maîtresse du coffre-fort configurée (sinon aucun jeton n'est
-      rangé) ; `connect.definition.publish` donné nommément aux seules personnes qui écrivent les
-      connecteurs (jamais par un rôle) ; `connect.worker` à aucun rôle ; sortie HTTPS vers les
-      points OAuth des fournisseurs permise ;
+      `lyxal_connect_runner` (sans elle, aucune opération n'est exécutée : connexions par clé
+      jamais activées, compte d'une autorisation Google ou Microsoft illisible) ; clé maîtresse
+      du coffre-fort configurée (sinon aucun jeton n'est rangé) ; `connect.definition.publish`
+      donné nommément aux seules personnes qui écrivent les connecteurs (jamais par un rôle
+      d'office) ; `connect.worker` à aucun rôle ; sortie HTTPS permise vers les points OAuth et
+      les API des fournisseurs (`accounts.google.com`, `oauth2.googleapis.com`,
+      `www.googleapis.com`, `login.microsoftonline.com`, `graph.microsoft.com`, `slack.com`,
+      `api.stripe.com`) et vers les seuls hôtes du connecteur HTTP générique déclarés dans
+      `connect_settings.http_allowed_hosts` (vide par défaut : aucun) ;
 - [ ] endpoints `/live`, `/ready`, `/health` supervisés ;
 - [ ] arrêt `SIGTERM` testé ;
 - [ ] dépendances auditées avec `cargo audit` ;

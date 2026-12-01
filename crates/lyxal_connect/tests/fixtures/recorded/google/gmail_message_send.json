@@ -1,0 +1,38 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/gmail.send"
+  ],
+  "input": {
+    "to": [
+      "paul@exemple.test"
+    ],
+    "subject": "Devis",
+    "html": "<p>Bonjour</p>"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/gmail/v1/users/me/messages/send",
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "body_contains": [
+      "\"raw\":"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "m1",
+      "threadId": "t1"
+    }
+  },
+  "output": {
+    "id": "m1",
+    "thread_id": "t1"
+  }
+}

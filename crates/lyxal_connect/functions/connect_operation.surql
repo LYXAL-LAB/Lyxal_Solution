@@ -18,8 +18,44 @@ DEFINE FUNCTION OVERWRITE fn::connect_input_check($input: any, $schema: object) 
         LET $keys = fn::validation_unknown_keys_policy($input, [], IF $schema.unknown_keys = "keep" { "allow" } ELSE { $schema.unknown_keys ?? "reject" });
         RETURN { valid: $keys.valid, value: $keys.value, by_field: IF $keys.valid { {} } ELSE { { "$": [$keys.code] } } };
     };
-    RETURN fn::validation_object_execute($input, $schema, 40);
+    RETURN fn::validation_object_execute($input, $schema, 100);
 } COMMENT "Interne : valide les entrées d'une opération par son schéma (format de règles de lyxal_core, moteur unique) ; schéma sans champ : clés inconnues refusées (ou retirées, gardées) par fn::validation_unknown_keys_policy. { valid, value, by_field } ; un schéma invalide est refusé par lyxal_core (CORE_INVALID_ARGUMENT)";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_operation_rights (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_operation_rights($row: object, $actor: option<record<auth_identity>>, $system: bool, $test: bool) -> bool {
+    LET $can = |$permission: string, $action: string| IF $system {
+        $actor IS NOT NONE AND fn::connect_actor_can($actor, $row.tenant, [$permission])
+    } ELSE {
+        fn::connect_can({ action: $action, tenant: $row.tenant })
+    };
+    IF $can("connect.connection.manage", "connection_manage") { RETURN true; };
+    LET $use = $can("connect.connection.use", "connection_use");
+    LET $visible = $use AND fn::connect_visible({ owner: $row.owner, visibility: $row.visibility, roles: $row.roles, tenant: $row.tenant, identity: $actor });
+    -- Essai : aussi le propriétaire qui vient de la créer (connect.connection.create)
+    LET $owner = $test AND $row.owner IS NOT NONE AND $row.owner == $actor AND ($use OR $can("connect.connection.create", "connection_create"));
+    RETURN $visible OR $owner;
+} COMMENT "Interne : vrai si l'acteur peut faire appeler une opération avec la connexion ($row) : connect.connection.manage, ou connect.connection.use et connexion visible ; pour un essai ($test), aussi son propriétaire titulaire de connect.connection.create. Session système ($system) : droits de l'acteur désigné ; sinon ceux de l'appelant";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_operation_destination (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_operation_destination($definition: object, $row: object, $settings: object) -> object {
+    IF $definition.data.destination != "user_chosen" {
+        RETURN { base_url: $definition.data.base_url, hosts: $definition.data.hosts };
+    };
+    -- Connecteur à adresse choisie (HTTP générique) : adresse de base de la connexion, en HTTPS,
+    -- d'un hôte permis par les réglages de l'installation et non refusé par ceux de l'organisation
+    LET $base = $row.config.base_url;
+    IF !fn::validation_http_url($base, false, true).valid { RETURN { code: "CONNECT_DESTINATION_FORBIDDEN" }; };
+    IF !fn::connect_host_declared($base, $settings.http_allowed_hosts) OR fn::connect_host_declared($base, $settings.http_denied_hosts) {
+        RETURN { code: "CONNECT_DESTINATION_FORBIDDEN" };
+    };
+    RETURN { base_url: $base, hosts: { exact: [string::lowercase(parse::url::host($base))], suffixes: [] } };
+} COMMENT "Interne : adresse de base et hôtes permis d'un appel ({ base_url, hosts } ou { code }) : ceux des données pour un connecteur à hôtes déclarés ; pour un connecteur à adresse choisie (destination user_chosen), l'adresse config.base_url de la connexion (HTTPS, hôte dans http_allowed_hosts et hors http_denied_hosts des réglages effectifs, sinon CONNECT_DESTINATION_FORBIDDEN), son seul hôte permis";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_operation_prepare
@@ -29,15 +65,18 @@ DEFINE FUNCTION OVERWRITE fn::connect_operation_prepare($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         tenant: { checks: [|$v: any| fn::validation_record($v, "auth_organization")], required: true },
         connection: { checks: [|$v: any| fn::validation_record($v, "connect_connection")], required: true },
-        operation: { checks: [|$v: any| fn::validation_required_string($v, 5, 140)], required: true },
+        operation: { checks: [|$v: any| fn::validation_required_string($v, 5, 140)] },
         input: { checks: [|$v: any| fn::validation_object($v)], default: {} },
         actor: { checks: [|$v: any| fn::validation_record($v, "auth_identity")] },
+        test: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
+        idempotency_key: { checks: [|$v: any| fn::validation_idempotency_key($v, 8, 255)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
     LET $p = $report.value;
-    LET $ref = fn::connect_operation_ref($p.operation);
-    IF $ref IS NONE { RETURN fn::connect_invalid($params, { operation: ["CONNECT_OPERATION_REF_INVALID"] }); };
+    IF !$p.test AND $p.operation IS NONE { RETURN fn::connect_invalid($params, { operation: ["CORE_VALIDATION_REQUIRED"] }); };
+    LET $ref = IF $p.operation IS NONE { NONE } ELSE { fn::connect_operation_ref($p.operation) };
+    IF $p.operation IS NOT NONE AND $ref IS NONE { RETURN fn::connect_invalid($params, { operation: ["CONNECT_OPERATION_REF_INVALID"] }); };
     LET $caller = fn::connect_caller();
     -- Session système (module appelant) : au nom d'un acteur désigné ; sinon l'appelant lui-même
     IF $caller.system AND $p.actor IS NONE { RETURN fn::connect_invalid($params, { actor: ["CORE_VALIDATION_REQUIRED"] }); };
@@ -45,37 +84,42 @@ DEFINE FUNCTION OVERWRITE fn::connect_operation_prepare($params: object) {
     LET $actor = $p.actor ?? $caller.identity;
     LET $row = (SELECT * FROM ONLY $p.connection);
     IF $row == NONE OR $row.tenant != $p.tenant { RETURN fn::error_result("CONNECT_CONNECTION_NOT_FOUND", $p.language, {}); };
-    LET $manage = IF $caller.system { fn::connect_actor_can($actor, $p.tenant, ["connect.connection.manage"]) } ELSE { fn::connect_can({ action: "connection_manage", tenant: $p.tenant }) };
-    LET $use = $manage OR (IF $caller.system { fn::connect_actor_can($actor, $p.tenant, ["connect.connection.use"]) } ELSE { fn::connect_can({ action: "connection_use", tenant: $p.tenant }) });
-    IF !$use OR (!$manage AND !fn::connect_visible({ owner: $row.owner, visibility: $row.visibility, roles: $row.roles, tenant: $row.tenant, identity: $actor })) {
-        RETURN fn::error_result("CONNECT_CONNECTION_NOT_USABLE", $p.language, {});
-    };
-    IF $row.connector != $ref.connector OR $row.major != $ref.major { RETURN fn::error_result("CONNECT_OPERATION_NOT_FOUND", $p.language, { operation: $p.operation }); };
+    IF !fn::connect_operation_rights($row, $actor, $caller.system, $p.test) { RETURN fn::error_result("CONNECT_CONNECTION_NOT_USABLE", $p.language, {}); };
+    IF $ref IS NOT NONE AND ($row.connector != $ref.connector OR $row.major != $ref.major) { RETURN fn::error_result("CONNECT_OPERATION_NOT_FOUND", $p.language, { operation: $p.operation }); };
     IF $row.state = "reauth_required" { RETURN fn::error_result("CONNECT_REAUTH_REQUIRED", $p.language, { connection: $row.id }); };
-    IF $row.state != "active" { RETURN fn::error_result("CONNECT_CONNECTION_STATE_INVALID", $p.language, { state: $row.state }); };
-    IF !fn::connect_enabled(fn::connect_settings_effective({ tenant: $p.tenant }), $row.connector) {
+    -- Un essai active une connexion en attente (ou en erreur) : seuls états permis en plus d'active
+    IF $row.state != "active" AND !($p.test AND $row.state IN ["pending", "error"]) { RETURN fn::error_result("CONNECT_CONNECTION_STATE_INVALID", $p.language, { state: $row.state }); };
+    LET $settings = fn::connect_settings_effective({ tenant: $p.tenant });
+    IF !fn::connect_enabled($settings, $row.connector) {
         RETURN fn::error_result("CONNECT_DEFINITION_DISABLED", $p.language, { connector: $row.connector });
     };
-    LET $definition = fn::connect_definition_current($ref.connector, $ref.major);
-    IF $definition IS NONE { RETURN fn::error_result("CONNECT_DEFINITION_NOT_FOUND", $p.language, { connector: $ref.connector, major: $ref.major }); };
-    LET $operation = array::find($definition.data.operations, |$o| $o.id = $ref.operation);
+    LET $definition = fn::connect_definition_current($row.connector, $row.major);
+    IF $definition IS NONE { RETURN fn::error_result("CONNECT_DEFINITION_NOT_FOUND", $p.language, { connector: $row.connector, major: $row.major }); };
+    -- Essai : l'opération d'essai ou « qui suis-je » des données, jamais une autre
+    LET $probes = array::filter([$definition.data.test.operation, $definition.data.whoami.operation], |$o| $o IS NOT NONE);
+    LET $operation_id = IF $ref IS NOT NONE { $ref.operation } ELSE { $probes[0] };
+    IF $operation_id IS NONE OR ($p.test AND $operation_id NOT IN $probes) { RETURN fn::error_result("CONNECT_OPERATION_NOT_FOUND", $p.language, { operation: $p.operation }); };
+    LET $operation = array::find($definition.data.operations, |$o| $o.id = $operation_id);
     IF $operation IS NONE { RETURN fn::error_result("CONNECT_OPERATION_NOT_FOUND", $p.language, { operation: $p.operation }); };
     -- Portées exigées par l'opération, pour une connexion OAuth (autorisation progressive)
-    LET $missing = IF string::starts_with($row.auth_mode, "oauth2_") { array::complement($operation.scopes ?? [], $row.scopes) } ELSE { [] };
+    LET $missing = IF $row.auth_mode = "oauth2_code" { array::complement($operation.scopes ?? [], $row.scopes) } ELSE { [] };
     IF array::len($missing) > 0 { RETURN fn::error_result("CONNECT_SCOPE_MISSING", $p.language, { missing: $missing }); };
     -- Entrées : schéma de l'opération (format de règles de lyxal_core), validé par le moteur unique
     LET $checked = fn::connect_input_check($p.input, $operation.input);
     IF !$checked.valid { RETURN fn::error_result("CONNECT_INPUT_INVALID", $p.language, { fields: $checked.by_field }); };
+    LET $destination = fn::connect_operation_destination($definition, $row, $settings);
+    IF $destination.code IS NOT NONE { RETURN fn::error_result($destination.code, $p.language, { connector: $row.connector }); };
     LET $auth_entry = array::find($definition.data.auth, |$a| $a.kind = $row.auth_mode);
-    LET $prefix = "connect_op_" + $ref.connector + "_v" + <string> $ref.major + "_" + $ref.operation;
+    LET $prefix = "connect_op_" + $row.connector + "_v" + <string> $row.major + "_" + $operation_id;
     RETURN fn::result_ok({
         connection: $row.id,
         tenant: $row.tenant,
-        connector: $ref.connector,
-        major: $ref.major,
+        state: $row.state,
+        connector: $row.connector,
+        major: $row.major,
         version: $definition.version,
         fingerprint: $definition.fingerprint,
-        operation: $ref.operation,
+        operation: $operation_id,
         effect: $operation.effect,
         scopes: $operation.scopes ?? [],
         request_function: $prefix + "_request",
@@ -90,13 +134,16 @@ DEFINE FUNCTION OVERWRITE fn::connect_operation_prepare($params: object) {
         account: { id: $row.account_id, label: $row.account_label },
         input: $checked.value,
         idempotency_header: $operation.idempotency_header,
+        idempotency_key: $p.idempotency_key,
         max_pages: $operation.max_pages ?? 1,
         destination: $definition.data.destination,
-        base_url: $definition.data.base_url,
-        hosts: $definition.data.hosts,
-        rate_limit: $definition.data.rate_limit
+        base_url: $destination.base_url,
+        hosts: $destination.hosts,
+        rate_limit: $definition.data.rate_limit,
+        test_operation: $definition.data.test.operation,
+        whoami_operation: $definition.data.whoami.operation
     });
-} COMMENT "Prépare l'appel d'une opération ({ tenant, connection, operation : \"<connecteur>@<majeure>/<opération>\", input, actor (session système : obligatoire, au nom de qui l'appel est fait ; sinon l'appelant) }) : droit connect.connection.use et connexion visible de l'acteur (ou connect.connection.manage), connexion active (CONNECT_REAUTH_REQUIRED, CONNECT_CONNECTION_STATE_INVALID), connecteur permis, opération de la version en service, portées accordées (CONNECT_SCOPE_MISSING avec missing), entrées validées par le schéma de l'opération (CONNECT_INPUT_INVALID avec fields). Rend la version en service et son empreinte, les noms des deux fonctions de l'opération, l'effet, le moyen d'authentification et sa façon de s'appliquer, l'application, le chemin du secret, la configuration, le compte, les entrées validées, l'en-tête d'idempotence, le plafond de pages, l'adresse de base et les hôtes déclarés";
+} COMMENT "Prépare l'appel d'une opération ({ tenant, connection, operation : <connecteur>@<majeure>/<opération>, input, actor (session système : obligatoire, au nom de qui l'appel est fait ; sinon l'appelant), test (essai d'une connexion : opération d'essai ou whoami des données, operation facultative ; connexion pending ou error permise ; aussi son propriétaire), idempotency_key (clé de l'appelant pour une écriture à en-tête d'idempotence) }) : droit connect.connection.use et connexion visible de l'acteur (ou connect.connection.manage), connexion active (CONNECT_REAUTH_REQUIRED, CONNECT_CONNECTION_STATE_INVALID), connecteur permis, opération de la version en service, portées accordées (CONNECT_SCOPE_MISSING avec missing), entrées validées par le schéma de l'opération (CONNECT_INPUT_INVALID avec fields), adresse choisie permise (connecteur HTTP générique : CONNECT_DESTINATION_FORBIDDEN). Rend la version en service et son empreinte, les noms des deux fonctions de l'opération, l'effet, le moyen d'authentification et sa façon de s'appliquer, l'application, le chemin du secret, la configuration, le compte, les entrées validées, l'en-tête et la clé d'idempotence, le plafond de pages, l'adresse de base et les hôtes permis, le débit, les opérations d'essai et whoami";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_usage_touch

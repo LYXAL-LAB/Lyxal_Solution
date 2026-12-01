@@ -98,6 +98,13 @@ impl RunnerKey {
         Ok(Self { key })
     }
 
+    /// Copie de la clé (une nouvelle `SecretString`, effacée à son tour à la libération).
+    pub fn duplicate(&self) -> ConnectResult<Self> {
+        Ok(Self {
+            key: SecretString::new(self.key.expose_secret().to_string()).map_err(crypto)?,
+        })
+    }
+
     fn hmac(&self) -> ConnectResult<HmacKey> {
         let bytes =
             SecretBytes::new(self.key.expose_secret().as_bytes().to_vec()).map_err(crypto)?;

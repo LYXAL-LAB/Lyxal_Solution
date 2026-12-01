@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 2
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/conversations.list",
+    "query": {
+      "limit": "2",
+      "exclude_archived": "true",
+      "types": "public_channel"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ok": true,
+      "channels": [
+        {
+          "id": "C1",
+          "name": "chantier",
+          "is_private": false
+        }
+      ],
+      "response_metadata": {
+        "next_cursor": "c2"
+      }
+    }
+  },
+  "output": {
+    "channels": [
+      {
+        "id": "C1",
+        "name": "chantier",
+        "is_private": false
+      }
+    ]
+  },
+  "next": {
+    "cursor": "c2"
+  }
+}

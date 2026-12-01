@@ -35,7 +35,7 @@ pub const HANDSHAKE: &[&str] = &[
     "google_channel_sync",
 ];
 /// Encodeurs de corps nommés (`{ encoder, value }` d'une description de requête).
-pub const ENCODER: &[&str] = &["mime_base64url"];
+pub const ENCODER: &[&str] = &["mime_base64url", "multipart_related"];
 /// Cycles de vie d'un abonnement (`subscription`).
 pub const SUBSCRIPTION: &[&str] = &["google_watch", "ms_graph_subscription"];
 

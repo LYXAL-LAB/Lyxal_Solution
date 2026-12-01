@@ -216,3 +216,20 @@ DEFINE FUNCTION OVERWRITE fn::connect_refresh_due($params: object) {
     });
     RETURN fn::result_ok({ items: array::map(array::slice($due, 0, $p.limit), |$r| { connection: $r.id, tenant: $r.tenant, connector: $r.connector }) });
 } COMMENT "Connexions OAuth à renouveler par la tâche de fond ({ limit (500 au plus) }) : jeton de renouvellement à fenêtre glissante (keep_alive_days de l'authentification oauth2_code du connecteur) non renouvelé depuis cette fenêtre, réservation libre, connexion non abandonnée ; une connexion à jeton durable n'est jamais touchée. { items ({ connection, tenant, connector }) }. Session système ou connect.worker";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_refresh_release
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_refresh_release($params: object) {
+    LET $report = fn::validation_fields_execute($params, fn::connect_refresh_fields(), "reject");
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    IF !fn::connect_can({ action: "worker" }) { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    -- Écriture gardée : même génération, même nœud ; rien d'autre ne change (ni succès ni échec)
+    LET $released = (UPDATE ONLY $p.connection SET claim_node = NONE, claim_until = NONE
+        WHERE claim_generation = $p.generation AND claim_node = $p.node
+        RETURN AFTER);
+    IF $released == NONE { RETURN fn::error_result("CONNECT_REFRESH_FENCED", $p.language, {}); };
+    RETURN fn::result_ok({ connection: $released.id, generation: $released.claim_generation, released: true });
+} COMMENT "Libère sans issue la réservation de renouvellement tenue par ce nœud ({ connection, node, generation }) : le jeton a été remplacé entre-temps par une valeur plus récente (nouvelle autorisation ; SECRETS_VERSION_CONFLICT à l'écriture), ce n'est ni un succès ni un échec du renouvellement (aucun compteur ni date de renouvellement ne change). Génération dépassée ou autre nœud : CONNECT_REFRESH_FENCED. { connection, generation, released }. Session système ou connect.worker";

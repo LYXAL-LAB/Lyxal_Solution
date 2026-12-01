@@ -110,3 +110,30 @@ IF !record::exists(error_definition:CONNECT_SECRET_UNAVAILABLE) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:CONNECT_REFRESH_FAILED) THEN (
+    CREATE error_definition:CONNECT_REFRESH_FAILED CONTENT {
+        code: "CONNECT_REFRESH_FAILED",
+        module: "connect",
+        domain: "renouvellement",
+        category: "dependency",
+        severity: "error",
+        message: "Token renewal failed",
+        default_language: "fr",
+        http_status: 502,
+        retryable: true,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Renouvellement du jeton en échec",
+                description: "Le fournisseur a refusé ou n'a pas pu renouveler le jeton d'accès de la connexion ; l'échec est compté et la connexion est abandonnée après plusieurs jours d'échecs continus.",
+                resolution: "Réessayez plus tard ; si l'échec persiste, réautorisez la connexion."
+            },
+            en: {
+                label: "Token renewal failed",
+                description: "The provider refused or could not renew the connection's access token; the failure is counted and the connection is abandoned after several days of continuous failures.",
+                resolution: "Try again later; if the failure persists, authorize the connection again."
+            }
+        }
+    }
+) END;

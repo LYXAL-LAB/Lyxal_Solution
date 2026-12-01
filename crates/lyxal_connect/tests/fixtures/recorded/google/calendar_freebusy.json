@@ -1,0 +1,46 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/calendar.freebusy"
+  ],
+  "input": {
+    "time_min": "2026-12-01T00:00:00Z",
+    "time_max": "2026-12-02T00:00:00Z"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/calendar/v3/freeBusy",
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "body_json": {
+      "timeMin": "2026-12-01T00:00:00Z",
+      "timeMax": "2026-12-02T00:00:00Z",
+      "items": [
+        {
+          "id": "primary"
+        }
+      ]
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "calendars": {
+        "primary": {
+          "busy": []
+        }
+      }
+    }
+  },
+  "output": {
+    "calendars": {
+      "primary": {
+        "busy": []
+      }
+    }
+  }
+}

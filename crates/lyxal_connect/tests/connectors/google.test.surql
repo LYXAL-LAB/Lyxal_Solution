@@ -1,0 +1,167 @@
+-- lyxal-test: assertions
+-- Connecteur google : cas enregistrés de chaque opération (Agenda, Drive, Gmail, userinfo),
+-- joués sous l'identité sans droits des fonctions de connecteurs : requêtes attendues (chemins
+-- sous www.googleapis.com, pagination par pageToken, message Gmail confié à l'encodeur
+-- mime_base64url, téléversement multipart), réponses (succès, jeton refusé, débit en 403,
+-- portée insuffisante, indisponibilité).
+-- connecteurs: google
+--
+-- identité runner: { "id": "connect_runner:runner" }
+
+-- test: données : OAuth avec PKCE et accès hors ligne, hôtes, opérations, essai et « qui suis-je »
+-- en tant que: runner
+{
+    LET $data = fn::connect_op_google_v0_definition();
+    RETURN $data.id = "google" AND $data.version = "0.1.0"
+        AND array::len($data.operations) = 12
+        AND $data.test.operation = "userinfo" AND $data.whoami.operation = "userinfo"
+        AND $data.auth[0].pkce = "S256" AND $data.auth[0].authorize_params.access_type = "offline"
+        AND $data.auth[0].default_scopes == ["openid", "email"]
+        AND $data.hosts.exact == ["www.googleapis.com", "oauth2.googleapis.com", "accounts.google.com"];
+};
+
+-- test: userinfo : requête, compte (sub, adresse), réponse sans sub, jeton refusé
+-- en tant que: runner
+RETURN fn::connect_op_google_v0_userinfo_request({ input: {}, config: {}, account: {}, language: "fr" }) == { method: "GET", path: ["oauth2", "v3", "userinfo"], auth: "default" }
+    AND fn::connect_op_google_v0_userinfo_response({ response: { status: 200, headers: {}, body: { sub: "1078", email: "marie@dupont.fr" } }, input: {}, language: "fr" }).data
+        == { output: { account_id: "1078", account_label: "marie@dupont.fr" } }
+    AND fn::connect_op_google_v0_userinfo_response({ response: { status: 200, headers: {}, body: {} }, input: {}, language: "fr" }).error.code == "CONNECT_RESPONSE_INVALID"
+    AND fn::connect_op_google_v0_userinfo_response({ response: { status: 401, headers: {}, body: { error: { status: "UNAUTHENTICATED" } } }, input: {}, language: "fr" }).error.code == "CONNECT_REMOTE_AUTH_FAILED";
+
+-- test: calendar_event_list : requête (période, fuseau des événements uniques), page suivante
+-- en tant que: runner
+RETURN fn::connect_op_google_v0_calendar_event_list_request({ input: { calendar_id: "primary", time_min: "2026-12-01T00:00:00Z", page_size: 50 }, config: {}, account: {}, language: "fr" })
+        == { method: "GET", path: ["calendar", "v3", "calendars", "primary", "events"], query: { maxResults: "50", singleEvents: "true", timeMin: "2026-12-01T00:00:00Z" }, auth: "default" }
+    AND fn::connect_op_google_v0_calendar_event_list_request({ input: { calendar_id: "équipe@group.calendar.google.com", page_size: 10 }, config: {}, account: {}, page: { page_token: "p2" }, language: "fr" })
+        == { method: "GET", path: ["calendar", "v3", "calendars", "équipe@group.calendar.google.com", "events"], query: { maxResults: "10", singleEvents: "true", pageToken: "p2" }, auth: "default" };
+
+-- test: calendar_event_list : événements et page suivante ; dernière page ; débit (403 rateLimitExceeded)
+-- en tant que: runner
+{
+    LET $call = |$status: int, $body: any| fn::connect_op_google_v0_calendar_event_list_response({ response: { status: $status, headers: {}, body: $body }, input: {}, language: "fr" });
+    RETURN ($call(200, { items: [{ id: "e1" }], nextPageToken: "p2" })).data == { output: { events: [{ id: "e1" }] }, next: { page_token: "p2" } }
+        AND ($call(200, { items: [] })).data == { output: { events: [] } }
+        AND ($call(403, { error: { errors: [{ reason: "rateLimitExceeded" }] } })).error.code == "CONNECT_REMOTE_RATE_LIMITED";
+};
+
+-- test: calendar_event_create : événement (fuseau, participants), participants prévenus
+-- en tant que: runner
+RETURN fn::connect_op_google_v0_calendar_event_create_request({ input: {
+        calendar_id: "primary", summary: "Réunion de chantier", location: "12 rue des Lilas",
+        start: "2026-12-01T09:00:00", end: "2026-12-01T10:00:00", time_zone: "Europe/Paris", attendees: ["paul@exemple.fr"]
+    }, config: {}, account: {}, language: "fr" })
+    == {
+        method: "POST",
+        path: ["calendar", "v3", "calendars", "primary", "events"],
+        query: { sendUpdates: "all" },
+        body: { json: {
+            summary: "Réunion de chantier",
+            location: "12 rue des Lilas",
+            start: { dateTime: "2026-12-01T09:00:00", timeZone: "Europe/Paris" },
+            end: { dateTime: "2026-12-01T10:00:00", timeZone: "Europe/Paris" },
+            attendees: [{ email: "paul@exemple.fr" }]
+        } },
+        auth: "default"
+    };
+
+-- test: calendar_event_create : événement créé ; portée insuffisante
+-- en tant que: runner
+RETURN fn::connect_op_google_v0_calendar_event_create_response({ response: { status: 200, headers: {}, body: { id: "e1", htmlLink: "https://www.google.com/calendar/event?eid=e1", status: "confirmed" } }, input: {}, language: "fr" }).data
+        == { output: { id: "e1", html_link: "https://www.google.com/calendar/event?eid=e1", status: "confirmed" } }
+    AND fn::connect_op_google_v0_calendar_event_create_response({ response: { status: 403, headers: {}, body: { error: { errors: [{ reason: "insufficientPermissions" }] } } }, input: {}, language: "fr" }).error.code == "CONNECT_SCOPE_MISSING";
+
+-- test: calendar_event_update : seulement les champs donnés ; réponse ; événement absent
+-- en tant que: runner
+RETURN fn::connect_op_google_v0_calendar_event_update_request({ input: { calendar_id: "primary", event_id: "e1", summary: "Réunion déplacée" }, config: {}, account: {}, language: "fr" })
+        == { method: "PATCH", path: ["calendar", "v3", "calendars", "primary", "events", "e1"], query: { sendUpdates: "all" }, body: { json: { summary: "Réunion déplacée" } }, auth: "default" }
+    AND fn::connect_op_google_v0_calendar_event_update_response({ response: { status: 200, headers: {}, body: { id: "e1", status: "confirmed" } }, input: {}, language: "fr" }).data.output.id == "e1"
+    AND fn::connect_op_google_v0_calendar_event_update_response({ response: { status: 404, headers: {}, body: { error: { errors: [{ reason: "notFound" }] } } }, input: {}, language: "fr" }).error.details == { status: 404, provider_code: "notFound" };
+
+-- test: calendar_event_delete : requête ; supprimé (204) ou déjà supprimé (410) ; panne
+-- en tant que: runner
+RETURN fn::connect_op_google_v0_calendar_event_delete_request({ input: { calendar_id: "primary", event_id: "e1" }, config: {}, account: {}, language: "fr" })
+        == { method: "DELETE", path: ["calendar", "v3", "calendars", "primary", "events", "e1"], query: { sendUpdates: "all" }, auth: "default" }
+    AND fn::connect_op_google_v0_calendar_event_delete_response({ response: { status: 204, headers: {} }, input: {}, language: "fr" }).data == { output: { deleted: true } }
+    AND fn::connect_op_google_v0_calendar_event_delete_response({ response: { status: 410, headers: {}, body: {} }, input: {}, language: "fr" }).ok
+    AND fn::connect_op_google_v0_calendar_event_delete_response({ response: { status: 503, headers: {}, body: {} }, input: {}, language: "fr" }).error.code == "CONNECT_REMOTE_UNAVAILABLE";
+
+-- test: calendar_freebusy : requête et créneaux occupés
+-- en tant que: runner
+RETURN fn::connect_op_google_v0_calendar_freebusy_request({ input: { time_min: "2026-12-01T00:00:00Z", time_max: "2026-12-02T00:00:00Z", calendars: ["primary", "salle@group.calendar.google.com"] }, config: {}, account: {}, language: "fr" })
+        == { method: "POST", path: ["calendar", "v3", "freeBusy"], body: { json: { timeMin: "2026-12-01T00:00:00Z", timeMax: "2026-12-02T00:00:00Z", items: [{ id: "primary" }, { id: "salle@group.calendar.google.com" }] } }, auth: "default" }
+    AND fn::connect_op_google_v0_calendar_freebusy_response({ response: { status: 200, headers: {}, body: { calendars: { primary: { busy: [] } } } }, input: {}, language: "fr" }).data == { output: { calendars: { primary: { busy: [] } } } };
+
+-- test: drive_file_list : requête (recherche, champs), fichiers et page suivante
+-- en tant que: runner
+RETURN fn::connect_op_google_v0_drive_file_list_request({ input: { query: "name contains 'Devis'", page_size: 20 }, config: {}, account: {}, language: "fr" })
+        == { method: "GET", path: ["drive", "v3", "files"], query: { pageSize: "20", fields: "nextPageToken, files(id, name, mimeType, modifiedTime, size)", q: "name contains 'Devis'" }, auth: "default" }
+    AND fn::connect_op_google_v0_drive_file_list_response({ response: { status: 200, headers: {}, body: { files: [{ id: "f1" }], nextPageToken: "n" } }, input: {}, language: "fr" }).data
+        == { output: { files: [{ id: "f1" }] }, next: { page_token: "n" } }
+    AND fn::connect_op_google_v0_drive_file_list_response({ response: { status: 429, headers: { "retry-after": "4" }, body: {} }, input: {}, language: "fr" }).error.details.retry_after == "4";
+
+-- test: drive_file_get : requête des métadonnées et réponse
+-- en tant que: runner
+RETURN fn::connect_op_google_v0_drive_file_get_request({ input: { file_id: "f1" }, config: {}, account: {}, language: "fr" })
+        == { method: "GET", path: ["drive", "v3", "files", "f1"], query: { fields: "id, name, mimeType, modifiedTime, size, parents, webViewLink" }, auth: "default" }
+    AND fn::connect_op_google_v0_drive_file_get_response({ response: { status: 200, headers: {}, body: { id: "f1", name: "Devis.pdf" } }, input: {}, language: "fr" }).data == { output: { id: "f1", name: "Devis.pdf" } };
+
+-- test: drive_file_upload : corps confié à l'encodeur multipart_related (métadonnées, contenu) ; réponse
+-- en tant que: runner
+RETURN fn::connect_op_google_v0_drive_file_upload_request({ input: { name: "Devis.pdf", mime_type: "application/pdf", content_base64: "JVBERi0=", parent_id: "dossier1" }, config: {}, account: {}, language: "fr" })
+        == {
+            method: "POST",
+            path: ["upload", "drive", "v3", "files"],
+            query: { uploadType: "multipart", fields: "id, name, mimeType" },
+            body: { encoder: "multipart_related", value: { metadata: { name: "Devis.pdf", mimeType: "application/pdf", parents: ["dossier1"] }, content_base64: "JVBERi0=", content_type: "application/pdf" } },
+            auth: "default"
+        }
+    AND fn::connect_op_google_v0_drive_file_upload_request({ input: { name: "Devis.pdf", mime_type: "application/pdf", content_base64: "JVBERi0=" }, config: {}, account: {}, language: "fr" }).body.value.metadata == { name: "Devis.pdf", mimeType: "application/pdf" }
+    AND fn::connect_op_google_v0_drive_file_upload_response({ response: { status: 200, headers: {}, body: { id: "f2", name: "Devis.pdf", mimeType: "application/pdf", kind: "drive#file" } }, input: {}, language: "fr" }).data
+        == { output: { id: "f2", name: "Devis.pdf", mimeType: "application/pdf" } };
+
+-- test: gmail_message_send : message confié à l'encodeur, expéditeur = compte de la connexion
+-- en tant que: runner
+RETURN fn::connect_op_google_v0_gmail_message_send_request({ input: { to: ["paul@exemple.fr"], cc: [], bcc: [], subject: "Devis", text: "Bonjour" }, config: {}, account: { id: "1078", label: "marie@dupont.fr" }, language: "fr" })
+    == {
+        method: "POST",
+        path: ["gmail", "v1", "users", "me", "messages", "send"],
+        body: { encoder: "mime_base64url", value: { from: "marie@dupont.fr", to: ["paul@exemple.fr"], cc: [], bcc: [], subject: "Devis", text: "Bonjour" } },
+        auth: "default"
+    };
+
+-- test: gmail_message_send : envoyé ; portée insuffisante (ACCESS_TOKEN_SCOPE_INSUFFICIENT)
+-- en tant que: runner
+RETURN fn::connect_op_google_v0_gmail_message_send_response({ response: { status: 200, headers: {}, body: { id: "m1", threadId: "t1", labelIds: ["SENT"] } }, input: {}, language: "fr" }).data
+        == { output: { id: "m1", thread_id: "t1" } }
+    AND fn::connect_op_google_v0_gmail_message_send_response({ response: { status: 403, headers: {}, body: { error: { status: "PERMISSION_DENIED", details: [{ reason: "ACCESS_TOKEN_SCOPE_INSUFFICIENT" }] } } }, input: {}, language: "fr" }).error.code == "CONNECT_SCOPE_MISSING";
+
+-- test: gmail_message_list : requête, messages et page suivante
+-- en tant que: runner
+RETURN fn::connect_op_google_v0_gmail_message_list_request({ input: { query: "is:unread", page_size: 50 }, config: {}, account: {}, page: { page_token: "g2" }, language: "fr" })
+        == { method: "GET", path: ["gmail", "v1", "users", "me", "messages"], query: { maxResults: "50", q: "is:unread", pageToken: "g2" }, auth: "default" }
+    AND fn::connect_op_google_v0_gmail_message_list_response({ response: { status: 200, headers: {}, body: { messages: [{ id: "m1", threadId: "t1" }], resultSizeEstimate: 1 } }, input: {}, language: "fr" }).data
+        == { output: { messages: [{ id: "m1", threadId: "t1" }] } };
+
+-- test: gmail_message_get : en-têtes demandés (format metadata) ; message lu ; contenu complet (format full)
+-- en tant que: runner
+{
+    LET $message = { id: "m1", threadId: "t1", labelIds: ["INBOX"], snippet: "Bonjour", payload: { mimeType: "text/plain", headers: [{ name: "From", value: "client@exemple.fr" }, { name: "Subject", value: "Devis" }] } };
+    RETURN fn::connect_op_google_v0_gmail_message_get_request({ input: { message_id: "m1", format: "metadata" }, config: {}, account: {}, language: "fr" })
+            == { method: "GET", path: ["gmail", "v1", "users", "me", "messages", "m1"], query: { format: "metadata", metadataHeaders: ["From", "To", "Subject", "Date"] }, auth: "default" }
+        AND fn::connect_op_google_v0_gmail_message_get_request({ input: { message_id: "m1", format: "full" }, config: {}, account: {}, language: "fr" }).query == { format: "full" }
+        AND fn::connect_op_google_v0_gmail_message_get_response({ response: { status: 200, headers: {}, body: $message }, input: { format: "metadata" }, language: "fr" }).data
+            == { output: { id: "m1", thread_id: "t1", label_ids: ["INBOX"], snippet: "Bonjour", headers: { From: "client@exemple.fr", Subject: "Devis" } } }
+        AND fn::connect_op_google_v0_gmail_message_get_response({ response: { status: 200, headers: {}, body: $message }, input: { format: "full" }, language: "fr" }).data.output.payload.mimeType == "text/plain"
+        AND fn::connect_op_google_v0_gmail_message_get_response({ response: { status: 404, headers: {}, body: {} }, input: { format: "full" }, language: "fr" }).error.code == "CONNECT_REMOTE_REJECTED";
+};
+
+-- test: aides : page, paramètres de page, objet compact, instant, événement, sortie d'événement, erreurs
+-- en tant que: runner
+RETURN fn::connect_op_google_v0_paged({ response: { body: {} } }, { a: 1 }).data == { output: { a: 1 } }
+    AND fn::connect_op_google_v0_with_page({ page: NONE }, { a: "1" }) == { a: "1" }
+    AND fn::connect_op_google_v0_compact({ a: 1, b: NONE }) == { a: 1 }
+    AND fn::connect_op_google_v0_instant(NONE, "UTC") IS NONE
+    AND fn::connect_op_google_v0_instant("2026-12-01T09:00:00Z", NONE) == { dateTime: "2026-12-01T09:00:00Z" }
+    AND fn::connect_op_google_v0_event({ summary: "x" }) == { summary: "x" }
+    AND fn::connect_op_google_v0_event_output({ response: { status: 401, headers: {}, body: {} }, language: "fr" }).error.code == "CONNECT_REMOTE_AUTH_FAILED"
+    AND fn::connect_op_google_v0_error({ response: { status: 400, headers: {}, body: { error: { status: "INVALID_ARGUMENT" } } }, language: "fr" }).error.details == { status: 400, provider_code: "INVALID_ARGUMENT" };

@@ -14,12 +14,18 @@ pub struct OperationPrepareParams {
     pub tenant: String,
     /// Connexion.
     pub connection: String,
-    /// Désignation `<connecteur>@<majeure>/<opération>`.
-    pub operation: String,
+    /// Désignation `<connecteur>@<majeure>/<opération>` (facultative pour un essai : opération
+    /// d'essai, sinon « qui suis-je », des données).
+    pub operation: Option<String>,
     /// Entrées de l'opération.
     pub input: Option<ConnectValue>,
     /// Acteur (session système : obligatoire).
     pub actor: Option<String>,
+    /// Essai d'une connexion : seulement l'opération d'essai ou « qui suis-je » ; connexion
+    /// `pending` ou `error` permise ; son propriétaire aussi.
+    pub test: Option<bool>,
+    /// Clé d'idempotence de l'appelant (écriture à en-tête d'idempotence).
+    pub idempotency_key: Option<String>,
     /// Langue des messages d'erreur.
     pub language: Option<String>,
 }
@@ -40,6 +46,8 @@ pub struct OperationPrepared {
     pub connection: ConnectRecordId,
     /// Organisation.
     pub tenant: ConnectRecordId,
+    /// État de la connexion (`active`, ou `pending` et `error` pour un essai).
+    pub state: ConnectionState,
     /// Connecteur.
     pub connector: String,
     /// Version majeure.
@@ -78,16 +86,23 @@ pub struct OperationPrepared {
     pub input: ConnectValue,
     /// En-tête d'idempotence déclaré.
     pub idempotency_header: Option<String>,
+    /// Clé d'idempotence de l'appelant, contrôlée par `lyxal_core`.
+    pub idempotency_key: Option<String>,
     /// Plafond de pages.
     pub max_pages: i64,
     /// `declared` ou `user_chosen`.
     pub destination: String,
-    /// Adresse de base déclarée.
+    /// Adresse de base : déclarée, ou choisie (`config.base_url` du connecteur HTTP générique,
+    /// contrôlée par les réglages).
     pub base_url: Option<String>,
-    /// Hôtes déclarés.
+    /// Hôtes permis : déclarés, ou le seul hôte de l'adresse choisie.
     pub hosts: HostList,
     /// Débit déclaré.
     pub rate_limit: Option<ConnectValue>,
+    /// Opération d'essai des données.
+    pub test_operation: Option<String>,
+    /// Opération « qui suis-je » des données (compte extérieur).
+    pub whoami_operation: Option<String>,
 }
 
 /// Paramètres de `fn::connect_usage_touch`.
@@ -231,6 +246,31 @@ pub struct RefreshFailed {
     pub attempts: i64,
     /// Renouvellement abandonné.
     pub exhausted: bool,
+}
+
+/// Paramètres de `fn::connect_refresh_release` : réservation libérée sans issue (jeton remplacé
+/// entre-temps par une valeur plus récente).
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct RefreshReleaseParams {
+    /// Connexion.
+    pub connection: String,
+    /// Nœud.
+    pub node: String,
+    /// Génération de la réservation.
+    pub generation: i64,
+    /// Langue des messages d'erreur.
+    pub language: Option<String>,
+}
+
+/// Résultat de `fn::connect_refresh_release`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct RefreshReleased {
+    /// Connexion.
+    pub connection: ConnectRecordId,
+    /// Génération de la réservation libérée.
+    pub generation: i64,
+    /// Toujours vrai (sinon `CONNECT_REFRESH_FENCED`).
+    pub released: bool,
 }
 
 /// Paramètres de `fn::connect_refresh_due`.

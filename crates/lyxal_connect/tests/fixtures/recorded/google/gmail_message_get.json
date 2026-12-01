@@ -1,0 +1,58 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/gmail.readonly"
+  ],
+  "input": {
+    "message_id": "m1"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/gmail/v1/users/me/messages/m1",
+    "query": {
+      "format": "metadata",
+      "metadataHeaders": [
+        "From",
+        "To",
+        "Subject",
+        "Date"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "m1",
+      "threadId": "t1",
+      "labelIds": [
+        "INBOX"
+      ],
+      "snippet": "Bonjour",
+      "payload": {
+        "headers": [
+          {
+            "name": "Subject",
+            "value": "Devis"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "id": "m1",
+    "thread_id": "t1",
+    "label_ids": [
+      "INBOX"
+    ],
+    "snippet": "Bonjour",
+    "headers": {
+      "Subject": "Devis"
+    }
+  }
+}

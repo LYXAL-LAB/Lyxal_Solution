@@ -25,15 +25,21 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_auth($params: object) {
     IF $definition IS NONE { RETURN fn::error_result("CONNECT_DEFINITION_NOT_FOUND", $p.language, { connector: $p.connector }); };
     LET $mode = array::find($definition.data.auth ?? [], |$a| $a.kind = $p.kind);
     IF $mode IS NONE { RETURN fn::connect_invalid($params, { kind: ["CONNECT_AUTH_MODE_UNSUPPORTED"] }); };
+    LET $prefix = "connect_op_" + $definition.connector + "_v" + <string> $definition.major + "_" + ($definition.data.whoami.operation ?? "");
+    LET $whoami = IF $definition.data.whoami IS NONE { NONE } ELSE {
+        { operation: $definition.data.whoami.operation, request_function: $prefix + "_request", response_function: $prefix + "_response" }
+    };
     RETURN fn::result_ok({
         connector: $definition.connector,
         version: $definition.version,
         major: $definition.major,
         fingerprint: $definition.fingerprint,
         hosts: $definition.data.hosts,
-        auth: $mode
+        base_url: $definition.data.base_url,
+        auth: $mode,
+        whoami: $whoami
     });
-} COMMENT "Session système ou connect.worker : moyen d'authentification ({ connector, major, kind : oauth2_code, oauth2_client_credentials, oauth2_jwt_bearer }) de la version en service, tel que ses données le déclarent (adresses d'autorisation, de jeton et de révocation, PKCE, séparateur des portées, authentification du client, champs du compte extérieur, émetteur) : { connector, version, major, fingerprint, hosts, auth }. Aucun secret : les données d'un connecteur n'en portent jamais";
+} COMMENT "Session système ou connect.worker : moyen d'authentification ({ connector, major, kind : oauth2_code, oauth2_client_credentials, oauth2_jwt_bearer }) de la version en service, tel que ses données le déclarent (adresses d'autorisation, de jeton et de révocation, PKCE, séparateur des portées, authentification du client, champs du compte extérieur, émetteur) : { connector, version, major, fingerprint, hosts, base_url, auth, whoami ({ operation, request_function, response_function } de l'opération « qui suis-je », qui lit le compte extérieur quand la réponse du point de jeton ne le porte pas) }. Aucun secret : les données d'un connecteur n'en portent jamais";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_remote_revoke_record

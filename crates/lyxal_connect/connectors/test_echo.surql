@@ -143,7 +143,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_test_echo_v0_message_send_request($p: o
         path: ["channels", $p.input.channel, "messages"],
         headers: { "content-type": "application/json; charset=utf-8" },
         body: { json: {
-            text: string::trim($p.input.text),
+            text: fn::sanitize_trim($p.input.text),
             priority: IF $p.input.urgent { "high" } ELSE { "normal" }
         } },
         auth: "default"

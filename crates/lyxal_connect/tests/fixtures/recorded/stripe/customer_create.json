@@ -1,0 +1,41 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "email": "client@exemple.test",
+    "metadata": {
+      "chantier": "C-12"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/customers",
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ],
+    "body_form": {
+      "email": "client@exemple.test",
+      "metadata[chantier]": "C-12"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "cus_2",
+      "email": "client@exemple.test",
+      "livemode": false
+    }
+  },
+  "output": {
+    "id": "cus_2",
+    "email": "client@exemple.test",
+    "livemode": false
+  }
+}
