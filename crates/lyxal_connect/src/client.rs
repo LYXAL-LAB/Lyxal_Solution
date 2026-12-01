@@ -526,6 +526,7 @@ impl ConnectClient {
                 connector: connector.to_string(),
                 major,
                 kind: "oauth2_code".to_string(),
+                whoami: Some(true),
             })
             .await?;
         let Some(whoami) = mode.whoami else {

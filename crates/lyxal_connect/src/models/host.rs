@@ -14,6 +14,8 @@ pub struct DefinitionAuthParams {
     pub major: i64,
     /// Moyen : `oauth2_code`, `oauth2_client_credentials`, `oauth2_jwt_bearer`.
     pub kind: String,
+    /// Lire aussi l'opération « qui suis-je » (`false` par défaut : renouvellement, révocation).
+    pub whoami: Option<bool>,
 }
 
 /// Résultat de `fn::connect_definition_auth` : moyen d'authentification déclaré par la version

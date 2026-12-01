@@ -315,6 +315,7 @@ impl OAuthFlow {
                 connector: consumed.connector.clone(),
                 major: consumed.major,
                 kind: "oauth2_code".to_string(),
+                whoami: None,
             })
             .await?;
         let auth = mode.auth.clone().into_json_value();

@@ -261,6 +261,7 @@ impl Connections {
                 connector: connection.connector.clone(),
                 major: connection.major,
                 kind: "oauth2_code".to_string(),
+                whoami: None,
             })
             .await?;
         let auth = mode.auth.into_json_value();

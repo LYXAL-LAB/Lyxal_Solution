@@ -552,6 +552,7 @@ impl TokenSource {
                 connector: claim.connector.clone(),
                 major: claim.major,
                 kind: "oauth2_code".to_string(),
+                whoami: None,
             })
             .await
             .map_err(|error| Failure::transient(error.into()))?;

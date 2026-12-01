@@ -21,6 +21,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
+use tokio::sync::Notify;
 
 use crate::support::{bench, person, run, Bench};
 
@@ -36,7 +37,9 @@ struct Seen {
 }
 
 /// Réponses préparées par chemin : statut et corps JSON.
-type Replies = HashMap<String, VecDeque<(u16, String, Duration)>>;
+/// Réponse préparée : statut, corps, délai et, facultativement, signal attendu avant de répondre.
+type Prepared = (u16, String, Duration, Option<Arc<Notify>>);
+type Replies = HashMap<String, VecDeque<Prepared>>;
 
 /// Faux serveur d'autorisation : réponses servies dans l'ordre par chemin, puis `200 {}`.
 #[derive(Clone)]
@@ -44,6 +47,8 @@ struct Fake {
     base: String,
     replies: Arc<Mutex<Replies>>,
     seen: Arc<Mutex<Vec<Seen>>>,
+    /// Réveillé à chaque requête reçue (après son inscription dans `seen`).
+    arrivals: Arc<Notify>,
 }
 
 impl Fake {
@@ -53,6 +58,7 @@ impl Fake {
             base: format!("http://{}", listener.local_addr().expect("adresse")),
             replies: Arc::new(Mutex::new(HashMap::new())),
             seen: Arc::new(Mutex::new(Vec::new())),
+            arrivals: Arc::new(Notify::new()),
         };
         let server = fake.clone();
         tokio::spawn(async move {
@@ -76,7 +82,31 @@ impl Fake {
             .expect("verrou")
             .entry(path.to_string())
             .or_default()
-            .push_back((status, body.to_string(), delay));
+            .push_back((status, body.to_string(), delay, None));
+    }
+
+    /// Réponse servie seulement après `gate.notify_one()` : la requête est reçue, puis tenue
+    /// jusqu'au signal de l'essai (aucun délai fixe).
+    fn reply_when(&self, path: &str, status: u16, body: &str, gate: Arc<Notify>) {
+        self.replies
+            .lock()
+            .expect("verrou")
+            .entry(path.to_string())
+            .or_default()
+            .push_back((status, body.to_string(), Duration::ZERO, Some(gate)));
+    }
+
+    /// Attend que `count` requêtes au moins aient été reçues sur `path`.
+    async fn received(&self, path: &str, count: usize) {
+        loop {
+            let arrival = self.arrivals.notified();
+            tokio::pin!(arrival);
+            arrival.as_mut().enable();
+            if self.seen(path).len() >= count {
+                return;
+            }
+            arrival.await;
+        }
     }
 
     fn seen(&self, path: &str) -> Vec<Seen> {
@@ -136,14 +166,18 @@ impl Fake {
             authorization: headers.get("authorization").cloned(),
             form,
         });
-        let (status, body, delay) = self
+        self.arrivals.notify_waiters();
+        let (status, body, delay, gate) = self
             .replies
             .lock()
             .expect("verrou")
             .get_mut(&path)
             .and_then(VecDeque::pop_front)
-            .unwrap_or((200, "{}".to_string(), Duration::from_millis(50)));
-        // Délai de la réponse préparée (50 ms par défaut)
+            .unwrap_or((200, "{}".to_string(), Duration::from_millis(50), None));
+        // Signal attendu, puis délai de la réponse préparée (50 ms par défaut)
+        if let Some(gate) = gate {
+            gate.notified().await;
+        }
         tokio::time::sleep(delay).await;
         let out = format!(
             "HTTP/1.1 {status} X\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
@@ -1041,16 +1075,19 @@ async fn a_token_replaced_during_its_renewal_is_not_a_failure() {
     let world = world().await;
     let user = marie(&world).await;
     let connection = authorize(&world, &user).await;
-    // Le fournisseur répond lentement ; pendant l'échange, une nouvelle autorisation écrit une
-    // valeur plus récente du jeton (SECRETS_VERSION_CONFLICT à l'écriture gardée)
+    // Pendant l'échange chez le fournisseur (version du jeton déjà lue : la requête est partie),
+    // une nouvelle autorisation écrit une valeur plus récente (SECRETS_VERSION_CONFLICT à
+    // l'écriture gardée) ; le fournisseur ne répond qu'ensuite
+    let gate = Arc::new(Notify::new());
     world
         .fake
-        .reply_after("/oauth/token", 200, RENEWED, Duration::from_millis(400));
+        .reply_when("/oauth/token", 200, RENEWED, gate.clone());
     let tokens = world.tokens("n1");
     let before = world.view(&connection).await;
+    let exchanges = world.fake.seen("/oauth/token").len();
     let refresh = tokens.refresh(&connection);
     let replace = async {
-        tokio::time::sleep(Duration::from_millis(150)).await;
+        world.fake.received("/oauth/token", exchanges + 1).await;
         world
             .secrets
             .write_managed_token(
@@ -1064,6 +1101,7 @@ async fn a_token_replaced_during_its_renewal_is_not_a_failure() {
             )
             .await
             .expect("valeur plus récente");
+        gate.notify_one();
     };
     let (refreshed, ()) = tokio::join!(refresh, replace);
     refreshed.expect("ni succès ni échec : pas d'erreur");

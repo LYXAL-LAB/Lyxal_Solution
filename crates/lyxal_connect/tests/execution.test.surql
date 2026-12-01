@@ -154,12 +154,14 @@ RETURN fn::connect_operation_prepare({ tenant: "auth_organization:alpha", connec
 -- test: « qui suis-je » du moyen OAuth rendu à l'hôte (Slack : auth_test) ; aucun pour test_echo
 -- en tant que: robot
 {
-    LET $slack = fn::connect_definition_auth({ connector: "slack", major: 0, kind: "oauth2_code" });
-    LET $echo = fn::connect_definition_auth({ connector: "test_echo", major: 0, kind: "oauth2_code" });
+    LET $slack = fn::connect_definition_auth({ connector: "slack", major: 0, kind: "oauth2_code", whoami: true });
+    LET $echo = fn::connect_definition_auth({ connector: "test_echo", major: 0, kind: "oauth2_code", whoami: true });
+    LET $renewal = fn::connect_definition_auth({ connector: "slack", major: 0, kind: "oauth2_code" });
     RETURN $slack.ok AND $slack.data.base_url = "https://slack.com/api"
         AND $slack.data.whoami.operation = "auth_test" AND $slack.data.whoami.request_function = "connect_declared_request"
         AND $slack.data.whoami.response_function = "connect_op_slack_v0_auth_test_response" AND $slack.data.whoami.declaration.http.path == ["auth.test"]
-        AND $echo.ok AND $echo.data.whoami IS NONE;
+        AND $echo.ok AND $echo.data.whoami IS NONE
+        AND $renewal.ok AND $renewal.data.whoami IS NONE AND $renewal.data.auth.kind = "oauth2_code";
 };
 
 -- test: en-tête refusé : opération « qui suis-je » inexistante
