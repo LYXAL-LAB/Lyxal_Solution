@@ -69,7 +69,9 @@ Le plan soumis doit impérativement documenter :
    - Organisation de `src/models/` (ségrégation `pub` vs `pub(crate)`, masquage `Debug` des secrets) ;
    - Workers éventuels implémentant [`lyxal_runtime::worker::LyxalWorker`](../../../crates/lyxal_runtime/src/worker/mod.rs) avec `CancellationToken` ;
    - Sondes de santé éventuelles (`ModuleHealthCheck`).
-7. **Risques & Stratégie de Tests** :
+7. **Possibilités SurrealDB évaluées** (checklist §13 de [`.agents/rules/lyxal_standards_and_checklist.md`](../../rules/lyxal_standards_and_checklist.md)) :
+   - Pour chaque fonction de SurrealDB 3.3.4 de la checklist (tables de relation, plein texte, index vectoriels, `LIVE`, `CHANGEFEED`, séquences, vues calculées, événements, permissions, objets imbriqués) : utilisée (où, pourquoi) ou non retenue (raison, mesure si c'est une question de performance), vérifiée sur le binaire `surreal` 3.3.4.
+8. **Risques & Stratégie de Tests** :
    - Tests unitaires Rust (`cargo test -p lyxal_<domaine>`) ;
    - Scénarios de tests SurrealQL sur SurrealDB 3.3.4 dans `tests/*.test.surql`, exécutés par `scripts/ci/test_lyxal_modules.py` (cas nominaux, erreurs attendues, permissions RLS sous identités simulées, idempotence des seeds).
 

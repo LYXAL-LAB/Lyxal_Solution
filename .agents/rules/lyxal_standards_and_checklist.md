@@ -571,6 +571,18 @@ Avant toute implémentation, Antigravity doit vérifier les points suivants.
 * [ ] Écriture principale vérifiée : une écriture filtrée par les permissions renvoie `<MODULE>_WRITE_FORBIDDEN` (§11.4).
 * [ ] Tests `tests/*.test.surql` exécutés par `scripts/ci/test_lyxal_modules.py` (cas nominaux, erreurs, identités et permissions) ; chaque fonction publique appelée.
 
+## Possibilités SurrealDB évaluées (décision du CTO, 2026-12-01)
+
+Chaque plan comporte une section « Possibilités SurrealDB évaluées » : pour chaque fonction de SurrealDB 3.3.4 ci-dessous, **utilisée** (où et pourquoi) ou **non retenue** (raison, mesurée quand c'est une question de performance), vérifiée sur le binaire `surreal` 3.3.4.
+
+* [ ] Tables de relation (`TYPE RELATION`, parcours `->` / `<-`) plutôt que liens `record<...>` ou tables de jointure.
+* [ ] Recherche plein texte (`FULLTEXT`, analyseurs, `search::score`) et recherche par similarité (index vectoriels `HNSW`).
+* [ ] Requêtes en direct (`LIVE SELECT`) plutôt qu'une relecture périodique.
+* [ ] Historique des changements (`CHANGEFEED`, `SHOW CHANGES`) plutôt qu'une table d'historique écrite à la main.
+* [ ] Séquences (`DEFINE SEQUENCE`) et compteurs, vues calculées (`DEFINE TABLE ... AS SELECT`), champs calculés (`VALUE`, `COMPUTED`), index (uniques, composés, `COUNT`).
+* [ ] Événements (`DEFINE EVENT`), permissions par table et par champ, accès (`DEFINE ACCESS`), transactions.
+* [ ] Objets imbriqués et champs souples (`FLEXIBLE`) plutôt qu'un éclatement en tables, ou l'inverse quand il faut chercher ou indexer.
+
 ## Rust
 
 * [ ] `XxxParams` défini.
