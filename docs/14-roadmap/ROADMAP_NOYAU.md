@@ -129,6 +129,15 @@ brique de connecteurs (`lyxal_outbound`, `lyxal_connect`), sur `lyxal_event`, `l
 préalable des produits existants (n8n, Windmill, Temporal, Activepieces…) puis plan soumis au
 CTO ; aucun code repris de n8n, dont la licence (« Sustainable Use License ») n'est pas libre.
 
+## Audit à programmer : usage de SurrealDB dans les modules existants
+
+Audit en lecture seule (décision du CTO, 2026-12-01 ; à lancer quand le CTO le décide, pas en
+parallèle des grands chantiers) : pour chaque module existant, endroits où une fonction de
+SurrealDB 3.3.4 (tables de relation, plein texte, index vectoriels, `LIVE`, `CHANGEFEED`,
+séquences, vues calculées, champs calculés, événements, permissions) ferait mieux que le code
+écrit, avec mesure à l'appui et rapport au CTO. Grille : section « Possibilités SurrealDB
+évaluées » de la checklist (`.agents/rules/lyxal_standards_and_checklist.md` §13).
+
 ---
 
 ## Critère « créé », commun à ces crates
