@@ -100,8 +100,19 @@ aussitôt à la suppression), la PR 5 les déclencheurs par interrogation (abonn
 `connect.poll` à réservation sous bail, premier passage sans rien signaler, déduplication
 déclarée, Gmail par `historyId` et Agenda Google par `syncToken`) et, sur décision du CTO, la
 suppression chez le fournisseur des abonnements d'une connexion supprimée avant la révocation de
-son jeton. Restent les essais réels (PR 6, avec l'adresse d'un point d'arrivée réaffichée et la
-rotation de son secret) :
+son jeton. Décision du CTO du 2026-12-01 : programme « catalogue complet » (services complets,
+tous les connecteurs possibles), plan à valider
+([`crates/lyxal_connect/implementation_plan.md`](../../crates/lyxal_connect/implementation_plan.md),
+inventaire de 7 535 services dans
+[`crates/lyxal_connect/CATALOGUE_INVENTAIRE.md`](../../crates/lyxal_connect/CATALOGUE_INVENTAIRE.md)) :
+lot A (finir le socle : format à grande échelle avec opérations déclarées et installation à
+l'activation, adresse d'un point d'arrivée réaffichée et rotation de son secret, compte de service
+Google, Microsoft `client_credentials` par locataire, HTTP générique avec OAuth 2.0, interrogation
+de Microsoft Graph, Stripe et Drive, reprise des suppressions chez le fournisseur, compteurs
+d'utilisation), chaîne de génération depuis OpenAPI, lot B (Qonto, Pennylane, HubSpot, Brevo,
+Notion, GitHub, Shopify, WhatsApp Business, Dropbox), complétion des connecteurs de la V1, puis
+153 lots de ≈ 15 connecteurs classés par intérêt pour la France ; les essais réels (ancienne PR 6)
+viennent en dernier, une fois tout le catalogue terminé :
 [`crates/lyxal_connect/ROADMAP.md`](../../crates/lyxal_connect/ROADMAP.md).
 Préalable au module d'automatisation ci-dessous.
 

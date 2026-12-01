@@ -9,9 +9,12 @@ déclencheurs par interrogation et boîte d'arrivée, journal chaîné. Le trans
 [`lyxal_secrets`](../lyxal_secrets/README.md), jamais dans une table de ce module (jetons OAuth de
 sorte `managed_token`).
 
-Plan validé : [`implementation_plan.md`](implementation_plan.md) (décisions L1 à L32). Ce document
-décrit ce qui existe après la **PR 5** ; la suite est dans [`ROADMAP.md`](ROADMAP.md). Écrire ou
-publier un connecteur : [`CONNECTORS.md`](CONNECTORS.md).
+Décisions validées L1 à L32 : annexe A de [`implementation_plan.md`](implementation_plan.md), qui
+porte désormais le programme « catalogue complet » (à valider par le CTO ; inventaire des services :
+[`CATALOGUE_INVENTAIRE.md`](CATALOGUE_INVENTAIRE.md)). Les renvois « plan §n » de ce document et
+du code désignent le plan des PR 0 à 6, lisible dans l'historique Git (commit `313a24103`) ; ils
+seront mis à jour par la PR A1. Ce document décrit ce qui existe après la **PR 5** ; la suite est
+dans [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur : [`CONNECTORS.md`](CONNECTORS.md).
 
 ## Ce qui existe
 
