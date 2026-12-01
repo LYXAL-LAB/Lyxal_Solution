@@ -138,10 +138,11 @@ DEFINE FUNCTION OVERWRITE fn::mail_write_refusal($table: string, $previous: any,
         IF $next IS NONE { RETURN IF record::exists($previous.content) AND record::exists($previous.account) { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE }; };
         IF $previous IS NONE {
             -- Créé par l'événement du contenu : même compte, protection recopiée, identifiant tiré du contenu, vide
-            LET $content = (SELECT tenant, account, protection FROM ONLY $next.content);
+            LET $content = (SELECT tenant, account, protection, size FROM ONLY $next.content);
             LET $holder = IF $content == NONE { NONE } ELSE { (SELECT VALUE identity FROM ONLY $content.account) };
             RETURN IF $content == NONE OR $next.id != type::record("mail_search_doc", record::id($next.content)) OR $content.tenant != $next.tenant
-                OR $content.account != $next.account OR $content.protection != $next.protection OR $holder IS NONE OR $next.owner != $holder
+                OR $content.account != $next.account OR $content.protection != $next.protection OR $content.size != $next.size OR $next.file IS NOT NONE
+                OR $holder IS NONE OR $next.owner != $holder
                 OR $next.state != (IF $next.protection = "platform" { "pending" } ELSE { "skipped" }) OR $next.version != 0 OR $next.terms != ""
                 OR array::len($next.messages) > 0 OR $next.attempts != 0 { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE };
         };
@@ -279,8 +280,13 @@ DEFINE FUNCTION OVERWRITE fn::mail_counters_apply($table: string, $previous: any
         IF $previous IS NONE {
             CREATE type::record("mail_search_doc", record::id($next.id)) CONTENT {
                 tenant: $next.tenant, account: $next.account, owner: (SELECT VALUE identity FROM ONLY $next.account), content: $next.id,
-                protection: $next.protection, state: IF $next.protection = "platform" { "pending" } ELSE { "skipped" }
-            };
+                protection: $next.protection, size: $next.size, state: IF $next.protection = "platform" { "pending" } ELSE { "skipped" }
+            } RETURN NONE;
+            RETURN NONE;
+        };
+        -- Fichier recopié tant que le contenu est stocké (lu par le worker d'indexation)
+        IF $next IS NOT NONE AND ($next.state != $previous.state OR $next.object != $previous.object) {
+            UPDATE type::record("mail_search_doc", record::id($next.id)) SET file = IF $next.state = "stored" { $next.object } ELSE { NONE } RETURN NONE;
         };
         RETURN NONE;
     };
@@ -298,7 +304,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_counters_apply($table: string, $previous: any
     IF $table = "mail_message" {
         IF $previous IS NONE {
             -- Lecteurs du document de l'index du contenu (lot 9) : un jeton trouvé devient un UID par eux
-            UPDATE type::record("mail_search_doc", record::id($next.content)) SET messages += $next.id;
+            UPDATE type::record("mail_search_doc", record::id($next.content)) SET messages += $next.id RETURN NONE;
             UPDATE $next.mailbox SET total += 1, unseen += IF $next.seen { 0 } ELSE { 1 }, deleted_count += IF $next.deleted { 1 } ELSE { 0 }, size += $next.size,
                 keywords = fn::mail_keywords_merge(keywords, $next.keywords),
                 uid_next = math::max([uid_next, $next.uid + 1]), highest_modseq = math::max([highest_modseq, $next.modseq]);
@@ -314,7 +320,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_counters_apply($table: string, $previous: any
         };
         IF $next IS NONE {
             DELETE type::record("mail_message_date", fn::mail_message_date_key_text($previous.mailbox, time::micros($previous.received_at), $previous.uid));
-            UPDATE type::record("mail_search_doc", record::id($previous.content)) SET messages -= $previous.id;
+            UPDATE type::record("mail_search_doc", record::id($previous.content)) SET messages -= $previous.id RETURN NONE;
             LET $owner = (SELECT state, modseq FROM ONLY $previous.account);
             IF $owner == NONE { RETURN NONE; };
             -- Compte en purge : ni pierre tombale ni numéro de modification

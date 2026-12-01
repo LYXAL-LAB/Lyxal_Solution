@@ -150,33 +150,26 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_pending($params: object) {
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $now = time::now();
     -- À indexer par cette version (jamais un document déjà rangé par une version plus haute), libres
-    -- (aucun bail en cours, délai après un échec passé), lus par l'index (state, version)
-    LET $rows = (SELECT id, content, tenant, account, protection, attempts FROM mail_search_doc
-        WHERE state = "pending" AND version <= $p.version AND (lease_until IS NONE OR lease_until <= $now) LIMIT $p.limit * 2);
+    -- (aucun bail en cours, délai après un échec passé), lus par l'index (state, version) ; contenu
+    -- stocké seulement (fichier recopié : un dépôt en cours d'écriture attend)
+    LET $rows = (SELECT id, attempts FROM mail_search_doc
+        WHERE state = "pending" AND version <= $p.version AND file IS NOT NONE AND (lease_until IS NONE OR lease_until <= $now) LIMIT $p.limit * 2);
     -- Trois réservations sans écriture ni échec noté (nœud arrêté pendant l'extraction) : failed
     LET $exhausted = $rows[WHERE attempts >= 3].id;
     IF array::len($exhausted) > 0 {
-        UPDATE $exhausted SET state = "failed", claim = NONE, lease_until = NONE, failure = failure ?? "attempts" WHERE state = "pending" AND (lease_until IS NONE OR lease_until <= $now);
+        UPDATE $exhausted SET state = "failed", claim = NONE, lease_until = NONE, failure = failure ?? "attempts" WHERE state = "pending" AND (lease_until IS NONE OR lease_until <= $now) RETURN NONE;
     };
-    -- Contenu stocké seulement (un dépôt en cours d'écriture attend)
-    LET $open = $rows[WHERE attempts < 3];
-    LET $ready = (SELECT id, object, size FROM array::distinct($open.content) WHERE state = "stored" AND object IS NOT NONE);
-    LET $picked = array::slice($open[WHERE content INSIDE $ready.id], 0, $p.limit);
+    LET $picked = array::slice($rows[WHERE attempts < 3], 0, $p.limit);
     IF array::len($picked) = 0 { RETURN fn::result_ok({ claim: NONE, locked_until: NONE, items: [] }); };
     LET $claim = <string> rand::uuid::v7();
     LET $until = $now + duration::from_secs($p.lease_seconds);
-    -- Une fiche réservée entre-temps par un autre nœud n'est pas rendue
-    LET $taken = array::filter(array::map($picked, |$row| (UPDATE ONLY $row.id SET claim = $claim, lease_until = $until, attempts += 1
-        WHERE state = "pending" AND (lease_until IS NONE OR lease_until <= $now))), |$row| $row IS NOT NONE);
+    -- Une seule écriture pour le lot, sans fermeture par fiche (banc du sous-lot 9a) ; une fiche
+    -- réservée entre-temps par un autre nœud n'est pas rendue
+    LET $taken = (UPDATE $picked.id SET claim = $claim, lease_until = $until, attempts += 1
+        WHERE state = "pending" AND (lease_until IS NONE OR lease_until <= $now)
+        RETURN content, tenant, account, file, size, protection, attempts);
     IF array::len($taken) = 0 { RETURN fn::result_ok({ claim: NONE, locked_until: NONE, items: [] }); };
-    RETURN fn::result_ok({
-        claim: $claim,
-        locked_until: $until,
-        items: array::map($taken, |$row| {
-            LET $file = array::find($ready, |$c| $c.id = $row.content);
-            RETURN { content: $row.content, tenant: $row.tenant, account: $row.account, file: $file.object, size: $file.size, protection: $row.protection, attempts: $row.attempts };
-        })
-    });
+    RETURN fn::result_ok({ claim: $claim, locked_until: $until, items: $taken });
 } COMMENT "Réserve des contenus à indexer ({ version : version du découpage du worker, limit (32 ; 1 à 500), lease_seconds (300 ; 30 à 3 600) }) : documents pending d'une version au plus égale, libres (sans bail en cours ni délai d'échec), dont le contenu est stocké, passés sous un bail et un jeton de réservation tirés ici ; un document réservé trois fois sans écriture ni échec noté passe à failed ; { claim (NONE : rien à faire), locked_until, items : [{ content, tenant, account, file (fiche du fichier dans lyxal_storage, lue et déchiffrée sous la session système), size, protection, attempts }] }. Droit : compte de service, session système";
 
 -- ----------------------------------------------------------------------------
@@ -234,7 +227,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_reindex($params: object) {
     };
     LET $ids = array::slice($found, 0, $p.limit);
     IF array::len($ids) = 0 { RETURN fn::result_ok({ marked: 0, next: false }); };
-    LET $marked = (UPDATE $ids SET state = "pending", attempts = 0, failure = NONE, claim = NONE, lease_until = NONE WHERE state IN ["indexed", "failed"] AND version < $v);
+    LET $marked = (UPDATE $ids SET state = "pending", attempts = 0, failure = NONE, claim = NONE, lease_until = NONE WHERE state IN ["indexed", "failed"] AND version < $v RETURN id, state);
     IF array::len($marked[WHERE state = "pending"]) < array::len($ids) { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_search_doc" }); };
     RETURN fn::result_ok({ marked: array::len($marked), next: array::len($found) > array::len($ids) OR array::len($ids) = $p.limit });
 } COMMENT "Demande la réindexation des contenus indexés ou en échec sous une version du découpage plus basse ({ below_version, account (facultatif : un compte), limit (1 000 ; 1 à 10 000) }) : documents remis à pending, essais remis à zéro, jetons gardés jusqu'à la nouvelle écriture (la recherche les tient pour pas encore indexés) ; { marked, next (vrai : rappeler) }. Droit : compte de service, session système (hôte qui démarre avec une version plus haute, sous le bail d'installation) ; l'exploitation de l'installation ne lit pas les documents de l'index";

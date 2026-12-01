@@ -109,7 +109,7 @@
     RETURN $doc.{ tenant, account, owner, content, protection, state, version, terms, messages, attempts, truncated }
             == { tenant: auth_organization:alpha, account: type::record(fn::essai_id("jean")), owner: auth_identity:jean, content: $content,
                  protection: "platform", state: "pending", version: 0, terms: "", messages: [], attempts: 0, truncated: false }
-        AND $doc.extracted == { read: 0, unread: 0, unreadable: 0 }
+        AND $doc.extracted == { read: 0, unread: 0, unreadable: 0 } AND $doc.size == 10 AND $doc.file IS NONE
         AND fn::mail_search_status({ account: fn::essai_id("jean") }).data == { indexed: 0, pending: 1, failed: 0, skipped: 0 }
         AND fn::essai_index_coherent(fn::essai_id("jean"));
 };
@@ -150,11 +150,12 @@
     UPDATE passe:ids SET c1 = $c1, c2 = $c2, c3 = $c3, c4 = $c4, c5 = $c5, cm = $cm;
 };
 
--- test: messages des documents tenus par les gardes ; compteurs égaux au contenu réel
+-- test: messages et fichier des documents tenus par les gardes ; compteurs égaux au contenu réel
 {
     LET $doc = |$content| (SELECT * FROM ONLY type::record("mail_search_doc", record::id(type::record($content))));
     RETURN ($doc(fn::essai_id("c1"))).messages == [fn::mail_message_key(type::record(fn::essai_id("recherche")), 1)]
         AND ($doc(fn::essai_id("c1"))).{ state, version } == { state: "indexed", version: 1 }
+        AND ($doc(fn::essai_id("c1"))).file == (SELECT VALUE object FROM ONLY type::record(fn::essai_id("c1")))
         AND ($doc(fn::essai_id("c4"))).state == "pending"
         AND fn::mail_search_status({ account: fn::essai_id("jean") }).data == { indexed: 4, pending: 2, failed: 0, skipped: 0 }
         AND fn::essai_index_coherent(fn::essai_id("jean")) AND fn::essai_index_coherent(fn::essai_id("marie"));
@@ -408,14 +409,15 @@ RETURN count(SELECT id FROM mail_search_doc WHERE content IS NONE) == 0
         AND ($find([{ op: "text", terms: [[fn::essai_jeton(fn::essai_id("marie"), "facture")]] }])).uids == [9];
 };
 
--- test: feuille text avec d'autres critères : drapeaux (conjonction de tête, candidats seuls lus), not, or, plages d'UID
+-- test: feuille text avec d'autres critères : drapeaux (conjonction de tête : candidats lus par identifiants s'ils sont épars, sinon fenêtres), not, or, plages d'UID ; feuilles text seules : rendues sans lire les messages
 -- en tant que: jean
 {
     LET $jean = fn::essai_id("jean");
     LET $box = fn::essai_id("recherche");
     LET $facture = { op: "text", terms: [[fn::essai_jeton($jean, "facture")]] };
     LET $find = |$criteria: any, $extra: object| fn::mail_message_search(object::extend({ mailbox: $box, criteria: $criteria, text_version: 1 }, $extra)).data;
-    RETURN $find([$facture, { op: "flag", name: "seen" }, { op: "and", count: 2 }], {}) == { uids: [6], scanned: 3, next_uid: NONE, unindexed: [] }
+    RETURN $find([$facture, { op: "flag", name: "seen" }, { op: "and", count: 2 }], {}) == { uids: [6], scanned: 5, next_uid: NONE, unindexed: [] }
+        AND $find([{ op: "text", terms: [[fn::essai_jeton($jean, "avril")]] }, { op: "flag", name: "seen" }, { op: "and", count: 2 }], {}) == { uids: [6], scanned: 2, next_uid: NONE, unindexed: [] }
         AND ($find([{ op: "flag", name: "seen" }, { op: "not" }, $facture, { op: "and", count: 2 }], {})).{ uids, unindexed } == { uids: [8, 9], unindexed: [9] }
         AND $find([$facture, { op: "not" }], {}) == { uids: [7, 9, 10], scanned: 5, next_uid: NONE, unindexed: [9] }
         AND ($find([$facture, { op: "flag", name: "flagged" }, { op: "or", count: 2 }], {})).{ uids, unindexed } == { uids: [6, 8, 9], unindexed: [9] }
@@ -507,7 +509,7 @@ RETURN count(SELECT id FROM mail_search_doc) == count(SELECT id FROM mail_conten
 -- test: garde : un document ne se crée pas directement (contenu sans document, ou second document)
 -- attendu-erreur: MAIL_WRITE_FORBIDDEN
 CREATE type::record("mail_search_doc", "forge") CONTENT { tenant: auth_organization:alpha, account: type::record(fn::essai_id("jean")), owner: auth_identity:jean,
-    content: type::record(fn::essai_id("c4")), protection: "platform" };
+    content: type::record(fn::essai_id("c4")), protection: "platform", size: 100 };
 
 -- test: garde : un document ne se retire pas tant que son contenu existe
 -- attendu-erreur: MAIL_WRITE_FORBIDDEN
@@ -548,8 +550,9 @@ UPDATE type::record("mail_search_doc", record::id(type::record(fn::essai_id("pro
         AND fn::mail_search_uids(fn::mail_search_unindexed($jean, 1), $box, 1, 100) == [9]
         AND array::sort::asc(fn::mail_search_text_sets({ id: $box, account: $jean }, [{ op: "text", terms: [[$facture]] }], 1, 1, 100).found[0]) == [6, 8]
         AND fn::mail_search_text_sets({ id: $box, account: $jean }, [{ op: "text", terms: [[$facture]] }], 1, 1, 100).unindexed == [9]
-        AND fn::mail_search_text_candidates([{ op: "text", terms: [] }], $sets) == [6, 8, 9]
-        AND fn::mail_search_text_candidates([{ op: "text", terms: [] }, { op: "text", terms: [] }, { op: "and", count: 2 }], $sets) == [8, 9]
+        AND fn::mail_search_text_candidates([{ op: "text", terms: [] }], $sets) == { candidates: [6, 8, 9], unindexed: [9], pure: true }
+        AND fn::mail_search_text_candidates([{ op: "text", terms: [] }, { op: "text", terms: [] }, { op: "and", count: 2 }], $sets) == { candidates: [8, 9], unindexed: [9], pure: true }
+        AND fn::mail_search_text_candidates([{ op: "text", terms: [] }, { op: "flag", name: "seen" }, { op: "and", count: 2 }], $sets) == { candidates: [6, 8, 9], unindexed: [9], pure: false }
         AND fn::mail_search_text_candidates([{ op: "flag", name: "seen" }, { op: "text", terms: [] }, { op: "not" }, { op: "and", count: 2 }], $sets) IS NONE
         AND fn::mail_search_text_candidates([{ op: "text", terms: [] }, { op: "flag", name: "seen" }, { op: "or", count: 2 }], $sets) IS NONE
         AND fn::mail_search_match([{ op: "text", terms: [] }, { op: "not" }], [{ uid: 6 }, { uid: 7 }, { uid: 8 }, { uid: 9 }], { found: [[6, 8]], unindexed: [9] }) == { uids: [7, 9], unindexed: [9] };

@@ -26,7 +26,11 @@
 -- lit les fiches du compte au nom de l'utilisateur. Aucune création ni suppression directe (fiche
 -- tenue par les événements ; la session système passe outre) ; mise à jour par le compte de
 -- service (mail.worker : écriture des jetons, réservation, réindexation), sous la garde de la
--- table. L'exploitation de l'installation (mail.installation.manage) ne lit ni n'écrit ces fiches :
+-- table, contrôlée fiche par fiche par la même règle allégée réduite au compte de service (les
+-- fonctions publiques contrôlent fn::mail_can une fois par appel ; banc du sous-lot 9a :
+-- fn::mail_can évalué sur chaque fiche d'une réservation de 500 coûtait 1,6 ms par fiche). Le
+-- fichier et la taille du contenu sont recopiés sur la fiche : la réservation ne lit pas les
+-- fiches des contenus (leur permission évalue fn::mail_can, 2,7 ms par fiche). L'exploitation de l'installation (mail.installation.manage) ne lit ni n'écrit ces fiches :
 -- la réindexation passe par le compte de service ou la session système de l'hôte.
 
 DEFINE ANALYZER OVERWRITE mail_search_opaque
@@ -43,7 +47,11 @@ DEFINE TABLE OVERWRITE mail_search_doc
             AND (($auth.identity ?? $auth.application).not_before IS NONE OR $auth.created_at >= ($auth.identity ?? $auth.application).not_before)
             AND type::is_int($token.pv) AND $token.pv >= ($auth.identity ?? $auth.application).permissions_version
         FOR create, delete NONE
-        FOR update WHERE fn::mail_can({ action: "worker" })
+        FOR update WHERE type::is_record($auth, "auth_session") AND $auth.state = "active" AND $auth.expires_at > time::now() AND $auth.idle_expires_at > time::now()
+            AND $token.permissions CONTAINS "mail.worker"
+            AND ($auth.identity ?? $auth.application).state = "active"
+            AND (($auth.identity ?? $auth.application).not_before IS NONE OR $auth.created_at >= ($auth.identity ?? $auth.application).not_before)
+            AND type::is_int($token.pv) AND $token.pv >= ($auth.identity ?? $auth.application).permissions_version
     COMMENT "Document de l'index plein texte d'un contenu : jetons opaques du compte, messages qui le lisent, état de l'indexation";
 
 DEFINE FIELD OVERWRITE tenant ON TABLE mail_search_doc
@@ -74,6 +82,16 @@ DEFINE FIELD OVERWRITE protection ON TABLE mail_search_doc
     READONLY
     ASSERT $value IN ["platform", "openpgp", "client"]
     COMMENT "Protection du contenu, recopiée (garde) : seul un contenu platform est indexé, les autres restent skipped";
+
+DEFINE FIELD OVERWRITE file ON TABLE mail_search_doc
+    TYPE option<record<storage_object>>
+    COMMENT "Fichier du contenu tant qu'il est stocké (recopié par l'événement du contenu, NONE avant l'écriture et après la libération) : le worker réserve et lit sans passer par la fiche du contenu";
+
+DEFINE FIELD OVERWRITE size ON TABLE mail_search_doc
+    TYPE int
+    READONLY
+    ASSERT $value >= 0
+    COMMENT "Taille du message en clair, recopiée du contenu (garde)";
 
 DEFINE FIELD OVERWRITE messages ON TABLE mail_search_doc
     TYPE array<record<mail_message>>

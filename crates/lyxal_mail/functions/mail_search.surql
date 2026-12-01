@@ -17,8 +17,9 @@
 -- version) n'est ni trouvé ni écarté : sa feuille vaut vrai sous un nombre pair de not, faux sous
 -- un nombre impair (sur-ensemble du résultat), et ses UID retenus sont rendus dans unindexed, que
 -- la session vérifie par la lecture bornée du lot 8 : jamais un résultat faux pendant un
--- rattrapage. Feuille text dans la conjonction de tête (cas courant) : seuls les messages
--- candidats sont lus, en un appel. Le texte cherché n'arrive jamais ici en clair.
+-- rattrapage. Feuilles text dans la conjonction de tête (cas courant) : programme fait de ces seules
+-- feuilles rendu sans lire les messages ; sinon candidats épars lus par leurs identifiants, en un
+-- appel ; sinon parcours par fenêtres. Le texte cherché n'arrive jamais ici en clair.
 --
 -- Critères : un programme en notation postfixe (l'arbre de la recherche aplati, chaque nœud après
 -- ses opérandes), évalué par une pile d'ensembles d'UID, sans récursion : SurrealDB 3.3.4 refuse une fonction qui
@@ -89,10 +90,16 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_search($params: object) {
     IF $has_text AND $texts IS NONE {
         RETURN fn::error_result("MAIL_SEARCH_LIMIT", $p.language, { max_documents: 500000, max_unindexed_documents: 50000 });
     };
-    -- Feuille text dans la conjonction de tête : seuls ses candidats sont lus, en un appel
-    LET $candidates = IF $has_text { fn::mail_search_text_candidates($program, $texts) } ELSE { NONE };
-    IF $candidates IS NOT NONE AND array::len($candidates) <= $p.limit {
-        LET $picked = fn::mail_message_rows(fn::mail_message_uids_resolve($mailbox.id, $candidates), $mailbox.id, "search");
+    -- Feuilles text dans la conjonction de tête : le programme n'est fait que d'elles, résultat sans
+    -- lecture des messages (les listes des documents ne nomment que des messages qui existent) ;
+    -- sinon candidats épars (un sur quatre au plus) lus par leurs identifiants, en un appel (une
+    -- lecture par identifiant coûte environ quatre fois une lecture par plage : banc du sous-lot 9a)
+    LET $head = IF $has_text { fn::mail_search_text_candidates($program, $texts) } ELSE { NONE };
+    IF $head IS NOT NONE AND $head.pure {
+        RETURN fn::result_ok({ uids: $head.candidates, scanned: array::len($head.candidates), next_uid: NONE, unindexed: array::sort::asc($head.unindexed) });
+    };
+    IF $head IS NOT NONE AND array::len($head.candidates) <= $p.limit AND array::len($head.candidates) * 4 <= $to - $from + 1 {
+        LET $picked = fn::mail_message_rows(fn::mail_message_uids_resolve($mailbox.id, $head.candidates), $mailbox.id, "search");
         RETURN fn::result_ok(object::extend(fn::mail_search_match($program, $picked, $texts), { scanned: array::len($picked), next_uid: NONE }));
     };
     LET $rows = fn::mail_message_uid_page($mailbox.id, $from, $to, $p.limit, "search");
@@ -101,7 +108,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_search($params: object) {
         scanned: array::len($rows),
         next_uid: IF array::len($rows) < $p.limit OR $last.uid >= $to { NONE } ELSE { $last.uid + 1 }
     }));
-} COMMENT "Recherche dans les messages d'un dossier ({ mailbox, criteria (programme postfixe de critères : en-tête de functions/mail_search.surql ; 1 000 nœuds, 64 niveaux, 16 Kio au plus), uid_min, uid_max, limit (messages parcourus par appel : 5 000, de 1 000 à 50 000), text_version (version du découpage des jetons, exigée avec une feuille text) }) : une fenêtre de messages par UID croissant, lue par plages d'identifiants bornées, aucun fichier lu ; critères simples (conjonction d'une ou deux feuilles \\Seen et \\Deleted, niées ou non) lus en un appel par les index (dossier, seen) et (dossier, deleted), 500 000 trouvés au plus (fn::mail_search_indexed) ; feuilles text cherchées dans l'index plein texte des contenus du compte (mail_search_doc), en un appel quand une feuille text de la conjonction de tête laisse au plus limit candidats ; { uids : UID qui satisfont les critères, scanned : messages parcourus (trouvés, pour une lecture par index), next_uid : uid_min de l'appel suivant (NONE : dossier parcouru jusqu'à uid_max), unindexed : UID de uids dont le contenu n'est pas encore indexé à text_version, à vérifier par la session (feuille text supposée vraie sous un nombre pair de not, fausse sous un nombre impair) } ; MAIL_SEARCH_LIMIT au-delà de 5 000 000 évaluations ((nœuds + intervalles d'UID) × limit) par appel, de 500 000 documents trouvés par un groupe de jetons ou de 50 000 documents du compte pas encore indexés. Droit : titulaire du compte";
+} COMMENT "Recherche dans les messages d'un dossier ({ mailbox, criteria (programme postfixe de critères : en-tête de functions/mail_search.surql ; 1 000 nœuds, 64 niveaux, 16 Kio au plus), uid_min, uid_max, limit (messages parcourus par appel : 5 000, de 1 000 à 50 000), text_version (version du découpage des jetons, exigée avec une feuille text) }) : une fenêtre de messages par UID croissant, lue par plages d'identifiants bornées, aucun fichier lu ; critères simples (conjonction d'une ou deux feuilles \\Seen et \\Deleted, niées ou non) lus en un appel par les index (dossier, seen) et (dossier, deleted), 500 000 trouvés au plus (fn::mail_search_indexed) ; feuilles text cherchées dans l'index plein texte des contenus du compte (mail_search_doc), en un appel quand des feuilles text forment le programme ou sa conjonction de tête (programme fait de ces seules feuilles : sans lire les messages ; sinon candidats lus par leurs identifiants quand ils sont au plus limit et au plus un UID sur quatre de la plage) ; { uids : UID qui satisfont les critères, scanned : messages parcourus (trouvés, pour une lecture par index), next_uid : uid_min de l'appel suivant (NONE : dossier parcouru jusqu'à uid_max), unindexed : UID de uids dont le contenu n'est pas encore indexé à text_version, à vérifier par la session (feuille text supposée vraie sous un nombre pair de not, fausse sous un nombre impair) } ; MAIL_SEARCH_LIMIT au-delà de 5 000 000 évaluations ((nœuds + intervalles d'UID) × limit) par appel, de 500 000 documents trouvés par un groupe de jetons ou de 50 000 documents du compte pas encore indexés. Droit : titulaire du compte";
 
 -- ----------------------------------------------------------------------------
 -- Critères (internes)
@@ -269,18 +276,21 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_match($program: array, $rows: array, $
 -- leurs identifiants (<clé du dossier>_<10^10 + UID>), sans IN (qui parcourt toute la table).
 
 DEFINE FUNCTION OVERWRITE fn::mail_search_contents($account: record<mail_account>, $groups: array, $version: int) -> option<array> {
-    -- Premier groupe hors de toute fermeture ; groupes suivants : intersection hachée
+    -- Index plein texte seul dans la requête, compte, état et version filtrés sur les trouvés : dans
+    -- une fermeture, SurrealDB 3.3.4 choisirait sinon l'index (account, state, version) et testerait
+    -- chaque fiche du compte (banc du sous-lot 9a : 35 ms contre 2 ms pour 3 000 fiches). Premier
+    -- groupe hors de toute fermeture ; groupes suivants : intersection hachée
     LET $first = array::join($groups[0], " ");
-    LET $hits = (SELECT VALUE messages FROM mail_search_doc WHERE terms @1,OR@ $first AND account = $account AND state = "indexed" AND version = $version LIMIT 500001);
+    LET $hits = (SELECT account, state, version, messages FROM mail_search_doc WHERE terms @1,OR@ $first LIMIT 500001);
     IF array::len($hits) > 500000 { RETURN NONE; };
-    LET $found = array::flatten($hits);
+    LET $found = array::flatten($hits[WHERE account = $account AND state = "indexed" AND version = $version].messages);
     IF array::len($groups) = 1 { RETURN $found; };
     LET $state = array::fold(array::slice($groups, 1), { messages: $found, over: false }, |$acc, $group| {
         IF $acc.over OR array::len($acc.messages) = 0 { RETURN $acc; };
         LET $query = array::join($group, " ");
-        LET $more = (SELECT VALUE messages FROM mail_search_doc WHERE terms @1,OR@ $query AND account = $account AND state = "indexed" AND version = $version LIMIT 500001);
+        LET $more = (SELECT account, state, version, messages FROM mail_search_doc WHERE terms @1,OR@ $query LIMIT 500001);
         IF array::len($more) > 500000 { RETURN { messages: [], over: true }; };
-        LET $set = array::flatten($more);
+        LET $set = array::flatten($more[WHERE account = $account AND state = "indexed" AND version = $version].messages);
         RETURN { messages: array::complement($acc.messages, array::complement($acc.messages, $set)), over: false };
     });
     RETURN IF $state.over { NONE } ELSE { $state.messages };
@@ -318,11 +328,11 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_text_sets($mailbox: object, $program: 
     };
 } COMMENT "Interne : ensembles d'UID du dossier ($mailbox : id, account ; UID de $from à $to) pour les feuilles text du programme $program, jetons de la version $version : { found : UID trouvés par chaque feuille, dans l'ordre du programme ; unindexed : UID dont le contenu n'est pas indexé à cette version } ; NONE au-delà des bornes de fn::mail_search_contents ou de fn::mail_search_unindexed";
 
-DEFINE FUNCTION OVERWRITE fn::mail_search_text_candidates($program: array, $texts: object) -> option<array<int>> {
+DEFINE FUNCTION OVERWRITE fn::mail_search_text_candidates($program: array, $texts: object) -> option<object> {
     -- Opérandes de la conjonction de tête (ou la seule feuille) : rang de chaque feuille text, -1 pour un autre nœud
     LET $size = array::len($program);
     LET $root = $program[$size - 1];
-    LET $head = IF $root.op = "text" { [0] } ELSE IF $root.op = "and" {
+    LET $operands = IF $root.op = "text" { [0] } ELSE IF $root.op = "and" {
         array::fold(array::slice($program, 0, $size - 1), { stack: [], text: 0 }, |$acc, $node| {
             LET $depth = array::len($acc.stack);
             IF $node.op IN ["not", "and", "or"] {
@@ -331,10 +341,13 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_text_candidates($program: array, $text
             };
             IF $node.op = "text" { RETURN { stack: array::append($acc.stack, $acc.text), text: $acc.text + 1 }; };
             RETURN { stack: array::append($acc.stack, -1), text: $acc.text };
-        }).stack[WHERE $this >= 0]
+        }).stack
     } ELSE { [] };
+    LET $head = $operands[WHERE $this >= 0];
     IF array::len($head) = 0 { RETURN NONE; };
-    -- Candidats : trouvés ou pas encore indexés, pour chaque feuille text de tête
-    LET $sets = array::map($head, |$rank| array::union($texts.found[$rank], $texts.unindexed));
-    RETURN array::sort::asc(array::fold(array::slice($sets, 1), $sets[0], |$set, $more| array::complement($set, array::complement($set, $more))));
-} COMMENT "Interne : UID candidats d'un programme $program dont une feuille text est la racine ou un opérande de la conjonction de tête : intersection, pour ces feuilles, des UID trouvés et des UID pas encore indexés ($texts de fn::mail_search_text_sets), croissants ; NONE si aucune feuille text n'est en tête (parcours par fenêtres)";
+    -- Candidats : trouvés ou pas encore indexés, pour chaque feuille text de tête ; sûrs : trouvés par toutes
+    LET $within = |$sets: array| array::fold(array::slice($sets, 1), $sets[0], |$set, $more| array::complement($set, array::complement($set, $more)));
+    LET $candidates = array::sort::asc($within(array::map($head, |$rank| array::union($texts.found[$rank], $texts.unindexed))));
+    LET $sure = $within(array::map($head, |$rank| $texts.found[$rank]));
+    RETURN { candidates: $candidates, unindexed: array::complement($candidates, $sure), pure: array::len($head) = array::len($operands) };
+} COMMENT "Interne : candidats d'un programme $program dont une feuille text est la racine ou un opérande de la conjonction de tête ($texts de fn::mail_search_text_sets) : { candidates : intersection, pour ces feuilles, des UID trouvés et des UID pas encore indexés, croissants ; unindexed : ceux qui ne sont pas trouvés par toutes ces feuilles ; pure : le programme n'est fait que de ces feuilles (résultat sans lecture des messages) } ; NONE si aucune feuille text n'est en tête (parcours par fenêtres)";
