@@ -1,7 +1,7 @@
 # `lyxal_connect` — feuille de route
 
 Évolutions à venir, d'après le plan du programme « catalogue complet »
-([`implementation_plan.md`](implementation_plan.md), à valider par le CTO) et l'inventaire des
+([`implementation_plan.md`](implementation_plan.md), validé par le CTO) et l'inventaire des
 services ([`CATALOGUE_INVENTAIRE.md`](CATALOGUE_INVENTAIRE.md)). Ce qui existe est décrit par le
 [`README.md`](README.md).
 
@@ -11,12 +11,10 @@ possibles**.
 
 ## Lot A — finir le socle (validé par le CTO)
 
-* **A1 — format à grande échelle** (plan §4, §5.1) : opérations déclarées lues par deux fonctions
-  du module, connecteur en répertoire (`connector.json`, `services/*.json`, cas particuliers en
-  SurrealQL), services d'un même compte, catalogue publié à la release et installé à l'activation,
-  contrôle des données par opération, recherche par opération, libellés dans le paquet, limites
-  relevées, sonde sans `INFO FOR DB`, en-tête JSON et envoi `multipart/form-data` ; six
-  connecteurs convertis.
+A1 (format à grande échelle) est fait : voir le `README.md`. Reste à mesurer (plan §5.1) :
+limite de taille d'un message WebSocket du SDK pour une installation, installation d'un paquet de
+1 500 opérations, recherche sur 50 000 lignes d'opérations.
+
 * **A2** : adresses paramétrées (sous-domaine, région, locataire, adresse rendue par le jeton) ;
   Microsoft `client_credentials` à point de jeton propre au locataire ; connecteur HTTP générique
   avec OAuth 2.0 (code et `client_credentials`) à adresses saisies et nom de l'en-tête de la clé
@@ -77,10 +75,14 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
-* Plan du programme « catalogue complet » : décisions L33 à L46 et 14 points
-  (`implementation_plan.md` §15), dont le changement de l'ordre de suppression d'une connexion
-  (jeton gardé jusqu'à la fin des reprises, 7 jours au plus), les écritures sensibles, la norme
-  AFNOR XP Z12-013, les besoins `lyxal_crypto` (vérification ES256, import JWK, HMAC-SHA512).
+* Décisions prises en PR A1, absentes du plan (README, « Décisions prises en PR A1 ») : cas
+  enregistrés hors du paquet, lignes d'opérations par version avec `listed`, recherche sans tri
+  par pertinence (`search::score` échoue sur un `OR` en 3.3.4), littéral `{ "$value" }`, clés de
+  la page suivante, publication à chaud en JSON `{ files }` enregistrée après installation,
+  installation par les routes de l'hôte, tâche `connect.catalog_install` nocturne, sonde limitée
+  aux tables du module, codes `CONNECT_PACKAGE_INVALID` et `CONNECT_DEFINITION_FORBIDDEN_STATEMENT`.
+* Réinstallation d'un paquet changé par une release au moment d'une exécution (aujourd'hui : tâche
+  nocturne et lancement après l'enregistrement de la release) : à décider.
 * Hors du module : `lyxal_runtime` lit `(INFO FOR DB).functions` à chaque démarrage (2,4 s mesurées
   avec 40 000 fonctions) ; remède proposé au plan §3.4.
 * Décisions prises en PR 5, absentes du plan précédent (README, « Décisions prises en PR 5 ») :

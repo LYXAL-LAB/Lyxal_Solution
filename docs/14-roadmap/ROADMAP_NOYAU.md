@@ -101,7 +101,7 @@ aussitôt à la suppression), la PR 5 les déclencheurs par interrogation (abonn
 déclarée, Gmail par `historyId` et Agenda Google par `syncToken`) et, sur décision du CTO, la
 suppression chez le fournisseur des abonnements d'une connexion supprimée avant la révocation de
 son jeton. Décision du CTO du 2026-12-01 : programme « catalogue complet » (services complets,
-tous les connecteurs possibles), plan à valider
+tous les connecteurs possibles), plan validé par le CTO le 2026-12-01
 ([`crates/lyxal_connect/implementation_plan.md`](../../crates/lyxal_connect/implementation_plan.md),
 inventaire de 7 535 services dans
 [`crates/lyxal_connect/CATALOGUE_INVENTAIRE.md`](../../crates/lyxal_connect/CATALOGUE_INVENTAIRE.md)) :
@@ -112,7 +112,10 @@ de Microsoft Graph, Stripe et Drive, reprise des suppressions chez le fournisseu
 d'utilisation), chaîne de génération depuis OpenAPI, lot B (Qonto, Pennylane, HubSpot, Brevo,
 Notion, GitHub, Shopify, WhatsApp Business, Dropbox), complétion des connecteurs de la V1, puis
 153 lots de ≈ 15 connecteurs classés par intérêt pour la France ; les essais réels (ancienne PR 6)
-viennent en dernier, une fois tout le catalogue terminé :
+viennent en dernier, une fois tout le catalogue terminé. La PR A1 est faite : connecteurs en
+paquets (`connector.json`, opérations déclarées en JSON par service, fonctions SurrealQL pour les
+seuls cas particuliers), catalogue publié par la release et installation à l'activation,
+publication à chaud d'un paquet, recherche par opération, connecteurs de la V1 convertis. Suite :
 [`crates/lyxal_connect/ROADMAP.md`](../../crates/lyxal_connect/ROADMAP.md).
 Préalable au module d'automatisation ci-dessous.
 
