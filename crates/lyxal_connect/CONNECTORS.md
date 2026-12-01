@@ -331,8 +331,8 @@ installe les fonctions propres des paquets et définit `fn::test_connector_<id>(
 données du paquet telles que Rust les remet à la base (`{ connector, version, major, fingerprint,
 header, operations, summaries, profiles, functions }`) ; un bloc de préparation installe le
 connecteur comme `DefinitionInstaller` (`fn::connect_package_register`,
-`fn::connect_definition_publish_begin`, `fn::connect_operation_register` pour chaque opération,
-`fn::connect_definition_register`). Chaque connecteur a son fichier
+`fn::connect_definition_publish_begin`, `fn::connect_operations_register` pour toutes les
+opérations, `fn::connect_definition_register`). Chaque connecteur a son fichier
 `tests/connectors/<id>.test.surql`, joué **sous l'identité sans droits** :
 
 ```surql
@@ -406,8 +406,9 @@ l'exécution. La CI rejoue le générateur sur `tests/fixtures/openapi/` et cont
   `POST /api/v1/connect/endpoints` pour un connecteur de réception seule), l'hôte installe le
   paquet s'il n'est pas la version en service (`DefinitionInstaller::ensure_installed`) :
   contrôle Rust du paquet, puis une transaction (fonctions propres, opérations par
-  `fn::connect_operation_register` dont le schéma d'entrée est vérifié par le moteur du Core,
-  en-tête par `fn::connect_definition_register` en dernier). Une empreinte déjà installée n'est
+  `fn::connect_operations_register` : forme et schémas d'entrée vérifiés par le moteur du Core
+  une fois pour le paquet, une instruction `INSERT` ; en-tête par
+  `fn::connect_definition_register` en dernier). Une empreinte déjà installée n'est
   jamais recontrôlée. `fn::connect_definition_enable` dit `install_required` quand le paquet le
   plus récent n'est pas en service. Sans installation, les fonctions SurrealQL d'un connecteur
   au catalogue rendent `CONNECT_DEFINITION_INSTALL_REQUIRED`.

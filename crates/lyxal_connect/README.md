@@ -13,8 +13,9 @@ Décisions validées L1 à L46 : [`implementation_plan.md`](implementation_plan.
 « catalogue complet », validé par le CTO ; décisions L1 à L32 en annexe A ; inventaire des
 services : [`CATALOGUE_INVENTAIRE.md`](CATALOGUE_INVENTAIRE.md)). Les renvois « plan §n » de ce
 document et du code désignent ce plan. Ce document décrit ce qui existe après la **PR A1**
-(format à grande échelle) ; la suite est dans [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un
-connecteur : [`CONNECTORS.md`](CONNECTORS.md).
+(format à grande échelle) et la **PR A1 bis** (catalogue par lots, recherche sur un seul
+index) ; la suite est dans [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
+[`CONNECTORS.md`](CONNECTORS.md).
 
 ## Ce qui existe
 
@@ -43,8 +44,8 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | :--- | :--- |
 | `connect_settings` | Réglages de l'installation (`connect_settings:installation`), surchargés par organisation : connecteurs permis et désactivés, hôtes du connecteur HTTP générique, taille d'un webhook, conservation de la boîte d'arrivée, marge et abandon du renouvellement, qui crée une connexion |
 | `connect_package` | Catalogue publié : une ligne `[connecteur, version]` par paquet connu (release embarquée ou publication à chaud) : empreinte, liasse compressée en Base64 (`bundle`, lisible par `connect.installation.manage` seulement), en-tête, résumé des services, nombre d'opérations, origine, auteur ; rien d'installé |
-| `connect_operation` | Opérations d'un paquet, une ligne `[connecteur, version, opération]` : service, effet, portées, libellés `fr` et `en`, schéma d'entrée ; déclaration complète (`declaration`, écrite à l'installation) ; `listed` (version la plus récente de la majeure : cherchable) ; textes de recherche `search_fr` et `search_en` (index plein texte BM25, analyseurs `snowball(french)` et `snowball(english)`) |
-| `connect_definition` | Versions installées, une ligne `[connecteur, version]` : empreinte du paquet, liasse (lisible par `connect.installation.manage` seulement), fonctions propres définies, en-tête, services, nombre d'opérations, portées connues, origine (`release`, `publication`), auteur, état (`in_service`, `superseded`) ; une seule version en service par majeure (`service_key` unique) ; textes de recherche `search_fr` et `search_en` |
+| `connect_operation` | Opérations d'un paquet, une ligne `[connecteur, version, opération]` : service, effet, portées, libellés `fr` et `en`, schéma d'entrée ; déclaration complète (`declaration`, écrite à l'installation) ; `listed` (version la plus récente de la majeure : cherchable) ; texte de recherche `search` (français et anglais réunis, un index plein texte BM25, analyseur `connect_search` : racines `snowball(french)` puis `snowball(english)`) ; lignes d'un paquet écrites par une instruction `INSERT` |
+| `connect_definition` | Versions installées, une ligne `[connecteur, version]` : empreinte du paquet, liasse (lisible par `connect.installation.manage` seulement), fonctions propres définies, en-tête, services, nombre d'opérations, portées connues, origine (`release`, `publication`), auteur, état (`in_service`, `superseded`) ; une seule version en service par majeure (`service_key` unique) ; texte de recherche `search` (même analyseur) |
 | `connect_publication` | Jeton d'une installation (60 s, usage unique) |
 | `connect_app` | Applications OAuth de l'installation ou d'une organisation : identifiant du client, chemin du secret client |
 | `connect_connection` | Connexions : organisation, connecteur et majeure, moyen d'authentification, application, propriétaire, visibilité (`private`, `organization`, `roles`), compte extérieur (unique par organisation et connecteur), portées, chemin du secret, état, santé et réservation du renouvellement |
@@ -59,8 +60,8 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | Domaine | Fonctions |
 | :--- | :--- |
 | Réglages | `connect_settings_get`, `_set` |
-| Catalogue | `connect_definition_list` (dont la recherche plein texte : `query`), `_get`, `_operation_get`, `_enable` (dit `install_required` quand le paquet le plus récent n'est pas en service), `_disable`, `_versions`, `_source_get` (liasse) ; `connect_package_list` (paquets publiés, curseur), `_get` ; `connect_operation_search` (recherche plein texte des opérations listées) |
-| Publication | `connect_package_register` (session système : enregistrement au catalogue, rejouable), `connect_definition_publish_begin`, `connect_operation_register` et `connect_definition_register` (session système, dans la transaction d'installation), `_publish_fail` |
+| Catalogue | `connect_definition_list` (dont la recherche plein texte : `query`), `_get`, `_operation_get`, `_enable` (dit `install_required` quand le paquet le plus récent n'est pas en service), `_disable`, `_versions`, `_source_get` (liasse) ; `connect_package_list` (paquets publiés, curseur), `_get` ; `connect_operation_search` (recherche plein texte des opérations listées, par pertinence BM25 parmi les 500 premières trouvées ; `partial` au-delà) |
+| Publication | `connect_package_register` (session système : enregistrement au catalogue, rejouable), `connect_definition_publish_begin`, `connect_operations_register` et `connect_definition_register` (session système, dans la transaction d'installation), `_publish_fail` |
 | Applications | `connect_app_create`, `_update`, `_get`, `_list`, `_disable`, `_delete`, `_resolve` |
 | Connexions | `connect_connection_create`, `_activate`, `_get`, `_list`, `_update`, `_revoke`, `_delete` (rejouable tant que le secret n'est pas détruit), `_secret_destroy` (session système), `_test_record`, `_usable_list` |
 | Autorisation | `connect_oauth_begin`, `_consume`, `_complete`, `_fail` |
@@ -132,8 +133,10 @@ par `miniz_oxide`) et le crate les embarque (`EmbeddedPackage`, `RELEASE_CONNECT
    sinon `fn::connect_definition_publish_begin` (session système) rend l'action (`install`,
    `unchanged`, `keep_newer`), puis une seule transaction de la session système : `DEFINE
    FUNCTION OVERWRITE` des fonctions propres, `REMOVE FUNCTION` des fonctions de la version
-   précédente absentes de la nouvelle, `fn::connect_operation_register` pour chaque opération
-   (schéma d'entrée vérifié par le moteur de `lyxal_core`, `CONNECT_OPERATION_DECLARATION_INVALID`),
+   précédente absentes de la nouvelle, `fn::connect_operations_register` pour toutes les
+   opérations (forme contrôlée par le moteur de `lyxal_core` une fois pour le paquet, colonne par
+   colonne, `CONNECT_OPERATION_DECLARATION_INVALID` ; chaque définition distincte d'un champ
+   d'entrée vérifiée une fois par le moteur du Core ; une instruction `INSERT`),
    puis `fn::connect_definition_register` (en-tête contrôlé contre le format, les profils des
    opérations et les schémas spéciaux du binaire, ancienne version `superseded`, journal,
    événement) ; un refus lève une erreur et annule tout, les fonctions précédentes restent en
@@ -155,24 +158,26 @@ rendues ; un paquet refusé rend `CONNECT_PACKAGE_INVALID` (règle du paquet) ou
 `CONNECT_DEFINITION_FORBIDDEN_STATEMENT` (règle d'un fichier SurrealQL), avec la règle, le
 fichier et la ligne (`ConnectError::Forbidden`).
 
-**Mesure à l'échelle** (plan §5.1 ; `cargo test -p lyxal_connect --release --test it scale --
---ignored --nocapture`, paquets synthétiques d'opérations déclarées, moteur embarqué `mem://`,
-compilation optimisée, mesuré le 2026-12-01) :
+**Mesure à l'échelle** (plan §5.1 et A1 bis ; `cargo test -p lyxal_connect --release --test it
+scale -- --ignored --nocapture --test-threads 1`, avec `LYXAL_SURREAL_WS_URL=ws://…` pour un
+serveur ; paquets synthétiques d'opérations déclarées, compilation optimisée, mesuré le
+2026-12-01 sur une machine de 4 cœurs) :
 
-| Étape | Durée |
-| :--- | ---: |
-| Contrôle Rust d'un paquet de 1 500 opérations (25 Kio compressés) | 53 ms |
-| Enregistrement au catalogue de ce paquet (`fn::connect_package_register`) | 11,6 s |
-| Installation de ce paquet (une transaction) | 23,8 s |
-| Enregistrement de 33 autres paquets de 1 500 opérations | 667 s (≈ 20 s chacun) |
-| Recherche sur 51 000 opérations cherchables (`fn::connect_operation_search`, 50 résultats ; aucun résultat) | 1,2 à 1,3 s ; 1,1 s |
+| Étape | Moteur embarqué `mem://` | Serveur `surreal` 3.3.4 (`ws://`) |
+| :--- | ---: | ---: |
+| Contrôle Rust d'un paquet de 1 500 opérations (21 Kio compressés) | 57 ms | 77 ms |
+| Enregistrement au catalogue de ce paquet (`fn::connect_package_register`) | 2,1 s | 1,4 s |
+| Installation de ce paquet (une transaction ; un champ d'entrée commun) | 4,0 s | 2,0 s |
+| Même taille, cinq champs d'entrée dont deux propres à chaque opération : installation | 7,2 s | 4,1 s |
+| Enregistrement de 32 autres paquets de 1 500 opérations | 94 s (2,2 s puis 3,3 s) | 46 s (1,4 s à 1,6 s) |
+| Table pleine (51 000 lignes) : enregistrement ; installation d'un paquet de 1 500 opérations | 3,0 s ; 4,8 s | 1,5 s ; 2,0 s |
+| Recherche sur 51 000 opérations (`fn::connect_operation_search`, 50 résultats) : mots rares ; mot présent partout ; aucun résultat | 16 à 40 ms ; 45 à 54 ms ; 8 ms | 11 à 13 ms ; 18 à 28 ms ; 5 ms |
+| Paquet de 3 000 opérations et 13 Mio d'opérations (limite de 16 Mio) : enregistrement ; installation | — | 4,6 s ; 25 s |
 
-L'enregistrement et l'installation coûtent ≈ 8 à 16 ms par opération (contrôle par le moteur de
-`lyxal_core`, textes de recherche, index plein texte) et l'enregistrement ralentit avec la taille
-de la table ; la recherche dure plus d'une seconde même sans résultat. Acceptable pour les
-connecteurs actuels (moins de 100 opérations), pas pour le catalogue complet : remèdes soumis au
-CTO (`ROADMAP.md`). Non mesurés : limite de taille d'un message WebSocket du SDK (le moteur
-embarqué n'en a pas), serveur distant.
+Le paquet de près de 16 Mio passe en une requête WebSocket
+(limite par défaut du SDK : 64 Mio par message). Son installation reste longue (25 s sur le
+serveur, 33 s embarqué) : la base recopie une valeur à chaque lecture, et 13 Mio de schémas
+d'entrée y sont lus, contrôlés et écrits ; elle tient dans les 60 s du jeton de publication.
 
 **Opérations déclarées** (décision L33, `functions/connect_declared.surql`) :
 `fn::connect_declared_request($op, $p)` et `fn::connect_declared_response($op, $p)`, pures,
@@ -448,13 +453,24 @@ et destruction retentés). Le retrait d'un seul point d'arrivée (`DELETE
 `connect.purge`, qui reprend la destruction des secrets restés en place, ne rappelle pas le
 fournisseur.
 
+## Décisions prises en PR A1 bis (performance du catalogue, accord du CTO)
+
+| Point | Décision |
+| :--- | :--- |
+| Fermetures | Une fermeture SurrealQL recopie son contexte à chaque appel, et lire une variable la recopie : les fermetures ne lisent que des variables courtes (mesuré : 6,2 s pour 1 500 appels qui lisaient le paramètre du paquet, 0,23 s sans) ; le tableau des opérations est lu le moins possible |
+| Écriture en masse | Une instruction `INSERT` de toutes les lignes d'un paquet, à l'enregistrement (`ON DUPLICATE KEY UPDATE listed = true`) comme à l'installation (déclaration, schéma d'entrée et date ajoutés aux lignes enregistrées, lignes créées pour une publication à chaud) |
+| Contrôle des opérations | `fn::connect_operations_register`, une fois pour le paquet : forme par `fn::validation_fields_execute` colonne par colonne (identifiants, services, effets, portées, libellés, déclarations), schémas d'entrée par les primitives (`fn::validation_array_objects`) hors du rapport (13 s dans le rapport pour un paquet de 16 Mio, 2,5 s hors), chaque définition distincte d'un champ d'entrée vérifiée une fois par `fn::validation_object_execute`, 25 par appel (le moteur rapproche les définitions identiques ; 1,3 ms par définition distincte) |
+| Recherche | Un seul texte `search` (français et anglais réunis) et un seul index BM25 par table (`connect_operation`, `connect_package`, `connect_definition`), analyseur `connect_search` aux deux racines (`snowball(french)` puis `snowball(english)` : « factures » et « facture », « invoices » et « invoice » ont la même racine) |
+| Pertinence | `search::score` rétabli ; il exige une variable simple dans la condition `@1@` (`$p.query` refusé par 3.3.4 : « no MATCHES clause found »). Classement des 500 premières opérations trouvées (un mot présent dans 51 000 opérations : 25 ms, contre 1,1 s pour les classer toutes) ; `partial` dit qu'il y en avait plus |
+| Connecteurs non permis | Écartés dans la condition, avant la limite et la fenêtre de 500 ; règle de `fn::connect_enabled` écrite dans la condition (un appel de fonction par ligne lue : 70 ms de plus pour 1 000 lignes) |
+| Démarrage de `lyxal_runtime` | Inchangé (`INFO FOR DB` lu une fois au démarrage) : voir `implementation_plan.md`, « A1 bis » |
+
 ## Décisions prises en PR A1, absentes du plan (choix prudents, soumis au CTO)
 
 | Point | Décision |
 | :--- | :--- |
 | Cas enregistrés | Gardés dans `tests/fixtures/recorded/<id>/`, pas dans `connectors/<id>/tests/` : le paquet ne contient que ce qui s'installe (son empreinte ne change pas avec les essais) |
 | Lignes d'opérations | `connect_operation` par `[connecteur, version, opération]`, avec `listed` (version la plus récente de la majeure) ; déclaration complète écrite à l'installation seulement ; `fn::connect_package_get` ajoutée (lecture d'un paquet du catalogue) |
-| Recherche | Sans tri par pertinence : `search::score` échoue sur un `OR` de deux index plein texte (SurrealDB 3.3.4) ; résultats triés par connecteur et opération |
 | Littéral échappé | `{ "$value": x }` : un texte qui ressemble à une liaison reste littéral |
 | Page suivante | Clé = nom du paramètre (`{ <param>: valeur }`), `{ url }` pour une adresse complète, `{ cursor }` pour `continue_operation` ; l'opération de suite reçoit la page pour entrées |
 | Publication à chaud | Corps JSON `{ files: { chemin: texte } }` (pas d'archive tar : aucune dépendance de lecture d'archive) ; paquet enregistré au catalogue **après** son installation réussie |
