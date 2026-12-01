@@ -252,3 +252,40 @@ RETURN fn::secrets_managed_token_delete({ secret: <string> (SELECT VALUE token F
     fn::secrets_secret_delete({ secret: $s });
     RETURN fn::secrets_secret_purge({ secret: $s }).error.code = "SECRETS_PURGE_PROTECTED" AND record::exists(<record> $s);
 };
+
+-- préparation: secrets ordinaires rangés par un module pour lui seul, partagé, ou plus largement lisible
+{
+    LET $own = fn::secrets_secret_create({ tenant: "auth_organization:alpha", path: "connect/connections/c2/credentials", kind: "api_key", consumers: ["lyxal_connect"], visibility: "restricted" }).data.id;
+    LET $old = fn::secrets_secret_create({ tenant: "auth_organization:alpha", path: "connect/webhooks/w1/signing_secret", kind: "signing_key", consumers: ["lyxal_connect"], visibility: "restricted" }).data.id;
+    LET $shared = fn::secrets_secret_create({ tenant: "auth_organization:alpha", path: "partage/cle", kind: "api_key", consumers: ["lyxal_connect", "lyxal_notification"], visibility: "restricted" }).data.id;
+    LET $open = fn::secrets_secret_create({ tenant: "auth_organization:alpha", path: "lisible/cle", kind: "api_key", consumers: ["lyxal_connect"], visibility: "revealable" }).data.id;
+    fn::secrets_version_add({ secret: <string> $own, number: 1, envelope: "enc:v2:k1:AAAA", key_id: "k1" });
+    fn::secrets_secret_delete({ secret: <string> $old });
+    UPSERT passe:s MERGE { own: $own, old: $old, shared: $shared, open: $open };
+};
+
+-- test: destruction immédiate d'un secret ordinaire réservée à la session système
+-- en tant que: redacteur
+RETURN fn::secrets_consumer_secret_destroy({ secret: <string> (SELECT VALUE own FROM ONLY passe:s), consumer: "lyxal_connect" }).error.code = "SECRETS_PERMISSION_DENIED";
+
+-- test: destruction refusée : managed_token, consommateurs multiples, visibilité plus large, autre consommateur, fiche absente, paramètres
+RETURN fn::secrets_consumer_secret_destroy({ tenant: "auth_organization:alpha", path: "connect/absent", consumer: "lyxal_connect" }).error.code = "SECRETS_SECRET_NOT_FOUND"
+    AND fn::secrets_consumer_secret_destroy({ secret: <string> (SELECT VALUE shared FROM ONLY passe:s), consumer: "lyxal_connect" }).error.code = "SECRETS_CONSUMER_NOT_ALLOWED"
+    AND fn::secrets_consumer_secret_destroy({ secret: <string> (SELECT VALUE open FROM ONLY passe:s), consumer: "lyxal_connect" }).error.code = "SECRETS_CONSUMER_NOT_ALLOWED"
+    AND fn::secrets_consumer_secret_destroy({ secret: <string> (SELECT VALUE own FROM ONLY passe:s), consumer: "lyxal_notification" }).error.code = "SECRETS_CONSUMER_NOT_ALLOWED"
+    AND fn::secrets_consumer_secret_destroy({ consumer: "lyxal_connect" }).error.code = "SECRETS_INVALID_PARAMETERS"
+    AND record::exists(<record> (SELECT VALUE own FROM ONLY passe:s));
+
+-- test: secret ordinaire du seul consommateur détruit aussitôt malgré la protection (actif, ou déjà en suppression douce), journalisé
+{
+    LET $own = (SELECT VALUE own FROM ONLY passe:s);
+    LET $old = (SELECT VALUE old FROM ONLY passe:s);
+    LET $r = fn::secrets_consumer_secret_destroy({ tenant: "auth_organization:alpha", path: "connect/connections/c2/credentials", consumer: "lyxal_connect" });
+    LET $r2 = fn::secrets_consumer_secret_destroy({ secret: <string> $old, consumer: "lyxal_connect" });
+    LET $actions = (SELECT VALUE event.action FROM secrets_audit WHERE event.secret = <string> $own ORDER BY seq ASC);
+    RETURN $r.ok AND $r.data.purged AND $r.data.path = "connect/connections/c2/credentials" AND $r2.ok
+        AND !record::exists($own) AND !record::exists($old)
+        AND array::len(SELECT * FROM secrets_version WHERE secret = $own) = 0
+        AND $actions[array::len($actions) - 2] = "secret.delete" AND $actions[array::len($actions) - 1] = "secret.purge"
+        AND fn::secrets_audit_verify({ tenant: "auth_organization:alpha" }).data.valid;
+};
