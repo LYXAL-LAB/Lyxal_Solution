@@ -57,6 +57,7 @@ use crate::content::MailContent;
 use crate::ingest::MailIngest;
 use crate::login::MailAuthenticator;
 use crate::net::{MailProtocol, MemoryBudget, Session, SessionEnd, SessionHandler};
+use crate::search::SearchIndex;
 use session::ImapSession;
 
 /// Services remis par l'hôte à IMAP.
@@ -73,6 +74,10 @@ pub struct ImapServices {
     /// Notifications des changements des comptes (hub du nœud, alimenté par
     /// [`ImapChangesWorker`] ; sans worker, les sessions en veille relisent toutes les 30 s).
     pub changes: ChangeHub,
+    /// Index plein texte du nœud (lot 9) : `BODY`, `TEXT`, `HEADER`, `SUBJECT`, `FROM`, `TO`,
+    /// `CC`, `BCC` cherchés par l'index, contenus pas encore indexés vérifiés par la session.
+    /// Absent : lecture bornée du texte des messages (lot 8).
+    pub search: Option<SearchIndex>,
 }
 
 /// Ce que partagent les sessions IMAP d'un nœud.
@@ -86,6 +91,7 @@ pub(crate) struct Shared {
     pub(crate) accounts: Arc<AccountLimits>,
     pub(crate) metrics: Arc<ImapMetrics>,
     pub(crate) changes: ChangeHub,
+    pub(crate) search: Option<SearchIndex>,
 }
 
 /// IMAP (écoutes `protocol = "imap"`). Clonable : les clones partagent les mesures et les
@@ -113,6 +119,7 @@ impl ImapHandler {
                 budget: services.budget,
                 authenticator: services.authenticator,
                 changes: services.changes,
+                search: services.search,
                 metrics: Arc::new(ImapMetrics::default()),
             }),
         })

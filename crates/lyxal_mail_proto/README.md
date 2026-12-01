@@ -91,6 +91,44 @@ des messages joints encodés est décodé pour être lu.
   `quoted-printable`) : décodés et lus par `mail-parser` ; leurs parties n'ont pas de positions
   (`position: None`) : elles ne sont pas lisibles par plage dans le fichier.
 
+## Termes de l'index plein texte (`lyxal_mail_proto::text`, lot 9, sous-lot 9b)
+
+Un message devient un ensemble de **termes** (`MessageTerms::from_raw(raw, &TextLimits)`), le
+texte normalisé d'un mot dans un **champ** ; `lyxal_mail` calcule le jeton opaque de chaque terme
+avec la clé de recherche du compte (HMAC de `Term::hmac_input` : `champ ‖ 0x00 ‖ terme`). Ce
+module ne lit aucune clé et ne calcule aucun jeton.
+
+| Champ | Lettre | Contenu | Termes |
+| :--- | :-: | :--- | :--- |
+| `Subject` | `s` | sujet décodé | mots et préfixes (3 caractères et plus) |
+| `From`, `To`, `Cc`, `Bcc` | `f`, `t`, `c`, `k` | noms, groupes, adresses entières et leurs mots | mots et préfixes |
+| `Body` | `b` | texte des parties `text/*` (HTML ramené au texte par `mail-parser`) | mots et racines |
+| `Attachment` | `a` | texte des pièces jointes (sous-lot 9c ; aujourd'hui comptées, non lues) | mots et racines |
+| `Header` | `h` | autres en-têtes : `nom:mot` pour chaque mot de la valeur décodée | mots liés au nom |
+| `Name` | `n` | nom de chaque en-tête présent | nom |
+| `Any` | `x` | tout mot du message (en-têtes, noms d'en-têtes, corps) | mots et racines |
+
+* **Mots** : frontières de mots Unicode (UAX #29, `unicode-segmentation`) ; un mot à ponctuation
+  interne (`jean.dupont`, `l'été`, `12,50`) donne aussi ses morceaux ; chinois, japonais, coréen :
+  bigrammes de caractères, sans dictionnaire ; 1 à 64 caractères.
+* **Normalisation** : minuscules Unicode, NFKD, marques diacritiques retirées (`Été` → `ete`) ;
+  les syllabes hangûl deviennent des jamos des deux côtés.
+* **Langue et racines** : langue détectée par `whatlang` sur le début du texte (16 Kio), sinon
+  `TextLimits::default_language` (langue principale de l'installation) ; racine Snowball par
+  `rust-stemmers` (18 langues), rangée comme le terme `~<racine>`.
+* **Bornes** : 1 Mio de texte lu par message, 200 000 termes ; au-delà, `truncated()`.
+* **Critères** (`Criterion::new(kind, texte, langues)`) : conjonction de 1 à 32 groupes, chaque
+  groupe une disjonction de termes : `Body` (forme et racines du mot dans `b` et `a`), `Text`
+  (forme et racines dans `x`), `Prefix(champ)` (début de mot ; adresse d'un seul tenant cherchée
+  par son début), `Header(nom)` (`h`, ou `n` pour un texte vide). `None` : critère que l'index ne
+  sert pas (mot de moins de trois caractères pour un début de mot, plus de 32 mots, aucun mot).
+  `MessageTerms::matches(&Criterion)` donne le même sens pour un message pas encore indexé.
+* `TEXT_VERSION` (1) : toute évolution qui change les termes l'augmente (réindexation).
+* `Debug` de `Term`, `Word`, `MessageTerms` et `Criterion` sans aucun texte.
+
+Écrit pour Lyxal OS sur le modèle de Stalwart `nlp` et `store/search` (champs, langue par
+message, racines, borne de 1 Mio), sans code repris (`SOURCES.md`).
+
 ## Syntaxe SMTP (`lyxal_mail_proto::smtp`)
 
 Lecture des commandes d'un serveur expéditeur et écriture de nos réponses (RFC 5321), pour la
@@ -377,11 +415,13 @@ permissive ne dépend de ce crate (`scripts/ci/check_agpl_isolation.py`).
 `simdutf8`, `encoding_rs`), `memchr` 2 (`Unlicense OR MIT`, syntaxe SMTP), `base64` 0.22
 (`MIT OR Apache-2.0`, `AUTH` et avis), `zeroize` 1 (`Apache-2.0 OR MIT`, effacement des mots de
 passe lus), `encodify` 1.0.2 (`Apache-2.0 OR MIT`, UTF-7 modifié des noms de dossiers IMAP ;
-déjà dans l'arbre par `mail-parser`), `time`, `thiserror` ; en essai, `proptest`. Aucun crate Lyxal, aucune crate
+déjà dans l'arbre par `mail-parser`), `unicode-segmentation`, `unicode-normalization`,
+`rust-stemmers` (déjà dans l'arbre) et `whatlang` 0.18 (MIT, index plein texte, lot 9b), `time`,
+`thiserror` ; en essai, `proptest`. Aucun crate Lyxal, aucune crate
 cryptographique (`mail-auth` n'est jamais une dépendance).
 
 Consommateurs : `lyxal_mail` (dépôt d'un message, lot 4 ; session SMTP, lot 5 ; envoi, dépôt
-authentifié et avis, lot 6) et `apps/lyxal-groupware`. `lyxal-server`
+authentifié et avis, lot 6 ; termes de l'index plein texte, lot 9) et `apps/lyxal-groupware`. `lyxal-server`
 ne le lie pas.
 
 ## Documents

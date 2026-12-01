@@ -246,6 +246,7 @@ async fn imap_contracts_round_trip_through_rust_types() {
             uid_min: None,
             uid_max: None,
             limit: None,
+            texts: None,
         })
         .await
         .expect("recherche");
@@ -271,6 +272,7 @@ async fn imap_contracts_round_trip_through_rust_types() {
             uid_min: Some(1),
             uid_max: None,
             limit: Some(1000),
+            texts: None,
         })
         .await
         .expect("recherche");

@@ -42,3 +42,53 @@ fn domain_info_boundary_is_enforced() {
     assert!(hkdf_sha256(&ikm, None, &vec![1; 1024], 32).is_ok());
     assert!(hkdf_sha256(&ikm, None, &vec![1; 1025], 32).is_err());
 }
+
+fn files_engine(id: &str) -> CryptoEngine<StaticKeyResolver> {
+    let mut builder = KeyRingBuilder::new();
+    builder
+        .insert(
+            KeyId::parse(id).unwrap(),
+            EncryptionKey::generate().unwrap(),
+            KeyUse::Active,
+        )
+        .unwrap();
+    CryptoEngine::new(StaticKeyResolver::new(std::sync::Arc::new(
+        builder.build().unwrap(),
+    )))
+}
+
+#[test]
+fn hmac_keys_are_sealed_by_enc_v2() {
+    let engine = files_engine("org-files-2026");
+    let ctx =
+        SecretContext::with_tenant("Acme", "mail", "account", "acc_01", "search_key").unwrap();
+    let key = HmacKey::generate().unwrap();
+    let tag = sign_hmac_sha256(&key, b"b\0facture").unwrap();
+    let sealed = key.seal(&engine, &ctx).unwrap();
+    let stored = sealed.encode();
+    assert!(stored.starts_with("enc:v2:org-files-2026:"));
+    // Rouverte : même clé, mêmes étiquettes
+    let reopened =
+        HmacKey::open(&engine, &EncryptedEnvelope::parse(&stored).unwrap(), &ctx).unwrap();
+    assert_eq!(sign_hmac_sha256(&reopened, b"b\0facture").unwrap(), tag);
+    // Deux scellements de la même clé diffèrent (nonce neuf)
+    assert_ne!(key.seal(&engine, &ctx).unwrap().encode(), stored);
+    // Autre contexte : refus authentifié
+    let other =
+        SecretContext::with_tenant("Acme", "mail", "account", "acc_02", "search_key").unwrap();
+    assert_eq!(
+        HmacKey::open(&engine, &sealed, &other).unwrap_err(),
+        CryptoError::AuthenticationFailed
+    );
+    // Valeur authentique d'une autre longueur : pas une clé HMAC
+    let not_a_key = engine
+        .seal(&SecretBytes::new(vec![7; 31]).unwrap(), &ctx)
+        .unwrap();
+    assert_eq!(
+        HmacKey::open(&engine, &not_a_key, &ctx).unwrap_err(),
+        CryptoError::InvalidKeyLength
+    );
+    // Clé inconnue d'un autre trousseau : jamais ouverte
+    assert!(HmacKey::open(&files_engine("other-2026"), &sealed, &ctx).is_err());
+    assert_eq!(format!("{reopened:?}"), "HmacKey([REDACTED])");
+}

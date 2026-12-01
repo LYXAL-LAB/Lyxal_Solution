@@ -220,16 +220,18 @@ travers des dates éloignées et des égalités, aucune fiche d'un autre compte 
 d'identifiants (autre membre, autre organisation, administrateur), vue par date fermée à
 l'écriture directe, identifiant et UID gardés.
 
-## État actuel : index plein texte (SurrealQL, sous-lot 9a du lot 9)
+## État actuel : index plein texte (sous-lots 9a et 9b du lot 9)
 
 Plan du lot 9 (`implementation_plan.md` de ce crate) validé par le CTO : décisions R1 à R9, dont
 R1 et R2 (index plein texte de SurrealDB sur des **jetons opaques par compte**, clé de recherche
 par compte scellée par la clé « fichiers » de l'organisation), R4 (indexation hors de la
 transaction de remise, worker et repli borné) et R7 (contrôle allégé des lots du worker). Le
-sous-lot 9a pose le socle SurrealQL ; les jetons sont calculés en Rust au sous-lot 9b (découpage,
-normalisation, langue, racines, HMAC-SHA256 de `champ ‖ 0x00 ‖ terme` tronqué à 80 bits, base32
-en minuscules : 16 caractères), le texte des pièces jointes au 9c. Aucun mot lisible n'est rangé
-dans la base : le corps, les pièces jointes et le texte cherché n'y arrivent jamais en clair.
+sous-lot 9a a posé le socle SurrealQL ; le sous-lot 9b calcule les jetons en Rust (termes de
+`lyxal_mail_proto::text`, HMAC-SHA256 de `champ ‖ 0x00 ‖ terme` sous la clé du compte tronqué à
+80 bits, base32 en minuscules : 16 caractères), indexe à la remise, au dépôt et par un worker, et
+sert la recherche d'IMAP par l'index (ci-dessous, « Jetons, indexation et recherche ») ; le texte
+des pièces jointes vient au 9c. Aucun mot lisible n'est rangé dans la base : le corps, les pièces
+jointes et le texte cherché n'y arrivent jamais en clair.
 
 **Table `mail_search_doc`** (`schema/20_mail_search_doc.surql`) : une fiche par contenu,
 `mail_search_doc:⟨<clé du contenu>⟩`, créée par l'événement du contenu dans la transaction qui le
@@ -291,16 +293,38 @@ centile sur 3 répétitions, recherche de tout le dossier) :
 | Réservation par le worker sur un arriéré de 100 209 documents : 32 ; 500 | 107 / 116 ms ; 878 / 949 ms |
 | Place sur disque : après le chargement ; après les mesures ; après l'arrêt ; après redémarrage et 120 s de repos | 4 611 ; 4 996 ; 674 ; 674 Mio |
 
-Ce que les mesures montrent : un mot rare ou moyen et un petit compte sont servis vite, et le
-coût d'un compte ne dépend pas des autres (partition par jetons) ; **un mot présent dans la moitié
-d'une grande boîte coûte 6,6 s sous la session d'un membre**, dont environ 4,8 s pour la règle de
-lecture des 50 000 documents (1,8 s en session système) ; une feuille `text` combinée à d'autres
-critères hors de la conjonction de tête, ou à des candidats denses, parcourt le dossier par
-fenêtres et relit l'index à chaque fenêtre. Ces deux coûts sont à reprendre au sous-lot 9b
-(question au CTO). La place après l'arrêt (674 Mio pour 110 000 messages de 250 mots, enveloppes
-et index compris) est celle que RocksDB garde une fois ses journaux vidés : SurrealDB 3.3.4 n'offre
-pas de compactage à la demande. L'état d'un compte compté à la demande coûte 4,7 s pour 100 000
-documents.
+Ce que les mesures du sous-lot 9a montraient : un mot rare ou moyen et un petit compte sont
+servis vite, et le coût d'un compte ne dépend pas des autres (partition par jetons) ; un mot
+présent dans la moitié d'une grande boîte coûtait 6,6 s sous la session d'un membre, dont environ
+4,8 s pour la règle de lecture des 50 000 documents. La place après l'arrêt (674 Mio pour 110 000
+messages de 250 mots, enveloppes et index compris) est celle que RocksDB garde une fois ses
+journaux vidés : SurrealDB 3.3.4 n'offre pas de compactage à la demande. L'état d'un compte
+compté à la demande coûte 4,7 s pour 100 000 documents.
+
+**Mesures du sous-lot 9b** (même banc, recherche comme la session IMAP : contrôle du titulaire au
+nom du membre, ensembles lus une fois sous la session système et gardés, fenêtres de
+`fn::mail_message_search` avec la part des ensembles ; machine partagée avec d'autres
+compilations) :
+
+| Mesure | 9a (lecture au nom du membre) | 9b (contrôle du membre, lecture sous la session système, ensembles gardés) |
+| :--- | -: | -: |
+| **Mot fréquent (50 003 trouvés, la moitié de la boîte)** | 6,6 / 6,7 s | **4,3 / 7,1 s** ; lecture de l'index seule, cache chaud : 1,8 à 1,9 s (objectif 2 s : **non tenu**, à 0,1 s près à chaud) |
+| Mot fréquent et `\Seen` (3 fenêtres de 50 000) | 17,9 / 18,3 s | 10,2 / 10,2 s (ensembles lus une fois : 1,9 s ; 3 fenêtres : 8,3 s) |
+| Mot fréquent et non `\Seen` (3 fenêtres) | — | 9,5 / 9,7 s |
+| `NOT` mot rare (3 fenêtres) | 6,1 / 6,3 s | 6,1 / 6,4 s |
+| Mot moyen (2 000 trouvés) | 218 / 256 ms | 176 / 188 ms |
+| Mot rare (51 trouvés) | 32 / 34 ms | 71 / 79 ms (objectif 200 ms : tenu ; deux appels au lieu d'un) |
+| Deux mots (moyen et rare) | 183 / 204 ms | 120 / 153 ms |
+| Petit compte : mot fréquent (4 980) ; mot rare | 416 / 543 ms ; 21 / 23 ms | 247 / 428 ms ; 50 / 54 ms |
+| Mot rare avec 1 000 contenus pas encore indexés | 93 / 94 ms | 85 / 128 ms (1 000 rendus à vérifier par la session) |
+| Contrôle du titulaire (`fn::mail_search_scope`) | — | 9 à 27 ms |
+| Écriture des jetons au chargement (lots de 32) ; d'un message (compte de service) | 4,7 ms par message ; 17,6 / 23,6 ms | 5,3 ms par message ; 24,6 / 75 ms (machine chargée) |
+| Réservation de 32 ; de 500 (arriéré de 100 209) | 107 / 116 ms ; 878 / 949 ms | 99 / 117 ms ; 895 / 938 ms |
+| Place sur disque après redémarrage et 60 s de repos | 674 Mio | 673 Mio |
+
+Le mot fréquent reste au-dessus de l'objectif de 2 s (1,8 à 1,9 s à chaud pour la seule lecture
+de l'index, 7 s à froid) ; combiné à un drapeau, le parcours de 100 000 messages par fenêtres
+(environ 2,7 s par fenêtre de 50 000) domine.
 
 **Clé de recherche** (`mail_account.search_key`, objet `{ sealed, key_id, created_at }`) :
 enveloppe `enc:v2` d'une clé HMAC de 32 octets, scellée par la clé « fichiers » de
@@ -319,27 +343,29 @@ retirée ni remplacée par une autre (garde : `MAIL_SEARCH_KEY_EXISTS`) ; seul u
 | `mail_search_failed` | compte de service | `{ items : [{ content, reason }], claim }` → `{ marked, skipped }` : repris après 5 minutes par essai, `failed` au troisième |
 | `mail_search_reindex` | compte de service, session système | `{ below_version, account, limit (1 000) }` → `{ marked, next }` : documents indexés ou en échec d'une version plus basse remis à `pending` (jetons gardés jusqu'à la nouvelle écriture) |
 | `mail_search_status` | titulaire, compte de service | `{ account }` → `{ indexed, pending, failed, skipped }`, comptés à la demande par l'index `(account, state, version)` |
+| `mail_search_scope` | titulaire, compte de service | `{ mailbox }` → `{ mailbox, account, tenant, uid_next }` : le **seul** contrôle `fn::mail_can` d'une recherche dans l'index, au nom de l'utilisateur, fait avant toute lecture de l'index (dossier invisible : `MAIL_MAILBOX_NOT_FOUND` ; autre identité : `MAIL_PERMISSION_DENIED`) |
+| `mail_search_text_resolve` | session système de l'hôte seulement | `{ mailbox, account (rendu par mail_search_scope), leaves : 1 à 32 × { terms : 1 à 32 groupes de 1 à 16 jetons }, text_version, uid_min, uid_max }` → `{ found : UID croissants trouvés par chaque feuille, unindexed : UID dont le contenu n'est pas indexé à cette version }` ; dossier d'un autre compte : `MAIL_MAILBOX_NOT_FOUND` ; `MAIL_SEARCH_LIMIT` au-delà de 500 000 documents trouvés par un groupe ou de 50 000 documents du compte pas encore indexés ; toute autre identité (titulaire et compte de service compris) : `MAIL_PERMISSION_DENIED` |
 
-**Feuille `text` de `fn::mail_message_search`** (réécrite en place) :
-`{ op: "text", terms: [[jeton, …], …] }`, conjonction de 1 à 32 groupes, chacun disjonction de 1
-à 16 jetons (un mot : sa forme et sa racine) ; paramètre `text_version` exigé avec une feuille
-`text`. Les fiches du compte qui portent les jetons sont lues au nom de l'utilisateur (index plein
-texte seul dans la requête, compte, état et version filtrés sur les trouvés), un groupe après
-l'autre ; leurs listes `messages` ramènent les trouvés aux UID du dossier par une plage
-d'identifiants. Un contenu **pas encore indexé** à `text_version` (`pending`, `failed`, autre
-version) n'est ni trouvé ni écarté : sa feuille vaut vrai sous un nombre pair de `not`, faux sous
-un nombre impair, et ses UID retenus sont rendus dans `unindexed` (sous-ensemble de `uids`) — la
-session les vérifie par la lecture bornée du lot 8 (sous-lot 9b) : jamais un résultat faux
-pendant un rattrapage ; au-delà de 50 000 contenus du compte pas encore indexés, ou de 500 000
-contenus trouvés par un groupe, `MAIL_SEARCH_LIMIT`. Programme fait des seules feuilles `text`
-de la conjonction de tête : rendu sans lire les messages (les listes ne nomment que des messages
-qui existent) ; feuille `text` dans la conjonction de tête avec d'autres critères : candidats lus
-par leurs identifiants s'ils sont au plus `limit` et au plus un UID sur quatre de la plage (une
-lecture par identifiant coûte environ quatre fois une lecture par plage), sinon parcours par
-fenêtres. Un contenu `skipped` n'est cherché que par ses métadonnées.
+**Feuille `text` de `fn::mail_message_search`** (réécrite en place au sous-lot 9b, décisions du
+CTO après 9a) : `{ op: "text", set }`, l'ensemble de rang `set` (0 à 31) du paramètre `texts`
+(`{ found : un ensemble d'UID par feuille, unindexed : UID dont le contenu n'est pas indexé }`,
+50 000 UID au plus par ensemble), exigé avec une feuille `text`. La session calcule ces ensembles
+**une fois** par recherche — contrôle du titulaire par `fn::mail_search_scope`, puis lecture de
+l'index sous la session système par `fn::mail_search_text_resolve` (index plein texte seul dans
+la requête, compte, état et version filtrés sur les trouvés, un groupe après l'autre ; listes
+`messages` ramenées aux UID du dossier par une plage d'identifiants) — et passe à chaque fenêtre
+la part qui la concerne ; la fonction ne garde que celle de sa fenêtre. Un contenu **pas encore
+indexé** (`pending`, `failed`, autre version) n'est ni trouvé ni écarté : sa feuille vaut vrai sous
+un nombre pair de `not`, faux sous un nombre impair, et ses UID retenus sont rendus dans
+`unindexed` (sous-ensemble de `uids`), que la session vérifie : jamais un résultat faux pendant un
+rattrapage. Programme fait des seules feuilles `text` de la conjonction de tête : rendu sans lire
+les messages (la session IMAP le calcule elle-même sans appel) ; feuille `text` dans la
+conjonction de tête avec d'autres critères : candidats lus par leurs identifiants s'ils sont au
+plus `limit` et au plus un UID sur quatre de la plage (une lecture par identifiant coûte environ
+quatre fois une lecture par plage), sinon parcours par fenêtres. Un contenu `skipped` n'est
+cherché que par ses métadonnées.
 
-**Sens des critères avec l'index (décisions R3, Q2, Q3), à servir par la session au sous-lot
-9b** : `BODY`, `TEXT` et `HEADER` trouvent un message qui contient **tous les mots** cherchés (ou
+**Sens des critères avec l'index (décisions R3, Q2, Q3)**, servi par la session IMAP : `BODY`, `TEXT` et `HEADER` trouvent un message qui contient **tous les mots** cherchés (ou
 leur racine), dans n'importe quel ordre ; `SUBJECT`, `FROM`, `TO`, `CC`, `BCC` trouvent un message
 dont chaque mot cherché **commence** un mot du champ (préfixes sur le sujet et les adresses
 seulement). La sous-chaîne exacte de la RFC 9051 §6.4.4 n'est plus garantie (comme Stalwart et
@@ -373,10 +399,8 @@ Choix faits au sous-lot 9a, hors du texte du plan :
 * `fn::mail_search_index_write` exige au moins un jeton (le Core refuse une chaîne vide ; tout
   message porte au moins les noms de ses en-têtes) et rend les éléments écartés avec leur code ;
   `MAIL_CONTENT_STATE_INVALID` nomme un contenu non `platform`.
-* `fn::mail_message_search` reçoit `text_version` (version des jetons de la requête) ; son
-  résultat porte toujours `unindexed` (vide sans feuille `text`), rupture coordonnée avec
-  `MessageSearchPage` (Rust) ; le type `SearchNode::Text` vient au sous-lot 9b avec le calcul des
-  jetons.
+* Le résultat de `fn::mail_message_search` porte toujours `unindexed` (vide sans feuille
+  `text`), rupture coordonnée avec `MessageSearchPage` (Rust).
 * `file` et `size` recopiés sur le document, réservation en une écriture, et mise à jour
   contrôlée par la règle allégée du compte de service : la lecture des fiches des contenus (leur
   permission évalue `fn::mail_can`, environ 2,7 ms par fiche sous le compte de service), la
@@ -391,6 +415,87 @@ Choix faits au sous-lot 9a, hors du texte du plan :
   remises. `fn::mail_search_status` compte donc à la demande par l'index `(account, state,
   version)`, au nom de l'appelant : le titulaire et le compte de service seulement (l'administrateur
   ne lit pas les documents de l'index).
+
+### Jetons, indexation et recherche (Rust, sous-lot 9b)
+
+**Termes** (`lyxal_mail_proto::text`, README de ce crate) : mots Unicode (bigrammes pour le
+chinois, le japonais et le coréen), forme NFKD sans accents en minuscules, langue détectée par
+message (`whatlang`, sinon la première langue de `[search]`), racines Snowball (`~racine`),
+préfixes du sujet et des adresses ; champs `s`, `f`, `t`, `c`, `k`, `b`, `a` (vide jusqu'au 9c),
+`h` (`nom:mot`), `n` (noms d'en-têtes), `x` ; 1 Mio de texte et 200 000 termes par message au
+plus (`truncated`).
+
+**Clé de recherche** (`lyxal_mail::search::SearchKeys`) : à la première indexation ou recherche
+d'un compte, une `HmacKey` tirée par `OsRng`, scellée par `FileKeys::seal_hmac_key` (clé
+« fichiers » de l'organisation ; contexte `lyxal_mail / mail_account / <clé du compte> /
+search_key`) et posée par `fn::mail_search_key_set` (deux nœuds : la première gagne, l'autre
+ouvre la sienne) ; ouverte par `FileKeys::open_hmac_key` (cache des clés « fichiers » compris) ;
+gardée ouverte 60 s, 1 024 comptes au plus par nœud, effacée à l'éviction ; jamais journalisée.
+
+**Indexation** (`SearchIndex`, session système de l'hôte) : l'étape **index** de la chaîne de
+remise calcule les termes une fois par message (hors de la boucle asynchrone, délai de 5 s) et
+les remet au dépôt de chaque compte ; après l'inscription, hors de sa transaction (R4), les
+jetons du compte sont écrits par `fn::mail_search_index_write` ; le dépôt d'un titulaire
+(`APPEND`) fait de même. Un échec (délai, clé, base) est compté et laisse le contenu `pending`.
+Le worker `lyxal_mail:mail.search_index` (`SearchIndexWorker`, criticité `Optional`, un par nœud)
+réserve les contenus `pending` par lots de 32 sous bail (`fn::mail_search_pending`), lit et
+déchiffre leur fichier sous la session système (64 Mio au plus), calcule les termes, écrit les
+jetons sous le jeton de réservation et note les échecs par un mot court (`storage`, `decrypt`,
+`unreadable`, `empty`, `timeout`, `key`, `too_large` ; `fn::mail_search_failed`) ; il enchaîne les
+lots tant qu'il en trouve, attend 5 s sinon, s'arrête au signal d'arrêt entre deux lots (une
+réservation interrompue expire et est reprise). Deux nœuds ne prennent jamais le même contenu
+(réservation en une écriture). Mesures (`SearchIndex::snapshot`) : `search_indexed`,
+`search_failed`, `search_skipped`, `search_indexed_on_delivery`,
+`search_delivery_index_failed`, `search_keys_created`, `search_index_reads` ; aucun texte.
+
+**Recherche d'IMAP** (`imap::session::search`, avec l'index remis par l'hôte) : `BODY`, `TEXT`,
+`HEADER` d'un autre champ et, pour un texte dont chaque mot a trois caractères au moins,
+`SUBJECT`, `FROM`, `TO`, `CC`, `BCC` (et `HEADER` de ces champs) deviennent des critères de
+termes ; un texte plus court reste cherché par sous-chaîne dans l'enveloppe en base ; un texte sans
+aucun mot (`BODY "..."`) est contenu partout. La session contrôle **une fois** les droits du
+titulaire sur le dossier (`fn::mail_search_scope`, au nom de l'utilisateur) ; la lecture de
+l'index (`SearchIndex::resolve` → `fn::mail_search_text_resolve`, session système) n'est offerte
+qu'avec la preuve de ce contrôle (`SearchGrant`, que seul `SearchIndex::grant` construit) ; les
+ensembles trouvés sont gardés pour toutes les fenêtres (décisions du CTO après 9a). Critères de
+texte seuls en conjonction : résultat calculé par la session, sans appel de plus ; sinon
+parcours par fenêtres (`window` UID connus par appel, avec la part des ensembles). Les messages
+dont le contenu n'est pas encore indexé et qui peuvent satisfaire la recherche sont lus
+(lecture par plage du lot 8, dans `imap.search_content_max_messages` et `_bytes`), découpés en
+termes et l'arbre est évalué exactement sur eux ; au-delà, `NO [LIMIT]` « Index under
+construction ». Un critère que l'index ne sert pas (plus de 32 mots) fait chercher toute la
+commande par la lecture bornée du lot 8 (sous-chaîne). Sans index (clé maîtresse absente,
+`search.enabled = false`), la recherche reste celle du lot 8.
+
+**Essais** : `tests/recherche.test.surql` (ensembles de l'index, feuille `text` avec ses
+ensembles, contrôle du titulaire : titulaire, autre membre, administrateur, autre organisation,
+compte de service ; lecture de l'index refusée à toute session d'utilisateur) ;
+`tests/it/imap_index.rs` (recherche d'IMAP par l'index : mots, racines, débuts de mots, en-têtes,
+`NOT`, `OR`, drapeaux, contenu pas encore indexé vérifié, rattrapage par le worker ; **un
+non-titulaire est refusé avant toute lecture de l'index** et aucune session d'utilisateur ne lit
+l'index elle-même ; étape index de la chaîne de remise pour deux comptes, jetons propres à chaque
+compte ; deux nœuds sur un arriéré de 40 contenus, une seule clé ; aucun texte au journal) ;
+`lyxal_crypto` et `lyxal_secrets` (scellement d'une clé HMAC, rotation, cache) ;
+`lyxal_mail_proto::text`.
+
+Choix faits au sous-lot 9b, hors du texte du plan :
+
+* **Lecture de l'index et contrôle unique** (décision du CTO après 9a) : deux fonctions
+  publiques nouvelles, `fn::mail_search_scope` (contrôle au nom de l'utilisateur) et
+  `fn::mail_search_text_resolve` (session système seulement) ; le contrôle précède la lecture par
+  construction (type `SearchGrant`), et la fonction de lecture refuse toute autre identité.
+  `fn::mail_message_search` reçoit les ensembles (`texts`) au lieu des jetons et de
+  `text_version` (rupture coordonnée, essais réécrits).
+* **Champ `h`** : `nom:mot` (mot lié au nom de son en-tête) au lieu du seul mot, pour que
+  `HEADER X-Ticket 42` ne trouve pas un `42` d'un autre en-tête ; noms d'en-têtes aussi dans `x`
+  (`TEXT ticket`).
+* **Langue des critères** : non détectée sur quelques mots ; racines dans les langues de
+  `[search]` (4 au plus, `fr` et `en` par défaut) ; un message dont la langue n'est pas détectée
+  prend la première.
+* **`lyxal_mail_proto::text` écrit pour Lyxal** sur le modèle de Stalwart `nlp`, sans code
+  repris (le plan prévoyait un portage) : `unicode-segmentation`, `whatlang` et `rust-stemmers`
+  suffisent.
+* **Contenus non indexés vérifiés par les termes** (même sens que l'index) et non par la
+  sous-chaîne du lot 8.
 
 ## État actuel : envoi (SurrealQL, sous-lot 6c du lot 6)
 
@@ -839,10 +944,11 @@ sessions ouvertes et lentes (mémoire), résolveur DNS réel, antivirus réel.
 | `AccountQueue`, `QueueStats`, `MAX_BATCH` | Ordre des inscriptions par compte dans le nœud (S11) : 1 024 compartiments, un tour d'écriture chacun ; les inscriptions d'un compte qui attendent déjà sont inscrites ensemble, 32 au plus par appel, sans délai ajouté ; lot refusé en entier (hors conflit rejoué) : repris élément par élément ; relevé des lots, conflits rejoués et lots repris |
 | `MailContent`, `OpenedContent` | Lecture d'un message, entière ou par plage d'octets du message brut (une partie MIME par ses positions) : `fn::mail_content_open` contrôle les droits de l'appelant, `lyxal_storage` ne déchiffre que les segments de la plage ; un segment altéré met fin au flux par une erreur, jamais par une fin normale |
 | `MailMaintenance`, `MaintenanceReport` | Un passage, interrompu entre deux appels à l'arrêt du serveur : `fn::mail_content_expire`, `fn::mail_tombstone_purge`, `fn::mail_delivery_purge`, `fn::mail_account_purge_step` par paquets ; exécutée par `lyxal_scheduler` (tâche `mail.maintenance` de l'hôte, toutes les 10 minutes) |
-| `DeliveryPipeline`, `ReceivedMessage`, `RecipientTarget`, `Screening`, `Screened`, `PipelineResult`, `AccountOutcome` | Chaîne de remise d'un message reçu (S9, S10), ordre fixé par le type (champs nommés `antivirus`, `spam`, `filters`, `index`, `encryption`) ; `deliver` = `screen` (étapes 1 à 4, une analyse) puis `deposit` (dépôt sans seconde analyse) : une analyse antivirus par message sur le clair avant tout dépôt (`ContentScanner` de `lyxal_storage` ; infecté : refus définitif, aucune quarantaine ; injoignable : refus temporaire ; sans antivirus : `not_scanned`), anti-spam vide (`none`), filtres (dossier « Junk » si la quarantaine DMARC est appliquée), index vide, puis dépôt chiffré par compte (`MailIngest::receive`), en parallèle ; un compte désigné par plusieurs destinataires (adresse et alias) n'est servi qu'une fois, sous la plus petite de ces adresses (empreinte d'idempotence indépendante de l'ordre des `RCPT TO`) ; réponse unique : tout inscrit (ou déjà inscrit) → accepté, un échec → refus temporaire (S8) |
+| `DeliveryPipeline`, `ReceivedMessage`, `RecipientTarget`, `Screening`, `Screened`, `PipelineResult`, `AccountOutcome` | Chaîne de remise d'un message reçu (S9, S10), ordre fixé par le type (champs nommés `antivirus`, `spam`, `filters`, `index`, `encryption`) ; `deliver` = `screen` (étapes 1 à 4, une analyse) puis `deposit` (dépôt sans seconde analyse) : une analyse antivirus par message sur le clair avant tout dépôt (`ContentScanner` de `lyxal_storage` ; infecté : refus définitif, aucune quarantaine ; injoignable : refus temporaire ; sans antivirus : `not_scanned`), anti-spam vide (`none`), filtres (dossier « Junk » si la quarantaine DMARC est appliquée), index (termes calculés une fois, jetons de chaque compte écrits après son inscription, sous-lot 9b), puis dépôt chiffré par compte (`MailIngest::receive`), en parallèle ; un compte désigné par plusieurs destinataires (adresse et alias) n'est servi qu'une fois, sous la plus petite de ces adresses (empreinte d'idempotence indépendante de l'ordre des `RCPT TO`) ; réponse unique : tout inscrit (ou déjà inscrit) → accepté, un échec → refus temporaire (S8) |
 | `smtp::SmtpInboundHandler`, `SmtpConfig`, `SmtpServices` | Réception SMTP (`SessionHandler` de l'écoute `smtp`), décrite ci-dessous (« `lyxal_mail::smtp` ») |
 | `smtp::BlockList`, `BlockRefreshWorker`, `Network`, `Offence` | Liste de blocage du nœud (S18) : réseaux de `mail_network_block` relus toutes les 30 s par le worker `lyxal_mail:mail.block_refresh` (criticité `Optional` ; un échec garde la dernière liste, compté), appliqués par l'hôte à l'acceptation ; bannissement d'une adresse (`/32`, `/64`) après 3 sessions fautives en 10 minutes (trop d'erreurs, recherche d'adresses, contrebande), écrit en base par `fn::mail_block_create` (durée calculée par la base) et appliqué aussitôt sur le nœud |
 | `MailModule`, `MailHealthCheck`, `RequiredHost` | `LyxalModule` du module (descripteur égal au manifeste) ; sonde : réglages lisibles (sinon « malade »), support de stockage et service de clés des fichiers présents (sinon « dégradé »), antivirus de la chaîne joignable (`with_scanner`), DNS qui répond sur le nom témoin `smtp.hostname` (`with_dns_probe`, une requête par minute au plus ; une absence est une réponse, seule une panne dégrade), et, avec `with_required_host`, un nœud vivant de l'hôte requis (`RequiredHost` : `lyxal_server`, lu dans `runtime_node` par `PresenceStore`) vu depuis moins de `REQUIRED_HOST_ABSENCE_LIMIT` (10 minutes ; sinon « dégradé », « aucun nœud lyxal_server vivant… ») ; l'hôte la compose avec celle des écoutes (une sonde par module) |
+| `SearchIndex`, `SearchKeys`, `SearchGrant`, `SearchTerms`, `SearchSettings`, `SearchIndexWorker` | Index plein texte (sous-lot 9b) : clés de recherche, jetons, indexation à la remise et au dépôt, worker `lyxal_mail:mail.search_index`, contrôle du titulaire puis lecture de l'index pour IMAP (« État actuel : index plein texte ») |
 | `MailError` | Code `MAIL_*` (dont `MAIL_MESSAGE_MALFORMED`, `MAIL_CONTENT_UNAVAILABLE` à réessayer, et `Refused` : code de l'élément refusé d'un lot de remise) ou `STORAGE_*` propagé ; `is_retryable()`, `is_business()` ; aucune adresse, aucun sujet, aucun contenu |
 
 **Chiffrement obligatoire (décision M1).** Sans support de stockage ou sans clé maîtresse du
@@ -1120,6 +1226,9 @@ toujours refusé (variante de Q5). Bornes du parcours : `imap.search_max_message
 `imap.search_timeout_seconds` (30 s) ; une recherche ne rend jamais un résultat partiel. Mesures
 `search.done`, `search.scanned`, `search.content_read`, `search.limited` ; aucun critère au
 journal (essai `text_search_can_be_refused_entirely_and_criteria_never_reach_the_log`).
+**Avec l'index plein texte** (sous-lot 9b, l'hôte le remet par `ImapServices::search`), le texte
+est cherché par l'index et seuls les messages pas encore indexés sont lus (« État actuel : index
+plein texte »).
 
 **Mots-clés nouveaux** : un mot-clé posé par cette session ou une autre est annoncé par
 `* FLAGS` et `* OK [PERMANENTFLAGS]` avant la première réponse `FETCH` qui le porte.

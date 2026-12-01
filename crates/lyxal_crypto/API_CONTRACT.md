@@ -14,7 +14,7 @@ s'ajouter, aucune n'est retirée), sans entrée, PHC, clé, chemin ni message de
 | SecretBytes | new(Vec<u8>) -> Result ; longueur ET capacité <=1 Mio | expose_secret -> &[u8], len, is_empty, into_utf8 -> Result<SecretString> |
 | SecretString | new(String) -> Result ; mêmes bornes, UTF-8 | expose_secret -> &str, len en bytes, is_empty, into_bytes -> SecretBytes |
 | EncryptionKey | import(SecretBytes) exige 32 bytes ; generate -> Result via OsRng faillible | aucun export public brut ; partage explicite par Arc |
-| HmacKey | import(SecretBytes) exige 32 bytes ; generate -> Result | type distinct de la clé AES, aucun export brut |
+| HmacKey | import(SecretBytes) exige 32 bytes ; generate -> Result ; open(&CryptoEngine,&EncryptedEnvelope,&SecretContext) exige 32 bytes | type distinct de la clé AES ; seal -> EncryptedEnvelope (`enc:v2`) seulement ; aucun export brut |
 | ExternalHmacKey | import(SecretBytes) 1 à 1024 bytes, tels quels ; jamais générée | clé d'un protocole externe (webhooks), type distinct de HmacKey, aucun export brut |
 | PasswordHash | parse(&str) valide PHC et budgets ; hash_password construit un hash | expose_phc -> &str, needs_rehash -> bool |
 | TotpSecret | generate(&TotpConfig) -> Result via OsRng (20 bytes SHA-1, 32 SHA-256) ; import(SecretBytes) exige 16..=64 bytes | expose_secret -> &[u8] (stockage chiffré), to_base32 -> SecretString |
@@ -120,6 +120,16 @@ verify_hmac_sha256(&HmacKey,data,tag)->Result<bool>. Tag exactement32 ; format i
 sans trim et sans allocation proportionnelle à l'entrée. Les clés arbitrairement courtes
 ne sont pas offertes par `HmacKey` ; ne pas modifier une clé de protocole externe
 par padding/dérivation improvisée pour satisfaire ce type.
+
+Clé HMAC rangée au repos (extension validée par le CTO le 1er décembre 2026, programme courrier,
+lot 9, décision Q1 : clé de recherche d'une boîte, scellée par la clé « fichiers » de son
+organisation) : `HmacKey::seal(&CryptoEngine, &SecretContext) -> Result<EncryptedEnvelope>`, un
+scellement `enc:v2` sous la clé active (une invocation du budget de cette clé, SECURITY.md), seule
+façon pour une clé de la plateforme de quitter la mémoire ;
+`HmacKey::open(&CryptoEngine, &EncryptedEnvelope, &SecretContext) -> Result<HmacKey>` : authentifié,
+exactement 32 octets (`InvalidKeyLength` sinon), copie ouverte effacée sur tous les chemins.
+Changer la clé qui scelle revient à resceller (`reencrypt_if_needed`), sans changer la clé HMAC ni
+les étiquettes qu'elle produit.
 
 Clé HMAC d'un protocole externe (secret de signature des webhooks d'un fournisseur, extension
 validée par le CTO le 17 novembre 2026) : `ExternalHmacKey::import(SecretBytes)` accepte 1 à

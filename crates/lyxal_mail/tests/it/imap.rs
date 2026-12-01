@@ -168,6 +168,19 @@ pub(crate) async fn serve(
     budget: MemoryBudget,
     changes: ChangeHub,
 ) -> Server {
+    serve_with_search(bench, authenticator, config, tls, budget, changes, None).await
+}
+
+/// Comme [`serve`], avec l'index plein texte du nœud (`search`).
+pub(crate) async fn serve_with_search(
+    bench: &Bench,
+    authenticator: impl MailAuthenticator + 'static,
+    config: ImapConfig,
+    tls: Tls,
+    budget: MemoryBudget,
+    changes: ChangeHub,
+    search: Option<lyxal_mail::SearchIndex>,
+) -> Server {
     let handler = ImapHandler::new(
         config,
         ImapServices {
@@ -176,6 +189,7 @@ pub(crate) async fn serve(
             budget: budget.clone(),
             authenticator: Arc::new(authenticator),
             changes,
+            search,
         },
     )
     .expect("réglages");

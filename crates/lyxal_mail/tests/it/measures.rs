@@ -262,6 +262,7 @@ async fn deliver(
             received_at: None,
             delivery_key: key,
             reception: reception(),
+            terms: None,
         })
         .await
 }

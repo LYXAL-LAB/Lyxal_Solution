@@ -264,6 +264,19 @@ minute. Réglages de `[imap]` : `idle_timeout_seconds` (1 800, 300 à 7 200),
 longtemps que ce délai), `notify_coalesce_ms` (100, 10 à 5 000). Sur plusieurs nœuds, chacun
 tient sa requête : une remise sur l'un réveille les veilles de l'autre.
 
+Index plein texte (lot 9, sous-lot 9b ; README de `lyxal_mail`, « État actuel : index plein
+texte ») : avec la clé maîtresse du coffre-fort et `search.enabled` (vrai par défaut), l'hôte
+construit l'index du nœud (`lyxal_mail::SearchIndex` : session système, stockage, clés
+« fichiers » avec leur cache), l'inscrit dans le dépôt et la remise (jetons écrits après
+l'inscription, hors de sa transaction), le remet à IMAP (recherche par l'index) et inscrit le
+worker `lyxal_mail:mail.search_index` (`SearchIndexWorker`, criticité `Optional`, un par nœud).
+Sans clé maîtresse ou avec `search.enabled = false`, IMAP cherche le texte par la lecture bornée
+du lot 8. Réglages de `[search]` : `languages` (`["fr", "en"]`, 1 à 4 codes ISO 639-1 d'une
+langue à racines ; la première sert aux messages dont la langue n'est pas détectée), `batch`
+(32, 1 à 32 contenus par lot du worker), `lease_seconds` (300, 30 à 3 600), `idle_seconds` (5,
+1 à 600), `timeout_seconds` (5, 1 à 60 : découpage d'un message), `max_text_bytes` (1 Mio,
+64 Kio à 16 Mio).
+
 ## 4 quater. Envoi (lot 6, sous-lot 6d)
 
 Avec `[outbound] enabled = true`, l'hôte inscrit le worker `lyxal_mail:mail.outbound`

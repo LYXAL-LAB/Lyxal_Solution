@@ -65,7 +65,12 @@ clé maîtresse du coffre-fort (LYXAL__SECRETS__MASTER_KEY ; ancienne clé en le
   recopiée d'un autre fichier ou d'une autre organisation : `SECRETS_VALUE_CORRUPTED`) ;
   `reseal` la rescelle par la clé active après une rotation. Le contexte (identité de la fiche du
   fichier) est fourni par le module qui range les fichiers ; le coffre-fort ne lit aucune de ses
-  tables.
+  tables. `seal_hmac_key` / `open_hmac_key` font de même pour une clé HMAC d'un module (clé de
+  recherche d'une boîte du courrier, lot 9, décision Q1 du CTO : `HmacKey::seal` / `open` de
+  `lyxal_crypto`), cache compris ; `reseal` la rescelle comme une clé de fichier. **Attention** :
+  la destruction d'une clé « fichiers » retirée suit l'avis du seul nettoyage de `lyxal_storage`
+  (`destroy(key_id, in_use)`), qui ne connaît pas ces clés HMAC (question au CTO, plan du lot 9
+  de `lyxal_mail`, note « 9b réalisé »).
 * **Cache des clés « fichiers »** (`FileKeys::with_cache`, facultatif, activé par l'hôte `lyxal-groupware` ;
   décisions M19 et S13 du programme courrier). Mesure du 26 novembre 2026 (serveur SurrealDB
   3.3.4 en mémoire, `ws://`) : `seal` et `open` coûtent chacun environ 2,5 ms, presque entièrement
@@ -115,7 +120,7 @@ clé maîtresse du coffre-fort (LYXAL__SECRETS__MASTER_KEY ; ancienne clé en le
 | `SecretsService::propose` | nouvelle valeur d'un secret protégé : scellée et écrite en version `proposed` (jamais servie avant l'application), puis demande de changement ouverte au nom de l'appelant |
 | `SecretsService::rotate_now`, `check_rotation` | rotation immédiate (dont l'urgence ; sans rotateur, l'urgence coupe la version courante et la rotation échoue aussitôt, `SECRETS_ROTATOR_UNAVAILABLE`) ; essai sans bascule de la valeur en service, outil du worker et de la session système (pas de route HTTP) |
 | `SecretsClient` | lecture et écriture des modules de l'hôte par organisation et chemin, session système, module annoncé comme consommateur ; jetons renouvelés par le module (sorte `managed_token`) : `create_managed_token`, `write_managed_token`, `seal_managed_token` (prochaine version scellée, écrite par le module dans sa transaction gardée), `read_managed_token` (sans ticket : `fn::secrets_managed_token_read` ; un refus est journalisé), `delete_managed_token` (purge immédiate) |
-| `FileKeys`, `SealedFileKey`, `FileKeyCacheStats` | clés des fichiers chiffrés des modules de l'hôte (session système) : `seal`, `open`, `reseal`, `retired` (clés « fichiers » retirées), `destroy` (sur l'avis de l'hôte : `in_use`) ; `context_tenant` (organisation du contexte de scellement) ; `with_cache` (cache facultatif des ouvertures, 60 s, 1 024 entrées), `cache_stats` ; enveloppe au `Debug` masqué |
+| `FileKeys`, `SealedFileKey`, `FileKeyCacheStats` | clés des fichiers chiffrés des modules de l'hôte (session système) : `seal`, `open`, `seal_hmac_key`, `open_hmac_key` (clé HMAC d'un module), `reseal`, `retired` (clés « fichiers » retirées), `destroy` (sur l'avis de l'hôte : `in_use`) ; `context_tenant` (organisation du contexte de scellement) ; `with_cache` (cache facultatif des ouvertures, 60 s, 1 024 entrées), `cache_stats` ; enveloppe au `Debug` masqué |
 | `SecretsMaintenance` | maintenance, une opération (`run`) interrompue entre deux éléments à l'arrêt ; aucun `LyxalWorker` : l'hôte la fait exécuter toutes les 10 min par `lyxal_scheduler` (tâche `secrets.maintenance` qu'il déclare lui-même, `lyxal_secrets` ne dépendant pas du planificateur) : purge à échéance, alertes d'échéance et rappels de rotation, démarrage des rotations dues qu'un rotateur sait faire, rotation des clés d'organisation échues (« secrets » et « fichiers »), avancement des rotations réservées, expiration des demandes et retrait des accès finis, expiration des partages, rescellement des versions puis des clés d'organisation, destruction des clés « secrets » inutilisées, résumé journalier des `managed_token` ; bilan `MaintenanceReport` |
 | `SecretsModule`, `SecretsHealthCheck` | descripteur du module ; sonde : base joignable, clé maîtresse présente, clés scellées par une clé maîtresse absente du trousseau (dégradé), rescellements en attente |
 | `SecretsError` | code `SECRETS_*` de la base, ou cause constatée par le service (`SECRETS_CRYPTO_UNAVAILABLE`, `SECRETS_VALUE_TOO_LARGE`, `SECRETS_VALUE_CORRUPTED`, `SECRETS_TENANT_KEY_UNAVAILABLE`) ; jamais de valeur |

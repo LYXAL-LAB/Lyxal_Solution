@@ -52,6 +52,7 @@ pub mod models;
 pub mod module;
 pub mod net;
 pub mod outbound;
+pub mod search;
 pub mod smtp;
 pub mod store;
 pub mod submission;
@@ -65,4 +66,7 @@ pub use ingest::{Delivery, MailIngest, ReceivedDelivery, MAIL_BUCKET};
 pub use maintenance::{MailMaintenance, MaintenanceReport};
 pub use mime::DeliveryFlags;
 pub use module::{MailHealthCheck, MailModule, RequiredHost, REQUIRED_HOST_ABSENCE_LIMIT};
+pub use search::{
+    SearchGrant, SearchIndex, SearchIndexWorker, SearchKeys, SearchSettings, SearchTerms,
+};
 pub use store::MailStore;

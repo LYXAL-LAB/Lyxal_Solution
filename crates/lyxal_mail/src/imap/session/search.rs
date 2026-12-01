@@ -15,6 +15,19 @@
 //!   `imap.search_content_max_messages` messages ou `imap.search_content_max_bytes` octets,
 //!   `NO [LIMIT]` sans rien lire. Le contenu est lu par plage du fichier chiffré (lecture du
 //!   lot 4), en mémoire réservée sur le budget du nœud, un message à la fois.
+//! * **Index plein texte** (lot 9, sous-lot 9b), quand l'hôte le fournit : `BODY`, `TEXT`,
+//!   `HEADER` d'un autre champ et, pour un texte de mots de trois caractères au moins,
+//!   `SUBJECT`, `FROM`, `TO`, `CC`, `BCC` deviennent des critères de termes
+//!   (`lyxal_mail_proto::text`). La session contrôle une fois les droits du titulaire sur le
+//!   dossier (`fn::mail_search_scope`), puis lit l'index sous la session système de l'hôte
+//!   (`fn::mail_search_text_resolve`) : un ensemble d'UID par critère et l'ensemble des contenus
+//!   pas encore indexés, calculés une fois et gardés d'une fenêtre à l'autre (décisions du CTO
+//!   après 9a). Critères de texte seuls en conjonction : résultat calculé ici ; sinon parcours
+//!   par fenêtres avec la part des ensembles de chaque fenêtre. Les messages dont le contenu
+//!   n'est pas encore indexé et qui peuvent satisfaire la recherche sont lus et découpés ici
+//!   (mêmes termes que l'index) dans les bornes du texte : jamais un résultat faux pendant un
+//!   rattrapage. Un critère que l'index ne peut pas servir (plus de 32 mots) fait chercher toute
+//!   la commande par la lecture bornée.
 //! * **Bornes** : `imap.search_max_messages` messages parcourus en base, `imap.search_timeout`
 //!   au plus ; au-delà, `NO [LIMIT]`. Une recherche ne rend jamais un résultat partiel.
 //!
@@ -27,6 +40,7 @@ use lyxal_mail_proto::imap::response::search::{
 };
 use lyxal_mail_proto::imap::{Command, Flag, ResponseCode, StatusResponse};
 use lyxal_mail_proto::mime::search::{normalize_needle, SearchableMessage};
+use lyxal_mail_proto::text::{Criterion, CriterionKind, Field, MessageTerms, TextLimits};
 use lyxal_storage::ByteRange;
 use roaring::RoaringBitmap;
 use std::time::Instant;
@@ -36,10 +50,11 @@ use super::{ErrorContext, Flow, ImapSession};
 use crate::error::MailError;
 use crate::imap::selected::bitmap_ranges;
 use crate::models::{
-    MailDatetime, MessageListParams, MessageSearchParams, SearchHeader, SearchNode, SystemFlag,
-    UidRange,
+    MailDatetime, MessageListParams, MessageSearchParams, SearchHeader, SearchNode, SearchTexts,
+    SystemFlag, UidRange,
 };
 use crate::net::MemoryClass;
+use crate::search::SearchIndex;
 use crate::store::MailStore;
 
 /// Intervalles d'UID au plus par feuille `uid` (contrat de `fn::mail_message_search`).
@@ -128,12 +143,14 @@ impl Program {
     }
 }
 
-/// Critère qui lit le texte d'un message.
+/// Critère qui lit le texte d'un message : sous-chaîne (lecture bornée du lot 8) ou termes de
+/// l'index plein texte (lot 9).
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum ContentKey {
     Body(String),
     Text(String),
     Header(String, String),
+    Index(Criterion),
 }
 
 /// Arbre des critères traduit : métadonnées (programme), texte, opérateurs.
@@ -175,6 +192,72 @@ impl Node {
             ),
             Node::Not(child) => child.program(relaxed_content.map(|value| !value))?.not(),
         })
+    }
+}
+
+impl Node {
+    /// Programme où chaque critère de texte est la feuille de son ensemble (`text`, rang = rang
+    /// du critère) : parcours par fenêtres avec les ensembles de l'index.
+    fn text_program(&self) -> Program {
+        match self {
+            Node::Db(program) => program.clone(),
+            Node::Content(index) => Program::leaf(SearchNode::Text {
+                set: i64::try_from(*index).unwrap_or(i64::MAX),
+            }),
+            Node::And(children) | Node::Or(children) => Program::combine(
+                children.iter().map(Node::text_program).collect(),
+                matches!(self, Node::And(_)),
+            ),
+            Node::Not(child) => child.text_program().not(),
+        }
+    }
+
+    /// Rangs des critères de texte si l'arbre n'est fait que d'eux, en conjonction.
+    fn text_conjunction(&self) -> Option<Vec<usize>> {
+        match self {
+            Node::Content(index) => Some(vec![*index]),
+            Node::And(children) => children
+                .iter()
+                .map(|child| match child {
+                    Node::Content(index) => Some(*index),
+                    _ => None,
+                })
+                .collect(),
+            _ => None,
+        }
+    }
+}
+
+/// Ensembles de l'index d'une recherche, ramenés aux UID connus de la vue.
+struct TextSets {
+    found: Vec<RoaringBitmap>,
+    unindexed: RoaringBitmap,
+}
+
+impl TextSets {
+    fn new(texts: SearchTexts, known: &RoaringBitmap) -> Self {
+        let bitmap = |uids: Vec<i64>| {
+            let mut set: RoaringBitmap = uids
+                .into_iter()
+                .filter_map(|uid| u32::try_from(uid).ok())
+                .collect();
+            set &= known;
+            set
+        };
+        Self {
+            found: texts.found.into_iter().map(bitmap).collect(),
+            unindexed: bitmap(texts.unindexed),
+        }
+    }
+
+    /// Part des ensembles comprise entre `low` et `high` (paramètre `texts` d'une fenêtre).
+    fn window(&self, low: u32, high: u32) -> SearchTexts {
+        let part =
+            |set: &RoaringBitmap| -> Vec<i64> { set.range(low..=high).map(i64::from).collect() };
+        SearchTexts {
+            found: self.found.iter().map(part).collect(),
+            unindexed: part(&self.unindexed),
+        }
     }
 }
 
@@ -299,12 +382,45 @@ struct Translator<'a> {
     now: OffsetDateTime,
     contents: Vec<ContentKey>,
     modseq: bool,
+    index: Option<&'a SearchIndex>,
+}
+
+/// Vrai si le texte cherché n'a aucun mot (contenu dans tout message au sens des mots).
+fn wordless(text: &str) -> bool {
+    let mut any = false;
+    lyxal_mail_proto::text::words(text, |_| any = true);
+    !any
 }
 
 impl Translator<'_> {
     fn content(&mut self, key: ContentKey) -> Node {
         self.contents.push(key);
         Node::Content(self.contents.len() - 1)
+    }
+
+    /// Critère de texte : par l'index s'il le sert, sinon sous-chaîne lue dans le message.
+    fn text(&mut self, kind: CriterionKind<'_>, value: &str, fallback: ContentKey) -> Node {
+        let Some(index) = self.index else {
+            return self.content(fallback);
+        };
+        if wordless(value) && !matches!(kind, CriterionKind::Header(_)) {
+            return Node::Db(Program::all());
+        }
+        match index.criterion(kind, value) {
+            Some(criterion) => self.content(ContentKey::Index(criterion)),
+            None => self.content(fallback),
+        }
+    }
+
+    /// Champ de l'enveloppe par ses débuts de mots dans l'index, sinon sous-chaîne en base.
+    fn prefix(&mut self, field: Field, header: SearchHeader, value: &str) -> Node {
+        match self
+            .index
+            .and_then(|index| index.criterion(CriterionKind::Prefix(field), value))
+        {
+            Some(criterion) => self.content(ContentKey::Index(criterion)),
+            None => Node::Db(header_leaf(header, value)),
+        }
     }
 
     fn translate(&mut self, key: &SearchKey) -> Node {
@@ -324,11 +440,11 @@ impl Translator<'_> {
             SearchKey::Unseen => Node::Db(flag_leaf(&Flag::Seen).not()),
             SearchKey::Keyword(flag) => Node::Db(flag_leaf(flag)),
             SearchKey::Unkeyword(flag) => Node::Db(flag_leaf(flag).not()),
-            SearchKey::From(value) => Node::Db(header_leaf(SearchHeader::From, value)),
-            SearchKey::To(value) => Node::Db(header_leaf(SearchHeader::To, value)),
-            SearchKey::Cc(value) => Node::Db(header_leaf(SearchHeader::Cc, value)),
-            SearchKey::Bcc(value) => Node::Db(header_leaf(SearchHeader::Bcc, value)),
-            SearchKey::Subject(value) => Node::Db(header_leaf(SearchHeader::Subject, value)),
+            SearchKey::From(value) => self.prefix(Field::From, SearchHeader::From, value),
+            SearchKey::To(value) => self.prefix(Field::To, SearchHeader::To, value),
+            SearchKey::Cc(value) => self.prefix(Field::Cc, SearchHeader::Cc, value),
+            SearchKey::Bcc(value) => self.prefix(Field::Bcc, SearchHeader::Bcc, value),
+            SearchKey::Subject(value) => self.prefix(Field::Subject, SearchHeader::Subject, value),
             SearchKey::Header(name, value) => match envelope_field(name) {
                 // Identifiants rangés sans chevrons : le texte cherché perd les siens
                 Some(
@@ -339,15 +455,51 @@ impl Translator<'_> {
                 // Adresses rangées en noms et adresses séparés : un texte qui porte la mise en
                 // forme du champ (chevrons, guillemets) est cherché dans le message lui-même
                 Some(
+                    header @ (SearchHeader::From
+                    | SearchHeader::To
+                    | SearchHeader::Cc
+                    | SearchHeader::Bcc
+                    | SearchHeader::Subject),
+                ) if self.index.is_some() && !value.is_empty() => {
+                    let field = match header {
+                        SearchHeader::From => Field::From,
+                        SearchHeader::To => Field::To,
+                        SearchHeader::Cc => Field::Cc,
+                        SearchHeader::Bcc => Field::Bcc,
+                        _ => Field::Subject,
+                    };
+                    match self
+                        .index
+                        .and_then(|index| index.criterion(CriterionKind::Prefix(field), value))
+                    {
+                        Some(criterion) => self.content(ContentKey::Index(criterion)),
+                        None if value.contains(['<', '>', '"']) => {
+                            self.content(ContentKey::Header(name.clone(), value.clone()))
+                        }
+                        None => Node::Db(header_leaf(header, value)),
+                    }
+                }
+                Some(
                     SearchHeader::From | SearchHeader::To | SearchHeader::Cc | SearchHeader::Bcc,
                 ) if value.contains(['<', '>', '"']) => {
                     self.content(ContentKey::Header(name.clone(), value.clone()))
                 }
                 Some(field) => Node::Db(header_leaf(field, value)),
-                None => self.content(ContentKey::Header(name.clone(), value.clone())),
+                None => {
+                    let lower = name.to_ascii_lowercase();
+                    self.text(
+                        CriterionKind::Header(&lower),
+                        value,
+                        ContentKey::Header(name.clone(), value.clone()),
+                    )
+                }
             },
-            SearchKey::Body(value) => self.content(ContentKey::Body(value.clone())),
-            SearchKey::Text(value) => self.content(ContentKey::Text(value.clone())),
+            SearchKey::Body(value) => {
+                self.text(CriterionKind::Body, value, ContentKey::Body(value.clone()))
+            }
+            SearchKey::Text(value) => {
+                self.text(CriterionKind::Text, value, ContentKey::Text(value.clone()))
+            }
             SearchKey::Before(date) => leaf(SearchNode::ReceivedBefore {
                 value: day_start(*date),
             }),
@@ -420,6 +572,18 @@ impl Translator<'_> {
             SearchKey::Not(key) => merge(Node::Not(Box::new(self.translate(key)))),
         }
     }
+}
+
+/// Critères de l'index si tous les critères de texte en sont : la recherche passe par l'index ;
+/// sinon `None` (lecture bornée du lot 8 pour toute la commande).
+fn indexed(contents: &[ContentKey]) -> Option<Vec<Criterion>> {
+    contents
+        .iter()
+        .map(|key| match key {
+            ContentKey::Index(criterion) => Some(criterion.clone()),
+            _ => None,
+        })
+        .collect()
 }
 
 /// Opérandes d'un programme qui finit par une conjonction (conjonctions imbriquées
@@ -550,11 +714,13 @@ impl ImapSession {
             return Err(Refusal::Flow(Flow::Continue));
         };
         let mailbox = view.id.clone();
+        let search = self.shared.search.clone();
         let mut translator = Translator {
             view,
             now: OffsetDateTime::now_utc(),
             contents: Vec::new(),
             modseq: false,
+            index: search.as_ref(),
         };
         let tree = translator.translate(&arguments.criteria);
         let contents = std::mem::take(&mut translator.contents);
@@ -569,6 +735,9 @@ impl ImapSession {
         } else if contents.is_empty() {
             let program = tree.program(None).unwrap_or_else(Program::none);
             self.scan(&store, &mailbox, &program, &known, budget)
+                .await?
+        } else if let (Some(index), Some(criteria)) = (search.as_ref(), indexed(&contents)) {
+            self.search_with_index(index, &store, &mailbox, &tree, &criteria, &known, budget)
                 .await?
         } else {
             self.search_with_contents(&store, &mailbox, &tree, &contents, &known, budget)
@@ -600,6 +769,135 @@ impl ImapSession {
             None
         };
         Ok((found, modseq))
+    }
+
+    /// Critères de texte servis par l'index (décisions du CTO après 9a) : contrôle du titulaire
+    /// une fois, ensembles lus sous la session système et gardés pour toutes les fenêtres,
+    /// contenus pas encore indexés vérifiés par la lecture bornée.
+    #[allow(clippy::too_many_arguments)]
+    async fn search_with_index(
+        &mut self,
+        index: &SearchIndex,
+        store: &MailStore,
+        mailbox: &str,
+        tree: &Node,
+        criteria: &[Criterion],
+        known: &RoaringBitmap,
+        budget: &mut Budget,
+    ) -> Result<RoaringBitmap, Refusal> {
+        // Seul contrôle des droits, au nom de l'utilisateur, avant toute lecture de l'index
+        let grant = index.grant(store, mailbox).await?;
+        let texts = index.resolve(&grant, criteria, known.max()).await?;
+        let sets = TextSets::new(texts, known);
+        let (result, maybe) = match tree.text_conjunction() {
+            // Critères de texte seuls en conjonction : aucun parcours
+            Some(ranks) => {
+                let mut sure = known.clone();
+                let mut upper = known.clone();
+                for rank in ranks {
+                    let found = sets.found.get(rank).cloned().unwrap_or_default();
+                    upper &= &found | &sets.unindexed;
+                    sure &= found;
+                }
+                let maybe = &upper - &sure;
+                budget.scanned = budget.scanned.saturating_add(upper.len());
+                (upper, maybe)
+            }
+            None => {
+                self.scan_with_sets(store, mailbox, &tree.text_program(), known, &sets, budget)
+                    .await?
+            }
+        };
+        if maybe.is_empty() {
+            return Ok(result);
+        }
+        // Contenus pas encore indexés : lus et découpés ici, arbre évalué exactement sur eux
+        let keys: Vec<ContentKey> = criteria.iter().cloned().map(ContentKey::Index).collect();
+        let limit = u64::from(self.shared.config.search_content_max_messages);
+        if maybe.len() > limit {
+            return Err(Refusal::Limit(
+                "Index under construction, narrow the search or try again later.",
+            ));
+        }
+        let matches = self
+            .read_contents(store, mailbox, &maybe, &keys, budget)
+            .await?;
+        let exact = Box::pin(self.evaluate(store, mailbox, tree, &maybe, &matches, budget)).await?;
+        Ok((&result - &maybe) | exact)
+    }
+
+    /// Parcours par fenêtres d'un programme à feuilles `text` : chaque appel reçoit la part
+    /// des ensembles de sa fenêtre. Rend les UID trouvés et ceux qui ne le sont que peut-être.
+    async fn scan_with_sets(
+        &mut self,
+        store: &MailStore,
+        mailbox: &str,
+        program: &Program,
+        known: &RoaringBitmap,
+        sets: &TextSets,
+        budget: &mut Budget,
+    ) -> Result<(RoaringBitmap, RoaringBitmap), Refusal> {
+        let mut found = RoaringBitmap::new();
+        let mut maybe = RoaringBitmap::new();
+        let (Some(low), Some(high)) = (known.min(), known.max()) else {
+            return Ok((found, maybe));
+        };
+        let (low, high) = match uid_bounds(program) {
+            Some((min, max)) => (low.max(min), high.min(max)),
+            None => (low, high),
+        };
+        if low > high {
+            return Ok((found, maybe));
+        }
+        if program.nodes.len() > MAX_PROGRAM_NODES || program.height > MAX_PROGRAM_HEIGHT {
+            return Err(Refusal::Limit("Search criteria too complex."));
+        }
+        let max = u64::from(self.shared.config.search_max_messages);
+        let window = (MAX_EVALUATIONS / program.weight().max(1)).clamp(MIN_WINDOW, MAX_WINDOW);
+        let mut start = low;
+        loop {
+            if budget.started.elapsed() > self.shared.config.search_timeout {
+                return Err(Refusal::Limit(SEARCH_TOO_LONG));
+            }
+            // Fenêtre : `window` UID connus au plus à partir de `start`
+            let before = known.rank(start.saturating_sub(1));
+            let rank = u32::try_from(before + window as u64 - 1).unwrap_or(u32::MAX);
+            let end = known.select(rank).map_or(high, |uid| uid.min(high));
+            let page = store
+                .message_search(MessageSearchParams {
+                    mailbox: mailbox.to_string(),
+                    criteria: program.nodes.clone(),
+                    uid_min: Some(i64::from(start)),
+                    uid_max: Some(i64::from(end)),
+                    limit: Some(i64::try_from(window).unwrap_or(i64::MAX)),
+                    texts: Some(sets.window(start, end)),
+                })
+                .await
+                .map_err(MailError::from)?;
+            budget.scanned = budget
+                .scanned
+                .saturating_add(u64::try_from(page.scanned).unwrap_or(0));
+            if budget.scanned > max {
+                return Err(Refusal::Limit(
+                    "Search covers too many messages, narrow it down.",
+                ));
+            }
+            found.extend(page.uids.iter().filter_map(|uid| u32::try_from(*uid).ok()));
+            maybe.extend(
+                page.unindexed
+                    .iter()
+                    .filter_map(|uid| u32::try_from(*uid).ok()),
+            );
+            start = match page.next_uid {
+                Some(next) => u32::try_from(next).unwrap_or(u32::MAX),
+                None if end < high => end + 1,
+                None => break,
+            };
+            if start > high {
+                break;
+            }
+        }
+        Ok((found, maybe))
     }
 
     /// Critères de texte : candidats par le programme relâché, texte lu dans les bornes, arbre
@@ -746,6 +1044,7 @@ impl ImapSession {
                     uid_min: Some(uid_min),
                     uid_max: Some(i64::from(high)),
                     limit: Some(i64::try_from(window).unwrap_or(i64::MAX)),
+                    texts: None,
                 })
                 .await
                 .map_err(MailError::from)?;
@@ -806,8 +1105,17 @@ impl ImapSession {
                 ContentKey::Header(field, value) => {
                     ContentKey::Header(field.clone(), normalize_needle(value))
                 }
+                ContentKey::Index(criterion) => ContentKey::Index(criterion.clone()),
             })
             .collect();
+        let wants_terms = needles
+            .iter()
+            .any(|key| matches!(key, ContentKey::Index(_)));
+        let limits = self
+            .shared
+            .search
+            .as_ref()
+            .map_or_else(TextLimits::default, |index| index.settings().limits);
         let mut matches = vec![RoaringBitmap::new(); needles.len()];
         let budget_memory = &self.shared.budget;
         let mut memory = budget_memory.reservation(MemoryClass::Read, budget_memory.limit());
@@ -836,12 +1144,20 @@ impl ImapSession {
                 Err(error) => return Err(Refusal::Error(error)),
             };
             budget.content_read += 1;
+            let terms = if wants_terms {
+                MessageTerms::from_raw(&raw, &limits)
+            } else {
+                None
+            };
             if let Some(message) = SearchableMessage::parse(&raw) {
                 for (needle, set) in needles.iter().zip(matches.iter_mut()) {
                     let hit = match needle {
                         ContentKey::Body(value) => message.body_contains(value),
                         ContentKey::Text(value) => message.text_contains(value),
                         ContentKey::Header(field, value) => message.header_contains(field, value),
+                        ContentKey::Index(criterion) => {
+                            terms.as_ref().is_some_and(|terms| terms.matches(criterion))
+                        }
                     };
                     if hit {
                         set.insert(uid);
@@ -1002,6 +1318,7 @@ mod tests {
             now: OffsetDateTime::UNIX_EPOCH + TimeDuration::days(20_000),
             contents: Vec::new(),
             modseq: false,
+            index: None,
         };
         let node = translator.translate(&criteria(text));
         (node, translator.contents)

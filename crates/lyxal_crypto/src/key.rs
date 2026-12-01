@@ -1,5 +1,7 @@
 //! Exact key identities and two deliberately distinct secret key types.
-use crate::{CryptoError, SecretBytes};
+use crate::{
+    CryptoEngine, CryptoError, EncryptedEnvelope, KeyResolver, SecretBytes, SecretContext,
+};
 use rand_core::{CryptoRng, OsRng, RngCore};
 use std::fmt;
 use zeroize::{ZeroizeOnDrop, Zeroizing};
@@ -98,6 +100,29 @@ impl HmacKey {
         Ok(Self {
             bytes: random_key(&mut OsRng)?,
         })
+    }
+    /// Seal the key by enc:v2 under the engine's active key, for storage at rest (search key of
+    /// a mailbox, sealed by its organisation's file key): one invocation of the sealing budget of
+    /// that key (SECURITY.md). The only way a platform HMAC key leaves memory.
+    pub fn seal<R: KeyResolver>(
+        &self,
+        engine: &CryptoEngine<R>,
+        context: &SecretContext,
+    ) -> Result<EncryptedEnvelope, CryptoError> {
+        let mut raw = Vec::new();
+        raw.try_reserve_exact(32)
+            .map_err(|_| CryptoError::AllocationFailed)?;
+        raw.extend_from_slice(&*self.bytes);
+        engine.seal(&SecretBytes::new(raw)?, context)
+    }
+    /// Open a sealed HMAC key; the authenticated value must be exactly 32 bytes
+    /// (`InvalidKeyLength`), the opened copy is wiped on every return path.
+    pub fn open<R: KeyResolver>(
+        engine: &CryptoEngine<R>,
+        envelope: &EncryptedEnvelope,
+        context: &SecretContext,
+    ) -> Result<Self, CryptoError> {
+        Self::import(engine.open(envelope, context)?)
     }
     pub(crate) fn expose(&self) -> &[u8; 32] {
         &self.bytes

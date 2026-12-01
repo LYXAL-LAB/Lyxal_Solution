@@ -13,7 +13,7 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 | Lot | Contenu pour ce crate | Source | Prérequis |
 | :- | :--- | :--- | :--- |
 | 7 — Transport sûr et rapports | Formats des rapports DMARC et TLS-RPT ; paramètre `REQUIRETLS` de `MAIL FROM` lu (refusé au lot 6, décision E26) | Stalwart `smtp-report` | lot 6 |
-| 9 — Recherche et POP3 | Syntaxe POP3 ; `SORT`, `THREAD`, `ESORT` (écart X3 du lot 8) | Stalwart `pop3`, `imap-proto` (`sort.rs`, `thread.rs`) | lot 8 |
+| 9 — Recherche et POP3 (en cours) | Texte des pièces jointes (`extract`, sous-lot 9c) ; syntaxe POP3 ; `SORT`, `THREAD`, `ESORT` (écart X3 du lot 8) ; termes de l'index (`text`) : sous-lot 9b réalisé | Stalwart `text-extract`, `pop3`, `imap-proto` (`sort.rs`, `thread.rs`) | lot 8 |
 | 10 — Sieve | Interprète Sieve et extensions, syntaxe ManageSieve | Stalwart `sieve`, `managesieve` | lots 5, 8 |
 | 12 — JMAP courrier | Types JMAP (cœur, courrier) | Stalwart `jmap-proto` | lots 6, 8 |
 | 21 — Durcissement et conformité | Fuzzing des analyseurs, corrections | Bancs de Mox transposés | lots 12, 20 |
@@ -27,6 +27,16 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 * **Dates** : seule la date de `Date` est lue (`sent_at`) ; la date de réception est celle du
   dépôt (`lyxal_mail`).
 * **Fuzzing** : cible `fuzz/` préparée, lancée au lot 21.
+
+## Termes de l'index : points ouverts (sous-lot 9b)
+
+* **Langue d'un critère** : non devinée sur quelques mots ; racines calculées dans les langues
+  de la section `[search]` de l'hôte (`fr`, `en` par défaut). Un message dans une autre langue
+  n'est trouvé par une forme fléchie que si sa langue est réglée.
+* **Chinois et japonais** : bigrammes sans dictionnaire (un mot de trois caractères est cherché
+  par ses deux bigrammes, dans n'importe quel ordre) ; à revoir avec de vrais messages (9f).
+* **Pièces jointes** : champ `a` réservé, rempli au sous-lot 9c (`extract`).
+* **Fuzzing** : cible `text_terms` à créer au lot 21.
 
 ## Syntaxe SMTP : points ouverts (lot 5)
 

@@ -56,7 +56,7 @@ pub(crate) enum Mode {
     /// Réception des autres serveurs (lot 5).
     Inbound(Box<Inbound>),
     /// Dépôt authentifié des logiciels de courrier (lot 6, §8).
-    Submission(crate::submission::SubmissionShared),
+    Submission(Box<crate::submission::SubmissionShared>),
 }
 
 /// Ce que demande la réception : contrôles d'authenticité et chemin de réception commun.

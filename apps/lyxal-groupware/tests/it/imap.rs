@@ -270,7 +270,8 @@ async fn people_read_and_file_mail_over_imap_on_ports_143_and_993() {
     assert_eq!(imap["auth.forbidden"], 1, "{imap:?}");
     assert_eq!(imap["changes.live"], 1, "{imap:?}");
     assert_eq!(imap["search.done"], 2, "{imap:?}");
-    assert_eq!(imap["search.content_read"], 2, "{imap:?}");
+    // Index plein texte (lot 9b) : messages indexés au dépôt, aucun message relu pour chercher
+    assert_eq!(imap["search.content_read"], 0, "{imap:?}");
     assert!(imap["changes.wakeups"] >= 1, "{imap:?}");
     started.runtime.stop_all().await.expect("arrêt");
     started.mail.close();

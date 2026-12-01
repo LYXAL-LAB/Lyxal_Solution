@@ -44,6 +44,12 @@ Lot 6 (`smtp::client`, `AUTH`, `dsn`) : `base64` 0.22 (`MIT OR Apache-2.0`) et `
 dépendances directes ; aucune autre dépendance, aucun paquet ajouté à l'arbre. `mail-auth` n'est
 jamais utilisé.
 
+Lot 9b (`text`) : `whatlang` 0.18 (MIT, **paquet nouveau** prévu par le plan du lot 9, §8.5) ;
+`unicode-segmentation`, `unicode-normalization` et `rust-stemmers` (MIT OR Apache-2.0, MIT ;
+déjà dans l'arbre) deviennent des dépendances directes. `Cargo.lock` : `whatlang` et ses deux
+dépendances `hashbrown` 0.15 et `foldhash` 0.1 (MIT OR Apache-2.0, Zlib), seules entrées
+nouvelles.
+
 Lot 8 (`imap`, `sasl`) : `encodify` 1.0.2 (`Apache-2.0 OR MIT`, déjà dans l'arbre par
 `mail-parser`) devient une dépendance directe (UTF-7 modifié des noms de dossiers) ; aucun
 paquet ajouté à l'arbre (`Cargo.lock` : une ligne de dépendance, aucune entrée nouvelle).
@@ -99,6 +105,7 @@ voir §6). Chaque lot ajoute ses lignes.
 | `src/imap/error.rs`, `src/imap/limits.rs` | — | — | — | remplacent `trc` (journal de Stalwart, jamais lu) et les constantes de `receiver.rs` | écrit pour Lyxal | 8 |
 | `tests/imap_commands.rs` (listes `bad` et cas acceptés), `tests/imap_responses.rs` (`mox_utf7_cases`) | Mox | `b32f0de` | MIT | `imapserver/{fetch,store,status,list,condstore,server,delete,rename,subscribe,unsubscribe,expunge,unselect,quota,authenticate,copy,move,lsub}_test.go` (commandes de `transactf` dont l'issue tient à la syntaxe), `imapserver/utf7_test.go` (`TestUTF7`) | porté (cas transposés en lectures de commandes ; issues tenant à l'état de la session écartées) | 8 |
 | `tests/imap_commands.rs`, `tests/imap_responses.rs` (exemples) | RFC 9051 (§6.3, §6.4, §7, §8), 7162 (§3.1.5, §3.2.5), 4315, 5258 (§5), 5819, 6154 (§6), 4731 | — | IETF Trust (extraits courts cités) | exemples des RFC | copié (commandes et réponses transcrites) | 8 |
+| `src/text/` (termes de l'index plein texte : mots, normalisation, langue, racines, préfixes, champs) | Stalwart `nlp`, `store` | `3adead9` | `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue | `crates/nlp/src/{language/detect.rs,language/stemmer.rs,tokenizers/word.rs}`, `crates/store/src/search` (champs, borne de 1 Mio) | modèle (écrit pour Lyxal autour de `unicode-segmentation`, `whatlang` et `rust-stemmers` ; le plan prévoyait un portage : aucune ligne de Stalwart n'a été nécessaire) | 9 |
 
 « Porté » : code repris et adapté. « Modèle » : fonctionnement repris, code réécrit. « Copié » :
 fichier repris tel quel. Les mentions de droit d'auteur et de licence des fichiers portés sont

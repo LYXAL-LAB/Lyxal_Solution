@@ -78,6 +78,106 @@ pub struct GroupwareConfig {
     /// IMAP (écoutes `imap`, lot 8) : bornes de la syntaxe, délais, limites par compte, lots.
     #[serde(default)]
     pub imap: ImapSection,
+    /// Index plein texte du courrier (lot 9, sous-lot 9b) : indexation à la remise, worker du
+    /// nœud, recherche d'IMAP par l'index.
+    #[serde(default)]
+    pub search: SearchSection,
+}
+
+/// Index plein texte (plan du lot 9 de `lyxal_mail`, §3.6) : valeurs par défaut et bornes de
+/// `lyxal_mail::SearchSettings`, contrôlées au démarrage (réglage fautif nommé).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct SearchSection {
+    /// Index actif (vrai par défaut) : sans lui, IMAP cherche le texte par la lecture bornée du
+    /// lot 8 et aucun jeton n'est écrit. Exige la clé maîtresse du coffre-fort.
+    pub enabled: bool,
+    /// Langues des racines d'un mot cherché, codes ISO 639-1 (1 à 4 ; `fr`, `en` par défaut).
+    pub languages: Vec<String>,
+    /// Contenus réservés par lot du worker (1 à 32).
+    pub batch: u32,
+    /// Bail d'une réservation, en secondes (30 à 3 600).
+    pub lease_seconds: u32,
+    /// Attente du worker quand rien n'est à indexer, en secondes (1 à 600).
+    pub idle_seconds: u64,
+    /// Délai du découpage d'un message, en secondes (1 à 60).
+    pub timeout_seconds: u64,
+    /// Octets de texte lus au plus par message (64 Kio à 16 Mio).
+    pub max_text_bytes: usize,
+}
+
+impl Default for SearchSection {
+    fn default() -> Self {
+        let d = lyxal_mail::SearchSettings::default();
+        Self {
+            enabled: true,
+            languages: vec!["fr".into(), "en".into()],
+            batch: d.batch,
+            lease_seconds: d.lease_seconds,
+            idle_seconds: d.idle.as_secs(),
+            timeout_seconds: d.timeout.as_secs(),
+            max_text_bytes: d.limits.max_text_bytes,
+        }
+    }
+}
+
+impl SearchSection {
+    /// Réglages de l'index ; un réglage hors bornes est nommé.
+    pub fn settings(&self) -> Result<lyxal_mail::SearchSettings, GroupwareError> {
+        let invalid = |message: &str| GroupwareError::Configuration {
+            message: message.to_string(),
+        };
+        if self.languages.is_empty() || self.languages.len() > 4 {
+            return Err(invalid("search.languages : 1 à 4 langues"));
+        }
+        let mut languages = Vec::new();
+        for code in &self.languages {
+            let language = lyxal_mail::search::Language::from_code(code).ok_or_else(|| {
+                invalid("search.languages : code ISO 639-1 d'une langue à racines (fr, en, de, es, it, pt, nl, sv, da, no, fi, ru, ar, el, hu, ro, ta, tr)")
+            })?;
+            if !languages.contains(&language) {
+                languages.push(language);
+            }
+        }
+        if !(1..=32).contains(&self.batch) {
+            return Err(invalid("search.batch doit être compris entre 1 et 32"));
+        }
+        if !(30..=3_600).contains(&self.lease_seconds) {
+            return Err(invalid(
+                "search.lease_seconds doit être compris entre 30 et 3600",
+            ));
+        }
+        if !(1..=600).contains(&self.idle_seconds) {
+            return Err(invalid(
+                "search.idle_seconds doit être compris entre 1 et 600",
+            ));
+        }
+        if !(1..=60).contains(&self.timeout_seconds) {
+            return Err(invalid(
+                "search.timeout_seconds doit être compris entre 1 et 60",
+            ));
+        }
+        if !(64 * 1024..=16 * 1024 * 1024).contains(&self.max_text_bytes) {
+            return Err(invalid(
+                "search.max_text_bytes doit être compris entre 65536 et 16777216",
+            ));
+        }
+        let defaults = lyxal_mail::SearchSettings::default();
+        let default_language = languages.first().copied();
+        Ok(lyxal_mail::SearchSettings {
+            languages,
+            limits: lyxal_mail::search::TextLimits {
+                max_text_bytes: self.max_text_bytes,
+                default_language,
+                ..defaults.limits
+            },
+            batch: self.batch,
+            lease_seconds: self.lease_seconds,
+            idle: Duration::from_secs(self.idle_seconds),
+            timeout: Duration::from_secs(self.timeout_seconds),
+            ..defaults
+        })
+    }
 }
 
 /// IMAP (plan du lot 8, §15 et §18.2) : valeurs par défaut et bornes de
@@ -906,6 +1006,7 @@ impl GroupwareConfig {
                 message: error.to_string(),
             })?;
         self.validate_dns_publish()?;
+        self.search.settings()?;
 
         let mut ids = BTreeSet::new();
         let mut addresses = BTreeSet::from([self.http.bind]);
