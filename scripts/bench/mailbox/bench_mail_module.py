@@ -475,12 +475,18 @@ def fulltext(server, database, root, jean, service, account, inbox, args):
     """Mesures du lot 9a (plan du lot 9, §3.2, §3.6.4, §9.4 côté base)."""
     measures = {"words_per_message": args.words, "vocabulary": FT_VOCABULARY}
     marie_setup = root.sql(FT_MARIE)[-1]["result"]
-    marie = Client(server, database, database.token({"id": "auth_session:marie", "pv": 1, "permissions": ["mail.mailbox.access"]}))
     corpus_jean, corpus_marie = Corpus(args.words, 7), Corpus(args.words, 11)
     print("Index plein texte : chargement…", file=sys.stderr)
     measures["load_jean"] = ft_load(root, account, "auth_identity:jean", inbox, args.messages, corpus_jean)
     small = max(100, args.messages // 10)
     measures["load_marie"] = ft_load(root, marie_setup["account"], "auth_identity:marie", marie_setup["inbox"], small, corpus_marie)
+    # Jetons d'accès émis après le chargement, valables un jour (ceux du banc expirent après 15 minutes)
+    expires = int(time.time()) + 86400
+
+    def session(identity, permission):
+        return Client(server, database, database.token({"id": f"auth_session:{identity}", "pv": 1, "permissions": [permission], "exp": expires}))
+
+    jean, service, marie = session("jean", "mail.mailbox.access"), session("worker", "mail.worker"), session("marie", "mail.mailbox.access")
     if args.engine == "rocksdb":
         measures["disk_after_load_mib"] = disk_mib(args.data_dir)
     # 1. Une mise à jour de la seule liste messages fait-elle recalculer l'index des jetons ?
