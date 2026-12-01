@@ -4,7 +4,18 @@
 des questions Q1 à Q10 retenues (décisions R1 à R9, dont Q1 : jetons opaques par compte et
 extension `HmacKey::seal` / `open` de `lyxal_crypto`, `FileKeys::seal_hmac_key` /
 `open_hmac_key` de `lyxal_secrets`). Exécution par sous-lots (§7) : **9a réalisé** (README, « État
-actuel : index plein texte »). Ce plan sera
+actuel : index plein texte »).
+
+**Décisions du CTO après 9a** (questions du rapport de 9a, recommandations retenues) :
+1. Mot fréquent hors objectif : en 9b, les documents d'index sont lus sous la session système de
+   l'hôte après un seul contrôle `fn::mail_can` du titulaire sur la boîte, et la session garde les
+   ensembles trouvés d'une fenêtre à l'autre ; nouvelle mesure en 9f.
+2. État de l'index compté à la demande (`fn::mail_search_status`), sans compteur sur
+   `mail_account` ; plus de lecture par l'administrateur de l'installation.
+3. `fn::mail_search_reindex` réservée au compte de service et à la session système.
+4. Objectif de place sur disque fixé en 9f, après une mesure sur de vrais messages.
+
+Ce plan sera
 supprimé après l'exécution du lot (§0.3, point 4) ; son texte restera dans l'historique Git.
 
 Crates touchés : `lyxal_mail` et `lyxal_mail_proto` (`AGPL-3.0-only`), l'hôte
