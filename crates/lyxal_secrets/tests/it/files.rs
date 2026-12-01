@@ -2,7 +2,9 @@
 //! « secrets », scellement et ouverture liés au contexte du fichier, sans clé maîtresse,
 //! rotation et rescellement, destruction sur l'avis de l'hôte, rotation de la clé maîtresse.
 
-use lyxal_crypto::{SecretContext, StreamDecryptor, StreamEncryptor, StreamKey};
+use lyxal_crypto::{
+    sign_hmac_sha256, HmacKey, SecretContext, StreamDecryptor, StreamEncryptor, StreamKey,
+};
 use lyxal_runtime::worker::CancellationToken;
 use lyxal_secrets::{FileKeys, MasterKeys, RotatorRegistry, SecretsMaintenance};
 use lyxal_surreal::RecordId;
@@ -366,6 +368,81 @@ async fn the_cache_opens_nothing_without_the_master_key() {
     let error = keys(&bench, None)
         .with_cache()
         .open(Some(&alpha()), &sealed, &context("o1"))
+        .await
+        .expect_err("sans clé maîtresse");
+    assert_eq!(error.code(), "SECRETS_CRYPTO_UNAVAILABLE");
+}
+
+fn search_context(account: &str) -> SecretContext {
+    SecretContext::with_tenant("alpha", "lyxal_mail", "mail_account", account, "search_key")
+        .expect("contexte")
+}
+
+#[tokio::test]
+async fn an_hmac_key_is_sealed_opened_and_resealed_like_a_file_key() {
+    let bench = bench().await;
+    let files = keys(&bench, Some(bench.master.clone()));
+    let key = HmacKey::generate().expect("clé HMAC");
+    let tag = sign_hmac_sha256(&key, b"b\0facture").expect("étiquette");
+    let sealed = files
+        .seal_hmac_key(Some(&alpha()), &key, &search_context("a1"))
+        .await
+        .expect("scellement");
+    assert!(sealed.key_id().starts_with("alpha-files-"), "{sealed:?}");
+    assert!(sealed.as_str().starts_with("enc:v2:"));
+    // Même clé « fichiers » que les fichiers de l'organisation
+    assert_eq!(key_rows(&bench).await.len(), 1);
+    let opened = files
+        .open_hmac_key(Some(&alpha()), &sealed, &search_context("a1"))
+        .await
+        .expect("ouverture");
+    assert_eq!(
+        sign_hmac_sha256(&opened, b"b\0facture").expect("étiquette"),
+        tag
+    );
+    // Autre compte, autre organisation, pas une clé de fichier : refus
+    let error = files
+        .open_hmac_key(Some(&alpha()), &sealed, &search_context("a2"))
+        .await
+        .expect_err("autre compte");
+    assert_eq!(error.code(), "SECRETS_VALUE_CORRUPTED");
+    // Par le cache : même résultat
+    let cached = keys(&bench, Some(bench.master.clone())).with_cache();
+    for _ in 0..2 {
+        let opened = cached
+            .open_hmac_key(Some(&alpha()), &sealed, &search_context("a1"))
+            .await
+            .expect("ouverture");
+        assert_eq!(
+            sign_hmac_sha256(&opened, b"b\0facture").expect("étiquette"),
+            tag
+        );
+    }
+    assert_eq!(cached.cache_stats().expect("cache").hits, 1);
+    let error = cached
+        .open_hmac_key(Some(&alpha()), &sealed, &search_context("a2"))
+        .await
+        .expect_err("autre compte, depuis le cache");
+    assert_eq!(error.code(), "SECRETS_VALUE_CORRUPTED");
+    // Rotation : rescellée par la nouvelle clé, mêmes étiquettes
+    rotate_files_key(&bench, sealed.key_id()).await;
+    let resealed = files
+        .reseal(Some(&alpha()), &sealed, &search_context("a1"))
+        .await
+        .expect("rescellement")
+        .expect("clé rescellée");
+    assert_ne!(resealed.key_id(), sealed.key_id());
+    let opened = files
+        .open_hmac_key(Some(&alpha()), &resealed, &search_context("a1"))
+        .await
+        .expect("ouverture");
+    assert_eq!(
+        sign_hmac_sha256(&opened, b"b\0facture").expect("étiquette"),
+        tag
+    );
+    // Sans clé maîtresse : rien
+    let error = keys(&bench, None)
+        .seal_hmac_key(Some(&alpha()), &key, &search_context("a1"))
         .await
         .expect_err("sans clé maîtresse");
     assert_eq!(error.code(), "SECRETS_CRYPTO_UNAVAILABLE");

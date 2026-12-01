@@ -15,9 +15,9 @@
 //! « fichiers » (`FileKeys::with_cache`, 60 s au plus, pour ouvrir seulement).
 
 use lyxal_crypto::{
-    CryptoEngine, CryptoError, EncryptedEnvelope, EncryptionKey, KeyId, KeyRing, KeyRingBuilder,
-    KeyState, KeyUse, ReencryptResult, ResolvedKey, SecretBytes, SecretContext, StaticKeyResolver,
-    StreamKey,
+    CryptoEngine, CryptoError, EncryptedEnvelope, EncryptionKey, HmacKey, KeyId, KeyRing,
+    KeyRingBuilder, KeyState, KeyUse, ReencryptResult, ResolvedKey, SecretBytes, SecretContext,
+    StaticKeyResolver, StreamKey,
 };
 use lyxal_surreal::{RecordId, ToSql};
 use rand_core::{OsRng, RngCore};
@@ -274,6 +274,15 @@ impl KeyOpener {
         context: &SecretContext,
     ) -> Result<StreamKey, CryptoError> {
         StreamKey::open(&self.engine, envelope, context)
+    }
+
+    /// Clé HMAC d'un module (clé de recherche d'une boîte) ouverte par cette clé.
+    pub(crate) fn open_hmac_key(
+        &self,
+        envelope: &EncryptedEnvelope,
+        context: &SecretContext,
+    ) -> Result<HmacKey, CryptoError> {
+        HmacKey::open(&self.engine, envelope, context)
     }
 }
 

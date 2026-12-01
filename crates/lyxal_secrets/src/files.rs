@@ -3,8 +3,10 @@
 //! ```text
 //! clé maîtresse du coffre-fort
 //!    └── clé « fichiers » de l'organisation (secrets_tenant_key, usage files)
-//!           └── clé de chaque fichier (StreamKey, tirée par le module qui range le fichier),
-//!               scellée ici (enc:v2) et rangée scellée dans la fiche du fichier
+//!           ├── clé de chaque fichier (StreamKey, tirée par le module qui range le fichier),
+//!           │   scellée ici (enc:v2) et rangée scellée dans la fiche du fichier
+//!           └── clé HMAC d'un module (HmacKey : clé de recherche d'une boîte du courrier),
+//!               scellée ici (enc:v2) et rangée scellée par ce module
 //! ```
 //!
 //! La clé « fichiers » d'une organisation est distincte de sa clé « secrets » : budget de
@@ -28,7 +30,9 @@
 //! `files` seulement : la clé « secrets » du coffre-fort n'est jamais gardée. Aucun contenu de
 //! clé n'est journalisé ; seuls les compteurs de succès et d'échecs sont exposés.
 
-use lyxal_crypto::{CryptoError, EncryptedEnvelope, KeyId, SecretBytes, SecretContext, StreamKey};
+use lyxal_crypto::{
+    CryptoError, EncryptedEnvelope, HmacKey, KeyId, SecretBytes, SecretContext, StreamKey,
+};
 use lyxal_surreal::RecordId;
 use std::collections::HashMap;
 use std::fmt;
@@ -263,10 +267,60 @@ impl FileKeys {
         sealed: &SealedFileKey,
         context: &SecretContext,
     ) -> SecretsResult<StreamKey> {
+        self.open_with(
+            tenant,
+            sealed,
+            |opener, envelope| opener.open_stream_key(envelope, context),
+            |ring, envelope| StreamKey::open(ring.engine(), envelope, context),
+        )
+        .await
+    }
+
+    /// Clé HMAC d'un module (clé de recherche d'une boîte du courrier, plan du lot 9, décision
+    /// Q1) scellée par la clé « fichiers » active de l'organisation (`None` : l'installation),
+    /// créée au premier usage. Le module range l'enveloppe ; mêmes rotation et rescellement
+    /// ([`FileKeys::reseal`]) qu'une clé de fichier.
+    pub async fn seal_hmac_key(
+        &self,
+        tenant: Option<&RecordId>,
+        key: &HmacKey,
+        context: &SecretContext,
+    ) -> SecretsResult<SealedFileKey> {
+        let ring = self.keys.active_ring(&Scope::from_record(tenant)?).await?;
+        let sealed = key.seal(ring.engine(), context)?;
+        Ok(SealedFileKey::from_envelope(&sealed))
+    }
+
+    /// Clé HMAC scellée par [`FileKeys::seal_hmac_key`], ouverte (cache des clés « fichiers »
+    /// compris). Mêmes erreurs que [`FileKeys::open`].
+    pub async fn open_hmac_key(
+        &self,
+        tenant: Option<&RecordId>,
+        sealed: &SealedFileKey,
+        context: &SecretContext,
+    ) -> SecretsResult<HmacKey> {
+        self.open_with(
+            tenant,
+            sealed,
+            |opener, envelope| opener.open_hmac_key(envelope, context),
+            |ring, envelope| HmacKey::open(ring.engine(), envelope, context),
+        )
+        .await
+    }
+
+    /// Ouverture d'une clé scellée par la clé « fichiers » de l'organisation : par la clé gardée
+    /// en mémoire (`cached`) si le cache la tient, sinon par le trousseau relu en base (`ring`).
+    async fn open_with<T>(
+        &self,
+        tenant: Option<&RecordId>,
+        sealed: &SealedFileKey,
+        cached: impl Fn(&KeyOpener, &EncryptedEnvelope) -> Result<T, CryptoError>,
+        ring: impl Fn(&TenantRing, &EncryptedEnvelope) -> Result<T, CryptoError>,
+    ) -> SecretsResult<T> {
         let envelope =
             EncryptedEnvelope::parse(&sealed.envelope).map_err(|_| SecretsError::ValueCorrupted)?;
         let scope = Scope::from_record(tenant)?;
-        let ring = match &self.cache {
+        let opened_ring = match &self.cache {
             None => self.keys.ring(&scope).await?,
             Some(cache) => {
                 // Sans clé maîtresse, rien ne s'ouvre, cache compris
@@ -275,8 +329,7 @@ impl FileKeys {
                 if let Some(material) = cache.get(organization, &sealed.key_id, Instant::now())? {
                     let id =
                         KeyId::parse(&sealed.key_id).map_err(|_| SecretsError::ValueCorrupted)?;
-                    return KeyOpener::new(id, material)?
-                        .open_stream_key(&envelope, context)
+                    return cached(&KeyOpener::new(id, material)?, &envelope)
                         .map_err(|_| SecretsError::ValueCorrupted);
                 }
                 let opened = self.keys.opened(&scope).await?;
@@ -292,7 +345,7 @@ impl FileKeys {
                 "aucune clé « fichiers » pour cette portée".to_string(),
             )
         })?;
-        StreamKey::open(ring.engine(), &envelope, context).map_err(|error| match error {
+        ring(&opened_ring, &envelope).map_err(|error| match error {
             CryptoError::KeyUnavailable | CryptoError::KeyRevoked => {
                 SecretsError::TenantKeyUnavailable(format!("clé {} absente", sealed.key_id))
             }
