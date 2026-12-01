@@ -6,7 +6,8 @@
 //! et rend des types Lyxal, rien d'autre. Il n'écoute aucun port, n'ouvre aucune session, ne
 //! touche pas à SurrealDB et ne décide d'aucune règle : tout cela appartient à `lyxal_mail`.
 //!
-//! **État : lot 8 du programme courrier (sous-lot 8a : syntaxe IMAP).** Cinq modules :
+//! **État : lot 9 du programme courrier (sous-lot 9b : termes de l'index plein texte).** Six
+//! modules :
 //!
 //! * [`mime`] (lot 4) : lecture d'un message par la bibliothèque `mail-parser` et projection en
 //!   types Lyxal (enveloppe, structure MIME avec positions, clés de fil, sujet de base), sous des
@@ -20,7 +21,9 @@
 //!   modifié, dates) ;
 //! * [`dsn`] (lot 6) : écriture et lecture des avis de non-remise (RFC 3464, 6522, 6533) ;
 //! * [`sasl`] (lot 8) : lecture SASL commune aux protocoles (éléments de l'échange, `PLAIN`),
-//!   sortie de `smtp::auth` pour servir aussi `AUTHENTICATE` d'IMAP.
+//!   sortie de `smtp::auth` pour servir aussi `AUTHENTICATE` d'IMAP ;
+//! * [`text`] (lot 9) : termes de l'index plein texte d'un message et d'un critère de recherche
+//!   (découpage en mots, normalisation, langue, racines, préfixes), sans clé ni jeton.
 //!
 //! Les syntaxes POP3, ManageSieve, Sieve, les rapports DMARC et TLS et les types JMAP
 //! arrivent aux lots 7, 9, 10 et 12.
@@ -39,3 +42,4 @@ pub mod imap;
 pub mod mime;
 pub mod sasl;
 pub mod smtp;
+pub mod text;
