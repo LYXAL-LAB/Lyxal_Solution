@@ -37,7 +37,7 @@ pub struct Invitation {
 }
 
 /// Paramètres de `fn::auth_invitation_create` (construits par `InvitationService`).
-#[derive(SurrealValue)]
+#[derive(Clone, SurrealValue)]
 pub struct InvitationCreateParams {
     /// Organisation (texte).
     pub organization: String,
@@ -70,7 +70,7 @@ impl std::fmt::Debug for InvitationCreateParams {
 }
 
 /// Paramètres de `fn::auth_invitation_accept`.
-#[derive(SurrealValue)]
+#[derive(Clone, SurrealValue)]
 pub struct InvitationAcceptParams {
     /// Empreinte BLAKE3 (hex) du jeton présenté.
     pub token_hash: String,

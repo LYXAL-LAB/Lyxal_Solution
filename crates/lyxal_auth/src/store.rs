@@ -1,9 +1,14 @@
 //! Accès aux fonctions SurrealQL publiques de `lyxal_auth` : un appel typé d'une ligne par
 //! fonction (`LyxalSurrealCall::call_fn`). Les règles (droits, unicité, états) restent dans
-//! SurrealQL ; la session SurrealDB du client détermine l'appelant.
+//! SurrealQL ; la session SurrealDB du client détermine l'appelant. Tout appel passe par
+//! [`AuthStore::call`] (ou [`AuthStore::execute`] pour les définitions d'accès), qui le rejoue
+//! après un conflit d'écriture transitoire de SurrealDB.
+
+use std::future::Future;
 
 use async_trait::async_trait;
-use lyxal_surreal::{LyxalSurrealCall, LyxalSurrealError, SurrealPool};
+use lyxal_surreal::{LyxalSurrealCall, LyxalSurrealError, SurrealPool, SurrealValue};
+use rand_core::{OsRng, RngCore};
 use surrealdb::engine::any::Any;
 use surrealdb::Surreal;
 
@@ -57,6 +62,35 @@ impl LyxalSurrealCall for AuthStore {
     }
 }
 
+/// Rejeux d'un appel après un conflit d'écriture transitoire de SurrealDB.
+const CONFLICT_RETRIES: u32 = 8;
+
+/// Exécute `attempt`, rejoué après un conflit d'écriture transitoire de SurrealDB (contrôle de
+/// concurrence optimiste) : la transaction en conflit n'a rien validé (ni ligne, ni journal, ni
+/// événement), le rejeu est donc sûr et relit l'état écrit par l'autre transaction (deux échecs
+/// de connexion comptés au même instant, deux adhésions à la même organisation…). Après
+/// [`CONFLICT_RETRIES`] rejeux, ou pour toute autre erreur, l'erreur est rendue telle quelle.
+async fn replay_on_conflict<T, F, Fut>(mut attempt: F) -> Result<T, LyxalSurrealError>
+where
+    F: FnMut() -> Fut,
+    Fut: Future<Output = Result<T, LyxalSurrealError>>,
+{
+    let mut retries = 0;
+    loop {
+        match attempt().await {
+            Err(error) if error.is_transient_conflict() && retries < CONFLICT_RETRIES => {
+                retries += 1;
+                // Attente croissante (10 à 200 ms) tirée au hasard : deux transactions en
+                // conflit ne se rejouent pas au même instant
+                let ceiling = (5u64 << retries).min(200);
+                let pause = ceiling / 2 + OsRng.next_u64() % (ceiling / 2 + 1);
+                tokio::time::sleep(std::time::Duration::from_millis(pause)).await;
+            }
+            other => return other,
+        }
+    }
+}
+
 impl AuthStore {
     /// Store sur un client déjà connecté (espace de noms et base choisis), ou sur un pool de
     /// clients de la même session.
@@ -70,9 +104,33 @@ impl AuthStore {
         self.db.client()
     }
 
+    /// Appel d'une fonction publique, rejoué après un conflit d'écriture transitoire
+    /// ([`replay_on_conflict`]).
+    async fn call<T, P>(&self, function: &str, params: P) -> Result<T, LyxalSurrealError>
+    where
+        T: SurrealValue + Send,
+        P: SurrealValue + Clone + Send + 'static,
+    {
+        replay_on_conflict(|| self.call_fn(function, params.clone())).await
+    }
+
+    /// Instruction de définition (accès des jetons, `KeyService`), rejouée après un conflit
+    /// d'écriture transitoire comme les appels de fonctions.
+    pub(crate) async fn execute(&self, statement: &str) -> Result<(), LyxalSurrealError> {
+        replay_on_conflict(|| async {
+            self.client()
+                .query(statement)
+                .await
+                .and_then(|response| response.check())
+                .map(|_| ())
+                .map_err(LyxalSurrealError::from)
+        })
+        .await
+    }
+
     /// `fn::auth_context` : contexte de l'appelant.
     pub async fn context(&self) -> Result<AuthContext, LyxalSurrealError> {
-        self.call_fn("auth_context", ContextParams::default()).await
+        self.call("auth_context", ContextParams::default()).await
     }
 
     /// `fn::auth_organization_create`.
@@ -80,7 +138,7 @@ impl AuthStore {
         &self,
         params: OrganizationCreateParams,
     ) -> Result<Organization, LyxalSurrealError> {
-        self.call_fn("auth_organization_create", params).await
+        self.call("auth_organization_create", params).await
     }
 
     /// `fn::auth_organization_get`.
@@ -88,7 +146,7 @@ impl AuthStore {
         &self,
         params: OrganizationGetParams,
     ) -> Result<Organization, LyxalSurrealError> {
-        self.call_fn("auth_organization_get", params).await
+        self.call("auth_organization_get", params).await
     }
 
     /// `fn::auth_organization_member_add`.
@@ -96,7 +154,7 @@ impl AuthStore {
         &self,
         params: MemberAddParams,
     ) -> Result<MemberAdded, LyxalSurrealError> {
-        self.call_fn("auth_organization_member_add", params).await
+        self.call("auth_organization_member_add", params).await
     }
 
     /// `fn::auth_organization_member_check`.
@@ -104,7 +162,7 @@ impl AuthStore {
         &self,
         params: MemberCheckParams,
     ) -> Result<MemberCheck, LyxalSurrealError> {
-        self.call_fn("auth_organization_member_check", params).await
+        self.call("auth_organization_member_check", params).await
     }
 
     /// `fn::auth_organization_member_roles`.
@@ -112,7 +170,7 @@ impl AuthStore {
         &self,
         params: MemberRolesParams,
     ) -> Result<MemberRoles, LyxalSurrealError> {
-        self.call_fn("auth_organization_member_roles", params).await
+        self.call("auth_organization_member_roles", params).await
     }
 
     /// `fn::auth_organization_member_remove`.
@@ -120,8 +178,7 @@ impl AuthStore {
         &self,
         params: MemberRemoveParams,
     ) -> Result<MemberRemoved, LyxalSurrealError> {
-        self.call_fn("auth_organization_member_remove", params)
-            .await
+        self.call("auth_organization_member_remove", params).await
     }
 
     /// `fn::auth_identity_create`.
@@ -129,7 +186,7 @@ impl AuthStore {
         &self,
         params: IdentityCreateParams,
     ) -> Result<Identity, LyxalSurrealError> {
-        self.call_fn("auth_identity_create", params).await
+        self.call("auth_identity_create", params).await
     }
 
     /// `fn::auth_identity_get`.
@@ -137,7 +194,7 @@ impl AuthStore {
         &self,
         params: IdentityGetParams,
     ) -> Result<Identity, LyxalSurrealError> {
-        self.call_fn("auth_identity_get", params).await
+        self.call("auth_identity_get", params).await
     }
 
     /// `fn::auth_permission_register` (création seule, rejouable).
@@ -145,7 +202,7 @@ impl AuthStore {
         &self,
         params: PermissionRegisterParams,
     ) -> Result<PermissionRegistered, LyxalSurrealError> {
-        self.call_fn("auth_permission_register", params).await
+        self.call("auth_permission_register", params).await
     }
 
     /// `fn::auth_role_assign`.
@@ -153,7 +210,7 @@ impl AuthStore {
         &self,
         params: RoleAssignParams,
     ) -> Result<RoleAssigned, LyxalSurrealError> {
-        self.call_fn("auth_role_assign", params).await
+        self.call("auth_role_assign", params).await
     }
 
     /// `fn::auth_role_unassign`.
@@ -161,7 +218,7 @@ impl AuthStore {
         &self,
         params: RoleAssignParams,
     ) -> Result<RoleUnassigned, LyxalSurrealError> {
-        self.call_fn("auth_role_unassign", params).await
+        self.call("auth_role_unassign", params).await
     }
 
     /// `fn::auth_identity_permissions` : permissions effectives (émission des jetons, lot 3).
@@ -169,7 +226,7 @@ impl AuthStore {
         &self,
         params: IdentityPermissionsParams,
     ) -> Result<IdentityPermissions, LyxalSurrealError> {
-        self.call_fn("auth_identity_permissions", params).await
+        self.call("auth_identity_permissions", params).await
     }
 
     /// `fn::auth_invitation_create` (paramètres construits par `InvitationService`).
@@ -177,7 +234,7 @@ impl AuthStore {
         &self,
         params: InvitationCreateParams,
     ) -> Result<Invitation, LyxalSurrealError> {
-        self.call_fn("auth_invitation_create", params).await
+        self.call("auth_invitation_create", params).await
     }
 
     /// `fn::auth_invitation_accept`.
@@ -185,7 +242,7 @@ impl AuthStore {
         &self,
         params: InvitationAcceptParams,
     ) -> Result<InvitationAccepted, LyxalSurrealError> {
-        self.call_fn("auth_invitation_accept", params).await
+        self.call("auth_invitation_accept", params).await
     }
 
     /// `fn::auth_invitation_revoke`.
@@ -193,7 +250,7 @@ impl AuthStore {
         &self,
         params: InvitationRevokeParams,
     ) -> Result<Invitation, LyxalSurrealError> {
-        self.call_fn("auth_invitation_revoke", params).await
+        self.call("auth_invitation_revoke", params).await
     }
 
     /// `fn::auth_organization_domain_add` (paramètres construits par `DomainVerifier`).
@@ -201,7 +258,7 @@ impl AuthStore {
         &self,
         params: DomainAddParams,
     ) -> Result<OrganizationDomainCreated, LyxalSurrealError> {
-        self.call_fn("auth_organization_domain_add", params).await
+        self.call("auth_organization_domain_add", params).await
     }
 
     /// `fn::auth_organization_domain_get`.
@@ -209,7 +266,7 @@ impl AuthStore {
         &self,
         params: DomainGetParams,
     ) -> Result<OrganizationDomain, LyxalSurrealError> {
-        self.call_fn("auth_organization_domain_get", params).await
+        self.call("auth_organization_domain_get", params).await
     }
 
     /// `fn::auth_organization_domain_verify` (session système seulement).
@@ -217,8 +274,7 @@ impl AuthStore {
         &self,
         params: DomainVerifyParams,
     ) -> Result<OrganizationDomain, LyxalSurrealError> {
-        self.call_fn("auth_organization_domain_verify", params)
-            .await
+        self.call("auth_organization_domain_verify", params).await
     }
 
     /// `fn::auth_policy_get` : politique effective (installation ou organisation).
@@ -226,7 +282,7 @@ impl AuthStore {
         &self,
         params: PolicyGetParams,
     ) -> Result<AuthValue, LyxalSurrealError> {
-        self.call_fn("auth_policy_get", params).await
+        self.call("auth_policy_get", params).await
     }
 
     /// `fn::auth_password_credential_get` : identité et empreinte scellée d'un identifiant (session système).
@@ -234,7 +290,7 @@ impl AuthStore {
         &self,
         params: PasswordCredentialParams,
     ) -> Result<PasswordCredential, LyxalSurrealError> {
-        self.call_fn("auth_password_credential_get", params).await
+        self.call("auth_password_credential_get", params).await
     }
 
     /// `fn::auth_password_set` : empreinte scellée enregistrée (session système).
@@ -242,7 +298,7 @@ impl AuthStore {
         &self,
         params: PasswordSetParams,
     ) -> Result<PasswordSet, LyxalSurrealError> {
-        self.call_fn("auth_password_set", params).await
+        self.call("auth_password_set", params).await
     }
 
     /// `fn::auth_required_action_list` : actions imposées en attente d'une identité.
@@ -250,7 +306,7 @@ impl AuthStore {
         &self,
         params: RequiredActionListParams,
     ) -> Result<Vec<RequiredAction>, LyxalSurrealError> {
-        self.call_fn("auth_required_action_list", params).await
+        self.call("auth_required_action_list", params).await
     }
 
     /// `fn::auth_required_action_complete` : action imposée levée (session système).
@@ -258,22 +314,22 @@ impl AuthStore {
         &self,
         params: RequiredActionCompleteParams,
     ) -> Result<AuthValue, LyxalSurrealError> {
-        self.call_fn("auth_required_action_complete", params).await
+        self.call("auth_required_action_complete", params).await
     }
 
     /// `fn::auth_flow_start` : parcours démarré (session système).
     pub async fn flow_start(&self, params: FlowStartParams) -> Result<Flow, LyxalSurrealError> {
-        self.call_fn("auth_flow_start", params).await
+        self.call("auth_flow_start", params).await
     }
 
     /// `fn::auth_flow_get` : parcours en cours (session système).
     pub async fn flow_get(&self, params: FlowGetParams) -> Result<Flow, LyxalSurrealError> {
-        self.call_fn("auth_flow_get", params).await
+        self.call("auth_flow_get", params).await
     }
 
     /// `fn::auth_flow_submit` : transition de parcours (session système).
     pub async fn flow_submit(&self, params: FlowSubmitParams) -> Result<Flow, LyxalSurrealError> {
-        self.call_fn("auth_flow_submit", params).await
+        self.call("auth_flow_submit", params).await
     }
 
     /// `fn::auth_code_issue` : code et lien émis, message publié (session système).
@@ -281,7 +337,7 @@ impl AuthStore {
         &self,
         params: CodeIssueParams,
     ) -> Result<CodeIssued, LyxalSurrealError> {
-        self.call_fn("auth_code_issue", params).await
+        self.call("auth_code_issue", params).await
     }
 
     /// `fn::auth_code_verify` : code ou lien vérifié (session système).
@@ -289,7 +345,7 @@ impl AuthStore {
         &self,
         params: CodeVerifyParams,
     ) -> Result<CodeVerified, LyxalSurrealError> {
-        self.call_fn("auth_code_verify", params).await
+        self.call("auth_code_verify", params).await
     }
 
     /// `fn::auth_login_failure_check` : état de verrouillage (session système).
@@ -297,7 +353,7 @@ impl AuthStore {
         &self,
         params: LoginFailureParams,
     ) -> Result<LoginFailureStatus, LyxalSurrealError> {
-        self.call_fn("auth_login_failure_check", params).await
+        self.call("auth_login_failure_check", params).await
     }
 
     /// `fn::auth_login_failure_record` : échec compté (session système).
@@ -305,7 +361,7 @@ impl AuthStore {
         &self,
         params: LoginFailureParams,
     ) -> Result<LoginFailureStatus, LyxalSurrealError> {
-        self.call_fn("auth_login_failure_record", params).await
+        self.call("auth_login_failure_record", params).await
     }
 
     /// `fn::auth_login_failure_reset` : compteur remis à zéro (session système).
@@ -313,7 +369,7 @@ impl AuthStore {
         &self,
         params: LoginFailureResetParams,
     ) -> Result<AuthValue, LyxalSurrealError> {
-        self.call_fn("auth_login_failure_reset", params).await
+        self.call("auth_login_failure_reset", params).await
     }
 
     /// `fn::auth_session_create` : session interactive ouverte (session système).
@@ -321,7 +377,7 @@ impl AuthStore {
         &self,
         params: SessionCreateParams,
     ) -> Result<SessionIssued, LyxalSurrealError> {
-        self.call_fn("auth_session_create", params).await
+        self.call("auth_session_create", params).await
     }
 
     /// `fn::auth_session_refresh` : jeton de renouvellement échangé (session système).
@@ -329,7 +385,7 @@ impl AuthStore {
         &self,
         params: SessionRefreshParams,
     ) -> Result<SessionIssued, LyxalSurrealError> {
-        self.call_fn("auth_session_refresh", params).await
+        self.call("auth_session_refresh", params).await
     }
 
     /// `fn::auth_session_revoke` : session révoquée (session système).
@@ -337,7 +393,7 @@ impl AuthStore {
         &self,
         params: SessionRevokeParams,
     ) -> Result<SessionRevoked, LyxalSurrealError> {
-        self.call_fn("auth_session_revoke", params).await
+        self.call("auth_session_revoke", params).await
     }
 
     /// `fn::auth_session_revoke_all` : sessions d'une identité révoquées (session système).
@@ -345,7 +401,7 @@ impl AuthStore {
         &self,
         params: SessionRevokeAllParams,
     ) -> Result<AuthValue, LyxalSurrealError> {
-        self.call_fn("auth_session_revoke_all", params).await
+        self.call("auth_session_revoke_all", params).await
     }
 
     /// `fn::auth_session_switch_organization` : organisation active changée (session système).
@@ -353,8 +409,7 @@ impl AuthStore {
         &self,
         params: SessionSwitchParams,
     ) -> Result<SessionIssued, LyxalSurrealError> {
-        self.call_fn("auth_session_switch_organization", params)
-            .await
+        self.call("auth_session_switch_organization", params).await
     }
 
     /// `fn::auth_session_list` : sessions visibles par l'appelant.
@@ -362,7 +417,7 @@ impl AuthStore {
         &self,
         params: SessionListParams,
     ) -> Result<Vec<SessionSummary>, LyxalSurrealError> {
-        self.call_fn("auth_session_list", params).await
+        self.call("auth_session_list", params).await
     }
 
     /// `fn::auth_registration_start` : inscription démarrée (session système).
@@ -370,7 +425,7 @@ impl AuthStore {
         &self,
         params: RegistrationStartParams,
     ) -> Result<RegistrationStarted, LyxalSurrealError> {
-        self.call_fn("auth_registration_start", params).await
+        self.call("auth_registration_start", params).await
     }
 
     /// `fn::auth_registration_complete` : inscription terminée (session système).
@@ -378,7 +433,7 @@ impl AuthStore {
         &self,
         params: RegistrationCompleteParams,
     ) -> Result<RegistrationCompleted, LyxalSurrealError> {
-        self.call_fn("auth_registration_complete", params).await
+        self.call("auth_registration_complete", params).await
     }
 
     /// `fn::auth_setup_start` : lien d'installation préparé (session système).
@@ -386,7 +441,7 @@ impl AuthStore {
         &self,
         params: SetupStartParams,
     ) -> Result<SetupStarted, LyxalSurrealError> {
-        self.call_fn("auth_setup_start", params).await
+        self.call("auth_setup_start", params).await
     }
 
     /// `fn::auth_address_verify` : adresse vérifiée (session système).
@@ -394,7 +449,7 @@ impl AuthStore {
         &self,
         params: AddressVerifyParams,
     ) -> Result<AuthValue, LyxalSurrealError> {
-        self.call_fn("auth_address_verify", params).await
+        self.call("auth_address_verify", params).await
     }
 
     /// `fn::auth_address_change_request` : changement d'adresse demandé (session système).
@@ -402,7 +457,7 @@ impl AuthStore {
         &self,
         params: AddressChangeRequestParams,
     ) -> Result<AddressChangeRequested, LyxalSurrealError> {
-        self.call_fn("auth_address_change_request", params).await
+        self.call("auth_address_change_request", params).await
     }
 
     /// `fn::auth_address_change_confirm` : changement d'adresse confirmé (session système).
@@ -410,7 +465,7 @@ impl AuthStore {
         &self,
         params: AddressChangeConfirmParams,
     ) -> Result<AddressChanged, LyxalSurrealError> {
-        self.call_fn("auth_address_change_confirm", params).await
+        self.call("auth_address_change_confirm", params).await
     }
 
     /// `fn::auth_signing_key_get_active` : clés actives scellées (session système).
@@ -418,7 +473,7 @@ impl AuthStore {
         &self,
         params: SigningKeyGetParams,
     ) -> Result<SigningKeys, LyxalSurrealError> {
-        self.call_fn("auth_signing_key_get_active", params).await
+        self.call("auth_signing_key_get_active", params).await
     }
 
     /// `fn::auth_signing_key_rotate` : nouvelle clé activée (session système).
@@ -426,7 +481,7 @@ impl AuthStore {
         &self,
         params: SigningKeyRotateParams,
     ) -> Result<SigningKeyRotated, LyxalSurrealError> {
-        self.call_fn("auth_signing_key_rotate", params).await
+        self.call("auth_signing_key_rotate", params).await
     }
 
     /// `fn::auth_service_session_open` : session d'un compte de service interne à l'hôte, sans
@@ -435,7 +490,7 @@ impl AuthStore {
         &self,
         params: ServiceSessionOpenParams,
     ) -> Result<SessionIssued, LyxalSurrealError> {
-        self.call_fn("auth_service_session_open", params).await
+        self.call("auth_service_session_open", params).await
     }
 
     /// `fn::auth_service_session_create` : session d'un compte de service par son secret
@@ -444,7 +499,7 @@ impl AuthStore {
         &self,
         params: ServiceSessionParams,
     ) -> Result<SessionIssued, LyxalSurrealError> {
-        self.call_fn("auth_service_session_create", params).await
+        self.call("auth_service_session_create", params).await
     }
 
     /// `fn::auth_api_key_session_create` : session d'une clé d'API (session système).
@@ -452,7 +507,7 @@ impl AuthStore {
         &self,
         params: ApiKeySessionParams,
     ) -> Result<SessionIssued, LyxalSurrealError> {
-        self.call_fn("auth_api_key_session_create", params).await
+        self.call("auth_api_key_session_create", params).await
     }
 
     /// `fn::auth_api_key_create` : clé d'API de l'identité connectée.
@@ -460,7 +515,7 @@ impl AuthStore {
         &self,
         params: ApiKeyCreateParams,
     ) -> Result<ApiKeyCreated, LyxalSurrealError> {
-        self.call_fn("auth_api_key_create", params).await
+        self.call("auth_api_key_create", params).await
     }
 
     /// `fn::auth_application_secret_add` : secret client ajouté.
@@ -468,7 +523,7 @@ impl AuthStore {
         &self,
         params: ApplicationSecretAddParams,
     ) -> Result<ApplicationSecretAdded, LyxalSurrealError> {
-        self.call_fn("auth_application_secret_add", params).await
+        self.call("auth_application_secret_add", params).await
     }
 
     /// `fn::auth_purge` : purge par paquets (session système).
@@ -476,7 +531,7 @@ impl AuthStore {
         &self,
         params: AuthPurgeParams,
     ) -> Result<AuthPurgeResult, LyxalSurrealError> {
-        self.call_fn("auth_purge", params).await
+        self.call("auth_purge", params).await
     }
 
     /// `fn::auth_session_check` : validité d'une session désignée par un jeton vérifié (session système).
@@ -484,7 +539,7 @@ impl AuthStore {
         &self,
         params: SessionCheckParams,
     ) -> Result<SessionCaller, LyxalSurrealError> {
-        self.call_fn("auth_session_check", params).await
+        self.call("auth_session_check", params).await
     }
     // ------------------------------------------------------------------------------------------
     // Double facteur (lot 4)
@@ -495,7 +550,7 @@ impl AuthStore {
         &self,
         params: LoginRequirementsParams,
     ) -> Result<LoginRequirements, LyxalSurrealError> {
-        self.call_fn("auth_login_requirements", params).await
+        self.call("auth_login_requirements", params).await
     }
 
     /// `fn::auth_assurance_check` : exigence d'assurance d'une session.
@@ -503,7 +558,7 @@ impl AuthStore {
         &self,
         params: AssuranceCheckParams,
     ) -> Result<AssuranceState, LyxalSurrealError> {
-        self.call_fn("auth_assurance_check", params).await
+        self.call("auth_assurance_check", params).await
     }
 
     /// `fn::auth_session_reauthenticate` : réauthentification d'une session (session système).
@@ -511,7 +566,7 @@ impl AuthStore {
         &self,
         params: SessionReauthenticateParams,
     ) -> Result<SessionIssued, LyxalSurrealError> {
-        self.call_fn("auth_session_reauthenticate", params).await
+        self.call("auth_session_reauthenticate", params).await
     }
 
     /// `fn::auth_mfa_failure_check` : verrouillage du second facteur (session système).
@@ -519,7 +574,7 @@ impl AuthStore {
         &self,
         params: MfaFailureKeyParams,
     ) -> Result<MfaFailureStatus, LyxalSurrealError> {
-        self.call_fn("auth_mfa_failure_check", params).await
+        self.call("auth_mfa_failure_check", params).await
     }
 
     /// `fn::auth_mfa_failure_record` : échec du second facteur compté (session système).
@@ -527,7 +582,7 @@ impl AuthStore {
         &self,
         params: MfaFailureParams,
     ) -> Result<MfaFailureStatus, LyxalSurrealError> {
-        self.call_fn("auth_mfa_failure_record", params).await
+        self.call("auth_mfa_failure_record", params).await
     }
 
     /// `fn::auth_mfa_failure_reset` : compteur du second facteur remis à zéro (session système).
@@ -535,7 +590,7 @@ impl AuthStore {
         &self,
         params: MfaFailureKeyParams,
     ) -> Result<AuthValue, LyxalSurrealError> {
-        self.call_fn("auth_mfa_failure_reset", params).await
+        self.call("auth_mfa_failure_reset", params).await
     }
 
     /// `fn::auth_flow_state_save` : état scellé d'une cérémonie conservé (session système).
@@ -543,7 +598,7 @@ impl AuthStore {
         &self,
         params: FlowStateSaveParams,
     ) -> Result<AuthValue, LyxalSurrealError> {
-        self.call_fn("auth_flow_state_save", params).await
+        self.call("auth_flow_state_save", params).await
     }
 
     /// `fn::auth_flow_state_take` : état scellé d'une cérémonie lu une fois (session système).
@@ -551,7 +606,7 @@ impl AuthStore {
         &self,
         params: FlowStateTakeParams,
     ) -> Result<FlowStateTaken, LyxalSurrealError> {
-        self.call_fn("auth_flow_state_take", params).await
+        self.call("auth_flow_state_take", params).await
     }
 
     /// `fn::auth_mfa_factor_list` : seconds facteurs d'une identité.
@@ -559,7 +614,7 @@ impl AuthStore {
         &self,
         params: MfaFactorListParams,
     ) -> Result<MfaFactors, LyxalSurrealError> {
-        self.call_fn("auth_mfa_factor_list", params).await
+        self.call("auth_mfa_factor_list", params).await
     }
 
     /// `fn::auth_mfa_totp_begin` : TOTP en attente enregistré (session système).
@@ -567,7 +622,7 @@ impl AuthStore {
         &self,
         params: TotpBeginParams,
     ) -> Result<TotpBegun, LyxalSurrealError> {
-        self.call_fn("auth_mfa_totp_begin", params).await
+        self.call("auth_mfa_totp_begin", params).await
     }
 
     /// `fn::auth_mfa_totp_secret_get` : secret TOTP scellé (session système).
@@ -575,7 +630,7 @@ impl AuthStore {
         &self,
         params: TotpSecretGetParams,
     ) -> Result<TotpSecretRecord, LyxalSurrealError> {
-        self.call_fn("auth_mfa_totp_secret_get", params).await
+        self.call("auth_mfa_totp_secret_get", params).await
     }
 
     /// `fn::auth_mfa_totp_activate` : TOTP activé (session système).
@@ -583,7 +638,7 @@ impl AuthStore {
         &self,
         params: TotpActivateParams,
     ) -> Result<TotpActivated, LyxalSurrealError> {
-        self.call_fn("auth_mfa_totp_activate", params).await
+        self.call("auth_mfa_totp_activate", params).await
     }
 
     /// `fn::auth_mfa_totp_step_use` : pas TOTP consommé, anti-rejeu (session système).
@@ -591,7 +646,7 @@ impl AuthStore {
         &self,
         params: TotpStepUseParams,
     ) -> Result<CredentialUsed, LyxalSurrealError> {
-        self.call_fn("auth_mfa_totp_step_use", params).await
+        self.call("auth_mfa_totp_step_use", params).await
     }
 
     /// `fn::auth_mfa_passkey_save` : passkey enregistrée (session système).
@@ -599,7 +654,7 @@ impl AuthStore {
         &self,
         params: PasskeySaveParams,
     ) -> Result<PasskeySaved, LyxalSurrealError> {
-        self.call_fn("auth_mfa_passkey_save", params).await
+        self.call("auth_mfa_passkey_save", params).await
     }
 
     /// `fn::auth_mfa_passkey_find` : passkey retrouvée par son identifiant WebAuthn (session système).
@@ -607,7 +662,7 @@ impl AuthStore {
         &self,
         params: PasskeyFindParams,
     ) -> Result<PasskeyFound, LyxalSurrealError> {
-        self.call_fn("auth_mfa_passkey_find", params).await
+        self.call("auth_mfa_passkey_find", params).await
     }
 
     /// `fn::auth_mfa_passkey_list_for` : passkeys actives d'une identité (session système).
@@ -615,7 +670,7 @@ impl AuthStore {
         &self,
         params: PasskeyListForParams,
     ) -> Result<Vec<PasskeyRecord>, LyxalSurrealError> {
-        self.call_fn("auth_mfa_passkey_list_for", params).await
+        self.call("auth_mfa_passkey_list_for", params).await
     }
 
     /// `fn::auth_mfa_passkey_update` : passkey mise à jour après authentification (session système).
@@ -623,7 +678,7 @@ impl AuthStore {
         &self,
         params: PasskeyUpdateParams,
     ) -> Result<CredentialUsed, LyxalSurrealError> {
-        self.call_fn("auth_mfa_passkey_update", params).await
+        self.call("auth_mfa_passkey_update", params).await
     }
 
     /// `fn::auth_mfa_passkey_flag` : passkey possiblement clonée signalée (session système).
@@ -631,7 +686,7 @@ impl AuthStore {
         &self,
         params: PasskeyFindParams,
     ) -> Result<CredentialUsed, LyxalSurrealError> {
-        self.call_fn("auth_mfa_passkey_flag", params).await
+        self.call("auth_mfa_passkey_flag", params).await
     }
 
     /// `fn::auth_mfa_passkey_rename` : passkey renommée (session système).
@@ -639,7 +694,7 @@ impl AuthStore {
         &self,
         params: PasskeyRenameParams,
     ) -> Result<PasskeyRenamed, LyxalSurrealError> {
-        self.call_fn("auth_mfa_passkey_rename", params).await
+        self.call("auth_mfa_passkey_rename", params).await
     }
 
     /// `fn::auth_mfa_recovery_codes_replace` : codes de secours remplacés (session système).
@@ -647,8 +702,7 @@ impl AuthStore {
         &self,
         params: RecoveryCodesReplaceParams,
     ) -> Result<RecoveryCodesReplaced, LyxalSurrealError> {
-        self.call_fn("auth_mfa_recovery_codes_replace", params)
-            .await
+        self.call("auth_mfa_recovery_codes_replace", params).await
     }
 
     /// `fn::auth_mfa_recovery_code_use` : code de secours consommé (session système).
@@ -656,7 +710,7 @@ impl AuthStore {
         &self,
         params: RecoveryCodeUseParams,
     ) -> Result<RecoveryCodeUsed, LyxalSurrealError> {
-        self.call_fn("auth_mfa_recovery_code_use", params).await
+        self.call("auth_mfa_recovery_code_use", params).await
     }
 
     /// `fn::auth_mfa_factor_remove` : second facteur retiré par son titulaire (session système).
@@ -664,12 +718,12 @@ impl AuthStore {
         &self,
         params: FactorRemoveParams,
     ) -> Result<FactorRemoved, LyxalSurrealError> {
-        self.call_fn("auth_mfa_factor_remove", params).await
+        self.call("auth_mfa_factor_remove", params).await
     }
 
     /// `fn::auth_mfa_reset` : remise à zéro par un administrateur (session système).
     pub async fn mfa_reset(&self, params: MfaResetParams) -> Result<MfaReset, LyxalSurrealError> {
-        self.call_fn("auth_mfa_reset", params).await
+        self.call("auth_mfa_reset", params).await
     }
 
     // ------------------------------------------------------------------------------------------
@@ -681,7 +735,7 @@ impl AuthStore {
         &self,
         params: AppPasswordCreateParams,
     ) -> Result<AppPasswordCreated, LyxalSurrealError> {
-        self.call_fn("auth_app_password_create", params).await
+        self.call("auth_app_password_create", params).await
     }
 
     /// `fn::auth_app_password_list` : mots de passe d'application visibles d'une identité.
@@ -689,7 +743,7 @@ impl AuthStore {
         &self,
         params: AppPasswordListParams,
     ) -> Result<Vec<AppPasswordSummary>, LyxalSurrealError> {
-        self.call_fn("auth_app_password_list", params).await
+        self.call("auth_app_password_list", params).await
     }
 
     /// `fn::auth_app_password_uses` : journal regroupé des connexions d'un mot de passe.
@@ -697,7 +751,7 @@ impl AuthStore {
         &self,
         params: AppPasswordUsesParams,
     ) -> Result<Vec<AppPasswordUse>, LyxalSurrealError> {
-        self.call_fn("auth_app_password_uses", params).await
+        self.call("auth_app_password_uses", params).await
     }
 
     /// `fn::auth_app_password_revoke` : révocation par le titulaire ou un administrateur
@@ -706,7 +760,7 @@ impl AuthStore {
         &self,
         params: AppPasswordRevokeParams,
     ) -> Result<AppPasswordRevoked, LyxalSurrealError> {
-        self.call_fn("auth_app_password_revoke", params).await
+        self.call("auth_app_password_revoke", params).await
     }
 
     /// `fn::auth_app_password_eligible` : permissions que l'appelant peut donner.
@@ -714,7 +768,7 @@ impl AuthStore {
         &self,
         params: AppPasswordEligibleParams,
     ) -> Result<Vec<EligiblePermission>, LyxalSurrealError> {
-        self.call_fn("auth_app_password_eligible", params).await
+        self.call("auth_app_password_eligible", params).await
     }
 
     /// `fn::auth_app_password_verify` : connexion d'un logiciel vérifiée (session système).
@@ -722,7 +776,7 @@ impl AuthStore {
         &self,
         params: AppPasswordVerifyParams,
     ) -> Result<AppPasswordSessionIssued, LyxalSurrealError> {
-        self.call_fn("auth_app_password_verify", params).await
+        self.call("auth_app_password_verify", params).await
     }
 
     /// `fn::auth_app_password_failure_record` : échec compté (session système).
@@ -730,8 +784,7 @@ impl AuthStore {
         &self,
         params: AppPasswordFailureParams,
     ) -> Result<LoginFailureStatus, LyxalSurrealError> {
-        self.call_fn("auth_app_password_failure_record", params)
-            .await
+        self.call("auth_app_password_failure_record", params).await
     }
 
     /// `fn::auth_app_password_session_renew` : nouveau jeton d'une session `app_password`
@@ -740,7 +793,64 @@ impl AuthStore {
         &self,
         params: AppPasswordSessionRenewParams,
     ) -> Result<AppPasswordSessionIssued, LyxalSurrealError> {
-        self.call_fn("auth_app_password_session_renew", params)
-            .await
+        self.call("auth_app_password_session_renew", params).await
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{replay_on_conflict, CONFLICT_RETRIES};
+    use lyxal_surreal::LyxalSurrealError;
+    use std::sync::atomic::{AtomicU32, Ordering};
+
+    /// Erreur dont le texte est celui d'un conflit de SurrealDB (`is_transient_conflict`).
+    fn conflict() -> LyxalSurrealError {
+        LyxalSurrealError::InvalidFunctionName {
+            function: "Transaction conflict: Resource busy".into(),
+        }
+    }
+
+    #[tokio::test]
+    async fn a_conflict_is_replayed_until_success() {
+        let attempts = AtomicU32::new(0);
+        let result = replay_on_conflict(|| async {
+            if attempts.fetch_add(1, Ordering::SeqCst) < 3 {
+                Err(conflict())
+            } else {
+                Ok(7)
+            }
+        })
+        .await;
+        assert_eq!(result.expect("rejoué"), 7);
+        assert_eq!(attempts.load(Ordering::SeqCst), 4);
+    }
+
+    #[tokio::test]
+    async fn a_lasting_conflict_is_returned_after_the_replays() {
+        let attempts = AtomicU32::new(0);
+        let result: Result<(), _> = replay_on_conflict(|| async {
+            attempts.fetch_add(1, Ordering::SeqCst);
+            Err(conflict())
+        })
+        .await;
+        assert!(result.expect_err("conflit rendu").is_transient_conflict());
+        assert_eq!(attempts.load(Ordering::SeqCst), CONFLICT_RETRIES + 1);
+    }
+
+    #[tokio::test]
+    async fn another_error_is_never_replayed() {
+        let attempts = AtomicU32::new(0);
+        let result: Result<(), _> = replay_on_conflict(|| async {
+            attempts.fetch_add(1, Ordering::SeqCst);
+            Err(LyxalSurrealError::InvalidFunctionName {
+                function: "auth_inconnue".into(),
+            })
+        })
+        .await;
+        assert!(matches!(
+            result.expect_err("erreur rendue"),
+            LyxalSurrealError::InvalidFunctionName { .. }
+        ));
+        assert_eq!(attempts.load(Ordering::SeqCst), 1);
     }
 }

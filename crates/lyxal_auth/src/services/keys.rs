@@ -225,13 +225,7 @@ impl<R: KeyResolver> SigningKeyService<R> {
     }
 
     async fn execute(&self, statement: &str) -> AuthResult<()> {
-        self.store
-            .client()
-            .query(statement)
-            .await
-            .and_then(|response| response.check())
-            .map(|_| ())
-            .map_err(|error| AuthError::from(lyxal_surreal::LyxalSurrealError::from(error)))
+        Ok(self.store.execute(statement).await?)
     }
 
     fn context(purpose: &str) -> AuthResult<SecretContext> {

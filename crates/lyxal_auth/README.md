@@ -366,7 +366,9 @@ transaction : il n'est jamais enregistré.
 
 ## 6. Rust
 
-* `AuthStore` : appels typés (`LyxalSurrealCall`) ; modèles et `XxxParams` dans `models/`.
+* `AuthStore` : appels typés (`LyxalSurrealCall`) ; modèles et `XxxParams` dans `models/`. Un
+  appel en conflit d'écriture transitoire de SurrealDB est rejoué (8 fois au plus, attente tirée
+  au hasard de 10 à 200 ms) ; toute autre erreur est rendue telle quelle.
 * `InvitationService` : jeton de 32 octets (`OsRng`), empreinte `blake3_hex`, lien scellé par
   `CryptoEngine`, identifiant d'événement UUID v7 alloué avant le scellement.
 * `DomainVerifier` : jeton de défi ; vérification sur la session système de l'hôte (nom du
