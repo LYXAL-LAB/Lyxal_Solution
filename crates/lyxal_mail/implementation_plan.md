@@ -1,0 +1,720 @@
+# Plan d'implémentation — lot 9 du programme courrier : recherche plein texte, `SORT`, `THREAD`, POP3
+
+**État : à valider par le CTO** (`.agents/AGENTS.md` §3). Aucune ligne de code applicatif avant
+sa validation explicite. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4) ; son
+texte restera dans l'historique Git.
+
+Crates touchés : `lyxal_mail` et `lyxal_mail_proto` (`AGPL-3.0-only`), l'hôte
+`apps/lyxal-groupware` (AGPL) ; et, si le CTO retient la question Q1, `lyxal_crypto` et
+`lyxal_secrets` (licence permissive, **code Lyxal seulement**, aucun code porté). Aucun paquet
+permissif ne dépend d'un paquet AGPL (`scripts/ci/check_agpl_isolation.py`). `lyxal-server` et
+`lyxal_booking/` ne sont pas touchés.
+
+Références : programme courrier (`implementation_plan.md` à la racine, lot 9, décisions F1 à F5,
+P1 à P15, C5, C7) ; feuilles de route de [`lyxal_mail`](ROADMAP.md) et de
+[`lyxal_mail_proto`](../lyxal_mail_proto/ROADMAP.md) ; mesures du lot 0
+([`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md), « Mesures SurrealDB ») ; état du lot 8
+([`README.md`](README.md), « `lyxal_mail::login` et `lyxal_mail::imap` ») ; Stalwart 1.1.1 au
+commit figé `3adead91f3c87e7415b58c9ed8e6ec05a5dda521` (copie triée par
+`scripts/sources/strip_sel.py`).
+
+---
+
+## 1. Périmètre
+
+La feuille de route place dans le lot 9 :
+
+| Élément | Lot 9 ? | Source |
+| :--- | :-: | :--- |
+| Texte des pièces jointes (PDF, Office, OpenDocument, EPUB, RTF, HTML) | oui | Stalwart `text-extract` (porté) |
+| Index plein texte, qui remplace la lecture bornée du texte d'IMAP | oui | étude §3 ; Stalwart `store/search` (modèle) |
+| `SORT`, `THREAD` (`ORDEREDSUBJECT`, `REFERENCES`), `ESORT` | oui | RFC 5256, 5267, 5957 ; syntaxe de Stalwart `imap-proto` |
+| POP3 (ports 110 et 995) | oui (« recherche et POP3 ») | Stalwart `pop3` (porté) |
+| ManageSieve | **non** : lot 10, avec Sieve (feuille de route, lot 10) | — |
+
+ManageSieve reste au lot 10 : sans interprète Sieve, un serveur ManageSieve ne pourrait que
+ranger des scripts jamais exécutés. Les écoutes `managesieve` gardent leur refus poli.
+
+Hors lot : `CONTEXT=SEARCH` / `CONTEXT=SORT` (mises à jour continues d'un résultat, RFC 5267 §4,
+§5 : coût d'état par session sans usage connu des logiciels visés), `PARTIAL` (RFC 9394),
+`THREAD=REFS`, `I18NLEVEL`, recherche floue (`FUZZY`, RFC 6203), recherche JMAP et
+`SearchSnippet` (lot 12, qui s'appuiera sur cet index), anti-spam (lot 11), chiffrement de
+niveau B (lot 12 bis).
+
+---
+
+## 2. Ce qui existe, ce qui manque
+
+### 2.1. Recherche d'IMAP (lot 8)
+
+| Critère | Aujourd'hui | Limite |
+| :--- | :--- | :--- |
+| Drapeaux, mots-clés, tailles, dates, `MODSEQ`, `EMAILID`, `THREADID`, `UID` | `fn::mail_message_search` en SurrealQL : programme postfixe évalué fenêtre par fenêtre (1 000 à 50 000 messages par appel, 5 000 000 d'évaluations au plus) | coût proportionnel au dossier ; `\Seen` et `\Deleted` seuls lus par index (8e) |
+| `FROM`, `TO`, `CC`, `BCC`, `SUBJECT`, `HEADER` d'un champ de l'enveloppe | sous-chaîne sans casse dans l'enveloppe rangée en clair, même parcours | `SEARCH FROM "x"` : 15,1 s sur 100 000 messages de bout en bout (objectif 10 s **non tenu**) |
+| `BODY`, `TEXT`, `HEADER` d'un autre champ | programme « relâché » qui rend les candidats, puis lecture par plage du fichier chiffré de chaque candidat et comparaison en Rust (`lyxal_mail_proto::mime::search`) | au-delà de `imap.search_content_max_messages` (2 000) ou `imap.search_content_max_bytes` (256 Mio) candidats : `NO [LIMIT]` sans rien lire ; pièces jointes jamais lues ; HTML cherché balises comprises |
+| Bornes générales | `imap.search_max_messages` (500 000), `imap.search_timeout_seconds` (30 s) ; jamais de résultat partiel | — |
+
+`SEARCH BODY "facture"` dans une boîte de réception de 50 000 messages échoue donc aujourd'hui
+(`NO [LIMIT]`) : c'est le premier manque du lot.
+
+### 2.2. Ce que le modèle range déjà
+
+* `mail_message` : sujet de base (`base_subject`, RFC 5256 §2.1 selon `mail-parser`),
+  `Message-ID`, enveloppe complète en clair (`in_reply_to`, `references`, adresses, sujet),
+  date de `Date` ramenée en UTC (`sent_at`), date interne, taille, fil (`thread`, UUID fixé à
+  l'inscription, jamais fusionné, décision M7) ; index `(account, thread)`,
+  `(account, message_id)`, `(content)`.
+* `lyxal_mail_proto::mime` : `ThreadKeys` (Message-ID et ancêtres du plus proche au plus
+  lointain), `base_subject`, `SearchableMessage` (texte des parties `text/*`, en-têtes bruts et
+  décodés).
+* Chaîne de remise : étape **index** posée et vide (`delivery/pipeline.rs`, `IndexStage`),
+  entre les filtres et le chiffrement (ordre du niveau B réservé : « antivirus → anti-spam →
+  filtres → index → chiffrement »).
+* Contenu d'un message : un fichier `.eml` par compte (`mail_content`, décision M14), chiffré
+  au repos par `lyxal_storage` (une `StreamKey` par fichier scellée par la clé « fichiers » de
+  l'organisation, `lyxal_secrets`). **Rien du corps n'est en clair dans la base** (décision M8).
+* Hôte : `[[listeners]]` accepte déjà `protocol = "pop3"` (ports 110 en `starttls`, 995 en
+  `implicit`, ALPN `pop3`, délai d'inactivité 600 s, ligne de refus `-ERR`) ; `lyxal_auth`
+  connaît le protocole `pop3` des mots de passe d'application (`AppProtocol::Pop3`). La session
+  manque : refus poli « service indisponible ».
+
+### 2.3. Ce qui manque
+
+1. Un index plein texte de tout le texte (en-têtes, corps, pièces jointes), partagé par les
+   nœuds, qui garde la promesse du chiffrement au repos.
+2. L'extraction du texte des pièces jointes.
+3. `SORT`, `ESORT`, `SORT=DISPLAY`, `THREAD=ORDEREDSUBJECT`, `THREAD=REFERENCES` (non annoncés :
+   32 scripts d'`imaptest` sautés au lot 8, dont ceux de `SORT`, `THREAD` et `ESORT`).
+4. La session POP3.
+5. Deux écarts relevés par `imaptest` au lot 8 touchent la recherche et le tri par date :
+   `SENTBEFORE` / `SENTON` / `SENTSINCE` comparés au jour UTC et date d'`ENVELOPE` réécrite en
+   UTC. `SORT DATE` en dépend aussi. Ce plan propose de les corriger ici (§5.2, question Q6).
+
+---
+
+## 3. Recherche plein texte : étude
+
+### 3.1. Ce que SurrealDB 3.3.4 offre (vérifié sur le binaire `surreal` 3.3.4)
+
+* `DEFINE ANALYZER` : découpeurs `blank`, `class`, `camel`, `punct` ; filtres `lowercase`,
+  `uppercase`, `ascii` (accents retirés), `snowball(<langue>)` (racinisation), `ngram`,
+  `edgengram` (préfixes), `mapper` ; `FUNCTION fn::…` qui prépare le texte avant découpage.
+  **Une seule langue par analyseur** : un texte mêlé ou d'une autre langue est mal racinisé.
+* `DEFINE INDEX … FIELDS <un champ> FULLTEXT ANALYZER … BM25 [HIGHLIGHTS]` (un index par champ,
+  construit avec `CONCURRENTLY` sur une table déjà pleine, sinon échec sur RocksDB : lot 0).
+* Opérateurs `@@`, `@n@`, `@n,AND@`, `@n,OR@` ; fonctions `search::score`, `search::highlight`,
+  `search::offsets`. Essayé : surlignage juste, `OR` et `AND` justes, racinisation française
+  (« factures » trouve « facture »).
+* **Index global à la table** : aucune partition par organisation ou par compte. Le plan d'un
+  mot combiné à un compte est `FullTextScan` (tous les documents du mot) puis `Filter` sur le
+  compte, puis tri (`SortTopKByKey`). Dans une fonction, `LIMIT` n'est pas poussé dans le
+  parcours (constat du lot 8) et la permission de la table est évaluée sur chaque ligne lue.
+* **Un index ordinaire sur un tableau n'est pas employé par `CONTAINS` ni `CONTAINSALL`**
+  (`EXPLAIN` : `TableScan`) : un index inversé « fait main » en tableau de jetons ne marche pas ;
+  `FULLTEXT` est la seule structure inversée utilisable.
+
+### 3.2. Mesures (1er décembre 2026)
+
+Machine virtuelle de développement à 4 cœurs partagés, binaire `surreal` 3.3.4, moteur RocksDB
+(réglages par défaut), client Python HTTP `/sql` sur la même machine, session ouverte une fois.
+Corpus synthétique : 100 000 messages de 250 mots (232 Mio de texte, environ 2,4 Kio par
+message ; vocabulaire de 40 000 mots tiré selon une loi de Zipf), 20 comptes dont un « gros »
+(49 912 messages) et un « petit » (2 553). Deux variantes dans deux tables de la même base :
+
+* **clair** : champ `body` en clair, analyseur `blank,class,punct` + `lowercase,ascii,
+  snowball(french)`, `BM25 HIGHLIGHTS`, index `(acc, at)` ;
+* **opaque** : champ `terms` = jetons opaques par compte (§3.5 : HMAC-SHA256 de
+  `compte‖mot` sous une clé, tronqué à 80 bits, base32, 16 caractères), analyseur `blank` seul,
+  `BM25`, index `(acc, at)` ; la requête cherche le jeton du compte, sans filtre de compte.
+
+Médiane / maximum de 7 répétitions (5 pour « tous »), en millisecondes, temps vu par le client.
+Banc écrit hors dépôt pour ce plan (aucun code applicatif) ; il sera repris dans
+`scripts/bench/mailbox/` au sous-lot 9a avec le schéma réel.
+
+| Mesure | Clair | Opaque |
+| :--- | -: | -: |
+| Chargement de 100 000 messages par transactions de 100 (s) | 168 | 311 |
+| Insertion d'un message, index en place (médiane / 95e centile) | 4,8 / 6,7 | 5,0 / 17,2 |
+| Suppression d'un message | 5,7 | 5,7 |
+| Mot fréquent, gros compte, 50 premiers | 3,2 / 6,7 | 3,6 / 3,9 |
+| Mot fréquent, gros compte, **50 plus récents** (tri par date) | 743 / 1 013 | 414 / 532 |
+| Mot fréquent, **petit** compte, 50 premiers | 25,5 / 32,6 | **2,1 / 2,5** |
+| Mot fréquent, petit compte, 50 plus récents | 732 / 772 | **24,4 / 34,0** |
+| Mot fréquent, gros compte, **tous** (49 912 trouvés) | 818 / 877 | 424 / 482 |
+| Mot fréquent, petit compte, tous (2 553 trouvés) | 45,1 / 46,1 | 23,5 / 30,8 |
+| Mot moyen, petit compte, 50 plus récents | 57,7 / 111 | 3,4 / 4,4 |
+| Mot rare, gros compte, 50 plus récents | 17,0 / 22,2 | 7,5 / 8,1 |
+| Deux mots (moyen et rare), gros compte, tous | 4,9 / 6,3 | 2,4 / 2,7 |
+| Surlignage de 20 résultats (`search::highlight`) | 4,5 / 4,7 | — |
+| Tri BM25 de 20 résultats d'un mot moyen, gros compte | 233 / 258 | — |
+| Place sur disque, 30 000 messages (70 Mio de texte), base d'une seule variante, avant compactage (Mio) | 1 245 | 1 222 |
+
+Place sur disque de la base de 100 000 messages en deux tables (clair et opaque) : 11,4 Gio
+avant tout compactage de RocksDB, pour 232 Mio de texte (le lot 0 avait déjà relevé ce
+gonflement avant compactage). Pour situer : les mêmes 30 000 messages sans index occupent
+145 Mio ; avec un index ordinaire sur un tableau de jetons, 598 Mio — index que `CONTAINS` et
+`CONTAINSALL` n'emploient pas (`TableScan`, 468 ms pour un mot fréquent du petit compte, 522 ms
+pour deux mots : écarté). La place réelle après compactage reste à mesurer (9a).
+
+Passage d'un ensemble de contenus trouvés aux UID d'un dossier (moteur en mémoire, 100 000
+messages, médiane en ms) :
+
+| Méthode | 2 500 contenus | 20 000 contenus |
+| :--- | -: | -: |
+| `SELECT VALUE uid FROM m WHERE content IN $contenus AND mailbox = $d` (index `(content)` défini) | 85,5 | 376 |
+| Liste des messages tenue sur la fiche du contenu, lue par liens (`$contenus.messages`) | 16,0 | 86,2 |
+| Même liste, filtrée sur le dossier par le préfixe de l'identifiant du message | 25,0 | 156 |
+
+`IN` sur une liste **n'emploie pas l'index** (`EXPLAIN` : `TableScan` de toute la table) : son
+coût suit la table entière, donc toute l'installation. La liste des messages tenue sur la fiche
+de recherche (§3.6.4) suit seulement le nombre de trouvés.
+
+Ce que les mesures montrent :
+
+1. **L'index de SurrealDB tient la recherche d'IMAP** : un mot rare ou deux mots se trouvent en
+   2 à 8 ms ; tous les résultats d'un mot présent dans la moitié d'un compte de 50 000
+   messages, en 0,4 à 0,8 s. C'est loin des 15 s de `SEARCH FROM` et du `NO [LIMIT]` d'aujourd'hui.
+2. **Sans partition, un compte paie les messages des autres** : un mot fréquent coûte 25 à
+   730 ms dans un petit compte en clair (le parcours lit le mot dans tous les comptes), contre 2 à
+   34 ms en jetons par compte. Sur une installation de milliers de comptes, l'écart croît avec
+   l'installation entière ; avec des jetons par compte, il ne dépend que du compte.
+3. **Le tri par date d'un mot fréquent reste cher dans un gros compte** (0,4 à 0,7 s pour
+   50 000 trouvés) : le plan lit tous les trouvés puis trie. Sans gravité pour IMAP (`SEARCH`
+   rend tous les UID, `SORT` trie en Rust) ; à reprendre au lot 12 pour `Email/query`.
+4. **Écriture** : 5 ms par message avec l'index, dont l'essentiel dans l'index ; le chargement
+   opaque est 1,8 fois plus lent (vocabulaire par compte, donc 20 fois plus de termes distincts).
+   L'indexation doit donc **sortir de la transaction de remise** (§3.6.4).
+5. **BM25 et surlignage** fonctionnent mais coûtent (233 ms pour classer un mot moyen) ; IMAP
+   n'en a pas besoin.
+
+Non mesuré : vrais messages (corpus réel, pièces jointes, langues mêlées), plusieurs millions
+de messages, serveur SurrealDB distant (`ws://`), lecture sous la session d'un membre (règle de
+lecture par fiche : environ 13 µs par fiche lue, soit 0,65 s de plus pour 50 000 trouvés),
+compactage. Le sous-lot 9a refait ces mesures avec le schéma réel (§9.4).
+
+### 3.3. Ce que fait Stalwart
+
+Stalwart 1.1.1 (`crates/store/src/search`, 4 364 lignes ; `crates/nlp`) tient **son propre
+index** dans son magasin clé-valeur : texte découpé par langue détectée (`whatlang`),
+racinisation (`rust-stemmers`), découpage propre du chinois et du japonais, termes réduits à une
+empreinte de 64 bits **sans clé**, listes de documents en ensembles compressés (`roaring`) par
+bloc de comptes, champs `From`, `To`, `Cc`, `Bcc`, `Subject`, `Body`, `Attachment`, `Headers` ;
+documents de 1 Mio de texte au plus. Recherche booléenne (mot ou racine), sans sous-chaîne. Il
+peut aussi déléguer à Elasticsearch, Meilisearch, PostgreSQL ou MySQL. Son `THREAD` regroupe par
+identifiant de fil (celui de JMAP) et rend chaque fil comme une suite plate d'UID, sans l'arbre
+de l'algorithme `REFERENCES` ; son `SORT` refuse `CC`.
+
+Ce qu'en tirer : le découpage par langue et la racinisation (portés, §3.6.1) ; les champs ; la
+borne de texte par document ; l'idée d'empreintes de termes — mais **avec une clé**, et rangées
+dans un index que SurrealDB sait déjà tenir.
+
+### 3.4. Options
+
+| | A — Texte en clair, index de SurrealDB | **B — Jetons opaques par compte, index de SurrealDB** | C — Index propre (porté de Stalwart), listes chiffrées | D — Tantivy par compte dans `lyxal_storage` |
+| :--- | :--- | :--- | :--- | :--- |
+| Principe | Le texte extrait est rangé dans une table et indexé par un analyseur `snowball` | Rust découpe, normalise, racinise, puis remplace chaque mot par `HMAC(clé du compte, champ‖mot)` ; SurrealDB indexe ces jetons | Listes de documents par terme, en ensembles compressés, scellées et rangées en base ; moteur de requête en Rust | Un index Tantivy par compte, fichiers chiffrés en flux |
+| Ce que la base contient | **Le texte lisible de tout le courrier** et ses positions | Des jetons sans signification, leur fréquence et leurs cooccurrences par compte | Des blocs chiffrés | Rien (fichiers chiffrés) |
+| Promesse du chiffrement au repos (niveau A) | **perdue** pour la base et ses sauvegardes | gardée pour le texte ; fuite statistique limitée (§3.7) | gardée | gardée |
+| Partition par compte | non (mesures : un compte paie les autres) | **oui** (jeton propre au compte) | oui | oui |
+| Plusieurs nœuds sur une base | oui | oui | oui, mais écritures concurrentes d'un même bloc à arbitrer en transactions | non sans verrou par compte : écrivain unique Tantivy |
+| Racinisation, langues | une langue par analyseur | en Rust, langue détectée par message | en Rust | en Rust |
+| Préfixes | `edgengram` (place ×5) | jetons de préfixes, choisis par champ | à écrire | oui |
+| Surlignage, classement | oui | non (fait en Rust sur le message relu, au lot 12) | non | oui |
+| Code à écrire | faible | moyen (découpage et jetons en Rust, requêtes simples) | **fort** (4 400 lignes de Stalwart et un format de stockage à tenir) | fort, dépendance lourde, stockage aléatoire sur fichier chiffré |
+
+### 3.5. Choix recommandé : B
+
+**Index plein texte de SurrealDB sur des jetons opaques, propres à chaque compte, calculés en
+Rust** (décision R1 proposée). C'est le seul choix qui garde à la fois :
+
+* le chiffrement au repos du texte (aucun mot lisible dans la base ni dans ses sauvegardes) ;
+* la partition par compte (le coût d'une recherche ne dépend que du compte) ;
+* la base unique partagée par les nœuds, sans nouveau moteur de stockage ;
+* un code borné, sans porter les 4 400 lignes de l'index de Stalwart.
+
+### 3.6. Conception
+
+#### 3.6.1. Découpage et normalisation (Rust, `lyxal_mail_proto::text`)
+
+* Découpage en mots par les règles Unicode (`unicode-segmentation`, déjà dans l'arbre) ; chinois,
+  japonais et coréen par **bigrammes de caractères** (sans dictionnaire : `jieba` et `lindera`
+  de Stalwart pèsent plusieurs dizaines de Mio) ; adresses e-mail : adresse entière, partie
+  locale, domaine et chacun de leurs mots.
+* Normalisation : forme NFKD, marques diacritiques retirées, minuscules Unicode
+  (`unicode-normalization`, déjà employé par `lyxal_mail`) ; mots de 1 à 64 caractères.
+* Langue détectée par message (`whatlang`, MIT, **dépendance nouvelle**) ; racine de chaque mot
+  par `rust-stemmers` (MIT, déjà dans l'arbre par SurrealDB) pour les 17 langues offertes ;
+  repli sans racine. Portage depuis Stalwart `nlp` (`language/{detect,stemmer}.rs`,
+  `tokenizers/{word,space}.rs`), inscrit dans `SOURCES.md`.
+* Version du découpage (`TEXT_VERSION`, entier) : toute évolution qui change les jetons fait
+  réindexer (§3.6.5).
+
+#### 3.6.2. Champs et jetons
+
+Un document par **contenu** (un fichier `.eml` d'un compte ; une copie ou un déplacement ne
+réindexe rien). Jeton = `base32(HMAC-SHA256(clé de recherche du compte, champ ‖ 0x00 ‖ terme))`
+tronqué à 80 bits (16 caractères ; risque de collision négligeable à l'échelle d'un compte,
+environ 10⁻¹² pour un million de termes). Champs :
+
+| Champ | Contenu | Termes | Critères servis |
+| :- | :--- | :--- | :--- |
+| `s` | sujet décodé | mots **et préfixes** (3 caractères et plus) | `SUBJECT` |
+| `f`, `t`, `c`, `k` | `From`, `To`, `Cc`, `Bcc` : noms et adresses | mots et préfixes | `FROM`, `TO`, `CC`, `BCC` |
+| `b` | texte des parties `text/*` (HTML ramené au texte par l'extracteur, §4) | mots et racines | `BODY` |
+| `a` | texte des pièces jointes (§4) | mots et racines | `BODY` (comme Stalwart) |
+| `h` | valeurs des autres en-têtes | mots | `HEADER <nom> <texte>` |
+| `n` | noms des en-têtes présents | nom | `HEADER <nom> ""` (présence) |
+| `x` | tout mot du message, une fois | mots et racines | `TEXT` |
+
+Préfixes sur les seuls champs courts (sujet, adresses) : environ 50 à 80 jetons de plus par
+message, contre 5 fois plus s'ils couvraient le corps (question Q3). Texte indexé borné à
+1 Mio par message (corps et pièces jointes, comme Stalwart) ; au-delà, tronqué et noté.
+
+**Sens des critères avec l'index** (rapprochement voulu de Stalwart et de Dovecot avec index, à
+écrire dans le `README.md`) : `BODY`, `TEXT` et `HEADER` trouvent un message qui contient **tous
+les mots** du texte cherché (ou leur racine), dans n'importe quel ordre ; `SUBJECT`, `FROM`,
+`TO`, `CC`, `BCC` trouvent un message dont chaque mot cherché **commence** un mot du champ. La
+sous-chaîne exacte de la RFC 9051 §6.4.4 (« dupo » au milieu de « jean.dupont ») n'est plus
+garantie (question Q2).
+
+#### 3.6.3. Clé de recherche
+
+Une clé HMAC de 32 octets **par compte** (`HmacKey::generate`, `OsRng`), créée avec le premier
+document du compte, **scellée** (`enc:v2`) par la clé « fichiers » de l'organisation
+(`lyxal_secrets::FileKeys`) et rangée dans `mail_account.search_key` (lisible par le titulaire,
+inutilisable sans la clé maîtresse de l'hôte). Une rotation de la clé « fichiers » ne fait que
+**resceller** la clé de recherche (la maintenance de `lyxal_secrets` le fait déjà pour les clés
+de fichiers) : aucune réindexation. Un compte supprimé emporte sa clé : ses jetons restants ne
+signifient plus rien.
+
+`FileKeys` ne scelle aujourd'hui qu'une `StreamKey`. Il faut lui ajouter le scellement d'une
+`HmacKey` (`lyxal_crypto` : `HmacKey::seal` / `HmacKey::open` en `enc:v2`, comme `StreamKey` ;
+`lyxal_secrets` : `FileKeys::seal_hmac_key` / `open_hmac_key`). **Extension de `lyxal_crypto` à
+valider par le CTO** (§11.3), question Q1 ; repli sans extension en Q1.
+
+Chaque nœud garde les clés ouvertes en mémoire (cache de 60 s, 1 024 comptes, sur le modèle du
+cache des clés « fichiers »), `Zeroize` à l'éviction, jamais journalisées.
+
+#### 3.6.4. Écriture de l'index
+
+Table nouvelle `mail_search_doc` (schéma `20_mail_search_doc.surql`), **une fiche par contenu,
+créée avec le contenu** (dans la transaction de `fn::mail_content_begin` et de
+`fn::mail_delivery_begin`), d'identifiant `mail_search_doc:⟨<clé du contenu>⟩` :
+
+* `tenant`, `account`, `owner` (recopiés, gardés), `content` (`record<mail_content>`,
+  `REFERENCE ON DELETE CASCADE`) ;
+* `messages` : identifiants des messages qui lisent ce contenu (`mail_message:⟨<clé du
+  dossier>_<10^10 + UID>⟩`, qui portent le dossier et l'UID), tenus par les gardes de
+  `mail_message` comme le compteur `refs` du contenu ; c'est par eux qu'un jeton trouvé devient
+  un UID du dossier, sans `IN` (mesure §3.2) ;
+* `state` (`pending`, `indexed`, `skipped`, `failed`), `version` (version du découpage),
+  `terms` (chaîne de jetons séparés par des espaces, vide tant que `pending` ; 4 Mio au plus),
+  `truncated`, `extracted` (pièces jointes lues, non lues, illisibles : compteurs),
+  `attempts`, `lease_until`, `updated_at` ;
+* index `mail_search_terms` sur `terms`, `FULLTEXT ANALYZER mail_search_opaque BM25` (analyseur
+  `TOKENIZERS blank`, aucun filtre) ; index `(state, version)` pour le worker ;
+* lecture par la **règle allégée** commune à `mail_message` (titulaire dans son organisation,
+  ou compte de service), et non par `fn::mail_can` par fiche comme `mail_content` (360 µs par
+  fiche) ; aucune écriture sauf par les gardes, le compte de service ou la session système.
+
+Écriture des jetons :
+
+1. **À la remise** (sous-lot 9b) : l'étape **index** de la chaîne calcule, une fois par
+   message, les termes de chaque champ (le message en clair est déjà en mémoire) ; après
+   l'inscription (hors de la transaction de remise, mesure §3.2 point 4), le service de remise
+   écrit les jetons des comptes servis par `fn::mail_search_index_write` (lots de 32). Échec :
+   la fiche reste `pending`.
+2. **Worker d'indexation** `lyxal_mail:mail.search_index` (`LyxalWorker`, criticité
+   `Optional`, un par nœud, réservation sous bail par lots de 32 comme la file d'envoi) : contenus
+   `pending` ou d'une version ancienne, relus par plage du fichier chiffré, déchiffrés, extraits
+   (§4) et indexés. Il sert les dépôts (`APPEND`, contrat public), les contenus des lots 4 à 8
+   (rattrapage) et les échecs. Mémoire réservée sur le budget du nœud ; extraction dans
+   `spawn_blocking` sous délai.
+3. **Suppression** : un contenu retiré emporte sa fiche (`REFERENCE ON DELETE CASCADE`).
+
+À vérifier en 9a : qu'une mise à jour de `messages` seul (copie, déplacement, effacement) ne
+fasse pas recalculer l'index de `terms` par SurrealDB (sinon : `messages` dans une table voisine
+`mail_search_ref` de même clé).
+
+#### 3.6.5. Lecture
+
+`fn::mail_message_search` reçoit une feuille `{ op: "text", terms: [[jeton, …], …] }` :
+conjonction de disjonctions de jetons (un mot = sa forme et sa racine). La fonction :
+
+1. lit les fiches du compte qui portent les jetons (`terms @1,AND@ …`, ou une requête par
+   groupe puis intersection), **sous la session de l'utilisateur** (permissions complètes) ;
+2. ramène ces fiches aux UID du dossier par leur liste `messages` (préfixe du dossier dans
+   l'identifiant, UID lu dans la clé) ;
+3. évalue le reste du programme sur ces seuls messages quand la feuille de texte est en
+   conjonction de tête (cas courant), sinon comme un ensemble d'UID dans le parcours par
+   fenêtres ;
+4. rend aussi les UID du dossier dont la fiche n'est **pas encore indexée** (`pending`, version
+   ancienne ; lus par l'index `(state, version)`) parmi les candidats : la session les cherche par la lecture bornée du
+   lot 8 (repli gardé). Ainsi un message reçu il y a une seconde est trouvé, et la recherche ne
+   rend jamais un résultat faux pendant le rattrapage. Au-delà des bornes du repli :
+   `NO [LIMIT]` comme aujourd'hui, avec le texte `[UNAVAILABLE]` « index en construction ».
+
+La session Rust calcule les jetons avec la clé du compte ; le texte cherché ne quitte jamais le
+processus en clair (ni base, ni journal).
+
+#### 3.6.6. Réindexation
+
+`fn::mail_search_reindex` (`mail.installation.manage` ; compte de service) remet à `pending` les
+contenus d'une version inférieure à la courante, par lots ; le worker les reprend. La version
+courante est inscrite dans le binaire ; un hôte qui démarre avec une version plus haute le fait
+pour toute la base (sous le bail d'installation, une fois). Débit à mesurer en 9b (objectif
+§9.4).
+
+### 3.7. Coût pour la confidentialité
+
+Ce que voit quelqu'un qui lit la base ou une sauvegarde **sans** la clé maîtresse de l'hôte :
+
+* comme aujourd'hui : enveloppes, sujets, adresses, dates, tailles, structure MIME (M8) ;
+* **en plus** : pour chaque message, un ensemble de jetons opaques et sa taille ; les jetons
+  d'un compte sont stables, donc il voit **quels messages d'un même compte partagent des mots**
+  et la fréquence de chaque jeton dans le compte. Par analyse de fréquence, il peut deviner les
+  mots les plus courants (articles, formules de politesse) ; les mots rares (noms, montants,
+  numéros) restent hors de portée sans la clé. Rien n'est comparable d'un compte à l'autre (une
+  clé par compte).
+
+Ce qu'il ne voit pas : aucun mot du corps ni des pièces jointes, aucune position, aucun
+extrait. Avec la clé maîtresse (vol de l'hôte et de sa configuration), il peut vérifier si un
+mot qu'il devine figure dans un message — mais il peut alors aussi déchiffrer les messages : la
+recherche n'ajoute rien à ce cas.
+
+Comptes chiffrés de niveau B ou C (à venir) : aucun jeton n'est écrit (fiche en `state =
+skipped`), seuls les critères de métadonnées restent servis (contrat déjà réservé par
+`protection`).
+
+---
+
+## 4. Texte des pièces jointes
+
+* **Portage** de Stalwart `crates/text-extract` (22 762 lignes : PDF, DOCX, XLSX, PPTX, ODT,
+  ODS, ODP, EPUB, RTF, HTML) dans `lyxal_mail_proto::extract`, sans base ni réseau (décision R5
+  proposée ; question Q4 sur l'emplacement). Inscrit dans `SOURCES.md` (`AGPL-3.0-only`,
+  fichiers d'origine, écarts).
+* **Écart obligatoire** : le module `pdf/crypt` de Stalwart importe `aws-lc-rs` et `md5`
+  (déchiffrement des PDF protégés : RC4, AES-CBC, MD5, SHA-2), interdits hors de `lyxal_crypto`
+  (§11.3, `scripts/ci/check_crypto_dependencies.py`). Il **n'est pas porté** : un PDF chiffré
+  est noté « illisible » et seul son nom de fichier est indexé. Beaucoup de PDF portent un
+  chiffrement à mot de passe utilisateur vide (droits d'impression) : leur texte serait perdu
+  (question Q5).
+* `flate2` (avec `zlib-rs`) de Stalwart remplacé par `miniz_oxide` (MIT / Apache-2.0 / Zlib,
+  déjà dans l'arbre) pour ne pas ajouter de paquet ; `hashify`, `memchr`, `encoding_rs`,
+  `mail-parser` déjà présents.
+* Bornes (valeurs par défaut de Stalwart, réglables dans `[search]` de l'hôte) : 64 Mio lus par
+  pièce, 64 Mio par partie d'archive, 256 Mio décompressés au total, 10 000 entrées et 10 000
+  parties, 4 Mio de texte produit (ramené à 1 Mio indexé par message, §3.6.2), 2²⁰ objets PDF,
+  profondeur RTF 256 ; délai de 5 s par message (ajout de Lyxal) ; au-delà, texte tronqué ou pièce notée illisible, jamais d'erreur de
+  remise. Fuzzing : une cible par format (`fuzz/`), lancée 60 s à sa création, longuement au
+  lot 21.
+* Le HTML des parties `text/html` passe par le même extracteur (balises retirées) : corrige
+  l'écart du lot 8 (« HTML cherché balises comprises »).
+
+---
+
+## 5. `SORT`, `THREAD`, `ESORT`
+
+### 5.1. Syntaxe (`lyxal_mail_proto::imap`)
+
+Portée de Stalwart `imap-proto` (`parser/sort.rs`, `parser/thread.rs`, `protocol/thread.rs`,
+`Sort` et `Comparator` de `protocol/search.rs`), adaptée au récepteur et aux bornes du lot 8 :
+`SORT [RETURN (…)] (critères) charset recherche`, `THREAD algorithme charset recherche`,
+`UID SORT`, `UID THREAD`. Réponses `* SORT …`, `* ESEARCH` (rev2 ou `RETURN`) et `* THREAD`
+**en arbre** (parenthèses imbriquées de la RFC 5256 §4, écrites pour Lyxal : Stalwart n'écrit
+que des suites plates). Critères : `ARRIVAL`, `CC`, `DATE`, `FROM`, `SIZE`, `SUBJECT`, `TO`,
+`DISPLAYFROM`, `DISPLAYTO` (RFC 5957), `REVERSE`. Oracle `imap-codec` étendu à ces réponses.
+
+### 5.2. Clés de tri rangées
+
+Lire l'enveloppe complète de 100 000 messages pour trier serait lent (même cause que `SEARCH
+FROM`). `mail_message` reçoit, calculées à l'inscription par `lyxal_mail_proto` et recopiées par
+copie et déplacement (rupture coordonnée du schéma, §0.3) :
+
+| Champ | Valeur (RFC 5256 §3, RFC 5957) |
+| :--- | :--- |
+| `sort_from`, `sort_to`, `sort_cc` | partie locale (`addr-mailbox`) de la première adresse, en minuscules ASCII (`i;ascii-casemap`), 64 octets au plus |
+| `sort_display_from`, `sort_display_to` | nom affiché de la première adresse, sinon l'adresse, minuscules Unicode, 64 octets au plus |
+| `sent_offset` | décalage horaire de `Date` en minutes (−1 439 à 1 439) |
+
+`SUBJECT` trie sur `base_subject` (déjà rangé ; contrôlé contre la RFC 5256 §2.1 : `(fwd)` en
+fin, `[...]` en tête, point ouvert de la feuille de route de `lyxal_mail_proto`). `DATE` trie sur
+`sent_at` et, à défaut, la date interne (RFC 5256 §3). `sent_offset` corrige aussi
+`SENTBEFORE` / `SENTON` / `SENTSINCE` (jour dans le fuseau de l'en-tête) et la date
+d'`ENVELOPE` (écarts `imaptest` du lot 8 ; question Q6).
+
+### 5.3. Calcul
+
+* `SORT` : recherche (comme `SEARCH`, index plein texte compris), puis lecture de la projection
+  nouvelle `sort` de `fn::mail_message_list` (UID, date interne, `sent_at`, taille, sujet de
+  base, clés de tri) par listes d'UID de 1 000, tri stable en Rust ; égalité départagée par le
+  numéro de séquence (RFC 5256 §3). Bornes : `imap.sort_max_messages` (200 000) ; au-delà
+  `NO [LIMIT]`.
+* `THREAD=ORDEREDSUBJECT` et `THREAD=REFERENCES` : algorithmes de la RFC 5256 §2.1 et §2.2
+  écrits pour Lyxal dans `lyxal_mail_proto::imap::thread` (pur, sans base ; essais sur les
+  exemples de la RFC et ceux d'`imaptest`), sur la projection nouvelle `thread` (UID,
+  `Message-ID`, `In-Reply-To`, `References` bornés aux 50 derniers, sujet de base, date).
+  Indépendant du fil JMAP rangé (`thread`, M7), qui ne fusionne jamais : `THREADID` et `THREAD`
+  peuvent donc différer, comme chez Dovecot. Bornes : `imap.thread_max_messages` (100 000),
+  mémoire réservée sur le budget du nœud.
+* `ESORT` (RFC 5267 §3) : `RETURN (MIN MAX COUNT ALL)` sur un résultat trié (`MIN` et `MAX` :
+  premier et dernier dans l'ordre du tri) ; `SAVE` accepté et gardé en `$` (RFC 5182).
+* Capacités annoncées après authentification : `SORT`, `SORT=DISPLAY`, `ESORT`,
+  `THREAD=ORDEREDSUBJECT`, `THREAD=REFERENCES`.
+
+---
+
+## 6. POP3
+
+### 6.1. Syntaxe (`lyxal_mail_proto::pop3`)
+
+Portée de Stalwart `pop3/src/protocol` (requêtes, réponses, bourrage des points ; environ
+800 lignes) : `USER`, `PASS`, `AUTH` (SASL commun, `PLAIN` seul), `STLS`, `CAPA`, `STAT`,
+`LIST`, `UIDL`, `RETR`, `TOP`, `DELE`, `RSET`, `NOOP`, `QUIT`, `UTF8` (RFC 6856). **`APOP` non
+porté** (MD5 hors de `lyxal_crypto` ; un mot de passe d'application haché ne peut pas servir
+`APOP`). Lignes de 512 octets au plus (RFC 2449), fins de ligne `CRLF`, fuzzing
+(`pop3_request`).
+
+### 6.2. Session (`lyxal_mail::pop3`, servie par l'hôte)
+
+* Écoutes `protocol = "pop3"` : 110 en `starttls`, 995 en `implicit` (`none` refusé comme pour
+  IMAP). Authentification commune du lot 8 (`MailAuthenticator`, mot de passe d'application,
+  permission `mail.mailbox.access`, protocole `pop3` du journal de `lyxal_auth`) ; avant TLS :
+  `USER`, `PASS`, `AUTH` refusés (`-ERR [SYS/PERM]`), `CAPA` sans `USER` ni `SASL`.
+* Boîte = dossier `INBOX` du compte, photographiée à l'ouverture (UID et tailles par la
+  projection `uid` étendue de la taille, pages de 50 000 ; 100 000 messages au plus, borne
+  `pop3.max_messages`, au-delà les plus anciens seuls). `UIDL` : `<UIDVALIDITY>.<UID>`, stable
+  et unique (RFC 1939 §7). `LIST` : taille rangée (`CRLF`, avant bourrage).
+* `RETR`, `TOP` : lecture en flux du contenu chiffré (lecture par plage du lot 8), points
+  bourrés à la volée, mémoire bornée. `RETR` pose `\Seen` (comme Dovecot ; réglable,
+  `pop3.mark_seen`, vrai par défaut).
+* `DELE` marque en mémoire ; `QUIT` en état de transaction efface les marqués par
+  `fn::mail_message_expunge` (`{ mailbox, uids }`, lots de 500, rejoués sur conflit) ; un
+  message déjà effacé ailleurs est ignoré ; échec : `-ERR [SYS/TEMP]` et rien n'est perdu.
+  Aucun verrou exclusif de la boîte, alors que la RFC 1939 (§3) en prévoit un à l'ouverture :
+  écart voulu, comme Stalwart et le réglage par défaut de Dovecot (`pop3_lock_session = no`),
+  pour qu'IMAP et POP3 cohabitent ; la photographie et l'effacement par UID suffisent.
+* Limites : celles de l'écoute (§4 du README de l'hôte), 10 connexions par compte et par nœud,
+  délai d'inactivité 600 s, trois erreurs d'authentification puis fermeture. Journal et mesures
+  sur le modèle d'IMAP, sans adresse, ni compte, ni contenu.
+* Section `[pop3]` de l'hôte : `max_messages`, `mark_seen`, `max_connections_per_account`.
+
+---
+
+## 7. Sous-lots
+
+Chaque sous-lot est une PR qui compile, passe ses essais et met à jour `README.md`,
+`ROADMAP.md` et `SOURCES.md`.
+
+| Sous-lot | Contenu | Crates | Taille |
+| :- | :--- | :--- | :-: |
+| **9a — Socle SurrealQL de l'index** | Analyseur `mail_search_opaque`, table `mail_search_doc` créée avec chaque contenu et tenue par les gardes (`messages`), `search_key` de `mail_account` ; fonctions `fn::mail_search_key_get`, `_key_set`, `fn::mail_search_index_write`, `fn::mail_search_pending`, `fn::mail_search_reindex`, `fn::mail_search_status` ; feuille `text` de `fn::mail_message_search` (réécrite en place) ; banc `recherche.test.surql` ; banc de mesure `scripts/bench/mailbox` étendu (`--fulltext-body`, schéma réel, session d'un membre) | `lyxal_mail` | M |
+| **9b — Jetons et indexation** | Si Q1 est retenue : `HmacKey::seal` / `open` (`lyxal_crypto`), `FileKeys::seal_hmac_key` / `open_hmac_key` (`lyxal_secrets`), en premier, PR séparée possible ; `lyxal_mail_proto::text` (découpage, normalisation, langue, racines ; porté de Stalwart `nlp`) ; `lyxal_mail::search` (clés de recherche et cache, calcul des jetons, étape **index** de la chaîne de remise, worker `mail.search_index`, rattrapage des contenus existants) ; recherche d'IMAP sur l'index avec repli borné pour les contenus non indexés ; section `[search]` de l'hôte | `lyxal_crypto`, `lyxal_secrets`, `lyxal_mail_proto`, `lyxal_mail`, hôte | L |
+| **9c — Texte des pièces jointes** | `lyxal_mail_proto::extract` porté de `text-extract` sans `pdf/crypt`, `miniz_oxide` ; cibles de fuzzing ; branché dans 9b (champ `a`, HTML) ; corpus d'essai (fichiers d'essai de Stalwart sous AGPL, inscrits dans `SOURCES.md`) | `lyxal_mail_proto`, `lyxal_mail` | L |
+| **9d — `SORT`, `THREAD`, `ESORT`** | Syntaxe et réponses ; clés de tri et `sent_offset` dans `mail_message` (schéma, gardes, copie, déplacement, remise, dépôt) ; projections `sort` et `thread` ; algorithmes de fil ; session ; correction de `SENT*` et d'`ENVELOPE` | `lyxal_mail_proto`, `lyxal_mail` | M |
+| **9e — POP3** | Syntaxe portée ; session ; écoute servie par l'hôte ; essais | `lyxal_mail_proto`, `lyxal_mail`, hôte | M |
+| **9f — Conformité, mesures, documentation** | `imaptest` (scripts `sort`, `thread`, `esort`, recherche), essais POP3 avec un client indépendant, mesures de bout en bout (§9.4), `README.md`, `ROADMAP.md`, `SOURCES.md` définitifs, suppression de ce plan | tous | S |
+
+Ordre : 9a → 9b → 9c ; 9d et 9e indépendants, après 9a (9d touche le schéma de `mail_message`).
+
+---
+
+## 8. Contenu exigé par `AGENTS.md` §3
+
+### 8.1. Fonctions de `lyxal_core` réutilisées
+
+* Entrées des fonctions appelées souvent par `fn::validation_fields_execute` (comme au lot 8) :
+  `fn::validation_record`, `fn::validation_array_length`, `fn::validation_max_serialized_length`,
+  `fn::validation_integer`, `fn::validation_enum`, `fn::validation_language_code`,
+  `fn::validation_string_length`, `fn::validation_regex` (jetons : `^[a-z2-7]{16}$`).
+* Écritures du worker par lots (`fn::mail_search_index_write`) : primitives appelées
+  directement et rapport par `fn::validation_checks_report` (forme réservée aux fonctions du
+  worker appelées par lots, **sur décision du CTO** : décision R7 proposée, comme S12 au lot 5).
+* Aucun besoin nouveau du Core : découpage, normalisation Unicode et calcul des jetons sont en
+  Rust (protocole et cryptographie, §10 des standards). Rappel : le besoin d'une primitive NFC
+  signalé au lot 8 reste ouvert.
+
+### 8.2. Fonctions SurrealQL nouvelles ou réécrites (`$params: object`, `fn::result_ok` / `fn::error_result`, `COMMENT`)
+
+| Fonction | Droit | Paramètres → résultat |
+| :--- | :--- | :--- |
+| `fn::mail_search_key_get` | titulaire, `mail.worker` | `{ account }` → `{ sealed, key_id }` (`NONE` si aucune clé) |
+| `fn::mail_search_key_set` | `mail.worker` | `{ account, sealed, key_id }` → `{ sealed, key_id, created }` ; pose seulement si absente (deux nœuds : la première gagne, l'autre relit) |
+| `fn::mail_search_index_write` | `mail.worker` | `{ items: [{ content, version, terms, truncated, extracted }] }` (1 à 32) → `{ written, skipped }` ; contenu absent ou déjà à une version plus haute : `skipped` ; écriture vérifiée (`MAIL_WRITE_FORBIDDEN`) |
+| `fn::mail_search_pending` | `mail.worker` | `{ limit (1 à 500, 32 par défaut), version, lease_seconds }` → `{ items: [{ content, tenant, account, file, size, protection }] }` (réservation sous bail par `lease_until`, garde de la réservation) |
+| `fn::mail_search_failed` | `mail.worker` | `{ items: [{ content, reason }] }` → `{ marked }` (`failed` après trois essais, `skipped` pour une protection autre que `platform`) |
+| `fn::mail_search_reindex` | `mail.installation.manage`, `mail.worker` | `{ below_version, account?, limit }` → `{ marked, next }` |
+| `fn::mail_search_status` | titulaire, `mail.domain.manage` (compteurs seulement) | `{ account }` → `{ indexed, pending, failed, skipped }` (compteurs tenus par les gardes) |
+| `fn::mail_message_search` (réécrite) | titulaire | feuille `{ op: "text", terms: [[jeton…]…] }` en plus ; résultat `{ uids, scanned, next_uid, unindexed }` |
+| `fn::mail_message_list` (étendue) | titulaire | projections `sort`, `thread` ; `size` dans la projection `uid` (POP3) |
+
+Fonctions internes nouvelles : `fn::mail_search_contents` (contenus d'un compte qui portent les
+jetons), `fn::mail_search_uids` (contenus → UID d'un dossier), `fn::mail_sort_keys_check`.
+Gardes : fiche de recherche créée avec le contenu, `messages` et compteurs d'indexation du compte tenus par `fn::mail_counters_apply` ; clés de
+tri immuables et recopiées par copie et déplacement ; `mail_search_doc` fermé à l'écriture
+directe d'un utilisateur.
+
+### 8.3. Types Rust (`lyxal_mail::models`, `#[derive(SurrealValue)]`, wrappers `store.call_fn`)
+
+`SearchKeyGetParams` / `SearchKeyResult` ; `SearchKeySetParams` / `SearchKeyResult` ;
+`SearchIndexWriteParams` (`items: Vec<SearchIndexItem>`) / `SearchIndexWriteResult` ;
+`SearchPendingParams` / `SearchPendingResult` (`items: Vec<PendingSearchContent>`) ;
+`SearchFailedParams` / `SearchFailedResult` ; `SearchReindexParams` / `SearchReindexResult` ;
+`SearchStatusParams` / `SearchStatusResult` ; `SearchNode::Text { terms: Vec<Vec<SearchToken>> }`
+(jeton : nouveau type, `Debug` sans valeur) et `MessageSearchResult.unindexed` ;
+`MessageSortRow`, `MessageThreadRow` (projections). Côté proto : `text::Tokens`, `text::Field`,
+`extract::{Extractor, Limits, Extraction}`, `imap::thread::{Algorithm, ThreadTree}`,
+`pop3::{Command, Response}`. Clé : `SearchKey` (`HmacKey` enveloppée, `Debug` masqué
+`[REDACTED]`, jamais `Serialize`).
+
+### 8.4. Codes d'erreur nouveaux (master data, `error/messages/` et `error/comptes/`, fr / en)
+
+| Code | Thème | Sens | À réessayer |
+| :--- | :--- | :--- | :-: |
+| `MAIL_SEARCH_KEY_NOT_FOUND` | comptes | aucune clé de recherche pour ce compte (le worker la crée) | non |
+| `MAIL_SEARCH_KEY_EXISTS` | comptes | clé déjà posée (l'appelant relit) | non |
+| `MAIL_SEARCH_INDEX_BUSY` | messages | contenu réservé par un autre nœud (bail en cours) | oui |
+| `MAIL_SEARCH_VERSION_STALE` | messages | document d'une version plus basse que celle déjà rangée | non |
+
+Codes réutilisés : `MAIL_INVALID_PARAMETERS`, `MAIL_PERMISSION_DENIED`, `MAIL_WRITE_FORBIDDEN`,
+`MAIL_SEARCH_LIMIT`, `MAIL_MAILBOX_NOT_FOUND`, `MAIL_ACCOUNT_NOT_FOUND`. Côté IMAP et POP3,
+traduction code par code (`imap::errors`, `pop3::errors`) ; code inattendu : `NO [SERVERBUG]` /
+`-ERR [SYS/TEMP]` compté.
+
+### 8.5. Besoins signalés au CTO
+
+* **Cryptographie** (§11.3) : scellement d'une `HmacKey` en `enc:v2` dans `lyxal_crypto` et son
+  passage par `FileKeys` (Q1). **Aucune** primitive de déchiffrement PDF (RC4, AES-CBC, MD5)
+  n'est ajoutée sans décision (Q5).
+* **Core** : aucun nouveau.
+* **Dépendances nouvelles** : `whatlang` (MIT) ; `miniz_oxide` et `rust-stemmers` passent de
+  l'arbre aux dépendances directes de `lyxal_mail_proto`. `cargo deny check licenses` à chaque
+  sous-lot.
+
+---
+
+## 9. Essais
+
+### 9.1. Banc SurrealQL (`tests/recherche.test.surql`, `scripts/ci/test_lyxal_modules.py`)
+
+Chaque fonction nouvelle appelée sous : session système, compte de service, titulaire, autre
+membre, administrateur, autre organisation. Cas : clé posée une fois (deux appels, deux nœuds
+simulés) ; écriture d'un document (jetons valides, invalides, trop longs, 33 éléments, version
+plus basse) ; document illisible par un autre membre et par l'administrateur (M11) ; recherche
+d'un jeton présent, absent, partagé par deux comptes (jamais l'autre compte) ; conjonction et
+disjonction ; texte combiné aux drapeaux, aux dates, aux UID ; `unindexed` juste pendant un
+rattrapage ; suppression d'un contenu → document retiré ; copie et déplacement → aucun
+document nouveau ; réindexation par version ; compteurs égaux au contenu réel ; écritures
+directes refusées par les gardes ; écriture filtrée → `MAIL_WRITE_FORBIDDEN` ; clés de tri
+recopiées et immuables ; projections `sort` et `thread`.
+
+### 9.2. Essais Rust
+
+* `lyxal_mail_proto` : découpage (langues latines, cyrillique, grec, arabe, chinois et japonais
+  en bigrammes, adresses, mots composés, limites) ; normalisation (accents, ligatures, NFKD) ;
+  jetons stables ; extraction (corpus de fichiers par format, fichiers tronqués, bombes de
+  décompression, PDF chiffré noté illisible, bornes) ; `SORT` / `THREAD` / `ESORT` (lecture,
+  écriture, exemples de la RFC 5256, arbres profonds, boucles de `References`) ; POP3 (chaque
+  commande, bourrage des points, lignes trop longues) ; cibles de fuzzing nouvelles.
+* `lyxal_mail` : remise → document écrit ; échec de l'écriture → `pending` puis repris par le
+  worker ; deux workers sur une base (aucun contenu indexé deux fois au même moment) ; arrêt
+  pendant un lot ; rattrapage de 10 000 contenus anciens ; `tests/it/imap_search.rs` étendu
+  (chaque critère par l'index, préfixes, racines, pièces jointes, repli pour le non-indexé,
+  aucun texte au journal) ; `tests/it/imap_sort.rs` (chaque clé, `REVERSE`, égalités, `ESORT`,
+  `SAVE`, `UID`, bornes) ; `tests/it/imap_thread.rs` ; `tests/it/pop3.rs` (dialogues sur une
+  vraie socket : TLS implicite et `STLS`, authentification, `UIDL` stable entre deux sessions,
+  `RETR` d'un message chiffré de 25 Mio en mémoire bornée, `DELE` puis `QUIT`, `RSET`, effacement
+  concurrent par IMAP).
+* Hôte : écoutes `pop3` servies, section `[search]` et `[pop3]`, worker d'indexation inscrit,
+  essai à deux hôtes étendu (document écrit par un nœud, trouvé par l'autre).
+
+### 9.3. Conformité
+
+* `scripts/conformance/imaptest.sh` (déjà utilisé au lot 8) : scripts `sort`, `thread`,
+  `esort` et ceux de la recherche relancés ; cible : aucun échec nouveau hors écarts écrits
+  (sens « mots » de `BODY` et `TEXT`, Q2). Charge de 10 clients avec `SEARCH` et `SORT` mêlés.
+* POP3 : dialogues avec `poplib` de Python et `fetchmail` (outils extérieurs, hors CI, script
+  `scripts/conformance/pop3.sh`).
+* Oracle `imap-codec` : réponses `SORT`, `THREAD` relues.
+
+### 9.4. Mesures (essais `#[ignore]` et banc de la base, à refaire sur la machine de référence)
+
+| Mesure | Objectif proposé |
+| :--- | :--- |
+| `SEARCH BODY "<mot fréquent>"`, boîte de 100 000 messages réels indexés, session d'un membre | p95 ≤ 2 s |
+| `SEARCH BODY "<mot rare>"`, même boîte | p95 ≤ 200 ms |
+| `SEARCH FROM "x"` (index de préfixes) | p95 ≤ 500 ms (15,1 s aujourd'hui) |
+| `SORT (DATE) UTF-8 ALL`, 100 000 messages | ≤ 3 s |
+| `THREAD=REFERENCES UTF-8 ALL`, 100 000 messages | ≤ 5 s ; mémoire réservée mesurée |
+| Indexation d'un message de 10 Kio à la remise (hors transaction) | p95 ≤ 15 ms ; débit de remise du lot 5 dégradé de 15 % au plus |
+| Rattrapage par le worker | ≥ 100 messages de 10 Kio par seconde et par nœud |
+| Extraction | PDF de 5 Mio ≤ 1 s ; aucun fichier du corpus de fuzzing au-delà du délai |
+| Place de l'index | mesurée après compactage en 9a (avant compactage : environ 17 fois le texte au banc §3.2) ; objectif fixé par le CTO sur cette mesure |
+| POP3 : `STAT` d'une boîte de 50 000 messages ; `RETR` de 10 Kio | ≤ 2 s ; p95 ≤ 60 ms |
+
+---
+
+## 10. Risques
+
+| Risque | Effet | Parade |
+| :--- | :--- | :--- |
+| Sens de `BODY` et `TEXT` changé (mots au lieu de sous-chaînes) | un logiciel qui cherche un fragment de mot ne trouve plus | écrit dans le `README.md` ; préfixes sur les champs courts ; Q2 |
+| Fuite statistique des jetons (§3.7) | mots courants devinables par analyse de fréquence d'un compte | clé par compte, aucun texte ; Q1 et choix documenté ; niveaux B et C pour qui en veut plus |
+| Place de l'index sur RocksDB (11,4 Gio avant compactage pour 232 Mio de texte et deux index ; 1,2 Gio pour 70 Mio de texte et un index) | disque | mesure après compactage en 9a ; champ `x` et préfixes réglables ; Q3 |
+| Écriture de l'index lente (5 ms par message) | débit de remise (objectif C5 déjà non tenu) | hors transaction de remise, worker ; mesure en 9b |
+| Index plein texte de SurrealDB encore jeune (échec sans `CONCURRENTLY`, lot 0 ; tri lent) | régression, comportement à l'échelle inconnu | table créée vide ; banc à 1 000 000 de messages en 9a ; repli borné du lot 8 gardé |
+| Mise à jour de `messages` d'une fiche (copie, déplacement, effacement) qui ferait recalculer l'index de `terms` | `MOVE` et `EXPUNGE` plus lents (déjà hors objectif au lot 8) | vérifié en 9a avant tout code Rust ; repli : table voisine `mail_search_ref` |
+| Portage de 22 800 lignes d'extraction (formats complexes, entrées hostiles) | plantage, déni de service | bornes, `spawn_blocking` sous délai, budget mémoire, fuzzing par format, aucun `panic!` (`catch_unwind` interdit : bornes et `Result`) |
+| PDF chiffrés illisibles | texte manquant | Q5 |
+| Rattrapage d'une grande installation | charge pendant des heures | worker à débit réglable (`[search] index_rate`), priorité aux messages récents |
+| `THREAD` et `THREADID` différents | surprise d'un logiciel | même chose chez Dovecot ; écrit dans le `README.md` |
+| POP3 qui efface ce qu'IMAP lit | perte apparente pour l'utilisateur | comportement normal de POP3 ; `UIDL` stable ; aucun effacement sans `QUIT` |
+
+---
+
+## 11. Questions au CTO
+
+| # | Question | Recommandation |
+| :-: | :--- | :--- |
+| **Q1** | Moteur et protection de l'index : (B) jetons opaques par compte dans l'index de SurrealDB, avec une clé de recherche par compte scellée par la clé « fichiers » — ce qui demande l'extension `HmacKey::seal` / `open` de `lyxal_crypto` et `FileKeys::seal_hmac_key` / `open_hmac_key` de `lyxal_secrets` ; ou (A) texte en clair, plus simple mais qui expose tout le courrier à qui lit la base ; ou (C) index propre porté de Stalwart. | **B avec l'extension.** Repli sans extension : la clé de recherche rangée comme secret ordinaire de `lyxal_mail` dans `lyxal_secrets` (`SecretsClient`, chemin `mail/search/<compte>`), au prix d'une lecture journalisée par compte et par nœud toutes les 60 s. |
+| **Q2** | Accepter que `BODY`, `TEXT` et `HEADER` cherchent des **mots** (et racines), et `SUBJECT` / `FROM` / `TO` / `CC` / `BCC` des **débuts de mots**, au lieu de sous-chaînes (RFC 9051 §6.4.4) ? | **Oui**, comme Stalwart et Dovecot avec index. Variante possible : vérifier en plus la sous-chaîne exacte sur l'enveloppe en clair pour les critères d'en-têtes, quand les candidats sont peu nombreux (moins de 5 000). |
+| **Q3** | Préfixes : sujet et adresses seulement, ou aussi le corps ? | **Sujet et adresses seulement** (place ×5 pour le corps). |
+| **Q4** | Extraction des pièces jointes : module `lyxal_mail_proto::extract`, ou crate AGPL nouveau `lyxal_mail_extract` (22 800 lignes, temps de compilation, fuzzing séparé), à inscrire au §6 d'`AGENTS.md` ? | **Module de `lyxal_mail_proto`** : garde la liste des cinq crates du programme. |
+| **Q5** | PDF chiffrés : ne pas lire (nom de fichier seul), ou ajouter à `lyxal_crypto` un déchiffrement PDF (RC4, AES-128/256-CBC, MD5, SHA-2 ; algorithmes anciens, **déchiffrement seulement**) dans un lot ultérieur ? | **Ne pas lire au lot 9** ; compter les PDF chiffrés rencontrés (mesure) et décider après les essais réels. |
+| **Q6** | Corriger dans ce lot la date de `Date` (décalage horaire gardé : `sent_offset`) pour `SORT DATE`, `SENT*` et `ENVELOPE` (écarts `imaptest` du lot 8) ? | **Oui**, en 9d (même changement de schéma que les clés de tri). |
+| **Q7** | Indexation à la remise hors transaction (document écrit après l'inscription, repli par le worker), ou dans la transaction de remise (cohérence immédiate, débit plus bas) ? | **Hors transaction**, avec le repli borné du lot 8 pour les contenus pas encore indexés. |
+| **Q8** | POP3 : `RETR` pose-t-il `\Seen` ? | **Oui par défaut** (`pop3.mark_seen`), comme Dovecot. |
+| **Q9** | `CONTEXT=SEARCH`, `CONTEXT=SORT` et `PARTIAL` : hors lot ? | **Hors lot** ; `PARTIAL` à revoir avec le webmail. |
+| **Q10** | Contrôle allégé par `fn::validation_checks_report` pour `fn::mail_search_index_write` (fonction du worker appelée par lots, §5.7.8) ? | **Oui** (décision R7), comme `fn::mail_delivery_commit`. |
+
+Décisions proposées (numérotées pour le suivi) : **R1** index de SurrealDB sur jetons opaques
+par compte (Q1) ; **R2** clé de recherche par compte scellée par la clé « fichiers » (Q1) ;
+**R3** sens « mots » et « débuts de mots » (Q2, Q3) ; **R4** indexation hors transaction avec
+worker et repli borné (Q7) ; **R5** extraction portée dans `lyxal_mail_proto` sans
+`pdf/crypt` (Q4, Q5) ; **R6** clés de tri et `sent_offset` rangés (Q6) ; **R7** contrôle
+allégé des écritures par lots (Q10) ; **R8** POP3 sans `APOP`, `INBOX` seule, `\Seen` posé par
+`RETR` (Q8) ; **R9** ManageSieve au lot 10.
+
+---
+
+## 12. Checklist (§13 des standards)
+
+* [x] Responsabilité du module ; Core vérifié (validation, sanitize, security, utils) ; aucun
+  besoin nouveau ; entrées par le moteur du Core.
+* [x] Dépendances : aucune circulaire ; aucun paquet permissif vers un paquet AGPL
+  (l'extension de `lyxal_crypto` / `lyxal_secrets` est du code Lyxal, sans dépendance vers
+  `lyxal_mail`).
+* [x] SurrealQL : `$params: object`, `fn::result_ok` / `fn::error_result`, `COMMENT`, 300 lignes
+  au plus, écriture principale vérifiée, banc prévu.
+* [x] Rust : `XxxParams` / `XxxResult`, `store.call_fn`, worker `LyxalWorker`, aucun `panic!`,
+  aucun secret exposé (`SearchKey` masquée, texte cherché jamais journalisé).
+* [x] Erreurs : quatre codes `MAIL_*` nouveaux en master data.
+* [x] Événements : aucun nouveau (lire, chercher, indexer ne publie rien, décision I29).
+* [x] Cryptographie : tout par `lyxal_crypto` ; extension signalée (Q1) ; `pdf/crypt` non porté
+  (Q5) ; `APOP` non porté.
+* [x] Zéro dette : schéma réécrit en place, `mail_message_search` réécrite, ce plan supprimé
+  après le lot ; `ROADMAP.md` tenue.
+* [x] Provenance : portages inscrits dans `SOURCES.md` (`nlp`, `text-extract`, `imap-proto`
+  `sort` / `thread`, `pop3`), aucune partie `LicenseRef-SEL`.
+* [ ] **Validation explicite du CTO.**
