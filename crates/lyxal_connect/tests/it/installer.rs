@@ -33,7 +33,7 @@ async fn release_install_is_replayable_and_keeps_newer_publication() {
         "RETURN array::sort(object::keys((INFO FOR DB).functions).filter(|$f| string::starts_with($f, 'connect_op_test_echo')));",
     )
     .await;
-    assert_eq!(functions.len(), 7, "{functions:?}");
+    assert_eq!(functions.len(), 9, "{functions:?}");
 
     // Rejeu : même version, même empreinte, rien ne change
     let again = installer

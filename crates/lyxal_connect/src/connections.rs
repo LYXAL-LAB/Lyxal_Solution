@@ -9,8 +9,12 @@
 //! * **Révocation** : `fn::connect_connection_revoke` au nom de l'appelant, puis révocation au
 //!   mieux chez le fournisseur (point de révocation de la définition, RFC 7009) ; l'issue est
 //!   notée au journal (`fn::connect_connection_remote_revoke_record`), un échec n'empêche rien.
-//! * **Suppression** : `fn::connect_connection_delete` au nom de l'appelant, révocation au mieux,
-//!   puis destruction du secret (`fn::connect_connection_secret_destroy`, session système) :
+//! * **Suppression** : `fn::connect_connection_delete` au nom de l'appelant (points d'arrivée
+//!   retirés, abonnements d'interrogation supprimés), puis, **décision du CTO**, abonnements de
+//!   ses points d'arrivée supprimés chez le fournisseur au mieux (canal `watch` de Google,
+//!   abonnement Microsoft Graph, point d'arrivée Stripe créé par l'API :
+//!   [`crate::Webhooks::teardown_connection`], échec journalisé et compté, jamais bloquant),
+//!   puis révocation du jeton au mieux, puis destruction du secret (`fn::connect_connection_secret_destroy`, session système) :
 //!   purge immédiate d'un `managed_token` (jetons OAuth, point 5 du sous-plan §8.8) et d'un
 //!   secret ordinaire (`fn::secrets_consumer_secret_destroy`, décision du CTO, plan §8.6), ainsi
 //!   que des secrets de signature de ses points d'arrivée, sans protection contre la purge ;
@@ -33,6 +37,7 @@ use crate::models::{
     DefinitionAuthParams, RemoteRevokeOutcome, RemoteRevokeParams,
 };
 use crate::store::ConnectStore;
+use crate::webhooks::Webhooks;
 use crate::MODULE_ID;
 
 /// Moyen d'authentification sans rapport avec les identifiants remis.
@@ -46,6 +51,7 @@ pub struct Connections {
     vault: SecretsStore,
     http: Arc<OutboundClient>,
     endpoints: Endpoints,
+    webhooks: Option<Webhooks>,
 }
 
 impl Connections {
@@ -64,7 +70,16 @@ impl Connections {
             vault,
             http,
             endpoints,
+            webhooks: None,
         }
+    }
+
+    /// Même service, qui supprime chez le fournisseur les abonnements des points d'arrivée d'une
+    /// connexion supprimée avant de révoquer son jeton (décision du CTO). Sans lui, ces
+    /// abonnements restent chez le fournisseur jusqu'à leur échéance.
+    pub fn with_webhooks(mut self, webhooks: Webhooks) -> Self {
+        self.webhooks = Some(webhooks);
+        self
     }
 
     /// Crée une connexion par clé, Basic ou Bearer au nom de l'appelant (`caller`) et range la
@@ -152,10 +167,12 @@ impl Connections {
         Ok(revoked)
     }
 
-    /// Supprime une connexion au nom de l'appelant : révocation au mieux chez le fournisseur
-    /// (si elle n'a pas déjà été révoquée), puis destruction de son secret. Rejouable : une
-    /// connexion déjà supprimée dont le secret n'est pas détruit (destruction précédente en
-    /// échec) retente la révocation et la destruction ; la tâche `connect.purge` reprend aussi la
+    /// Supprime une connexion au nom de l'appelant : abonnements de ses points d'arrivée
+    /// supprimés chez le fournisseur au mieux (décision du CTO), puis révocation au mieux chez le
+    /// fournisseur (si elle n'a pas déjà été révoquée), puis destruction de son secret.
+    /// Rejouable : une connexion déjà supprimée dont le secret n'est pas détruit (destruction
+    /// précédente en échec) retente la suppression des abonnements, la révocation et la
+    /// destruction ; la tâche `connect.purge` reprend aussi la
     /// destruction (sans révocation chez le fournisseur).
     pub async fn delete(
         &self,
@@ -174,6 +191,13 @@ impl Connections {
                 language: None,
             })
             .await?;
+        // Abonnements chez le fournisseur d'abord, avec le jeton encore valable
+        if let Some(webhooks) = &self.webhooks {
+            let (removed, failed) = webhooks.teardown_connection(&deleted.id.to_sql()).await;
+            if removed + failed > 0 {
+                tracing::info!(removed, failed, connector = %deleted.connector, "abonnements d'une connexion supprimée chez le fournisseur");
+            }
+        }
         // Suppression rejouée (secret encore en place) : la révocation est retentée, la
         // précédente a pu échouer faute de lire le secret
         if before.revoked_at.is_none() {

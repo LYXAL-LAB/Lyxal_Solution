@@ -130,6 +130,27 @@ DEFINE FUNCTION OVERWRITE fn::connect_trigger_problems($t: object) -> array {
 } COMMENT "Interne (fn::connect_definition_check) : incohérences d'un déclencheur de webhook ($t) : en-tête de signature d'un HMAC, en-tête ou pointeur d'un jeton partagé, cycle de vie d'un abonnement, routage d'un webhook d'application, origine du secret (provider : abonnement chez le fournisseur ; webhook d'application : saisi), en-têtes gardés sans signature ni jeton. Liste de [champ, code]";
 
 -- ----------------------------------------------------------------------------
+-- fn::connect_poll_trigger_problems (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_poll_trigger_problems($t: object, $operations: array) -> array {
+    LET $field = "triggers." + $t.id;
+    LET $operation = array::find($operations, |$o| $o.id = $t.operation);
+    LET $inputs = object::keys($operation.input.fields ?? {});
+    RETURN array::flatten([
+        IF $t.operation IS NONE { [[$field, "CONNECT_POLL_OPERATION_REQUIRED"]] } ELSE { [] },
+        IF $t.dedup IS NONE { [[$field, "CONNECT_POLL_DEDUP_REQUIRED"]] } ELSE { [] },
+        -- Opération de liste : une lecture, qui reçoit le curseur du fournisseur en entrée cursor
+        -- et la configuration du déclencheur en entrées
+        IF $operation IS NOT NONE AND $operation.effect != "read" { [[$field, "CONNECT_POLL_OPERATION_NOT_READ"]] } ELSE { [] },
+        IF $operation IS NOT NONE AND "cursor" NOT IN $inputs { [[$field, "CONNECT_POLL_CURSOR_INPUT_REQUIRED"]] } ELSE { [] },
+        IF $operation IS NOT NONE AND array::len(array::complement(object::keys($t.config.fields ?? {}), $inputs)) > 0 { [[$field, "CONNECT_POLL_CONFIG_NOT_INPUT"]] } ELSE { [] },
+        -- Rien d'un webhook : ni vérification, ni abonnement, ni poignée de main, ni routage
+        IF array::any([$t.verification, $t.subscription, $t.handshake, $t.route_by, $t.signature, $t.items], |$v| $v IS NOT NONE) { [[$field, "CONNECT_POLL_WEBHOOK_FIELD"]] } ELSE { [] }
+    ]);
+} COMMENT "Interne (fn::connect_definition_check) : incohérences d'un déclencheur polling ($t) au regard des opérations ($operations) : opération de liste et déduplication (key ou timestamp) déclarées, opération en lecture, entrée cursor (curseur du fournisseur) et entrées de chaque champ de la configuration du déclencheur, aucun champ propre aux webhooks. Liste de [champ, code]";
+
+-- ----------------------------------------------------------------------------
 -- fn::connect_definition_check (interne)
 -- ----------------------------------------------------------------------------
 
@@ -220,6 +241,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
                     keep_headers: $headers,
                     route_by: $text,
                     operation: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }] },
+                    dedup: { pipeline: [{ rule: "enum", options: { allowed: ["key", "timestamp"], case_sensitive: true } }] },
+                    interval_seconds: { pipeline: [{ rule: "integer", options: { min_value: 60, max_value: 86400 } }] },
                     labels: $labels
                 }, unknown_keys: "reject" } } }] } }
             ], default: [] }
@@ -247,7 +270,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
         array::map(array::filter($data.triggers, |$t| $t.kind != "polling" AND $t.verification IS NONE), |$t| ["triggers." + $t.id, "CONNECT_VERIFICATION_REQUIRED"]),
         -- Connecteur de réception seule (webhook générique) : rien à appeler, aucun secret de connexion
         IF $data.destination = "none" AND (array::len($operations) > 0 OR $data.base_url IS NOT NONE OR array::len($data.hosts.exact) + array::len($data.hosts.suffixes) > 0 OR array::any($data.auth, |$a| $a.kind != "none")) { [["destination", "CONNECT_DESTINATION_NONE_INVALID"]] } ELSE { [] },
-        array::flatten(array::map($data.triggers, |$t| fn::connect_trigger_problems($t)))
+        array::flatten(array::map($data.triggers, |$t| fn::connect_trigger_problems($t))),
+        array::flatten(array::map(array::filter($data.triggers, |$t| $t.kind = "polling"), |$t| fn::connect_poll_trigger_problems($t, $data.operations)))
     ]);
     IF array::len($problems) > 0 {
         LET $keys = array::distinct(array::map($problems, |$e| $e[0]));
@@ -257,7 +281,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
     FOR $operation IN $data.operations { fn::connect_input_check({}, $operation.input); };
     FOR $trigger IN $data.triggers { fn::connect_input_check({}, $trigger.config ?? { fields: {}, unknown_keys: "reject" }); };
     RETURN { valid: true, by_field: {}, value: $data };
-} COMMENT "Interne (fn::connect_definition_register) : contrôle les données d'un connecteur ({ data, connector, version, major, functions, schemes }) contre le format (moteur de lyxal_core), puis la cohérence : hôtes déclarés (adresse de base, adresses OAuth), identifiants uniques, fonction de données et fonctions de requête et de réponse de chaque opération présentes, opérations d'essai et « qui suis-je » (whoami) existantes, schéma de vérification de chaque webhook, schémas spéciaux connus du binaire (schemes). { valid, by_field, value (données normalisées) }";
+} COMMENT "Interne (fn::connect_definition_register) : contrôle les données d'un connecteur ({ data, connector, version, major, functions, schemes }) contre le format (moteur de lyxal_core), puis la cohérence : hôtes déclarés (adresse de base, adresses OAuth), identifiants uniques, fonction de données et fonctions de requête et de réponse de chaque opération présentes, opérations d'essai et « qui suis-je » (whoami) existantes, schéma de vérification de chaque webhook, opération de liste, déduplication et entrées de chaque déclencheur polling, schémas spéciaux connus du binaire (schemes). { valid, by_field, value (données normalisées) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_definition_register

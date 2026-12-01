@@ -35,7 +35,7 @@ fn test_echo_is_accepted() {
     assert_eq!(checked.id, "test_echo");
     assert_eq!(checked.version, "0.1.0");
     assert_eq!(checked.major, 0);
-    assert_eq!(checked.functions.len(), 7);
+    assert_eq!(checked.functions.len(), 9);
     assert_eq!(
         checked.definition_function(),
         "connect_op_test_echo_v0_definition"

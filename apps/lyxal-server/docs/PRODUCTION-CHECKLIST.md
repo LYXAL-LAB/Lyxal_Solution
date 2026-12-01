@@ -59,7 +59,20 @@
       = celle rendue par `POST /api/v1/connect/endpoints`, secret de signature saisi ; Stripe :
       clé restreinte avec le droit « Webhook Endpoints » pour la création par l'API, sinon
       point créé à la main et son secret saisi ; `/health` : `lyxal_connect` sans
-      « abonnement(s) de webhook en retard » ni « webhook(s) refusé(s) » ;
+      « abonnement(s) de webhook en retard » ni « webhook(s) refusé(s) » ; à la suppression
+      d'une connexion, les abonnements de ses points d'arrivée sont supprimés chez le
+      fournisseur avant la révocation du jeton : sortie HTTPS vers le fournisseur encore permise
+      à ce moment, échecs lus au journal (`webhook.remote_delete`) et dans l'information de la
+      sonde (« abonnement(s) non supprimé(s) chez le fournisseur ») ;
+- [ ] déclencheurs par interrogation (`lyxal_connect`) : `LYXAL__CONNECT__RUNNER_KEY` présente
+      sur les nœuds qui exécutent les passes (sans elle, le handler de `connect.poll` n'est pas
+      inscrit et les abonnements attendent) ; planification `connect-poll` (chaque minute)
+      présente et la file `default` servie ; sortie HTTPS permise vers les services interrogés
+      (`www.googleapis.com` pour Gmail et l'Agenda) ; débit des connecteurs adapté au nombre
+      d'abonnements (5 minutes par défaut et par abonnement) ; application Google en mode
+      « test » ou vérifiée pour la portée `gmail.readonly` (portée restreinte) ; conservation de la
+      boîte d'arrivée (`inbox_retention_days`) suffisante pour les abonnés ; `/health` :
+      `lyxal_connect` sans « abonnement(s) d'interrogation en retard » ni « en échec répété » ;
 - [ ] endpoints `/live`, `/ready`, `/health` supervisés ;
 - [ ] arrêt `SIGTERM` testé ;
 - [ ] dépendances auditées avec `cargo audit` ;

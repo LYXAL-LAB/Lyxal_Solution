@@ -1,0 +1,68 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/gmail.readonly"
+  ],
+  "input": {
+    "cursor": "1000",
+    "page_size": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/gmail/v1/users/me/history",
+    "query": {
+      "startHistoryId": "1000",
+      "historyTypes": "messageAdded",
+      "labelId": "INBOX",
+      "maxResults": "50"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "history": [
+        {
+          "id": "1001",
+          "messagesAdded": [
+            {
+              "message": {
+                "id": "m1",
+                "threadId": "t1",
+                "labelIds": [
+                  "INBOX"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "historyId": "1001",
+      "nextPageToken": "p2"
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "m1",
+        "type": "message_added",
+        "data": {
+          "id": "m1",
+          "thread_id": "t1",
+          "label_ids": [
+            "INBOX"
+          ]
+        }
+      }
+    ],
+    "cursor": "1001"
+  },
+  "next": {
+    "page_token": "p2"
+  }
+}

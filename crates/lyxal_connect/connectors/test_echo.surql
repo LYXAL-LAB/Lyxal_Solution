@@ -77,6 +77,22 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_test_echo_v0_definition() -> object {
                     },
                     unknown_keys: "reject"
                 }
+            },
+            {
+                -- Opération de liste des déclencheurs par interrogation : sans curseur, le curseur
+                -- courant (premier passage) ; avec, les changements depuis
+                id: "changes_list",
+                effect: "read",
+                scopes: ["echo:read"],
+                max_pages: 5,
+                labels: { name: "connect.test_echo.changes_list" },
+                input: {
+                    fields: {
+                        list: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true },
+                        cursor: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 512 } }] }
+                    },
+                    unknown_keys: "reject"
+                }
             }
         ],
         triggers: [
@@ -136,6 +152,31 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_test_echo_v0_definition() -> object {
                 subscription_options: { enabled_events: ["*"] },
                 event_id: "/id",
                 event_type: "/type"
+            },
+            {
+                -- Interrogation, déduplication par clé
+                id: "changes",
+                kind: "polling",
+                operation: "changes_list",
+                dedup: "key",
+                interval_seconds: 300,
+                scopes: ["echo:read"],
+                config: {
+                    fields: { list: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true } },
+                    unknown_keys: "reject"
+                }
+            },
+            {
+                -- Interrogation, déduplication par plus grand horodatage
+                id: "recent",
+                kind: "polling",
+                operation: "changes_list",
+                dedup: "timestamp",
+                interval_seconds: 60,
+                config: {
+                    fields: { list: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true } },
+                    unknown_keys: "reject"
+                }
             }
         ]
     };
@@ -227,3 +268,31 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_test_echo_v0_items_list_response($p: ob
     -- Page suivante seulement si le fournisseur rend un curseur
     RETURN fn::result_ok(IF type::is_string($cursor) AND string::len($cursor) > 0 { object::extend($page, { next: { cursor: $cursor } }) } ELSE { $page });
 } COMMENT "test_echo items_list : lit la réponse (éléments et page suivante)" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- changes_list : opération de liste des déclencheurs par interrogation
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_test_echo_v0_changes_list_request($p: object) -> object {
+    LET $query = IF $p.input.cursor IS NONE { { current: "true" } } ELSE { { since: $p.input.cursor } };
+    RETURN {
+        method: "GET",
+        path: ["lists", $p.input.list, "changes"],
+        query: IF $p.page.page_token IS NONE { $query } ELSE { object::extend($query, { page_token: $p.page.page_token }) },
+        auth: "default"
+    };
+} COMMENT "test_echo changes_list : construit la requête ({ input : list, cursor (absent : curseur courant seul) ; page : { page_token } })" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_test_echo_v0_changes_list_response($p: object) -> object {
+    LET $language = $p.language ?? "fr";
+    IF $p.response.status = 410 { RETURN fn::error_result("CONNECT_POLL_CURSOR_INVALID", $language, { status: 410 }); };
+    IF $p.response.status = 401 { RETURN fn::error_result("CONNECT_REMOTE_AUTH_FAILED", $language, { status: 401 }); };
+    IF $p.response.status != 200 { RETURN fn::error_result("CONNECT_REMOTE_REJECTED", $language, { status: $p.response.status }); };
+    LET $body = $p.response.body;
+    LET $output = {
+        items: array::map($body.changes ?? [], |$c| { key: $c.id, at: $c.at, type: $c.kind, data: $c }),
+        cursor: $body.cursor
+    };
+    LET $next = $body.next_page;
+    RETURN fn::result_ok(IF type::is_string($next) AND string::len($next) > 0 { { output: $output, next: { page_token: $next } } } ELSE { { output: $output } });
+} COMMENT "test_echo changes_list : lit la réponse (changements : clé, horodatage, type, données ; curseur suivant ; page suivante) ; curseur refusé (410) : CONNECT_POLL_CURSOR_INVALID" PERMISSIONS FULL;

@@ -10,9 +10,12 @@
 -- include_granted_scopes). Une seule adresse de base (www.googleapis.com) : Agenda, Drive,
 -- téléversement Drive, Gmail et userinfo y sont servis. Pagination par nextPageToken. Message
 -- Gmail fabriqué par Rust (encodeur mime_base64url, lettre) ; corps du téléversement Drive
--- (multipart/related) par l'encodeur multipart_related. Déclencheur calendar_events : canal
--- watch de l'Agenda (schéma google_watch) ;
--- interrogation Gmail (historyId) : PR 5 ; compte de service (JWT) : V1.1.
+-- (multipart/related) par l'encodeur multipart_related. Déclencheurs : calendar_events, canal
+-- watch de l'Agenda (schéma google_watch) ; gmail_messages, interrogation de l'historique Gmail
+-- (curseur historyId, premier passage par users.getProfile) ; calendar_changes, interrogation
+-- de l'Agenda (curseur syncToken, premier passage par une synchronisation complète). Curseur
+-- refusé (historique Gmail : 404 ; Agenda : 410 Gone) : CONNECT_POLL_CURSOR_INVALID. Compte de
+-- service (JWT) : V1.1.
 --
 -- Documentation du fournisseur : https://developers.google.com/identity/protocols/oauth2/web-server,
 -- https://developers.google.com/calendar/api/v3/reference,
@@ -39,6 +42,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_definition() -> object {
     LET $page_size = { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 250 } }], default: 50 };
     LET $file_id = { pipeline: [{ rule: "regex", options: { pattern: "^[A-Za-z0-9_-]{1,256}$" } }], required: true };
     LET $events = "https://www.googleapis.com/auth/calendar.events";
+    -- Curseurs des déclencheurs par interrogation : identifiant d'historique Gmail (entier non
+    -- signé rendu en texte), jeton de synchronisation de l'Agenda (texte opaque)
+    LET $history_id = { pipeline: [{ rule: "regex", options: { pattern: "^[0-9]{1,20}$" } }] };
+    LET $sync_token = { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 2048 } }] };
+    LET $label = { pipeline: [{ rule: "regex", options: { pattern: "^[A-Za-z0-9_-]{1,128}$" } }], default: "INBOX" };
     RETURN {
         id: "google",
         version: "0.1.0",
@@ -236,6 +244,36 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_definition() -> object {
                     unknown_keys: "reject"
                 },
                 output_example: { id: "18c…", threadId: "18c…", snippet: "Bonjour…", headers: { From: "client@exemple.fr", Subject: "Devis" } }
+            },
+            {
+                -- Opération de liste du déclencheur gmail_messages : sans curseur, l'identifiant
+                -- d'historique courant (users.getProfile) ; avec, les messages ajoutés depuis
+                -- (users.history.list, historyTypes=messageAdded)
+                id: "gmail_history_list",
+                effect: "read",
+                scopes: ["https://www.googleapis.com/auth/gmail.readonly"],
+                max_pages: 20,
+                labels: { name: "connect.google.gmail_history_list" },
+                input: {
+                    fields: { label_id: $label, cursor: $history_id, page_size: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 500 } }], default: 100 } },
+                    unknown_keys: "reject"
+                },
+                output_example: { items: [{ key: "18c…", type: "message_added", data: { id: "18c…", thread_id: "18c…", label_ids: ["INBOX"] } }], cursor: "123456" }
+            },
+            {
+                -- Opération de liste du déclencheur calendar_changes : sans curseur, synchronisation
+                -- complète (events.list paginé jusqu'au nextSyncToken) ; avec, les changements
+                -- depuis (syncToken)
+                id: "calendar_event_changes",
+                effect: "read",
+                scopes: [$events],
+                max_pages: 50,
+                labels: { name: "connect.google.calendar_event_changes" },
+                input: {
+                    fields: { calendar_id: $calendar, cursor: $sync_token, page_size: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 250 } }], default: 250 } },
+                    unknown_keys: "reject"
+                },
+                output_example: { items: [{ key: "calendar:fbc0…", at: "2026-12-01T09:00:00.000Z", type: "confirmed", data: { id: "evt1", status: "confirmed", summary: "Réunion de chantier" } }], cursor: "CPDAlvWDx70CEPDAlvWDx70CGAU=" }
             }
         ],
         triggers: [{
@@ -261,6 +299,30 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_definition() -> object {
             event_type_header: "x-goog-resource-state",
             keep_headers: ["x-goog-channel-id", "x-goog-resource-id", "x-goog-resource-state", "x-goog-resource-uri", "x-goog-channel-expiration", "x-goog-message-number"],
             labels: { name: "connect.google.calendar_events" }
+        }, {
+            -- Interrogation de l'historique Gmail (plan §9.2) : la poussée Pub/Sub demanderait
+            -- la vérification d'un JWT OIDC (décision L26) ; chaque message ajouté au libellé
+            -- suivi est signalé une fois (clé : identifiant du message)
+            id: "gmail_messages",
+            kind: "polling",
+            operation: "gmail_history_list",
+            dedup: "key",
+            interval_seconds: 300,
+            scopes: ["https://www.googleapis.com/auth/gmail.readonly"],
+            config: { fields: { label_id: $label }, unknown_keys: "reject" },
+            labels: { name: "connect.google.gmail_messages" }
+        }, {
+            -- Interrogation de l'Agenda par syncToken, en complément ou à la place du canal watch
+            -- (adresse publique inutile) ; chaque version d'un événement est signalée une fois
+            -- (clé : identifiant et date de modification)
+            id: "calendar_changes",
+            kind: "polling",
+            operation: "calendar_event_changes",
+            dedup: "key",
+            interval_seconds: 300,
+            scopes: [$events],
+            config: { fields: { calendar_id: $calendar }, unknown_keys: "reject" },
+            labels: { name: "connect.google.calendar_changes" }
         }]
     };
 } COMMENT "Google 0.1.0 : données du connecteur (Agenda, Drive, Gmail ; OAuth 2.0 avec PKCE S256)" PERMISSIONS FULL;
@@ -574,3 +636,84 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_gmail_message_get_response($p
     };
     RETURN fn::result_ok({ output: IF $p.input.format = "full" { object::extend($output, { payload: $message.payload }) } ELSE { $output } });
 } COMMENT "Gmail users.messages.get : lit la réponse (identifiants, étiquettes, extrait, en-têtes ; contenu complet pour format full)" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- gmail_history_list : nouveaux messages (déclencheur gmail_messages)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_gmail_history_list_request($p: object) -> object {
+    -- Premier passage : identifiant d'historique courant, sans rien lister
+    IF $p.input.cursor IS NONE {
+        RETURN { method: "GET", path: ["gmail", "v1", "users", "me", "profile"], auth: "default" };
+    };
+    RETURN {
+        method: "GET",
+        path: ["gmail", "v1", "users", "me", "history"],
+        query: fn::connect_op_google_v0_with_page($p, {
+            startHistoryId: $p.input.cursor,
+            historyTypes: "messageAdded",
+            labelId: $p.input.label_id,
+            maxResults: <string> $p.input.page_size
+        }),
+        auth: "default"
+    };
+} COMMENT "Gmail users.history.list (users.getProfile sans curseur) : construit la requête ({ input : label_id, cursor (historyId), page_size ; page : { page_token } })" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_gmail_history_list_response($p: object) -> object {
+    -- Identifiant d'historique trop ancien ou inconnu : curseur à reprendre neuf
+    IF $p.input.cursor IS NOT NONE AND $p.response.status = 404 {
+        RETURN fn::error_result("CONNECT_POLL_CURSOR_INVALID", $p.language ?? "fr", { status: 404 });
+    };
+    IF $p.response.status != 200 { RETURN fn::connect_op_google_v0_error($p); };
+    LET $body = $p.response.body;
+    IF $body.historyId IS NONE { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
+    LET $added = array::flatten(array::map($body.history ?? [], |$h| $h.messagesAdded ?? []));
+    LET $items = array::map($added, |$a| {
+        key: $a.message.id,
+        type: "message_added",
+        data: { id: $a.message.id, thread_id: $a.message.threadId, label_ids: $a.message.labelIds ?? [] }
+    });
+    RETURN fn::connect_op_google_v0_paged($p, { items: $items, cursor: <string> $body.historyId });
+} COMMENT "Gmail users.history.list : lit la réponse (messages ajoutés : clé = identifiant du message, entier de 64 bits en hexadécimal, 16 caractères au plus ; curseur = historyId ; page suivante) ; sans curseur, l'historyId du profil seul ; historique inconnu (404) : CONNECT_POLL_CURSOR_INVALID" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- calendar_event_changes : changements d'un agenda (déclencheur calendar_changes)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_event_changes_request($p: object) -> object {
+    LET $query = { maxResults: <string> $p.input.page_size };
+    RETURN {
+        method: "GET",
+        path: ["calendar", "v3", "calendars", $p.input.calendar_id, "events"],
+        -- Sans curseur : synchronisation complète, jusqu'au nextSyncToken de la dernière page
+        query: fn::connect_op_google_v0_with_page($p, IF $p.input.cursor IS NONE { $query } ELSE { object::extend($query, { syncToken: $p.input.cursor }) }),
+        auth: "default"
+    };
+} COMMENT "Google Agenda events.list par syncToken : construit la requête ({ input : calendar_id, cursor (syncToken ; absent : synchronisation complète), page_size ; page : { page_token } })" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_event_changes_response($p: object) -> object {
+    -- Jeton de synchronisation périmé : synchronisation complète à refaire
+    IF $p.response.status = 410 {
+        RETURN fn::error_result("CONNECT_POLL_CURSOR_INVALID", $p.language ?? "fr", { status: 410 });
+    };
+    IF $p.response.status != 200 { RETURN fn::connect_op_google_v0_error($p); };
+    LET $body = $p.response.body;
+    -- Clé : empreinte SHA-256 bornée et stable du couple identifiant / date de modification
+    -- (identifiant d'événement jusqu'à 1 024 caractères, clé de 256 au plus)
+    LET $items = array::map($body.items ?? [], |$e| {
+        key: fn::utils_cache_key("calendar", [$e.id, $e.updated ?? ""]),
+        at: $e.updated,
+        type: $e.status ?? "confirmed",
+        data: fn::connect_op_google_v0_compact({
+            id: $e.id,
+            status: $e.status,
+            summary: $e.summary,
+            start: $e.start,
+            end: $e.end,
+            updated: $e.updated,
+            html_link: $e.htmlLink
+        })
+    });
+    LET $output = IF type::is_string($body.nextSyncToken) { { items: $items, cursor: $body.nextSyncToken } } ELSE { { items: $items } };
+    RETURN fn::connect_op_google_v0_paged($p, $output);
+} COMMENT "Google Agenda events.list par syncToken : lit la réponse (événements changés, supprimés compris : clé = « calendar: » et empreinte SHA-256 du couple identifiant / date de modification (73 caractères, quelle que soit la longueur de l'identifiant), type = état ; curseur = nextSyncToken de la dernière page ; page suivante) ; jeton périmé (410) : CONNECT_POLL_CURSOR_INVALID" PERMISSIONS FULL;

@@ -5,8 +5,11 @@
 //! des jetons et handler de la tâche `connect.refresh` inscrit au planificateur, exécution des
 //! opérations (`ConnectClient` : essai et activation des connexions par clé, « qui suis-je »
 //! des autorisations OAuth), connexions par clé, essai, révocation et suppression (routes
-//! `/api/v1/connect/connections*`), publication à chaud d'un connecteur
-//! (`/api/v1/connect/definitions`), sonde de santé.
+//! `/api/v1/connect/connections*` ; la suppression supprime d'abord les abonnements de ses points
+//! d'arrivée chez le fournisseur), publication à chaud d'un connecteur
+//! (`/api/v1/connect/definitions`), déclencheurs par interrogation (`/api/v1/connect/triggers*`,
+//! handler de la tâche `connect.poll` inscrit au planificateur, première passe lancée tout de
+//! suite), sonde de santé.
 //!
 //! Les jetons et secrets des connexions sont lus et écrits dans `lyxal_secrets` par la session
 //! système, `lyxal_connect` annoncé comme consommateur : sans clé maîtresse du coffre-fort, aucun
@@ -22,13 +25,14 @@ use crate::modules::scheduler::SchedulerHost;
 use crate::modules::secrets::SecretsHost;
 use lyxal_connect::{
     declared_tables, ClientParts, ConnectClient, ConnectHealthCheck, ConnectModule, ConnectStore,
-    Connections, ConnectorRunner, DefinitionInstaller, Endpoints, OAuthFlow, RateLimits,
-    RefreshHandler, RunnerKey, TokenSettings, TokenSource, WebhookReceiver, WebhookRenewHandler,
-    WebhookStats, Webhooks, SECRETS_CONSUMER,
+    Connections, ConnectorRunner, DefinitionInstaller, Endpoints, OAuthFlow, PollHandler,
+    RateLimits, RefreshHandler, RunnerKey, TokenSettings, TokenSource, Triggers, WebhookReceiver,
+    WebhookRenewHandler, WebhookStats, Webhooks, SECRETS_CONSUMER,
 };
 use lyxal_host::database::Database;
 use lyxal_outbound::{HttpSettings, OutboundClient};
 use lyxal_runtime::{LyxalModule, LyxalRuntime};
+use lyxal_scheduler::{SchedulerClient, SchedulerStore};
 use lyxal_secrets::SecretsStore;
 use std::sync::Arc;
 use surrealdb::engine::any::Any;
@@ -64,6 +68,8 @@ pub struct ConnectHost {
     pub webhooks: Webhooks,
     /// Réception des webhooks (route sans session), compteurs partagés avec la sonde.
     pub receiver: Arc<WebhookReceiver>,
+    /// Abonnements d'interrogation (première passe lancée tout de suite par le planificateur).
+    pub triggers: Triggers,
     /// Clé de l'accès des fonctions de connecteurs, définie au démarrage.
     runner_key: Option<Arc<RunnerKey>>,
 }
@@ -131,6 +137,20 @@ pub fn register_services_with(
             module: MODULE_ID.to_string(),
             message: format!("tâche connect.webhook_renew : {}", error.code()),
         })?;
+    // Interrogation : seulement avec l'exécution des opérations (clé de l'exécutant) ; sans
+    // elle, les abonnements attendent et la sonde les signale en retard
+    if let Some(client) = &host.client {
+        registry
+            .register(Arc::new(PollHandler::new(
+                client.clone(),
+                ConnectStore::new(database.clone()),
+                runtime.node_id().as_ref(),
+            )))
+            .map_err(|error| ServerError::ModuleInstall {
+                module: MODULE_ID.to_string(),
+                message: format!("tâche connect.poll : {}", error.code()),
+            })?;
+    }
     // Tables déclarées par les manifestes de l'hôte : comparées par la sonde hors mode strict
     let declared = declared_tables(
         super::EMBEDDED_MODULES
@@ -223,13 +243,6 @@ pub fn host_with(
             None
         }
     };
-    let connections = Connections::new(
-        system.clone(),
-        SecretsStore::new(database.clone()),
-        vault.clone(),
-        http,
-        endpoints,
-    );
     let receiver = Arc::new(WebhookReceiver::new(
         system.clone(),
         vault.clone(),
@@ -240,13 +253,29 @@ pub fn host_with(
         Arc::new(WebhookStats::new()),
     ));
     let webhooks = Webhooks::new(
-        system,
+        system.clone(),
         SecretsStore::new(database.clone()),
-        vault,
+        vault.clone(),
         client.clone(),
         config.connect.public_base_url.clone(),
     )
     .with_receiver(receiver.clone());
+    // Suppression d'une connexion : abonnements de ses points d'arrivée supprimés chez le
+    // fournisseur avant la révocation du jeton (décision du CTO)
+    let connections = Connections::new(
+        system,
+        SecretsStore::new(database.clone()),
+        vault,
+        http,
+        endpoints,
+    )
+    .with_webhooks(webhooks.clone());
+    // Première passe lancée tout de suite seulement si ce nœud exécute les passes
+    let triggers = Triggers::new(
+        client
+            .as_ref()
+            .map(|_| SchedulerClient::new(SchedulerStore::new(database.clone()))),
+    );
     Ok(ConnectHost {
         oauth,
         connections,
@@ -255,6 +284,7 @@ pub fn host_with(
         installer: DefinitionInstaller::new(database.fixed().clone()),
         webhooks,
         receiver,
+        triggers,
         runner_key,
     })
 }

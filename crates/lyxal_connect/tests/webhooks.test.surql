@@ -29,7 +29,7 @@
     LET $begin = fn::connect_definition_publish_begin({ connector: "test_echo", version: "0.1.0", fingerprint: string::repeat("a", 64), origin: "release" });
     LET $registered = fn::connect_definition_register({
         token: $begin.data.token, connector: "test_echo", version: "0.1.0", fingerprint: string::repeat("a", 64), source: "-- test_echo",
-        functions: ["connect_op_test_echo_v0_definition", "connect_op_test_echo_v0_ping_request", "connect_op_test_echo_v0_ping_response", "connect_op_test_echo_v0_message_send_request", "connect_op_test_echo_v0_message_send_response", "connect_op_test_echo_v0_items_list_request", "connect_op_test_echo_v0_items_list_response"],
+        functions: ["connect_op_test_echo_v0_definition", "connect_op_test_echo_v0_ping_request", "connect_op_test_echo_v0_ping_response", "connect_op_test_echo_v0_message_send_request", "connect_op_test_echo_v0_message_send_response", "connect_op_test_echo_v0_items_list_request", "connect_op_test_echo_v0_items_list_response", "connect_op_test_echo_v0_changes_list_request", "connect_op_test_echo_v0_changes_list_response"],
         data: fn::connect_op_test_echo_v0_definition(),
         schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"], encoder: ["mime_base64url"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint"] }
     });
@@ -348,7 +348,7 @@ RETURN fn::connect_webhook_resolve({ key_hash: string::repeat("7", 64) }).error.
         state_hash: string::repeat("7", 64), browser_hash: string::repeat("7", 64), expires_at: time::now() - 2h
     };
     UPSERT connect_settings:alpha MERGE { tenant: auth_organization:alpha, inbox_retention_days: 1 };
-    CREATE connect_inbox:vieux CONTENT { tenant: auth_organization:alpha, webhook: <record> (SELECT VALUE first FROM ONLY passe:w), provider_event_id: "old", body_hash: string::repeat("3", 64), body: {}, received_at: time::now() - 2d };
+    CREATE connect_inbox:vieux CONTENT { tenant: auth_organization:alpha, webhook: <record> (SELECT VALUE first FROM ONLY passe:w), source: <record> (SELECT VALUE first FROM ONLY passe:w), provider_event_id: "old", body_hash: string::repeat("3", 64), body: {}, received_at: time::now() - 2d };
     LET $purged = fn::connect_purge_due({});
     RETURN $purged.data == { oauth_sessions: 1, publications: 1, inbox: 1, secrets_destroyed: 0, secrets_failed: 0 }
         AND !record::exists(connect_inbox:vieux) AND record::exists(<record> (SELECT VALUE inbox FROM ONLY passe:w))

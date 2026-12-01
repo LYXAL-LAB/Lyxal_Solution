@@ -75,7 +75,7 @@ async fn typed_contracts_round_trip() {
         .await
         .expect("catalogue");
     assert_eq!(list.total, 1);
-    assert_eq!(list.items[0].operations.len(), 3);
+    assert_eq!(list.items[0].operations.len(), 4);
     assert_eq!(list.items[0].enabled, Some(true));
     let definition = store
         .definition_get(DefinitionGetParams {

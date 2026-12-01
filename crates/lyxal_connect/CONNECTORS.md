@@ -1,9 +1,9 @@
 # Écrire et publier un connecteur
 
 Guide pour la personne qui écrit, relit ou publie un connecteur de `lyxal_connect`. Version de la
-PR 4 : format des fichiers, contrat des fonctions, liste blanche, schémas spéciaux, ce que fait
+PR 5 : format des fichiers, contrat des fonctions, liste blanche, schémas spéciaux, ce que fait
 l'exécution, essais (SurrealQL et cas enregistrés), brouillon depuis OpenAPI, publication,
-déclaration des webhooks (§13). L'interrogation arrive avec la PR 5 ; ce guide sera complété.
+déclaration des webhooks (§13) et des déclencheurs par interrogation (§14).
 
 Exemples : le connecteur d'essai [`connectors/test_echo.surql`](connectors/test_echo.surql) (court,
 commenté) et les connecteurs de la V1 (§11) ; leurs essais dans [`tests/connectors/`](tests/connectors/)
@@ -66,7 +66,7 @@ les lit avant l'installation).
 | `test` | `{ operation }` | opération d'essai d'une connexion (route `POST /api/v1/connect/connections/{id}/test`, activation d'une connexion par clé), existante, sans entrée obligatoire |
 | `whoami` | `{ operation }` | opération « qui suis-je », existante, sans entrée obligatoire : sa sortie porte `{ account_id, account_label }` (compte extérieur). Appelée après l'essai d'une connexion par clé, et au retour OAuth quand `token_fields` ne donne pas le compte. Peut être la même que `test` |
 | `operations` | liste (200 au plus) | `id` (`snake_case`, unique), `effect` (`read` ou `write`, gouverne les reprises), `scopes`, `input` (schéma au format de règles de `lyxal_core`), `idempotency_header`, `max_pages` (1 à 100), `labels`, `output_example` |
-| `triggers` | liste (50 au plus) | `id`, `kind` (`webhook_app`, `webhook_subscription`, `webhook_manual`, `polling`), `verification` (obligatoire pour un webhook), `signature`, `secret`, `handshake`, `subscription`, `subscription_options`, `scopes`, `config`, `items`, `event_id`, `event_id_headers`, `event_type`, `event_type_header`, `keep_headers`, `route_by`, `labels`, `operation` : §13 |
+| `triggers` | liste (50 au plus) | `id`, `kind` (`webhook_app`, `webhook_subscription`, `webhook_manual`, `polling`), `verification` (obligatoire pour un webhook), `signature`, `secret`, `handshake`, `subscription`, `subscription_options`, `scopes`, `config`, `items`, `event_id`, `event_id_headers`, `event_type`, `event_type_header`, `keep_headers`, `route_by`, `labels`, `operation` : §13 ; déclencheur `polling` : `operation`, `dedup`, `interval_seconds`, `scopes`, `config`, `labels` : §14 |
 
 Le **schéma d'entrée** d'une opération est celui du moteur de `lyxal_core` :
 
@@ -130,7 +130,9 @@ minuscules (sans `set-cookie`), corps décodé en objet si JSON, en texte si tex
 * ou `fn::error_result(code, $p.language, details)` avec un code de la **liste fermée** :
   `CONNECT_REMOTE_REJECTED`, `CONNECT_REMOTE_RATE_LIMITED`, `CONNECT_REMOTE_UNAVAILABLE`,
   `CONNECT_REMOTE_AUTH_FAILED`, `CONNECT_SCOPE_MISSING`, `CONNECT_RESPONSE_INVALID`,
-  `CONNECT_INPUT_INVALID` ; `details` peut porter `provider_code`, `status`, `retry_after`.
+  `CONNECT_INPUT_INVALID`, `CONNECT_POLL_CURSOR_INVALID` (curseur d'un déclencheur par
+  interrogation refusé par le fournisseur, §14) ; `details` peut porter `provider_code`,
+  `status`, `retry_after`.
 
 Tout autre résultat, un code hors liste, une erreur levée ou un délai dépassé :
 `CONNECT_CONNECTOR_FAILED` (avec l'identifiant, la version et l'empreinte, jamais les données).
@@ -312,7 +314,7 @@ opération, essais (§9). Jamais de génération à l'exécution. La CI rejoue l
 | Connecteur | Authentification | Opérations | À savoir |
 | :--- | :--- | :--- | :--- |
 | [`http`](connectors/http.surql) | aucune, Bearer, Basic, clé `X-API-Key` ou `?api_key=` | `request` | Adresse choisie (`config.base_url`) ; connexion créée par un administrateur d'organisation ; `request` est une écriture (jamais rejouée après un `5xx`) ; essai : `GET` sur l'adresse de base |
-| [`google`](connectors/google.surql) | OAuth 2.0, PKCE S256, accès hors ligne | `userinfo` (essai, « qui suis-je »), Agenda : `calendar_event_list`, `_create`, `_update`, `_delete`, `calendar_freebusy` ; Drive : `drive_file_list`, `drive_file_get`, `drive_file_upload` ; Gmail : `gmail_message_send`, `gmail_message_list`, `gmail_message_get` | Une adresse de base (`www.googleapis.com`) ; portées par opération (autorisation progressive) ; dates `AAAA-MM-JJTHH:MM[:SS][décalage]` avec `time_zone` ; message Gmail par `mime_base64url`, téléversement par `multipart_related` (4 Mio au plus) |
+| [`google`](connectors/google.surql) | OAuth 2.0, PKCE S256, accès hors ligne | `userinfo` (essai, « qui suis-je »), Agenda : `calendar_event_list`, `_create`, `_update`, `_delete`, `calendar_freebusy`, `calendar_event_changes` (interrogation) ; Drive : `drive_file_list`, `drive_file_get`, `drive_file_upload` ; Gmail : `gmail_message_send`, `gmail_message_list`, `gmail_message_get`, `gmail_history_list` (interrogation) | Une adresse de base (`www.googleapis.com`) ; portées par opération (autorisation progressive) ; dates `AAAA-MM-JJTHH:MM[:SS][décalage]` avec `time_zone` ; message Gmail par `mime_base64url`, téléversement par `multipart_related` (4 Mio au plus) |
 | [`microsoft`](connectors/microsoft.surql) | OAuth 2.0 (point `common`), PKCE S256, `offline_access` | `me` (essai, « qui suis-je »), `mail_send`, `mail_message_list`, `calendar_event_create`, `calendar_event_list`, `drive_item_list`, `drive_file_upload` | Jeton de renouvellement tournant (réservation à génération), renouvellement de fond après 30 jours sans usage ; page suivante = paramètres de `@odata.nextLink` ; envoi simple de 4 Mio au plus |
 | [`slack`](connectors/slack.surql) | OAuth 2.0 v2 (portées à virgules, sans PKCE) ou jeton de robot | `auth_test` (essai, « qui suis-je »), `chat_post_message`, `conversations_list` | Erreurs en `200 { ok: false, error }` lues par l'aide `_error` ; compte extérieur = espace de travail (`team`) |
 | [`stripe`](connectors/stripe.surql) | Bearer (clé restreinte recommandée) | `account_get` (essai, « qui suis-je »), `customer_list`, `payment_intent_list`, `customer_create`, `invoice_create` | Écritures en formulaire avec `Idempotency-Key` (reprises sans double effet) ; facture toujours brouillon (`auto_advance` faux) ; pagination `starting_after` |
@@ -323,7 +325,8 @@ défi `url_verification`, routage par `team_id`) ; `stripe` → `events` (point 
 connexion, signature `v1`, créé par l'API si la clé le permet) ; `google` → `calendar_events`
 (canal `watch` d'un agenda, jeton de canal, message `sync`) ; `microsoft` → `mail_messages` et
 `calendar_events` (abonnements Graph, `clientState`, poignée de main `validationToken`, cycle de
-vie).
+vie). Déclencheurs par interrogation (§14) : `google` → `gmail_messages` (historique Gmail,
+curseur `historyId`) et `calendar_changes` (Agenda, curseur `syncToken`).
 
 ## 13. Déclarer un webhook
 
@@ -382,3 +385,95 @@ avec `received_token`, le secret tel quel dans `X-Lyxal-Token`.
 (`tests/connectors/<id>.test.surql`) ; réception, vérification et cycle de vie en Rust contre le
 faux fournisseur (`tests/it/webhook.rs`, avec les déclencheurs du connecteur d'essai
 `test_echo` : `event`, `app_event`, `watch`, `graph`, `payments`).
+
+## 14. Déclarer un déclencheur par interrogation
+
+Pour un service sans webhook, ou en complément (adresse publique inutile), un déclencheur
+`polling` fait demander régulièrement « quoi de neuf ? » par la tâche `connect.poll` et ne signale
+que le nouveau (plan §9.2, décision L21). Le connecteur déclare le déclencheur et **une opération
+de liste ordinaire** ; tout le reste (réservation, curseur, déduplication, boîte d'arrivée,
+événement) est fait par `lyxal_connect`.
+
+| Clé du déclencheur | Rôle |
+| :--- | :--- |
+| `id`, `labels` | identifiant `snake_case` unique ; libellé `lyxal_i18n` (`connect.<id>.<déclencheur>`) |
+| `kind` | `polling` |
+| `operation` | opération de liste des `operations` (obligatoire) : en **lecture** (`effect: "read"`), dont le schéma d'entrée déclare `cursor` (curseur du fournisseur, absent au premier passage) et chaque champ de `config` |
+| `dedup` | `key` (un élément est signalé une fois par clé) ou `timestamp` (seulement s'il n'est pas plus ancien que le plus grand horodatage des passes terminées, repère fixe pendant toute la passe quel que soit l'ordre des pages, et une fois par clé ; `at` obligatoire dans chaque élément) — obligatoire |
+| `interval_seconds` | intervalle par défaut entre deux passes (60 à 86 400 ; 300 sans lui) ; l'abonné peut en choisir un autre dans ces bornes |
+| `scopes` | portées exigées d'une connexion OAuth pour s'abonner, avec celles de l'opération (`CONNECT_SCOPE_MISSING`) |
+| `config` | schéma de la configuration de l'abonnement (libellé Gmail, agenda suivi) au format de règles de `lyxal_core` ; ses valeurs sont remises en entrées de l'opération à chaque passe |
+
+Aucune clé de webhook (`verification`, `signature`, `handshake`, `subscription`, `route_by`,
+`items`) : refusée à l'enregistrement (`CONNECT_POLL_WEBHOOK_FIELD`). Les autres contrôles
+(`fn::connect_poll_trigger_problems`) : `CONNECT_POLL_OPERATION_REQUIRED`,
+`CONNECT_POLL_DEDUP_REQUIRED`, `CONNECT_POLL_OPERATION_NOT_READ`,
+`CONNECT_POLL_CURSOR_INPUT_REQUIRED`, `CONNECT_POLL_CONFIG_NOT_INPUT`.
+
+**Contrat de l'opération de liste.** La fonction de requête reçoit `input = config + { cursor }`
+(`cursor` absent au **premier passage**) et `page` comme toute opération. Au premier passage, elle
+demande seulement le curseur courant quand le service le permet (Gmail : `users.getProfile` rend
+l'`historyId`), sinon la liste complète (Agenda : synchronisation complète jusqu'au
+`nextSyncToken`) : rien de ce qu'elle rend n'est signalé. La fonction de réponse rend
+`fn::result_ok({ output: { items, cursor }, next })` :
+
+* `items` : liste d'objets `{ key, at, type, data }` — `key` (texte de 1 à 256 caractères, clé de
+  déduplication : identifiant chez le fournisseur s'il est borné par son contrat, sinon une forme
+  bornée et stable ; pour signaler chaque version d'un élément, l'empreinte du couple identifiant /
+  version par `fn::utils_cache_key("<préfixe>", [id, version])`, 73 caractères au plus pour un
+  préfixe de 8 ; une clé de plus de 256 caractères fait refuser la page et bloque l'abonnement), `at` (horodatage ISO 8601, obligatoire en `timestamp`),
+  `type` (type chez le fournisseur, 128 caractères au plus), `data` (objet de 64 Kio au plus,
+  rangé tel quel dans la boîte d'arrivée : n'y mettre que ce dont l'abonné a besoin) ; 500 au plus
+  par page ;
+* `cursor` (texte de 4 096 caractères au plus) : curseur à garder ; il n'est retenu que sur la
+  **dernière page** d'une passe (sans `next`) ; absent : le curseur précédent est gardé ;
+* `next` : page suivante, comme pour toute opération.
+
+Curseur refusé par le service (trop ancien, invalidé : `410 Gone` de l'Agenda, `404` de
+l'historique Gmail) : la fonction de réponse rend `CONNECT_POLL_CURSOR_INVALID` (code de la liste
+fermée, §5). `lyxal_connect` remet alors le curseur à zéro, refait le premier passage sans rien
+signaler et publie `connect.trigger.cursor_reset` (des changements peuvent manquer). Les autres
+codes comptent la passe en échec.
+
+Exemple (connecteur d'essai) :
+
+```surql
+-- dans les données
+operations: [{
+    id: "changes_list", effect: "read", scopes: ["echo:read"], max_pages: 5,
+    input: { fields: {
+        list: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true },
+        cursor: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 512 } }] }
+    }, unknown_keys: "reject" }
+}],
+triggers: [{
+    id: "changes", kind: "polling", operation: "changes_list", dedup: "key", interval_seconds: 300,
+    scopes: ["echo:read"],
+    config: { fields: { list: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true } }, unknown_keys: "reject" }
+}]
+
+-- réponse : éléments, curseur, page suivante ; curseur refusé
+DEFINE FUNCTION OVERWRITE fn::connect_op_test_echo_v0_changes_list_response($p: object) -> object {
+    IF $p.response.status = 410 { RETURN fn::error_result("CONNECT_POLL_CURSOR_INVALID", $p.language ?? "fr", { status: 410 }); };
+    ...
+    RETURN fn::result_ok({ output: { items: array::map($p.response.body.changes ?? [], |$c| { key: $c.id, at: $c.at, type: $c.kind, data: $c }), cursor: $p.response.body.cursor }, next: ... });
+} COMMENT "…" PERMISSIONS FULL;
+```
+
+**Ce que fait une passe** (tâche `connect.poll`, chaque minute, et tout de suite pour un
+abonnement neuf ; README, « Déclencheurs par interrogation ») : réservation de l'abonnement sous
+bail à génération, juste avant sa passe (un abonnement à la fois) ; opération appelée au nom de l'auteur de l'abonnement, **une page à la fois**
+(10 pages au plus par passe, la suite à la passe suivante), avec le budget d'essais, les reprises
+et le renouvellement du jeton de toute exécution ; chaque page enregistrée par
+`fn::connect_poll_commit` (garde de génération) : éléments déjà vus écartés (fenêtre des 500
+dernières clés, horodatage comparé au repère fixé au début de la passe, plus grand horodatage de
+la passe promu à sa fin), nouveautés rangées dans la boîte d'arrivée et signalées en
+un lot par `connect.trigger.items` (identifiants seulement), que l'abonné lit par
+`fn::connect_inbox_get`. Passe en échec : comptée, prochaine passe repoussée (intervalle doublé à
+chaque échec, 6 heures au plus).
+
+**Essais d'un déclencheur par interrogation** : fonctions de l'opération de liste au banc
+SurrealQL (`tests/connectors/<id>.test.surql` : premier passage, page avec curseur, page suivante,
+curseur refusé) ; cas enregistré de l'opération (`tests/fixtures/recorded/<id>/<opération>.json`,
+avec `cursor` en entrée) ; passes complètes contre le faux fournisseur dans `tests/it/polling.rs`
+(déclencheurs `changes` et `recent` du connecteur d'essai, `gmail_messages` de Google).

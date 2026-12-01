@@ -3,10 +3,10 @@
 -- MODULE : lyxal_connect
 -- ============================================================================
 -- Rejouable et non destructif : chaque tâche est créée seulement si elle n'existe pas. Les
--- planifications (connect.refresh toutes les 15 minutes, connect.webhook_renew et connect.purge
--- toutes les heures) sont créées par le hook d'installation de ConnectModule ; les tâches
--- handler connect.refresh et connect.webhook_renew ne sont réservées que par un nœud qui a leur
--- code (lyxal-server).
+-- planifications (connect.poll chaque minute, connect.refresh toutes les 15 minutes,
+-- connect.webhook_renew et connect.purge toutes les heures) sont créées par le hook
+-- d'installation de ConnectModule ; les tâches handler connect.refresh, connect.webhook_renew et
+-- connect.poll ne sont réservées que par un nœud qui a leur code (lyxal-server).
 
 -- Renouvellement de fond : seules les connexions dont le jeton de renouvellement risque
 -- d'expirer faute d'usage (fn::connect_refresh_due) sont renouvelées, chacune sous réservation.
@@ -47,6 +47,32 @@ IF !record::exists(scheduler_task:⟨connect.webhook_renew⟩) THEN (
         scope: "installation",
         state: "active",
         description: { fr: "Renouvellement des abonnements des webhooks chez les fournisseurs avant leur échéance", en: "Renewal of webhook subscriptions at providers before they expire" },
+        created_at: time::now(),
+        updated_at: time::now()
+    }
+) END;
+
+-- Interrogation : abonnements d'interrogation dus réservés sous bail à génération
+-- (fn::connect_poll_claim), opération de liste du déclencheur appelée page par page,
+-- nouveautés rangées et signalées (fn::connect_poll_commit). Lancée chaque minute par sa
+-- planification, et tout de suite pour un abonnement neuf (args : { poll }).
+IF !record::exists(scheduler_task:⟨connect.poll⟩) THEN (
+    CREATE scheduler_task:⟨connect.poll⟩ CONTENT {
+        module: "lyxal_connect",
+        executor: "handler",
+        target: "connect.poll",
+        permission: "connect.worker",
+        args_schema: { fields: {
+            poll: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 128 } }] }
+        }, unknown_keys: "reject" },
+        queue: scheduler_queue:default,
+        priority: 5,
+        retry: { max_attempts: 1, strategy: "exponential", initial_delay: 1m, max_delay: 1m },
+        timeout: 10m,
+        unique_for: 1m,
+        scope: "installation",
+        state: "active",
+        description: { fr: "Interrogation des services extérieurs pour les déclencheurs polling : nouveautés rangées dans la boîte d'arrivée et signalées", en: "Polling of external services for polling triggers: new items stored in the inbox and announced" },
         created_at: time::now(),
         updated_at: time::now()
     }

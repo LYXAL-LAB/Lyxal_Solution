@@ -16,6 +16,14 @@
 //!   `connect.purge` reprend la destruction.
 //! * **Renouvellement** (tâche `connect.webhook_renew`) : abonnement prolongé ou recréé avant
 //!   son échéance, ou à la demande du fournisseur (cycle de vie Microsoft).
+//! * **Suppression d'une connexion** (décision du CTO, [`Webhooks::teardown_connection`]) : les
+//!   abonnements de ses points d'arrivée sont supprimés chez le fournisseur **d'abord**, au mieux,
+//!   avec le jeton encore en place ; puis [`crate::Connections`] révoque le jeton et détruit les
+//!   secrets.
+//!
+//! Chaque suppression d'un abonnement chez le fournisseur est notée au journal
+//! (`fn::connect_webhook_remote_delete_record`) et comptée ([`crate::WebhookStats`], sonde) ; un
+//! échec n'empêche jamais le retrait.
 
 use std::fmt;
 use std::sync::Arc;
@@ -33,8 +41,9 @@ use crate::client::ConnectClient;
 use crate::credentials::{signing_address_key, signing_secret, signing_secret_value};
 use crate::error::{ConnectError, ConnectResult, SECRET_UNAVAILABLE};
 use crate::models::{
-    RenewDueItem, RenewedParams, Subscriber, WebhookCreateParams, WebhookCreated, WebhookRefParams,
-    WebhookSystemParams, WebhookView,
+    RemoteDeleteOutcome, RemoteDeleteParams, RenewDueItem, RenewedParams, Subscriber,
+    TeardownListParams, WebhookCallPrepared, WebhookCreateParams, WebhookCreated, WebhookRefParams,
+    WebhookSystemParams, WebhookTeardownParams, WebhookView,
 };
 use crate::store::ConnectStore;
 use crate::subscriptions::{self, SubscriptionOutcome, SUBSCRIPTION_FAILED};
@@ -385,17 +394,39 @@ impl Webhooks {
             .await?)
     }
 
-    /// Abonnement d'un point d'arrivée supprimé au mieux chez le fournisseur (issue journalisée).
-    async fn remove_remote(&self, webhook: &str, subscription_id: Option<String>) {
+    /// Abonnement d'un point d'arrivée supprimé au mieux chez le fournisseur.
+    async fn remove_remote(&self, webhook: &str, subscription_id: Option<String>) -> bool {
+        self.remove_remote_with(webhook, subscription_id, false)
+            .await
+    }
+
+    /// Abonnement supprimé au mieux chez le fournisseur, avec le contexte de l'auteur (point
+    /// d'arrivée retiré, connexion active) ou celui de la suppression d'une connexion
+    /// (`teardown`) ; issue notée au journal et comptée, jamais rendue en erreur. Vrai si
+    /// l'abonnement est supprimé (ou déjà absent chez le fournisseur).
+    async fn remove_remote_with(
+        &self,
+        webhook: &str,
+        subscription_id: Option<String>,
+        teardown: bool,
+    ) -> bool {
         let result = async {
             let client = self.client()?;
-            let prepared = self
-                .system
-                .webhook_call_prepare(WebhookSystemParams {
-                    webhook: webhook.to_string(),
-                    language: None,
-                })
-                .await?;
+            let prepared: WebhookCallPrepared = if teardown {
+                self.system
+                    .webhook_teardown_prepare(WebhookTeardownParams {
+                        webhook: webhook.to_string(),
+                        teardown: true,
+                    })
+                    .await?
+            } else {
+                self.system
+                    .webhook_call_prepare(WebhookSystemParams {
+                        webhook: webhook.to_string(),
+                        language: None,
+                    })
+                    .await?
+            };
             let mut target = prepared.webhook;
             if subscription_id.is_some() {
                 target.subscription_id = subscription_id;
@@ -403,9 +434,61 @@ impl Webhooks {
             subscriptions::delete(client, &prepared.call, &target).await
         }
         .await;
-        if let Err(error) = result {
-            tracing::warn!(code = %error.code(), "abonnement d'un point d'arrivée non supprimé chez le fournisseur");
+        let (outcome, code) = match &result {
+            Ok(()) => (RemoteDeleteOutcome::Removed, None),
+            Err(error) => {
+                tracing::warn!(code = %error.code(), "abonnement d'un point d'arrivée non supprimé chez le fournisseur");
+                (RemoteDeleteOutcome::Failed, Some(error.code()))
+            }
+        };
+        if let Some(receiver) = &self.receiver {
+            receiver.stats().record_remote_delete(result.is_ok());
         }
+        if let Err(error) = self
+            .system
+            .webhook_remote_delete_record(RemoteDeleteParams {
+                webhook: webhook.to_string(),
+                outcome,
+                code,
+            })
+            .await
+        {
+            tracing::warn!(code = %ConnectError::from(error).code(), "issue de la suppression d'un abonnement non journalisée");
+        }
+        result.is_ok()
+    }
+
+    /// Suppression d'une connexion (décision du CTO) : abonnements de ses points d'arrivée
+    /// supprimés chez le fournisseur, au mieux, **avant** la révocation du jeton et la
+    /// destruction des secrets (connexion déjà supprimée en base, secrets encore en place).
+    /// Rend le nombre d'abonnements supprimés et en échec ; un échec est journalisé et compté,
+    /// jamais bloquant.
+    pub async fn teardown_connection(&self, connection: &str) -> (u32, u32) {
+        let listed = match self
+            .system
+            .webhook_teardown_list(TeardownListParams {
+                connection: connection.to_string(),
+            })
+            .await
+        {
+            Ok(listed) => listed,
+            Err(error) => {
+                tracing::warn!(code = %ConnectError::from(error).code(), "abonnements d'une connexion supprimée non listés");
+                return (0, 0);
+            }
+        };
+        let (mut removed, mut failed) = (0, 0);
+        for item in &listed.items {
+            if self
+                .remove_remote_with(&item.webhook.to_sql(), None, true)
+                .await
+            {
+                removed += 1;
+            } else {
+                failed += 1;
+            }
+        }
+        (removed, failed)
     }
 
     /// Point d'arrivée en échec retiré par la session système, secret détruit.

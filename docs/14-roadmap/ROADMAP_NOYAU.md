@@ -96,7 +96,12 @@ et les jetons dans `lyxal_secrets` avec l'hébergement par `lyxal-server`, la PR
 opérations, la recherche dans le catalogue et les connecteurs de la V1 (HTTP générique, Google,
 Microsoft Graph, Slack, Stripe), la PR 4 les webhooks entrants (réception signée et dédoublonnée,
 points d'arrivée, abonnements Google, Microsoft et Stripe, webhook générique, secrets détruits
-aussitôt à la suppression). Restent l'interrogation (PR 5) et les essais réels (PR 6) :
+aussitôt à la suppression), la PR 5 les déclencheurs par interrogation (abonnements, tâche
+`connect.poll` à réservation sous bail, premier passage sans rien signaler, déduplication
+déclarée, Gmail par `historyId` et Agenda Google par `syncToken`) et, sur décision du CTO, la
+suppression chez le fournisseur des abonnements d'une connexion supprimée avant la révocation de
+son jeton. Restent les essais réels (PR 6, avec l'adresse d'un point d'arrivée réaffichée et la
+rotation de son secret) :
 [`crates/lyxal_connect/ROADMAP.md`](../../crates/lyxal_connect/ROADMAP.md).
 Préalable au module d'automatisation ci-dessous.
 

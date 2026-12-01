@@ -626,3 +626,53 @@ IF !record::exists(i18n_translation:["connect.microsoft.calendar_events", "fr", 
 IF !record::exists(i18n_translation:["connect.microsoft.calendar_events", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.microsoft.calendar_events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.calendar_events⟩, locale: i18n_locale:⟨en⟩, text: "Change in the Outlook calendar", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Changement dans l'agenda Outlook"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.google.gmail_history_list⟩) THEN (
+    CREATE i18n_key:⟨connect.google.gmail_history_list⟩ CONTENT { namespace: i18n_namespace:connect, name: "google.gmail_history_list", full_key: "connect.google.gmail_history_list", description: "Opération du connecteur google", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.gmail_history_list", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.gmail_history_list", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.google.gmail_history_list⟩, locale: i18n_locale:⟨fr⟩, text: "Lister les nouveaux courriels (historique)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les nouveaux courriels (historique)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.gmail_history_list", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.gmail_history_list", "en", "installation"] CONTENT { key: i18n_key:⟨connect.google.gmail_history_list⟩, locale: i18n_locale:⟨en⟩, text: "List new emails (history)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les nouveaux courriels (historique)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.google.calendar_event_changes⟩) THEN (
+    CREATE i18n_key:⟨connect.google.calendar_event_changes⟩ CONTENT { namespace: i18n_namespace:connect, name: "google.calendar_event_changes", full_key: "connect.google.calendar_event_changes", description: "Opération du connecteur google", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.calendar_event_changes", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.calendar_event_changes", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.google.calendar_event_changes⟩, locale: i18n_locale:⟨fr⟩, text: "Lister les changements d'un agenda", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les changements d'un agenda"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.calendar_event_changes", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.calendar_event_changes", "en", "installation"] CONTENT { key: i18n_key:⟨connect.google.calendar_event_changes⟩, locale: i18n_locale:⟨en⟩, text: "List calendar changes", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les changements d'un agenda"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.google.gmail_messages⟩) THEN (
+    CREATE i18n_key:⟨connect.google.gmail_messages⟩ CONTENT { namespace: i18n_namespace:connect, name: "google.gmail_messages", full_key: "connect.google.gmail_messages", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.gmail_messages", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.gmail_messages", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.google.gmail_messages⟩, locale: i18n_locale:⟨fr⟩, text: "Nouveau courriel Gmail (interrogation)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Nouveau courriel Gmail (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.gmail_messages", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.gmail_messages", "en", "installation"] CONTENT { key: i18n_key:⟨connect.google.gmail_messages⟩, locale: i18n_locale:⟨en⟩, text: "New Gmail email (polling)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Nouveau courriel Gmail (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.google.calendar_changes⟩) THEN (
+    CREATE i18n_key:⟨connect.google.calendar_changes⟩ CONTENT { namespace: i18n_namespace:connect, name: "google.calendar_changes", full_key: "connect.google.calendar_changes", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.calendar_changes", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.calendar_changes", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.google.calendar_changes⟩, locale: i18n_locale:⟨fr⟩, text: "Changement dans un agenda Google (interrogation)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Changement dans un agenda Google (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.calendar_changes", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.calendar_changes", "en", "installation"] CONTENT { key: i18n_key:⟨connect.google.calendar_changes⟩, locale: i18n_locale:⟨en⟩, text: "Change in a Google calendar (polling)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Changement dans un agenda Google (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.test_echo.changes_list⟩) THEN (
+    CREATE i18n_key:⟨connect.test_echo.changes_list⟩ CONTENT { namespace: i18n_namespace:connect, name: "test_echo.changes_list", full_key: "connect.test_echo.changes_list", description: "Opération du connecteur d'essai", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.test_echo.changes_list", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.test_echo.changes_list", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.test_echo.changes_list⟩, locale: i18n_locale:⟨fr⟩, text: "Lister les changements (essai)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les changements (essai)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.test_echo.changes_list", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.test_echo.changes_list", "en", "installation"] CONTENT { key: i18n_key:⟨connect.test_echo.changes_list⟩, locale: i18n_locale:⟨en⟩, text: "List changes (test)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Lister les changements (essai)"), created_at: time::now(), updated_at: time::now() }
+) END;

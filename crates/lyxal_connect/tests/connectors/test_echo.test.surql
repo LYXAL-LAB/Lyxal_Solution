@@ -24,7 +24,7 @@
 -- en tant que: runner
 {
     LET $data = fn::connect_op_test_echo_v0_definition();
-    RETURN $data.id = "test_echo" AND $data.version = "0.1.0" AND $data.operations.id == ["ping", "message_send", "items_list"]
+    RETURN $data.id = "test_echo" AND $data.version = "0.1.0" AND $data.operations.id == ["ping", "message_send", "items_list", "changes_list"]
         AND $data.test.operation = "ping" AND $data.hosts.exact == ["echo.lyxal.test"];
 };
 
@@ -74,6 +74,22 @@ RETURN fn::connect_op_test_echo_v0_items_list_request({ input: { limit: 20 }, co
     RETURN ($call(200, { items: [{ id: 1 }], next_cursor: "c2" })).data == { output: { items: [{ id: 1 }] }, next: { cursor: "c2" } }
         AND ($call(200, { items: [], next_cursor: "" })).data == { output: { items: [] } }
         AND ($call(200, { autre: 1 })).error.code == "CONNECT_RESPONSE_INVALID"
+        AND ($call(500, {})).error.code == "CONNECT_REMOTE_REJECTED";
+};
+
+-- test: changes_list : curseur courant (premier passage), changements depuis un curseur, page suivante, curseur refusé
+-- en tant que: runner
+{
+    LET $call = |$status: int, $body: any| fn::connect_op_test_echo_v0_changes_list_response({ response: { status: $status, headers: {}, body: $body }, input: { list: "commandes", cursor: "c1" }, page: NONE, language: "fr" });
+    RETURN fn::connect_op_test_echo_v0_changes_list_request({ input: { list: "commandes" }, config: {}, account: {}, page: NONE, language: "fr" })
+            == { method: "GET", path: ["lists", "commandes", "changes"], query: { current: "true" }, auth: "default" }
+        AND fn::connect_op_test_echo_v0_changes_list_request({ input: { list: "commandes", cursor: "c1" }, config: {}, account: {}, page: { page_token: "p2" }, language: "fr" }).query
+            == { since: "c1", page_token: "p2" }
+        AND ($call(200, { changes: [{ id: "a", at: "2026-12-01T10:00:00Z", kind: "created" }], cursor: "c2", next_page: "p2" })).data
+            == { output: { items: [{ key: "a", at: "2026-12-01T10:00:00Z", type: "created", data: { id: "a", at: "2026-12-01T10:00:00Z", kind: "created" } }], cursor: "c2" }, next: { page_token: "p2" } }
+        AND ($call(200, { cursor: "c2" })).data == { output: { items: [], cursor: "c2" } }
+        AND ($call(410, {})).error.code == "CONNECT_POLL_CURSOR_INVALID"
+        AND ($call(401, {})).error.code == "CONNECT_REMOTE_AUTH_FAILED"
         AND ($call(500, {})).error.code == "CONNECT_REMOTE_REJECTED";
 };
 

@@ -30,7 +30,7 @@
         encoder: ["mime_base64url"],
         subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint"]
     };
-    CREATE passe:functions SET names = ["connect_op_test_echo_v0_definition", "connect_op_test_echo_v0_ping_request", "connect_op_test_echo_v0_ping_response", "connect_op_test_echo_v0_message_send_request", "connect_op_test_echo_v0_message_send_response", "connect_op_test_echo_v0_items_list_request", "connect_op_test_echo_v0_items_list_response"];
+    CREATE passe:functions SET names = ["connect_op_test_echo_v0_definition", "connect_op_test_echo_v0_ping_request", "connect_op_test_echo_v0_ping_response", "connect_op_test_echo_v0_message_send_request", "connect_op_test_echo_v0_message_send_response", "connect_op_test_echo_v0_items_list_request", "connect_op_test_echo_v0_items_list_response", "connect_op_test_echo_v0_changes_list_request", "connect_op_test_echo_v0_changes_list_response"];
 };
 
 -- test: règle de version et désignation d'une opération
@@ -136,7 +136,7 @@ RETURN fn::connect_definition_register({
     LET $published = (SELECT VALUE payload FROM event_outbox WHERE event_type = "connect.definition.published")[0];
     RETURN $registered.ok AND $registered.data == { connector: "test_echo", version: "0.1.0", major: 0, fingerprint: string::repeat("a", 64), origin: "release", previous_version: NONE }
         AND $row.state = "in_service" AND $row.service_key = "test_echo@0" AND $row.origin = "release" AND $row.author = "system"
-        AND array::len($row.functions) = 7 AND $row.data.destination = "declared" AND $row.data.stability = "beta"
+        AND array::len($row.functions) = 9 AND $row.data.destination = "declared" AND $row.data.stability = "beta"
         AND $published == { connector: "test_echo", version: "0.1.0", major: 0, fingerprint: string::repeat("a", 64), origin: "release" }
         AND !string::contains(<string> $published, "texte du fichier")
         AND count(SELECT id FROM connect_audit WHERE event.action = "definition.publish" AND event.outcome = "success") = 1
@@ -153,7 +153,7 @@ RETURN fn::connect_definition_register({
 {
     LET $begin = fn::connect_definition_publish_begin({ connector: "test_echo", version: "0.1.0", fingerprint: string::repeat("a", 64), origin: "release" });
     RETURN $begin.ok AND $begin.data.action = "unchanged" AND $begin.data.token IS NONE AND $begin.data.current.version = "0.1.0"
-        AND array::len($begin.data.current.functions) = 7;
+        AND array::len($begin.data.current.functions) = 9;
 };
 
 -- test: même numéro, autre empreinte : refusé
@@ -219,8 +219,8 @@ RETURN fn::connect_definition_publish_fail({ connector: "test_echo", code: "X_Y"
     LET $list = fn::connect_definition_list({ tenant: "auth_organization:alpha" });
     LET $item = $list.data.items[0];
     RETURN $list.ok AND $list.data.total = 1 AND $item.connector = "test_echo" AND $item.version = "0.2.0" AND $item.enabled
-        AND $item.operations.id == ["ping", "message_send", "items_list"] AND $item.auth == ["bearer", "api_key_header", "oauth2_code"]
-        AND $item.triggers == [{ id: "event", kind: "webhook_manual" }, { id: "app_event", kind: "webhook_app" }, { id: "watch", kind: "webhook_subscription" }, { id: "graph", kind: "webhook_subscription" }, { id: "payments", kind: "webhook_manual" }] AND $item.categories == ["test"]
+        AND $item.operations.id == ["ping", "message_send", "items_list", "changes_list"] AND $item.auth == ["bearer", "api_key_header", "oauth2_code"]
+        AND $item.triggers == [{ id: "event", kind: "webhook_manual" }, { id: "app_event", kind: "webhook_app" }, { id: "watch", kind: "webhook_subscription" }, { id: "graph", kind: "webhook_subscription" }, { id: "payments", kind: "webhook_manual" }, { id: "changes", kind: "polling" }, { id: "recent", kind: "polling" }] AND $item.categories == ["test"]
         AND fn::connect_definition_list({ tenant: "auth_organization:alpha", category: "payment" }).data.total = 0
         AND fn::connect_definition_list({}).data.total = 1;
 };

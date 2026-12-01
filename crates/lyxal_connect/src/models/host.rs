@@ -105,4 +105,10 @@ pub struct HealthSummary {
     pub inbox_pending: i64,
     /// Abonnements de webhooks en retard de renouvellement.
     pub webhooks_overdue: i64,
+    /// Abonnements d'interrogation d'une connexion active.
+    pub polls_active: i64,
+    /// Abonnements d'interrogation dus depuis plus de 15 minutes, sans réservation en cours.
+    pub polls_overdue: i64,
+    /// Abonnements d'interrogation en échec 5 passes de suite au moins.
+    pub polls_failing: i64,
 }

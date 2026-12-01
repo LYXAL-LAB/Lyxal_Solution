@@ -960,8 +960,9 @@ journal complet.
 ### 8.6. Révocation et suppression (décision **L24**)
 
 Révocation : appel du point de révocation déclaré (Google `revoke`, Slack `auth.revoke`), au mieux
-(un échec est noté au journal, pas bloquant), puis état `revoked`. Suppression : révocation, puis
-**destruction immédiate** des versions du secret (pas seulement la suppression douce de 30 jours).
+(un échec est noté au journal, pas bloquant), puis état `revoked`. Suppression : abonnements de ses
+points d'arrivée supprimés chez le fournisseur au mieux (**décision du CTO, PR 5**, §21), puis
+révocation, puis **destruction immédiate** des versions du secret (pas seulement la suppression douce de 30 jours).
 Pour un `managed_token`, c'est une règle du sous-plan §8.8 (point 5). Pour un secret ordinaire
 (clé d'API, mot de passe, secret de signature d'un webhook), **décision du CTO (PR 4)** :
 destruction immédiate aussi, par le contrat public `fn::secrets_consumer_secret_destroy` de
@@ -1350,6 +1351,14 @@ strict s'il est retenu, qui détient `connect.definition.publish`) ; ce plan et
 * `lyxal_secrets` : destruction immédiate d'un secret **ordinaire** par la session système —
   tranchée par le CTO et faite en PR 4 (§8.6) ; pour les jetons, le volume du journal est traité
   par `managed_token` (§8.8).
+* Abonnements chez le fournisseur d'une connexion supprimée (canal `watch` de Google, abonnement
+  Microsoft Graph, point d'arrivée Stripe créé par l'API) — **tranché par le CTO, fait en PR 5** :
+  à la suppression d'une connexion (comme au retrait d'un point d'arrivée), ils sont **d'abord
+  supprimés chez le fournisseur, au mieux** (échec journalisé et compté, jamais bloquant), **puis**
+  le jeton est révoqué et les secrets détruits aussitôt ; les abonnements d'interrogation de la
+  connexion sont supprimés aussi (README, « Suppression d'une connexion et abonnements chez le
+  fournisseur »). Pour la PR 6, le CTO demande aussi de réafficher l'adresse d'un point d'arrivée
+  et de faire tourner son secret (`ROADMAP.md`).
 * `reqwest` 0.12 avec `use_preconfigured_tls` pour **tous** les usages de `lyxal_notification`
   (HTTP/2 des API push) : fait pour `lyxal_infra` seulement.
 * `lettre` est compilé par `lyxal_notification` avec la feature `ring` : à regarder en PR 0 avec

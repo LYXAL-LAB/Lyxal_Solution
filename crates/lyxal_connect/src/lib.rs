@@ -3,7 +3,7 @@
 //! `lyxal_connect` : connecteurs vers les services extérieurs (Google, Microsoft, Slack, Stripe,
 //! HTTP générique…) — catalogue de connecteurs écrits en SurrealQL, publication à chaud,
 //! applications OAuth, connexions par organisation, parcours d'autorisation, renouvellement
-//! réservé des jetons, webhooks entrants.
+//! réservé des jetons, webhooks entrants, déclencheurs par interrogation.
 //!
 //! Le métier lié aux données vit dans les fonctions SurrealQL `fn::connect_*` (installées par
 //! `lyxal_runtime` depuis `manifest.toml`). Un connecteur est un fichier `connectors/<id>.surql`
@@ -32,6 +32,9 @@
 //!   [`Webhooks`] : création et suppression des points d'arrivée (secret de signature dans
 //!   `lyxal_secrets`, détruit aussitôt), abonnements chez les fournisseurs
 //!   ([`subscriptions`] : canal Google, abonnement Microsoft Graph, point d'arrivée Stripe) ;
+//! * [`Triggers`] et [`PollHandler`] : déclencheurs par interrogation (abonnements, tâche
+//!   `connect.poll` : réservation à génération, opération de liste par [`ConnectClient`], page
+//!   par page, nouveautés rangées dans la boîte d'arrivée et signalées) ;
 //! * [`tasks`] : tâches `connect.refresh` et `connect.webhook_renew` (handlers) et
 //!   planifications ;
 //! * [`ConnectHealthCheck`] : sonde (résumé, mode strict de la base) ;
@@ -58,6 +61,7 @@ pub mod installer;
 pub mod models;
 pub mod module;
 pub mod oauth;
+pub mod polling;
 pub mod request;
 pub mod runner;
 pub mod schemes;
@@ -87,6 +91,7 @@ pub use module::{
 pub use oauth::{
     CallbackOutcome, CallbackRequest, OAuthFlow, StartRequest, Started, CALLBACK_PATH,
 };
+pub use polling::{PollCounts, PollHandler, Triggers, PAGES_PER_PASS, POLL_TASK};
 pub use request::{RequestBody, RequestDescription, RequestRules};
 pub use runner::{ConnectorRunner, RunnerKey, RUNNER_ACCESS};
 pub use schemes::Schemes;
