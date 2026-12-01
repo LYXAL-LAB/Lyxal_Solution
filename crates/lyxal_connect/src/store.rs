@@ -6,7 +6,8 @@
 //! appelle, sous l'accès sans droits.
 
 use async_trait::async_trait;
-use lyxal_surreal::{LyxalSurrealCall, LyxalSurrealError, SurrealPool};
+use lyxal_surreal::{LyxalSurrealCall, LyxalSurrealError, SurrealPool, SurrealValue};
+use rand_core::{OsRng, RngCore};
 use surrealdb::engine::any::Any;
 use surrealdb::Surreal;
 
@@ -57,6 +58,9 @@ impl LyxalSurrealCall for ConnectStore {
 
 type Call<T> = Result<T, LyxalSurrealError>;
 
+/// Rejeux d'un appel après un conflit d'écriture transitoire de SurrealDB.
+const CONFLICT_RETRIES: u32 = 8;
+
 impl ConnectStore {
     /// Store sur un client déjà connecté (espace de noms et base choisis), ou sur un pool de
     /// clients de la même session.
@@ -64,16 +68,42 @@ impl ConnectStore {
         Self { db: db.into() }
     }
 
+    /// Appel d'une fonction publique, rejoué après un conflit d'écriture transitoire de SurrealDB
+    /// (contrôle de concurrence optimiste) : la transaction en conflit n'a rien validé (ni ligne,
+    /// ni journal, ni événement), le rejeu est donc sûr et relit l'état écrit par l'autre
+    /// transaction (désabonnement pendant la réservation d'une passe, renouvellement pendant un
+    /// usage…). Après les rejeux, ou pour toute autre erreur, l'erreur est rendue telle quelle.
+    async fn call<T, P>(&self, function: &str, params: P) -> Call<T>
+    where
+        T: SurrealValue + Send,
+        P: SurrealValue + Clone + Send + 'static,
+    {
+        let mut attempt = 0;
+        loop {
+            match self.call_fn(function, params.clone()).await {
+                Err(error) if error.is_transient_conflict() && attempt < CONFLICT_RETRIES => {
+                    attempt += 1;
+                    // Attente croissante (10 à 200 ms) tirée au hasard : deux transactions en
+                    // conflit ne se rejouent pas au même instant
+                    let ceiling = (5u64 << attempt).min(200);
+                    let pause = ceiling / 2 + OsRng.next_u64() % (ceiling / 2 + 1);
+                    tokio::time::sleep(std::time::Duration::from_millis(pause)).await;
+                }
+                other => return other,
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ réglages
 
     /// `fn::connect_settings_get` : réglages effectifs et propres d'une portée.
     pub async fn settings_get(&self, params: SettingsGetParams) -> Call<SettingsResult> {
-        self.call_fn("connect_settings_get", params).await
+        self.call("connect_settings_get", params).await
     }
 
     /// `fn::connect_settings_set` : réglages modifiés.
     pub async fn settings_set(&self, params: SettingsSetParams) -> Call<SettingsResult> {
-        self.call_fn("connect_settings_set", params).await
+        self.call("connect_settings_set", params).await
     }
 
     // ------------------------------------------------------------------ catalogue
@@ -83,12 +113,12 @@ impl ConnectStore {
         &self,
         params: DefinitionListParams,
     ) -> Call<DefinitionListResult> {
-        self.call_fn("connect_definition_list", params).await
+        self.call("connect_definition_list", params).await
     }
 
     /// `fn::connect_definition_get` : version en service et données complètes.
     pub async fn definition_get(&self, params: DefinitionGetParams) -> Call<DefinitionResult> {
-        self.call_fn("connect_definition_get", params).await
+        self.call("connect_definition_get", params).await
     }
 
     /// `fn::connect_definition_operation_get` : opération d'une version en service.
@@ -96,24 +126,23 @@ impl ConnectStore {
         &self,
         params: OperationGetParams,
     ) -> Call<OperationResult> {
-        self.call_fn("connect_definition_operation_get", params)
-            .await
+        self.call("connect_definition_operation_get", params).await
     }
 
     /// `fn::connect_package_register` (session système) : paquet enregistré au catalogue.
     pub async fn package_register(&self, params: PackageRegisterParams) -> Call<PackageRegistered> {
-        self.call_fn("connect_package_register", params).await
+        self.call("connect_package_register", params).await
     }
 
     /// `fn::connect_package_get` (session système, `connect.worker` ou
     /// `connect.installation.manage`) : paquet enregistré et sa liasse.
     pub async fn package_get(&self, params: PackageGetParams) -> Call<PackageView> {
-        self.call_fn("connect_package_get", params).await
+        self.call("connect_package_get", params).await
     }
 
     /// `fn::connect_package_list` : catalogue publié (paquets enregistrés).
     pub async fn package_list(&self, params: PackageListParams) -> Call<PackageListResult> {
-        self.call_fn("connect_package_list", params).await
+        self.call("connect_package_list", params).await
     }
 
     /// `fn::connect_operation_search` : recherche par opération.
@@ -121,7 +150,7 @@ impl ConnectStore {
         &self,
         params: OperationSearchParams,
     ) -> Call<OperationSearchResult> {
-        self.call_fn("connect_operation_search", params).await
+        self.call("connect_operation_search", params).await
     }
 
     /// `fn::connect_definition_enable` : connecteur réactivé pour la portée.
@@ -129,7 +158,7 @@ impl ConnectStore {
         &self,
         params: DefinitionToggleParams,
     ) -> Call<DefinitionToggleResult> {
-        self.call_fn("connect_definition_enable", params).await
+        self.call("connect_definition_enable", params).await
     }
 
     /// `fn::connect_definition_disable` : connecteur désactivé pour la portée.
@@ -137,7 +166,7 @@ impl ConnectStore {
         &self,
         params: DefinitionToggleParams,
     ) -> Call<DefinitionToggleResult> {
-        self.call_fn("connect_definition_disable", params).await
+        self.call("connect_definition_disable", params).await
     }
 
     /// `fn::connect_definition_versions` : versions publiées d'un connecteur.
@@ -145,70 +174,68 @@ impl ConnectStore {
         &self,
         params: DefinitionVersionsParams,
     ) -> Call<DefinitionVersionsResult> {
-        self.call_fn("connect_definition_versions", params).await
+        self.call("connect_definition_versions", params).await
     }
 
     /// `fn::connect_definition_source_get` : texte d'une version publiée.
     pub async fn definition_source_get(&self, params: SourceGetParams) -> Call<SourceResult> {
-        self.call_fn("connect_definition_source_get", params).await
+        self.call("connect_definition_source_get", params).await
     }
 
     // ------------------------------------------------------------------ publication
 
     /// `fn::connect_definition_publish_begin` : jeton de publication et action à mener.
     pub async fn definition_publish_begin(&self, params: PublishBeginParams) -> Call<PublishBegun> {
-        self.call_fn("connect_definition_publish_begin", params)
-            .await
+        self.call("connect_definition_publish_begin", params).await
     }
 
     /// `fn::connect_definition_publish_fail` : installation ou publication refusée journalisée.
     pub async fn definition_publish_fail(&self, params: PublishFailParams) -> Call<PublishFailed> {
-        self.call_fn("connect_definition_publish_fail", params)
-            .await
+        self.call("connect_definition_publish_fail", params).await
     }
 
     // ------------------------------------------------------------------ applications
 
     /// `fn::connect_app_create` : application OAuth créée.
     pub async fn app_create(&self, params: AppCreateParams) -> Call<AppView> {
-        self.call_fn("connect_app_create", params).await
+        self.call("connect_app_create", params).await
     }
 
     /// `fn::connect_app_update` : application modifiée.
     pub async fn app_update(&self, params: AppUpdateParams) -> Call<AppView> {
-        self.call_fn("connect_app_update", params).await
+        self.call("connect_app_update", params).await
     }
 
     /// `fn::connect_app_get` : application, sans secret.
     pub async fn app_get(&self, params: AppRefParams) -> Call<AppView> {
-        self.call_fn("connect_app_get", params).await
+        self.call("connect_app_get", params).await
     }
 
     /// `fn::connect_app_list` : applications d'une portée.
     pub async fn app_list(&self, params: AppListParams) -> Call<AppListResult> {
-        self.call_fn("connect_app_list", params).await
+        self.call("connect_app_list", params).await
     }
 
     /// `fn::connect_app_disable` : application désactivée.
     pub async fn app_disable(&self, params: AppRefParams) -> Call<AppView> {
-        self.call_fn("connect_app_disable", params).await
+        self.call("connect_app_disable", params).await
     }
 
     /// `fn::connect_app_delete` : application supprimée (chemin du secret à détruire).
     pub async fn app_delete(&self, params: AppRefParams) -> Call<AppDeleted> {
-        self.call_fn("connect_app_delete", params).await
+        self.call("connect_app_delete", params).await
     }
 
     /// `fn::connect_app_resolve` : application d'une organisation et d'un connecteur.
     pub async fn app_resolve(&self, params: AppResolveParams) -> Call<AppResolved> {
-        self.call_fn("connect_app_resolve", params).await
+        self.call("connect_app_resolve", params).await
     }
 
     // ------------------------------------------------------------------ connexions
 
     /// `fn::connect_connection_create` : connexion créée (pending).
     pub async fn connection_create(&self, params: ConnectionCreateParams) -> Call<ConnectionView> {
-        self.call_fn("connect_connection_create", params).await
+        self.call("connect_connection_create", params).await
     }
 
     /// `fn::connect_connection_activate` : connexion activée après un essai réussi.
@@ -216,12 +243,12 @@ impl ConnectStore {
         &self,
         params: ConnectionActivateParams,
     ) -> Call<ConnectionView> {
-        self.call_fn("connect_connection_activate", params).await
+        self.call("connect_connection_activate", params).await
     }
 
     /// `fn::connect_connection_get` : connexion visible.
     pub async fn connection_get(&self, params: ConnectionRefParams) -> Call<ConnectionView> {
-        self.call_fn("connect_connection_get", params).await
+        self.call("connect_connection_get", params).await
     }
 
     /// `fn::connect_connection_list` : connexions visibles d'une organisation.
@@ -229,22 +256,22 @@ impl ConnectStore {
         &self,
         params: ConnectionListParams,
     ) -> Call<ConnectionListResult> {
-        self.call_fn("connect_connection_list", params).await
+        self.call("connect_connection_list", params).await
     }
 
     /// `fn::connect_connection_update` : libellé, partage ou configuration modifiés.
     pub async fn connection_update(&self, params: ConnectionUpdateParams) -> Call<ConnectionView> {
-        self.call_fn("connect_connection_update", params).await
+        self.call("connect_connection_update", params).await
     }
 
     /// `fn::connect_connection_revoke` : connexion révoquée.
     pub async fn connection_revoke(&self, params: ConnectionRefParams) -> Call<ConnectionView> {
-        self.call_fn("connect_connection_revoke", params).await
+        self.call("connect_connection_revoke", params).await
     }
 
     /// `fn::connect_connection_delete` : connexion supprimée.
     pub async fn connection_delete(&self, params: ConnectionRefParams) -> Call<ConnectionView> {
-        self.call_fn("connect_connection_delete", params).await
+        self.call("connect_connection_delete", params).await
     }
 
     /// `fn::connect_connection_secret_destroy` : secret d'une connexion supprimée détruit
@@ -253,8 +280,7 @@ impl ConnectStore {
         &self,
         params: ConnectionRefParams,
     ) -> Call<ConnectionView> {
-        self.call_fn("connect_connection_secret_destroy", params)
-            .await
+        self.call("connect_connection_secret_destroy", params).await
     }
 
     /// `fn::connect_connection_test_record` : résultat d'une opération d'essai.
@@ -262,34 +288,34 @@ impl ConnectStore {
         &self,
         params: ConnectionTestParams,
     ) -> Call<ConnectionView> {
-        self.call_fn("connect_connection_test_record", params).await
+        self.call("connect_connection_test_record", params).await
     }
 
     /// `fn::connect_connection_usable_list` : connexions qu'un acteur peut utiliser.
     pub async fn connection_usable_list(&self, params: UsableListParams) -> Call<UsableListResult> {
-        self.call_fn("connect_connection_usable_list", params).await
+        self.call("connect_connection_usable_list", params).await
     }
 
     // ------------------------------------------------------------------ autorisation
 
     /// `fn::connect_oauth_begin` : parcours d'autorisation ouvert.
     pub async fn oauth_begin(&self, params: OauthBeginParams) -> Call<OauthBegun> {
-        self.call_fn("connect_oauth_begin", params).await
+        self.call("connect_oauth_begin", params).await
     }
 
     /// `fn::connect_oauth_consume` : retour du fournisseur consommé.
     pub async fn oauth_consume(&self, params: OauthConsumeParams) -> Call<OauthConsumed> {
-        self.call_fn("connect_oauth_consume", params).await
+        self.call("connect_oauth_consume", params).await
     }
 
     /// `fn::connect_oauth_complete` : connexion créée ou réautorisée.
     pub async fn oauth_complete(&self, params: OauthCompleteParams) -> Call<OauthCompleted> {
-        self.call_fn("connect_oauth_complete", params).await
+        self.call("connect_oauth_complete", params).await
     }
 
     /// `fn::connect_oauth_fail` : parcours conclu en échec.
     pub async fn oauth_fail(&self, params: OauthFailParams) -> Call<OauthFailed> {
-        self.call_fn("connect_oauth_fail", params).await
+        self.call("connect_oauth_fail", params).await
     }
 
     // ------------------------------------------------------------------ exécution
@@ -299,46 +325,46 @@ impl ConnectStore {
         &self,
         params: OperationPrepareParams,
     ) -> Call<OperationPrepared> {
-        self.call_fn("connect_operation_prepare", params).await
+        self.call("connect_operation_prepare", params).await
     }
 
     /// `fn::connect_usage_touch` : dernier usage noté.
     pub async fn usage_touch(&self, params: UsageTouchParams) -> Call<UsageTouched> {
-        self.call_fn("connect_usage_touch", params).await
+        self.call("connect_usage_touch", params).await
     }
 
     // ------------------------------------------------------------------ renouvellement
 
     /// `fn::connect_refresh_claim` : renouvellement réservé.
     pub async fn refresh_claim(&self, params: RefreshClaimParams) -> Call<RefreshClaim> {
-        self.call_fn("connect_refresh_claim", params).await
+        self.call("connect_refresh_claim", params).await
     }
 
     /// `fn::connect_refresh_extend` : réservation prolongée pendant l'échange.
     pub async fn refresh_extend(&self, params: RefreshExtendParams) -> Call<RefreshExtended> {
-        self.call_fn("connect_refresh_extend", params).await
+        self.call("connect_refresh_extend", params).await
     }
 
     /// `fn::connect_refresh_complete` : nouveau secret écrit et renouvellement enregistré, dans
     /// la transaction qui vérifie la réservation.
     pub async fn refresh_complete(&self, params: RefreshCompleteParams) -> Call<RefreshCompleted> {
-        self.call_fn("connect_refresh_complete", params).await
+        self.call("connect_refresh_complete", params).await
     }
 
     /// `fn::connect_refresh_fail` : renouvellement en échec enregistré.
     pub async fn refresh_fail(&self, params: RefreshFailParams) -> Call<RefreshFailed> {
-        self.call_fn("connect_refresh_fail", params).await
+        self.call("connect_refresh_fail", params).await
     }
 
     /// `fn::connect_refresh_release` : réservation libérée sans issue (jeton remplacé
     /// entre-temps par une valeur plus récente).
     pub async fn refresh_release(&self, params: RefreshReleaseParams) -> Call<RefreshReleased> {
-        self.call_fn("connect_refresh_release", params).await
+        self.call("connect_refresh_release", params).await
     }
 
     /// `fn::connect_refresh_due` : connexions à renouveler par la tâche de fond.
     pub async fn refresh_due(&self, params: RefreshDueParams) -> Call<RefreshDueList> {
-        self.call_fn("connect_refresh_due", params).await
+        self.call("connect_refresh_due", params).await
     }
 
     // ------------------------------------------------------------------ webhooks
@@ -346,7 +372,7 @@ impl ConnectStore {
     /// `fn::connect_webhook_create` : point d'arrivée créé, origine de son secret et cycle de
     /// vie de son abonnement.
     pub async fn webhook_create(&self, params: WebhookCreateParams) -> Call<WebhookCreated> {
-        self.call_fn("connect_webhook_create", params).await
+        self.call("connect_webhook_create", params).await
     }
 
     /// `fn::connect_webhook_call_prepare` : contexte d'un appel du cycle de vie de
@@ -355,69 +381,69 @@ impl ConnectStore {
         &self,
         params: WebhookSystemParams,
     ) -> Call<WebhookCallPrepared> {
-        self.call_fn("connect_webhook_call_prepare", params).await
+        self.call("connect_webhook_call_prepare", params).await
     }
 
     /// `fn::connect_webhook_lifecycle` : renouvellement demandé par le fournisseur (session
     /// système).
     pub async fn webhook_lifecycle(&self, params: WebhookLifecycleParams) -> Call<WebhookView> {
-        self.call_fn("connect_webhook_lifecycle", params).await
+        self.call("connect_webhook_lifecycle", params).await
     }
 
     /// `fn::connect_webhook_secret_destroy` : secret de signature d'un point retiré ou expiré
     /// détruit aussitôt (session système).
     pub async fn webhook_secret_destroy(&self, params: WebhookSystemParams) -> Call<WebhookView> {
-        self.call_fn("connect_webhook_secret_destroy", params).await
+        self.call("connect_webhook_secret_destroy", params).await
     }
 
     /// `fn::connect_webhook_get` : point d'arrivée.
     pub async fn webhook_get(&self, params: WebhookRefParams) -> Call<WebhookView> {
-        self.call_fn("connect_webhook_get", params).await
+        self.call("connect_webhook_get", params).await
     }
 
     /// `fn::connect_webhook_list` : points d'arrivée d'une portée.
     pub async fn webhook_list(&self, params: WebhookListParams) -> Call<WebhookListResult> {
-        self.call_fn("connect_webhook_list", params).await
+        self.call("connect_webhook_list", params).await
     }
 
     /// `fn::connect_webhook_delete` : point d'arrivée retiré.
     pub async fn webhook_delete(&self, params: WebhookRefParams) -> Call<WebhookView> {
-        self.call_fn("connect_webhook_delete", params).await
+        self.call("connect_webhook_delete", params).await
     }
 
     /// `fn::connect_webhook_resolve` : point d'arrivée d'une adresse reçue.
     pub async fn webhook_resolve(&self, params: WebhookResolveParams) -> Call<WebhookResolved> {
-        self.call_fn("connect_webhook_resolve", params).await
+        self.call("connect_webhook_resolve", params).await
     }
 
     /// `fn::connect_inbox_record` : message reçu rangé une fois.
     pub async fn inbox_record(&self, params: InboxRecordParams) -> Call<InboxRecorded> {
-        self.call_fn("connect_inbox_record", params).await
+        self.call("connect_inbox_record", params).await
     }
 
     /// `fn::connect_inbox_list` : messages reçus, sans corps.
     pub async fn inbox_list(&self, params: InboxListParams) -> Call<InboxListResult> {
-        self.call_fn("connect_inbox_list", params).await
+        self.call("connect_inbox_list", params).await
     }
 
     /// `fn::connect_inbox_get` : message reçu avec son corps.
     pub async fn inbox_get(&self, params: InboxGetParams) -> Call<InboxView> {
-        self.call_fn("connect_inbox_get", params).await
+        self.call("connect_inbox_get", params).await
     }
 
     /// `fn::connect_inbox_ack` : traitement du message noté.
     pub async fn inbox_ack(&self, params: InboxAckParams) -> Call<InboxView> {
-        self.call_fn("connect_inbox_ack", params).await
+        self.call("connect_inbox_ack", params).await
     }
 
     /// `fn::connect_webhook_renew_due` : abonnements à renouveler.
     pub async fn webhook_renew_due(&self, params: RenewDueParams) -> Call<RenewDueList> {
-        self.call_fn("connect_webhook_renew_due", params).await
+        self.call("connect_webhook_renew_due", params).await
     }
 
     /// `fn::connect_webhook_renewed` : renouvellement d'un abonnement enregistré.
     pub async fn webhook_renewed(&self, params: RenewedParams) -> Call<WebhookView> {
-        self.call_fn("connect_webhook_renewed", params).await
+        self.call("connect_webhook_renewed", params).await
     }
 
     /// `fn::connect_webhook_call_prepare` en mode suppression d'une connexion (session système) :
@@ -426,13 +452,13 @@ impl ConnectStore {
         &self,
         params: WebhookTeardownParams,
     ) -> Call<WebhookCallPrepared> {
-        self.call_fn("connect_webhook_call_prepare", params).await
+        self.call("connect_webhook_call_prepare", params).await
     }
 
     /// `fn::connect_webhook_teardown_list` : points d'arrivée à abonnement d'une connexion
     /// supprimée (session système).
     pub async fn webhook_teardown_list(&self, params: TeardownListParams) -> Call<TeardownList> {
-        self.call_fn("connect_webhook_teardown_list", params).await
+        self.call("connect_webhook_teardown_list", params).await
     }
 
     /// `fn::connect_webhook_remote_delete_record` : issue de la suppression d'un abonnement
@@ -441,7 +467,7 @@ impl ConnectStore {
         &self,
         params: RemoteDeleteParams,
     ) -> Call<RemoteDeleteRecorded> {
-        self.call_fn("connect_webhook_remote_delete_record", params)
+        self.call("connect_webhook_remote_delete_record", params)
             .await
     }
 
@@ -449,45 +475,45 @@ impl ConnectStore {
 
     /// `fn::connect_trigger_subscribe` : abonnement d'une connexion à un déclencheur polling.
     pub async fn trigger_subscribe(&self, params: TriggerSubscribeParams) -> Call<PollView> {
-        self.call_fn("connect_trigger_subscribe", params).await
+        self.call("connect_trigger_subscribe", params).await
     }
 
     /// `fn::connect_trigger_unsubscribe` : désabonnement.
     pub async fn trigger_unsubscribe(&self, params: PollRefParams) -> Call<PollView> {
-        self.call_fn("connect_trigger_unsubscribe", params).await
+        self.call("connect_trigger_unsubscribe", params).await
     }
 
     /// `fn::connect_trigger_list` : abonnements d'interrogation d'une organisation.
     pub async fn trigger_list(&self, params: TriggerListParams) -> Call<TriggerListResult> {
-        self.call_fn("connect_trigger_list", params).await
+        self.call("connect_trigger_list", params).await
     }
 
     /// `fn::connect_poll_claim` : abonnements dus réservés sous bail à génération (session
     /// système).
     pub async fn poll_claim(&self, params: PollClaimParams) -> Call<PollClaim> {
-        self.call_fn("connect_poll_claim", params).await
+        self.call("connect_poll_claim", params).await
     }
 
     /// `fn::connect_poll_commit` : page d'une passe enregistrée (session système).
     pub async fn poll_commit(&self, params: PollCommitParams) -> Call<PollCommitted> {
-        self.call_fn("connect_poll_commit", params).await
+        self.call("connect_poll_commit", params).await
     }
 
     // ------------------------------------------------------------------ journal, maintenance
 
     /// `fn::connect_audit_list` : entrées du journal d'une portée.
     pub async fn audit_list(&self, params: AuditListParams) -> Call<AuditListResult> {
-        self.call_fn("connect_audit_list", params).await
+        self.call("connect_audit_list", params).await
     }
 
     /// `fn::connect_audit_verify` : chaîne du journal vérifiée.
     pub async fn audit_verify(&self, params: AuditVerifyParams) -> Call<AuditVerifyResult> {
-        self.call_fn("connect_audit_verify", params).await
+        self.call("connect_audit_verify", params).await
     }
 
     /// `fn::connect_purge_due` : sessions, jetons et messages échus purgés.
     pub async fn purge_due(&self, params: PurgeParams) -> Call<PurgeResult> {
-        self.call_fn("connect_purge_due", params).await
+        self.call("connect_purge_due", params).await
     }
 
     // ------------------------------------------------------------------ appui de l'hôte
@@ -495,7 +521,7 @@ impl ConnectStore {
     /// `fn::connect_definition_auth` : moyen d'authentification de la version en service
     /// (session système ou `connect.worker`).
     pub async fn definition_auth(&self, params: DefinitionAuthParams) -> Call<DefinitionAuth> {
-        self.call_fn("connect_definition_auth", params).await
+        self.call("connect_definition_auth", params).await
     }
 
     /// `fn::connect_connection_remote_revoke_record` : issue d'une révocation chez le
@@ -504,12 +530,12 @@ impl ConnectStore {
         &self,
         params: RemoteRevokeParams,
     ) -> Call<RemoteRevokeRecorded> {
-        self.call_fn("connect_connection_remote_revoke_record", params)
+        self.call("connect_connection_remote_revoke_record", params)
             .await
     }
 
     /// `fn::connect_health` : résumé de la sonde (session système ou `connect.worker`).
     pub async fn health(&self, params: HealthParams) -> Call<HealthSummary> {
-        self.call_fn("connect_health", params).await
+        self.call("connect_health", params).await
     }
 }

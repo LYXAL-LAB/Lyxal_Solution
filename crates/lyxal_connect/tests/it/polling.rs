@@ -874,3 +874,30 @@ async fn subscriptions_are_reserved_one_at_a_time_just_before_their_pass() {
     .await;
     assert!(reserved_after);
 }
+
+#[tokio::test]
+async fn an_unsubscription_concurrent_with_a_claim_never_fails_on_a_conflict() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = paul(&world).await;
+    let connection = echo_connection(&world, &user).await;
+    let triggers = Triggers::new(None);
+    for round in 0..30 {
+        let poll = subscribe(
+            &user,
+            &connection,
+            "changes",
+            json!({ "list": format!("commandes{round}") }),
+        )
+        .await;
+        // Réservation de la passe (lancée tout de suite pour un abonnement neuf) pendant le
+        // désabonnement : la suppression aboutit, jamais d'erreur de conflit de transaction
+        let claim = world.bench.store.poll_claim(PollClaimParams {
+            node: "nœud-a".into(),
+            ..Default::default()
+        });
+        let removed = triggers.unsubscribe(&user, &poll);
+        let (_, removed) = tokio::join!(claim, removed);
+        let removed = removed.unwrap_or_else(|error| panic!("tour {round} : {error}"));
+        assert_eq!(removed.id.to_sql(), poll);
+    }
+}
