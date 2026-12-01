@@ -220,7 +220,7 @@ impl Builder {
     /// Mot dans `field` (préfixes pour les champs courts, racine pour le corps) et dans `x`.
     fn word(&mut self, field: Field, word: &Word) {
         let stem = match (self.language, word.cjk) {
-            (Some(language), false) => language.stem(&word.lower, &word.normalized),
+            (Some(language), false) => language.stem(&word.lower),
             _ => None,
         };
         if field.prefixed() && !word.cjk {
@@ -517,7 +517,7 @@ fn stemmed(fields: &[Field], word: &Word, languages: &[Language]) -> Vec<Term> {
     let mut texts = vec![word.normalized.clone()];
     if !word.cjk {
         for language in languages.iter().take(MAX_QUERY_LANGUAGES) {
-            if let Some(stem) = language.stem(&word.lower, &word.normalized) {
+            if let Some(stem) = language.stem(&word.lower) {
                 let stem = format!("{STEM_MARK}{stem}");
                 if !texts.contains(&stem) {
                     texts.push(stem);
@@ -641,6 +641,23 @@ c2VjcmV0\r\n\
         assert!(matches(CriterionKind::Header("x-ticket"), ""));
         assert!(!matches(CriterionKind::Header("x-absent"), ""));
         assert!(criterion(CriterionKind::Body, " ... ").is_none());
+    }
+
+    #[test]
+    fn a_base_form_and_its_inflections_find_each_other() {
+        let english = TextLimits {
+            default_language: Some(Language::English),
+            ..TextLimits::default()
+        };
+        let walked = "Subject: x\r\n\r\nwalked\r\n".as_bytes();
+        let walk = "Subject: x\r\n\r\nwalk\r\n".as_bytes();
+        let walked = MessageTerms::from_raw(walked, &english).expect("message");
+        let walk = MessageTerms::from_raw(walk, &english).expect("message");
+        let languages = [Language::English];
+        let body = |text| Criterion::new(CriterionKind::Body, text, &languages).expect("critère");
+        assert!(walked.matches(&body("walk")));
+        assert!(walk.matches(&body("walked")));
+        assert!(walk.matches(&body("walk")));
     }
 
     #[test]

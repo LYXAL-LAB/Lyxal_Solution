@@ -137,10 +137,11 @@ impl Language {
     }
 
     /// Racine normalisée d'un mot en minuscules (`lower`, accents gardés : les algorithmes
-    /// Snowball les lisent), si elle diffère de sa forme normalisée `normalized`.
-    pub fn stem(self, lower: &str, normalized: &str) -> Option<String> {
+    /// Snowball les lisent), même quand elle est égale au mot : l'index et la recherche
+    /// produisent ainsi le même terme de racine (`walk` trouve `walked`, et l'inverse).
+    pub fn stem(self, lower: &str) -> Option<String> {
         let stem = normalize(&Stemmer::create(self.algorithm()).stem(lower));
-        (!stem.is_empty() && stem != normalized).then_some(stem)
+        (!stem.is_empty()).then_some(stem)
     }
 }
 
@@ -152,19 +153,14 @@ mod tests {
     fn codes_and_stems() {
         assert_eq!(Language::from_code("FR"), Some(Language::French));
         assert_eq!(Language::from_code("zh"), None);
+        assert_eq!(Language::French.stem("factures").as_deref(), Some("factur"));
+        assert_eq!(Language::French.stem("facturé").as_deref(), Some("factur"));
         assert_eq!(
-            Language::French.stem("factures", "factures").as_deref(),
-            Some("factur")
-        );
-        assert_eq!(
-            Language::French.stem("facturé", "facture").as_deref(),
-            Some("factur")
-        );
-        assert_eq!(
-            Language::English.stem("invoices", "invoices").as_deref(),
+            Language::English.stem("invoices").as_deref(),
             Some("invoic")
         );
-        assert_eq!(Language::English.stem("the", "the"), None);
+        assert_eq!(Language::English.stem("walk").as_deref(), Some("walk"));
+        assert_eq!(Language::English.stem("walked").as_deref(), Some("walk"));
     }
 
     #[test]
