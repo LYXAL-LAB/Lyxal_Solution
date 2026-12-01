@@ -329,6 +329,66 @@ async fn two_nodes_index_a_backlog_without_sharing_a_content() {
     assert_eq!(texts.found, vec![vec![18]]);
 }
 
+#[tokio::test]
+async fn the_index_stage_computes_terms_once_for_every_account_served() {
+    use lyxal_mail::delivery::{PipelineResult, ReceivedMessage, RecipientTarget};
+    use lyxal_mail::models::MailDatetime;
+    use lyxal_mail::DeliveryPipeline;
+
+    let bench = bench().await;
+    let domain = bench.domain("alpha").await;
+    let jean = bench.person("jean", "alpha", &domain).await;
+    let marie = bench.person("marie", "alpha", &domain).await;
+    let index = index(&bench);
+    let pipeline = DeliveryPipeline::new(bench.ingest.clone().with_search(index.clone()));
+    let raw = Bytes::from(SECOND.to_string());
+    let tenant = lyxal_surreal::RecordId::new("auth_organization", "alpha");
+    let target = |person: &Person, address: &str| RecipientTarget {
+        address: address.to_string(),
+        tenant: tenant.clone(),
+        accounts: vec![lyxal_surreal::RecordId::parse_simple(&person.account).expect("compte")],
+    };
+    let message = ReceivedMessage {
+        received: raw.clone(),
+        stored: raw,
+        sender: "anne@b.test".into(),
+        recipients: vec![
+            target(&jean, "jean@alpha.test"),
+            target(&marie, "marie@alpha.test"),
+        ],
+        authentication: ["pass".into(), "pass".into(), "pass".into(), "pass".into()],
+        quarantine: false,
+        tls: true,
+        received_at: MailDatetime::now(),
+    };
+    let result = pipeline.deliver(&message).await;
+    assert!(
+        matches!(&result, PipelineResult::Delivered { outcomes } if outcomes.len() == 2),
+        "{result:?}"
+    );
+    // Deux comptes servis, deux clés de recherche, deux documents indexés à la remise
+    let metrics = index.snapshot();
+    assert_eq!(metrics["search_indexed_on_delivery"], 2, "{metrics:?}");
+    assert_eq!(metrics["search_keys_created"], 2, "{metrics:?}");
+    assert_eq!(states(&bench, &jean).await, ["indexed"]);
+    assert_eq!(states(&bench, &marie).await, ["indexed"]);
+    // Jetons propres à chaque compte : aucun jeton commun aux deux documents
+    let tokens = |person: &Person| {
+        let account = person.account.clone();
+        let bench = &bench;
+        async move {
+            bench
+                .value::<String>(&format!(
+                    "RETURN (SELECT VALUE terms FROM ONLY mail_search_doc WHERE account = {account} LIMIT 1);"
+                ))
+                .await
+        }
+    };
+    let (a, b) = (tokens(&jean).await, tokens(&marie).await);
+    let a: std::collections::HashSet<&str> = a.split(' ').collect();
+    assert!(b.split(' ').all(|token| !a.contains(token)));
+}
+
 struct CaptureWriter(Arc<Mutex<Vec<u8>>>);
 
 impl std::io::Write for CaptureWriter {

@@ -60,7 +60,7 @@ use crate::models::{
     DeliveryRole, MailDatetime, MailRecordId, Message, Reception,
 };
 use crate::net::{MemoryBudget, MemoryClass, MemoryReservation};
-use crate::search::SearchIndex;
+use crate::search::{SearchIndex, SearchTerms};
 use crate::store::MailStore;
 
 /// Nom du bucket chiffré du courrier dans chaque organisation.
@@ -140,6 +140,9 @@ pub struct ReceivedDelivery {
     pub delivery_key: String,
     /// Résultats des contrôles à la réception.
     pub reception: Reception,
+    /// Termes de l'index plein texte, calculés une fois par l'étape « index » de la chaîne de
+    /// remise pour tous les comptes servis ; absents : calculés au dépôt, si l'index est actif.
+    pub terms: Option<SearchTerms>,
 }
 
 /// Service de dépôt des messages.
@@ -197,6 +200,11 @@ impl MailIngest {
         self.storage.is_configured() && self.storage.encryption_available()
     }
 
+    /// Index plein texte, s'il est actif.
+    pub(crate) fn search(&self) -> Option<&SearchIndex> {
+        self.search.as_ref()
+    }
+
     /// Session système de l'hôte.
     pub(crate) fn system(&self) -> &MailStore {
         &self.system
@@ -246,7 +254,13 @@ impl MailIngest {
         if let Some(search) = &self.search {
             if let Ok(account) = RecordId::parse_simple(&delivery.account) {
                 search
-                    .index_new(&reserved.tenant, &account, &reserved.content, delivery.raw)
+                    .index_new(
+                        &reserved.tenant,
+                        &account,
+                        &reserved.content,
+                        None,
+                        delivery.raw,
+                    )
                     .await;
             }
         }
@@ -308,7 +322,13 @@ impl MailIngest {
                 {
                     if let Ok(account) = RecordId::parse_simple(&delivery.account) {
                         search
-                            .index_new(&delivery.tenant, &account, &content, delivery.raw)
+                            .index_new(
+                                &delivery.tenant,
+                                &account,
+                                &content,
+                                delivery.terms,
+                                delivery.raw,
+                            )
                             .await;
                     }
                 }

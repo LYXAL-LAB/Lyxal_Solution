@@ -11,7 +11,9 @@
 //! 2. **anti-spam** : étape posée, vide (verdict `none`, lot 11) ;
 //! 3. **filtres** : choix du dossier, `junk` si la quarantaine DMARC est appliquée, sinon
 //!    `inbox` (Sieve au lot 10) ;
-//! 4. **index** : étape posée, vide (lot 9) ;
+//! 4. **index** : termes de l'index plein texte calculés une fois par message (lot 9, sous-lot
+//!    9b), remis au dépôt de chaque compte ; les jetons de chaque compte sont écrits après son
+//!    inscription, hors de sa transaction (un échec laisse le contenu au worker d'indexation) ;
 //! 5. **chiffrement** : niveau A, chaque copie écrite chiffrée par `lyxal_storage`
 //!    ([`MailIngest::receive`]) ; niveau B (OpenPGP) au lot 12 bis.
 //!
@@ -31,6 +33,7 @@ use crate::delivery::{delivery_key, DeliveryOutcome};
 use crate::error::MailError;
 use crate::ingest::{MailIngest, ReceivedDelivery};
 use crate::models::{DeliveryRole, MailDatetime, MailRecordId, Reception};
+use crate::search::SearchTerms;
 
 /// Taille des morceaux transmis à l'antivirus.
 const SCAN_CHUNK: usize = 64 * 1024;
@@ -204,12 +207,22 @@ impl FilterStage {
     }
 }
 
-/// Étape 4 : index (vide au lot 5).
+/// Étape 4 : index plein texte (lot 9) : termes du message calculés une fois, pour tous les
+/// comptes servis, si l'index du dépôt est actif.
 #[derive(Clone, Copy, Default)]
 pub struct IndexStage;
 
 impl IndexStage {
-    fn index(&self, _message: &ReceivedMessage) {}
+    async fn terms(&self, ingest: &MailIngest, message: &ReceivedMessage) -> Option<SearchTerms> {
+        let search = ingest.search()?;
+        match search.terms(message.stored.clone()).await {
+            Ok(terms) => Some(terms),
+            Err(reason) => {
+                tracing::debug!(reason, "termes non calculés : indexation laissée au worker");
+                None
+            }
+        }
+    }
 }
 
 /// Étape 5 : chiffrement de niveau A et dépôt par compte ([`MailIngest::receive`]).
@@ -272,7 +285,6 @@ impl DeliveryPipeline {
             ScanOutcome::NotScanned => false,
         };
         let role = self.filters.mailbox(message);
-        self.index.index(message);
         Screening::Passed(Screened { role, scanned })
     }
 
@@ -332,11 +344,24 @@ impl DeliveryPipeline {
                             &message.received,
                         ),
                         reception: reception.clone(),
+                        terms: None,
                     },
                 )
             })
             .collect();
         let ingest = &self.encryption.ingest;
+        let terms = if deliveries.is_empty() {
+            None
+        } else {
+            self.index.terms(ingest, message).await
+        };
+        let deliveries: Vec<_> = deliveries
+            .into_iter()
+            .map(|(account, mut delivery)| {
+                delivery.terms = terms.clone();
+                (account, delivery)
+            })
+            .collect();
         let results =
             futures::future::join_all(deliveries.into_iter().map(
                 |(account, delivery)| async move { (account, ingest.receive(delivery).await) },

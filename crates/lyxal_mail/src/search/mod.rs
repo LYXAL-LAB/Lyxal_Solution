@@ -318,9 +318,19 @@ impl SearchGrant {
     }
 }
 
-/// Termes calculés d'un message, prêts à devenir des jetons.
-struct Prepared {
-    terms: MessageTerms,
+/// Termes calculés d'un message, prêts à devenir les jetons de chaque compte servi (calculés une
+/// fois par l'étape « index » de la chaîne de remise). `Debug` sans aucun texte.
+#[derive(Clone)]
+pub struct SearchTerms {
+    terms: Arc<MessageTerms>,
+}
+
+impl std::fmt::Debug for SearchTerms {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SearchTerms")
+            .field("terms", &self.terms.len())
+            .finish_non_exhaustive()
+    }
 }
 
 /// Index plein texte du nœud : clés, jetons, indexation, lecture de l'index.
@@ -459,8 +469,9 @@ impl SearchIndex {
             .await?)
     }
 
-    /// Termes d'un message, calculés hors de la boucle asynchrone sous le délai des réglages.
-    async fn prepare(&self, raw: Bytes) -> Result<Prepared, &'static str> {
+    /// Termes d'un message, calculés hors de la boucle asynchrone sous le délai des réglages ;
+    /// échec : raison courte (`timeout`, `unreadable`, `empty`), sans donnée du message.
+    pub async fn terms(&self, raw: Bytes) -> Result<SearchTerms, &'static str> {
         let limits = self.inner.settings.limits;
         let work = tokio::task::spawn_blocking(move || MessageTerms::from_raw(&raw, &limits));
         match tokio::time::timeout(self.inner.settings.timeout, work).await {
@@ -468,12 +479,14 @@ impl SearchIndex {
             Ok(Err(_)) => Err("worker"),
             Ok(Ok(None)) => Err("unreadable"),
             Ok(Ok(Some(terms))) if terms.is_empty() => Err("empty"),
-            Ok(Ok(Some(terms))) => Ok(Prepared { terms }),
+            Ok(Ok(Some(terms))) => Ok(SearchTerms {
+                terms: Arc::new(terms),
+            }),
         }
     }
 
     /// Élément d'écriture des jetons d'un contenu.
-    fn item(content: &str, prepared: &Prepared, key: &HmacKey) -> MailResult<SearchIndexItem> {
+    fn item(content: &str, prepared: &SearchTerms, key: &HmacKey) -> MailResult<SearchIndexItem> {
         let mut terms = String::with_capacity(prepared.terms.len() * 17);
         for term in prepared.terms.terms() {
             if !terms.is_empty() {
@@ -495,16 +508,20 @@ impl SearchIndex {
     }
 
     /// Indexe un contenu juste inscrit (remise ou dépôt), dont le message est déjà en mémoire,
-    /// hors de la transaction d'inscription. Un échec est compté et journalisé (code seul) : le
-    /// contenu reste `pending` et le worker le reprend.
+    /// hors de la transaction d'inscription ; `terms` : termes déjà calculés par l'étape
+    /// « index » de la chaîne (sinon calculés ici depuis `raw`). Un échec est compté et journalisé
+    /// (code seul) : le contenu reste `pending` et le worker le reprend.
     pub async fn index_new(
         &self,
         tenant: &MailRecordId,
         account: &MailRecordId,
         content: &MailRecordId,
+        terms: Option<SearchTerms>,
         raw: Bytes,
     ) {
-        let outcome = self.try_index_new(tenant, account, content, raw).await;
+        let outcome = self
+            .try_index_new(tenant, account, content, terms, raw)
+            .await;
         match outcome {
             Ok(true) => {
                 self.inner
@@ -528,9 +545,13 @@ impl SearchIndex {
         tenant: &MailRecordId,
         account: &MailRecordId,
         content: &MailRecordId,
+        terms: Option<SearchTerms>,
         raw: Bytes,
     ) -> Result<bool, String> {
-        let prepared = self.prepare(raw).await.map_err(str::to_string)?;
+        let prepared = match terms {
+            Some(terms) => terms,
+            None => self.terms(raw).await.map_err(str::to_string)?,
+        };
         let (key, created) = self
             .inner
             .keys
@@ -609,7 +630,7 @@ impl SearchIndex {
             let content = item.content.to_sql();
             let outcome = match self.read(item).await {
                 Err(reason) => Err(reason.to_string()),
-                Ok(raw) => match self.prepare(raw).await {
+                Ok(raw) => match self.terms(raw).await {
                     Err(reason) => Err(reason.to_string()),
                     Ok(prepared) => match self.inner.keys.key(&item.tenant, &item.account).await {
                         Err(error) => {
