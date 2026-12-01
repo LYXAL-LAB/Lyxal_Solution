@@ -25,17 +25,15 @@ pub struct DefinitionListParams {
     pub language: Option<String>,
 }
 
-/// Opération résumée.
+/// Service d'une version ou d'un paquet.
 #[derive(Debug, Clone, SurrealValue)]
-pub struct OperationSummary {
-    /// Identifiant de l'opération.
+pub struct ServiceSummary {
+    /// Identifiant.
     pub id: String,
-    /// Effet : `read` ou `write`.
-    pub effect: String,
-    /// Portées exigées.
-    pub scopes: Vec<String>,
-    /// Clés de libellés.
-    pub labels: Option<ConnectValue>,
+    /// Libellés du paquet (`{ fr, en }`).
+    pub labels: ConnectValue,
+    /// Nombre d'opérations.
+    pub operations: i64,
 }
 
 /// Déclencheur résumé.
@@ -56,11 +54,11 @@ pub struct DefinitionSummary {
     pub version: String,
     /// Version majeure.
     pub major: i64,
-    /// Empreinte SHA-256 du texte.
+    /// Empreinte SHA-256 du paquet.
     pub fingerprint: String,
     /// Origine : `release` ou `publication`.
     pub origin: String,
-    /// Publication.
+    /// Installation de la version.
     pub published_at: ConnectDatetime,
     /// Clés de libellés.
     pub labels: ConnectValue,
@@ -70,8 +68,10 @@ pub struct DefinitionSummary {
     pub stability: Option<String>,
     /// Moyens d'authentification.
     pub auth: Vec<String>,
-    /// Opérations.
-    pub operations: Vec<OperationSummary>,
+    /// Services.
+    pub services: Vec<ServiceSummary>,
+    /// Nombre d'opérations.
+    pub operation_count: i64,
     /// Déclencheurs.
     pub triggers: Vec<TriggerSummary>,
     /// Permis pour la portée (liste seulement).
@@ -100,7 +100,7 @@ pub struct DefinitionGetParams {
     pub language: Option<String>,
 }
 
-/// Résultat de `fn::connect_definition_get` : résumé et données complètes.
+/// Résultat de `fn::connect_definition_get` : résumé et en-tête complet.
 #[derive(Debug, Clone, SurrealValue)]
 pub struct DefinitionResult {
     /// Connecteur.
@@ -123,11 +123,13 @@ pub struct DefinitionResult {
     pub stability: Option<String>,
     /// Moyens d'authentification.
     pub auth: Vec<String>,
-    /// Opérations.
-    pub operations: Vec<OperationSummary>,
+    /// Services.
+    pub services: Vec<ServiceSummary>,
+    /// Nombre d'opérations.
+    pub operation_count: i64,
     /// Déclencheurs.
     pub triggers: Vec<TriggerSummary>,
-    /// Données complètes rendues par la fonction de données.
+    /// En-tête du paquet (`connector.json`).
     pub data: ConnectValue,
 }
 
@@ -155,7 +157,7 @@ pub struct OperationResult {
     pub major: i64,
     /// Empreinte.
     pub fingerprint: String,
-    /// Données de l'opération (effet, portées, schéma d'entrée…).
+    /// Opération : `{ id, service, effect, scopes, labels, input, declaration }`.
     pub definition: ConnectValue,
 }
 
@@ -177,6 +179,11 @@ pub struct DefinitionToggleResult {
     pub connector: String,
     /// Permis pour la portée (installation comprise).
     pub enabled: bool,
+    /// Réactivation : le paquet enregistré le plus récent n'est pas la version en service
+    /// (installation à faire, `DefinitionInstaller::ensure_installed`).
+    pub install_required: Option<bool>,
+    /// Réactivation : majeure de ce paquet.
+    pub major: Option<i64>,
 }
 
 /// Paramètres de `fn::connect_definition_versions`.
@@ -246,6 +253,6 @@ pub struct SourceResult {
     pub fingerprint: String,
     /// Origine.
     pub origin: String,
-    /// Texte du fichier.
-    pub source: String,
+    /// Liasse du paquet (fichiers compressés, Base64 ; `crate::package::files_from_bundle_base64`).
+    pub bundle: String,
 }

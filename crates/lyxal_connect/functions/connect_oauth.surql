@@ -47,13 +47,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_oauth_begin($params: object) {
     };
     IF !$allowed { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
     LET $definition = fn::connect_definition_current($p.connector, $existing.major ?? $p.major);
-    IF $definition IS NONE { RETURN fn::error_result("CONNECT_DEFINITION_NOT_FOUND", $p.language, { connector: $p.connector }); };
+    IF $definition IS NONE { RETURN fn::connect_definition_missing($p.connector, $existing.major ?? $p.major, $p.language); };
     IF !fn::connect_enabled($settings, $p.connector) { RETURN fn::error_result("CONNECT_DEFINITION_DISABLED", $p.language, { connector: $p.connector }); };
     LET $oauth = array::find($definition.data.auth, |$a| $a.kind = "oauth2_code");
     IF $oauth IS NONE { RETURN fn::connect_invalid($params, { connector: ["CONNECT_AUTH_MODE_UNSUPPORTED"] }); };
     IF ($oauth.pkce ?? "S256") = "S256" AND $p.code_verifier IS NONE { RETURN fn::connect_invalid($params, { code_verifier: ["CORE_VALIDATION_REQUIRED"] }); };
     -- Portées : au plus celles du connecteur (par défaut et des opérations) ; l'union avec les portées déjà accordées
-    LET $known = array::union($oauth.default_scopes ?? [], array::flatten($definition.data.operations.scopes));
+    LET $known = array::union($oauth.default_scopes ?? [], $definition.scopes);
     LET $unknown = array::complement($p.scopes, $known);
     IF array::len($unknown) > 0 { RETURN fn::connect_invalid($params, { scopes: ["CONNECT_SCOPE_UNKNOWN"] }); };
     LET $scopes = array::union(array::union($oauth.default_scopes ?? [], $existing.scopes ?? []), $p.scopes);

@@ -99,7 +99,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_create($params: object) {
     IF $p.app IS NOT NONE AND ($app == NONE OR $app.tenant != $p.tenant) { RETURN fn::error_result("CONNECT_APP_NOT_FOUND", $p.language, {}); };
     LET $connector = $connection.connector ?? $app.connector ?? $p.connector;
     LET $definition = fn::connect_definition_current($connector, $connection.major);
-    IF $definition IS NONE { RETURN fn::error_result("CONNECT_DEFINITION_NOT_FOUND", $p.language, { connector: $connector }); };
+    IF $definition IS NONE { RETURN fn::connect_definition_missing($connector, $connection.major, $p.language); };
     IF !fn::connect_enabled(fn::connect_settings_effective({ tenant: $p.tenant }), $connector) {
         RETURN fn::error_result("CONNECT_DEFINITION_DISABLED", $p.language, { connector: $connector });
     };

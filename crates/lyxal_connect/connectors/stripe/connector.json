@@ -1,0 +1,108 @@
+{
+  "id": "stripe",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.stripe.name",
+    "description": "connect.stripe.description"
+  },
+  "categories": [
+    "payment"
+  ],
+  "stability": "beta",
+  "maintainers": [
+    "équipe noyau"
+  ],
+  "documentation": "https://docs.stripe.com/api",
+  "hosts": {
+    "exact": [
+      "api.stripe.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.stripe.com/v1",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 25
+  },
+  "test": {
+    "operation": "account_get"
+  },
+  "whoami": {
+    "operation": "account_get"
+  },
+  "services": [
+    {
+      "id": "core",
+      "labels": {
+        "fr": "Ressources de base",
+        "en": "Core resources"
+      }
+    },
+    {
+      "id": "billing",
+      "labels": {
+        "fr": "Facturation",
+        "en": "Billing"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "stripe_v1",
+      "secret": "provider",
+      "subscription": "stripe_webhook_endpoint",
+      "subscription_options": {
+        "enabled_events": [
+          "*"
+        ]
+      },
+      "config": {
+        "fields": {
+          "events": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^(\\*|[a-z_]+(\\.[a-z_]+)*(\\.\\*)?)$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "event_id": "/id",
+      "event_type": "/type",
+      "labels": {
+        "name": "connect.stripe.events"
+      }
+    }
+  ]
+}

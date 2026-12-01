@@ -22,12 +22,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_auth($params: object) {
     LET $p = $report.value;
     IF !fn::connect_can({ action: "worker" }) { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
     LET $definition = fn::connect_definition_current($p.connector, $p.major);
-    IF $definition IS NONE { RETURN fn::error_result("CONNECT_DEFINITION_NOT_FOUND", $p.language, { connector: $p.connector }); };
+    IF $definition IS NONE { RETURN fn::connect_definition_missing($p.connector, $p.major, $p.language); };
     LET $mode = array::find($definition.data.auth ?? [], |$a| $a.kind = $p.kind);
     IF $mode IS NONE { RETURN fn::connect_invalid($params, { kind: ["CONNECT_AUTH_MODE_UNSUPPORTED"] }); };
-    LET $prefix = "connect_op_" + $definition.connector + "_v" + <string> $definition.major + "_" + ($definition.data.whoami.operation ?? "");
-    LET $whoami = IF $definition.data.whoami IS NONE { NONE } ELSE {
-        { operation: $definition.data.whoami.operation, request_function: $prefix + "_request", response_function: $prefix + "_response" }
+    LET $call = IF $definition.data.whoami IS NONE { NONE } ELSE { fn::connect_operation_call($definition, $definition.data.whoami.operation, false) };
+    LET $whoami = IF $call IS NONE { NONE } ELSE {
+        { operation: $call.operation, request_function: $call.request_function, response_function: $call.response_function, declaration: $call.declaration }
     };
     RETURN fn::result_ok({
         connector: $definition.connector,
@@ -39,7 +39,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_auth($params: object) {
         auth: $mode,
         whoami: $whoami
     });
-} COMMENT "Session système ou connect.worker : moyen d'authentification ({ connector, major, kind : oauth2_code, oauth2_client_credentials, oauth2_jwt_bearer }) de la version en service, tel que ses données le déclarent (adresses d'autorisation, de jeton et de révocation, PKCE, séparateur des portées, authentification du client, champs du compte extérieur, émetteur) : { connector, version, major, fingerprint, hosts, base_url, auth, whoami ({ operation, request_function, response_function } de l'opération « qui suis-je », qui lit le compte extérieur quand la réponse du point de jeton ne le porte pas) }. Aucun secret : les données d'un connecteur n'en portent jamais";
+} COMMENT "Session système ou connect.worker : moyen d'authentification ({ connector, major, kind : oauth2_code, oauth2_client_credentials, oauth2_jwt_bearer }) de la version en service, tel que ses données le déclarent (adresses d'autorisation, de jeton et de révocation, PKCE, séparateur des portées, authentification du client, champs du compte extérieur, émetteur) : { connector, version, major, fingerprint, hosts, base_url, auth, whoami ({ operation, request_function, response_function, declaration } de l'opération « qui suis-je », qui lit le compte extérieur quand la réponse du point de jeton ne le porte pas) }. Aucun secret : les données d'un connecteur n'en portent jamais";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_remote_revoke_record

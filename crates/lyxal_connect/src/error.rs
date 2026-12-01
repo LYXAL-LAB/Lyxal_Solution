@@ -15,9 +15,11 @@ pub enum ConnectError {
     /// Fonction SurrealQL refusée (code `CONNECT_*`, `AUTH_*`) ou base injoignable.
     #[error(transparent)]
     Surreal(#[from] LyxalSurrealError),
-    /// Fichier de connecteur refusé par le contrôle sur liste blanche
-    /// (`CONNECT_DEFINITION_FORBIDDEN_STATEMENT`) : première règle enfreinte et sa ligne.
-    #[error("CONNECT_DEFINITION_FORBIDDEN_STATEMENT : règle {} ligne {} : {}", .0.rule, .0.line, .0.detail)]
+    /// Paquet de connecteur refusé par le contrôle : première règle enfreinte, son fichier et
+    /// sa ligne. Code `CONNECT_DEFINITION_FORBIDDEN_STATEMENT` pour une règle d'un fichier
+    /// SurrealQL (liste blanche), `CONNECT_PACKAGE_INVALID` pour une règle du paquet
+    /// (disposition, JSON, déclaration, taille du paquet).
+    #[error("{} : règle {} fichier {} ligne {} : {}", forbidden_code(.0), .0.rule, .0.file, .0.line, .0.detail)]
     Forbidden(Violation),
     /// Refus constaté en Rust : code `CONNECT_*` et détail court, sans secret.
     #[error("{code} : {detail}")]
@@ -34,6 +36,12 @@ pub type ConnectResult<T> = Result<T, ConnectError>;
 
 /// Fichier de connecteur refusé par le contrôle (liste blanche).
 pub const FORBIDDEN_STATEMENT: &str = "CONNECT_DEFINITION_FORBIDDEN_STATEMENT";
+/// Paquet de connecteur refusé (disposition, JSON fermé, déclaration, taille).
+pub const PACKAGE_INVALID: &str = "CONNECT_PACKAGE_INVALID";
+/// Paquet inconnu (aucun enregistrement pour ce connecteur et cette majeure).
+pub const PACKAGE_NOT_FOUND: &str = "CONNECT_PACKAGE_NOT_FOUND";
+/// Connecteur enregistré mais pas encore installé : l'hôte l'installe.
+pub const INSTALL_REQUIRED: &str = "CONNECT_DEFINITION_INSTALL_REQUIRED";
 /// Données d'un connecteur hors format, ou installation refusée par la base.
 pub const DEFINITION_INVALID: &str = "CONNECT_DEFINITION_INVALID";
 /// Description de requête refusée par Rust (rien n'est envoyé).
@@ -87,7 +95,7 @@ impl ConnectError {
                 .map_or("ERROR_INVALID_FUNCTION_RESPONSE", |info| info.code)
                 .to_string(),
             Self::Refused { code, .. } => (*code).to_string(),
-            Self::Forbidden(_) => FORBIDDEN_STATEMENT.to_string(),
+            Self::Forbidden(violation) => forbidden_code(violation).to_string(),
         }
     }
 
@@ -96,7 +104,7 @@ impl ConnectError {
         match self {
             Self::Surreal(error) => error.is_business_code(code),
             Self::Refused { code: own, .. } => *own == code,
-            Self::Forbidden(_) => code == FORBIDDEN_STATEMENT,
+            Self::Forbidden(violation) => code == forbidden_code(violation),
         }
     }
 
@@ -112,5 +120,16 @@ impl ConnectError {
             Self::Refused { code, .. } => RETRYABLE.contains(code),
             Self::Forbidden(_) => false,
         }
+    }
+}
+
+/// Code d'une règle enfreinte : fichier SurrealQL (liste blanche) ou paquet.
+pub fn forbidden_code(violation: &Violation) -> &'static str {
+    let package_rule = matches!(violation.rule, "layout" | "json" | "declaration")
+        || (violation.rule == "size" && !violation.file.starts_with("functions/"));
+    if package_rule {
+        PACKAGE_INVALID
+    } else {
+        FORBIDDEN_STATEMENT
     }
 }

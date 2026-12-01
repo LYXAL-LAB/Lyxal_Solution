@@ -1,20 +1,26 @@
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 //! `lyxal_connect` : connecteurs vers les services extérieurs (Google, Microsoft, Slack, Stripe,
-//! HTTP générique…) — catalogue de connecteurs écrits en SurrealQL, publication à chaud,
-//! applications OAuth, connexions par organisation, parcours d'autorisation, renouvellement
-//! réservé des jetons, webhooks entrants, déclencheurs par interrogation.
+//! HTTP générique…) — catalogue de paquets de connecteurs (opérations déclarées, cas
+//! particuliers en SurrealQL), installation à l'activation, publication à chaud, applications
+//! OAuth, connexions par organisation, parcours d'autorisation, renouvellement réservé des
+//! jetons, webhooks entrants, déclencheurs par interrogation.
 //!
 //! Le métier lié aux données vit dans les fonctions SurrealQL `fn::connect_*` (installées par
-//! `lyxal_runtime` depuis `manifest.toml`). Un connecteur est un fichier `connectors/<id>.surql`
-//! de fonctions SurrealQL pures (`fn::connect_op_<id>_v<majeure>_*`) : une rend ses données,
-//! deux par opération construisent la requête et lisent la réponse. Ce crate fournit :
+//! `lyxal_runtime` depuis `manifest.toml`). Un connecteur est un **paquet** `connectors/<id>/`
+//! (décisions L33 à L35) : en-tête `connector.json`, opérations déclarées par service
+//! (`services/<service>.json`, lues par les fonctions pures du module
+//! `fn::connect_declared_request` et `fn::connect_declared_response`), et fonctions propres
+//! pour les cas particuliers (`functions/*.surql`, `fn::connect_op_<id>_v<majeure>_*`). Ce crate
+//! fournit :
 //!
 //! * [`ConnectStore`] : un appel typé d'une ligne par fonction publique ;
-//! * [`ConnectorChecker`] : le contrôle d'un fichier de connecteur sur liste blanche (le seul
-//!   endroit de ces règles : CI, installation, publication) ;
-//! * [`DefinitionInstaller`] : installation (hook `install`) et publication à chaud dans une
-//!   seule transaction, version et empreinte gardées ;
+//! * [`ConnectorPackage`] : le contrôle d'un paquet (disposition, JSON fermé, déclarations) et
+//!   [`ConnectorChecker`] celui de ses fichiers SurrealQL sur liste blanche (le seul endroit de
+//!   ces règles : CI, enregistrement, installation, publication) ;
+//! * [`PackageRegistry`] : enregistrement des paquets au catalogue à la release (rien
+//!   d'installé, décision L36) ; [`DefinitionInstaller`] : installation à l'activation et
+//!   publication à chaud dans une seule transaction, version et empreinte gardées ;
 //! * [`ConnectClient`] : exécution d'une opération (préparation, fonctions du connecteur,
 //!   transport par `lyxal_outbound`, classes traduites en codes `CONNECT_*`, pagination par
 //!   `next`), essai d'une connexion et opération « qui suis-je » ; [`Catalog`] : profils
@@ -35,9 +41,9 @@
 //! * [`Triggers`] et [`PollHandler`] : déclencheurs par interrogation (abonnements, tâche
 //!   `connect.poll` : réservation à génération, opération de liste par [`ConnectClient`], page
 //!   par page, nouveautés rangées dans la boîte d'arrivée et signalées) ;
-//! * [`tasks`] : tâches `connect.refresh` et `connect.webhook_renew` (handlers) et
-//!   planifications ;
-//! * [`ConnectHealthCheck`] : sonde (résumé, mode strict de la base) ;
+//! * [`tasks`] : tâches `connect.refresh`, `connect.webhook_renew` et
+//!   `connect.catalog_install` (handlers) et planifications ;
+//! * [`ConnectHealthCheck`] : sonde (résumé, mode strict de la base, sans `INFO FOR DB`) ;
 //! * [`ConnectModule`] : le module pour `lyxal_runtime`.
 //!
 //! Tout appel HTTP sortant passe par `lyxal_outbound` : adresses fixes des points OAuth,
@@ -61,6 +67,7 @@ pub mod installer;
 pub mod models;
 pub mod module;
 pub mod oauth;
+pub mod package;
 pub mod polling;
 pub mod request;
 pub mod runner;
@@ -73,7 +80,7 @@ pub mod webhook;
 pub mod webhooks;
 
 pub use catalog::{Catalog, Profile, RateLevel, RateSpec};
-pub use checker::{CheckedConnector, ConnectorChecker, Violation};
+pub use checker::{ConnectorChecker, Violation};
 pub use client::{
     Account, CallTimings, ClientParts, ConnectClient, DefinitionRef, ExecuteError, ExecuteOutput,
     ExecuteRequest, TestOutcome, MAX_PAGES,
@@ -82,12 +89,15 @@ pub use connections::Connections;
 pub use credentials::StaticCredentials;
 pub use endpoints::Endpoints;
 pub use error::{ConnectError, ConnectResult};
-pub use health::{declared_tables, ConnectHealthCheck};
-pub use installer::{DefinitionInstaller, InstallOutcome};
+pub use health::{ConnectHealthCheck, CONNECT_TABLES};
+pub use installer::{
+    DefinitionInstaller, InstallOutcome, PackageOutcome, PackageRegistry, ReinstallCounts,
+};
 pub use module::{
-    ConnectModule, EmbeddedConnector, GOOGLE, HTTP, MICROSOFT, RELEASE_CONNECTORS, SLACK, STRIPE,
+    ConnectModule, EmbeddedPackage, GOOGLE, HTTP, MICROSOFT, RELEASE_CONNECTORS, SLACK, STRIPE,
     TEST_ECHO, WEBHOOK,
 };
+pub use package::ConnectorPackage;
 pub use oauth::{
     CallbackOutcome, CallbackRequest, OAuthFlow, StartRequest, Started, CALLBACK_PATH,
 };
@@ -96,7 +106,7 @@ pub use request::{RequestBody, RequestDescription, RequestRules};
 pub use runner::{ConnectorRunner, RunnerKey, RUNNER_ACCESS};
 pub use schemes::Schemes;
 pub use store::ConnectStore;
-pub use tasks::{RefreshHandler, WebhookRenewHandler};
+pub use tasks::{CatalogInstallHandler, RefreshHandler, WebhookRenewHandler};
 pub use tokens::{AccessToken, RefreshOutcome, TokenSettings, TokenSource};
 pub use webhook::{
     Incoming, Opened, RateLimits, Reply, WebhookCounts, WebhookReceiver, WebhookStats, WEBHOOK_PATH,

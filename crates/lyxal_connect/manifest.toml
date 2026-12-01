@@ -36,9 +36,10 @@ version = ">=0.1.0"
 id = "lyxal_scheduler"
 version = ">=0.1.0"
 
-# Les fichiers connectors/*.surql ne figurent pas ici : ils sont embarqués par le crate et
-# installés par le hook install de ConnectModule, à travers le même chemin que la publication
-# (contrôle, version, empreinte). Voir README.md et CONNECTORS.md.
+# Les paquets connectors/<id>/ ne figurent pas ici : ils sont embarqués par le crate (liasses
+# compressées, build.rs), enregistrés au catalogue par le hook install de ConnectModule et
+# installés à l'activation, à travers le même chemin que la publication (contrôle, version,
+# empreinte). Voir README.md et CONNECTORS.md.
 [resources]
 schemas = [
     "schema/01_connect_settings.surql",
@@ -49,13 +50,16 @@ schemas = [
     "schema/06_connect_webhook.surql",
     "schema/07_connect_poll_state.surql",
     "schema/08_connect_inbox.surql",
-    "schema/09_connect_audit.surql"
+    "schema/09_connect_audit.surql",
+    "schema/10_connect_package.surql"
 ]
 functions = [
     "functions/connect_access.surql",
     "functions/connect_audit.surql",
     "functions/connect_settings.surql",
     "functions/connect_definition.surql",
+    "functions/connect_package.surql",
+    "functions/connect_declared.surql",
     "functions/connect_publish.surql",
     "functions/connect_app.surql",
     "functions/connect_connection.surql",

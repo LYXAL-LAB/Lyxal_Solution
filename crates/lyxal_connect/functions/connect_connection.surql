@@ -103,7 +103,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_create($params: object) {
     LET $may_create = $manage OR ($settings.connection_creation = "members" AND $p.connector != "http" AND fn::connect_can({ action: "connection_create", tenant: $p.tenant }));
     IF !$may_create { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
     LET $definition = fn::connect_definition_current($p.connector, $p.major);
-    IF $definition IS NONE { RETURN fn::error_result("CONNECT_DEFINITION_NOT_FOUND", $p.language, { connector: $p.connector, major: $p.major }); };
+    IF $definition IS NONE { RETURN fn::connect_definition_missing($p.connector, $p.major, $p.language); };
     IF !fn::connect_enabled($settings, $p.connector) { RETURN fn::error_result("CONNECT_DEFINITION_DISABLED", $p.language, { connector: $p.connector }); };
     IF $p.auth_mode NOT IN $definition.data.auth.kind { RETURN fn::connect_invalid($params, { auth_mode: ["CONNECT_AUTH_MODE_UNSUPPORTED"] }); };
     -- Application : client_credentials seulement, de l'organisation ou de l'installation

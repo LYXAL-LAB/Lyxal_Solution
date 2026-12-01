@@ -11,7 +11,8 @@
 -- test: données : OAuth de la plateforme d'identité (common, PKCE), renouvellement de fond, opérations
 -- en tant que: runner
 {
-    LET $data = fn::connect_op_microsoft_v0_definition();
+    LET $pkg = fn::test_connector_microsoft();
+    LET $data = object::extend($pkg.header, { operations: $pkg.operations });
     RETURN $data.id = "microsoft" AND $data.version = "0.1.0"
         AND $data.operations.id == ["me", "mail_send", "mail_message_list", "calendar_event_create", "calendar_event_list", "drive_item_list", "drive_file_upload"]
         AND $data.test.operation = "me" AND $data.whoami.operation = "me"

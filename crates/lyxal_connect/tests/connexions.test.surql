@@ -33,14 +33,17 @@
     RELATE (SELECT VALUE id FROM ONLY auth_member_of WHERE in = auth_identity:membre LIMIT 1)->auth_has_role->auth_role:organization_member;
     -- Permissions effectives (session système, au nom d'un acteur) : rôle comptable
     RELATE auth_role:comptable->auth_role_grants->auth_permission:⟨connect.connection.use⟩;
-    LET $begin = fn::connect_definition_publish_begin({ connector: "test_echo", version: "0.1.0", fingerprint: string::repeat("a", 64), origin: "release" });
+    -- Paquet test_echo enregistré puis installé (comme PackageRegistry et DefinitionInstaller)
+    LET $begin_pkg = fn::test_connector_test_echo();
+    LET $begin_package = fn::connect_package_register({ connector: $begin_pkg.connector, version: $begin_pkg.version, fingerprint: $begin_pkg.fingerprint, header: $begin_pkg.header, operations: $begin_pkg.summaries, bundle: "liasse", origin: "release" });
+    LET $begin = fn::connect_definition_publish_begin({ connector: $begin_pkg.connector, version: $begin_pkg.version, fingerprint: $begin_pkg.fingerprint, origin: "release" });
+    LET $begin_operations = array::map($begin_pkg.operations, |$op| fn::connect_operation_register({ token: $begin.data.token, connector: $begin_pkg.connector, version: $begin_pkg.version, fingerprint: $begin_pkg.fingerprint, operation: $op }).ok);
     LET $registered = fn::connect_definition_register({
-        token: $begin.data.token, connector: "test_echo", version: "0.1.0", fingerprint: string::repeat("a", 64), source: "-- test_echo",
-        functions: ["connect_op_test_echo_v0_definition", "connect_op_test_echo_v0_ping_request", "connect_op_test_echo_v0_ping_response", "connect_op_test_echo_v0_message_send_request", "connect_op_test_echo_v0_message_send_response", "connect_op_test_echo_v0_items_list_request", "connect_op_test_echo_v0_items_list_response", "connect_op_test_echo_v0_changes_list_request", "connect_op_test_echo_v0_changes_list_response"],
-        data: fn::connect_op_test_echo_v0_definition(),
-        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"], encoder: ["mime_base64url"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint"] }
+        token: $begin.data.token, connector: $begin_pkg.connector, version: $begin_pkg.version, fingerprint: $begin_pkg.fingerprint, bundle: "liasse",
+        functions: $begin_pkg.functions, data: $begin_pkg.header, operations: $begin_pkg.profiles,
+        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint"] }
     });
-    IF !$registered.ok { THROW "PREPARATION_REFUSEE"; };
+    IF !$begin_package.ok OR !array::all($begin_operations) OR !$registered.ok { THROW "PREPARATION_REFUSEE"; };
     DEFINE TABLE OVERWRITE passe SCHEMALESS PERMISSIONS FULL;
 };
 
@@ -201,7 +204,7 @@ RETURN fn::connect_connection_list({ tenant: "auth_organization:alpha" }).error.
 -- en tant que: collegue
 {
     LET $prepared = fn::connect_operation_prepare({ tenant: "auth_organization:alpha", connection: (SELECT VALUE membre FROM ONLY passe:c), operation: "test_echo@0/message_send", input: { channel: "general", text: " Bonjour " } });
-    RETURN $prepared.ok AND $prepared.data.version = "0.1.0" AND $prepared.data.fingerprint = string::repeat("a", 64)
+    RETURN $prepared.ok AND $prepared.data.version = "0.1.0" AND $prepared.data.fingerprint = fn::test_connector_test_echo().fingerprint
         AND $prepared.data.request_function = "connect_op_test_echo_v0_message_send_request" AND $prepared.data.response_function = "connect_op_test_echo_v0_message_send_response"
         AND $prepared.data.effect = "write" AND $prepared.data.apply = "bearer" AND $prepared.data.idempotency_header = "idempotency-key"
         AND $prepared.data.input == { channel: "general", text: "Bonjour", urgent: false } AND $prepared.data.base_url = "https://echo.lyxal.test/v1"

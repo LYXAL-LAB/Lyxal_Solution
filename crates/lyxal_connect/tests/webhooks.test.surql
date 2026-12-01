@@ -26,22 +26,28 @@
     CREATE auth_session:autre CONTENT { identity: auth_identity:autre, organization: auth_organization:beta, idle_expires_at: time::now() + 1h, expires_at: time::now() + 1d };
     CREATE auth_identity:robot CONTENT { schema: auth_identity_schema:default_v1, traits: { email: "robot@lyxal.test" } };
     CREATE auth_session:robot CONTENT { identity: auth_identity:robot, idle_expires_at: time::now() + 1h, expires_at: time::now() + 1d };
-    LET $begin = fn::connect_definition_publish_begin({ connector: "test_echo", version: "0.1.0", fingerprint: string::repeat("a", 64), origin: "release" });
+    -- Paquet test_echo enregistré puis installé (comme PackageRegistry et DefinitionInstaller)
+    LET $begin_pkg = fn::test_connector_test_echo();
+    LET $begin_package = fn::connect_package_register({ connector: $begin_pkg.connector, version: $begin_pkg.version, fingerprint: $begin_pkg.fingerprint, header: $begin_pkg.header, operations: $begin_pkg.summaries, bundle: "liasse", origin: "release" });
+    LET $begin = fn::connect_definition_publish_begin({ connector: $begin_pkg.connector, version: $begin_pkg.version, fingerprint: $begin_pkg.fingerprint, origin: "release" });
+    LET $begin_operations = array::map($begin_pkg.operations, |$op| fn::connect_operation_register({ token: $begin.data.token, connector: $begin_pkg.connector, version: $begin_pkg.version, fingerprint: $begin_pkg.fingerprint, operation: $op }).ok);
     LET $registered = fn::connect_definition_register({
-        token: $begin.data.token, connector: "test_echo", version: "0.1.0", fingerprint: string::repeat("a", 64), source: "-- test_echo",
-        functions: ["connect_op_test_echo_v0_definition", "connect_op_test_echo_v0_ping_request", "connect_op_test_echo_v0_ping_response", "connect_op_test_echo_v0_message_send_request", "connect_op_test_echo_v0_message_send_response", "connect_op_test_echo_v0_items_list_request", "connect_op_test_echo_v0_items_list_response", "connect_op_test_echo_v0_changes_list_request", "connect_op_test_echo_v0_changes_list_response"],
-        data: fn::connect_op_test_echo_v0_definition(),
-        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"], encoder: ["mime_base64url"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint"] }
+        token: $begin.data.token, connector: $begin_pkg.connector, version: $begin_pkg.version, fingerprint: $begin_pkg.fingerprint, bundle: "liasse",
+        functions: $begin_pkg.functions, data: $begin_pkg.header, operations: $begin_pkg.profiles,
+        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint"] }
     });
-    IF !$registered.ok { THROW "PREPARATION_REFUSEE"; };
-    LET $generic = fn::connect_definition_publish_begin({ connector: "webhook", version: "0.1.0", fingerprint: string::repeat("b", 64), origin: "release" });
+    IF !$begin_package.ok OR !array::all($begin_operations) OR !$registered.ok { THROW "PREPARATION_REFUSEE"; };
+    -- Paquet webhook enregistré puis installé (comme PackageRegistry et DefinitionInstaller)
+    LET $generic_pkg = fn::test_connector_webhook();
+    LET $generic_package = fn::connect_package_register({ connector: $generic_pkg.connector, version: $generic_pkg.version, fingerprint: $generic_pkg.fingerprint, header: $generic_pkg.header, operations: $generic_pkg.summaries, bundle: "liasse", origin: "release" });
+    LET $generic = fn::connect_definition_publish_begin({ connector: $generic_pkg.connector, version: $generic_pkg.version, fingerprint: $generic_pkg.fingerprint, origin: "release" });
+    LET $generic_operations = array::map($generic_pkg.operations, |$op| fn::connect_operation_register({ token: $generic.data.token, connector: $generic_pkg.connector, version: $generic_pkg.version, fingerprint: $generic_pkg.fingerprint, operation: $op }).ok);
     LET $generic_registered = fn::connect_definition_register({
-        token: $generic.data.token, connector: "webhook", version: "0.1.0", fingerprint: string::repeat("b", 64), source: "-- webhook",
-        functions: ["connect_op_webhook_v0_definition"],
-        data: fn::connect_op_webhook_v0_definition(),
-        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"], encoder: ["mime_base64url"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint"] }
+        token: $generic.data.token, connector: $generic_pkg.connector, version: $generic_pkg.version, fingerprint: $generic_pkg.fingerprint, bundle: "liasse",
+        functions: $generic_pkg.functions, data: $generic_pkg.header, operations: $generic_pkg.profiles,
+        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint"] }
     });
-    IF !$generic_registered.ok { THROW "PREPARATION_REFUSEE"; };
+    IF !$generic_package.ok OR !array::all($generic_operations) OR !$generic_registered.ok { THROW "PREPARATION_REFUSEE"; };
     CREATE connect_connection:echo CONTENT { tenant: auth_organization:alpha, connector: "test_echo", major: 0, auth_mode: "bearer", owner: auth_identity:admin, label: "Écho", secret_path: "connect/connections/echo/credentials", state: "active", created_by: "system" };
     DEFINE TABLE OVERWRITE passe SCHEMALESS PERMISSIONS FULL;
 };
@@ -364,7 +370,7 @@ RETURN fn::connect_trigger_problems({ id: "t", kind: "webhook_manual", verificat
     AND fn::connect_trigger_problems({ id: "t", kind: "webhook_subscription", verification: "shared_token", secret: "generated", signature: { header: "x-jeton", pointer: "/jeton" } }) == [["triggers.t", "CONNECT_SIGNATURE_REQUIRED"], ["triggers.t", "CONNECT_SUBSCRIPTION_REQUIRED"]]
     AND fn::connect_trigger_problems({ id: "t", kind: "webhook_app", verification: "slack_v0", secret: "generated" }) == [["triggers.t", "CONNECT_ROUTE_REQUIRED"], ["triggers.t", "CONNECT_SECRET_SUPPLIED_REQUIRED"]]
     AND fn::connect_trigger_problems({ id: "t", kind: "webhook_manual", verification: "hmac_sha256_hex", secret: "provider", signature: { header: "x-signature" }, keep_headers: ["x-signature"] }) == [["triggers.t", "CONNECT_SUBSCRIPTION_REQUIRED"], ["triggers.t", "CONNECT_HEADER_NOT_KEPT"]]
-    AND array::all(fn::connect_op_webhook_v0_definition().triggers, |$t| fn::connect_trigger_problems(object::extend($t, { secret: "generated" })) == [])
+    AND array::all(fn::test_connector_webhook().header.triggers, |$t| fn::connect_trigger_problems(object::extend($t, { secret: "generated" })) == [])
     AND fn::connect_call_context(
         { id: connect_connection:x, tenant: auth_organization:alpha, state: "active", connector: "test_echo", major: 0, auth_mode: "bearer", secret_path: "p", config: {} },
         { version: "0.1.0", fingerprint: "f", data: { auth: [{ kind: "bearer", apply: "bearer" }], destination: "declared" } },
@@ -381,8 +387,8 @@ RETURN fn::connect_trigger_problems({ id: "t", kind: "webhook_manual", verificat
 
 -- test: connecteur de réception seule refusé s'il déclare un service à appeler (adresse, opération, moyen d'authentification)
 {
-    LET $check = |$data: object| fn::connect_definition_check({ data: $data, connector: "webhook", version: "0.2.0", major: 0, functions: ["connect_op_webhook_v0_definition"], schemes: { auth: ["none", "bearer"], verification: ["hmac_sha256_hex", "shared_token"], handshake: [], encoder: [], subscription: [] } });
-    LET $base = object::extend(fn::connect_op_webhook_v0_definition(), { version: "0.2.0" });
+    LET $check = |$data: object| fn::connect_definition_check({ data: $data, connector: "webhook", version: "0.2.0", major: 0, operations: [], schemes: { auth: ["none", "bearer"], verification: ["hmac_sha256_hex", "shared_token"], handshake: [], encoder: [], subscription: [] } });
+    LET $base = object::extend(fn::test_connector_webhook().header, { version: "0.2.0" });
     LET $valid = $check($base);
     LET $address = $check(object::extend($base, { base_url: "https://exemple.fr", hosts: { exact: ["exemple.fr"], suffixes: [] } }));
     LET $secret = $check(object::extend($base, { auth: [{ kind: "bearer", apply: "bearer" }] }));

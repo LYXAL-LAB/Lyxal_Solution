@@ -1,18 +1,6 @@
 -- Fichier de connecteur refusé : Fonctions du connecteur qui s'appellent l'une l'autre (décision L32).
 -- refus attendu : loop
 
-DEFINE FUNCTION OVERWRITE fn::connect_op_essai_v0_definition() -> object {
-    RETURN {
-        id: "essai",
-        version: "0.1.0",
-        labels: { name: "connect.essai.name" },
-        hosts: { exact: ["essai.lyxal.test"], suffixes: [] },
-        base_url: "https://essai.lyxal.test",
-        auth: [{ kind: "bearer", apply: "bearer" }],
-        operations: [{ id: "lire", effect: "read" }]
-    };
-} COMMENT "essai : données" PERMISSIONS FULL;
-
 DEFINE FUNCTION OVERWRITE fn::connect_op_essai_v0_lire_request($p: object) -> object {
     LET $chemin = fn::connect_op_essai_v0_pair($p.input.n);
     RETURN { method: "GET", path: ["items", <string> $chemin], auth: "default" };

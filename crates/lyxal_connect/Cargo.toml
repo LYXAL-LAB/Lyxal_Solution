@@ -3,10 +3,10 @@ name = "lyxal_connect"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Connecteurs vers les services extérieurs de Lyxal OS : catalogue de connecteurs SurrealQL, publication à chaud, connexions par organisation, autorisation, webhooks entrants"
+description = "Connecteurs vers les services extérieurs de Lyxal OS : catalogue de paquets de connecteurs (opérations déclarées, cas particuliers SurrealQL), installation à l'activation, publication à chaud, connexions par organisation, autorisation, webhooks entrants"
 
 [[bin]]
-# Contrôle des fichiers de connecteurs pour la CI (scripts/ci/check_connectors.py)
+# Contrôle des paquets de connecteurs pour la CI (scripts/ci/check_connectors.py)
 name = "lyxal-connect-check"
 path = "src/bin/lyxal_connect_check.rs"
 
@@ -37,6 +37,14 @@ base64 = "0.22"
 lettre = { version = "0.11.23", default-features = false, features = ["builder"] }
 # Clé de l'accès sans droits tirée par OsRng (règle 7 du §11.3)
 rand_core = { version = "0.6", features = ["getrandom"] }
+# Liasses compressées des paquets de connecteurs (décision L46 : deflate, Rust pur, sans
+# cryptographie ; déjà dans l'arbre)
+miniz_oxide = "0.9"
+
+[build-dependencies]
+# Liasses des paquets embarqués, compressées à la compilation (build.rs)
+miniz_oxide = "0.9"
+serde_json = { workspace = true }
 
 [dev-dependencies]
 # Faux serveur d'autorisation des essais, sur la boucle locale

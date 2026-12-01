@@ -1,18 +1,6 @@
 -- Fichier de connecteur refusé : Identifiant d'enregistrement littéral.
 -- refus attendu : record_literal
 
-DEFINE FUNCTION OVERWRITE fn::connect_op_essai_v0_definition() -> object {
-    RETURN {
-        id: "essai",
-        version: "0.1.0",
-        labels: { name: "connect.essai.name" },
-        hosts: { exact: ["essai.lyxal.test"], suffixes: [] },
-        base_url: "https://essai.lyxal.test",
-        auth: [{ kind: "bearer", apply: "bearer" }],
-        operations: [{ id: "lire", effect: "read" }]
-    };
-} COMMENT "essai : données" PERMISSIONS FULL;
-
 DEFINE FUNCTION OVERWRITE fn::connect_op_essai_v0_lire_request($p: object) -> object {
     LET $row = connect_connection:principal;
     RETURN { method: "GET", path: ["items"], auth: "default" };

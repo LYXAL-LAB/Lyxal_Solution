@@ -1,0 +1,470 @@
+{
+  "operations": [
+    {
+      "id": "ping",
+      "effect": "read",
+      "scopes": [
+        "echo:read"
+      ],
+      "labels": {
+        "fr": "Vérifier la connexion",
+        "en": "Check the connection"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "ping"
+        ],
+        "headers": {
+          "accept": "application/json"
+        }
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "message_send",
+      "effect": "write",
+      "scopes": [
+        "echo:write"
+      ],
+      "labels": {
+        "fr": "Envoyer un message",
+        "en": "Send a message"
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "snake_case_name",
+                "options": {
+                  "max_length": 80,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 4000,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "urgent": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "default": false
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "idempotency_header": "idempotency-key",
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "items_list",
+      "effect": "read",
+      "scopes": [
+        "echo:read"
+      ],
+      "labels": {
+        "fr": "Lister des éléments",
+        "en": "List items"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100,
+                  "min_value": 1
+                }
+              }
+            ],
+            "default": 20
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "items"
+        ],
+        "query": {
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/next_cursor"
+      },
+      "output": {
+        "pointer": "/items",
+        "key": "items"
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "max_pages": 5
+    },
+    {
+      "id": "changes_list",
+      "effect": "read",
+      "scopes": [
+        "echo:read"
+      ],
+      "labels": {
+        "fr": "Lister les changements (essai)",
+        "en": "List changes (test)"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "optional_string",
+                "options": {
+                  "max_length": 512,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "list": {
+            "pipeline": [
+              {
+                "rule": "snake_case_name",
+                "options": {
+                  "max_length": 64,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "max_pages": 5,
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "archive_get",
+      "effect": "read",
+      "scopes": [
+        "echo:read"
+      ],
+      "labels": {
+        "fr": "Télécharger une archive d'essai",
+        "en": "Download a test archive"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-z0-9_-]{1,64}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 256
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "archives",
+          "input.id"
+        ],
+        "json_headers": {
+          "x-echo-arg": {
+            "path": "input.path",
+            "mode": {
+              "$value": "raw"
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "http_status"
+      }
+    },
+    {
+      "id": "file_upload",
+      "effect": "write",
+      "scopes": [
+        "echo:write"
+      ],
+      "labels": {
+        "fr": "Téléverser un fichier d'essai",
+        "en": "Upload a test file"
+      },
+      "input": {
+        "fields": {
+          "purpose": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          },
+          "filename": {
+            "pipeline": [
+              {
+                "rule": "filename",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_type": {
+            "pipeline": [
+              {
+                "rule": "mime_type"
+              }
+            ],
+            "required": true
+          },
+          "content_base64": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "base64",
+                "options": {
+                  "require_padding": false,
+                  "url_safe": false
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files"
+        ],
+        "body": {
+          "encoder": "multipart_form_data",
+          "value": {
+            "fields": {
+              "purpose": "input.purpose"
+            },
+            "file": {
+              "field": "file",
+              "filename": "input.filename",
+              "content_type": "input.content_type",
+              "content_base64": "input.content_base64"
+            }
+          }
+        }
+      },
+      "output": {
+        "pointer": "/id",
+        "key": "id"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "pages_list",
+      "effect": "read",
+      "scopes": [
+        "echo:read"
+      ],
+      "labels": {
+        "fr": "Lister des pages d'essai (en-tête Link)",
+        "en": "List test pages (Link header)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "pages"
+        ]
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "output": {
+        "pointer": "/pages",
+        "key": "pages"
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "max_pages": 5
+    },
+    {
+      "id": "folder_list",
+      "effect": "read",
+      "scopes": [
+        "echo:read"
+      ],
+      "labels": {
+        "fr": "Lister un dossier d'essai",
+        "en": "List a test folder"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 256
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "folders",
+          "list"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "operation": "folder_list_continue",
+        "next": "/cursor",
+        "has_more": "/has_more"
+      },
+      "output": {
+        "pointer": "/entries",
+        "key": "entries"
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "max_pages": 5
+    },
+    {
+      "id": "folder_list_continue",
+      "effect": "read",
+      "scopes": [
+        "echo:read"
+      ],
+      "labels": {
+        "fr": "Suite de la liste d'un dossier d'essai",
+        "en": "Continue listing a test folder"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 512
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "folders",
+          "list",
+          "continue"
+        ],
+        "body": {
+          "json": {
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "operation": "folder_list_continue",
+        "next": "/cursor",
+        "has_more": "/has_more"
+      },
+      "output": {
+        "pointer": "/entries",
+        "key": "entries"
+      },
+      "errors": {
+        "style": "http_status"
+      },
+      "max_pages": 5
+    }
+  ]
+}

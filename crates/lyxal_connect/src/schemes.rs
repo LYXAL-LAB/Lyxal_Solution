@@ -31,7 +31,7 @@ pub const HANDSHAKE: &[&str] = &[
     "google_channel_sync",
 ];
 /// Encodeurs de corps nommés (`{ encoder, value }` d'une description de requête).
-pub const ENCODER: &[&str] = &["mime_base64url", "multipart_related"];
+pub const ENCODER: &[&str] = &["mime_base64url", "multipart_related", "multipart_form_data"];
 /// Cycles de vie d'un abonnement chez le fournisseur (`subscription`,
 /// [`crate::subscriptions`]) : canal `watch` de Google, abonnement de Microsoft Graph, point
 /// d'arrivée Stripe créé par l'API (secret rendu une seule fois).

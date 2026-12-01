@@ -2,10 +2,11 @@
 -- FONCTIONS : catalogue des connecteurs
 -- MODULE    : lyxal_connect
 -- ============================================================================
--- Le catalogue est fait des versions en service de connect_definition (une par connecteur et
--- par version majeure). Une opération est désignée par "<connecteur>@<majeure>/<opération>".
--- Les fonctions des connecteurs (fn::connect_op_*) ne sont jamais appelées ici : seules leurs
--- données, recopiées à l'installation, sont lues.
+-- Les connecteurs installés sont les versions en service de connect_definition (une par
+-- connecteur et par version majeure) ; le catalogue publié (paquets enregistrés, installés à
+-- l'activation) et la recherche par opération sont dans connect_package.surql. Une opération
+-- est désignée par "<connecteur>@<majeure>/<opération>". Les fonctions des connecteurs
+-- (fn::connect_op_*) ne sont jamais appelées ici : seules leurs données sont lues.
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_definition_current (interne)
@@ -13,11 +14,27 @@
 
 DEFINE FUNCTION OVERWRITE fn::connect_definition_current($connector: string, $major: option<int>) -> option<object> {
     IF $major IS NOT NONE {
-        RETURN (SELECT * OMIT source FROM ONLY connect_definition WHERE service_key = $connector + "@" + <string> $major LIMIT 1);
+        RETURN (SELECT * OMIT bundle FROM ONLY connect_definition WHERE service_key = $connector + "@" + <string> $major LIMIT 1);
     };
     -- Sans majeure : la plus haute en service
-    RETURN (SELECT * OMIT source FROM connect_definition WHERE connector = $connector AND state = "in_service" ORDER BY major DESC LIMIT 1)[0];
-} COMMENT "Interne : version en service d'un connecteur pour une majeure (la plus haute si NONE), sans le texte du fichier ; NONE si aucune";
+    RETURN (SELECT * OMIT bundle FROM connect_definition WHERE connector = $connector AND state = "in_service" ORDER BY major DESC LIMIT 1)[0];
+} COMMENT "Interne : version en service d'un connecteur pour une majeure (la plus haute si NONE), sans la liasse du paquet ; NONE si aucune";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_definition_missing (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_definition_missing($connector: string, $major: any, $language: string) -> object {
+    LET $package = IF $major IS NONE {
+        (SELECT VALUE major FROM connect_package WHERE connector = $connector ORDER BY major DESC LIMIT 1)[0]
+    } ELSE {
+        (SELECT VALUE major FROM ONLY type::record("connect_package", [$connector, $major]))
+    };
+    IF $package IS NOT NONE {
+        RETURN fn::error_result("CONNECT_DEFINITION_INSTALL_REQUIRED", $language, { connector: $connector, major: $package });
+    };
+    RETURN fn::error_result("CONNECT_DEFINITION_NOT_FOUND", $language, { connector: $connector, major: $major });
+} COMMENT "Interne : refus d'un connecteur sans version en service ($connector, $major : la plus haute si NONE) : CONNECT_DEFINITION_INSTALL_REQUIRED (avec la majeure) si un paquet est enregistré, que l'hôte installe à l'activation (DefinitionInstaller::ensure_installed) ; sinon CONNECT_DEFINITION_NOT_FOUND";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_definition_summary (interne)
@@ -35,35 +52,34 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_summary($row: object) -> object
         categories: $row.data.categories ?? [],
         stability: $row.data.stability,
         auth: array::map($row.data.auth ?? [], |$a| $a.kind),
-        operations: array::map($row.data.operations ?? [], |$o| { id: $o.id, effect: $o.effect, scopes: $o.scopes ?? [], labels: $o.labels }),
+        services: $row.services,
+        operation_count: $row.operation_count,
         triggers: array::map($row.data.triggers ?? [], |$t| { id: $t.id, kind: $t.kind })
     };
-} COMMENT "Interne : résumé d'une version pour le catalogue : identifiant, version, empreinte, origine, libellés, catégories, moyens d'authentification, opérations (identifiant, effet, portées) et déclencheurs";
+} COMMENT "Interne : résumé d'une version pour le catalogue : identifiant, version, empreinte, origine, libellés, catégories, moyens d'authentification, services (libellés et nombre d'opérations), nombre d'opérations et déclencheurs (les opérations se lisent par fn::connect_operation_search et fn::connect_definition_operation_get)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_definition_search (interne)
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::connect_definition_search($connector: string, $data: object) -> object {
-    LET $keys = array::slice(array::distinct(array::filter(array::flatten([
+    LET $keys = array::distinct(array::filter(array::flatten([
         [$data.labels.name, $data.labels.description],
-        array::map($data.categories ?? [], |$c| "connect.category." + $c),
-        array::map($data.operations ?? [], |$o| $o.labels.name),
-        array::map($data.operations ?? [], |$o| $o.labels.description)
-    ]), |$k| type::is_string($k))), 0, 500);
-    -- Identifiants (connecteur, catégories, opérations) cherchables dans les deux langues
+        array::map($data.categories ?? [], |$c| "connect.category." + $c)
+    ]), |$k| type::is_string($k)));
+    -- Identifiants (connecteur, catégories, services) cherchables dans les deux langues
     LET $plain = array::join(array::flatten([
         [$connector, string::replace($connector, "_", " ")],
         $data.categories ?? [],
-        array::map($data.operations ?? [], |$o| string::replace($o.id, "_", " "))
+        array::map($data.services ?? [], |$s| string::replace($s.id, "_", " "))
     ]), " ");
     LET $fr = IF array::len($keys) = 0 { NONE } ELSE { fn::i18n_resolve_many({ keys: $keys, locale: "fr" }) };
     LET $en = IF array::len($keys) = 0 { NONE } ELSE { fn::i18n_resolve_many({ keys: $keys, locale: "en" }) };
     RETURN {
-        fr: array::join([$plain, array::join(IF $fr.ok { $fr.data.text } ELSE { [] }, " ")], " "),
-        en: array::join([$plain, array::join(IF $en.ok { $en.data.text } ELSE { [] }, " ")], " ")
+        fr: array::join([$plain, array::join(IF $fr.ok { $fr.data.text } ELSE { [] }, " "), array::join(array::map($data.services ?? [], |$s| $s.labels.fr), " ")], " "),
+        en: array::join([$plain, array::join(IF $en.ok { $en.data.text } ELSE { [] }, " "), array::join(array::map($data.services ?? [], |$s| $s.labels.en), " ")], " ")
     };
-} COMMENT "Interne (fn::connect_definition_register, session système) : textes de recherche d'une version ({ fr, en }) : identifiants du connecteur, des catégories et des opérations, libellés du connecteur, de ses catégories et de ses opérations traduits par le contrat public fn::i18n_resolve_many (une clé non traduite compte pour son nom)";
+} COMMENT "Interne (fn::connect_definition_register, fn::connect_package_register, session système) : textes de recherche d'un connecteur ({ fr, en }) depuis son en-tête ($data) : identifiants du connecteur, des catégories et des services, libellés du connecteur et de ses catégories traduits par le contrat public fn::i18n_resolve_many (une clé non traduite compte pour son nom), libellés des services (dans le paquet)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_operation_ref (interne)
@@ -142,12 +158,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_get($params: object) {
     LET $allowed = IF $p.tenant IS NONE { fn::connect_can({ action: "installation" }) OR fn::connect_can({ action: "catalog_read" }) } ELSE { fn::connect_can({ action: "catalog_read", tenant: $p.tenant }) };
     IF !$allowed { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
     LET $row = fn::connect_definition_current($p.connector, $p.major);
-    IF $row IS NONE { RETURN fn::error_result("CONNECT_DEFINITION_NOT_FOUND", $p.language, { connector: $p.connector, major: $p.major }); };
+    IF $row IS NONE { RETURN fn::connect_definition_missing($p.connector, $p.major, $p.language); };
     IF !fn::connect_enabled(fn::connect_settings_effective({ tenant: $p.tenant }), $p.connector) {
         RETURN fn::error_result("CONNECT_DEFINITION_DISABLED", $p.language, { connector: $p.connector });
     };
     RETURN fn::result_ok(object::extend(fn::connect_definition_summary($row), { data: $row.data }));
-} COMMENT "Version en service d'un connecteur ({ tenant, connector, major (la plus haute si absent) }) : résumé et données complètes (hôtes, moyens d'authentification, opérations avec leurs schémas d'entrée, déclencheurs), sans le texte du fichier. CONNECT_DEFINITION_NOT_FOUND, CONNECT_DEFINITION_DISABLED. Droit connect.catalog.read";
+} COMMENT "Version en service d'un connecteur ({ tenant, connector, major (la plus haute si absent) }) : résumé et en-tête complet (hôtes, moyens d'authentification, services, déclencheurs), sans la liasse du paquet ; les opérations se lisent par fn::connect_definition_operation_get. CONNECT_DEFINITION_NOT_FOUND, CONNECT_DEFINITION_INSTALL_REQUIRED (paquet enregistré pas encore installé), CONNECT_DEFINITION_DISABLED. Droit connect.catalog.read";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_definition_operation_get
@@ -168,17 +184,17 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_operation_get($params: object) 
     IF $ref IS NONE { RETURN fn::connect_invalid($params, { operation: ["CONNECT_OPERATION_REF_INVALID"] }); };
     LET $definition = fn::connect_definition_get({ tenant: fn::connect_tenant_text($p.tenant), connector: $ref.connector, major: $ref.major, language: $p.language });
     IF !$definition.ok { RETURN $definition; };
-    LET $operation = array::find($definition.data.data.operations ?? [], |$o| $o.id = $ref.operation);
-    IF $operation IS NONE { RETURN fn::error_result("CONNECT_OPERATION_NOT_FOUND", $p.language, { operation: $p.operation }); };
+    LET $operation = (SELECT * FROM ONLY type::record("connect_operation", [$ref.connector, $definition.data.version, $ref.operation]));
+    IF $operation IS NONE OR $operation.declaration IS NONE { RETURN fn::error_result("CONNECT_OPERATION_NOT_FOUND", $p.language, { operation: $p.operation }); };
     RETURN fn::result_ok({
         operation: $p.operation,
         connector: $ref.connector,
         version: $definition.data.version,
         major: $ref.major,
         fingerprint: $definition.data.fingerprint,
-        definition: $operation
+        definition: fn::connect_operation_view($operation)
     });
-} COMMENT "Opération d'un connecteur en service ({ tenant, operation : \"<connecteur>@<majeure>/<opération>\" }) : { operation, connector, version, major, fingerprint, definition (effet, portées, schéma d'entrée au format de règles de lyxal_core…) }. CONNECT_OPERATION_NOT_FOUND. Droit connect.catalog.read";
+} COMMENT "Opération d'un connecteur en service ({ tenant, operation : \"<connecteur>@<majeure>/<opération>\" }) : { operation, connector, version, major, fingerprint, definition ({ id, service, effect, scopes, labels, input (schéma au format de règles de lyxal_core), declaration (http, pagination, output, errors, functions, idempotency_header, max_pages) }) }. CONNECT_OPERATION_NOT_FOUND. Droit connect.catalog.read";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_definition_toggle (interne)
@@ -209,8 +225,15 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_toggle($params: object, $enable
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::connect_definition_enable($params: object) {
-    RETURN fn::connect_definition_toggle($params, true);
-} COMMENT "Réactive un connecteur pour une portée ({ tenant (NONE : installation), connector }) ; { connector, enabled } (effectif : un connecteur désactivé par l'installation le reste pour l'organisation). Droit connect.settings.manage ; installation : connect.installation.manage";
+    LET $toggled = fn::connect_definition_toggle($params, true);
+    IF !$toggled.ok { RETURN $toggled; };
+    -- Installation à l'activation (décision L36) : le paquet enregistré le plus récent, s'il n'est
+    -- pas la version en service
+    LET $package = (SELECT major, version, fingerprint FROM connect_package WHERE connector = $toggled.data.connector ORDER BY major DESC LIMIT 1)[0];
+    LET $current = IF $package IS NONE { NONE } ELSE { fn::connect_definition_current($toggled.data.connector, $package.major) };
+    LET $required = $package IS NOT NONE AND ($current IS NONE OR ($current.fingerprint != $package.fingerprint AND fn::utils_compare_versions($package.version, $current.version) > 0));
+    RETURN fn::result_ok(object::extend($toggled.data, { install_required: $required, major: $package.major }));
+} COMMENT "Réactive un connecteur pour une portée ({ tenant (NONE : installation), connector }) ; { connector, enabled (effectif : un connecteur désactivé par l'installation le reste pour l'organisation), install_required (le paquet enregistré le plus récent n'est pas la version en service : l'hôte l'installe, DefinitionInstaller::ensure_installed), major (de ce paquet) }. Droit connect.settings.manage ; installation : connect.installation.manage";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_definition_disable
@@ -261,7 +284,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_source_get($params: object) {
     IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
     LET $p = $report.value;
     IF !fn::connect_can({ action: "installation" }) { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
-    LET $row = (SELECT connector, version, fingerprint, origin, source FROM ONLY type::record("connect_definition", [$p.connector, $p.version]));
+    LET $row = (SELECT connector, version, fingerprint, origin, bundle FROM ONLY type::record("connect_definition", [$p.connector, $p.version]));
     IF $row IS NONE { RETURN fn::error_result("CONNECT_DEFINITION_NOT_FOUND", $p.language, { connector: $p.connector, version: $p.version }); };
     RETURN fn::result_ok($row);
-} COMMENT "Texte d'une version publiée ({ connector, version }) : { connector, version, fingerprint, origin, source } (retour arrière : republier ce texte sous un nouveau numéro). Droit connect.installation.manage";
+} COMMENT "Paquet d'une version installée ({ connector, version }) : { connector, version, fingerprint, origin, bundle (liasse : fichiers du paquet compressés, Base64 ; lue par ConnectorPackage::from_bundle) } (retour arrière : republier ce paquet sous un nouveau numéro). Droit connect.installation.manage";

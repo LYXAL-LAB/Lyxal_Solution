@@ -1,0 +1,58 @@
+{
+  "id": "webhook",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.webhook.name",
+    "description": "connect.webhook.description"
+  },
+  "categories": [
+    "generic",
+    "developer"
+  ],
+  "stability": "beta",
+  "maintainers": [
+    "équipe noyau"
+  ],
+  "destination": "none",
+  "auth": [
+    {
+      "kind": "none",
+      "apply": "none"
+    }
+  ],
+  "services": [],
+  "triggers": [
+    {
+      "id": "received",
+      "kind": "webhook_manual",
+      "verification": "hmac_sha256_hex",
+      "signature": {
+        "header": "x-lyxal-signature",
+        "prefix": "sha256=",
+        "timestamp_header": "x-lyxal-timestamp"
+      },
+      "event_id_headers": [
+        "x-lyxal-event-id"
+      ],
+      "event_type_header": "x-lyxal-event-type",
+      "labels": {
+        "name": "connect.webhook.received"
+      }
+    },
+    {
+      "id": "received_token",
+      "kind": "webhook_manual",
+      "verification": "shared_token",
+      "signature": {
+        "header": "x-lyxal-token"
+      },
+      "event_id_headers": [
+        "x-lyxal-event-id"
+      ],
+      "event_type_header": "x-lyxal-event-type",
+      "labels": {
+        "name": "connect.webhook.received_token"
+      }
+    }
+  ]
+}

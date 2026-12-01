@@ -23,15 +23,16 @@
 -- test: données du connecteur lues sous l'identité sans droits
 -- en tant que: runner
 {
-    LET $data = fn::connect_op_test_echo_v0_definition();
-    RETURN $data.id = "test_echo" AND $data.version = "0.1.0" AND $data.operations.id == ["ping", "message_send", "items_list", "changes_list"]
+    LET $pkg = fn::test_connector_test_echo();
+    LET $data = object::extend($pkg.header, { operations: $pkg.operations });
+    RETURN $data.id = "test_echo" AND $data.version = "0.1.0" AND $data.operations.id == ["ping", "message_send", "items_list", "changes_list", "archive_get", "file_upload", "pages_list", "folder_list", "folder_list_continue"]
         AND $data.test.operation = "ping" AND $data.hosts.exact == ["echo.lyxal.test"];
 };
 
 -- test: ping : requête attendue, sans secret
 -- en tant que: runner
-RETURN fn::connect_op_test_echo_v0_ping_request({ input: {}, config: {}, account: { id: NONE, label: NONE }, page: NONE, language: "fr" })
-    == { method: "GET", path: ["ping"], headers: { accept: "application/json" }, auth: "default" };
+RETURN fn::connect_declared_request(array::find(fn::test_connector_test_echo().operations, |$o| $o.id = "ping"), { input: {}, config: {}, account: { id: NONE, label: NONE }, page: NONE, language: "fr" })
+    == { method: "GET", path: ["ping"], query: {}, headers: { accept: "application/json" }, auth: "default" };
 
 -- test: ping : réponse acceptée, identifiants refusés, autre refus
 -- en tant que: runner
@@ -63,18 +64,18 @@ RETURN fn::connect_op_test_echo_v0_message_send_request({ input: { channel: "gen
 
 -- test: items_list : première page puis page suivante (curseur rendu par la réponse)
 -- en tant que: runner
-RETURN fn::connect_op_test_echo_v0_items_list_request({ input: { limit: 20 }, config: {}, account: {}, page: NONE, language: "fr" })
-        == { method: "GET", path: ["items"], query: { limit: "20" }, auth: "default" }
-    AND fn::connect_op_test_echo_v0_items_list_request({ input: { limit: 20 }, config: {}, account: {}, page: { cursor: "c2" }, language: "fr" }).query == { limit: "20", cursor: "c2" };
+RETURN fn::connect_declared_request(array::find(fn::test_connector_test_echo().operations, |$o| $o.id = "items_list"), { input: { limit: 20 }, config: {}, account: {}, page: NONE, language: "fr" })
+        == { method: "GET", path: ["items"], query: { limit: "20" }, headers: {}, auth: "default" }
+    AND fn::connect_declared_request(array::find(fn::test_connector_test_echo().operations, |$o| $o.id = "items_list"), { input: { limit: 20 }, config: {}, account: {}, page: { cursor: "c2" }, language: "fr" }).query == { limit: "20", cursor: "c2" };
 
--- test: items_list : éléments et page suivante ; dernière page ; réponse illisible ; refus
+-- test: items_list (opération déclarée) : éléments et page suivante ; dernière page ; réponse illisible ; indisponibilité ; refus
 -- en tant que: runner
 {
-    LET $call = |$status: int, $body: any| fn::connect_op_test_echo_v0_items_list_response({ response: { status: $status, headers: {}, body: $body }, input: { limit: 20 }, page: NONE, language: "fr" });
+    LET $call = |$status: int, $body: any| fn::connect_declared_response(array::find(fn::test_connector_test_echo().operations, |$o| $o.id = "items_list"), { response: { status: $status, headers: {}, body: $body }, input: { limit: 20 }, page: NONE, language: "fr" });
     RETURN ($call(200, { items: [{ id: 1 }], next_cursor: "c2" })).data == { output: { items: [{ id: 1 }] }, next: { cursor: "c2" } }
         AND ($call(200, { items: [], next_cursor: "" })).data == { output: { items: [] } }
         AND ($call(200, { autre: 1 })).error.code == "CONNECT_RESPONSE_INVALID"
-        AND ($call(500, {})).error.code == "CONNECT_REMOTE_REJECTED";
+        AND ($call(500, {})).error.code == "CONNECT_REMOTE_UNAVAILABLE" AND ($call(404, {})).error.code == "CONNECT_REMOTE_REJECTED";
 };
 
 -- test: changes_list : curseur courant (premier passage), changements depuis un curseur, page suivante, curseur refusé

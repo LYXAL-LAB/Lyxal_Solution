@@ -66,7 +66,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_app_create($params: object) {
     LET $p = $report.value;
     IF !fn::connect_can({ action: "app_manage", tenant: $p.tenant }) { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
     LET $definition = fn::connect_definition_current($p.connector, NONE);
-    IF $definition IS NONE { RETURN fn::error_result("CONNECT_DEFINITION_NOT_FOUND", $p.language, { connector: $p.connector }); };
+    IF $definition IS NONE { RETURN fn::connect_definition_missing($p.connector, NONE, $p.language); };
     IF !array::any($definition.data.auth, |$a| string::starts_with($a.kind, "oauth2_")) {
         RETURN fn::error_result("CONNECT_DEFINITION_INVALID", $p.language, { connector: $p.connector, reason: "no_oauth" });
     };

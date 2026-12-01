@@ -1,0 +1,136 @@
+{
+  "operations": [
+    {
+      "id": "auth_test",
+      "effect": "read",
+      "scopes": [],
+      "labels": {
+        "fr": "Vérifier la connexion Slack",
+        "en": "Check the Slack connection"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "auth.test"
+        ]
+      },
+      "functions": {
+        "response": true
+      }
+    },
+    {
+      "id": "chat_post_message",
+      "effect": "write",
+      "scopes": [
+        "chat:write"
+      ],
+      "labels": {
+        "fr": "Publier un message dans un canal",
+        "en": "Post a message to a channel"
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 80,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 40000,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "thread_ts": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,12}\\.[0-9]{1,8}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "conversations_list",
+      "effect": "read",
+      "scopes": [
+        "channels:read"
+      ],
+      "labels": {
+        "fr": "Lister les canaux",
+        "en": "List channels"
+      },
+      "input": {
+        "fields": {
+          "exclude_archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "default": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000,
+                  "min_value": 1
+                }
+              }
+            ],
+            "default": 200
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "conversations.list"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "exclude_archived": "input.exclude_archived",
+          "types": "public_channel"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "cursor",
+        "next": "/response_metadata/next_cursor"
+      },
+      "max_pages": 20,
+      "functions": {
+        "response": true
+      }
+    }
+  ]
+}

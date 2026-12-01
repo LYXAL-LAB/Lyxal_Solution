@@ -39,15 +39,17 @@ pub struct DefinitionAuth {
     pub whoami: Option<WhoamiFunctions>,
 }
 
-/// Opération « qui suis-je » d'un connecteur et ses deux fonctions.
+/// Opération « qui suis-je » d'un connecteur : ses deux fonctions et sa déclaration.
 #[derive(Debug, Clone, SurrealValue)]
 pub struct WhoamiFunctions {
     /// Opération.
     pub operation: String,
-    /// Fonction de requête (sans `fn::`).
+    /// Fonction de requête (sans `fn::`) : déclarée du module ou propre du connecteur.
     pub request_function: String,
     /// Fonction de réponse (sans `fn::`).
     pub response_function: String,
+    /// Déclaration de l'opération (remise aux fonctions déclarées).
+    pub declaration: ConnectValue,
 }
 
 /// Issue d'une révocation chez le fournisseur.

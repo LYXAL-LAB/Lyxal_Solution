@@ -1,18 +1,20 @@
 -- ============================================================================
--- FONCTIONS : installation et publication à chaud des connecteurs
+-- FONCTIONS : installation d'un paquet de connecteur (à l'activation ou par publication à chaud)
 -- MODULE    : lyxal_connect
 -- ============================================================================
--- Un seul chemin pour la release (hook install, session système, origine release) et pour la
--- publication à chaud (session de l'appelant, puis session système) :
---   1. le texte est contrôlé en Rust (ConnectorChecker, liste blanche) et son empreinte calculée ;
+-- Un seul chemin pour l'installation d'un paquet enregistré (session système, origine du
+-- paquet) et pour la publication à chaud (session de l'appelant, puis session système) :
+--   1. le paquet est contrôlé en Rust (ConnectorPackage : disposition, JSON fermé, déclarations,
+--      fonctions propres sur liste blanche) et son empreinte calculée ;
 --   2. fn::connect_definition_publish_begin rend un jeton de 60 s et l'action à mener
 --      (install, unchanged, keep_newer) avec la version en service ;
 --   3. Rust (DefinitionInstaller) exécute, dans une seule transaction de la session système, les
---      DEFINE FUNCTION OVERWRITE du fichier, les REMOVE FUNCTION des fonctions de la version
---      précédente absentes de la nouvelle, l'appel de la fonction de données, puis
---      fn::connect_definition_register ; tout refus lève une erreur et annule la transaction :
---      les fonctions précédentes restent en place ;
---   4. un échec est journalisé par fn::connect_definition_publish_fail (sans le texte).
+--      DEFINE FUNCTION OVERWRITE des fonctions propres, les REMOVE FUNCTION des fonctions de la
+--      version précédente absentes de la nouvelle, fn::connect_operation_register pour chaque
+--      opération (connect_package.surql), puis fn::connect_definition_register (en-tête, état en
+--      service écrit en dernier) ; tout refus lève une erreur et annule la transaction : les
+--      fonctions et la version précédentes restent en place ;
+--   4. un échec est journalisé par fn::connect_definition_publish_fail (sans le paquet).
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_version_rule (interne)
@@ -79,7 +81,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_publish_begin($params: object) 
     };
     LET $current = IF $plan.current IS NONE { NONE } ELSE { { version: $plan.current.version, fingerprint: $plan.current.fingerprint, functions: $plan.current.functions } };
     IF $plan.action != "install" {
-        RETURN fn::result_ok({ token: NONE, action: $plan.action, expires_at: NONE, major: $plan.major, current: $current });
+        RETURN fn::result_ok({ token: NONE, action: $plan.action, expires_at: NONE, major: $plan.major, current: $current, actor: $caller.actor });
     };
     LET $ticket = (CREATE ONLY connect_publication CONTENT {
         connector: $p.connector,
@@ -90,8 +92,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_publish_begin($params: object) 
         expires_at: time::now() + 60s
     });
     IF $ticket == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_publication" }); };
-    RETURN fn::result_ok({ token: <string> $ticket.id, action: "install", expires_at: $ticket.expires_at, major: $plan.major, current: $current });
-} COMMENT "Ouvre l'installation d'une version de connecteur ({ connector, version (MAJEURE.MINEURE.CORRECTIF), fingerprint (SHA-256 du texte, hexadécimal), origin : publication (session de l'appelant : connect.definition.publish et assurance la plus haute et récente) ou release (session système) }) : { token (60 s, usage unique ; NONE sans installation), action (install, unchanged, keep_newer), expires_at, major, current ({ version, fingerprint, functions } en service) }. Une publication doit être plus récente que la version en service (CONNECT_DEFINITION_VERSION_NOT_NEWER) ; même numéro et autre empreinte : CONNECT_DEFINITION_CHECKSUM_MISMATCH";
+    RETURN fn::result_ok({ token: <string> $ticket.id, action: "install", expires_at: $ticket.expires_at, major: $plan.major, current: $current, actor: $caller.actor });
+} COMMENT "Ouvre l'installation d'une version de connecteur ({ connector, version (MAJEURE.MINEURE.CORRECTIF), fingerprint (empreinte SHA-256 du paquet, hexadécimal), origin : publication (session de l'appelant : connect.definition.publish et assurance la plus haute et récente) ou release (session système, paquet enregistré installé à l'activation) }) : { token (60 s, usage unique ; NONE sans installation), action (install, unchanged, keep_newer), expires_at, major, current ({ version, fingerprint, functions } en service) }. Une publication doit être plus récente que la version en service (CONNECT_DEFINITION_VERSION_NOT_NEWER) ; même numéro et autre empreinte : CONNECT_DEFINITION_CHECKSUM_MISMATCH";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_host_declared (interne)
@@ -136,7 +138,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_trigger_problems($t: object) -> array {
 DEFINE FUNCTION OVERWRITE fn::connect_poll_trigger_problems($t: object, $operations: array) -> array {
     LET $field = "triggers." + $t.id;
     LET $operation = array::find($operations, |$o| $o.id = $t.operation);
-    LET $inputs = object::keys($operation.input.fields ?? {});
+    LET $inputs = $operation.inputs ?? [];
     RETURN array::flatten([
         IF $t.operation IS NONE { [[$field, "CONNECT_POLL_OPERATION_REQUIRED"]] } ELSE { [] },
         IF $t.dedup IS NONE { [[$field, "CONNECT_POLL_DEDUP_REQUIRED"]] } ELSE { [] },
@@ -148,7 +150,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_trigger_problems($t: object, $operati
         -- Rien d'un webhook : ni vérification, ni abonnement, ni poignée de main, ni routage
         IF array::any([$t.verification, $t.subscription, $t.handshake, $t.route_by, $t.signature, $t.items], |$v| $v IS NOT NONE) { [[$field, "CONNECT_POLL_WEBHOOK_FIELD"]] } ELSE { [] }
     ]);
-} COMMENT "Interne (fn::connect_definition_check) : incohérences d'un déclencheur polling ($t) au regard des opérations ($operations) : opération de liste et déduplication (key ou timestamp) déclarées, opération en lecture, entrée cursor (curseur du fournisseur) et entrées de chaque champ de la configuration du déclencheur, aucun champ propre aux webhooks. Liste de [champ, code]";
+} COMMENT "Interne (fn::connect_definition_check) : incohérences d'un déclencheur polling ($t) au regard des profils des opérations ($operations : { id, effect, scopes, inputs }) : opération de liste et déduplication (key ou timestamp) déclarées, opération en lecture, entrée cursor (curseur du fournisseur) et entrées de chaque champ de la configuration du déclencheur, aucun champ propre aux webhooks. Liste de [champ, code]";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_definition_check (interne)
@@ -200,23 +202,21 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
             whoami: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {
                 operation: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true }
             }, unknown_keys: "reject" } } }] },
-            operations: { pipeline: [
+            -- Services : libellés du paquet (fr, en), décision L39
+            services: { pipeline: [
                 { rule: "array_objects", options: { allow_empty_objects: false } },
-                { rule: "array_length", options: { max_length: 200 } },
+                { rule: "array_length", options: { max_length: 64 } },
                 { rule: "each", options: { pipeline: [{ rule: "object", options: { schema: { fields: {
                     id: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true },
-                    effect: { pipeline: [{ rule: "enum", options: { allowed: ["read", "write"], case_sensitive: true } }], required: true },
-                    scopes: $names,
-                    input: { pipeline: [{ rule: "is_object" }], default: { fields: {}, unknown_keys: "reject" } },
-                    idempotency_header: $text,
-                    max_pages: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 100 } }] },
-                    labels: $labels,
-                    output_example: { pipeline: [{ rule: "is_object" }] }
+                    labels: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {
+                        fr: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 200 } }], required: true },
+                        en: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 200 } }], required: true }
+                    }, unknown_keys: "reject" } } }], required: true }
                 }, unknown_keys: "reject" } } }] } }
             ], default: [] },
             triggers: { pipeline: [
                 { rule: "array_objects", options: { allow_empty_objects: false } },
-                { rule: "array_length", options: { max_length: 50 } },
+                { rule: "array_length", options: { max_length: 200 } },
                 { rule: "each", options: { pipeline: [{ rule: "object", options: { schema: { fields: {
                     id: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true },
                     kind: { pipeline: [{ rule: "enum", options: { allowed: ["webhook_app", "webhook_subscription", "webhook_manual", "polling"], case_sensitive: true } }], required: true },
@@ -251,8 +251,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
     }, 400);
     IF !$report.valid { RETURN { valid: false, by_field: $report.by_field, value: NONE }; };
     LET $data = $report.value;
-    LET $prefix = "connect_op_" + $params.connector + "_v" + <string> $params.major + "_";
-    LET $operations = $data.operations.id;
+    LET $profiles = $params.operations ?? [];
+    LET $operations = $profiles.id;
     LET $problems = array::flatten([
         IF $data.destination = "declared" AND (array::len($data.hosts.exact) + array::len($data.hosts.suffixes) = 0 OR $data.base_url IS NONE) { [["hosts", "CONNECT_HOSTS_REQUIRED"]] } ELSE { [] },
         IF $data.base_url IS NOT NONE AND !fn::connect_host_declared($data.base_url, $data.hosts) { [["base_url", "CONNECT_HOST_NOT_DECLARED"]] } ELSE { [] },
@@ -262,8 +262,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
         ]))),
         IF array::len(array::distinct($operations)) != array::len($operations) { [["operations", "CONNECT_DUPLICATE_ID"]] } ELSE { [] },
         IF array::len(array::distinct($data.triggers.id)) != array::len($data.triggers.id) { [["triggers", "CONNECT_DUPLICATE_ID"]] } ELSE { [] },
-        IF ($prefix + "definition") NOT IN $params.functions { [["functions", "CONNECT_DEFINITION_FUNCTION_MISSING"]] } ELSE { [] },
-        array::map(array::filter($operations, |$o| ($prefix + $o + "_request") NOT IN $params.functions OR ($prefix + $o + "_response") NOT IN $params.functions), |$o| ["operations." + $o, "CONNECT_OPERATION_FUNCTIONS_MISSING"]),
+        IF array::len(array::distinct($data.services.id)) != array::len($data.services.id) { [["services", "CONNECT_DUPLICATE_ID"]] } ELSE { [] },
         IF $data.test IS NOT NONE AND $data.test.operation NOT IN $operations { [["test.operation", "CONNECT_OPERATION_NOT_FOUND"]] } ELSE { [] },
         IF $data.whoami IS NOT NONE AND $data.whoami.operation NOT IN $operations { [["whoami.operation", "CONNECT_OPERATION_NOT_FOUND"]] } ELSE { [] },
         array::map(array::filter($data.triggers, |$t| $t.operation IS NOT NONE AND $t.operation NOT IN $operations), |$t| ["triggers." + $t.id, "CONNECT_OPERATION_NOT_FOUND"]),
@@ -271,17 +270,18 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
         -- Connecteur de réception seule (webhook générique) : rien à appeler, aucun secret de connexion
         IF $data.destination = "none" AND (array::len($operations) > 0 OR $data.base_url IS NOT NONE OR array::len($data.hosts.exact) + array::len($data.hosts.suffixes) > 0 OR array::any($data.auth, |$a| $a.kind != "none")) { [["destination", "CONNECT_DESTINATION_NONE_INVALID"]] } ELSE { [] },
         array::flatten(array::map($data.triggers, |$t| fn::connect_trigger_problems($t))),
-        array::flatten(array::map(array::filter($data.triggers, |$t| $t.kind = "polling"), |$t| fn::connect_poll_trigger_problems($t, $data.operations)))
+        array::flatten(array::map(array::filter($data.triggers, |$t| $t.kind = "polling"), |$t| fn::connect_poll_trigger_problems($t, $profiles)))
     ]);
     IF array::len($problems) > 0 {
         LET $keys = array::distinct(array::map($problems, |$e| $e[0]));
         RETURN { valid: false, by_field: object::from_entries(array::map($keys, |$k| [$k, array::distinct(array::map(array::filter($problems, |$e| $e[0] = $k), |$e| $e[1]))])), value: NONE };
     };
-    -- Schémas d'entrée : un schéma invalide est refusé par lyxal_core (CORE_INVALID_ARGUMENT, transaction annulée)
-    FOR $operation IN $data.operations { fn::connect_input_check({}, $operation.input); };
+    -- Schémas de configuration des déclencheurs : un schéma invalide est refusé par lyxal_core
+    -- (CORE_INVALID_ARGUMENT, transaction annulée) ; ceux des opérations le sont par
+    -- fn::connect_operation_register
     FOR $trigger IN $data.triggers { fn::connect_input_check({}, $trigger.config ?? { fields: {}, unknown_keys: "reject" }); };
     RETURN { valid: true, by_field: {}, value: $data };
-} COMMENT "Interne (fn::connect_definition_register) : contrôle les données d'un connecteur ({ data, connector, version, major, functions, schemes }) contre le format (moteur de lyxal_core), puis la cohérence : hôtes déclarés (adresse de base, adresses OAuth), identifiants uniques, fonction de données et fonctions de requête et de réponse de chaque opération présentes, opérations d'essai et « qui suis-je » (whoami) existantes, schéma de vérification de chaque webhook, opération de liste, déduplication et entrées de chaque déclencheur polling, schémas spéciaux connus du binaire (schemes). { valid, by_field, value (données normalisées) }";
+} COMMENT "Interne (fn::connect_definition_register) : contrôle l'en-tête d'un paquet ({ data (connector.json), connector, version, major, operations (profils { id, effect, scopes, inputs }), schemes }) contre le format (moteur de lyxal_core), puis la cohérence : hôtes déclarés (adresse de base, adresses OAuth), identifiants uniques (opérations, services, déclencheurs), opérations d'essai et « qui suis-je » (whoami) existantes, schéma de vérification de chaque webhook, opération de liste, déduplication et entrées de chaque déclencheur polling, schémas spéciaux connus du binaire (schemes). Les opérations sont contrôlées une à une par fn::connect_operation_register. { valid, by_field, value (en-tête normalisé) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_definition_register
@@ -295,10 +295,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_register($params: object) {
             connector: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true },
             version: object::extend(fn::connect_version_rule(), { required: true }),
             fingerprint: { pipeline: [{ rule: "hexadecimal", options: { min_length: 64, max_length: 64, allow_prefix: false } }], required: true },
-            -- Texte gardé tel quel (son empreinte est celle du texte reçu) : type et taille seulement
-            source: { pipeline: [{ rule: "max_length", options: { max_length: 262144 } }], required: true },
+            -- Liasse gardée telle quelle (son empreinte est celle du paquet) : type et taille seulement
+            bundle: { pipeline: [{ rule: "max_length", options: { max_length: 33554432 } }], required: true },
             functions: object::extend($names, { required: true }),
             data: { pipeline: [{ rule: "is_object" }], required: true },
+            operations: { pipeline: [{ rule: "array_objects", options: { allow_empty_objects: false } }, { rule: "array_length", options: { max_length: 3000 } }], default: [] },
             schemes: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {
                 auth: object::extend($names, { required: true }),
                 verification: object::extend($names, { required: true }),
@@ -313,24 +314,25 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_register($params: object) {
     IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
     LET $p = $report.value;
     IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
-    LET $ticket = (SELECT * FROM ONLY $p.token);
-    IF $ticket == NONE OR $ticket.consumed_at IS NOT NONE OR $ticket.expires_at <= time::now() {
-        RETURN fn::error_result("CONNECT_DEFINITION_PUBLISH_EXPIRED", $p.language, { connector: $p.connector, version: $p.version });
-    };
-    IF $ticket.connector != $p.connector OR $ticket.version != $p.version OR $ticket.fingerprint != string::lowercase($p.fingerprint) {
-        RETURN fn::error_result("CONNECT_DEFINITION_FINGERPRINT_MISMATCH", $p.language, { connector: $p.connector, version: $p.version });
-    };
+    LET $ticket = fn::connect_publication_ticket($p.token, $p.connector, $p.version, $p.fingerprint);
+    IF $ticket.code IS NOT NONE { RETURN fn::error_result($ticket.code, $p.language, { connector: $p.connector, version: $p.version }); };
     -- Même contrôle qu'à l'ouverture : une autre installation a pu passer entre-temps
     LET $plan = fn::connect_definition_plan($p.connector, $p.version, $ticket.fingerprint);
     IF $plan.code IS NOT NONE { RETURN fn::error_result($plan.code, $p.language, { connector: $p.connector, version: $p.version }); };
     IF $plan.action != "install" {
         RETURN fn::error_result("CONNECT_DEFINITION_VERSION_NOT_NEWER", $p.language, { connector: $p.connector, version: $p.version, in_service: $plan.current.version });
     };
-    LET $checked = fn::connect_definition_check({ data: $p.data, connector: $p.connector, version: $p.version, major: $plan.major, functions: $p.functions, schemes: $p.schemes });
+    LET $checked = fn::connect_definition_check({ data: $p.data, connector: $p.connector, version: $p.version, major: $plan.major, operations: $p.operations, schemes: $p.schemes });
     IF !$checked.valid {
         RETURN fn::error_result("CONNECT_DEFINITION_INVALID", $p.language, { connector: $p.connector, version: $p.version, fields: $checked.by_field });
     };
-    -- Texte de la recherche plein texte : libellés traduits par lyxal_i18n (fr, en)
+    -- Chaque opération déclarée a été enregistrée dans la même transaction
+    LET $registered = (SELECT VALUE operation FROM connect_operation WHERE connector = $p.connector AND version = $p.version AND installed_at IS NOT NONE);
+    IF array::len(array::complement($p.operations.id, $registered)) > 0 OR array::len($registered) != array::len($p.operations) {
+        RETURN fn::error_result("CONNECT_DEFINITION_INVALID", $p.language, { connector: $p.connector, version: $p.version, fields: { operations: ["CONNECT_OPERATION_NOT_FOUND"] } });
+    };
+    LET $services = array::map($checked.value.services, |$s| object::extend($s, { operations: array::len(array::filter($p.operations, |$o| $o.service = $s.id)) }));
+    -- Texte de la recherche plein texte : libellés traduits par lyxal_i18n (fr, en) et services
     LET $search = fn::connect_definition_search($p.connector, $checked.value);
     IF $plan.current IS NOT NONE {
         LET $previous = (UPDATE ONLY $plan.current.id SET state = "superseded", service_key = NONE, superseded_at = time::now() RETURN AFTER);
@@ -341,9 +343,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_register($params: object) {
         version: $p.version,
         major: $plan.major,
         fingerprint: $ticket.fingerprint,
-        source: $p.source,
+        bundle: $p.bundle,
         functions: array::sort($p.functions),
         data: $checked.value,
+        services: $services,
+        operation_count: array::len($p.operations),
+        scopes: array::distinct(array::flatten($p.operations.scopes)),
         origin: $ticket.origin,
         author: $ticket.actor,
         state: "in_service",
@@ -360,9 +365,25 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_register($params: object) {
         major: $plan.major,
         fingerprint: $ticket.fingerprint,
         origin: $ticket.origin,
+        operations: array::len($p.operations),
         previous_version: $plan.current.version
     });
-} COMMENT "Session système (DefinitionInstaller, dans la transaction d'installation) : enregistre une version de connecteur ({ token, connector, version, fingerprint, source, functions (relevées par le contrôle du fichier), data (rendues par la fonction de données qui vient d'être définie), schemes (schémas spéciaux connus du binaire : auth, verification, handshake, encoder, subscription) }) : jeton valide et conforme, version plus récente que celle en service, données conformes au format (CONNECT_DEFINITION_INVALID) ; texte de recherche (libellés traduits en fr et en) ; l'ancienne version passe en superseded, la nouvelle en service ; journal et événement connect.definition.published. { connector, version, major, fingerprint, origin, previous_version }";
+} COMMENT "Session système (DefinitionInstaller, en dernier dans la transaction d'installation) : enregistre une version de connecteur ({ token, connector, version, fingerprint (du paquet), bundle (liasse du paquet), functions (fonctions propres relevées par le contrôle du paquet), data (en-tête connector.json), operations (profils { id, service, effect, scopes, inputs } de chaque opération), schemes (schémas spéciaux connus du binaire : auth, verification, handshake, encoder, subscription) }) : jeton valide et conforme, version plus récente que celle en service, en-tête conforme au format (CONNECT_DEFINITION_INVALID), chaque opération enregistrée dans la même transaction par fn::connect_operation_register ; services et nombre d'opérations, portées connues, texte de recherche (libellés traduits en fr et en, services) ; l'ancienne version passe en superseded, la nouvelle en service ; journal et événement connect.definition.published. { connector, version, major, fingerprint, origin, operations, previous_version }";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_publication_ticket (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_publication_ticket($token: any, $connector: string, $version: string, $fingerprint: string) -> object {
+    LET $ticket = (SELECT * FROM ONLY $token);
+    IF $ticket == NONE OR $ticket.consumed_at IS NOT NONE OR $ticket.expires_at <= time::now() {
+        RETURN { code: "CONNECT_DEFINITION_PUBLISH_EXPIRED" };
+    };
+    IF $ticket.connector != $connector OR $ticket.version != $version OR $ticket.fingerprint != string::lowercase($fingerprint) {
+        RETURN { code: "CONNECT_DEFINITION_FINGERPRINT_MISMATCH" };
+    };
+    RETURN $ticket;
+} COMMENT "Interne (fn::connect_definition_register, fn::connect_operation_register) : jeton de publication ($token) valide (ni consommé ni échu) et conforme au connecteur, à la version et à l'empreinte annoncés : le jeton, ou { code } (CONNECT_DEFINITION_PUBLISH_EXPIRED, CONNECT_DEFINITION_FINGERPRINT_MISMATCH)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_definition_publish_fail
@@ -377,6 +398,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_publish_fail($params: object) {
             fingerprint: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 64 } }] },
             code: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 128 } }], required: true },
             rule: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 64 } }] },
+            file: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 256 } }] },
             line: { pipeline: [{ rule: "integer", options: { min_value: 1 } }] },
             actor: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 128 } }] },
             language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
@@ -396,10 +418,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_publish_fail($params: object) {
         outcome: "failure",
         actor: $ticket.actor ?? $p.actor ?? "system",
         target: $p.connector + "@" + ($p.version ?? "?"),
-        details: { code: $p.code, rule: $p.rule, line: $p.line, fingerprint: $p.fingerprint, origin: $ticket.origin }
+        details: { code: $p.code, rule: $p.rule, file: $p.file, line: $p.line, fingerprint: $p.fingerprint, origin: $ticket.origin }
     });
     RETURN fn::result_ok({ recorded: true, seq: $entry.seq });
-} COMMENT "Session système : journalise une installation ou publication refusée ou interrompue ({ token, connector, version, fingerprint, code, rule et line (règle du contrôle du fichier et ligne), actor (auteur, sans jeton) }) ; le jeton est consommé ; jamais le texte du fichier. { recorded, seq }";
+} COMMENT "Session système : journalise une installation ou publication refusée ou interrompue ({ token, connector, version, fingerprint, code, rule, file et line (règle du contrôle du paquet, fichier et ligne), actor (auteur, sans jeton) }) ; le jeton est consommé ; jamais le contenu du paquet. { recorded, seq }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_publication_write_allowed (interne, garde de la table)

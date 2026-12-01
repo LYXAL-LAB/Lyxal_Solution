@@ -34,9 +34,14 @@ Format (en plus du format « assertions » de `test_lyxal_core.py`) :
   identité à une autre.
 * `-- attendu-erreur: <CODE>` attend une erreur dont le code est `<CODE>` : `THROW "<CODE>"`
   ou `THROW "<CODE>: message"`, y compris levé par un `DEFINE EVENT`.
-* `-- connecteurs: <id>[, <id>…]` (avant le premier test) installe aussi les fichiers
-  `connectors/<id>.surql` du module (lyxal_connect : fonctions pures des connecteurs, qui ne
-  figurent pas dans le manifeste), après les ressources du module.
+* `-- connecteurs: <id>[, <id>…]` (avant le premier test) installe aussi les fonctions propres
+  des paquets `connectors/<id>/` du module (lyxal_connect : fichiers `functions/*.surql`, qui ne
+  figurent pas dans le manifeste), après les ressources du module, et définit pour chacun
+  `fn::test_connector_<id>()`, qui rend les données du paquet telles que Rust les remet à la base
+  (`{ connector, version, major, fingerprint, header, operations, summaries, profiles,
+  functions }` : en-tête, opérations déclarées avec leur service, résumés pour
+  `fn::connect_package_register`, profils pour `fn::connect_definition_register`, fonctions
+  propres), pour installer le connecteur dans un bloc de préparation.
 
 Les fichiers de tests sont cherchés dans `tests/` et ses sous-dossiers. Chaque fonction du
 module (`fn::<préfixe>_*` définie dans `functions/` ou `connectors/`) doit être appelée par au
@@ -104,6 +109,37 @@ def resources(module: str) -> list[Path]:
     return [CRATES / module / file for phase in PHASES for file in declared.get(phase, [])]
 
 
+def connector_bundle(folder: Path) -> str:
+    """Fonctions propres d'un paquet de connecteur et `fn::test_connector_<id>()` (données du
+    paquet telles que Rust les remet à la base : `ConnectorPackage`)."""
+    files = {path.relative_to(folder).as_posix(): path.read_text()
+             for path in sorted(folder.rglob("*")) if path.is_file()}
+    header = json.loads(files["connector.json"])
+    operations = []
+    for service in header.get("services", []):
+        for operation in json.loads(files[f"services/{service['id']}.json"])["operations"]:
+            operations.append(operation | {"service": service["id"]})
+    listing = "".join(f"{path}:{hashlib.sha256(text.encode()).hexdigest()}\n" for path, text in sorted(files.items()))
+    functions = sorted({name for path, text in files.items() if path.startswith("functions/")
+                        for name in FUNCTION_DEF.findall(text)})
+    data = {
+        "connector": header["id"],
+        "version": header["version"],
+        "major": int(header["version"].split(".")[0]),
+        "fingerprint": hashlib.sha256(listing.encode()).hexdigest(),
+        "header": header,
+        "operations": operations,
+        "summaries": [{"id": o["id"], "service": o["service"], "effect": o["effect"], "scopes": o.get("scopes", []),
+                       "labels": o["labels"]} for o in operations],
+        "profiles": [{"id": o["id"], "service": o["service"], "effect": o["effect"], "scopes": o.get("scopes", []),
+                      "inputs": list(o.get("input", {}).get("fields", {}))} for o in operations],
+        "functions": functions,
+    }
+    own = "".join(text + "\n;\n" for path, text in sorted(files.items()) if path.startswith("functions/"))
+    literal = json.dumps(data, ensure_ascii=False)
+    return f"{own}\nDEFINE FUNCTION OVERWRITE fn::test_connector_{header['id']}() -> object {{ RETURN {literal}; }};\n"
+
+
 def thrown_code(message: str) -> str:
     match = THROWN.search(message)
     return match.group(1) if match else core.thrown_code(message)
@@ -141,7 +177,7 @@ class ModuleDatabase:
                 for file in resources(name):
                     bundle.write(file.read_text() + "\n")
             for connector in self.connectors:
-                bundle.write((CRATES / self.module / "connectors" / f"{connector}.surql").read_text() + "\n")
+                bundle.write(connector_bundle(CRATES / self.module / "connectors" / connector))
             bundle.write(f'DEFINE ACCESS {ACCESS} ON DATABASE TYPE RECORD WITH JWT ALGORITHM HS512 KEY "{self.key}";\n')
         try:
             imported = subprocess.run(
@@ -212,7 +248,7 @@ def run_file(server: core.SurrealServer, module: str, path: Path, index: int) ->
     if not core.FORMAT_MARKER.search("\n".join(text.splitlines()[:30])):
         return 0, ["ligne `-- lyxal-test: assertions` absente des 30 premières lignes"], text
     identities, blocks, failures, connectors = parse(text)
-    missing = [name for name in connectors if not (CRATES / module / "connectors" / f"{name}.surql").exists()]
+    missing = [name for name in connectors if not (CRATES / module / "connectors" / name / "connector.json").exists()]
     if missing:
         return 0, [f"connecteur(s) absent(s) de connectors/ : {', '.join(missing)}"], text
     database = ModuleDatabase(server, module, f"t{index}", connectors)

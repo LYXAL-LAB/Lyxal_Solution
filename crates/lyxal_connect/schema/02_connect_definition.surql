@@ -1,16 +1,19 @@
 -- ============================================================================
 -- TABLES : connect_definition, connect_publication
 -- MODULE : lyxal_connect
--- RÔLE   : Versions publiées des connecteurs ; jetons de publication
+-- RÔLE   : Versions installées des connecteurs ; jetons de publication
 -- ============================================================================
--- Une ligne connect_definition:[connecteur, version] par version publiée, écrite par
--- fn::connect_definition_register dans la transaction qui installe les fonctions du connecteur
--- (DefinitionInstaller, Rust) ; jamais modifiée ensuite, sauf son état. Une seule version en
--- service par connecteur et par version majeure : service_key ("<connecteur>@<majeure>") n'est
--- renseignée que sur la ligne en service, sous un index unique (plusieurs NONE permis en
--- 3.3.4). Le texte complet du fichier n'est lisible qu'avec connect.installation.manage. L'accès
--- sans droits des fonctions de connecteurs (lyxal_connect_runner, ConnectorRunner) lit la ligne
--- en service pour noter, dans l'instruction qui appelle la fonction, l'empreinte qui l'a produite.
+-- Une ligne connect_definition:[connecteur, version] par version installée (à l'activation ou
+-- par publication à chaud), écrite par fn::connect_definition_register à la fin de la
+-- transaction qui installe le paquet (DefinitionInstaller, Rust : fonctions propres, opérations
+-- par fn::connect_operation_register, puis l'en-tête) ; jamais modifiée ensuite, sauf son état.
+-- Une seule version en service par connecteur et par version majeure : service_key
+-- ("<connecteur>@<majeure>") n'est renseignée que sur la ligne en service, sous un index unique
+-- (plusieurs NONE permis en 3.3.4). La liasse du paquet n'est lisible qu'avec
+-- connect.installation.manage. Les opérations sont dans connect_operation (une ligne par
+-- opération et par version). L'accès sans droits des fonctions de connecteurs
+-- (lyxal_connect_runner, ConnectorRunner) lit la ligne en service pour noter, dans l'instruction
+-- qui appelle la fonction, l'empreinte qui l'a produite.
 
 DEFINE TABLE OVERWRITE connect_definition
     TYPE NORMAL
@@ -19,7 +22,7 @@ DEFINE TABLE OVERWRITE connect_definition
         FOR select WHERE fn::connect_can({ action: "catalog_read" }) OR fn::connect_can({ action: "installation" }) OR fn::connect_can({ action: "publish" }) OR fn::connect_can({ action: "worker" })
             OR $session.ac = "lyxal_connect_runner"
         FOR create, update, delete NONE
-    COMMENT "Versions publiées des connecteurs (fonctions SurrealQL pures de connectors/<id>.surql)";
+    COMMENT "Versions installées des connecteurs (paquets connectors/<id>/ : en-tête, opérations déclarées, fonctions propres)";
 
 DEFINE FIELD OVERWRITE connector ON TABLE connect_definition
     TYPE string
@@ -34,36 +37,52 @@ DEFINE FIELD OVERWRITE version ON TABLE connect_definition
 DEFINE FIELD OVERWRITE major ON TABLE connect_definition
     TYPE int
     READONLY
-    COMMENT "Version majeure (préfixe des fonctions : fn::connect_op_<id>_v<majeure>_…)";
+    COMMENT "Version majeure (préfixe des fonctions propres : fn::connect_op_<id>_v<majeure>_…)";
 
 DEFINE FIELD OVERWRITE fingerprint ON TABLE connect_definition
     TYPE string
     READONLY
     ASSERT string::len($value) = 64
-    COMMENT "Empreinte SHA-256 (hexadécimal) du texte du fichier";
+    COMMENT "Empreinte SHA-256 (hexadécimal) du paquet (liste triée « chemin:empreinte » de ses fichiers)";
 
-DEFINE FIELD OVERWRITE source ON TABLE connect_definition
+DEFINE FIELD OVERWRITE bundle ON TABLE connect_definition
     TYPE string
     READONLY
     PERMISSIONS FOR select WHERE fn::connect_can({ action: "installation" })
-    COMMENT "Texte complet du fichier (lisible par connect.installation.manage seulement)";
+    COMMENT "Liasse du paquet (fichiers compressés, Base64 ; lisible par connect.installation.manage seulement)";
 
 DEFINE FIELD OVERWRITE functions ON TABLE connect_definition
     TYPE array<string>
     READONLY
-    COMMENT "Fonctions définies par le fichier (noms sans fn::), relevées par le contrôle du fichier";
+    COMMENT "Fonctions propres définies par le paquet (noms sans fn::), relevées par le contrôle du paquet";
 
 DEFINE FIELD OVERWRITE data ON TABLE connect_definition
     TYPE object
     FLEXIBLE
     READONLY
-    COMMENT "Données rendues par fn::connect_op_<id>_v<majeure>_definition() à l'installation";
+    COMMENT "En-tête du paquet (connector.json, normalisé par le moteur de lyxal_core)";
+
+DEFINE FIELD OVERWRITE services ON TABLE connect_definition
+    TYPE array<object>
+    FLEXIBLE
+    READONLY
+    COMMENT "Services de la version ({ id, labels: { fr, en }, operations : nombre })";
+
+DEFINE FIELD OVERWRITE operation_count ON TABLE connect_definition
+    TYPE int
+    READONLY
+    COMMENT "Nombre d'opérations de la version (lignes connect_operation)";
+
+DEFINE FIELD OVERWRITE scopes ON TABLE connect_definition
+    TYPE array<string>
+    READONLY
+    COMMENT "Portées de toutes les opérations (portées qu'une autorisation OAuth peut demander, avec les portées par défaut)";
 
 DEFINE FIELD OVERWRITE origin ON TABLE connect_definition
     TYPE string
     READONLY
     ASSERT $value IN ["release", "publication"]
-    COMMENT "Origine : release (fichier embarqué, hook install) ou publication (à chaud)";
+    COMMENT "Origine : release (paquet embarqué, enregistré à la release et installé à l'activation) ou publication (à chaud)";
 
 DEFINE FIELD OVERWRITE author ON TABLE connect_definition
     TYPE string
@@ -73,7 +92,7 @@ DEFINE FIELD OVERWRITE author ON TABLE connect_definition
 DEFINE FIELD OVERWRITE state ON TABLE connect_definition
     TYPE string
     ASSERT $value IN ["in_service", "superseded"]
-    COMMENT "in_service (fonctions en place) ou superseded (remplacée par une version plus récente)";
+    COMMENT "in_service (fonctions et opérations en place) ou superseded (remplacée par une version plus récente)";
 
 DEFINE FIELD OVERWRITE service_key ON TABLE connect_definition
     TYPE option<string>
@@ -93,7 +112,7 @@ DEFINE FIELD OVERWRITE search_fr ON TABLE connect_definition
     TYPE string
     READONLY
     DEFAULT ""
-    COMMENT "Texte de recherche en français : identifiant, libellés traduits (lyxal_i18n) du connecteur, de ses catégories et de ses opérations, identifiants des opérations ; écrit à l'enregistrement de la version";
+    COMMENT "Texte de recherche en français : identifiant, libellés traduits (lyxal_i18n) du connecteur et de ses catégories, identifiants et libellés de ses services ; écrit à l'enregistrement de la version (les opérations se cherchent dans connect_operation)";
 
 DEFINE FIELD OVERWRITE search_en ON TABLE connect_definition
     TYPE string
@@ -101,9 +120,9 @@ DEFINE FIELD OVERWRITE search_en ON TABLE connect_definition
     DEFAULT ""
     COMMENT "Texte de recherche en anglais (mêmes éléments que search_fr)";
 
--- Recherche plein texte du catalogue (plan §4, §7.6) : un analyseur par langue (racines
--- snowball), index BM25 sur chaque texte ; fn::connect_definition_list({ query }) cherche dans
--- les deux
+-- Recherche plein texte du catalogue : un analyseur par langue (racines snowball), index BM25
+-- sur chaque texte ; fn::connect_definition_list({ query }) cherche dans les deux. Les mêmes
+-- analyseurs servent aux paquets et aux opérations (schema/10_connect_package.surql)
 DEFINE ANALYZER OVERWRITE connect_search_fr TOKENIZERS blank, class, punct FILTERS lowercase, ascii, snowball(french);
 DEFINE ANALYZER OVERWRITE connect_search_en TOKENIZERS blank, class, punct FILTERS lowercase, ascii, snowball(english);
 

@@ -10,7 +10,8 @@
 -- test: données : opérations, essai et « qui suis-je », OAuth à virgules sans PKCE, jeton de robot
 -- en tant que: runner
 {
-    LET $data = fn::connect_op_slack_v0_definition();
+    LET $pkg = fn::test_connector_slack();
+    LET $data = object::extend($pkg.header, { operations: $pkg.operations });
     RETURN $data.id = "slack" AND $data.version = "0.1.0"
         AND $data.operations.id == ["auth_test", "chat_post_message", "conversations_list"]
         AND $data.test.operation = "auth_test" AND $data.whoami.operation = "auth_test"
@@ -20,8 +21,8 @@
 
 -- test: auth_test : requête attendue
 -- en tant que: runner
-RETURN fn::connect_op_slack_v0_auth_test_request({ input: {}, config: {}, account: {}, language: "fr" })
-    == { method: "POST", path: ["auth.test"], auth: "default" };
+RETURN fn::connect_declared_request(array::find(fn::test_connector_slack().operations, |$o| $o.id = "auth_test"), { input: {}, config: {}, account: {}, language: "fr" })
+    == { method: "POST", path: ["auth.test"], query: {}, headers: {}, auth: "default" };
 
 -- test: auth_test : compte extérieur (espace de travail), jeton révoqué
 -- en tant que: runner
@@ -54,9 +55,9 @@ RETURN fn::connect_op_slack_v0_chat_post_message_request({ input: { channel: "C1
 
 -- test: conversations_list : première page puis page suivante (curseur)
 -- en tant que: runner
-RETURN fn::connect_op_slack_v0_conversations_list_request({ input: { limit: 200, exclude_archived: true }, config: {}, account: {}, language: "fr" })
-        == { method: "GET", path: ["conversations.list"], query: { limit: "200", exclude_archived: "true", types: "public_channel" }, auth: "default" }
-    AND fn::connect_op_slack_v0_conversations_list_request({ input: { limit: 10, exclude_archived: false }, config: {}, account: {}, page: { cursor: "dGVhbTpD" }, language: "fr" }).query
+RETURN fn::connect_declared_request(array::find(fn::test_connector_slack().operations, |$o| $o.id = "conversations_list"), { input: { limit: 200, exclude_archived: true }, config: {}, account: {}, language: "fr" })
+        == { method: "GET", path: ["conversations.list"], query: { limit: "200", exclude_archived: "true", types: "public_channel" }, headers: {}, auth: "default" }
+    AND fn::connect_declared_request(array::find(fn::test_connector_slack().operations, |$o| $o.id = "conversations_list"), { input: { limit: 10, exclude_archived: false }, config: {}, account: {}, page: { cursor: "dGVhbTpD" }, language: "fr" }).query
         == { limit: "10", exclude_archived: "false", types: "public_channel", cursor: "dGVhbTpD" };
 
 -- test: conversations_list : canaux et curseur, dernière page, réponse illisible, jeton refusé

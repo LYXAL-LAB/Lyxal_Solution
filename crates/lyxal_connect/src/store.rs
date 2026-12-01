@@ -21,7 +21,8 @@ use crate::models::{
     InboxRecordParams, InboxRecorded, InboxView, OauthBeginParams, OauthBegun, OauthCompleteParams,
     OauthCompleted, OauthConsumeParams, OauthConsumed, OauthFailParams, OauthFailed,
     OperationGetParams, OperationPrepareParams, OperationPrepared, OperationResult,
-    PublishBeginParams, PublishBegun, PublishFailParams, PublishFailed, PurgeParams, PurgeResult,
+    OperationSearchParams, OperationSearchResult, PackageGetParams, PackageListParams,
+    PackageListResult, PackageRegisterParams, PackageRegistered, PackageView, PublishBeginParams, PublishBegun, PublishFailParams, PublishFailed, PurgeParams, PurgeResult,
     RefreshClaim, RefreshClaimParams, RefreshCompleteParams, RefreshCompleted, RefreshDueList,
     RefreshDueParams, RefreshExtendParams, RefreshExtended, RefreshFailParams, RefreshFailed,
     RefreshReleaseParams, RefreshReleased, RenewDueList, RenewDueParams, RenewedParams,
@@ -97,6 +98,33 @@ impl ConnectStore {
     ) -> Call<OperationResult> {
         self.call_fn("connect_definition_operation_get", params)
             .await
+    }
+
+    /// `fn::connect_package_register` (session système) : paquet enregistré au catalogue.
+    pub async fn package_register(
+        &self,
+        params: PackageRegisterParams,
+    ) -> Call<PackageRegistered> {
+        self.call_fn("connect_package_register", params).await
+    }
+
+    /// `fn::connect_package_get` (session système, `connect.worker` ou
+    /// `connect.installation.manage`) : paquet enregistré et sa liasse.
+    pub async fn package_get(&self, params: PackageGetParams) -> Call<PackageView> {
+        self.call_fn("connect_package_get", params).await
+    }
+
+    /// `fn::connect_package_list` : catalogue publié (paquets enregistrés).
+    pub async fn package_list(&self, params: PackageListParams) -> Call<PackageListResult> {
+        self.call_fn("connect_package_list", params).await
+    }
+
+    /// `fn::connect_operation_search` : recherche par opération.
+    pub async fn operation_search(
+        &self,
+        params: OperationSearchParams,
+    ) -> Call<OperationSearchResult> {
+        self.call_fn("connect_operation_search", params).await
     }
 
     /// `fn::connect_definition_enable` : connecteur réactivé pour la portée.

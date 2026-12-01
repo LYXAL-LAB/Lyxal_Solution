@@ -52,12 +52,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_view($row: object) -> object {
 DEFINE FUNCTION OVERWRITE fn::connect_poll_trigger($definition: option<object>, $trigger: string) -> option<object> {
     IF $definition IS NONE { RETURN NONE; };
     LET $found = array::find($definition.data.triggers ?? [], |$t| $t.id = $trigger AND $t.kind = "polling");
-    LET $operation = IF $found IS NONE { NONE } ELSE { array::find($definition.data.operations ?? [], |$o| $o.id = $found.operation) };
-    IF $operation IS NONE { RETURN NONE; };
+    LET $operation = IF $found IS NONE { NONE } ELSE { (SELECT * FROM ONLY type::record("connect_operation", [$definition.connector, $definition.version, $found.operation])) };
+    IF $operation IS NONE OR $operation.declaration IS NONE { RETURN NONE; };
     RETURN {
         trigger: $found,
-        operation: $operation,
-        reference: $definition.connector + "@" + <string> $definition.major + "/" + $operation.id
+        operation: fn::connect_operation_view($operation),
+        reference: $definition.connector + "@" + <string> $definition.major + "/" + $operation.operation
     };
 } COMMENT "Interne : déclencheur polling ($trigger) de la version en service ($definition) et son opération de liste : { trigger, operation, reference (<connecteur>@<majeure>/<opération>) } ; NONE si la version, le déclencheur ou l'opération manque";
 

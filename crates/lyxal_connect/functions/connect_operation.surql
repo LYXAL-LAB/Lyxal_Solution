@@ -3,10 +3,11 @@
 -- MODULE    : lyxal_connect
 -- ============================================================================
 -- Premier temps d'un appel (préparer, appeler hors transaction, lire) : droits, état, portées
--- et entrées contrôlés ici ; la requête est ensuite construite par la fonction de requête du
--- connecteur (ConnectorRunner, identité sans droits), envoyée par lyxal_outbound, et la réponse
--- lue par sa fonction de réponse. Fonctions appelées à chaque appel : entrées par
--- fn::validation_fields_execute (§5.7.8).
+-- et entrées contrôlés ici ; la requête est ensuite construite par la fonction déclarée du
+-- module (fn::connect_declared_request) ou la fonction de requête propre du connecteur
+-- (ConnectorRunner, identité sans droits), envoyée par lyxal_outbound, et la réponse lue par
+-- fn::connect_declared_response ou la fonction de réponse propre. Fonctions appelées à chaque
+-- appel : entrées par fn::validation_fields_execute (§5.7.8).
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_input_check (interne)
@@ -125,34 +126,27 @@ DEFINE FUNCTION OVERWRITE fn::connect_operation_prepare($params: object) {
         RETURN fn::error_result("CONNECT_DEFINITION_DISABLED", $p.language, { connector: $row.connector });
     };
     LET $definition = fn::connect_definition_current($row.connector, $row.major);
-    IF $definition IS NONE { RETURN fn::error_result("CONNECT_DEFINITION_NOT_FOUND", $p.language, { connector: $row.connector, major: $row.major }); };
+    IF $definition IS NONE { RETURN fn::connect_definition_missing($row.connector, $row.major, $p.language); };
     -- Essai : l'opération d'essai ou « qui suis-je » des données, jamais une autre
     LET $probes = array::filter([$definition.data.test.operation, $definition.data.whoami.operation], |$o| $o IS NOT NONE);
     LET $operation_id = IF $ref IS NOT NONE { $ref.operation } ELSE { $probes[0] };
     IF $operation_id IS NONE OR ($p.test AND $operation_id NOT IN $probes) { RETURN fn::error_result("CONNECT_OPERATION_NOT_FOUND", $p.language, { operation: $p.operation }); };
-    LET $operation = array::find($definition.data.operations, |$o| $o.id = $operation_id);
-    IF $operation IS NONE { RETURN fn::error_result("CONNECT_OPERATION_NOT_FOUND", $p.language, { operation: $p.operation }); };
+    -- Opération installée de la version en service (une ligne connect_operation, décision L33)
+    LET $call = fn::connect_operation_call($definition, $operation_id, true);
+    IF $call IS NONE { RETURN fn::error_result("CONNECT_OPERATION_NOT_FOUND", $p.language, { operation: $p.operation }); };
     -- Portées exigées par l'opération, pour une connexion OAuth (autorisation progressive)
-    LET $missing = IF $row.auth_mode = "oauth2_code" { array::complement($operation.scopes ?? [], $row.scopes) } ELSE { [] };
+    LET $missing = IF $row.auth_mode = "oauth2_code" { array::complement($call.scopes, $row.scopes) } ELSE { [] };
     IF array::len($missing) > 0 { RETURN fn::error_result("CONNECT_SCOPE_MISSING", $p.language, { missing: $missing }); };
     -- Entrées : schéma de l'opération (format de règles de lyxal_core), validé par le moteur unique
-    LET $checked = fn::connect_input_check($p.input, $operation.input);
+    LET $checked = fn::connect_input_check($p.input, $call.input_schema ?? { fields: {}, unknown_keys: "reject" });
     IF !$checked.valid { RETURN fn::error_result("CONNECT_INPUT_INVALID", $p.language, { fields: $checked.by_field }); };
     LET $destination = fn::connect_operation_destination($definition, $row, $settings);
     IF $destination.code IS NOT NONE { RETURN fn::error_result($destination.code, $p.language, { connector: $row.connector }); };
-    LET $prefix = "connect_op_" + $row.connector + "_v" + <string> $row.major + "_" + $operation_id;
-    RETURN fn::result_ok(fn::connect_call_context($row, $definition, $destination, {
-        operation: $operation_id,
-        effect: $operation.effect,
-        scopes: $operation.scopes ?? [],
-        request_function: $prefix + "_request",
-        response_function: $prefix + "_response",
+    RETURN fn::result_ok(fn::connect_call_context($row, $definition, $destination, object::extend(object::remove($call, "input_schema"), {
         input: $checked.value,
-        idempotency_header: $operation.idempotency_header,
-        idempotency_key: $p.idempotency_key,
-        max_pages: $operation.max_pages ?? 1
-    }));
-} COMMENT "Prépare l'appel d'une opération ({ tenant, connection, operation : <connecteur>@<majeure>/<opération>, input, actor (session système : obligatoire, au nom de qui l'appel est fait ; sinon l'appelant), test (essai d'une connexion : opération d'essai ou whoami des données, operation facultative ; connexion pending ou error permise ; aussi son propriétaire), idempotency_key (clé de l'appelant pour une écriture à en-tête d'idempotence) }) : droit connect.connection.use et connexion visible de l'acteur (ou connect.connection.manage), connexion active (CONNECT_REAUTH_REQUIRED, CONNECT_CONNECTION_STATE_INVALID), connecteur permis, opération de la version en service, portées accordées (CONNECT_SCOPE_MISSING avec missing), entrées validées par le schéma de l'opération (CONNECT_INPUT_INVALID avec fields), adresse choisie permise (connecteur HTTP générique : CONNECT_DESTINATION_FORBIDDEN). Rend la version en service et son empreinte, les noms des deux fonctions de l'opération, l'effet, le moyen d'authentification et sa façon de s'appliquer, l'application, le chemin du secret, la configuration, le compte, les entrées validées, l'en-tête et la clé d'idempotence, le plafond de pages, l'adresse de base et les hôtes permis, le débit, les opérations d'essai et whoami";
+        idempotency_key: $p.idempotency_key
+    })));
+} COMMENT "Prépare l'appel d'une opération ({ tenant, connection, operation : <connecteur>@<majeure>/<opération>, input, actor (session système : obligatoire, au nom de qui l'appel est fait ; sinon l'appelant), test (essai d'une connexion : opération d'essai ou whoami des données, operation facultative ; connexion pending ou error permise ; aussi son propriétaire), idempotency_key (clé de l'appelant pour une écriture à en-tête d'idempotence) }) : droit connect.connection.use et connexion visible de l'acteur (ou connect.connection.manage), connexion active (CONNECT_REAUTH_REQUIRED, CONNECT_CONNECTION_STATE_INVALID), connecteur permis et installé (CONNECT_DEFINITION_INSTALL_REQUIRED), opération installée de la version en service, portées accordées (CONNECT_SCOPE_MISSING avec missing), entrées validées par le schéma de l'opération (CONNECT_INPUT_INVALID avec fields), adresse choisie permise (connecteur HTTP générique : CONNECT_DESTINATION_FORBIDDEN). Rend la version en service et son empreinte, les fonctions à appeler (déclarées du module ou propres du connecteur) et la déclaration de l'opération, l'opération de suite (continue_operation), l'effet, le moyen d'authentification et sa façon de s'appliquer, l'application, le chemin du secret, la configuration, le compte, les entrées validées, l'en-tête et la clé d'idempotence, le plafond de pages, l'adresse de base et les hôtes permis, le débit, les opérations d'essai et whoami";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_usage_touch

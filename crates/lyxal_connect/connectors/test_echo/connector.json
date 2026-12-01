@@ -1,0 +1,230 @@
+{
+  "id": "test_echo",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.test_echo.name",
+    "description": "connect.test_echo.description"
+  },
+  "categories": [
+    "test"
+  ],
+  "stability": "beta",
+  "maintainers": [
+    "équipe noyau"
+  ],
+  "hosts": {
+    "exact": [
+      "echo.lyxal.test"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://echo.lyxal.test/v1",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "api_key_header",
+      "apply": "api_key_header",
+      "header": "x-echo-key"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://echo.lyxal.test/oauth/authorize",
+      "token_url": "https://echo.lyxal.test/oauth/token",
+      "revoke_url": "https://echo.lyxal.test/oauth/revoke",
+      "pkce": "S256",
+      "scope_separator": " ",
+      "default_scopes": [
+        "echo:read"
+      ],
+      "token_fields": {
+        "account_id": "/account/id",
+        "account_label": "/account/name"
+      },
+      "keep_alive_days": 30
+    }
+  ],
+  "rate_limit": {
+    "burst": 10,
+    "level": "connection",
+    "per_second": 5
+  },
+  "test": {
+    "operation": "ping"
+  },
+  "services": [
+    {
+      "id": "echo",
+      "labels": {
+        "fr": "Écho d'essai",
+        "en": "Test echo"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "event",
+      "kind": "webhook_manual",
+      "verification": "hmac_sha256_hex",
+      "signature": {
+        "header": "x-echo-signature",
+        "prefix": "sha256=",
+        "timestamp_header": "x-echo-timestamp"
+      },
+      "event_id": "/id",
+      "event_type": "/type",
+      "labels": {
+        "name": "connect.test_echo.event"
+      }
+    },
+    {
+      "id": "app_event",
+      "kind": "webhook_app",
+      "verification": "slack_v0",
+      "secret": "supplied",
+      "handshake": "slack_url_verification",
+      "event_id": "/event_id",
+      "event_type": "/event/type",
+      "route_by": "/team_id"
+    },
+    {
+      "id": "watch",
+      "kind": "webhook_subscription",
+      "verification": "shared_token",
+      "signature": {
+        "header": "x-goog-channel-token"
+      },
+      "handshake": "google_channel_sync",
+      "subscription": "google_watch",
+      "subscription_options": {
+        "path": [
+          "lists",
+          ":list",
+          "watch"
+        ],
+        "stop_path": [
+          "channels",
+          "stop"
+        ],
+        "ttl_seconds": 86400
+      },
+      "scopes": [
+        "echo:read"
+      ],
+      "config": {
+        "fields": {
+          "list": {
+            "pipeline": [
+              {
+                "rule": "snake_case_name",
+                "options": {
+                  "max_length": 64,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "event_id_headers": [
+        "x-goog-channel-id",
+        "x-goog-message-number"
+      ],
+      "event_type_header": "x-goog-resource-state",
+      "keep_headers": [
+        "x-goog-resource-id",
+        "x-goog-resource-state",
+        "x-goog-channel-expiration"
+      ]
+    },
+    {
+      "id": "graph",
+      "kind": "webhook_subscription",
+      "verification": "shared_token",
+      "signature": {
+        "pointer": "/clientState"
+      },
+      "handshake": "ms_graph_validation_token",
+      "subscription": "ms_graph_subscription",
+      "subscription_options": {
+        "change_type": "created,updated",
+        "resource": "me/items",
+        "ttl_seconds": 172800
+      },
+      "scopes": [
+        "echo:read"
+      ],
+      "items": "/value"
+    },
+    {
+      "id": "payments",
+      "kind": "webhook_manual",
+      "verification": "stripe_v1",
+      "secret": "provider",
+      "subscription": "stripe_webhook_endpoint",
+      "subscription_options": {
+        "enabled_events": [
+          "*"
+        ]
+      },
+      "event_id": "/id",
+      "event_type": "/type"
+    },
+    {
+      "id": "changes",
+      "kind": "polling",
+      "scopes": [
+        "echo:read"
+      ],
+      "config": {
+        "fields": {
+          "list": {
+            "pipeline": [
+              {
+                "rule": "snake_case_name",
+                "options": {
+                  "max_length": 64,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "operation": "changes_list",
+      "dedup": "key",
+      "interval_seconds": 300
+    },
+    {
+      "id": "recent",
+      "kind": "polling",
+      "config": {
+        "fields": {
+          "list": {
+            "pipeline": [
+              {
+                "rule": "snake_case_name",
+                "options": {
+                  "max_length": 64,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "operation": "changes_list",
+      "dedup": "timestamp",
+      "interval_seconds": 60
+    }
+  ]
+}
