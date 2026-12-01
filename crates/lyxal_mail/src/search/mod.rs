@@ -326,17 +326,22 @@ struct Prepared {
 /// Index plein texte du nœud : clés, jetons, indexation, lecture de l'index.
 #[derive(Clone)]
 pub struct SearchIndex {
+    inner: Arc<IndexInner>,
+}
+
+/// Services et état partagés par les copies d'un index.
+struct IndexInner {
     system: MailStore,
     storage: StorageService,
     keys: SearchKeys,
-    settings: Arc<SearchSettings>,
-    metrics: Arc<Metrics>,
+    settings: SearchSettings,
+    metrics: Metrics,
 }
 
 impl std::fmt::Debug for SearchIndex {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("SearchIndex")
-            .field("settings", &self.settings)
+            .field("settings", &self.inner.settings)
             .finish_non_exhaustive()
     }
 }
@@ -351,27 +356,29 @@ impl SearchIndex {
         settings: SearchSettings,
     ) -> Self {
         Self {
-            keys: SearchKeys::new(system.clone(), files),
-            system,
-            storage,
-            settings: Arc::new(settings),
-            metrics: Arc::new(Metrics::default()),
+            inner: Arc::new(IndexInner {
+                keys: SearchKeys::new(system.clone(), files),
+                system,
+                storage,
+                settings,
+                metrics: Metrics::default(),
+            }),
         }
     }
 
     /// Réglages.
     pub fn settings(&self) -> &SearchSettings {
-        &self.settings
+        &self.inner.settings
     }
 
     /// Clés de recherche du nœud.
     pub fn keys(&self) -> &SearchKeys {
-        &self.keys
+        &self.inner.keys
     }
 
     /// Mesures (nombres seulement).
     pub fn snapshot(&self) -> BTreeMap<String, u64> {
-        let m = &self.metrics;
+        let m = &self.inner.metrics;
         [
             ("search_indexed", &m.indexed),
             ("search_failed", &m.failed),
@@ -389,7 +396,7 @@ impl SearchIndex {
     /// Critère d'un texte cherché, dans les langues des réglages ; `None` s'il ne peut pas être
     /// servi par l'index.
     pub fn criterion(&self, kind: CriterionKind<'_>, text: &str) -> Option<Criterion> {
-        Criterion::new(kind, text, &self.settings.languages)
+        Criterion::new(kind, text, &self.inner.settings.languages)
     }
 
     /// Contrôle des droits du titulaire sur le dossier, au nom de l'utilisateur (`user`) : le
@@ -415,9 +422,12 @@ impl SearchIndex {
         criteria: &[Criterion],
         uid_max: Option<u32>,
     ) -> MailResult<SearchTexts> {
-        let (key, created) = self.keys.key(&grant.tenant, &grant.account).await?;
+        let (key, created) = self.inner.keys.key(&grant.tenant, &grant.account).await?;
         if created {
-            self.metrics.keys_created.fetch_add(1, Ordering::Relaxed);
+            self.inner
+                .metrics
+                .keys_created
+                .fetch_add(1, Ordering::Relaxed);
         }
         let mut leaves = Vec::with_capacity(criteria.len());
         for criterion in criteria {
@@ -434,8 +444,9 @@ impl SearchIndex {
             }
             leaves.push(SearchLeaf { terms: groups });
         }
-        self.metrics.resolves.fetch_add(1, Ordering::Relaxed);
+        self.inner.metrics.resolves.fetch_add(1, Ordering::Relaxed);
         Ok(self
+            .inner
             .system
             .search_text_resolve(SearchTextResolveParams {
                 mailbox: grant.mailbox.to_sql(),
@@ -450,9 +461,9 @@ impl SearchIndex {
 
     /// Termes d'un message, calculés hors de la boucle asynchrone sous le délai des réglages.
     async fn prepare(&self, raw: Bytes) -> Result<Prepared, &'static str> {
-        let limits = self.settings.limits;
+        let limits = self.inner.settings.limits;
         let work = tokio::task::spawn_blocking(move || MessageTerms::from_raw(&raw, &limits));
-        match tokio::time::timeout(self.settings.timeout, work).await {
+        match tokio::time::timeout(self.inner.settings.timeout, work).await {
             Err(_) => Err("timeout"),
             Ok(Err(_)) => Err("worker"),
             Ok(Ok(None)) => Err("unreadable"),
@@ -496,11 +507,15 @@ impl SearchIndex {
         let outcome = self.try_index_new(tenant, account, content, raw).await;
         match outcome {
             Ok(true) => {
-                self.metrics.on_delivery.fetch_add(1, Ordering::Relaxed);
+                self.inner
+                    .metrics
+                    .on_delivery
+                    .fetch_add(1, Ordering::Relaxed);
             }
             Ok(false) => {}
             Err(code) => {
-                self.metrics
+                self.inner
+                    .metrics
                     .on_delivery_failed
                     .fetch_add(1, Ordering::Relaxed);
                 tracing::debug!(code = %code, "indexation à la remise différée au worker");
@@ -517,15 +532,20 @@ impl SearchIndex {
     ) -> Result<bool, String> {
         let prepared = self.prepare(raw).await.map_err(str::to_string)?;
         let (key, created) = self
+            .inner
             .keys
             .key(tenant, account)
             .await
             .map_err(|error| error.code())?;
         if created {
-            self.metrics.keys_created.fetch_add(1, Ordering::Relaxed);
+            self.inner
+                .metrics
+                .keys_created
+                .fetch_add(1, Ordering::Relaxed);
         }
         let item = Self::item(&content.to_sql(), &prepared, &key).map_err(|error| error.code())?;
         let written = self
+            .inner
             .system
             .search_index_write(SearchIndexWriteParams {
                 items: vec![item],
@@ -542,10 +562,11 @@ impl SearchIndex {
             return Err("missing");
         };
         let size = u64::try_from(item.size).unwrap_or(u64::MAX);
-        if size > self.settings.max_message_bytes {
+        if size > self.inner.settings.max_message_bytes {
             return Err("too_large");
         }
         let opened = self
+            .inner
             .storage
             .open(ObjectGetParams::by_id(file.to_sql()), None)
             .await
@@ -554,7 +575,7 @@ impl SearchIndex {
         let mut bytes = Vec::with_capacity(usize::try_from(size).unwrap_or(0));
         while let Some(chunk) = content.next().await {
             let chunk = chunk.map_err(|_| "decrypt")?;
-            if (bytes.len() + chunk.len()) as u64 > self.settings.max_message_bytes {
+            if (bytes.len() + chunk.len()) as u64 > self.inner.settings.max_message_bytes {
                 return Err("too_large");
             }
             bytes.extend_from_slice(&chunk);
@@ -566,11 +587,16 @@ impl SearchIndex {
     /// nombre de contenus réservés (0 : rien à faire).
     pub async fn index_pending(&self) -> MailResult<usize> {
         let pending = self
+            .inner
             .system
             .search_pending(SearchPendingParams {
                 version: i64::from(TEXT_VERSION),
-                limit: Some(i64::from(self.settings.batch.clamp(1, MAX_INDEX_BATCH))),
-                lease_seconds: Some(i64::from(self.settings.lease_seconds.clamp(30, 3_600))),
+                limit: Some(i64::from(
+                    self.inner.settings.batch.clamp(1, MAX_INDEX_BATCH),
+                )),
+                lease_seconds: Some(i64::from(
+                    self.inner.settings.lease_seconds.clamp(30, 3_600),
+                )),
             })
             .await?;
         let Some(claim) = pending.claim else {
@@ -585,14 +611,17 @@ impl SearchIndex {
                 Err(reason) => Err(reason.to_string()),
                 Ok(raw) => match self.prepare(raw).await {
                     Err(reason) => Err(reason.to_string()),
-                    Ok(prepared) => match self.keys.key(&item.tenant, &item.account).await {
+                    Ok(prepared) => match self.inner.keys.key(&item.tenant, &item.account).await {
                         Err(error) => {
                             tracing::warn!(code = %error.code(), "clé de recherche indisponible");
                             Err("key".to_string())
                         }
                         Ok((key, created)) => {
                             if created {
-                                self.metrics.keys_created.fetch_add(1, Ordering::Relaxed);
+                                self.inner
+                                    .metrics
+                                    .keys_created
+                                    .fetch_add(1, Ordering::Relaxed);
                             }
                             Self::item(&content, &prepared, &key).map_err(|_| "token".to_string())
                         }
@@ -606,17 +635,18 @@ impl SearchIndex {
         }
         if !items.is_empty() {
             let written = self
+                .inner
                 .system
                 .search_index_write(SearchIndexWriteParams {
                     items,
                     claim: Some(claim.clone()),
                 })
                 .await?;
-            self.metrics.indexed.fetch_add(
+            self.inner.metrics.indexed.fetch_add(
                 u64::try_from(written.written).unwrap_or(0),
                 Ordering::Relaxed,
             );
-            self.metrics.skipped.fetch_add(
+            self.inner.metrics.skipped.fetch_add(
                 u64::try_from(written.skipped.len()).unwrap_or(0),
                 Ordering::Relaxed,
             );
@@ -626,13 +656,15 @@ impl SearchIndex {
                 tracing::debug!(reason = %failure.reason, "contenu non indexé");
             }
             let noted = self
+                .inner
                 .system
                 .search_failed(SearchFailedParams {
                     items: failures,
                     claim: Some(claim),
                 })
                 .await?;
-            self.metrics
+            self.inner
+                .metrics
                 .failed
                 .fetch_add(u64::try_from(noted.marked).unwrap_or(0), Ordering::Relaxed);
         }

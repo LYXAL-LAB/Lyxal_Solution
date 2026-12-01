@@ -93,12 +93,12 @@ impl SubmissionHandler {
     /// taille, destinataires, délais, limites de session).
     pub fn new(config: SmtpConfig, services: SubmissionServices) -> Result<Self, SmtpConfigError> {
         let metrics = Arc::new(SubmissionMetrics::default());
-        let mode = Mode::Submission(SubmissionShared {
+        let mode = Mode::Submission(Box::new(SubmissionShared {
             authenticator: services.authenticator,
             ingest: services.ingest,
             antivirus: AntivirusStage::new(services.scanner),
             metrics: metrics.clone(),
-        });
+        }));
         Ok(Self {
             shared: Arc::new(Shared::new(
                 config,
