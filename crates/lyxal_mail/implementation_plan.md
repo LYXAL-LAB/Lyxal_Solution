@@ -3,7 +3,7 @@
 **État : validé par le CTO** (`.agents/AGENTS.md` §3) : plan entier, toutes les recommandations
 des questions Q1 à Q10 retenues (décisions R1 à R9, dont Q1 : jetons opaques par compte et
 extension `HmacKey::seal` / `open` de `lyxal_crypto`, `FileKeys::seal_hmac_key` /
-`open_hmac_key` de `lyxal_secrets`). Exécution par sous-lots (§7) : **9a réalisé** (README, « État
+`open_hmac_key` de `lyxal_secrets`). Exécution par sous-lots (§7) : **9a et 9b réalisés** (README, « État
 actuel : index plein texte »).
 
 **Décisions du CTO après 9a** (questions du rapport de 9a, recommandations retenues) :
@@ -14,6 +14,70 @@ actuel : index plein texte »).
    `mail_account` ; plus de lecture par l'administrateur de l'installation.
 3. `fn::mail_search_reindex` réservée au compte de service et à la session système.
 4. Objectif de place sur disque fixé en 9f, après une mesure sur de vrais messages.
+
+**9b réalisé** (1er décembre 2026 ; README, « État actuel : index plein texte », « Jetons,
+indexation et recherche ») : `HmacKey::seal` / `open` (`lyxal_crypto`, contrat public étendu) et
+`FileKeys::seal_hmac_key` / `open_hmac_key` (`lyxal_secrets`) ; `lyxal_mail_proto::text` (termes,
+écrit sur le modèle de Stalwart `nlp` sans code repris) ; `lyxal_mail::search` (clés par compte
+tirées par `OsRng`, jetons, étape index de la chaîne de remise, indexation au dépôt, worker
+`mail.search_index`) ; recherche d'IMAP par l'index avec vérification des contenus pas encore
+indexés ; section `[search]` de l'hôte. Décisions du CTO après 9a appliquées : contrôle
+`fn::mail_can` du titulaire une fois (`fn::mail_search_scope`, au nom de l'utilisateur) avant
+toute lecture, documents lus sous la session système (`fn::mail_search_text_resolve`, refusée à
+toute autre identité ; preuve du contrôle exigée par le type Rust `SearchGrant`), ensembles
+gardés par la session d'une fenêtre à l'autre (paramètre `texts` de `fn::mail_message_search`,
+réécrite en place) ; essais du refus d'un non-titulaire (`recherche.test.surql`,
+`tests/it/imap_index.rs`).
+
+Mesures (`bench_mail_module.py --messages 100000 --fulltext-only --engine rocksdb`, machine
+virtuelle de 4 cœurs partagée avec d'autres compilations, binaire 3.3.4, médiane / 95e centile
+sur 3 répétitions, temps vus par le client, recherche de tout le dossier comme la session IMAP) :
+
+| Mesure | 9a (lecture au nom du membre) | 9b (contrôle du membre, lecture sous la session système, ensembles gardés) |
+| :--- | -: | -: |
+| **Mot fréquent (50 003 trouvés, la moitié de la boîte)** | 6,6 / 6,7 s | **4,3 / 7,1 s** ; lecture de l'index seule, cache chaud : 1,8 à 1,9 s (objectif 2 s : **non tenu**, à 0,1 s près à chaud) |
+| Mot fréquent et `\Seen` (3 fenêtres de 50 000) | 17,9 / 18,3 s | 10,2 / 10,2 s (ensembles lus une fois : 1,9 s ; 3 fenêtres : 8,3 s) |
+| Mot fréquent et non `\Seen` (3 fenêtres) | — | 9,5 / 9,7 s |
+| `NOT` mot rare (3 fenêtres) | 6,1 / 6,3 s | 6,1 / 6,4 s |
+| Mot moyen (2 000 trouvés) | 218 / 256 ms | 176 / 188 ms |
+| Mot rare (51 trouvés) | 32 / 34 ms | 71 / 79 ms (objectif 200 ms : tenu ; deux appels au lieu d'un) |
+| Deux mots (moyen et rare) | 183 / 204 ms | 120 / 153 ms |
+| Petit compte : mot fréquent (4 980) ; mot rare | 416 / 543 ms ; 21 / 23 ms | 247 / 428 ms ; 50 / 54 ms |
+| Mot rare avec 1 000 contenus pas encore indexés | 93 / 94 ms | 85 / 128 ms (1 000 rendus à vérifier par la session) |
+| Contrôle du titulaire (`fn::mail_search_scope`) | — | 9 à 27 ms |
+| Écriture des jetons au chargement (lots de 32) ; d'un message (compte de service) | 4,7 ms par message ; 17,6 / 23,6 ms | 5,3 ms par message ; 24,6 / 75 ms (machine chargée) |
+| Réservation de 32 ; de 500 (arriéré de 100 209) | 107 / 116 ms ; 878 / 949 ms | 99 / 117 ms ; 895 / 938 ms |
+| Place sur disque après redémarrage et 60 s de repos | 674 Mio | 673 Mio |
+
+Lecture : le contrôle unique et la lecture sous la session système retirent la règle de lecture
+évaluée sur chaque document (4,8 s de 9a) ; reste le coût de l'index plein texte lui-même pour
+50 000 documents et le passage de leurs listes de messages aux UID (1,8 à 1,9 s à chaud ; le
+premier passage, cache froid, monte à 7 s). Garder les ensembles d'une fenêtre à l'autre fait
+passer « mot fréquent et `\Seen` » de 17,9 à 10,2 s ; le reste est le parcours de 100 000
+messages par fenêtres de 50 000 (2,7 s par fenêtre, comme `NOT` mot rare). Objectif de 2 s non
+tenu : propositions dans le rapport (question au CTO).
+
+Possibilités SurrealDB évaluées pour 9b (checklist §13 des standards) :
+
+| Fonction de SurrealDB 3.3.4 | Décision |
+| :--- | :--- |
+| Recherche plein texte (`FULLTEXT`, analyseur `blank`, `@1,OR@`) | **utilisée** (9a) : seule structure inversée employée par le planificateur (un index sur tableau ne sert pas `CONTAINS`, plan §3.1) ; `search::score`, `search::highlight` **non retenus** (IMAP n'en a pas besoin ; 233 ms pour classer un mot moyen) |
+| Analyseurs `snowball`, `ascii`, `lowercase`, `edgengram` | **non retenus** : ils travaillent sur du texte en clair ; découpage, racines et préfixes faits en Rust avant le HMAC (aucun mot lisible en base) |
+| Index vectoriels `HNSW` | **non retenus** : aucune recherche par similarité au lot 9 ; des vecteurs d'un texte en divulgueraient le sens |
+| Permissions par table (règle allégée de `mail_search_doc`) | **utilisées** pour toute lecture au nom d'un utilisateur ; contournées seulement par la session système de l'hôte après le contrôle du titulaire (décision du CTO : 4,8 s de règle évaluée sur 50 000 fiches) |
+| `DEFINE ACCESS` / fonction « au nom du définisseur » | **non disponible** en 3.3.4 (une fonction s'exécute avec les droits de l'appelant) : d'où deux fonctions, contrôle au nom de l'utilisateur puis lecture sous la session système, et la preuve du contrôle tenue en Rust |
+| Requêtes en direct (`LIVE SELECT`) sur `mail_search_doc` pour réveiller le worker | **non retenues** : la remise indexe elle-même ; le worker ne sert que le rattrapage et les échecs, relu toutes les 5 s au repos |
+| `CHANGEFEED` (contenus à indexer) | **non retenu** : l'état `pending` et l'index `(state, version)` suffisent, avec bail et jeton de réservation ; un flux de changements ne saurait pas qui a réservé |
+| Tables de relation (`TYPE RELATION`) document → messages | **non retenues** (9a) : la liste `messages` sur la fiche ramène un trouvé aux UID par une plage d'identifiants, sans `IN` ni parcours de relation |
+| Champs calculés, vues (`AS SELECT`), séquences, compteurs | **non retenus** : l'état d'un compte est compté à la demande (décision du CTO après 9a) ; un compteur tenu se heurtait aux remises |
+| Transactions | **utilisées** : réservation d'un lot en une écriture ; jetons écrits hors de la transaction de remise (R4) |
+| Événements (`DEFINE EVENT`) | **utilisés** (9a) : document créé avec son contenu, liste `messages` tenue par les gardes ; aucun événement publié par l'indexation (I29) |
+
+Points arrêtés plutôt que contournés (questions au CTO dans le rapport) : la destruction d'une
+clé « fichiers » retirée suit l'avis du seul nettoyage de `lyxal_storage`, qui ne connaît pas les
+clés de recherche scellées par elle ; aucun rescellement des clés de recherche n'est fait au 9b
+(voir `ROADMAP.md`).
+
 
 Ce plan sera
 supprimé après l'exécution du lot (§0.3, point 4) ; son texte restera dans l'historique Git.
