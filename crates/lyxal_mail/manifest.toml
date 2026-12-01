@@ -5,7 +5,8 @@
 # workers des écoutes (`lyxal_mail:mail.listener.<id>`). Lot 6c : file d'envoi, dépôt (contrat public
 # des modules), droits d'expéditeur, clés DKIM, adresses de retour, en SurrealQL. Lot 2 de
 # lyxal_infra : publication DNS des domaines (MX, SPF, DMARC, DKIM) par son contrat public. Lot 8b :
-# abonnements IMAP, mots-clés et messages \Deleted des dossiers, désignation par UID, recherche.
+# abonnements IMAP, mots-clés et messages \Deleted des dossiers, désignation par UID, recherche. Lot 9a :
+# socle SurrealQL de l'index plein texte (documents mail_search_doc à jetons opaques, clés de recherche).
 manifest_version = 1
 id = "lyxal_mail"
 name = "Lyxal Mail"
@@ -62,7 +63,8 @@ schemas = [
     "schema/16_mail_dkim_key.surql",
     "schema/17_mail_send_counter.surql",
     "schema/18_mail_domain_dns.surql",
-    "schema/19_mail_subscription.surql"
+    "schema/19_mail_subscription.surql",
+    "schema/20_mail_search_doc.surql"
 ]
 functions = [
     "functions/mail_access.surql",
@@ -73,6 +75,7 @@ functions = [
     "functions/mail_subscription.surql",
     "functions/mail_message.surql",
     "functions/mail_search.surql",
+    "functions/mail_search_index.surql",
     "functions/mail_content.surql",
     "functions/mail_delivery.surql",
     "functions/mail_block.surql",

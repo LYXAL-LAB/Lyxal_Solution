@@ -111,10 +111,10 @@ RETURN (SELECT VALUE code FROM auth_permission WHERE module = "lyxal_mail" ORDER
         AND (SELECT VALUE message FROM ONLY error_definition:MAIL_QUOTA_EXCEEDED) == "Mail quota exceeded";
 };
 
--- test: 61 codes d'erreur MAIL_*, traduits en français et en anglais
-RETURN array::len(SELECT * FROM error_definition WHERE module = "mail") == 61
+-- test: 65 codes d'erreur MAIL_*, traduits en français et en anglais
+RETURN array::len(SELECT * FROM error_definition WHERE module = "mail") == 65
     AND (SELECT * FROM error_definition WHERE module = "mail").all(|$e| string::starts_with($e.code, "MAIL_") AND $e.translations.fr.label != NONE AND $e.translations.en.label != NONE)
-    AND (SELECT VALUE code FROM error_definition WHERE module = "mail" AND retryable = true ORDER BY code) == ["MAIL_CONTENT_UNAVAILABLE", "MAIL_QUEUE_CLAIM_LOST", "MAIL_SCANNER_UNAVAILABLE", "MAIL_SEND_LIMIT_EXCEEDED"];
+    AND (SELECT VALUE code FROM error_definition WHERE module = "mail" AND retryable = true ORDER BY code) == ["MAIL_CONTENT_UNAVAILABLE", "MAIL_QUEUE_CLAIM_LOST", "MAIL_SCANNER_UNAVAILABLE", "MAIL_SEARCH_INDEX_BUSY", "MAIL_SEND_LIMIT_EXCEEDED"];
 
 -- test: la session système peut tout
 RETURN ["worker", "manage", "settings", "mailbox"].all(|$a| fn::mail_can({ action: $a, tenant: auth_organization:alpha, account: type::record(fn::essai_id("jean")) }) AND fn::mail_can({ action: $a }));

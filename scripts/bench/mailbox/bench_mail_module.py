@@ -28,6 +28,22 @@ membre et sous la session système ; analyse de l'écart membre / système d'une
 (projections, requête directe hors fonction, plan `EXPLAIN`) ; compteurs `deleted_count` et
 `keywords` comparés au contenu réel.
 
+Avec `--fulltext-body` (lot 9a, plan du lot 9, §3.2, §3.6.4 et §9.4 côté base ; `--fulltext-only`
+pour ces seules mesures) : index plein texte du schéma réel (`mail_search_doc`, jetons opaques
+d'un compte : HMAC-SHA256 de chaque mot sous une clé d'essai, tronqué à 80 bits, base32, comme le
+calculera le sous-lot 9b), corpus synthétique de `--words` mots par message tirés d'un
+vocabulaire de 40 000 mots selon une loi de Zipf, boîte de N messages pour jean et de N / 10 pour
+marie (partition par compte). Mesures : vérification qu'une mise à jour de la seule liste
+`messages` d'un document ne fait pas recalculer l'index (`UPDATE … SET messages +=` sur des
+documents indexés, contre des documents vides et contre une réécriture des jetons) ; écriture des
+jetons (`fn::mail_search_index_write`, lots de 32 au chargement, un message à la fois ensuite) ;
+recherches sous la session d'un membre (`fn::mail_message_search`, feuille `text`) : mot fréquent,
+moyen, rare, deux mots, mot et drapeau (conjonction de tête), négation (parcours par fenêtres),
+petit compte, contenus pas encore indexés ; réservation par le worker sur un arriéré
+(`fn::mail_search_pending`) et réindexation (`fn::mail_search_reindex`) ; place sur disque avec
+`--engine rocksdb` (après le chargement, puis après un redémarrage et `--settle` secondes de
+repos : SurrealDB 3.3.4 n'offre pas de compactage à la demande).
+
 Seuils de la décision C5 (lot 0) : page et synchronisation en moins de 100 ms, changement de
 drapeau en moins de 20 ms, remise d'au moins 300 messages par seconde. Objectifs du lot 8 (§20) :
 `SELECT` de 100 000 messages ≤ 1,5 s, drapeaux de 100 000 messages ≤ 10 s, `UID STORE` ≤ 30 ms
@@ -37,16 +53,25 @@ Usage :
 
     python3 -I scripts/bench/mailbox/bench_mail_module.py --messages 20000 --out resultats.json
     python3 -I scripts/bench/mailbox/bench_mail_module.py --messages 100000 --fast-load --imap --out resultats.json
+    python3 -I scripts/bench/mailbox/bench_mail_module.py --messages 100000 --fulltext-only --engine rocksdb \\
+        --data-dir /chemin/vide --out resultats.json
 
-Binaire : `${LYXAL_SURREAL_BIN:-surreal}` (3.3.4). Moteur en mémoire.
+Binaire : `${LYXAL_SURREAL_BIN:-surreal}` (3.3.4). Moteur en mémoire, ou RocksDB (`--engine`).
 """
 
 import argparse
+import base64
+import hashlib
+import hmac
 import http.client
 import json
+import os
 import platform
+import random
 import statistics
+import subprocess
 import sys
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -302,6 +327,246 @@ def imap(root, jean, account, inbox, repetitions):
     return measures
 
 
+FT_VOCABULARY = 40000
+FT_KEY = b"cle-de-recherche-du-banc"
+FT_BATCH = 32
+FT_LOAD = """FOR $c IN {ids} {{
+    LET $box = (SELECT uid_next FROM ONLY {inbox});
+    LET $m = (SELECT VALUE modseq FROM ONLY {account}) + 1;
+    CREATE fn::mail_message_key({inbox}, $box.uid_next) CONTENT {{ tenant: auth_organization:alpha, account: {account}, owner: {owner}, mailbox: {inbox},
+        content: type::record($c), origin: "import", uid: $box.uid_next, modseq: $m, create_modseq: $m, thread: <string> rand::uuid::v7(),
+        received_at: time::now(), size: 4096, keywords: [], seen: $box.uid_next % 3 = 0, message_id: string::concat($c, "@banc.test"), base_subject: "Sujet",
+        envelope: {{ subject: "Sujet", from: [{{ name: "Expéditeur", address: "exp@ailleurs.test" }}] }}, structure: {{ type: "text/plain", size: 4096, lines: 80 }} }};
+}};"""
+FT_MARIE = """
+CREATE auth_identity:marie CONTENT { schema: auth_identity_schema:default_v1, traits: { email: "marie@bench.test" } };
+RELATE auth_identity:marie->auth_member_of->auth_organization:alpha;
+CREATE auth_session:marie CONTENT { identity: auth_identity:marie, organization: auth_organization:alpha, idle_expires_at: time::now() + 1d, expires_at: time::now() + 1d };
+LET $domain = (SELECT VALUE id FROM ONLY mail_domain LIMIT 1);
+LET $account = fn::mail_account_create({ identity: "auth_identity:marie", domain: <string> $domain, local_part: "marie" }).data.account.id;
+RETURN { account: <string> $account, inbox: <string> (SELECT VALUE id FROM ONLY mail_mailbox WHERE account = $account AND role = "inbox" LIMIT 1) };
+"""
+
+
+class DiskServer(modules.core.SurrealServer):
+    """Serveur SurrealDB jetable sur RocksDB (dossier `path`), arrêtable et redémarrable."""
+
+    def __init__(self, path):
+        super().__init__()
+        self.path = path
+
+    def __enter__(self):
+        return self.start()
+
+    def start(self):
+        log = tempfile.TemporaryFile()
+        self.process = subprocess.Popen(
+            [modules.core.SURREAL, "start", "--log", "error", "--user", self.user, "--pass", self.password,
+             "--bind", f"127.0.0.1:{self.port}", f"rocksdb:{self.path}"], stdout=subprocess.DEVNULL, stderr=log)
+        # Une grande base RocksDB peut mettre plusieurs minutes à rouvrir : sonde patiente
+        deadline = time.monotonic() + 900
+        while time.monotonic() < deadline and self.process.poll() is None:
+            try:
+                ready = subprocess.run([modules.core.SURREAL, "is-ready", "--endpoint", self.endpoint],
+                                       capture_output=True, timeout=30).returncode == 0
+            except subprocess.TimeoutExpired:
+                ready = False
+            if ready:
+                return self
+            time.sleep(1)
+        log.seek(0)
+        raise RuntimeError("Serveur RocksDB non démarré : " + log.read().decode(errors="replace")[-2000:])
+
+    def stop(self):
+        self.process.terminate()
+        self.process.wait(timeout=300)
+        self.process = None
+
+
+def disk_mib(path):
+    total = sum(entry.stat().st_size for entry in Path(path).rglob("*") if entry.is_file())
+    return round(total / 1048576, 1)
+
+
+def ft_token(account, word):
+    """Jeton opaque d'un mot pour un compte : HMAC-SHA256 tronqué à 80 bits, base32 en minuscules (16 caractères)."""
+    digest = hmac.new(FT_KEY, f"{account}\x00{word}".encode(), hashlib.sha256).digest()[:10]
+    return base64.b32encode(digest).decode().lower()
+
+
+class Corpus:
+    """Messages synthétiques : `words` mots tirés d'un vocabulaire de 40 000 selon une loi de Zipf."""
+
+    def __init__(self, words, seed):
+        self.words, self.random = words, random.Random(seed)
+        self.vocabulary = [f"m{rank}" for rank in range(FT_VOCABULARY)]
+        weights, total = [], 0.0
+        for rank in range(1, FT_VOCABULARY + 1):
+            total += 1.0 / rank
+            weights.append(total)
+        self.cumulative = weights
+        self.frequency = {}
+
+    def message(self):
+        drawn = list(dict.fromkeys(self.random.choices(self.vocabulary, cum_weights=self.cumulative, k=self.words)))
+        for word in drawn:
+            self.frequency[word] = self.frequency.get(word, 0) + 1
+        return drawn
+
+    def word_near(self, share, count):
+        """Mot présent dans la part `share` des `count` messages (le plus proche)."""
+        return min(self.frequency, key=lambda word: abs(self.frequency[word] / count - share))
+
+
+def ft_load(root, account, owner, inbox, total, corpus):
+    """Charge `total` messages (contenus et documents, messages par écriture directe, jetons par
+    fn::mail_search_index_write en lots de 32) ; temps de chaque étape."""
+    timing = {"contents_s": 0.0, "messages_s": 0.0, "index_s": 0.0, "index_calls": []}
+    done = 0
+    while done < total:
+        batch = min(500, total - done)
+        start = time.perf_counter()
+        ids = contents(root, account, batch)
+        timing["contents_s"] += time.perf_counter() - start
+        start = time.perf_counter()
+        result = root.sql(FT_LOAD.format(ids=json.dumps(ids), inbox=inbox, account=account, owner=owner))[-1]
+        if result["status"] != "OK":
+            raise RuntimeError(str(result["result"])[:300])
+        timing["messages_s"] += time.perf_counter() - start
+        for chunk in range(0, batch, FT_BATCH):
+            items = [{"content": content, "version": 1, "terms": " ".join(ft_token(account, w) for w in corpus.message())}
+                     for content in ids[chunk:chunk + FT_BATCH]]
+            data, elapsed = root.one(f"RETURN fn::mail_search_index_write({json.dumps({'items': items})});")
+            if not data["ok"] or data["data"]["written"] != len(items):
+                raise RuntimeError(str(data)[:300])
+            timing["index_s"] += elapsed / 1000
+            timing["index_calls"].append(elapsed)
+        done += batch
+        print(f"  index plein texte : {done}/{total}", file=sys.stderr)
+    calls = timing.pop("index_calls")
+    timing.update({key: round(value, 1) for key, value in timing.items()})
+    timing["index_per_message_ms"] = round(1000 * timing["index_s"] / total, 2)
+    timing["index_call_32"] = stats(calls)
+    return timing
+
+
+def server_ms(result):
+    """Temps d'exécution annoncé par le serveur (champ `time` d'une réponse /sql), en ms."""
+    text = result["time"]
+    for unit, factor in (("ns", 1e-6), ("µs", 1e-3), ("us", 1e-3), ("ms", 1.0), ("s", 1000.0)):
+        if text.endswith(unit):
+            return float(text[:-len(unit)]) * factor
+    raise ValueError(text)
+
+
+def ft_search(client, inbox, criteria, repetitions):
+    """Recherche de tout le dossier (fenêtres de 50 000, feuille text à la version 1), répétée."""
+    runs = []
+    for _ in range(repetitions):
+        runs.append(walk(client, lambda cursor: f'RETURN fn::mail_message_search({{ mailbox: "{inbox}", criteria: {json.dumps(criteria)}, '
+                                                f'text_version: 1, limit: 50000, uid_min: {cursor or 1} }});', "next_uid"))
+    times = [run["total_ms"] for run in runs]
+    measured = stats(times)
+    measured.update(found=runs[0]["items"], calls=runs[0]["calls"])
+    return measured
+
+
+def fulltext(server, database, root, jean, service, account, inbox, args):
+    """Mesures du lot 9a (plan du lot 9, §3.2, §3.6.4, §9.4 côté base)."""
+    measures = {"words_per_message": args.words, "vocabulary": FT_VOCABULARY}
+    marie_setup = root.sql(FT_MARIE)[-1]["result"]
+    corpus_jean, corpus_marie = Corpus(args.words, 7), Corpus(args.words, 11)
+    print("Index plein texte : chargement…", file=sys.stderr)
+    measures["load_jean"] = ft_load(root, account, "auth_identity:jean", inbox, args.messages, corpus_jean)
+    small = max(100, args.messages // 10)
+    measures["load_marie"] = ft_load(root, marie_setup["account"], "auth_identity:marie", marie_setup["inbox"], small, corpus_marie)
+    # Jetons d'accès émis après le chargement, valables un jour (ceux du banc expirent après 15 minutes)
+    expires = int(time.time()) + 86400
+
+    def session(identity, permission):
+        return Client(server, database, database.token({"id": f"auth_session:{identity}", "pv": 1, "permissions": [permission], "exp": expires}))
+
+    jean, service, marie = session("jean", "mail.mailbox.access"), session("worker", "mail.worker"), session("marie", "mail.mailbox.access")
+    if args.engine == "rocksdb":
+        measures["disk_after_load_mib"] = disk_mib(args.data_dir)
+    # 1. Une mise à jour de la seule liste messages fait-elle recalculer l'index des jetons ?
+    indexed = root.one(f'RETURN (SELECT VALUE id FROM mail_search_doc WHERE account = {account} AND state = "indexed" LIMIT 200);')[0]
+    empty = contents(root, account, 200)
+    blank = [f"mail_search_doc:{content.split(':', 1)[1]}" for content in empty]
+    check = {}
+    for name, docs in (("indexed", indexed), ("pending_empty", blank)):
+        times = []
+        for doc in docs:
+            times.append(server_ms(root.sql(f"UPDATE {doc} SET messages += mail_message:banc_essai RETURN NONE;")[-1]))
+            root.sql(f"UPDATE {doc} SET messages -= mail_message:banc_essai RETURN NONE;")
+        check[f"messages_update_{name}_server"] = stats(times)
+    rewrite = []
+    for doc in indexed[:50]:
+        terms = " ".join(ft_token(account, w) for w in corpus_jean.message())
+        rewrite.append(server_ms(root.sql(f"UPDATE {doc} SET terms = {json.dumps(terms)} RETURN NONE;")[-1]))
+    check["terms_rewrite_indexed_server"] = stats(rewrite)
+    # Recalcul : la mise à jour coûte sur un document indexé au moins la moitié du surcoût d'une réécriture des jetons
+    base = check["messages_update_pending_empty_server"]["p50_ms"]
+    check["messages_update_reindexes"] = check["messages_update_indexed_server"]["p50_ms"] - base > 0.5 * (check["terms_rewrite_indexed_server"]["p50_ms"] - base)
+    measures["messages_update_check"] = check
+    # Copie d'un message (membre) : la garde ajoute la copie au document du contenu
+    measures["copy_one_member"] = repeat_fn(jean, lambda i: f'RETURN fn::mail_message_copy({{ mailbox: "{inbox}", uids: [{i + 1}], target: "{inbox}" }});', args.repeat)
+    # 2. Écriture des jetons d'un message à la fois (compte de service), comme à la remise
+    fresh = contents(root, account, args.repeat)
+    single = []
+    for content in fresh:
+        terms = " ".join(ft_token(account, w) for w in corpus_jean.message())
+        data, elapsed = service.one(f"RETURN fn::mail_search_index_write({json.dumps({'items': [{'content': content, 'version': 1, 'terms': terms}]})});")
+        if not data["ok"]:
+            raise RuntimeError(str(data)[:300])
+        single.append(elapsed)
+    measures["index_write_one_worker"] = stats(single)
+    # 3. Recherches sous la session d'un membre
+    count = args.messages
+    words = {"frequent": corpus_jean.word_near(0.5, count), "medium": corpus_jean.word_near(0.02, count), "rare": corpus_jean.word_near(0.0005, count)}
+    measures["words"] = {name: {"word": word, "share": round(corpus_jean.frequency[word] / count, 5)} for name, word in words.items()}
+    leaf = lambda name, owner=account: {"op": "text", "terms": [[ft_token(owner, words[name])]]}  # noqa: E731
+    repetitions = max(3, args.repeat // 3)
+    print("Index plein texte : recherches…", file=sys.stderr)
+    measures["search_frequent_member"] = ft_search(jean, inbox, [leaf("frequent")], repetitions)
+    measures["search_medium_member"] = ft_search(jean, inbox, [leaf("medium")], repetitions)
+    measures["search_rare_member"] = ft_search(jean, inbox, [leaf("rare")], repetitions)
+    measures["search_rare_root"] = ft_search(root, inbox, [leaf("rare")], repetitions)
+    measures["search_frequent_root"] = ft_search(root, inbox, [leaf("frequent")], repetitions)
+    measures["search_two_words_member"] = ft_search(jean, inbox, [{"op": "text", "terms": [[ft_token(account, words["medium"])], [ft_token(account, words["rare"])]]}], repetitions)
+    measures["search_frequent_seen_member"] = ft_search(jean, inbox, [leaf("frequent"), {"op": "flag", "name": "seen"}, {"op": "and", "count": 2}], repetitions)
+    measures["search_not_rare_member"] = ft_search(jean, inbox, [leaf("rare"), {"op": "not"}], repetitions)
+    marie_words = {"frequent": corpus_marie.word_near(0.5, small), "rare": corpus_marie.word_near(0.005, small)}
+    for name, word in marie_words.items():
+        measures[f"search_small_account_{name}_member"] = ft_search(marie, marie_setup["inbox"], [{"op": "text", "terms": [[ft_token(marie_setup["account"], word)]]}], repetitions)
+    measures["explain_text_root"] = root.one(f'SELECT id FROM mail_search_doc WHERE terms @1,OR@ "{ft_token(account, words["rare"])}" AND account = {account} AND state = "indexed" AND version = 1 EXPLAIN;')[0]
+    # Contenus pas encore indexés : 1 000 documents remis à pending (écriture directe, version gardée)
+    root.one(f'UPDATE (SELECT VALUE id FROM mail_search_doc WHERE account = {account} AND state = "indexed" LIMIT 1000) SET state = "pending";')
+    measures["search_rare_1000_unindexed_member"] = ft_search(jean, inbox, [leaf("rare")], repetitions)
+    root.one(f'UPDATE (SELECT VALUE id FROM mail_search_doc WHERE account = {account} AND state = "pending" AND version = 1) SET state = "indexed";')
+    for name, limit in (("search_frequent_member", 2000.0), ("search_rare_member", 200.0)):
+        measures[name]["objective_p95_ms"] = limit
+        measures[name]["holds"] = measures[name]["p95_ms"] <= limit
+    # 4. Réindexation et réservation par le worker sur un arriéré (tous les documents de jean)
+    print("Index plein texte : réindexation et réservation…", file=sys.stderr)
+    reindex, marked = [], 1
+    while marked:
+        data, elapsed = service.one(f'RETURN fn::mail_search_reindex({{ below_version: 2, account: "{account}", limit: 10000 }});')
+        marked = data["data"]["marked"] if data["data"]["next"] else 0
+        reindex.append(elapsed)
+    measures["reindex_10000_worker"] = stats(reindex)
+    measures["status_backlog_member"] = repeat(jean, f'RETURN fn::mail_search_status({{ account: "{account}" }});', max(5, args.repeat // 3))
+    measures["pending_backlog"] = jean.one(f'RETURN fn::mail_search_status({{ account: "{account}" }}).data.pending;')[0]
+    for limit in (32, 500):
+        measures[f"pending_reserve_{limit}_worker"] = repeat_fn(service, lambda i: f"RETURN fn::mail_search_pending({{ version: 2, limit: {limit} }});", max(5, args.repeat // 3))
+    measures["consistent_index"] = root.one(f"""RETURN {{
+        documents: count(SELECT id FROM mail_search_doc) == count(SELECT id FROM mail_content),
+        status: math::sum(object::values(fn::mail_search_status({{ account: "{account}" }}).data)) == count(SELECT id FROM mail_search_doc WHERE account = {account}),
+        messages: array::len(array::flatten(SELECT VALUE messages FROM mail_search_doc WHERE account = {account})) == count(SELECT id FROM mail_message WHERE account = {account})
+    }};""")[0]
+    return measures
+
+
 def repeat_fn(client, body, repetitions):
     times = []
     for i in range(repetitions):
@@ -320,12 +585,21 @@ def main():
     parser.add_argument("--fast-load", action="store_true", help="charger la boîte par écriture directe (session système)")
     parser.add_argument("--imap", action="store_true", help="mesures du lot 8b (plan du lot 8, §20 côté base)")
     parser.add_argument("--imap-only", action="store_true", help="mesures du lot 8b seulement, sans celles du lot 4c")
+    parser.add_argument("--fulltext-body", action="store_true", help="mesures du lot 9a (index plein texte du schéma réel)")
+    parser.add_argument("--fulltext-only", action="store_true", help="mesures du lot 9a seulement")
+    parser.add_argument("--words", type=int, default=250, help="mots tirés par message (index plein texte)")
+    parser.add_argument("--engine", choices=["memory", "rocksdb"], default="memory")
+    parser.add_argument("--data-dir", type=Path, help="dossier de données vide ou absent (rocksdb)")
+    parser.add_argument("--settle", type=int, default=60, help="secondes de repos après le redémarrage (rocksdb)")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    results = {"machine": {"platform": platform.platform(), "python": platform.python_version()},
-               "messages": args.messages, "measures": {}}
+    if args.engine == "rocksdb" and (args.data_dir is None or (args.data_dir.exists() and any(args.data_dir.iterdir()))):
+        parser.error("--engine rocksdb exige --data-dir vide ou absent")
+    results = {"machine": {"platform": platform.platform(), "python": platform.python_version(), "cpus": os.cpu_count()},
+               "messages": args.messages, "engine": args.engine, "measures": {}}
     measures = results["measures"]
-    with modules.core.SurrealServer() as server:
+    server_context = DiskServer(args.data_dir) if args.engine == "rocksdb" else modules.core.SurrealServer()
+    with server_context as server:
         database = modules.ModuleDatabase(server, "lyxal_mail", "banc", [])
         database.install()
         member = database.token({"id": "auth_session:jean", "pv": 1, "permissions": ["mail.mailbox.access"]})
@@ -334,6 +608,25 @@ def main():
         setup = root.sql(SETUP)[-1]["result"]
         account, boxes = setup["account"], dict(setup["boxes"])
         inbox = boxes["INBOX"]
+        if args.fulltext_body or args.fulltext_only:
+            results["fulltext"] = fulltext(server, database, root, jean, service, account, inbox, args)
+            if args.engine == "rocksdb":
+                results["fulltext"]["disk_after_measures_mib"] = disk_mib(args.data_dir)
+                # Mesures gardées avant le redémarrage (une réouverture en échec ne les perd pas)
+                if args.out:
+                    args.out.write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n")
+                server.stop()
+                results["fulltext"]["disk_after_stop_mib"] = disk_mib(args.data_dir)
+                server.start()
+                time.sleep(args.settle)
+                results["fulltext"]["disk_after_restart_mib"] = disk_mib(args.data_dir)
+                results["fulltext"]["settle_seconds"] = args.settle
+        if args.fulltext_only:
+            text = json.dumps(results, indent=2, ensure_ascii=False)
+            if args.out:
+                args.out.write_text(text + "\n")
+            print(text)
+            return
         print("Chargement de la boîte…", file=sys.stderr)
         measures["load_per_second_root"] = load(root, account, inbox, args.messages, args.fast_load)
         if args.imap or args.imap_only:

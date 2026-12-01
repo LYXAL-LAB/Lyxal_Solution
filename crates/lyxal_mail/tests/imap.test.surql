@@ -581,7 +581,7 @@ UPDATE type::record(fn::essai_id("full")) SET keywords = ["autre"], modseq = (SE
     RETURN $total == 1536
         AND $window.scanned == 1000 AND array::len($window.uids) == 1000 AND $window.next_uid == 1001
         AND $rest.scanned == 536 AND $rest.next_uid IS NONE AND array::last($rest.uids) == 1536
-        AND $ranged == { uids: [10, 11, 12, 1500, 1501, 1502, 1503, 1504, 1505, 1506, 1507, 1508, 1509, 1510], scanned: 1506, next_uid: NONE }
+        AND $ranged == { uids: [10, 11, 12, 1500, 1501, 1502, 1503, 1504, 1505, 1506, 1507, 1508, 1509, 1510], scanned: 1506, next_uid: NONE, unindexed: [] }
         AND $batches.map(|$b| [array::len($b.expunged), $b.more]) == [[500, true], [500, true], [500, true], [36, false], [0, false]]
         AND $batches[0].expunged[0].uid == 1 AND $deleted == { deleted: true, expunged: 0 };
 };
@@ -646,8 +646,8 @@ UPDATE type::record(fn::essai_id("full")) SET keywords = ["autre"], modseq = (SE
         AND fn::mail_search_indexed($id, [{ op: "flag", name: "seen" }, { op: "flag", name: "seen" }, { op: "and", count: 2 }], 1, 5) IS NONE
         AND fn::mail_search_indexed($id, [{ op: "flag", name: "seen" }, { op: "flag", name: "deleted" }, { op: "or", count: 2 }], 1, 5) IS NONE
         AND fn::mail_search_indexed($id, [{ op: "all" }], 1, 5) IS NONE
-        AND $find([{ op: "flag", name: "seen" }, { op: "not" }]) == { uids: [2, 3, 5], scanned: 3, next_uid: NONE }
-        AND $find([{ op: "flag", name: "deleted" }, { op: "not" }, { op: "flag", name: "draft" }, { op: "and", count: 2 }]) == { uids: [], scanned: 5, next_uid: NONE };
+        AND $find([{ op: "flag", name: "seen" }, { op: "not" }]) == { uids: [2, 3, 5], scanned: 3, next_uid: NONE, unindexed: [] }
+        AND $find([{ op: "flag", name: "deleted" }, { op: "not" }, { op: "flag", name: "draft" }, { op: "and", count: 2 }]) == { uids: [], scanned: 5, next_uid: NONE, unindexed: [] };
 };
 
 -- test: recherche : en-têtes de l'enveloppe (sous-chaîne sans casse, noms, adresses et groupes), not, or, and
@@ -680,8 +680,9 @@ UPDATE type::record(fn::essai_id("full")) SET keywords = ["autre"], modseq = (SE
     LET $reason = |$criteria| fn::mail_message_search({ mailbox: $box, criteria: $criteria }).error.details.fields.criteria;
     LET $tall = array::concat((<array> (0..65)).map(|$n| { op: "all" }), [{ op: "and", count: 65 }]);
     LET $wide = array::concat([{ op: "all" }], array::flatten((<array> (0..50)).map(|$n| [{ op: "all" }, { op: "and", count: 2 }])));
-    RETURN $reason([{ op: "text", value: "x" }]) == ["format"]
-        AND fn::mail_search_check([{ op: "text", value: "x" }]).details == { reason: "op", position: 0 }
+    RETURN $reason([{ op: "fuzzy", value: "x" }]) == ["format"]
+        AND fn::mail_search_check([{ op: "fuzzy", value: "x" }]).details == { reason: "op", position: 0 }
+        AND fn::mail_search_check([{ op: "text", value: "x" }]).details == { reason: "value", position: 0 }
         AND fn::mail_search_check([{ op: "all" }, { op: "flag", name: "recent" }]).details == { reason: "value", position: 1 }
         AND fn::mail_search_check([{ op: "all" }, { op: "and", count: 2 }]).details.reason == "operands"
         AND fn::mail_search_check([{ op: "all" }, { op: "all" }, { op: "or", count: 1 }]).details.reason == "count"
@@ -703,7 +704,7 @@ UPDATE type::record(fn::essai_id("full")) SET keywords = ["autre"], modseq = (SE
         AND fn::mail_message_search({ mailbox: $box, criteria: $wide, limit: 1000 }).data.uids == [1, 2, 3, 4, 5]
         AND fn::mail_message_search({ mailbox: $box, criteria: [{ op: "all" }], limit: 999 }).error.code == "MAIL_INVALID_PARAMETERS"
         AND fn::mail_message_search({ mailbox: "mail_mailbox:absent", criteria: [{ op: "all" }] }).error.code == "MAIL_MAILBOX_NOT_FOUND"
-        AND fn::mail_message_search({ mailbox: $box, criteria: [{ op: "all" }], uid_min: 6 }).data == { uids: [], scanned: 0, next_uid: NONE };
+        AND fn::mail_message_search({ mailbox: $box, criteria: [{ op: "all" }], uid_min: 6 }).data == { uids: [], scanned: 0, next_uid: NONE, unindexed: [] };
 };
 
 -- test: recherche : opérateur au nombre d'opérandes absent, non entier, négatif ou plus grand que la pile : MAIL_INVALID_PARAMETERS, jamais une erreur d'évaluation
@@ -731,15 +732,15 @@ UPDATE type::record(fn::essai_id("full")) SET keywords = ["autre"], modseq = (SE
         { uid: 1, seen: true, keywords: ["a"], envelope: { subject: "Xyz", to: [{ group: "Equipe" }, { address: "none@x.test" }] }, sent_at: d"2021-01-01T00:00:00Z" },
         { uid: 2, seen: false, keywords: ["a"], envelope: { subject: "autre" }, sent_at: NONE }
     ];
-    RETURN fn::mail_search_match([{ op: "flag", name: "seen" }, { op: "not" }], $rows) == [2, 3]
-        AND fn::mail_search_match([{ op: "header", field: "subject", value: "x" }], $rows) == [1]
-        AND fn::mail_search_match([{ op: "header", field: "to", value: "none" }], $rows) == [1]
-        AND fn::mail_search_match([{ op: "header", field: "cc", value: "" }], $rows) == []
-        AND fn::mail_search_match([{ op: "sent_since", value: d"2020-01-01T00:00:00Z" }], $rows) == [1]
-        AND fn::mail_search_match([{ op: "keyword", value: "a" }, { op: "flag", name: "seen" }, { op: "not" }, { op: "and", count: 2 }], $rows) == [2]
-        AND fn::mail_search_match([{ op: "uid", ranges: [{ min: 3, max: 9 }, { min: 1, max: 1 }] }], $rows) == [1, 3]
-        AND fn::mail_search_match([{ op: "all" }, { op: "flag", name: "seen" }, { op: "all" }, { op: "or", count: 3 }], $rows) == [1, 2, 3]
-        AND fn::mail_search_match([{ op: "all" }], []) == [];
+    RETURN fn::mail_search_match([{ op: "flag", name: "seen" }, { op: "not" }], $rows, NONE) == { uids: [2, 3], unindexed: [] }
+        AND fn::mail_search_match([{ op: "header", field: "subject", value: "x" }], $rows, NONE) == { uids: [1], unindexed: [] }
+        AND fn::mail_search_match([{ op: "header", field: "to", value: "none" }], $rows, NONE) == { uids: [1], unindexed: [] }
+        AND fn::mail_search_match([{ op: "header", field: "cc", value: "" }], $rows, NONE) == { uids: [], unindexed: [] }
+        AND fn::mail_search_match([{ op: "sent_since", value: d"2020-01-01T00:00:00Z" }], $rows, NONE) == { uids: [1], unindexed: [] }
+        AND fn::mail_search_match([{ op: "keyword", value: "a" }, { op: "flag", name: "seen" }, { op: "not" }, { op: "and", count: 2 }], $rows, NONE) == { uids: [2], unindexed: [] }
+        AND fn::mail_search_match([{ op: "uid", ranges: [{ min: 3, max: 9 }, { min: 1, max: 1 }] }], $rows, NONE) == { uids: [1, 3], unindexed: [] }
+        AND fn::mail_search_match([{ op: "all" }, { op: "flag", name: "seen" }, { op: "all" }, { op: "or", count: 3 }], $rows, NONE) == { uids: [1, 2, 3], unindexed: [] }
+        AND fn::mail_search_match([{ op: "all" }], [], NONE) == { uids: [], unindexed: [] };
 };
 
 -- ============================================================================

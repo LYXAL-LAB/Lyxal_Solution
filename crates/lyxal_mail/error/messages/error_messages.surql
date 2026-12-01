@@ -192,3 +192,59 @@ IF !record::exists(error_definition:MAIL_SEARCH_LIMIT) THEN (
         }
     }
 ) END;
+
+-- Index plein texte (lot 9) : écriture des jetons par le worker d'indexation
+
+IF !record::exists(error_definition:MAIL_SEARCH_INDEX_BUSY) THEN (
+    CREATE error_definition:MAIL_SEARCH_INDEX_BUSY CONTENT {
+        code: "MAIL_SEARCH_INDEX_BUSY",
+        module: "mail",
+        domain: "messages",
+        category: "conflict",
+        severity: "warning",
+        message: "Content being indexed by another node",
+        default_language: "fr",
+        http_status: 409,
+        retryable: true,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Indexation en cours ailleurs",
+                description: "Ce message est en cours d'indexation par un autre serveur.",
+                resolution: "Aucune action : l'autre serveur termine l'indexation, ou elle est reprise à la fin de son bail."
+            },
+            en: {
+                label: "Indexing in progress elsewhere",
+                description: "This message is being indexed by another server.",
+                resolution: "No action: the other server completes the indexing, or it is resumed when its lease ends."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:MAIL_SEARCH_VERSION_STALE) THEN (
+    CREATE error_definition:MAIL_SEARCH_VERSION_STALE CONTENT {
+        code: "MAIL_SEARCH_VERSION_STALE",
+        module: "mail",
+        domain: "messages",
+        category: "conflict",
+        severity: "warning",
+        message: "Older index version",
+        default_language: "fr",
+        http_status: 409,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Version d'indexation dépassée",
+                description: "Ce message est déjà indexé par une version plus récente du serveur.",
+                resolution: "Aucune action : mettez à jour les serveurs qui portent une version plus ancienne."
+            },
+            en: {
+                label: "Outdated indexing version",
+                description: "This message is already indexed by a newer server version.",
+                resolution: "No action: upgrade the servers that run an older version."
+            }
+        }
+    }
+) END;

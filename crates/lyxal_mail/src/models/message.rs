@@ -624,6 +624,10 @@ pub struct MessageSearchPage {
     pub scanned: i64,
     /// `uid_min` de l'appel suivant (absent : fenêtre jusqu'à `uid_max` parcourue).
     pub next_uid: Option<i64>,
+    /// UID de `uids` dont le contenu n'est pas encore indexé (critères de texte de l'index plein
+    /// texte, sous-lot 9b) : ils ne satisfont les critères que peut-être, la session les vérifie.
+    /// Vide sans critère de texte.
+    pub unindexed: Vec<i64>,
 }
 
 /// Paramètres de `fn::mail_thread_get`.

@@ -10,7 +10,8 @@
 -- décision M6, modèle de Mox), prochaine UIDVALIDITY, plancher des changements, nombre de dossiers
 -- et d'adresses. Ces compteurs ne s'écrivent pas directement (permission du compte de service).
 -- Le titulaire de la boîte ne modifie que la date du premier dépassement de quota (publication de
--- mail.quota.exceeded) ; l'administrateur, l'état, le quota et l'adresse principale. Identité
+-- mail.quota.exceeded) ; l'administrateur, l'état, le quota et l'adresse principale. La clé de
+-- recherche de l'index plein texte (lot 9) ne s'écrit que par le compte de service. Identité
 -- supprimée : le compte passe à deleting (événement), puis la maintenance le purge (M12).
 
 DEFINE TABLE OVERWRITE mail_account
@@ -99,6 +100,16 @@ DEFINE FIELD OVERWRITE address_count ON TABLE mail_account
     DEFAULT 0
     PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
     COMMENT "Nombre d'adresses du compte (hors alias), tenu par les événements";
+
+-- Index plein texte (lot 9) : clé de recherche du compte. Aucun compteur des documents de l'index
+-- sur le compte : les réservations de contenus (remise en parallèle) et les écritures des jetons
+-- se heurteraient aux remises sur cette fiche (banc du sous-lot 9a) ; l'état se compte à la
+-- demande (fn::mail_search_status). Type d'objet littéral, sans champs imbriqués définis (un
+-- champ imbriqué défini ferait poser un objet vide par toute mise à jour du compte)
+DEFINE FIELD OVERWRITE search_key ON TABLE mail_account
+    TYPE option<{ sealed: string, key_id: string, created_at: datetime }>
+    PERMISSIONS FOR update WHERE fn::mail_can({ action: "worker" })
+    COMMENT "Clé de recherche du compte (HMAC de 32 octets) scellée en enc:v2 par la clé « fichiers » de l'organisation (lyxal_secrets), clé qui la scelle (key_id, pour le rescellement), création ; posée une fois par fn::mail_search_key_set, jamais retirée ni remplacée par une autre (garde : seul un rescellement change sealed et key_id) ; lisible par le titulaire, inutilisable sans la clé maîtresse de l'hôte";
 
 DEFINE FIELD OVERWRITE created_at ON TABLE mail_account
     TYPE datetime

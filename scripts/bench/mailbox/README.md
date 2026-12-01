@@ -60,3 +60,21 @@ compare le 95e centile côté client à ces seuils ; il ne change aucun réglage
 Pour un moteur sur disque, le serveur est redémarré entre le chargement et les mesures : les
 lectures viennent des fichiers du moteur, pas de ses tampons d'écriture (le cache de fichiers du
 système reste chaud).
+
+## Banc du module réel (`bench_mail_module.py`)
+
+`bench_mail_module.py` installe le vrai module `lyxal_mail` et ses dépendances (comme
+`scripts/ci/test_lyxal_modules.py`) et mesure ses fonctions sous la session d'un membre, du
+compte de service et la session système : remise, contention, pages, synchronisation (lot 4c),
+IMAP côté base (`--imap`, lot 8b) et index plein texte (`--fulltext-body` ou `--fulltext-only`,
+sous-lot 9a : jetons opaques par compte, corpus de Zipf de `--words` mots par message, recherches,
+écriture des jetons, réservation, réindexation, vérification qu'une mise à jour de la liste
+`messages` d'un document ne recalcule pas l'index). Moteur en mémoire, ou RocksDB
+(`--engine rocksdb --data-dir <dossier vide>`, place sur disque après le chargement, après l'arrêt
+et après un redémarrage suivi de `--settle` secondes ; le dossier est laissé en place). Résultats :
+`crates/lyxal_mail/README.md`.
+
+```bash
+python3 -I scripts/bench/mailbox/bench_mail_module.py --messages 100000 --fulltext-only \
+    --engine rocksdb --data-dir /chemin/vide --out /tmp/fulltext_100000.json
+```

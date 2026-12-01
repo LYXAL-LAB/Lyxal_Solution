@@ -1,8 +1,22 @@
 # Plan d'implémentation — lot 9 du programme courrier : recherche plein texte, `SORT`, `THREAD`, POP3
 
-**État : à valider par le CTO** (`.agents/AGENTS.md` §3). Aucune ligne de code applicatif avant
-sa validation explicite. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4) ; son
-texte restera dans l'historique Git.
+**État : validé par le CTO** (`.agents/AGENTS.md` §3) : plan entier, toutes les recommandations
+des questions Q1 à Q10 retenues (décisions R1 à R9, dont Q1 : jetons opaques par compte et
+extension `HmacKey::seal` / `open` de `lyxal_crypto`, `FileKeys::seal_hmac_key` /
+`open_hmac_key` de `lyxal_secrets`). Exécution par sous-lots (§7) : **9a réalisé** (README, « État
+actuel : index plein texte »).
+
+**Décisions du CTO après 9a** (questions du rapport de 9a, recommandations retenues) :
+1. Mot fréquent hors objectif : en 9b, les documents d'index sont lus sous la session système de
+   l'hôte après un seul contrôle `fn::mail_can` du titulaire sur la boîte, et la session garde les
+   ensembles trouvés d'une fenêtre à l'autre ; nouvelle mesure en 9f.
+2. État de l'index compté à la demande (`fn::mail_search_status`), sans compteur sur
+   `mail_account` ; plus de lecture par l'administrateur de l'installation.
+3. `fn::mail_search_reindex` réservée au compte de service et à la session système.
+4. Objectif de place sur disque fixé en 9f, après une mesure sur de vrais messages.
+
+Ce plan sera
+supprimé après l'exécution du lot (§0.3, point 4) ; son texte restera dans l'historique Git.
 
 Crates touchés : `lyxal_mail` et `lyxal_mail_proto` (`AGPL-3.0-only`), l'hôte
 `apps/lyxal-groupware` (AGPL) ; et, si le CTO retient la question Q1, `lyxal_crypto` et
@@ -675,6 +689,8 @@ recopiées et immuables ; projections `sort` et `thread`.
 
 ## 11. Questions au CTO
 
+**Réponse du CTO : toutes les recommandations sont retenues (Q1 à Q10), décisions R1 à R9 validées.**
+
 | # | Question | Recommandation |
 | :-: | :--- | :--- |
 | **Q1** | Moteur et protection de l'index : (B) jetons opaques par compte dans l'index de SurrealDB, avec une clé de recherche par compte scellée par la clé « fichiers » — ce qui demande l'extension `HmacKey::seal` / `open` de `lyxal_crypto` et `FileKeys::seal_hmac_key` / `open_hmac_key` de `lyxal_secrets` ; ou (A) texte en clair, plus simple mais qui expose tout le courrier à qui lit la base ; ou (C) index propre porté de Stalwart. | **B avec l'extension.** Repli sans extension : la clé de recherche rangée comme secret ordinaire de `lyxal_mail` dans `lyxal_secrets` (`SecretsClient`, chemin `mail/search/<compte>`), au prix d'une lecture journalisée par compte et par nœud toutes les 60 s. |
@@ -717,4 +733,4 @@ allégé des écritures par lots (Q10) ; **R8** POP3 sans `APOP`, `INBOX` seule,
   après le lot ; `ROADMAP.md` tenue.
 * [x] Provenance : portages inscrits dans `SOURCES.md` (`nlp`, `text-extract`, `imap-proto`
   `sort` / `thread`, `pop3`), aucune partie `LicenseRef-SEL`.
-* [ ] **Validation explicite du CTO.**
+* [x] **Validation explicite du CTO** (plan entier, Q1 à Q10, R1 à R9).
