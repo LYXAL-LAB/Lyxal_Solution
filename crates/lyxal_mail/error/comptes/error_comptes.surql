@@ -138,3 +138,59 @@ IF !record::exists(error_definition:MAIL_ACCOUNT_DELETING) THEN (
         }
     }
 ) END;
+
+-- Index plein texte (lot 9) : clé de recherche du compte
+
+IF !record::exists(error_definition:MAIL_SEARCH_KEY_NOT_FOUND) THEN (
+    CREATE error_definition:MAIL_SEARCH_KEY_NOT_FOUND CONTENT {
+        code: "MAIL_SEARCH_KEY_NOT_FOUND",
+        module: "mail",
+        domain: "comptes",
+        category: "not_found",
+        severity: "warning",
+        message: "Search key not found",
+        default_language: "fr",
+        http_status: 404,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Clé de recherche absente",
+                description: "Ce compte n'a pas encore de clé de recherche : son courrier n'est pas encore indexé.",
+                resolution: "La clé est créée par le service d'indexation au premier message à indexer ; réessayez plus tard."
+            },
+            en: {
+                label: "Search key missing",
+                description: "This account has no search key yet: its mail is not indexed yet.",
+                resolution: "The indexing service creates the key with the first message to index; try again later."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:MAIL_SEARCH_KEY_EXISTS) THEN (
+    CREATE error_definition:MAIL_SEARCH_KEY_EXISTS CONTENT {
+        code: "MAIL_SEARCH_KEY_EXISTS",
+        module: "mail",
+        domain: "comptes",
+        category: "conflict",
+        severity: "error",
+        message: "Search key already set",
+        default_language: "fr",
+        http_status: 409,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Clé de recherche déjà posée",
+                description: "Ce compte a déjà une clé de recherche ; elle n'est jamais remplacée par une autre.",
+                resolution: "Relisez la clé du compte et utilisez-la."
+            },
+            en: {
+                label: "Search key already set",
+                description: "This account already has a search key; it is never replaced by another one.",
+                resolution: "Read the account key again and use it."
+            }
+        }
+    }
+) END;
