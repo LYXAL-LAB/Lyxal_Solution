@@ -273,7 +273,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_definition() -> object {
                     fields: { calendar_id: $calendar, cursor: $sync_token, page_size: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 250 } }], default: 250 } },
                     unknown_keys: "reject"
                 },
-                output_example: { items: [{ key: "evt1@2026-12-01T09:00:00.000Z", at: "2026-12-01T09:00:00.000Z", type: "confirmed", data: { id: "evt1", status: "confirmed", summary: "Réunion de chantier" } }], cursor: "CPDAlvWDx70CEPDAlvWDx70CGAU=" }
+                output_example: { items: [{ key: "calendar:fbc0…", at: "2026-12-01T09:00:00.000Z", type: "confirmed", data: { id: "evt1", status: "confirmed", summary: "Réunion de chantier" } }], cursor: "CPDAlvWDx70CEPDAlvWDx70CGAU=" }
             }
         ],
         triggers: [{
@@ -674,7 +674,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_gmail_history_list_response($
         data: { id: $a.message.id, thread_id: $a.message.threadId, label_ids: $a.message.labelIds ?? [] }
     });
     RETURN fn::connect_op_google_v0_paged($p, { items: $items, cursor: <string> $body.historyId });
-} COMMENT "Gmail users.history.list : lit la réponse (messages ajoutés : clé = identifiant du message ; curseur = historyId ; page suivante) ; sans curseur, l'historyId du profil seul ; historique inconnu (404) : CONNECT_POLL_CURSOR_INVALID" PERMISSIONS FULL;
+} COMMENT "Gmail users.history.list : lit la réponse (messages ajoutés : clé = identifiant du message, entier de 64 bits en hexadécimal, 16 caractères au plus ; curseur = historyId ; page suivante) ; sans curseur, l'historyId du profil seul ; historique inconnu (404) : CONNECT_POLL_CURSOR_INVALID" PERMISSIONS FULL;
 
 -- ----------------------------------------------------------------------------
 -- calendar_event_changes : changements d'un agenda (déclencheur calendar_changes)
@@ -698,8 +698,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_event_changes_respon
     };
     IF $p.response.status != 200 { RETURN fn::connect_op_google_v0_error($p); };
     LET $body = $p.response.body;
+    -- Clé : empreinte SHA-256 bornée et stable du couple identifiant / date de modification
+    -- (identifiant d'événement jusqu'à 1 024 caractères, clé de 256 au plus)
     LET $items = array::map($body.items ?? [], |$e| {
-        key: $e.id + "@" + ($e.updated ?? ""),
+        key: fn::utils_cache_key("calendar", [$e.id, $e.updated ?? ""]),
         at: $e.updated,
         type: $e.status ?? "confirmed",
         data: fn::connect_op_google_v0_compact({
@@ -714,4 +716,4 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_event_changes_respon
     });
     LET $output = IF type::is_string($body.nextSyncToken) { { items: $items, cursor: $body.nextSyncToken } } ELSE { { items: $items } };
     RETURN fn::connect_op_google_v0_paged($p, $output);
-} COMMENT "Google Agenda events.list par syncToken : lit la réponse (événements changés, supprimés compris : clé = identifiant et date de modification, type = état ; curseur = nextSyncToken de la dernière page ; page suivante) ; jeton périmé (410) : CONNECT_POLL_CURSOR_INVALID" PERMISSIONS FULL;
+} COMMENT "Google Agenda events.list par syncToken : lit la réponse (événements changés, supprimés compris : clé = « calendar: » et empreinte SHA-256 du couple identifiant / date de modification (73 caractères, quelle que soit la longueur de l'identifiant), type = état ; curseur = nextSyncToken de la dernière page ; page suivante) ; jeton périmé (410) : CONNECT_POLL_CURSOR_INVALID" PERMISSIONS FULL;

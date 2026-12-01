@@ -3,7 +3,8 @@
 -- déclencheur polling (droits, état, portées, configuration, unicité), liste, désabonnement ;
 -- réservation sous bail à génération par la session système ; passes : premier passage sans rien
 -- signaler, nouveautés rangées une fois dans la boîte d'arrivée et signalées en un lot,
--- déduplication par clé et par horodatage, curseur gardé à la fin de la passe, page suivante
+-- déduplication par clé et par horodatage (repère fixe pendant une passe paginée), réservation
+-- au fur et à mesure, curseur gardé à la fin de la passe, page suivante
 -- reprise, garde de génération, échecs comptés et repoussés, curseur refusé repris neuf ;
 -- suppression d'une connexion (abonnements d'interrogation supprimés, abonnements chez le
 -- fournisseur à supprimer d'abord) ; sonde ; écritures directes refusées.
@@ -208,6 +209,23 @@ RETURN fn::connect_poll_claim({ node: "n1" }).error.code == "CONNECT_PERMISSION_
         AND $closed.ok AND (SELECT VALUE [cursor, page] FROM ONLY <record> $poll) == ["c4", NONE];
 };
 
+-- test: réservation au fur et à mesure : instant rendu ; abonnement déjà réservé depuis le début de l'exécution (since) écarté, repris à l'exécution suivante
+{
+    LET $poll = (SELECT VALUE changes FROM ONLY passe:p);
+    UPDATE <record> $poll SET next_run_at = time::now() - 1s;
+    LET $first = fn::connect_poll_claim({ node: "n1", limit: 1 });
+    -- Passe arrêtée au plafond de pages : de nouveau due aussitôt
+    LET $stopped = fn::connect_poll_commit({ poll: $poll, generation: $first.data.items[0].generation, page: { page_token: "p10" }, items: [] });
+    LET $same_run = fn::connect_poll_claim({ node: "n1", limit: 1, since: $first.data.at });
+    LET $next_run = fn::connect_poll_claim({ node: "n1", limit: 1 });
+    LET $closed = fn::connect_poll_commit({ poll: $poll, generation: $next_run.data.items[0].generation, items: [] });
+    RETURN $first.ok AND type::is_datetime($first.data.at) AND $first.data.items[0].poll = <record> $poll
+        AND $stopped.ok AND $same_run.ok AND array::len($same_run.data.items) = 0
+        AND $next_run.data.items[0].poll = <record> $poll AND $next_run.data.items[0].page == { page_token: "p10" }
+        AND $closed.ok AND (SELECT VALUE [cursor, page] FROM ONLY <record> $poll) == ["c4", NONE]
+        AND fn::connect_poll_claim({ node: "n1", since: "hier" }).error.code = "CONNECT_INVALID_PARAMETERS";
+};
+
 -- test: déduplication par horodatage : plus ancien que le plus grand vu écarté, horodatage exigé
 {
     LET $poll = (SELECT VALUE recent FROM ONLY passe:p);
@@ -227,6 +245,31 @@ RETURN fn::connect_poll_claim({ node: "n1" }).error.code == "CONNECT_PERMISSION_
         AND $second.ok AND $second.data.emitted = 2
         AND (SELECT VALUE provider_event_id FROM connect_inbox WHERE poll = <record> $poll ORDER BY provider_event_id) == ["v", "w"]
         AND (SELECT VALUE high_water FROM ONLY <record> $poll) = d"2026-12-01T11:00:00.500Z";
+};
+
+-- test: déduplication par horodatage, pages des plus récents aux plus anciens : repère fixé au début de la passe, plus grand horodatage promu à la fin de la passe, même reprise à une autre exécution
+{
+    LET $poll = (SELECT VALUE recent FROM ONLY passe:p);
+    UPDATE <record> $poll SET next_run_at = time::now() - 1s;
+    LET $g1 = fn::connect_poll_claim({ node: "n1", poll: $poll }).data.items[0].generation;
+    -- Page 1 (les plus récents), passe arrêtée au plafond de pages
+    LET $p1 = fn::connect_poll_commit({ poll: $poll, generation: $g1, page: { page_token: "q2" }, items: [
+        { key: "r3", at: "2026-12-01T14:00:00Z", data: {} },
+        { key: "r2", at: "2026-12-01T13:00:00Z", data: {} }
+    ] });
+    LET $mid = (SELECT high_water, pass_high_water FROM ONLY <record> $poll);
+    -- Page 2 reprise à l'exécution suivante : plus anciens que la page 1, plus récents que la
+    -- passe précédente (11:00:00.500) sauf r0
+    LET $g2 = fn::connect_poll_claim({ node: "n2", poll: $poll }).data.items[0].generation;
+    LET $p2 = fn::connect_poll_commit({ poll: $poll, generation: $g2, items: [
+        { key: "r1", at: "2026-12-01T12:00:00Z", data: {} },
+        { key: "r0", at: "2026-12-01T11:00:00Z", data: {} }
+    ] });
+    LET $end = (SELECT high_water, pass_high_water FROM ONLY <record> $poll);
+    RETURN $p1.ok AND $p1.data.emitted = 2 AND $mid.high_water = d"2026-12-01T11:00:00.500Z" AND $mid.pass_high_water = d"2026-12-01T14:00:00Z"
+        AND $g2 = $g1 + 1 AND $p2.ok AND $p2.data.emitted = 1 AND $p2.data.duplicates = 1
+        AND $end.high_water = d"2026-12-01T14:00:00Z" AND $end.pass_high_water IS NONE
+        AND (SELECT VALUE provider_event_id FROM connect_inbox WHERE poll = <record> $poll ORDER BY provider_event_id) == ["r1", "r2", "r3", "v", "w"];
 };
 
 -- test: éléments hors contrat refusés (clé absente, données qui ne sont pas un objet) ; rien n'est écrit
@@ -301,7 +344,7 @@ RETURN fn::connect_poll_claim({ node: "n1" }).error.code == "CONNECT_PERMISSION_
     LET $deleted = fn::connect_trigger_unsubscribe({ poll: $poll });
     RETURN $deleted.ok AND $deleted.data.trigger = "recent" AND !record::exists(<record> $poll)
         AND fn::connect_trigger_unsubscribe({ poll: $poll }).error.code = "CONNECT_POLL_NOT_FOUND"
-        AND fn::connect_inbox_list({ tenant: "auth_organization:alpha", poll: $poll }).data.total = 2;
+        AND fn::connect_inbox_list({ tenant: "auth_organization:alpha", poll: $poll }).data.total = 5;
 };
 
 -- test: désabonné pendant une passe : la passe n'écrit rien ; journal de l'abonnement et du désabonnement

@@ -1,8 +1,9 @@
 //! Déclencheurs par interrogation (PR 5) contre un faux fournisseur sur la boucle locale :
 //! premier passage silencieux, nouveautés signalées une fois, curseur gardé, pagination suivie,
 //! curseur refusé repris neuf, passe en échec comptée, réservation concurrente (une seule passe),
-//! garde de génération, interrogation de l'historique Gmail, et suppression d'une connexion qui
-//! supprime d'abord ses abonnements chez le fournisseur (décision du CTO).
+//! garde de génération, déduplication par horodatage de pages triées des plus récents aux plus
+//! anciens, réservation au fur et à mesure, interrogation de l'historique Gmail, et suppression
+//! d'une connexion qui supprime d'abord ses abonnements chez le fournisseur (décision du CTO).
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -726,4 +727,150 @@ async fn a_removed_subscription_is_recorded_when_the_provider_accepts() {
     assert_eq!(removed.len(), 1);
     assert_eq!(removed[0].method, "DELETE");
     assert_eq!(receiver.stats().counts().remote_deleted, 1);
+}
+
+/// Page de changements horodatés (`(clé, horodatage)`).
+fn stamped(items: &[(&str, &str)], cursor: Option<&str>, next_page: Option<&str>) -> Reply {
+    let mut body = json!({
+        "changes": items.iter().map(|(id, at)| json!({ "id": id, "at": at, "kind": "updated" })).collect::<Vec<_>>(),
+    });
+    if let Some(cursor) = cursor {
+        body["cursor"] = json!(cursor);
+    }
+    if let Some(next) = next_page {
+        body["next_page"] = json!(next);
+    }
+    Reply::json(200, body)
+}
+
+/// Repère et maximum de la passe en cours d'un abonnement (horodatages en texte).
+async fn marks(world: &World, poll: &str) -> Vec<Option<String>> {
+    values(
+        &world.bench.client,
+        &format!(
+            "RETURN (SELECT VALUE [<string> high_water, IF pass_high_water IS NONE {{ NONE }} ELSE {{ <string> pass_high_water }}] FROM ONLY {poll});"
+        ),
+    )
+    .await
+}
+
+#[tokio::test]
+async fn timestamp_pages_sorted_newest_first_keep_older_unseen_items() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = paul(&world).await;
+    let connection = echo_connection(&world, &user).await;
+    let poll = subscribe(&user, &connection, "recent", json!({ "list": "commandes" })).await;
+    let stop = CancellationToken::new();
+    // Premier passage : repère à 10 h
+    world.provider.reply(
+        CHANGES,
+        stamped(&[("ancien", "2026-12-01T10:00:00Z")], Some("c1"), None),
+    );
+    handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("premier passage");
+
+    // Passe paginée des plus récents aux plus anciens, sur deux exécutions de la tâche :
+    // page 1 (14 h, 13 h), pages vides jusqu'au plafond, puis page 11 (12 h, et 9 h, déjà
+    // dépassé par la passe précédente)
+    due(&world).await;
+    world.provider.reply(
+        CHANGES,
+        stamped(
+            &[
+                ("r3", "2026-12-01T14:00:00Z"),
+                ("r2", "2026-12-01T13:00:00Z"),
+            ],
+            None,
+            Some("p2"),
+        ),
+    );
+    for page in 3..=11 {
+        world
+            .provider
+            .reply(CHANGES, stamped(&[], None, Some(&format!("p{page}"))));
+    }
+    world.provider.reply(
+        CHANGES,
+        stamped(
+            &[
+                ("r1", "2026-12-01T12:00:00Z"),
+                ("r0", "2026-12-01T09:00:00Z"),
+            ],
+            Some("c2"),
+            None,
+        ),
+    );
+    let first = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    // Passe arrêtée au plafond : pas reprise dans la même exécution
+    assert_eq!((first.claimed, first.done, first.emitted), (1, 1, 2));
+    assert_eq!(
+        world.provider.received(CHANGES).len(),
+        1 + lyxal_connect::PAGES_PER_PASS as usize
+    );
+    assert_eq!(
+        marks(&world, &poll).await,
+        vec![
+            Some("2026-12-01T10:00:00Z".to_string()),
+            Some("2026-12-01T14:00:00Z".to_string())
+        ],
+        "repère fixe pendant la passe, maximum gardé à part"
+    );
+
+    // Exécution suivante : la page 11 garde r1 (plus ancien que la page 1, plus récent que la
+    // passe précédente) et écarte r0
+    let second = handler(&world, "nœud-b")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!((second.claimed, second.emitted), (1, 1));
+    assert_eq!(inbox_keys(&world, &poll).await, vec!["r1", "r2", "r3"]);
+    assert_eq!(
+        marks(&world, &poll).await,
+        vec![Some("2026-12-01T14:00:00Z".to_string()), None],
+        "maximum promu à la fin de la passe complète"
+    );
+}
+
+#[tokio::test]
+async fn subscriptions_are_reserved_one_at_a_time_just_before_their_pass() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = paul(&world).await;
+    let connection = echo_connection(&world, &user).await;
+    let first = subscribe(
+        &user,
+        &connection,
+        "changes",
+        json!({ "list": "commandes" }),
+    )
+    .await;
+    let second = subscribe(&user, &connection, "changes", json!({ "list": "factures" })).await;
+    let stop = CancellationToken::new();
+    // Passes lentes : la réservation d'un abonnement ne court pas pendant la passe de l'autre
+    world.provider.reply(
+        CHANGES,
+        changes(&[], Some("c1"), None).after(Duration::from_millis(300)),
+    );
+    world.provider.reply(
+        "/v1/lists/factures/changes",
+        changes(&[], Some("f1"), None).after(Duration::from_millis(300)),
+    );
+    let counts = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!((counts.claimed, counts.done, counts.fenced), (2, 2, 0));
+    // Le second abonnement réservé est réservé après la fin de la passe du premier
+    let reserved_after: bool = value(
+        &world.bench.client,
+        &format!(
+            "RETURN (SELECT last_run_at FROM [{first}, {second}] ORDER BY last_run_at)[1].last_run_at >= (SELECT last_run_at, last_success_at FROM [{first}, {second}] ORDER BY last_run_at)[0].last_success_at;"
+        ),
+    )
+    .await;
+    assert!(reserved_after);
 }

@@ -118,6 +118,9 @@ pub struct PollClaimParams {
     pub limit: Option<i64>,
     /// Durée de la réservation (30 s à 30 min).
     pub lease: Option<surrealdb::types::Duration>,
+    /// Début de l'exécution en cours de la tâche (`at` de sa première réservation) : les
+    /// abonnements réservés depuis sont écartés (passe reprise à l'exécution suivante).
+    pub since: Option<ConnectDatetime>,
     /// Langue des messages d'erreur.
     pub language: Option<String>,
 }
@@ -161,6 +164,8 @@ pub struct PollClaimItem {
 /// Résultat de `fn::connect_poll_claim`.
 #[derive(Debug, Clone, SurrealValue)]
 pub struct PollClaim {
+    /// Instant de la réservation (horloge de la base).
+    pub at: ConnectDatetime,
     /// Abonnements réservés.
     pub items: Vec<PollClaimItem>,
 }

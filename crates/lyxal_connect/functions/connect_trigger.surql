@@ -8,7 +8,8 @@
 -- bail à génération (fn::connect_poll_claim), appelle l'opération de liste du déclencheur par
 -- ConnectClient (au nom de l'auteur de l'abonnement, curseur remis en entrée cursor, une page
 -- à la fois), puis remet chaque page à fn::connect_poll_commit : déduplication déclarée (clé ou
--- plus grand horodatage, fenêtre des clés vues), nouveautés rangées dans la boîte d'arrivée et
+-- horodatage comparé au repère fixé au début de la passe, plus grand horodatage de la passe
+-- promu à sa fin ; fenêtre des clés vues), nouveautés rangées dans la boîte d'arrivée et
 -- signalées par connect.trigger.items, curseur gardé à la fin de la passe, garde de génération.
 -- Premier passage : curseur pris sans rien signaler. Curseur refusé par le fournisseur : repris
 -- neuf (événement connect.trigger.cursor_reset).
@@ -179,6 +180,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_claim($params: object) {
         node: { checks: [|$v: any| fn::validation_required_string($v, 1, 128)], required: true },
         limit: { checks: [|$v: any| fn::validation_integer($v, 1, 100)], default: 20 },
         lease: { checks: [|$v: any| fn::validation_duration($v, 30s, 30m)], default: 5m },
+        since: { checks: [|$v: any| fn::validation_datetime($v, NONE, NONE)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
@@ -195,6 +197,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_claim($params: object) {
     } ELSE {
         (SELECT * FROM connect_poll_state
             WHERE next_run_at <= $now AND (claim_until IS NONE OR claim_until <= $now) AND connection.state = "active"
+                -- Exécution en cours de la tâche : un abonnement déjà réservé depuis son début
+                -- (passe reprise au plafond de pages) attend l'exécution suivante
+                AND ($p.since IS NONE OR last_run_at IS NONE OR last_run_at < $p.since)
             ORDER BY next_run_at ASC, id ASC LIMIT $p.limit)
     };
     -- Réservation à génération croissante, gardée par l'échéance de la précédente
@@ -205,7 +210,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_claim($params: object) {
             last_run_at = $now
         WHERE claim_until IS NONE OR claim_until <= $now
         RETURN AFTER)), |$r| $r IS NOT NONE);
-    RETURN fn::result_ok({ items: array::map($claimed, |$r| {
+    RETURN fn::result_ok({ at: $now, items: array::map($claimed, |$r| {
         LET $polling = fn::connect_poll_trigger(fn::connect_definition_current($r.connector, $r.major), $r.trigger);
         RETURN {
             poll: $r.id,
@@ -225,7 +230,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_claim($params: object) {
             actor: $r.created_by
         };
     }) });
-} COMMENT "Session système (tâche connect.poll) : réserve sous bail à génération ({ node, lease (5 min par défaut, de 30 s à 30 min), poll (abonnement désigné, réservé même s'il n'est pas dû : CONNECT_POLL_NOT_FOUND, CONNECT_POLL_IN_PROGRESS s'il est déjà réservé), limit (20 par défaut, 100 au plus) }) les abonnements d'interrogation dus dont la connexion est active (les autres attendent sans échec compté), les plus en retard d'abord. { items ({ poll, generation, claim_until, tenant, connection, connector, major, trigger, operation (<connecteur>@<majeure>/<opération> ; NONE : déclencheur absent de la version en service), dedup, config, cursor, page, primed, actor (auteur, au nom de qui appeler l'opération) }) }";
+} COMMENT "Session système (tâche connect.poll) : réserve sous bail à génération ({ node, lease (5 min par défaut, de 30 s à 30 min), poll (abonnement désigné, réservé même s'il n'est pas dû : CONNECT_POLL_NOT_FOUND, CONNECT_POLL_IN_PROGRESS s'il est déjà réservé), limit (20 par défaut, 100 au plus), since (début de l'exécution en cours de la tâche, at de sa première réservation : abonnements réservés depuis écartés) }) les abonnements d'interrogation dus dont la connexion est active (les autres attendent sans échec compté), les plus en retard d'abord. La tâche réserve un abonnement à la fois, juste avant sa passe : aucune réservation n'échoit en attendant son tour. { at (instant de la réservation), items ({ poll, generation, claim_until, tenant, connection, connector, major, trigger, operation (<connecteur>@<majeure>/<opération> ; NONE : déclencheur absent de la version en service), dedup, config, cursor, page, primed, actor (auteur, au nom de qui appeler l'opération) }) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_poll_items (interne)
@@ -241,14 +246,17 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_items($row: object, $items: array) ->
         AND (!$timestamp OR $row.high_water IS NONE OR ($i.at IS NOT NONE AND <datetime> $i.at >= $row.high_water)));
     LET $window = array::concat($seen, array::complement(array::map($unique, |$i| $i.key), $seen));
     LET $stamps = array::filter(array::map($unique, |$i| IF $i.at IS NONE { NONE } ELSE { <datetime> $i.at }), |$d| $d IS NOT NONE);
-    LET $latest = IF array::len($stamps) = 0 { NONE } ELSE { array::max($stamps) };
+    -- Plus grand horodatage de la passe : accumulé à part, le repère high_water reste fixe
+    -- jusqu'à la fin de la passe (une page plus ancienne d'une réponse triée des plus récents
+    -- aux plus anciens n'est pas écartée par le maximum de la page précédente)
+    LET $pass_stamps = array::filter(array::concat($stamps, [$row.pass_high_water]), |$d| $d IS NOT NONE);
     RETURN {
         fresh: $fresh,
         seen: array::slice($window, math::max([0, array::len($window) - 500])),
-        high_water: IF $latest IS NOT NONE AND ($row.high_water IS NONE OR $latest > $row.high_water) { $latest } ELSE { $row.high_water },
+        pass_high_water: IF array::len($pass_stamps) = 0 { NONE } ELSE { array::max($pass_stamps) },
         duplicates: array::len($items) - array::len($fresh)
     };
-} COMMENT "Interne (fn::connect_poll_commit) : déduplication déclarée d'un lot ($items de { key, at, type, data }) pour un abonnement ($row) : première occurrence d'une clé dans le lot ; clé absente de la fenêtre des 500 dernières clés vues ; en mode timestamp, horodatage au moins égal au plus grand vu. { fresh, seen (fenêtre mise à jour), high_water, duplicates }";
+} COMMENT "Interne (fn::connect_poll_commit) : déduplication déclarée d'un lot ($items de { key, at, type, data }) pour un abonnement ($row) : première occurrence d'une clé dans le lot ; clé absente de la fenêtre des 500 dernières clés vues ; en mode timestamp, horodatage au moins égal au repère high_water (fixé au début de la passe). { fresh, seen (fenêtre mise à jour), pass_high_water (plus grand horodatage de la passe en cours, ce lot compris), duplicates }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_poll_commit
@@ -289,7 +297,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_commit($params: object) {
     };
     -- Curseur refusé par le fournisseur : repris neuf, premier passage refait sans rien signaler
     IF $p.reset {
-        LET $reset = (UPDATE ONLY $row.id SET cursor = NONE, page = NONE, primed_at = NONE, cursor_resets = cursor_resets + 1, claim_until = $now + $p.lease
+        LET $reset = (UPDATE ONLY $row.id SET cursor = NONE, page = NONE, pass_high_water = NONE, primed_at = NONE, cursor_resets = cursor_resets + 1, claim_until = $now + $p.lease
             WHERE claim_generation = $p.generation RETURN AFTER);
         IF $reset == NONE { RETURN fn::error_result("CONNECT_POLL_FENCED", $p.language, { poll: $row.id }); };
         RETURN fn::result_ok({ poll: $row.id, emitted: 0, inbox: [], duplicates: 0, primed: false, failures: $row.failures, next_run_at: $reset.next_run_at });
@@ -319,7 +327,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_commit($params: object) {
     LET $finished = $p.done AND $p.page IS NONE;
     LET $updated = (UPDATE ONLY $row.id SET
         seen = $outcome.seen,
-        high_water = $outcome.high_water,
+        -- Repère promu à la fin de la passe complète seulement
+        high_water = IF $finished AND $outcome.pass_high_water IS NOT NONE AND (high_water IS NONE OR $outcome.pass_high_water > high_water) { $outcome.pass_high_water } ELSE { high_water },
+        pass_high_water = IF $finished { NONE } ELSE { $outcome.pass_high_water },
         page = $p.page,
         cursor = IF $finished AND $p.cursor IS NOT NONE { $p.cursor } ELSE { cursor },
         primed_at = IF !$primed AND $finished { $now } ELSE { primed_at },
@@ -359,7 +369,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_commit($params: object) {
         failures: $updated.failures,
         next_run_at: $updated.next_run_at
     });
-} COMMENT "Session système (tâche connect.poll) : enregistre une page d'une passe réservée ({ poll, generation (garde : réservation reprise ou échue, CONNECT_POLL_FENCED), items (500 au plus : { key, at (ISO 8601, exigé en déduplication timestamp), type, data (objet, 64 Kio au plus) }), cursor (curseur du fournisseur, gardé à la fin de la passe), page (page suivante : passe à reprendre), done (fin de la passe : réservation libérée, prochaine passe fixée), reset (curseur refusé par le fournisseur : curseur et premier passage remis à zéro, événement connect.trigger.cursor_reset), error (code de la passe en échec : compté, prochaine passe repoussée), lease }). Déduplication déclarée par le déclencheur (fn::connect_poll_items) ; premier passage : rien n'est signalé ; ensuite, nouveautés rangées dans la boîte d'arrivée (source : l'abonnement) et signalées en un lot par l'événement connect.trigger.items. { poll, emitted, inbox, duplicates, primed, failures, next_run_at }";
+} COMMENT "Session système (tâche connect.poll) : enregistre une page d'une passe réservée ({ poll, generation (garde : réservation reprise ou échue, CONNECT_POLL_FENCED), items (500 au plus : { key, at (ISO 8601, exigé en déduplication timestamp), type, data (objet, 64 Kio au plus) }), cursor (curseur du fournisseur, gardé à la fin de la passe), page (page suivante : passe à reprendre), done (fin de la passe : réservation libérée, prochaine passe fixée), reset (curseur refusé par le fournisseur : curseur et premier passage remis à zéro, événement connect.trigger.cursor_reset), error (code de la passe en échec : compté, prochaine passe repoussée), lease }). Déduplication déclarée par le déclencheur (fn::connect_poll_items ; en mode timestamp, repère high_water fixe pendant la passe, plus grand horodatage de ses pages promu à sa fin) ; premier passage : rien n'est signalé ; ensuite, nouveautés rangées dans la boîte d'arrivée (source : l'abonnement) et signalées en un lot par l'événement connect.trigger.items. { poll, emitted, inbox, duplicates, primed, failures, next_run_at }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_poll_write_allowed (interne, garde de la table)
@@ -370,7 +380,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_write_allowed($new_row: object) -> bo
     RETURN $connection != NONE AND $connection.tenant == $new_row.tenant
         AND $new_row.created_by = fn::connect_caller().actor
         AND $new_row.cursor IS NONE AND $new_row.page IS NONE AND $new_row.primed_at IS NONE
-        AND array::len($new_row.seen) = 0 AND $new_row.high_water IS NONE
+        AND array::len($new_row.seen) = 0 AND $new_row.high_water IS NONE AND $new_row.pass_high_water IS NONE
         AND $new_row.claim_node IS NONE AND $new_row.claim_until IS NONE AND $new_row.claim_generation = 0
         AND $new_row.failures = 0 AND $new_row.items_total = 0 AND $new_row.batch IS NONE AND $new_row.batch_seq = 0
         AND $new_row.cursor_resets = 0 AND $new_row.last_run_at IS NONE AND $new_row.last_success_at IS NONE

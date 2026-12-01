@@ -47,7 +47,8 @@ DEFINE FIELD OVERWRITE cursor ON TABLE connect_poll_state
 DEFINE FIELD OVERWRITE page ON TABLE connect_poll_state TYPE option<object> FLEXIBLE COMMENT "Page suivante d'une passe inachevée (rendue par la fonction de réponse : next), reprise à la passe suivante avec le même curseur";
 DEFINE FIELD OVERWRITE primed_at ON TABLE connect_poll_state TYPE option<datetime> COMMENT "Fin du premier passage (curseur pris sans signaler l'existant) ; NONE : premier passage à faire";
 DEFINE FIELD OVERWRITE seen ON TABLE connect_poll_state TYPE array<string> DEFAULT [] COMMENT "Fenêtre des dernières clés vues (500 au plus), pour ne signaler un élément qu'une fois";
-DEFINE FIELD OVERWRITE high_water ON TABLE connect_poll_state TYPE option<datetime> COMMENT "Plus grand horodatage vu (déduplication timestamp)";
+DEFINE FIELD OVERWRITE high_water ON TABLE connect_poll_state TYPE option<datetime> COMMENT "Repère de la déduplication timestamp : plus grand horodatage vu par les passes terminées, fixe pendant une passe (élément plus ancien écarté)";
+DEFINE FIELD OVERWRITE pass_high_water ON TABLE connect_poll_state TYPE option<datetime> COMMENT "Plus grand horodatage vu par la passe en cours (toutes ses pages, même reprise à une autre exécution de la tâche), promu dans high_water à la fin de la passe ; NONE hors passe";
 DEFINE FIELD OVERWRITE next_run_at ON TABLE connect_poll_state TYPE datetime COMMENT "Prochaine passe";
 DEFINE FIELD OVERWRITE last_run_at ON TABLE connect_poll_state TYPE option<datetime> COMMENT "Dernière réservation";
 DEFINE FIELD OVERWRITE last_success_at ON TABLE connect_poll_state TYPE option<datetime> COMMENT "Dernière passe réussie";

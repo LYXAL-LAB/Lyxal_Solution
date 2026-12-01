@@ -399,7 +399,7 @@ de liste ordinaire** ; tout le reste (réservation, curseur, déduplication, bo�
 | `id`, `labels` | identifiant `snake_case` unique ; libellé `lyxal_i18n` (`connect.<id>.<déclencheur>`) |
 | `kind` | `polling` |
 | `operation` | opération de liste des `operations` (obligatoire) : en **lecture** (`effect: "read"`), dont le schéma d'entrée déclare `cursor` (curseur du fournisseur, absent au premier passage) et chaque champ de `config` |
-| `dedup` | `key` (un élément est signalé une fois par clé) ou `timestamp` (seulement s'il n'est pas plus ancien que le plus grand horodatage vu, et une fois par clé ; `at` obligatoire dans chaque élément) — obligatoire |
+| `dedup` | `key` (un élément est signalé une fois par clé) ou `timestamp` (seulement s'il n'est pas plus ancien que le plus grand horodatage des passes terminées, repère fixe pendant toute la passe quel que soit l'ordre des pages, et une fois par clé ; `at` obligatoire dans chaque élément) — obligatoire |
 | `interval_seconds` | intervalle par défaut entre deux passes (60 à 86 400 ; 300 sans lui) ; l'abonné peut en choisir un autre dans ces bornes |
 | `scopes` | portées exigées d'une connexion OAuth pour s'abonner, avec celles de l'opération (`CONNECT_SCOPE_MISSING`) |
 | `config` | schéma de la configuration de l'abonnement (libellé Gmail, agenda suivi) au format de règles de `lyxal_core` ; ses valeurs sont remises en entrées de l'opération à chaque passe |
@@ -418,8 +418,10 @@ l'`historyId`), sinon la liste complète (Agenda : synchronisation complète jus
 `fn::result_ok({ output: { items, cursor }, next })` :
 
 * `items` : liste d'objets `{ key, at, type, data }` — `key` (texte de 1 à 256 caractères, clé de
-  déduplication : identifiant chez le fournisseur, ou identifiant et date de modification pour
-  signaler chaque version d'un élément), `at` (horodatage ISO 8601, obligatoire en `timestamp`),
+  déduplication : identifiant chez le fournisseur s'il est borné par son contrat, sinon une forme
+  bornée et stable ; pour signaler chaque version d'un élément, l'empreinte du couple identifiant /
+  version par `fn::utils_cache_key("<préfixe>", [id, version])`, 73 caractères au plus pour un
+  préfixe de 8 ; une clé de plus de 256 caractères fait refuser la page et bloque l'abonnement), `at` (horodatage ISO 8601, obligatoire en `timestamp`),
   `type` (type chez le fournisseur, 128 caractères au plus), `data` (objet de 64 Kio au plus,
   rangé tel quel dans la boîte d'arrivée : n'y mettre que ce dont l'abonné a besoin) ; 500 au plus
   par page ;
@@ -460,11 +462,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_test_echo_v0_changes_list_response($p: 
 
 **Ce que fait une passe** (tâche `connect.poll`, chaque minute, et tout de suite pour un
 abonnement neuf ; README, « Déclencheurs par interrogation ») : réservation de l'abonnement sous
-bail à génération ; opération appelée au nom de l'auteur de l'abonnement, **une page à la fois**
+bail à génération, juste avant sa passe (un abonnement à la fois) ; opération appelée au nom de l'auteur de l'abonnement, **une page à la fois**
 (10 pages au plus par passe, la suite à la passe suivante), avec le budget d'essais, les reprises
 et le renouvellement du jeton de toute exécution ; chaque page enregistrée par
 `fn::connect_poll_commit` (garde de génération) : éléments déjà vus écartés (fenêtre des 500
-dernières clés, plus grand horodatage), nouveautés rangées dans la boîte d'arrivée et signalées en
+dernières clés, horodatage comparé au repère fixé au début de la passe, plus grand horodatage de
+la passe promu à sa fin), nouveautés rangées dans la boîte d'arrivée et signalées en
 un lot par `connect.trigger.items` (identifiants seulement), que l'abonné lit par
 `fn::connect_inbox_get`. Passe en échec : comptée, prochaine passe repoussée (intervalle doublé à
 chaque échec, 6 heures au plus).

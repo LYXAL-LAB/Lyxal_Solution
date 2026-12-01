@@ -3,7 +3,9 @@
 //!
 //! Une passe d'un abonnement :
 //!
-//! 1. réservation sous bail à génération (`fn::connect_poll_claim`, session système) ;
+//! 1. réservation sous bail à génération (`fn::connect_poll_claim`, session système), un
+//!    abonnement à la fois, juste avant sa passe (aucune réservation n'échoit en attendant son
+//!    tour) ;
 //! 2. opération de liste du déclencheur appelée par [`ConnectClient::execute`] au nom de
 //!    l'auteur de l'abonnement (droits contrôlés à chaque passe), **une page à la fois** :
 //!    entrées = configuration du déclencheur et curseur du fournisseur (`cursor`, absent au
@@ -63,8 +65,8 @@ const INVALID_PARAMETERS: &str = "CONNECT_INVALID_PARAMETERS";
 /// Pages lues au plus par passe ; au-delà, la page suivante est gardée et la passe reprise à
 /// l'exécution suivante de la tâche.
 pub const PAGES_PER_PASS: u32 = 10;
-/// Abonnements réservés par exécution de la tâche.
-const POLLS_PER_RUN: i64 = 50;
+/// Abonnements réservés (un à la fois) par exécution de la tâche.
+const POLLS_PER_RUN: u64 = 50;
 /// Durée de la réservation d'une passe, prolongée à chaque page.
 const LEASE: Duration = Duration::from_secs(5 * 60);
 
@@ -185,39 +187,49 @@ impl PollHandler {
     }
 
     /// Réserve les abonnements dus (ou `poll`) et fait leurs passes ; rend les compteurs.
+    ///
+    /// Un abonnement est réservé à la fois, juste avant sa passe : une réservation ne court
+    /// jamais pendant les passes des autres (elle échoirait avant son tour). Les réservations
+    /// suivantes écartent les abonnements déjà réservés depuis le début de l'exécution
+    /// (`since`) : une passe arrêtée au plafond de pages reprend à l'exécution suivante.
     pub async fn poll(
         &self,
         poll: Option<String>,
         cancellation: &CancellationToken,
     ) -> ConnectResult<PollCounts> {
-        let claimed = match self
-            .system
-            .poll_claim(PollClaimParams {
-                poll,
-                node: self.node.clone(),
-                limit: Some(POLLS_PER_RUN),
-                lease: Some(LEASE.into()),
-                language: None,
-            })
-            .await
-            .map_err(ConnectError::from)
-        {
-            Ok(claimed) => claimed,
-            // Passe lancée tout de suite alors qu'une autre tourne : rien à faire
-            Err(error) if error.is_code(POLL_IN_PROGRESS) || error.is_code(POLL_NOT_FOUND) => {
-                return Ok(PollCounts::default())
-            }
-            Err(error) => return Err(error),
-        };
-        let mut counts = PollCounts {
-            claimed: claimed.items.len() as u64,
-            ..PollCounts::default()
-        };
-        for item in &claimed.items {
-            if cancellation.is_cancelled() {
+        let designated = poll.is_some();
+        let mut since = None;
+        let mut counts = PollCounts::default();
+        while counts.claimed < POLLS_PER_RUN && !cancellation.is_cancelled() {
+            let claimed = match self
+                .system
+                .poll_claim(PollClaimParams {
+                    poll: poll.clone(),
+                    node: self.node.clone(),
+                    limit: Some(1),
+                    lease: Some(LEASE.into()),
+                    since,
+                    language: None,
+                })
+                .await
+                .map_err(ConnectError::from)
+            {
+                Ok(claimed) => claimed,
+                // Passe lancée tout de suite alors qu'une autre tourne : rien à faire
+                Err(error)
+                    if designated
+                        && (error.is_code(POLL_IN_PROGRESS) || error.is_code(POLL_NOT_FOUND)) =>
+                {
+                    return Ok(counts)
+                }
+                Err(error) => return Err(error),
+            };
+            since.get_or_insert(claimed.at);
+            let Some(item) = claimed.items.into_iter().next() else {
                 break;
-            }
-            match self.pass(item, cancellation, &mut counts).await {
+            };
+            counts.claimed += 1;
+            match self.pass(&item, cancellation, &mut counts).await {
                 Pass::Done(emitted) => {
                     counts.done += 1;
                     counts.emitted += u64::try_from(emitted).unwrap_or(0);
@@ -225,6 +237,9 @@ impl PollHandler {
                 Pass::Failed => counts.failed += 1,
                 Pass::Fenced => counts.fenced += 1,
                 Pass::Stopped => break,
+            }
+            if designated {
+                break;
             }
         }
         Ok(counts)

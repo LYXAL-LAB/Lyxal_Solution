@@ -44,7 +44,7 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | `connect_connection` | Connexions : organisation, connecteur et majeure, moyen d'authentification, application, propriétaire, visibilité (`private`, `organization`, `roles`), compte extérieur (unique par organisation et connecteur), portées, chemin du secret, état, santé et réservation du renouvellement |
 | `connect_oauth_session` | Parcours d'autorisation (10 min, usage unique) ; empreinte du `state`, vérificateur PKCE et empreinte du témoin de navigateur illisibles (`FOR select NONE`) |
 | `connect_webhook` | Points d'arrivée : empreinte de la clé de l'adresse (illisible), connexion, application ou seule organisation (connecteur de réception seule), schéma de vérification, chemin du secret de signature, configuration du déclencheur (`config`), abonnement chez le fournisseur (`subscription_id`, `subscription_resource`, échéance, renouvellement, demande du fournisseur `renew_requested_at`), destruction du secret (`secret_destroyed_at`), abonné |
-| `connect_poll_state` | Abonnements d'interrogation : connexion, déclencheur `polling`, configuration (et son empreinte : un abonnement par connexion, déclencheur et configuration), déduplication déclarée, intervalle, curseur du fournisseur, page suivante d'une passe inachevée, premier passage fait (`primed_at`), fenêtre des 500 dernières clés vues, plus grand horodatage vu, prochaine passe, échecs de suite, dernier lot signalé (source de `connect.trigger.items`), curseurs repris, réservation à génération (`claim_*`), abonné, auteur ; écrit par la session système seulement après sa création |
+| `connect_poll_state` | Abonnements d'interrogation : connexion, déclencheur `polling`, configuration (et son empreinte : un abonnement par connexion, déclencheur et configuration), déduplication déclarée, intervalle, curseur du fournisseur, page suivante d'une passe inachevée, premier passage fait (`primed_at`), fenêtre des 500 dernières clés vues, repère d'horodatage des passes terminées (`high_water`) et plus grand horodatage de la passe en cours (`pass_high_water`), prochaine passe, échecs de suite, dernier lot signalé (source de `connect.trigger.items`), curseurs repris, réservation à génération (`claim_*`), abonné, auteur ; écrit par la session système seulement après sa création |
 | `connect_inbox` | Messages reçus et vérifiés, et éléments trouvés par interrogation, une fois chacun (`[source, identifiant chez le fournisseur]` unique ; source : le point d'arrivée `webhook` ou l'abonnement d'interrogation `poll`), corps (un élément d'un lot, ou les données de l'élément) et en-têtes déclarés par le déclencheur (`headers`), gardés 7 jours |
 | `connect_audit`, `connect_audit_head` | Journal chaîné par portée (`fn::security_audit_entry`) |
 
@@ -61,7 +61,7 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | Exécution | `connect_operation_prepare` (dont l'essai d'une connexion : `test`, et la clé d'idempotence de l'appelant), `connect_usage_touch` |
 | Renouvellement | `connect_refresh_claim`, `_extend`, `_complete` (écrit le nouveau jeton ; session système), `_fail`, `_release` (réservation libérée sans issue : jeton remplacé entre-temps), `_due` |
 | Webhooks | `connect_webhook_create` (connexion, application, ou connecteur de réception seule ; configuration validée par le schéma du déclencheur ; portées), `_get`, `_list`, `_delete`, `_resolve`, `_call_prepare` (contexte du cycle de vie d'un abonnement, au nom de l'auteur ; `teardown` : suppression chez le fournisseur pendant la suppression d'une connexion ; session système), `_lifecycle` (renouvellement demandé par le fournisseur ; session système), `_renew_due`, `_renewed`, `_secret_destroy` (destruction aussitôt du secret de signature ; session système), `_teardown_list` (abonnements chez le fournisseur d'une connexion supprimée ; session système), `_remote_delete_record` (issue d'une suppression chez le fournisseur au journal ; session système) ; `connect_inbox_record` (routage d'un webhook d'application par `route_key`, en-têtes gardés), `_list` (dont `poll`), `_get`, `_ack` |
-| Interrogation | `connect_trigger_subscribe` (droit `connect.webhook.manage`, au nom d'une personne qui peut utiliser la connexion), `_unsubscribe`, `_list` ; `connect_poll_claim` (réservation à génération, session système), `connect_poll_commit` (page d'une passe : déduplication, boîte d'arrivée, lot signalé, curseur, garde de génération ; session système) |
+| Interrogation | `connect_trigger_subscribe` (droit `connect.webhook.manage`, au nom d'une personne qui peut utiliser la connexion), `_unsubscribe`, `_list` ; `connect_poll_claim` (réservation à génération, un abonnement à la fois par la tâche, `since` : abonnements déjà réservés pendant l'exécution écartés ; session système), `connect_poll_commit` (page d'une passe : déduplication, boîte d'arrivée, lot signalé, curseur, garde de génération ; session système) |
 | Journal, maintenance | `connect_audit_list`, `_verify` ; `connect_purge_due` |
 | Appui de l'hôte | `connect_definition_auth` (moyen d'authentification de la version en service : adresses d'autorisation, de jeton et de révocation, PKCE, séparateur des portées, authentification du client, champs du compte ; adresse de base et opération « qui suis-je » ; session système ou `connect.worker`), `connect_connection_remote_revoke_record` (issue d'une révocation chez le fournisseur au journal ; session système), `connect_health` (résumé de la sonde, des nombres seulement ; session système ou `connect.worker`) |
 
@@ -314,9 +314,13 @@ abonnement) ; sans exécutant sur le nœud, elle attend la passe planifiée.
 
 **Passe** (`PollHandler`, tâche `connect.poll`, planifiée chaque minute, sans chevauchement) :
 
-1. `fn::connect_poll_claim` (session système) réserve jusqu'à 50 abonnements dus, les plus en retard
-   d'abord, sous bail de 5 minutes à génération croissante ; un abonnement dont la connexion n'est
-   pas active (à réautoriser, en erreur, révoquée) attend sans être réservé ni compté en échec ;
+1. `fn::connect_poll_claim` (session système) réserve **un abonnement dû à la fois, juste avant sa
+   passe** (50 au plus par exécution), le plus en retard d'abord, sous bail de 5 minutes à
+   génération croissante : aucune réservation n'échoit en attendant la fin des passes précédentes ;
+   les réservations suivantes d'une exécution écartent les abonnements déjà réservés depuis son
+   début (`since` = instant `at` de la première réservation) ; un abonnement dont la connexion
+   n'est pas active (à réautoriser, en erreur, révoquée) attend sans être réservé ni compté en
+   échec ;
 2. l'opération de liste est appelée par `ConnectClient::execute` (session système, au nom de
    l'auteur), **une page à la fois** : entrées = configuration + `cursor` (absent au premier
    passage), page suivante remise telle quelle ; budget d'essais, reprises, débit, renouvellement du
@@ -326,7 +330,11 @@ abonnement) ; sans exécutant sur le nœud, elle attend la passe planifiée.
    contrôlés par le moteur de `lyxal_core` (clé, horodatage ISO 8601, type, données de 64 Kio au
    plus, 500 par page) ; **déduplication déclarée** : première occurrence d'une clé dans la page,
    clé absente de la fenêtre des 500 dernières clés vues, et, en mode `timestamp`, horodatage au
-   moins égal au plus grand vu ; éléments déjà rangés écartés (index unique de la boîte
+   moins égal au **repère fixé au début de la passe** (`high_water` : plus grand horodatage des
+   passes terminées) ; le plus grand horodatage des pages de la passe est gardé à part
+   (`pass_high_water`, même quand la passe reprend à une autre exécution) et promu dans
+   `high_water` à la fin de la passe complète seulement (une réponse paginée des plus récents aux
+   plus anciens ne fait donc pas écarter les éléments des pages suivantes) ; éléments déjà rangés écartés (index unique de la boîte
    d'arrivée) ; **premier passage** (`primed_at` absent) : rien n'est signalé, les clés vont dans
    la fenêtre (décision L21) ; ensuite, nouveautés rangées dans la boîte d'arrivée (source :
    l'abonnement) et signalées en un lot par `connect.trigger.items` (identifiants seulement) ;
@@ -352,7 +360,9 @@ jusqu'à leur purge.
 `users.getProfile`, puis `users.history.list` depuis l'`historyId`, messages ajoutés au libellé
 suivi, `INBOX` par défaut ; historique trop ancien `404` → curseur repris) et `calendar_changes`
 (agenda : synchronisation complète puis `events.list` par `syncToken`, chaque version d'un
-événement signalée une fois, suppressions comprises ; jeton périmé `410` → curseur repris) ;
+événement signalée une fois, suppressions comprises, clé `calendar:` + empreinte SHA-256 de
+l'identifiant et de la date de modification (`fn::utils_cache_key`, 73 caractères quelle que soit
+la longueur de l'identifiant, jusqu'à 1 024 chez Google) ; jeton périmé `410` → curseur repris) ;
 `test_echo` → `changes` (clé) et `recent` (horodatage), pour les essais.
 
 ## Suppression d'une connexion et abonnements chez le fournisseur (décision du CTO, PR 5)
@@ -386,13 +396,16 @@ fournisseur.
 | Droit des abonnements d'interrogation | `connect.webhook.manage` (aucune permission nouvelle) : les déclencheurs par interrogation alimentent la même boîte d'arrivée que les webhooks ; l'abonné doit en plus pouvoir utiliser la connexion |
 | Au nom de qui | L'auteur de l'abonnement, une personne ; ses droits d'usage sont contrôlés à chaque passe par `fn::connect_operation_prepare` (perdus : passe en échec comptée) |
 | Une page par appel | `ConnectClient::execute` avec `max_pages: 1` et une écriture par page : un lot borné par page, la réservation prolongée de page en page ; 10 pages au plus par passe |
+| Réservation au fur et à mesure | Un abonnement réservé à la fois, juste avant sa passe (plutôt qu'un lot réservé d'avance dont les dernières réservations échoiraient pendant les passes des premières) ; `since` écarte ceux déjà réservés pendant l'exécution, une passe arrêtée au plafond de pages reprend à l'exécution suivante |
+| Déduplication `timestamp` | Repère `high_water` fixe pendant une passe, maximum de ses pages gardé à part (`pass_high_water`) et promu à la fin de la passe complète : l'ordre des pages du fournisseur est indifférent ; curseur refusé : maximum de la passe effacé |
+| Clé de l'Agenda | Empreinte SHA-256 bornée et stable de l'identifiant et de la date de modification (`fn::utils_cache_key`, primitive pure de la liste blanche) : un identifiant de 1 024 caractères ne bloque plus l'abonnement ; Gmail garde l'identifiant du message (entier de 64 bits en hexadécimal, 16 caractères au plus) |
 | Curseur | Gardé à la fin de la passe seulement (dernière page) ; page suivante gardée pour reprendre une passe inachevée avec le même curseur |
 | Contrat de l'opération de liste | Sortie `{ items: [{ key, at, type, data }], cursor }` ; entrée `cursor` déclarée par l'opération ; `CONNECT_POLL_CURSOR_INVALID` ajouté à la liste fermée des codes des fonctions de réponse |
 | Premier passage | Les clés rendues au premier passage entrent dans la fenêtre (utile aux services sans curseur) ; rien n'est rangé ni signalé |
 | Événement | Un `connect.trigger.items` par page porteuse de nouveautés (lot), avec les identifiants des messages ; pas un événement par élément |
 | Boîte d'arrivée | Champs `poll` et `source` ajoutés ; `webhook` devenu facultatif ; déduplication par `[source, identifiant]` ; `connect.webhook.received` seulement pour un webhook |
 | Échecs | Intervalle doublé à chaque échec de suite (6 h au plus) ; une connexion inutilisable suspend ses abonnements sans échec compté |
-| Sonde | « Dégradé » si un abonnement d'une connexion active est en retard de plus de 15 minutes sans réservation (la tâche ne tourne plus) ou en échec 5 passes de suite au moins |
+| Sonde | « Dégradé » si un abonnement d'une connexion active est en retard de plus de 15 minutes sans réservation (la tâche ne tourne plus) ou en échec 5 passes de suite au moins ; la réservation au fur et à mesure ne laisse aucun abonnement réservé sans passe en cours (un retard compté est donc bien une tâche arrêtée ou débordée) |
 | Lancement immédiat | Par la session système de l'hôte après l'abonnement (le droit `connect.worker` de la tâche n'est pas celui de l'abonné) ; seulement si le nœud a l'exécutant |
 | Agenda Google | Premier passage par synchronisation complète (sans `timeMin`, `singleEvents` absent : condition du `syncToken`, de mémoire, à confirmer en PR 6) |
 | Suppression d'une connexion | Contexte `teardown` : sans contrôle du droit de l'auteur du point ni du connecteur permis (la suppression est autorisée par `fn::connect_connection_delete`) ; échecs journalisés (`webhook.remote_delete`) et comptés par nœud |
@@ -494,7 +507,8 @@ reçus en attente depuis plus d'une heure, abonnements de webhooks en retard de 
 (échéance à moins d'une heure, ou demande du fournisseur de plus d'une heure), refus de webhooks
 répétés sur le nœud (20 au moins en 5 minutes et plus que de messages acceptés), abonnements
 d'interrogation d'une connexion active en retard (dus depuis plus de 15 minutes sans réservation
-en cours : la tâche `connect.poll` ne tourne plus) ou en échec répété (5 passes de suite au moins)
+en cours, chaque abonnement étant réservé juste avant sa passe : la tâche `connect.poll` ne tourne
+plus ou ne suffit plus) ou en échec répété (5 passes de suite au moins)
 → « dégradé » ; versions publiées à chaud, abonnements d'interrogation actifs, suppressions
 d'abonnements chez le fournisseur en échec sur le nœud : information. Seuils choisis pour ne
 signaler qu'une panne durable : une passe planifiée chaque minute rattrape un retard en moins de
@@ -593,8 +607,9 @@ signatures des webhooks par `verify_external_hmac_sha256` ; PKCE et assertions p
 * SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 16 fichiers (dont
   `tests/declencheurs.test.surql` : abonnements d'interrogation (droits, état, portées,
   configuration, unicité, désactivation), réservation à génération, premier passage silencieux,
-  nouveautés rangées une fois et lot signalé sans corps, page suivante reprise, déduplication par
-  horodatage, éléments hors contrat, échecs repoussés, curseur repris, connexion inutilisable,
+  nouveautés rangées une fois et lot signalé sans corps, page suivante reprise, réservation au fur
+  et à mesure (`since`), déduplication par horodatage (dont pages des plus récents aux plus anciens
+  reprises à une autre exécution), éléments hors contrat, échecs repoussés, curseur repris, connexion inutilisable,
   sonde, désabonnement, suppression d'une connexion et contexte de suppression chez le
   fournisseur, écritures directes refusées ; et
   `tests/webhooks.test.surql` : points d'arrivée d'une connexion, d'une application et d'une
@@ -641,7 +656,9 @@ signatures des webhooks par `verify_external_hmac_sha256` ; PKCE et assertions p
   premier passage silencieux puis nouveautés signalées une fois, curseur gardé, pagination suivie
   et curseur gardé en fin de passe, curseur refusé repris neuf (événement), passe en échec et
   réponse hors contrat comptées, deux nœuds en même temps (une seule passe), génération dépassée
-  refusée, historique Gmail (`historyId`, `404` repris), suppression d'une connexion qui arrête
+  refusée, déduplication par horodatage de pages des plus récents aux plus anciens au-delà du
+  plafond de pages (repère fixe, maximum promu à la fin), réservation de chaque abonnement juste
+  avant sa passe, historique Gmail (`historyId`, `404` repris), suppression d'une connexion qui arrête
   d'abord le canal Google (jeton encore en place, échec journalisé et compté) et supprime
   l'abonnement Microsoft.
 * Hôte : `apps/lyxal-server/tests/connect_http.rs` (routes, cookie, redirection, base stricte,

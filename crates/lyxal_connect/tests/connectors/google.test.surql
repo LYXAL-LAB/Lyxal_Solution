@@ -188,7 +188,7 @@ RETURN fn::connect_op_google_v0_gmail_message_list_request({ input: { query: "is
         AND fn::connect_op_google_v0_gmail_history_list_response({ response: { status: 401, headers: {}, body: {} }, input: $base, language: "fr" }).error.code == "CONNECT_REMOTE_AUTH_FAILED";
 };
 
--- test: calendar_event_changes : synchronisation complète, changements depuis le syncToken, curseur de la dernière page, jeton périmé (410)
+-- test: calendar_event_changes : synchronisation complète, changements depuis le syncToken, curseur de la dernière page, jeton périmé (410) ; clé bornée (empreinte de l'identifiant et de la date de modification)
 -- en tant que: runner
 {
     LET $base = { calendar_id: "primary", page_size: 250 };
@@ -200,16 +200,23 @@ RETURN fn::connect_op_google_v0_gmail_message_list_request({ input: { query: "is
         nextSyncToken: "sync-2"
     };
     LET $changes = fn::connect_op_google_v0_calendar_event_changes_response({ response: { status: 200, headers: {}, body: $page }, input: object::extend($base, { cursor: "sync-1" }), language: "fr" });
+    -- Identifiant de 1 024 caractères (limite de Google) en deux versions : clés de 73 caractères, distinctes
+    LET $long_id = string::repeat("0123456789abcdefghijklmnopqrstuv", 32);
+    LET $long = fn::connect_op_google_v0_calendar_event_changes_response({ response: { status: 200, headers: {}, body: { items: [
+        { id: $long_id, updated: "2026-12-01T09:00:00.000Z" },
+        { id: $long_id, updated: "2026-12-01T09:05:00.000Z" }
+    ] } }, input: $base, language: "fr" }).data.output.items;
     RETURN fn::connect_op_google_v0_calendar_event_changes_request({ input: $base, config: {}, account: {}, language: "fr" })
             == { method: "GET", path: ["calendar", "v3", "calendars", "primary", "events"], query: { maxResults: "250" }, auth: "default" }
         AND fn::connect_op_google_v0_calendar_event_changes_request({ input: object::extend($base, { cursor: "sync-1" }), config: {}, account: {}, page: { page_token: "p2" }, language: "fr" }).query
             == { maxResults: "250", syncToken: "sync-1", pageToken: "p2" }
         AND $changes.data == { output: { items: [
-                { key: "e1@2026-12-01T09:00:00.000Z", at: "2026-12-01T09:00:00.000Z", type: "confirmed", data: { id: "e1", status: "confirmed", summary: "Réunion", start: { dateTime: "2026-12-02T09:00:00Z" }, end: { dateTime: "2026-12-02T10:00:00Z" }, updated: "2026-12-01T09:00:00.000Z", html_link: "https://www.google.com/calendar/event?eid=e1" } },
-                { key: "e2@2026-12-01T10:00:00.000Z", at: "2026-12-01T10:00:00.000Z", type: "cancelled", data: { id: "e2", status: "cancelled", updated: "2026-12-01T10:00:00.000Z" } }
+                { key: "calendar:2a6a9dbf4de1780aa96e257f315d3c8e083182b0bf4eecd81185e1ce62e6258a", at: "2026-12-01T09:00:00.000Z", type: "confirmed", data: { id: "e1", status: "confirmed", summary: "Réunion", start: { dateTime: "2026-12-02T09:00:00Z" }, end: { dateTime: "2026-12-02T10:00:00Z" }, updated: "2026-12-01T09:00:00.000Z", html_link: "https://www.google.com/calendar/event?eid=e1" } },
+                { key: "calendar:32ac17a62279ebfe5b63bf0e3fbd36d9be3f297ac9bedf8e36cafe25a91e5ee4", at: "2026-12-01T10:00:00.000Z", type: "cancelled", data: { id: "e2", status: "cancelled", updated: "2026-12-01T10:00:00.000Z" } }
             ], cursor: "sync-2" } }
         AND fn::connect_op_google_v0_calendar_event_changes_response({ response: { status: 200, headers: {}, body: { items: [{ id: "e3", updated: "2026-12-01T11:00:00Z" }], nextPageToken: "p2" } }, input: $base, language: "fr" }).data
-            == { output: { items: [{ key: "e3@2026-12-01T11:00:00Z", at: "2026-12-01T11:00:00Z", type: "confirmed", data: { id: "e3", updated: "2026-12-01T11:00:00Z" } }] }, next: { page_token: "p2" } }
+            == { output: { items: [{ key: "calendar:31edf2b099af257c8f017257e4b5317838641b349c0ae111ad38fab1d33677b8", at: "2026-12-01T11:00:00Z", type: "confirmed", data: { id: "e3", updated: "2026-12-01T11:00:00Z" } }] }, next: { page_token: "p2" } }
+        AND array::all($long, |$i| string::len($i.key) = 73) AND $long[0].key != $long[1].key AND $long[0].data.id = $long_id
         AND fn::connect_op_google_v0_calendar_event_changes_response({ response: { status: 410, headers: {}, body: { error: { code: 410, errors: [{ reason: "fullSyncRequired" }] } } }, input: object::extend($base, { cursor: "sync-0" }), language: "fr" }).error.code == "CONNECT_POLL_CURSOR_INVALID"
         AND fn::connect_op_google_v0_calendar_event_changes_response({ response: { status: 429, headers: { "retry-after": "5" }, body: {} }, input: $base, language: "fr" }).error.code == "CONNECT_REMOTE_RATE_LIMITED";
 };
