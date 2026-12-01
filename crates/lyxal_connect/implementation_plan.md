@@ -456,6 +456,104 @@ Décisions **L33** à **L41**, **L45** (en-tête et encodeur), **L46**.
 * Mesures refaites en tête de PR : limite des messages WebSocket du SDK, installation d'un paquet
   de 1 500 opérations, recherche sur 50 000 lignes en compilation optimisée.
 
+### 5.1 bis. PR A1 bis — performance du catalogue à l'échelle (accord du CTO, faite)
+
+Mesures de A1 refaites sur le même banc (essai ignoré `tests/it/scale.rs`, compilation optimisée,
+moteur embarqué `mem://`, 4 cœurs), puis sur un serveur `surreal` 3.3.4 en `ws://`. L'état actuel
+est décrit par le `README.md` (« Mesure à l'échelle », « Décisions prises en PR A1 bis »).
+
+**Causes trouvées** (mesurées pièce par pièce sur 1 500 opérations) :
+
+* une fermeture SurrealQL recopie son contexte à chaque appel, et lire une variable la recopie :
+  la fermeture qui fabriquait les lignes lisait le paramètre du paquet (liasse et opérations) ;
+  6,2 s pour 1 500 appels, 0,23 s avec des variables courtes. C'était l'essentiel de
+  l'enregistrement (10,8 s) ;
+* le contrôle par opération (`fn::connect_operation_register` : `fn::validation_fields_execute` de
+  la forme, puis `fn::validation_object_execute` du schéma d'entrée) coûtait 6 ms puis 6,5 à
+  9,3 ms par opération : l'essentiel de l'installation (23,9 s) ;
+* la recherche appelait `fn::connect_enabled` sur chaque ligne trouvée (21 µs par appel, 1,1 s pour
+  51 000 lignes) et classait toutes les lignes trouvées : le tri `ORDER BY` d'une recherche plein
+  texte lit toutes les correspondances (`SortTopKByKey` sur 51 000 lignes : 1,1 s ; `LIMIT` sans tri
+  s'arrête tôt : 3 ms) ;
+* « ralentit avec la taille de la table » : après correction, l'enregistrement passe de 2,2 s
+  (table vide) à 3,3 s (51 000 lignes) en embarqué, et reste entre 1,4 et 1,6 s sur le serveur ;
+  le reste tient à l'index plein texte (mots communs à toutes les opérations synthétiques). Ni
+  `listed` ni les lectures par opération n'en étaient la cause.
+
+**Décisions** :
+
+1. **Écriture en masse** : une instruction `INSERT` de toutes les lignes d'un paquet, à
+   l'enregistrement et à l'installation ; aucune fermeture ne lit une valeur volumineuse.
+2. **Contrôle une fois par paquet** : `fn::connect_operations_register` (remplace
+   `fn::connect_operation_register`, appelants du dépôt mis à jour) contrôle la forme par
+   `fn::validation_fields_execute`, colonne par colonne (identifiants, services, effets, portées,
+   libellés, déclarations), les schémas d'entrée par `fn::validation_array_objects` hors du rapport
+   (13 s dans le rapport pour un paquet de 16 Mio, 2,5 s hors), puis chaque **définition
+   distincte** d'un champ d'entrée par `fn::validation_object_execute`, 25 par appel (1,3 ms par
+   définition distincte ; le moteur rapproche les définitions identiques). Équivalent au contrôle
+   par opération : mêmes refus (`CONNECT_OPERATION_DECLARATION_INVALID`, `CORE_INVALID_ARGUMENT`,
+   `CORE_UNSUPPORTED_OPTION`) ; le détail d'une colonne désigne la place dans la colonne.
+3. **Recherche sur un seul champ** : texte `search` (français et anglais réunis) et un index BM25
+   par table (`connect_operation`, `connect_package`, `connect_definition`) ; analyseur
+   `connect_search` (`snowball(french)` puis `snowball(english)` : vérifié par `search::analyze`,
+   « factures »/« facture », « invoices »/« invoice », « listing »/« lists » ont chacun une seule
+   racine) ; les analyseurs `connect_search_fr` et `connect_search_en` sont retirés.
+4. **Pertinence** : `search::score` rétabli. L'échec constaté en A1 ne venait pas du `OR` mais de
+   la requête lue dans un champ (`$p.query`) : 3.3.4 exige une variable simple dans la condition
+   `@1@` (« no MATCHES clause found »). Tri par pertinence des **500 premières** opérations
+   trouvées (lecture de l'index arrêtée là) ; `partial` (nouveau champ du résultat,
+   `OperationSearchResult::partial`) dit qu'il y en avait plus.
+5. **Connecteurs non permis** écartés dans la condition, avant la fenêtre et la limite (correctif
+   de revue A1 gardé) ; la règle de `fn::connect_enabled` y est écrite en ligne (70 ms pour 1 000
+   lignes lues par appel de fonction) ; son commentaire le signale.
+6. **Taille d'un message WebSocket** : un paquet de 3 000 opérations et 13 Mio d'opérations (près
+   de la limite de 16 Mio) s'enregistre et s'installe en une requête `ws://` sur `surreal` 3.3.4
+   (limite par défaut du SDK : 64 Mio par message) : aucun découpage en tranches.
+7. **Démarrage de `lyxal_runtime` sans `INFO FOR DB` (§3.4) : non appliqué.** 3.3.4 n'a pas
+   `INFO FOR FUNCTION` (refusé par l'analyseur, vérifié sur le binaire) ; l'autre remède, appeler
+   `fn::runtime_foundation_get` et traiter « fonction inconnue », dépend du texte anglais d'une
+   erreur que le SDK classe `Internal` (aucun genre `NotFound` pour une fonction) et ne
+   vérifierait qu'une des cinq fonctions contrôlées (les quatre autres écrivent). Mesuré sur le
+   binaire : la lecture actuelle coûte 1,2 s avec 40 000 fonctions d'environ 1 Kio, et 0,15 à
+   0,3 s avec les 5 000 à 10 000 fonctions attendues avec les opérations déclarées, une fois au
+   démarrage d'un nœud. Gardée ; question au CTO (ROADMAP).
+
+**Mesures** (même banc, moteur embarqué ; serveur `ws://` entre parenthèses) :
+
+| Étape | Avant (A1) | Après (A1 bis) |
+| :--- | ---: | ---: |
+| Enregistrement d'un paquet de 1 500 opérations | 10,8 s | 2,1 s (1,4 s) |
+| Installation de ce paquet (un champ d'entrée commun) | 23,9 s | 4,0 s (2,0 s) |
+| Installation, cinq champs d'entrée dont deux propres à chaque opération | — | 7,2 s (4,1 s) |
+| Enregistrement d'un paquet, table pleine (≈ 51 000 lignes) | 10,4 à 11,0 s | 3,0 s (1,5 s) |
+| Recherche sur ≈ 51 000 opérations, mots rares | 1,7 s | 16 à 40 ms (11 à 13 ms) |
+| Recherche, mot présent dans toutes les opérations | 1,9 s | 45 à 54 ms (18 à 28 ms) |
+| Recherche sans résultat | 0,96 s | 8 ms (5 ms) |
+| Paquet de 3 000 opérations, 13 Mio : enregistrement ; installation | — | 7 s ; 33 s (4,6 s ; 25 s) |
+
+« Avant » : banc de A1 avec 54 000 lignes, dont 49 500 insérées directement (l'enregistrement de
+33 paquets dépassait le temps d'une commande) ; enregistrement « table pleine » mesuré sur ces
+lignes.
+
+**Possibilités SurrealDB évaluées** (A1 bis ; `.agents/rules/lyxal_standards_and_checklist.md`
+§13 ; vérifiées sur `surreal` 3.3.4 et le moteur embarqué du SDK) :
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Index plein texte (`FULLTEXT`, analyseurs, BM25) | **Utilisé** : un index par table sur un texte réuni ; un `OR` de deux index lisait les deux et classait tout |
+| `search::score` | **Utilisé**, requête dans une variable simple ; classement borné aux 500 premières correspondances (le tri lit toutes les correspondances : 1,1 s pour 51 000) |
+| `search::analyze` | Utilisé pour choisir l'analyseur (racines des deux langues) |
+| Insertion en masse (`INSERT` d'un tableau, `ON DUPLICATE KEY UPDATE`) | **Utilisé** : une instruction par paquet ; `RETURN id` compté contre les lignes (écriture filtrée par les permissions) |
+| Champ calculé (`VALUE`) pour le texte de recherche, vide hors de la version listée | **Non retenu** : écriture plus lente (1 500 lignes : 1,5 s contre 1,1 s ; mise à jour d'un autre champ : 198 ms contre 40 ms) ; les lignes non listées sont peu nombreuses |
+| Index `COUNT` | **Non retenu** : aucun comptage sur un chemin fréquent (nombre d'opérations gardé par paquet et par version) |
+| Vue calculée (`DEFINE TABLE … AS SELECT`) | **Non retenu** : maintenue à chaque écriture des 1 500 lignes d'un paquet, sans requête qui en profiterait |
+| Recherche par similarité (`HNSW`) | **Non retenu** : pas de vecteurs (il faudrait un modèle d'intégration) ; la recherche lexicale suffit au catalogue |
+| Index composés et uniques | Gardés (`[connector, major, listed]`, `[connector, version]`) ; aucun nouveau |
+| Transactions | Gardée : une transaction d'installation (fonctions propres, opérations, en-tête) ; aucune tranche nécessaire (message `ws://` de 13 Mio accepté) |
+| Objets souples (`FLEXIBLE`) | Gardés pour `input` et `declaration` (jamais cherchés ni indexés) |
+| Tables de relation, `LIVE SELECT`, `CHANGEFEED`, séquences, `DEFINE EVENT`, `DEFINE ACCESS` | Sans objet pour A1 bis (aucun changement de ces mécanismes) |
+| `INFO FOR FUNCTION` | Absent de 3.3.4 (point 7 ci-dessus) |
+
 ### 5.2. PR A2 — adresses paramétrées, Microsoft `client_credentials`, HTTP générique OAuth
 
 * **Gabarits d'adresses** (**L42**) : étiquettes `config`, `app`, `token` ; contrôle de l'hôte
@@ -1021,6 +1119,7 @@ Structures internes (`pub(crate)`, jamais `Serialize`) : `DeclaredOperation`, `H
 | Étape | PR | Contenu | Estimation |
 | :--- | :-: | :--- | :--- |
 | Lot A | A1 | Format à grande échelle (§5.1) | grande (≈ 3 semaines) |
+| | A1 bis | Performance du catalogue à l'échelle (§5.1 bis) | petite |
 | | A2 | Adresses paramétrées, Microsoft `client_credentials`, HTTP générique OAuth | moyenne |
 | | A3 | Compte de service Google | petite |
 | | A4 | Points d'arrivée : adresse, rotation, schéma `hmac`, poignées de main, abonnements du lot B | moyenne |

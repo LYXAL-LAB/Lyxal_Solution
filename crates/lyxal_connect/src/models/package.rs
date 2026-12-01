@@ -1,5 +1,5 @@
 //! Catalogue publié et opérations (`fn::connect_package_register`, `_get`, `_list`,
-//! `fn::connect_operation_register`, `_search`).
+//! `fn::connect_operations_register`, `fn::connect_operation_search`).
 
 use lyxal_surreal::SurrealValue;
 
@@ -204,6 +204,9 @@ pub struct OperationHit {
 /// Résultat de `fn::connect_operation_search`.
 #[derive(Debug, Clone, SurrealValue)]
 pub struct OperationSearchResult {
-    /// Opérations trouvées, par connecteur puis opération.
+    /// Opérations trouvées, par pertinence (BM25) puis connecteur et opération.
     pub items: Vec<OperationHit>,
+    /// Plus de 500 opérations trouvées : seules les 500 premières lues dans l'index ont été
+    /// classées (affiner la requête ou préfiltrer par connecteur, service ou catégorie).
+    pub partial: bool,
 }

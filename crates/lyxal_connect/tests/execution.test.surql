@@ -33,7 +33,7 @@
     LET $install = |$pkg: object| {
         LET $package = fn::connect_package_register({ connector: $pkg.connector, version: $pkg.version, fingerprint: $pkg.fingerprint, header: $pkg.header, operations: $pkg.summaries, bundle: "liasse", origin: "release" });
         LET $begin = fn::connect_definition_publish_begin({ connector: $pkg.connector, version: $pkg.version, fingerprint: $pkg.fingerprint, origin: "release" });
-        LET $operations = array::map($pkg.operations, |$op| fn::connect_operation_register({ token: $begin.data.token, connector: $pkg.connector, version: $pkg.version, fingerprint: $pkg.fingerprint, operation: $op }).ok);
+        LET $operations = [fn::connect_operations_register({ token: $begin.data.token, connector: $pkg.connector, version: $pkg.version, fingerprint: $pkg.fingerprint, operations: $pkg.operations }).ok];
         RETURN $package.ok AND array::all($operations) AND fn::connect_definition_register({ token: $begin.data.token, connector: $pkg.connector, version: $pkg.version, fingerprint: $pkg.fingerprint, bundle: "liasse", functions: $pkg.functions, data: $pkg.header, operations: $pkg.profiles, schemes: $schemes }).ok;
     };
     LET $echo = $install(fn::test_connector_test_echo());
@@ -46,11 +46,11 @@
 -- test: textes de recherche : identifiants et libellés traduits (fr, en), services
 {
     LET $search = fn::connect_definition_search("slack", fn::test_connector_slack().header);
-    LET $row = (SELECT search_fr, search_en FROM ONLY connect_definition:["slack", "0.1.0"]);
-    RETURN string::contains($search.fr, "API Web de Slack") AND string::contains($search.en, "Slack Web API")
-        AND string::contains($search.fr, "web api") AND string::contains($search.fr, "Communication")
-        AND $row.search_fr = $search.fr AND $row.search_en = $search.en
-        AND fn::connect_definition_search("x", { labels: { name: "connect.absent.name" } }).fr = "x x connect.absent.name ";
+    LET $row = (SELECT search FROM ONLY connect_definition:["slack", "0.1.0"]);
+    RETURN string::contains($search, "API Web de Slack") AND string::contains($search, "Slack Web API")
+        AND string::contains($search, "web api") AND string::contains($search, "Communication")
+        AND $row.search = $search
+        AND fn::connect_definition_search("x", { labels: { name: "connect.absent.name" } }) = "x x connect.absent.name connect.absent.name";
 };
 
 -- test: recherche plein texte : en français (racines), en anglais, par identifiant ; rien trouvé
@@ -60,7 +60,7 @@
     RETURN $find("slack") == ["slack"] AND $find("communication") == ["slack"] AND $find("écho") == ["test_echo"]
         AND $find("http") == ["http"] AND $find("requête") == ["http"] AND $find("facture") == []
         AND fn::connect_definition_list({ tenant: "auth_organization:alpha", query: "" }).error.code == "CONNECT_INVALID_PARAMETERS"
-        AND array::all(fn::connect_definition_list({ tenant: "auth_organization:alpha" }).data.items, |$i| $i.search_fr IS NONE);
+        AND array::all(fn::connect_definition_list({ tenant: "auth_organization:alpha" }).data.items, |$i| $i.search IS NONE AND $i.bundle IS NONE);
 };
 
 -- test: connexions : clé du membre (en attente), HTTP générique de l'administrateur

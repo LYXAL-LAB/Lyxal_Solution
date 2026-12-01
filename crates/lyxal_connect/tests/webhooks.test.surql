@@ -30,7 +30,7 @@
     LET $begin_pkg = fn::test_connector_test_echo();
     LET $begin_package = fn::connect_package_register({ connector: $begin_pkg.connector, version: $begin_pkg.version, fingerprint: $begin_pkg.fingerprint, header: $begin_pkg.header, operations: $begin_pkg.summaries, bundle: "liasse", origin: "release" });
     LET $begin = fn::connect_definition_publish_begin({ connector: $begin_pkg.connector, version: $begin_pkg.version, fingerprint: $begin_pkg.fingerprint, origin: "release" });
-    LET $begin_operations = array::map($begin_pkg.operations, |$op| fn::connect_operation_register({ token: $begin.data.token, connector: $begin_pkg.connector, version: $begin_pkg.version, fingerprint: $begin_pkg.fingerprint, operation: $op }).ok);
+    LET $begin_operations = [fn::connect_operations_register({ token: $begin.data.token, connector: $begin_pkg.connector, version: $begin_pkg.version, fingerprint: $begin_pkg.fingerprint, operations: $begin_pkg.operations }).ok];
     LET $registered = fn::connect_definition_register({
         token: $begin.data.token, connector: $begin_pkg.connector, version: $begin_pkg.version, fingerprint: $begin_pkg.fingerprint, bundle: "liasse",
         functions: $begin_pkg.functions, data: $begin_pkg.header, operations: $begin_pkg.profiles,
@@ -41,7 +41,7 @@
     LET $generic_pkg = fn::test_connector_webhook();
     LET $generic_package = fn::connect_package_register({ connector: $generic_pkg.connector, version: $generic_pkg.version, fingerprint: $generic_pkg.fingerprint, header: $generic_pkg.header, operations: $generic_pkg.summaries, bundle: "liasse", origin: "release" });
     LET $generic = fn::connect_definition_publish_begin({ connector: $generic_pkg.connector, version: $generic_pkg.version, fingerprint: $generic_pkg.fingerprint, origin: "release" });
-    LET $generic_operations = array::map($generic_pkg.operations, |$op| fn::connect_operation_register({ token: $generic.data.token, connector: $generic_pkg.connector, version: $generic_pkg.version, fingerprint: $generic_pkg.fingerprint, operation: $op }).ok);
+    LET $generic_operations = [fn::connect_operations_register({ token: $generic.data.token, connector: $generic_pkg.connector, version: $generic_pkg.version, fingerprint: $generic_pkg.fingerprint, operations: $generic_pkg.operations }).ok];
     LET $generic_registered = fn::connect_definition_register({
         token: $generic.data.token, connector: $generic_pkg.connector, version: $generic_pkg.version, fingerprint: $generic_pkg.fingerprint, bundle: "liasse",
         functions: $generic_pkg.functions, data: $generic_pkg.header, operations: $generic_pkg.profiles,

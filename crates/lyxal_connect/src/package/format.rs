@@ -3,7 +3,7 @@
 //! inattendu ou une valeur hors liste fermée refuse le paquet (règle `json`). Les règles de
 //! valeur de l'en-tête (hôtes déclarés, adresses OAuth, déclencheurs) et le schéma d'entrée de
 //! chaque opération sont ensuite contrôlés par le moteur de `lyxal_core`, à l'installation
-//! (`fn::connect_definition_register`, `fn::connect_operation_register`).
+//! (`fn::connect_definition_register`, `fn::connect_operations_register`).
 //!
 //! Ces structures servent seulement au contrôle : les fichiers sont gardés et remis à la base
 //! tels quels (JSON d'origine), jamais réécrits.

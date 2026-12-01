@@ -11,15 +11,11 @@ possibles**.
 
 ## Lot A — finir le socle (validé par le CTO)
 
-A1 (format à grande échelle) est fait : voir le `README.md`. Mesures faites sur le moteur
-embarqué (README, « Mesure à l'échelle ») : paquet de 1 500 opérations enregistré en 11,6 s et
-installé en 23,8 s, recherche sur 51 000 opérations en plus d'une seconde. Reste à mesurer : limite
-de taille d'un message WebSocket du SDK pour une installation, serveur distant.
-
-* **A1 bis (à décider par le CTO, avant le lot B)** : enregistrement et installation par lots
-  (une instruction `INSERT` des lignes d'opérations, contrôle par le moteur du Core une fois par
-  paquet plutôt qu'une fois par opération), recherche sur un seul champ indexé (textes `fr` et
-  `en` réunis, sans `OR` de deux index), puis mesure refaite.
+A1 (format à grande échelle) et A1 bis (catalogue par lots, recherche sur un seul index trié par
+pertinence) sont faits : voir le `README.md` (« Mesure à l'échelle ») et le plan (§5.1 bis).
+Paquet de 1 500 opérations enregistré en 2,1 s et installé en 4,0 s (moteur embarqué), recherche
+sur 51 000 opérations en moins de 60 ms ; un paquet de près de 16 Mio passe en une requête
+`ws://`.
 
 * **A2** : adresses paramétrées (sous-domaine, région, locataire, adresse rendue par le jeton) ;
   Microsoft `client_credentials` à point de jeton propre au locataire ; connecteur HTTP générique
@@ -81,16 +77,30 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Décisions prises en PR A1 bis (README, « Décisions prises en PR A1 bis ») : classement par
+  pertinence des 500 premières opérations trouvées (champ `partial` au-delà) plutôt que de toutes ;
+  règle de `fn::connect_enabled` écrite dans la condition de la recherche ; contrôle des
+  opérations par colonnes et par définitions distinctes des champs d'entrée (le détail d'une
+  erreur désigne la place dans la colonne, plus l'opération).
+* Installation d'un paquet proche de la limite de 16 Mio : 25 s sur le serveur, 33 s embarqué,
+  dans une transaction gardée par un jeton de 60 s. À décider : garder la limite (recommandé :
+  aucun connecteur connu n'en approche ; à remesurer sur la machine de production), ou la
+  ramener à 8 Mio.
 * Décisions prises en PR A1, absentes du plan (README, « Décisions prises en PR A1 ») : cas
-  enregistrés hors du paquet, lignes d'opérations par version avec `listed`, recherche sans tri
-  par pertinence (`search::score` échoue sur un `OR` en 3.3.4), littéral `{ "$value" }`, clés de
-  la page suivante, publication à chaud en JSON `{ files }` enregistrée après installation,
+  enregistrés hors du paquet, lignes d'opérations par version avec `listed`, littéral
+  `{ "$value" }`, clés de la page suivante, publication à chaud en JSON `{ files }` enregistrée après installation,
   installation par les routes de l'hôte, tâche `connect.catalog_install` nocturne, sonde limitée
   aux tables du module, codes `CONNECT_PACKAGE_INVALID` et `CONNECT_DEFINITION_FORBIDDEN_STATEMENT`.
 * Réinstallation d'un paquet changé par une release au moment d'une exécution (aujourd'hui : tâche
   nocturne et lancement après l'enregistrement de la release) : à décider.
-* Hors du module : `lyxal_runtime` lit `(INFO FOR DB).functions` à chaque démarrage (2,4 s mesurées
-  avec 40 000 fonctions) ; remède proposé au plan §3.4.
+* Hors du module : `lyxal_runtime` lit `(INFO FOR DB).functions` à chaque démarrage d'un nœud
+  (1,2 s avec 40 000 fonctions d'environ 1 Kio ; 0,15 à 0,3 s avec les 5 000 à 10 000 attendues).
+  Remède du plan §3.4 non appliqué (plan §5.1 bis, point 7 : pas d'`INFO FOR FUNCTION` en 3.3.4,
+  erreur « fonction inconnue » non typée par le SDK). Recommandé : garder, et remesurer quand le
+  catalogue dépassera 10 000 fonctions.
+* `fn::connect_package_list` et `fn::connect_definition_list` résument chaque ligne avant de
+  paginer (une lecture de la version en service par paquet) : à remesurer avec 7 500 paquets
+  enregistrés (non mesuré en A1 bis).
 * Décisions prises en PR 5, absentes du plan précédent (README, « Décisions prises en PR 5 ») :
   droit `connect.webhook.manage` pour les abonnements d'interrogation, passe au nom de l'auteur,
   une page par appel et par écriture (10 pages par passe), curseur gardé en fin de passe, contrat

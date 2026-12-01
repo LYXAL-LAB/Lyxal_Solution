@@ -51,7 +51,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_settings_effective($params: object) -> obj
 
 DEFINE FUNCTION OVERWRITE fn::connect_enabled($settings: object, $connector: string) -> bool {
     RETURN ($settings.allowed_connectors IS NONE OR $connector IN $settings.allowed_connectors) AND $connector NOT IN $settings.disabled_connectors;
-} COMMENT "Interne : vrai si le connecteur est permis par des réglages effectifs (liste permise de l'installation, connecteurs désactivés)";
+} COMMENT "Interne : vrai si le connecteur est permis par des réglages effectifs (liste permise de l'installation, connecteurs désactivés) ; la même règle est écrite dans la condition de fn::connect_operation_search (une ligne lue par opération trouvée)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_settings_get

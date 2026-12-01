@@ -62,24 +62,25 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_summary($row: object) -> object
 -- fn::connect_definition_search (interne)
 -- ----------------------------------------------------------------------------
 
-DEFINE FUNCTION OVERWRITE fn::connect_definition_search($connector: string, $data: object) -> object {
+DEFINE FUNCTION OVERWRITE fn::connect_definition_search($connector: string, $data: object) -> string {
     LET $keys = array::distinct(array::filter(array::flatten([
         [$data.labels.name, $data.labels.description],
         array::map($data.categories ?? [], |$c| "connect.category." + $c)
     ]), |$k| type::is_string($k)));
-    -- Identifiants (connecteur, catégories, services) cherchables dans les deux langues
-    LET $plain = array::join(array::flatten([
-        [$connector, string::replace($connector, "_", " ")],
-        $data.categories ?? [],
-        array::map($data.services ?? [], |$s| string::replace($s.id, "_", " "))
-    ]), " ");
+    LET $services = $data.services ?? [];
+    -- Identifiants (connecteur, catégories, services) et libellés dans les deux langues
     LET $fr = IF array::len($keys) = 0 { NONE } ELSE { fn::i18n_resolve_many({ keys: $keys, locale: "fr" }) };
     LET $en = IF array::len($keys) = 0 { NONE } ELSE { fn::i18n_resolve_many({ keys: $keys, locale: "en" }) };
-    RETURN {
-        fr: array::join([$plain, array::join(IF $fr.ok { $fr.data.text } ELSE { [] }, " "), array::join(array::map($data.services ?? [], |$s| $s.labels.fr), " ")], " "),
-        en: array::join([$plain, array::join(IF $en.ok { $en.data.text } ELSE { [] }, " "), array::join(array::map($data.services ?? [], |$s| $s.labels.en), " ")], " ")
-    };
-} COMMENT "Interne (fn::connect_definition_register, fn::connect_package_register, session système) : textes de recherche d'un connecteur ({ fr, en }) depuis son en-tête ($data) : identifiants du connecteur, des catégories et des services, libellés du connecteur et de ses catégories traduits par le contrat public fn::i18n_resolve_many (une clé non traduite compte pour son nom), libellés des services (dans le paquet)";
+    RETURN array::join(array::flatten([
+        [$connector, string::replace($connector, "_", " ")],
+        $data.categories ?? [],
+        array::map($services.id, |$id| string::replace($id, "_", " ")),
+        IF $fr.ok { $fr.data.text } ELSE { [] },
+        IF $en.ok { $en.data.text } ELSE { [] },
+        $services.labels.fr,
+        $services.labels.en
+    ]), " ");
+} COMMENT "Interne (fn::connect_definition_register, fn::connect_package_register, session système) : texte de recherche d'un connecteur, français et anglais réunis (analyseur connect_search), depuis son en-tête ($data) : identifiants du connecteur, des catégories et des services, libellés du connecteur et de ses catégories traduits par le contrat public fn::i18n_resolve_many (une clé non traduite compte pour son nom), libellés des services (dans le paquet)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_operation_ref (interne)
@@ -117,17 +118,17 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_list($params: object) {
     -- Connecteurs désactivés montrés à l'administration seulement
     IF $p.include_disabled AND !fn::connect_can({ action: "settings", tenant: $p.tenant }) { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
     LET $settings = fn::connect_settings_effective({ tenant: $p.tenant });
-    -- Recherche plein texte (analyseurs français et anglais) seulement si une requête est donnée
+    -- Recherche plein texte (un index, français et anglais réunis) seulement si une requête est donnée
     LET $rows = IF $p.query IS NONE {
-        (SELECT * OMIT source, search_fr, search_en FROM connect_definition
+        (SELECT * OMIT bundle, search FROM connect_definition
             WHERE state = "in_service"
                 AND ($p.connector IS NONE OR connector = $p.connector)
                 AND ($p.category IS NONE OR $p.category IN data.categories)
             ORDER BY connector ASC, major DESC, id ASC)
     } ELSE {
-        (SELECT * OMIT source, search_fr, search_en FROM connect_definition
+        (SELECT * OMIT bundle, search FROM connect_definition
             WHERE state = "in_service"
-                AND (search_fr @1@ $p.query OR search_en @2@ $p.query)
+                AND search @1@ $p.query
                 AND ($p.connector IS NONE OR connector = $p.connector)
                 AND ($p.category IS NONE OR $p.category IN data.categories)
             ORDER BY connector ASC, major DESC, id ASC)
