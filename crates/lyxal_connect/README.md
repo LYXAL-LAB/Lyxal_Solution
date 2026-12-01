@@ -3,23 +3,23 @@
 Module du noyau technique de Lyxal OS (SurrealQL et Rust, licence `MIT OR Apache-2.0`) qui tient
 **l'état** des liaisons entre Lyxal et les services extérieurs : catalogue de connecteurs écrits
 en SurrealQL et publiables à chaud, applications OAuth, connexions par organisation, parcours
-d'autorisation, réservation du renouvellement des jetons, points d'arrivée des webhooks et boîte
-d'arrivée, journal chaîné. Le transport HTTP est fait par
+d'autorisation, réservation du renouvellement des jetons, points d'arrivée des webhooks,
+déclencheurs par interrogation et boîte d'arrivée, journal chaîné. Le transport HTTP est fait par
 [`lyxal_outbound`](../lyxal_outbound/README.md) ; les secrets sont dans
 [`lyxal_secrets`](../lyxal_secrets/README.md), jamais dans une table de ce module (jetons OAuth de
 sorte `managed_token`).
 
 Plan validé : [`implementation_plan.md`](implementation_plan.md) (décisions L1 à L32). Ce document
-décrit ce qui existe après la **PR 4** ; la suite est dans [`ROADMAP.md`](ROADMAP.md). Écrire ou
+décrit ce qui existe après la **PR 5** ; la suite est dans [`ROADMAP.md`](ROADMAP.md). Écrire ou
 publier un connecteur : [`CONNECTORS.md`](CONNECTORS.md).
 
 ## Ce qui existe
 
 | Partie | Contenu |
 | :--- | :--- |
-| SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 53 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
-| Connecteurs (`connectors/`) | Connecteurs de la V1 installés par la release : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (Agenda, Drive, Gmail ; canal `watch` de l'agenda), `microsoft` (Microsoft Graph : Outlook, agenda, OneDrive ; abonnements aux messages et à l'agenda), `slack` (Events API), `stripe` (événements) ; `test_echo.surql` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement) |
-| Rust (`src/`) | `ConnectStore`, `ConnectorChecker`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
+| SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 59 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
+| Connecteurs (`connectors/`) | Connecteurs de la V1 installés par la release : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (Agenda, Drive, Gmail ; canal `watch` de l'agenda ; interrogation de l'historique Gmail et de l'agenda), `microsoft` (Microsoft Graph : Outlook, agenda, OneDrive ; abonnements aux messages et à l'agenda), `slack` (Events API), `stripe` (événements) ; `test_echo.surql` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement) |
+| Rust (`src/`) | `ConnectStore`, `ConnectorChecker`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `Triggers`, `PollHandler`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
 | Outils | `scripts/connect/openapi_draft.py` : brouillon de fichier de connecteur depuis une description OpenAPI 3 (hors exécution, à relire) |
 | CI | `scripts/ci/check_connectors.py` (fichiers de connecteurs, fichiers refusés, brouillon OpenAPI d'essai, liste blanche du Core) ; banc SurrealQL `tests/**/*.test.surql` ; essais Rust `tests/it/` |
 
@@ -28,7 +28,8 @@ Hébergé par `lyxal-server` (`apps/lyxal-server/src/modules/connect.rs`, routes
 lu par « qui suis-je » si besoin), connexions par clé activées par leur opération d'essai, essai
 d'une connexion, publication à chaud d'un connecteur, révocation, suppression, points d'arrivée
 des webhooks (`/api/v1/connect/endpoints`) et réception (`/api/v1/connect/webhooks/<clé>`, sans
-session), tâches `connect.refresh`, `connect.webhook_renew` et `connect.purge`, sonde ; exécution
+session), abonnements d'interrogation (`/api/v1/connect/triggers`), tâches `connect.refresh`,
+`connect.webhook_renew`, `connect.poll` et `connect.purge`, sonde ; exécution
 des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 `ConnectClient::execute`).
 
@@ -43,7 +44,8 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | `connect_connection` | Connexions : organisation, connecteur et majeure, moyen d'authentification, application, propriétaire, visibilité (`private`, `organization`, `roles`), compte extérieur (unique par organisation et connecteur), portées, chemin du secret, état, santé et réservation du renouvellement |
 | `connect_oauth_session` | Parcours d'autorisation (10 min, usage unique) ; empreinte du `state`, vérificateur PKCE et empreinte du témoin de navigateur illisibles (`FOR select NONE`) |
 | `connect_webhook` | Points d'arrivée : empreinte de la clé de l'adresse (illisible), connexion, application ou seule organisation (connecteur de réception seule), schéma de vérification, chemin du secret de signature, configuration du déclencheur (`config`), abonnement chez le fournisseur (`subscription_id`, `subscription_resource`, échéance, renouvellement, demande du fournisseur `renew_requested_at`), destruction du secret (`secret_destroyed_at`), abonné |
-| `connect_inbox` | Messages reçus et vérifiés, une fois chacun (`[point d'arrivée, identifiant chez le fournisseur]` unique), corps (un élément d'un lot) et en-têtes déclarés par le déclencheur (`headers`), gardés 7 jours |
+| `connect_poll_state` | Abonnements d'interrogation : connexion, déclencheur `polling`, configuration (et son empreinte : un abonnement par connexion, déclencheur et configuration), déduplication déclarée, intervalle, curseur du fournisseur, page suivante d'une passe inachevée, premier passage fait (`primed_at`), fenêtre des 500 dernières clés vues, plus grand horodatage vu, prochaine passe, échecs de suite, dernier lot signalé (source de `connect.trigger.items`), curseurs repris, réservation à génération (`claim_*`), abonné, auteur ; écrit par la session système seulement après sa création |
+| `connect_inbox` | Messages reçus et vérifiés, et éléments trouvés par interrogation, une fois chacun (`[source, identifiant chez le fournisseur]` unique ; source : le point d'arrivée `webhook` ou l'abonnement d'interrogation `poll`), corps (un élément d'un lot, ou les données de l'élément) et en-têtes déclarés par le déclencheur (`headers`), gardés 7 jours |
 | `connect_audit`, `connect_audit_head` | Journal chaîné par portée (`fn::security_audit_entry`) |
 
 ### Fonctions publiques
@@ -58,7 +60,8 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | Autorisation | `connect_oauth_begin`, `_consume`, `_complete`, `_fail` |
 | Exécution | `connect_operation_prepare` (dont l'essai d'une connexion : `test`, et la clé d'idempotence de l'appelant), `connect_usage_touch` |
 | Renouvellement | `connect_refresh_claim`, `_extend`, `_complete` (écrit le nouveau jeton ; session système), `_fail`, `_release` (réservation libérée sans issue : jeton remplacé entre-temps), `_due` |
-| Webhooks | `connect_webhook_create` (connexion, application, ou connecteur de réception seule ; configuration validée par le schéma du déclencheur ; portées), `_get`, `_list`, `_delete`, `_resolve`, `_call_prepare` (contexte du cycle de vie d'un abonnement, au nom de l'auteur ; session système), `_lifecycle` (renouvellement demandé par le fournisseur ; session système), `_renew_due`, `_renewed`, `_secret_destroy` (destruction aussitôt du secret de signature ; session système) ; `connect_inbox_record` (routage d'un webhook d'application par `route_key`, en-têtes gardés), `_list`, `_get`, `_ack` |
+| Webhooks | `connect_webhook_create` (connexion, application, ou connecteur de réception seule ; configuration validée par le schéma du déclencheur ; portées), `_get`, `_list`, `_delete`, `_resolve`, `_call_prepare` (contexte du cycle de vie d'un abonnement, au nom de l'auteur ; `teardown` : suppression chez le fournisseur pendant la suppression d'une connexion ; session système), `_lifecycle` (renouvellement demandé par le fournisseur ; session système), `_renew_due`, `_renewed`, `_secret_destroy` (destruction aussitôt du secret de signature ; session système), `_teardown_list` (abonnements chez le fournisseur d'une connexion supprimée ; session système), `_remote_delete_record` (issue d'une suppression chez le fournisseur au journal ; session système) ; `connect_inbox_record` (routage d'un webhook d'application par `route_key`, en-têtes gardés), `_list` (dont `poll`), `_get`, `_ack` |
+| Interrogation | `connect_trigger_subscribe` (droit `connect.webhook.manage`, au nom d'une personne qui peut utiliser la connexion), `_unsubscribe`, `_list` ; `connect_poll_claim` (réservation à génération, session système), `connect_poll_commit` (page d'une passe : déduplication, boîte d'arrivée, lot signalé, curseur, garde de génération ; session système) |
 | Journal, maintenance | `connect_audit_list`, `_verify` ; `connect_purge_due` |
 | Appui de l'hôte | `connect_definition_auth` (moyen d'authentification de la version en service : adresses d'autorisation, de jeton et de révocation, PKCE, séparateur des portées, authentification du client, champs du compte ; adresse de base et opération « qui suis-je » ; session système ou `connect.worker`), `connect_connection_remote_revoke_record` (issue d'une révocation chez le fournisseur au journal ; session système), `connect_health` (résumé de la sonde, des nombres seulement ; session système ou `connect.worker`) |
 
@@ -73,7 +76,7 @@ les appelle.
 
 `organization_admin` reçoit les permissions d'organisation (`connect.catalog.read`,
 `.connection.read`, `.connection.create`, `.connection.use`, `.connection.manage`, `.app.manage`,
-`.webhook.manage`, `.audit.read`, `.settings.manage`) ; `organization_member` la lecture du
+`.webhook.manage` (points d'arrivée, boîte d'arrivée et abonnements d'interrogation), `.audit.read`, `.settings.manage`) ; `organization_member` la lecture du
 catalogue ; `platform_admin` `connect.installation.manage`. `connect.definition.publish` (publier
 à chaud, avec l'assurance la plus haute et récente) et `connect.worker` (compte de service) ne
 sont attribuées à aucun rôle. Le connecteur HTTP générique (`http`) ne se connecte qu'avec
@@ -90,7 +93,12 @@ pour une connexion partagée avec des rôles) : aucune lecture de ses tables ni 
 `connect.connection.created`, `.activated`, `.updated`, `.reauth_required`, `.error`,
 `.refresh_failed`, `.revoked`, `.deleted` ; `connect.webhook.created`, `.expired`, `.deleted`,
 `.received` (charge : message, point d'arrivée, connexion, connecteur, déclencheur, type chez le
-fournisseur, module abonné). Charges : identifiants, connecteur, état et codes ; jamais de jeton, de corps, de
+fournisseur, module abonné) ; `connect.trigger.items` (nouveautés d'une passe d'interrogation, en
+un lot : abonnement, connexion, connecteur, déclencheur, module abonné, numéro du lot, nombre et
+identifiants des messages de la boîte d'arrivée) et `connect.trigger.cursor_reset` (curseur refusé
+par le fournisseur, repris neuf : des changements peuvent manquer). Abonnement et désabonnement
+d'interrogation, et issue de chaque suppression d'un abonnement chez le fournisseur, sont notés au
+journal (`trigger.subscribe`, `trigger.unsubscribe`, `webhook.remote_delete`). Charges : identifiants, connecteur, état et codes ; jamais de jeton, de corps, de
 compte extérieur ni de libellé. Le corps d'un message reçu se lit par `fn::connect_inbox_get`, avec
 les droits du consommateur.
 
@@ -287,6 +295,108 @@ signature est **détruit aussitôt** (`fn::connect_webhook_secret_destroy`, déc
 refus du coffre-fort est rendu et la tâche `connect.purge` reprend. Une connexion supprimée
 retire ses points d'arrivée et détruit leurs secrets avec le sien.
 
+## Déclencheurs par interrogation (PR 5)
+
+Plan §9.2 (décision L21). Déclarer un déclencheur par interrogation dans un connecteur :
+[`CONNECTORS.md`](CONNECTORS.md) §14.
+
+**Abonnement** (`Triggers`, routes `POST`, `GET` et `DELETE /api/v1/connect/triggers` de l'hôte,
+au nom de l'appelant) : `fn::connect_trigger_subscribe` lie une connexion active à un déclencheur
+`polling` de son connecteur, avec sa configuration (validée par le schéma `config` du déclencheur),
+un intervalle (60 s à 24 h ; défaut : celui du déclencheur) et un abonné `{ module, ref }`. Droit
+`connect.webhook.manage` (même droit que les points d'arrivée et la boîte d'arrivée), et
+l'appelant, une personne, doit pouvoir utiliser la connexion : chaque passe appelle l'opération de
+liste **en son nom** (droits contrôlés à chaque passe). Portées du déclencheur et de son opération
+exigées (`CONNECT_SCOPE_MISSING`) ; un seul abonnement par connexion, déclencheur et configuration
+(`CONNECT_TRIGGER_EXISTS`). La première passe est due aussitôt et lancée tout de suite
+(`fn::scheduler_run_enqueue`, tâche `connect.poll` avec l'abonnement en argument, unique par
+abonnement) ; sans exécutant sur le nœud, elle attend la passe planifiée.
+
+**Passe** (`PollHandler`, tâche `connect.poll`, planifiée chaque minute, sans chevauchement) :
+
+1. `fn::connect_poll_claim` (session système) réserve jusqu'à 50 abonnements dus, les plus en retard
+   d'abord, sous bail de 5 minutes à génération croissante ; un abonnement dont la connexion n'est
+   pas active (à réautoriser, en erreur, révoquée) attend sans être réservé ni compté en échec ;
+2. l'opération de liste est appelée par `ConnectClient::execute` (session système, au nom de
+   l'auteur), **une page à la fois** : entrées = configuration + `cursor` (absent au premier
+   passage), page suivante remise telle quelle ; budget d'essais, reprises, débit, renouvellement du
+   jeton de toute exécution ;
+3. chaque page est remise à `fn::connect_poll_commit` avec la génération (garde : réservation
+   reprise par un autre nœud ou échue → `CONNECT_POLL_FENCED`, rien n'est écrit) : éléments
+   contrôlés par le moteur de `lyxal_core` (clé, horodatage ISO 8601, type, données de 64 Kio au
+   plus, 500 par page) ; **déduplication déclarée** : première occurrence d'une clé dans la page,
+   clé absente de la fenêtre des 500 dernières clés vues, et, en mode `timestamp`, horodatage au
+   moins égal au plus grand vu ; éléments déjà rangés écartés (index unique de la boîte
+   d'arrivée) ; **premier passage** (`primed_at` absent) : rien n'est signalé, les clés vont dans
+   la fenêtre (décision L21) ; ensuite, nouveautés rangées dans la boîte d'arrivée (source :
+   l'abonnement) et signalées en un lot par `connect.trigger.items` (identifiants seulement) ;
+   réservation prolongée de page en page ;
+4. le curseur rendu n'est gardé qu'à la **fin de la passe** (dernière page, sans `next`) ; au-delà
+   de 10 pages, la page suivante est gardée, la réservation libérée et la passe reprise à
+   l'exécution suivante avec le même curseur ;
+5. curseur refusé (`CONNECT_POLL_CURSOR_INVALID`, code de la liste fermée des fonctions de
+   réponse) : remis à zéro (`reset`, événement `connect.trigger.cursor_reset`), premier passage
+   refait aussitôt sans rien signaler ; tout autre échec (refus du fournisseur, réponse hors
+   contrat `CONNECT_RESPONSE_INVALID`, droits perdus par l'auteur, déclencheur retiré de la
+   version en service `CONNECT_TRIGGER_NOT_FOUND`) est compté (`failures`, `last_error_code`) et la
+   passe suivante repoussée : intervalle doublé à chaque échec de suite, 6 heures au plus ; une
+   passe réussie remet le compte à zéro. Arrêt du nœud pendant une passe : rien n'est compté, la
+   réservation échoit et la passe est reprise.
+
+Le consommateur réagit à `connect.trigger.items`, lit chaque élément par `fn::connect_inbox_get`
+(avec ses droits) et note son traitement par `fn::connect_inbox_ack`. Désabonnement : l'abonnement
+est supprimé (une passe en cours ne peut plus rien écrire) ; les éléments déjà rangés restent
+jusqu'à leur purge.
+
+**Connecteurs** : `google` → `gmail_messages` (historique Gmail : premier passage par
+`users.getProfile`, puis `users.history.list` depuis l'`historyId`, messages ajoutés au libellé
+suivi, `INBOX` par défaut ; historique trop ancien `404` → curseur repris) et `calendar_changes`
+(agenda : synchronisation complète puis `events.list` par `syncToken`, chaque version d'un
+événement signalée une fois, suppressions comprises ; jeton périmé `410` → curseur repris) ;
+`test_echo` → `changes` (clé) et `recent` (horodatage), pour les essais.
+
+## Suppression d'une connexion et abonnements chez le fournisseur (décision du CTO, PR 5)
+
+À la suppression d'une connexion (`Connections::delete`, route `DELETE /api/v1/connect/connections/{id}`) :
+
+1. `fn::connect_connection_delete` (au nom de l'appelant) : état `deleted`, points d'arrivée
+   retirés, abonnements d'interrogation supprimés (repris par la session système au nettoyage si
+   l'appelant n'a pas `connect.webhook.manage`) ;
+2. **abonnements de ses points d'arrivée supprimés chez le fournisseur d'abord**
+   (`Webhooks::teardown_connection` : `fn::connect_webhook_teardown_list`, contexte
+   `fn::connect_webhook_call_prepare({ teardown: true })` d'une connexion supprimée dont les
+   secrets sont encore en place, schéma de l'abonnement : arrêt du canal `watch` de Google,
+   suppression de l'abonnement Microsoft Graph, du point d'arrivée Stripe créé par l'API), **au
+   mieux** : chaque issue est notée au journal (`webhook.remote_delete`) et comptée
+   (`WebhookStats` : `remote_deleted`, `remote_delete_failed`, information de la sonde), un échec
+   n'empêche jamais la suite ;
+3. puis révocation du jeton au mieux chez le fournisseur ;
+4. puis destruction aussitôt des secrets (connexion et points d'arrivée), comme avant.
+
+La suppression reste rejouable tant que les secrets ne sont pas détruits (abonnements, révocation
+et destruction retentés). Le retrait d'un seul point d'arrivée (`DELETE
+/api/v1/connect/endpoints/{id}`) note aussi son issue au journal et la compte. La tâche
+`connect.purge`, qui reprend la destruction des secrets restés en place, ne rappelle pas le
+fournisseur.
+
+## Décisions prises en PR 5, absentes du plan (choix prudents, soumis au CTO)
+
+| Point | Décision |
+| :--- | :--- |
+| Droit des abonnements d'interrogation | `connect.webhook.manage` (aucune permission nouvelle) : les déclencheurs par interrogation alimentent la même boîte d'arrivée que les webhooks ; l'abonné doit en plus pouvoir utiliser la connexion |
+| Au nom de qui | L'auteur de l'abonnement, une personne ; ses droits d'usage sont contrôlés à chaque passe par `fn::connect_operation_prepare` (perdus : passe en échec comptée) |
+| Une page par appel | `ConnectClient::execute` avec `max_pages: 1` et une écriture par page : un lot borné par page, la réservation prolongée de page en page ; 10 pages au plus par passe |
+| Curseur | Gardé à la fin de la passe seulement (dernière page) ; page suivante gardée pour reprendre une passe inachevée avec le même curseur |
+| Contrat de l'opération de liste | Sortie `{ items: [{ key, at, type, data }], cursor }` ; entrée `cursor` déclarée par l'opération ; `CONNECT_POLL_CURSOR_INVALID` ajouté à la liste fermée des codes des fonctions de réponse |
+| Premier passage | Les clés rendues au premier passage entrent dans la fenêtre (utile aux services sans curseur) ; rien n'est rangé ni signalé |
+| Événement | Un `connect.trigger.items` par page porteuse de nouveautés (lot), avec les identifiants des messages ; pas un événement par élément |
+| Boîte d'arrivée | Champs `poll` et `source` ajoutés ; `webhook` devenu facultatif ; déduplication par `[source, identifiant]` ; `connect.webhook.received` seulement pour un webhook |
+| Échecs | Intervalle doublé à chaque échec de suite (6 h au plus) ; une connexion inutilisable suspend ses abonnements sans échec compté |
+| Sonde | « Dégradé » si un abonnement d'une connexion active est en retard de plus de 15 minutes sans réservation (la tâche ne tourne plus) ou en échec 5 passes de suite au moins |
+| Lancement immédiat | Par la session système de l'hôte après l'abonnement (le droit `connect.worker` de la tâche n'est pas celui de l'abonné) ; seulement si le nœud a l'exécutant |
+| Agenda Google | Premier passage par synchronisation complète (sans `timeMin`, `singleEvents` absent : condition du `syncToken`, de mémoire, à confirmer en PR 6) |
+| Suppression d'une connexion | Contexte `teardown` : sans contrôle du droit de l'auteur du point ni du connecteur permis (la suppression est autorisée par `fn::connect_connection_delete`) ; échecs journalisés (`webhook.remote_delete`) et comptés par nœud |
+
 ## Décisions prises en PR 4, absentes du plan (choix prudents, soumis au CTO)
 
 | Point | Décision |
@@ -300,7 +410,7 @@ retire ses points d'arrivée et détruit leurs secrets avec le sien.
 | Webhook d'application sans connexion | Message d'un espace sans connexion de l'application : `200`, rien de rangé (compté `unrouted` par la sonde), pour que le fournisseur ne le réessaie pas |
 | Identifiant d'un événement Microsoft | Les notifications Graph n'en portent pas : empreinte SHA-256 de l'élément |
 | Débit | Fenêtres d'une minute en mémoire par nœud, par IP puis par point d'arrivée, 10 000 au plus chacune (pleine : une clé nouvelle passe sans être comptée, l'autre plafond s'applique toujours) |
-| Suppression d'une connexion | Les abonnements de ses points d'arrivée ne sont pas supprimés chez le fournisseur (le jeton est révoqué) : leurs notifications reçoivent `404` jusqu'à leur échéance (Google, Microsoft) ; un point Stripe créé par l'API reste chez Stripe, qui le désactive après des échecs répétés |
+| Suppression d'une connexion | Remplacée en PR 5 par la décision du CTO : abonnements supprimés chez le fournisseur d'abord (« Suppression d'une connexion et abonnements chez le fournisseur ») |
 | Sonde | « Dégradé » à 20 refus de signature ou d'horodatage au moins en 5 minutes, s'ils dépassent les messages acceptés ; abonnements en retard de renouvellement comptés par `fn::connect_health` |
 
 ## Autorisation, jetons et connexions (PR 2)
@@ -370,8 +480,10 @@ destruction retentées) et `connect.purge` reprend la destruction.
 d'installation) : `connect.refresh` (handler `RefreshHandler`, toutes les 15 minutes : connexions
 de `fn::connect_refresh_due`, renouvelées une à une sans attente) ; `connect.webhook_renew`
 (handler `WebhookRenewHandler`, toutes les heures : abonnements de `fn::connect_webhook_renew_due`,
-voir « Webhooks entrants ») ; `connect.purge` (fonction `fn::connect_purge_due`, toutes les
-heures : aussi les secrets des connexions supprimées et des points d'arrivée retirés ou expirés
+voir « Webhooks entrants ») ; `connect.poll` (handler `PollHandler`, chaque minute, et tout de
+suite pour un abonnement neuf : passes des abonnements d'interrogation, voir « Déclencheurs par
+interrogation » ; inscrit seulement avec l'exécutant) ; `connect.purge` (fonction
+`fn::connect_purge_due`, toutes les heures : aussi les secrets des connexions supprimées et des points d'arrivée retirés ou expirés
 depuis plus de 15 minutes et restés à détruire, comptés dans `secrets_destroyed` et
 `secrets_failed`). Aucun `tokio::spawn`.
 
@@ -380,8 +492,14 @@ mode strict (avec le nombre de tables absentes des tables déclarées par les ma
 `declared_tables`), connexions abandonnées, renouvellement échu depuis plus d'une heure, messages
 reçus en attente depuis plus d'une heure, abonnements de webhooks en retard de renouvellement
 (échéance à moins d'une heure, ou demande du fournisseur de plus d'une heure), refus de webhooks
-répétés sur le nœud (20 au moins en 5 minutes et plus que de messages acceptés) → « dégradé » ;
-versions publiées à chaud : information.
+répétés sur le nœud (20 au moins en 5 minutes et plus que de messages acceptés), abonnements
+d'interrogation d'une connexion active en retard (dus depuis plus de 15 minutes sans réservation
+en cours : la tâche `connect.poll` ne tourne plus) ou en échec répété (5 passes de suite au moins)
+→ « dégradé » ; versions publiées à chaud, abonnements d'interrogation actifs, suppressions
+d'abonnements chez le fournisseur en échec sur le nœud : information. Seuils choisis pour ne
+signaler qu'une panne durable : une passe planifiée chaque minute rattrape un retard en moins de
+15 minutes, et 5 échecs de suite couvrent au moins 2 h 30 d'intervalles doublés pour un
+déclencheur de 5 minutes.
 
 ## Décisions prises en PR 3, absentes du plan (choix prudents, soumis au CTO)
 
@@ -452,13 +570,14 @@ utilisateur ; `connect_settings` ne porte que des réglages humains.
 
 | `OAuthFlow` | `start(&session de l'appelant, StartRequest)` → `Started { authorize_url, browser_token, session, expires_at }` ; `callback(CallbackRequest)` → `CallbackOutcome { return_to, result }` ; `CALLBACK_PATH` |
 | `TokenSource` | `access_token(connexion)` → `AccessToken` (`Debug` masqué), `refresh` (avec attente d'un autre nœud), `refresh_once` (sans attente), `forget` ; réglages `TokenSettings` (marge, attente, durée et prolongation de la réservation) |
-| `Connections` | `create_with_credentials(&session, ConnectionCreateParams, StaticCredentials)`, `revoke`, `delete` |
+| `Connections` | `create_with_credentials(&session, ConnectionCreateParams, StaticCredentials)`, `revoke`, `delete` (abonnements chez le fournisseur supprimés d'abord avec `with_webhooks`) |
 | `Endpoints` | adresses OAuth déclarées → `FixedUrl` de `lyxal_outbound` (production : HTTPS ; essais : faux service local) |
-| `tasks` | `RefreshHandler` (`connect.refresh`), `WebhookRenewHandler` (`connect.webhook_renew`), `ensure_schedules` |
+| `tasks` | `RefreshHandler` (`connect.refresh`), `WebhookRenewHandler` (`connect.webhook_renew`), `ensure_schedules` (dont `connect.poll` chaque minute) |
+| `Triggers`, `PollHandler` | `Triggers::subscribe(&appelant, TriggerSubscribeParams)` (première passe lancée tout de suite), `unsubscribe`, `list` ; `PollHandler` (`connect.poll`) : `poll(abonnement, annulation)` → `PollCounts { claimed, done, emitted, failed, fenced, resets }` ; `PAGES_PER_PASS` |
 | `WebhookReceiver` | `open(clé, ip, taille annoncée)` → `Opened` (débit, résolution, `404`, `413`) ou `Reply` ; `handle(&Opened, Incoming)` → `Reply` (poignées de main, vérification, rangement) ; `too_large`, `forget`, `stats` ; `RateLimits` (plafonds par minute), `WebhookStats` (compteurs de la sonde) ; `webhook::verify` (schémas de vérification), `WEBHOOK_PATH` |
-| `Webhooks` | `create(&appelant, WebhookRequest)` → `WebhookCreatedOutcome { webhook, url, signing_secret }` (adresse et secret rendus une fois, `Debug` masqué), `delete(&appelant, point)`, `renew(&RenewDueItem)`, `addressable` |
+| `Webhooks` | `create(&appelant, WebhookRequest)` → `WebhookCreatedOutcome { webhook, url, signing_secret }` (adresse et secret rendus une fois, `Debug` masqué), `delete(&appelant, point)`, `renew(&RenewDueItem)`, `teardown_connection(connexion)` (abonnements d'une connexion supprimée, au mieux), `addressable` |
 | `subscriptions` | Cycle de vie des abonnements chez le fournisseur (`google_watch`, `ms_graph_subscription`, `stripe_webhook_endpoint`) par `ConnectClient::call_scheme` |
-| `ConnectHealthCheck` | sonde ; `with_webhook_stats` (compteurs des webhooks reçus) ; `declared_tables` (tables déclarées par des fichiers SurrealQL) |
+| `ConnectHealthCheck` | sonde ; `with_webhook_stats` (compteurs des webhooks reçus et des suppressions d'abonnements chez le fournisseur) ; `declared_tables` (tables déclarées par des fichiers SurrealQL) |
 
 Identifiants internes au crate (`credentials.rs`) : sans `Serialize`, `Debug` masqué, valeur
 rangée en `SecretBytes` et jetons lus en `SecretString` (secret de signature d'un point d'arrivée :
@@ -471,7 +590,13 @@ signatures des webhooks par `verify_external_hmac_sha256` ; PKCE et assertions p
 
 ## Essais
 
-* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 15 fichiers (dont
+* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 16 fichiers (dont
+  `tests/declencheurs.test.surql` : abonnements d'interrogation (droits, état, portées,
+  configuration, unicité, désactivation), réservation à génération, premier passage silencieux,
+  nouveautés rangées une fois et lot signalé sans corps, page suivante reprise, déduplication par
+  horodatage, éléments hors contrat, échecs repoussés, curseur repris, connexion inutilisable,
+  sonde, désabonnement, suppression d'une connexion et contexte de suppression chez le
+  fournisseur, écritures directes refusées ; et
   `tests/webhooks.test.surql` : points d'arrivée d'une connexion, d'une application et d'une
   organisation, configuration, routage, cycle de vie, secrets détruits ; et
   `tests/connectors/webhook.test.surql`) (dont `tests/hote.test.surql` :
@@ -512,11 +637,19 @@ signatures des webhooks par `verify_external_hmac_sha256` ; PKCE et assertions p
   recrée le canal et arrête l'ancien, retrait) ; abonnement Microsoft (poignée de main, lot,
   `clientState` faux dans un élément, cycle de vie, renouvellement, recréation après `404`) ; point
   Stripe créé par l'API (secret rendu une fois, jamais en base en clair, signature `v1`, refus du
-  fournisseur, point manuel, retrait) ; débit par IP.
+  fournisseur, point manuel, retrait) ; débit par IP ; interrogation (`tests/it/polling.rs`) :
+  premier passage silencieux puis nouveautés signalées une fois, curseur gardé, pagination suivie
+  et curseur gardé en fin de passe, curseur refusé repris neuf (événement), passe en échec et
+  réponse hors contrat comptées, deux nœuds en même temps (une seule passe), génération dépassée
+  refusée, historique Gmail (`historyId`, `404` repris), suppression d'une connexion qui arrête
+  d'abord le canal Google (jeton encore en place, échec journalisé et compté) et supprime
+  l'abonnement Microsoft.
 * Hôte : `apps/lyxal-server/tests/connect_http.rs` (routes, cookie, redirection, base stricte,
   planifications, sonde, connecteurs de la V1 installés, connexion par jeton activée par son essai,
   route d'essai, publication à chaud : droit exigé, version installée, fichier refusé avec sa règle
   et sa ligne ; webhooks : point d'arrivée par la route, message signé, doublon, signature fausse
   et expirée, taille dépassée, adresse inconnue et retirée, défi de Slack, abonnement Microsoft et
-  sa poignée de main).
+  sa poignée de main ; déclencheurs par interrogation : abonnement, première passe lancée,
+  doublon `409`, déclencheur inconnu, liste, désabonnement, abonnements supprimés avec leur
+  connexion).
 * CI : `python3 -I scripts/ci/check_connectors.py`.
