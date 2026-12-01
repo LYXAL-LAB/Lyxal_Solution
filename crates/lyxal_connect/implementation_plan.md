@@ -6,12 +6,13 @@ guide [`CONNECTORS.md`](CONNECTORS.md) ; leurs décisions **L1** à **L32** rest
 (annexe A). Inventaire des services : [`CATALOGUE_INVENTAIRE.md`](CATALOGUE_INVENTAIRE.md).
 Recherches de la V1 : [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md).
 
-> **État : à valider par le CTO.** Décision du CTO du 2026-12-01 : les essais réels (ancienne PR 6)
-> attendent que **tout le catalogue soit terminé** ; deux lots validés (**lot A**, finir le socle ;
-> **lot B**, neuf connecteurs) et deux exigences : **chaque connecteur couvre son service complet**
-> (toute l'API utile) et **le catalogue couvre tous les connecteurs possibles**. Ce plan décrit la
-> façon d'y arriver ; les changements d'architecture qu'il demande (décisions **L33** à **L46**, §4)
-> et les points du §15 attendent la validation du CTO. Aucun code n'est écrit avant.
+> **État : validé par le CTO le 2026-12-01**, en entier, avec toutes les recommandations du §15 :
+> décisions **L33** à **L46** acceptées, points 1 à 14 tranchés comme recommandé. Décision du CTO
+> du 2026-12-01 : les essais réels (ancienne PR 6) attendent que **tout le catalogue soit
+> terminé** ; deux lots validés (**lot A**, finir le socle ; **lot B**, neuf connecteurs) et deux
+> exigences : **chaque connecteur couvre son service complet** (toute l'API utile) et **le
+> catalogue couvre tous les connecteurs possibles**. Ce plan décrit la façon d'y arriver ; la
+> PR A1 (format à grande échelle, §5.1) est la première exécutée.
 >
 > Consigne du CTO toujours valable : **tout ce qui est construit reste bien documenté** ; chaque PR
 > met à jour, dans le même changement, le `README.md`, `CONNECTORS.md` et la `ROADMAP.md`.
@@ -1056,6 +1057,9 @@ la chaîne stable ; la relecture humaine des points 1, 2 et 4 du §6.3 fixe le d
 
 ## 15. Points soumis au CTO (avec recommandation)
 
+> **Tout est validé par le CTO (2026-12-01) selon les recommandations ci-dessous** : points 1 à 14
+> et décisions L33 à L46.
+
 1. **Opérations déclarées** (L33) — **Recommandé : oui.** Sans elles, ≈ 100 000 fonctions et un
    contrôle qui ne tient pas l'échelle.
 2. **Données en JSON contrôlé par Rust au lieu de la fonction `…_definition()`** (L35) —
@@ -1168,4 +1172,5 @@ Git de ce fichier et repris par le `README.md`.
   convertis ; `ROADMAP.md` tenue ; ce plan supprimé une fois exécuté, avec
   `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONNECTORS.md`) ;
   `CATALOGUE_INVENTAIRE.md` gardé et mis à jour à chaque lot (état des connecteurs).
-* [ ] **Validation CTO** : décisions L33 à L46 et points du §15.
+* [x] **Validation CTO** : décisions L33 à L46 et points du §15 (2026-12-01, selon les
+  recommandations).
