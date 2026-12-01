@@ -2,7 +2,7 @@
 
 use lyxal_auth::models::{
     IdentityCreateParams, IdentityGetParams, IdentityPermissionsParams, IdentityState,
-    MemberAddParams, MemberCheckParams, MemberRemoveParams, MemberRolesParams,
+    LoginFailureParams, MemberAddParams, MemberCheckParams, MemberRemoveParams, MemberRolesParams,
     OrganizationCreateParams, OrganizationGetParams, OrganizationState, PermissionRegisterParams,
     PermissionScope, PolicyGetParams, RoleAssignParams,
 };
@@ -232,4 +232,48 @@ async fn thrown_code_is_a_business_error() {
         panic!("erreur métier attendue : {inner:?}");
     };
     assert_eq!(business.http_status, Some(403));
+}
+
+/// Échecs de connexion comptés au même instant sur le même identifiant : les transactions
+/// écrivent le même compteur et entrent en conflit ; le store les rejoue, aucun appel n'échoue
+/// et aucun échec n'est perdu.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn concurrent_failures_on_one_identifier_never_fail_on_a_conflict() {
+    let store = installed_store().await;
+    let params = LoginFailureParams {
+        identifier_hash: "a".repeat(64),
+        ip_hash: None,
+        identity: None,
+    };
+    // Compteur créé d'abord : les échecs suivants mettent tous à jour la même ligne
+    store
+        .login_failure_record(params.clone())
+        .await
+        .expect("premier échec");
+    let mut expected = 1;
+    for round in 0..10 {
+        let calls: Vec<_> = (0..8)
+            .map(|_| {
+                let store = store.clone();
+                let params = params.clone();
+                tokio::spawn(async move { store.login_failure_record(params).await })
+            })
+            .collect();
+        for call in calls {
+            call.await
+                .expect("tâche")
+                .unwrap_or_else(|error| panic!("tour {round} : {error}"));
+            expected += 1;
+        }
+    }
+    let failures: Option<i64> = store
+        .client()
+        .query(
+            "SELECT VALUE failures FROM ONLY auth_login_failure WHERE kind = 'identifier' LIMIT 1;",
+        )
+        .await
+        .expect("lecture")
+        .take(0)
+        .expect("compteur");
+    assert_eq!(failures, Some(expected));
 }
