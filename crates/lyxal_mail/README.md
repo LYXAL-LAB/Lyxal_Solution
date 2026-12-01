@@ -261,10 +261,46 @@ de l'index se compte à la demande (`fn::mail_search_status`).
 **Vérification exigée par le plan (§3.6.4) : une mise à jour de la seule liste `messages` ne fait
 pas recalculer l'index des jetons.** Mesurée sur le binaire 3.3.4 (banc
 `scripts/bench/mailbox/bench_mail_module.py --fulltext-body`, temps d'exécution annoncé par le
-serveur) : `messages +=` coûte autant sur une fiche indexée de 250 jetons que sur une fiche sans
-jetons, deux fois moins qu'une réécriture des jetons (chiffres au § « Mesures de l'index plein
-texte »). La liste reste donc sur `mail_search_doc` ; le repli prévu (table voisine
-`mail_search_ref`) n'est pas utilisé.
+serveur, RocksDB, boîte de 100 000 messages) : `messages +=` coûte 3,3 ms (médiane) sur une fiche
+indexée de 250 jetons, 3,0 ms sur une fiche sans jetons, contre 7,9 ms pour une réécriture des
+jetons ; même constat en mémoire (2,4 ms, 2,4 ms, 4,7 ms) et sur une table nue (0,87 ms avec
+l'index, 0,75 ms sans, 32 ms pour une réécriture de 3 000 jetons). La liste reste donc sur
+`mail_search_doc` ; le repli prévu (table voisine `mail_search_ref`) n'est pas utilisé.
+
+**Mesures** (`bench_mail_module.py --messages 100000 --fulltext-only --engine rocksdb`, 1er
+décembre 2026, machine virtuelle de 4 cœurs, binaire 3.3.4 sur RocksDB ; corpus synthétique de
+250 mots par message tirés de 40 000 selon une loi de Zipf, soit environ 230 jetons distincts ;
+boîte de 100 000 messages de jean, 10 000 de marie ; temps vus par le client, médiane / 95e
+centile sur 3 répétitions, recherche de tout le dossier) :
+
+| Mesure | Résultat |
+| :--- | :--- |
+| Écriture des jetons au chargement (lots de 32, session système) | 4,7 ms par message (134 / 225 ms par lot) |
+| Écriture des jetons d'un message (compte de service) | 17,6 / 23,6 ms |
+| Copie d'un message (membre ; document du contenu tenu par la garde) | 26 / 43 ms |
+| Mot rare (51 trouvés), membre | 32 / 34 ms (objectif 200 ms : tenu) |
+| Mot moyen (1 998 trouvés), membre | 218 / 256 ms |
+| Deux mots (moyen et rare), membre | 183 / 204 ms |
+| **Mot fréquent (50 006 trouvés, la moitié de la boîte), membre** | **6,6 / 6,7 s** (objectif 2 s : **non tenu**) ; session système : 1,8 / 1,9 s |
+| Mot fréquent et `\Seen` (parcours par fenêtres, 3 appels), membre | 17,9 / 18,3 s |
+| `NOT` mot rare (parcours par fenêtres, 3 appels), membre | 6,1 / 6,3 s |
+| Petit compte (10 000 messages) : mot fréquent (4 980) ; mot rare | 416 / 543 ms ; 21 / 23 ms |
+| Mot rare avec 1 000 contenus pas encore indexés | 93 / 94 ms (1 051 rendus, dont les 1 000 à vérifier) |
+| Réindexation (lots de 10 000, compte de service) | 18,5 s par lot (1,9 ms par document) |
+| État d'un compte de 100 209 documents (`fn::mail_search_status`, membre) | 4,7 / 5,7 s |
+| Réservation par le worker sur un arriéré de 100 209 documents : 32 ; 500 | 107 / 116 ms ; 878 / 949 ms |
+| Place sur disque : après le chargement ; après les mesures ; après l'arrêt ; après redémarrage et 120 s de repos | 4 611 ; 4 996 ; 674 ; 674 Mio |
+
+Ce que les mesures montrent : un mot rare ou moyen et un petit compte sont servis vite, et le
+coût d'un compte ne dépend pas des autres (partition par jetons) ; **un mot présent dans la moitié
+d'une grande boîte coûte 6,6 s sous la session d'un membre**, dont environ 4,8 s pour la règle de
+lecture des 50 000 documents (1,8 s en session système) ; une feuille `text` combinée à d'autres
+critères hors de la conjonction de tête, ou à des candidats denses, parcourt le dossier par
+fenêtres et relit l'index à chaque fenêtre. Ces deux coûts sont à reprendre au sous-lot 9b
+(question au CTO). La place après l'arrêt (674 Mio pour 110 000 messages de 250 mots, enveloppes
+et index compris) est celle que RocksDB garde une fois ses journaux vidés : SurrealDB 3.3.4 n'offre
+pas de compactage à la demande. L'état d'un compte compté à la demande coûte 4,7 s pour 100 000
+documents.
 
 **Clé de recherche** (`mail_account.search_key`, objet `{ sealed, key_id, created_at }`) :
 enveloppe `enc:v2` d'une clé HMAC de 32 octets, scellée par la clé « fichiers » de

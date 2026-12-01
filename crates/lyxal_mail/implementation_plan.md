@@ -3,7 +3,8 @@
 **État : validé par le CTO** (`.agents/AGENTS.md` §3) : plan entier, toutes les recommandations
 des questions Q1 à Q10 retenues (décisions R1 à R9, dont Q1 : jetons opaques par compte et
 extension `HmacKey::seal` / `open` de `lyxal_crypto`, `FileKeys::seal_hmac_key` /
-`open_hmac_key` de `lyxal_secrets`). Exécution par sous-lots (§7). Ce plan sera
+`open_hmac_key` de `lyxal_secrets`). Exécution par sous-lots (§7) : **9a réalisé** (README, « État
+actuel : index plein texte »). Ce plan sera
 supprimé après l'exécution du lot (§0.3, point 4) ; son texte restera dans l'historique Git.
 
 Crates touchés : `lyxal_mail` et `lyxal_mail_proto` (`AGPL-3.0-only`), l'hôte

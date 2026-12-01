@@ -41,19 +41,24 @@ Restent, dans l'ordre du plan (§7) :
 
 Points relevés au sous-lot 9a :
 
-* **Coût d'une écriture de document.** Une mise à jour d'une fiche `mail_search_doc` coûte de 2
-  à 7 ms côté serveur (moteur en mémoire puis RocksDB) même sans recalcul de l'index (gardes,
-  liens, fiche de 4 Kio de jetons) ; la réservation du worker (32 documents : environ 0,1 s) et
-  la réindexation (environ 2 ms par document) sont à mesurer de nouveau en 9b avec le débit de
-  rattrapage visé (≥ 100 messages par seconde et par nœud).
-* **Mot fréquent dans un gros dossier.** Les documents d'un mot présent dans la moitié d'une boîte
-  de 100 000 messages se lisent en environ 1,5 s sous la session d'un membre (permission de lecture
-  de chaque fiche) ; une feuille `text` combinée à d'autres critères parcourt le dossier par
-  fenêtres et relit l'index à chaque fenêtre (mesures du README) : à reprendre en 9b (fenêtre
-  unique quand la feuille `text` est en tête, ou ensembles gardés par la session).
-* **Place sur disque après compactage.** SurrealDB 3.3.4 n'offre pas de compactage à la demande :
-  la place est mesurée après un redémarrage et un temps de repos (README) ; objectif à fixer par
-  le CTO sur cette mesure (plan §9.4).
+* **Coût d'une écriture de document.** Une mise à jour d'une fiche `mail_search_doc` coûte 3 à
+  8 ms côté serveur sur RocksDB même sans recalcul de l'index (garde, fiche de 4 Kio de jetons) ;
+  écriture des jetons 4,7 ms par message en lots de 32, réservation de 32 documents 0,1 s,
+  réindexation 1,9 ms par document : à mesurer de nouveau en 9b avec le débit de rattrapage visé
+  (≥ 100 messages par seconde et par nœud).
+* **Mot fréquent dans un gros dossier (objectif 2 s non tenu).** Un mot présent dans la moitié
+  d'une boîte de 100 000 messages : 6,6 s sous la session d'un membre, dont environ 4,8 s pour la
+  règle de lecture des 50 000 documents (1,8 s en session système) ; combiné à `\Seen`, 17,9 s
+  (parcours par fenêtres qui relit l'index à chaque fenêtre). À reprendre en 9b : documents lus
+  par la session système de l'hôte après le contrôle `fn::mail_can` du titulaire (un appel), ou
+  ensembles calculés une fois et gardés par la session pour toutes les fenêtres (question au CTO
+  du sous-lot 9a).
+* **État d'un compte compté à la demande** (`fn::mail_search_status`) : 4,7 s pour 100 000
+  documents ; à n'appeler que pour l'exploitation (pas de sonde périodique par compte).
+* **Place sur disque.** 674 Mio après arrêt pour 110 000 messages de 250 mots (4,6 Gio de
+  journaux RocksDB pendant le chargement) ; SurrealDB 3.3.4 n'offre pas de compactage à la
+  demande. Objectif à fixer par le CTO sur cette mesure (plan §9.4), à refaire avec de vrais
+  messages (9f).
 
 ## Publication DNS par `lyxal_infra` (après son lot 2)
 
