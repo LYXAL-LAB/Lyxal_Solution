@@ -363,12 +363,17 @@ class DiskServer(modules.core.SurrealServer):
         self.process = subprocess.Popen(
             [modules.core.SURREAL, "start", "--log", "error", "--user", self.user, "--pass", self.password,
              "--bind", f"127.0.0.1:{self.port}", f"rocksdb:{self.path}"], stdout=subprocess.DEVNULL, stderr=log)
-        deadline = time.monotonic() + 120
+        # Une grande base RocksDB peut mettre plusieurs minutes à rouvrir : sonde patiente
+        deadline = time.monotonic() + 900
         while time.monotonic() < deadline and self.process.poll() is None:
-            probe = subprocess.run([modules.core.SURREAL, "is-ready", "--endpoint", self.endpoint], capture_output=True, timeout=10)
-            if probe.returncode == 0:
+            try:
+                ready = subprocess.run([modules.core.SURREAL, "is-ready", "--endpoint", self.endpoint],
+                                       capture_output=True, timeout=30).returncode == 0
+            except subprocess.TimeoutExpired:
+                ready = False
+            if ready:
                 return self
-            time.sleep(0.2)
+            time.sleep(1)
         log.seek(0)
         raise RuntimeError("Serveur RocksDB non démarré : " + log.read().decode(errors="replace")[-2000:])
 
@@ -544,12 +549,13 @@ def fulltext(server, database, root, jean, service, account, inbox, args):
         marked = data["data"]["marked"] if data["data"]["next"] else 0
         reindex.append(elapsed)
     measures["reindex_10000_worker"] = stats(reindex)
-    measures["pending_backlog"] = root.one(f"RETURN (SELECT VALUE search_pending FROM ONLY {account});")[0]
+    measures["status_backlog_member"] = repeat(jean, f'RETURN fn::mail_search_status({{ account: "{account}" }});', max(5, args.repeat // 3))
+    measures["pending_backlog"] = jean.one(f'RETURN fn::mail_search_status({{ account: "{account}" }}).data.pending;')[0]
     for limit in (32, 500):
         measures[f"pending_reserve_{limit}_worker"] = repeat_fn(service, lambda i: f"RETURN fn::mail_search_pending({{ version: 2, limit: {limit} }});", max(5, args.repeat // 3))
     measures["consistent_index"] = root.one(f"""RETURN {{
         documents: count(SELECT id FROM mail_search_doc) == count(SELECT id FROM mail_content),
-        counters: (SELECT VALUE search_pending + search_indexed + search_failed + search_skipped FROM ONLY {account}) == count(SELECT id FROM mail_search_doc WHERE account = {account}),
+        status: math::sum(object::values(fn::mail_search_status({{ account: "{account}" }}).data)) == count(SELECT id FROM mail_search_doc WHERE account = {account}),
         messages: array::len(array::flatten(SELECT VALUE messages FROM mail_search_doc WHERE account = {account})) == count(SELECT id FROM mail_message WHERE account = {account})
     }};""")[0]
     return measures
@@ -600,7 +606,11 @@ def main():
             results["fulltext"] = fulltext(server, database, root, jean, service, account, inbox, args)
             if args.engine == "rocksdb":
                 results["fulltext"]["disk_after_measures_mib"] = disk_mib(args.data_dir)
+                # Mesures gardées avant le redémarrage (une réouverture en échec ne les perd pas)
+                if args.out:
+                    args.out.write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n")
                 server.stop()
+                results["fulltext"]["disk_after_stop_mib"] = disk_mib(args.data_dir)
                 server.start()
                 time.sleep(args.settle)
                 results["fulltext"]["disk_after_restart_mib"] = disk_mib(args.data_dir)

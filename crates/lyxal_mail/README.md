@@ -48,7 +48,7 @@ CASCADE`) : une organisation supprimée emporte tout son courrier. Seule la list
 | :--- | :--- |
 | `mail_settings` | Réglages de l'installation et des organisations : taille d'un message (50 Mio par défaut), quota par défaut (aucun), conservation des effacements (30 jours, 7 à 365), dossiers par compte (1 000), adresses par compte (100), mots-clés par message (50), mots-clés en usage par dossier (1 000, de 50 à 10 000 ; celui d'une organisation plafonné par celui de l'installation) ; installation seulement : `postmaster`, adresse inscrite qui reçoit le destinataire `postmaster` écrit sans domaine (RFC 5321 §4.5.1, S17) |
 | `mail_domain` | Domaine de courrier repris d'un domaine **vérifié** de `lyxal_auth` (M9), forme ASCII seulement (M10), état, séparateur de sous-adresse (`+` ou aucun), nombre d'adresses ; `catch_all` (compte attrape-tout, **aucun par défaut**, S17) et `postmaster` (compte qui reçoit `postmaster@<domaine>` sans adresse inscrite), comptes actifs de la même organisation, effacés quand le compte part en suppression ; le retrait du domaine dans `lyxal_auth` est refusé tant qu'il sert au courrier (`MAIL_DOMAIN_EXISTS`), sauf avec l'organisation |
-| `mail_account` | Compte d'un membre (une identité par organisation), état (`active`, `disabled`, `deleting`), adresse principale, quota, compteurs du compte : messages, volume, **numéro de modification du compte** (M6), prochaine UIDVALIDITY, plancher des changements, dossiers, adresses ; index plein texte (lot 9) : clé de recherche scellée (`search_key`) et documents par état (`search_pending`, `search_indexed`, `search_failed`, `search_skipped`) |
+| `mail_account` | Compte d'un membre (une identité par organisation), état (`active`, `disabled`, `deleting`), adresse principale, quota, compteurs du compte : messages, volume, **numéro de modification du compte** (M6), prochaine UIDVALIDITY, plancher des changements, dossiers, adresses ; index plein texte (lot 9) : clé de recherche scellée (`search_key`) |
 | `mail_address` | Adresse d'un compte ou alias vers 1 à 50 comptes de l'organisation ; partie locale ASCII en minuscules, préfixe `rp=` réservé (`MAIL_ADDRESS_RESERVED`) ; alias : `senders` (comptes qui peuvent écrire sous l'alias, aucun par défaut), `forward_to` (0 à 10 adresses extérieures, transférées à la réception) |
 | `mail_mailbox` | Dossier : titulaire recopié du compte (`owner`, règle de lecture allégée), chemin (`/`), parent, rôle SPECIAL-USE, ordre, UIDVALIDITY, prochain UID, compteurs (total, non lus, `\Deleted` : `deleted_count`, volume, `HIGHESTMODSEQ`), mots-clés en usage (`keywords`, triés, jamais réduits tant que le dossier a des messages, oubliés quand il se vide ; `FLAGS` et `PERMANENTFLAGS` d'IMAP), tenus par les gardes |
 | `mail_subscription` | Abonnement IMAP d'un compte (lot 8, décision I10) : `mail_subscription:⟨<clé du compte>_<empreinte BLAKE3 du chemin>⟩`, chemin (existant ou non : `\NonExistent`), titulaire recopié ; survit à la suppression du dossier, suit son renommage ; un dossier créé est abonné ; 2 000 par compte pour un abonnement demandé (`MAIL_SUBSCRIPTION_LIMIT`) ; jamais modifié (un renommage en inscrit un autre) |
@@ -255,8 +255,8 @@ mise à jour par le compte de service seul, contrôlée fiche par fiche par la r
 au compte de service (les fonctions contrôlent `fn::mail_can` une fois par appel). Garde
 (`fn::mail_write_refusal`) : fiche créée vide et cohérente avec son contenu, version qui ne
 recule pas, `skipped` si et seulement si le contenu n'est pas `platform`, `indexed` avec une
-version, retrait seulement avec le contenu ou le compte. Compteurs du compte par état
-(`search_*` de `mail_account`) tenus par l'événement de la fiche.
+version, retrait seulement avec le contenu ou le compte. Aucun compteur tenu sur le compte : l'état
+de l'index se compte à la demande (`fn::mail_search_status`).
 
 **Vérification exigée par le plan (§3.6.4) : une mise à jour de la seule liste `messages` ne fait
 pas recalculer l'index des jetons.** Mesurée sur le binaire 3.3.4 (banc
@@ -282,7 +282,7 @@ retirée ni remplacée par une autre (garde : `MAIL_SEARCH_KEY_EXISTS`) ; seul u
 | `mail_search_pending` | compte de service | `{ version, limit (32 ; 1 à 500), lease_seconds (300) }` → `{ claim, locked_until, items : [{ content, tenant, account, file, size, protection, attempts }] }` : documents `pending` d'une version au plus égale, libres, dont le contenu est stocké ; réservés en une écriture ; trois réservations sans écriture ni échec noté : `failed` |
 | `mail_search_failed` | compte de service | `{ items : [{ content, reason }], claim }` → `{ marked, skipped }` : repris après 5 minutes par essai, `failed` au troisième |
 | `mail_search_reindex` | compte de service, session système | `{ below_version, account, limit (1 000) }` → `{ marked, next }` : documents indexés ou en échec d'une version plus basse remis à `pending` (jetons gardés jusqu'à la nouvelle écriture) |
-| `mail_search_status` | titulaire, administrateur de l'organisation (compteurs seulement), compte de service | `{ account }` → `{ indexed, pending, failed, skipped }`, compteurs tenus par les gardes |
+| `mail_search_status` | titulaire, compte de service | `{ account }` → `{ indexed, pending, failed, skipped }`, comptés à la demande par l'index `(account, state, version)` |
 
 **Feuille `text` de `fn::mail_message_search`** (réécrite en place) :
 `{ op: "text", terms: [[jeton, …], …] }`, conjonction de 1 à 32 groupes, chacun disjonction de 1
@@ -341,10 +341,20 @@ Choix faits au sous-lot 9a, hors du texte du plan :
   résultat porte toujours `unindexed` (vide sans feuille `text`), rupture coordonnée avec
   `MessageSearchPage` (Rust) ; le type `SearchNode::Text` vient au sous-lot 9b avec le calcul des
   jetons.
-* `file` et `size` recopiés sur le document, et mise à jour contrôlée par la règle allégée du
-  compte de service : la permission de `mail_content` (`fn::mail_can`, 2,7 ms par fiche) et celle
-  de `mail_search_doc` en `fn::mail_can` (1,6 ms par fiche) faisaient coûter 6,6 ms par document à
-  une réservation de 500 (banc).
+* `file` et `size` recopiés sur le document, réservation en une écriture, et mise à jour
+  contrôlée par la règle allégée du compte de service : la lecture des fiches des contenus (leur
+  permission évalue `fn::mail_can`, environ 2,7 ms par fiche sous le compte de service), la
+  permission de mise à jour en `fn::mail_can` (environ 1,6 ms par fiche) et une recherche par
+  fermeture faisaient durer 3,3 s une réservation de 500 documents (0,7 s après ; banc de 2 000
+  messages en mémoire).
+* **Aucun compteur des documents par état tenu sur le compte** (le plan les voulait tenus par les
+  gardes) : la création d'un document dans la transaction de `fn::mail_delivery_begin` faisait
+  écrire la fiche du compte par des réservations de remise parallèles, et deux essais de
+  `tests/it/reception.rs` (remises simultanées dans un compte et dans une organisation) ont
+  échoué par conflits de transaction ; les écritures des jetons (9b) se seraient aussi heurtées aux
+  remises. `fn::mail_search_status` compte donc à la demande par l'index `(account, state,
+  version)`, au nom de l'appelant : le titulaire et le compte de service seulement (l'administrateur
+  ne lit pas les documents de l'index).
 
 ## État actuel : envoi (SurrealQL, sous-lot 6c du lot 6)
 

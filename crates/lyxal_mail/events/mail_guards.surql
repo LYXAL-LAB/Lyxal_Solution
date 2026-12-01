@@ -60,13 +60,12 @@ THEN {
 };
 
 -- Documents de l'index plein texte (lot 9) : version qui ne recule pas, retrait avec le contenu
--- seulement ; compteurs du compte par état
+-- seulement (aucun compteur : l'état se compte à la demande)
 DEFINE EVENT OVERWRITE mail_search_doc_guard ON TABLE mail_search_doc
 WHEN $event IN ["CREATE", "UPDATE", "DELETE"]
 THEN {
     LET $refusal = fn::mail_write_refusal("mail_search_doc", $before, $after);
     IF $refusal IS NOT NONE { THROW $refusal; };
-    fn::mail_counters_apply("mail_search_doc", $before, $after);
 };
 
 DEFINE EVENT OVERWRITE mail_message_guard ON TABLE mail_message

@@ -245,10 +245,15 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_status($params: object) {
         RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
     };
     LET $p = $report.value;
-    LET $account = (SELECT id, tenant, search_pending, search_indexed, search_failed, search_skipped FROM ONLY $p.account);
+    LET $account = (SELECT id, tenant FROM ONLY $p.account);
     IF $account == NONE { RETURN fn::error_result("MAIL_ACCOUNT_NOT_FOUND", $p.language, { account: <string> $p.account }); };
-    IF !fn::mail_can({ action: "mailbox", tenant: $account.tenant, account: $account.id }) AND !fn::mail_can({ action: "manage", tenant: $account.tenant }) {
-        RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {});
-    };
-    RETURN fn::result_ok({ indexed: $account.search_indexed, pending: $account.search_pending, failed: $account.search_failed, skipped: $account.search_skipped });
-} COMMENT "État de l'index plein texte d'un compte ({ account }) : { indexed, pending, failed, skipped }, nombres de ses contenus dans chaque état, tenus par les événements (aucun parcours). Droit : titulaire du compte, administrateur de l'organisation (mail.domain.manage : compteurs seulement), compte de service";
+    IF !fn::mail_can({ action: "mailbox", tenant: $account.tenant, account: $account.id }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
+    -- Comptés à la demande par l'index (account, state, version), au nom de l'appelant : aucun
+    -- compteur tenu sur le compte (il se heurterait aux remises, banc du sous-lot 9a)
+    RETURN fn::result_ok({
+        indexed: count(SELECT id FROM mail_search_doc WHERE account = $account.id AND state = "indexed"),
+        pending: count(SELECT id FROM mail_search_doc WHERE account = $account.id AND state = "pending"),
+        failed: count(SELECT id FROM mail_search_doc WHERE account = $account.id AND state = "failed"),
+        skipped: count(SELECT id FROM mail_search_doc WHERE account = $account.id AND state = "skipped")
+    });
+} COMMENT "État de l'index plein texte d'un compte ({ account }) : { indexed, pending, failed, skipped }, nombres de ses contenus dans chaque état, comptés à la demande par l'index (account, state, version) (aucun compteur tenu : il se heurterait aux remises). Droit : titulaire du compte, compte de service ; l'administrateur ne lit pas les documents de l'index";

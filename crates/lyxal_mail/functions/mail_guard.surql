@@ -24,8 +24,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_write_refusal($table: string, $previous: any,
             -- Compteurs à zéro, compte actif, sans adresse principale : posés par les événements
             RETURN IF $next.state != "active" OR $next.message_count != 0 OR $next.used_bytes != 0 OR $next.modseq != 0
                 OR $next.uid_validity_next != 1 OR $next.changes_floor != 0 OR $next.mailbox_count != 0 OR $next.address_count != 0
-                OR $next.primary_address IS NOT NONE OR $next.quota_exceeded_at IS NOT NONE OR $next.search_key IS NOT NONE
-                OR $next.search_pending != 0 OR $next.search_indexed != 0 OR $next.search_failed != 0 OR $next.search_skipped != 0 { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE };
+                OR $next.primary_address IS NOT NONE OR $next.quota_exceeded_at IS NOT NONE OR $next.search_key IS NOT NONE { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE };
         };
         IF $next IS NONE { RETURN NONE; };
         -- Clé de recherche (lot 9) : jamais retirée ; une autre clé ne remplace pas la première
@@ -290,17 +289,6 @@ DEFINE FUNCTION OVERWRITE fn::mail_counters_apply($table: string, $previous: any
         };
         RETURN NONE;
     };
-    IF $table = "mail_search_doc" {
-        -- Compteurs de l'index du compte : un document compté dans son état
-        IF $previous.state = $next.state { RETURN NONE; };
-        IF $next IS NONE AND !record::exists($previous.account) { RETURN NONE; };
-        LET $old_state = $previous.state;
-        LET $new_state = $next.state;
-        LET $step = |$state: string| (IF $new_state = $state { 1 } ELSE { 0 }) - (IF $old_state = $state { 1 } ELSE { 0 });
-        UPDATE ($next ?? $previous).account SET search_pending += $step("pending"), search_indexed += $step("indexed"),
-            search_failed += $step("failed"), search_skipped += $step("skipped");
-        RETURN NONE;
-    };
     IF $table = "mail_message" {
         IF $previous IS NONE {
             -- Lecteurs du document de l'index du contenu (lot 9) : un jeton trouvé devient un UID par eux
@@ -348,7 +336,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_counters_apply($table: string, $previous: any
         RETURN NONE;
     };
     RETURN NONE;
-} COMMENT "Interne : effets d'une écriture admise par fn::mail_write_refusal ($table ; $previous, $next), appelée par les événements de compteurs. Compte créé : six dossiers (INBOX, Drafts, Sent, Junk, Trash, Archive, rôles posés, décision M18) ; identité supprimée : compte en suppression ; compte en suppression : adresses retirées, alias ne le visant plus (vides : retirés), attrape-tout et postmaster des domaines effacés ; volume sous le quota : date du dépassement effacée. Adresse : compteurs du domaine et du compte. Dossier : UIDVALIDITY suivante, numéro de modification et nombre de dossiers du compte, abonnement à la création (s'il n'existe pas), pierre tombale à la suppression. Message : compteurs du dossier (total, non lus, \\Deleted, volume, mots-clés en usage, oubliés quand il se vide, prochain UID, HIGHESTMODSEQ) et du compte (messages, volume, numéro de modification), lecteurs du contenu et messages de son document de l'index, pierres tombales (effacement, déplacement) ; rien pour un compte en purge. Contenu créé : son document de l'index plein texte (lot 9 : pending, ou skipped pour un contenu non platform). Document de l'index : compteurs du compte par état (search_pending, search_indexed, search_failed, search_skipped)";
+} COMMENT "Interne : effets d'une écriture admise par fn::mail_write_refusal ($table ; $previous, $next), appelée par les événements de compteurs. Compte créé : six dossiers (INBOX, Drafts, Sent, Junk, Trash, Archive, rôles posés, décision M18) ; identité supprimée : compte en suppression ; compte en suppression : adresses retirées, alias ne le visant plus (vides : retirés), attrape-tout et postmaster des domaines effacés ; volume sous le quota : date du dépassement effacée. Adresse : compteurs du domaine et du compte. Dossier : UIDVALIDITY suivante, numéro de modification et nombre de dossiers du compte, abonnement à la création (s'il n'existe pas), pierre tombale à la suppression. Message : compteurs du dossier (total, non lus, \\Deleted, volume, mots-clés en usage, oubliés quand il se vide, prochain UID, HIGHESTMODSEQ) et du compte (messages, volume, numéro de modification), lecteurs du contenu et messages de son document de l'index, pierres tombales (effacement, déplacement) ; rien pour un compte en purge. Contenu créé : son document de l'index plein texte (lot 9 : pending, ou skipped pour un contenu non platform).";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_keywords_merge (interne)

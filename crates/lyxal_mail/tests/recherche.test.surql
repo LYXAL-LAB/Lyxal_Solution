@@ -1,6 +1,6 @@
 -- lyxal-test: assertions
 -- Lot 9a (index plein texte, SurrealQL) : document mail_search_doc créé avec chaque contenu, tenu
--- par les gardes (messages, compteurs du compte par état), retiré avec le contenu ; clé de
+-- par les gardes (messages, fichier), état du compte compté à la demande, retiré avec le contenu ; clé de
 -- recherche posée une fois (deux appels), jamais remplacée ni retirée ; écriture des jetons
 -- (valides, invalides, trop longs, 33 éléments, version plus basse, contenu absent, réservation
 -- d'un autre), réservation sous bail, échecs, réindexation par version, état du compte ; feuille
@@ -67,13 +67,13 @@
         LET $account = <string> (SELECT VALUE account FROM ONLY type::record($content));
         RETURN fn::mail_search_index_write({ items: [{ content: $content, version: 1, terms: array::join($words.map(|$w| fn::essai_jeton($account, $w)), " ") }] });
     };
-    -- Compteurs de l'index du compte égaux au nombre réel de documents dans chaque état, un document par contenu
+    -- Un document par contenu ; état du compte égal au nombre réel de documents dans chaque état ; messages des documents égaux aux messages
     DEFINE FUNCTION OVERWRITE fn::essai_index_coherent($account: string) -> bool {
         LET $id = type::record($account);
-        LET $owner = (SELECT search_pending, search_indexed, search_failed, search_skipped FROM ONLY $id);
-        LET $count = |$state: string| count(SELECT id FROM mail_search_doc WHERE account = $id AND state = $state);
-        RETURN $owner.search_pending == $count("pending") AND $owner.search_indexed == $count("indexed")
-            AND $owner.search_failed == $count("failed") AND $owner.search_skipped == $count("skipped")
+        LET $status = fn::mail_search_status({ account: $account }).data;
+        LET $states = (SELECT VALUE state FROM mail_search_doc WHERE account = $id);
+        RETURN $status == { indexed: count($states[WHERE $this = "indexed"]), pending: count($states[WHERE $this = "pending"]),
+                failed: count($states[WHERE $this = "failed"]), skipped: count($states[WHERE $this = "skipped"]) }
             AND count(SELECT id FROM mail_search_doc WHERE account = $id) == count(SELECT id FROM mail_content WHERE account = $id)
             AND (SELECT VALUE messages FROM mail_search_doc WHERE account = $id).all(|$m| array::len($m) == array::len(array::distinct($m)))
             AND array::sort::asc(array::flatten(SELECT VALUE messages FROM mail_search_doc WHERE account = $id)) == array::sort::asc(SELECT VALUE id FROM mail_message WHERE account = $id);
@@ -200,10 +200,10 @@ RETURN fn::mail_search_key_get({ account: fn::essai_id("jean") }).data.sealed ==
 RETURN fn::mail_search_key_get({ account: fn::essai_id("jean") }).error.code == "MAIL_ACCOUNT_NOT_FOUND"
     AND fn::mail_search_status({ account: fn::essai_id("jean") }).error.code == "MAIL_ACCOUNT_NOT_FOUND";
 
--- test: clé de recherche : l'administrateur voit le compte, jamais sa clé ; il lit l'état de l'index (compteurs seulement)
+-- test: clé de recherche et état de l'index : l'administrateur voit le compte, jamais sa clé ni l'état de son index
 -- en tant que: admin
 RETURN fn::mail_search_key_get({ account: fn::essai_id("jean") }).error.code == "MAIL_PERMISSION_DENIED"
-    AND fn::mail_search_status({ account: fn::essai_id("jean") }).data == { indexed: 4, pending: 2, failed: 0, skipped: 0 };
+    AND fn::mail_search_status({ account: fn::essai_id("jean") }).error.code == "MAIL_PERMISSION_DENIED";
 
 -- test: autre organisation : ni clé ni état
 -- en tant que: autre

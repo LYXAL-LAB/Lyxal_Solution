@@ -19,7 +19,7 @@
 --   base32 en minuscules, 16 caractères) ; aucun mot lisible n'est rangé ;
 -- * state : pending (à indexer, ou réindexation demandée), indexed (jetons de la version
 --   version), failed (trois essais en échec), skipped (contenu protégé autrement que par la
---   plateforme : jamais indexé, plan §3.7) ; compteurs du compte tenus par l'événement de la fiche.
+--   plateforme : jamais indexé, plan §3.7) ; états comptés à la demande par fn::mail_search_status, sans compteur tenu.
 --
 -- Lecture par la règle allégée commune aux tables des messages (même texte que mail_message :
 -- titulaire dans son organisation avec mail.mailbox.access, ou compte de service) : la recherche
