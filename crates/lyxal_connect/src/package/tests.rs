@@ -221,6 +221,19 @@ fn header_references_and_limits() {
 }
 
 #[test]
+fn identifiers_follow_the_core_snake_case_rule() {
+    assert!(snake_case("customer_list"));
+    assert!(snake_case("v2_items"));
+    assert!(snake_case("item2"));
+    assert!(!snake_case("list_2"));
+    assert!(!snake_case("_list"));
+    assert!(!snake_case("list_"));
+    assert!(!snake_case("customer__list"));
+    assert!(!snake_case("Customer"));
+    assert!(!snake_case(""));
+}
+
+#[test]
 fn bindings_and_versions() {
     assert!(is_binding("input.limit"));
     assert!(is_binding("page.starting_after"));

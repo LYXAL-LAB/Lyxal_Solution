@@ -155,6 +155,25 @@ rendues ; un paquet refusé rend `CONNECT_PACKAGE_INVALID` (règle du paquet) ou
 `CONNECT_DEFINITION_FORBIDDEN_STATEMENT` (règle d'un fichier SurrealQL), avec la règle, le
 fichier et la ligne (`ConnectError::Forbidden`).
 
+**Mesure à l'échelle** (plan §5.1 ; `cargo test -p lyxal_connect --release --test it scale --
+--ignored --nocapture`, paquets synthétiques d'opérations déclarées, moteur embarqué `mem://`,
+compilation optimisée, mesuré le 2026-12-01) :
+
+| Étape | Durée |
+| :--- | ---: |
+| Contrôle Rust d'un paquet de 1 500 opérations (25 Kio compressés) | 53 ms |
+| Enregistrement au catalogue de ce paquet (`fn::connect_package_register`) | 11,6 s |
+| Installation de ce paquet (une transaction) | 23,8 s |
+| Enregistrement de 33 autres paquets de 1 500 opérations | 667 s (≈ 20 s chacun) |
+| Recherche sur 51 000 opérations cherchables (`fn::connect_operation_search`, 50 résultats ; aucun résultat) | 1,2 à 1,3 s ; 1,1 s |
+
+L'enregistrement et l'installation coûtent ≈ 8 à 16 ms par opération (contrôle par le moteur de
+`lyxal_core`, textes de recherche, index plein texte) et l'enregistrement ralentit avec la taille
+de la table ; la recherche dure plus d'une seconde même sans résultat. Acceptable pour les
+connecteurs actuels (moins de 100 opérations), pas pour le catalogue complet : remèdes soumis au
+CTO (`ROADMAP.md`). Non mesurés : limite de taille d'un message WebSocket du SDK (le moteur
+embarqué n'en a pas), serveur distant.
+
 **Opérations déclarées** (décision L33, `functions/connect_declared.surql`) :
 `fn::connect_declared_request($op, $p)` et `fn::connect_declared_response($op, $p)`, pures,
 exécutées par `ConnectorRunner` sous l'accès sans droits, lisent la déclaration de l'opération

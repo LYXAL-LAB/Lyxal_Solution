@@ -84,14 +84,17 @@ fn rule(rule: &'static str, file: &str, detail: impl Into<String>) -> Violation 
     }
 }
 
-/// `snake_case` de 1 à 64 caractères, commençant par une lettre.
+/// `snake_case` de 1 à 64 caractères : segments `[a-z][a-z0-9]*` séparés par `_` (règle de
+/// `fn::validation_snake_case_name` de `lyxal_core`, appliquée ensuite à l'installation).
 pub fn snake_case(text: &str) -> bool {
     !text.is_empty()
         && text.len() <= 64
-        && text.starts_with(|c: char| c.is_ascii_lowercase())
-        && text
-            .bytes()
-            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+        && text.split('_').all(|segment| {
+            segment.starts_with(|c: char| c.is_ascii_lowercase())
+                && segment
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+        })
 }
 
 /// Nom d'en-tête HTTP en minuscules (1 à 64 caractères).

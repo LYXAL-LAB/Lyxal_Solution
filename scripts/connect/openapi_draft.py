@@ -41,13 +41,14 @@ ISO_INSTANT = "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{
 
 
 def snake(text: str) -> str:
-    """Nom en snake_case (lettres minuscules, chiffres, `_`), commençant par une lettre."""
+    """Nom en snake_case de lyxal_core : segments `[a-z][a-z0-9]*` séparés par `_`."""
     text = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", text)
     text = re.sub(r"[^A-Za-z0-9]+", "_", text).strip("_").lower()
     text = re.sub(r"_+", "_", text)
+    text = re.sub(r"_(?=[0-9])", "", text)
     if not text or not text[0].isalpha():
-        text = "op_" + text
-    return text[:64]
+        text = "op" + text
+    return text[:64].rstrip("_")
 
 
 def load(path: Path) -> dict:

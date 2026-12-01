@@ -11,9 +11,15 @@ possibles**.
 
 ## Lot A — finir le socle (validé par le CTO)
 
-A1 (format à grande échelle) est fait : voir le `README.md`. Reste à mesurer (plan §5.1) :
-limite de taille d'un message WebSocket du SDK pour une installation, installation d'un paquet de
-1 500 opérations, recherche sur 50 000 lignes d'opérations.
+A1 (format à grande échelle) est fait : voir le `README.md`. Mesures faites sur le moteur
+embarqué (README, « Mesure à l'échelle ») : paquet de 1 500 opérations enregistré en 11,6 s et
+installé en 23,8 s, recherche sur 51 000 opérations en plus d'une seconde. Reste à mesurer : limite
+de taille d'un message WebSocket du SDK pour une installation, serveur distant.
+
+* **A1 bis (à décider par le CTO, avant le lot B)** : enregistrement et installation par lots
+  (une instruction `INSERT` des lignes d'opérations, contrôle par le moteur du Core une fois par
+  paquet plutôt qu'une fois par opération), recherche sur un seul champ indexé (textes `fr` et
+  `en` réunis, sans `OR` de deux index), puis mesure refaite.
 
 * **A2** : adresses paramétrées (sous-domaine, région, locataire, adresse rendue par le jeton) ;
   Microsoft `client_credentials` à point de jeton propre au locataire ; connecteur HTTP générique

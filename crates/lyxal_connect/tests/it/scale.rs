@@ -26,7 +26,7 @@ fn synthetic(id: &str, major: u32, count: usize) -> ConnectorPackage {
         "base_url": "https://api.mesure.lyxal.test/v1",
         "auth": [{ "kind": "bearer", "apply": "bearer" }],
         "services": (0..services).map(|s| json!({
-            "id": format!("service_{s}"),
+            "id": format!("service_n{s}"),
             "labels": { "fr": format!("Service {s}"), "en": format!("Service {s}") }
         })).collect::<Vec<_>>(),
     });
@@ -39,7 +39,7 @@ fn synthetic(id: &str, major: u32, count: usize) -> ConnectorPackage {
         let operations: Vec<_> = (s * 50..((s + 1) * 50).min(count))
             .map(|i| {
                 json!({
-                    "id": format!("facture_liste_{i}"),
+                    "id": format!("facture_liste_n{i}"),
                     "effect": "read",
                     "scopes": [],
                     "labels": { "fr": format!("Lister les factures du dossier {i}"), "en": format!("List invoices of folder {i}") },
@@ -55,7 +55,7 @@ fn synthetic(id: &str, major: u32, count: usize) -> ConnectorPackage {
             })
             .collect();
         files.insert(
-            format!("services/service_{s}.json"),
+            format!("services/service_n{s}.json"),
             serde_json::to_string_pretty(&json!({ "operations": operations })).expect("service"),
         );
     }
@@ -105,7 +105,7 @@ async fn scale_install_and_search() {
         installer
             .registry()
             .register(
-                &synthetic(&format!("mesure_{c}"), 0, 1_500),
+                &synthetic(&format!("mesure_n{c}"), 0, 1_500),
                 PublishOrigin::Release,
                 None,
             )
