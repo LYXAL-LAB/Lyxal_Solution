@@ -9,7 +9,8 @@
 -- test: données : opérations, écritures à en-tête d'idempotence, essai et « qui suis-je »
 -- en tant que: runner
 {
-    LET $data = fn::connect_op_stripe_v0_definition();
+    LET $pkg = fn::test_connector_stripe();
+    LET $data = object::extend($pkg.header, { operations: $pkg.operations });
     RETURN $data.id = "stripe" AND $data.version = "0.1.0"
         AND $data.operations.id == ["account_get", "customer_list", "payment_intent_list", "customer_create", "invoice_create"]
         AND array::filter($data.operations, |$o| $o.effect = "write").idempotency_header == ["idempotency-key", "idempotency-key"]
@@ -27,15 +28,15 @@ RETURN fn::connect_op_stripe_v0_account_get_request({ input: {}, config: {}, acc
 
 -- test: customer_list : première page, filtre, page suivante
 -- en tant que: runner
-RETURN fn::connect_op_stripe_v0_customer_list_request({ input: { limit: 20 }, config: {}, account: {}, language: "fr" })
-        == { method: "GET", path: ["customers"], query: { limit: "20" }, auth: "default" }
-    AND fn::connect_op_stripe_v0_customer_list_request({ input: { limit: 5, email: "client@exemple.fr" }, config: {}, account: {}, page: { starting_after: "cus_9" }, language: "fr" }).query
+RETURN fn::connect_declared_request(array::find(fn::test_connector_stripe().operations, |$o| $o.id = "customer_list"), { input: { limit: 20 }, config: {}, account: {}, language: "fr" })
+        == { method: "GET", path: ["customers"], query: { limit: "20" }, headers: {}, auth: "default" }
+    AND fn::connect_declared_request(array::find(fn::test_connector_stripe().operations, |$o| $o.id = "customer_list"), { input: { limit: 5, email: "client@exemple.fr" }, config: {}, account: {}, page: { starting_after: "cus_9" }, language: "fr" }).query
         == { limit: "5", starting_after: "cus_9", email: "client@exemple.fr" };
 
 -- test: customer_list : clients et page suivante (has_more), dernière page, réponse illisible, débit
 -- en tant que: runner
 {
-    LET $call = |$status: int, $body: any| fn::connect_op_stripe_v0_customer_list_response({ response: { status: $status, headers: { "retry-after": "2" }, body: $body }, input: { limit: 2 }, language: "fr" });
+    LET $call = |$status: int, $body: any| fn::connect_declared_response(array::find(fn::test_connector_stripe().operations, |$o| $o.id = "customer_list"), { response: { status: $status, headers: { "retry-after": "2" }, body: $body }, input: { limit: 2 }, language: "fr" });
     RETURN ($call(200, { object: "list", data: [{ id: "cus_1" }, { id: "cus_2" }], has_more: true })).data
             == { output: { customers: [{ id: "cus_1" }, { id: "cus_2" }] }, next: { starting_after: "cus_2" } }
         AND ($call(200, { object: "list", data: [{ id: "cus_3" }], has_more: false })).data == { output: { customers: [{ id: "cus_3" }] } }
@@ -45,11 +46,11 @@ RETURN fn::connect_op_stripe_v0_customer_list_request({ input: { limit: 20 }, co
 
 -- test: payment_intent_list : requête par client, paiements, panne
 -- en tant que: runner
-RETURN fn::connect_op_stripe_v0_payment_intent_list_request({ input: { limit: 10, customer: "cus_1" }, config: {}, account: {}, language: "fr" })
-        == { method: "GET", path: ["payment_intents"], query: { limit: "10", customer: "cus_1" }, auth: "default" }
-    AND fn::connect_op_stripe_v0_payment_intent_list_response({ response: { status: 200, headers: {}, body: { data: [{ id: "pi_1", amount: 1000 }], has_more: false } }, input: {}, language: "fr" }).data
+RETURN fn::connect_declared_request(array::find(fn::test_connector_stripe().operations, |$o| $o.id = "payment_intent_list"), { input: { limit: 10, customer: "cus_1" }, config: {}, account: {}, language: "fr" })
+        == { method: "GET", path: ["payment_intents"], query: { limit: "10", customer: "cus_1" }, headers: {}, auth: "default" }
+    AND fn::connect_declared_response(array::find(fn::test_connector_stripe().operations, |$o| $o.id = "payment_intent_list"), { response: { status: 200, headers: {}, body: { data: [{ id: "pi_1", amount: 1000 }], has_more: false } }, input: {}, language: "fr" }).data
         == { output: { payment_intents: [{ id: "pi_1", amount: 1000 }] } }
-    AND fn::connect_op_stripe_v0_payment_intent_list_response({ response: { status: 500, headers: {}, body: { error: { type: "api_error" } } }, input: {}, language: "fr" }).error.code == "CONNECT_REMOTE_UNAVAILABLE";
+    AND fn::connect_declared_response(array::find(fn::test_connector_stripe().operations, |$o| $o.id = "payment_intent_list"), { response: { status: 500, headers: {}, body: { error: { type: "api_error" } } }, input: {}, language: "fr" }).error.code == "CONNECT_REMOTE_UNAVAILABLE";
 
 -- test: customer_create : formulaire (champs absents retirés, métadonnées metadata[clé])
 -- en tant que: runner
@@ -85,10 +86,8 @@ RETURN fn::connect_op_stripe_v0_invoice_create_request({ input: { customer: "cus
         == { output: { id: "in_1", status: "draft", customer: "cus_1", livemode: false } }
     AND fn::connect_op_stripe_v0_invoice_create_response({ response: { status: 404, headers: {}, body: { error: { type: "invalid_request_error", code: "resource_missing" } } }, input: {}, language: "fr" }).error.code == "CONNECT_REMOTE_REJECTED";
 
--- test: aides : métadonnées, paramètres de liste, page de liste, erreurs
+-- test: aides : métadonnées, erreurs
 -- en tant que: runner
 RETURN fn::connect_op_stripe_v0_metadata(NONE) == {}
     AND fn::connect_op_stripe_v0_metadata({ a: true }) == { "metadata[a]": "true" }
-    AND fn::connect_op_stripe_v0_list_query({ input: { limit: 3 } }) == { limit: "3" }
-    AND fn::connect_op_stripe_v0_list({ response: { status: 200, headers: {}, body: { data: [], has_more: true } } }, "items").data == { output: { items: [] } }
     AND fn::connect_op_stripe_v0_error({ response: { status: 503, headers: {}, body: "" }, language: "fr" }).error.code == "CONNECT_REMOTE_UNAVAILABLE";

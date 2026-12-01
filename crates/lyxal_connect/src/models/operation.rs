@@ -62,10 +62,14 @@ pub struct OperationPrepared {
     pub effect: String,
     /// Portées exigées.
     pub scopes: Vec<String>,
-    /// Fonction de requête (sans `fn::`).
+    /// Fonction de requête (sans `fn::`) : `connect_declared_request` ou propre du connecteur.
     pub request_function: String,
-    /// Fonction de réponse (sans `fn::`).
+    /// Fonction de réponse (sans `fn::`) : `connect_declared_response` ou propre du connecteur.
     pub response_function: String,
+    /// Déclaration de l'opération (remise aux fonctions déclarées).
+    pub declaration: Option<ConnectValue>,
+    /// Opération de suite d'une pagination `continue_operation`.
+    pub continuation: Option<OperationCall>,
     /// Moyen d'authentification de la connexion.
     pub auth_mode: String,
     /// Façon d'appliquer le secret.
@@ -103,6 +107,19 @@ pub struct OperationPrepared {
     pub test_operation: Option<String>,
     /// Opération « qui suis-je » des données (compte extérieur).
     pub whoami_operation: Option<String>,
+}
+
+/// Opération de suite (pagination `continue_operation`) : ses fonctions et sa déclaration.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct OperationCall {
+    /// Opération.
+    pub operation: String,
+    /// Fonction de requête (sans `fn::`).
+    pub request_function: String,
+    /// Fonction de réponse (sans `fn::`).
+    pub response_function: String,
+    /// Déclaration de l'opération.
+    pub declaration: ConnectValue,
 }
 
 /// Paramètres de `fn::connect_usage_touch`.

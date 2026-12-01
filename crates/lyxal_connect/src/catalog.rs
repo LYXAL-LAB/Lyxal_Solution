@@ -1,14 +1,17 @@
-//! Catalogue des connecteurs côté Rust (plan §10) : [`Catalog`].
+//! Catalogue des connecteurs côté Rust : [`Catalog`].
 //!
-//! * **Profils** : ce que l'exécution retient des données de la version en service (débit
+//! * **Profils** : ce que l'exécution retient de l'en-tête de la version en service (débit
 //!   déclaré, moyen d'authentification connu du binaire), lus dans le résultat de
 //!   `fn::connect_operation_prepare` (aucun aller-retour de plus) et gardés en mémoire sous la
-//!   clé `<connecteur>@<majeure>` **et** l'empreinte : une publication à chaud change l'empreinte,
-//!   le profil est alors relu (le cache n'a pas besoin d'être vidé par un événement). Une version
-//!   qui désigne un moyen d'authentification inconnu du binaire est refusée
-//!   (`CONNECT_DEFINITION_INVALID`).
-//! * **Liste et recherche** : `fn::connect_definition_list` (recherche plein texte dans les
-//!   libellés traduits, `query`) au nom de l'appelant ; la console l'appelle aussi directement.
+//!   clé `<connecteur>@<majeure>` **et** l'empreinte : une nouvelle installation change
+//!   l'empreinte, le profil est alors relu (le cache n'a pas besoin d'être vidé par un
+//!   événement). Le profil vaut pour tous les services du connecteur (un compte, une connexion,
+//!   un débit, décision L34). Une version qui désigne un moyen d'authentification inconnu du
+//!   binaire est refusée (`CONNECT_DEFINITION_INVALID`).
+//! * **Liste et recherche** : connecteurs installés (`fn::connect_definition_list`), catalogue
+//!   publié (`fn::connect_package_list`) et recherche par opération
+//!   (`fn::connect_operation_search`, décision L38), au nom de l'appelant ; la console les
+//!   appelle aussi directement.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -16,7 +19,10 @@ use std::sync::{Arc, Mutex, PoisonError};
 use serde_json::Value;
 
 use crate::error::{ConnectError, ConnectResult, DEFINITION_INVALID};
-use crate::models::{DefinitionListParams, DefinitionListResult, OperationPrepared};
+use crate::models::{
+    DefinitionListParams, DefinitionListResult, OperationPrepared, OperationSearchParams,
+    OperationSearchResult, PackageListParams, PackageListResult,
+};
 use crate::schemes;
 use crate::store::ConnectStore;
 
@@ -132,6 +138,26 @@ impl Catalog {
         params: DefinitionListParams,
     ) -> ConnectResult<DefinitionListResult> {
         Ok(caller.definition_list(params).await?)
+    }
+
+    /// Catalogue publié (paquets enregistrés, installés ou non), au nom de l'appelant
+    /// (`fn::connect_package_list`).
+    pub async fn packages(
+        &self,
+        caller: &ConnectStore,
+        params: PackageListParams,
+    ) -> ConnectResult<PackageListResult> {
+        Ok(caller.package_list(params).await?)
+    }
+
+    /// Recherche par opération dans les paquets enregistrés, au nom de l'appelant
+    /// (`fn::connect_operation_search`, décision L38).
+    pub async fn search(
+        &self,
+        caller: &ConnectStore,
+        params: OperationSearchParams,
+    ) -> ConnectResult<OperationSearchResult> {
+        Ok(caller.operation_search(params).await?)
     }
 }
 

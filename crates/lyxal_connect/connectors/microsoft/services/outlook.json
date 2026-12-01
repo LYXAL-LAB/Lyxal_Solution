@@ -1,0 +1,174 @@
+{
+  "operations": [
+    {
+      "id": "mail_send",
+      "effect": "write",
+      "scopes": [
+        "Mail.Send"
+      ],
+      "labels": {
+        "fr": "Envoyer un courriel",
+        "en": "Send an email"
+      },
+      "input": {
+        "fields": {
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 1000000,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "cc": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "email",
+                      "options": {
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "default": []
+          },
+          "html": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "default": false
+          },
+          "save_to_sent_items": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "default": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 998,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "email",
+                      "options": {
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "default": []
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "mail_message_list",
+      "effect": "read",
+      "scopes": [
+        "Mail.Read"
+      ],
+      "labels": {
+        "fr": "Lister les courriels",
+        "en": "List emails"
+      },
+      "input": {
+        "fields": {
+          "folder": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inbox",
+                    "sentitems",
+                    "drafts",
+                    "archive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "inbox"
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100,
+                  "min_value": 1
+                }
+              }
+            ],
+            "default": 25
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "max_pages": 20,
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

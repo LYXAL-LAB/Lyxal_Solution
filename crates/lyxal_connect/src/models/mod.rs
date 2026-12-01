@@ -10,6 +10,7 @@ mod definition;
 mod host;
 mod oauth;
 mod operation;
+mod package;
 mod publish;
 mod settings;
 mod trigger;
@@ -32,7 +33,7 @@ pub use definition::{
     DefinitionGetParams, DefinitionListParams, DefinitionListResult, DefinitionResult,
     DefinitionSummary, DefinitionToggleParams, DefinitionToggleResult, DefinitionVersion,
     DefinitionVersionsParams, DefinitionVersionsResult, OperationGetParams, OperationResult,
-    OperationSummary, SourceGetParams, SourceResult, TriggerSummary,
+    ServiceSummary, SourceGetParams, SourceResult, TriggerSummary,
 };
 pub use host::{
     DefinitionAuth, DefinitionAuthParams, HealthParams, HealthSummary, RemoteRevokeOutcome,
@@ -43,10 +44,15 @@ pub use oauth::{
     OauthConsumeParams, OauthConsumed, OauthFailParams, OauthFailed,
 };
 pub use operation::{
-    AccountRef, OperationPrepareParams, OperationPrepared, RefreshClaim, RefreshClaimParams,
-    RefreshCompleteParams, RefreshCompleted, RefreshDueItem, RefreshDueList, RefreshDueParams,
-    RefreshExtendParams, RefreshExtended, RefreshFailParams, RefreshFailed, RefreshReleaseParams,
-    RefreshReleased, UsageTouchParams, UsageTouched,
+    AccountRef, OperationCall, OperationPrepareParams, OperationPrepared, RefreshClaim,
+    RefreshClaimParams, RefreshCompleteParams, RefreshCompleted, RefreshDueItem, RefreshDueList,
+    RefreshDueParams, RefreshExtendParams, RefreshExtended, RefreshFailParams, RefreshFailed,
+    RefreshReleaseParams, RefreshReleased, UsageTouchParams, UsageTouched,
+};
+pub use package::{
+    InstalledVersion, OperationHit, OperationSearchParams, OperationSearchResult, PackageAction,
+    PackageGetParams, PackageListParams, PackageListResult, PackageRegisterParams,
+    PackageRegistered, PackageSummary, PackageView,
 };
 pub use publish::{
     CurrentVersion, InstallAction, PublishBeginParams, PublishBegun, PublishFailParams,

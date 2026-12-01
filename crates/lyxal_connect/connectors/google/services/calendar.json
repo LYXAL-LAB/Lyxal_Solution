@@ -1,0 +1,462 @@
+{
+  "operations": [
+    {
+      "id": "calendar_event_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar.events"
+      ],
+      "labels": {
+        "fr": "Lister les événements d'agenda",
+        "en": "List calendar events"
+      },
+      "input": {
+        "fields": {
+          "calendar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 256,
+                  "min_length": 1
+                }
+              }
+            ],
+            "default": "primary"
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 250,
+                  "min_value": 1
+                }
+              }
+            ],
+            "default": 50
+          },
+          "time_max": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?(Z|[+-][0-9]{2}:[0-9]{2})?$"
+                }
+              }
+            ]
+          },
+          "time_min": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?(Z|[+-][0-9]{2}:[0-9]{2})?$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "max_pages": 20,
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "calendar_event_create",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar.events"
+      ],
+      "labels": {
+        "fr": "Créer un événement d'agenda",
+        "en": "Create a calendar event"
+      },
+      "input": {
+        "fields": {
+          "attendees": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "email",
+                      "options": {
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "calendar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 256,
+                  "min_length": 1
+                }
+              }
+            ],
+            "default": "primary"
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 8192,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?(Z|[+-][0-9]{2}:[0-9]{2})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 8192,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?(Z|[+-][0-9]{2}:[0-9]{2})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "summary": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 8192,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "time_zone": {
+            "pipeline": [
+              {
+                "rule": "timezone",
+                "options": {
+                  "allow_utc": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "calendar_event_update",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar.events"
+      ],
+      "labels": {
+        "fr": "Modifier un événement d'agenda",
+        "en": "Update a calendar event"
+      },
+      "input": {
+        "fields": {
+          "calendar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 256,
+                  "min_length": 1
+                }
+              }
+            ],
+            "default": "primary"
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 8192,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "end": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?(Z|[+-][0-9]{2}:[0-9]{2})?$"
+                }
+              }
+            ]
+          },
+          "event_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9_-]{1,1024}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "location": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 8192,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "start": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?(Z|[+-][0-9]{2}:[0-9]{2})?$"
+                }
+              }
+            ]
+          },
+          "summary": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 8192,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "time_zone": {
+            "pipeline": [
+              {
+                "rule": "timezone",
+                "options": {
+                  "allow_utc": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "calendar_event_delete",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar.events"
+      ],
+      "labels": {
+        "fr": "Supprimer un événement d'agenda",
+        "en": "Delete a calendar event"
+      },
+      "input": {
+        "fields": {
+          "calendar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 256,
+                  "min_length": 1
+                }
+              }
+            ],
+            "default": "primary"
+          },
+          "event_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9_-]{1,1024}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "calendar_freebusy",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar.freebusy"
+      ],
+      "labels": {
+        "fr": "Consulter les disponibilités",
+        "en": "Check availability"
+      },
+      "input": {
+        "fields": {
+          "calendars": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 50
+                }
+              }
+            ],
+            "default": [
+              "primary"
+            ]
+          },
+          "time_max": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?(Z|[+-][0-9]{2}:[0-9]{2})?$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "time_min": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,9})?)?(Z|[+-][0-9]{2}:[0-9]{2})?$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "calendar_event_changes",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar.events"
+      ],
+      "labels": {
+        "fr": "Lister les changements d'un agenda",
+        "en": "List calendar changes"
+      },
+      "input": {
+        "fields": {
+          "calendar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 256,
+                  "min_length": 1
+                }
+              }
+            ],
+            "default": "primary"
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "optional_string",
+                "options": {
+                  "max_length": 2048,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 250,
+                  "min_value": 1
+                }
+              }
+            ],
+            "default": 250
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "max_pages": 50,
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

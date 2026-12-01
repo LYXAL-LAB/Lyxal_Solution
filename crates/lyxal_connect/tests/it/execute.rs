@@ -17,7 +17,7 @@ use lyxal_connect::models::{
 };
 use lyxal_connect::{
     CallbackRequest, ClientParts, ConnectClient, ConnectStore, Connections, ConnectorRunner,
-    DefinitionInstaller, EmbeddedConnector, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
+    DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
     StartRequest, StaticCredentials, TokenSettings, TokenSource, GOOGLE, HTTP, MICROSOFT, SLACK,
     STRIPE, TEST_ECHO,
 };
@@ -148,16 +148,16 @@ impl World {
 }
 
 /// Banc embarqué avec les connecteurs `connectors` installés.
-pub async fn world(connectors: &[EmbeddedConnector]) -> World {
+pub async fn world(connectors: &[EmbeddedPackage]) -> World {
     world_on(bench().await, connectors).await
 }
 
 /// Banc `bench` (base embarquée ou serveur) avec les connecteurs `connectors` installés.
-pub async fn world_on(bench: Bench, connectors: &[EmbeddedConnector]) -> World {
+pub async fn world_on(bench: Bench, connectors: &[EmbeddedPackage]) -> World {
     let installer = DefinitionInstaller::new(bench.client.clone());
     for connector in connectors {
         installer
-            .install_release(connector.id, connector.source)
+            .install_release(connector)
             .await
             .unwrap_or_else(|error| panic!("{} : {error}", connector.id));
     }
@@ -318,7 +318,7 @@ async fn a_key_connection_is_tested_activated_and_called() {
         .execute(&user, request(&id, "test_echo@0/ping", json!({})))
         .await
         .expect("appel");
-    let fingerprint = lyxal_crypto::sha256_hex(TEST_ECHO.source.as_bytes());
+    let fingerprint = crate::support::echo_fingerprint();
     assert_eq!(output.output, json!({ "pong": true, "account": "a-1" }));
     assert_eq!(output.status, 200);
     assert_eq!(output.operation, "test_echo@0/ping");
@@ -403,6 +403,183 @@ async fn pages_follow_next_up_to_the_ceiling() {
         .expect("page suivante");
     assert_eq!(last.output, json!({ "items": [4] }));
     assert_eq!(last.next, Some(json!({ "cursor": "c4" })));
+}
+
+#[tokio::test]
+async fn declared_operations_follow_links_continuations_json_headers_forms_and_binary_bodies() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = marie(&world).await;
+    let id = world
+        .static_connection(
+            &user,
+            "test_echo",
+            "bearer",
+            StaticCredentials::Bearer(secret("j")),
+            json!({}),
+        )
+        .await;
+
+    // Page suivante par l'en-tête Link (adresse complète, hôte déclaré contrôlé)
+    world.provider.reply(
+        "/v1/pages",
+        Reply::json(200, json!({ "pages": [1] })).header(
+            "link",
+            "<https://echo.lyxal.test/v1/pages?page=2>; rel=\"next\"",
+        ),
+    );
+    world
+        .provider
+        .reply("/v1/pages", Reply::json(200, json!({ "pages": [2] })));
+    let mut call = request(&id, "test_echo@0/pages_list", json!({}));
+    call.max_pages = Some(5);
+    let pages = world.client.execute(&user, call).await.expect("pages");
+    assert_eq!(pages.output, json!([{ "pages": [1] }, { "pages": [2] }]));
+    let seen = world.provider.received("/v1/pages");
+    assert_eq!(seen[1].query, vec![("page".to_string(), "2".to_string())]);
+    assert_eq!(seen[1].header("authorization"), Some("Bearer j"));
+    // Adresse suivante d'un autre hôte : refusée, rien n'est envoyé
+    world.provider.reply(
+        "/v1/pages",
+        Reply::json(200, json!({ "pages": [3] }))
+            .header("link", "<https://ailleurs.test/vol>; rel=\"next\""),
+    );
+    let mut call = request(&id, "test_echo@0/pages_list", json!({}));
+    call.max_pages = Some(5);
+    let refused = world
+        .client
+        .execute(&user, call)
+        .await
+        .expect_err("hôte non déclaré");
+    assert_eq!(refused.code(), "CONNECT_DESTINATION_FORBIDDEN");
+
+    // Suite par une autre opération (continue_operation), entrées = curseur rendu
+    world.provider.reply(
+        "/v1/folders/list",
+        Reply::json(
+            200,
+            json!({ "entries": ["a"], "cursor": "k1", "has_more": true }),
+        ),
+    );
+    world.provider.reply(
+        "/v1/folders/list/continue",
+        Reply::json(
+            200,
+            json!({ "entries": ["b"], "cursor": "k2", "has_more": false }),
+        ),
+    );
+    let mut call = request(
+        &id,
+        "test_echo@0/folder_list",
+        json!({ "path": "/Chantiers" }),
+    );
+    call.max_pages = Some(5);
+    let folder = world.client.execute(&user, call).await.expect("dossier");
+    assert_eq!(
+        folder.output,
+        json!([{ "entries": ["a"] }, { "entries": ["b"] }])
+    );
+    assert_eq!(folder.next, None);
+    assert_eq!(
+        world.provider.received("/v1/folders/list")[0].json(),
+        json!({ "path": "/Chantiers" })
+    );
+    assert_eq!(
+        world.provider.received("/v1/folders/list/continue")[0].json(),
+        json!({ "cursor": "k1" })
+    );
+
+    // En-tête JSON sérialisé par Rust (ASCII) ; sortie binaire en Base64
+    world.provider.reply(
+        "/v1/archives/a-1",
+        Reply::json(200, Value::Null)
+            .header("content-type", "application/octet-stream")
+            .header("x-taille", "3"),
+    );
+    let archive = world
+        .client
+        .execute(
+            &user,
+            request(
+                &id,
+                "test_echo@0/archive_get",
+                json!({ "id": "a-1", "path": "/Devis été.pdf" }),
+            ),
+        )
+        .await
+        .expect("archive");
+    assert_eq!(archive.output, Value::Null);
+    let seen = world.provider.received("/v1/archives/a-1");
+    assert_eq!(
+        seen[0].header("x-echo-arg"),
+        Some(r#"{"mode":"raw","path":"/Devis \u00e9t\u00e9.pdf"}"#)
+    );
+    world.provider.reply(
+        "/v1/archives/a-2",
+        Reply {
+            body: "%PDF".into(),
+            ..Reply::json(200, Value::Null).header("content-type", "application/pdf")
+        },
+    );
+    let pdf = world
+        .client
+        .execute(
+            &user,
+            request(
+                &id,
+                "test_echo@0/archive_get",
+                json!({ "id": "a-2", "path": "/x" }),
+            ),
+        )
+        .await
+        .expect("archive binaire");
+    assert_eq!(
+        pdf.output,
+        json!({ "size": 4, "content_type": "application/pdf", "content_base64": "JVBERg==" })
+    );
+
+    // Formulaire en plusieurs parties (multipart_form_data) ; erreur lue au pointeur déclaré
+    world
+        .provider
+        .reply("/v1/files", Reply::json(201, json!({ "id": "f-1" })));
+    let uploaded = world
+        .client
+        .execute(
+            &user,
+            request(
+                &id,
+                "test_echo@0/file_upload",
+                json!({ "purpose": "devis", "filename": "devis.pdf", "content_type": "application/pdf", "content_base64": "JVBERg==" }),
+            ),
+        )
+        .await
+        .expect("téléversement");
+    assert_eq!(uploaded.output, json!({ "id": "f-1" }));
+    let seen = world.provider.received("/v1/files");
+    let content_type = seen[0].header("content-type").expect("type").to_string();
+    assert!(content_type.starts_with("multipart/form-data; boundary=lyxal_"));
+    let body = String::from_utf8_lossy(&seen[0].body).to_string();
+    assert!(body.contains("name=\"purpose\"\r\n\r\ndevis\r\n"), "{body}");
+    assert!(
+        body.contains("filename=\"devis.pdf\"\r\nContent-Type: application/pdf\r\n\r\n%PDF\r\n")
+    );
+    world.provider.reply(
+        "/v1/files",
+        Reply::json(422, json!({ "error": { "code": "too_big" } })),
+    );
+    let refused = world
+        .client
+        .execute(
+            &user,
+            request(
+                &id,
+                "test_echo@0/file_upload",
+                json!({ "purpose": "devis", "filename": "devis.pdf", "content_type": "application/pdf", "content_base64": "JVBERg==" }),
+            ),
+        )
+        .await
+        .expect_err("refus");
+    assert_eq!(refused.code(), "CONNECT_REMOTE_REJECTED");
+    assert_eq!(refused.details["provider_code"], "too_big");
 }
 
 #[tokio::test]
@@ -670,13 +847,24 @@ async fn a_refused_token_is_refreshed_once_then_the_call_replayed() {
 async fn refused_descriptions_and_internal_destinations_send_nothing() {
     let world = world(&[TEST_ECHO, HTTP]).await;
     let user = marie(&world).await;
-    // Connecteur dont la fonction de requête pose un en-tête réservé : refusé avant tout envoi
-    let hostile = TEST_ECHO.source.replace("\"0.1.0\"", "\"0.2.0\"").replace(
-        "headers: { accept: \"application/json\" },",
+    // Connecteur dont la fonction de requête propre pose un en-tête réservé : refusé avant tout
+    // envoi
+    let mut hostile = crate::installer::echo_version("0.2.0");
+    let functions = hostile["functions/test_echo.surql"].replace(
+        "headers: { \"content-type\": \"application/json; charset=utf-8\" },",
         "headers: { authorization: \"Bearer vol\" },",
     );
+    hostile.insert("functions/test_echo.surql".into(), functions);
+    let author = lyxal_connect::ConnectStore::new(
+        crate::support::person(
+            &world.bench.client,
+            "auteur",
+            &["connect.definition.publish"],
+        )
+        .await,
+    );
     DefinitionInstaller::new(world.bench.client.clone())
-        .install_release("test_echo", &hostile)
+        .publish(&author, hostile)
         .await
         .expect("version 0.2.0");
     let echo = world
@@ -690,7 +878,14 @@ async fn refused_descriptions_and_internal_destinations_send_nothing() {
         .await;
     let refused = world
         .client
-        .execute(&user, request(&echo, "test_echo@0/ping", json!({})))
+        .execute(
+            &user,
+            request(
+                &echo,
+                "test_echo@0/message_send",
+                json!({ "channel": "general", "text": "x" }),
+            ),
+        )
         .await
         .expect_err("description refusée");
     assert_eq!(refused.code(), "CONNECT_REQUEST_INVALID");
@@ -698,7 +893,10 @@ async fn refused_descriptions_and_internal_destinations_send_nothing() {
         refused.definition.as_ref().map(|d| d.version.as_str()),
         Some("0.2.0")
     );
-    assert!(world.provider.received("/v1/ping").is_empty());
+    assert!(world
+        .provider
+        .received("/v1/channels/general/messages")
+        .is_empty());
 
     // HTTP générique : nom permis par les réglages mais résolu vers une adresse privée
     run(

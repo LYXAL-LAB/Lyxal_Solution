@@ -1,253 +1,356 @@
 # Écrire et publier un connecteur
 
-Guide pour la personne qui écrit, relit ou publie un connecteur de `lyxal_connect`. Version de la
-PR 5 : format des fichiers, contrat des fonctions, liste blanche, schémas spéciaux, ce que fait
-l'exécution, essais (SurrealQL et cas enregistrés), brouillon depuis OpenAPI, publication,
-déclaration des webhooks (§13) et des déclencheurs par interrogation (§14).
+Guide pour la personne qui écrit, relit ou publie un connecteur de `lyxal_connect` : forme d'un
+paquet, opérations déclarées, fonctions propres et leur liste blanche, schémas spéciaux, ce que
+fait l'exécution, essais, brouillon depuis OpenAPI, catalogue publié et installation,
+publication à chaud, webhooks (§14) et déclencheurs par interrogation (§15).
 
-Exemples : le connecteur d'essai [`connectors/test_echo.surql`](connectors/test_echo.surql) (court,
-commenté) et les connecteurs de la V1 (§11) ; leurs essais dans [`tests/connectors/`](tests/connectors/)
+Exemples : le connecteur d'essai [`connectors/test_echo/`](connectors/test_echo/) (toutes les
+formes : opérations déclarées, fonctions propres, pagination par curseur, en-tête `Link` et
+suite par une autre opération, en-tête JSON, formulaire en plusieurs parties, sortie binaire,
+déclencheurs) et les connecteurs du §13 ; leurs essais dans
+[`tests/connectors/`](tests/connectors/), [`tests/declarees.test.surql`](tests/declarees.test.surql)
 et [`tests/fixtures/recorded/`](tests/fixtures/recorded/).
 
 ## 1. Le principe
 
-SurrealQL **décrit** chaque appel, Rust le **fait** (décision L27). Un connecteur ne touche ni au
-réseau, ni aux secrets, ni aux tables : il dit comment parler à un service (forme de la requête,
-lecture de la réponse). Rust contrôle ce qu'il rend, applique le secret, envoie la requête par
-`lyxal_outbound` (adresse contrôlée, TLS de `lyxal_crypto`, délais, débit, reprises) et rend le
-résultat avec la version et l'empreinte du code qui l'a produit.
+Un connecteur **décrit** chaque appel, Rust le **fait** (décision L27). Un connecteur ne touche ni
+au réseau, ni aux secrets, ni aux tables : il dit comment parler à un service. La forme HTTP
+d'une opération est **une donnée** (opération déclarée, décision L33), lue par deux fonctions
+pures du module, écrites et essayées une fois pour tout le catalogue ; un connecteur n'écrit de
+SurrealQL que pour ses cas particuliers (fonctions propres). Rust contrôle ce que rendent ces
+fonctions, applique le secret, envoie la requête par `lyxal_outbound` (adresse contrôlée, TLS de
+`lyxal_crypto`, délais, débit, reprises) et rend le résultat avec la version et l'empreinte du
+paquet qui l'a produit.
 
-## 2. Le fichier
+## 2. Le paquet
 
-Un fichier `connectors/<id>.surql` par connecteur, qui ne contient **que** des commentaires et
-des instructions :
+Un répertoire `connectors/<id>/` par connecteur (décisions L34, L35) :
 
-```surql
-DEFINE FUNCTION OVERWRITE fn::connect_op_<id>_v<majeure>_<nom>(…) [-> type] { … } COMMENT "…" [PERMISSIONS FULL];
-```
-
-* `<id>` : `snake_case`, 64 caractères au plus, égal au nom du fichier ;
-* `<majeure>` : premier nombre de la version (`v0` en pré-production) ; une connexion est liée à
-  une version majeure ;
-* `COMMENT` obligatoire sur chaque fonction ; `PERMISSIONS FULL` seulement ;
-* un en-tête en commentaire dit ce que le connecteur couvre et renvoie à la documentation du
-  fournisseur.
-
-Fonctions :
-
-| Fonction | Rôle |
+| Fichier | Rôle |
 | :--- | :--- |
-| `fn::connect_op_<id>_v<majeure>_definition()` | Rend les **données** du connecteur (§3) ; une seule par fichier |
-| `fn::connect_op_<id>_v<majeure>_<opération>_request($p)` | Construit la requête d'une opération (§4) |
-| `fn::connect_op_<id>_v<majeure>_<opération>_response($p)` | Lit la réponse d'une opération (§5) |
-| `fn::connect_op_<id>_v<majeure>_<aide>(…)` | Aide propre au connecteur (facultative) |
+| `connector.json` | En-tête : identifiant, version, libellés, hôtes, adresse de base, moyens d'authentification, débit, essai, « qui suis-je », services, déclencheurs (§3) |
+| `services/<service>.json` | Opérations d'un service : `{ "operations": [ … ] }` (§4, §5) ; un fichier par service de l'en-tête, rien d'autre |
+| `functions/<nom>.surql` | Fonctions propres (cas particuliers et aides, §6), sous la liste blanche (§7) ; facultatif |
 
-Une opération est désignée par `<id>@<majeure>/<opération>` (`slack@0/chat_post_message`).
+* `<id>` : `snake_case`, 64 caractères au plus, égal au nom du répertoire ;
+* **un connecteur = un compte chez un fournisseur** (une application OAuth, une connexion, des
+  portées progressives) ; ses opérations sont groupées en **services** (Google : `calendar`,
+  `drive`, `gmail`…) ;
+* **version** : `MAJEURE.MINEURE.CORRECTIF` (`0.y.z` en pré-production) ; une connexion est liée
+  à une majeure ; une version publiée n'est jamais modifiée ;
+* **empreinte** du paquet : SHA-256 de la liste triée des lignes `<chemin>:<SHA-256 du fichier>` ;
+* **limites** (décision L40) : 3 000 opérations, 64 services, 200 déclencheurs, 512 fichiers,
+  16 Mio pour le paquet entier, 256 Kio par fichier SurrealQL, 300 lignes par fonction ;
+* une opération est désignée par `<id>@<majeure>/<opération>` (`slack@0/chat_post_message`).
 
-## 3. Les données
+**Contrôle du paquet** (`ConnectorPackage::check`, seul endroit de ces règles : CI,
+enregistrement, installation, publication) : disposition des fichiers (`layout`), tailles
+(`size`), JSON **fermé** (toute clé inconnue est refusée, `json`), cohérence des déclarations
+(`declaration` : liaisons, styles de pagination et d'erreur, corps, fonctions propres présentes
+et toutes utilisées, identifiants uniques, opérations nommées par l'en-tête existantes, moyens
+connus du binaire), fichiers SurrealQL sur liste blanche (§7). Un refus rend la règle, le
+fichier et la ligne : `CONNECT_PACKAGE_INVALID` (règle du paquet) ou
+`CONNECT_DEFINITION_FORBIDDEN_STATEMENT` (règle d'un fichier SurrealQL). Les règles de valeur
+(hôtes déclarés, adresses OAuth, déclencheurs, schémas d'entrée) sont ensuite celles du moteur
+de `lyxal_core`, à l'installation.
 
-L'objet rendu par `…_definition()` est recopié, à l'installation, dans `connect_definition`
-(interrogeable par le catalogue). `id` et `version` y sont des **littéraux** (le contrôle du fichier
-les lit avant l'installation).
+## 3. L'en-tête (`connector.json`)
 
 | Clé | Forme | Exemple, règles |
 | :--- | :--- | :--- |
-| `id` | chaîne littérale | `"test_echo"`, égal au nom du fichier |
-| `version` | chaîne littérale `MAJEURE.MINEURE.CORRECTIF` | `"0.1.0"` ; une version publiée n'est jamais modifiée |
-| `labels` | `{ name, description }` | clés `lyxal_i18n` (`connect.<id>.name`) |
-| `categories` | liste `snake_case` | `["communication"]` |
+| `id` | texte | `"test_echo"`, égal au nom du répertoire |
+| `version` | `MAJEURE.MINEURE.CORRECTIF` | `"0.1.0"` |
+| `labels` | `{ name, description }` | clés `lyxal_i18n` (`connect.<id>.name`), surchargeables par organisation |
+| `categories` | liste `snake_case` | `["communication"]` (clés `connect.category.<catégorie>`) |
 | `stability`, `maintainers`, `documentation` | `beta` ou `stable` ; noms ; adresse HTTPS | facultatifs |
-| `destination` | `declared` (défaut), `user_chosen` ou `none` | `none` : connecteur de réception seule (webhook générique), sans opération, sans `hosts` ni `base_url`, moyen `none` seulement ; `user_chosen` : connecteur HTTP générique ; l'adresse de base est `config.base_url` de la connexion (HTTPS, hôte permis par `http_allowed_hosts` de l'installation et non refusé par `http_denied_hosts`, sinon `CONNECT_DESTINATION_FORBIDDEN`), ni `hosts` ni `base_url` dans les données |
-| `hosts` | `{ exact: [...], suffixes: [...] }` | hôtes permis ; obligatoires pour `declared` ; un suffixe vaut pour le nom lui-même et ses sous-noms |
+| `destination` | `declared` (défaut), `user_chosen` ou `none` | `none` : connecteur de réception seule (webhook générique), sans opération, sans `hosts` ni `base_url`, moyen `none` seulement ; `user_chosen` : connecteur HTTP générique ; l'adresse de base est `config.base_url` de la connexion (HTTPS, hôte permis par `http_allowed_hosts` de l'installation et non refusé par `http_denied_hosts`, sinon `CONNECT_DESTINATION_FORBIDDEN`), ni `hosts` ni `base_url` dans l'en-tête |
+| `hosts` | `{ exact, suffixes }` | hôtes permis ; obligatoires pour `declared` ; un suffixe vaut pour le nom lui-même et ses sous-noms |
 | `base_url` | adresse HTTPS | son hôte est dans `hosts` ; peut porter un chemin (`https://graph.microsoft.com/v1.0`), auquel s'ajoutent les segments de la requête |
-| `auth` | liste (1 à 10) de moyens | `kind` et `apply` de la liste fermée (§7) ; `authorize_url`, `token_url`, `revoke_url` HTTPS d'un hôte déclaré ; `default_scopes`, `pkce` (`S256` par défaut, ou `none`), `scope_separator`, `token_fields` (pointeurs JSON `account_id` et `account_label` du compte extérieur dans la réponse du point de jeton, lus au retour OAuth ; sinon « qui suis-je »), `keep_alive_days` (renouvellement de fond d'un jeton à fenêtre glissante), `client_auth` (`client_secret_basic` par défaut, ou `client_secret_post`), `authorize_params` (paramètres propres de l'adresse d'autorisation, textes : `access_type`, `prompt`…), `issuer` (émetteur comparé au paramètre `iss` du retour, RFC 9207), `header` (en-tête de la clé pour `api_key_header`, en minuscules, refusé à la fonction de requête), `param` (paramètre de la clé pour `api_key_query`) |
-| `rate_limit` | `{ per_second, level }` | débit permis pour toute l'installation, divisé par Rust entre les nœuds vivants ; `level` : `connection` (défaut), `app` (quotas d'une application OAuth), `provider` (tout le connecteur) |
-| `pagination` | objet | informatif (la pagination se fait par `next`, §5) |
+| `auth` | liste (1 à 10) de moyens | `kind` et `apply` de la liste fermée (§8) ; `authorize_url`, `token_url`, `revoke_url` HTTPS d'un hôte déclaré ; `default_scopes`, `pkce` (`S256` par défaut, ou `none`), `scope_separator`, `token_fields` (pointeurs JSON `account_id` et `account_label` du compte extérieur dans la réponse du point de jeton ; sinon « qui suis-je »), `keep_alive_days` (renouvellement de fond d'un jeton à fenêtre glissante), `client_auth` (`client_secret_basic` par défaut, ou `client_secret_post`), `authorize_params` (paramètres propres de l'adresse d'autorisation, textes), `issuer` (émetteur comparé au paramètre `iss` du retour, RFC 9207), `header` (en-tête de la clé pour `api_key_header`, en minuscules, refusé aux requêtes), `param` (paramètre de la clé pour `api_key_query`) |
+| `rate_limit` | `{ per_second, burst, level }` | débit permis pour toute l'installation, divisé par Rust entre les nœuds vivants ; `level` : `connection` (défaut), `app` (quotas d'une application OAuth), `provider` (tout le connecteur) ; `burst` informatif |
 | `test` | `{ operation }` | opération d'essai d'une connexion (route `POST /api/v1/connect/connections/{id}/test`, activation d'une connexion par clé), existante, sans entrée obligatoire |
 | `whoami` | `{ operation }` | opération « qui suis-je », existante, sans entrée obligatoire : sa sortie porte `{ account_id, account_label }` (compte extérieur). Appelée après l'essai d'une connexion par clé, et au retour OAuth quand `token_fields` ne donne pas le compte. Peut être la même que `test` |
-| `operations` | liste (200 au plus) | `id` (`snake_case`, unique), `effect` (`read` ou `write`, gouverne les reprises), `scopes`, `input` (schéma au format de règles de `lyxal_core`), `idempotency_header`, `max_pages` (1 à 100), `labels`, `output_example` |
-| `triggers` | liste (50 au plus) | `id`, `kind` (`webhook_app`, `webhook_subscription`, `webhook_manual`, `polling`), `verification` (obligatoire pour un webhook), `signature`, `secret`, `handshake`, `subscription`, `subscription_options`, `scopes`, `config`, `items`, `event_id`, `event_id_headers`, `event_type`, `event_type_header`, `keep_headers`, `route_by`, `labels`, `operation` : §13 ; déclencheur `polling` : `operation`, `dedup`, `interval_seconds`, `scopes`, `config`, `labels` : §14 |
+| `services` | liste (64 au plus) | `{ id, labels: { fr, en } }` : un fichier `services/<id>.json` chacun ; libellés dans le paquet (décision L39) |
+| `triggers` | liste (200 au plus) | webhooks (§14) et déclencheurs par interrogation (§15) ; libellés `{ name }` en clés `lyxal_i18n` |
 
-Le **schéma d'entrée** d'une opération est celui du moteur de `lyxal_core` :
+## 4. Les opérations (`services/<service>.json`)
 
-```surql
-input: {
-    fields: {
-        channel: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 80 } }], required: true },
-        urgent: { pipeline: [{ rule: "boolean" }], default: false }
-    },
-    unknown_keys: "reject"
+```json
+{
+  "operations": [
+    {
+      "id": "customer_list",
+      "effect": "read",
+      "scopes": [],
+      "labels": { "fr": "Lister les clients", "en": "List customers" },
+      "input": {
+        "fields": {
+          "limit": { "pipeline": [{ "rule": "integer", "options": { "min_value": 1, "max_value": 100 } }], "default": 20 },
+          "email": { "pipeline": [{ "rule": "email", "options": { "max_length": 254 } }] }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": { "method": "GET", "path": ["customers"], "query": { "limit": "input.limit", "email": "input.email" } },
+      "pagination": { "style": "cursor_param", "param": "starting_after", "next": "/data/-1/id", "has_more": "/has_more" },
+      "output": { "pointer": "/data", "key": "customers" },
+      "errors": { "style": "stripe" },
+      "max_pages": 50
+    }
+  ]
 }
 ```
 
-Les entrées sont validées par `fn::connect_operation_prepare` avant l'appel (`CONNECT_INPUT_INVALID`
-avec le détail par champ) : la fonction de requête reçoit des entrées **déjà validées**. Une
-opération sans entrée : `{ fields: {}, unknown_keys: "reject" }`.
+| Clé | Rôle |
+| :--- | :--- |
+| `id` | `snake_case`, unique dans le connecteur (tous services confondus) |
+| `effect` | `read` ou `write` : gouverne les reprises (§9) |
+| `scopes` | portées exigées d'une connexion OAuth (`CONNECT_SCOPE_MISSING` avec les portées manquantes : autorisation progressive) |
+| `labels` | `{ fr, en }`, 1 à 200 caractères ; verbe à l'infinitif (« Lister les clients ») |
+| `input` | schéma d'entrée au format de règles de `lyxal_core` (absent : aucune entrée) ; vérifié par le moteur du Core à l'installation ; les entrées d'un appel sont validées par lui avant tout (`CONNECT_INPUT_INVALID` avec le détail par champ) |
+| `http` | forme HTTP déclarée (§5) ; absente avec une fonction de requête propre |
+| `pagination`, `output`, `errors` | lecture déclarée de la réponse (§5) ; `output` et `errors` absents avec une fonction de réponse propre |
+| `idempotency_header` | écriture seulement : en-tête d'idempotence (`idempotency-key`), la même clé envoyée à chaque essai |
+| `max_pages` | plafond de pages de l'opération (1 à 100 ; 1 par défaut) |
+| `functions` | `{ request, response }` : fonction propre à la place de la déclaration de ce côté (§6) |
 
-## 4. La fonction de requête
+## 5. Les opérations déclarées
 
-Elle reçoit `$p = { input, config, account, page, language }` : entrées validées, configuration non
-secrète de la connexion (sous-domaine, région), compte extérieur (`{ id, label }`), page suivante
-(absente au premier appel), langue. Jamais de secret, d'organisation ni d'adresse complète. Elle
-rend une **description de requête** :
+Deux fonctions du module, pures, exécutées sous l'accès sans droits `lyxal_connect_runner`, lisent
+la déclaration (`functions/connect_declared.surql`) :
+
+* `fn::connect_declared_request($op, $p)` : description de requête (même contrat que §6.1) ;
+* `fn::connect_declared_response($op, $p)` : lecture de la réponse (même contrat que §6.2).
+
+**Liaisons.** Un texte `input.<champ>`, `config.<champ>`, `account.<champ>` ou `page.<champ>`
+(chemin dans les paramètres, éléments `[A-Za-z0-9_-]`, imbrication permise : `input.a.b`) est
+remplacé par la valeur ; tout autre texte, nombre ou booléen est un littéral ; `{ "$value": x }`
+est le littéral `x` tel quel (un littéral qui ressemble à une liaison). Une valeur absente est
+**omise** (paramètre, en-tête, champ de formulaire, membre d'un objet JSON, élément d'une liste).
+Aucune autre expression : ni calcul, ni condition (un besoin de calcul = une fonction propre).
+Textes des paramètres, en-têtes, segments et champs de formulaire : booléen `true` / `false`,
+entier, nombre décimal sans suffixe, liste de textes.
+
+| Clé de `http` | Forme |
+| :--- | :--- |
+| `method` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` |
+| `path` | segments (liaison ou littéral chacun), 32 au plus, jamais `.` ni `..` ; encodés par Rust, joints à l'adresse de base |
+| `query` | nom → liaison ou littéral |
+| `headers` | nom en minuscules → liaison ou littéral ; refusés : `authorization`, `proxy-authorization`, `cookie`, `host`, `content-length`, `transfer-encoding`, `connection`, `te`, `upgrade` et l'en-tête de la clé |
+| `json_headers` | nom → **gabarit d'objet**, sérialisé en JSON par Rust dans l'en-tête (caractères hors ASCII en `\uXXXX`), contrôlé comme un en-tête (`Dropbox-API-Arg`, décision L45) |
+| `body` | un seul genre : `{ "json": gabarit }` (objet ou liste, liaisons aux feuilles, 8 niveaux au plus), `{ "form": { nom: liaison } }`, ou `{ "encoder": nom, "value": gabarit }` (§8) ; jamais pour `GET` |
+| `auth` | `default` (défaut, moyen de la connexion), `none`, ou le nom d'un moyen |
+
+Une valeur liée (objet, liste) est rendue telle quelle dans un gabarit, jamais relue comme
+gabarit.
+
+**Pagination** (`pagination.style`, liste fermée). La page suivante est rendue à l'appelant et
+remise telle quelle à la requête suivante (`page`) :
+
+| Style | Déclaration | Requête de la page suivante | Page suivante rendue |
+| :--- | :--- | :--- | :--- |
+| `none` | — | — | — |
+| `cursor_param` | `param`, `next` (pointeur), `has_more` (pointeur, facultatif) | paramètre `param` = curseur | `{ <param>: curseur }` (Stripe `starting_after`, Slack `cursor`) |
+| `page_token` | `param`, `next`, `has_more` | paramètre `param` = jeton | `{ <param>: jeton }` (Google `pageToken`) |
+| `next_url` | `next` (pointeur de l'adresse) | adresse complète | `{ url }` (Microsoft `@odata.nextLink`, HubSpot `paging.next.link`) |
+| `link_header` | — | adresse complète | `{ url }` de l'en-tête `Link` `rel="next"` (GitHub, Shopify REST) |
+| `offset_limit` | `param`, `size` (liaison ou nombre), `start` (0), `items` (pointeur, défaut : la sortie), `has_more` | paramètre `param` = décalage | décalage + éléments rendus, si la page est pleine |
+| `page_number` | `param`, `size`, `start` (1), `items`, `has_more` | paramètre `param` = numéro | numéro suivant, si la page est pleine |
+| `body_cursor` | `field`, `next`, `has_more` ; corps JSON objet | champ `field` du corps = curseur | `{ <field>: curseur }` (Notion `start_cursor`) |
+| `continue_operation` | `operation` (opération de suite, déclarée, en lecture), `next`, `has_more` | **l'opération de suite**, avec `{ cursor }` pour entrées | `{ cursor }` (Dropbox `…/continue`) |
+
+Sans page suivante : `has_more` faux, valeur absente ou vide. Une adresse complète (`url`) est
+contrôlée par Rust comme l'adresse de base : HTTPS, hôte déclaré (ou seul hôte permis du
+connecteur HTTP générique) ; sinon `CONNECT_DESTINATION_FORBIDDEN`, rien n'est envoyé.
+
+**Erreurs** (`errors.style`, liste fermée ; `http_status` par défaut). Succès : statut 2xx (et
+`ok` vrai pour `slack_ok`, sans `errors` pour `graphql_errors`). Sinon un code de la liste fermée
+(§6.2), avec `details: { status, provider_code, retry_after }` :
+
+| Style | Code du fournisseur (`provider_code`) | Règles propres |
+| :--- | :--- | :--- |
+| `http_status` | — | 401 : identifiants refusés ; 429 : débit ; 5xx : indisponible ; autre : refus |
+| `stripe` | `error.code`, sinon `error.type` | 400 `invalid_request_error` avec `param` : `CONNECT_INPUT_INVALID` (`param`) |
+| `google` | `error.errors[0].reason`, `error.details[0].reason`, sinon `error.status` | 403 `rateLimitExceeded`, `userRateLimitExceeded`, `RATE_LIMIT_EXCEEDED` : débit ; 403 `insufficientPermissions`, `ACCESS_TOKEN_SCOPE_INSUFFICIENT` : portée manquante |
+| `graph` | `error.code` | 403 `Authorization_RequestDenied`, `ErrorAccessDenied`, `AccessDenied` : portée manquante |
+| `slack_ok` | `error` | `ratelimited` : débit ; `invalid_auth`, `not_authed`, `token_revoked`, `token_expired`, `account_inactive` : identifiants refusés ; `missing_scope` : portée manquante |
+| `graphql_errors` | `errors[0].extensions.code` | `THROTTLED` : débit ; `UNAUTHENTICATED` : identifiants refusés |
+| `json_pointer` | valeur au pointeur `code` | règles de `http_status` |
+
+Dans tous les styles : 429 donne le débit (`retry_after` lu dans `Retry-After`), 5xx
+l'indisponibilité, 401 les identifiants refusés.
+
+**Sortie** (`output`) : la valeur au pointeur JSON `pointer` du corps (défaut : le corps entier ;
+pointeur sans valeur : `CONNECT_RESPONSE_INVALID`), rendue sous la clé `key` si elle est donnée.
+Un corps binaire arrive en `{ size, content_type, content_base64 }` (§9).
+
+## 6. Les fonctions propres (cas particuliers)
+
+Quand une déclaration ne suffit pas (calcul d'une valeur, sortie remodelée, encodeur à remplir,
+pagination irrégulière), l'opération nomme ses fonctions propres (`"functions": { "request":
+true }` et / ou `"response": true`), écrites dans `functions/*.surql` :
+
+```surql
+DEFINE FUNCTION OVERWRITE fn::connect_op_<id>_v<majeure>_<opération>_request($p: object) -> object { … } COMMENT "…" PERMISSIONS FULL;
+DEFINE FUNCTION OVERWRITE fn::connect_op_<id>_v<majeure>_<opération>_response($p: object) -> object { … } COMMENT "…" PERMISSIONS FULL;
+DEFINE FUNCTION OVERWRITE fn::connect_op_<id>_v<majeure>_<aide>(…) { … } COMMENT "…" PERMISSIONS FULL;
+```
+
+Toutes sous le préfixe du connecteur, `COMMENT` obligatoire, `PERMISSIONS FULL` seulement. Une
+fonction `…_<opération>_request` ou `…_response` que l'opération ne déclare pas est refusée (code
+mort). Un côté peut être déclaré et l'autre propre (Slack `auth_test` : requête déclarée,
+réponse propre).
+
+### 6.1. La fonction de requête
+
+Elle reçoit `$p = { input, config, account, page, language }` : entrées validées, configuration
+non secrète de la connexion (sous-domaine, région), compte extérieur (`{ id, label }`), page
+suivante (absente au premier appel), langue. Jamais de secret, d'organisation ni d'adresse
+complète. Elle rend une **description de requête** :
 
 | Champ | Forme | Contrôle de Rust |
 | :--- | :--- | :--- |
-| `method` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | liste fermée ; l'effet (reprises) vient des données, pas de la méthode |
+| `method` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | liste fermée ; l'effet (reprises) vient de l'opération, pas de la méthode |
 | `path` | liste de segments | encodés par Rust, joints à `base_url` ; jamais `.` ni `..` ; 32 segments, 1 024 octets chacun |
-| `query` | objet de chaînes ou de listes de chaînes | 64 paramètres, 8 Kio au plus |
-| `headers` | objet, noms en minuscules | refusés : `authorization`, `proxy-authorization`, `cookie`, `host`, `content-length`, `transfer-encoding`, `connection`, `te`, `upgrade`, et l'en-tête où le moyen met la clé ; 32 en-têtes, 8 Kio |
-| `body` | `{ json }`, `{ form }`, `{ text, content_type }`, `{ base64, content_type }` ou `{ encoder, value }` | un seul genre ; 4 Mio au plus ; encodeur de la liste fermée (§7) ; le type de contenu d'un corps JSON est `application/json`, ou celui que pose la fonction (`content-type: application/json; charset=utf-8`) ; un formulaire n'a que des textes |
-| `auth` | `"default"` (moyen de la connexion), `"none"`, ou le nom du moyen (`apply`) de la connexion | le secret est appliqué par Rust, au dernier moment, vers un hôte déclaré |
+| `url` | adresse HTTPS complète | page suivante seulement, à la place de `path` et `query` ; hôte contrôlé comme celui de l'adresse de base ; 8 Kio au plus |
+| `query` | objet de textes ou de listes de textes | 64 paramètres, 8 Kio au plus |
+| `headers` | objet, noms en minuscules | en-têtes réservés refusés (§5) ; 32 en-têtes, 8 Kio |
+| `json_headers` | objet d'objets | sérialisés en JSON ASCII par Rust, contrôlés comme des en-têtes |
+| `body` | `{ json }`, `{ form }`, `{ text, content_type }`, `{ base64, content_type }` ou `{ encoder, value }` | un seul genre ; 4 Mio au plus ; encodeur de la liste fermée (§8) ; le type de contenu d'un corps JSON est `application/json`, ou celui que pose la fonction (`content-type: application/json; charset=utf-8`) ; un formulaire n'a que des textes |
+| `auth` | `"default"`, `"none"`, ou le nom du moyen (`apply`) de la connexion | le secret est appliqué par Rust, au dernier moment, vers un hôte déclaré |
 
 Toute autre clé, ou une valeur hors forme : `CONNECT_REQUEST_INVALID`, rien n'est envoyé. Une
 valeur absente (`NONE`) dans `query` ou un formulaire est refusée : construire ces objets sans
 les champs absents (`object::from_entries(array::filter(object::entries({ … }), |$e| $e[1] IS NOT
-NONE))`, voir `connectors/google.surql`, aide `_compact`). Les nombres et booléens se convertissent
-en texte (`<string> $p.input.limit`).
+NONE))`, aide `_compact` de `connectors/google/functions/google.surql`). Les nombres et booléens
+se convertissent en texte (`<string> $p.input.limit`).
 
-```surql
-DEFINE FUNCTION OVERWRITE fn::connect_op_test_echo_v0_message_send_request($p: object) -> object {
-    RETURN {
-        method: "POST",
-        path: ["channels", $p.input.channel, "messages"],
-        headers: { "content-type": "application/json; charset=utf-8" },
-        body: { json: { text: string::trim($p.input.text) } },
-        auth: "default"
-    };
-} COMMENT "test_echo message_send : construit la requête" PERMISSIONS FULL;
-```
-
-## 5. La fonction de réponse
+### 6.2. La fonction de réponse
 
 Elle reçoit `$p = { response: { status, headers, body }, input, page, language }` : en-têtes en
 minuscules (sans `set-cookie`), corps décodé en objet si JSON, en texte si texte, sinon
-`{ size, content_type }`. Elle est appelée sur la réponse **finale**, après les reprises de
-`lyxal_outbound`. Elle rend :
+`{ size, content_type, content_base64 }`. Elle est appelée sur la réponse **finale**, après les
+reprises de `lyxal_outbound`. Elle rend :
 
-* `fn::result_ok({ output, next })` : `output` va à l'appelant ; `next` (facultatif, à omettre sur
-  la dernière page) est remis tel quel comme `page` à la fonction de requête ;
+* `fn::result_ok({ output, next })` : `output` va à l'appelant ; `next` (facultatif, à omettre
+  sur la dernière page) est remis tel quel comme `page` à la fonction de requête ;
 * ou `fn::error_result(code, $p.language, details)` avec un code de la **liste fermée** :
   `CONNECT_REMOTE_REJECTED`, `CONNECT_REMOTE_RATE_LIMITED`, `CONNECT_REMOTE_UNAVAILABLE`,
   `CONNECT_REMOTE_AUTH_FAILED`, `CONNECT_SCOPE_MISSING`, `CONNECT_RESPONSE_INVALID`,
   `CONNECT_INPUT_INVALID`, `CONNECT_POLL_CURSOR_INVALID` (curseur d'un déclencheur par
-  interrogation refusé par le fournisseur, §14) ; `details` peut porter `provider_code`,
+  interrogation refusé par le fournisseur, §15) ; `details` peut porter `provider_code`,
   `status`, `retry_after`.
 
 Tout autre résultat, un code hors liste, une erreur levée ou un délai dépassé :
 `CONNECT_CONNECTOR_FAILED` (avec l'identifiant, la version et l'empreinte, jamais les données).
-Un champ absent d'une sortie (`NONE`) arrive à l'appelant comme `null`.
+Un champ absent d'une sortie (`NONE`) arrive à l'appelant comme `null`. Choisir le code compte,
+car l'exécution s'en sert (§9).
 
-Choisir le code compte, car l'exécution s'en sert (§8) : `CONNECT_REMOTE_RATE_LIMITED` avec
-`retry_after` (texte ou nombre de secondes) et `CONNECT_REMOTE_UNAVAILABLE` sont repris pour une
-lecture ou une écriture idempotente ; `CONNECT_REMOTE_AUTH_FAILED` fait renouveler un jeton OAuth
-une fois ; les autres sont rendus tels quels. Lire le code d'erreur du fournisseur dans le corps
-(Slack répond `200 { ok: false, error }`, Google met la raison dans `error.errors[0].reason`) et le
-rendre dans `provider_code`.
+## 7. La liste blanche (`ConnectorChecker`)
 
-## 6. La liste blanche (`ConnectorChecker`)
+Appliquée aux fichiers `functions/*.surql`, à la CI, à l'enregistrement, à l'installation et à
+la publication. Dans le corps d'une fonction :
 
-Appliquée à la CI, à l'installation et à la publication. Dans le corps d'une fonction :
-
-* **permis** : expressions, `LET`, `IF`, `RETURN`, `THROW` ; fonctions des familles
-  `string`, `array`, `object`, `math`, `time`, `duration`, `type` (sauf `type::record`,
-  `type::thing`, `type::table`, `type::field(s)`, `type::file`), `value`, `encoding::base64`,
-  `parse::url`, `parse::email` ; primitives pures de `lyxal_core`
+* **permis** : expressions, `LET`, `IF`, `RETURN`, `THROW` ; fonctions des familles `string`,
+  `array`, `object`, `math`, `time`, `duration`, `type` (sauf `type::record`, `type::thing`,
+  `type::table`, `type::field(s)`, `type::file`), `value`, `encoding::base64`, `parse::url`,
+  `parse::email` ; primitives pures de `lyxal_core`
   ([`src/checker/core_allowlist.txt`](src/checker/core_allowlist.txt)) ; `fn::result_ok`,
   `fn::error_result` ; les fonctions du connecteur ; les fermetures (`|$x| …`) en dernier
-  argument d'une fonction de SurrealQL ou du Core (`array::map($p.input.items, |$x| …)`,
-  `$tableau.map(|$x| …)`) ; les plages aux bornes littérales (`0..10`) et les tranches
-  (`$tableau[0..$n]`) ; les variables déclarées par la fonction (paramètres, `LET`, paramètres
-  d'une fermeture) ;
+  argument d'une fonction de SurrealQL ou du Core ; les plages aux bornes littérales (`0..10`)
+  et les tranches (`$tableau[0..$n]`) ; les variables déclarées par la fonction ;
 * **refusé** (règle entre parenthèses) : `CREATE`, `UPDATE`, `UPSERT`, `DELETE`, `RELATE`,
   `INSERT`, `SELECT`, `FROM`, `DEFINE`, `REMOVE`, `ALTER`, `LIVE`, `KILL`, `USE`, `BEGIN`,
   `COMMIT`, `CANCEL`, `SLEEP`, `INFO`, `SHOW`, `OPTION`, `ACCESS`, `REBUILD` (`keyword`) ; toute
   autre fonction, dont `http::*`, `record::*`, `session::*`, `search::*`, `rand::*`, `crypto::*`
-  et les fonctions des modules (`function`) ; primitives du Core qui fabriquent un enregistrement
-  (`fn::validation_record`…, absentes de la liste) (`function`) ; identifiant d'enregistrement
-  littéral `table:clé`, `table:clé.champ`, `r"…"`, `⟨…⟩` (`record_literal`) ; type ou conversion
-  `record` / `thing` : paramètre, type de retour, `<record>`, `<array<record<t>>>` (`record_type`) ;
-  parcours de graphe `->`, `<-` (`graph`) ; `$auth`, `$session`, `$token`, `$access` et toute
-  variable non déclarée par la fonction (`parameter`) ;
-* **refusé, toute boucle** (décision L32, `loop`) : `FOR` ; plage aux bornes non littérales
-  (`0..$n`, `0..`) hors tranche ; `array::range`, `array::sequence`, `array::repeat`,
-  `string::repeat`, `type::range` aux arguments non littéraux ; fonction du connecteur qui
-  s'appelle elle-même ou appel croisé entre fonctions du connecteur ; fermeture rangée dans une
-  variable, un tableau ou un objet, remise à une fonction du connecteur ou ailleurs qu'en dernier
-  argument, ou variable appelée comme une fonction (`$f(1)`) ;
+  et les fonctions des modules (`function`) ; primitives du Core qui fabriquent un
+  enregistrement (`function`) ; identifiant d'enregistrement littéral `table:clé`,
+  `table:clé.champ`, `r"…"`, `⟨…⟩` (`record_literal`) ; type ou conversion `record` / `thing`
+  (`record_type`) ; parcours de graphe `->`, `<-` (`graph`) ; `$auth`, `$session`, `$token`,
+  `$access` et toute variable non déclarée (`parameter`) ;
+* **refusé, toute boucle** (décision L32, `loop`) : `FOR` ; plage aux bornes non littérales hors
+  tranche ; `array::range`, `array::sequence`, `array::repeat`, `string::repeat`, `type::range`
+  aux arguments non littéraux ; fonction du connecteur qui s'appelle elle-même ou appel croisé, y compris entre deux fichiers du paquet (graphe des appels du paquet entier) ;
+  fermeture rangée dans une variable, un tableau ou un objet, remise à une fonction du connecteur
+  ou ailleurs qu'en dernier argument, ou variable appelée comme une fonction ;
 * au niveau du fichier, toute instruction autre qu'un `DEFINE FUNCTION OVERWRITE` (`statement`),
-  une fonction hors du préfixe (`prefix`), sans `COMMENT` (`statement`), sans fonction de données
-  ou sans littéraux `id` et `version` (`definition`) ; fichier de plus de 256 Kio ou fonction de
-  plus de 300 lignes (`size`) ; chaîne ou commentaire non fermé (`syntax`).
+  une fonction hors du préfixe (`prefix`) ou sans `COMMENT` (`statement`) ; fichier de plus de
+  256 Kio ou fonction de plus de 300 lignes (`size`) ; chaîne ou commentaire non fermé
+  (`syntax`).
 
 Un mot-clé écrit dans une chaîne, un commentaire ou une clé d'objet (`{ select: 1 }`) n'est pas
 une instruction. Écrire une clé d'objet avec une espace après les deux-points (`key: valeur`) :
-`clé:valeur` collé se lit comme un identifiant d'enregistrement.
+`clé:valeur` collé se lit comme un identifiant d'enregistrement. Les fonctions propres et
+déclarées s'exécutent sous l'accès sans droits `lyxal_connect_runner` (aucune table lisible ni
+modifiable, jamais la session système) ; le `TIMEOUT` d'instruction n'interrompt pas un calcul
+pur : d'où le refus de toute boucle (voir le `README.md`).
 
-Aucune valeur d'enregistrement ne peut naître dans un connecteur : un accès à un champ
-(`$x.champ`) ne lit donc jamais une ligne de la base. Les fonctions de requête et de réponse
-s'exécutent sous l'accès sans droits `lyxal_connect_runner` (aucune table lisible ni modifiable,
-jamais la session système) ; la fonction de données s'exécute dans la transaction d'installation,
-par la session système (elle doit y voir les fonctions qui viennent d'être définies), et n'est
-sûre que par ces règles. Le `TIMEOUT` d'instruction n'interrompt pas un calcul pur : d'où le
-refus de toute boucle (voir le `README.md`).
+## 8. Les schémas spéciaux
 
-## 7. Les schémas spéciaux
-
-Écrits une fois en Rust, désignés par leur nom dans les données (`src/schemes.rs`). Une définition
-qui nomme un schéma inconnu du binaire est refusée (`CONNECT_DEFINITION_INVALID`). Ajouter une
-valeur demande une PR de `lyxal_connect`, jamais une publication à chaud.
+Écrits une fois en Rust, désignés par leur nom (`src/schemes.rs`). Un paquet qui nomme un schéma
+inconnu du binaire est refusé. Ajouter une valeur demande une PR de `lyxal_connect`, jamais une
+publication à chaud.
 
 | Famille | Valeurs |
 | :--- | :--- |
 | Authentification (`kind`, `apply`) | `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`, `oauth2_code`, `oauth2_client_credentials`, `oauth2_jwt_bearer` (`apply` : les cinq premières) |
 | Vérification d'un webhook | `stripe_v1`, `slack_v0`, `hmac_sha256_hex`, `shared_token` (aucune valeur « sans vérification ») |
 | Poignée de main | `slack_url_verification`, `ms_graph_validation_token`, `google_channel_sync` |
-| Encodeur de corps | `mime_base64url` : `value: { from, to, cc, bcc, reply_to, subject, text, html, thread_id }` → message RFC 5322 fabriqué par `lettre`, corps JSON `{ raw, threadId }` (Gmail) ; `multipart_related` : `value: { metadata, content_base64, content_type }` → corps `multipart/related` (partie JSON des métadonnées sérialisée par Rust, contenu décodé ; séparation tirée au hasard) |
-| Cycle de vie d'un abonnement | `google_watch`, `ms_graph_subscription`, `stripe_webhook_endpoint` (§13) |
+| Encodeur de corps | `mime_base64url` : `value: { from, to, cc, bcc, reply_to, subject, text, html, thread_id }` → message RFC 5322 fabriqué par `lettre`, corps JSON `{ raw, threadId }` (Gmail) ; `multipart_related` : `value: { metadata, content_base64, content_type }` → corps `multipart/related` (partie JSON des métadonnées sérialisée par Rust, contenu décodé) ; `multipart_form_data` : `value: { fields: { <nom>: texte }, file: { field, filename, content_type, content_base64 } }` → corps `multipart/form-data` (64 parties texte au plus, un fichier facultatif ; noms sans guillemet, barre oblique inverse ni caractère de contrôle). Séparations tirées par `OsRng` |
+| En-tête JSON | `json_headers` d'une déclaration ou d'une description : objet sérialisé par Rust (§5) |
+| Cycle de vie d'un abonnement | `google_watch`, `ms_graph_subscription`, `stripe_webhook_endpoint` (§14) |
 
-## 8. Ce que fait l'exécution
+## 9. Ce que fait l'exécution
 
 `ConnectClient::execute` (README, « Exécution d'une opération ») ; à savoir pour écrire un
 connecteur :
 
 * les entrées arrivent **validées** par le schéma de l'opération (valeurs par défaut appliquées) ;
-* `config` est la configuration non secrète de la connexion, `account` son compte extérieur
-  (`{ id, label }`, absents tant qu'ils ne sont pas connus) : l'expéditeur d'un courriel Gmail est
-  `$p.account.label` ;
-* le secret est appliqué par Rust selon `apply` ; la fonction ne voit jamais de secret ;
-* reprises génériques de `lyxal_outbound` avant la fonction de réponse : une lecture (et une
-  écriture qui déclare `idempotency_header`) est reprise sur `429`, `5xx` et panne de réseau, une
-  écriture seulement sur `429` ; la fonction de réponse ne voit que la réponse finale ; une
-  écriture qui reçoit un `5xx` est d'issue inconnue (`outcome_unknown`), jamais rejouée ;
-* budget commun : 3 essais au plus, reprises demandées par la fonction de réponse comprises ;
+* `config` est la configuration non secrète de la connexion, `account` son compte extérieur ;
+* le secret est appliqué par Rust selon `apply` ; aucune fonction ne voit de secret ;
+* reprises génériques de `lyxal_outbound` avant la lecture de la réponse : une lecture (et une
+  écriture qui déclare `idempotency_header`) est reprise sur `429`, `5xx` et panne de réseau,
+  une écriture seulement sur `429` ; une écriture qui reçoit un `5xx` est d'issue inconnue
+  (`outcome_unknown`), jamais rejouée ;
+* budget commun : 3 essais au plus, reprises demandées par la lecture de la réponse comprises ;
 * `idempotency_header` : la même clé (celle de l'appelant, contrôlée par `lyxal_core`, sinon tirée
   au hasard) est envoyée à chaque essai ;
-* pagination : `next` est remis tel quel comme `page`, jusqu'au plafond de l'appelant
-  (`max_pages`, 1 par défaut) et à celui des données ; la page suivante non lue est rendue à
-  l'appelant pour reprendre plus tard ;
-* chaque sortie et chaque erreur portent la version et les empreintes du code qui les a produites.
+* pagination : la page suivante est remise telle quelle comme `page`, jusqu'au plafond de
+  l'appelant (`max_pages`, 1 par défaut) et à celui de l'opération ; la page suivante non lue est
+  rendue à l'appelant pour reprendre plus tard ; une pagination `continue_operation` appelle
+  l'opération de suite avec la page pour entrées ;
+* corps binaire d'une réponse : `{ size, content_type, content_base64 }`, borné par la taille des
+  réponses (4 Mio) ; les fichiers plus grands en flux vers `lyxal_storage` sont à venir ;
+* chaque sortie et chaque erreur portent la version et les empreintes du paquet qui les a
+  produites.
 
-## 9. Les essais
+## 10. Les essais
 
-Chaque connecteur a son fichier `tests/connectors/<id>.test.surql` (banc
-`scripts/ci/test_lyxal_modules.py`), joué **sous l'identité sans droits** :
+**Banc SurrealQL** (`scripts/ci/test_lyxal_modules.py`) : la ligne `-- connecteurs: <id>, …`
+installe les fonctions propres des paquets et définit `fn::test_connector_<id>()`, qui rend les
+données du paquet telles que Rust les remet à la base (`{ connector, version, major, fingerprint,
+header, operations, summaries, profiles, functions }`) ; un bloc de préparation installe le
+connecteur comme `DefinitionInstaller` (`fn::connect_package_register`,
+`fn::connect_definition_publish_begin`, `fn::connect_operation_register` pour chaque opération,
+`fn::connect_definition_register`). Chaque connecteur a son fichier
+`tests/connectors/<id>.test.surql`, joué **sous l'identité sans droits** :
 
 ```surql
 -- lyxal-test: assertions
--- connecteurs: test_echo
+-- connecteurs: stripe
 -- identité runner: { "id": "connect_runner:runner" }
 
--- test: message_send : requête attendue
+-- test: customer_list : première page
 -- en tant que: runner
-RETURN fn::connect_op_test_echo_v0_message_send_request({ input: { channel: "general", text: " Bonjour ", urgent: true }, config: {}, account: {}, language: "fr" })
-    == { method: "POST", path: ["channels", "general", "messages"], … };
+RETURN fn::connect_declared_request(array::find(fn::test_connector_stripe().operations, |$o| $o.id = "customer_list"), { input: { limit: 20 }, config: {}, account: {}, language: "fr" })
+    == { method: "GET", path: ["customers"], query: { limit: "20" }, headers: {}, auth: "default" };
 ```
 
-Pour chaque opération : la fonction de requête rend **exactement** la description attendue, la
-fonction de réponse le résultat attendu, erreurs du fournisseur (refus, débit, autorisation) et
-page suivante comprises ; chaque fonction du fichier, aides comprises, est appelée au moins une
-fois (le banc le vérifie). Aucun secret dans les cas enregistrés.
+Pour chaque opération : la requête rend **exactement** la description attendue, la réponse le
+résultat attendu, erreurs du fournisseur et page suivante comprises ; chaque fonction propre,
+aides comprises, est appelée au moins une fois (le banc le vérifie). Les fonctions déclarées du
+module ont leur banc exhaustif (`tests/declarees.test.surql` : chaque liaison, corps, style de
+pagination et d'erreur, Unicode, bornes). Aucun secret dans les essais.
 
 **Cas enregistrés rejoués en Rust** : un fichier
 `tests/fixtures/recorded/<id>/<opération>.json` par opération, rejoué contre un faux fournisseur
@@ -271,99 +374,120 @@ aux portées `scopes`, jeton `jeton-essai`) ; `request` : méthode, chemin reçu
 `next`) ou `error`. Le secret appliqué est toujours `jeton-essai` (ou `cle-essai`) ; un fichier
 qui contient un motif de vrai jeton (`sk_live_`, `xoxb-`, `ya29.`, `eyJ`…) fait échouer l'essai.
 
-**Libellés** : chaque clé `labels` (connecteur, opérations) a sa traduction `fr` et `en` dans
-`seeds/connect_i18n.surql` ; les libellés traduits alimentent la recherche plein texte du
-catalogue (`fn::connect_definition_list({ query })`). Une clé non traduite compte pour son nom.
+**Libellés** : les opérations et les services portent leurs libellés `fr` et `en` dans le paquet
+(décision L39) ; le nom, la description, les catégories et les déclencheurs sont des clés de
+`seeds/connect_i18n.surql`.
 
-`python3 -I scripts/ci/check_connectors.py` contrôle tous les fichiers de `connectors/`.
+`python3 -I scripts/ci/check_connectors.py` contrôle tous les paquets de `connectors/`.
 
-## 10. Brouillon depuis OpenAPI
+## 11. Brouillon depuis OpenAPI
 
 `python3 -I scripts/connect/openapi_draft.py description.json --id <id> [--version 0.1.0]
-[--tag <étiquette>] [--max-operations 20] -o connectors/<id>.surql` écrit un **brouillon** qui
-passe le contrôle du fichier : fonction de données (hôte et adresse de base de `servers[0].url`,
-moyens d'authentification de `components.securitySchemes`, une opération par `operationId`,
-entrées converties dans le format de règles du Core), fonctions de requête (chemin en segments,
-paramètres en texte, corps JSON sans les champs absents) et de réponse (codes génériques). À
-reprendre à la main avant toute PR : choisir une vingtaine d'opérations utiles et leurs noms
-stables, catégories, débit, `test` et `whoami`, pagination (`next`), erreurs du fournisseur
-(`provider_code`), sorties utiles plutôt que le corps entier, libellés traduits, portées par
-opération, essais (§9). Jamais de génération à l'exécution. La CI rejoue le générateur sur
-`tests/fixtures/openapi/` et contrôle le brouillon.
+[--tag <étiquette>] [--max-operations 20] -o connectors/<id>` écrit un **paquet brouillon** qui
+passe le contrôle : `connector.json` (hôte et adresse de base de `servers[0].url`, moyens
+d'authentification de `components.securitySchemes`, un service par étiquette), et une opération
+**déclarée** par `operationId` (chemin en segments liés, paramètres liés, corps JSON lié, entrées
+converties dans le format de règles du Core, erreurs `http_status`, sortie : le corps entier,
+libellé français marqué « à traduire »). À reprendre avant toute PR : opérations retenues et noms
+stables, libellés français, catégories, débit, `test` et `whoami`, pagination, style d'erreur du
+fournisseur, sorties utiles, portées par opération, essais (§10). Jamais de génération à
+l'exécution. La CI rejoue le générateur sur `tests/fixtures/openapi/` et contrôle le brouillon.
 
-## 11. Publier, revenir en arrière, reporter
+## 12. Catalogue publié, installation, publication à chaud
 
-* **Release** : le fichier est embarqué par le crate (`RELEASE_CONNECTORS`) et installé par le
-  hook `install` ; rejouable (même version, même empreinte : rien ne change) ; une version plus
-  récente publiée à chaud est gardée.
-* **Publication à chaud** : route `POST /api/v1/connect/definitions` de `lyxal-server` (texte du
-  fichier dans le corps, 256 Kio au plus ; `DefinitionInstaller::publish`) avec la permission
-  `connect.definition.publish` (rôle d'installation attribué nommément, à aucun rôle d'office) et
-  l'assurance la plus haute et récente ; un fichier refusé rend la règle et sa ligne. La version doit être plus grande que celle en service
-  pour la même majeure ; même numéro et autre texte : refusé. Un refus est journalisé (règle et
-  ligne), jamais le texte.
-* **Retour arrière** : relire le texte d'une version (`fn::connect_definition_source_get`) et le
-  republier sous un **nouveau** numéro ; les numéros ne reculent jamais.
+* **Release** : chaque paquet est embarqué compressé dans le binaire (`build.rs`, décision L46)
+  et **enregistré** au catalogue par le hook `install` (`PackageRegistry`,
+  `fn::connect_package_register`) : une ligne `connect_package`, les opérations cherchables
+  (`fn::connect_operation_search`), **rien d'installé** (décision L36). Rejouable (même version,
+  même empreinte : rien ne change) ; un paquet plus récent publié à chaud est gardé ; même
+  numéro et autre empreinte : refusé.
+* **Installation à l'activation** : à la première connexion d'une organisation (routes
+  `POST /api/v1/connect/oauth/start`, `POST /api/v1/connect/connections`, et
+  `POST /api/v1/connect/endpoints` pour un connecteur de réception seule), l'hôte installe le
+  paquet s'il n'est pas la version en service (`DefinitionInstaller::ensure_installed`) :
+  contrôle Rust du paquet, puis une transaction (fonctions propres, opérations par
+  `fn::connect_operation_register` dont le schéma d'entrée est vérifié par le moteur du Core,
+  en-tête par `fn::connect_definition_register` en dernier). Une empreinte déjà installée n'est
+  jamais recontrôlée. `fn::connect_definition_enable` dit `install_required` quand le paquet le
+  plus récent n'est pas en service. Sans installation, les fonctions SurrealQL d'un connecteur
+  au catalogue rendent `CONNECT_DEFINITION_INSTALL_REQUIRED`.
+* **Nouvelle release** : un paquet installé dont un paquet plus récent d'une autre empreinte est
+  enregistré est réinstallé par la tâche `connect.catalog_install` (chaque nuit à 03:17 UTC, et
+  lancée une fois après l'enregistrement d'une release qui en change un).
+* **Publication à chaud** : route `POST /api/v1/connect/definitions` de `lyxal-server` (corps JSON
+  `{ files: { <chemin>: <texte> } }`, 16 Mio de fichiers au plus ; `DefinitionInstaller::publish`)
+  avec la permission `connect.definition.publish` (attribuée nommément, à aucun rôle d'office)
+  et l'assurance la plus haute et récente ; un paquet refusé rend la règle, son fichier et sa
+  ligne. La version doit être plus grande que celle en service pour la même majeure ; même
+  numéro et autre empreinte : refusé. Installé aussitôt, puis enregistré au catalogue (un paquet
+  refusé n'y entre jamais). Un refus est journalisé (règle, fichier et ligne), jamais le
+  contenu.
+* **Retour arrière** : relire la liasse d'une version (`fn::connect_definition_source_get`,
+  lue par `lyxal_connect::package::files_from_bundle_base64`) et la republier sous un
+  **nouveau** numéro ; les numéros ne reculent jamais.
 * **Report dans le dépôt** : une version publiée à chaud qui doit durer est reportée dans
-  `connectors/<id>.surql` par une PR, avec un numéro au moins égal.
-* Chaque version garde son texte, son empreinte, son origine et son auteur
-  (`fn::connect_definition_versions`) ; toute empreinte rendue par un appel mène au code exact.
+  `connectors/<id>/` par une PR, avec un numéro au moins égal.
+* Chaque version garde sa liasse, son empreinte, son origine et son auteur
+  (`fn::connect_definition_versions`) ; toute empreinte rendue par un appel mène au paquet exact.
 
-## 12. Les connecteurs de la V1
+## 13. Les connecteurs actuels
 
-| Connecteur | Authentification | Opérations | À savoir |
-| :--- | :--- | :--- | :--- |
-| [`http`](connectors/http.surql) | aucune, Bearer, Basic, clé `X-API-Key` ou `?api_key=` | `request` | Adresse choisie (`config.base_url`) ; connexion créée par un administrateur d'organisation ; `request` est une écriture (jamais rejouée après un `5xx`) ; essai : `GET` sur l'adresse de base |
-| [`google`](connectors/google.surql) | OAuth 2.0, PKCE S256, accès hors ligne | `userinfo` (essai, « qui suis-je »), Agenda : `calendar_event_list`, `_create`, `_update`, `_delete`, `calendar_freebusy`, `calendar_event_changes` (interrogation) ; Drive : `drive_file_list`, `drive_file_get`, `drive_file_upload` ; Gmail : `gmail_message_send`, `gmail_message_list`, `gmail_message_get`, `gmail_history_list` (interrogation) | Une adresse de base (`www.googleapis.com`) ; portées par opération (autorisation progressive) ; dates `AAAA-MM-JJTHH:MM[:SS][décalage]` avec `time_zone` ; message Gmail par `mime_base64url`, téléversement par `multipart_related` (4 Mio au plus) |
-| [`microsoft`](connectors/microsoft.surql) | OAuth 2.0 (point `common`), PKCE S256, `offline_access` | `me` (essai, « qui suis-je »), `mail_send`, `mail_message_list`, `calendar_event_create`, `calendar_event_list`, `drive_item_list`, `drive_file_upload` | Jeton de renouvellement tournant (réservation à génération), renouvellement de fond après 30 jours sans usage ; page suivante = paramètres de `@odata.nextLink` ; envoi simple de 4 Mio au plus |
-| [`slack`](connectors/slack.surql) | OAuth 2.0 v2 (portées à virgules, sans PKCE) ou jeton de robot | `auth_test` (essai, « qui suis-je »), `chat_post_message`, `conversations_list` | Erreurs en `200 { ok: false, error }` lues par l'aide `_error` ; compte extérieur = espace de travail (`team`) |
-| [`stripe`](connectors/stripe.surql) | Bearer (clé restreinte recommandée) | `account_get` (essai, « qui suis-je »), `customer_list`, `payment_intent_list`, `customer_create`, `invoice_create` | Écritures en formulaire avec `Idempotency-Key` (reprises sans double effet) ; facture toujours brouillon (`auto_advance` faux) ; pagination `starting_after` |
-| [`webhook`](connectors/webhook.surql) | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
+| Connecteur | Services | Authentification | Opérations | À savoir |
+| :--- | :--- | :--- | :--- | :--- |
+| [`http`](connectors/http/) | `http` | aucune, Bearer, Basic, clé `X-API-Key` ou `?api_key=` | `request` (propre) | Adresse choisie (`config.base_url`) ; connexion créée par un administrateur d'organisation ; `request` est une écriture (jamais rejouée après un `5xx`) ; essai : `GET` sur l'adresse de base |
+| [`google`](connectors/google/) | `account`, `calendar`, `drive`, `gmail` | OAuth 2.0, PKCE S256, accès hors ligne | `userinfo` (essai, « qui suis-je » ; requête déclarée), Agenda : `calendar_event_list`, `_create`, `_update`, `_delete`, `calendar_freebusy`, `calendar_event_changes` (interrogation) ; Drive : `drive_file_list`, `drive_file_get` (déclarée), `drive_file_upload` ; Gmail : `gmail_message_send`, `gmail_message_list`, `gmail_message_get`, `gmail_history_list` (interrogation) | Une adresse de base (`www.googleapis.com`) ; portées par opération (autorisation progressive) ; dates `AAAA-MM-JJTHH:MM[:SS][décalage]` avec `time_zone` ; message Gmail par `mime_base64url`, téléversement par `multipart_related` (4 Mio au plus) |
+| [`microsoft`](connectors/microsoft/) | `account`, `outlook`, `calendar`, `onedrive` | OAuth 2.0 (point `common`), PKCE S256, `offline_access` | `me` (essai, « qui suis-je »), `mail_send`, `mail_message_list`, `calendar_event_create`, `calendar_event_list`, `drive_item_list`, `drive_file_upload` (propres) | Jeton de renouvellement tournant (réservation à génération), renouvellement de fond après 30 jours sans usage ; page suivante = paramètres de `@odata.nextLink` ; envoi simple de 4 Mio au plus |
+| [`slack`](connectors/slack/) | `web_api` | OAuth 2.0 v2 (portées à virgules, sans PKCE) ou jeton de robot | `auth_test` (essai, « qui suis-je »), `conversations_list` (requêtes déclarées, réponses propres), `chat_post_message` (propre) | Erreurs en `200 { ok: false, error }` lues par l'aide `_error` ; compte extérieur = espace de travail (`team`) |
+| [`stripe`](connectors/stripe/) | `core`, `billing` | Bearer (clé restreinte recommandée) | `customer_list`, `payment_intent_list` (déclarées : `cursor_param` sur `starting_after`, erreurs `stripe`), `account_get` (essai, « qui suis-je »), `customer_create`, `invoice_create` (propres) | Écritures en formulaire avec `Idempotency-Key` (reprises sans double effet) ; facture toujours brouillon (`auto_advance` faux) |
+| [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
-Déclencheurs de webhooks (§13) : `slack` → `events` (webhook d'application, signature `v0`,
+Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
 défi `url_verification`, routage par `team_id`) ; `stripe` → `events` (point d'arrivée par
 connexion, signature `v1`, créé par l'API si la clé le permet) ; `google` → `calendar_events`
 (canal `watch` d'un agenda, jeton de canal, message `sync`) ; `microsoft` → `mail_messages` et
 `calendar_events` (abonnements Graph, `clientState`, poignée de main `validationToken`, cycle de
-vie). Déclencheurs par interrogation (§14) : `google` → `gmail_messages` (historique Gmail,
+vie). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
 curseur `historyId`) et `calendar_changes` (Agenda, curseur `syncToken`).
 
-## 13. Déclarer un webhook
+La complétion de ces connecteurs (services complets) et les nouveaux connecteurs viennent des
+lots suivants (`ROADMAP.md`).
 
-Un webhook entrant est un **déclencheur** des données (`triggers`). Le fichier n'a rien d'autre à
-écrire : la réception, la vérification, les poignées de main et le cycle de vie des abonnements
-sont faits par le Rust de `lyxal_connect` (schémas spéciaux, §7), selon ce que le déclencheur
-déclare. Les clés sont contrôlées à l'enregistrement (`fn::connect_definition_check`, clés
-inconnues refusées ; incohérences : `fn::connect_trigger_problems`).
+## 14. Déclarer un webhook
+
+Un webhook entrant est un **déclencheur** de l'en-tête (`triggers`). Le paquet n'a rien d'autre
+à écrire : la réception, la vérification, les poignées de main et le cycle de vie des
+abonnements sont faits par le Rust de `lyxal_connect` (schémas spéciaux, §8), selon ce que le
+déclencheur déclare. Les clés sont contrôlées à l'installation (`fn::connect_definition_check`,
+clés inconnues refusées ; incohérences : `fn::connect_trigger_problems`).
 
 | Clé | Rôle |
 | :--- | :--- |
 | `id`, `labels` | identifiant `snake_case` unique ; libellé `lyxal_i18n` (`connect.<id>.<déclencheur>`) |
 | `kind` | `webhook_app` : une adresse pour une application OAuth (Slack), message routé vers la connexion de l'application dont le compte extérieur est la valeur de `route_by` ; `webhook_subscription` : une adresse par abonnement, créé, renouvelé et supprimé chez le fournisseur par le schéma `subscription` ; `webhook_manual` : une adresse par connexion (ou par organisation pour un connecteur `destination: "none"`), collée par une personne chez l'expéditeur, ou créée chez lui par le schéma `subscription` |
 | `verification` | `slack_v0`, `stripe_v1`, `hmac_sha256_hex`, `shared_token` (obligatoire ; aucun webhook sans signature ni jeton) |
-| `signature` | `hmac_sha256_hex` : `{ header, prefix, timestamp_header }` — en-tête de la signature hexadécimale, préfixe à retirer (`sha256=`), en-tête de l'horodatage signé (le HMAC porte alors sur `<horodatage>.<corps>`, à 5 minutes près ; sans lui, sur le corps seul, style GitHub) ; `shared_token` : `{ header }` (jeton dans un en-tête, `X-Goog-Channel-Token`) ou `{ pointer }` (jeton dans chaque élément du lot, `/clientState` de Microsoft) ; le jeton lu par `pointer` est retiré de l'élément avant son rangement, et l'en-tête de la signature ou du jeton n'est jamais gardé, même nommé dans `keep_headers` |
-| `secret` | origine du secret de signature : `generated` (défaut : tiré par Lyxal ; rendu une fois à la création d'un point manuel, gardé par Lyxal pour un abonnement), `supplied` (saisi à la création : secret d'une application Slack ; obligatoire pour `webhook_app`), `provider` (rendu une seule fois par le fournisseur à la création du point chez lui par `subscription`, Stripe ; sinon saisi) |
-| `handshake` | `slack_url_verification` (défi renvoyé en texte **après** la vérification de la signature), `ms_graph_validation_token` (paramètre `validationToken` renvoyé en texte, avant toute vérification : Microsoft ne signe pas ce message), `google_channel_sync` (message `sync` du canal accepté, rien de rangé) |
+| `signature` | `hmac_sha256_hex` : `{ header, prefix, timestamp_header }` — en-tête de la signature hexadécimale, préfixe à retirer (`sha256=`), en-tête de l'horodatage signé (le HMAC porte alors sur `<horodatage>.<corps>`, à 5 minutes près ; sans lui, sur le corps seul) ; `shared_token` : `{ header }` (jeton dans un en-tête) ou `{ pointer }` (jeton dans chaque élément du lot, `/clientState` de Microsoft) ; le jeton lu par `pointer` est retiré de l'élément avant son rangement, et l'en-tête de la signature ou du jeton n'est jamais gardé |
+| `secret` | origine du secret de signature : `generated` (défaut : tiré par Lyxal), `supplied` (saisi à la création ; obligatoire pour `webhook_app`), `provider` (rendu une seule fois par le fournisseur à la création du point chez lui, Stripe ; sinon saisi) |
+| `handshake` | `slack_url_verification` (défi renvoyé en texte **après** la vérification de la signature), `ms_graph_validation_token` (paramètre `validationToken` renvoyé en texte, avant toute vérification), `google_channel_sync` (message `sync` du canal accepté, rien de rangé) |
 | `subscription`, `subscription_options` | `google_watch` : `{ path, stop_path, ttl_seconds }` (segments ; `:nom` remplacé par la configuration du point) ; `ms_graph_subscription` : `{ resource, change_type, ttl_seconds }` ; `stripe_webhook_endpoint` : `{ enabled_events }` (remplacés par `config.events` s'ils sont donnés) |
 | `scopes` | portées exigées d'une connexion OAuth pour créer le point (`CONNECT_SCOPE_MISSING`) |
-| `config` | schéma de la configuration du point au format de règles de `lyxal_core` (agenda suivi, événements Stripe) ; sans schéma : aucune configuration |
+| `config` | schéma de la configuration du point au format de règles de `lyxal_core` ; sans schéma : aucune configuration |
 | `items` | pointeur JSON d'un lot d'éléments dans le corps (`/value` de Microsoft) : chaque élément est rangé à part |
-| `event_id`, `event_id_headers` | identifiant de l'événement chez le fournisseur (déduplication) : pointeur JSON dans l'élément, ou en-têtes joints par `:` (`x-goog-channel-id`, `x-goog-message-number`) ; à défaut, l'empreinte SHA-256 de l'élément |
+| `event_id`, `event_id_headers` | identifiant de l'événement chez le fournisseur (déduplication) : pointeur JSON dans l'élément, ou en-têtes joints par `:` ; à défaut, l'empreinte SHA-256 de l'élément |
 | `event_type`, `event_type_header` | type de l'événement : pointeur JSON ou en-tête |
-| `keep_headers` | en-têtes gardés avec le message (`x-goog-resource-state`…), jamais celui de la signature, `authorization` ni `cookie` |
+| `keep_headers` | en-têtes gardés avec le message, jamais celui de la signature, `authorization` ni `cookie` |
 | `route_by` | `webhook_app` : pointeur JSON du compte extérieur (`/team_id`) |
 
 Exemple (signature HMAC horodatée, déduplication par en-tête) :
 
-```surql
-triggers: [{
-    id: "received",
-    kind: "webhook_manual",
-    verification: "hmac_sha256_hex",
-    signature: { header: "x-lyxal-signature", prefix: "sha256=", timestamp_header: "x-lyxal-timestamp" },
-    event_id_headers: ["x-lyxal-event-id"],
-    event_type_header: "x-lyxal-event-type",
-    labels: { name: "connect.webhook.received" }
+```json
+"triggers": [{
+  "id": "received",
+  "kind": "webhook_manual",
+  "verification": "hmac_sha256_hex",
+  "signature": { "header": "x-lyxal-signature", "prefix": "sha256=", "timestamp_header": "x-lyxal-timestamp" },
+  "event_id_headers": ["x-lyxal-event-id"],
+  "event_type_header": "x-lyxal-event-type",
+  "labels": { "name": "connect.webhook.received" }
 }]
 ```
 
@@ -375,105 +499,94 @@ objet JSON (vide : `{}`) ; chaque élément rangé une seule fois dans la boîte
 (`connect_inbox`, gardé 7 jours) avec l'événement `connect.webhook.received` (sans corps), que
 l'abonné lit par `fn::connect_inbox_get` ; `200`. Aucun traitement pendant la requête.
 
-**Côté expéditeur du webhook générique** (`connectors/webhook.surql`) : `POST` de l'adresse
-rendue, corps JSON, en-têtes `X-Lyxal-Timestamp: <secondes Unix>` et
-`X-Lyxal-Signature: sha256=<HMAC-SHA256 hexadécimal de « horodatage.corps » avec le secret
-rendu>`, et facultativement `X-Lyxal-Event-Id` (déduplication) et `X-Lyxal-Event-Type` ; ou,
-avec `received_token`, le secret tel quel dans `X-Lyxal-Token`.
+**Côté expéditeur du webhook générique** (`connectors/webhook/`) : `POST` de l'adresse rendue,
+corps JSON, en-têtes `X-Lyxal-Timestamp: <secondes Unix>` et `X-Lyxal-Signature:
+sha256=<HMAC-SHA256 hexadécimal de « horodatage.corps » avec le secret rendu>`, et
+facultativement `X-Lyxal-Event-Id` (déduplication) et `X-Lyxal-Event-Type` ; ou, avec
+`received_token`, le secret tel quel dans `X-Lyxal-Token`.
 
-**Essais d'un déclencheur** : données contrôlées par le banc SurrealQL
+**Essais d'un déclencheur** : en-tête contrôlé par le banc SurrealQL
 (`tests/connectors/<id>.test.surql`) ; réception, vérification et cycle de vie en Rust contre le
 faux fournisseur (`tests/it/webhook.rs`, avec les déclencheurs du connecteur d'essai
 `test_echo` : `event`, `app_event`, `watch`, `graph`, `payments`).
 
-## 14. Déclarer un déclencheur par interrogation
+## 15. Déclarer un déclencheur par interrogation
 
-Pour un service sans webhook, ou en complément (adresse publique inutile), un déclencheur
-`polling` fait demander régulièrement « quoi de neuf ? » par la tâche `connect.poll` et ne signale
-que le nouveau (plan §9.2, décision L21). Le connecteur déclare le déclencheur et **une opération
-de liste ordinaire** ; tout le reste (réservation, curseur, déduplication, boîte d'arrivée,
-événement) est fait par `lyxal_connect`.
+Pour un service sans webhook, ou en complément, un déclencheur `polling` fait demander
+régulièrement « quoi de neuf ? » par la tâche `connect.poll` et ne signale que le nouveau
+(décision L21). Le connecteur déclare le déclencheur et **une opération de liste ordinaire** ;
+tout le reste (réservation, curseur, déduplication, boîte d'arrivée, événement) est fait par
+`lyxal_connect`.
 
 | Clé du déclencheur | Rôle |
 | :--- | :--- |
-| `id`, `labels` | identifiant `snake_case` unique ; libellé `lyxal_i18n` (`connect.<id>.<déclencheur>`) |
+| `id`, `labels` | identifiant `snake_case` unique ; libellé `lyxal_i18n` |
 | `kind` | `polling` |
-| `operation` | opération de liste des `operations` (obligatoire) : en **lecture** (`effect: "read"`), dont le schéma d'entrée déclare `cursor` (curseur du fournisseur, absent au premier passage) et chaque champ de `config` |
-| `dedup` | `key` (un élément est signalé une fois par clé) ou `timestamp` (seulement s'il n'est pas plus ancien que le plus grand horodatage des passes terminées, repère fixe pendant toute la passe quel que soit l'ordre des pages, et une fois par clé ; `at` obligatoire dans chaque élément) — obligatoire |
+| `operation` | opération de liste (obligatoire) : en **lecture**, dont le schéma d'entrée déclare `cursor` (curseur du fournisseur, absent au premier passage) et chaque champ de `config` |
+| `dedup` | `key` (un élément est signalé une fois par clé) ou `timestamp` (seulement s'il n'est pas plus ancien que le plus grand horodatage des passes terminées, et une fois par clé ; `at` obligatoire dans chaque élément) — obligatoire |
 | `interval_seconds` | intervalle par défaut entre deux passes (60 à 86 400 ; 300 sans lui) ; l'abonné peut en choisir un autre dans ces bornes |
-| `scopes` | portées exigées d'une connexion OAuth pour s'abonner, avec celles de l'opération (`CONNECT_SCOPE_MISSING`) |
-| `config` | schéma de la configuration de l'abonnement (libellé Gmail, agenda suivi) au format de règles de `lyxal_core` ; ses valeurs sont remises en entrées de l'opération à chaque passe |
+| `scopes` | portées exigées d'une connexion OAuth pour s'abonner, avec celles de l'opération |
+| `config` | schéma de la configuration de l'abonnement au format de règles de `lyxal_core` ; ses valeurs sont remises en entrées de l'opération à chaque passe |
 
 Aucune clé de webhook (`verification`, `signature`, `handshake`, `subscription`, `route_by`,
-`items`) : refusée à l'enregistrement (`CONNECT_POLL_WEBHOOK_FIELD`). Les autres contrôles
-(`fn::connect_poll_trigger_problems`) : `CONNECT_POLL_OPERATION_REQUIRED`,
-`CONNECT_POLL_DEDUP_REQUIRED`, `CONNECT_POLL_OPERATION_NOT_READ`,
-`CONNECT_POLL_CURSOR_INPUT_REQUIRED`, `CONNECT_POLL_CONFIG_NOT_INPUT`.
+`items`) : refusée (`CONNECT_POLL_WEBHOOK_FIELD`). Les autres contrôles
+(`fn::connect_poll_trigger_problems`, sur les profils des opérations) :
+`CONNECT_POLL_OPERATION_REQUIRED`, `CONNECT_POLL_DEDUP_REQUIRED`,
+`CONNECT_POLL_OPERATION_NOT_READ`, `CONNECT_POLL_CURSOR_INPUT_REQUIRED`,
+`CONNECT_POLL_CONFIG_NOT_INPUT`.
 
-**Contrat de l'opération de liste.** La fonction de requête reçoit `input = config + { cursor }`
-(`cursor` absent au **premier passage**) et `page` comme toute opération. Au premier passage, elle
-demande seulement le curseur courant quand le service le permet (Gmail : `users.getProfile` rend
+**Contrat de l'opération de liste.** La requête reçoit `input = config + { cursor }` (`cursor`
+absent au **premier passage**) et `page` comme toute opération. Au premier passage, elle demande
+seulement le curseur courant quand le service le permet (Gmail : `users.getProfile` rend
 l'`historyId`), sinon la liste complète (Agenda : synchronisation complète jusqu'au
-`nextSyncToken`) : rien de ce qu'elle rend n'est signalé. La fonction de réponse rend
-`fn::result_ok({ output: { items, cursor }, next })` :
+`nextSyncToken`) : rien de ce qu'elle rend n'est signalé. La sortie est `{ items, cursor }` :
 
 * `items` : liste d'objets `{ key, at, type, data }` — `key` (texte de 1 à 256 caractères, clé de
   déduplication : identifiant chez le fournisseur s'il est borné par son contrat, sinon une forme
-  bornée et stable ; pour signaler chaque version d'un élément, l'empreinte du couple identifiant /
-  version par `fn::utils_cache_key("<préfixe>", [id, version])`, 73 caractères au plus pour un
-  préfixe de 8 ; une clé de plus de 256 caractères fait refuser la page et bloque l'abonnement), `at` (horodatage ISO 8601, obligatoire en `timestamp`),
-  `type` (type chez le fournisseur, 128 caractères au plus), `data` (objet de 64 Kio au plus,
-  rangé tel quel dans la boîte d'arrivée : n'y mettre que ce dont l'abonné a besoin) ; 500 au plus
-  par page ;
-* `cursor` (texte de 4 096 caractères au plus) : curseur à garder ; il n'est retenu que sur la
-  **dernière page** d'une passe (sans `next`) ; absent : le curseur précédent est gardé ;
-* `next` : page suivante, comme pour toute opération.
+  bornée et stable, `fn::utils_cache_key("<préfixe>", [id, version])`), `at` (horodatage ISO 8601,
+  obligatoire en `timestamp`), `type` (128 caractères au plus), `data` (objet de 64 Kio au plus,
+  rangé tel quel dans la boîte d'arrivée) ; 500 au plus par page ;
+* `cursor` (4 096 caractères au plus) : curseur à garder ; retenu seulement sur la **dernière
+  page** d'une passe (sans page suivante) ; absent : le curseur précédent est gardé.
 
-Curseur refusé par le service (trop ancien, invalidé : `410 Gone` de l'Agenda, `404` de
-l'historique Gmail) : la fonction de réponse rend `CONNECT_POLL_CURSOR_INVALID` (code de la liste
-fermée, §5). `lyxal_connect` remet alors le curseur à zéro, refait le premier passage sans rien
-signaler et publie `connect.trigger.cursor_reset` (des changements peuvent manquer). Les autres
-codes comptent la passe en échec.
+Ces opérations remodèlent la réponse : ce sont des fonctions de réponse propres (le curseur
+refusé se rend par `CONNECT_POLL_CURSOR_INVALID`, `410 Gone` de l'Agenda, `404` de l'historique
+Gmail). `lyxal_connect` remet alors le curseur à zéro, refait le premier passage sans rien
+signaler et publie `connect.trigger.cursor_reset`. Les autres codes comptent la passe en échec.
 
 Exemple (connecteur d'essai) :
 
-```surql
--- dans les données
-operations: [{
-    id: "changes_list", effect: "read", scopes: ["echo:read"], max_pages: 5,
-    input: { fields: {
-        list: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true },
-        cursor: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 512 } }] }
-    }, unknown_keys: "reject" }
-}],
-triggers: [{
-    id: "changes", kind: "polling", operation: "changes_list", dedup: "key", interval_seconds: 300,
-    scopes: ["echo:read"],
-    config: { fields: { list: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true } }, unknown_keys: "reject" }
-}]
+```json
+{
+  "id": "changes_list", "effect": "read", "scopes": ["echo:read"], "max_pages": 5,
+  "labels": { "fr": "Lister les changements", "en": "List changes" },
+  "input": { "fields": {
+    "list": { "pipeline": [{ "rule": "snake_case_name", "options": { "min_length": 1, "max_length": 64 } }], "required": true },
+    "cursor": { "pipeline": [{ "rule": "optional_string", "options": { "min_length": 1, "max_length": 512 } }] }
+  }, "unknown_keys": "reject" },
+  "functions": { "request": true, "response": true }
+}
+```
 
--- réponse : éléments, curseur, page suivante ; curseur refusé
-DEFINE FUNCTION OVERWRITE fn::connect_op_test_echo_v0_changes_list_response($p: object) -> object {
-    IF $p.response.status = 410 { RETURN fn::error_result("CONNECT_POLL_CURSOR_INVALID", $p.language ?? "fr", { status: 410 }); };
-    ...
-    RETURN fn::result_ok({ output: { items: array::map($p.response.body.changes ?? [], |$c| { key: $c.id, at: $c.at, type: $c.kind, data: $c }), cursor: $p.response.body.cursor }, next: ... });
-} COMMENT "…" PERMISSIONS FULL;
+```json
+"triggers": [{
+  "id": "changes", "kind": "polling", "operation": "changes_list", "dedup": "key", "interval_seconds": 300,
+  "scopes": ["echo:read"],
+  "config": { "fields": { "list": { "pipeline": [{ "rule": "snake_case_name", "options": { "min_length": 1, "max_length": 64 } }], "required": true } }, "unknown_keys": "reject" }
+}]
 ```
 
 **Ce que fait une passe** (tâche `connect.poll`, chaque minute, et tout de suite pour un
 abonnement neuf ; README, « Déclencheurs par interrogation ») : réservation de l'abonnement sous
-bail à génération, juste avant sa passe (un abonnement à la fois) ; opération appelée au nom de l'auteur de l'abonnement, **une page à la fois**
-(10 pages au plus par passe, la suite à la passe suivante), avec le budget d'essais, les reprises
-et le renouvellement du jeton de toute exécution ; chaque page enregistrée par
-`fn::connect_poll_commit` (garde de génération) : éléments déjà vus écartés (fenêtre des 500
-dernières clés, horodatage comparé au repère fixé au début de la passe, plus grand horodatage de
-la passe promu à sa fin), nouveautés rangées dans la boîte d'arrivée et signalées en
-un lot par `connect.trigger.items` (identifiants seulement), que l'abonné lit par
-`fn::connect_inbox_get`. Passe en échec : comptée, prochaine passe repoussée (intervalle doublé à
-chaque échec, 6 heures au plus).
+bail à génération, juste avant sa passe ; opération appelée au nom de l'auteur de
+l'abonnement, **une page à la fois** (10 pages au plus par passe, la suite à la passe suivante),
+avec le budget d'essais, les reprises et le renouvellement du jeton de toute exécution ; chaque
+page enregistrée par `fn::connect_poll_commit` (garde de génération) : éléments déjà vus écartés,
+nouveautés rangées dans la boîte d'arrivée et signalées en un lot par `connect.trigger.items`
+(identifiants seulement). Passe en échec : comptée, prochaine passe repoussée (intervalle doublé
+à chaque échec, 6 heures au plus).
 
 **Essais d'un déclencheur par interrogation** : fonctions de l'opération de liste au banc
-SurrealQL (`tests/connectors/<id>.test.surql` : premier passage, page avec curseur, page suivante,
-curseur refusé) ; cas enregistré de l'opération (`tests/fixtures/recorded/<id>/<opération>.json`,
-avec `cursor` en entrée) ; passes complètes contre le faux fournisseur dans `tests/it/polling.rs`
-(déclencheurs `changes` et `recent` du connecteur d'essai, `gmail_messages` de Google).
+SurrealQL (premier passage, page avec curseur, page suivante, curseur refusé) ; cas enregistré de
+l'opération (avec `cursor` en entrée) ; passes complètes contre le faux fournisseur dans
+`tests/it/polling.rs`.

@@ -27,22 +27,30 @@ fn expected_rule(text: &str) -> String {
         .to_string()
 }
 
+/// Fonctions propres du connecteur d'essai (`connectors/test_echo/functions/test_echo.surql`).
+fn test_echo_functions() -> String {
+    std::fs::read_to_string(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("connectors/test_echo/functions/test_echo.surql"),
+    )
+    .expect("fonctions de test_echo")
+}
+
 #[test]
-fn test_echo_is_accepted() {
-    let checked = ConnectorChecker::new()
-        .check(crate::TEST_ECHO.source, Some("test_echo"))
+fn test_echo_functions_are_accepted() {
+    let functions = ConnectorChecker::new()
+        .check_functions(&test_echo_functions(), "test_echo", 0)
         .expect("test_echo accepté");
-    assert_eq!(checked.id, "test_echo");
-    assert_eq!(checked.version, "0.1.0");
-    assert_eq!(checked.major, 0);
-    assert_eq!(checked.functions.len(), 9);
     assert_eq!(
-        checked.definition_function(),
-        "connect_op_test_echo_v0_definition"
+        functions,
+        vec![
+            "connect_op_test_echo_v0_changes_list_request",
+            "connect_op_test_echo_v0_changes_list_response",
+            "connect_op_test_echo_v0_message_send_request",
+            "connect_op_test_echo_v0_message_send_response",
+            "connect_op_test_echo_v0_ping_response",
+        ]
     );
-    assert!(checked
-        .functions
-        .contains(&"connect_op_test_echo_v0_items_list_response".to_string()));
 }
 
 #[test]
@@ -53,7 +61,7 @@ fn every_refused_fixture_is_refused_with_its_rule() {
     for (name, text) in files {
         let rule = expected_rule(&text);
         let violations = checker
-            .check(&text, Some("essai"))
+            .check_functions(&text, "essai", 0)
             .expect_err(&format!("{name} aurait dû être refusé"));
         assert!(
             violations.iter().any(|v| v.rule == rule),
@@ -66,64 +74,52 @@ fn every_refused_fixture_is_refused_with_its_rule() {
 fn hidden_keywords_are_accepted() {
     let checker = ConnectorChecker::new();
     for (name, text) in fixtures("connectors_accepted") {
-        let checked = checker
-            .check(&text, Some("essai"))
+        let functions = checker
+            .check_functions(&text, "essai", 0)
             .unwrap_or_else(|v| panic!("{name} refusé : {v:?}"));
-        assert_eq!(checked.functions.len(), 3, "{name}");
+        assert_eq!(functions.len(), 3, "{name}");
     }
 }
 
 #[test]
-fn identity_rules() {
+fn prefix_rules() {
     let checker = ConnectorChecker::new();
-    let source = crate::TEST_ECHO.source;
-    // Nom du fichier différent de l'identifiant des données
-    let wrong = checker.check(source, Some("autre")).expect_err("refusé");
-    assert!(wrong.iter().any(|v| v.rule == "prefix"), "{wrong:?}");
-    // Sans fonction de données
-    let without = source.replace(
-        "fn::connect_op_test_echo_v0_definition()",
-        "fn::connect_op_test_echo_v0_donnees()",
-    );
-    let refused = checker.check(&without, None).expect_err("refusé");
-    assert!(
-        refused.iter().any(|v| v.rule == "definition"),
-        "{refused:?}"
-    );
-    // Version non numérique
-    let version = source.replacen("version: \"0.1.0\"", "version: \"0.1\"", 1);
-    let refused = checker.check(&version, None).expect_err("refusé");
-    assert!(
-        refused.iter().any(|v| v.rule == "definition"),
-        "{refused:?}"
-    );
-    // Majeure différente du préfixe des fonctions
-    let major = source.replacen("version: \"0.1.0\"", "version: \"1.0.0\"", 1);
-    let refused = checker.check(&major, None).expect_err("refusé");
-    assert!(refused.iter().any(|v| v.rule == "prefix"), "{refused:?}");
+    let source = test_echo_functions();
+    // Autre connecteur ou autre majeure : fonctions hors du préfixe
+    let other = checker
+        .check_functions(&source, "autre", 0)
+        .expect_err("refusé");
+    assert!(other.iter().any(|v| v.rule == "prefix"), "{other:?}");
+    let major = checker
+        .check_functions(&source, "test_echo", 1)
+        .expect_err("refusé");
+    assert!(major.iter().any(|v| v.rule == "prefix"), "{major:?}");
 }
 
 #[test]
 fn syntax_and_size_rules() {
     let checker = ConnectorChecker::new();
     let open = checker
-        .check(
-            "DEFINE FUNCTION OVERWRITE fn::connect_op_x_v0_definition() { RETURN \"ouvert",
-            None,
+        .check_functions(
+            "DEFINE FUNCTION OVERWRITE fn::connect_op_x_v0_aide() { RETURN \"ouvert",
+            "x",
+            0,
         )
         .expect_err("refusé");
     assert_eq!(open[0].rule, "syntax");
     let big = "-- ".to_string() + &"x".repeat(MAX_FILE_BYTES);
     assert_eq!(
-        checker.check(&big, None).expect_err("refusé")[0].rule,
+        checker.check_functions(&big, "x", 0).expect_err("refusé")[0].rule,
         "size"
     );
     let long_body = format!(
         "{}\nDEFINE FUNCTION OVERWRITE fn::connect_op_test_echo_v0_long() {{\n{}    RETURN 1;\n}} COMMENT \"long\";\n",
-        crate::TEST_ECHO.source,
+        test_echo_functions(),
         "    LET $x = 1;\n".repeat(MAX_FUNCTION_LINES + 1)
     );
-    let refused = checker.check(&long_body, None).expect_err("refusé");
+    let refused = checker
+        .check_functions(&long_body, "test_echo", 0)
+        .expect_err("refusé");
     assert!(refused.iter().any(|v| v.rule == "size"), "{refused:?}");
 }
 
@@ -179,12 +175,14 @@ fn allowed_and_denied_paths() {
 #[test]
 fn record_literal_needs_glued_colon() {
     let checker = ConnectorChecker::new();
-    let source = crate::TEST_ECHO.source.replacen(
-        "RETURN {\n        method: \"GET\",\n        path: [\"ping\"],",
-        "RETURN {\n        method: \"GET\",\n        path: [\"ping\", <string> user:root],",
+    let source = test_echo_functions().replacen(
+        "path: [\"lists\", $p.input.list, \"changes\"],",
+        "path: [\"lists\", <string> user:root, \"changes\"],",
         1,
     );
-    let refused = checker.check(&source, None).expect_err("refusé");
+    let refused = checker
+        .check_functions(&source, "test_echo", 0)
+        .expect_err("refusé");
     assert!(
         refused.iter().any(|v| v.rule == "record_literal"),
         "{refused:?}"

@@ -1,0 +1,303 @@
+{
+  "operations": [
+    {
+      "id": "gmail_message_send",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.send"
+      ],
+      "labels": {
+        "fr": "Envoyer un courriel",
+        "en": "Send an email"
+      },
+      "input": {
+        "fields": {
+          "bcc": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "email",
+                      "options": {
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "default": []
+          },
+          "cc": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "email",
+                      "options": {
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "default": []
+          },
+          "html": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 1000000,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 998,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 1000000,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "thread_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9]{1,64}$"
+                }
+              }
+            ]
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "email",
+                      "options": {
+                        "max_length": 254
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "default": []
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "gmail_message_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "labels": {
+        "fr": "Lister les courriels",
+        "en": "List emails"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 500,
+                  "min_value": 1
+                }
+              }
+            ],
+            "default": 50
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 1024,
+                  "min_length": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "max_pages": 20,
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "gmail_message_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "labels": {
+        "fr": "Lire un courriel",
+        "en": "Read an email"
+      },
+      "input": {
+        "fields": {
+          "format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "metadata",
+                    "full",
+                    "minimal"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "metadata"
+          },
+          "message_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9]{1,64}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "gmail_history_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "labels": {
+        "fr": "Lister les nouveaux courriels (historique)",
+        "en": "List new emails (history)"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,20}$"
+                }
+              }
+            ]
+          },
+          "label_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                }
+              }
+            ],
+            "default": "INBOX"
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 500,
+                  "min_value": 1
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "max_pages": 20,
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-//! Réception des webhooks (plan §9.1, décision L14) : [`WebhookReceiver`], appelé par la route
+//! Réception des webhooks (décision L14) : [`WebhookReceiver`], appelé par la route
 //! `POST /api/v1/connect/webhooks/<clé>` de l'hôte, sans session.
 //!
 //! 1. [`WebhookReceiver::open`] : débit par adresse IP de l'expéditeur puis par point d'arrivée

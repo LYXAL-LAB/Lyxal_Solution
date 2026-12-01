@@ -1,8 +1,10 @@
-//! Description de requête rendue par la fonction de requête d'un connecteur (plan §7.2) et son
-//! contrôle champ par champ avant tout envoi : méthode sur liste fermée, chemin en segments
-//! (jamais un hôte), paramètres et en-têtes bornés, en-têtes réservés refusés, un seul genre de
-//! corps, moyen d'authentification désigné par son nom. Toute autre clé, ou une valeur hors
-//! forme, donne `CONNECT_REQUEST_INVALID` : rien n'est envoyé.
+//! Description de requête rendue par une fonction de requête (déclarée du module ou propre du
+//! connecteur, CONNECTORS.md) et son contrôle champ par champ avant tout envoi : méthode sur
+//! liste fermée, chemin en segments (jamais un hôte) ou adresse complète d'une page suivante
+//! (`url`, HTTPS, son hôte contrôlé comme celui de l'adresse de base), paramètres et en-têtes
+//! bornés, en-têtes réservés refusés, en-têtes JSON sérialisés ici (`json_headers`, décision
+//! L45), un seul genre de corps, moyen d'authentification désigné par son nom. Toute autre clé,
+//! ou une valeur hors forme, donne `CONNECT_REQUEST_INVALID` : rien n'est envoyé.
 
 use std::collections::BTreeMap;
 
@@ -39,6 +41,8 @@ pub const MAX_HEADERS: usize = 32;
 pub const MAX_QUERY_OR_HEADER_BYTES: usize = 8 * 1024;
 /// Octets au plus d'un corps.
 pub const MAX_BODY_BYTES: usize = 4 * 1024 * 1024;
+/// Octets au plus d'une adresse complète de page suivante.
+pub const MAX_URL_BYTES: usize = 8 * 1024;
 
 /// Corps d'une requête (un seul genre).
 #[derive(Debug, Clone, PartialEq)]
@@ -87,6 +91,9 @@ pub struct RequestDescription {
     pub method: String,
     /// Segments du chemin, relatifs à l'adresse de base déclarée (encodés par le transport).
     pub path: Vec<String>,
+    /// Adresse complète d'une page suivante (`next_url`, `link_header`) à la place du chemin et
+    /// des paramètres : HTTPS, hôte contrôlé par le transport comme celui de l'adresse de base.
+    pub url: Option<String>,
     /// Paramètres de requête (un nom peut revenir pour une liste).
     pub query: Vec<(String, String)>,
     /// En-têtes, noms en minuscules.
@@ -127,7 +134,7 @@ impl RequestDescription {
         if let Some(key) = object.keys().find(|k| {
             !matches!(
                 k.as_str(),
-                "method" | "path" | "query" | "headers" | "body" | "auth"
+                "method" | "path" | "url" | "query" | "headers" | "json_headers" | "body" | "auth"
             )
         }) {
             return Err(invalid(format!("clé inconnue : {key}")));
@@ -136,9 +143,29 @@ impl RequestDescription {
         if !METHODS.contains(&method) {
             return Err(invalid("method hors liste"));
         }
-        let path = Self::path(object.get("path"))?;
-        let query = Self::query(object.get("query"))?;
-        let headers = Self::headers(object.get("headers"), rules)?;
+        let url = match object.get("url") {
+            None | Some(Value::Null) => None,
+            Some(url) => Some(Self::url(url)?),
+        };
+        let (path, query) = if url.is_some() {
+            let empty = |value: Option<&Value>| match value {
+                None | Some(Value::Null) => true,
+                Some(Value::Array(items)) => items.is_empty(),
+                Some(Value::Object(fields)) => fields.is_empty(),
+                Some(_) => false,
+            };
+            if !empty(object.get("path")) || !empty(object.get("query")) {
+                return Err(invalid("url : ni path ni query avec une adresse complète"));
+            }
+            (Vec::new(), Vec::new())
+        } else {
+            (
+                Self::path(object.get("path"))?,
+                Self::query(object.get("query"))?,
+            )
+        };
+        let mut headers = Self::headers(object.get("headers"), rules)?;
+        Self::json_headers(object.get("json_headers"), rules, &mut headers)?;
         let body = match object.get("body") {
             None | Some(Value::Null) => None,
             Some(body) => Some(Self::body(body)?),
@@ -153,11 +180,62 @@ impl RequestDescription {
         Ok(Self {
             method: method.to_string(),
             path,
+            url,
             query,
             headers,
             body,
             authenticated,
         })
+    }
+
+    fn url(value: &Value) -> ConnectResult<String> {
+        let text = string(value, "url")?;
+        let ok = text.len() <= MAX_URL_BYTES
+            && text
+                .get(..8)
+                .is_some_and(|scheme| scheme.eq_ignore_ascii_case("https://"))
+            && !text.chars().any(|c| c.is_control() || c.is_whitespace());
+        if !ok {
+            return Err(invalid("url : adresse HTTPS attendue"));
+        }
+        Ok(text.to_string())
+    }
+
+    /// En-têtes JSON (décision L45) : chaque objet sérialisé en JSON compact, caractères hors
+    /// ASCII échappés (`\uXXXX`), puis contrôlé comme un en-tête ordinaire.
+    fn json_headers(
+        value: Option<&Value>,
+        rules: &RequestRules<'_>,
+        headers: &mut Vec<(String, String)>,
+    ) -> ConnectResult<()> {
+        let Some(value) = value.filter(|v| !v.is_null()) else {
+            return Ok(());
+        };
+        let object = value
+            .as_object()
+            .ok_or_else(|| invalid("json_headers : objet attendu"))?;
+        let mut serialized = serde_json::Map::new();
+        for (name, item) in object {
+            if !item.is_object() {
+                return Err(invalid("json_headers : objets attendus"));
+            }
+            let json = serde_json::to_string(item)
+                .map_err(|_| invalid("json_headers : JSON illisible"))?;
+            serialized.insert(name.clone(), Value::String(ascii_json(&json)));
+        }
+        let mut extra = Self::headers(Some(&Value::Object(serialized)), rules)?;
+        if extra
+            .iter()
+            .any(|(name, _)| headers.iter().any(|(other, _)| other == name))
+        {
+            return Err(invalid("json_headers : en-tête déjà donné"));
+        }
+        headers.append(&mut extra);
+        let bytes: usize = headers.iter().map(|(n, v)| n.len() + v.len()).sum();
+        if headers.len() > MAX_HEADERS || bytes > MAX_QUERY_OR_HEADER_BYTES {
+            return Err(invalid("headers : trop volumineux"));
+        }
+        Ok(())
     }
 
     fn path(value: Option<&Value>) -> ConnectResult<Vec<String>> {
@@ -311,6 +389,23 @@ impl RequestDescription {
     }
 }
 
+/// JSON aux caractères hors ASCII échappés en `\uXXXX` (paires de substitution UTF-16) :
+/// valeur d'en-tête HTTP (Dropbox-API-Arg…) toujours ASCII, toujours JSON valide.
+fn ascii_json(json: &str) -> String {
+    let mut out = String::with_capacity(json.len());
+    for c in json.chars() {
+        if c.is_ascii() {
+            out.push(c);
+        } else {
+            let mut units = [0u16; 2];
+            for unit in c.encode_utf16(&mut units) {
+                out.push_str(&format!("\\u{unit:04x}"));
+            }
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -371,6 +466,29 @@ mod tests {
                 content_type: "application/octet-stream".into()
             })
         );
+        let next = RequestDescription::parse(
+            &json!({ "method": "GET", "url": "https://api.test/v1/items?page=2", "headers": {}, "auth": "default" }),
+            &RULES,
+        )
+        .expect("adresse complète");
+        assert_eq!(
+            next.url.as_deref(),
+            Some("https://api.test/v1/items?page=2")
+        );
+        assert!(next.path.is_empty() && next.query.is_empty());
+        let arg = RequestDescription::parse(
+            &json!({ "method": "POST", "path": ["files", "download"], "auth": "default",
+                     "json_headers": { "dropbox-api-arg": { "path": "/Devis été.pdf" } } }),
+            &RULES,
+        )
+        .expect("en-tête JSON");
+        assert_eq!(
+            arg.headers,
+            vec![(
+                "dropbox-api-arg".to_string(),
+                r#"{"path":"/Devis \u00e9t\u00e9.pdf"}"#.to_string()
+            )]
+        );
     }
 
     #[test]
@@ -396,6 +514,14 @@ mod tests {
                         "body": { "encoder": "inconnu", "value": {} } }));
         refused(json!({ "method": "GET", "path": [], "auth": "bearer" }));
         refused(json!({ "method": "GET", "path": [], "auth": "default", "query": { "a": 1 } }));
+        refused(json!({ "method": "GET", "url": "http://api.test/x", "auth": "default" }));
+        refused(
+            json!({ "method": "GET", "url": "https://api.test/x", "path": ["a"], "auth": "default" }),
+        );
+        refused(json!({ "method": "GET", "path": [], "auth": "default",
+                        "json_headers": { "authorization": { "a": 1 } } }));
+        refused(json!({ "method": "GET", "path": [], "auth": "default",
+                        "json_headers": { "x-arg": "texte" } }));
         let many: serde_json::Map<String, Value> =
             (0..65).map(|i| (format!("p{i}"), json!("x"))).collect();
         refused(json!({ "method": "GET", "path": [], "auth": "default", "query": many }));

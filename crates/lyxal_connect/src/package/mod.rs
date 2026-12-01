@@ -1,0 +1,804 @@
+//! Paquet d'un connecteur (décisions L33 à L36, L40, L46 ; plan §4.1 à §4.3, §4.7, §4.13) : un
+//! répertoire `connectors/<id>/` de plusieurs fichiers.
+//!
+//! * `connector.json` : en-tête (identifiant, version, libellés, hôtes, adresse de base, moyens
+//!   d'authentification, débit, essai, « qui suis-je », services, déclencheurs) ;
+//! * `services/<service>.json` : opérations déclarées d'un service (`{ "operations": [ … ] }`) ;
+//! * `functions/<nom>.surql` : fonctions propres (cas particuliers et aides), sous la liste
+//!   blanche de [`ConnectorChecker`].
+//!
+//! [`ConnectorPackage::check`] est le contrôle Rust d'un paquet, seul endroit de ces règles
+//! (CI, enregistrement à la release, installation, publication à chaud) : disposition des
+//! fichiers et tailles (règles `layout`, `size`), JSON fermé ([`format`], règle `json`),
+//! déclarations cohérentes (liaisons, styles de pagination et d'erreur, corps, fonctions
+//! propres présentes et utilisées, identifiants uniques ; règle `declaration`), fichiers
+//! SurrealQL ([`ConnectorChecker::check_functions`]). Les règles de valeur (en-tête, schémas
+//! d'entrée) sont ensuite celles de `lyxal_core`, à l'installation.
+//!
+//! Le paquet voyage en **liasse** : objet JSON `{ <chemin>: <texte> }` compressé (deflate,
+//! `miniz_oxide`), embarqué ainsi dans le binaire (`build.rs`) et gardé ainsi en base
+//! (`connect_package.bundle`, `connect_definition.bundle`, en Base64).
+//!
+//! **Empreinte** du paquet : SHA-256 (`lyxal_crypto`) de la liste triée des lignes
+//! `<chemin>:<SHA-256 du fichier>` (une par fichier, terminée par un saut de ligne).
+
+pub mod format;
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use base64::engine::general_purpose::STANDARD;
+use base64::Engine;
+use lyxal_crypto::sha256_hex;
+use serde_json::{json, Value};
+
+use crate::checker::{prefix, ConnectorChecker, Violation};
+use crate::error::{ConnectError, ConnectResult, PACKAGE_INVALID};
+use crate::request::{METHODS, RESERVED_HEADERS};
+use crate::schemes;
+use format::{Header, Http, Operation, ServiceFile, ERROR_STYLES, PAGINATION_STYLES};
+
+/// Opérations au plus par connecteur (décision L40).
+pub const MAX_OPERATIONS: usize = 3000;
+/// Services au plus par connecteur.
+pub const MAX_SERVICES: usize = 64;
+/// Déclencheurs au plus par connecteur.
+pub const MAX_TRIGGERS: usize = 200;
+/// Taille au plus d'un paquet (tous fichiers).
+pub const MAX_PACKAGE_BYTES: usize = 16 * 1024 * 1024;
+/// Taille au plus d'une liasse décompressée (textes et échappements JSON).
+const MAX_BUNDLE_JSON_BYTES: usize = 2 * MAX_PACKAGE_BYTES;
+/// Fichiers au plus d'un paquet.
+pub const MAX_FILES: usize = 512;
+/// Profondeur au plus d'un gabarit de corps ou d'en-tête JSON.
+pub const MAX_TEMPLATE_DEPTH: usize = 8;
+
+/// Paquet contrôlé.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ConnectorPackage {
+    /// Identifiant (nom du répertoire).
+    pub id: String,
+    /// Version `MAJEURE.MINEURE.CORRECTIF`.
+    pub version: String,
+    /// Version majeure (préfixe `v<majeure>` des fonctions propres).
+    pub major: u32,
+    /// Empreinte du paquet (hexadécimal).
+    pub fingerprint: String,
+    /// Fichiers (chemin relatif → texte).
+    pub files: BTreeMap<String, String>,
+    /// En-tête (`connector.json`, tel quel).
+    pub header: Value,
+    /// Opérations déclarées (JSON d'origine, `service` ajouté), dans l'ordre des services.
+    pub operations: Vec<Value>,
+    /// Services, dans l'ordre de l'en-tête.
+    pub services: Vec<String>,
+    /// Fonctions propres définies (noms sans `fn::`, triés).
+    pub functions: Vec<String>,
+}
+
+fn rule(rule: &'static str, file: &str, detail: impl Into<String>) -> Violation {
+    Violation {
+        rule,
+        file: file.to_string(),
+        line: 1,
+        detail: detail.into(),
+    }
+}
+
+/// `snake_case` de 1 à 64 caractères : segments `[a-z][a-z0-9]*` séparés par `_` (règle de
+/// `fn::validation_snake_case_name` de `lyxal_core`, appliquée ensuite à l'installation).
+pub fn snake_case(text: &str) -> bool {
+    !text.is_empty()
+        && text.len() <= 64
+        && text.split('_').all(|segment| {
+            segment.starts_with(|c: char| c.is_ascii_lowercase())
+                && segment
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+        })
+}
+
+/// Nom d'en-tête HTTP en minuscules (1 à 64 caractères).
+fn header_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 64
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+}
+
+/// Pointeur JSON (RFC 6901) : vide, ou segments précédés de `/` (512 caractères au plus).
+fn pointer(text: &str) -> bool {
+    text.len() <= 512 && (text.is_empty() || text.starts_with('/'))
+}
+
+/// Liaison déclarée : chemin dans les paramètres de la fonction déclarée
+/// (`input.limit`, `config.region`, `account.id`, `page.cursor`).
+pub fn is_binding(text: &str) -> bool {
+    let mut parts = text.split('.');
+    let root = parts.next().unwrap_or_default();
+    let rest: Vec<&str> = parts.collect();
+    matches!(root, "input" | "config" | "account" | "page")
+        && !rest.is_empty()
+        && rest.iter().all(|part| {
+            !part.is_empty()
+                && part.len() <= 64
+                && part
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+        })
+}
+
+/// Fichiers d'une liasse (objet JSON `{ <chemin>: <texte> }` compressé).
+pub fn files_from_bundle(bundle: &[u8]) -> ConnectResult<BTreeMap<String, String>> {
+    let json = miniz_oxide::inflate::decompress_to_vec_with_limit(bundle, MAX_BUNDLE_JSON_BYTES)
+        .map_err(|_| ConnectError::refused(PACKAGE_INVALID, "liasse illisible ou trop grande"))?;
+    serde_json::from_slice(&json)
+        .map_err(|_| ConnectError::refused(PACKAGE_INVALID, "liasse : objet de textes attendu"))
+}
+
+/// Fichiers d'une liasse en Base64 (forme gardée en base).
+pub fn files_from_bundle_base64(bundle: &str) -> ConnectResult<BTreeMap<String, String>> {
+    let bytes = STANDARD
+        .decode(bundle)
+        .map_err(|_| ConnectError::refused(PACKAGE_INVALID, "liasse : Base64 invalide"))?;
+    files_from_bundle(&bytes)
+}
+
+/// Liasse des fichiers (même forme que celle de `build.rs`).
+pub fn bundle_of(files: &BTreeMap<String, String>) -> Vec<u8> {
+    // Une table triée se sérialise toujours
+    let json = serde_json::to_vec(files).unwrap_or_default();
+    miniz_oxide::deflate::compress_to_vec(&json, 9)
+}
+
+/// Empreinte d'un paquet.
+pub fn fingerprint(files: &BTreeMap<String, String>) -> String {
+    let listing: String = files
+        .iter()
+        .map(|(path, text)| format!("{path}:{}\n", sha256_hex(text.as_bytes())))
+        .collect();
+    sha256_hex(listing.as_bytes())
+}
+
+impl ConnectorPackage {
+    /// Contrôle les fichiers d'un paquet. `expected_id` : nom du répertoire (release, CI), ou
+    /// `None` pour une publication à chaud. Rend le paquet, ou toutes les règles enfreintes.
+    pub fn check(
+        files: BTreeMap<String, String>,
+        expected_id: Option<&str>,
+    ) -> Result<Self, Vec<Violation>> {
+        let mut violations = Vec::new();
+        Self::layout(&files, &mut violations);
+        if !violations.is_empty() {
+            return Err(violations);
+        }
+        let header_text = &files["connector.json"];
+        let (header, header_value) = match (
+            serde_json::from_str::<Header>(header_text),
+            serde_json::from_str::<Value>(header_text),
+        ) {
+            (Ok(header), Ok(value)) => (header, value),
+            (Err(error), _) | (_, Err(error)) => {
+                return Err(vec![Violation {
+                    rule: "json",
+                    file: "connector.json".to_string(),
+                    line: error.line().max(1),
+                    detail: json_detail(&error),
+                }])
+            }
+        };
+        let major = version_major(&header.version);
+        if !snake_case(&header.id) || major.is_none() {
+            return Err(vec![rule(
+                "declaration",
+                "connector.json",
+                "id (snake_case) ou version (MAJEURE.MINEURE.CORRECTIF) invalide",
+            )]);
+        }
+        let major = major.unwrap_or_default();
+        if expected_id.is_some_and(|expected| expected != header.id) {
+            violations.push(rule(
+                "declaration",
+                "connector.json",
+                format!("identifiant {} différent du répertoire", header.id),
+            ));
+        }
+        // Services : un fichier par service déclaré, rien d'autre
+        let declared: Vec<&str> = header.services.iter().map(|s| s.id.as_str()).collect();
+        let mut seen = BTreeSet::new();
+        for service in &header.services {
+            if !snake_case(&service.id) || !seen.insert(service.id.as_str()) {
+                violations.push(rule(
+                    "declaration",
+                    "connector.json",
+                    format!("service invalide ou répété : {}", service.id),
+                ));
+            }
+            labels_check(&service.labels, "connector.json", &mut violations);
+        }
+        if header.services.len() > MAX_SERVICES || header.triggers.len() > MAX_TRIGGERS {
+            violations.push(rule(
+                "size",
+                "connector.json",
+                format!("{MAX_SERVICES} services et {MAX_TRIGGERS} déclencheurs au plus"),
+            ));
+        }
+        for path in files.keys() {
+            if let Some(name) = service_file(path) {
+                if !declared.contains(&name) {
+                    violations.push(rule("layout", path, "service absent de connector.json"));
+                }
+            }
+        }
+        for service in &declared {
+            if !files.contains_key(&format!("services/{service}.json")) {
+                violations.push(rule(
+                    "layout",
+                    "connector.json",
+                    format!("fichier services/{service}.json absent"),
+                ));
+            }
+        }
+        // Fonctions propres : règles de chaque fichier et graphe des appels du paquet entier
+        let checker = ConnectorChecker::new();
+        let mut functions = BTreeSet::new();
+        let sources = files
+            .iter()
+            .filter(|(p, _)| p.starts_with("functions/"))
+            .map(|(p, t)| (p.as_str(), t.as_str()));
+        match checker.check_files(sources, &header.id, major) {
+            Ok(defined) => {
+                for (path, name) in defined {
+                    if !functions.insert(name.clone()) {
+                        violations.push(rule(
+                            "statement",
+                            &path,
+                            format!("fonction définie deux fois : {name}"),
+                        ));
+                    }
+                }
+            }
+            Err(found) => violations.extend(found),
+        }
+        // Opérations
+        let mut operations = Vec::new();
+        let mut parsed: Vec<(String, String, Operation)> = Vec::new();
+        for service in &declared {
+            let path = format!("services/{service}.json");
+            let Some(text) = files.get(&path) else {
+                continue;
+            };
+            let (file, values) = match (
+                serde_json::from_str::<ServiceFile>(text),
+                serde_json::from_str::<Value>(text),
+            ) {
+                (Ok(file), Ok(value)) => (file, value),
+                (Err(error), _) | (_, Err(error)) => {
+                    violations.push(Violation {
+                        rule: "json",
+                        file: path.clone(),
+                        line: error.line().max(1),
+                        detail: json_detail(&error),
+                    });
+                    continue;
+                }
+            };
+            let values = values
+                .get("operations")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            for (operation, mut value) in file.operations.into_iter().zip(values) {
+                if let Some(object) = value.as_object_mut() {
+                    object.insert("service".into(), json!(service));
+                }
+                operations.push(value);
+                parsed.push((path.clone(), (*service).to_string(), operation));
+            }
+        }
+        if parsed.len() > MAX_OPERATIONS {
+            violations.push(rule(
+                "size",
+                "connector.json",
+                format!("{MAX_OPERATIONS} opérations au plus"),
+            ));
+        }
+        let ids: BTreeSet<&str> = parsed.iter().map(|(_, _, o)| o.id.as_str()).collect();
+        if ids.len() != parsed.len() {
+            violations.push(rule(
+                "declaration",
+                "connector.json",
+                "identifiant d'opération répété",
+            ));
+        }
+        let own = prefix(&header.id, major);
+        let mut used = BTreeSet::new();
+        for (path, _, operation) in &parsed {
+            operation_check(
+                operation,
+                path,
+                &own,
+                &functions,
+                &parsed,
+                &mut used,
+                &mut violations,
+            );
+        }
+        // Fonctions propres d'opération non déclarées : refusées (code mort)
+        for name in &functions {
+            let Some(rest) = name.strip_prefix(&own) else {
+                continue;
+            };
+            let side = rest
+                .strip_suffix("_request")
+                .or_else(|| rest.strip_suffix("_response"));
+            if side.is_some_and(|op| ids.contains(op)) && !used.contains(name) {
+                violations.push(rule(
+                    "declaration",
+                    "functions",
+                    format!("fonction propre non déclarée par son opération : {name}"),
+                ));
+            }
+        }
+        // Opérations désignées par l'en-tête
+        let named = header
+            .test
+            .iter()
+            .chain(header.whoami.iter())
+            .map(|r| r.operation.as_str())
+            .chain(
+                header
+                    .triggers
+                    .iter()
+                    .filter_map(|t| t.operation.as_deref()),
+            );
+        for operation in named {
+            if !ids.contains(operation) {
+                violations.push(rule(
+                    "declaration",
+                    "connector.json",
+                    format!("opération inconnue : {operation}"),
+                ));
+            }
+        }
+        for auth in &header.auth {
+            if !schemes::AUTH.contains(&auth.kind.as_str()) {
+                violations.push(rule(
+                    "declaration",
+                    "connector.json",
+                    format!(
+                        "moyen d'authentification inconnu du binaire : {}",
+                        auth.kind
+                    ),
+                ));
+            }
+        }
+        if !violations.is_empty() {
+            return Err(violations);
+        }
+        Ok(Self {
+            id: header.id.clone(),
+            version: header.version.clone(),
+            major,
+            fingerprint: fingerprint(&files),
+            files,
+            header: header_value,
+            operations,
+            services: declared.iter().map(|s| (*s).to_string()).collect(),
+            functions: functions.into_iter().collect(),
+        })
+    }
+
+    /// Paquet d'une liasse compressée (embarquée ou gardée en base).
+    pub fn from_bundle(bundle: &[u8], expected_id: Option<&str>) -> ConnectResult<Self> {
+        let files = files_from_bundle(bundle)?;
+        Self::check(files, expected_id).map_err(|violations| {
+            ConnectError::Forbidden(violations.into_iter().next().unwrap_or(Violation {
+                rule: "layout",
+                file: String::new(),
+                line: 1,
+                detail: String::new(),
+            }))
+        })
+    }
+
+    /// Liasse compressée du paquet.
+    pub fn bundle(&self) -> Vec<u8> {
+        bundle_of(&self.files)
+    }
+
+    /// Liasse en Base64 (forme gardée en base).
+    pub fn bundle_base64(&self) -> String {
+        STANDARD.encode(self.bundle())
+    }
+
+    /// Texte des fichiers SurrealQL du paquet, dans l'ordre des chemins (installation).
+    pub fn surql(&self) -> String {
+        self.files
+            .iter()
+            .filter(|(path, _)| path.starts_with("functions/"))
+            .map(|(_, text)| format!("{text}\n;\n"))
+            .collect()
+    }
+
+    /// Résumés des opérations pour le catalogue (`fn::connect_package_register`) :
+    /// `{ id, service, effect, scopes, labels }`.
+    pub fn summaries(&self) -> Vec<Value> {
+        self.operations
+            .iter()
+            .map(|op| {
+                json!({
+                    "id": op["id"],
+                    "service": op["service"],
+                    "effect": op["effect"],
+                    "scopes": op.get("scopes").cloned().unwrap_or_else(|| json!([])),
+                    "labels": op["labels"],
+                })
+            })
+            .collect()
+    }
+
+    /// Profils des opérations pour le contrôle de l'en-tête (`fn::connect_definition_register`) :
+    /// `{ id, service, effect, scopes, inputs }` (noms des champs d'entrée).
+    pub fn profiles(&self) -> Vec<Value> {
+        self.operations
+            .iter()
+            .map(|op| {
+                let inputs: Vec<&String> = op
+                    .pointer("/input/fields")
+                    .and_then(Value::as_object)
+                    .map(|fields| fields.keys().collect())
+                    .unwrap_or_default();
+                json!({
+                    "id": op["id"],
+                    "service": op["service"],
+                    "effect": op["effect"],
+                    "scopes": op.get("scopes").cloned().unwrap_or_else(|| json!([])),
+                    "inputs": inputs,
+                })
+            })
+            .collect()
+    }
+
+    /// Disposition des fichiers et tailles.
+    fn layout(files: &BTreeMap<String, String>, violations: &mut Vec<Violation>) {
+        if !files.contains_key("connector.json") {
+            violations.push(rule("layout", "connector.json", "fichier absent"));
+        }
+        if files.len() > MAX_FILES {
+            violations.push(rule("size", "", format!("{MAX_FILES} fichiers au plus")));
+        }
+        let total: usize = files.iter().map(|(p, t)| p.len() + t.len()).sum();
+        if total > MAX_PACKAGE_BYTES {
+            violations.push(rule(
+                "size",
+                "",
+                format!("paquet de plus de {MAX_PACKAGE_BYTES} octets"),
+            ));
+        }
+        for path in files.keys() {
+            let known = path == "connector.json"
+                || service_file(path).is_some_and(snake_case)
+                || path
+                    .strip_prefix("functions/")
+                    .and_then(|f| f.strip_suffix(".surql"))
+                    .is_some_and(snake_case);
+            if !known {
+                violations.push(rule("layout", path, "fichier hors de la disposition"));
+            }
+        }
+    }
+}
+
+/// Nom du service d'un chemin `services/<id>.json`.
+fn service_file(path: &str) -> Option<&str> {
+    path.strip_prefix("services/")
+        .and_then(|f| f.strip_suffix(".json"))
+}
+
+/// Version majeure d'un numéro `MAJEURE.MINEURE.CORRECTIF` (chiffres seulement).
+pub fn version_major(version: &str) -> Option<u32> {
+    let parts: Vec<&str> = version.split('.').collect();
+    let numeric = |part: &&str| {
+        !part.is_empty() && part.len() <= 6 && part.bytes().all(|b| b.is_ascii_digit())
+    };
+    match parts.as_slice() {
+        [major, _, _] if parts.iter().all(numeric) => major.parse().ok(),
+        _ => None,
+    }
+}
+
+/// Détail d'une erreur JSON, sans extrait du fichier.
+fn json_detail(error: &serde_json::Error) -> String {
+    // Le message de serde nomme la clé ou le type en cause, jamais une valeur
+    let text = error.to_string();
+    text.split(" at line ")
+        .next()
+        .unwrap_or("JSON invalide")
+        .to_string()
+}
+
+fn labels_check(labels: &format::Labels, file: &str, violations: &mut Vec<Violation>) {
+    let ok = |text: &str| !text.trim().is_empty() && text.chars().count() <= 200;
+    if !ok(&labels.fr) || !ok(&labels.en) {
+        violations.push(rule(
+            "declaration",
+            file,
+            "libellés fr et en de 1 à 200 caractères",
+        ));
+    }
+}
+
+/// Contrôle d'une opération déclarée.
+fn operation_check(
+    op: &Operation,
+    file: &str,
+    own: &str,
+    functions: &BTreeSet<String>,
+    all: &[(String, String, Operation)],
+    used: &mut BTreeSet<String>,
+    violations: &mut Vec<Violation>,
+) {
+    let mut refuse = |detail: String| {
+        violations.push(rule("declaration", file, format!("{} : {detail}", op.id)));
+    };
+    if !snake_case(&op.id) {
+        refuse("identifiant snake_case attendu".into());
+    }
+    if op.effect != "read" && op.effect != "write" {
+        refuse("effect : read ou write".into());
+    }
+    if op.scopes.len() > 50 || op.scopes.iter().any(|s| s.is_empty() || s.len() > 256) {
+        refuse("scopes : 50 portées de 1 à 256 caractères au plus".into());
+    }
+    let label_ok = |text: &str| !text.trim().is_empty() && text.chars().count() <= 200;
+    if !label_ok(&op.labels.fr) || !label_ok(&op.labels.en) {
+        refuse("libellés fr et en de 1 à 200 caractères".into());
+    }
+    if op.input.as_ref().is_some_and(|input| !input.is_object()) {
+        refuse("input : objet attendu".into());
+    }
+    if let Some(header) = &op.idempotency_header {
+        if op.effect != "write" || !header_name(header) {
+            refuse("idempotency_header : en-tête en minuscules d'une écriture".into());
+        }
+    }
+    if op.max_pages.is_some_and(|m| !(1..=100).contains(&m)) {
+        refuse("max_pages : 1 à 100".into());
+    }
+    // Fonctions propres : présentes, et seule forme de leur côté
+    for (own_side, suffix) in [
+        (op.functions.request, "_request"),
+        (op.functions.response, "_response"),
+    ] {
+        let name = format!("{own}{}{suffix}", op.id);
+        if own_side {
+            if functions.contains(&name) {
+                used.insert(name);
+            } else {
+                refuse(format!("fonction propre {name} absente"));
+            }
+        }
+    }
+    match (&op.http, op.functions.request) {
+        (None, false) => refuse("http attendu (ou fonction de requête propre)".into()),
+        (Some(_), true) => refuse("http et fonction de requête propre exclusifs".into()),
+        (Some(http), false) => http_check(http, &mut refuse),
+        (None, true) => {}
+    }
+    if op.functions.response && (op.output.is_some() || op.errors.is_some()) {
+        refuse("output et errors inutiles avec une fonction de réponse propre".into());
+    }
+    if let Some(output) = &op.output {
+        if output.pointer.as_deref().is_some_and(|p| !pointer(p))
+            || output.key.as_deref().is_some_and(|k| !snake_case(k))
+        {
+            refuse("output : pointeur JSON et clé snake_case".into());
+        }
+    }
+    if let Some(errors) = &op.errors {
+        if !ERROR_STYLES.contains(&errors.style.as_str()) {
+            refuse(format!("errors.style hors liste : {}", errors.style));
+        }
+        let wants_code = errors.style == "json_pointer";
+        if wants_code != errors.code.as_deref().is_some_and(pointer) {
+            refuse("errors.code : pointeur du style json_pointer seulement".into());
+        }
+    }
+    if let Some(pagination) = &op.pagination {
+        if op.functions.request && op.functions.response {
+            refuse("pagination inutile avec deux fonctions propres".into());
+        }
+        if !PAGINATION_STYLES.contains(&pagination.style.as_str()) {
+            refuse(format!(
+                "pagination.style hors liste : {}",
+                pagination.style
+            ));
+            return;
+        }
+        let style = pagination.style.as_str();
+        let needs_param = matches!(
+            style,
+            "cursor_param" | "page_token" | "offset_limit" | "page_number"
+        );
+        let needs_next = matches!(
+            style,
+            "cursor_param" | "page_token" | "next_url" | "body_cursor" | "continue_operation"
+        );
+        let needs_size = matches!(style, "offset_limit" | "page_number");
+        if needs_param
+            != pagination
+                .param
+                .as_deref()
+                .is_some_and(|p| !p.is_empty() && p.len() <= 64)
+        {
+            refuse(format!("pagination.param : exigé par {style} seulement"));
+        }
+        if needs_next != pagination.next.as_deref().is_some_and(pointer) {
+            refuse(format!(
+                "pagination.next : pointeur exigé par {style} seulement"
+            ));
+        }
+        if needs_size
+            != pagination.size.as_ref().is_some_and(|s| {
+                s.as_u64().is_some_and(|n| n > 0) || s.as_str().is_some_and(is_binding)
+            })
+        {
+            refuse(format!(
+                "pagination.size : liaison ou nombre exigé par {style} seulement"
+            ));
+        }
+        if pagination.has_more.as_deref().is_some_and(|p| !pointer(p))
+            || pagination.items.as_deref().is_some_and(|p| !pointer(p))
+        {
+            refuse("pagination : pointeurs JSON attendus".into());
+        }
+        if (style == "body_cursor")
+            != pagination
+                .field
+                .as_deref()
+                .is_some_and(|f| !f.is_empty() && f.len() <= 64)
+        {
+            refuse("pagination.field : exigé par body_cursor seulement".into());
+        }
+        if style == "body_cursor"
+            && !op
+                .http
+                .as_ref()
+                .and_then(|h| h.body.as_ref())
+                .is_some_and(|b| b.json.as_ref().is_some_and(Value::is_object))
+        {
+            refuse("pagination body_cursor : corps JSON objet attendu".into());
+        }
+        if style == "continue_operation" {
+            let next = pagination.operation.as_deref().and_then(|name| {
+                all.iter()
+                    .map(|(_, _, o)| o)
+                    .find(|o| o.id == name && o.effect == "read" && !o.functions.request)
+            });
+            if next.is_none() {
+                refuse("pagination.operation : opération de suite déclarée, en lecture".into());
+            }
+        } else if pagination.operation.is_some() {
+            refuse("pagination.operation : continue_operation seulement".into());
+        }
+    }
+}
+
+/// Contrôle de la forme HTTP déclarée.
+fn http_check(http: &Http, refuse: &mut impl FnMut(String)) {
+    if !METHODS.contains(&http.method.as_str()) {
+        refuse(format!("http.method hors liste : {}", http.method));
+    }
+    if http.path.len() > crate::request::MAX_PATH_SEGMENTS {
+        refuse("http.path : trop de segments".into());
+    }
+    for segment in &http.path {
+        let ok = match segment {
+            Value::String(text) => !text.is_empty() && text != "." && text != "..",
+            Value::Object(_) => literal(segment).is_some_and(Value::is_string),
+            _ => false,
+        };
+        if !ok {
+            refuse("http.path : segments textes, liaisons ou { \"$value\": texte }".into());
+        }
+    }
+    if http.query.len() > crate::request::MAX_QUERY_PARAMS {
+        refuse("http.query : trop de paramètres".into());
+    }
+    for (name, value) in &http.query {
+        if name.is_empty() || name.len() > 256 || !scalar_binding(value) {
+            refuse(format!("http.query.{name} : liaison ou littéral"));
+        }
+    }
+    let headers = http.headers.keys().chain(http.json_headers.keys());
+    let mut names = BTreeSet::new();
+    for name in headers {
+        if !header_name(name) || RESERVED_HEADERS.contains(&name.as_str()) || !names.insert(name) {
+            refuse(format!("en-tête refusé : {name}"));
+        }
+    }
+    for (name, value) in &http.headers {
+        if !scalar_binding(value) {
+            refuse(format!("http.headers.{name} : liaison ou littéral"));
+        }
+    }
+    for (name, value) in &http.json_headers {
+        if !value.is_object() || !template(value, 0) {
+            refuse(format!("http.json_headers.{name} : gabarit d'objet"));
+        }
+    }
+    if let Some(auth) = &http.auth {
+        if !(auth == "default" || auth == "none" || schemes::AUTH.contains(&auth.as_str())) {
+            refuse("http.auth : default, none ou un moyen".into());
+        }
+    }
+    if let Some(body) = &http.body {
+        let kinds = [
+            body.json.is_some(),
+            body.form.is_some(),
+            body.encoder.is_some(),
+        ]
+        .iter()
+        .filter(|k| **k)
+        .count();
+        if kinds != 1 || body.value.is_some() != body.encoder.is_some() {
+            refuse("http.body : json, form ou encoder avec value".into());
+        }
+        if body.json.as_ref().is_some_and(|j| !template(j, 0))
+            || body.value.as_ref().is_some_and(|v| !template(v, 0))
+        {
+            refuse(format!(
+                "http.body : gabarit de {MAX_TEMPLATE_DEPTH} niveaux au plus"
+            ));
+        }
+        if let Some(form) = &body.form {
+            if form.values().any(|v| !scalar_binding(v)) {
+                refuse("http.body.form : liaison ou littéral par champ".into());
+            }
+        }
+        if let Some(encoder) = &body.encoder {
+            if !schemes::ENCODER.contains(&encoder.as_str()) {
+                refuse(format!("http.body.encoder inconnu du binaire : {encoder}"));
+            }
+        }
+        if http.method == "GET" {
+            refuse("http.body : pas de corps pour GET".into());
+        }
+    }
+}
+
+/// Valeur littérale échappée `{ "$value": … }`.
+fn literal(value: &Value) -> Option<&Value> {
+    let object = value.as_object()?;
+    (object.len() == 1).then(|| object.get("$value")).flatten()
+}
+
+/// Valeur d'un paramètre, d'un en-tête ou d'un champ de formulaire : liaison, texte, nombre,
+/// booléen, ou littéral échappé d'une de ces formes.
+fn scalar_binding(value: &Value) -> bool {
+    match value {
+        Value::String(_) | Value::Number(_) | Value::Bool(_) => true,
+        Value::Object(_) => literal(value)
+            .is_some_and(|v| matches!(v, Value::String(_) | Value::Number(_) | Value::Bool(_))),
+        _ => false,
+    }
+}
+
+/// Gabarit de corps : profondeur bornée.
+fn template(value: &Value, depth: usize) -> bool {
+    if depth > MAX_TEMPLATE_DEPTH {
+        return false;
+    }
+    if literal(value).is_some() {
+        return true;
+    }
+    match value {
+        Value::Object(map) => map.values().all(|v| template(v, depth + 1)),
+        Value::Array(items) => items.iter().all(|v| template(v, depth + 1)),
+        _ => true,
+    }
+}
+
+#[cfg(test)]
+mod tests;

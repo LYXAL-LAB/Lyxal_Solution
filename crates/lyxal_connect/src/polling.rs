@@ -1,4 +1,4 @@
-//! Déclencheurs par interrogation (plan §9.2, décision L21) : [`Triggers`] (abonnement,
+//! Déclencheurs par interrogation (décision L21) : [`Triggers`] (abonnement,
 //! désabonnement, liste, passe lancée tout de suite) et [`PollHandler`] (tâche `connect.poll`).
 //!
 //! Une passe d'un abonnement :

@@ -1,0 +1,133 @@
+{
+  "id": "microsoft",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.microsoft.name",
+    "description": "connect.microsoft.description"
+  },
+  "categories": [
+    "email",
+    "calendar",
+    "storage"
+  ],
+  "stability": "beta",
+  "maintainers": [
+    "équipe noyau"
+  ],
+  "documentation": "https://learn.microsoft.com/graph/api/overview",
+  "hosts": {
+    "exact": [
+      "graph.microsoft.com",
+      "login.microsoftonline.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://graph.microsoft.com/v1.0",
+  "auth": [
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+      "token_url": "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+      "pkce": "S256",
+      "scope_separator": " ",
+      "client_auth": "client_secret_post",
+      "default_scopes": [
+        "offline_access",
+        "User.Read"
+      ],
+      "authorize_params": {
+        "prompt": "select_account"
+      },
+      "keep_alive_days": 30
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 10
+  },
+  "test": {
+    "operation": "me"
+  },
+  "whoami": {
+    "operation": "me"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte Microsoft",
+        "en": "Microsoft account"
+      }
+    },
+    {
+      "id": "outlook",
+      "labels": {
+        "fr": "Outlook (courrier)",
+        "en": "Outlook (mail)"
+      }
+    },
+    {
+      "id": "calendar",
+      "labels": {
+        "fr": "Agenda Outlook",
+        "en": "Outlook calendar"
+      }
+    },
+    {
+      "id": "onedrive",
+      "labels": {
+        "fr": "OneDrive",
+        "en": "OneDrive"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "mail_messages",
+      "kind": "webhook_subscription",
+      "verification": "shared_token",
+      "signature": {
+        "pointer": "/clientState"
+      },
+      "handshake": "ms_graph_validation_token",
+      "subscription": "ms_graph_subscription",
+      "subscription_options": {
+        "change_type": "created",
+        "resource": "me/messages",
+        "ttl_seconds": 252000
+      },
+      "scopes": [
+        "Mail.Read"
+      ],
+      "items": "/value",
+      "event_type": "/changeType",
+      "labels": {
+        "name": "connect.microsoft.mail_messages"
+      }
+    },
+    {
+      "id": "calendar_events",
+      "kind": "webhook_subscription",
+      "verification": "shared_token",
+      "signature": {
+        "pointer": "/clientState"
+      },
+      "handshake": "ms_graph_validation_token",
+      "subscription": "ms_graph_subscription",
+      "subscription_options": {
+        "change_type": "created,updated,deleted",
+        "resource": "me/events",
+        "ttl_seconds": 252000
+      },
+      "scopes": [
+        "Calendars.Read"
+      ],
+      "items": "/value",
+      "event_type": "/changeType",
+      "labels": {
+        "name": "connect.microsoft.calendar_events"
+      }
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "operations": [
+    {
+      "id": "drive_item_list",
+      "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
+      "labels": {
+        "fr": "Lister un dossier OneDrive",
+        "en": "List a OneDrive folder"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9!_.-]{1,256}$"
+                }
+              }
+            ]
+          },
+          "top": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 100,
+                  "min_value": 1
+                }
+              }
+            ],
+            "default": 25
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "max_pages": 20,
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "drive_file_upload",
+      "effect": "write",
+      "scopes": [
+        "Files.ReadWrite"
+      ],
+      "labels": {
+        "fr": "Téléverser un fichier dans OneDrive",
+        "en": "Upload a file to OneDrive"
+      },
+      "input": {
+        "fields": {
+          "content_base64": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "base64",
+                "options": {
+                  "require_padding": false,
+                  "url_safe": false
+                }
+              }
+            ],
+            "required": true
+          },
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9!_.-]{1,256}$"
+                }
+              }
+            ]
+          },
+          "mime_type": {
+            "pipeline": [
+              {
+                "rule": "mime_type"
+              }
+            ],
+            "default": "application/octet-stream"
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "filename",
+                "options": {
+                  "max_length": 255,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

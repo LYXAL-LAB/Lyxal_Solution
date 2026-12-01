@@ -1,8 +1,9 @@
-//! Contrôle d'un fichier de connecteur sur liste blanche (décision L29, plan §7.5).
+//! Contrôle des fichiers SurrealQL d'un connecteur sur liste blanche (décision L29) : les
+//! fonctions propres d'un paquet (`functions/*.surql`, cas particuliers et aides, décision L33).
 //!
 //! Seul endroit de ces règles : la CI (`scripts/ci/check_connectors.py`, par le binaire
-//! `lyxal-connect-check`), l'installation (hook `install`) et la publication à chaud
-//! ([`crate::DefinitionInstaller`]) appellent [`ConnectorChecker::check`].
+//! `lyxal-connect-check`), l'enregistrement, l'installation et la publication à chaud d'un
+//! paquet ([`crate::package::ConnectorPackage`]) appellent [`ConnectorChecker::check_functions`].
 //!
 //! Le SDK `surrealdb` 3.3 n'expose que la lecture d'une valeur (`surrealdb::parse::value`), pas
 //! celle d'instructions : l'analyse est un découpage lexical propre (chaînes, commentaires,
@@ -11,8 +12,7 @@
 //!
 //! * au niveau du fichier, des commentaires et des instructions
 //!   `DEFINE FUNCTION OVERWRITE fn::connect_op_<id>_v<majeure>_<nom>(…) [-> type] { … }
-//!   COMMENT "…" [PERMISSIONS FULL];`, avec exactement une fonction de données
-//!   `…_definition` dont l'objet porte `id: "<id>"` et `version: "<x.y.z>"` en littéraux ;
+//!   COMMENT "…" [PERMISSIONS FULL];`, toutes sous le préfixe du connecteur ;
 //! * dans le corps : expressions, `LET`, `IF`, `RETURN`, `THROW` ; fonctions des familles
 //!   pures de SurrealQL (`string`, `array`, `object`, `math`, `time`, `duration`, `type` sauf
 //!   celles qui fabriquent un enregistrement, `value`, `encoding::base64`, `parse::url`,
@@ -29,9 +29,8 @@
 //! `$token`, `$access`) et toute variable non déclarée par la fonction.
 //!
 //! Aucune valeur d'enregistrement ne peut donc naître dans un connecteur : l'accès à un champ
-//! (`$x.champ`) ne lit jamais une ligne de la base. C'est ce qui permet d'exécuter la fonction de
-//! données par la session système, dans la transaction d'installation (elle doit y voir les
-//! fonctions qui viennent d'être définies, et une transaction ne change pas d'identité).
+//! (`$x.champ`) ne lit jamais une ligne de la base. Les fonctions s'exécutent de plus sous
+//! l'accès sans droits `lyxal_connect_runner` ([`crate::ConnectorRunner`]).
 //!
 //! Aucune boucle (décision L32 ; le `TIMEOUT` n'interrompt pas un calcul pur) : ni `FOR`, ni
 //! plage non littérale (`0..$n`, `0..` ; une tranche `$tableau[0..$n]` reste permise), ni
@@ -123,41 +122,20 @@ const FORBIDDEN_PARAMS: &[&str] = &["access", "auth", "session", "token"];
 /// Règle enfreinte par un fichier de connecteur, avec sa ligne (1 pour le fichier entier).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Violation {
-    /// Règle : `size`, `syntax`, `statement`, `prefix`, `definition`, `comment`, `keyword`,
-    /// `function`, `record_literal`, `record_type`, `graph`, `parameter`, `loop`.
+    /// Règle : fichier SurrealQL (`size`, `syntax`, `statement`, `prefix`, `keyword`,
+    /// `function`, `record_literal`, `record_type`, `graph`, `parameter`, `loop`) ou paquet
+    /// (`layout`, `json`, `declaration`, [`crate::package`]).
     pub rule: &'static str,
-    /// Ligne (à partir de 1).
+    /// Fichier du paquet en cause (chemin relatif, vide pour le paquet entier).
+    pub file: String,
+    /// Ligne (à partir de 1 ; 1 pour un fichier entier ou un fichier JSON).
     pub line: usize,
     /// Détail court (mot-clé, fonction ou nom en cause ; jamais un extrait de chaîne).
     pub detail: String,
 }
 
-/// Fichier de connecteur accepté : identifiant, version et fonctions définies.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CheckedConnector {
-    /// Identifiant du connecteur (`id` des données).
-    pub id: String,
-    /// Version (`version` des données, MAJEURE.MINEURE.CORRECTIF).
-    pub version: String,
-    /// Version majeure (préfixe `v<majeure>` des fonctions).
-    pub major: u32,
-    /// Fonctions définies par le fichier (noms sans `fn::`), triées.
-    pub functions: Vec<String>,
-}
-
-impl CheckedConnector {
-    /// Préfixe des fonctions du connecteur (`connect_op_<id>_v<majeure>_`).
-    pub fn prefix(&self) -> String {
-        prefix(&self.id, self.major)
-    }
-
-    /// Nom de la fonction de données (`connect_op_<id>_v<majeure>_definition`).
-    pub fn definition_function(&self) -> String {
-        format!("{}definition", self.prefix())
-    }
-}
-
-fn prefix(id: &str, major: u32) -> String {
+/// Préfixe des fonctions d'un connecteur (`connect_op_<id>_v<majeure>_`).
+pub fn prefix(id: &str, major: u32) -> String {
     format!("connect_op_{id}_v{major}_")
 }
 
@@ -199,39 +177,105 @@ impl ConnectorChecker {
         self.core.iter()
     }
 
-    /// Contrôle le texte d'un fichier de connecteur. `expected_id` : identifiant attendu (nom du
-    /// fichier `connectors/<id>.surql`), ou `None` pour une publication à chaud. Rend le
-    /// connecteur accepté, ou toutes les règles enfreintes (la première ligne d'abord).
-    pub fn check(
+    /// Contrôle le texte d'un fichier SurrealQL seul du connecteur `id` de majeure `major` : rend
+    /// les fonctions définies (noms sans `fn::`, triés), ou toutes les règles enfreintes (la
+    /// première ligne d'abord ; `file` vide, posé par l'appelant).
+    pub fn check_functions(
         &self,
         source: &str,
-        expected_id: Option<&str>,
-    ) -> Result<CheckedConnector, Vec<Violation>> {
+        id: &str,
+        major: u32,
+    ) -> Result<Vec<String>, Vec<Violation>> {
+        let defined = self.check_files([("", source)], id, major)?;
+        let mut names: Vec<String> = defined.into_iter().map(|(_, name)| name).collect();
+        names.sort();
+        Ok(names)
+    }
+
+    /// Contrôle tous les fichiers SurrealQL d'un paquet (`(chemin, texte)`) : règles de chaque
+    /// fichier, puis graphe des appels du paquet entier (un cycle d'un fichier à l'autre est une
+    /// boucle, décision L32). Rend `(fichier, fonction)` dans l'ordre des fichiers, ou toutes les
+    /// règles enfreintes avec leur fichier.
+    pub fn check_files<'a>(
+        &self,
+        files: impl IntoIterator<Item = (&'a str, &'a str)>,
+        id: &str,
+        major: u32,
+    ) -> Result<Vec<(String, String)>, Vec<Violation>> {
+        let own = prefix(id, major);
+        let mut violations = Vec::new();
+        let mut defined: Vec<Defined> = Vec::new();
+        for (path, source) in files {
+            let mut found = Vec::new();
+            defined.extend(
+                self.file(source, &own, &mut found)
+                    .into_iter()
+                    .map(|mut d| {
+                        d.file = path.to_string();
+                        d
+                    }),
+            );
+            violations.extend(found.into_iter().map(|mut v| {
+                v.file = path.to_string();
+                v
+            }));
+        }
+        recursion(&defined, &mut violations);
+        violations.sort_by(|a, b| {
+            a.file
+                .cmp(&b.file)
+                .then(a.line.cmp(&b.line))
+                .then(a.rule.cmp(b.rule))
+        });
+        if !violations.is_empty() {
+            return Err(violations);
+        }
+        Ok(defined.into_iter().map(|d| (d.file, d.name)).collect())
+    }
+
+    /// Règles d'un fichier (sans le graphe des appels) : fonctions définies et appels de chacune.
+    fn file(&self, source: &str, own: &str, violations: &mut Vec<Violation>) -> Vec<Defined> {
         if source.len() > MAX_FILE_BYTES {
-            return Err(vec![violation(
+            violations.push(violation(
                 "size",
                 1,
                 format!("fichier de plus de {MAX_FILE_BYTES} octets"),
-            )]);
+            ));
+            return Vec::new();
         }
         let tokens = match lex(source) {
             Ok(tokens) => tokens,
-            Err(error) => return Err(vec![violation("syntax", error.line, error.detail)]),
-        };
-        let mut violations = Vec::new();
-        let functions = self.statements(&tokens, &mut violations);
-        let checked = self.identity(source, &tokens, &functions, expected_id, &mut violations);
-        if let Some(checked) = &checked {
-            for function in &functions {
-                self.body(&tokens, function, checked, &mut violations);
+            Err(error) => {
+                violations.push(violation("syntax", error.line, error.detail));
+                return Vec::new();
             }
-            recursion(&tokens, &functions, &mut violations);
+        };
+        let functions = self.statements(&tokens, violations);
+        for function in &functions {
+            if !function.name.starts_with(own) {
+                violations.push(violation(
+                    "prefix",
+                    function.line,
+                    format!("fonction hors du préfixe {own} : {}", function.name),
+                ));
+            }
+            self.body(&tokens, function, own, violations);
         }
-        violations.sort_by(|a, b| a.line.cmp(&b.line).then(a.rule.cmp(b.rule)));
-        match checked {
-            Some(checked) if violations.is_empty() => Ok(checked),
-            _ => Err(violations),
-        }
+        functions
+            .into_iter()
+            .map(|function| Defined {
+                calls: tokens[function.body.clone()]
+                    .iter()
+                    .filter_map(|t| match &t.kind {
+                        Kind::Path(path) => path.strip_prefix("fn::").map(str::to_string),
+                        _ => None,
+                    })
+                    .collect(),
+                file: String::new(),
+                name: function.name,
+                line: function.line,
+            })
+            .collect()
     }
 
     /// Instructions du fichier : uniquement des `DEFINE FUNCTION OVERWRITE fn::… { … }
@@ -266,98 +310,12 @@ impl ConnectorChecker {
         functions
     }
 
-    /// Identifiant, version et préfixe : fonction de données unique, littéraux `id` et
-    /// `version`, toutes les fonctions sous le même préfixe.
-    fn identity(
-        &self,
-        source: &str,
-        tokens: &[Token],
-        functions: &[Function],
-        expected_id: Option<&str>,
-        violations: &mut Vec<Violation>,
-    ) -> Option<CheckedConnector> {
-        let definitions: Vec<&Function> = functions
-            .iter()
-            .filter(|f| f.name.starts_with("connect_op_") && f.name.ends_with("_definition"))
-            .collect();
-        let [definition] = definitions.as_slice() else {
-            violations.push(violation(
-                "definition",
-                definitions.get(1).map_or(1, |f| f.line),
-                "une et une seule fonction de données fn::connect_op_<id>_v<majeure>_definition"
-                    .to_string(),
-            ));
-            return None;
-        };
-        let literal = |key: &str| literal_after(source, &tokens[definition.body.clone()], key);
-        let (Some(id), Some(version)) = (literal("id"), literal("version")) else {
-            violations.push(violation(
-                "definition",
-                definition.line,
-                "littéraux id et version absents des données".to_string(),
-            ));
-            return None;
-        };
-        let parts: Vec<&str> = version.split('.').collect();
-        let numeric = |part: &&str| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit());
-        let major = match parts.as_slice() {
-            [major, _, _] if parts.iter().all(numeric) => major.parse::<u32>().ok(),
-            _ => None,
-        };
-        let valid_id = id.len() <= 64
-            && id.starts_with(|c: char| c.is_ascii_lowercase())
-            && id
-                .bytes()
-                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_');
-        let Some(major) = major.filter(|_| valid_id) else {
-            violations.push(violation(
-                "definition",
-                definition.line,
-                "id (snake_case) ou version (MAJEURE.MINEURE.CORRECTIF) invalide".to_string(),
-            ));
-            return None;
-        };
-        if expected_id.is_some_and(|expected| expected != id) {
-            violations.push(violation(
-                "prefix",
-                definition.line,
-                format!("identifiant {id} différent du nom du fichier"),
-            ));
-        }
-        let own = prefix(&id, major);
-        if definition.name != format!("{own}definition") {
-            violations.push(violation(
-                "prefix",
-                definition.line,
-                format!("fonction de données hors du préfixe {own}"),
-            ));
-        }
-        for function in functions {
-            if !function.name.starts_with(&own) {
-                violations.push(violation(
-                    "prefix",
-                    function.line,
-                    format!("fonction hors du préfixe {own} : {}", function.name),
-                ));
-            }
-        }
-        let mut names: Vec<String> = functions.iter().map(|f| f.name.clone()).collect();
-        names.sort();
-        names.dedup();
-        Some(CheckedConnector {
-            id,
-            version,
-            major,
-            functions: names,
-        })
-    }
-
     /// Règles du corps d'une fonction.
     fn body(
         &self,
         tokens: &[Token],
         function: &Function,
-        checked: &CheckedConnector,
+        own: &str,
         violations: &mut Vec<Violation>,
     ) {
         let body = &tokens[function.body.clone()];
@@ -370,7 +328,6 @@ impl ConnectorChecker {
                 ));
             }
         }
-        let own = checked.prefix();
         let signature = &tokens[function.signature.clone()];
         // Type `record` d'un paramètre ou du retour : conversion d'une chaîne en enregistrement
         for token in signature {
@@ -380,7 +337,7 @@ impl ConnectorChecker {
                 }
             }
         }
-        let closure_params = closures(body, &own, violations);
+        let closure_params = closures(body, own, violations);
         // Variables déclarées : paramètres, `LET`, paramètres des fermetures
         let mut declared: BTreeSet<&str> = BTreeSet::new();
         for (i, token) in signature.iter().chain(body.iter()).enumerate() {
@@ -442,7 +399,7 @@ impl ConnectorChecker {
                     }
                 }
                 Kind::Path(path) => {
-                    if !self.path_allowed(path, &own) {
+                    if !self.path_allowed(path, own) {
                         violations.push(violation("function", token.line, path.clone()));
                     } else if GENERATORS.contains(&path.to_ascii_lowercase().as_str())
                         && !literal_arguments(body, i + 1)
@@ -514,7 +471,12 @@ impl ConnectorChecker {
 }
 
 fn violation(rule: &'static str, line: usize, detail: String) -> Violation {
-    Violation { rule, line, detail }
+    Violation {
+        rule,
+        file: String::new(),
+        line,
+        detail,
+    }
 }
 
 /// Lit `DEFINE FUNCTION OVERWRITE fn::nom(…) [-> type] { corps } COMMENT "…" [PERMISSIONS FULL];`
@@ -776,19 +738,30 @@ fn caller_is_builtin(body: &[Token], close: usize, own: &str) -> bool {
     false
 }
 
-/// Appels entre fonctions du connecteur : tout cycle (une fonction qui s'appelle elle-même, ou
-/// plusieurs qui s'appellent l'une l'autre) est une boucle (décision L32).
-fn recursion(tokens: &[Token], functions: &[Function], violations: &mut Vec<Violation>) {
+/// Fonction définie dans un fichier du paquet et noms (sans `fn::`) des fonctions qu'elle appelle.
+struct Defined {
+    file: String,
+    name: String,
+    line: usize,
+    calls: BTreeSet<String>,
+}
+
+/// Appels entre fonctions du connecteur, tous fichiers du paquet confondus : tout cycle (une
+/// fonction qui s'appelle elle-même, ou plusieurs qui s'appellent l'une l'autre, dans un même
+/// fichier ou d'un fichier à l'autre) est une boucle (décision L32).
+fn recursion(functions: &[Defined], violations: &mut Vec<Violation>) {
+    let index: std::collections::BTreeMap<&str, usize> = functions
+        .iter()
+        .enumerate()
+        .map(|(at, f)| (f.name.as_str(), at))
+        .collect();
     let calls: Vec<BTreeSet<usize>> = functions
         .iter()
         .map(|function| {
-            tokens[function.body.clone()]
+            function
+                .calls
                 .iter()
-                .filter_map(|t| match &t.kind {
-                    Kind::Path(path) => path.strip_prefix("fn::"),
-                    _ => None,
-                })
-                .filter_map(|name| functions.iter().position(|f| f.name == name))
+                .filter_map(|name| index.get(name.as_str()).copied())
                 .collect()
         })
         .collect();
@@ -798,11 +771,13 @@ fn recursion(tokens: &[Token], functions: &[Function], violations: &mut Vec<Viol
         let mut stack: Vec<usize> = calls[start].iter().copied().collect();
         while let Some(at) = stack.pop() {
             if at == start {
-                violations.push(violation(
+                let mut found = violation(
                     "loop",
                     function.line,
                     format!("appel récursif : {}", function.name),
-                ));
+                );
+                found.file.clone_from(&function.file);
+                violations.push(found);
                 break;
             }
             if seen.insert(at) {
@@ -847,19 +822,6 @@ fn skip_statement(tokens: &[Token], at: usize) -> usize {
         }
     }
     tokens.len()
-}
-
-/// Premier littéral de chaîne qui suit `<clé> :` dans un corps (valeur non échappée).
-fn literal_after(source: &str, body: &[Token], key: &str) -> Option<String> {
-    body.windows(3)
-        .find_map(|w| match (&w[0].kind, &w[1].kind, &w[2].kind) {
-            (Kind::Ident(k), Kind::Punct(':'), Kind::Str) if k == key => {
-                let text = &source[w[2].start..w[2].end];
-                let inner = text.get(1..text.len().checked_sub(1)?)?;
-                (!inner.contains('\\')).then(|| inner.to_string())
-            }
-            _ => None,
-        })
 }
 
 #[cfg(test)]

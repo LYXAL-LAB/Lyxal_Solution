@@ -1,7 +1,7 @@
 -- ============================================================================
 -- TABLE  : connect_poll_state
 -- MODULE : lyxal_connect
--- RÔLE   : Abonnements d'interrogation (déclencheurs polling, plan §9.2, décision L21)
+-- RÔLE   : Abonnements d'interrogation (déclencheurs polling, décision L21)
 -- ============================================================================
 -- Un abonnement d'interrogation lie une connexion à un déclencheur polling de son connecteur
 -- (avec la configuration de ce déclencheur). La tâche connect.poll le réserve sous bail à

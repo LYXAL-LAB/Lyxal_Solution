@@ -99,7 +99,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_create($params: object) {
     IF $p.app IS NOT NONE AND ($app == NONE OR $app.tenant != $p.tenant) { RETURN fn::error_result("CONNECT_APP_NOT_FOUND", $p.language, {}); };
     LET $connector = $connection.connector ?? $app.connector ?? $p.connector;
     LET $definition = fn::connect_definition_current($connector, $connection.major);
-    IF $definition IS NONE { RETURN fn::error_result("CONNECT_DEFINITION_NOT_FOUND", $p.language, { connector: $connector }); };
+    IF $definition IS NONE { RETURN fn::connect_definition_missing($connector, $connection.major, $p.language); };
     IF !fn::connect_enabled(fn::connect_settings_effective({ tenant: $p.tenant }), $connector) {
         RETURN fn::error_result("CONNECT_DEFINITION_DISABLED", $p.language, { connector: $connector });
     };
@@ -505,7 +505,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_secret_cleanup($row: object) -> ob
     IF $row.state NOT IN ["deleted", "expired"] { RETURN { done: false, code: "CONNECT_WEBHOOK_STATE_INVALID", row: $row }; };
     IF !fn::connect_caller().system { RETURN { done: false, code: "CONNECT_PERMISSION_DENIED", row: $row }; };
     -- Contrat public de lyxal_secrets : destruction immédiate par le seul consommateur (décision
-    -- du CTO, plan §8.6) ; fiche absente (jamais rangée) : rien à détruire
+    -- du CTO) ; fiche absente (jamais rangée) : rien à détruire
     LET $destroyed = fn::secrets_consumer_secret_destroy(object::extend(
         IF $row.tenant IS NONE { {} } ELSE { { tenant: <string> $row.tenant } },
         { path: $row.secret_path, consumer: "lyxal_connect" }

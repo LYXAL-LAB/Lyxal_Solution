@@ -1,0 +1,158 @@
+{
+  "operations": [
+    {
+      "id": "drive_file_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.metadata.readonly"
+      ],
+      "labels": {
+        "fr": "Lister les fichiers Drive",
+        "en": "List Drive files"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 250,
+                  "min_value": 1
+                }
+              }
+            ],
+            "default": 50
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 2048,
+                  "min_length": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "max_pages": 20,
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "drive_file_get",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.metadata.readonly"
+      ],
+      "labels": {
+        "fr": "Lire les informations d'un fichier Drive",
+        "en": "Read a Drive file's details"
+      },
+      "input": {
+        "fields": {
+          "file_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9_-]{1,256}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "drive",
+          "v3",
+          "files",
+          "input.file_id"
+        ],
+        "query": {
+          "fields": "id, name, mimeType, modifiedTime, size, parents, webViewLink"
+        }
+      },
+      "errors": {
+        "style": "google"
+      }
+    },
+    {
+      "id": "drive_file_upload",
+      "effect": "write",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "labels": {
+        "fr": "Téléverser un fichier dans Drive",
+        "en": "Upload a file to Drive"
+      },
+      "input": {
+        "fields": {
+          "content_base64": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "base64",
+                "options": {
+                  "require_padding": false,
+                  "url_safe": false
+                }
+              }
+            ],
+            "required": true
+          },
+          "mime_type": {
+            "pipeline": [
+              {
+                "rule": "mime_type"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "filename",
+                "options": {
+                  "max_length": 255,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9_-]{1,256}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

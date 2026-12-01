@@ -7,6 +7,7 @@ mod oauth;
 mod polling;
 mod provider;
 mod runner;
+mod scale;
 mod store;
 mod support;
 mod webhook;

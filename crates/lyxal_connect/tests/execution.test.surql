@@ -28,33 +28,36 @@
     RELATE (SELECT VALUE id FROM ONLY auth_member_of WHERE in = auth_identity:membre LIMIT 1)->auth_has_role->auth_role:createur;
     CREATE auth_identity:robot CONTENT { schema: auth_identity_schema:default_v1, traits: { email: "robot@lyxal.test" } };
     CREATE auth_session:robot CONTENT { identity: auth_identity:robot, idle_expires_at: time::now() + 1h, expires_at: time::now() + 1d };
-    LET $schemes = { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"], encoder: ["mime_base64url"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint"] };
-    LET $register = |$connector: string, $data: object, $functions: array<string>, $fill: string| {
-        LET $begin = fn::connect_definition_publish_begin({ connector: $connector, version: "0.1.0", fingerprint: string::repeat($fill, 64), origin: "release" });
-        RETURN fn::connect_definition_register({ token: $begin.data.token, connector: $connector, version: "0.1.0", fingerprint: string::repeat($fill, 64), source: "-- " + $connector, functions: $functions, data: $data, schemes: $schemes }).ok;
+    LET $schemes = { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint"] };
+    -- Paquet enregistré puis installé (comme PackageRegistry et DefinitionInstaller)
+    LET $install = |$pkg: object| {
+        LET $package = fn::connect_package_register({ connector: $pkg.connector, version: $pkg.version, fingerprint: $pkg.fingerprint, header: $pkg.header, operations: $pkg.summaries, bundle: "liasse", origin: "release" });
+        LET $begin = fn::connect_definition_publish_begin({ connector: $pkg.connector, version: $pkg.version, fingerprint: $pkg.fingerprint, origin: "release" });
+        LET $operations = array::map($pkg.operations, |$op| fn::connect_operation_register({ token: $begin.data.token, connector: $pkg.connector, version: $pkg.version, fingerprint: $pkg.fingerprint, operation: $op }).ok);
+        RETURN $package.ok AND array::all($operations) AND fn::connect_definition_register({ token: $begin.data.token, connector: $pkg.connector, version: $pkg.version, fingerprint: $pkg.fingerprint, bundle: "liasse", functions: $pkg.functions, data: $pkg.header, operations: $pkg.profiles, schemes: $schemes }).ok;
     };
-    LET $echo = $register("test_echo", fn::connect_op_test_echo_v0_definition(), ["connect_op_test_echo_v0_definition", "connect_op_test_echo_v0_ping_request", "connect_op_test_echo_v0_ping_response", "connect_op_test_echo_v0_message_send_request", "connect_op_test_echo_v0_message_send_response", "connect_op_test_echo_v0_items_list_request", "connect_op_test_echo_v0_items_list_response", "connect_op_test_echo_v0_changes_list_request", "connect_op_test_echo_v0_changes_list_response"], "a");
-    LET $http = $register("http", fn::connect_op_http_v0_definition(), ["connect_op_http_v0_definition", "connect_op_http_v0_request_request", "connect_op_http_v0_request_response"], "b");
-    LET $slack = $register("slack", fn::connect_op_slack_v0_definition(), ["connect_op_slack_v0_definition", "connect_op_slack_v0_error", "connect_op_slack_v0_auth_test_request", "connect_op_slack_v0_auth_test_response", "connect_op_slack_v0_chat_post_message_request", "connect_op_slack_v0_chat_post_message_response", "connect_op_slack_v0_conversations_list_request", "connect_op_slack_v0_conversations_list_response"], "c");
+    LET $echo = $install(fn::test_connector_test_echo());
+    LET $http = $install(fn::test_connector_http());
+    LET $slack = $install(fn::test_connector_slack());
     IF !$echo OR !$http OR !$slack { THROW "PREPARATION_REFUSEE"; };
     DEFINE TABLE OVERWRITE passe SCHEMALESS PERMISSIONS FULL;
 };
 
--- test: textes de recherche : identifiants et libellés traduits (fr, en)
+-- test: textes de recherche : identifiants et libellés traduits (fr, en), services
 {
-    LET $search = fn::connect_definition_search("slack", fn::connect_op_slack_v0_definition());
+    LET $search = fn::connect_definition_search("slack", fn::test_connector_slack().header);
     LET $row = (SELECT search_fr, search_en FROM ONLY connect_definition:["slack", "0.1.0"]);
-    RETURN string::contains($search.fr, "Publier un message dans un canal") AND string::contains($search.en, "Post a message to a channel")
-        AND string::contains($search.fr, "chat post message") AND string::contains($search.fr, "Communication")
+    RETURN string::contains($search.fr, "API Web de Slack") AND string::contains($search.en, "Slack Web API")
+        AND string::contains($search.fr, "web api") AND string::contains($search.fr, "Communication")
         AND $row.search_fr = $search.fr AND $row.search_en = $search.en
-        AND fn::connect_definition_search("x", { labels: { name: "connect.absent.name" }, operations: [] }).fr = "x x connect.absent.name";
+        AND fn::connect_definition_search("x", { labels: { name: "connect.absent.name" } }).fr = "x x connect.absent.name ";
 };
 
 -- test: recherche plein texte : en français (racines), en anglais, par identifiant ; rien trouvé
 -- en tant que: membre
 {
     LET $find = |$query: string| fn::connect_definition_list({ tenant: "auth_organization:alpha", query: $query }).data.items.connector;
-    RETURN $find("canaux") == ["slack"] AND $find("message") == ["slack", "test_echo"] AND $find("channel") == ["slack"]
+    RETURN $find("slack") == ["slack"] AND $find("communication") == ["slack"] AND $find("écho") == ["test_echo"]
         AND $find("http") == ["http"] AND $find("requête") == ["http"] AND $find("facture") == []
         AND fn::connect_definition_list({ tenant: "auth_organization:alpha", query: "" }).error.code == "CONNECT_INVALID_PARAMETERS"
         AND array::all(fn::connect_definition_list({ tenant: "auth_organization:alpha" }).data.items, |$i| $i.search_fr IS NONE);
@@ -83,7 +86,8 @@
     LET $connection = (SELECT VALUE echo FROM ONLY passe:c);
     LET $test = fn::connect_operation_prepare({ tenant: "auth_organization:alpha", connection: $connection, test: true });
     RETURN $test.ok AND $test.data.operation = "ping" AND $test.data.state = "pending" AND $test.data.test_operation = "ping" AND $test.data.whoami_operation IS NONE
-        AND $test.data.request_function = "connect_op_test_echo_v0_ping_request"
+        AND $test.data.request_function = "connect_declared_request" AND $test.data.response_function = "connect_op_test_echo_v0_ping_response"
+        AND $test.data.declaration.http.path == ["ping"] AND $test.data.continuation IS NONE
         AND fn::connect_operation_prepare({ tenant: "auth_organization:alpha", connection: $connection, test: true, operation: "test_echo@0/message_send", input: { channel: "a", text: "b" } }).error.code = "CONNECT_OPERATION_NOT_FOUND"
         AND fn::connect_operation_prepare({ tenant: "auth_organization:alpha", connection: $connection, operation: "test_echo@0/ping" }).error.code = "CONNECT_CONNECTION_NOT_USABLE"
         AND fn::connect_operation_prepare({ tenant: "auth_organization:alpha", connection: $connection }).error.code = "CONNECT_INVALID_PARAMETERS";
@@ -150,17 +154,21 @@ RETURN fn::connect_operation_prepare({ tenant: "auth_organization:alpha", connec
 -- test: « qui suis-je » du moyen OAuth rendu à l'hôte (Slack : auth_test) ; aucun pour test_echo
 -- en tant que: robot
 {
-    LET $slack = fn::connect_definition_auth({ connector: "slack", major: 0, kind: "oauth2_code" });
-    LET $echo = fn::connect_definition_auth({ connector: "test_echo", major: 0, kind: "oauth2_code" });
+    LET $slack = fn::connect_definition_auth({ connector: "slack", major: 0, kind: "oauth2_code", whoami: true });
+    LET $echo = fn::connect_definition_auth({ connector: "test_echo", major: 0, kind: "oauth2_code", whoami: true });
+    LET $renewal = fn::connect_definition_auth({ connector: "slack", major: 0, kind: "oauth2_code" });
     RETURN $slack.ok AND $slack.data.base_url = "https://slack.com/api"
-        AND $slack.data.whoami == { operation: "auth_test", request_function: "connect_op_slack_v0_auth_test_request", response_function: "connect_op_slack_v0_auth_test_response" }
-        AND $echo.ok AND $echo.data.whoami IS NONE;
+        AND $slack.data.whoami.operation = "auth_test" AND $slack.data.whoami.request_function = "connect_declared_request"
+        AND $slack.data.whoami.response_function = "connect_op_slack_v0_auth_test_response" AND $slack.data.whoami.declaration.http.path == ["auth.test"]
+        AND $echo.ok AND $echo.data.whoami IS NONE
+        AND $renewal.ok AND $renewal.data.whoami IS NONE AND $renewal.data.auth.kind = "oauth2_code";
 };
 
--- test: données refusées : opération « qui suis-je » inexistante
+-- test: en-tête refusé : opération « qui suis-je » inexistante
 {
-    LET $data = object::extend(fn::connect_op_slack_v0_definition(), { version: "0.2.0", whoami: { operation: "absente" } });
-    LET $checked = fn::connect_definition_check({ data: $data, connector: "slack", version: "0.2.0", major: 0, functions: ["connect_op_slack_v0_definition", "connect_op_slack_v0_auth_test_request", "connect_op_slack_v0_auth_test_response", "connect_op_slack_v0_chat_post_message_request", "connect_op_slack_v0_chat_post_message_response", "connect_op_slack_v0_conversations_list_request", "connect_op_slack_v0_conversations_list_response"], schemes: { auth: ["bearer", "oauth2_code"], verification: ["slack_v0"], handshake: ["slack_url_verification"], encoder: [], subscription: [] } });
+    LET $pkg = fn::test_connector_slack();
+    LET $data = object::extend($pkg.header, { version: "0.2.0", whoami: { operation: "absente" } });
+    LET $checked = fn::connect_definition_check({ data: $data, connector: "slack", version: "0.2.0", major: 0, operations: $pkg.profiles, schemes: { auth: ["bearer", "oauth2_code"], verification: ["slack_v0"], handshake: ["slack_url_verification"], encoder: [], subscription: [] } });
     RETURN !$checked.valid AND $checked.by_field["whoami.operation"] == ["CONNECT_OPERATION_NOT_FOUND"];
 };
 

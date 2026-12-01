@@ -1,4 +1,4 @@
-//! Cycle de vie d'un abonnement chez le fournisseur (plan §7.3, §9.1 ; schémas spéciaux de la
+//! Cycle de vie d'un abonnement chez le fournisseur (schémas spéciaux de la
 //! liste fermée [`crate::schemes::SUBSCRIPTION`]) : création, renouvellement et suppression, écrits
 //! une fois en Rust parce qu'ils portent le secret de signature (jeton du canal Google,
 //! `clientState` Microsoft) ou en reçoivent un (secret `whsec_…` d'un point d'arrivée Stripe,
@@ -155,6 +155,7 @@ fn json_request(method: &str, path: Vec<String>, body: Option<Value>) -> Request
     RequestDescription {
         method: method.to_string(),
         path,
+        url: None,
         query: Vec::new(),
         headers: vec![("accept".to_string(), "application/json".to_string())],
         body: body.map(RequestBody::Json),
@@ -429,6 +430,7 @@ async fn stripe_create(
     let request = RequestDescription {
         method: "POST".to_string(),
         path: vec!["webhook_endpoints".to_string()],
+        url: None,
         query: Vec::new(),
         headers: vec![("accept".to_string(), "application/json".to_string())],
         body: Some(RequestBody::Form(form)),

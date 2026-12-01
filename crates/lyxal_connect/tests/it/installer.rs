@@ -1,19 +1,131 @@
-//! Installation et publication à chaud des connecteurs (`DefinitionInstaller`, hook `install`).
+//! Catalogue publié et installation des paquets (`PackageRegistry`, `DefinitionInstaller`,
+//! hook `install`) : enregistrement sans installation, installation à l'activation, rejeu,
+//! publication à chaud, réinstallation d'un paquet changé, refus qui laissent la version
+//! précédente en place.
+
+use std::collections::BTreeMap;
 
 use lyxal_connect::models::{
-    AuditListParams, DefinitionVersionsParams, InstallAction, PublishOrigin, SourceGetParams,
+    AuditListParams, DefinitionVersionsParams, InstallAction, PackageAction, PublishOrigin,
+    SourceGetParams,
 };
-use lyxal_connect::{ConnectModule, ConnectStore, DefinitionInstaller, TEST_ECHO};
-use lyxal_crypto::sha256_hex;
+use lyxal_connect::package::{files_from_bundle, files_from_bundle_base64};
+use lyxal_connect::{
+    ConnectModule, ConnectStore, ConnectorPackage, DefinitionInstaller, TEST_ECHO,
+};
 use lyxal_runtime::{LyxalModule, ModuleContext};
 
-use crate::support::{bench, person, run, value, values};
+use crate::support::{bench, person, value, values};
 
-/// Texte de test_echo à une autre version (même fonctions, autre version dans les données).
-fn echo_version(version: &str) -> String {
-    TEST_ECHO
-        .source
-        .replacen("version: \"0.1.0\"", &format!("version: \"{version}\""), 1)
+/// Fichiers du paquet d'essai.
+pub fn echo_files() -> BTreeMap<String, String> {
+    files_from_bundle(TEST_ECHO.bundle).expect("liasse de test_echo")
+}
+
+/// Fichiers du paquet d'essai à une autre version.
+pub fn echo_version(version: &str) -> BTreeMap<String, String> {
+    let mut files = echo_files();
+    let header = files["connector.json"].replacen(
+        "\"version\": \"0.1.0\"",
+        &format!("\"version\": \"{version}\""),
+        1,
+    );
+    files.insert("connector.json".into(), header);
+    files
+}
+
+/// Paquet contrôlé.
+fn checked(files: BTreeMap<String, String>) -> ConnectorPackage {
+    ConnectorPackage::check(files, Some("test_echo")).expect("paquet contrôlé")
+}
+
+async fn own_functions(client: &surrealdb::Surreal<surrealdb::engine::any::Any>) -> Vec<String> {
+    values(
+        client,
+        "RETURN array::sort(object::keys((INFO FOR DB).functions).filter(|$f| string::starts_with($f, 'connect_op_test_echo')));",
+    )
+    .await
+}
+
+#[tokio::test]
+async fn the_release_registers_without_installing_and_activation_installs() {
+    let bench = bench().await;
+    // Hook install du module : enregistrement seulement, rejouable
+    let module = ConnectModule::new(bench.client.clone()).with_packages(&[TEST_ECHO]);
+    for _ in 0..2 {
+        module
+            .install(&ModuleContext::new("lyxal_connect"))
+            .await
+            .expect("hook install");
+    }
+    let (packages, definitions, operations): (i64, i64, i64) = (
+        value(
+            &bench.client,
+            "RETURN count(SELECT id FROM connect_package);",
+        )
+        .await,
+        value(
+            &bench.client,
+            "RETURN count(SELECT id FROM connect_definition);",
+        )
+        .await,
+        value(
+            &bench.client,
+            "RETURN count(SELECT id FROM connect_operation WHERE listed = true);",
+        )
+        .await,
+    );
+    assert_eq!((packages, definitions, operations), (1, 0, 9));
+    assert!(own_functions(&bench.client).await.is_empty());
+
+    // Activation : installation du paquet enregistré, une fois
+    let installer = DefinitionInstaller::new(bench.client.clone());
+    let installed = installer
+        .ensure_installed("test_echo", None)
+        .await
+        .expect("installation")
+        .expect("installé");
+    assert_eq!(installed.action, InstallAction::Install);
+    assert_eq!(installed.fingerprint, checked(echo_files()).fingerprint);
+    assert_eq!(own_functions(&bench.client).await.len(), 5);
+    assert!(installer
+        .ensure_installed("test_echo", Some(0))
+        .await
+        .expect("rien à faire")
+        .is_none());
+    let replay = installer
+        .install_package("test_echo", Some(0))
+        .await
+        .expect("rejeu");
+    assert_eq!(replay.action, InstallAction::Unchanged);
+    let declared: i64 = value(
+        &bench.client,
+        "RETURN count(SELECT id FROM connect_operation WHERE installed_at IS NOT NONE AND declaration IS NOT NONE);",
+    )
+    .await;
+    assert_eq!(declared, 9);
+
+    // Nouvelle release (empreinte changée) : réinstallation par connect.catalog_install
+    let registry = installer.registry();
+    let newer = checked(echo_version("0.1.1"));
+    let registered = registry
+        .register(&newer, PublishOrigin::Release, None)
+        .await
+        .expect("enregistrement");
+    assert_eq!(registered.action, PackageAction::Registered);
+    assert!(registered.reinstall_needed);
+    let counts = installer.reinstall_stale().await.expect("réinstallation");
+    assert_eq!((counts.installed, counts.failed), (1, 0));
+    let current: String = value(
+        &bench.client,
+        "RETURN (SELECT VALUE version FROM ONLY connect_definition WHERE service_key = 'test_echo@0' LIMIT 1);",
+    )
+    .await;
+    assert_eq!(current, "0.1.1");
+    assert_eq!(
+        installer.reinstall_stale().await.expect("rien").installed,
+        0
+    );
 }
 
 #[tokio::test]
@@ -21,46 +133,21 @@ async fn release_install_is_replayable_and_keeps_newer_publication() {
     let bench = bench().await;
     let installer = DefinitionInstaller::new(bench.client.clone());
     let first = installer
-        .install_release("test_echo", TEST_ECHO.source)
+        .install_release(&TEST_ECHO)
         .await
         .expect("installation");
     assert_eq!(first.action, InstallAction::Install);
     assert_eq!(first.version, "0.1.0");
-    assert_eq!(first.fingerprint, sha256_hex(TEST_ECHO.source.as_bytes()));
     assert_eq!(first.previous_version, None);
-    let functions: Vec<String> = values(
-        &bench.client,
-        "RETURN array::sort(object::keys((INFO FOR DB).functions).filter(|$f| string::starts_with($f, 'connect_op_test_echo')));",
-    )
-    .await;
-    assert_eq!(functions.len(), 9, "{functions:?}");
-
-    // Rejeu : même version, même empreinte, rien ne change
-    let again = installer
-        .install_release("test_echo", TEST_ECHO.source)
-        .await
-        .expect("rejeu");
+    let again = installer.install_release(&TEST_ECHO).await.expect("rejeu");
     assert_eq!(again.action, InstallAction::Unchanged);
-
-    // Hook install du module : même chemin, rejouable
-    let module = ConnectModule::new(bench.client.clone()).with_connectors(&[TEST_ECHO]);
-    module
-        .install(&ModuleContext::new("lyxal_connect"))
-        .await
-        .expect("hook install rejoué");
-    let rows: i64 = value(
-        &bench.client,
-        "RETURN count(SELECT id FROM connect_definition);",
-    )
-    .await;
-    assert_eq!(rows, 1);
 
     // Publication à chaud d'une version plus récente par une personne autorisée
     let author = person(&bench.client, "auteur", &["connect.definition.publish"]).await;
     let caller = ConnectStore::new(author);
     let newer = echo_version("0.2.0");
     let published = installer
-        .publish(&caller, &newer)
+        .publish(&caller, newer.clone())
         .await
         .expect("publication");
     assert_eq!(published.action, InstallAction::Install);
@@ -68,7 +155,7 @@ async fn release_install_is_replayable_and_keeps_newer_publication() {
 
     // Release d'un binaire plus ancien : la version publiée à chaud est gardée
     let kept = installer
-        .install_release("test_echo", TEST_ECHO.source)
+        .install_release(&TEST_ECHO)
         .await
         .expect("release plus ancienne");
     assert_eq!(kept.action, InstallAction::KeepNewer);
@@ -94,9 +181,12 @@ async fn release_install_is_replayable_and_keeps_newer_publication() {
             language: None,
         })
         .await
-        .expect("texte");
-    assert_eq!(source.source, newer);
-    assert_eq!(source.fingerprint, sha256_hex(newer.as_bytes()));
+        .expect("liasse");
+    assert_eq!(
+        files_from_bundle_base64(&source.bundle).expect("liasse lisible"),
+        newer
+    );
+    assert_eq!(source.fingerprint, checked(newer).fingerprint);
 }
 
 #[tokio::test]
@@ -104,29 +194,28 @@ async fn refused_publication_keeps_previous_functions() {
     let bench = bench().await;
     let installer = DefinitionInstaller::new(bench.client.clone());
     installer
-        .install_release("test_echo", TEST_ECHO.source)
+        .install_release(&TEST_ECHO)
         .await
         .expect("installation");
     let author = person(&bench.client, "auteur", &["connect.definition.publish"]).await;
     let caller = ConnectStore::new(author);
 
-    // Données hors format (déclencheur à vérification inconnue du binaire) : refus par
+    // En-tête hors format (déclencheur à vérification inconnue du binaire) : refus par
     // l'enregistrement, transaction annulée, fonctions de 0.1.0 en place
-    let broken = echo_version("0.3.0")
-        .replacen(
-            "verification: \"hmac_sha256_hex\"",
-            "verification: \"inconnue\"",
-            1,
-        )
-        .replacen(
-            "RETURN fn::result_ok({ output: { pong: true",
-            "RETURN fn::result_ok({ output: { pong: false",
-            1,
-        );
-    let error = installer
-        .publish(&caller, &broken)
-        .await
-        .expect_err("refus");
+    let mut broken = echo_version("0.3.0");
+    let header = broken["connector.json"].replacen(
+        "\"verification\": \"hmac_sha256_hex\"",
+        "\"verification\": \"inconnue\"",
+        1,
+    );
+    broken.insert("connector.json".into(), header);
+    let functions = broken["functions/test_echo.surql"].replacen(
+        "RETURN fn::result_ok({ output: { pong: true",
+        "RETURN fn::result_ok({ output: { pong: false",
+        1,
+    );
+    broken.insert("functions/test_echo.surql".into(), functions);
+    let error = installer.publish(&caller, broken).await.expect_err("refus");
     assert!(error.is_code("CONNECT_DEFINITION_INVALID"), "{error:?}");
     let pong: bool = value(
         &bench.client,
@@ -141,14 +230,24 @@ async fn refused_publication_keeps_previous_functions() {
     .await;
     assert_eq!(current, "0.1.0");
 
-    // Fichier refusé par la liste blanche : rien n'est envoyé à la base, refus journalisé
-    let hostile = echo_version("0.4.0").replacen(
+    // Schéma d'entrée refusé par lyxal_core : refus de l'installation, rien de changé
+    let mut schema = echo_version("0.3.1");
+    let service =
+        schema["services/echo.json"].replacen("\"rule\": \"boolean\"", "\"rule\": \"inconnue\"", 1);
+    schema.insert("services/echo.json".into(), service);
+    let error = installer.publish(&caller, schema).await.expect_err("refus");
+    assert!(error.is_code("CONNECT_DEFINITION_INVALID"), "{error:?}");
+
+    // Fichier SurrealQL refusé par la liste blanche : rien n'est envoyé à la base, refus journalisé
+    let mut hostile = echo_version("0.4.0");
+    let functions = hostile["functions/test_echo.surql"].replacen(
         "LET $language = $p.language ?? \"fr\";",
         "LET $language = $p.language ?? \"fr\";\n    CREATE connect_audit SET seq = 99;",
         1,
     );
+    hostile.insert("functions/test_echo.surql".into(), functions);
     let error = installer
-        .publish(&caller, &hostile)
+        .publish(&caller, hostile)
         .await
         .expect_err("refus");
     assert!(
@@ -156,10 +255,19 @@ async fn refused_publication_keeps_previous_functions() {
         "{error:?}"
     );
 
-    // Même numéro, autre empreinte : refusé
-    let same_number = TEST_ECHO.source.replacen("équipe noyau", "autre équipe", 1);
+    // Paquet refusé (disposition) : CONNECT_PACKAGE_INVALID, journalisé avec le fichier
+    let mut layout = echo_version("0.4.1");
+    layout.insert("notes.txt".into(), "x".into());
+    let error = installer.publish(&caller, layout).await.expect_err("refus");
+    assert!(error.is_code("CONNECT_PACKAGE_INVALID"), "{error:?}");
+
+    // Même numéro, autre empreinte : refusé à l'enregistrement
+    let mut same_number = echo_files();
+    let header = same_number["connector.json"].replacen("équipe noyau", "autre équipe", 1);
+    same_number.insert("connector.json".into(), header);
     let error = installer
-        .install_release("test_echo", &same_number)
+        .registry()
+        .register(&checked(same_number), PublishOrigin::Release, None)
         .await
         .expect_err("refus");
     assert!(
@@ -170,7 +278,7 @@ async fn refused_publication_keeps_previous_functions() {
     // Publication sans le droit propre : refusée à l'ouverture
     let stranger = ConnectStore::new(person(&bench.client, "inconnu", &[]).await);
     let error = installer
-        .publish(&stranger, &echo_version("0.5.0"))
+        .publish(&stranger, echo_version("0.5.0"))
         .await
         .expect_err("refus");
     assert!(error.is_code("CONNECT_PERMISSION_DENIED"), "{error:?}");
@@ -183,32 +291,42 @@ async fn refused_publication_keeps_previous_functions() {
         })
         .await
         .expect("journal");
-    let failures: Vec<String> = journal
+    let failures: Vec<(String, String)> = journal
         .items
         .iter()
         .filter_map(|item| {
             let event = item.event.clone().into_json_value();
             (event["outcome"] == "failure").then(|| {
-                event["details"]["code"]
-                    .as_str()
-                    .unwrap_or_default()
-                    .to_string()
+                (
+                    event["details"]["code"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .to_string(),
+                    event["details"]["file"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .to_string(),
+                )
             })
         })
         .collect();
+    let codes: Vec<&str> = failures.iter().map(|(code, _)| code.as_str()).collect();
     assert!(
-        failures.contains(&"CONNECT_DEFINITION_INVALID".to_string()),
+        codes.contains(&"CONNECT_DEFINITION_INVALID"),
         "{failures:?}"
     );
     assert!(
-        failures.contains(&"CONNECT_DEFINITION_FORBIDDEN_STATEMENT".to_string()),
+        failures.contains(&(
+            "CONNECT_DEFINITION_FORBIDDEN_STATEMENT".into(),
+            "functions/test_echo.surql".into()
+        )),
         "{failures:?}"
     );
     assert!(
-        failures.contains(&"CONNECT_DEFINITION_CHECKSUM_MISMATCH".to_string())
-            || failures.len() >= 2
+        failures.contains(&("CONNECT_PACKAGE_INVALID".into(), "notes.txt".into())),
+        "{failures:?}"
     );
-    // Aucun texte de connecteur dans le journal
+    // Aucun contenu de paquet dans le journal
     for item in &journal.items {
         assert!(!item
             .event
@@ -224,54 +342,48 @@ async fn removed_operation_functions_disappear() {
     let bench = bench().await;
     let installer = DefinitionInstaller::new(bench.client.clone());
     installer
-        .install_release("test_echo", TEST_ECHO.source)
+        .install_release(&TEST_ECHO)
         .await
         .expect("installation");
-    // Version 0.2.0 réduite à l'opération ping : les fonctions de message_send et items_list
-    // sont retirées dans la même transaction
-    let source = TEST_ECHO.source;
-    let ping = source
-        .find("DEFINE FUNCTION OVERWRITE fn::connect_op_test_echo_v0_ping_request")
-        .expect("ping");
-    let after_ping = source
+    // Version 0.2.0 réduite à l'opération ping : les fonctions propres de message_send et
+    // changes_list sont retirées dans la même transaction
+    let mut files = echo_version("0.2.0");
+    let mut header: serde_json::Value =
+        serde_json::from_str(&files["connector.json"]).expect("en-tête");
+    header["triggers"] = serde_json::json!([]);
+    files.insert("connector.json".into(), header.to_string());
+    let mut service: serde_json::Value =
+        serde_json::from_str(&files["services/echo.json"]).expect("service");
+    let ping = service["operations"][0].clone();
+    service["operations"] = serde_json::json!([ping]);
+    files.insert("services/echo.json".into(), service.to_string());
+    let source = &files["functions/test_echo.surql"];
+    let start = source
         .find("-- message_send : écriture")
+        .and_then(|at| source[..at].rfind("-- ----"))
         .expect("message_send");
-    let trimmed = format!(
-        "DEFINE FUNCTION OVERWRITE fn::connect_op_test_echo_v0_definition() -> object {{
-    RETURN {{
-        id: \"test_echo\", version: \"0.2.0\",
-        labels: {{ name: \"connect.test_echo.name\" }},
-        hosts: {{ exact: [\"echo.lyxal.test\"], suffixes: [] }},
-        base_url: \"https://echo.lyxal.test/v1\",
-        auth: [{{ kind: \"bearer\", apply: \"bearer\" }}],
-        test: {{ operation: \"ping\" }},
-        operations: [{{ id: \"ping\", effect: \"read\" }}]
-    }};
-}} COMMENT \"test_echo 0.2.0 : données\";
-
-{}",
-        &source[ping..after_ping]
+    files.insert(
+        "functions/test_echo.surql".into(),
+        source[..start].to_string(),
     );
     let installed = installer
-        .install_release("test_echo", &trimmed)
+        .publish(
+            &ConnectStore::new(
+                person(&bench.client, "auteur", &["connect.definition.publish"]).await,
+            ),
+            files,
+        )
         .await
-        .expect("installation sans items_list");
+        .expect("installation réduite");
     assert_eq!(installed.action, InstallAction::Install);
-    let functions: Vec<String> = values(
+    assert_eq!(
+        own_functions(&bench.client).await,
+        vec!["connect_op_test_echo_v0_ping_response".to_string()]
+    );
+    let operations: i64 = value(
         &bench.client,
-        "RETURN object::keys((INFO FOR DB).functions).filter(|$f| string::contains($f, 'items_list'));",
+        "RETURN count(SELECT id FROM connect_operation WHERE version = '0.2.0' AND installed_at IS NOT NONE);",
     )
     .await;
-    assert!(functions.is_empty(), "{functions:?}");
-    run(
-        &bench.client,
-        "RETURN fn::connect_op_test_echo_v0_ping_request({});",
-    )
-    .await;
-    let origin: PublishOrigin = value(
-        &bench.client,
-        "RETURN (SELECT VALUE origin FROM ONLY connect_definition WHERE service_key = 'test_echo@0' LIMIT 1);",
-    )
-    .await;
-    assert_eq!(origin, PublishOrigin::Release);
+    assert_eq!(operations, 1);
 }

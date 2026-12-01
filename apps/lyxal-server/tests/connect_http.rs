@@ -1,5 +1,6 @@
 //! Routes `/api/v1/connect/*` de bout en bout sur une base embarquée en mode strict : module
-//! hébergé (connecteurs de la V1 installés, tâches planifiées, sonde), parcours OAuth complet
+//! hébergé (connecteurs de la V1 au catalogue sans installation, tâches planifiées, sonde),
+//! installation d'un connecteur à sa première connexion, parcours OAuth complet
 //! contre un faux serveur d'autorisation (cookie `__Host-` du témoin, redirection vers la
 //! console, `state` sans témoin refusé), connexion par jeton activée par son opération d'essai,
 //! essai d'une connexion, publication à chaud d'un connecteur (version installée, fichier refusé
@@ -15,6 +16,7 @@ use axum::http::{HeaderMap, Request, StatusCode};
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
 use lyxal_connect::models::AppCreateParams;
+use lyxal_connect::package::{files_from_bundle, fingerprint};
 use lyxal_connect::{ConnectStore, DefinitionInstaller, Endpoints, TEST_ECHO};
 use lyxal_crypto::{
     CryptoEngine, EncryptionKey, KeyId, KeyRingBuilder, KeyUse, SecretBytes, StaticKeyResolver,
@@ -258,13 +260,18 @@ async fn send(
 }
 
 /// Requête `POST` d'un texte (fichier de connecteur) au nom de la session `token`.
-async fn send_text(router: &axum::Router, uri: &str, token: &str, text: &str) -> Reply {
+/// Publication à chaud d'un paquet (`{ files }`).
+async fn publish(
+    router: &axum::Router,
+    token: &str,
+    files: &std::collections::BTreeMap<String, String>,
+) -> Reply {
     let request = Request::builder()
         .method("POST")
-        .uri(uri)
-        .header("content-type", "text/plain; charset=utf-8")
+        .uri("/api/v1/connect/definitions")
+        .header("content-type", "application/json")
         .header("authorization", format!("Bearer {token}"))
-        .body(Body::from(text.to_string()))
+        .body(Body::from(json!({ "files": files }).to_string()))
         .expect("requête");
     let response = tower::ServiceExt::oneshot(router.clone(), request)
         .await
@@ -619,22 +626,29 @@ async fn connectors_are_hosted_and_served_through_http() {
     assert_eq!(
         schedules,
         vec![
+            "connect-catalog-install",
             "connect-poll",
             "connect-purge",
             "connect-refresh",
             "connect-webhook-renew"
         ]
     );
-    // Connecteurs de la V1 installés par le hook (release)
+    // Connecteurs de la V1 enregistrés au catalogue par le hook (release), aucun installé
     let mut response = client
-        .query("RETURN array::sort((SELECT VALUE connector FROM connect_definition WHERE state = 'in_service' AND origin = 'release'));")
+        .query("RETURN array::sort((SELECT VALUE connector FROM connect_package WHERE origin = 'release'));")
         .await
-        .expect("connecteurs");
-    let connectors: Vec<String> = response.take(0).expect("connecteurs");
+        .expect("catalogue");
+    let connectors: Vec<String> = response.take(0).expect("catalogue");
     assert_eq!(
         connectors,
         vec!["google", "http", "microsoft", "slack", "stripe", "webhook"]
     );
+    let mut response = client
+        .query("RETURN count((SELECT id FROM connect_definition WHERE state = 'in_service'));")
+        .await
+        .expect("connecteurs installés");
+    let installed: Option<i64> = response.take(0).expect("connecteurs installés");
+    assert_eq!(installed, Some(0));
     // Sonde : base stricte, aucune connexion en difficulté
     let probe = started
         .runtime
@@ -681,8 +695,11 @@ async fn connectors_are_hosted_and_served_through_http() {
     connect::install_runner_access(&client.clone().into(), &host)
         .await
         .expect("accès des fonctions de connecteurs");
+    // Connecteur d'essai enregistré au catalogue seulement, comme une release : l'application
+    // OAuth est créée avant son installation, faite par la route du parcours OAuth
     DefinitionInstaller::new(client.clone())
-        .install_release("test_echo", TEST_ECHO.source)
+        .registry()
+        .register_embedded(&TEST_ECHO)
         .await
         .expect("connecteur d'essai");
     let system = ConnectStore::new(client.clone());
@@ -789,6 +806,13 @@ async fn connectors_are_hosted_and_served_through_http() {
     .await;
     assert_eq!(start.status, StatusCode::OK, "{}", start.body);
     assert_eq!(start.header("cache-control"), "no-store");
+    // Paquet installé par la route avant le parcours
+    let mut response = client
+        .query("RETURN (SELECT VALUE version FROM connect_definition WHERE connector = 'test_echo' AND state = 'in_service');")
+        .await
+        .expect("connecteur installé");
+    let installed: Vec<String> = response.take(0).expect("connecteur installé");
+    assert_eq!(installed, vec!["0.1.0"]);
     let cookie = start.header("set-cookie");
     assert!(
         cookie.starts_with("__Host-lyxal_connect_oauth="),
@@ -935,8 +959,10 @@ async fn connectors_are_hosted_and_served_through_http() {
     assert_eq!(fake.count("/v1/ping"), 2);
 
     // --- Publication à chaud d'un connecteur ---------------------------------------------------
-    let newer = TEST_ECHO.source.replace("\"0.1.0\"", "\"0.2.0\"");
-    let forbidden = send_text(&router, "/api/v1/connect/definitions", &token, &newer).await;
+    let mut newer = files_from_bundle(TEST_ECHO.bundle).expect("paquet d'essai");
+    let header = newer.get_mut("connector.json").expect("en-tête");
+    *header = header.replace("\"0.1.0\"", "\"0.2.0\"");
+    let forbidden = publish(&router, &token, &newer).await;
     assert_eq!(
         forbidden.json()["error"]["code"],
         "CONNECT_PERMISSION_DENIED",
@@ -950,21 +976,24 @@ async fn connectors_are_hosted_and_served_through_http() {
         "auth_organization:alpha",
     )
     .await;
-    let published = send_text(&router, "/api/v1/connect/definitions", &author, &newer).await;
+    let published = publish(&router, &author, &newer).await;
     assert_eq!(published.status, StatusCode::CREATED, "{}", published.body);
     assert_eq!(published.json()["data"]["version"], "0.2.0");
     assert_eq!(published.json()["data"]["action"], "install");
     assert_eq!(published.json()["data"]["previous_version"], "0.1.0");
-    assert_eq!(
-        published.json()["data"]["fingerprint"],
-        lyxal_crypto::sha256_hex(newer.as_bytes())
-    );
+    assert_eq!(published.json()["data"]["fingerprint"], fingerprint(&newer));
     assert_eq!(published.header("cache-control"), "no-store");
-    let hostile = newer.replace("\"0.2.0\"", "\"0.3.0\"").replace(
-        "RETURN {\n        method: \"GET\",",
-        "CREATE connect_audit SET x = 1;\n    RETURN {\n        method: \"GET\",",
+    let mut hostile = newer.clone();
+    let header = hostile.get_mut("connector.json").expect("en-tête");
+    *header = header.replace("\"0.2.0\"", "\"0.3.0\"");
+    let functions = hostile
+        .get_mut("functions/test_echo.surql")
+        .expect("fonctions propres");
+    *functions = functions.replace(
+        "message_send_request($p: object) -> object {\n    RETURN {",
+        "message_send_request($p: object) -> object {\n    CREATE connect_audit SET x = 1;\n    RETURN {",
     );
-    let refused = send_text(&router, "/api/v1/connect/definitions", &author, &hostile).await;
+    let refused = publish(&router, &author, &hostile).await;
     assert_eq!(
         refused.status,
         StatusCode::UNPROCESSABLE_ENTITY,
@@ -978,6 +1007,10 @@ async fn connectors_are_hosted_and_served_through_http() {
     assert_eq!(
         refused.json()["error"]["details"]["fields"]["rule"],
         "keyword"
+    );
+    assert_eq!(
+        refused.json()["error"]["details"]["fields"]["file"],
+        "functions/test_echo.surql"
     );
     assert!(refused.json()["error"]["details"]["fields"]["line"]
         .as_u64()

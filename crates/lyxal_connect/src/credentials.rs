@@ -1,4 +1,4 @@
-//! Identifiants d'une connexion, tels qu'ils sont rangés dans `lyxal_secrets` (plan §8.5) :
+//! Identifiants d'une connexion, tels qu'ils sont rangés dans `lyxal_secrets` :
 //! jetons OAuth (`managed_token`) `{ access_token, refresh_token, token_type, expires_at, scope }`,
 //! clé d'API `{ api_key }`, Basic `{ username, password }`, jeton fixe `{ token }`. Interne au
 //! crate : pas de `Serialize`, `Debug` masqué ; la valeur rangée est une [`SecretBytes`]
@@ -182,7 +182,7 @@ impl StaticCredentials {
     }
 }
 
-/// Secret de signature d'un point d'arrivée de webhook : `{ secret, key }` (plan §8.5 : secret
+/// Secret de signature d'un point d'arrivée de webhook : `{ secret, key }` (secret
 /// de signature Slack, `whsec_…` de Stripe, `clientState` Microsoft, jeton de canal Google, secret
 /// du webhook générique) ; `key` est la clé de l'adresse, gardée ici seulement (la table n'en a
 /// que l'empreinte) pour la redonner au fournisseur quand un abonnement est recréé.

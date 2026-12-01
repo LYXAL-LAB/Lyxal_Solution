@@ -1,4 +1,4 @@
-//! Parcours d'autorisation OAuth 2.0 (plan §8.2, décision L13) pour les routes de l'hôte :
+//! Parcours d'autorisation OAuth 2.0 (décision L13) pour les routes de l'hôte :
 //!
 //! 1. [`OAuthFlow::start`] (session de l'utilisateur) : `state` (256 bits), vérificateur PKCE et
 //!    témoin de navigateur tirés par `OsRng` (`lyxal_outbound`) ; `fn::connect_oauth_begin`
@@ -315,6 +315,7 @@ impl OAuthFlow {
                 connector: consumed.connector.clone(),
                 major: consumed.major,
                 kind: "oauth2_code".to_string(),
+                whoami: None,
             })
             .await?;
         let auth = mode.auth.clone().into_json_value();

@@ -1,11 +1,13 @@
 //! Module `lyxal_connect` pour `lyxal_runtime`.
 //!
-//! Ses ressources SurrealQL sont installées par le runtime depuis le manifeste. Les fichiers de
-//! connecteurs n'y figurent pas (le runtime les installerait à chaque release, avant tout
-//! contrôle, par-dessus une version publiée à chaud plus récente) : ils sont embarqués ici et
-//! installés par le hook `install`, à travers le même chemin que la publication
-//! ([`DefinitionInstaller`]). Le même hook crée les planifications des tâches de fond
-//! ([`crate::tasks::ensure_schedules`]). Hébergé par `lyxal-server`.
+//! Ses ressources SurrealQL sont installées par le runtime depuis le manifeste. Les paquets de
+//! connecteurs n'y figurent pas : ils sont embarqués ici en liasses compressées (`build.rs`,
+//! décision L46), **enregistrés** au catalogue par le hook `install` ([`PackageRegistry`],
+//! sans rien installer, décision L36) et installés à l'activation par
+//! [`crate::DefinitionInstaller`] (même chemin que la publication à chaud). Le même hook crée
+//! les planifications des tâches de fond ([`crate::tasks::ensure_schedules`]) et, si un paquet
+//! déjà installé a changé d'empreinte, lance une fois la tâche `connect.catalog_install`.
+//! Rien n'est installé au démarrage d'un nœud. Hébergé par `lyxal-server`.
 
 use async_trait::async_trait;
 use lyxal_runtime::descriptor::{ModuleDescriptor, ModuleDescriptorBuilder};
@@ -16,76 +18,56 @@ use surrealdb::Surreal;
 
 use lyxal_scheduler::{SchedulerClient, SchedulerStore};
 
-use crate::installer::DefinitionInstaller;
+use crate::installer::PackageRegistry;
 use crate::MODULE_ID;
 
-/// Fichier de connecteur embarqué dans le binaire.
+/// Paquet de connecteur embarqué dans le binaire : liasse compressée de `connectors/<id>/`.
 #[derive(Debug, Clone, Copy)]
-pub struct EmbeddedConnector {
-    /// Identifiant (nom du fichier `connectors/<id>.surql`).
+pub struct EmbeddedPackage {
+    /// Identifiant (nom du répertoire `connectors/<id>/`).
     pub id: &'static str,
-    /// Texte du fichier.
-    pub source: &'static str,
+    /// Liasse : objet JSON `{ <chemin>: <texte> }` compressé (deflate).
+    pub bundle: &'static [u8],
 }
 
-/// Connecteur d'essai (fonctions pures, jamais appelé chez un vrai service) : installé par les
-/// essais seulement.
-pub const TEST_ECHO: EmbeddedConnector = EmbeddedConnector {
-    id: "test_echo",
-    source: include_str!("../connectors/test_echo.surql"),
-};
+macro_rules! embedded {
+    ($id:literal) => {
+        EmbeddedPackage {
+            id: $id,
+            bundle: include_bytes!(concat!(env!("OUT_DIR"), "/connectors/", $id, ".bundle")),
+        }
+    };
+}
 
+/// Connecteur d'essai (jamais appelé chez un vrai service) : installé par les essais seulement.
+pub const TEST_ECHO: EmbeddedPackage = embedded!("test_echo");
 /// Connecteur HTTP générique (adresse choisie par une personne, contrôle SSRF complet).
-pub const HTTP: EmbeddedConnector = EmbeddedConnector {
-    id: "http",
-    source: include_str!("../connectors/http.surql"),
-};
-
+pub const HTTP: EmbeddedPackage = embedded!("http");
 /// Connecteur Google (Agenda, Drive, Gmail).
-pub const GOOGLE: EmbeddedConnector = EmbeddedConnector {
-    id: "google",
-    source: include_str!("../connectors/google.surql"),
-};
-
+pub const GOOGLE: EmbeddedPackage = embedded!("google");
 /// Connecteur Microsoft Graph (Outlook, agenda, OneDrive).
-pub const MICROSOFT: EmbeddedConnector = EmbeddedConnector {
-    id: "microsoft",
-    source: include_str!("../connectors/microsoft.surql"),
-};
-
+pub const MICROSOFT: EmbeddedPackage = embedded!("microsoft");
 /// Connecteur Slack.
-pub const SLACK: EmbeddedConnector = EmbeddedConnector {
-    id: "slack",
-    source: include_str!("../connectors/slack.surql"),
-};
-
+pub const SLACK: EmbeddedPackage = embedded!("slack");
 /// Connecteur Stripe.
-pub const STRIPE: EmbeddedConnector = EmbeddedConnector {
-    id: "stripe",
-    source: include_str!("../connectors/stripe.surql"),
-};
-
+pub const STRIPE: EmbeddedPackage = embedded!("stripe");
 /// Webhook entrant générique (réception seule).
-pub const WEBHOOK: EmbeddedConnector = EmbeddedConnector {
-    id: "webhook",
-    source: include_str!("../connectors/webhook.surql"),
-};
+pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
-/// Connecteurs installés par la release : ceux de la V1 (plan §13). Le connecteur d'essai
-/// [`TEST_ECHO`] n'en fait pas partie.
-pub const RELEASE_CONNECTORS: &[EmbeddedConnector] =
+/// Paquets enregistrés par la release. Le connecteur d'essai [`TEST_ECHO`] n'en fait pas partie.
+pub const RELEASE_CONNECTORS: &[EmbeddedPackage] =
     &[HTTP, WEBHOOK, GOOGLE, MICROSOFT, SLACK, STRIPE];
 
 /// Module `lyxal_connect`.
 pub struct ConnectModule {
     descriptor: ModuleDescriptor,
     client: Surreal<Any>,
-    connectors: Vec<EmbeddedConnector>,
+    packages: Vec<EmbeddedPackage>,
 }
 
 impl ConnectModule {
     /// Descripteur conforme au manifeste ; `client` : session système de l'hôte (connexion
-    /// fixe), qui installe les connecteurs embarqués ([`RELEASE_CONNECTORS`]).
+    /// fixe), qui enregistre les paquets embarqués ([`RELEASE_CONNECTORS`]).
     pub fn new(client: Surreal<Any>) -> Self {
         let descriptor = ModuleDescriptorBuilder::new(ModuleId::new(MODULE_ID), "0.1.0")
             .name("Lyxal Connect")
@@ -105,14 +87,21 @@ impl ConnectModule {
         Self {
             descriptor,
             client,
-            connectors: RELEASE_CONNECTORS.to_vec(),
+            packages: RELEASE_CONNECTORS.to_vec(),
         }
     }
 
-    /// Remplace les connecteurs embarqués installés par le hook (essais : [`TEST_ECHO`]).
-    pub fn with_connectors(mut self, connectors: &[EmbeddedConnector]) -> Self {
-        self.connectors = connectors.to_vec();
+    /// Remplace les paquets embarqués enregistrés par le hook (essais : [`TEST_ECHO`]).
+    pub fn with_packages(mut self, packages: &[EmbeddedPackage]) -> Self {
+        self.packages = packages.to_vec();
         self
+    }
+}
+
+fn install_failure(message: String) -> RuntimeError {
+    RuntimeError::InstallFailure {
+        module: ModuleId::new(MODULE_ID),
+        message,
     }
 }
 
@@ -122,26 +111,29 @@ impl LyxalModule for ConnectModule {
         &self.descriptor
     }
 
-    /// Planifications de `connect.poll`, `connect.refresh`, `connect.webhook_renew` et
-    /// `connect.purge` créées si elles manquent, puis
-    /// connecteurs embarqués installés (rejouable : même version et même empreinte, rien ne
-    /// change ; version plus récente publiée à chaud, gardée).
+    /// Planifications des tâches de fond créées si elles manquent, puis paquets embarqués
+    /// enregistrés au catalogue (rejouable : même version et même empreinte, rien ne change ;
+    /// paquet plus récent publié à chaud, gardé). Rien n'est installé : un paquet l'est à sa
+    /// première activation ; un paquet déjà installé dont l'empreinte change est réinstallé par
+    /// la tâche `connect.catalog_install`, lancée ici une fois.
     async fn install(&self, _ctx: &ModuleContext) -> Result<(), RuntimeError> {
         let scheduler = SchedulerClient::new(SchedulerStore::new(self.client.clone()));
         crate::tasks::ensure_schedules(&scheduler)
             .await
-            .map_err(|error| RuntimeError::InstallFailure {
-                module: ModuleId::new(MODULE_ID),
-                message: format!("planifications : {}", error.code()),
+            .map_err(|error| install_failure(format!("planifications : {}", error.code())))?;
+        let registry = PackageRegistry::new(self.client.clone());
+        let mut stale = false;
+        for package in &self.packages {
+            let registered = registry.register_embedded(package).await.map_err(|error| {
+                install_failure(format!("connecteur {} : {}", package.id, error.code()))
             })?;
-        let installer = DefinitionInstaller::new(self.client.clone());
-        for connector in &self.connectors {
-            installer
-                .install_release(connector.id, connector.source)
+            stale |= registered.reinstall_needed;
+        }
+        if stale {
+            crate::tasks::enqueue_catalog_install(&scheduler)
                 .await
-                .map_err(|error| RuntimeError::InstallFailure {
-                    module: ModuleId::new(MODULE_ID),
-                    message: format!("connecteur {} : {}", connector.id, error.code()),
+                .map_err(|error| {
+                    install_failure(format!("connect.catalog_install : {}", error.code()))
                 })?;
         }
         Ok(())

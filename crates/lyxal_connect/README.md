@@ -1,35 +1,39 @@
 # `lyxal_connect` — connecteurs vers les services extérieurs
 
 Module du noyau technique de Lyxal OS (SurrealQL et Rust, licence `MIT OR Apache-2.0`) qui tient
-**l'état** des liaisons entre Lyxal et les services extérieurs : catalogue de connecteurs écrits
-en SurrealQL et publiables à chaud, applications OAuth, connexions par organisation, parcours
+**l'état** des liaisons entre Lyxal et les services extérieurs : catalogue de connecteurs en
+paquets (opérations déclarées en JSON, cas particuliers en SurrealQL) publiables à chaud, applications OAuth, connexions par organisation, parcours
 d'autorisation, réservation du renouvellement des jetons, points d'arrivée des webhooks,
 déclencheurs par interrogation et boîte d'arrivée, journal chaîné. Le transport HTTP est fait par
 [`lyxal_outbound`](../lyxal_outbound/README.md) ; les secrets sont dans
 [`lyxal_secrets`](../lyxal_secrets/README.md), jamais dans une table de ce module (jetons OAuth de
 sorte `managed_token`).
 
-Plan validé : [`implementation_plan.md`](implementation_plan.md) (décisions L1 à L32). Ce document
-décrit ce qui existe après la **PR 5** ; la suite est dans [`ROADMAP.md`](ROADMAP.md). Écrire ou
-publier un connecteur : [`CONNECTORS.md`](CONNECTORS.md).
+Décisions validées L1 à L46 : [`implementation_plan.md`](implementation_plan.md) (programme
+« catalogue complet », validé par le CTO ; décisions L1 à L32 en annexe A ; inventaire des
+services : [`CATALOGUE_INVENTAIRE.md`](CATALOGUE_INVENTAIRE.md)). Les renvois « plan §n » de ce
+document et du code désignent ce plan. Ce document décrit ce qui existe après la **PR A1**
+(format à grande échelle) ; la suite est dans [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un
+connecteur : [`CONNECTORS.md`](CONNECTORS.md).
 
 ## Ce qui existe
 
 | Partie | Contenu |
 | :--- | :--- |
 | SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 59 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
-| Connecteurs (`connectors/`) | Connecteurs de la V1 installés par la release : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (Agenda, Drive, Gmail ; canal `watch` de l'agenda ; interrogation de l'historique Gmail et de l'agenda), `microsoft` (Microsoft Graph : Outlook, agenda, OneDrive ; abonnements aux messages et à l'agenda), `slack` (Events API), `stripe` (événements) ; `test_echo.surql` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement) |
-| Rust (`src/`) | `ConnectStore`, `ConnectorChecker`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `Triggers`, `PollHandler`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
-| Outils | `scripts/connect/openapi_draft.py` : brouillon de fichier de connecteur depuis une description OpenAPI 3 (hors exécution, à relire) |
-| CI | `scripts/ci/check_connectors.py` (fichiers de connecteurs, fichiers refusés, brouillon OpenAPI d'essai, liste blanche du Core) ; banc SurrealQL `tests/**/*.test.surql` ; essais Rust `tests/it/` |
+| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; canal `watch` de l'agenda ; interrogation de l'historique Gmail et de l'agenda), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda), `slack` (`web_api`, Events API), `stripe` (`core`, `billing` ; événements) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées) |
+| Rust (`src/`) | `ConnectStore`, `ConnectorPackage`, `ConnectorChecker`, `PackageRegistry`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `Triggers`, `PollHandler`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
+| Outils | `scripts/connect/openapi_draft.py` : paquet brouillon (opérations déclarées) depuis une description OpenAPI 3 (hors exécution, à relire) |
+| CI | `scripts/ci/check_connectors.py` (paquets de connecteurs, fichiers SurrealQL refusés, brouillon OpenAPI d'essai, liste blanche du Core) ; banc SurrealQL `tests/**/*.test.surql` ; essais Rust `tests/it/` |
 
 Hébergé par `lyxal-server` (`apps/lyxal-server/src/modules/connect.rs`, routes
 `apps/lyxal-server/src/http/connect.rs`, section `[connect]`) : parcours OAuth (compte extérieur
 lu par « qui suis-je » si besoin), connexions par clé activées par leur opération d'essai, essai
-d'une connexion, publication à chaud d'un connecteur, révocation, suppression, points d'arrivée
+d'une connexion, installation d'un connecteur à sa première connexion, publication à chaud d'un
+connecteur (paquet en JSON), révocation, suppression, points d'arrivée
 des webhooks (`/api/v1/connect/endpoints`) et réception (`/api/v1/connect/webhooks/<clé>`, sans
 session), abonnements d'interrogation (`/api/v1/connect/triggers`), tâches `connect.refresh`,
-`connect.webhook_renew`, `connect.poll` et `connect.purge`, sonde ; exécution
+`connect.webhook_renew`, `connect.poll`, `connect.purge` et `connect.catalog_install`, sonde ; exécution
 des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 `ConnectClient::execute`).
 
@@ -38,7 +42,9 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | Table | Rôle |
 | :--- | :--- |
 | `connect_settings` | Réglages de l'installation (`connect_settings:installation`), surchargés par organisation : connecteurs permis et désactivés, hôtes du connecteur HTTP générique, taille d'un webhook, conservation de la boîte d'arrivée, marge et abandon du renouvellement, qui crée une connexion |
-| `connect_definition` | Une ligne `[connecteur, version]` par version publiée : empreinte SHA-256 du texte, texte complet (lisible par `connect.installation.manage` seulement), fonctions définies, données rendues par la fonction de données, origine (`release`, `publication`), auteur, état (`in_service`, `superseded`) ; une seule version en service par majeure (`service_key` unique) ; textes de recherche `search_fr` et `search_en` (identifiants et libellés traduits, index plein texte BM25, analyseurs `snowball(french)` et `snowball(english)`) |
+| `connect_package` | Catalogue publié : une ligne `[connecteur, version]` par paquet connu (release embarquée ou publication à chaud) : empreinte, liasse compressée en Base64 (`bundle`, lisible par `connect.installation.manage` seulement), en-tête, résumé des services, nombre d'opérations, origine, auteur ; rien d'installé |
+| `connect_operation` | Opérations d'un paquet, une ligne `[connecteur, version, opération]` : service, effet, portées, libellés `fr` et `en`, schéma d'entrée ; déclaration complète (`declaration`, écrite à l'installation) ; `listed` (version la plus récente de la majeure : cherchable) ; textes de recherche `search_fr` et `search_en` (index plein texte BM25, analyseurs `snowball(french)` et `snowball(english)`) |
+| `connect_definition` | Versions installées, une ligne `[connecteur, version]` : empreinte du paquet, liasse (lisible par `connect.installation.manage` seulement), fonctions propres définies, en-tête, services, nombre d'opérations, portées connues, origine (`release`, `publication`), auteur, état (`in_service`, `superseded`) ; une seule version en service par majeure (`service_key` unique) ; textes de recherche `search_fr` et `search_en` |
 | `connect_publication` | Jeton d'une installation (60 s, usage unique) |
 | `connect_app` | Applications OAuth de l'installation ou d'une organisation : identifiant du client, chemin du secret client |
 | `connect_connection` | Connexions : organisation, connecteur et majeure, moyen d'authentification, application, propriétaire, visibilité (`private`, `organization`, `roles`), compte extérieur (unique par organisation et connecteur), portées, chemin du secret, état, santé et réservation du renouvellement |
@@ -53,8 +59,8 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | Domaine | Fonctions |
 | :--- | :--- |
 | Réglages | `connect_settings_get`, `_set` |
-| Catalogue | `connect_definition_list` (dont la recherche plein texte : `query`), `_get`, `_operation_get`, `_enable`, `_disable`, `_versions`, `_source_get` |
-| Publication | `connect_definition_publish_begin`, `_register` (session système, dans la transaction d'installation), `_publish_fail` |
+| Catalogue | `connect_definition_list` (dont la recherche plein texte : `query`), `_get`, `_operation_get`, `_enable` (dit `install_required` quand le paquet le plus récent n'est pas en service), `_disable`, `_versions`, `_source_get` (liasse) ; `connect_package_list` (paquets publiés, curseur), `_get` ; `connect_operation_search` (recherche plein texte des opérations listées) |
+| Publication | `connect_package_register` (session système : enregistrement au catalogue, rejouable), `connect_definition_publish_begin`, `connect_operation_register` et `connect_definition_register` (session système, dans la transaction d'installation), `_publish_fail` |
 | Applications | `connect_app_create`, `_update`, `_get`, `_list`, `_disable`, `_delete`, `_resolve` |
 | Connexions | `connect_connection_create`, `_activate`, `_get`, `_list`, `_update`, `_revoke`, `_delete` (rejouable tant que le secret n'est pas détruit), `_secret_destroy` (session système), `_test_record`, `_usable_list` |
 | Autorisation | `connect_oauth_begin`, `_consume`, `_complete`, `_fail` |
@@ -69,8 +75,9 @@ Toutes : `$params: object` unique, entrées contrôlées par le moteur de `lyxal
 (`fn::validation_object_execute`, ou `fn::validation_fields_execute` pour les fonctions appelées à
 chaque appel ou réception), retour `fn::result_ok` / `fn::error_result`, `COMMENT`, écriture
 principale vérifiée (`CONNECT_WRITE_FORBIDDEN`). Les identifiants passent en texte `table:clé`.
-Les fonctions `fn::connect_op_*` des connecteurs ne sont pas publiques : seul `ConnectorRunner`
-les appelle.
+Les fonctions `fn::connect_op_*` des connecteurs et les fonctions déclarées
+`fn::connect_declared_request` et `_response` ne sont pas publiques : seul `ConnectorRunner` les
+appelle.
 
 ### Droits (`seeds/connect_auth.surql`)
 
@@ -89,7 +96,7 @@ pour une connexion partagée avec des rôles) : aucune lecture de ses tables ni 
 
 ### Événements (`fn::event_publish` vérifié)
 
-`connect.definition.published` ; `connect.app.created`, `.updated`, `.disabled` ;
+`connect.definition.published` (installation d'une version, par la release ou à chaud) ; `connect.app.created`, `.updated`, `.disabled` ;
 `connect.connection.created`, `.activated`, `.updated`, `.reauth_required`, `.error`,
 `.refresh_failed`, `.revoked`, `.deleted` ; `connect.webhook.created`, `.expired`, `.deleted`,
 `.received` (charge : message, point d'arrivée, connexion, connecteur, déclencheur, type chez le
@@ -102,32 +109,79 @@ journal (`trigger.subscribe`, `trigger.unsubscribe`, `webhook.remote_delete`). C
 compte extérieur ni de libellé. Le corps d'un message reçu se lit par `fn::connect_inbox_get`, avec
 les droits du consommateur.
 
-## Connecteurs : installation et publication
+## Connecteurs : paquets, catalogue, installation et publication
 
-Un connecteur est un fichier `connectors/<id>.surql` de fonctions SurrealQL **pures**
-(`fn::connect_op_<id>_v<majeure>_*`) : une fonction de données, deux par opération (requête et
-réponse). Le format est décrit dans [`CONNECTORS.md`](CONNECTORS.md). Les fichiers ne sont pas
-dans `[resources]` du manifeste : ils sont embarqués par le crate et installés par
-`DefinitionInstaller`, seul chemin pour la release (hook `install` de `ConnectModule`,
-`RELEASE_CONNECTORS`, vide en PR 1) et pour la publication à chaud :
+Un connecteur est un **paquet** `connectors/<id>/` : en-tête `connector.json`, opérations
+déclarées en JSON par service (`services/<service>.json`), fonctions SurrealQL **pures**
+`fn::connect_op_<id>_v<majeure>_*` pour les seuls cas particuliers (`functions/*.surql`). Le
+format est décrit dans [`CONNECTORS.md`](CONNECTORS.md). Les paquets ne sont pas dans
+`[resources]` du manifeste : `build.rs` les compresse (liasse JSON `{ chemin: texte }` compressée
+par `miniz_oxide`) et le crate les embarque (`EmbeddedPackage`, `RELEASE_CONNECTORS`).
 
-1. `ConnectorChecker` contrôle le texte sur liste blanche ; empreinte SHA-256 (`lyxal_crypto`) ;
-2. `fn::connect_definition_publish_begin` (session de l'appelant pour une publication : droit
-   propre et `fn::auth_assurance_check({ min_aal: "highest_available", fresh: true })` ; session
-   système pour une release) rend l'action : `install`, `unchanged` (rejeu), `keep_newer`
-   (version plus récente publiée à chaud, gardée), ou refuse (`CONNECT_DEFINITION_VERSION_NOT_NEWER`,
-   `CONNECT_DEFINITION_CHECKSUM_MISMATCH`) ;
-3. une seule transaction de la session système : `DEFINE FUNCTION OVERWRITE` du fichier,
-   `REMOVE FUNCTION` des fonctions de la version précédente absentes de la nouvelle, appel de la
-   fonction de données, `fn::connect_definition_register` (données contrôlées contre le format et
-   les schémas spéciaux du binaire, ancienne version `superseded`, journal, événement) ; un refus
-   lève une erreur et annule tout, les fonctions précédentes restent en place ;
-4. un refus est journalisé par `fn::connect_definition_publish_fail` (règle et ligne, jamais le
-   texte).
+1. **Contrôle** (`ConnectorPackage::check`, seul endroit des règles du paquet) : disposition,
+   tailles et limites (décision L40), JSON fermé, déclarations cohérentes, fonctions propres
+   présentes et toutes utilisées, fichiers SurrealQL sur liste blanche (`ConnectorChecker`) ;
+   empreinte SHA-256 du paquet (`lyxal_crypto`) ;
+2. **Catalogue publié** (décision L36) : le hook `install` de `ConnectModule` enregistre chaque
+   paquet embarqué (`PackageRegistry`, `fn::connect_package_register` : une ligne
+   `connect_package`, les opérations cherchables `connect_operation`), **sans rien installer** ;
+   rejouable ; un paquet plus récent publié à chaud est gardé ; même numéro et autre empreinte :
+   refusé (`CONNECT_DEFINITION_CHECKSUM_MISMATCH`) ;
+3. **Installation à l'activation** (`DefinitionInstaller::ensure_installed`, appelée par les routes
+   de l'hôte avant la première connexion) : rien si la version la plus récente est en service ;
+   sinon `fn::connect_definition_publish_begin` (session système) rend l'action (`install`,
+   `unchanged`, `keep_newer`), puis une seule transaction de la session système : `DEFINE
+   FUNCTION OVERWRITE` des fonctions propres, `REMOVE FUNCTION` des fonctions de la version
+   précédente absentes de la nouvelle, `fn::connect_operation_register` pour chaque opération
+   (schéma d'entrée vérifié par le moteur de `lyxal_core`, `CONNECT_OPERATION_DECLARATION_INVALID`),
+   puis `fn::connect_definition_register` (en-tête contrôlé contre le format, les profils des
+   opérations et les schémas spéciaux du binaire, ancienne version `superseded`, journal,
+   événement) ; un refus lève une erreur et annule tout, les fonctions précédentes restent en
+   place ;
+4. **Nouvelle release** : un paquet installé dont une version plus récente d'une autre empreinte
+   est enregistrée est réinstallé par la tâche `connect.catalog_install`
+   (`DefinitionInstaller::reinstall_stale`, `CatalogInstallHandler`), chaque nuit à 03:17 UTC et
+   une fois aussitôt après l'enregistrement d'une release qui change un paquet installé ;
+5. **Publication à chaud** (`DefinitionInstaller::publish`) : session de l'appelant, droit propre
+   et `fn::auth_assurance_check({ min_aal: "highest_available", fresh: true })` ; version plus
+   grande que celle en service pour la majeure (`CONNECT_DEFINITION_VERSION_NOT_NEWER`) ;
+   installation (étape 3), puis enregistrement au catalogue : un paquet refusé n'y entre jamais ;
+6. un refus est journalisé par `fn::connect_definition_publish_fail` (règle, fichier et ligne,
+   jamais le contenu).
 
-Publication par la route `POST /api/v1/connect/definitions` de `lyxal-server` (texte du fichier
-dans le corps, 256 Kio au plus) : version, empreinte et action rendues ; un fichier refusé rend
-`CONNECT_DEFINITION_FORBIDDEN_STATEMENT` avec la règle et la ligne (`ConnectError::Forbidden`).
+Publication par la route `POST /api/v1/connect/definitions` de `lyxal-server` (corps JSON
+`{ files: { <chemin>: <texte> } }`, 16 Mio de fichiers au plus) : version, empreinte et action
+rendues ; un paquet refusé rend `CONNECT_PACKAGE_INVALID` (règle du paquet) ou
+`CONNECT_DEFINITION_FORBIDDEN_STATEMENT` (règle d'un fichier SurrealQL), avec la règle, le
+fichier et la ligne (`ConnectError::Forbidden`).
+
+**Mesure à l'échelle** (plan §5.1 ; `cargo test -p lyxal_connect --release --test it scale --
+--ignored --nocapture`, paquets synthétiques d'opérations déclarées, moteur embarqué `mem://`,
+compilation optimisée, mesuré le 2026-12-01) :
+
+| Étape | Durée |
+| :--- | ---: |
+| Contrôle Rust d'un paquet de 1 500 opérations (25 Kio compressés) | 53 ms |
+| Enregistrement au catalogue de ce paquet (`fn::connect_package_register`) | 11,6 s |
+| Installation de ce paquet (une transaction) | 23,8 s |
+| Enregistrement de 33 autres paquets de 1 500 opérations | 667 s (≈ 20 s chacun) |
+| Recherche sur 51 000 opérations cherchables (`fn::connect_operation_search`, 50 résultats ; aucun résultat) | 1,2 à 1,3 s ; 1,1 s |
+
+L'enregistrement et l'installation coûtent ≈ 8 à 16 ms par opération (contrôle par le moteur de
+`lyxal_core`, textes de recherche, index plein texte) et l'enregistrement ralentit avec la taille
+de la table ; la recherche dure plus d'une seconde même sans résultat. Acceptable pour les
+connecteurs actuels (moins de 100 opérations), pas pour le catalogue complet : remèdes soumis au
+CTO (`ROADMAP.md`). Non mesurés : limite de taille d'un message WebSocket du SDK (le moteur
+embarqué n'en a pas), serveur distant.
+
+**Opérations déclarées** (décision L33, `functions/connect_declared.surql`) :
+`fn::connect_declared_request($op, $p)` et `fn::connect_declared_response($op, $p)`, pures,
+exécutées par `ConnectorRunner` sous l'accès sans droits, lisent la déclaration de l'opération
+(`$op`, remise par `fn::connect_operation_prepare`) : liaisons `input.`, `config.`, `account.`,
+`page.` ; corps JSON, formulaire ou encodeur ; en-têtes JSON (`json_headers`) ; neuf styles de
+pagination (dont l'adresse complète de la page suivante, contrôlée en Rust comme l'adresse de
+base, et la suite par une autre opération) ; sept styles d'erreur vers la liste fermée des codes ;
+sortie par pointeur JSON.
 
 ## Exécution d'une opération (PR 3)
 
@@ -135,7 +189,7 @@ dans le corps, 256 Kio au plus) : version, empreinte et action rendues ; un fich
 "slack@0/chat_post_message", input, actor, idempotency_key, max_pages, page, language,
 cancellation })` → `ExecuteOutput { operation, status, output, pages, next, definition: { id,
 version, request_fingerprint, response_fingerprint }, timings }` ou `ExecuteError { error,
-details, outcome_unknown, definition, remote }` (plan §7.2, §14). Schéma « préparer, appeler hors
+details, outcome_unknown, definition, remote }`. Schéma « préparer, appeler hors
 transaction, lire » (décision L27) :
 
 1. **Préparation** (`fn::connect_operation_prepare`) dans la session de l'appelant, ou dans la
@@ -151,7 +205,8 @@ transaction, lire » (décision L27) :
    gardé et loin de son échéance), jeton `client_credentials` demandé au point de jeton déclaré et
    gardé en mémoire seulement (secret client de l'application lu dans `lyxal_secrets`), ou valeur
    saisie lue dans `lyxal_secrets` ; jamais visibles des fonctions du connecteur ;
-4. **Fonction de requête** (`ConnectorRunner`, accès sans droits) → description contrôlée →
+4. **Fonction de requête** (déclarée ou propre ; `ConnectorRunner`, accès sans droits) →
+   description contrôlée →
    adresse = adresse de base + segments encodés + paramètres ; destination **déclarée** (hôtes
    des données : noms exacts, suffixes « le nom et ses sous-noms ») ou **choisie** (connecteur
    HTTP générique : seul hôte de `config.base_url`, contrôle SSRF complet de `lyxal_outbound`) ;
@@ -164,13 +219,15 @@ transaction, lire » (décision L27) :
    `429`, `5xx`, panne ; écriture seulement sur `429`), `Retry-After`, annulation ; en-tête
    d'idempotence déclaré (`idempotency_header`) avec la clé de l'appelant ou une clé tirée par
    `OsRng`, la même à chaque essai ;
-6. **Fonction de réponse** : `{ output, next }` ou un code de la liste fermée. Dans le même budget
+6. **Fonction de réponse** (déclarée ou propre) : `{ output, next }` (corps binaire remis en
+   `{ size, content_type, content_base64 }`) ou un code de la liste fermée. Dans le même budget
    d'essais (3 par défaut) : `CONNECT_REMOTE_RATE_LIMITED` et `CONNECT_REMOTE_UNAVAILABLE` sont
    repris pour une lecture ou une écriture idempotente (attente `retry_after` des détails, 60 s au
    plus, sinon recul) ; `CONNECT_REMOTE_AUTH_FAILED` d'une connexion OAuth provoque au plus un
    renouvellement du jeton (réservé à génération) puis un nouvel envoi ;
 7. **Pagination** : `next` remis tel quel comme `page`, jusqu'au plafond demandé (`max_pages`, 1
-   par défaut) et à celui des données (100 au plus) ; la page suivante non lue est rendue
+   par défaut) et à celui de l'opération (100 au plus) ; une pagination `continue_operation`
+   appelle l'opération de suite avec la page pour entrées ; la page suivante non lue est rendue
    (`next`) pour reprendre plus tard (`ExecuteRequest::page`) ;
 8. **Dernier usage** (`fn::connect_usage_touch`) noté au plus une fois par minute et par nœud
    (mémoire du nœud : pas d'aller-retour pour les autres appels).
@@ -199,11 +256,13 @@ l'opération « qui suis-je » est appelée avec le jeton obtenu, avant d'écrir
 en échec, l'autorisation échoue (`CONNECT_OAUTH_EXCHANGE_FAILED`).
 
 **Encodeurs de corps** (`src/encoder.rs`, liste fermée) : `mime_base64url` (message RFC 5322
-fabriqué par `lettre`, rendu `{ raw, threadId }` pour Gmail) et `multipart_related` (téléversement
-Google Drive : métadonnées JSON sérialisées par Rust, contenu décodé du Base64, séparation tirée
-par `OsRng`).
+fabriqué par `lettre`, rendu `{ raw, threadId }` pour Gmail), `multipart_related` (téléversement
+Google Drive : métadonnées JSON sérialisées par Rust, contenu décodé du Base64) et
+`multipart_form_data` (formulaire en plusieurs parties : champs texte et un fichier) ; séparations
+tirées par `OsRng`. **En-têtes JSON** (`json_headers`) : objet sérialisé par Rust en JSON ASCII
+(caractères hors ASCII en `\uXXXX`, décision L45), contrôlé comme un en-tête.
 
-### Mesure des allers-retours (plan §4)
+### Mesure des allers-retours
 
 `cargo test -p lyxal_connect --test it measure -- --ignored --nocapture` (avec
 `LYXAL_SURREAL_WS_URL=ws://…` pour un serveur) : 300 appels de `test_echo@0/ping` par une connexion
@@ -226,7 +285,7 @@ moins de 5 ms à elles deux, soit environ 6 % (embarqué) à 8 % (serveur) du te
 l'essentiel est la préparation (moteur de validation de `lyxal_core`) et la lecture d'une valeur
 saisie dans `lyxal_secrets` (ticket de lecture tracé et entrée de journal par lecture). Le temps
 HTTP mesuré (≈ 115 à 140 ms) est dominé par le seau de débit du connecteur d'essai (5 requêtes par
-seconde) : l'appel entier dure 200 ms par construction. Aucun remède n'est appliqué (plan §4) :
+seconde) : l'appel entier dure 200 ms par construction. Aucun remède n'est appliqué :
 points soumis au CTO dans [`ROADMAP.md`](ROADMAP.md).
 
 ## Webhooks entrants (PR 4)
@@ -389,6 +448,25 @@ et destruction retentés). Le retrait d'un seul point d'arrivée (`DELETE
 `connect.purge`, qui reprend la destruction des secrets restés en place, ne rappelle pas le
 fournisseur.
 
+## Décisions prises en PR A1, absentes du plan (choix prudents, soumis au CTO)
+
+| Point | Décision |
+| :--- | :--- |
+| Cas enregistrés | Gardés dans `tests/fixtures/recorded/<id>/`, pas dans `connectors/<id>/tests/` : le paquet ne contient que ce qui s'installe (son empreinte ne change pas avec les essais) |
+| Lignes d'opérations | `connect_operation` par `[connecteur, version, opération]`, avec `listed` (version la plus récente de la majeure) ; déclaration complète écrite à l'installation seulement ; `fn::connect_package_get` ajoutée (lecture d'un paquet du catalogue) |
+| Recherche | Sans tri par pertinence : `search::score` échoue sur un `OR` de deux index plein texte (SurrealDB 3.3.4) ; résultats triés par connecteur et opération |
+| Littéral échappé | `{ "$value": x }` : un texte qui ressemble à une liaison reste littéral |
+| Page suivante | Clé = nom du paramètre (`{ <param>: valeur }`), `{ url }` pour une adresse complète, `{ cursor }` pour `continue_operation` ; l'opération de suite reçoit la page pour entrées |
+| Publication à chaud | Corps JSON `{ files: { chemin: texte } }` (pas d'archive tar : aucune dépendance de lecture d'archive) ; paquet enregistré au catalogue **après** son installation réussie |
+| Installation à l'activation | Faite par les routes de l'hôte qui créent une connexion ou un point d'arrivée (`oauth/start`, `connections`, `endpoints`) ; paquet absent du catalogue : rien n'est fait, la fonction SurrealQL suivante rend l'erreur. Une application OAuth se crée avant l'installation (`fn::connect_app_create` lit les moyens dans l'en-tête du paquet enregistré), puisque le parcours OAuth qui installe le paquet l'exige |
+| Nouvelle release | Tâche `connect.catalog_install` chaque nuit (03:17 UTC) et lancée une fois (clé unique) par le hook `install` quand une release change un paquet installé |
+| Portées connues | Champ `scopes` de `connect_definition` (réunion des portées des opérations), lu par le parcours OAuth |
+| Sonde | Tables du module seulement, par `INFO FOR TABLE` (décision L41) ; le contrôle des tables déclarées par tous les fichiers de l'hôte est retiré |
+| Hors A1 | Opérations GraphQL (L44) et adresses paramétrées (L42) : lots suivants (`ROADMAP.md`) |
+| Liasse | Le champ `bundle` (paquet compressé en Base64) remplace le texte `source` ; pas de dossier `migrations/` (le module n'en a pas : ses fichiers `schema/` sont le schéma) |
+| Codes de refus | `CONNECT_PACKAGE_INVALID` pour les règles du paquet (disposition, JSON, déclaration, taille hors fichier SurrealQL) ; `CONNECT_DEFINITION_FORBIDDEN_STATEMENT` pour les fichiers SurrealQL |
+| Profils | Un profil d'exécution par connecteur et majeure (débit, authentification), pas par service |
+
 ## Décisions prises en PR 5, absentes du plan (choix prudents, soumis au CTO)
 
 | Point | Décision |
@@ -428,7 +506,7 @@ fournisseur.
 
 ## Autorisation, jetons et connexions (PR 2)
 
-**Parcours OAuth** (`OAuthFlow`, plan §8.2, décision L13), pour les routes de l'hôte :
+**Parcours OAuth** (`OAuthFlow`, décision L13), pour les routes de l'hôte :
 
 1. `start` (session de l'utilisateur) : `state` (256 bits), vérificateur PKCE et témoin de
    navigateur tirés par `OsRng` (`lyxal_outbound`) ; `fn::connect_oauth_begin` range les
@@ -450,7 +528,7 @@ fournisseur.
    jetons purgés. Sans `token_fields` dans la réponse, le compte est lu par l'opération « qui
    suis-je » (voir « Exécution d'une opération »).
 
-**Jetons** (`TokenSource`, plan §8.3, décision L12) : jeton servi seulement pour une connexion
+**Jetons** (`TokenSource`, décision L12) : jeton servi seulement pour une connexion
 active ou en erreur de renouvellement (état contrôlé avant le cache et le coffre-fort ; à
 réautoriser : `CONNECT_REAUTH_REQUIRED` ; en attente, révoquée ou supprimée :
 `CONNECT_CONNECTION_STATE_INVALID` ; cache vidé) ; jeton d'accès gardé en mémoire par nœud,
@@ -474,7 +552,7 @@ renouvellement, la réservation est libérée sans rien compter (`fn::connect_re
 `refresh_failure_days`, code `CONNECT_REFRESH_FAILED`). `refresh_once` : sans attente (tâche de
 fond).
 
-**Connexions** (`Connections`, plan §8.4, §8.6) : connexion par clé, Basic ou Bearer créée au nom
+**Connexions** (`Connections`) : connexion par clé, Basic ou Bearer créée au nom
 de l'appelant (`pending`), valeur saisie rangée par la session système dans une fiche ordinaire
 (`api_key`, `password` ou `token`, journal complet, `lyxal_connect` seul consommateur ; une
 écriture en échec retire la connexion), puis activée par son opération d'essai
@@ -482,8 +560,8 @@ de l'appelant (`pending`), valeur saisie rangée par la session système dans un
 fournisseur (RFC 7009, jeton de renouvellement d'abord, issue au journal) ; suppression :
 révocation au mieux (si pas déjà révoquée), puis destruction du secret
 (`fn::connect_connection_secret_destroy`, session système) — `managed_token` purgé aussitôt
-(point 5 du sous-plan §8.8, validé par le CTO), secret saisi purgé aussitôt aussi
-(`fn::secrets_consumer_secret_destroy` de `lyxal_secrets`, décision du CTO, plan §8.6), sans
+(validé par le CTO), secret saisi purgé aussitôt aussi
+(`fn::secrets_consumer_secret_destroy` de `lyxal_secrets`, décision du CTO), sans
 protection contre la purge, comme les secrets de signature de ses points d'arrivée (retirés avec
 elle) — notée sur la connexion (`secret_destroyed_at`). Destruction refusée par le coffre-fort : connexion supprimée, secret
 marqué restant (`CONNECT_SECRET_UNAVAILABLE`) ; la suppression est rejouable (révocation et
@@ -532,13 +610,13 @@ déclencheur de 5 minutes.
 
 ## Garde-fous et constats sur SurrealDB 3.3.4 (PR 1)
 
-Vérifiés en tête de PR 1 (plan §21), sur le binaire `surreal` 3.3.4 et le moteur embarqué :
+Vérifiés en tête de PR 1, sur le binaire `surreal` 3.3.4 et le moteur embarqué :
 
 | Point | Constat | Décision |
 | :--- | :--- | :--- |
 | Utilisateur VIEWER | Lit **toutes** les tables sans leurs permissions (ligne et table) ; écrit dans une table dont les permissions le laissent faire ; `fn::auth_session_valid` le prend pour la **session système** (ni `$session.ac` ni `$auth`) | **Écarté** (alternative du plan) : accès d'enregistrement `lyxal_connect_runner` (`TYPE RECORD WITH JWT`, HS256), utilisateur `connect_runner:runner` sans aucun droit ; ses lectures et écritures suivent les permissions, il n'est jamais la session système. Exception : la ligne en service de `connect_definition` (empreinte lue dans l'instruction de l'appel) |
-| Écriture sous l'identité sans droits | Refusée en silence (la fonction continue) ; la table est définie si elle n'existe pas | Écritures interdites par le contrôle du fichier ; essais `tests/connectors/test_echo.test.surql` et `tests/it/runner.rs` |
-| Mode strict | `DEFINE DATABASE … STRICT` : toute table non définie est refusée (écriture et lecture). Le banc SurrealQL installait `lyxal_core` en entier (définitions d'erreurs comprises) avant `lyxal_error` ; l'installation du socle par le runtime (`install_foundation`, phase par phase) était déjà dans le bon ordre | **Décision L31, PR 2** : `lyxal_runtime::schema::install_foundation` passe la base en mode strict avant toute écriture (hôtes `lyxal-server` et `lyxal-groupware`) ; le banc SurrealQL crée ses bases en mode strict avec le même ordre du socle ; la sonde compare en plus les tables aux tables déclarées hors mode strict |
+| Écriture sous l'identité sans droits | Refusée en silence (la fonction continue) ; la table est définie si elle n'existe pas | Écritures interdites par le contrôle des fichiers SurrealQL ; essais `tests/connectors/test_echo.test.surql` et `tests/it/runner.rs` |
+| Mode strict | `DEFINE DATABASE … STRICT` : toute table non définie est refusée (écriture et lecture). Le banc SurrealQL installait `lyxal_core` en entier (définitions d'erreurs comprises) avant `lyxal_error` ; l'installation du socle par le runtime (`install_foundation`, phase par phase) était déjà dans le bon ordre | **Décision L31, PR 2** : `lyxal_runtime::schema::install_foundation` passe la base en mode strict avant toute écriture (hôtes `lyxal-server` et `lyxal-groupware`) ; le banc SurrealQL crée ses bases en mode strict avec le même ordre du socle ; la sonde contrôle le mode strict (`INFO FOR NS`) et la présence des tables du module (`INFO FOR TABLE`, décision L41) |
 | `DEFINE FUNCTION` dans une transaction annulée | Défait, comme les `REMOVE FUNCTION` (serveur et moteur embarqué) | Installation en une transaction (essai `refused_publication_keeps_previous_functions`) |
 | Analyseur SurrealQL dans le SDK 3.3 | `surrealdb::parse` n'expose que `value` ; l'analyseur d'instructions (`surrealdb-syn`) n'est pas exposé par le SDK | Contrôle par découpage lexical propre (`checker/lexer.rs`) ; syntaxe vérifiée ensuite par la base |
 | `TIMEOUT` d'instruction | Un serveur rend l'erreur au client, **mais continue** une boucle pure jusqu'à son terme ; le moteur embarqué ne l'interrompt pas (et un délai `tokio` ne préempte pas un calcul qui ne rend pas la main) | Décision L32 : le contrôle refuse toute boucle (`FOR`, plage non littérale, générateur aux arguments non littéraux, appel récursif, fermeture qui pourrait se recevoir elle-même) ; le calcul d'une fonction est borné par la taille de ses entrées |
@@ -563,35 +641,37 @@ publiques de l'appelant est refusée (`CONNECT_WRITE_FORBIDDEN`) :
 | `connect_oauth_session` | Parcours de l'appelant (identité, session), neuf, 10 minutes au plus ; réautorisation d'une connexion dont il est propriétaire, à sa propre clé. Au retour, une clé de nouvelle connexion qui désigne une connexion existante est refusée (`CONNECT_OAUTH_STATE_INVALID`) |
 | `connect_publication` | Publication de l'appelant, 60 s au plus, avec l'assurance exigée par `fn::connect_definition_publish_begin` |
 
-`connect_definition`, `connect_audit` et `connect_audit_head` n'acceptent aucune écriture d'un
-utilisateur ; `connect_settings` ne porte que des réglages humains.
+`connect_package`, `connect_operation`, `connect_definition`, `connect_audit` et
+`connect_audit_head` n'acceptent aucune écriture d'un utilisateur ; `connect_settings` ne porte que des réglages humains.
 
 ## Rust
 
 | Élément | Rôle |
 | :--- | :--- |
 | `ConnectStore` | Un appel typé d'une ligne par fonction publique (`call_fn`) ; modèles dans `src/models/` |
-| `ConnectorChecker` | Contrôle d'un fichier de connecteur (règles : `size`, `syntax`, `statement`, `prefix`, `definition`, `keyword`, `function`, `record_literal`, `record_type`, `graph`, `parameter`, `loop`) ; primitives du Core permises : `src/checker/core_allowlist.txt`, comparée aux sources du Core par la CI |
-| `DefinitionInstaller` | `install_release(id, texte)`, `publish(&ConnectStore de l'appelant, texte)` → `InstallOutcome` |
-| `ConnectorRunner` | `install_access(système, &RunnerKey)` (rejouable), `connect(client, RunnerKey, délai)` (session à part sur la même connexion), `definition`, `request` (description contrôlée), `response` (résultat contrôlé), chacun avec l'empreinte en service |
+| `ConnectorPackage` (`package`) | Paquet contrôlé : `check(fichiers, id attendu)` (règles du paquet : `layout`, `json`, `declaration`, `size`, puis celles des fichiers SurrealQL), `from_bundle`, `bundle`, `surql`, `summaries`, `profiles` ; `files_from_bundle`, `files_from_bundle_base64`, `bundle_of`, `fingerprint` ; limites `MAX_*` |
+| `ConnectorChecker` | Contrôle d'un fichier SurrealQL de connecteur, `check_functions(texte, id, majeure)` (règles : `size`, `syntax`, `statement`, `prefix`, `keyword`, `function`, `record_literal`, `record_type`, `graph`, `parameter`, `loop`) ; primitives du Core permises : `src/checker/core_allowlist.txt`, comparée aux sources du Core par la CI |
+| `PackageRegistry` | `register_embedded(&EmbeddedPackage)`, `register(&paquet, origine, auteur)` → `PackageOutcome { reinstall_needed }`, `view` |
+| `DefinitionInstaller` | `install_release(&EmbeddedPackage)` (enregistrement et installation : essais), `ensure_installed(connecteur, majeure)` (activation), `reinstall_stale` → `ReinstallCounts`, `publish(&ConnectStore de l'appelant, fichiers)` → `InstallOutcome` |
+| `ConnectorRunner` | `install_access(système, &RunnerKey)` (rejouable), `connect(client, RunnerKey, délai)` (session à part sur la même connexion), `request` (description contrôlée), `response` (résultat contrôlé), fonctions propres ou déclarées (`$op`), chacun avec l'empreinte en service |
 | `RunnerKey` | Clé HS256 de l'accès (32 caractères `A-Z a-z 0-9 _ -`), `Debug` masqué ; tirée par `OsRng` pour les essais, lue dans la configuration de l'hôte en PR 2 |
 | `Schemes` | Schémas spéciaux connus du binaire (authentification, vérification, poignée de main, encodeur, abonnement), remis à l'enregistrement |
-| `ConnectModule` | Descripteur conforme au manifeste ; hook `install` des connecteurs embarqués (`RELEASE_CONNECTORS` : `HTTP`, `GOOGLE`, `MICROSOFT`, `SLACK`, `STRIPE`) |
+| `ConnectModule` | Descripteur conforme au manifeste ; hook `install` : planifications, enregistrement des paquets embarqués (`RELEASE_CONNECTORS` : `HTTP`, `GOOGLE`, `MICROSOFT`, `SLACK`, `STRIPE`, `WEBHOOK`), tâche `connect.catalog_install` lancée si une release change un paquet installé |
 | `ConnectClient` | `execute(&appelant, ExecuteRequest)` → `ExecuteOutput` / `ExecuteError` ; `test(&appelant, connexion, langue)` → `TestOutcome { ok, code, connection }` ; `whoami_with_token(connecteur, majeure, jeton)` → `Option<Account>` ; `ConnectClient::new` (exécutant ouvert) ou `::lazy` (exécutant ouvert au premier appel, hôte) ; `ClientParts` |
-| `Catalog` | Profils d'exécution (`Profile` : débit `RateSpec`, `RateLevel`), `list` (recherche plein texte) |
-| `encoder` | `encode(nom, valeur)` → `Encoded { content_type, bytes }` : `mime_base64url`, `multipart_related` |
-| `lyxal-connect-check` | Binaire de la CI : verdict JSON de chaque fichier ; `--core-allowlist` |
+| `Catalog` | Profils d'exécution (`Profile` : débit `RateSpec`, `RateLevel`), `list` (recherche plein texte des connecteurs installés), `packages` (catalogue publié), `search` (opérations) |
+| `encoder` | `encode(nom, valeur)` → `Encoded { content_type, bytes }` : `mime_base64url`, `multipart_related`, `multipart_form_data` |
+| `lyxal-connect-check` | Binaire de la CI : verdict JSON de chaque paquet (répertoire) ; `--surql` (fichiers SurrealQL seuls, connecteur `essai`) ; `--core-allowlist` |
 
 | `OAuthFlow` | `start(&session de l'appelant, StartRequest)` → `Started { authorize_url, browser_token, session, expires_at }` ; `callback(CallbackRequest)` → `CallbackOutcome { return_to, result }` ; `CALLBACK_PATH` |
 | `TokenSource` | `access_token(connexion)` → `AccessToken` (`Debug` masqué), `refresh` (avec attente d'un autre nœud), `refresh_once` (sans attente), `forget` ; réglages `TokenSettings` (marge, attente, durée et prolongation de la réservation) |
 | `Connections` | `create_with_credentials(&session, ConnectionCreateParams, StaticCredentials)`, `revoke`, `delete` (abonnements chez le fournisseur supprimés d'abord avec `with_webhooks`) |
 | `Endpoints` | adresses OAuth déclarées → `FixedUrl` de `lyxal_outbound` (production : HTTPS ; essais : faux service local) |
-| `tasks` | `RefreshHandler` (`connect.refresh`), `WebhookRenewHandler` (`connect.webhook_renew`), `ensure_schedules` (dont `connect.poll` chaque minute) |
+| `tasks` | `RefreshHandler` (`connect.refresh`), `WebhookRenewHandler` (`connect.webhook_renew`), `CatalogInstallHandler` (`connect.catalog_install`), `enqueue_catalog_install`, `ensure_schedules` (dont `connect.poll` chaque minute et `connect.catalog_install` chaque nuit) |
 | `Triggers`, `PollHandler` | `Triggers::subscribe(&appelant, TriggerSubscribeParams)` (première passe lancée tout de suite), `unsubscribe`, `list` ; `PollHandler` (`connect.poll`) : `poll(abonnement, annulation)` → `PollCounts { claimed, done, emitted, failed, fenced, resets }` ; `PAGES_PER_PASS` |
 | `WebhookReceiver` | `open(clé, ip, taille annoncée)` → `Opened` (débit, résolution, `404`, `413`) ou `Reply` ; `handle(&Opened, Incoming)` → `Reply` (poignées de main, vérification, rangement) ; `too_large`, `forget`, `stats` ; `RateLimits` (plafonds par minute), `WebhookStats` (compteurs de la sonde) ; `webhook::verify` (schémas de vérification), `WEBHOOK_PATH` |
 | `Webhooks` | `create(&appelant, WebhookRequest)` → `WebhookCreatedOutcome { webhook, url, signing_secret }` (adresse et secret rendus une fois, `Debug` masqué), `delete(&appelant, point)`, `renew(&RenewDueItem)`, `teardown_connection(connexion)` (abonnements d'une connexion supprimée, au mieux), `addressable` |
 | `subscriptions` | Cycle de vie des abonnements chez le fournisseur (`google_watch`, `ms_graph_subscription`, `stripe_webhook_endpoint`) par `ConnectClient::call_scheme` |
-| `ConnectHealthCheck` | sonde ; `with_webhook_stats` (compteurs des webhooks reçus et des suppressions d'abonnements chez le fournisseur) ; `declared_tables` (tables déclarées par des fichiers SurrealQL) |
+| `ConnectHealthCheck` | sonde : mode strict de la base, tables du module présentes (`CONNECT_TABLES`, `missing_tables`, sans `INFO FOR DB`, décision L41), résumé `fn::connect_health` ; `with_webhook_stats` (compteurs des webhooks reçus et des suppressions d'abonnements chez le fournisseur) |
 
 Identifiants internes au crate (`credentials.rs`) : sans `Serialize`, `Debug` masqué, valeur
 rangée en `SecretBytes` et jetons lus en `SecretString` (secret de signature d'un point d'arrivée :
@@ -604,7 +684,11 @@ signatures des webhooks par `verify_external_hmac_sha256` ; PKCE et assertions p
 
 ## Essais
 
-* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 16 fichiers (dont
+* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 17 fichiers (dont
+  `tests/declarees.test.surql` : chaque liaison, corps, en-tête JSON, style de pagination et
+  d'erreur des opérations déclarées, Unicode et bornes ; `tests/catalogue.test.surql` :
+  enregistrement des paquets, rejeu, empreinte différente refusée, publication gardée, recherche
+  des opérations, installation exigée, opérations et déclarations refusées ;
   `tests/declencheurs.test.surql` : abonnements d'interrogation (droits, état, portées,
   configuration, unicité, désactivation), réservation à génération, premier passage silencieux,
   nouveautés rangées une fois et lot signalé sans corps, page suivante reprise, réservation au fur
@@ -620,11 +704,16 @@ signatures des webhooks par `verify_external_hmac_sha256` ; PKCE et assertions p
   recherche plein texte, réservation libérée sans issue), dont `tests/connectors/<id>.test.surql`
   (un par connecteur : `test_echo`, `http`, `google`, `microsoft`, `slack`, `stripe`) joués sous
   l'identité sans droits ; chaque fonction du module et des connecteurs est appelée. La ligne
-  `-- connecteurs: <id>, …` installe les fichiers des connecteurs avec le module.
-* Rust : `cargo test -p lyxal_connect` — contrôle des fichiers (refusés un par règle, mots-clés
-  cachés acceptés), description de requête, installation rejouable, publication plus récente,
-  release plus ancienne gardée, publication refusée qui laisse les fonctions en place, fonctions
-  retirées, exécutant sans droits, contrats typés de bout en bout ; contre un faux serveur
+  `-- connecteurs: <id>, …` installe les fonctions propres des paquets et définit
+  `fn::test_connector_<id>()` (données du paquet telles que Rust les remet à la base).
+* Rust : `cargo test -p lyxal_connect` — contrôle des paquets (paquets embarqués acceptés,
+  empreinte, disposition, JSON fermé, déclarations, limites, liaisons) et des fichiers SurrealQL
+  (refusés un par règle, mots-clés cachés acceptés), description de requête (adresse complète,
+  en-têtes JSON ASCII), encodeurs, release enregistrée sans installation puis installée à
+  l'activation, installation rejouable, publication plus récente, release plus ancienne gardée,
+  publication refusée qui laisse les fonctions en place et n'entre pas au catalogue, fonctions
+  retirées, opérations déclarées de bout en bout (en-tête `Link`, suite par une autre opération,
+  en-tête JSON, formulaire en plusieurs parties, sortie binaire), exécutant sans droits, contrats typés de bout en bout ; contre un faux serveur
   d'autorisation (`tests/it/oauth.rs`) : parcours complet avec PKCE et jetons en
   `managed_token`, témoin absent, `state` rejoué, refus de l'utilisateur, autre compte à la
   réautorisation (secret inchangé), deux renouvellements simultanés (un seul appel au
@@ -662,9 +751,9 @@ signatures des webhooks par `verify_external_hmac_sha256` ; PKCE et assertions p
   d'abord le canal Google (jeton encore en place, échec journalisé et compté) et supprime
   l'abonnement Microsoft.
 * Hôte : `apps/lyxal-server/tests/connect_http.rs` (routes, cookie, redirection, base stricte,
-  planifications, sonde, connecteurs de la V1 installés, connexion par jeton activée par son essai,
-  route d'essai, publication à chaud : droit exigé, version installée, fichier refusé avec sa règle
-  et sa ligne ; webhooks : point d'arrivée par la route, message signé, doublon, signature fausse
+  planifications, sonde, connecteurs de la V1 au catalogue sans installation, connexion par jeton
+  activée par son essai, route d'essai, publication à chaud d'un paquet : droit exigé, version
+  installée, fichier refusé avec sa règle, son fichier et sa ligne ; webhooks : point d'arrivée par la route, message signé, doublon, signature fausse
   et expirée, taille dépassée, adresse inconnue et retirée, défi de Slack, abonnement Microsoft et
   sa poignée de main ; déclencheurs par interrogation : abonnement, première passe lancée,
   doublon `409`, déclencheur inconnu, liste, désabonnement, abonnements supprimés avec leur

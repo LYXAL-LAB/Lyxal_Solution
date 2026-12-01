@@ -1,5 +1,5 @@
 //! Vérification d'un message reçu par le schéma nommé de son déclencheur (liste fermée
-//! [`crate::schemes::VERIFICATION`], plan §7.3, §9.1), par `lyxal_crypto` seulement :
+//! [`crate::schemes::VERIFICATION`]), par `lyxal_crypto` seulement :
 //!
 //! * `slack_v0` : `X-Slack-Signature: v0=<hex>`, HMAC-SHA256 de `v0:<horodatage>:<corps>` avec
 //!   l'horodatage de `X-Slack-Request-Timestamp` ;

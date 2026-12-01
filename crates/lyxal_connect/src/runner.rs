@@ -1,4 +1,7 @@
-//! Appel des fonctions d'un connecteur sous une identité sans droits (décision L29, plan §7.5).
+//! Appel des fonctions d'un connecteur sous une identité sans droits (décision L29) : fonctions
+//! propres d'un paquet (`fn::connect_op_*`) et fonctions déclarées du module
+//! (`fn::connect_declared_request`, `fn::connect_declared_response`, décision L33), qui reçoivent
+//! en plus la déclaration de l'opération.
 //!
 //! Constat sur SurrealDB 3.3.4 (PR 1) : un utilisateur de base au rôle VIEWER lit toutes les
 //! tables sans leurs permissions, peut écrire dans une table dont les permissions le laissent
@@ -50,7 +53,9 @@ const RENEW_AFTER: Duration = Duration::from_secs(600);
 /// Longueur de la clé de l'accès (caractères `A-Z a-z 0-9 _ -`, 192 bits).
 const KEY_LEN: usize = 32;
 const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-";
-/// Codes que la fonction de réponse d'un connecteur peut rendre (liste fermée, plan §7.2).
+/// Fonctions déclarées du module (opérations déclarées, décision L33).
+pub const DECLARED_FUNCTIONS: &[&str] = &["connect_declared_request", "connect_declared_response"];
+/// Codes que la fonction de réponse d'un connecteur peut rendre (liste fermée, CONNECTORS.md).
 pub const RESPONSE_CODES: &[&str] = &[
     "CONNECT_REMOTE_REJECTED",
     "CONNECT_REMOTE_RATE_LIMITED",
@@ -59,7 +64,7 @@ pub const RESPONSE_CODES: &[&str] = &[
     "CONNECT_SCOPE_MISSING",
     "CONNECT_RESPONSE_INVALID",
     "CONNECT_INPUT_INVALID",
-    // Curseur d'un déclencheur par interrogation refusé par le fournisseur (plan §9.2)
+    // Curseur d'un déclencheur par interrogation refusé par le fournisseur
     "CONNECT_POLL_CURSOR_INVALID",
 ];
 
@@ -122,15 +127,17 @@ fn failed(function: &str, reason: &str) -> ConnectError {
     ConnectError::refused(CONNECTOR_FAILED, format!("{function} : {reason}"))
 }
 
-/// Nom d'une fonction de connecteur : `connect_op_` puis minuscules, chiffres, `_`.
+/// Nom d'une fonction de connecteur : `connect_op_` puis minuscules, chiffres, `_` ; ou une
+/// fonction déclarée du module.
 fn function_name_valid(name: &str) -> bool {
-    name.len() <= 200
-        && name.strip_prefix("connect_op_").is_some_and(|rest| {
-            !rest.is_empty()
-                && rest
-                    .bytes()
-                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
-        })
+    DECLARED_FUNCTIONS.contains(&name)
+        || name.len() <= 200
+            && name.strip_prefix("connect_op_").is_some_and(|rest| {
+                !rest.is_empty()
+                    && rest
+                        .bytes()
+                        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+            })
 }
 
 /// Résultat d'une fonction de connecteur et empreinte de la version en service lue dans la
@@ -311,22 +318,31 @@ impl ConnectorRunner {
             .map_err(|_| failed("session", "accès lyxal_connect_runner refusé"))
     }
 
-    /// Appelle `fn::<function>($p)` (ou sans argument) sous l'exécutant, avec le délai
+    /// Appelle `fn::<function>($p)` (fonction propre) ou `fn::<function>($op, $p)` (fonction
+    /// déclarée du module, `declaration` remise en `$op`) sous l'exécutant, avec le délai
     /// d'instruction, et lit l'empreinte en service de `service` (`<connecteur>@<majeure>`) dans
     /// la même instruction.
     pub async fn call(
         &self,
         function: &str,
-        argument: Option<Value>,
+        declaration: Option<&Value>,
+        argument: Value,
         service: &str,
     ) -> ConnectResult<FunctionOutput> {
         if !function_name_valid(function) {
             return Err(failed(function, "nom de fonction refusé"));
         }
-        let call = if argument.is_some() {
-            format!("fn::{function}($p)")
+        let declared = DECLARED_FUNCTIONS.contains(&function);
+        if declared != declaration.is_some() {
+            return Err(failed(
+                function,
+                "déclaration attendue des seules fonctions déclarées",
+            ));
+        }
+        let call = if declared {
+            format!("fn::{function}($op, $p)")
         } else {
-            format!("fn::{function}()")
+            format!("fn::{function}($p)")
         };
         let query = format!(
             "SELECT VALUE {{ result: {call}, fingerprint: (SELECT VALUE fingerprint FROM ONLY connect_definition WHERE service_key = $service LIMIT 1) }} FROM ONLY {{}} TIMEOUT {}ms;",
@@ -340,7 +356,8 @@ impl ConnectorRunner {
         let request = session
             .client
             .query(query)
-            .bind(("p", argument.unwrap_or(Value::Null)))
+            .bind(("p", argument))
+            .bind(("op", declaration.cloned().unwrap_or(Value::Null)))
             .bind(("service", service.to_string()));
         // Garde de ce côté aussi : le délai d'instruction de la base, plus une seconde
         let mut response = tokio::time::timeout(self.timeout + Duration::from_secs(1), request)
@@ -362,42 +379,36 @@ impl ConnectorRunner {
         })
     }
 
-    /// Données du connecteur (`fn::connect_op_<id>_v<majeure>_definition()`).
-    pub async fn definition(&self, connector: &str, major: u32) -> ConnectResult<FunctionOutput> {
-        self.call(
-            &format!("connect_op_{connector}_v{major}_definition"),
-            None,
-            &format!("{connector}@{major}"),
-        )
-        .await
-    }
-
-    /// Fonction de requête d'une opération : paramètres `{ input, config, account, page,
-    /// language }` (sans secret ni organisation) ; rend la description contrôlée et l'empreinte.
+    /// Fonction de requête d'une opération (déclarée, avec sa `declaration`, ou propre) :
+    /// paramètres `{ input, config, account, page, language }` (sans secret ni organisation) ;
+    /// rend la description contrôlée et l'empreinte.
     pub async fn request(
         &self,
         function: &str,
+        declaration: Option<&Value>,
         service: &str,
         params: Map<String, Value>,
         rules: &RequestRules<'_>,
     ) -> ConnectResult<(RequestDescription, Option<String>)> {
         let output = self
-            .call(function, Some(Value::Object(params)), service)
+            .call(function, declaration, Value::Object(params), service)
             .await?;
         let description = RequestDescription::parse(&output.value, rules)?;
         Ok((description, output.fingerprint))
     }
 
-    /// Fonction de réponse d'une opération : paramètres `{ response: { status, headers, body },
-    /// input, page, language }` ; rend le résultat contrôlé et l'empreinte.
+    /// Fonction de réponse d'une opération (déclarée, avec sa `declaration`, ou propre) :
+    /// paramètres `{ response: { status, headers, body }, input, page, language }` ; rend le
+    /// résultat contrôlé et l'empreinte.
     pub async fn response(
         &self,
         function: &str,
+        declaration: Option<&Value>,
         service: &str,
         params: Map<String, Value>,
     ) -> ConnectResult<(ResponseOutcome, Option<String>)> {
         let output = self
-            .call(function, Some(Value::Object(params)), service)
+            .call(function, declaration, Value::Object(params), service)
             .await?;
         Ok((
             ResponseOutcome::parse(function, &output.value)?,
@@ -422,7 +433,9 @@ mod tests {
 
     #[test]
     fn function_names() {
-        assert!(function_name_valid("connect_op_test_echo_v0_ping_request"));
+        assert!(function_name_valid("connect_op_test_echo_v0_ping_response"));
+        assert!(function_name_valid("connect_declared_request"));
+        assert!(!function_name_valid("connect_declared_other"));
         assert!(!function_name_valid("connect_settings_get"));
         assert!(!function_name_valid("connect_op_x(); DELETE"));
         assert!(!function_name_valid("connect_op_"));

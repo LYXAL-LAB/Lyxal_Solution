@@ -1,7 +1,7 @@
 -- Fichier de connecteur refusé : Conversion vers un type qui contient un enregistrement.
 -- refus attendu : record_type
 
-DEFINE FUNCTION OVERWRITE fn::connect_op_essai_v0_definition() -> object {
+DEFINE FUNCTION OVERWRITE fn::connect_op_essai_v0_donnees() -> object {
     RETURN {
         id: "essai",
         version: "0.1.0",
@@ -11,7 +11,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_essai_v0_definition() -> object {
         auth: [{ kind: "bearer", apply: "bearer" }],
         operations: [{ id: "lire", effect: "read" }]
     };
-} COMMENT "essai : données" PERMISSIONS FULL;
+} COMMENT "essai : aide (données)" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_essai_v0_lire_request($p: object) -> object {
     LET $lignes = <array<record<connect_app>>> $p.input.ids;

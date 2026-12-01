@@ -1,10 +1,12 @@
 //! Sonde de santé de `lyxal_connect` ([`ConnectHealthCheck`]) : une lecture
-//! (`fn::connect_health`, des nombres seulement) et le contrôle du mode strict de la base.
+//! (`fn::connect_health`, des nombres seulement) et le contrôle du mode strict de la base, sans
+//! jamais lire `INFO FOR DB` (décision L41 : coût linéaire en nombre de définitions, 2,4 s avec
+//! 40 000 fonctions).
 //!
 //! * base injoignable ou résumé illisible → « malade » ;
 //! * base hors mode strict (décision L31 : une écriture refusée par les droits pourrait définir
-//!   une table) → « dégradé », avec les tables de la base absentes des tables déclarées par les
-//!   manifestes de l'hôte quand il les fournit (contrôle de plus, repli de la PR 1) ;
+//!   une table ; lu par `INFO FOR NS`) → « dégradé », avec le nombre des tables du module absentes
+//!   (`INFO FOR TABLE` de chacune, [`CONNECT_TABLES`]) ;
 //! * connexions abandonnées (`refresh_exhausted`), ou dont le renouvellement échoue plus d'une
 //!   heure après l'échéance du jeton, messages reçus non pris en compte depuis plus d'une heure,
 //!   abonnements de webhooks en retard de renouvellement, refus de webhooks répétés sur le nœud
@@ -22,7 +24,6 @@ use async_trait::async_trait;
 use lyxal_runtime::health::{HealthCheckResult, ModuleHealthCheck};
 use lyxal_runtime::types::ModuleId;
 use lyxal_runtime::{ModuleContext, RuntimeError};
-use std::collections::BTreeSet;
 use std::sync::Arc;
 use std::time::Instant;
 use surrealdb::engine::any::Any;
@@ -33,61 +34,46 @@ use crate::store::ConnectStore;
 use crate::webhook::WebhookStats;
 use crate::MODULE_ID;
 
-/// Tables d'une base absentes des tables déclarées (`DEFINE TABLE` des manifestes de l'hôte).
-pub async fn undeclared_tables(
-    client: &Surreal<Any>,
-    declared: &BTreeSet<String>,
-) -> Result<Vec<String>, RuntimeError> {
+/// Tables de `lyxal_connect` (`schema/*.surql`), contrôlées une à une par `INFO FOR TABLE`.
+pub const CONNECT_TABLES: &[&str] = &[
+    "connect_settings",
+    "connect_definition",
+    "connect_publication",
+    "connect_app",
+    "connect_connection",
+    "connect_oauth_session",
+    "connect_webhook",
+    "connect_poll_state",
+    "connect_inbox",
+    "connect_audit",
+    "connect_audit_head",
+    "connect_package",
+    "connect_operation",
+];
+
+/// Tables de [`CONNECT_TABLES`] absentes de la base (aucun champ défini : toutes sont
+/// `SCHEMAFULL`), lues par `INFO FOR TABLE` (coût constant, jamais `INFO FOR DB`).
+pub async fn missing_tables(client: &Surreal<Any>) -> Result<Vec<String>, RuntimeError> {
     let failure = |message: String| RuntimeError::StoreFailed {
         operation: "connect_health_tables",
         message,
     };
+    // Noms fixes de ce crate : aucune donnée extérieure dans la requête
+    let probes: Vec<String> = CONNECT_TABLES
+        .iter()
+        .map(|table| format!("object::len((INFO FOR TABLE {table}).fields ?? {{}})"))
+        .collect();
     let mut response = client
-        .query("RETURN object::keys((INFO FOR DB).tables);")
+        .query(format!("RETURN [{}];", probes.join(", ")))
         .await
         .map_err(|e| failure(e.to_string()))?;
-    let tables: Vec<String> = response.take(0).map_err(|e| failure(e.to_string()))?;
-    Ok(tables
-        .into_iter()
-        .filter(|table| !declared.contains(table))
+    let fields: Vec<i64> = response.take(0).map_err(|e| failure(e.to_string()))?;
+    Ok(CONNECT_TABLES
+        .iter()
+        .zip(fields)
+        .filter(|(_, count)| *count == 0)
+        .map(|(table, _)| (*table).to_string())
         .collect())
-}
-
-/// Noms des tables définies (`DEFINE TABLE [OVERWRITE | IF NOT EXISTS] <nom>`) dans des fichiers
-/// SurrealQL : la liste déclarée par les manifestes d'un hôte.
-pub fn declared_tables<'a>(sources: impl IntoIterator<Item = &'a str>) -> BTreeSet<String> {
-    let mut tables = BTreeSet::new();
-    for source in sources {
-        for line in source.lines() {
-            let mut words = line.split_whitespace();
-            if !matches!(
-                (words.next(), words.next()),
-                (Some(define), Some(table))
-                    if define.eq_ignore_ascii_case("DEFINE") && table.eq_ignore_ascii_case("TABLE")
-            ) {
-                continue;
-            }
-            let mut name = words.next();
-            while let Some(word) = name {
-                if word.eq_ignore_ascii_case("OVERWRITE")
-                    || word.eq_ignore_ascii_case("IF")
-                    || word.eq_ignore_ascii_case("NOT")
-                    || word.eq_ignore_ascii_case("EXISTS")
-                {
-                    name = words.next();
-                } else {
-                    break;
-                }
-            }
-            if let Some(word) = name {
-                let word = word.trim_end_matches(';');
-                if !word.is_empty() {
-                    tables.insert(word.to_string());
-                }
-            }
-        }
-    }
-    tables
 }
 
 /// Sonde de santé de `lyxal_connect`.
@@ -95,7 +81,6 @@ pub struct ConnectHealthCheck {
     module_id: ModuleId,
     store: ConnectStore,
     client: Surreal<Any>,
-    declared: Option<Arc<BTreeSet<String>>>,
     webhooks: Option<Arc<WebhookStats>>,
 }
 
@@ -103,18 +88,13 @@ pub struct ConnectHealthCheck {
 const REJECTED_ALERT: u64 = 20;
 
 impl ConnectHealthCheck {
-    /// Sonde sur le store de la session système et sa connexion fixe (`INFO`) ; `declared` :
-    /// tables déclarées par les manifestes de l'hôte (comparées seulement hors mode strict).
-    pub fn new(
-        store: ConnectStore,
-        client: Surreal<Any>,
-        declared: Option<Arc<BTreeSet<String>>>,
-    ) -> Self {
+    /// Sonde sur le store de la session système et sa connexion fixe (`INFO FOR NS`,
+    /// `INFO FOR TABLE`).
+    pub fn new(store: ConnectStore, client: Surreal<Any>) -> Self {
         Self {
             module_id: ModuleId::new(MODULE_ID),
             store,
             client,
-            declared,
             webhooks: None,
         }
     }
@@ -152,12 +132,9 @@ impl ModuleHealthCheck for ConnectHealthCheck {
         };
         let mut problems = Vec::new();
         if !lyxal_runtime::schema::strict_mode_enabled(&self.client).await? {
-            let undeclared = match &self.declared {
-                Some(declared) => undeclared_tables(&self.client, declared).await?.len(),
-                None => 0,
-            };
+            let missing = missing_tables(&self.client).await?.len();
             problems.push(format!(
-                "base hors mode strict ({undeclared} table(s) non déclarée(s))"
+                "base hors mode strict ({missing} table(s) de lyxal_connect absente(s))"
             ));
         }
         if summary.refresh_exhausted > 0 {
@@ -231,22 +208,5 @@ impl ModuleHealthCheck for ConnectHealthCheck {
                 Some(format!("{} ; {information}", problems.join(" ; "))),
             )
         })
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn declared_tables_are_read_from_sources() {
-        let tables = declared_tables([
-            "DEFINE TABLE OVERWRITE connect_app TYPE NORMAL SCHEMAFULL\n-- DEFINE TABLE commentaire\n",
-            "  define table if not exists essai SCHEMALESS;\nDEFINE FIELD x ON TABLE y;",
-        ]);
-        assert_eq!(
-            tables.into_iter().collect::<Vec<_>>(),
-            vec!["connect_app".to_string(), "essai".to_string()]
-        );
     }
 }

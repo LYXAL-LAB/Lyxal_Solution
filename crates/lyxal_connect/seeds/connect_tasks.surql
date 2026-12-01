@@ -4,9 +4,10 @@
 -- ============================================================================
 -- Rejouable et non destructif : chaque tâche est créée seulement si elle n'existe pas. Les
 -- planifications (connect.poll chaque minute, connect.refresh toutes les 15 minutes,
--- connect.webhook_renew et connect.purge toutes les heures) sont créées par le hook
--- d'installation de ConnectModule ; les tâches handler connect.refresh, connect.webhook_renew et
--- connect.poll ne sont réservées que par un nœud qui a leur code (lyxal-server).
+-- connect.webhook_renew et connect.purge toutes les heures, connect.catalog_install chaque nuit)
+-- sont créées par le hook d'installation de ConnectModule ; les tâches handler connect.refresh,
+-- connect.webhook_renew, connect.poll et connect.catalog_install ne sont réservées que par un
+-- nœud qui a leur code (lyxal-server).
 
 -- Renouvellement de fond : seules les connexions dont le jeton de renouvellement risque
 -- d'expirer faute d'usage (fn::connect_refresh_due) sont renouvelées, chacune sous réservation.
@@ -73,6 +74,29 @@ IF !record::exists(scheduler_task:⟨connect.poll⟩) THEN (
         scope: "installation",
         state: "active",
         description: { fr: "Interrogation des services extérieurs pour les déclencheurs polling : nouveautés rangées dans la boîte d'arrivée et signalées", en: "Polling of external services for polling triggers: new items stored in the inbox and announced" },
+        created_at: time::now(),
+        updated_at: time::now()
+    }
+) END;
+
+-- Catalogue : paquets installés dont un paquet plus récent d'une autre empreinte est enregistré
+-- (nouvelle release) réinstallés à l'activation (décision L36), un à la fois. Planifiée chaque
+-- nuit (heures creuses) et lancée une fois après l'enregistrement d'une release qui en change.
+IF !record::exists(scheduler_task:⟨connect.catalog_install⟩) THEN (
+    CREATE scheduler_task:⟨connect.catalog_install⟩ CONTENT {
+        module: "lyxal_connect",
+        executor: "handler",
+        target: "connect.catalog_install",
+        permission: "connect.worker",
+        args_schema: NONE,
+        queue: scheduler_queue:default,
+        priority: 7,
+        retry: { max_attempts: 1, strategy: "exponential", initial_delay: 1m, max_delay: 1m },
+        timeout: 1h,
+        unique_for: 10m,
+        scope: "installation",
+        state: "active",
+        description: { fr: "Réinstallation des connecteurs installés dont un paquet plus récent est enregistré", en: "Reinstallation of installed connectors that have a newer registered package" },
         created_at: time::now(),
         updated_at: time::now()
     }

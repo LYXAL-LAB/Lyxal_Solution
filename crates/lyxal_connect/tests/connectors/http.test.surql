@@ -11,7 +11,8 @@
 -- test: données : adresse choisie, moyens d'authentification, opération request (écriture)
 -- en tant que: runner
 {
-    LET $data = fn::connect_op_http_v0_definition();
+    LET $pkg = fn::test_connector_http();
+    LET $data = object::extend($pkg.header, { operations: $pkg.operations });
     RETURN $data.id = "http" AND $data.destination = "user_chosen" AND $data.base_url IS NONE
         AND $data.auth.kind == ["none", "bearer", "basic", "api_key_header", "api_key_query"]
         AND $data.operations.id == ["request"] AND $data.operations[0].effect = "write" AND $data.test.operation = "request";

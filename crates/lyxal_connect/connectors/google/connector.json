@@ -1,0 +1,214 @@
+{
+  "id": "google",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.google.name",
+    "description": "connect.google.description"
+  },
+  "categories": [
+    "calendar",
+    "storage",
+    "email"
+  ],
+  "stability": "beta",
+  "maintainers": [
+    "équipe noyau"
+  ],
+  "documentation": "https://developers.google.com/workspace",
+  "hosts": {
+    "exact": [
+      "www.googleapis.com",
+      "oauth2.googleapis.com",
+      "accounts.google.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://www.googleapis.com",
+  "auth": [
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://accounts.google.com/o/oauth2/v2/auth",
+      "token_url": "https://oauth2.googleapis.com/token",
+      "revoke_url": "https://oauth2.googleapis.com/revoke",
+      "pkce": "S256",
+      "scope_separator": " ",
+      "client_auth": "client_secret_post",
+      "default_scopes": [
+        "openid",
+        "email"
+      ],
+      "authorize_params": {
+        "access_type": "offline",
+        "include_granted_scopes": "true",
+        "prompt": "consent"
+      },
+      "keep_alive_days": 90,
+      "issuer": "https://accounts.google.com"
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 10
+  },
+  "test": {
+    "operation": "userinfo"
+  },
+  "whoami": {
+    "operation": "userinfo"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte Google",
+        "en": "Google account"
+      }
+    },
+    {
+      "id": "calendar",
+      "labels": {
+        "fr": "Google Agenda",
+        "en": "Google Calendar"
+      }
+    },
+    {
+      "id": "drive",
+      "labels": {
+        "fr": "Google Drive",
+        "en": "Google Drive"
+      }
+    },
+    {
+      "id": "gmail",
+      "labels": {
+        "fr": "Gmail",
+        "en": "Gmail"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "calendar_events",
+      "kind": "webhook_subscription",
+      "verification": "shared_token",
+      "signature": {
+        "header": "x-goog-channel-token"
+      },
+      "handshake": "google_channel_sync",
+      "subscription": "google_watch",
+      "subscription_options": {
+        "path": [
+          "calendar",
+          "v3",
+          "calendars",
+          ":calendar_id",
+          "events",
+          "watch"
+        ],
+        "stop_path": [
+          "calendar",
+          "v3",
+          "channels",
+          "stop"
+        ],
+        "ttl_seconds": 604800
+      },
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar.events"
+      ],
+      "config": {
+        "fields": {
+          "calendar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 256,
+                  "min_length": 1
+                }
+              }
+            ],
+            "default": "primary"
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "event_id_headers": [
+        "x-goog-channel-id",
+        "x-goog-message-number"
+      ],
+      "event_type_header": "x-goog-resource-state",
+      "keep_headers": [
+        "x-goog-channel-id",
+        "x-goog-resource-id",
+        "x-goog-resource-state",
+        "x-goog-resource-uri",
+        "x-goog-channel-expiration",
+        "x-goog-message-number"
+      ],
+      "labels": {
+        "name": "connect.google.calendar_events"
+      }
+    },
+    {
+      "id": "gmail_messages",
+      "kind": "polling",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.readonly"
+      ],
+      "config": {
+        "fields": {
+          "label_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                }
+              }
+            ],
+            "default": "INBOX"
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "operation": "gmail_history_list",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "labels": {
+        "name": "connect.google.gmail_messages"
+      }
+    },
+    {
+      "id": "calendar_changes",
+      "kind": "polling",
+      "scopes": [
+        "https://www.googleapis.com/auth/calendar.events"
+      ],
+      "config": {
+        "fields": {
+          "calendar_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 256,
+                  "min_length": 1
+                }
+              }
+            ],
+            "default": "primary"
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "operation": "calendar_event_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "labels": {
+        "name": "connect.google.calendar_changes"
+      }
+    }
+  ]
+}

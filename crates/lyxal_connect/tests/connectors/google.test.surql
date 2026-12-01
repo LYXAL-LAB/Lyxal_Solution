@@ -11,7 +11,8 @@
 -- test: données : OAuth avec PKCE et accès hors ligne, hôtes, opérations, essai et « qui suis-je »
 -- en tant que: runner
 {
-    LET $data = fn::connect_op_google_v0_definition();
+    LET $pkg = fn::test_connector_google();
+    LET $data = object::extend($pkg.header, { operations: $pkg.operations });
     RETURN $data.id = "google" AND $data.version = "0.1.0"
         AND array::len($data.operations) = 14
         AND $data.test.operation = "userinfo" AND $data.whoami.operation = "userinfo"
@@ -22,7 +23,7 @@
 
 -- test: userinfo : requête, compte (sub, adresse), réponse sans sub, jeton refusé
 -- en tant que: runner
-RETURN fn::connect_op_google_v0_userinfo_request({ input: {}, config: {}, account: {}, language: "fr" }) == { method: "GET", path: ["oauth2", "v3", "userinfo"], auth: "default" }
+RETURN fn::connect_declared_request(array::find(fn::test_connector_google().operations, |$o| $o.id = "userinfo"), { input: {}, config: {}, account: {}, language: "fr" }) == { method: "GET", path: ["oauth2", "v3", "userinfo"], query: {}, headers: {}, auth: "default" }
     AND fn::connect_op_google_v0_userinfo_response({ response: { status: 200, headers: {}, body: { sub: "1078", email: "marie@dupont.fr" } }, input: {}, language: "fr" }).data
         == { output: { account_id: "1078", account_label: "marie@dupont.fr" } }
     AND fn::connect_op_google_v0_userinfo_response({ response: { status: 200, headers: {}, body: {} }, input: {}, language: "fr" }).error.code == "CONNECT_RESPONSE_INVALID"
@@ -101,9 +102,9 @@ RETURN fn::connect_op_google_v0_drive_file_list_request({ input: { query: "name 
 
 -- test: drive_file_get : requête des métadonnées et réponse
 -- en tant que: runner
-RETURN fn::connect_op_google_v0_drive_file_get_request({ input: { file_id: "f1" }, config: {}, account: {}, language: "fr" })
-        == { method: "GET", path: ["drive", "v3", "files", "f1"], query: { fields: "id, name, mimeType, modifiedTime, size, parents, webViewLink" }, auth: "default" }
-    AND fn::connect_op_google_v0_drive_file_get_response({ response: { status: 200, headers: {}, body: { id: "f1", name: "Devis.pdf" } }, input: {}, language: "fr" }).data == { output: { id: "f1", name: "Devis.pdf" } };
+RETURN fn::connect_declared_request(array::find(fn::test_connector_google().operations, |$o| $o.id = "drive_file_get"), { input: { file_id: "f1" }, config: {}, account: {}, language: "fr" })
+        == { method: "GET", path: ["drive", "v3", "files", "f1"], query: { fields: "id, name, mimeType, modifiedTime, size, parents, webViewLink" }, headers: {}, auth: "default" }
+    AND fn::connect_declared_response(array::find(fn::test_connector_google().operations, |$o| $o.id = "drive_file_get"), { response: { status: 200, headers: {}, body: { id: "f1", name: "Devis.pdf" } }, input: {}, language: "fr" }).data == { output: { id: "f1", name: "Devis.pdf" } };
 
 -- test: drive_file_upload : corps confié à l'encodeur multipart_related (métadonnées, contenu) ; réponse
 -- en tant que: runner
@@ -224,7 +225,8 @@ RETURN fn::connect_op_google_v0_gmail_message_list_request({ input: { query: "is
 -- test: déclencheurs par interrogation de Gmail et de l'Agenda : opération de liste, déduplication, configuration, portées
 -- en tant que: runner
 {
-    LET $data = fn::connect_op_google_v0_definition();
+    LET $pkg = fn::test_connector_google();
+    LET $data = object::extend($pkg.header, { operations: $pkg.operations });
     LET $gmail = array::find($data.triggers, |$t| $t.id = "gmail_messages");
     LET $calendar = array::find($data.triggers, |$t| $t.id = "calendar_changes");
     RETURN $gmail.kind = "polling" AND $gmail.operation = "gmail_history_list" AND $gmail.dedup = "key" AND $gmail.interval_seconds = 300

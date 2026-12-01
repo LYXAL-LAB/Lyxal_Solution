@@ -34,7 +34,7 @@ async fn typed_contracts_round_trip() {
     let bench = bench().await;
     let store = &bench.store;
     DefinitionInstaller::new(bench.client.clone())
-        .install_release("test_echo", TEST_ECHO.source)
+        .install_release(&TEST_ECHO)
         .await
         .expect("installation");
     run(
@@ -75,7 +75,7 @@ async fn typed_contracts_round_trip() {
         .await
         .expect("catalogue");
     assert_eq!(list.total, 1);
-    assert_eq!(list.items[0].operations.len(), 4);
+    assert_eq!(list.items[0].operation_count, 9);
     assert_eq!(list.items[0].enabled, Some(true));
     let definition = store
         .definition_get(DefinitionGetParams {
@@ -84,10 +84,7 @@ async fn typed_contracts_round_trip() {
         })
         .await
         .expect("définition");
-    assert_eq!(
-        definition.fingerprint,
-        sha256_hex(TEST_ECHO.source.as_bytes())
-    );
+    assert_eq!(definition.fingerprint, crate::support::echo_fingerprint());
     let operation = store
         .definition_operation_get(OperationGetParams {
             operation: "test_echo@0/ping".into(),

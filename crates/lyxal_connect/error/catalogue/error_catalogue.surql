@@ -72,13 +72,67 @@ IF !record::exists(error_definition:CONNECT_DEFINITION_INVALID) THEN (
         translations: {
             fr: {
                 label: "Définition de connecteur invalide",
-                description: "Les données du connecteur ne respectent pas le format (champ hors format, opération sans ses deux fonctions, schéma spécial inconnu du binaire ; détail : fields).",
-                resolution: "Corrigez le fichier du connecteur (voir CONNECTORS.md) et publiez une nouvelle version."
+                description: "L'en-tête du paquet ne respecte pas le format (champ hors format, opération inconnue, schéma spécial inconnu du binaire ; détail : fields), ou l'installation a été refusée par la base.",
+                resolution: "Corrigez le paquet du connecteur (voir CONNECTORS.md) et publiez une nouvelle version."
             },
             en: {
                 label: "Connector definition invalid",
-                description: "The connector data does not match the format (field out of format, operation without its two functions, special scheme unknown to the binary; detail: fields).",
-                resolution: "Fix the connector file (see CONNECTORS.md) and publish a new version."
+                description: "The package header does not match the format (field out of format, unknown operation, special scheme unknown to the binary; detail: fields), or the installation was refused by the database.",
+                resolution: "Fix the connector package (see CONNECTORS.md) and publish a new version."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:CONNECT_DEFINITION_INSTALL_REQUIRED) THEN (
+    CREATE error_definition:CONNECT_DEFINITION_INSTALL_REQUIRED CONTENT {
+        code: "CONNECT_DEFINITION_INSTALL_REQUIRED",
+        module: "connect",
+        domain: "catalogue",
+        category: "business",
+        severity: "warning",
+        message: "Connector not installed yet",
+        default_language: "fr",
+        http_status: 409,
+        retryable: true,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Connecteur pas encore installé",
+                description: "Le connecteur est au catalogue (paquet enregistré) mais pas encore installé dans cette base : l'hôte l'installe à sa première activation.",
+                resolution: "Réessayez : la création d'une connexion ou la réactivation du connecteur l'installe."
+            },
+            en: {
+                label: "Connector not installed yet",
+                description: "The connector is in the catalogue (registered package) but not yet installed in this database: the host installs it on first activation.",
+                resolution: "Try again: creating a connection or enabling the connector installs it."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:CONNECT_PACKAGE_NOT_FOUND) THEN (
+    CREATE error_definition:CONNECT_PACKAGE_NOT_FOUND CONTENT {
+        code: "CONNECT_PACKAGE_NOT_FOUND",
+        module: "connect",
+        domain: "catalogue",
+        category: "not_found",
+        severity: "error",
+        message: "Connector package not found",
+        default_language: "fr",
+        http_status: 404,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Paquet de connecteur introuvable",
+                description: "Aucun paquet enregistré pour ce connecteur (ou cette version majeure).",
+                resolution: "Vérifiez l'identifiant du connecteur et sa version majeure dans le catalogue."
+            },
+            en: {
+                label: "Connector package not found",
+                description: "No registered package for this connector (or this major version).",
+                resolution: "Check the connector identifier and its major version in the catalogue."
             }
         }
     }

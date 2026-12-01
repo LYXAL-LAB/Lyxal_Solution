@@ -8,6 +8,10 @@
 //!   avant leur échéance ([`WebhookRenewHandler`]) ;
 //! * `connect.poll` (handler, chaque minute, et tout de suite pour un abonnement neuf) :
 //!   passes des abonnements d'interrogation ([`crate::polling::PollHandler`]) ;
+//! * `connect.catalog_install` (handler, chaque nuit à 03:17 UTC, et une fois après
+//!   l'enregistrement d'une release qui change un paquet installé) : connecteurs installés dont
+//!   un paquet plus récent est enregistré, réinstallés un à un ([`CatalogInstallHandler`],
+//!   décision L36) ;
 //! * `connect.purge` (fonction `fn::connect_purge_due`, toutes les heures) : aucun code Rust.
 //!
 //! Les planifications sont créées par le hook d'installation de [`crate::ConnectModule`]
@@ -15,7 +19,9 @@
 //! planificateur.
 
 use async_trait::async_trait;
-use lyxal_scheduler::models::{Overlap, ScheduleCreateParams, ScheduleSpec, SchedulerValue};
+use lyxal_scheduler::models::{
+    Overlap, RunEnqueueParams, ScheduleCreateParams, ScheduleSpec, SchedulerValue,
+};
 use lyxal_scheduler::{
     RunContext, SchedulerClient, SchedulerResult, TaskFailure, TaskHandler, TaskOutput,
 };
@@ -23,6 +29,7 @@ use lyxal_surreal::ToSql;
 use std::time::Duration;
 use surrealdb::types::{Object, SurrealValue};
 
+use crate::installer::DefinitionInstaller;
 use crate::models::{RefreshDueParams, RenewDueParams};
 use crate::store::ConnectStore;
 use crate::tokens::{TokenSource, REFRESH_IN_PROGRESS};
@@ -40,6 +47,10 @@ pub const PURGE_SCHEDULE: &str = "connect-purge";
 pub const WEBHOOK_RENEW_TASK: &str = "connect.webhook_renew";
 /// Planification du renouvellement des abonnements des webhooks (toutes les heures).
 pub const WEBHOOK_RENEW_SCHEDULE: &str = "connect-webhook-renew";
+/// Tâche de la réinstallation des paquets installés dont l'empreinte a changé.
+pub const CATALOG_INSTALL_TASK: &str = "connect.catalog_install";
+/// Planification de la réinstallation (chaque nuit, heures creuses).
+pub const CATALOG_INSTALL_SCHEDULE: &str = "connect-catalog-install";
 
 /// Abonnements renouvelés par exécution.
 const SUBSCRIPTIONS_PER_RUN: i64 = 100;
@@ -58,8 +69,9 @@ async fn ensure(client: &SchedulerClient, params: ScheduleCreateParams) -> Sched
 }
 
 /// Crée, s'ils sont absents, la planification de `connect.poll` (chaque minute), celle de
-/// `connect.refresh` (toutes les 15 minutes), et celles de `connect.purge` et
-/// `connect.webhook_renew` (toutes les heures), sans chevauchement.
+/// `connect.refresh` (toutes les 15 minutes), celles de `connect.purge` et
+/// `connect.webhook_renew` (toutes les heures) et celle de `connect.catalog_install` (chaque nuit
+/// à 03:17 UTC), sans chevauchement.
 /// Rend le nombre créé.
 /// Rejouable.
 pub async fn ensure_schedules(client: &SchedulerClient) -> SchedulerResult<u32> {
@@ -83,8 +95,13 @@ pub async fn ensure_schedules(client: &SchedulerClient) -> SchedulerResult<u32> 
         poll,
     );
     poll.overlap = Some(Overlap::Skip);
+    let mut nightly = ScheduleSpec::new("UTC");
+    nightly.cron = vec!["17 3 * * *".to_string()];
+    let mut catalog =
+        ScheduleCreateParams::new(CATALOG_INSTALL_SCHEDULE, CATALOG_INSTALL_TASK, nightly);
+    catalog.overlap = Some(Overlap::Skip);
     let mut created = 0;
-    for params in [refresh, purge, renew, poll] {
+    for params in [refresh, purge, renew, poll, catalog] {
         if ensure(client, params).await? {
             created += 1;
         }
@@ -213,6 +230,52 @@ impl TaskHandler for WebhookRenewHandler {
             "expired",
             number(u64::try_from(due.expired.max(0)).unwrap_or(0)),
         );
+        Ok(TaskOutput::with_result(SchedulerValue::Object(object)))
+    }
+}
+
+/// Lance une fois la tâche `connect.catalog_install` (après l'enregistrement d'une release qui
+/// change un paquet installé) ; une exécution déjà en attente suffit (clé d'unicité).
+pub async fn enqueue_catalog_install(client: &SchedulerClient) -> SchedulerResult<()> {
+    let mut params = RunEnqueueParams::new(CATALOG_INSTALL_TASK);
+    params.unique_key = Some(CATALOG_INSTALL_TASK.to_string());
+    client.enqueue(params).await.map(|_| ())
+}
+
+/// Handler de `connect.catalog_install` : connecteurs installés dont un paquet plus récent
+/// d'une autre empreinte est enregistré, réinstallés un à un par
+/// [`DefinitionInstaller::reinstall_stale`] (session système de l'hôte). Un paquet refusé est
+/// journalisé par l'installation et compté ; les suivants sont installés.
+pub struct CatalogInstallHandler {
+    installer: DefinitionInstaller,
+}
+
+impl CatalogInstallHandler {
+    /// Handler sur l'installateur de l'hôte.
+    pub fn new(installer: DefinitionInstaller) -> Self {
+        Self { installer }
+    }
+}
+
+#[async_trait]
+impl TaskHandler for CatalogInstallHandler {
+    fn task(&self) -> &str {
+        CATALOG_INSTALL_TASK
+    }
+
+    async fn run(&self, _ctx: RunContext) -> Result<TaskOutput, TaskFailure> {
+        let counts = self
+            .installer
+            .reinstall_stale()
+            .await
+            .map_err(|error| TaskFailure {
+                code: error.code(),
+                message: error.to_string(),
+                retryable: error.is_retryable(),
+            })?;
+        let mut object = Object::new();
+        object.insert("installed", number(u64::from(counts.installed)));
+        object.insert("failed", number(u64::from(counts.failed)));
         Ok(TaskOutput::with_result(SchedulerValue::Object(object)))
     }
 }

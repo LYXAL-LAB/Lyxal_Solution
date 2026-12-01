@@ -1,4 +1,4 @@
-//! Mesure des allers-retours vers la base d'un appel d'opération (plan §4) : durée médiane et
+//! Mesure des allers-retours vers la base d'un appel d'opération (mesure des allers-retours) : durée médiane et
 //! 99ᵉ centile de la préparation, de la lecture des identifiants, des fonctions de requête et de
 //! réponse du connecteur, de l'appel HTTP (faux fournisseur local) et de l'appel entier.
 //!
@@ -108,7 +108,7 @@ async fn measure(label: &str, bench: crate::support::Bench) {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-#[ignore = "mesure manuelle (plan §4), résultats dans le README"]
+#[ignore = "mesure manuelle (mesure des allers-retours), résultats dans le README"]
 async fn measure_round_trips() {
     measure("base embarquée (mem://)", bench().await).await;
     if let Ok(endpoint) = std::env::var("LYXAL_SURREAL_WS_URL") {

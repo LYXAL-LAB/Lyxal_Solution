@@ -10,7 +10,8 @@
 -- test: données : réception seule, déclencheurs signés ou à jeton, identifiant et type lus dans les en-têtes
 -- en tant que: runner
 {
-    LET $data = fn::connect_op_webhook_v0_definition();
+    LET $pkg = fn::test_connector_webhook();
+    LET $data = object::extend($pkg.header, { operations: $pkg.operations });
     RETURN $data.id = "webhook" AND $data.destination = "none" AND $data.operations == [] AND $data.base_url IS NONE
         AND $data.auth == [{ kind: "none", apply: "none" }]
         AND $data.triggers.id == ["received", "received_token"]

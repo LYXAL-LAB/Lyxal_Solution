@@ -1,23 +1,26 @@
-"""Contrôle des fichiers de connecteurs de lyxal_connect (plan §7.5, décision L29).
+"""Contrôle des paquets de connecteurs de lyxal_connect (décisions L29, L33 à L35).
 
-Le contrôle lui-même vit à un seul endroit, en Rust (`ConnectorChecker`) : ce script lance le
-binaire `lyxal-connect-check` et vérifie que
+Le contrôle lui-même vit à un seul endroit, en Rust (`ConnectorPackage`, `ConnectorChecker`) :
+ce script lance le binaire `lyxal-connect-check` et vérifie que
 
-1. chaque `crates/lyxal_connect/connectors/*.surql` est accepté ;
-2. chaque fichier de `crates/lyxal_connect/tests/fixtures/connectors_refused/` est refusé avec la
-   règle annoncée par sa ligne `-- refus attendu : <règle>` ;
-3. chaque fichier de `crates/lyxal_connect/tests/fixtures/connectors_accepted/` est accepté (mots-clés
-   cachés dans une chaîne, un commentaire ou une clé d'objet), ainsi que le brouillon écrit par
-   `scripts/connect/openapi_draft.py` depuis chaque description de
-   `crates/lyxal_connect/tests/fixtures/openapi/` (le générateur reste dans la liste blanche) ;
+1. chaque paquet `crates/lyxal_connect/connectors/<id>/` est accepté (disposition des fichiers,
+   JSON fermé, déclarations des opérations, fonctions propres sur liste blanche), ainsi que le
+   brouillon écrit par `scripts/connect/openapi_draft.py` depuis chaque description de
+   `crates/lyxal_connect/tests/fixtures/openapi/` (le générateur reste dans le format) ;
+2. chaque fichier SurrealQL de `crates/lyxal_connect/tests/fixtures/connectors_refused/` est
+   refusé avec la règle annoncée par sa ligne `-- refus attendu : <règle>` ;
+3. chaque fichier de `crates/lyxal_connect/tests/fixtures/connectors_accepted/` est accepté
+   (mots-clés cachés dans une chaîne, un commentaire ou une clé d'objet) ;
+3 bis. chaque paquet de `crates/lyxal_connect/tests/fixtures/packages_refused/<id>/` est refusé
+   avec la règle annoncée par une ligne `-- refus attendu : <règle>` de l'un de ses fichiers
+   SurrealQL (règles du paquet entier, comme un appel croisé entre deux fichiers) ;
 4. la liste des primitives de `lyxal_core` permises aux connecteurs (`core_allowlist.txt`) est
    exactement celle des fonctions pures du Core (ni lecture ni écriture de table, ni fonction de
    réseau, d'enregistrement, de session ou de recherche, n'appelant que des fonctions pures).
    Une fonction qui fabrique ou désigne un enregistrement n'est pas pure : `type::record`,
    `type::thing`, `type::table`, `type::field(s)`, `type::file`, conversion `<record>`, type
    `record` d'un paramètre ou du retour, identifiant littéral `table:clé`, `r"…"`, `⟨…⟩`,
-   parcours de graphe ; l'accès à un champ d'un enregistrement lit la ligne en base, et la
-   fonction de données d'un connecteur s'exécute par la session système.
+   parcours de graphe ; l'accès à un champ d'un enregistrement lit la ligne en base.
 """
 
 import json
@@ -97,10 +100,10 @@ def checker(arguments: list[str]) -> subprocess.CompletedProcess:
 
 
 def drafts(directory: Path) -> list[Path]:
-    """Brouillons écrits par openapi_draft.py depuis les descriptions OpenAPI d'essai."""
+    """Paquets brouillons écrits par openapi_draft.py depuis les descriptions OpenAPI d'essai."""
     written = []
     for description in sorted((CONNECT / "tests" / "fixtures" / "openapi").glob("*.json")):
-        target = directory / f"{description.stem}.surql"
+        target = directory / description.stem
         subprocess.run(
             [sys.executable, "-I", str(ROOT / "scripts" / "connect" / "openapi_draft.py"), str(description),
              "--id", description.stem, "-o", str(target)],
@@ -117,18 +120,20 @@ def main() -> int:
 
 def check(generated: list[Path]) -> int:
     failures: list[str] = []
-    connectors = sorted((CONNECT / "connectors").glob("*.surql")) + generated
+    connectors = sorted(d for d in (CONNECT / "connectors").iterdir() if d.is_dir()) + generated
     refused = sorted((CONNECT / "tests" / "fixtures" / "connectors_refused").glob("*.surql"))
     accepted = sorted((CONNECT / "tests" / "fixtures" / "connectors_accepted").glob("*.surql"))
+    packages_refused = sorted(d for d in (CONNECT / "tests" / "fixtures" / "packages_refused").iterdir() if d.is_dir())
     verdicts = {}
-    # Connecteurs : identifiant attendu = nom du fichier ; fichiers d'essai : nommés d'après la règle
-    for arguments in ([str(f) for f in connectors], ["--any-id", *[str(f) for f in refused + accepted]]):
+    # Paquets : identifiant attendu = nom du répertoire ; fichiers d'essai : fonctions du
+    # connecteur « essai », nommés d'après la règle qu'ils éprouvent
+    for arguments in ([str(f) for f in connectors + packages_refused], ["--surql", *[str(f) for f in refused + accepted]]):
         run = checker(arguments)
         if run.returncode not in (0, 1) or not run.stdout.strip():
             print(run.stderr[-3000:])
             print("::error::lyxal-connect-check n'a pas pu s'exécuter")
             return 1
-        verdicts |= {Path(v["file"]).resolve(): v for v in json.loads(run.stdout)}
+        verdicts |= {Path(v["path"]).resolve(): v for v in json.loads(run.stdout)}
     for file in connectors + accepted:
         verdict = verdicts[file.resolve()]
         if not verdict["ok"]:
@@ -143,6 +148,16 @@ def check(generated: list[Path]) -> int:
             failures.append(f"{file.relative_to(ROOT)} : accepté, aurait dû être refusé ({expected.group(1)})")
         elif expected.group(1) not in {v["rule"] for v in verdict["violations"]}:
             failures.append(f"{file.relative_to(ROOT)} : règle {expected.group(1)} attendue, trouvé {verdict['violations']}")
+    for package in packages_refused:
+        texts = "\n".join(f.read_text() for f in sorted(package.rglob("*.surql")))
+        expected = EXPECTED.search(texts)
+        verdict = verdicts[package.resolve()]
+        if expected is None:
+            failures.append(f"{package.relative_to(ROOT)} : ligne « -- refus attendu : <règle> » absente")
+        elif verdict["ok"]:
+            failures.append(f"{package.relative_to(ROOT)} : accepté, aurait dû être refusé ({expected.group(1)})")
+        elif expected.group(1) not in {v["rule"] for v in verdict["violations"]}:
+            failures.append(f"{package.relative_to(ROOT)} : règle {expected.group(1)} attendue, trouvé {verdict['violations']}")
     allowlist = checker(["--core-allowlist"])
     embedded = [line for line in allowlist.stdout.splitlines() if line.strip()]
     pure = core_pure()
@@ -153,8 +168,8 @@ def check(generated: list[Path]) -> int:
             "crates/lyxal_connect/src/checker/core_allowlist.txt diffère des fonctions pures de lyxal_core "
             f"(à ajouter : {missing[:10]}, à retirer : {extra[:10]})"
         )
-    print(f"Connecteurs : {len(connectors)} acceptés attendus (dont {len(generated)} brouillon(s) OpenAPI), "
-          f"{len(refused)} refus attendus, {len(accepted)} acceptés d'essai ; primitives du Core permises : {len(embedded)}.")
+    print(f"Paquets : {len(connectors)} acceptés attendus (dont {len(generated)} brouillon(s) OpenAPI), "
+          f"{len(refused)} refus attendus, {len(packages_refused)} paquet(s) refusé(s) attendu(s), {len(accepted)} acceptés d'essai ; primitives du Core permises : {len(embedded)}.")
     print(f"Échecs : {len(failures)}.")
     for failure in failures:
         print(f"::error::{failure}")

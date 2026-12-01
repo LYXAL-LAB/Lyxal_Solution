@@ -1,0 +1,93 @@
+{
+  "operations": [
+    {
+      "id": "request",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer une requête HTTP",
+        "en": "Send an HTTP request"
+      },
+      "input": {
+        "fields": {
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 1048576
+                }
+              }
+            ]
+          },
+          "headers": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 8192
+                }
+              }
+            ],
+            "default": {}
+          },
+          "method": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "GET",
+                    "POST",
+                    "PUT",
+                    "PATCH",
+                    "DELETE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "GET"
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 2048
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[^?#\\\\]*$"
+                }
+              }
+            ]
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 8192
+                }
+              }
+            ],
+            "default": {}
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

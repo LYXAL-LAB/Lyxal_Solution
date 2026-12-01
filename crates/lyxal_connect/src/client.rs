@@ -1,4 +1,4 @@
-//! Exécution d'une opération de connecteur (plan §7.2, §10, §14) : [`ConnectClient`].
+//! Exécution d'une opération de connecteur (décisions L27, L33) : [`ConnectClient`].
 //!
 //! Schéma « préparer, appeler hors transaction, lire » (décision L27) :
 //!
@@ -8,23 +8,27 @@
 //! 2. **Identifiants** : jeton d'accès OAuth par [`TokenSource`] (cache par nœud, renouvellement
 //!    réservé), jeton `client_credentials` gardé en mémoire, ou valeur saisie lue dans
 //!    `lyxal_secrets` ; jamais visibles des fonctions du connecteur ;
-//! 3. **Fonction de requête** (`ConnectorRunner`, accès sans droits) : description contrôlée par
-//!    [`RequestDescription`] ; adresse = adresse de base (déclarée, ou choisie et contrôlée pour
-//!    le connecteur HTTP générique) + segments encodés ;
+//! 3. **Fonction de requête** (`ConnectorRunner`, accès sans droits) : fonction déclarée du
+//!    module (`fn::connect_declared_request`, avec la déclaration de l'opération) ou fonction
+//!    propre du connecteur ; description contrôlée par [`RequestDescription`] ; adresse =
+//!    adresse de base (déclarée, ou choisie et contrôlée pour le connecteur HTTP générique) +
+//!    segments encodés, ou adresse complète d'une page suivante (même contrôle de l'hôte) ;
 //! 4. **Transport** par `lyxal_outbound` (destination déclarée ou choisie, TLS de
 //!    `lyxal_crypto`, débit, reprises sur `429`, `5xx` et panne pour une lecture ou une écriture
 //!    idempotente, `outcome_unknown` d'une écriture jamais rejouée, annulation) ;
-//! 5. **Fonction de réponse** : `fn::result_ok({ output, next })` ou un code de la liste fermée ;
+//! 5. **Fonction de réponse** (déclarée ou propre) : `fn::result_ok({ output, next })` ou un
+//!    code de la liste fermée ;
 //!    `CONNECT_REMOTE_RATE_LIMITED` et `CONNECT_REMOTE_UNAVAILABLE` sont repris dans le même
 //!    budget d'essais (lecture ou écriture idempotente), `CONNECT_REMOTE_AUTH_FAILED` provoque au
 //!    plus un renouvellement du jeton ;
 //! 6. **Pagination** par `next`, remis tel quel comme `page` à la fonction de requête, jusqu'au
-//!    plafond demandé et à celui des données.
+//!    plafond demandé et à celui des données ; une pagination `continue_operation` appelle
+//!    l'opération de suite avec `next` pour entrées.
 //!
 //! Chaque sortie et chaque erreur portent la version et les empreintes du code qui les a
 //! produites ([`DefinitionRef`]). Le dernier usage d'une connexion est noté au plus une fois par
 //! minute et par nœud (`fn::connect_usage_touch`). Les durées des allers-retours vers la base et
-//! de l'appel HTTP sont rendues ([`CallTimings`], mesure du plan §4).
+//! de l'appel HTTP sont rendues ([`CallTimings`]).
 //!
 //! [`ConnectClient::test`] mène l'opération d'essai d'une connexion (et « qui suis-je ») et
 //! active une connexion par clé ; [`ConnectClient::whoami_with_token`] lit le compte extérieur
@@ -97,7 +101,7 @@ pub struct DefinitionRef {
     pub response_fingerprint: Option<String>,
 }
 
-/// Durées d'un appel (mesure des allers-retours vers la base, plan §4).
+/// Durées d'un appel (mesure des allers-retours vers la base).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct CallTimings {
     /// `fn::connect_operation_prepare`.
@@ -116,7 +120,7 @@ pub struct CallTimings {
     pub round_trips: u32,
 }
 
-/// Demande d'exécution d'une opération (contrat des autres modules, plan §14).
+/// Demande d'exécution d'une opération (contrat des autres modules).
 #[derive(Debug, Clone, Default)]
 pub struct ExecuteRequest {
     /// Organisation (`auth_organization:<clé>`).
@@ -522,6 +526,7 @@ impl ConnectClient {
                 connector: connector.to_string(),
                 major,
                 kind: "oauth2_code".to_string(),
+                whoami: Some(true),
             })
             .await?;
         let Some(whoami) = mode.whoami else {
@@ -548,8 +553,20 @@ impl ConnectClient {
             apply: &apply,
             secret_header: None,
         };
+        let declaration = whoami.declaration.into_json_value();
+        let declared = |function: &str| {
+            crate::runner::DECLARED_FUNCTIONS
+                .contains(&function)
+                .then_some(&declaration)
+        };
         let (description, _) = runner
-            .request(&whoami.request_function, &service, params, &rules)
+            .request(
+                &whoami.request_function,
+                declared(&whoami.request_function),
+                &service,
+                params,
+                &rules,
+            )
             .await?;
         let credentials = CallCredentials::Token(crate::credentials::copy(token)?);
         let target = Target {
@@ -579,7 +596,12 @@ impl ConnectClient {
         params.insert("input".into(), json!({}));
         params.insert("language".into(), json!("fr"));
         let (outcome, _) = runner
-            .response(&whoami.response_function, &service, params)
+            .response(
+                &whoami.response_function,
+                declared(&whoami.response_function),
+                &service,
+                params,
+            )
             .await?;
         match outcome {
             ResponseOutcome::Ok { output, .. } => account_of(&output).map(Some).ok_or_else(|| {
@@ -677,23 +699,46 @@ impl ConnectClient {
             .clamp(1, MAX_PAGES)
             .min(u32::try_from(prepared.max_pages.max(1)).unwrap_or(1));
         let budget = self.http.settings().retry.attempts.max(1);
+        let first = Functions::of(
+            &prepared.request_function,
+            &prepared.response_function,
+            prepared.declaration.clone(),
+        );
+        let continuation = prepared.continuation.clone().map(|next| {
+            Functions::of(
+                &next.request_function,
+                &next.response_function,
+                Some(next.declaration),
+            )
+        });
         let mut page = options.page.clone();
         let mut pages = Vec::new();
         let mut next_page = None;
         let mut status: u16;
         let mut refreshed = false;
         loop {
+            // Suite par une autre opération (continue_operation) : la page devient ses entrées
+            let (functions, input, page_param) = match (&continuation, &page) {
+                (Some(next), Some(page)) => (next, page.clone(), None),
+                _ => (&first, input.clone(), page.clone()),
+            };
             let mut params = Map::new();
             params.insert("input".into(), input.clone());
             params.insert("config".into(), config.clone());
             params.insert("account".into(), Value::Object(account.clone()));
-            if let Some(page) = &page {
+            if let Some(page) = &page_param {
                 params.insert("page".into(), page.clone());
             }
             params.insert("language".into(), json!(language));
             let started = Instant::now();
             let (description, fingerprint) = runner
-                .request(&prepared.request_function, &service, params, &rules)
+                .request(
+                    &functions.request,
+                    functions.request_declaration(),
+                    &service,
+                    params,
+                    &rules,
+                )
                 .await
                 .map_err(|error| remote(error, &definition))?;
             timings.request_functions += started.elapsed();
@@ -735,13 +780,18 @@ impl ConnectClient {
                 let mut params = Map::new();
                 params.insert("response".into(), response_value(&response));
                 params.insert("input".into(), input.clone());
-                if let Some(page) = &page {
+                if let Some(page) = &page_param {
                     params.insert("page".into(), page.clone());
                 }
                 params.insert("language".into(), json!(language));
                 let started = Instant::now();
                 let (outcome, fingerprint) = runner
-                    .response(&prepared.response_function, &service, params)
+                    .response(
+                        &functions.response,
+                        functions.response_declaration(),
+                        &service,
+                        params,
+                    )
                     .await
                     .map_err(|error| remote(error, &definition))?;
                 timings.response_functions += started.elapsed();
@@ -1067,12 +1117,24 @@ impl ConnectClient {
         limiter: Option<&RateLimiter>,
         cancellation: Option<&CancellationToken>,
     ) -> Result<OutboundResponse, OutboundError> {
-        let mut url = Url::parse(target.base_url)
-            .map_err(|_| OutboundError::invalid("adresse de base illisible"))?;
-        url.path_segments_mut()
-            .map_err(|_| OutboundError::invalid("adresse de base sans chemin"))?
-            .pop_if_empty()
-            .extend(description.path.iter());
+        let mut url = match &description.url {
+            // Adresse complète d'une page suivante : hôte contrôlé ci-dessous comme celui de
+            // l'adresse de base (destination déclarée ou choisie)
+            Some(next) => Url::parse(next)
+                .map_err(|_| OutboundError::invalid("adresse suivante illisible"))?,
+            None => {
+                let mut url = Url::parse(target.base_url)
+                    .map_err(|_| OutboundError::invalid("adresse de base illisible"))?;
+                url.path_segments_mut()
+                    .map_err(|_| OutboundError::invalid("adresse de base sans chemin"))?
+                    .pop_if_empty()
+                    .extend(description.path.iter());
+                url
+            }
+        };
+        if url.scheme() != "https" && description.url.is_some() {
+            return Err(OutboundError::invalid("adresse suivante hors HTTPS"));
+        }
         if !description.query.is_empty() {
             url.query_pairs_mut().extend_pairs(
                 description
@@ -1341,7 +1403,8 @@ fn body_of(body: &RequestBody, declared: Option<&str>) -> Result<Body, OutboundE
 }
 
 /// Réponse remise à la fonction de réponse : `{ status, headers, body }` (en-têtes en
-/// minuscules, sans `set-cookie` ; corps JSON décodé, texte, ou `{ size, content_type }`).
+/// minuscules, sans `set-cookie` ; corps JSON décodé, texte, ou contenu binaire `{ size,
+/// content_type, content_base64 }`, décision L45, borné par la taille des réponses).
 fn response_value(response: &OutboundResponse) -> Value {
     let mut headers = Map::new();
     for name in response.headers.keys() {
@@ -1371,14 +1434,55 @@ fn response_value(response: &OutboundResponse) -> Value {
             _ if json_type || text_type || content_type.is_empty() => {
                 match std::str::from_utf8(bytes) {
                     Ok(text) => json!(text),
-                    Err(_) => json!({ "size": bytes.len(), "content_type": content_type }),
+                    Err(_) => binary(bytes, &content_type),
                 }
             }
-            _ => json!({ "size": bytes.len(), "content_type": content_type }),
+            _ => binary(bytes, &content_type),
         };
         value.insert("body".into(), body);
     }
     Value::Object(value)
+}
+
+/// Contenu binaire d'une réponse : taille, type et octets en Base64.
+fn binary(bytes: &[u8], content_type: &str) -> Value {
+    json!({
+        "size": bytes.len(),
+        "content_type": content_type,
+        "content_base64": base64::engine::general_purpose::STANDARD.encode(bytes),
+    })
+}
+
+/// Fonctions d'une opération (déclarées du module ou propres) et sa déclaration.
+struct Functions {
+    request: String,
+    response: String,
+    declaration: Option<Value>,
+}
+
+impl Functions {
+    fn of(request: &str, response: &str, declaration: Option<lyxal_surreal::Value>) -> Self {
+        Self {
+            request: request.to_string(),
+            response: response.to_string(),
+            declaration: declaration.map(lyxal_surreal::Value::into_json_value),
+        }
+    }
+
+    fn declared(&self, function: &str) -> Option<&Value> {
+        crate::runner::DECLARED_FUNCTIONS
+            .contains(&function)
+            .then_some(self.declaration.as_ref())
+            .flatten()
+    }
+
+    fn request_declaration(&self) -> Option<&Value> {
+        self.declared(&self.request)
+    }
+
+    fn response_declaration(&self) -> Option<&Value> {
+        self.declared(&self.response)
+    }
 }
 
 /// Code `CONNECT_*` d'un échec de transport.

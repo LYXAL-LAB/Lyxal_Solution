@@ -1,4 +1,4 @@
-//! Jetons d'accès des connexions OAuth (plan §8.3, décision L12) : [`TokenSource`].
+//! Jetons d'accès des connexions OAuth (décision L12) : [`TokenSource`].
 //!
 //! * **Cache en mémoire** par nœud : jeton d'accès gardé jusqu'à son échéance moins la marge, clé
 //!   `(connexion, version du secret)` ; [`TokenSource::forget`] vide l'entrée (un `401` reçu).
@@ -552,6 +552,7 @@ impl TokenSource {
                 connector: claim.connector.clone(),
                 major: claim.major,
                 kind: "oauth2_code".to_string(),
+                whoami: None,
             })
             .await
             .map_err(|error| Failure::transient(error.into()))?;

@@ -1,0 +1,57 @@
+{
+  "id": "http",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.http.name",
+    "description": "connect.http.description"
+  },
+  "categories": [
+    "generic",
+    "developer"
+  ],
+  "stability": "beta",
+  "maintainers": [
+    "équipe noyau"
+  ],
+  "destination": "user_chosen",
+  "auth": [
+    {
+      "kind": "none",
+      "apply": "none"
+    },
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "basic",
+      "apply": "basic"
+    },
+    {
+      "kind": "api_key_header",
+      "apply": "api_key_header",
+      "header": "x-api-key"
+    },
+    {
+      "kind": "api_key_query",
+      "apply": "api_key_query",
+      "param": "api_key"
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 5
+  },
+  "test": {
+    "operation": "request"
+  },
+  "services": [
+    {
+      "id": "http",
+      "labels": {
+        "fr": "Requête HTTP",
+        "en": "HTTP request"
+      }
+    }
+  ]
+}

@@ -622,6 +622,7 @@ async fn the_scheduler_runs_with_its_workers_and_probe() {
         started.scheduler.handlers().tasks(),
         vec![
             "auth.purge",
+            "connect.catalog_install",
             "connect.refresh",
             "connect.webhook_renew",
             "infra.inventory",

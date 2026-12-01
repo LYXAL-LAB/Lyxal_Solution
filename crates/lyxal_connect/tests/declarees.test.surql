@@ -1,0 +1,156 @@
+-- lyxal-test: assertions
+-- Opérations déclarées (décision L33) : fonctions du module fn::connect_declared_request et
+-- fn::connect_declared_response, jouées sous l'identité sans droits des fonctions de connecteurs
+-- (comme l'accès lyxal_connect_runner de ConnectorRunner). Chaque forme de liaison (entrées,
+-- configuration, compte, page, littéral échappé, valeur absente), chaque corps (json, form,
+-- encodeur), en-têtes JSON, chaque style de pagination et d'erreur, sortie au pointeur, Unicode.
+--
+-- identité runner: { "id": "connect_runner:runner" }
+
+-- test: liaisons : chemins, littéraux, littéral échappé, valeur absente
+-- en tant que: runner
+{
+    LET $p = { input: { id: "c-1", n: 3, nested: { a: "x" } }, config: { region: "eu" }, account: { id: "acc" }, page: { cursor: "k" } };
+    RETURN fn::connect_declared_bind("input.id", $p) = "c-1" AND fn::connect_declared_bind("input.nested.a", $p) = "x"
+        AND fn::connect_declared_bind("config.region", $p) = "eu" AND fn::connect_declared_bind("account.id", $p) = "acc"
+        AND fn::connect_declared_bind("page.cursor", $p) = "k" AND fn::connect_declared_bind("input.absent", $p) IS NONE
+        AND fn::connect_declared_bind("input.id.trop", $p) IS NONE
+        AND fn::connect_declared_bind("application/json", $p) = "application/json"
+        AND fn::connect_declared_bind({ "$value": "input.id" }, $p) = "input.id"
+        AND fn::connect_declared_bind(42, $p) = 42 AND fn::connect_declared_bind("secret.x", $p) = "secret.x";
+};
+
+-- test: textes : booléens, entiers, décimaux sans suffixe, listes, absents
+-- en tant que: runner
+RETURN fn::connect_declared_text(true) = "true" AND fn::connect_declared_text(20) = "20" AND fn::connect_declared_text(1.5) = "1.5"
+    AND fn::connect_declared_text(["a", 2, NONE]) == ["a", "2"] AND fn::connect_declared_text(NONE) IS NONE AND fn::connect_declared_text(NULL) IS NONE
+    AND fn::connect_declared_text("é") = "é" AND fn::connect_declared_text({ a: 1 }) == { a: 1 }
+    AND fn::connect_declared_fields({ a: "input.a", b: "input.absent", c: true }, { input: { a: 7 } }) == { a: "7", c: "true" }
+    AND fn::connect_declared_compact({ a: 1, b: NONE }) == { a: 1 };
+
+-- test: gabarits : niveaux imbriqués, listes, valeurs absentes omises, valeur liée gardée telle quelle, profondeur bornée
+-- en tant que: runner
+{
+    LET $p = { input: { a: "x", meta: { "input.b": "pas un gabarit" } } };
+    RETURN fn::connect_declared_template({ a: "input.a", b: { c: "input.absent", d: ["input.a", 1, "input.absent"] }, m: "input.meta", l: { "$value": { k: "input.a" } } }, $p, 0)
+            == { a: "x", b: { d: ["x", 1] }, m: { "input.b": "pas un gabarit" }, l: { k: "input.a" } }
+        AND fn::connect_declared_template("input.a", $p, 9) IS NONE;
+};
+
+-- test: pointeurs JSON (RFC 6901) et en-tête Link
+-- en tant que: runner
+{
+    LET $doc = { data: [{ id: "a" }, { id: "b" }], "a/b": { "c~d": 1 }, "@odata.nextLink": "https://graph.test/next" };
+    RETURN fn::connect_declared_pointer($doc, "/data/-1/id") = "b" AND fn::connect_declared_pointer($doc, "/data/0/id") = "a"
+        AND fn::connect_declared_pointer($doc, "/a~1b/c~0d") = 1 AND fn::connect_declared_pointer($doc, "/data/x") IS NONE
+        AND fn::connect_declared_pointer($doc, "/data/9/id") IS NONE AND fn::connect_declared_pointer($doc, "") == $doc
+        AND fn::connect_declared_pointer($doc, "/@odata.nextLink") = "https://graph.test/next"
+        AND fn::connect_declared_link_next('<https://api.test/p?page=2>; rel="next", <https://api.test/p?page=9>; rel="last"') = "https://api.test/p?page=2"
+        AND fn::connect_declared_link_next('<https://api.test/p?page=9>; rel="last"') IS NONE AND fn::connect_declared_link_next(NONE) IS NONE;
+};
+
+-- test: requête : méthode, segments, paramètres, en-têtes, en-têtes JSON, corps JSON, auth
+-- en tant que: runner
+{
+    LET $op = { http: {
+        method: "POST", path: ["accounts", "account.id", "files", { "$value": "input.id" }], query: { limit: "input.limit", absent: "input.absent", flag: true },
+        headers: { accept: "application/json", "x-region": "config.region" }, json_headers: { "x-arg": { path: "input.path", mode: { "$value": "raw" } } },
+        body: { json: { name: "input.name", tags: ["input.tag"], none: "input.absent" } }, auth: "none"
+    } };
+    LET $p = { input: { limit: 20, path: "/Devis été.pdf", name: "Devis", tag: "btp" }, config: { region: "eu" }, account: { id: "acc-1" }, language: "fr" };
+    RETURN fn::connect_declared_request($op, $p) == {
+        method: "POST", path: ["accounts", "acc-1", "files", "input.id"], query: { limit: "20", flag: "true" },
+        headers: { accept: "application/json", "x-region": "eu" }, json_headers: { "x-arg": { path: "/Devis été.pdf", mode: "raw" } },
+        body: { json: { name: "Devis", tags: ["btp"] } }, auth: "none"
+    };
+};
+
+-- test: requête : formulaire, encodeur nommé, segment absent laissé au contrôle de Rust
+-- en tant que: runner
+RETURN fn::connect_declared_request({ http: { method: "POST", path: ["customers"], body: { form: { email: "input.email", days: "input.days", none: "input.absent" } } } }, { input: { email: "a@b.fr", days: 30 } }).body == { form: { email: "a@b.fr", days: "30" } }
+    AND fn::connect_declared_request({ http: { method: "POST", path: ["files"], body: { encoder: "multipart_form_data", value: { fields: { purpose: "input.purpose" }, file: { field: "file", content_base64: "input.content" } } } } }, { input: { purpose: "doc", content: "AA==" } }).body
+        == { encoder: "multipart_form_data", value: { fields: { purpose: "doc" }, file: { field: "file", content_base64: "AA==" } } }
+    AND !type::is_string(fn::connect_declared_request({ http: { method: "GET", path: ["items", "input.id"] } }, { input: {} }).path[1])
+    AND fn::connect_declared_body(NONE, {}, NONE) IS NONE;
+
+-- test: requête de la page suivante : paramètre, champ du corps, adresse complète
+-- en tant que: runner
+{
+    LET $page = |$style: object, $page: any| fn::connect_declared_request({ http: { method: "POST", path: ["list"], query: { q: "input.q" }, body: { json: { q: "input.q" } } }, pagination: $style }, { input: { q: "x" }, page: $page });
+    RETURN ($page({ style: "cursor_param", param: "starting_after", next: "/data/-1/id" }, { starting_after: "cus_9" })).query == { q: "x", starting_after: "cus_9" }
+        AND ($page({ style: "page_token", param: "pageToken", next: "/nextPageToken" }, { pageToken: "t2" })).query == { q: "x", pageToken: "t2" }
+        AND ($page({ style: "offset_limit", param: "offset", size: 2 }, { offset: 4 })).query == { q: "x", offset: "4" }
+        AND ($page({ style: "page_number", param: "page", size: 2 }, { page: 3 })).query == { q: "x", page: "3" }
+        AND ($page({ style: "body_cursor", field: "start_cursor", next: "/next_cursor" }, { start_cursor: "n2" })).body == { json: { q: "x", start_cursor: "n2" } }
+        AND $page({ style: "next_url", next: "/next" }, { url: "https://api.test/list?p=2" }) == { method: "POST", headers: {}, auth: "default", url: "https://api.test/list?p=2" }
+        AND ($page({ style: "link_header" }, { url: "https://api.test/list?p=3" })).url = "https://api.test/list?p=3"
+        AND ($page({ style: "cursor_param", param: "starting_after", next: "/x" }, NONE)).query == { q: "x" };
+};
+
+-- test: réponse : sortie au pointeur sous une clé, corps entier, pointeur sans valeur, corps vide
+-- en tant que: runner
+{
+    LET $ok = |$op: object, $body: any| fn::connect_declared_response($op, { response: { status: 200, headers: {}, body: $body }, input: {}, language: "fr" });
+    RETURN ($ok({ output: { pointer: "/data", key: "customers" } }, { data: [{ id: "a" }] })).data == { output: { customers: [{ id: "a" }] } }
+        AND ($ok({}, { id: "f1", name: "Devis.pdf" })).data == { output: { id: "f1", name: "Devis.pdf" } }
+        AND ($ok({ output: { pointer: "/data" } }, {})).error.code == "CONNECT_RESPONSE_INVALID"
+        AND ($ok({}, NONE)).data == { output: NONE }
+        AND ($ok({ output: { pointer: "/nom" } }, { nom: "Société Générale — été" })).data.output = "Société Générale — été";
+};
+
+-- test: pages suivantes : curseur et has_more, jeton, adresse, en-tête Link, décalage et numéro (page pleine), champ du corps, suite
+-- en tant que: runner
+{
+    LET $next = |$pagination: object, $body: any, $headers: object, $page: any, $input: object| fn::connect_declared_response({ pagination: $pagination, output: { pointer: "/items" } }, { response: { status: 200, headers: $headers, body: $body }, input: $input, page: $page, language: "fr" }).data.next;
+    LET $items = { items: [1, 2], cursor: "c2", more: true, token: "t2", link: "https://api.test/next" };
+    RETURN $next({ style: "cursor_param", param: "starting_after", next: "/items/-1", has_more: "/more" }, $items, {}, NONE, {}) == { starting_after: "2" }
+        AND $next({ style: "cursor_param", param: "starting_after", next: "/items/-1", has_more: "/more" }, object::extend($items, { more: false }), {}, NONE, {}) IS NONE
+        AND $next({ style: "page_token", param: "pageToken", next: "/token" }, $items, {}, NONE, {}) == { pageToken: "t2" }
+        AND $next({ style: "page_token", param: "pageToken", next: "/token" }, object::extend($items, { token: "" }), {}, NONE, {}) IS NONE
+        AND $next({ style: "next_url", next: "/link" }, $items, {}, NONE, {}) == { url: "https://api.test/next" }
+        AND $next({ style: "link_header" }, $items, { link: '<https://api.test/p2>; rel="next"' }, NONE, {}) == { url: "https://api.test/p2" }
+        AND $next({ style: "offset_limit", param: "offset", size: "input.limit" }, $items, {}, { offset: 4 }, { limit: 2 }) == { offset: 6 }
+        AND $next({ style: "offset_limit", param: "offset", size: "input.limit" }, $items, {}, NONE, { limit: 5 }) IS NONE
+        AND $next({ style: "page_number", param: "page", size: 2 }, $items, {}, NONE, {}) == { page: 2 }
+        AND $next({ style: "page_number", param: "page", size: 2, start: 0 }, $items, {}, { page: 4 }, {}) == { page: 5 }
+        AND $next({ style: "body_cursor", field: "start_cursor", next: "/cursor" }, $items, {}, NONE, {}) == { start_cursor: "c2" }
+        AND $next({ style: "continue_operation", operation: "suite", next: "/cursor", has_more: "/more" }, $items, {}, NONE, {}) == { cursor: "c2" }
+        AND $next({ style: "none" }, $items, {}, NONE, {}) IS NONE
+        AND fn::connect_declared_next(NONE, { response: { body: {} } }, NONE) IS NONE;
+};
+
+-- test: erreurs, style http_status : identifiants refusés, débit avec Retry-After, indisponibilité, refus
+-- en tant que: runner
+{
+    LET $fail = |$status: int, $headers: object, $body: any| fn::connect_declared_failure({ style: "http_status" }, { status: $status, headers: $headers, body: $body });
+    RETURN $fail(200, {}, {}) IS NONE AND $fail(204, {}, NONE) IS NONE
+        AND $fail(401, {}, {}) == { code: "CONNECT_REMOTE_AUTH_FAILED", details: { status: 401 } }
+        AND $fail(429, { "retry-after": "7" }, {}) == { code: "CONNECT_REMOTE_RATE_LIMITED", details: { status: 429, retry_after: "7" } }
+        AND ($fail(503, {}, "panne")).code = "CONNECT_REMOTE_UNAVAILABLE" AND ($fail(404, {}, {})).code = "CONNECT_REMOTE_REJECTED"
+        AND fn::connect_declared_response({}, { response: { status: 404, headers: {}, body: {} }, language: "en" }).error.code = "CONNECT_REMOTE_REJECTED";
+};
+
+-- test: erreurs des styles des fournisseurs : Stripe, Google, Microsoft Graph, Slack, GraphQL, pointeur déclaré
+-- en tant que: runner
+{
+    LET $fail = |$errors: object, $status: int, $body: any| fn::connect_declared_failure($errors, { status: $status, headers: {}, body: $body });
+    RETURN $fail({ style: "stripe" }, 400, { error: { type: "invalid_request_error", param: "email", code: "email_invalid" } }) == { code: "CONNECT_INPUT_INVALID", details: { status: 400, provider_code: "email_invalid", param: "email" } }
+        AND $fail({ style: "stripe" }, 402, { error: { type: "card_error" } }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 402, provider_code: "card_error" } }
+        AND ($fail({ style: "google" }, 403, { error: { errors: [{ reason: "insufficientPermissions" }] } })).code = "CONNECT_SCOPE_MISSING"
+        AND ($fail({ style: "google" }, 403, { error: { errors: [{ reason: "userRateLimitExceeded" }] } })).code = "CONNECT_REMOTE_RATE_LIMITED"
+        AND ($fail({ style: "google" }, 404, { error: { status: "NOT_FOUND" } })).details.provider_code = "NOT_FOUND"
+        AND ($fail({ style: "graph" }, 403, { error: { code: "ErrorAccessDenied" } })).code = "CONNECT_SCOPE_MISSING"
+        AND $fail({ style: "slack_ok" }, 200, { ok: true }) IS NONE
+        AND ($fail({ style: "slack_ok" }, 200, { ok: false, error: "invalid_auth" })).code = "CONNECT_REMOTE_AUTH_FAILED"
+        AND ($fail({ style: "slack_ok" }, 200, { ok: false, error: "missing_scope" })).code = "CONNECT_SCOPE_MISSING"
+        AND ($fail({ style: "slack_ok" }, 200, { ok: false, error: "ratelimited" })).code = "CONNECT_REMOTE_RATE_LIMITED"
+        AND $fail({ style: "slack_ok" }, 200, { ok: false, error: "channel_not_found" }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 200, provider_code: "channel_not_found" } }
+        AND $fail({ style: "graphql_errors" }, 200, { data: {} }) IS NONE
+        AND ($fail({ style: "graphql_errors" }, 200, { errors: [{ extensions: { code: "THROTTLED" } }] })).code = "CONNECT_REMOTE_RATE_LIMITED"
+        AND ($fail({ style: "graphql_errors" }, 200, { errors: [{ extensions: { code: "UNAUTHENTICATED" } }] })).code = "CONNECT_REMOTE_AUTH_FAILED"
+        AND $fail({ style: "json_pointer", code: "/fault/code" }, 422, { fault: { code: 17 } }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 422, provider_code: "17" } };
+};
+
+-- test: aucune table lisible ni modifiable sous l'identité sans droits
+-- en tant que: runner
+RETURN (SELECT * FROM connect_operation) == [] AND (SELECT * FROM connect_package) == [];

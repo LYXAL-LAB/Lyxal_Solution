@@ -1,10 +1,10 @@
-//! Fonctions de connecteurs appelées sous l'accès sans droits `lyxal_connect_runner`.
+//! Fonctions de connecteurs (propres et déclarées du module) appelées sous l'accès sans droits
+//! `lyxal_connect_runner`.
 
 use std::time::Duration;
 
 use lyxal_connect::runner::ResponseOutcome;
 use lyxal_connect::{ConnectorRunner, DefinitionInstaller, RequestRules, RunnerKey, TEST_ECHO};
-use lyxal_crypto::sha256_hex;
 use serde_json::{json, Map, Value};
 
 use crate::support::{bench, run, value};
@@ -25,7 +25,7 @@ const RULES: RequestRules<'static> = RequestRules {
 async fn connector_functions_run_without_rights() {
     let bench = bench().await;
     DefinitionInstaller::new(bench.client.clone())
-        .install_release("test_echo", TEST_ECHO.source)
+        .install_release(&TEST_ECHO)
         .await
         .expect("installation");
     let key = RunnerKey::generate().expect("clé");
@@ -39,17 +39,14 @@ async fn connector_functions_run_without_rights() {
     let runner = ConnectorRunner::connect(&bench.client, key, Duration::from_secs(2))
         .await
         .expect("session de l'exécutant");
-    let fingerprint = sha256_hex(TEST_ECHO.source.as_bytes());
+    let fingerprint = crate::support::echo_fingerprint();
 
-    // Données : lues par la fonction, empreinte en service lue dans la même instruction
-    let data = runner.definition("test_echo", 0).await.expect("données");
-    assert_eq!(data.value["id"], "test_echo");
-    assert_eq!(data.fingerprint.as_deref(), Some(fingerprint.as_str()));
-
-    // Requête : description contrôlée
+    // Requête d'une fonction propre : description contrôlée, empreinte en service lue dans la
+    // même instruction
     let (request, seen) = runner
         .request(
             "connect_op_test_echo_v0_message_send_request",
+            None,
             "test_echo@0",
             object(json!({ "input": { "channel": "general", "text": " Bonjour ", "urgent": false }, "config": {}, "account": {}, "language": "fr" })),
             &RULES,
@@ -61,10 +58,35 @@ async fn connector_functions_run_without_rights() {
     assert!(request.authenticated);
     assert_eq!(seen.as_deref(), Some(fingerprint.as_str()));
 
-    // Réponse : résultat de la liste fermée
+    // Opération déclarée : fonctions du module avec la déclaration de l'opération
+    let items = json!({
+        "http": { "method": "GET", "path": ["items"], "query": { "limit": "input.limit" } },
+        "pagination": { "style": "cursor_param", "param": "cursor", "next": "/next_cursor" },
+        "output": { "pointer": "/items", "key": "items" }
+    });
+    let (declared, seen) = runner
+        .request(
+            "connect_declared_request",
+            Some(&items),
+            "test_echo@0",
+            object(json!({ "input": { "limit": 2 }, "config": {}, "account": {}, "page": { "cursor": "c1" }, "language": "fr" })),
+            &RULES,
+        )
+        .await
+        .expect("requête déclarée");
+    assert_eq!(declared.path, vec!["items"]);
+    assert_eq!(
+        declared.query,
+        vec![
+            ("cursor".to_string(), "c1".to_string()),
+            ("limit".to_string(), "2".to_string())
+        ]
+    );
+    assert_eq!(seen.as_deref(), Some(fingerprint.as_str()));
     let (outcome, _) = runner
         .response(
-            "connect_op_test_echo_v0_items_list_response",
+            "connect_declared_response",
+            Some(&items),
             "test_echo@0",
             object(json!({ "response": { "status": 200, "headers": {}, "body": { "items": [1, 2], "next_cursor": "c2" } }, "input": { "limit": 2 }, "language": "fr" })),
         )
@@ -80,6 +102,7 @@ async fn connector_functions_run_without_rights() {
     let (refused, _) = runner
         .response(
             "connect_op_test_echo_v0_message_send_response",
+            None,
             "test_echo@0",
             object(json!({ "response": { "status": 429, "headers": { "retry-after": "5" }, "body": {} }, "input": { "channel": "general" }, "language": "fr" })),
         )
@@ -109,7 +132,8 @@ async fn connector_functions_run_without_rights() {
     let hostile = runner
         .call(
             "connect_op_test_echo_v0_hostile",
-            Some(json!({})),
+            None,
+            json!({}),
             "test_echo@0",
         )
         .await
@@ -127,19 +151,40 @@ async fn connector_functions_run_without_rights() {
 
     // Résultat hors contrat, nom refusé, fonction absente : CONNECT_CONNECTOR_FAILED
     let error = runner
-        .response("connect_op_test_echo_v0_hostile", "test_echo@0", Map::new())
+        .response(
+            "connect_op_test_echo_v0_hostile",
+            None,
+            "test_echo@0",
+            Map::new(),
+        )
         .await
         .expect_err("hors contrat");
     assert!(error.is_code("CONNECT_CONNECTOR_FAILED"), "{error:?}");
     let error = runner
-        .call("connect_settings_get", Some(json!({})), "test_echo@0")
+        .call("connect_settings_get", None, json!({}), "test_echo@0")
         .await
         .expect_err("nom refusé");
     assert!(error.is_code("CONNECT_CONNECTOR_FAILED"), "{error:?}");
     let error = runner
-        .call("connect_op_absent_v0_definition", None, "absent@0")
+        .call("connect_op_absent_v0_aide", None, json!({}), "absent@0")
         .await
         .expect_err("fonction absente");
+    assert!(error.is_code("CONNECT_CONNECTOR_FAILED"), "{error:?}");
+    // Fonction déclarée sans déclaration, fonction propre avec une déclaration : refusées
+    let error = runner
+        .call("connect_declared_request", None, json!({}), "test_echo@0")
+        .await
+        .expect_err("déclaration absente");
+    assert!(error.is_code("CONNECT_CONNECTOR_FAILED"), "{error:?}");
+    let error = runner
+        .call(
+            "connect_op_test_echo_v0_ping_response",
+            Some(&items),
+            json!({}),
+            "test_echo@0",
+        )
+        .await
+        .expect_err("déclaration en trop");
     assert!(error.is_code("CONNECT_CONNECTOR_FAILED"), "{error:?}");
 
     // Description de requête hors contrat : CONNECT_REQUEST_INVALID, rien n'est envoyé
@@ -153,6 +198,7 @@ async fn connector_functions_run_without_rights() {
     let error = runner
         .request(
             "connect_op_test_echo_v0_evasion",
+            None,
             "test_echo@0",
             Map::new(),
             &RULES,

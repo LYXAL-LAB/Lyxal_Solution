@@ -1,4 +1,4 @@
-//! Encodeurs de corps nommés (décision L9, plan §7.3) : une fonction de requête de connecteur
+//! Encodeurs de corps nommés (décision L9) : une fonction de requête de connecteur
 //! rend `body: { encoder, value }` quand le corps attendu par le service ne peut pas être
 //! fabriqué en SurrealQL pur. Liste fermée ([`crate::schemes::ENCODER`]) ; ajouter un encodeur
 //! demande une PR relue.
@@ -13,6 +13,11 @@
 //!   par Rust : SurrealQL n'a pas de sérialisation JSON), puis le contenu décodé du Base64.
 //!   Valeur attendue : `{ metadata, content_base64, content_type }`. Séparation tirée par
 //!   `OsRng` à chaque appel (jamais présente dans les parties).
+//! * `multipart_form_data` : corps `multipart/form-data` (RFC 7578) d'un envoi de fichier par
+//!   formulaire (médias de WhatsApp, fichiers de Slack…) : parties texte (`fields`, 64 au plus),
+//!   puis un fichier facultatif décodé du Base64. Valeur attendue : `{ fields: { <nom>: texte },
+//!   file: { field, filename, content_type, content_base64 } }`. Noms de champ et de fichier sans
+//!   guillemet, barre oblique inverse ni caractère de contrôle ; séparation tirée par `OsRng`.
 
 use base64::engine::general_purpose::{STANDARD_NO_PAD, URL_SAFE_NO_PAD};
 use base64::Engine;
@@ -49,6 +54,7 @@ pub fn encode(encoder: &str, value: &Value) -> ConnectResult<Encoded> {
                 .map_err(|_| invalid("JSON impossible"))?,
         }),
         "multipart_related" => multipart_related(value),
+        "multipart_form_data" => multipart_form_data(value),
         _ => Err(invalid("encodeur inconnu du binaire")),
     }
 }
@@ -146,6 +152,107 @@ fn content_type_valid(text: &str) -> bool {
         && text.bytes().all(|b| (0x21..0x7f).contains(&b) || b == b' ')
 }
 
+/// Séparation d'un corps en plusieurs parties, tirée par `OsRng` (128 bits : jamais présente
+/// dans les parties).
+fn boundary() -> String {
+    let mut drawn = [0u8; 16];
+    OsRng.fill_bytes(&mut drawn);
+    format!(
+        "lyxal_{}",
+        drawn.iter().map(|b| format!("{b:02x}")).collect::<String>()
+    )
+}
+
+/// Contenu décodé du Base64 (remplissage facultatif).
+fn base64_content(value: &Value) -> ConnectResult<Vec<u8>> {
+    STANDARD_NO_PAD
+        .decode(
+            text(value, "content_base64")?
+                .ok_or_else(|| invalid("content_base64 attendu"))?
+                .trim_end_matches('='),
+        )
+        .map_err(|_| invalid("content_base64 : Base64 invalide"))
+}
+
+/// Nom d'un champ ou d'un fichier d'un formulaire : texte de 1 à 255 octets sans guillemet,
+/// barre oblique inverse ni caractère de contrôle (il est écrit entre guillemets).
+fn form_name_valid(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 255
+        && !name
+            .chars()
+            .any(|c| c == '"' || c == '\\' || c.is_control())
+}
+
+/// Parties texte au plus d'un formulaire `multipart/form-data`.
+const MAX_FORM_FIELDS: usize = 64;
+
+/// Corps `multipart/form-data` : parties texte puis un fichier facultatif décodé du Base64.
+pub fn multipart_form_data(value: &Value) -> ConnectResult<Encoded> {
+    let object = value.as_object().ok_or_else(|| invalid("objet attendu"))?;
+    if object.keys().any(|k| k != "fields" && k != "file") {
+        return Err(invalid("clé inconnue"));
+    }
+    let empty = serde_json::Map::new();
+    let fields = match object.get("fields") {
+        None | Some(Value::Null) => &empty,
+        Some(Value::Object(fields)) => fields,
+        Some(_) => return Err(invalid("fields : objet attendu")),
+    };
+    if fields.len() > MAX_FORM_FIELDS {
+        return Err(invalid("fields : trop de parties"));
+    }
+    let file = match object.get("file") {
+        None | Some(Value::Null) => None,
+        Some(file) if file.is_object() => Some(file),
+        Some(_) => return Err(invalid("file : objet attendu")),
+    };
+    if fields.is_empty() && file.is_none() {
+        return Err(invalid("aucune partie"));
+    }
+    let boundary = boundary();
+    let mut bytes = Vec::new();
+    for (name, item) in fields {
+        let text = item
+            .as_str()
+            .ok_or_else(|| invalid("fields : textes attendus"))?;
+        if !form_name_valid(name) {
+            return Err(invalid("fields : nom refusé"));
+        }
+        bytes.extend_from_slice(
+            format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n")
+                .as_bytes(),
+        );
+        bytes.extend_from_slice(text.as_bytes());
+        bytes.extend_from_slice(b"\r\n");
+    }
+    if let Some(file) = file {
+        let field = text(file, "field")?
+            .filter(|n| form_name_valid(n))
+            .ok_or_else(|| invalid("file.field attendu"))?;
+        let filename = text(file, "filename")?
+            .filter(|n| form_name_valid(n))
+            .ok_or_else(|| invalid("file.filename attendu"))?;
+        let content_type = text(file, "content_type")?
+            .filter(|t| content_type_valid(t))
+            .ok_or_else(|| invalid("file.content_type attendu"))?;
+        let content = base64_content(file)?;
+        bytes.extend_from_slice(
+            format!(
+                "--{boundary}\r\nContent-Disposition: form-data; name=\"{field}\"; filename=\"{filename}\"\r\nContent-Type: {content_type}\r\n\r\n"
+            )
+            .as_bytes(),
+        );
+        bytes.extend_from_slice(&content);
+        bytes.extend_from_slice(b"\r\n");
+    }
+    bytes.extend_from_slice(format!("--{boundary}--\r\n").as_bytes());
+    Ok(Encoded {
+        content_type: format!("multipart/form-data; boundary={boundary}"),
+        bytes,
+    })
+}
+
 /// Corps `multipart/related` : métadonnées JSON puis contenu décodé du Base64.
 pub fn multipart_related(value: &Value) -> ConnectResult<Encoded> {
     let metadata = value
@@ -156,20 +263,9 @@ pub fn multipart_related(value: &Value) -> ConnectResult<Encoded> {
         .filter(|t| content_type_valid(t))
         .ok_or_else(|| invalid("content_type attendu"))?;
     // Remplissage facultatif (règle base64 du Core sans remplissage exigé)
-    let content = STANDARD_NO_PAD
-        .decode(
-            text(value, "content_base64")?
-                .ok_or_else(|| invalid("content_base64 attendu"))?
-                .trim_end_matches('='),
-        )
-        .map_err(|_| invalid("content_base64 : Base64 invalide"))?;
+    let content = base64_content(value)?;
     let json = serde_json::to_vec(metadata).map_err(|_| invalid("metadata : JSON impossible"))?;
-    let mut drawn = [0u8; 16];
-    OsRng.fill_bytes(&mut drawn);
-    let boundary = format!(
-        "lyxal_{}",
-        drawn.iter().map(|b| format!("{b:02x}")).collect::<String>()
-    );
+    let boundary = boundary();
     let mut bytes = Vec::with_capacity(json.len() + content.len() + 256);
     bytes.extend_from_slice(
         format!("--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n").as_bytes(),
@@ -254,6 +350,37 @@ mod tests {
             json!({ "metadata": {}, "content_base64": "AA==", "content_type": "pdf\r\nX: 1" }),
         ] {
             assert!(encode("multipart_related", &value).is_err(), "{value}");
+        }
+    }
+
+    #[test]
+    fn a_form_data_body_carries_text_parts_and_the_decoded_file() {
+        let encoded = encode(
+            "multipart_form_data",
+            &json!({ "fields": { "messaging_product": "whatsapp" }, "file": { "field": "file", "filename": "plan.pdf", "content_type": "application/pdf", "content_base64": "JVBERi0=" } }),
+        )
+        .expect("corps");
+        let boundary = encoded
+            .content_type
+            .strip_prefix("multipart/form-data; boundary=")
+            .expect("séparation")
+            .to_string();
+        let text = String::from_utf8(encoded.bytes).expect("texte");
+        assert!(text.starts_with(&format!(
+            "--{boundary}\r\nContent-Disposition: form-data; name=\"messaging_product\"\r\n\r\nwhatsapp\r\n"
+        )));
+        assert!(text.contains(
+            "Content-Disposition: form-data; name=\"file\"; filename=\"plan.pdf\"\r\nContent-Type: application/pdf\r\n\r\n%PDF-\r\n"
+        ));
+        assert!(text.ends_with(&format!("--{boundary}--\r\n")));
+        for value in [
+            json!({}),
+            json!({ "fields": { "a\"b": "x" } }),
+            json!({ "fields": { "a": 1 } }),
+            json!({ "fields": { "a": "x" }, "file": { "field": "f", "filename": "x\r\n", "content_type": "a/b", "content_base64": "AA" } }),
+            json!({ "fields": { "a": "x" }, "autre": 1 }),
+        ] {
+            assert!(encode("multipart_form_data", &value).is_err(), "{value}");
         }
     }
 

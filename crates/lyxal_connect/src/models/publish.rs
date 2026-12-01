@@ -11,7 +11,7 @@ use super::types::ConnectDatetime;
 pub enum PublishOrigin {
     /// Publication à chaud (session de l'appelant).
     Publication,
-    /// Fichier embarqué (hook `install`, session système).
+    /// Paquet embarqué (enregistré par le hook `install`, installé à l'activation).
     Release,
 }
 
@@ -32,9 +32,9 @@ pub enum InstallAction {
 pub struct PublishBeginParams {
     /// Connecteur.
     pub connector: String,
-    /// Version du fichier.
+    /// Version du paquet.
     pub version: String,
-    /// Empreinte SHA-256 du texte (hexadécimal).
+    /// Empreinte SHA-256 du paquet (hexadécimal).
     pub fingerprint: String,
     /// Origine (`publication` par défaut).
     pub origin: Option<PublishOrigin>,
@@ -49,7 +49,7 @@ pub struct CurrentVersion {
     pub version: String,
     /// Empreinte.
     pub fingerprint: String,
-    /// Fonctions définies par cette version.
+    /// Fonctions propres définies par cette version.
     pub functions: Vec<String>,
 }
 
@@ -66,6 +66,8 @@ pub struct PublishBegun {
     pub major: i64,
     /// Version en service.
     pub current: Option<CurrentVersion>,
+    /// Auteur de l'installation (`system` ou identité de l'appelant).
+    pub actor: Option<String>,
 }
 
 /// Résultat de `fn::connect_definition_register`.
@@ -81,6 +83,8 @@ pub struct RegisterResult {
     pub fingerprint: String,
     /// Origine.
     pub origin: PublishOrigin,
+    /// Nombre d'opérations installées.
+    pub operations: i64,
     /// Version remplacée.
     pub previous_version: Option<String>,
 }
@@ -98,8 +102,10 @@ pub struct PublishFailParams {
     pub fingerprint: Option<String>,
     /// Code du refus.
     pub code: String,
-    /// Règle du contrôle du fichier.
+    /// Règle du contrôle du paquet.
     pub rule: Option<String>,
+    /// Fichier du paquet en cause.
+    pub file: Option<String>,
     /// Ligne en cause.
     pub line: Option<i64>,
     /// Auteur (sans jeton).

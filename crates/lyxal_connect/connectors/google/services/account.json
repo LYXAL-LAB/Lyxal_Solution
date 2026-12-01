@@ -1,0 +1,31 @@
+{
+  "operations": [
+    {
+      "id": "userinfo",
+      "effect": "read",
+      "scopes": [
+        "openid",
+        "email"
+      ],
+      "labels": {
+        "fr": "Lire le compte Google",
+        "en": "Read the Google account"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "oauth2",
+          "v3",
+          "userinfo"
+        ]
+      },
+      "functions": {
+        "response": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "operations": [
+    {
+      "id": "invoice_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une facture brouillon",
+        "en": "Create a draft invoice"
+      },
+      "input": {
+        "fields": {
+          "customer": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^cus_[A-Za-z0-9]{1,64}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "days_until_due": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 365,
+                  "min_value": 0
+                }
+              }
+            ],
+            "default": 30
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "max_length": 500,
+                  "min_length": 1
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "idempotency_header": "idempotency-key",
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}
