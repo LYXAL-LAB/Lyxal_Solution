@@ -133,6 +133,31 @@ impl std::fmt::Debug for WebhookReceiver {
     }
 }
 
+/// Corps rangé d'un élément vérifié : le jeton partagé lu dans l'élément (`clientState` de
+/// Microsoft) en est retiré, pour qu'aucun secret ne soit gardé dans la boîte d'arrivée.
+fn stored_body(item: &Value, verification: &verify::Verification<'_>) -> Value {
+    let mut body = item.clone();
+    if let (true, Some(pointer)) = (verification.reads_items(), verification.pointer) {
+        if let Some((parent, last)) = pointer.rsplit_once('/') {
+            let last = last.replace("~1", "/").replace("~0", "~");
+            match body.pointer_mut(parent) {
+                Some(Value::Object(map)) => {
+                    map.remove(&last);
+                }
+                Some(Value::Array(list)) => {
+                    if let Ok(index) = last.parse::<usize>() {
+                        if index < list.len() {
+                            list.remove(index);
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    body
+}
+
 fn text_at(value: &Value, pointer: Option<&str>) -> Option<String> {
     let found = value.pointer(pointer?)?;
     match found {
@@ -477,9 +502,17 @@ impl WebhookReceiver {
             },
             None => None,
         };
+        let verification = verify::Verification::of(trigger);
         let mut kept = Map::new();
         let mut size = 0;
         for name in strings(trigger, "keep_headers") {
+            // Le jeton ou la signature ne sont jamais gardés avec le message
+            if verification
+                .header
+                .is_some_and(|secret| secret.eq_ignore_ascii_case(name))
+            {
+                continue;
+            }
             if let Some(value) = verify::header(headers, name) {
                 size += name.len() + value.len();
                 if size <= MAX_KEPT_HEADERS {
@@ -493,7 +526,7 @@ impl WebhookReceiver {
             provider_event_id,
             event_type,
             body_hash,
-            body: item.clone().into_value(),
+            body: stored_body(item, &verification).into_value(),
             headers: (!kept.is_empty()).then(|| Value::Object(kept).into_value()),
             language: None,
         };
@@ -536,6 +569,24 @@ impl WebhookReceiver {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn shared_tokens_are_removed_from_stored_bodies() {
+        let trigger =
+            json!({ "verification": "shared_token", "signature": { "pointer": "/clientState" } });
+        let item = json!({ "clientState": "secret", "resource": "me/messages/1" });
+        let stored = stored_body(&item, &verify::Verification::of(&trigger));
+        assert_eq!(stored, json!({ "resource": "me/messages/1" }));
+        let nested =
+            json!({ "verification": "shared_token", "signature": { "pointer": "/a~1b/token" } });
+        let item = json!({ "a/b": { "token": "secret", "keep": 1 } });
+        let stored = stored_body(&item, &verify::Verification::of(&nested));
+        assert_eq!(stored, json!({ "a/b": { "keep": 1 } }));
+        let header =
+            json!({ "verification": "shared_token", "signature": { "header": "x-token" } });
+        let item = json!({ "clientState": "kept" });
+        assert_eq!(stored_body(&item, &verify::Verification::of(&header)), item);
+    }
 
     #[test]
     fn values_are_read_at_pointers() {
