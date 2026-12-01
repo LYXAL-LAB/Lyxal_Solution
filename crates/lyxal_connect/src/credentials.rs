@@ -182,6 +182,27 @@ impl StaticCredentials {
     }
 }
 
+/// Secret de signature d'un point d'arrivée de webhook : `{ secret, key }` (plan §8.5 : secret
+/// de signature Slack, `whsec_…` de Stripe, `clientState` Microsoft, jeton de canal Google, secret
+/// du webhook générique) ; `key` est la clé de l'adresse, gardée ici seulement (la table n'en a
+/// que l'empreinte) pour la redonner au fournisseur quand un abonnement est recréé.
+pub(crate) fn signing_secret(bytes: &SecretBytes) -> ConnectResult<SecretString> {
+    secret(&parse(bytes)?, "secret")?.ok_or_else(|| unavailable("secret de signature absent"))
+}
+
+/// Clé de l'adresse rangée avec le secret de signature.
+pub(crate) fn signing_address_key(bytes: &SecretBytes) -> ConnectResult<SecretString> {
+    secret(&parse(bytes)?, "key")?.ok_or_else(|| unavailable("clé de l'adresse absente"))
+}
+
+/// Valeur rangée d'un secret de signature et de la clé de son adresse.
+pub(crate) fn signing_secret_value(
+    secret: &SecretString,
+    key: &SecretString,
+) -> ConnectResult<SecretBytes> {
+    encode(json!({ "secret": secret.expose_secret(), "key": key.expose_secret() }))
+}
+
 /// Secret client d'une application OAuth : `{ client_secret }` (ou la valeur brute).
 pub(crate) fn client_secret(bytes: &SecretBytes) -> ConnectResult<SecretString> {
     match serde_json::from_slice::<Value>(bytes.expose_secret()) {

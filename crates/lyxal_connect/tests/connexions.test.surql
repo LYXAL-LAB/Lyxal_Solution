@@ -38,7 +38,7 @@
         token: $begin.data.token, connector: "test_echo", version: "0.1.0", fingerprint: string::repeat("a", 64), source: "-- test_echo",
         functions: ["connect_op_test_echo_v0_definition", "connect_op_test_echo_v0_ping_request", "connect_op_test_echo_v0_ping_response", "connect_op_test_echo_v0_message_send_request", "connect_op_test_echo_v0_message_send_response", "connect_op_test_echo_v0_items_list_request", "connect_op_test_echo_v0_items_list_response"],
         data: fn::connect_op_test_echo_v0_definition(),
-        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token", "none"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"], encoder: ["mime_base64url"], subscription: ["google_watch", "ms_graph_subscription"] }
+        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"], encoder: ["mime_base64url"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint"] }
     });
     IF !$registered.ok { THROW "PREPARATION_REFUSEE"; };
     DEFINE TABLE OVERWRITE passe SCHEMALESS PERMISSIONS FULL;
@@ -492,12 +492,12 @@ RETURN count(SELECT id FROM event_outbox WHERE event_type = "connect.connection.
     RETURN $purged.data.secrets_destroyed = 0 AND $purged.data.secrets_failed = 2;
 };
 
--- test: connect.purge par la session système : jetons purgés, secret ordinaire en suppression douce, destruction notée ; suppression récente laissée à l'hôte
+-- test: connect.purge par la session système : jetons purgés, secret ordinaire détruit aussitôt (décision du CTO), destruction notée ; suppression récente laissée à l'hôte
 {
     LET $purged = fn::connect_purge_due({});
     RETURN $purged.data.secrets_destroyed = 2 AND $purged.data.secrets_failed = 0
         AND !record::exists(<record> (SELECT VALUE token FROM ONLY passe:p))
-        AND (SELECT VALUE state FROM ONLY <record> (SELECT VALUE plain FROM ONLY passe:p)) = "deleted"
+        AND !record::exists(<record> (SELECT VALUE plain FROM ONLY passe:p))
         AND (SELECT VALUE secret_destroyed_at FROM ONLY connect_connection:vieille) IS NOT NONE
         AND (SELECT VALUE secret_destroyed_at FROM ONLY connect_connection:ordinaire) IS NOT NONE
         AND (SELECT VALUE secret_destroyed_at FROM ONLY connect_connection:recente) IS NONE

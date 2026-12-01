@@ -25,10 +25,10 @@
     DEFINE TABLE OVERWRITE passe SCHEMALESS PERMISSIONS FULL;
     CREATE passe:schemes CONTENT {
         auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"],
-        verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token", "none"],
+        verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"],
         handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"],
         encoder: ["mime_base64url"],
-        subscription: ["google_watch", "ms_graph_subscription"]
+        subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint"]
     };
     CREATE passe:functions SET names = ["connect_op_test_echo_v0_definition", "connect_op_test_echo_v0_ping_request", "connect_op_test_echo_v0_ping_response", "connect_op_test_echo_v0_message_send_request", "connect_op_test_echo_v0_message_send_response", "connect_op_test_echo_v0_items_list_request", "connect_op_test_echo_v0_items_list_response"];
 };
@@ -220,7 +220,7 @@ RETURN fn::connect_definition_publish_fail({ connector: "test_echo", code: "X_Y"
     LET $item = $list.data.items[0];
     RETURN $list.ok AND $list.data.total = 1 AND $item.connector = "test_echo" AND $item.version = "0.2.0" AND $item.enabled
         AND $item.operations.id == ["ping", "message_send", "items_list"] AND $item.auth == ["bearer", "api_key_header", "oauth2_code"]
-        AND $item.triggers == [{ id: "event", kind: "webhook_manual" }, { id: "app_event", kind: "webhook_app" }, { id: "watch", kind: "webhook_subscription" }] AND $item.categories == ["test"]
+        AND $item.triggers == [{ id: "event", kind: "webhook_manual" }, { id: "app_event", kind: "webhook_app" }, { id: "watch", kind: "webhook_subscription" }, { id: "graph", kind: "webhook_subscription" }, { id: "payments", kind: "webhook_manual" }] AND $item.categories == ["test"]
         AND fn::connect_definition_list({ tenant: "auth_organization:alpha", category: "payment" }).data.total = 0
         AND fn::connect_definition_list({}).data.total = 1;
 };

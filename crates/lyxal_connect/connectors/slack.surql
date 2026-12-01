@@ -7,7 +7,7 @@
 -- portées séparées par des virgules, sans PKCE ; jeton de robot ; renouvellement seulement si
 -- la rotation des jetons est activée dans l'application), ou jeton de robot saisi (Bearer
 -- xoxb-…). Les erreurs de Slack arrivent en HTTP 200 avec { ok: false, error } : elles sont
--- lues ici. Webhooks (Events API, signature v0) : PR 4.
+-- lues ici. Déclencheur events : Events API (webhook d'application, signature v0).
 --
 -- Documentation du fournisseur : https://api.slack.com/methods (chat.postMessage,
 -- conversations.list, auth.test), https://api.slack.com/authentication/oauth-v2,
@@ -87,7 +87,22 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_slack_v0_definition() -> object {
                 },
                 output_example: { channels: [{ id: "C0123", name: "chantier", is_private: false }] }
             }
-        ]
+        ],
+        triggers: [{
+            -- Events API : une seule adresse pour l'application (secret de signature de
+            -- l'application saisi par l'administrateur), signature v0 horodatée, défi
+            -- url_verification renvoyé une fois la signature vérifiée, message routé vers la
+            -- connexion de l'application dont le compte (team_id) est celui de l'espace
+            id: "events",
+            kind: "webhook_app",
+            verification: "slack_v0",
+            handshake: "slack_url_verification",
+            secret: "supplied",
+            route_by: "/team_id",
+            event_id: "/event_id",
+            event_type: "/event/type",
+            labels: { name: "connect.slack.events" }
+        }]
     };
 } COMMENT "Slack 0.1.0 : données du connecteur (API Web, OAuth 2.0 v2 ou jeton de robot)" PERMISSIONS FULL;
 

@@ -58,6 +58,37 @@ DEFINE FUNCTION OVERWRITE fn::connect_operation_destination($definition: object,
 } COMMENT "Interne : adresse de base et hôtes permis d'un appel ({ base_url, hosts } ou { code }) : ceux des données pour un connecteur à hôtes déclarés ; pour un connecteur à adresse choisie (destination user_chosen), l'adresse config.base_url de la connexion (HTTPS, hôte dans http_allowed_hosts et hors http_denied_hosts des réglages effectifs, sinon CONNECT_DESTINATION_FORBIDDEN), son seul hôte permis";
 
 -- ----------------------------------------------------------------------------
+-- fn::connect_call_context (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_call_context($row: object, $definition: object, $destination: object, $call: object) -> object {
+    LET $auth_entry = array::find($definition.data.auth, |$a| $a.kind = $row.auth_mode);
+    RETURN object::extend({
+        connection: $row.id,
+        tenant: $row.tenant,
+        state: $row.state,
+        connector: $row.connector,
+        major: $row.major,
+        version: $definition.version,
+        fingerprint: $definition.fingerprint,
+        auth_mode: $row.auth_mode,
+        apply: $auth_entry.apply ?? IF string::starts_with($row.auth_mode, "oauth2_") { "bearer" } ELSE { $row.auth_mode },
+        auth: $auth_entry,
+        app: $row.app,
+        secret_path: $row.secret_path,
+        token_expires_at: $row.token_expires_at,
+        config: $row.config,
+        account: { id: $row.account_id, label: $row.account_label },
+        destination: $definition.data.destination,
+        base_url: $destination.base_url,
+        hosts: $destination.hosts,
+        rate_limit: $definition.data.rate_limit,
+        test_operation: $definition.data.test.operation,
+        whoami_operation: $definition.data.whoami.operation
+    }, $call);
+} COMMENT "Interne : contexte d'un appel avec une connexion ($row) et la version en service ($definition) : connexion, organisation, version et empreinte, moyen d'authentification et sa façon de s'appliquer, application, chemin du secret, configuration, compte extérieur, adresse de base et hôtes permis ($destination), débit, opérations d'essai et whoami ; complété par ce que dit l'appel ($call : opération, effet, portées, fonctions, entrées, idempotence, pages). Même forme pour une opération (fn::connect_operation_prepare) et pour le cycle de vie d'un abonnement (fn::connect_webhook_call_prepare)";
+
+-- ----------------------------------------------------------------------------
 -- fn::connect_operation_prepare
 -- ----------------------------------------------------------------------------
 
@@ -109,40 +140,18 @@ DEFINE FUNCTION OVERWRITE fn::connect_operation_prepare($params: object) {
     IF !$checked.valid { RETURN fn::error_result("CONNECT_INPUT_INVALID", $p.language, { fields: $checked.by_field }); };
     LET $destination = fn::connect_operation_destination($definition, $row, $settings);
     IF $destination.code IS NOT NONE { RETURN fn::error_result($destination.code, $p.language, { connector: $row.connector }); };
-    LET $auth_entry = array::find($definition.data.auth, |$a| $a.kind = $row.auth_mode);
     LET $prefix = "connect_op_" + $row.connector + "_v" + <string> $row.major + "_" + $operation_id;
-    RETURN fn::result_ok({
-        connection: $row.id,
-        tenant: $row.tenant,
-        state: $row.state,
-        connector: $row.connector,
-        major: $row.major,
-        version: $definition.version,
-        fingerprint: $definition.fingerprint,
+    RETURN fn::result_ok(fn::connect_call_context($row, $definition, $destination, {
         operation: $operation_id,
         effect: $operation.effect,
         scopes: $operation.scopes ?? [],
         request_function: $prefix + "_request",
         response_function: $prefix + "_response",
-        auth_mode: $row.auth_mode,
-        apply: $auth_entry.apply ?? IF string::starts_with($row.auth_mode, "oauth2_") { "bearer" } ELSE { $row.auth_mode },
-        auth: $auth_entry,
-        app: $row.app,
-        secret_path: $row.secret_path,
-        token_expires_at: $row.token_expires_at,
-        config: $row.config,
-        account: { id: $row.account_id, label: $row.account_label },
         input: $checked.value,
         idempotency_header: $operation.idempotency_header,
         idempotency_key: $p.idempotency_key,
-        max_pages: $operation.max_pages ?? 1,
-        destination: $definition.data.destination,
-        base_url: $destination.base_url,
-        hosts: $destination.hosts,
-        rate_limit: $definition.data.rate_limit,
-        test_operation: $definition.data.test.operation,
-        whoami_operation: $definition.data.whoami.operation
-    });
+        max_pages: $operation.max_pages ?? 1
+    }));
 } COMMENT "Prépare l'appel d'une opération ({ tenant, connection, operation : <connecteur>@<majeure>/<opération>, input, actor (session système : obligatoire, au nom de qui l'appel est fait ; sinon l'appelant), test (essai d'une connexion : opération d'essai ou whoami des données, operation facultative ; connexion pending ou error permise ; aussi son propriétaire), idempotency_key (clé de l'appelant pour une écriture à en-tête d'idempotence) }) : droit connect.connection.use et connexion visible de l'acteur (ou connect.connection.manage), connexion active (CONNECT_REAUTH_REQUIRED, CONNECT_CONNECTION_STATE_INVALID), connecteur permis, opération de la version en service, portées accordées (CONNECT_SCOPE_MISSING avec missing), entrées validées par le schéma de l'opération (CONNECT_INPUT_INVALID avec fields), adresse choisie permise (connecteur HTTP générique : CONNECT_DESTINATION_FORBIDDEN). Rend la version en service et son empreinte, les noms des deux fonctions de l'opération, l'effet, le moyen d'authentification et sa façon de s'appliquer, l'application, le chemin du secret, la configuration, le compte, les entrées validées, l'en-tête et la clé d'idempotence, le plafond de pages, l'adresse de base et les hôtes permis, le débit, les opérations d'essai et whoami";
 
 -- ----------------------------------------------------------------------------

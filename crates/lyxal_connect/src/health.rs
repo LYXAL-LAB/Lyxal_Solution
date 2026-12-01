@@ -6,8 +6,10 @@
 //!   une table) → « dégradé », avec les tables de la base absentes des tables déclarées par les
 //!   manifestes de l'hôte quand il les fournit (contrôle de plus, repli de la PR 1) ;
 //! * connexions abandonnées (`refresh_exhausted`), ou dont le renouvellement échoue plus d'une
-//!   heure après l'échéance du jeton, messages reçus non pris en compte depuis plus d'une heure →
-//!   « dégradé » ;
+//!   heure après l'échéance du jeton, messages reçus non pris en compte depuis plus d'une heure,
+//!   abonnements de webhooks en retard de renouvellement, refus de webhooks répétés sur le nœud
+//!   (20 au moins en 5 minutes, plus que de messages acceptés : falsification probable ou secret
+//!   changé chez l'expéditeur) → « dégradé » ;
 //! * versions en service publiées à chaud (absentes du binaire) : information.
 
 use async_trait::async_trait;
@@ -22,6 +24,7 @@ use surrealdb::Surreal;
 
 use crate::models::HealthParams;
 use crate::store::ConnectStore;
+use crate::webhook::WebhookStats;
 use crate::MODULE_ID;
 
 /// Tables d'une base absentes des tables déclarées (`DEFINE TABLE` des manifestes de l'hôte).
@@ -87,7 +90,11 @@ pub struct ConnectHealthCheck {
     store: ConnectStore,
     client: Surreal<Any>,
     declared: Option<Arc<BTreeSet<String>>>,
+    webhooks: Option<Arc<WebhookStats>>,
 }
+
+/// Refus de webhooks en 5 minutes à partir desquels la sonde passe en « dégradé ».
+const REJECTED_ALERT: u64 = 20;
 
 impl ConnectHealthCheck {
     /// Sonde sur le store de la session système et sa connexion fixe (`INFO`) ; `declared` :
@@ -102,7 +109,16 @@ impl ConnectHealthCheck {
             store,
             client,
             declared,
+            webhooks: None,
         }
+    }
+
+    /// Même sonde, qui lit aussi les compteurs des webhooks reçus par le nœud : « dégradé » si
+    /// 20 refus de signature ou d'horodatage au moins, et plus de refus que de messages acceptés,
+    /// en 5 minutes.
+    pub fn with_webhook_stats(mut self, stats: Arc<WebhookStats>) -> Self {
+        self.webhooks = Some(stats);
+        self
     }
 }
 
@@ -149,6 +165,23 @@ impl ModuleHealthCheck for ConnectHealthCheck {
                 "{} connexion(s) au jeton échu non renouvelé",
                 summary.refresh_overdue
             ));
+        }
+        if summary.webhooks_overdue > 0 {
+            problems.push(format!(
+                "{} abonnement(s) de webhook en retard de renouvellement",
+                summary.webhooks_overdue
+            ));
+        }
+        if let Some(stats) = &self.webhooks {
+            let counts = stats.counts();
+            if counts.recent_rejected >= REJECTED_ALERT
+                && counts.recent_rejected > counts.recent_accepted
+            {
+                problems.push(format!(
+                    "{} webhook(s) refusé(s) (signature ou horodatage) en 5 minutes",
+                    counts.recent_rejected
+                ));
+            }
         }
         if summary.inbox_pending > 0 {
             problems.push(format!(

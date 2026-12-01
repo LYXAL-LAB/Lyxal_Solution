@@ -65,9 +65,16 @@ pub const STRIPE: EmbeddedConnector = EmbeddedConnector {
     source: include_str!("../connectors/stripe.surql"),
 };
 
-/// Connecteurs installés par la release : ceux de la V1 (plan §13 ; le webhook entrant
-/// générique arrive avec la PR 4). Le connecteur d'essai [`TEST_ECHO`] n'en fait pas partie.
-pub const RELEASE_CONNECTORS: &[EmbeddedConnector] = &[HTTP, GOOGLE, MICROSOFT, SLACK, STRIPE];
+/// Webhook entrant générique (réception seule).
+pub const WEBHOOK: EmbeddedConnector = EmbeddedConnector {
+    id: "webhook",
+    source: include_str!("../connectors/webhook.surql"),
+};
+
+/// Connecteurs installés par la release : ceux de la V1 (plan §13). Le connecteur d'essai
+/// [`TEST_ECHO`] n'en fait pas partie.
+pub const RELEASE_CONNECTORS: &[EmbeddedConnector] =
+    &[HTTP, WEBHOOK, GOOGLE, MICROSOFT, SLACK, STRIPE];
 
 /// Module `lyxal_connect`.
 pub struct ConnectModule {

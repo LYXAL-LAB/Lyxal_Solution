@@ -4,8 +4,9 @@
 //! (`fn::connect_definition_register`, `CONNECT_DEFINITION_INVALID`). Ajouter une valeur = une
 //! PR de `lyxal_connect` relue, jamais une publication à chaud.
 //!
-//! En PR 1 la liste est déclarée et contrôlée ; leur exécution arrive avec les PR 2 (OAuth,
-//! jetons), 3 (moyens appliqués aux requêtes, encodeurs) et 4 (webhooks, abonnements).
+//! Exécutés par : OAuth et jetons ([`crate::oauth`], [`crate::tokens`]), moyens appliqués aux
+//! requêtes et encodeurs ([`crate::client`], [`crate::encoder`]), webhooks et abonnements
+//! ([`crate::webhook`], [`crate::subscriptions`]).
 
 use lyxal_surreal::SurrealValue;
 
@@ -20,14 +21,9 @@ pub const AUTH: &[&str] = &[
     "oauth2_client_credentials",
     "oauth2_jwt_bearer",
 ];
-/// Vérifications de la signature d'un webhook (`verification`).
-pub const VERIFICATION: &[&str] = &[
-    "stripe_v1",
-    "slack_v0",
-    "hmac_sha256_hex",
-    "shared_token",
-    "none",
-];
+/// Vérifications de la signature d'un webhook (`verification`, [`crate::webhook::verify`]).
+/// Aucune valeur « sans vérification » : un webhook sans signature ni jeton n'est jamais reçu.
+pub const VERIFICATION: &[&str] = &["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"];
 /// Poignées de main d'un webhook (`handshake`).
 pub const HANDSHAKE: &[&str] = &[
     "slack_url_verification",
@@ -36,8 +32,14 @@ pub const HANDSHAKE: &[&str] = &[
 ];
 /// Encodeurs de corps nommés (`{ encoder, value }` d'une description de requête).
 pub const ENCODER: &[&str] = &["mime_base64url", "multipart_related"];
-/// Cycles de vie d'un abonnement (`subscription`).
-pub const SUBSCRIPTION: &[&str] = &["google_watch", "ms_graph_subscription"];
+/// Cycles de vie d'un abonnement chez le fournisseur (`subscription`,
+/// [`crate::subscriptions`]) : canal `watch` de Google, abonnement de Microsoft Graph, point
+/// d'arrivée Stripe créé par l'API (secret rendu une seule fois).
+pub const SUBSCRIPTION: &[&str] = &[
+    "google_watch",
+    "ms_graph_subscription",
+    "stripe_webhook_endpoint",
+];
 
 /// Schémas spéciaux connus du binaire, remis à `fn::connect_definition_register`.
 #[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]

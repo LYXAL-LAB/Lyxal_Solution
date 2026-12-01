@@ -107,6 +107,29 @@ DEFINE FUNCTION OVERWRITE fn::connect_host_declared($url: any, $hosts: object) -
 } COMMENT "Interne : vrai si l'hôte d'une adresse est déclaré ({ exact, suffixes } : nom exact, ou suffixe de domaine)";
 
 -- ----------------------------------------------------------------------------
+-- fn::connect_trigger_problems (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_trigger_problems($t: object) -> array {
+    LET $field = "triggers." + $t.id;
+    LET $kept = $t.keep_headers ?? [];
+    RETURN array::flatten([
+        -- Signature HMAC : en-tête (et préfixe, horodatage) déclarés ; jeton partagé : en-tête ou
+        -- pointeur JSON dans chaque élément reçu (clientState de Microsoft)
+        IF $t.verification = "hmac_sha256_hex" AND $t.signature.header IS NONE { [[$field, "CONNECT_SIGNATURE_REQUIRED"]] } ELSE { [] },
+        IF $t.verification = "shared_token" AND ($t.signature.header IS NONE) = ($t.signature.pointer IS NONE) { [[$field, "CONNECT_SIGNATURE_REQUIRED"]] } ELSE { [] },
+        IF $t.kind = "webhook_subscription" AND $t.subscription IS NONE { [[$field, "CONNECT_SUBSCRIPTION_REQUIRED"]] } ELSE { [] },
+        IF $t.kind = "webhook_app" AND $t.route_by IS NONE { [[$field, "CONNECT_ROUTE_REQUIRED"]] } ELSE { [] },
+        -- Secret rendu par le fournisseur : seulement à la création d'un abonnement chez lui
+        IF $t.secret = "provider" AND $t.subscription IS NONE { [[$field, "CONNECT_SUBSCRIPTION_REQUIRED"]] } ELSE { [] },
+        -- Secret d'une application (webhook d'application) : saisi par l'administrateur
+        IF $t.kind = "webhook_app" AND $t.secret != "supplied" { [[$field, "CONNECT_SECRET_SUPPLIED_REQUIRED"]] } ELSE { [] },
+        -- Aucun en-tête de signature, de jeton ni de session gardé dans la boîte d'arrivée
+        IF array::len(array::intersect($kept, array::filter([$t.signature.header, "authorization", "cookie", "proxy-authorization"], |$h| $h IS NOT NONE))) > 0 { [[$field, "CONNECT_HEADER_NOT_KEPT"]] } ELSE { [] }
+    ]);
+} COMMENT "Interne (fn::connect_definition_check) : incohérences d'un déclencheur de webhook ($t) : en-tête de signature d'un HMAC, en-tête ou pointeur d'un jeton partagé, cycle de vie d'un abonnement, routage d'un webhook d'application, origine du secret (provider : abonnement chez le fournisseur ; webhook d'application : saisi), en-têtes gardés sans signature ni jeton. Liste de [champ, code]";
+
+-- ----------------------------------------------------------------------------
 -- fn::connect_definition_check (interne)
 -- ----------------------------------------------------------------------------
 
@@ -116,6 +139,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
     LET $https = { pipeline: [{ rule: "http_url", options: { allow_http: false, allow_https: true } }] };
     LET $text = { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 512 } }] };
     LET $names = { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "array_length", options: { max_length: 50 } }, { rule: "array_unique" }, { rule: "each", options: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 256 } }] } }], default: [] };
+    -- Nom d'en-tête HTTP en minuscules (lu par Rust à la réception d'un webhook)
+    LET $header = { pipeline: [{ rule: "regex", options: { pattern: "^[a-z0-9][a-z0-9-]{0,63}$" } }] };
+    LET $headers = { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "array_length", options: { max_length: 10 } }, { rule: "array_unique" }, { rule: "each", options: { pipeline: [{ rule: "regex", options: { pattern: "^[a-z0-9][a-z0-9-]{0,63}$" } }] } }], default: [] };
     LET $labels = { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {
         name: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 128 } }], required: true },
         description: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 128 } }] }
@@ -129,7 +155,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
             stability: { pipeline: [{ rule: "enum", options: { allowed: ["beta", "stable"], case_sensitive: true } }], default: "beta" },
             maintainers: $names,
             documentation: $https,
-            destination: { pipeline: [{ rule: "enum", options: { allowed: ["declared", "user_chosen"], case_sensitive: true } }], default: "declared" },
+            destination: { pipeline: [{ rule: "enum", options: { allowed: ["declared", "user_chosen", "none"], case_sensitive: true } }], default: "declared" },
             hosts: object::extend(fn::connect_hosts_rule(), { default: { exact: [], suffixes: [] } }),
             base_url: $https,
             auth: { pipeline: [
@@ -176,12 +202,26 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
                     verification: { pipeline: [{ rule: "enum", options: { allowed: $schemes.verification, case_sensitive: true } }] },
                     handshake: { pipeline: [{ rule: "enum", options: { allowed: $schemes.handshake, case_sensitive: true } }] },
                     subscription: { pipeline: [{ rule: "enum", options: { allowed: $schemes.subscription, case_sensitive: true } }] },
+                    subscription_options: { pipeline: [{ rule: "is_object" }, { rule: "max_serialized_length", options: { max_length: 4096 } }] },
+                    signature: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {
+                        header: $header,
+                        prefix: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 32 } }] },
+                        timestamp_header: $header,
+                        pointer: $text
+                    }, unknown_keys: "reject" } } }] },
+                    secret: { pipeline: [{ rule: "enum", options: { allowed: ["generated", "supplied", "provider"], case_sensitive: true } }], default: "generated" },
+                    scopes: $names,
+                    config: { pipeline: [{ rule: "is_object" }] },
+                    items: $text,
                     event_id: $text,
+                    event_id_headers: $headers,
                     event_type: $text,
+                    event_type_header: $header,
+                    keep_headers: $headers,
                     route_by: $text,
                     operation: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }] },
                     labels: $labels
-                }, unknown_keys: "keep" } } }] } }
+                }, unknown_keys: "reject" } } }] } }
             ], default: [] }
         },
         unknown_keys: "reject"
@@ -204,7 +244,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
         IF $data.test IS NOT NONE AND $data.test.operation NOT IN $operations { [["test.operation", "CONNECT_OPERATION_NOT_FOUND"]] } ELSE { [] },
         IF $data.whoami IS NOT NONE AND $data.whoami.operation NOT IN $operations { [["whoami.operation", "CONNECT_OPERATION_NOT_FOUND"]] } ELSE { [] },
         array::map(array::filter($data.triggers, |$t| $t.operation IS NOT NONE AND $t.operation NOT IN $operations), |$t| ["triggers." + $t.id, "CONNECT_OPERATION_NOT_FOUND"]),
-        array::map(array::filter($data.triggers, |$t| $t.kind != "polling" AND $t.verification IS NONE), |$t| ["triggers." + $t.id, "CONNECT_VERIFICATION_REQUIRED"])
+        array::map(array::filter($data.triggers, |$t| $t.kind != "polling" AND $t.verification IS NONE), |$t| ["triggers." + $t.id, "CONNECT_VERIFICATION_REQUIRED"]),
+        -- Connecteur de réception seule (webhook générique) : rien à appeler, aucun secret de connexion
+        IF $data.destination = "none" AND (array::len($operations) > 0 OR $data.base_url IS NOT NONE OR array::len($data.hosts.exact) + array::len($data.hosts.suffixes) > 0 OR array::any($data.auth, |$a| $a.kind != "none")) { [["destination", "CONNECT_DESTINATION_NONE_INVALID"]] } ELSE { [] },
+        array::flatten(array::map($data.triggers, |$t| fn::connect_trigger_problems($t)))
     ]);
     IF array::len($problems) > 0 {
         LET $keys = array::distinct(array::map($problems, |$e| $e[0]));
@@ -212,6 +255,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
     };
     -- Schémas d'entrée : un schéma invalide est refusé par lyxal_core (CORE_INVALID_ARGUMENT, transaction annulée)
     FOR $operation IN $data.operations { fn::connect_input_check({}, $operation.input); };
+    FOR $trigger IN $data.triggers { fn::connect_input_check({}, $trigger.config ?? { fields: {}, unknown_keys: "reject" }); };
     RETURN { valid: true, by_field: {}, value: $data };
 } COMMENT "Interne (fn::connect_definition_register) : contrôle les données d'un connecteur ({ data, connector, version, major, functions, schemes }) contre le format (moteur de lyxal_core), puis la cohérence : hôtes déclarés (adresse de base, adresses OAuth), identifiants uniques, fonction de données et fonctions de requête et de réponse de chaque opération présentes, opérations d'essai et « qui suis-je » (whoami) existantes, schéma de vérification de chaque webhook, schémas spéciaux connus du binaire (schemes). { valid, by_field, value (données normalisées) }";
 

@@ -7,7 +7,9 @@
 -- clé restreinte (Bearer), mode test (sk_test_…, rk_test_…) ou réel. Corps des écritures en
 -- formulaire ; chaque écriture porte un en-tête Idempotency-Key (clé de l'appelant, sinon
 -- tirée par Rust), ce qui permet de la reprendre sans double effet. Pagination par
--- starting_after (identifiant du dernier élément). Webhooks (signature v1) : PR 4.
+-- starting_after (identifiant du dernier élément). Déclencheur events : signature v1
+-- (Stripe-Signature) ; point d'arrivée créé par l'API si la clé le permet (secret rendu une
+-- seule fois, rangé dans lyxal_secrets), sinon secret d'un point créé à la main saisi.
 --
 -- Documentation du fournisseur : https://docs.stripe.com/api (customers, payment_intents,
 -- invoices, accounts), https://docs.stripe.com/api/idempotent_requests,
@@ -102,7 +104,33 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_stripe_v0_definition() -> object {
                 },
                 output_example: { id: "in_1", status: "draft", customer: "cus_1", livemode: false }
             }
-        ]
+        ],
+        triggers: [{
+            -- Événements Stripe (evt_…) : point d'arrivée propre à la connexion, signature v1
+            -- (Stripe-Signature : t=<horodatage>,v1=<HMAC-SHA256 de « t.corps »>). Le point est
+            -- créé chez Stripe par l'API (webhook_endpoints) si la clé le permet, son secret
+            -- whsec_… étant rendu une seule fois ; sinon l'administrateur crée le point à la main
+            -- et colle son secret
+            id: "events",
+            kind: "webhook_manual",
+            verification: "stripe_v1",
+            secret: "provider",
+            subscription: "stripe_webhook_endpoint",
+            subscription_options: { enabled_events: ["*"] },
+            config: {
+                fields: {
+                    events: { pipeline: [
+                        { rule: "array_of_strings", options: { allow_empty: false } },
+                        { rule: "array_length", options: { max_length: 50 } },
+                        { rule: "each", options: { pipeline: [{ rule: "regex", options: { pattern: "^(\\*|[a-z_]+(\\.[a-z_]+)*(\\.\\*)?)$" } }] } }
+                    ] }
+                },
+                unknown_keys: "reject"
+            },
+            event_id: "/id",
+            event_type: "/type",
+            labels: { name: "connect.stripe.events" }
+        }]
     };
 } COMMENT "Stripe 0.1.0 : données du connecteur (clé restreinte ou secrète, Bearer)" PERMISSIONS FULL;
 

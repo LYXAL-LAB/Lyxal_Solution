@@ -27,7 +27,13 @@
 //! * [`TokenSource`] : jetons d'accès (cache par nœud, renouvellement réservé à génération) ;
 //! * [`Connections`] : connexions par clé, Basic ou Bearer (valeur rangée dans `lyxal_secrets`),
 //!   révocation chez le fournisseur au mieux, suppression et destruction du secret ;
-//! * [`tasks`] : tâche `connect.refresh` (handler) et planifications ;
+//! * [`WebhookReceiver`] : réception des webhooks (débit, adresse opaque, poignées de main,
+//!   vérification par le schéma nommé du déclencheur, boîte d'arrivée dédoublonnée) ;
+//!   [`Webhooks`] : création et suppression des points d'arrivée (secret de signature dans
+//!   `lyxal_secrets`, détruit aussitôt), abonnements chez les fournisseurs
+//!   ([`subscriptions`] : canal Google, abonnement Microsoft Graph, point d'arrivée Stripe) ;
+//! * [`tasks`] : tâches `connect.refresh` et `connect.webhook_renew` (handlers) et
+//!   planifications ;
 //! * [`ConnectHealthCheck`] : sonde (résumé, mode strict de la base) ;
 //! * [`ConnectModule`] : le module pour `lyxal_runtime`.
 //!
@@ -56,8 +62,11 @@ pub mod request;
 pub mod runner;
 pub mod schemes;
 pub mod store;
+pub mod subscriptions;
 pub mod tasks;
 pub mod tokens;
+pub mod webhook;
+pub mod webhooks;
 
 pub use catalog::{Catalog, Profile, RateLevel, RateSpec};
 pub use checker::{CheckedConnector, ConnectorChecker, Violation};
@@ -73,7 +82,7 @@ pub use health::{declared_tables, ConnectHealthCheck};
 pub use installer::{DefinitionInstaller, InstallOutcome};
 pub use module::{
     ConnectModule, EmbeddedConnector, GOOGLE, HTTP, MICROSOFT, RELEASE_CONNECTORS, SLACK, STRIPE,
-    TEST_ECHO,
+    TEST_ECHO, WEBHOOK,
 };
 pub use oauth::{
     CallbackOutcome, CallbackRequest, OAuthFlow, StartRequest, Started, CALLBACK_PATH,
@@ -82,8 +91,12 @@ pub use request::{RequestBody, RequestDescription, RequestRules};
 pub use runner::{ConnectorRunner, RunnerKey, RUNNER_ACCESS};
 pub use schemes::Schemes;
 pub use store::ConnectStore;
-pub use tasks::RefreshHandler;
+pub use tasks::{RefreshHandler, WebhookRenewHandler};
 pub use tokens::{AccessToken, RefreshOutcome, TokenSettings, TokenSource};
+pub use webhook::{
+    Incoming, Opened, RateLimits, Reply, WebhookCounts, WebhookReceiver, WebhookStats, WEBHOOK_PATH,
+};
+pub use webhooks::{WebhookCreatedOutcome, WebhookRequest, Webhooks};
 
 /// Consommateur annoncé à `lyxal_secrets` (fiches des secrets des connexions et des applications).
 pub const SECRETS_CONSUMER: &str = MODULE_ID;

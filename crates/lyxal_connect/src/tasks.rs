@@ -4,6 +4,8 @@
 //!   renouvellement risque d'expirer faute d'usage (`fn::connect_refresh_due`), renouvelées une à
 //!   une par [`TokenSource::refresh`] (réservation à génération ; une connexion réservée par un
 //!   autre nœud est laissée à ce nœud) ; inscrite par l'hôte qui a ce code (`lyxal-server`) ;
+//! * `connect.webhook_renew` (handler, toutes les heures) : abonnements des webhooks renouvelés
+//!   avant leur échéance ([`WebhookRenewHandler`]) ;
 //! * `connect.purge` (fonction `fn::connect_purge_due`, toutes les heures) : aucun code Rust.
 //!
 //! Les planifications sont créées par le hook d'installation de [`crate::ConnectModule`]
@@ -19,8 +21,10 @@ use lyxal_surreal::ToSql;
 use std::time::Duration;
 use surrealdb::types::{Object, SurrealValue};
 
-use crate::models::RefreshDueParams;
+use crate::models::{RefreshDueParams, RenewDueParams};
+use crate::store::ConnectStore;
 use crate::tokens::{TokenSource, REFRESH_IN_PROGRESS};
+use crate::webhooks::Webhooks;
 
 /// Tâche du renouvellement de fond.
 pub const REFRESH_TASK: &str = "connect.refresh";
@@ -30,6 +34,15 @@ pub const PURGE_TASK: &str = "connect.purge";
 pub const REFRESH_SCHEDULE: &str = "connect-refresh";
 /// Planification de la purge (toutes les heures).
 pub const PURGE_SCHEDULE: &str = "connect-purge";
+/// Tâche du renouvellement des abonnements des webhooks.
+pub const WEBHOOK_RENEW_TASK: &str = "connect.webhook_renew";
+/// Planification du renouvellement des abonnements des webhooks (toutes les heures).
+pub const WEBHOOK_RENEW_SCHEDULE: &str = "connect-webhook-renew";
+
+/// Abonnements renouvelés par exécution.
+const SUBSCRIPTIONS_PER_RUN: i64 = 100;
+/// Fenêtre de renouvellement : abonnements échéant dans les 24 heures.
+const RENEW_WITHIN: Duration = Duration::from_secs(24 * 3600);
 
 /// Connexions renouvelées par exécution.
 const CONNECTIONS_PER_RUN: i64 = 200;
@@ -42,8 +55,9 @@ async fn ensure(client: &SchedulerClient, params: ScheduleCreateParams) -> Sched
     }
 }
 
-/// Crée, s'ils sont absents, la planification de `connect.refresh` (toutes les 15 minutes) et
-/// celle de `connect.purge` (toutes les heures), sans chevauchement. Rend le nombre créé.
+/// Crée, s'ils sont absents, la planification de `connect.refresh` (toutes les 15 minutes), et
+/// celles de `connect.purge` et `connect.webhook_renew` (toutes les heures), sans chevauchement.
+/// Rend le nombre créé.
 /// Rejouable.
 pub async fn ensure_schedules(client: &SchedulerClient) -> SchedulerResult<u32> {
     let mut refresh = ScheduleSpec::new("UTC");
@@ -54,8 +68,12 @@ pub async fn ensure_schedules(client: &SchedulerClient) -> SchedulerResult<u32> 
     purge.every = vec![Duration::from_secs(60 * 60).into()];
     let mut purge = ScheduleCreateParams::new(PURGE_SCHEDULE, PURGE_TASK, purge);
     purge.overlap = Some(Overlap::Skip);
+    let mut renew = ScheduleSpec::new("UTC");
+    renew.every = vec![Duration::from_secs(60 * 60).into()];
+    let mut renew = ScheduleCreateParams::new(WEBHOOK_RENEW_SCHEDULE, WEBHOOK_RENEW_TASK, renew);
+    renew.overlap = Some(Overlap::Skip);
     let mut created = 0;
-    for params in [refresh, purge] {
+    for params in [refresh, purge, renew] {
         if ensure(client, params).await? {
             created += 1;
         }
@@ -119,6 +137,71 @@ impl TaskHandler for RefreshHandler {
         object.insert("refreshed", number(refreshed));
         object.insert("busy", number(busy));
         object.insert("failed", number(failed));
+        Ok(TaskOutput::with_result(SchedulerValue::Object(object)))
+    }
+}
+
+/// Handler de `connect.webhook_renew` : abonnements à renouveler
+/// (`fn::connect_webhook_renew_due` : échéance dans les 24 heures, ou demande du fournisseur ;
+/// les abonnements déjà échus passent en `expired`), renouvelés un à un par
+/// [`Webhooks::renew`]. Un échec est compté et journalisé ; l'abonnement est repris au passage
+/// suivant jusqu'à son échéance.
+pub struct WebhookRenewHandler {
+    webhooks: Webhooks,
+    system: ConnectStore,
+}
+
+impl WebhookRenewHandler {
+    /// Handler sur les points d'arrivée du nœud et la session système.
+    pub fn new(webhooks: Webhooks, system: ConnectStore) -> Self {
+        Self { webhooks, system }
+    }
+}
+
+#[async_trait]
+impl TaskHandler for WebhookRenewHandler {
+    fn task(&self) -> &str {
+        WEBHOOK_RENEW_TASK
+    }
+
+    async fn run(&self, ctx: RunContext) -> Result<TaskOutput, TaskFailure> {
+        let due = self
+            .system
+            .webhook_renew_due(RenewDueParams {
+                within: Some(RENEW_WITHIN.into()),
+                limit: Some(SUBSCRIPTIONS_PER_RUN),
+                language: None,
+            })
+            .await
+            .map_err(|error| {
+                let error = crate::error::ConnectError::from(error);
+                TaskFailure {
+                    code: error.code(),
+                    message: error.to_string(),
+                    retryable: error.is_retryable(),
+                }
+            })?;
+        let (mut renewed, mut failed) = (0u64, 0u64);
+        for item in &due.items {
+            if ctx.cancellation.is_cancelled() {
+                break;
+            }
+            match self.webhooks.renew(item).await {
+                Ok(_) => renewed += 1,
+                Err(error) => {
+                    tracing::warn!(code = %error.code(), connector = %item.connector, "abonnement d'un webhook non renouvelé");
+                    failed += 1;
+                }
+            }
+        }
+        let mut object = Object::new();
+        object.insert("due", number(due.items.len() as u64));
+        object.insert("renewed", number(renewed));
+        object.insert("failed", number(failed));
+        object.insert(
+            "expired",
+            number(u64::try_from(due.expired.max(0)).unwrap_or(0)),
+        );
         Ok(TaskOutput::with_result(SchedulerValue::Object(object)))
     }
 }

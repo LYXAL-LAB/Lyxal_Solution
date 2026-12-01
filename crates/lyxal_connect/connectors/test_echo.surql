@@ -84,6 +84,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_test_echo_v0_definition() -> object {
                 id: "event",
                 kind: "webhook_manual",
                 verification: "hmac_sha256_hex",
+                signature: { header: "x-echo-signature", prefix: "sha256=", timestamp_header: "x-echo-timestamp" },
                 event_id: "/id",
                 event_type: "/type",
                 labels: { name: "connect.test_echo.event" }
@@ -93,6 +94,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_test_echo_v0_definition() -> object {
                 kind: "webhook_app",
                 verification: "slack_v0",
                 handshake: "slack_url_verification",
+                secret: "supplied",
                 route_by: "/team_id",
                 event_id: "/event_id",
                 event_type: "/event/type"
@@ -101,9 +103,39 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_test_echo_v0_definition() -> object {
                 id: "watch",
                 kind: "webhook_subscription",
                 verification: "shared_token",
+                signature: { header: "x-goog-channel-token" },
                 handshake: "google_channel_sync",
                 subscription: "google_watch",
-                operation: "items_list"
+                subscription_options: { path: ["lists", ":list", "watch"], stop_path: ["channels", "stop"], ttl_seconds: 86400 },
+                scopes: ["echo:read"],
+                config: {
+                    fields: { list: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true } },
+                    unknown_keys: "reject"
+                },
+                event_id_headers: ["x-goog-channel-id", "x-goog-message-number"],
+                event_type_header: "x-goog-resource-state",
+                keep_headers: ["x-goog-resource-id", "x-goog-resource-state", "x-goog-channel-expiration"]
+            },
+            {
+                id: "graph",
+                kind: "webhook_subscription",
+                verification: "shared_token",
+                signature: { pointer: "/clientState" },
+                handshake: "ms_graph_validation_token",
+                subscription: "ms_graph_subscription",
+                subscription_options: { resource: "me/items", change_type: "created,updated", ttl_seconds: 172800 },
+                scopes: ["echo:read"],
+                items: "/value"
+            },
+            {
+                id: "payments",
+                kind: "webhook_manual",
+                verification: "stripe_v1",
+                secret: "provider",
+                subscription: "stripe_webhook_endpoint",
+                subscription_options: { enabled_events: ["*"] },
+                event_id: "/id",
+                event_type: "/type"
             }
         ]
     };

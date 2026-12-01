@@ -60,7 +60,9 @@ pub use types::{
 };
 pub use webhook::{
     InboxAckParams, InboxGetParams, InboxListParams, InboxListResult, InboxRecordParams,
-    InboxRecorded, InboxView, PurgeParams, PurgeResult, RenewDueItem, RenewDueList, RenewDueParams,
-    RenewedParams, Subscriber, WebhookCreateParams, WebhookListParams, WebhookListResult,
-    WebhookRefParams, WebhookResolveParams, WebhookResolved, WebhookView,
+    InboxRecorded, InboxView, LifecycleEvent, PurgeParams, PurgeResult, RenewDueItem, RenewDueList,
+    RenewDueParams, RenewedParams, Subscriber, WebhookCallPrepared, WebhookCallTarget,
+    WebhookCreateParams, WebhookCreated, WebhookLifecycleParams, WebhookListParams,
+    WebhookListResult, WebhookRefParams, WebhookResolveParams, WebhookResolved,
+    WebhookSystemParams, WebhookView,
 };

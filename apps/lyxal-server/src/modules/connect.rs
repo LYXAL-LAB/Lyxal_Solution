@@ -22,8 +22,9 @@ use crate::modules::scheduler::SchedulerHost;
 use crate::modules::secrets::SecretsHost;
 use lyxal_connect::{
     declared_tables, ClientParts, ConnectClient, ConnectHealthCheck, ConnectModule, ConnectStore,
-    Connections, ConnectorRunner, DefinitionInstaller, Endpoints, OAuthFlow, RefreshHandler,
-    RunnerKey, TokenSettings, TokenSource, SECRETS_CONSUMER,
+    Connections, ConnectorRunner, DefinitionInstaller, Endpoints, OAuthFlow, RateLimits,
+    RefreshHandler, RunnerKey, TokenSettings, TokenSource, WebhookReceiver, WebhookRenewHandler,
+    WebhookStats, Webhooks, SECRETS_CONSUMER,
 };
 use lyxal_host::database::Database;
 use lyxal_outbound::{HttpSettings, OutboundClient};
@@ -58,6 +59,11 @@ pub struct ConnectHost {
     pub client: Option<Arc<ConnectClient>>,
     /// Installation et publication à chaud des connecteurs (session système, connexion fixe).
     pub installer: DefinitionInstaller,
+    /// Création et suppression des points d'arrivée des webhooks, abonnements chez les
+    /// fournisseurs.
+    pub webhooks: Webhooks,
+    /// Réception des webhooks (route sans session), compteurs partagés avec la sonde.
+    pub receiver: Arc<WebhookReceiver>,
     /// Clé de l'accès des fonctions de connecteurs, définie au démarrage.
     runner_key: Option<Arc<RunnerKey>>,
 }
@@ -116,19 +122,29 @@ pub fn register_services_with(
             module: MODULE_ID.to_string(),
             message: format!("tâche connect.refresh : {}", error.code()),
         })?;
+    registry
+        .register(Arc::new(WebhookRenewHandler::new(
+            host.webhooks.clone(),
+            ConnectStore::new(database.clone()),
+        )))
+        .map_err(|error| ServerError::ModuleInstall {
+            module: MODULE_ID.to_string(),
+            message: format!("tâche connect.webhook_renew : {}", error.code()),
+        })?;
     // Tables déclarées par les manifestes de l'hôte : comparées par la sonde hors mode strict
     let declared = declared_tables(
         super::EMBEDDED_MODULES
             .iter()
             .flat_map(|module| module.files.iter().map(|(_, source)| *source)),
     );
-    runtime
-        .health_registry()
-        .register_check(Arc::new(ConnectHealthCheck::new(
+    runtime.health_registry().register_check(Arc::new(
+        ConnectHealthCheck::new(
             ConnectStore::new(database.clone()),
             database.fixed().clone(),
             Some(Arc::new(declared)),
-        )))?;
+        )
+        .with_webhook_stats(host.receiver.stats().clone()),
+    ))?;
     Ok(host)
 }
 
@@ -210,16 +226,35 @@ pub fn host_with(
     let connections = Connections::new(
         system.clone(),
         SecretsStore::new(database.clone()),
-        vault,
+        vault.clone(),
         http,
         endpoints,
     );
+    let receiver = Arc::new(WebhookReceiver::new(
+        system.clone(),
+        vault.clone(),
+        RateLimits {
+            per_ip: config.connect.webhook_rate_per_ip,
+            per_address: config.connect.webhook_rate_per_address,
+        },
+        Arc::new(WebhookStats::new()),
+    ));
+    let webhooks = Webhooks::new(
+        system,
+        SecretsStore::new(database.clone()),
+        vault,
+        client.clone(),
+        config.connect.public_base_url.clone(),
+    )
+    .with_receiver(receiver.clone());
     Ok(ConnectHost {
         oauth,
         connections,
         tokens,
         client,
         installer: DefinitionInstaller::new(database.fixed().clone()),
+        webhooks,
+        receiver,
         runner_key,
     })
 }

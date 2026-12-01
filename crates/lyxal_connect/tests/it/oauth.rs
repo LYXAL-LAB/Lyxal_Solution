@@ -678,17 +678,18 @@ async fn key_connections_store_their_secret_and_deletion_destroys_it() {
     assert_eq!(fiche.kind, "token");
     assert_eq!(fiche.consumers, vec!["lyxal_connect".to_string()]);
 
-    // Suppression : secret ordinaire en suppression douce, aucune révocation chez le fournisseur
+    // Suppression : secret ordinaire détruit aussitôt (décision du CTO, plan §8.6), aucune
+    // révocation chez le fournisseur
     connections
         .delete(&user, &created.id.to_sql())
         .await
         .expect("suppression");
-    let fiche = world
+    let purged = world
         .vault
         .secret_get(SecretGetParams::by_id(fiche.id.to_sql()))
         .await
-        .expect("fiche");
-    assert_eq!(fiche.state, lyxal_secrets::models::SecretState::Deleted);
+        .expect_err("fiche purgée");
+    assert!(purged.is_business_code("SECRETS_SECRET_NOT_FOUND"));
 
     // Connexion OAuth : révocation chez le fournisseur, puis jetons purgés
     let oauth = authorize(&world, &user).await;

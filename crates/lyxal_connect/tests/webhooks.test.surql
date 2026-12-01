@@ -3,7 +3,7 @@
 -- clé illisible, résolution par la session système (même réponse pour l'inconnu, le retiré et
 -- l'expiré), boîte d'arrivée dédoublonnée et événement sans corps, lecture et prise en compte par
 -- l'abonné, abonnements à renouveler et expirés, purge, écritures refusées par la table.
--- connecteurs: test_echo
+-- connecteurs: test_echo, webhook
 --
 -- identité admin: { "id": "auth_session:admin", "pv": 1, "permissions": ["connect.catalog.read", "connect.connection.read", "connect.connection.manage", "connect.webhook.manage"] }
 -- identité membre: { "id": "auth_session:membre", "pv": 1, "permissions": ["connect.catalog.read", "connect.connection.read"] }
@@ -19,6 +19,8 @@
         RELATE (type::record("auth_identity", $n))->auth_member_of->auth_organization:alpha;
         CREATE type::record("auth_session", $n) CONTENT { identity: type::record("auth_identity", $n), organization: auth_organization:alpha, idle_expires_at: time::now() + 1h, expires_at: time::now() + 1d };
     };
+    -- Droits effectifs de l'auteur des points d'arrivée (cycle de vie des abonnements en son nom)
+    RELATE (SELECT VALUE id FROM ONLY auth_member_of WHERE in = auth_identity:admin LIMIT 1)->auth_has_role->auth_role:organization_admin;
     CREATE auth_identity:autre CONTENT { schema: auth_identity_schema:default_v1, traits: { email: "autre@lyxal.test" } };
     RELATE auth_identity:autre->auth_member_of->auth_organization:beta;
     CREATE auth_session:autre CONTENT { identity: auth_identity:autre, organization: auth_organization:beta, idle_expires_at: time::now() + 1h, expires_at: time::now() + 1d };
@@ -29,9 +31,17 @@
         token: $begin.data.token, connector: "test_echo", version: "0.1.0", fingerprint: string::repeat("a", 64), source: "-- test_echo",
         functions: ["connect_op_test_echo_v0_definition", "connect_op_test_echo_v0_ping_request", "connect_op_test_echo_v0_ping_response", "connect_op_test_echo_v0_message_send_request", "connect_op_test_echo_v0_message_send_response", "connect_op_test_echo_v0_items_list_request", "connect_op_test_echo_v0_items_list_response"],
         data: fn::connect_op_test_echo_v0_definition(),
-        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token", "none"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"], encoder: ["mime_base64url"], subscription: ["google_watch", "ms_graph_subscription"] }
+        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"], encoder: ["mime_base64url"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint"] }
     });
     IF !$registered.ok { THROW "PREPARATION_REFUSEE"; };
+    LET $generic = fn::connect_definition_publish_begin({ connector: "webhook", version: "0.1.0", fingerprint: string::repeat("b", 64), origin: "release" });
+    LET $generic_registered = fn::connect_definition_register({
+        token: $generic.data.token, connector: "webhook", version: "0.1.0", fingerprint: string::repeat("b", 64), source: "-- webhook",
+        functions: ["connect_op_webhook_v0_definition"],
+        data: fn::connect_op_webhook_v0_definition(),
+        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"], encoder: ["mime_base64url"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint"] }
+    });
+    IF !$generic_registered.ok { THROW "PREPARATION_REFUSEE"; };
     CREATE connect_connection:echo CONTENT { tenant: auth_organization:alpha, connector: "test_echo", major: 0, auth_mode: "bearer", owner: auth_identity:admin, label: "Écho", secret_path: "connect/connections/echo/credentials", state: "active", created_by: "system" };
     DEFINE TABLE OVERWRITE passe SCHEMALESS PERMISSIONS FULL;
 };
@@ -42,6 +52,8 @@
     LET $created = fn::connect_webhook_create({ tenant: "auth_organization:alpha", connection: "connect_connection:echo", trigger: "event", key_hash: string::repeat("A", 64), subscriber: { module: "lyxal_automation", ref: "flux-1" } });
     UPSERT passe:w SET first = <string> $created.data.id;
     RETURN $created.ok AND $created.data.kind = "webhook_manual" AND $created.data.verification = "hmac_sha256_hex" AND $created.data.state = "active"
+        AND $created.data.secret = "generated" AND $created.data.subscription IS NONE AND $created.data.config == {}
+        AND $created.data.created_by = "auth_identity:admin"
         AND string::starts_with($created.data.secret_path, "connect/webhooks/k") AND string::ends_with($created.data.secret_path, "/signing_secret")
         AND $created.data.subscriber == { module: "lyxal_automation", ref: "flux-1" }
         AND (SELECT VALUE key_hash FROM ONLY $created.data.id) IS NONE
@@ -54,7 +66,30 @@
 RETURN fn::connect_webhook_create({ tenant: "auth_organization:alpha", connection: "connect_connection:echo", trigger: "absent", key_hash: string::repeat("b", 64) }).error.code == "CONNECT_TRIGGER_NOT_FOUND"
     AND fn::connect_webhook_create({ tenant: "auth_organization:alpha", trigger: "event", key_hash: string::repeat("b", 64) }).error.code == "CONNECT_INVALID_PARAMETERS"
     AND fn::connect_webhook_create({ tenant: "auth_organization:alpha", connection: "connect_connection:absente", trigger: "event", key_hash: string::repeat("b", 64) }).error.code == "CONNECT_CONNECTION_NOT_FOUND"
-    AND fn::connect_webhook_create({ tenant: "auth_organization:beta", connection: "connect_connection:echo", trigger: "event", key_hash: string::repeat("b", 64) }).error.code == "CONNECT_PERMISSION_DENIED";
+    AND fn::connect_webhook_create({ tenant: "auth_organization:beta", connection: "connect_connection:echo", trigger: "event", key_hash: string::repeat("b", 64) }).error.code == "CONNECT_PERMISSION_DENIED"
+    AND fn::connect_webhook_create({ tenant: "auth_organization:alpha", connection: "connect_connection:echo", connector: "webhook", trigger: "received", key_hash: string::repeat("b", 64) }).error.code == "CONNECT_INVALID_PARAMETERS"
+    AND fn::connect_webhook_create({ connector: "webhook", trigger: "received", key_hash: string::repeat("b", 64) }).error.code == "CONNECT_INVALID_PARAMETERS"
+    AND fn::connect_webhook_create({ tenant: "auth_organization:alpha", connector: "test_echo", trigger: "event", key_hash: string::repeat("b", 64) }).error.code == "CONNECT_TRIGGER_NOT_FOUND"
+    AND fn::connect_webhook_create({ tenant: "auth_organization:alpha", connection: "connect_connection:echo", trigger: "watch", key_hash: string::repeat("b", 64) }).error.details.fields.list != NONE
+    AND fn::connect_webhook_create({ tenant: "auth_organization:alpha", connection: "connect_connection:echo", trigger: "watch", key_hash: string::repeat("b", 64), config: { list: "Pas Valide" } }).error.code == "CONNECT_INPUT_INVALID"
+    AND fn::connect_webhook_create({ tenant: "auth_organization:alpha", connection: "connect_connection:echo", trigger: "event", key_hash: string::repeat("b", 64), config: { inconnu: 1 } }).error.code == "CONNECT_INPUT_INVALID";
+
+-- test: webhook générique : point d'arrivée de l'organisation, sans connexion ; connecteur désactivé : refusé
+-- en tant que: admin
+{
+    LET $generic = fn::connect_webhook_create({ tenant: "auth_organization:alpha", connector: "webhook", trigger: "received_token", key_hash: string::repeat("5", 64) });
+    UPSERT passe:w SET generic = <string> $generic.data.id;
+    RETURN $generic.ok AND $generic.data.connection IS NONE AND $generic.data.app IS NONE AND $generic.data.connector = "webhook"
+        AND $generic.data.verification = "shared_token" AND $generic.data.secret = "generated" AND $generic.data.tenant = auth_organization:alpha;
+};
+
+-- test: connecteur de réception désactivé pour l'organisation : création refusée
+{
+    UPSERT connect_settings:alpha MERGE { tenant: auth_organization:alpha, disabled_connectors: ["webhook"] };
+    LET $refused = fn::connect_webhook_create({ tenant: "auth_organization:alpha", connector: "webhook", trigger: "received", key_hash: string::repeat("6", 64) });
+    UPDATE connect_settings:alpha SET disabled_connectors = [];
+    RETURN $refused.error.code = "CONNECT_DEFINITION_DISABLED";
+};
 
 -- test: un membre sans connect.webhook.manage ne voit pas les points d'arrivée
 -- en tant que: membre
@@ -121,32 +156,82 @@ RETURN fn::connect_inbox_get({ inbox: (SELECT VALUE inbox FROM ONLY passe:w) }).
 -- test: webhook d'application : rattaché à l'application, message routé vers une connexion de la même application
 {
     LET $app = fn::connect_app_create({ connector: "test_echo", label: "Lyxal", client_id: "lyxal-echo" });
-    CREATE connect_connection:routee CONTENT { tenant: auth_organization:alpha, connector: "test_echo", major: 0, auth_mode: "oauth2_code", app: $app.data.id, label: "Routée", secret_path: "connect/connections/routee/credentials", state: "active", created_by: "system" };
+    CREATE connect_connection:routee CONTENT { tenant: auth_organization:alpha, connector: "test_echo", major: 0, auth_mode: "oauth2_code", app: $app.data.id, label: "Routée", account_id: "T1", secret_path: "connect/connections/routee/credentials", state: "active", created_by: "system" };
     LET $created = fn::connect_webhook_create({ app: <string> $app.data.id, trigger: "app_event", key_hash: string::repeat("c", 64) });
     LET $wrong = fn::connect_webhook_create({ app: <string> $app.data.id, trigger: "event", key_hash: string::repeat("d", 64) });
-    LET $routed = fn::connect_inbox_record({ webhook: <string> $created.data.id, connection: "connect_connection:routee", provider_event_id: "Ev1", body_hash: string::repeat("2", 64), body: { team_id: "T1" } });
-    LET $outsider = fn::connect_inbox_record({ webhook: <string> $created.data.id, connection: "connect_connection:echo", provider_event_id: "Ev2", body_hash: string::repeat("2", 64), body: {} });
-    RETURN $created.ok AND $created.data.tenant IS NONE AND $created.data.kind = "webhook_app" AND $wrong.error.code = "CONNECT_TRIGGER_NOT_FOUND"
-        AND $routed.ok AND (SELECT VALUE [tenant, connection] FROM ONLY $routed.data.inbox) == [auth_organization:alpha, connect_connection:routee]
-        AND $outsider.error.code = "CONNECT_CONNECTION_NOT_FOUND";
+    LET $routed = fn::connect_inbox_record({ webhook: <string> $created.data.id, route_key: "T1", provider_event_id: "Ev1", body_hash: string::repeat("2", 64), body: { team_id: "T1" }, headers: { "x-slack-retry-num": "1" } });
+    LET $outsider = fn::connect_inbox_record({ webhook: <string> $created.data.id, route_key: "T-inconnu", provider_event_id: "Ev2", body_hash: string::repeat("2", 64), body: {} });
+    LET $unrouted = fn::connect_inbox_record({ webhook: <string> $created.data.id, provider_event_id: "Ev3", body_hash: string::repeat("2", 64), body: {} });
+    LET $manual_routed = fn::connect_inbox_record({ webhook: (SELECT VALUE first FROM ONLY passe:w), route_key: "T1", provider_event_id: "Ev4", body_hash: string::repeat("2", 64), body: {} });
+    RETURN $created.ok AND $created.data.tenant IS NONE AND $created.data.kind = "webhook_app" AND $created.data.secret = "supplied" AND $wrong.error.code = "CONNECT_TRIGGER_NOT_FOUND"
+        AND $routed.ok AND (SELECT VALUE [tenant, connection, headers] FROM ONLY $routed.data.inbox) == [auth_organization:alpha, connect_connection:routee, { "x-slack-retry-num": "1" }]
+        AND $outsider.error.code = "CONNECT_CONNECTION_NOT_FOUND"
+        AND $unrouted.error.code = "CONNECT_INVALID_PARAMETERS" AND $manual_routed.error.code = "CONNECT_INVALID_PARAMETERS";
 };
+
+-- préparation: abonnements créés par l'administrateur (canal d'une liste, abonnement Graph)
+-- en tant que: admin
+{
+    LET $soon = fn::connect_webhook_create({ tenant: "auth_organization:alpha", connection: "connect_connection:echo", trigger: "watch", key_hash: string::repeat("e", 64), config: { list: "chantiers" } });
+    LET $later = fn::connect_webhook_create({ tenant: "auth_organization:alpha", connection: "connect_connection:echo", trigger: "watch", key_hash: string::repeat("f", 64), config: { list: "devis" } });
+    LET $graph = fn::connect_webhook_create({ tenant: "auth_organization:alpha", connection: "connect_connection:echo", trigger: "graph", key_hash: string::repeat("4", 64) });
+    IF !$soon.ok OR !$later.ok OR !$graph.ok { THROW "PREPARATION_REFUSEE"; };
+    UPSERT passe:w MERGE { soon: <string> $soon.data.id, later: <string> $later.data.id, graph: <string> $graph.data.id };
+};
+
+-- test: contexte du cycle de vie d'un abonnement (session système, au nom de l'auteur) : même forme qu'une préparation d'opération
+{
+    LET $prepared = fn::connect_webhook_call_prepare({ webhook: (SELECT VALUE soon FROM ONLY passe:w) });
+    LET $manual = fn::connect_webhook_call_prepare({ webhook: (SELECT VALUE generic FROM ONLY passe:w) });
+    RETURN $prepared.ok AND $prepared.data.call.connection = connect_connection:echo AND $prepared.data.call.operation = "subscription.watch"
+        AND $prepared.data.call.apply = "bearer" AND $prepared.data.call.base_url = "https://echo.lyxal.test/v1" AND $prepared.data.call.hosts.exact == ["echo.lyxal.test"]
+        AND $prepared.data.call.secret_path = "connect/connections/echo/credentials" AND $prepared.data.call.effect = "write"
+        AND $prepared.data.webhook.config == { list: "chantiers" } AND $prepared.data.webhook.trigger.subscription = "google_watch"
+        AND $prepared.data.webhook.trigger.subscription_options.stop_path == ["channels", "stop"]
+        AND $manual.error.code = "CONNECT_WEBHOOK_NOT_FOUND"
+        AND fn::connect_webhook_call_prepare({ webhook: "connect_webhook:absent" }).error.code = "CONNECT_WEBHOOK_NOT_FOUND"
+        AND fn::connect_webhook_call_prepare({ webhook: 42 }).error.code = "CONNECT_INVALID_PARAMETERS";
+};
+
+-- test: contexte du cycle de vie et notification de cycle de vie réservés à la session système
+-- en tant que: robot
+RETURN fn::connect_webhook_call_prepare({ webhook: (SELECT VALUE soon FROM ONLY passe:w) }).error.code == "CONNECT_PERMISSION_DENIED"
+    AND fn::connect_webhook_lifecycle({ webhook: (SELECT VALUE graph FROM ONLY passe:w), event: "reauthorization_required" }).error.code == "CONNECT_PERMISSION_DENIED"
+    AND fn::connect_webhook_secret_destroy({ webhook: (SELECT VALUE graph FROM ONLY passe:w) }).error.code == "CONNECT_PERMISSION_DENIED";
 
 -- test: abonnement à renouveler, puis abonnement échu passé en expired (événement)
 {
-    LET $soon = fn::connect_webhook_create({ tenant: "auth_organization:alpha", connection: "connect_connection:echo", trigger: "watch", key_hash: string::repeat("e", 64), subscription_id: "ch-1", expires_at: time::now() + 2h });
-    LET $later = fn::connect_webhook_create({ tenant: "auth_organization:alpha", connection: "connect_connection:echo", trigger: "watch", key_hash: string::repeat("f", 64), subscription_id: "ch-2", expires_at: time::now() + 5d });
-    UPSERT passe:w SET soon = <string> $soon.data.id;
+    LET $soon = (SELECT VALUE soon FROM ONLY passe:w);
+    LET $later = (SELECT VALUE later FROM ONLY passe:w);
+    LET $created = fn::connect_webhook_renewed({ webhook: $soon, expires_at: time::now() + 2h, subscription_id: "ch-1", subscription_resource: "res-1" });
+    fn::connect_webhook_renewed({ webhook: $later, expires_at: time::now() + 5d, subscription_id: "ch-2" });
     LET $due = fn::connect_webhook_renew_due({});
-    LET $renewed = fn::connect_webhook_renewed({ webhook: <string> $soon.data.id, expires_at: time::now() + 7d, subscription_id: "ch-1b" });
-    UPDATE connect_webhook SET expires_at = time::now() - 1m WHERE id = $later.data.id;
+    LET $renewed = fn::connect_webhook_renewed({ webhook: $soon, expires_at: time::now() + 7d, subscription_id: "ch-1b", subscription_resource: "res-1b" });
+    UPDATE connect_webhook SET expires_at = time::now() - 1m WHERE id = <record> $later;
     LET $after_due = fn::connect_webhook_renew_due({ within: 1h });
-    RETURN $due.data.items.webhook == [$soon.data.id] AND $due.data.expired = 0
-        AND $renewed.data.subscription_id = "ch-1b" AND $renewed.data.renewed_at IS NOT NONE
+    RETURN $created.data.subscription_resource = "res-1" AND $due.data.items.webhook == [<record> $soon] AND $due.data.expired = 0
+        AND $due.data.items[0].subscription_resource = "res-1"
+        AND $renewed.data.subscription_id = "ch-1b" AND $renewed.data.subscription_resource = "res-1b" AND $renewed.data.renewed_at IS NOT NONE
         AND $after_due.data.expired = 1 AND $after_due.data.items == []
-        AND (SELECT VALUE state FROM ONLY $later.data.id) = "expired"
+        AND (SELECT VALUE state FROM ONLY <record> $later) = "expired"
         AND count(SELECT id FROM event_outbox WHERE event_type = "connect.webhook.expired") = 1
         AND fn::connect_webhook_resolve({ key_hash: string::repeat("f", 64) }).error.code = "CONNECT_WEBHOOK_NOT_FOUND"
-        AND fn::connect_webhook_renewed({ webhook: <string> $later.data.id, expires_at: time::now() + 1d }).error.code = "CONNECT_WEBHOOK_NOT_FOUND";
+        AND fn::connect_webhook_renewed({ webhook: $later, expires_at: time::now() + 1d }).error.code = "CONNECT_WEBHOOK_NOT_FOUND";
+};
+
+-- test: notification de cycle de vie (Microsoft) : renouvellement demandé, rendu par la liste à renouveler, effacé au renouvellement
+{
+    LET $graph = (SELECT VALUE graph FROM ONLY passe:w);
+    fn::connect_webhook_renewed({ webhook: $graph, expires_at: time::now() + 2d, subscription_id: "sub-1" });
+    LET $requested = fn::connect_webhook_lifecycle({ webhook: $graph, event: "reauthorization_required" });
+    LET $due = fn::connect_webhook_renew_due({ within: 1h });
+    LET $renewed = fn::connect_webhook_renewed({ webhook: $graph, expires_at: time::now() + 3d });
+    RETURN $requested.ok AND $requested.data.renew_requested_at IS NOT NONE
+        AND $due.data.items.webhook == [<record> $graph] AND $due.data.items[0].renew_requested_at IS NOT NONE
+        AND $renewed.data.renew_requested_at IS NONE AND $renewed.data.subscription_id = "sub-1"
+        AND fn::connect_webhook_renew_due({ within: 1h }).data.items == []
+        AND fn::connect_webhook_lifecycle({ webhook: (SELECT VALUE first FROM ONLY passe:w), event: "subscription_removed" }).error.code = "CONNECT_WEBHOOK_NOT_FOUND"
+        AND fn::connect_webhook_lifecycle({ webhook: $graph, event: "missed" }).error.code = "CONNECT_INVALID_PARAMETERS";
 };
 
 -- test: renouvellement des abonnements réservé à la session système et à connect.worker
@@ -157,7 +242,7 @@ RETURN fn::connect_webhook_renew_due({}).error.code == "CONNECT_PERMISSION_DENIE
 
 -- test: le compte de service connect.worker liste les abonnements et lit la boîte d'arrivée
 -- en tant que: robot
-RETURN fn::connect_webhook_renew_due({ within: 30d }).data.items.webhook == [<record> (SELECT VALUE soon FROM ONLY passe:w)]
+RETURN fn::connect_webhook_renew_due({ within: 30d }).data.items.webhook == [<record> (SELECT VALUE graph FROM ONLY passe:w), <record> (SELECT VALUE soon FROM ONLY passe:w)]
     AND fn::connect_inbox_list({ tenant: "auth_organization:alpha" }).data.total = 2;
 
 -- test: point d'arrivée retiré : adresse inconnue, événement ; connexion supprimée : points retirés
@@ -199,7 +284,20 @@ RETURN (SELECT VALUE state FROM ONLY <record> (SELECT VALUE first FROM ONLY pass
 RETURN fn::connect_webhook_resolve({ key_hash: string::repeat("a", 64) }).error.code == "CONNECT_WEBHOOK_NOT_FOUND"
     AND fn::connect_inbox_record({ webhook: (SELECT VALUE first FROM ONLY passe:w), provider_event_id: "evt_9", body_hash: string::repeat("1", 64), body: {} }).error.code == "CONNECT_WEBHOOK_NOT_FOUND"
     AND count(SELECT id FROM event_outbox WHERE event_type = "connect.webhook.deleted") = 1
-    AND count(SELECT id FROM event_outbox WHERE event_type = "connect.webhook.created") = 4;
+    AND count(SELECT id FROM event_outbox WHERE event_type = "connect.webhook.created") = 6;
+
+-- test: secret de signature d'un point retiré détruit aussitôt, malgré la protection contre la purge ; point actif ou inconnu : refusé
+{
+    LET $first = (SELECT VALUE first FROM ONLY passe:w);
+    fn::secrets_settings_set({ tenant: "auth_organization:alpha", purge_protection: true });
+    LET $fiche = fn::secrets_secret_create({ tenant: "auth_organization:alpha", path: "connect/webhooks/" + <string> record::id(<record> $first) + "/signing_secret", kind: "signing_key", consumers: ["lyxal_connect"], visibility: "restricted" });
+    LET $destroyed = fn::connect_webhook_secret_destroy({ webhook: $first });
+    LET $again = fn::connect_webhook_secret_destroy({ webhook: $first });
+    RETURN $fiche.ok AND $destroyed.ok AND $destroyed.data.secret_destroyed_at IS NOT NONE AND !record::exists(<record> $fiche.data.id)
+        AND $again.ok AND $again.data.secret_destroyed_at = $destroyed.data.secret_destroyed_at
+        AND fn::connect_webhook_secret_destroy({ webhook: (SELECT VALUE generic FROM ONLY passe:w) }).error.code = "CONNECT_WEBHOOK_STATE_INVALID"
+        AND fn::connect_webhook_secret_destroy({ webhook: "connect_webhook:absent" }).error.code = "CONNECT_WEBHOOK_NOT_FOUND";
+};
 
 -- préparation: points d'arrivée actifs dont l'échéance est passée, avant la tâche de fond (abonnement et manuel)
 {
@@ -229,7 +327,13 @@ RETURN fn::connect_webhook_resolve({ key_hash: string::repeat("7", 64) }).error.
 -- test: connexion supprimée : ses points d'arrivée retirés avec elle
 {
     LET $deleted = fn::connect_connection_delete({ connection: "connect_connection:echo" });
+    LET $graph = <record> (SELECT VALUE graph FROM ONLY passe:w);
+    LET $fiche = fn::secrets_secret_create({ tenant: "auth_organization:alpha", path: "connect/webhooks/" + <string> record::id($graph) + "/signing_secret", kind: "signing_key", consumers: ["lyxal_connect"], visibility: "restricted" });
+    LET $cleaned = fn::connect_connection_secret_destroy({ connection: "connect_connection:echo" });
     RETURN $deleted.ok AND (SELECT VALUE state FROM ONLY <record> (SELECT VALUE soon FROM ONLY passe:w)) = "deleted"
+        AND $cleaned.ok AND $cleaned.data.secret_destroyed_at IS NOT NONE
+        AND (SELECT VALUE [state, secret_destroyed_at IS NOT NONE] FROM ONLY $graph) == ["deleted", true]
+        AND !record::exists(<record> $fiche.data.id)
         AND fn::connect_webhook_view((SELECT * FROM ONLY <record> (SELECT VALUE soon FROM ONLY passe:w))).subscription_id = "ch-1b"
         AND fn::connect_webhook_load({ webhook: "connect_webhook:absent" }).error.error.code = "CONNECT_WEBHOOK_NOT_FOUND"
         AND fn::connect_inbox_view((SELECT * FROM ONLY <record> (SELECT VALUE inbox FROM ONLY passe:w)), false).body IS NONE;
@@ -254,6 +358,40 @@ RETURN fn::connect_webhook_resolve({ key_hash: string::repeat("7", 64) }).error.
 -- test: le compte de service connect.worker purge
 -- en tant que: robot
 RETURN fn::connect_purge_due({ limit: 10 }).data == { oauth_sessions: 0, publications: 0, inbox: 0, secrets_destroyed: 0, secrets_failed: 0 };
+
+-- test: fonctions internes : incohérences d'un déclencheur, contexte d'un appel, nettoyage du secret d'un point actif
+RETURN fn::connect_trigger_problems({ id: "t", kind: "webhook_manual", verification: "hmac_sha256_hex", secret: "generated" }) == [["triggers.t", "CONNECT_SIGNATURE_REQUIRED"]]
+    AND fn::connect_trigger_problems({ id: "t", kind: "webhook_subscription", verification: "shared_token", secret: "generated", signature: { header: "x-jeton", pointer: "/jeton" } }) == [["triggers.t", "CONNECT_SIGNATURE_REQUIRED"], ["triggers.t", "CONNECT_SUBSCRIPTION_REQUIRED"]]
+    AND fn::connect_trigger_problems({ id: "t", kind: "webhook_app", verification: "slack_v0", secret: "generated" }) == [["triggers.t", "CONNECT_ROUTE_REQUIRED"], ["triggers.t", "CONNECT_SECRET_SUPPLIED_REQUIRED"]]
+    AND fn::connect_trigger_problems({ id: "t", kind: "webhook_manual", verification: "hmac_sha256_hex", secret: "provider", signature: { header: "x-signature" }, keep_headers: ["x-signature"] }) == [["triggers.t", "CONNECT_SUBSCRIPTION_REQUIRED"], ["triggers.t", "CONNECT_HEADER_NOT_KEPT"]]
+    AND array::all(fn::connect_op_webhook_v0_definition().triggers, |$t| fn::connect_trigger_problems(object::extend($t, { secret: "generated" })) == [])
+    AND fn::connect_call_context(
+        { id: connect_connection:x, tenant: auth_organization:alpha, state: "active", connector: "test_echo", major: 0, auth_mode: "bearer", secret_path: "p", config: {} },
+        { version: "0.1.0", fingerprint: "f", data: { auth: [{ kind: "bearer", apply: "bearer" }], destination: "declared" } },
+        { base_url: "https://echo.lyxal.test/v1", hosts: { exact: ["echo.lyxal.test"], suffixes: [] } },
+        { operation: "subscription.watch", effect: "write" }
+    ) == {
+        connection: connect_connection:x, tenant: auth_organization:alpha, state: "active", connector: "test_echo", major: 0, version: "0.1.0", fingerprint: "f",
+        auth_mode: "bearer", apply: "bearer", auth: { kind: "bearer", apply: "bearer" }, app: NONE, secret_path: "p", token_expires_at: NONE, config: {},
+        account: { id: NONE, label: NONE }, destination: "declared", base_url: "https://echo.lyxal.test/v1", hosts: { exact: ["echo.lyxal.test"], suffixes: [] },
+        rate_limit: NONE, test_operation: NONE, whoami_operation: NONE, operation: "subscription.watch", effect: "write"
+    }
+    AND fn::connect_webhook_secret_cleanup({ state: "active", secret_destroyed_at: NONE }).code = "CONNECT_WEBHOOK_STATE_INVALID"
+    AND fn::connect_webhook_secret_cleanup({ state: "deleted", secret_destroyed_at: time::now() }).done;
+
+-- test: connecteur de réception seule refusé s'il déclare un service à appeler (adresse, opération, moyen d'authentification)
+{
+    LET $check = |$data: object| fn::connect_definition_check({ data: $data, connector: "webhook", version: "0.2.0", major: 0, functions: ["connect_op_webhook_v0_definition"], schemes: { auth: ["none", "bearer"], verification: ["hmac_sha256_hex", "shared_token"], handshake: [], encoder: [], subscription: [] } });
+    LET $base = object::extend(fn::connect_op_webhook_v0_definition(), { version: "0.2.0" });
+    LET $valid = $check($base);
+    LET $address = $check(object::extend($base, { base_url: "https://exemple.fr", hosts: { exact: ["exemple.fr"], suffixes: [] } }));
+    LET $secret = $check(object::extend($base, { auth: [{ kind: "bearer", apply: "bearer" }] }));
+    LET $unsigned = $check(object::extend($base, { triggers: [{ id: "x", kind: "webhook_manual", verification: "hmac_sha256_hex" }] }));
+    RETURN $valid.valid
+        AND $address.by_field.destination == ["CONNECT_DESTINATION_NONE_INVALID"]
+        AND $secret.by_field.destination == ["CONNECT_DESTINATION_NONE_INVALID"]
+        AND $unsigned.by_field["triggers.x"] == ["CONNECT_SIGNATURE_REQUIRED"];
+};
 
 -- préparation: écritures des points d'arrivée et de la boîte d'arrivée refusées par la table
 {
