@@ -347,9 +347,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_operation_search($params: object) {
             AND ($p.connector IS NONE OR connector = $p.connector)
             AND ($p.service IS NONE OR service = $p.service)
             AND ($in_category IS NONE OR connector IN $in_category)
+            AND fn::connect_enabled($settings, connector)
         ORDER BY connector ASC, operation ASC
-        LIMIT 200);
-    LET $items = array::slice(array::filter($rows, |$r| fn::connect_enabled($settings, $r.connector)), 0, $p.limit);
+        LIMIT $p.limit);
+    LET $items = $rows;
     RETURN fn::result_ok({ items: array::map($items, |$r| {
         operation: $r.connector + "@" + <string> $r.major + "/" + $r.operation,
         connector: $r.connector,

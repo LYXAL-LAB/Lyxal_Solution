@@ -177,47 +177,105 @@ impl ConnectorChecker {
         self.core.iter()
     }
 
-    /// Contrôle le texte d'un fichier SurrealQL du connecteur `id` de majeure `major` : rend les
-    /// fonctions définies (noms sans `fn::`, triés), ou toutes les règles enfreintes (la première
-    /// ligne d'abord ; `file` vide, posé par l'appelant).
+    /// Contrôle le texte d'un fichier SurrealQL seul du connecteur `id` de majeure `major` : rend
+    /// les fonctions définies (noms sans `fn::`, triés), ou toutes les règles enfreintes (la
+    /// première ligne d'abord ; `file` vide, posé par l'appelant).
     pub fn check_functions(
         &self,
         source: &str,
         id: &str,
         major: u32,
     ) -> Result<Vec<String>, Vec<Violation>> {
+        let defined = self.check_files([("", source)], id, major)?;
+        let mut names: Vec<String> = defined.into_iter().map(|(_, name)| name).collect();
+        names.sort();
+        Ok(names)
+    }
+
+    /// Contrôle tous les fichiers SurrealQL d'un paquet (`(chemin, texte)`) : règles de chaque
+    /// fichier, puis graphe des appels du paquet entier (un cycle d'un fichier à l'autre est une
+    /// boucle, décision L32). Rend `(fichier, fonction)` dans l'ordre des fichiers, ou toutes les
+    /// règles enfreintes avec leur fichier.
+    pub fn check_files<'a>(
+        &self,
+        files: impl IntoIterator<Item = (&'a str, &'a str)>,
+        id: &str,
+        major: u32,
+    ) -> Result<Vec<(String, String)>, Vec<Violation>> {
+        let own = prefix(id, major);
+        let mut violations = Vec::new();
+        let mut defined: Vec<Defined> = Vec::new();
+        for (path, source) in files {
+            let mut found = Vec::new();
+            defined.extend(
+                self.file(source, &own, &mut found)
+                    .into_iter()
+                    .map(|mut d| {
+                        d.file = path.to_string();
+                        d
+                    }),
+            );
+            violations.extend(found.into_iter().map(|mut v| {
+                v.file = path.to_string();
+                v
+            }));
+        }
+        recursion(&defined, &mut violations);
+        violations.sort_by(|a, b| {
+            a.file
+                .cmp(&b.file)
+                .then(a.line.cmp(&b.line))
+                .then(a.rule.cmp(b.rule))
+        });
+        if !violations.is_empty() {
+            return Err(violations);
+        }
+        Ok(defined.into_iter().map(|d| (d.file, d.name)).collect())
+    }
+
+    /// Règles d'un fichier (sans le graphe des appels) : fonctions définies et appels de chacune.
+    fn file(&self, source: &str, own: &str, violations: &mut Vec<Violation>) -> Vec<Defined> {
         if source.len() > MAX_FILE_BYTES {
-            return Err(vec![violation(
+            violations.push(violation(
                 "size",
                 1,
                 format!("fichier de plus de {MAX_FILE_BYTES} octets"),
-            )]);
+            ));
+            return Vec::new();
         }
         let tokens = match lex(source) {
             Ok(tokens) => tokens,
-            Err(error) => return Err(vec![violation("syntax", error.line, error.detail)]),
+            Err(error) => {
+                violations.push(violation("syntax", error.line, error.detail));
+                return Vec::new();
+            }
         };
-        let mut violations = Vec::new();
-        let functions = self.statements(&tokens, &mut violations);
-        let own = prefix(id, major);
+        let functions = self.statements(&tokens, violations);
         for function in &functions {
-            if !function.name.starts_with(&own) {
+            if !function.name.starts_with(own) {
                 violations.push(violation(
                     "prefix",
                     function.line,
                     format!("fonction hors du préfixe {own} : {}", function.name),
                 ));
             }
-            self.body(&tokens, function, &own, &mut violations);
+            self.body(&tokens, function, own, violations);
         }
-        recursion(&tokens, &functions, &mut violations);
-        violations.sort_by(|a, b| a.line.cmp(&b.line).then(a.rule.cmp(b.rule)));
-        if !violations.is_empty() {
-            return Err(violations);
-        }
-        let mut names: Vec<String> = functions.into_iter().map(|f| f.name).collect();
-        names.sort();
-        Ok(names)
+        functions
+            .into_iter()
+            .map(|function| Defined {
+                calls: tokens[function.body.clone()]
+                    .iter()
+                    .filter_map(|t| match &t.kind {
+                        Kind::Path(path) => path.strip_prefix("fn::").map(str::to_string),
+                        _ => None,
+                    })
+                    .collect(),
+                file: String::new(),
+                name: function.name,
+                line: function.line,
+            })
+            .collect()
     }
 
     /// Instructions du fichier : uniquement des `DEFINE FUNCTION OVERWRITE fn::… { … }
@@ -680,19 +738,30 @@ fn caller_is_builtin(body: &[Token], close: usize, own: &str) -> bool {
     false
 }
 
-/// Appels entre fonctions du connecteur : tout cycle (une fonction qui s'appelle elle-même, ou
-/// plusieurs qui s'appellent l'une l'autre) est une boucle (décision L32).
-fn recursion(tokens: &[Token], functions: &[Function], violations: &mut Vec<Violation>) {
+/// Fonction définie dans un fichier du paquet et noms (sans `fn::`) des fonctions qu'elle appelle.
+struct Defined {
+    file: String,
+    name: String,
+    line: usize,
+    calls: BTreeSet<String>,
+}
+
+/// Appels entre fonctions du connecteur, tous fichiers du paquet confondus : tout cycle (une
+/// fonction qui s'appelle elle-même, ou plusieurs qui s'appellent l'une l'autre, dans un même
+/// fichier ou d'un fichier à l'autre) est une boucle (décision L32).
+fn recursion(functions: &[Defined], violations: &mut Vec<Violation>) {
+    let index: std::collections::BTreeMap<&str, usize> = functions
+        .iter()
+        .enumerate()
+        .map(|(at, f)| (f.name.as_str(), at))
+        .collect();
     let calls: Vec<BTreeSet<usize>> = functions
         .iter()
         .map(|function| {
-            tokens[function.body.clone()]
+            function
+                .calls
                 .iter()
-                .filter_map(|t| match &t.kind {
-                    Kind::Path(path) => path.strip_prefix("fn::"),
-                    _ => None,
-                })
-                .filter_map(|name| functions.iter().position(|f| f.name == name))
+                .filter_map(|name| index.get(name.as_str()).copied())
                 .collect()
         })
         .collect();
@@ -702,11 +771,13 @@ fn recursion(tokens: &[Token], functions: &[Function], violations: &mut Vec<Viol
         let mut stack: Vec<usize> = calls[start].iter().copied().collect();
         while let Some(at) = stack.pop() {
             if at == start {
-                violations.push(violation(
+                let mut found = violation(
                     "loop",
                     function.line,
                     format!("appel récursif : {}", function.name),
-                ));
+                );
+                found.file.clone_from(&function.file);
+                violations.push(found);
                 break;
             }
             if seen.insert(at) {

@@ -221,6 +221,26 @@ fn header_references_and_limits() {
 }
 
 #[test]
+fn calls_between_two_files_are_checked_on_the_whole_package() {
+    // Chaque fichier seul est accepté ; ensemble, ils forment une boucle (décision L32)
+    let pair = "DEFINE FUNCTION OVERWRITE fn::connect_op_test_echo_v0_pair($n: int) -> bool {\n    RETURN IF $n = 0 { true } ELSE { fn::connect_op_test_echo_v0_impair($n - 1) };\n} COMMENT \"pair\" PERMISSIONS FULL;\n";
+    let odd = "DEFINE FUNCTION OVERWRITE fn::connect_op_test_echo_v0_impair($n: int) -> bool {\n    RETURN IF $n = 0 { false } ELSE { fn::connect_op_test_echo_v0_pair($n - 1) };\n} COMMENT \"impair\" PERMISSIONS FULL;\n";
+    let checker = ConnectorChecker::new();
+    assert!(checker.check_functions(pair, "test_echo", 0).is_ok());
+    assert!(checker.check_functions(odd, "test_echo", 0).is_ok());
+    let mut files = echo_files();
+    files.insert("functions/pair.surql".into(), pair.into());
+    files.insert("functions/impair.surql".into(), odd.into());
+    let violations = refused(files);
+    assert!(violations
+        .iter()
+        .any(|v| v.rule == "loop" && v.file == "functions/pair.surql"));
+    assert!(violations
+        .iter()
+        .any(|v| v.rule == "loop" && v.file == "functions/impair.surql"));
+}
+
+#[test]
 fn identifiers_follow_the_core_snake_case_rule() {
     assert!(snake_case("customer_list"));
     assert!(snake_case("v2_items"));

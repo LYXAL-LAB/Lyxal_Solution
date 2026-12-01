@@ -270,7 +270,7 @@ la publication. Dans le corps d'une fonction :
   `$access` et toute variable non déclarée (`parameter`) ;
 * **refusé, toute boucle** (décision L32, `loop`) : `FOR` ; plage aux bornes non littérales hors
   tranche ; `array::range`, `array::sequence`, `array::repeat`, `string::repeat`, `type::range`
-  aux arguments non littéraux ; fonction du connecteur qui s'appelle elle-même ou appel croisé ;
+  aux arguments non littéraux ; fonction du connecteur qui s'appelle elle-même ou appel croisé, y compris entre deux fichiers du paquet (graphe des appels du paquet entier) ;
   fermeture rangée dans une variable, un tableau ou un objet, remise à une fonction du connecteur
   ou ailleurs qu'en dernier argument, ou variable appelée comme une fonction ;
 * au niveau du fichier, toute instruction autre qu'un `DEFINE FUNCTION OVERWRITE` (`statement`),

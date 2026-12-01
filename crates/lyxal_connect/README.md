@@ -458,7 +458,7 @@ fournisseur.
 | Littéral échappé | `{ "$value": x }` : un texte qui ressemble à une liaison reste littéral |
 | Page suivante | Clé = nom du paramètre (`{ <param>: valeur }`), `{ url }` pour une adresse complète, `{ cursor }` pour `continue_operation` ; l'opération de suite reçoit la page pour entrées |
 | Publication à chaud | Corps JSON `{ files: { chemin: texte } }` (pas d'archive tar : aucune dépendance de lecture d'archive) ; paquet enregistré au catalogue **après** son installation réussie |
-| Installation à l'activation | Faite par les routes de l'hôte qui créent une connexion ou un point d'arrivée (`oauth/start`, `connections`, `endpoints`) ; paquet absent du catalogue : rien n'est fait, la fonction SurrealQL suivante rend l'erreur |
+| Installation à l'activation | Faite par les routes de l'hôte qui créent une connexion ou un point d'arrivée (`oauth/start`, `connections`, `endpoints`) ; paquet absent du catalogue : rien n'est fait, la fonction SurrealQL suivante rend l'erreur. Une application OAuth se crée avant l'installation (`fn::connect_app_create` lit les moyens dans l'en-tête du paquet enregistré), puisque le parcours OAuth qui installe le paquet l'exige |
 | Nouvelle release | Tâche `connect.catalog_install` chaque nuit (03:17 UTC) et lancée une fois (clé unique) par le hook `install` quand une release change un paquet installé |
 | Portées connues | Champ `scopes` de `connect_definition` (réunion des portées des opérations), lu par le parcours OAuth |
 | Sonde | Tables du module seulement, par `INFO FOR TABLE` (décision L41) ; le contrôle des tables déclarées par tous les fichiers de l'hôte est retiré |

@@ -695,8 +695,11 @@ async fn connectors_are_hosted_and_served_through_http() {
     connect::install_runner_access(&client.clone().into(), &host)
         .await
         .expect("accès des fonctions de connecteurs");
+    // Connecteur d'essai enregistré au catalogue seulement, comme une release : l'application
+    // OAuth est créée avant son installation, faite par la route du parcours OAuth
     DefinitionInstaller::new(client.clone())
-        .install_release(&TEST_ECHO)
+        .registry()
+        .register_embedded(&TEST_ECHO)
         .await
         .expect("connecteur d'essai");
     let system = ConnectStore::new(client.clone());
@@ -803,6 +806,13 @@ async fn connectors_are_hosted_and_served_through_http() {
     .await;
     assert_eq!(start.status, StatusCode::OK, "{}", start.body);
     assert_eq!(start.header("cache-control"), "no-store");
+    // Paquet installé par la route avant le parcours
+    let mut response = client
+        .query("RETURN (SELECT VALUE version FROM connect_definition WHERE connector = 'test_echo' AND state = 'in_service');")
+        .await
+        .expect("connecteur installé");
+    let installed: Vec<String> = response.take(0).expect("connecteur installé");
+    assert_eq!(installed, vec!["0.1.0"]);
     let cookie = start.header("set-cookie");
     assert!(
         cookie.starts_with("__Host-lyxal_connect_oauth="),

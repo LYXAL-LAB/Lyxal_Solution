@@ -121,6 +121,34 @@ RETURN fn::connect_package_get({ connector: "test_echo" }).error.code == "CONNEC
         AND fn::connect_operation_search({ tenant: "auth_organization:alpha", query: "" }).error.code = "CONNECT_INVALID_PARAMETERS";
 };
 
+-- test: application OAuth créée pour un paquet enregistré pas encore installé (moyens lus dans son en-tête)
+{
+    LET $created = fn::connect_app_create({ connector: "test_echo", label: "Lyxal", client_id: "lyxal-echo" });
+    LET $unknown = fn::connect_app_create({ connector: "inconnu", label: "Lyxal", client_id: "x" });
+    LET $installed = (SELECT VALUE id FROM connect_definition WHERE connector = "test_echo");
+    DELETE connect_app WHERE connector = "test_echo";
+    RETURN $created.ok AND $created.data.connector = "test_echo" AND $installed == []
+        AND $unknown.error.code = "CONNECT_DEFINITION_NOT_FOUND";
+};
+
+-- test: recherche : un connecteur désactivé est écarté avant la limite (il ne masque pas les autres)
+{
+    -- 300 opérations cherchables d'un connecteur « aaa » (trié avant test_echo), désactivé
+    FOR $i IN 0..300 {
+        CREATE type::record("connect_operation", ["aaa", "0.1.0", "items_list_n" + <string> $i]) CONTENT {
+            connector: "aaa", major: 0, version: "0.1.0", operation: "items_list_n" + <string> $i, service: "echo",
+            effect: "read", scopes: [], labels: { fr: "Lister des éléments", en: "List items" }, listed: true,
+            search_fr: "lister des éléments items list", search_en: "list items"
+        };
+    };
+    UPSERT connect_settings:alpha MERGE { tenant: auth_organization:alpha, disabled_connectors: ["aaa"] };
+    LET $found = fn::connect_operation_search({ tenant: "auth_organization:alpha", query: "items list", limit: 1 }).data.items.operation;
+    LET $all = fn::connect_operation_search({ query: "items list", limit: 1 }).data.items.operation;
+    UPDATE connect_settings:alpha SET disabled_connectors = [];
+    DELETE connect_operation WHERE connector = "aaa";
+    RETURN array::len($found) = 1 AND string::starts_with($found[0], "test_echo@0/") AND $all == ["aaa@0/items_list_n0"];
+};
+
 -- test: release réservée à la session système
 -- en tant que: auteur
 RETURN fn::connect_definition_publish_begin({ connector: "test_echo", version: "0.1.0", fingerprint: string::repeat("a", 64), origin: "release" }).error.code == "CONNECT_PERMISSION_DENIED";

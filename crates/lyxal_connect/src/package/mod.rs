@@ -239,27 +239,26 @@ impl ConnectorPackage {
                 ));
             }
         }
-        // Fonctions propres
+        // Fonctions propres : règles de chaque fichier et graphe des appels du paquet entier
         let checker = ConnectorChecker::new();
         let mut functions = BTreeSet::new();
-        for (path, text) in files.iter().filter(|(p, _)| p.starts_with("functions/")) {
-            match checker.check_functions(text, &header.id, major) {
-                Ok(names) => {
-                    for name in names {
-                        if !functions.insert(name.clone()) {
-                            violations.push(rule(
-                                "statement",
-                                path,
-                                format!("fonction définie deux fois : {name}"),
-                            ));
-                        }
+        let sources = files
+            .iter()
+            .filter(|(p, _)| p.starts_with("functions/"))
+            .map(|(p, t)| (p.as_str(), t.as_str()));
+        match checker.check_files(sources, &header.id, major) {
+            Ok(defined) => {
+                for (path, name) in defined {
+                    if !functions.insert(name.clone()) {
+                        violations.push(rule(
+                            "statement",
+                            &path,
+                            format!("fonction définie deux fois : {name}"),
+                        ));
                     }
                 }
-                Err(found) => violations.extend(found.into_iter().map(|mut v| {
-                    v.file.clone_from(path);
-                    v
-                })),
             }
+            Err(found) => violations.extend(found),
         }
         // Opérations
         let mut operations = Vec::new();

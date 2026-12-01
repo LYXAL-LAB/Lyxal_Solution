@@ -11,6 +11,9 @@ ce script lance le binaire `lyxal-connect-check` et vérifie que
    refusé avec la règle annoncée par sa ligne `-- refus attendu : <règle>` ;
 3. chaque fichier de `crates/lyxal_connect/tests/fixtures/connectors_accepted/` est accepté
    (mots-clés cachés dans une chaîne, un commentaire ou une clé d'objet) ;
+3 bis. chaque paquet de `crates/lyxal_connect/tests/fixtures/packages_refused/<id>/` est refusé
+   avec la règle annoncée par une ligne `-- refus attendu : <règle>` de l'un de ses fichiers
+   SurrealQL (règles du paquet entier, comme un appel croisé entre deux fichiers) ;
 4. la liste des primitives de `lyxal_core` permises aux connecteurs (`core_allowlist.txt`) est
    exactement celle des fonctions pures du Core (ni lecture ni écriture de table, ni fonction de
    réseau, d'enregistrement, de session ou de recherche, n'appelant que des fonctions pures).
@@ -120,10 +123,11 @@ def check(generated: list[Path]) -> int:
     connectors = sorted(d for d in (CONNECT / "connectors").iterdir() if d.is_dir()) + generated
     refused = sorted((CONNECT / "tests" / "fixtures" / "connectors_refused").glob("*.surql"))
     accepted = sorted((CONNECT / "tests" / "fixtures" / "connectors_accepted").glob("*.surql"))
+    packages_refused = sorted(d for d in (CONNECT / "tests" / "fixtures" / "packages_refused").iterdir() if d.is_dir())
     verdicts = {}
     # Paquets : identifiant attendu = nom du répertoire ; fichiers d'essai : fonctions du
     # connecteur « essai », nommés d'après la règle qu'ils éprouvent
-    for arguments in ([str(f) for f in connectors], ["--surql", *[str(f) for f in refused + accepted]]):
+    for arguments in ([str(f) for f in connectors + packages_refused], ["--surql", *[str(f) for f in refused + accepted]]):
         run = checker(arguments)
         if run.returncode not in (0, 1) or not run.stdout.strip():
             print(run.stderr[-3000:])
@@ -144,6 +148,16 @@ def check(generated: list[Path]) -> int:
             failures.append(f"{file.relative_to(ROOT)} : accepté, aurait dû être refusé ({expected.group(1)})")
         elif expected.group(1) not in {v["rule"] for v in verdict["violations"]}:
             failures.append(f"{file.relative_to(ROOT)} : règle {expected.group(1)} attendue, trouvé {verdict['violations']}")
+    for package in packages_refused:
+        texts = "\n".join(f.read_text() for f in sorted(package.rglob("*.surql")))
+        expected = EXPECTED.search(texts)
+        verdict = verdicts[package.resolve()]
+        if expected is None:
+            failures.append(f"{package.relative_to(ROOT)} : ligne « -- refus attendu : <règle> » absente")
+        elif verdict["ok"]:
+            failures.append(f"{package.relative_to(ROOT)} : accepté, aurait dû être refusé ({expected.group(1)})")
+        elif expected.group(1) not in {v["rule"] for v in verdict["violations"]}:
+            failures.append(f"{package.relative_to(ROOT)} : règle {expected.group(1)} attendue, trouvé {verdict['violations']}")
     allowlist = checker(["--core-allowlist"])
     embedded = [line for line in allowlist.stdout.splitlines() if line.strip()]
     pure = core_pure()
@@ -155,7 +169,7 @@ def check(generated: list[Path]) -> int:
             f"(à ajouter : {missing[:10]}, à retirer : {extra[:10]})"
         )
     print(f"Paquets : {len(connectors)} acceptés attendus (dont {len(generated)} brouillon(s) OpenAPI), "
-          f"{len(refused)} refus attendus, {len(accepted)} acceptés d'essai ; primitives du Core permises : {len(embedded)}.")
+          f"{len(refused)} refus attendus, {len(packages_refused)} paquet(s) refusé(s) attendu(s), {len(accepted)} acceptés d'essai ; primitives du Core permises : {len(embedded)}.")
     print(f"Échecs : {len(failures)}.")
     for failure in failures:
         print(f"::error::{failure}")
