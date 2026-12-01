@@ -135,7 +135,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_slack_v0_auth_test_response($p: object)
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_slack_v0_chat_post_message_request($p: object) -> object {
-    LET $message = { channel: $p.input.channel, text: string::trim($p.input.text) };
+    LET $message = { channel: $p.input.channel, text: fn::sanitize_trim($p.input.text) };
     RETURN {
         method: "POST",
         path: ["chat.postMessage"],

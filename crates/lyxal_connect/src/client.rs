@@ -564,7 +564,11 @@ impl ConnectClient {
                 &target,
                 &description,
                 &credentials,
-                Effect::Read,
+                // Budget entier du client : aucune reprise propre à « qui suis-je »
+                Sending {
+                    effect: Effect::Read,
+                    attempts: u32::MAX,
+                },
                 None,
                 None,
             )
@@ -709,7 +713,10 @@ impl ConnectClient {
                         &target,
                         &description,
                         &credentials,
-                        effect.clone(),
+                        Sending {
+                            effect: effect.clone(),
+                            attempts: budget.saturating_sub(attempts),
+                        },
                         limiter.as_deref(),
                         options.cancellation.as_ref(),
                     )
@@ -997,7 +1004,7 @@ impl ConnectClient {
         target: &Target<'_>,
         description: &RequestDescription,
         credentials: &CallCredentials,
-        effect: Effect,
+        sending: Sending,
         limiter: Option<&RateLimiter>,
         cancellation: Option<&CancellationToken>,
     ) -> Result<OutboundResponse, OutboundError> {
@@ -1050,8 +1057,9 @@ impl ConnectClient {
             );
         }
         let mut request = OutboundRequest::new("connect_operation", method, destination)
-            .effect(effect)
-            .headers(headers);
+            .effect(sending.effect)
+            .headers(headers)
+            .max_attempts(sending.attempts);
         if description.authenticated {
             if let Some(auth) = apply(target.apply, credentials, target.auth)? {
                 request = request.auth(auth);
@@ -1327,6 +1335,12 @@ fn outbound_code(error: &OutboundError) -> &'static str {
     }
 }
 
+/// Effet d'un envoi et essais qui lui restent dans le budget de l'appel.
+struct Sending {
+    effect: Effect,
+    attempts: u32,
+}
+
 /// Code de la liste fermée des fonctions de réponse (déjà contrôlé par le runner), en
 /// `&'static str`.
 fn closed_code(code: &str) -> &'static str {
@@ -1345,8 +1359,9 @@ fn retry_after(details: &Value) -> Option<Duration> {
         Value::String(text) => text.trim().parse::<f64>().ok()?,
         _ => return None,
     };
+    // Plafond appliqué avant la conversion : `from_secs_f64` s'arrête sur une valeur trop grande
     (seconds.is_finite() && seconds >= 0.0)
-        .then(|| Duration::from_secs_f64(seconds).min(MAX_RETRY_AFTER))
+        .then(|| Duration::from_secs_f64(seconds.min(MAX_RETRY_AFTER.as_secs_f64())))
 }
 
 /// Compte extérieur rendu par « qui suis-je » : `{ account_id, account_label }`.
@@ -1377,6 +1392,14 @@ mod tests {
             Some(MAX_RETRY_AFTER)
         );
         assert_eq!(retry_after(&json!({ "retry_after": "bientôt" })), None);
+        assert_eq!(
+            retry_after(&json!({ "retry_after": "99999999999999999999" })),
+            Some(MAX_RETRY_AFTER)
+        );
+        assert_eq!(
+            retry_after(&json!({ "retry_after": 1e300 })),
+            Some(MAX_RETRY_AFTER)
+        );
         assert_eq!(
             account_of(&json!({ "account_id": 42, "account_label": "Dupont" })),
             Some(Account {

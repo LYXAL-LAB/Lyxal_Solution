@@ -6,7 +6,7 @@
 
 use std::collections::BTreeMap;
 
-use base64::engine::general_purpose::STANDARD;
+use base64::engine::general_purpose::STANDARD_NO_PAD;
 use base64::Engine;
 use serde_json::Value;
 
@@ -276,8 +276,9 @@ impl RequestDescription {
                 content_type: content_type()?,
             },
             ["base64", "content_type"] | ["content_type", "base64"] => RequestBody::Bytes {
-                bytes: STANDARD
-                    .decode(string(&object["base64"], "body.base64")?)
+                // Remplissage facultatif, comme la règle base64 du Core des données d'entrée
+                bytes: STANDARD_NO_PAD
+                    .decode(string(&object["base64"], "body.base64")?.trim_end_matches('='))
                     .map_err(|_| invalid("body.base64 : base64 invalide"))?,
                 content_type: content_type()?,
             },

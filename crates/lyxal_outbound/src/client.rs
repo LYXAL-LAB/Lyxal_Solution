@@ -141,6 +141,7 @@ pub struct OutboundRequest<'a> {
     classifier: Classifier,
     limiter: Option<&'a RateLimiter>,
     cancellation: Option<&'a CancellationToken>,
+    max_attempts: Option<u32>,
 }
 
 impl fmt::Debug for OutboundRequest<'_> {
@@ -176,6 +177,7 @@ impl<'a> OutboundRequest<'a> {
             classifier: status_class,
             limiter: None,
             cancellation: None,
+            max_attempts: None,
         }
     }
 
@@ -230,6 +232,13 @@ impl<'a> OutboundRequest<'a> {
     /// Jeton d'annulation.
     pub fn cancellation(mut self, cancellation: &'a CancellationToken) -> Self {
         self.cancellation = Some(cancellation);
+        self
+    }
+
+    /// Essais au plus pour cette requête, sans dépasser la politique du client (au moins un) :
+    /// un appelant qui reprend lui-même y passe le reste de son budget d'essais.
+    pub fn max_attempts(mut self, attempts: u32) -> Self {
+        self.max_attempts = Some(attempts.max(1));
         self
     }
 
@@ -428,7 +437,10 @@ impl OutboundClient {
         &self,
         request: OutboundRequest<'_>,
     ) -> Result<OutboundResponse, OutboundError> {
-        let retry = self.settings.retry;
+        let mut retry = self.settings.retry;
+        if let Some(max) = request.max_attempts {
+            retry.attempts = retry.attempts.min(max);
+        }
         let mut attempt = 1;
         loop {
             match (request.limiter, request.cancellation) {
