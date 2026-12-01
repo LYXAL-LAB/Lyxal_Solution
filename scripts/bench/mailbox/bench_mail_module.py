@@ -37,9 +37,11 @@ marie (partition par compte). Mesures : vérification qu'une mise à jour de la 
 `messages` d'un document ne fait pas recalculer l'index (`UPDATE … SET messages +=` sur des
 documents indexés, contre des documents vides et contre une réécriture des jetons) ; écriture des
 jetons (`fn::mail_search_index_write`, lots de 32 au chargement, un message à la fois ensuite) ;
-recherches sous la session d'un membre (`fn::mail_message_search`, feuille `text`) : mot fréquent,
-moyen, rare, deux mots, mot et drapeau (conjonction de tête), négation (parcours par fenêtres),
-petit compte, contenus pas encore indexés ; réservation par le worker sur un arriéré
+recherches comme la session IMAP du sous-lot 9b (décisions du CTO après 9a : contrôle du
+titulaire par `fn::mail_search_scope` au nom du membre, ensembles lus une fois sous la session
+système par `fn::mail_search_text_resolve`, puis fenêtres de `fn::mail_message_search` au nom du
+membre avec la part des ensembles de chaque fenêtre) : mot fréquent, moyen, rare, deux mots, mot
+et drapeau, mot sans drapeau, négation, petit compte, contenus pas encore indexés ; réservation par le worker sur un arriéré
 (`fn::mail_search_pending`) et réindexation (`fn::mail_search_reindex`) ; place sur disque avec
 `--engine rocksdb` (après le chargement, puis après un redémarrage et `--settle` secondes de
 repos : SurrealDB 3.3.4 n'offre pas de compactage à la demande).
@@ -459,15 +461,55 @@ def server_ms(result):
     raise ValueError(text)
 
 
-def ft_search(client, inbox, criteria, repetitions):
-    """Recherche de tout le dossier (fenêtres de 50 000, feuille text à la version 1), répétée."""
+FT_WINDOW = 50000
+
+
+def ft_search(user, system, inbox, account, groups, program, repetitions):
+    """Recherche de tout le dossier comme la session IMAP du sous-lot 9b (décisions du CTO après
+    9a) : contrôle du titulaire une fois (`fn::mail_search_scope`, au nom de l'utilisateur),
+    ensembles lus une fois dans l'index sous la session système (`fn::mail_search_text_resolve`)
+    et gardés ; puis, sauf pour des feuilles text seules en conjonction (`program` absent :
+    résultat calculé par la session), fenêtres de 50 000 UID de `fn::mail_message_search` (au nom
+    de l'utilisateur) qui reçoivent chacune la part des ensembles de leur fenêtre. `groups` : un
+    critère par feuille, chacun une liste de groupes de jetons."""
+    uid_max = system.one(f"RETURN (SELECT VALUE uid_next FROM ONLY {inbox}) - 1;")[0]
     runs = []
+    leaves = json.dumps({"mailbox": inbox, "account": account, "leaves": [{"terms": terms} for terms in groups], "text_version": 1})
     for _ in range(repetitions):
-        runs.append(walk(client, lambda cursor: f'RETURN fn::mail_message_search({{ mailbox: "{inbox}", criteria: {json.dumps(criteria)}, '
-                                                f'text_version: 1, limit: 50000, uid_min: {cursor or 1} }});', "next_uid"))
-    times = [run["total_ms"] for run in runs]
-    measured = stats(times)
-    measured.update(found=runs[0]["items"], calls=runs[0]["calls"])
+        start = time.perf_counter()
+        scope, scope_ms = user.one(f'RETURN fn::mail_search_scope({{ mailbox: "{inbox}" }});')
+        if not scope["ok"]:
+            raise RuntimeError(scope["error"]["code"])
+        resolved, resolve_ms = system.one(f"RETURN fn::mail_search_text_resolve({leaves});")
+        if not resolved["ok"]:
+            raise RuntimeError(resolved["error"]["code"])
+        found = [set(uids) for uids in resolved["data"]["found"]]
+        unindexed = set(resolved["data"]["unindexed"])
+        calls, items, maybe = 2, 0, 0
+        if program is None:
+            upper = set.intersection(*[uids | unindexed for uids in found])
+            sure = set.intersection(*found)
+            items, maybe = len(upper), len(upper - sure)
+        else:
+            low = 1
+            while low <= uid_max:
+                high = min(uid_max, low + FT_WINDOW - 1)
+                texts = {"found": [sorted(uid for uid in uids if low <= uid <= high) for uids in found],
+                         "unindexed": sorted(uid for uid in unindexed if low <= uid <= high)}
+                result, _ = user.one(f'RETURN fn::mail_message_search({{ mailbox: "{inbox}", criteria: {json.dumps(program)}, '
+                                     f"texts: {json.dumps(texts)}, limit: 50000, uid_min: {low}, uid_max: {high} }});")
+                if not result["ok"]:
+                    raise RuntimeError(result["error"]["code"])
+                calls += 1
+                items += len(result["data"]["uids"])
+                maybe += len(result["data"]["unindexed"])
+                low = result["data"]["next_uid"] or high + 1
+        runs.append({"total_ms": (time.perf_counter() - start) * 1000, "items": items, "maybe": maybe, "calls": calls,
+                     "scope_ms": scope_ms, "resolve_ms": resolve_ms})
+    measured = stats([run["total_ms"] for run in runs])
+    measured.update(found=runs[0]["items"], to_verify=runs[0]["maybe"], calls=runs[0]["calls"],
+                    scope_p50_ms=round(statistics.median(run["scope_ms"] for run in runs), 2),
+                    resolve_p50_ms=round(statistics.median(run["resolve_ms"] for run in runs), 2))
     return measured
 
 
@@ -525,24 +567,24 @@ def fulltext(server, database, root, jean, service, account, inbox, args):
     count = args.messages
     words = {"frequent": corpus_jean.word_near(0.5, count), "medium": corpus_jean.word_near(0.02, count), "rare": corpus_jean.word_near(0.0005, count)}
     measures["words"] = {name: {"word": word, "share": round(corpus_jean.frequency[word] / count, 5)} for name, word in words.items()}
-    leaf = lambda name, owner=account: {"op": "text", "terms": [[ft_token(owner, words[name])]]}  # noqa: E731
+    terms = lambda name, owner=account: [[ft_token(owner, words[name])]]  # noqa: E731
+    text = {"op": "text", "set": 0}
     repetitions = max(3, args.repeat // 3)
     print("Index plein texte : recherches…", file=sys.stderr)
-    measures["search_frequent_member"] = ft_search(jean, inbox, [leaf("frequent")], repetitions)
-    measures["search_medium_member"] = ft_search(jean, inbox, [leaf("medium")], repetitions)
-    measures["search_rare_member"] = ft_search(jean, inbox, [leaf("rare")], repetitions)
-    measures["search_rare_root"] = ft_search(root, inbox, [leaf("rare")], repetitions)
-    measures["search_frequent_root"] = ft_search(root, inbox, [leaf("frequent")], repetitions)
-    measures["search_two_words_member"] = ft_search(jean, inbox, [{"op": "text", "terms": [[ft_token(account, words["medium"])], [ft_token(account, words["rare"])]]}], repetitions)
-    measures["search_frequent_seen_member"] = ft_search(jean, inbox, [leaf("frequent"), {"op": "flag", "name": "seen"}, {"op": "and", "count": 2}], repetitions)
-    measures["search_not_rare_member"] = ft_search(jean, inbox, [leaf("rare"), {"op": "not"}], repetitions)
+    measures["search_frequent_member"] = ft_search(jean, root, inbox, account, [terms("frequent")], None, repetitions)
+    measures["search_medium_member"] = ft_search(jean, root, inbox, account, [terms("medium")], None, repetitions)
+    measures["search_rare_member"] = ft_search(jean, root, inbox, account, [terms("rare")], None, repetitions)
+    measures["search_two_words_member"] = ft_search(jean, root, inbox, account, [terms("medium") + terms("rare")], None, repetitions)
+    measures["search_frequent_seen_member"] = ft_search(jean, root, inbox, account, [terms("frequent")], [text, {"op": "flag", "name": "seen"}, {"op": "and", "count": 2}], repetitions)
+    measures["search_frequent_not_seen_member"] = ft_search(jean, root, inbox, account, [terms("frequent")], [text, {"op": "flag", "name": "seen"}, {"op": "not"}, {"op": "and", "count": 2}], repetitions)
+    measures["search_not_rare_member"] = ft_search(jean, root, inbox, account, [terms("rare")], [text, {"op": "not"}], repetitions)
     marie_words = {"frequent": corpus_marie.word_near(0.5, small), "rare": corpus_marie.word_near(0.005, small)}
     for name, word in marie_words.items():
-        measures[f"search_small_account_{name}_member"] = ft_search(marie, marie_setup["inbox"], [{"op": "text", "terms": [[ft_token(marie_setup["account"], word)]]}], repetitions)
+        measures[f"search_small_account_{name}_member"] = ft_search(marie, root, marie_setup["inbox"], marie_setup["account"], [[[ft_token(marie_setup["account"], word)]]], None, repetitions)
     measures["explain_text_root"] = root.one(f'SELECT id FROM mail_search_doc WHERE terms @1,OR@ "{ft_token(account, words["rare"])}" AND account = {account} AND state = "indexed" AND version = 1 EXPLAIN;')[0]
     # Contenus pas encore indexés : 1 000 documents remis à pending (écriture directe, version gardée)
     root.one(f'UPDATE (SELECT VALUE id FROM mail_search_doc WHERE account = {account} AND state = "indexed" LIMIT 1000) SET state = "pending";')
-    measures["search_rare_1000_unindexed_member"] = ft_search(jean, inbox, [leaf("rare")], repetitions)
+    measures["search_rare_1000_unindexed_member"] = ft_search(jean, root, inbox, account, [terms("rare")], None, repetitions)
     root.one(f'UPDATE (SELECT VALUE id FROM mail_search_doc WHERE account = {account} AND state = "pending" AND version = 1) SET state = "indexed";')
     for name, limit in (("search_frequent_member", 2000.0), ("search_rare_member", 200.0)):
         measures[name]["objective_p95_ms"] = limit

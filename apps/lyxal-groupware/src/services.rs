@@ -25,7 +25,7 @@ use lyxal_mail::smtp::{BlockList, BlockRefreshWorker, SmtpInboundHandler, SmtpSe
 use lyxal_mail::submission::SubmissionHandler;
 use lyxal_mail::{
     DeliveryPipeline, MailContent, MailError, MailHealthCheck, MailIngest, MailMaintenance,
-    MailStore, MaintenanceReport, RequiredHost,
+    MailStore, MaintenanceReport, RequiredHost, SearchIndex, SearchIndexWorker,
 };
 use lyxal_runtime::health::ModuleHealthCheck;
 use lyxal_runtime::lock::SurrealLeaderLeaseManager;
@@ -154,10 +154,9 @@ pub fn register_services(
     // Clés « fichiers » ouvertes gardées 60 s (lectures des messages, décision S13) ; aucun
     // antivirus sur les écritures du stockage : le message est analysé une fois, en tête de la
     // chaîne de remise (décision S9)
-    let storage = StorageService::new(storage_store.clone(), backends).with_file_keys(
-        FileKeys::new(secrets_store.clone(), master).with_cache(),
-        storage_store,
-    );
+    let file_keys = FileKeys::new(secrets_store.clone(), master).with_cache();
+    let storage = StorageService::new(storage_store.clone(), backends)
+        .with_file_keys(file_keys.clone(), storage_store);
     if let Some(scanner) = &scanner {
         storage_probe = storage_probe.with_scanner(scanner.clone());
     }
@@ -166,11 +165,29 @@ pub fn register_services(
         .register_check(Arc::new(storage_probe))?;
 
     let system = MailStore::new(database.clone());
-    let ingest = MailIngest::new(
+    let mut ingest = MailIngest::new(
         system.clone(),
         storage.clone(),
         config.mail.storage_backend.clone(),
     );
+    // Index plein texte (lot 9b) : jetons écrits à la remise et au dépôt, worker du nœud pour le
+    // reste ; recherche d'IMAP par l'index. Sans clé maîtresse, aucune clé de recherche ne
+    // s'ouvre : index coupé (lecture bornée du lot 8)
+    let search = if config.search.enabled && has_master_key {
+        let index = SearchIndex::new(
+            system.clone(),
+            storage.clone(),
+            file_keys,
+            config.search.settings()?,
+        );
+        runtime.register_worker(Arc::new(SearchIndexWorker::new(index.clone())?))?;
+        ingest = ingest.with_search(index.clone());
+        tracing::info!("index plein texte du courrier actif (worker lyxal_mail:mail.search_index)");
+        Some(index)
+    } else {
+        tracing::info!("index plein texte du courrier coupé (search.enabled ou clé maîtresse)");
+        None
+    };
     let blocks = BlockList::new();
     let mut probe = MailHealthCheck::new(system.clone(), storage.clone()).with_required_host(
         RequiredHost::new(PresenceStore::new(database.fixed().clone()), SERVER_HOST_ID),
@@ -253,6 +270,7 @@ pub fn register_services(
                     budget: budget.clone(),
                     authenticator: authenticator.clone(),
                     changes,
+                    search: search.clone(),
                 },
             )
             .map_err(|error| GroupwareError::Configuration {

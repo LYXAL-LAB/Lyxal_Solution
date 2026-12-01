@@ -1,0 +1,343 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+//! Index plein texte (sous-lot 9b) de bout en bout : jetons écrits à la remise, contenus pas
+//! encore indexés vérifiés par la session, worker qui rattrape, deux nœuds sans contenu indexé
+//! deux fois, recherche d'IMAP par l'index (mots, racines, débuts de mots, en-têtes, `NOT`,
+//! `OR`, drapeaux), contrôle du titulaire avant toute lecture de l'index (un non-titulaire est
+//! refusé, la lecture sous la session système n'est jamais offerte à une session d'utilisateur),
+//! et aucun texte au journal.
+
+use bytes::Bytes;
+use lyxal_mail::imap::{ChangeHub, ImapConfig};
+use lyxal_mail::models::{SearchLeaf, SearchTextResolveParams};
+use lyxal_mail::net::MemoryBudget;
+use lyxal_mail::{Delivery, DeliveryFlags, MailIngest, SearchIndex, SearchSettings};
+use std::sync::atomic::AtomicBool;
+use std::sync::{Arc, Mutex};
+
+use crate::imap::{
+    deliver_retrying, last, serve_with_search, Client, FakeAuthenticator, Known, Tls, MESSAGE,
+};
+use crate::support::{bench, code, Bench, Person};
+
+const SECOND: &str = "From: Anne <anne@b.test>\r\n\
+To: Jean <jean@alpha.test>\r\n\
+Subject: Deux\r\n\
+X-Ticket: Dossier 42\r\n\
+\r\n\
+Corps avec la facture de novembre, merci de la régler rapidement.\r\n";
+
+const THIRD: &str = "From: =?UTF-8?Q?Ren=C3=A9e?= <renee@c.test>\r\n\
+Subject: Trois\r\n\
+Content-Type: text/html; charset=utf-8\r\n\
+\r\n\
+<p>Rendez-vous <b>mardi</b> pour les factures</p>\r\n";
+
+const FOURTH: &str = "From: Luc <luc@d.test>\r\n\
+Subject: Quatre\r\n\
+\r\n\
+Le rapport annuel confidentiel est joint.\r\n";
+
+fn result_line(response: &str) -> &str {
+    response
+        .lines()
+        .find(|line| line.starts_with("* SEARCH") || line.starts_with("* ESEARCH"))
+        .unwrap_or("")
+}
+
+fn index(bench: &Bench) -> SearchIndex {
+    SearchIndex::new(
+        bench.system.clone(),
+        bench.storage.clone(),
+        bench.file_keys.clone(),
+        SearchSettings::default(),
+    )
+}
+
+async fn deposit(ingest: &MailIngest, person: &Person, raw: &str) -> i64 {
+    deliver_retrying(
+        ingest,
+        &person.store,
+        Delivery {
+            account: person.account.clone(),
+            mailbox: person.inbox.clone(),
+            raw: Bytes::from(raw.to_string()),
+            received_at: None,
+            flags: DeliveryFlags::default(),
+        },
+    )
+    .await
+    .expect("dépôt")
+    .uid
+}
+
+async fn states(bench: &Bench, person: &Person) -> Vec<String> {
+    bench
+        .values::<String>(&format!(
+            "SELECT VALUE state FROM mail_search_doc WHERE account = {} ORDER BY state",
+            person.account
+        ))
+        .await
+}
+
+#[tokio::test]
+async fn imap_search_is_served_by_the_index_and_unindexed_contents_are_verified() {
+    let captured = Arc::new(Mutex::new(Vec::<u8>::new()));
+    let writer = {
+        let captured = captured.clone();
+        move || CaptureWriter(captured.clone())
+    };
+    let subscriber = tracing_subscriber::fmt()
+        .with_max_level(tracing::Level::DEBUG)
+        .with_ansi(false)
+        .with_writer(writer)
+        .finish();
+    let _guard = tracing::subscriber::set_default(subscriber);
+    let _other = tracing::Dispatch::new(tracing::subscriber::NoSubscriber::default());
+
+    let bench = bench().await;
+    let domain = bench.domain("alpha").await;
+    let jean = bench.person("jean", "alpha", &domain).await;
+    let index = index(&bench);
+    let indexing = bench.ingest.clone().with_search(index.clone());
+    // Trois messages indexés à la remise ; le quatrième déposé sans index (rattrapage)
+    for raw in [MESSAGE, SECOND, THIRD] {
+        deposit(&indexing, &jean, raw).await;
+    }
+    deposit(&bench.ingest, &jean, FOURTH).await;
+    assert_eq!(
+        states(&bench, &jean).await,
+        ["indexed", "indexed", "indexed", "pending"]
+    );
+    let metrics = index.snapshot();
+    assert_eq!(metrics["search_indexed_on_delivery"], 3, "{metrics:?}");
+    assert_eq!(metrics["search_keys_created"], 1, "{metrics:?}");
+    // Rien de lisible dans la base : des jetons opaques seulement
+    let terms = bench
+        .values::<String>("SELECT VALUE terms FROM mail_search_doc WHERE state = 'indexed'")
+        .await;
+    for words in terms {
+        assert!(!words.contains("facture") && !words.contains("paul"));
+        assert!(words
+            .split(' ')
+            .all(|token| token.len() == 16 && token.bytes().all(|b| b.is_ascii_alphanumeric())));
+    }
+
+    let mut authenticator = FakeAuthenticator::default();
+    authenticator.users.insert(
+        "jean@alpha.test".into(),
+        Known {
+            store: jean.store.clone(),
+            permitted: true,
+            revoked: Arc::new(AtomicBool::new(false)),
+            unavailable: Arc::new(AtomicBool::new(false)),
+        },
+    );
+    let server = serve_with_search(
+        &bench,
+        authenticator,
+        ImapConfig::default(),
+        Tls::Implicit,
+        MemoryBudget::new(256 << 20),
+        ChangeHub::default(),
+        Some(index.clone()),
+    )
+    .await;
+    let (mut client, _) = Client::connect(&server).await;
+    client.login("jean@alpha.test").await;
+    client.command("s", "SELECT INBOX").await;
+    client.command("f", "STORE 2 +FLAGS (\\Seen)").await;
+    let cases = [
+        // Mots, racines, dans n'importe quel ordre ; HTML ramené au texte
+        ("BODY \"café\"", "* SEARCH 1"),
+        ("BODY CAFE", "* SEARCH 1"),
+        ("BODY facture", "* SEARCH 2 3"),
+        ("BODY \"novembre facture\"", "* SEARCH 2"),
+        ("BODY réglé", "* SEARCH 2"),
+        ("BODY mardi", "* SEARCH 3"),
+        ("BODY absent", "* SEARCH"),
+        // Contenu pas encore indexé : lu et vérifié par la session
+        ("BODY rapport", "* SEARCH 4"),
+        ("TEXT confidentiel", "* SEARCH 4"),
+        ("TEXT Paul", "* SEARCH 1"),
+        ("TEXT ticket", "* SEARCH 2"),
+        // Débuts de mots du sujet et des adresses ; texte court : enveloppe en base
+        ("FROM pau", "* SEARCH 1"),
+        ("FROM \"renée\"", "* SEARCH 3"),
+        ("FROM anne@b.te", "* SEARCH 2"),
+        ("FROM lu", "* SEARCH 4"),
+        ("FROM luc", "* SEARCH 4"),
+        ("SUBJECT deu", "* SEARCH 2"),
+        ("SUBJECT EUX", "* SEARCH"),
+        ("TO jean", "* SEARCH 1 2"),
+        ("HEADER From \"Paul <paul@\"", "* SEARCH 1"),
+        ("HEADER X-Ticket \"dossier 42\"", "* SEARCH 2"),
+        ("HEADER X-Ticket \"\"", "* SEARCH 2"),
+        ("HEADER X-Autre dossier", "* SEARCH"),
+        ("HEADER Message-ID devis@", "* SEARCH 1"),
+        // Opérateurs et critères mêlés
+        ("NOT BODY facture", "* SEARCH 1 4"),
+        ("OR BODY corps SUBJECT quatre", "* SEARCH 2 4"),
+        ("SEEN BODY facture", "* SEARCH 2"),
+        ("UNSEEN BODY facture", "* SEARCH 3"),
+        ("2:4 NOT TEXT facture", "* SEARCH 4"),
+        (
+            "NOT (FROM anne OR BODY mardi TEXT rapport)",
+            "* SEARCH 1 2 3 4",
+        ),
+        ("NOT (FROM anne BODY corps)", "* SEARCH 1 3 4"),
+        ("BODY \"...\"", "* SEARCH 1 2 3 4"),
+    ];
+    for (rank, (criteria, expected)) in cases.iter().enumerate() {
+        let response = client
+            .command(&format!("q{rank}"), &format!("SEARCH {criteria}"))
+            .await;
+        assert_eq!(result_line(&response), *expected, "{criteria} : {response}");
+        assert!(
+            last(&response).contains("OK SEARCH completed"),
+            "{response}"
+        );
+    }
+    let reads = index.snapshot()["search_index_reads"];
+    assert!(reads >= 20, "{reads}");
+
+    // Le worker rattrape le quatrième ; la recherche ne lit plus aucun message
+    assert_eq!(index.index_pending().await.expect("lot"), 1);
+    assert_eq!(index.index_pending().await.expect("lot"), 0);
+    assert_eq!(
+        states(&bench, &jean).await,
+        ["indexed", "indexed", "indexed", "indexed"]
+    );
+    let read_before = server.handler.snapshot()["search.content_read"];
+    let response = client.command("r", "SEARCH BODY rapport").await;
+    assert_eq!(result_line(&response), "* SEARCH 4", "{response}");
+    assert_eq!(
+        server.handler.snapshot()["search.content_read"],
+        read_before
+    );
+    client.command("x", "LOGOUT").await;
+    drop(server);
+    let log = String::from_utf8_lossy(&captured.lock().unwrap()).into_owned();
+    for secret in [
+        "confidentiel",
+        "rapport",
+        "renée",
+        "facture",
+        "jean@alpha.test",
+    ] {
+        assert!(!log.contains(secret), "{secret} dans le journal");
+    }
+}
+
+#[tokio::test]
+async fn a_non_holder_is_refused_before_any_reading_of_the_index() {
+    let bench = bench().await;
+    let domain = bench.domain("alpha").await;
+    let jean = bench.person("jean", "alpha", &domain).await;
+    let marie = bench.person("marie", "alpha", &domain).await;
+    let index = index(&bench);
+    let indexing = bench.ingest.clone().with_search(index.clone());
+    deposit(&indexing, &jean, SECOND).await;
+    let reads = || index.snapshot()["search_index_reads"];
+
+    // Un autre membre de l'organisation : refusé par le contrôle du titulaire, rien n'est lu
+    let refused = index.grant(&marie.store, &jean.inbox).await;
+    assert!(["MAIL_MAILBOX_NOT_FOUND", "MAIL_PERMISSION_DENIED"].contains(&code(refused).as_str()));
+    assert_eq!(reads(), 0);
+
+    // La lecture de l'index n'est offerte qu'à la session système : ni le titulaire ni un autre
+    // membre ne la font eux-mêmes
+    let params = || SearchTextResolveParams {
+        mailbox: jean.inbox.clone(),
+        account: jean.account.clone(),
+        leaves: vec![SearchLeaf {
+            terms: vec![vec!["abcdefghijklmnop".to_string()]],
+        }],
+        text_version: 1,
+        uid_min: None,
+        uid_max: None,
+    };
+    for store in [&jean.store, &marie.store] {
+        let refused = store
+            .search_text_resolve(params())
+            .await
+            .map_err(lyxal_mail::MailError::from);
+        assert_eq!(code(refused), "MAIL_PERMISSION_DENIED");
+    }
+
+    // Le titulaire passe le contrôle ; l'index trouve son message
+    let grant = index
+        .grant(&jean.store, &jean.inbox)
+        .await
+        .expect("contrôle");
+    let criterion = index
+        .criterion(lyxal_mail_proto::text::CriterionKind::Body, "facture")
+        .expect("critère");
+    let texts = index
+        .resolve(&grant, &[criterion], None)
+        .await
+        .expect("ensembles");
+    assert_eq!((texts.found, texts.unindexed), (vec![vec![1]], vec![]));
+    assert_eq!(reads(), 1);
+}
+
+#[tokio::test]
+async fn two_nodes_index_a_backlog_without_sharing_a_content() {
+    let bench = bench().await;
+    let domain = bench.domain("alpha").await;
+    let jean = bench.person("jean", "alpha", &domain).await;
+    for rank in 0..40 {
+        deposit(
+            &bench.ingest,
+            &jean,
+            &format!("From: a@b.test\r\nSubject: n{rank}\r\n\r\nbonjour numero{rank}\r\n"),
+        )
+        .await;
+    }
+    let first = index(&bench);
+    let second = index(&bench);
+    // Les deux nœuds réservent en même temps ; un conflit de transaction (réservation de la
+    // même fiche) est un lot perdu sans effet, repris au tour suivant
+    for _ in 0..20 {
+        let (a, b) = tokio::join!(first.index_pending(), second.index_pending());
+        if matches!((a, b), (Ok(0), Ok(0))) {
+            break;
+        }
+    }
+    assert_eq!(first.index_pending().await.expect("lot"), 0);
+    let written = first.snapshot()["search_indexed"] + second.snapshot()["search_indexed"];
+    assert_eq!(written, 40);
+    assert!(states(&bench, &jean)
+        .await
+        .iter()
+        .all(|state| state == "indexed"));
+    // Une seule clé de recherche pour le compte, même créée par deux nœuds à la fois
+    let created =
+        first.snapshot()["search_keys_created"] + second.snapshot()["search_keys_created"];
+    assert_eq!(created, 1);
+    let grant = first
+        .grant(&jean.store, &jean.inbox)
+        .await
+        .expect("contrôle");
+    let criterion = first
+        .criterion(lyxal_mail_proto::text::CriterionKind::Body, "numero17")
+        .expect("critère");
+    let texts = second
+        .resolve(&grant, &[criterion], None)
+        .await
+        .expect("ensembles");
+    assert_eq!(texts.found, vec![vec![18]]);
+}
+
+struct CaptureWriter(Arc<Mutex<Vec<u8>>>);
+
+impl std::io::Write for CaptureWriter {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.0.lock().unwrap().extend_from_slice(buf);
+        Ok(buf.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}

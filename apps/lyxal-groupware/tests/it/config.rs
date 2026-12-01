@@ -385,3 +385,32 @@ fn dns_publication_values_derive_from_the_smtp_hostname_and_outbound() {
     assert_eq!(values("[dns.publish]\nenabled = false\n"), None);
     assert!(refused("[dns.publish]\ninconnu = 1\n").contains("inconnu"));
 }
+
+#[test]
+fn the_search_section_has_defaults_and_bounds() {
+    let config = try_config(&toml("config", "")).expect("configuration");
+    assert!(config.search.enabled);
+    let settings = config.search.settings().expect("réglages");
+    assert_eq!(settings.languages.len(), 2);
+    assert_eq!(settings.batch, 32);
+    let config = try_config(&toml(
+        "config",
+        "\n[search]\nlanguages = [\"de\", \"DE\", \"fr\"]\nbatch = 8\n",
+    ))
+    .expect("configuration");
+    let settings = config.search.settings().expect("réglages");
+    assert_eq!(settings.languages.len(), 2);
+    assert_eq!(settings.batch, 8);
+    for (extra, named) in [
+        ("languages = []", "search.languages"),
+        ("languages = [\"zh\"]", "search.languages"),
+        ("batch = 33", "search.batch"),
+        ("lease_seconds = 10", "search.lease_seconds"),
+        ("idle_seconds = 0", "search.idle_seconds"),
+        ("timeout_seconds = 61", "search.timeout_seconds"),
+        ("max_text_bytes = 1024", "search.max_text_bytes"),
+    ] {
+        let message = refused(&format!("\n[search]\n{extra}\n"));
+        assert!(message.contains(named), "{extra} : {message}");
+    }
+}

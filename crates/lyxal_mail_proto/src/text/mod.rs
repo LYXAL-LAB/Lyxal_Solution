@@ -152,6 +152,9 @@ pub struct TextLimits {
     pub max_text_bytes: usize,
     /// Termes au plus.
     pub max_terms: usize,
+    /// Langue des racines d'un message dont la langue n'est pas détectée avec sûreté (texte
+    /// court) : langue principale de l'installation ; `None` : aucune racine.
+    pub default_language: Option<Language>,
 }
 
 impl Default for TextLimits {
@@ -159,6 +162,7 @@ impl Default for TextLimits {
         Self {
             max_text_bytes: DEFAULT_MAX_TEXT_BYTES,
             max_terms: DEFAULT_MAX_TERMS,
+            default_language: None,
         }
     }
 }
@@ -319,7 +323,7 @@ impl MessageTerms {
             budget: limits.max_text_bytes,
             max_terms: limits.max_terms,
             truncated: false,
-            language: Language::detect(sample),
+            language: Language::detect(sample).or(limits.default_language),
         };
         if let Some(subject) = message.subject() {
             builder.text(Field::Subject, subject);
@@ -465,9 +469,11 @@ impl Criterion {
         });
         let mut groups: Vec<Vec<Term>> = Vec::new();
         if let CriterionKind::Prefix(field) = kind {
-            // Adresse entière cherchée par son début
+            // Adresse entière cherchée par son début (texte d'un seul tenant)
             let whole = normalize(text.trim());
-            if whole.contains('@') {
+            if whole.contains('@')
+                && !whole.contains(|c: char| c.is_whitespace() || matches!(c, '<' | '>' | '"'))
+            {
                 let chars = whole.chars().count();
                 if !(MIN_PREFIX_CHARS..=MAX_WORD_CHARS).contains(&chars) {
                     return None;
@@ -624,6 +630,10 @@ c2VjcmV0\r\n\
             "renee.martin@exa"
         ));
         assert!(!matches(CriterionKind::Prefix(Field::To), "renee"));
+        assert!(matches(
+            CriterionKind::Prefix(Field::From),
+            "Renée <renee.mar"
+        ));
         assert!(criterion(CriterionKind::Prefix(Field::From), "jo").is_none());
         // En-têtes : mot lié au nom, présence
         assert!(matches(CriterionKind::Header("x-ticket"), "abc-123"));
@@ -637,14 +647,24 @@ c2VjcmV0\r\n\
     fn bounds_truncate_and_are_noted() {
         let limits = TextLimits {
             max_text_bytes: 40,
-            max_terms: DEFAULT_MAX_TERMS,
+            ..TextLimits::default()
         };
         let terms = MessageTerms::from_raw(MESSAGE, &limits).expect("message");
         assert!(terms.truncated());
         let limits = TextLimits {
-            max_text_bytes: DEFAULT_MAX_TEXT_BYTES,
             max_terms: 10,
+            ..TextLimits::default()
         };
+        // Langue non détectée : celle de l'installation pour les racines
+        let short = "Subject: x\r\n\r\nfactures\r\n".as_bytes();
+        let none = MessageTerms::from_raw(short, &TextLimits::default()).expect("message");
+        assert!(!none.terms.contains(&Term::new(Field::Body, "~factur")));
+        let french = TextLimits {
+            default_language: Some(Language::French),
+            ..TextLimits::default()
+        };
+        let stemmed = MessageTerms::from_raw(short, &french).expect("message");
+        assert!(stemmed.terms.contains(&Term::new(Field::Body, "~factur")));
         let terms = MessageTerms::from_raw(MESSAGE, &limits).expect("message");
         assert!(terms.truncated());
         assert_eq!(terms.len(), 10);

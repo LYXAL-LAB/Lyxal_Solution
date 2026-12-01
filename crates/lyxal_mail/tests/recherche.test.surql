@@ -1,12 +1,15 @@
 -- lyxal-test: assertions
--- Lot 9a (index plein texte, SurrealQL) : document mail_search_doc créé avec chaque contenu, tenu
+-- Lots 9a et 9b (index plein texte, SurrealQL) : document mail_search_doc créé avec chaque contenu, tenu
 -- par les gardes (messages, fichier), état du compte compté à la demande, retiré avec le contenu ; clé de
 -- recherche posée une fois (deux appels), jamais remplacée ni retirée ; écriture des jetons
 -- (valides, invalides, trop longs, 33 éléments, version plus basse, contenu absent, réservation
 -- d'un autre), réservation sous bail, échecs, réindexation par version, état du compte ; feuille
--- text de fn::mail_message_search (jeton présent, absent, porté par un autre compte, conjonction,
--- disjonction, avec drapeaux et plages d'UID, not, contenus pas encore indexés rendus dans
--- unindexed, autre version) ; copie et déplacement sans document nouveau ; document illisible par
+-- text de fn::mail_message_search et ensembles de fn::mail_search_text_resolve (jeton présent,
+-- absent, porté par un autre compte, conjonction, disjonction, avec drapeaux et plages d'UID, not,
+-- contenus pas encore indexés rendus dans unindexed, autre version, ensembles ramenés à la
+-- fenêtre) ; contrôle du titulaire avant toute lecture de l'index (fn::mail_search_scope :
+-- titulaire, autre membre, administrateur, autre organisation, compte de service) et lecture de
+-- l'index réservée à la session système (décision du CTO après 9a) ; copie et déplacement sans document nouveau ; document illisible par
 -- un autre membre et par l'administrateur ; écritures directes refusées par les gardes ; droits
 -- de chaque fonction (titulaire, autre membre, administrateur, autre organisation, compte de
 -- service, exploitation, session système) ; écritures filtrées (MAIL_WRITE_FORBIDDEN).
@@ -395,69 +398,116 @@ RETURN count(SELECT id FROM mail_search_doc WHERE content IS NONE) == 0
     AND count(SELECT id FROM mail_search_doc WHERE !record::exists(content)) == 0
     AND fn::essai_index_coherent(fn::essai_id("jean")) AND fn::essai_index_coherent(fn::essai_id("marie"));
 
--- test: feuille text : jeton présent, absent, conjonction, disjonction ; contenu pas encore indexé (UID 9) rendu dans unindexed ; jamais un message d'un autre compte
--- en tant que: jean
+-- test: ensembles de l'index (session système) : jeton présent, absent, conjonction, disjonction ; contenu pas encore indexé (UID 9) rendu dans unindexed ; jamais un message d'un autre compte ; autre version : tout pas encore indexé
 {
     LET $jean = fn::essai_id("jean");
     LET $box = fn::essai_id("recherche");
     LET $t = |$word: string| fn::essai_jeton($jean, $word);
-    LET $find = |$criteria: any| fn::mail_message_search({ mailbox: $box, criteria: $criteria, text_version: 1 }).data;
-    RETURN $find([{ op: "text", terms: [[$t("facture")]] }]) == { uids: [6, 8, 9], scanned: 3, next_uid: NONE, unindexed: [9] }
-        AND ($find([{ op: "text", terms: [[$t("facture")], [$t("chantier")]] }])).{ uids, unindexed } == { uids: [8, 9], unindexed: [9] }
-        AND ($find([{ op: "text", terms: [[$t("facture"), $t("devis")]] }])).uids == [6, 7, 8, 9]
-        AND ($find([{ op: "text", terms: [[$t("absent")]] }])).{ uids, unindexed } == { uids: [9], unindexed: [9] }
-        AND ($find([{ op: "text", terms: [[fn::essai_jeton(fn::essai_id("marie"), "facture")]] }])).uids == [9];
+    LET $resolve = |$terms: array, $version: int| fn::mail_search_text_resolve({ mailbox: $box, account: $jean, leaves: [{ terms: $terms }], text_version: $version }).data;
+    RETURN $resolve([[$t("facture")]], 1) == { found: [[6, 8]], unindexed: [9] }
+        AND $resolve([[$t("facture")], [$t("chantier")]], 1) == { found: [[8]], unindexed: [9] }
+        AND $resolve([[$t("facture"), $t("devis")]], 1) == { found: [[6, 7, 8]], unindexed: [9] }
+        AND $resolve([[$t("absent")]], 1) == { found: [[]], unindexed: [9] }
+        AND $resolve([[fn::essai_jeton(fn::essai_id("marie"), "facture")]], 1) == { found: [[]], unindexed: [9] }
+        AND $resolve([[$t("facture")]], 2) == { found: [[]], unindexed: [6, 7, 8, 9, 10] }
+        AND fn::mail_search_text_resolve({ mailbox: $box, account: $jean, leaves: [{ terms: [[$t("facture")]] }, { terms: [[$t("devis")]] }], text_version: 1, uid_min: 7 }).data
+            == { found: [[8], [7]], unindexed: [9] }
+        -- Dossier d'un autre compte : refusé
+        AND fn::mail_search_text_resolve({ mailbox: $box, account: fn::essai_id("marie"), leaves: [{ terms: [[$t("facture")]] }], text_version: 1 }).error.code == "MAIL_MAILBOX_NOT_FOUND";
 };
 
--- test: feuille text avec d'autres critères : drapeaux (conjonction de tête : candidats lus par identifiants s'ils sont épars, sinon fenêtres), not, or, plages d'UID ; feuilles text seules : rendues sans lire les messages
+-- test: feuille text de fn::mail_message_search, ensembles donnés par la session : seule, avec d'autres critères (drapeaux, not, or, plages d'UID), ensembles ramenés à la fenêtre
 -- en tant que: jean
 {
-    LET $jean = fn::essai_id("jean");
     LET $box = fn::essai_id("recherche");
-    LET $facture = { op: "text", terms: [[fn::essai_jeton($jean, "facture")]] };
-    LET $find = |$criteria: any, $extra: object| fn::mail_message_search(object::extend({ mailbox: $box, criteria: $criteria, text_version: 1 }, $extra)).data;
-    RETURN $find([$facture, { op: "flag", name: "seen" }, { op: "and", count: 2 }], {}) == { uids: [6], scanned: 5, next_uid: NONE, unindexed: [] }
-        AND $find([{ op: "text", terms: [[fn::essai_jeton($jean, "avril")]] }, { op: "flag", name: "seen" }, { op: "and", count: 2 }], {}) == { uids: [6], scanned: 2, next_uid: NONE, unindexed: [] }
+    LET $texts = { found: [[6, 8], [6]], unindexed: [9] };
+    LET $facture = { op: "text", set: 0 };
+    LET $find = |$criteria: any, $extra: object| fn::mail_message_search(object::extend({ mailbox: $box, criteria: $criteria, texts: $texts }, $extra)).data;
+    RETURN $find([$facture], {}) == { uids: [6, 8, 9], scanned: 3, next_uid: NONE, unindexed: [9] }
+        AND $find([$facture, { op: "flag", name: "seen" }, { op: "and", count: 2 }], {}) == { uids: [6], scanned: 5, next_uid: NONE, unindexed: [] }
+        AND $find([{ op: "text", set: 1 }, { op: "flag", name: "seen" }, { op: "and", count: 2 }], {}) == { uids: [6], scanned: 2, next_uid: NONE, unindexed: [] }
         AND ($find([{ op: "flag", name: "seen" }, { op: "not" }, $facture, { op: "and", count: 2 }], {})).{ uids, unindexed } == { uids: [8, 9], unindexed: [9] }
         AND $find([$facture, { op: "not" }], {}) == { uids: [7, 9, 10], scanned: 5, next_uid: NONE, unindexed: [9] }
         AND ($find([$facture, { op: "flag", name: "flagged" }, { op: "or", count: 2 }], {})).{ uids, unindexed } == { uids: [6, 8, 9], unindexed: [9] }
         AND ($find([$facture, { op: "not" }, { op: "flag", name: "flagged" }, { op: "or", count: 2 }], {})).{ uids, unindexed } == { uids: [7, 8, 9, 10], unindexed: [9] }
         AND ($find([$facture], { uid_min: 7 })).uids == [8, 9]
         AND $find([$facture], { uid_min: 6, uid_max: 8 }) == { uids: [6, 8], scanned: 2, next_uid: NONE, unindexed: [] }
-        AND ($find([$facture, { op: "uid", ranges: [{ min: 8, max: 10 }] }, { op: "and", count: 2 }], {})).uids == [8, 9];
+        AND ($find([$facture, { op: "uid", ranges: [{ min: 8, max: 10 }] }, { op: "and", count: 2 }], {})).uids == [8, 9]
+        AND ($find([$facture, { op: "text", set: 1 }, { op: "and", count: 2 }], {})).{ uids, unindexed } == { uids: [6, 9], unindexed: [9] };
 };
 
--- test: feuille text à une autre version : aucun contenu indexé à cette version, tous rendus dans unindexed ; version exigée ; feuille refusée
+-- test: feuille text refusée : ensembles absents, rang sans ensemble, ensembles mal formés ; feuilles de fn::mail_search_text_resolve refusées
+{
+    LET $box = fn::essai_id("recherche");
+    LET $jean = fn::essai_id("jean");
+    LET $code = |$criteria: any, $texts: any| fn::mail_message_search({ mailbox: $box, criteria: $criteria, texts: $texts }).error.code;
+    LET $leaf = |$leaf: any| fn::mail_search_text_resolve({ mailbox: $box, account: $jean, leaves: [$leaf], text_version: 1 }).error.code;
+    RETURN fn::mail_message_search({ mailbox: $box, criteria: [{ op: "text", set: 0 }] }).error.{ code, details } == { code: "MAIL_INVALID_PARAMETERS", details: { fields: { texts: ["CORE_VALIDATION_REQUIRED"] } } }
+        AND fn::mail_message_search({ mailbox: $box, criteria: [{ op: "text", set: 1 }], texts: { found: [[6]], unindexed: [] } }).error.details == { fields: { texts: ["missing_set"] } }
+        AND $code([{ op: "text" }], { found: [[6]], unindexed: [] }) == "MAIL_INVALID_PARAMETERS"
+        AND $code([{ op: "text", set: 32 }], { found: [[6]], unindexed: [] }) == "MAIL_INVALID_PARAMETERS"
+        AND $code([{ op: "text", set: 0, value: "x" }], { found: [[6]], unindexed: [] }) == "MAIL_INVALID_PARAMETERS"
+        AND $code([{ op: "text", set: 0 }], { found: [["6"]], unindexed: [] }) == "MAIL_INVALID_PARAMETERS"
+        AND $code([{ op: "text", set: 0 }], { found: [[0]], unindexed: [] }) == "MAIL_INVALID_PARAMETERS"
+        AND $code([{ op: "text", set: 0 }], { found: [], unindexed: [] }) == "MAIL_INVALID_PARAMETERS"
+        AND $code([{ op: "text", set: 0 }], { found: [[6]] }) == "MAIL_INVALID_PARAMETERS"
+        AND $code([{ op: "text", set: 0 }], { found: [(<array> (1..50002))], unindexed: [] }) == "MAIL_INVALID_PARAMETERS"
+        AND $leaf({ terms: [] }) == "MAIL_INVALID_PARAMETERS"
+        AND $leaf({ terms: [[]] }) == "MAIL_INVALID_PARAMETERS"
+        AND $leaf({ terms: [["ABCDEFGHIJKLMNOP"]] }) == "MAIL_INVALID_PARAMETERS"
+        AND $leaf({ terms: [(<array> (0..17)).map(|$n| "abcdefghijklmnop")] }) == "MAIL_INVALID_PARAMETERS"
+        AND $leaf({ terms: (<array> (0..33)).map(|$n| ["abcdefghijklmnop"]) }) == "MAIL_INVALID_PARAMETERS"
+        AND $leaf({ terms: [["abcdefghijklmnop"]], value: "x" }) == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_search_text_resolve({ mailbox: $box, account: $jean, leaves: [{ terms: [["abcdefghijklmnop"]] }] }).error.details == { fields: { text_version: ["CORE_VALIDATION_REQUIRED"] } };
+};
+
+-- test: contrôle du titulaire avant toute lecture de l'index : le titulaire passe et reçoit le compte du dossier ; il ne lit pas l'index lui-même
 -- en tant que: jean
 {
     LET $box = fn::essai_id("recherche");
-    LET $facture = { op: "text", terms: [[fn::essai_jeton(fn::essai_id("jean"), "facture")]] };
-    LET $leaf = |$node: object| fn::mail_message_search({ mailbox: $box, criteria: [$node], text_version: 1 }).error.code;
-    RETURN fn::mail_message_search({ mailbox: $box, criteria: [$facture], text_version: 2 }).data.{ uids, unindexed } == { uids: [6, 7, 8, 9, 10], unindexed: [6, 7, 8, 9, 10] }
-        AND fn::mail_message_search({ mailbox: $box, criteria: [$facture] }).error.{ code, details } == { code: "MAIL_INVALID_PARAMETERS", details: { fields: { text_version: ["CORE_VALIDATION_REQUIRED"] } } }
-        AND $leaf({ op: "text", terms: [] }) == "MAIL_INVALID_PARAMETERS"
-        AND $leaf({ op: "text", terms: [[]] }) == "MAIL_INVALID_PARAMETERS"
-        AND $leaf({ op: "text", terms: [["ABCDEFGHIJKLMNOP"]] }) == "MAIL_INVALID_PARAMETERS"
-        AND $leaf({ op: "text", terms: [(<array> (0..17)).map(|$n| "abcdefghijklmnop")] }) == "MAIL_INVALID_PARAMETERS"
-        AND $leaf({ op: "text", terms: (<array> (0..33)).map(|$n| ["abcdefghijklmnop"]) }) == "MAIL_INVALID_PARAMETERS"
-        AND $leaf({ op: "text", terms: [["abcdefghijklmnop"]], value: "x" }) == "MAIL_INVALID_PARAMETERS";
+    LET $scope = fn::mail_search_scope({ mailbox: $box });
+    RETURN $scope.ok AND $scope.data.{ mailbox, account, tenant } == { mailbox: type::record($box), account: type::record(fn::essai_id("jean")), tenant: auth_organization:alpha }
+        AND fn::mail_search_text_resolve({ mailbox: $box, account: fn::essai_id("jean"), leaves: [{ terms: [[fn::essai_jeton(fn::essai_id("jean"), "facture")]] }], text_version: 1 }).error.code == "MAIL_PERMISSION_DENIED";
 };
 
--- test: copie et déplacement : aucun document nouveau ; messages du document tenus ; recherche dans le dossier cible
+-- test: contrôle du titulaire : un autre membre de l'organisation est refusé (dossier invisible), même par un dossier qu'il nomme
+-- en tant que: marie
+RETURN fn::mail_search_scope({ mailbox: fn::essai_id("recherche") }).error.code == "MAIL_MAILBOX_NOT_FOUND"
+    AND fn::mail_search_scope({ mailbox: fn::essai_id("marie_inbox") }).ok
+    AND fn::mail_search_text_resolve({ mailbox: fn::essai_id("recherche"), account: fn::essai_id("jean"), leaves: [{ terms: [["abcdefghijklmnop"]] }], text_version: 1 }).error.code == "MAIL_PERMISSION_DENIED";
+
+-- test: contrôle du titulaire : l'administrateur de l'organisation et une autre organisation sont refusés
+-- en tant que: admin
+RETURN fn::mail_search_scope({ mailbox: fn::essai_id("recherche") }).error.code IN ["MAIL_MAILBOX_NOT_FOUND", "MAIL_PERMISSION_DENIED"];
+
+-- test: contrôle du titulaire : autre organisation refusée
+-- en tant que: autre
+RETURN fn::mail_search_scope({ mailbox: fn::essai_id("recherche") }).error.code IN ["MAIL_MAILBOX_NOT_FOUND", "MAIL_PERMISSION_DENIED"];
+
+-- test: compte de service : contrôle accepté, lecture de l'index réservée à la session système
+-- en tant que: worker
+RETURN fn::mail_search_scope({ mailbox: fn::essai_id("recherche") }).ok
+    AND fn::mail_search_text_resolve({ mailbox: fn::essai_id("recherche"), account: fn::essai_id("jean"), leaves: [{ terms: [["abcdefghijklmnop"]] }], text_version: 1 }).error.code == "MAIL_PERMISSION_DENIED";
+
+-- test: copie et déplacement : aucun document nouveau ; messages du document tenus
 -- en tant que: jean
 {
-    LET $jean = fn::essai_id("jean");
     LET $box = fn::essai_id("recherche");
     LET $docs = count(SELECT id FROM mail_search_doc);
     LET $copied = fn::mail_message_copy({ mailbox: $box, uids: [6], target: fn::essai_id("jean_archive") });
     LET $moved = fn::mail_message_move({ mailbox: $box, uids: [7], target: fn::essai_id("jean_trash") });
-    LET $find = |$mailbox: string, $word: string| fn::mail_message_search({ mailbox: $mailbox, criteria: [{ op: "text", terms: [[fn::essai_jeton($jean, $word)]] }], text_version: 1 }).data.uids;
     LET $doc = (SELECT VALUE messages FROM ONLY type::record("mail_search_doc", record::id(type::record(fn::essai_id("c1")))));
-    RETURN $copied.ok AND $moved.ok AND count(SELECT id FROM mail_search_doc) == $docs AND array::len($doc) == 2
-        AND $find(fn::essai_id("jean_archive"), "avril") == [1]
+    RETURN $copied.ok AND $moved.ok AND count(SELECT id FROM mail_search_doc) == $docs AND array::len($doc) == 2;
+};
+
+-- test: recherche dans le dossier cible d'une copie et d'un déplacement (ensembles de l'index, session système)
+{
+    LET $jean = fn::essai_id("jean");
+    LET $find = |$mailbox: string, $word: string| fn::mail_search_text_resolve({ mailbox: $mailbox, account: $jean, leaves: [{ terms: [[fn::essai_jeton($jean, $word)]] }], text_version: 1 }).data.found[0];
+    RETURN $find(fn::essai_id("jean_archive"), "avril") == [1]
         AND $find(fn::essai_id("jean_trash"), "devis") == [1]
-        AND $find($box, "devis") == [9]
-        AND $find($box, "avril") == [6, 9];
+        AND $find(fn::essai_id("recherche"), "devis") == []
+        AND $find(fn::essai_id("recherche"), "avril") == [6];
 };
 
 -- test: compteurs et messages des documents égaux au contenu réel après copie et déplacement
@@ -548,14 +598,20 @@ UPDATE type::record("mail_search_doc", record::id(type::record(fn::essai_id("pro
         AND fn::mail_search_uids(fn::mail_search_contents($jean, [[$facture], [$chantier]], 1), $box, 1, 100) == [8]
         AND fn::mail_search_uids(fn::mail_search_contents($jean, [[$facture]], 1), $box, 7, 100) == [8]
         AND fn::mail_search_uids(fn::mail_search_unindexed($jean, 1), $box, 1, 100) == [9]
-        AND array::sort::asc(fn::mail_search_text_sets({ id: $box, account: $jean }, [{ op: "text", terms: [[$facture]] }], 1, 1, 100).found[0]) == [6, 8]
-        AND fn::mail_search_text_sets({ id: $box, account: $jean }, [{ op: "text", terms: [[$facture]] }], 1, 1, 100).unindexed == [9]
-        AND fn::mail_search_text_candidates([{ op: "text", terms: [] }], $sets) == { candidates: [6, 8, 9], unindexed: [9], pure: true }
-        AND fn::mail_search_text_candidates([{ op: "text", terms: [] }, { op: "text", terms: [] }, { op: "and", count: 2 }], $sets) == { candidates: [8, 9], unindexed: [9], pure: true }
-        AND fn::mail_search_text_candidates([{ op: "text", terms: [] }, { op: "flag", name: "seen" }, { op: "and", count: 2 }], $sets) == { candidates: [6, 8, 9], unindexed: [9], pure: false }
-        AND fn::mail_search_text_candidates([{ op: "flag", name: "seen" }, { op: "text", terms: [] }, { op: "not" }, { op: "and", count: 2 }], $sets) IS NONE
-        AND fn::mail_search_text_candidates([{ op: "text", terms: [] }, { op: "flag", name: "seen" }, { op: "or", count: 2 }], $sets) IS NONE
-        AND fn::mail_search_match([{ op: "text", terms: [] }, { op: "not" }], [{ uid: 6 }, { uid: 7 }, { uid: 8 }, { uid: 9 }], { found: [[6, 8]], unindexed: [9] }) == { uids: [7, 9], unindexed: [9] };
+        AND array::sort::asc(fn::mail_search_text_sets({ id: $box, account: $jean }, [{ terms: [[$facture]] }], 1, 1, 100).found[0]) == [6, 8]
+        AND fn::mail_search_text_sets({ id: $box, account: $jean }, [{ terms: [[$facture]] }], 1, 1, 100).unindexed == [9]
+        AND fn::mail_search_text_candidates([{ op: "text", set: 0 }], $sets) == { candidates: [6, 8, 9], unindexed: [9], pure: true }
+        AND fn::mail_search_text_candidates([{ op: "text", set: 1 }], $sets) == { candidates: [8, 9], unindexed: [9], pure: true }
+        AND fn::mail_search_text_candidates([{ op: "text", set: 0 }, { op: "text", set: 1 }, { op: "and", count: 2 }], $sets) == { candidates: [8, 9], unindexed: [9], pure: true }
+        AND fn::mail_search_text_candidates([{ op: "text", set: 0 }, { op: "flag", name: "seen" }, { op: "and", count: 2 }], $sets) == { candidates: [6, 8, 9], unindexed: [9], pure: false }
+        AND fn::mail_search_text_candidates([{ op: "flag", name: "seen" }, { op: "text", set: 0 }, { op: "not" }, { op: "and", count: 2 }], $sets) IS NONE
+        AND fn::mail_search_text_candidates([{ op: "text", set: 0 }, { op: "flag", name: "seen" }, { op: "or", count: 2 }], $sets) IS NONE
+        AND fn::mail_search_match([{ op: "text", set: 0 }, { op: "not" }], [{ uid: 6 }, { uid: 7 }, { uid: 8 }, { uid: 9 }], { found: [[6, 8]], unindexed: [9] }) == { uids: [7, 9], unindexed: [9] }
+        AND fn::mail_search_match([{ op: "text", set: 1 }], [{ uid: 6 }, { uid: 7 }, { uid: 8 }, { uid: 9 }], $sets) == { uids: [8, 9], unindexed: [9] }
+        AND fn::mail_search_texts_check({ found: [[1, 2]], unindexed: [] }).valid
+        AND !fn::mail_search_texts_check({ found: [[1, 2]], unindexed: [], autre: 1 }).valid
+        AND fn::mail_search_leaves_check([{ terms: [["abcdefghijklmnop"]] }]).valid
+        AND !fn::mail_search_leaves_check([{ terms: [["abc"]] }]).valid;
 };
 
 -- ============================================================================

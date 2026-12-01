@@ -44,7 +44,7 @@ use bytes::Bytes;
 use lyxal_mail_proto::mime::{parse, MimeLimits, ParsedMessage};
 use lyxal_storage::models::{Bucket, BucketCreateParams, BucketListParams};
 use lyxal_storage::{PutRequest, StorageService};
-use lyxal_surreal::{LyxalSurrealError, ToSql};
+use lyxal_surreal::{LyxalSurrealError, RecordId, ToSql};
 use std::collections::HashMap;
 use std::convert::Infallible;
 use std::future::Future;
@@ -60,6 +60,7 @@ use crate::models::{
     DeliveryRole, MailDatetime, MailRecordId, Message, Reception,
 };
 use crate::net::{MemoryBudget, MemoryClass, MemoryReservation};
+use crate::search::SearchIndex;
 use crate::store::MailStore;
 
 /// Nom du bucket chiffré du courrier dans chaque organisation.
@@ -151,6 +152,7 @@ pub struct MailIngest {
     memory: Option<MemoryBudget>,
     queue: Arc<AccountQueue>,
     buckets: Arc<Mutex<HashMap<String, String>>>,
+    search: Option<SearchIndex>,
 }
 
 impl MailIngest {
@@ -166,7 +168,15 @@ impl MailIngest {
             limits: MimeLimits::default(),
             memory: None,
             buckets: Arc::new(Mutex::new(HashMap::new())),
+            search: None,
         }
+    }
+
+    /// Indexe chaque message inscrit dans l'index plein texte, après l'inscription et hors de
+    /// sa transaction (plan du lot 9, décision R4) ; un échec laisse le contenu au worker.
+    pub fn with_search(mut self, search: SearchIndex) -> Self {
+        self.search = Some(search);
+        self
     }
 
     /// Limites de la lecture MIME (par défaut : 20 niveaux, 1 000 parties, 1 000 adresses).
@@ -232,7 +242,15 @@ impl MailIngest {
             delivery.flags,
         );
         // Inscription refusée : contenu et fichier retirés ensemble par la maintenance
-        Ok(retry_conflicts(|| caller.message_create(params.clone())).await?)
+        let message = retry_conflicts(|| caller.message_create(params.clone())).await?;
+        if let Some(search) = &self.search {
+            if let Ok(account) = RecordId::parse_simple(&delivery.account) {
+                search
+                    .index_new(&reserved.tenant, &account, &reserved.content, delivery.raw)
+                    .await;
+            }
+        }
+        Ok(message)
     }
 
     /// Remet un message reçu par SMTP à un compte, sous la session système : inscrit à son tour
@@ -285,7 +303,17 @@ impl MailIngest {
         item.content = content.to_sql();
         item.object = object_id.clone();
         match self.queue.commit(&delivery.account, item).await {
-            Ok(outcome) => Ok(outcome),
+            Ok(outcome) => {
+                if let (Some(search), DeliveryOutcome::Delivered { .. }) = (&self.search, &outcome)
+                {
+                    if let Ok(account) = RecordId::parse_simple(&delivery.account) {
+                        search
+                            .index_new(&delivery.tenant, &account, &content, delivery.raw)
+                            .await;
+                    }
+                }
+                Ok(outcome)
+            }
             Err(error) => Err(self.abandon(&object_id, error).await),
         }
     }

@@ -14,6 +14,7 @@ mod mailbox;
 mod message;
 mod queue;
 mod reception;
+mod search;
 mod settings;
 mod submission;
 mod subscription;
@@ -70,6 +71,12 @@ pub use reception::{
     DeliveriesPurged, DeliveryBeginParams, DeliveryCommitParams, DeliveryCommitResult,
     DeliveryItem, DeliveryItemError, DeliveryItemResult, DeliveryReservation, DeliveryRole,
     Reception, RecipientAccount, RecipientKind, RecipientResolveParams, ResolvedRecipient,
+};
+pub use search::{
+    PendingSearchContent, SearchExtracted, SearchFailedParams, SearchFailedResult, SearchFailure,
+    SearchIndexItem, SearchIndexWriteParams, SearchIndexWritten, SearchKeyGetParams,
+    SearchKeyRecord, SearchKeySetParams, SearchLeaf, SearchPending, SearchPendingParams,
+    SearchScope, SearchScopeParams, SearchSkipped, SearchTextResolveParams, SearchTexts,
 };
 pub use settings::{
     EffectiveSettings, SettingsGetParams, SettingsSetParams, SettingsView, StoredSettings,

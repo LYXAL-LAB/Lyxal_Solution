@@ -586,6 +586,11 @@ pub enum SearchNode {
         /// Texte cherché (vide : présence du champ).
         value: String,
     },
+    /// Critère de texte servi par l'index plein texte : ensemble `set` du paramètre `texts`.
+    Text {
+        /// Rang de l'ensemble (0 à 31).
+        set: i64,
+    },
     /// Négation de l'opérande précédent (`NOT`).
     Not,
     /// Conjonction des `count` opérandes précédents.
@@ -613,6 +618,8 @@ pub struct MessageSearchParams {
     pub uid_max: Option<i64>,
     /// Messages parcourus au plus (5 000 par défaut, de 1 000 à 50 000).
     pub limit: Option<i64>,
+    /// Ensembles des feuilles [`SearchNode::Text`] (exigés avec elles), gardés par la session.
+    pub texts: Option<super::search::SearchTexts>,
 }
 
 /// Résultat de `fn::mail_message_search`.
@@ -625,8 +632,8 @@ pub struct MessageSearchPage {
     /// `uid_min` de l'appel suivant (absent : fenêtre jusqu'à `uid_max` parcourue).
     pub next_uid: Option<i64>,
     /// UID de `uids` dont le contenu n'est pas encore indexé (critères de texte de l'index plein
-    /// texte, sous-lot 9b) : ils ne satisfont les critères que peut-être, la session les vérifie.
-    /// Vide sans critère de texte.
+    /// texte) : ils ne satisfont les critères que peut-être, la session les vérifie. Vide sans
+    /// critère de texte.
     pub unindexed: Vec<i64>,
 }
 

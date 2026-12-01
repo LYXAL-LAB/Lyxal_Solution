@@ -41,6 +41,11 @@ use crate::models::{
     MessageFlagsPage, MessageSearchPage, MessageSearchParams, MessageUidPage,
     SubscriptionListParams, SubscriptionPage, SubscriptionSetParams, SubscriptionState,
 };
+use crate::models::{
+    SearchFailedParams, SearchFailedResult, SearchIndexWriteParams, SearchIndexWritten,
+    SearchKeyGetParams, SearchKeyRecord, SearchKeySetParams, SearchPending, SearchPendingParams,
+    SearchScope, SearchScopeParams, SearchTextResolveParams, SearchTexts,
+};
 
 /// Store de `lyxal_mail` sur un client SurrealDB (`Surreal<Any>`), ou sur le pool de
 /// connexions de la session système de l'hôte (`SurrealPool`) : chaque appel prend alors le
@@ -250,6 +255,46 @@ impl MailStore {
     /// `fn::mail_message_search` : UID d'une fenêtre du dossier qui satisfont les critères.
     pub async fn message_search(&self, params: MessageSearchParams) -> Call<MessageSearchPage> {
         self.call_fn("mail_message_search", params).await
+    }
+
+    /// `fn::mail_search_scope` : contrôle du titulaire sur un dossier avant une recherche dans
+    /// l'index plein texte (au nom de l'utilisateur).
+    pub async fn search_scope(&self, params: SearchScopeParams) -> Call<SearchScope> {
+        self.call_fn("mail_search_scope", params).await
+    }
+
+    /// `fn::mail_search_text_resolve` : ensembles d'UID lus dans l'index (session système).
+    pub async fn search_text_resolve(&self, params: SearchTextResolveParams) -> Call<SearchTexts> {
+        self.call_fn("mail_search_text_resolve", params).await
+    }
+
+    /// `fn::mail_search_key_get` : clé de recherche scellée d'un compte.
+    pub async fn search_key_get(&self, params: SearchKeyGetParams) -> Call<SearchKeyRecord> {
+        self.call_fn("mail_search_key_get", params).await
+    }
+
+    /// `fn::mail_search_key_set` : pose la clé de recherche scellée d'un compte (la première
+    /// gagne).
+    pub async fn search_key_set(&self, params: SearchKeySetParams) -> Call<SearchKeyRecord> {
+        self.call_fn("mail_search_key_set", params).await
+    }
+
+    /// `fn::mail_search_index_write` : jetons de contenus écrits dans l'index.
+    pub async fn search_index_write(
+        &self,
+        params: SearchIndexWriteParams,
+    ) -> Call<SearchIndexWritten> {
+        self.call_fn("mail_search_index_write", params).await
+    }
+
+    /// `fn::mail_search_pending` : contenus à indexer réservés sous bail.
+    pub async fn search_pending(&self, params: SearchPendingParams) -> Call<SearchPending> {
+        self.call_fn("mail_search_pending", params).await
+    }
+
+    /// `fn::mail_search_failed` : échecs d'indexation notés.
+    pub async fn search_failed(&self, params: SearchFailedParams) -> Call<SearchFailedResult> {
+        self.call_fn("mail_search_failed", params).await
     }
 
     /// `fn::mail_message_changes` : changements depuis un numéro de modification.
