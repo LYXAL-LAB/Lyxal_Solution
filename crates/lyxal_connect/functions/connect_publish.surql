@@ -10,8 +10,8 @@
 --      (install, unchanged, keep_newer) avec la version en service ;
 --   3. Rust (DefinitionInstaller) exécute, dans une seule transaction de la session système, les
 --      DEFINE FUNCTION OVERWRITE des fonctions propres, les REMOVE FUNCTION des fonctions de la
---      version précédente absentes de la nouvelle, fn::connect_operation_register pour chaque
---      opération (connect_package.surql), puis fn::connect_definition_register (en-tête, état en
+--      version précédente absentes de la nouvelle, fn::connect_operations_register pour toutes
+--      les opérations (connect_package.surql), puis fn::connect_definition_register (en-tête, état en
 --      service écrit en dernier) ; tout refus lève une erreur et annule la transaction : les
 --      fonctions et la version précédentes restent en place ;
 --   4. un échec est journalisé par fn::connect_definition_publish_fail (sans le paquet).
@@ -278,10 +278,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
     };
     -- Schémas de configuration des déclencheurs : un schéma invalide est refusé par lyxal_core
     -- (CORE_INVALID_ARGUMENT, transaction annulée) ; ceux des opérations le sont par
-    -- fn::connect_operation_register
+    -- fn::connect_operations_register
     FOR $trigger IN $data.triggers { fn::connect_input_check({}, $trigger.config ?? { fields: {}, unknown_keys: "reject" }); };
     RETURN { valid: true, by_field: {}, value: $data };
-} COMMENT "Interne (fn::connect_definition_register) : contrôle l'en-tête d'un paquet ({ data (connector.json), connector, version, major, operations (profils { id, effect, scopes, inputs }), schemes }) contre le format (moteur de lyxal_core), puis la cohérence : hôtes déclarés (adresse de base, adresses OAuth), identifiants uniques (opérations, services, déclencheurs), opérations d'essai et « qui suis-je » (whoami) existantes, schéma de vérification de chaque webhook, opération de liste, déduplication et entrées de chaque déclencheur polling, schémas spéciaux connus du binaire (schemes). Les opérations sont contrôlées une à une par fn::connect_operation_register. { valid, by_field, value (en-tête normalisé) }";
+} COMMENT "Interne (fn::connect_definition_register) : contrôle l'en-tête d'un paquet ({ data (connector.json), connector, version, major, operations (profils { id, effect, scopes, inputs }), schemes }) contre le format (moteur de lyxal_core), puis la cohérence : hôtes déclarés (adresse de base, adresses OAuth), identifiants uniques (opérations, services, déclencheurs), opérations d'essai et « qui suis-je » (whoami) existantes, schéma de vérification de chaque webhook, opération de liste, déduplication et entrées de chaque déclencheur polling, schémas spéciaux connus du binaire (schemes). Les opérations sont contrôlées par fn::connect_operations_register, une fois pour le paquet. { valid, by_field, value (en-tête normalisé) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_definition_register
@@ -327,12 +327,15 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_register($params: object) {
         RETURN fn::error_result("CONNECT_DEFINITION_INVALID", $p.language, { connector: $p.connector, version: $p.version, fields: $checked.by_field });
     };
     -- Chaque opération déclarée a été enregistrée dans la même transaction
-    LET $registered = (SELECT VALUE operation FROM connect_operation WHERE connector = $p.connector AND version = $p.version AND installed_at IS NOT NONE);
-    IF array::len(array::complement($p.operations.id, $registered)) > 0 OR array::len($registered) != array::len($p.operations) {
+    LET $declared = array::sort($p.operations.id);
+    LET $registered = array::sort((SELECT VALUE operation FROM connect_operation WHERE connector = $p.connector AND version = $p.version AND installed_at IS NOT NONE));
+    IF $registered != $declared {
         RETURN fn::error_result("CONNECT_DEFINITION_INVALID", $p.language, { connector: $p.connector, version: $p.version, fields: { operations: ["CONNECT_OPERATION_NOT_FOUND"] } });
     };
-    LET $services = array::map($checked.value.services, |$s| object::extend($s, { operations: array::len(array::filter($p.operations, |$o| $o.service = $s.id)) }));
-    -- Texte de la recherche plein texte : libellés traduits par lyxal_i18n (fr, en) et services
+    -- Fermeture sur une variable courte (une fermeture recopie son contexte à chaque appel)
+    LET $per_service = $p.operations.service;
+    LET $services = array::map($checked.value.services, |$s| object::extend($s, { operations: array::len($per_service[WHERE $this = $s.id]) }));
+    -- Texte de la recherche plein texte : libellés traduits par lyxal_i18n (fr et en réunis) et services
     LET $search = fn::connect_definition_search($p.connector, $checked.value);
     IF $plan.current IS NOT NONE {
         LET $previous = (UPDATE ONLY $plan.current.id SET state = "superseded", service_key = NONE, superseded_at = time::now() RETURN AFTER);
@@ -353,8 +356,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_register($params: object) {
         author: $ticket.actor,
         state: "in_service",
         service_key: $p.connector + "@" + <string> $plan.major,
-        search_fr: $search.fr,
-        search_en: $search.en
+        search: $search
     });
     IF $row == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_definition" }); };
     LET $consumed = (UPDATE ONLY $ticket.id SET consumed_at = time::now() RETURN AFTER);
@@ -368,7 +370,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_register($params: object) {
         operations: array::len($p.operations),
         previous_version: $plan.current.version
     });
-} COMMENT "Session système (DefinitionInstaller, en dernier dans la transaction d'installation) : enregistre une version de connecteur ({ token, connector, version, fingerprint (du paquet), bundle (liasse du paquet), functions (fonctions propres relevées par le contrôle du paquet), data (en-tête connector.json), operations (profils { id, service, effect, scopes, inputs } de chaque opération), schemes (schémas spéciaux connus du binaire : auth, verification, handshake, encoder, subscription) }) : jeton valide et conforme, version plus récente que celle en service, en-tête conforme au format (CONNECT_DEFINITION_INVALID), chaque opération enregistrée dans la même transaction par fn::connect_operation_register ; services et nombre d'opérations, portées connues, texte de recherche (libellés traduits en fr et en, services) ; l'ancienne version passe en superseded, la nouvelle en service ; journal et événement connect.definition.published. { connector, version, major, fingerprint, origin, operations, previous_version }";
+} COMMENT "Session système (DefinitionInstaller, en dernier dans la transaction d'installation) : enregistre une version de connecteur ({ token, connector, version, fingerprint (du paquet), bundle (liasse du paquet), functions (fonctions propres relevées par le contrôle du paquet), data (en-tête connector.json), operations (profils { id, service, effect, scopes, inputs } de chaque opération), schemes (schémas spéciaux connus du binaire : auth, verification, handshake, encoder, subscription) }) : jeton valide et conforme, version plus récente que celle en service, en-tête conforme au format (CONNECT_DEFINITION_INVALID), opérations enregistrées dans la même transaction par fn::connect_operations_register ; services et nombre d'opérations, portées connues, texte de recherche (libellés traduits en fr et en, services) ; l'ancienne version passe en superseded, la nouvelle en service ; journal et événement connect.definition.published. { connector, version, major, fingerprint, origin, operations, previous_version }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_publication_ticket (interne)
@@ -383,7 +385,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_publication_ticket($token: any, $connector
         RETURN { code: "CONNECT_DEFINITION_FINGERPRINT_MISMATCH" };
     };
     RETURN $ticket;
-} COMMENT "Interne (fn::connect_definition_register, fn::connect_operation_register) : jeton de publication ($token) valide (ni consommé ni échu) et conforme au connecteur, à la version et à l'empreinte annoncés : le jeton, ou { code } (CONNECT_DEFINITION_PUBLISH_EXPIRED, CONNECT_DEFINITION_FINGERPRINT_MISMATCH)";
+} COMMENT "Interne (fn::connect_definition_register, fn::connect_operations_register) : jeton de publication ($token) valide (ni consommé ni échu) et conforme au connecteur, à la version et à l'empreinte annoncés : le jeton, ou { code } (CONNECT_DEFINITION_PUBLISH_EXPIRED, CONNECT_DEFINITION_FINGERPRINT_MISMATCH)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_definition_publish_fail

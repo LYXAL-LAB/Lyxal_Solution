@@ -6,7 +6,7 @@
 -- Une ligne connect_definition:[connecteur, version] par version installée (à l'activation ou
 -- par publication à chaud), écrite par fn::connect_definition_register à la fin de la
 -- transaction qui installe le paquet (DefinitionInstaller, Rust : fonctions propres, opérations
--- par fn::connect_operation_register, puis l'en-tête) ; jamais modifiée ensuite, sauf son état.
+-- par fn::connect_operations_register, puis l'en-tête) ; jamais modifiée ensuite, sauf son état.
 -- Une seule version en service par connecteur et par version majeure : service_key
 -- ("<connecteur>@<majeure>") n'est renseignée que sur la ligne en service, sous un index unique
 -- (plusieurs NONE permis en 3.3.4). La liasse du paquet n'est lisible qu'avec
@@ -108,27 +108,21 @@ DEFINE FIELD OVERWRITE superseded_at ON TABLE connect_definition
     TYPE option<datetime>
     COMMENT "Remplacement par une version plus récente";
 
-DEFINE FIELD OVERWRITE search_fr ON TABLE connect_definition
+DEFINE FIELD OVERWRITE search ON TABLE connect_definition
     TYPE string
     READONLY
     DEFAULT ""
-    COMMENT "Texte de recherche en français : identifiant, libellés traduits (lyxal_i18n) du connecteur et de ses catégories, identifiants et libellés de ses services ; écrit à l'enregistrement de la version (les opérations se cherchent dans connect_operation)";
+    COMMENT "Texte de recherche, français et anglais réunis : identifiant, libellés traduits (lyxal_i18n) du connecteur et de ses catégories, identifiants et libellés de ses services ; écrit à l'enregistrement de la version (les opérations se cherchent dans connect_operation)";
 
-DEFINE FIELD OVERWRITE search_en ON TABLE connect_definition
-    TYPE string
-    READONLY
-    DEFAULT ""
-    COMMENT "Texte de recherche en anglais (mêmes éléments que search_fr)";
-
--- Recherche plein texte du catalogue : un analyseur par langue (racines snowball), index BM25
--- sur chaque texte ; fn::connect_definition_list({ query }) cherche dans les deux. Les mêmes
--- analyseurs servent aux paquets et aux opérations (schema/10_connect_package.surql)
-DEFINE ANALYZER OVERWRITE connect_search_fr TOKENIZERS blank, class, punct FILTERS lowercase, ascii, snowball(french);
-DEFINE ANALYZER OVERWRITE connect_search_en TOKENIZERS blank, class, punct FILTERS lowercase, ascii, snowball(english);
+-- Recherche plein texte du catalogue : un seul texte par ligne (français et anglais réunis), un
+-- seul analyseur aux deux racines snowball (français puis anglais : « factures » et « facture »,
+-- « invoices » et « invoice » donnent la même racine), un index BM25 par table : une requête lit
+-- un seul index et se trie par pertinence (search::score). Le même analyseur sert aux paquets et
+-- aux opérations (schema/10_connect_package.surql)
+DEFINE ANALYZER OVERWRITE connect_search TOKENIZERS blank, class, punct FILTERS lowercase, ascii, snowball(french), snowball(english);
 
 DEFINE INDEX OVERWRITE connect_definition_service ON TABLE connect_definition FIELDS service_key UNIQUE;
-DEFINE INDEX OVERWRITE connect_definition_search_fr ON TABLE connect_definition FIELDS search_fr FULLTEXT ANALYZER connect_search_fr BM25;
-DEFINE INDEX OVERWRITE connect_definition_search_en ON TABLE connect_definition FIELDS search_en FULLTEXT ANALYZER connect_search_en BM25;
+DEFINE INDEX OVERWRITE connect_definition_search ON TABLE connect_definition FIELDS search FULLTEXT ANALYZER connect_search BM25;
 DEFINE INDEX OVERWRITE connect_definition_connector ON TABLE connect_definition FIELDS connector, major;
 
 -- ----------------------------------------------------------------------------

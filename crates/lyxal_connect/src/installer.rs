@@ -13,11 +13,11 @@
 //!    `keep_newer`) ;
 //! 3. une seule transaction de la session système : les `DEFINE FUNCTION OVERWRITE` des
 //!    fonctions propres, les `REMOVE FUNCTION` des fonctions de la version précédente absentes
-//!    de la nouvelle, `fn::connect_operation_register` pour chaque opération (déclaration
-//!    contrôlée par le moteur de `lyxal_core`), puis `fn::connect_definition_register` (en-tête,
-//!    état en service écrit en dernier) ; tout refus lève une erreur et annule la transaction :
-//!    les fonctions et la version précédentes restent en place (constaté sur 3.3.4, serveur et
-//!    moteur embarqué) ;
+//!    de la nouvelle, `fn::connect_operations_register` pour toutes les opérations (contrôle par
+//!    le moteur de `lyxal_core` une fois pour le paquet, une instruction `INSERT`), puis
+//!    `fn::connect_definition_register` (en-tête, état en service écrit en dernier) ; tout refus
+//!    lève une erreur et annule la transaction : les fonctions et la version précédentes restent
+//!    en place (constaté sur 3.3.4, serveur et moteur embarqué) ;
 //! 4. un échec est journalisé par `fn::connect_definition_publish_fail`, sans le paquet.
 //!
 //! Une empreinte déjà installée n'est jamais recontrôlée : rejeu `unchanged`.
@@ -415,10 +415,8 @@ impl DefinitionInstaller {
             .collect();
         let query = format!(
             "BEGIN TRANSACTION;\n{functions}\n;\n{removals}\
-             FOR $connect_operation IN $operations {{\n\
-                 LET $connect_done = fn::connect_operation_register({{ token: $publication, connector: $connector, version: $version, fingerprint: $fingerprint, operation: $connect_operation }});\n\
-                 IF !$connect_done.ok {{ THROW $connect_done.error.code; }};\n\
-             }};\n\
+             LET $connect_done = fn::connect_operations_register({{ token: $publication, connector: $connector, version: $version, fingerprint: $fingerprint, operations: $operations }});\n\
+             IF !$connect_done.ok {{ THROW $connect_done.error.code; }};\n\
              LET $connect_registered = fn::connect_definition_register({{ token: $publication, connector: $connector, version: $version, fingerprint: $fingerprint, bundle: $bundle, functions: $functions, data: $header, operations: $profiles, schemes: $schemes }});\n\
              IF !$connect_registered.ok {{ THROW $connect_registered.error.code; }};\n\
              RETURN $connect_registered.data;\n\

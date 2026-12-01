@@ -11,8 +11,9 @@
 --
 -- Recherche par opération (décision L38) : une ligne connect_operation:[connecteur, version,
 -- opération] par opération d'un paquet enregistré (affichage : service, effet, portées, libellés
--- fr et en du paquet, textes de recherche ; listed : version du paquet courant) ; l'installation
--- de la version y ajoute la déclaration et le schéma d'entrée (fn::connect_operation_register),
+-- fr et en du paquet, texte de recherche ; listed : version du paquet courant), écrites par une
+-- seule instruction INSERT par paquet ; l'installation de la version y ajoute la déclaration et
+-- le schéma d'entrée (fn::connect_operations_register, une instruction INSERT par paquet),
 -- lus par fn::connect_operation_prepare. Les lignes d'une version jamais installée sont retirées
 -- quand un paquet plus récent est enregistré ; celles d'une version installée restent (la
 -- version en service s'exécute jusqu'à son remplacement). Aucune écriture d'un utilisateur.
@@ -44,13 +45,11 @@ DEFINE FIELD OVERWRITE origin ON TABLE connect_package
     ASSERT $value IN ["release", "publication"]
     COMMENT "release (paquet embarqué) ou publication (à chaud)";
 DEFINE FIELD OVERWRITE author ON TABLE connect_package TYPE string COMMENT "system (release) ou identité qui a publié";
-DEFINE FIELD OVERWRITE search_fr ON TABLE connect_package TYPE string DEFAULT "" COMMENT "Texte de recherche en français : identifiant, libellés traduits du connecteur et de ses catégories, libellés des services";
-DEFINE FIELD OVERWRITE search_en ON TABLE connect_package TYPE string DEFAULT "" COMMENT "Texte de recherche en anglais (mêmes éléments)";
+DEFINE FIELD OVERWRITE search ON TABLE connect_package TYPE string DEFAULT "" COMMENT "Texte de recherche, français et anglais réunis : identifiant, libellés traduits du connecteur et de ses catégories, libellés des services";
 DEFINE FIELD OVERWRITE registered_at ON TABLE connect_package TYPE datetime COMMENT "Enregistrement de la version";
 
 DEFINE INDEX OVERWRITE connect_package_connector ON TABLE connect_package FIELDS connector;
-DEFINE INDEX OVERWRITE connect_package_search_fr ON TABLE connect_package FIELDS search_fr FULLTEXT ANALYZER connect_search_fr BM25;
-DEFINE INDEX OVERWRITE connect_package_search_en ON TABLE connect_package FIELDS search_en FULLTEXT ANALYZER connect_search_en BM25;
+DEFINE INDEX OVERWRITE connect_package_search ON TABLE connect_package FIELDS search FULLTEXT ANALYZER connect_search BM25;
 
 -- ----------------------------------------------------------------------------
 -- connect_operation : une ligne par opération et par version
@@ -76,13 +75,11 @@ DEFINE FIELD OVERWRITE effect ON TABLE connect_operation
 DEFINE FIELD OVERWRITE scopes ON TABLE connect_operation TYPE array<string> COMMENT "Portées exigées";
 DEFINE FIELD OVERWRITE labels ON TABLE connect_operation TYPE object FLEXIBLE COMMENT "Libellés du paquet ({ fr, en }, décision L39)";
 DEFINE FIELD OVERWRITE listed ON TABLE connect_operation TYPE bool COMMENT "Vrai pour les opérations du paquet courant (montrées par la recherche)";
-DEFINE FIELD OVERWRITE search_fr ON TABLE connect_operation TYPE string DEFAULT "" COMMENT "Texte de recherche en français : libellé, identifiant, connecteur, service";
-DEFINE FIELD OVERWRITE search_en ON TABLE connect_operation TYPE string DEFAULT "" COMMENT "Texte de recherche en anglais";
+DEFINE FIELD OVERWRITE search ON TABLE connect_operation TYPE string DEFAULT "" COMMENT "Texte de recherche, français et anglais réunis : libellés, identifiant, connecteur, service";
 DEFINE FIELD OVERWRITE input ON TABLE connect_operation TYPE option<object> FLEXIBLE COMMENT "Schéma d'entrée (format de règles de lyxal_core), vérifié par le moteur du Core à l'installation";
 DEFINE FIELD OVERWRITE declaration ON TABLE connect_operation TYPE option<object> FLEXIBLE COMMENT "Déclaration (http, pagination, output, errors, functions, idempotency_header, max_pages), écrite à l'installation de la version ; NONE tant qu'elle n'est pas installée";
 DEFINE FIELD OVERWRITE installed_at ON TABLE connect_operation TYPE option<datetime> COMMENT "Installation de la version";
 
 DEFINE INDEX OVERWRITE connect_operation_listed ON TABLE connect_operation FIELDS connector, major, listed;
 DEFINE INDEX OVERWRITE connect_operation_version ON TABLE connect_operation FIELDS connector, version;
-DEFINE INDEX OVERWRITE connect_operation_search_fr ON TABLE connect_operation FIELDS search_fr FULLTEXT ANALYZER connect_search_fr BM25;
-DEFINE INDEX OVERWRITE connect_operation_search_en ON TABLE connect_operation FIELDS search_en FULLTEXT ANALYZER connect_search_en BM25;
+DEFINE INDEX OVERWRITE connect_operation_search ON TABLE connect_operation FIELDS search FULLTEXT ANALYZER connect_search BM25;

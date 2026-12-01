@@ -138,7 +138,7 @@ RETURN fn::connect_package_get({ connector: "test_echo" }).error.code == "CONNEC
         CREATE type::record("connect_operation", ["aaa", "0.1.0", "items_list_n" + <string> $i]) CONTENT {
             connector: "aaa", major: 0, version: "0.1.0", operation: "items_list_n" + <string> $i, service: "echo",
             effect: "read", scopes: [], labels: { fr: "Lister des éléments", en: "List items" }, listed: true,
-            search_fr: "lister des éléments items list", search_en: "list items"
+            search: "lister des éléments list items"
         };
     };
     UPSERT connect_settings:alpha MERGE { tenant: auth_organization:alpha, disabled_connectors: ["aaa"] };
@@ -147,6 +147,24 @@ RETURN fn::connect_package_get({ connector: "test_echo" }).error.code == "CONNEC
     UPDATE connect_settings:alpha SET disabled_connectors = [];
     DELETE connect_operation WHERE connector = "aaa";
     RETURN array::len($found) = 1 AND string::starts_with($found[0], "test_echo@0/") AND $all == ["aaa@0/items_list_n0"];
+};
+
+-- test: recherche : tri par pertinence (BM25) ; plus de 500 opérations trouvées : les 500 premières classées (partial)
+{
+    LET $row = |$operation: string, $search: string| {
+        connector: "bbb", major: 0, version: "0.1.0", operation: $operation, service: "echo",
+        effect: "read", scopes: [], labels: { fr: "Rapport", en: "Report" }, listed: true, search: $search
+    };
+    CREATE type::record("connect_operation", ["bbb", "0.1.0", "aa_long"]) CONTENT $row("aa_long", "export trimestriel des données comptables et analytiques du dossier client");
+    CREATE type::record("connect_operation", ["bbb", "0.1.0", "zz_court"]) CONTENT $row("zz_court", "export trimestriel");
+    FOR $i IN 0..1100 {
+        CREATE type::record("connect_operation", ["bbb", "0.1.0", "bulk_n" + <string> $i]) CONTENT $row("bulk_n" + <string> $i, "lot massif");
+    };
+    LET $ranked = fn::connect_operation_search({ query: "export trimestriel" }).data;
+    LET $bulk = fn::connect_operation_search({ query: "massif", limit: 50 }).data;
+    DELETE connect_operation WHERE connector = "bbb";
+    RETURN $ranked.items.operation == ["bbb@0/zz_court", "bbb@0/aa_long"] AND !$ranked.partial
+        AND $bulk.partial AND array::len($bulk.items) = 50;
 };
 
 -- test: release réservée à la session système
@@ -211,30 +229,34 @@ RETURN fn::connect_definition_publish_begin({ connector: "Echo", version: "1.0",
         AND !$poll.valid AND $poll.by_field["triggers.changes"] == ["CONNECT_POLL_CURSOR_INPUT_REQUIRED"];
 };
 
--- test: enregistrement d'une opération refusé hors de la session système
+-- test: enregistrement des opérations refusé hors de la session système
 -- en tant que: plateforme
-RETURN fn::connect_operation_register({ token: "connect_publication:x", connector: "test_echo", version: "0.1.0", fingerprint: string::repeat("a", 64), operation: {} }).error.code == "CONNECT_PERMISSION_DENIED";
+RETURN fn::connect_operations_register({ token: "connect_publication:x", connector: "test_echo", version: "0.1.0", fingerprint: string::repeat("a", 64), operations: [] }).error.code == "CONNECT_PERMISSION_DENIED";
 
--- test: opération refusée : jeton d'une autre empreinte, déclaration hors forme, schéma d'entrée invalide
+-- test: opérations refusées : jeton d'une autre empreinte, déclaration hors forme, identifiant en double
 {
     LET $pkg = (SELECT * OMIT id FROM ONLY passe:pkg);
     LET $ticket = (SELECT VALUE value FROM ONLY passe:token);
     LET $op = $pkg.operations[0];
-    LET $register = |$fingerprint: string, $operation: object| fn::connect_operation_register({ token: $ticket, connector: "test_echo", version: "0.1.0", fingerprint: $fingerprint, operation: $operation });
-    LET $fingerprint = $register(string::repeat("b", 64), $op);
-    LET $shape = $register($pkg.fingerprint, object::extend($op, { effect: "delete", max_pages: 500 }));
+    LET $register = |$fingerprint: string, $operations: array| fn::connect_operations_register({ token: $ticket, connector: "test_echo", version: "0.1.0", fingerprint: $fingerprint, operations: $operations });
+    LET $fingerprint = $register(string::repeat("b", 64), [$op]);
+    LET $shape = $register($pkg.fingerprint, [$pkg.operations[1], object::extend($op, { effect: "delete", max_pages: 500 })]);
+    LET $twice = $register($pkg.fingerprint, [$op, $op]);
     RETURN $fingerprint.error.code = "CONNECT_DEFINITION_FINGERPRINT_MISMATCH"
         AND fn::connect_publication_ticket(<record> $ticket, "test_echo", "0.1.0", string::repeat("b", 64)) == { code: "CONNECT_DEFINITION_FINGERPRINT_MISMATCH" }
         AND fn::connect_publication_ticket(<record> $ticket, "test_echo", "0.1.0", $pkg.fingerprint).connector = "test_echo"
-        AND $shape.error.code = "CONNECT_OPERATION_DECLARATION_INVALID" AND $shape.error.details.fields.effect IS NOT NONE AND $shape.error.details.fields.max_pages IS NOT NONE;
+        AND $shape.error.code = "CONNECT_OPERATION_DECLARATION_INVALID" AND array::any(object::keys($shape.error.details.fields), |$k| string::starts_with($k, "effect["))
+        AND array::any(object::keys($shape.error.details.fields), |$k| string::starts_with($k, "max_pages["))
+        AND $twice.error.code = "CONNECT_OPERATION_DECLARATION_INVALID" AND $twice.error.details.fields.id IS NOT NONE
+        AND count(SELECT id FROM connect_operation WHERE version = "0.1.0" AND installed_at IS NOT NONE) = 0;
 };
 
 -- test: schéma d'entrée invalide refusé par lyxal_core
 -- attendu-erreur: CORE_UNSUPPORTED_OPTION
 {
     LET $pkg = (SELECT * OMIT id FROM ONLY passe:pkg);
-    RETURN fn::connect_operation_register({ token: (SELECT VALUE value FROM ONLY passe:token), connector: "test_echo", version: "0.1.0", fingerprint: $pkg.fingerprint,
-        operation: object::extend($pkg.operations[1], { input: { fields: { x: { pipeline: [{ rule: "inconnue" }] } }, unknown_keys: "reject" } }) });
+    RETURN fn::connect_operations_register({ token: (SELECT VALUE value FROM ONLY passe:token), connector: "test_echo", version: "0.1.0", fingerprint: $pkg.fingerprint,
+        operations: [$pkg.operations[0], object::extend($pkg.operations[1], { input: { fields: { x: { pipeline: [{ rule: "inconnue" }] } }, unknown_keys: "reject" } })] });
 };
 
 -- test: enregistrement de l'en-tête refusé hors de la session système
@@ -258,9 +280,9 @@ RETURN fn::connect_definition_register({
 {
     LET $pkg = (SELECT * OMIT id FROM ONLY passe:pkg);
     LET $ticket = (SELECT VALUE value FROM ONLY passe:token);
-    LET $done = array::map($pkg.operations, |$op| fn::connect_operation_register({ token: $ticket, connector: "test_echo", version: "0.1.0", fingerprint: $pkg.fingerprint, operation: $op }));
+    LET $done = fn::connect_operations_register({ token: $ticket, connector: "test_echo", version: "0.1.0", fingerprint: $pkg.fingerprint, operations: $pkg.operations });
     LET $items = (SELECT * FROM ONLY connect_operation:["test_echo", "0.1.0", "items_list"]);
-    RETURN array::all($done, |$d| $d.ok) AND $done[2].data.id = "test_echo@0/items_list"
+    RETURN $done.ok AND $done.data == { connector: "test_echo", version: "0.1.0", operations: array::len($pkg.operations) }
         AND $items.declaration.http.path == ["items"] AND $items.declaration.pagination.style = "cursor_param"
         AND $items.input.fields.limit IS NOT NONE AND $items.listed AND $items.installed_at IS NOT NONE
         AND (SELECT VALUE declaration.functions FROM ONLY connect_operation:["test_echo", "0.1.0", "message_send"]) == { request: true, response: true };
@@ -343,7 +365,7 @@ RETURN fn::connect_definition_publish_begin({ connector: "test_echo", version: "
 {
     LET $pkg = (SELECT * OMIT id FROM ONLY passe:pkg);
     LET $ticket = (SELECT VALUE value FROM ONLY passe:token2);
-    LET $done = array::map($pkg.operations, |$op| fn::connect_operation_register({ token: $ticket, connector: "test_echo", version: "0.2.0", fingerprint: string::repeat("d", 64), operation: $op }).ok);
+    LET $done = [fn::connect_operations_register({ token: $ticket, connector: "test_echo", version: "0.2.0", fingerprint: string::repeat("d", 64), operations: $pkg.operations }).ok];
     LET $registered = fn::connect_definition_register({
         token: $ticket, connector: "test_echo", version: "0.2.0", fingerprint: string::repeat("d", 64), bundle: "liasse-0.2.0",
         functions: $pkg.functions, data: object::extend($pkg.header, { version: "0.2.0" }), operations: $pkg.profiles, schemes: (SELECT * OMIT id FROM ONLY passe:schemes)
@@ -485,4 +507,4 @@ RETURN fn::connect_definition_disable({ tenant: "auth_organization:alpha", conne
 -- test: résumés d'une version et d'un paquet
 RETURN fn::connect_definition_summary((SELECT * FROM ONLY connect_definition:["test_echo", "0.2.0"])).services[0].labels == { fr: "Écho d'essai", en: "Test echo" }
     AND fn::connect_package_summary((SELECT * FROM ONLY connect_package:["test_echo", 0])).installed_version = "0.2.0"
-    AND string::contains(fn::connect_operation_search_text("test_echo", { id: "file_upload", service: "echo", labels: { fr: "Téléverser" } }, "fr"), "file upload");
+    AND string::contains(fn::connect_operation_search_text("test_echo", { id: "file_upload", service: "echo", labels: { fr: "Téléverser", en: "Upload" } }), "Téléverser Upload file upload test echo echo");

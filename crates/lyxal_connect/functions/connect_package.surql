@@ -8,20 +8,27 @@
 -- premier usage dans la base : connexion créée, connecteur réactivé, ou tâche
 -- connect.catalog_install pour une nouvelle empreinte d'un paquet déjà installé. Les opérations
 -- sont cherchables dès l'enregistrement (fn::connect_operation_search, décision L38) ; leur
--- déclaration est écrite à l'installation (fn::connect_operation_register, décision L37).
+-- déclaration est écrite à l'installation (fn::connect_operations_register, décision L37).
+--
+-- Écriture en masse (A1 bis) : une instruction INSERT par paquet, à l'enregistrement comme à
+-- l'installation ; contrôle par le moteur de lyxal_core une fois par paquet (colonnes des
+-- opérations, définitions distinctes des champs d'entrée). Les fermetures ne lisent que des
+-- variables courtes : une fermeture recopie son contexte à chaque appel (mesuré : 6,2 s pour
+-- 1 500 appels qui lisent le paramètre du paquet, 0,23 s sans).
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_operation_search_text (interne)
 -- ----------------------------------------------------------------------------
 
-DEFINE FUNCTION OVERWRITE fn::connect_operation_search_text($connector: string, $operation: object, $language: string) -> string {
+DEFINE FUNCTION OVERWRITE fn::connect_operation_search_text($connector: string, $operation: object) -> string {
     RETURN array::join([
-        $operation.labels[$language] ?? "",
+        $operation.labels.fr ?? "",
+        $operation.labels.en ?? "",
         string::replace($operation.id, "_", " "),
         string::replace($connector, "_", " "),
         string::replace($operation.service ?? "", "_", " ")
     ], " ");
-} COMMENT "Interne : texte de recherche d'une opération dans une langue (libellé du paquet, identifiant, connecteur et service, mots séparés)";
+} COMMENT "Interne : texte de recherche d'une opération, français et anglais réunis (libellés du paquet, identifiant, connecteur et service, mots séparés ; analyseur connect_search)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_package_register
@@ -60,27 +67,33 @@ DEFINE FUNCTION OVERWRITE fn::connect_package_register($params: object) {
     IF $installed IS NOT NONE AND $installed != $p.fingerprint {
         RETURN fn::error_result("CONNECT_DEFINITION_CHECKSUM_MISMATCH", $p.language, { connector: $p.connector, version: $p.version });
     };
-    LET $services = array::map($p.header.services ?? [], |$s| { id: $s.id, labels: $s.labels, operations: array::len(array::filter($p.operations, |$o| $o.service = $s.id)) });
-    LET $search = fn::connect_definition_search($p.connector, $p.header);
+    -- Variables courtes lues par les fermetures (une fermeture recopie son contexte à chaque appel)
+    LET $connector = $p.connector;
+    LET $version = $p.version;
+    LET $operations = $p.operations;
+    LET $per_service = $operations.service;
+    LET $services = array::map($p.header.services ?? [], |$s| { id: $s.id, labels: $s.labels, operations: array::len($per_service[WHERE $this = $s.id]) });
+    LET $search = fn::connect_definition_search($connector, $p.header);
     -- Opérations : celles d'une version jamais installée retirées, celles d'une version installée
     -- plus montrées (la version en service s'exécute jusqu'à son remplacement)
-    DELETE connect_operation WHERE connector = $p.connector AND major = $major AND version != $p.version AND installed_at IS NONE;
-    UPDATE connect_operation SET listed = false WHERE connector = $p.connector AND major = $major AND version != $p.version AND listed = true;
-    LET $rows = array::map($p.operations, |$o| {
-        id: type::record("connect_operation", [$p.connector, $p.version, $o.id]),
-        connector: $p.connector,
+    DELETE connect_operation WHERE connector = $connector AND major = $major AND version != $version AND installed_at IS NONE;
+    UPDATE connect_operation SET listed = false WHERE connector = $connector AND major = $major AND version != $version AND listed = true;
+    -- Une instruction INSERT pour tout le paquet ; une ligne déjà là (version publiée à chaud,
+    -- installée avant d'être enregistrée) a le même contenu : même numéro, même empreinte
+    LET $rows = array::map($operations, |$o| {
+        id: type::record("connect_operation", [$connector, $version, $o.id]),
+        connector: $connector,
         major: $major,
-        version: $p.version,
+        version: $version,
         operation: $o.id,
         service: $o.service,
         effect: $o.effect,
         scopes: $o.scopes ?? [],
         labels: $o.labels,
         listed: true,
-        search_fr: fn::connect_operation_search_text($p.connector, $o, "fr"),
-        search_en: fn::connect_operation_search_text($p.connector, $o, "en")
+        search: fn::connect_operation_search_text($connector, $o)
     });
-    LET $inserted = (INSERT INTO connect_operation $rows ON DUPLICATE KEY UPDATE listed = true, service = $input.service, effect = $input.effect, scopes = $input.scopes, labels = $input.labels, search_fr = $input.search_fr, search_en = $input.search_en RETURN id);
+    LET $inserted = (INSERT INTO connect_operation $rows ON DUPLICATE KEY UPDATE listed = true RETURN id);
     IF array::len($inserted) != array::len($rows) { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_operation" }); };
     LET $saved = (UPSERT ONLY $key CONTENT {
         connector: $p.connector,
@@ -93,8 +106,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_package_register($params: object) {
         bundle: $p.bundle,
         origin: $p.origin,
         author: $p.actor ?? "system",
-        search_fr: $search.fr,
-        search_en: $search.en,
+        search: $search,
         registered_at: time::now()
     } RETURN AFTER);
     IF $saved == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_package" }); };
@@ -186,12 +198,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_package_list($params: object) {
     IF !$allowed { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
     LET $settings = fn::connect_settings_effective({ tenant: $p.tenant });
     LET $rows = IF $p.query IS NONE {
-        (SELECT * OMIT bundle, header.auth, search_fr, search_en FROM connect_package
+        (SELECT * OMIT bundle, header.auth, search FROM connect_package
             WHERE ($p.category IS NONE OR $p.category IN header.categories)
             ORDER BY connector ASC, major DESC)
     } ELSE {
-        (SELECT * OMIT bundle, header.auth, search_fr, search_en FROM connect_package
-            WHERE (search_fr @1@ $p.query OR search_en @2@ $p.query)
+        (SELECT * OMIT bundle, header.auth, search FROM connect_package
+            WHERE search @1@ $p.query
                 AND ($p.category IS NONE OR $p.category IN header.categories)
             ORDER BY connector ASC, major DESC)
     };
@@ -204,16 +216,16 @@ DEFINE FUNCTION OVERWRITE fn::connect_package_list($params: object) {
 } COMMENT "Catalogue publié ({ tenant, category, query (recherche plein texte dans les identifiants, les libellés traduits du connecteur et de ses catégories et les libellés des services), installed (vrai : paquets installés ; faux : jamais installés), cursor (numéro de page, 1 par défaut), limit (500 au plus) }) : paquets enregistrés des connecteurs permis pour la portée, par identifiant puis majeure décroissante : { items ({ connector, major, version, fingerprint, origin, labels, categories, stability, services, operation_count, install_state : none, current ou stale (version en service d'une autre empreinte), installed_version }), total, next (page suivante, NONE sur la dernière) }. Droit connect.catalog.read (installation : connect.installation.manage)";
 
 -- ----------------------------------------------------------------------------
--- fn::connect_operation_register
+-- fn::connect_operations_register
 -- ----------------------------------------------------------------------------
 
-DEFINE FUNCTION OVERWRITE fn::connect_operation_register($params: object) {
+DEFINE FUNCTION OVERWRITE fn::connect_operations_register($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         token: { checks: [|$v: any| fn::validation_record($v, "connect_publication")], required: true },
         connector: { checks: [|$v: any| fn::validation_snake_case_name($v, 1, 64)], required: true },
         version: { checks: [|$v: any| fn::validation_regex($v, "^[0-9]{1,6}\\.[0-9]{1,6}\\.[0-9]{1,6}$")], required: true },
         fingerprint: { checks: [|$v: any| fn::validation_hexadecimal($v, 64, 64, false)], required: true },
-        operation: { checks: [|$v: any| fn::validation_object($v)], required: true },
+        operations: { checks: [|$v: any| fn::validation_array_length($v, 0, 3000), |$v: any| fn::validation_array_objects($v, false)], default: [] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
@@ -221,60 +233,100 @@ DEFINE FUNCTION OVERWRITE fn::connect_operation_register($params: object) {
     IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
     LET $ticket = fn::connect_publication_ticket($p.token, $p.connector, $p.version, $p.fingerprint);
     IF $ticket.code IS NOT NONE { RETURN fn::error_result($ticket.code, $p.language, { connector: $p.connector, version: $p.version }); };
-    -- Déclaration contrôlée par le moteur de lyxal_core (forme ; la cohérence fine est contrôlée
-    -- en Rust par ConnectorPackage::check)
-    LET $object = |$v: any| fn::validation_object($v);
-    LET $checked = fn::validation_fields_execute($p.operation, {
-        id: { checks: [|$v: any| fn::validation_snake_case_name($v, 1, 64)], required: true },
-        service: { checks: [|$v: any| fn::validation_snake_case_name($v, 1, 64)], required: true },
-        effect: { checks: [|$v: any| fn::validation_enum($v, ["read", "write"], true)], required: true },
-        scopes: { checks: [|$v: any| fn::validation_array_length($v, 0, 50)], default: [] },
-        labels: { checks: [$object], required: true },
-        input: { checks: [$object], default: { fields: {}, unknown_keys: "reject" } },
-        http: { checks: [$object] },
-        pagination: { checks: [$object] },
-        output: { checks: [$object] },
-        errors: { checks: [$object] },
-        idempotency_header: { checks: [|$v: any| fn::validation_regex($v, "^[a-z0-9][a-z0-9-]{0,63}$")] },
-        max_pages: { checks: [|$v: any| fn::validation_integer($v, 1, 100)] },
-        functions: { checks: [$object], default: {} }
+    -- Variables courtes lues par les fermetures (une fermeture recopie son contexte à chaque appel)
+    LET $connector = $p.connector;
+    LET $version = $p.version;
+    LET $major = <int> string::split($version, ".")[0];
+    -- Lire une variable la recopie : le tableau des opérations (jusqu'à 16 Mio) est lu le moins
+    -- possible ; une vue sans les schémas d'entrée sert aux colonnes
+    LET $operations = $p.operations;
+    LET $view = array::map($operations, |$o| object::remove($o, "input"));
+    LET $inputs = ($operations.input)[WHERE $this IS NOT NONE];
+    LET $fields = ($inputs.fields)[WHERE $this IS NOT NONE];
+    -- Forme des déclarations par le moteur de lyxal_core, une fois pour tout le paquet, colonne par
+    -- colonne (la cohérence fine est contrôlée en Rust par ConnectorPackage::check) ; une colonne
+    -- facultative ne porte que les valeurs données. Les schémas d'entrée, volumineux, sont
+    -- contrôlés par les primitives, hors du rapport (mesuré : 13 s dans le rapport pour un paquet
+    -- de 16 Mio, 2,5 s hors du rapport)
+    LET $names = |$v: any| array::map($v, |$x| fn::validation_snake_case_name($x, 1, 64));
+    LET $objects = |$v: any| fn::validation_array_objects($v, true);
+    LET $form = fn::validation_fields_execute({
+        id: $view.id,
+        service: array::distinct($view.service),
+        effect: array::distinct($view.effect),
+        scopes: ($view.scopes)[WHERE $this IS NOT NONE],
+        labels: $view.labels,
+        unknown_keys: array::distinct(($inputs.unknown_keys)[WHERE $this IS NOT NONE]),
+        http: ($view.http)[WHERE $this IS NOT NONE],
+        pagination: ($view.pagination)[WHERE $this IS NOT NONE],
+        output: ($view.output)[WHERE $this IS NOT NONE],
+        errors: ($view.errors)[WHERE $this IS NOT NONE],
+        functions: ($view.functions)[WHERE $this IS NOT NONE],
+        idempotency_header: ($view.idempotency_header)[WHERE $this IS NOT NONE],
+        max_pages: ($view.max_pages)[WHERE $this IS NOT NONE]
+    }, {
+        id: { checks: [$names, |$v: any| fn::validation_array_unique($v)], required: true },
+        service: { checks: [$names], required: true },
+        effect: { checks: [|$v: any| array::map($v, |$x| fn::validation_enum($x, ["read", "write"], true))], required: true },
+        scopes: { checks: [|$v: any| array::map($v, |$x| fn::validation_array_length($x, 0, 50))] },
+        labels: { checks: [|$v: any| fn::validation_array_objects($v, false)], required: true },
+        unknown_keys: { checks: [|$v: any| array::map($v, |$x| fn::validation_enum($x, ["reject", "strip", "keep"], true))] },
+        http: { checks: [$objects] },
+        pagination: { checks: [$objects] },
+        output: { checks: [$objects] },
+        errors: { checks: [$objects] },
+        functions: { checks: [$objects] },
+        idempotency_header: { checks: [|$v: any| array::map($v, |$x| fn::validation_regex($x, "^[a-z0-9][a-z0-9-]{0,63}$"))] },
+        max_pages: { checks: [|$v: any| array::map($v, |$x| fn::validation_integer($x, 1, 100))] }
     }, "reject");
-    IF !$checked.valid {
-        RETURN fn::error_result("CONNECT_OPERATION_DECLARATION_INVALID", $p.language, { connector: $p.connector, version: $p.version, operation: $p.operation.id, fields: $checked.by_field });
+    LET $schemas = fn::validation_array_objects($inputs, true);
+    LET $schema_fields = fn::validation_array_objects($fields, true);
+    IF !$form.valid OR !$schemas.valid OR !$schema_fields.valid {
+        RETURN fn::error_result("CONNECT_OPERATION_DECLARATION_INVALID", $p.language, { connector: $connector, version: $version, fields: object::extend($form.by_field, object::extend(
+            IF $schemas.valid { {} } ELSE { { input: [$schemas.code] } },
+            IF $schema_fields.valid { {} } ELSE { { "input.fields": [$schema_fields.code] } }
+        )) });
     };
-    LET $op = $checked.value;
-    -- Schéma d'entrée : un schéma invalide est refusé par lyxal_core (CORE_INVALID_ARGUMENT,
-    -- transaction d'installation annulée)
-    fn::connect_input_check({}, $op.input);
-    LET $id = type::record("connect_operation", [$p.connector, $p.version, $op.id]);
-    LET $listed = (SELECT VALUE listed FROM ONLY $id);
-    LET $saved = (UPSERT ONLY $id CONTENT {
-        connector: $p.connector,
-        major: <int> string::split($p.version, ".")[0],
-        version: $p.version,
-        operation: $op.id,
-        service: $op.service,
-        effect: $op.effect,
-        scopes: $op.scopes,
-        labels: $op.labels,
-        listed: $listed ?? false,
-        search_fr: fn::connect_operation_search_text($p.connector, $op, "fr"),
-        search_en: fn::connect_operation_search_text($p.connector, $op, "en"),
-        input: $op.input,
+    -- Schémas d'entrée : chaque définition de champ distincte du paquet est vérifiée une fois par le
+    -- moteur de lyxal_core, 25 par appel ; un schéma invalide est refusé par lyxal_core
+    -- (CORE_INVALID_ARGUMENT ou CORE_UNSUPPORTED_OPTION, transaction d'installation annulée)
+    LET $definitions = array::distinct(array::flatten(array::map($fields, |$schema| object::values($schema))));
+    FOR $batch IN 0..((array::len($definitions) + 24) / 25) {
+        LET $part = array::slice($definitions, $batch * 25, ($batch + 1) * 25);
+        fn::validation_object_execute({}, { fields: object::from_entries(array::map($part, |$definition, $index| ["d" + <string> $index, $definition])), unknown_keys: "reject" }, 100);
+    };
+    -- Une instruction INSERT pour tout le paquet : les lignes enregistrées au catalogue reçoivent
+    -- leur déclaration (même numéro, même empreinte : même contenu), les autres sont créées (paquet
+    -- publié à chaud, enregistré après son installation)
+    LET $now = time::now();
+    LET $rows = array::map($operations, |$o| {
+        id: type::record("connect_operation", [$connector, $version, $o.id]),
+        connector: $connector,
+        major: $major,
+        version: $version,
+        operation: $o.id,
+        service: $o.service,
+        effect: $o.effect,
+        scopes: $o.scopes ?? [],
+        labels: $o.labels,
+        listed: false,
+        search: fn::connect_operation_search_text($connector, $o),
+        input: $o.input ?? { fields: {}, unknown_keys: "reject" },
         declaration: fn::connect_declared_compact({
-            http: $op.http,
-            pagination: $op.pagination,
-            output: $op.output,
-            errors: $op.errors,
-            functions: $op.functions,
-            idempotency_header: $op.idempotency_header,
-            max_pages: $op.max_pages
+            http: $o.http,
+            pagination: $o.pagination,
+            output: $o.output,
+            errors: $o.errors,
+            functions: $o.functions ?? {},
+            idempotency_header: $o.idempotency_header,
+            max_pages: $o.max_pages
         }),
-        installed_at: time::now()
-    } RETURN AFTER);
-    IF $saved == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_operation" }); };
-    RETURN fn::result_ok({ id: $p.connector + "@" + <string> $saved.major + "/" + $op.id });
-} COMMENT "Session système (DefinitionInstaller, dans la transaction d'installation, avant fn::connect_definition_register) : enregistre une opération déclarée d'un paquet ({ token, connector, version, fingerprint, operation : { id, service, effect, scopes, labels, input, http, pagination, output, errors, idempotency_header, max_pages, functions } }) : jeton conforme, forme contrôlée par le moteur de lyxal_core (CONNECT_OPERATION_DECLARATION_INVALID), schéma d'entrée vérifié par le moteur du Core, ligne connect_operation:[connecteur, version, opération] avec sa déclaration. { id (<connecteur>@<majeure>/<opération>) }";
+        installed_at: $now
+    });
+    LET $inserted = (INSERT INTO connect_operation $rows ON DUPLICATE KEY UPDATE input = $input.input, declaration = $input.declaration, installed_at = $input.installed_at RETURN id);
+    IF array::len($inserted) != array::len($rows) { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_operation" }); };
+    RETURN fn::result_ok({ connector: $connector, version: $version, operations: array::len($rows) });
+} COMMENT "Session système (DefinitionInstaller, dans la transaction d'installation, avant fn::connect_definition_register) : enregistre les opérations déclarées d'un paquet ({ token, connector, version, fingerprint, operations (3 000 au plus) : [{ id, service, effect, scopes, labels, input, http, pagination, output, errors, idempotency_header, max_pages, functions }] }) : jeton conforme ; forme contrôlée par le moteur de lyxal_core une fois pour le paquet, colonne par colonne (CONNECT_OPERATION_DECLARATION_INVALID) ; schémas d'entrée vérifiés par le moteur du Core, chaque définition de champ distincte une fois ; une instruction INSERT des lignes connect_operation:[connecteur, version, opération] avec leur déclaration (listed inchangé pour une ligne déjà enregistrée). { connector, version, operations (nombre) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_operation_view (interne)
@@ -340,18 +392,31 @@ DEFINE FUNCTION OVERWRITE fn::connect_operation_search($params: object) {
     LET $settings = fn::connect_settings_effective({ tenant: $p.tenant });
     -- Préfiltre par catégorie : connecteurs dont le paquet la déclare
     LET $in_category = IF $p.category IS NONE { NONE } ELSE { (SELECT VALUE connector FROM connect_package WHERE $p.category IN header.categories) };
-    LET $rows = (SELECT connector, major, version, operation, service, effect, scopes, labels, installed_at
+    -- Un seul index plein texte (français et anglais réunis). Les connecteurs non permis sont
+    -- écartés avant la limite (ils ne masquent pas les autres). Tri par pertinence (BM25) des
+    -- 500 premières opérations trouvées : la lecture de l'index s'arrête là (un mot présent
+    -- dans 51 000 opérations : 25 ms, contre 1,1 s pour les classer toutes) ; partial dit qu'il y
+    -- en avait plus. search::score exige une variable simple dans la condition @1@ (3.3.4 :
+    -- $p.query y est refusé, « no MATCHES clause found »). Connecteurs permis : règle de
+    -- fn::connect_enabled écrite dans la condition (un appel de fonction par ligne lue : 70 ms de
+    -- plus pour 1 000 lignes) ; filtres lus dans des variables simples
+    LET $query = $p.query;
+    LET $allowed = $settings.allowed_connectors;
+    LET $disabled = $settings.disabled_connectors;
+    LET $only_connector = $p.connector;
+    LET $only_service = $p.service;
+    LET $found = (SELECT connector, major, version, operation, service, effect, scopes, labels, installed_at, search::score(1) AS score
         FROM connect_operation
-        WHERE listed = true
-            AND (search_fr @1@ $p.query OR search_en @2@ $p.query)
-            AND ($p.connector IS NONE OR connector = $p.connector)
-            AND ($p.service IS NONE OR service = $p.service)
+        WHERE search @1@ $query
+            AND listed = true
+            AND ($only_connector IS NONE OR connector = $only_connector)
+            AND ($only_service IS NONE OR service = $only_service)
             AND ($in_category IS NONE OR connector IN $in_category)
-            AND fn::connect_enabled($settings, connector)
-        ORDER BY connector ASC, operation ASC
-        LIMIT $p.limit);
-    LET $items = $rows;
-    RETURN fn::result_ok({ items: array::map($items, |$r| {
+            AND ($allowed IS NONE OR connector IN $allowed)
+            AND connector NOT IN $disabled
+        LIMIT 501);
+    LET $rows = (SELECT * FROM array::slice($found, 0, 500) ORDER BY score DESC, connector ASC, operation ASC LIMIT $p.limit);
+    RETURN fn::result_ok({ items: array::map($rows, |$r| {
         operation: $r.connector + "@" + <string> $r.major + "/" + $r.operation,
         connector: $r.connector,
         major: $r.major,
@@ -361,5 +426,5 @@ DEFINE FUNCTION OVERWRITE fn::connect_operation_search($params: object) {
         scopes: $r.scopes,
         label: $r.labels[$p.language] ?? $r.labels.fr,
         installed: $r.installed_at IS NOT NONE
-    }) });
-} COMMENT "Recherche par opération ({ tenant, query (plein texte : libellés du paquet en français et en anglais, identifiants), category, connector, service (préfiltres), limit (50 au plus) }) dans les opérations des paquets enregistrés des connecteurs permis, par connecteur puis opération : { items ({ operation (<connecteur>@<majeure>/<opération>), connector, major, version, service, effect, scopes, label (dans la langue demandée), installed }) }. Droit connect.catalog.read";
+    }), partial: array::len($found) > 500 });
+} COMMENT "Recherche par opération ({ tenant, query (plein texte : libellés du paquet en français et en anglais, identifiants), category, connector, service (préfiltres), limit (50 au plus) }) dans les opérations des paquets enregistrés des connecteurs permis, par pertinence (BM25, parmi les 500 premières trouvées) puis connecteur et opération : { items ({ operation (<connecteur>@<majeure>/<opération>), connector, major, version, service, effect, scopes, label (dans la langue demandée), installed }), partial (plus de 500 opérations trouvées : affiner la requête ou préfiltrer) }. Droit connect.catalog.read";
