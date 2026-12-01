@@ -264,6 +264,17 @@ RETURN fn::secrets_managed_token_delete({ secret: <string> (SELECT VALUE token F
     UPSERT passe:s MERGE { own: $own, old: $old, shared: $shared, open: $open };
 };
 
+-- test: fonctions internes de la destruction : fiche trouvée par chemin, absente, destruction directe
+{
+    LET $tmp = fn::secrets_secret_create({ tenant: "auth_organization:alpha", path: "interne/jetable", kind: "generic", consumers: ["lyxal_connect"], visibility: "restricted" }).data.id;
+    LET $found = fn::secrets_owned_secret_find({ tenant: "auth_organization:alpha", path: "interne/jetable", consumer: "lyxal_connect" });
+    LET $missing = fn::secrets_owned_secret_find({ tenant: "auth_organization:alpha", path: "interne/absent", consumer: "lyxal_connect" });
+    LET $destroyed = fn::secrets_owned_secret_destroy($found.secret, "fr");
+    RETURN $found.secret.id = $tmp AND $found.consumer = "lyxal_connect" AND $found.language = "fr"
+        AND $missing.error.error.code = "SECRETS_SECRET_NOT_FOUND"
+        AND $destroyed.ok AND !record::exists($tmp);
+};
+
 -- test: destruction immédiate d'un secret ordinaire réservée à la session système
 -- en tant que: redacteur
 RETURN fn::secrets_consumer_secret_destroy({ secret: <string> (SELECT VALUE own FROM ONLY passe:s), consumer: "lyxal_connect" }).error.code = "SECRETS_PERMISSION_DENIED";

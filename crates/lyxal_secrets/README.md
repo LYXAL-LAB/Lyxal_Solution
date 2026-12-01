@@ -342,7 +342,7 @@ version ou étiquettes, échéance, rotation et code d'erreur, auteur ; jamais d
 
 Banc SurrealQL (`tests/*.test.surql`, exécuté par `scripts/ci/test_lyxal_modules.py`) : fiches,
 versions, lecture (dont double facteur), journal (dont falsification), droits, réglages,
-fonctions internes, clés des organisations (dont clés « fichiers » : trousseau séparé, clés retirées, destruction sur l'avis de l'hôte) et refus journalisés, échéances et rotations (dont celle des clés « fichiers »), accès, demandes, protections et urgence, partages, sondes de l'audit de clôture ; jetons des modules (`managed_token` : création réservée, deux versions, aucune entrée par écriture ni lecture, compteurs, résumé journalier, refus journalisés, purge immédiate malgré la protection, chaîne vérifiée ; destruction immédiate d'un secret ordinaire par son seul consommateur et ses refus) ; 287 assertions.
+fonctions internes, clés des organisations (dont clés « fichiers » : trousseau séparé, clés retirées, destruction sur l'avis de l'hôte) et refus journalisés, échéances et rotations (dont celle des clés « fichiers »), accès, demandes, protections et urgence, partages, sondes de l'audit de clôture ; jetons des modules (`managed_token` : création réservée, deux versions, aucune entrée par écriture ni lecture, compteurs, résumé journalier, refus journalisés, purge immédiate malgré la protection, chaîne vérifiée ; destruction immédiate d'un secret ordinaire par son seul consommateur et ses refus) ; 288 assertions.
 
 Tests Rust (`tests/it/`, base embarquée, sessions de personnes et de programmes par jetons de
 test) : valeur écrite puis relue, 64 Kio acceptés et au-delà refusés, enveloppe recopiée ou
