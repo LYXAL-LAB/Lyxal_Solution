@@ -321,6 +321,266 @@ async fn session_token(
     .to_string()
 }
 
+/// Requête `POST` brute sur l'adresse d'un webhook (sans session).
+async fn send_raw(
+    router: &axum::Router,
+    uri: &str,
+    headers: &[(&str, &str)],
+    body: &[u8],
+) -> Reply {
+    let mut request = Request::builder().method("POST").uri(uri);
+    for (name, value) in headers {
+        request = request.header(*name, *value);
+    }
+    let response = tower::ServiceExt::oneshot(
+        router.clone(),
+        request.body(Body::from(body.to_vec())).expect("requête"),
+    )
+    .await
+    .expect("réponse");
+    let (status, headers) = (response.status(), response.headers().clone());
+    let bytes = to_bytes(response.into_body(), 1024 * 1024)
+        .await
+        .expect("corps");
+    Reply {
+        status,
+        headers,
+        body: String::from_utf8_lossy(&bytes).to_string(),
+    }
+}
+
+fn hmac_hex(secret: &str, data: &[u8]) -> String {
+    let key = lyxal_crypto::ExternalHmacKey::import(
+        SecretBytes::new(secret.as_bytes().to_vec()).expect("octets"),
+    )
+    .expect("clé");
+    lyxal_crypto::sign_external_hmac_sha256(&key, data)
+        .expect("signature")
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
+fn unix_now() -> i64 {
+    i64::try_from(
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .expect("horloge")
+            .as_secs(),
+    )
+    .expect("secondes")
+}
+
+/// En-têtes d'un message signé du webhook générique (HMAC-SHA256 de « horodatage.corps »).
+fn generic_signature(secret: &str, body: &[u8], at: i64) -> (String, String) {
+    let mut data = format!("{at}.").into_bytes();
+    data.extend_from_slice(body);
+    (
+        format!("sha256={}", hmac_hex(secret, &data)),
+        at.to_string(),
+    )
+}
+
+/// Routes des webhooks : point d'arrivée générique créé par la route (adresse et secret rendus
+/// une fois), message signé (`200`), doublon (`200`, rien de plus), signature fausse ou trop
+/// vieille (`401` sans corps), taille dépassée (`413`), adresse inconnue ou retirée (même
+/// `404`), défi de Slack et poignée de main de Microsoft, abonnement créé chez le faux
+/// fournisseur, retrait.
+async fn webhooks(
+    router: &axum::Router,
+    token: &str,
+    fake: &Fake,
+    host: &connect::ConnectHost,
+    system: &ConnectStore,
+    location: &str,
+) {
+    let created = send(
+        router,
+        "POST",
+        "/api/v1/connect/endpoints",
+        Some(token),
+        None,
+        Some(json!({ "connector": "webhook", "trigger": "received", "subscriber": { "module": "lyxal_essai" } })),
+    )
+    .await;
+    assert_eq!(created.status, StatusCode::CREATED, "{}", created.body);
+    assert_eq!(created.header("cache-control"), "no-store");
+    let url = created.json()["data"]["url"]
+        .as_str()
+        .expect("adresse")
+        .to_string();
+    let secret = created.json()["data"]["signing_secret"]
+        .as_str()
+        .expect("secret rendu une fois")
+        .to_string();
+    let id = created.json()["data"]["webhook"]["id"]
+        .as_str()
+        .expect("identifiant")
+        .to_string();
+    let path = url.trim_start_matches(PUBLIC).to_string();
+    assert!(path.starts_with("/api/v1/connect/webhooks/"), "{path}");
+
+    let body = br#"{"commande":42}"#;
+    let (signature, at) = generic_signature(&secret, body, unix_now());
+    let signed = [
+        ("content-type", "application/json"),
+        ("x-lyxal-signature", signature.as_str()),
+        ("x-lyxal-timestamp", at.as_str()),
+        ("x-lyxal-event-id", "evt-1"),
+    ];
+    let accepted = send_raw(router, &path, &signed, body).await;
+    assert_eq!(accepted.status, StatusCode::OK, "{}", accepted.body);
+    assert!(accepted.body.is_empty());
+    assert_eq!(accepted.header("cache-control"), "no-store");
+    let duplicate = send_raw(router, &path, &signed, body).await;
+    assert_eq!(duplicate.status, StatusCode::OK);
+    let mut response = system
+        .inbox_list(lyxal_connect::models::InboxListParams {
+            tenant: Some("auth_organization:alpha".into()),
+            ..Default::default()
+        })
+        .await
+        .expect("boîte d'arrivée");
+    assert_eq!(response.items.len(), 1);
+    assert_eq!(response.items.remove(0).provider_event_id, "evt-1");
+
+    let (forged, at) = generic_signature("autre-secret", body, unix_now());
+    let refused = send_raw(
+        router,
+        &path,
+        &[("x-lyxal-signature", &forged), ("x-lyxal-timestamp", &at)],
+        body,
+    )
+    .await;
+    assert_eq!(refused.status, StatusCode::UNAUTHORIZED);
+    assert!(refused.body.is_empty(), "aucun détail");
+    let (old, at) = generic_signature(&secret, body, unix_now() - 3600);
+    let expired = send_raw(
+        router,
+        &path,
+        &[("x-lyxal-signature", &old), ("x-lyxal-timestamp", &at)],
+        body,
+    )
+    .await;
+    assert_eq!(expired.status, StatusCode::UNAUTHORIZED);
+    let large = vec![b' '; 300 * 1024];
+    let too_large = send_raw(router, &path, &[("content-length", "307200")], &large).await;
+    assert_eq!(too_large.status, StatusCode::PAYLOAD_TOO_LARGE);
+
+    let unknown = send_raw(router, "/api/v1/connect/webhooks/inconnue", &signed, body).await;
+    assert_eq!(unknown.status, StatusCode::NOT_FOUND);
+    assert!(unknown.body.is_empty());
+
+    // Défi de Slack d'un webhook d'application (secret de l'application saisi)
+    let app = system
+        .app_list(lyxal_connect::models::AppListParams::default())
+        .await
+        .expect("applications")
+        .items
+        .remove(0);
+    let slack = host
+        .webhooks
+        .create(
+            system,
+            lyxal_connect::WebhookRequest {
+                app: Some(lyxal_surreal::ToSql::to_sql(&app.id)),
+                trigger: "app_event".into(),
+                signing_secret: Some(
+                    lyxal_crypto::SecretString::new("secret-slack".to_string()).expect("secret"),
+                ),
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("webhook d'application");
+    let slack_path = slack
+        .url
+        .expose_secret()
+        .trim_start_matches(PUBLIC)
+        .to_string();
+    let challenge = br#"{"type":"url_verification","challenge":"defi-42"}"#;
+    let at = unix_now().to_string();
+    let mut data = format!("v0:{at}:").into_bytes();
+    data.extend_from_slice(challenge);
+    let signature = format!("v0={}", hmac_hex("secret-slack", &data));
+    let answered = send_raw(
+        router,
+        &slack_path,
+        &[
+            ("x-slack-request-timestamp", &at),
+            ("x-slack-signature", &signature),
+        ],
+        challenge,
+    )
+    .await;
+    assert_eq!(answered.status, StatusCode::OK, "{}", answered.body);
+    assert_eq!(answered.body, "defi-42");
+    assert!(answered.header("content-type").starts_with("text/plain"));
+
+    // Abonnement Microsoft Graph (connecteur d'essai) créé chez le faux fournisseur, poignée de
+    // main validationToken renvoyée en texte
+    let oauth = location
+        .split("connection=")
+        .nth(1)
+        .expect("connexion")
+        .replace("%5F", "_")
+        .replace("%3A", ":");
+    fake.reply(
+        "/v1/subscriptions",
+        r#"{"id":"abonnement-1","expirationDateTime":"2099-01-01T00:00:00Z"}"#,
+    );
+    let graph = send(
+        router,
+        "POST",
+        "/api/v1/connect/endpoints",
+        Some(token),
+        None,
+        Some(json!({ "connection": oauth, "trigger": "graph" })),
+    )
+    .await;
+    assert_eq!(graph.status, StatusCode::CREATED, "{}", graph.body);
+    assert_eq!(fake.count("/v1/subscriptions"), 1);
+    assert_eq!(
+        graph.json()["data"]["webhook"]["subscription_id"],
+        "abonnement-1"
+    );
+    assert!(
+        graph.json()["data"]["signing_secret"].is_null(),
+        "clientState gardé par Lyxal"
+    );
+    let graph_path = graph.json()["data"]["url"]
+        .as_str()
+        .expect("adresse")
+        .trim_start_matches(PUBLIC)
+        .to_string();
+    let validation = send_raw(
+        router,
+        &format!("{graph_path}?validationToken=Validation%3A%20jeton"),
+        &[],
+        b"",
+    )
+    .await;
+    assert_eq!(validation.status, StatusCode::OK);
+    assert_eq!(validation.body, "Validation: jeton");
+
+    // Retrait : l'adresse répond le même 404 qu'une adresse inconnue
+    let deleted = send(
+        router,
+        "DELETE",
+        &format!("/api/v1/connect/endpoints/{id}"),
+        Some(token),
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(deleted.status, StatusCode::OK, "{}", deleted.body);
+    assert_eq!(deleted.json()["data"]["state"], "deleted");
+    assert!(deleted.json()["data"]["secret_destroyed_at"].is_string());
+    let gone = send_raw(router, &path, &signed, body).await;
+    assert_eq!(gone.status, unknown.status);
+    assert_eq!(gone.body, unknown.body);
+}
+
 fn query_pairs(url: &str) -> HashMap<String, String> {
     lyxal_outbound::Url::parse(url)
         .expect("adresse")
@@ -356,7 +616,10 @@ async fn connectors_are_hosted_and_served_through_http() {
         .await
         .expect("planifications");
     let schedules: Vec<String> = response.take(0).expect("planifications");
-    assert_eq!(schedules, vec!["connect-purge", "connect-refresh"]);
+    assert_eq!(
+        schedules,
+        vec!["connect-purge", "connect-refresh", "connect-webhook-renew"]
+    );
     // Connecteurs de la V1 installés par le hook (release)
     let mut response = client
         .query("RETURN array::sort((SELECT VALUE connector FROM connect_definition WHERE state = 'in_service' AND origin = 'release'));")
@@ -365,7 +628,7 @@ async fn connectors_are_hosted_and_served_through_http() {
     let connectors: Vec<String> = response.take(0).expect("connecteurs");
     assert_eq!(
         connectors,
-        vec!["google", "http", "microsoft", "slack", "stripe"]
+        vec!["google", "http", "microsoft", "slack", "stripe", "webhook"]
     );
     // Sonde : base stricte, aucune connexion en difficulté
     let probe = started
@@ -487,7 +750,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             Default::default(),
         )
         .with_secrets(started.secrets.clone())
-        .with_connect(host),
+        .with_connect(host.clone()),
     )
     .expect("routeur");
 
@@ -714,6 +977,9 @@ async fn connectors_are_hosted_and_served_through_http() {
     assert!(refused.json()["error"]["details"]["fields"]["line"]
         .as_u64()
         .is_some());
+
+    // --- Webhooks entrants ---------------------------------------------------------------------
+    webhooks(&router, &token, &fake, &host, &system, &location).await;
 
     // --- Révocation et suppression -----------------------------------------------------------
     let oauth = location

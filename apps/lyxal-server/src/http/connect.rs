@@ -17,7 +17,17 @@
 //!   mieux chez le fournisseur ; suppression et destruction du secret ;
 //! * `POST /definitions` (session : `connect.definition.publish` et assurance la plus haute et
 //!   récente) : publication à chaud d'un fichier de connecteur (texte dans le corps, 256 Kio au
-//!   plus) ; rend la version, l'empreinte et l'action, ou la règle refusée et sa ligne.
+//!   plus) ; rend la version, l'empreinte et l'action, ou la règle refusée et sa ligne ;
+//! * `POST /endpoints` (session : `connect.webhook.manage`) : point d'arrivée d'un webhook
+//!   (connexion, application ou connecteur de réception seule, déclencheur, configuration,
+//!   abonné, secret de signature saisi si le déclencheur l'exige) ; abonnement créé chez le
+//!   fournisseur s'il y a lieu ; adresse rendue, et secret tiré par Lyxal d'un point manuel,
+//!   **une seule fois** ;
+//! * `DELETE /endpoints/{id}` (session) : point retiré, abonnement supprimé au mieux chez le
+//!   fournisseur, secret de signature détruit aussitôt ;
+//! * `POST /webhooks/{clé}` (sans session : signature) : réception d'un webhook (débit, `404`
+//!   identique, taille bornée avant lecture, poignée de main, vérification, boîte d'arrivée
+//!   dédoublonnée) ; réponses sans corps hors poignée de main.
 //!
 //! Les droits sont ceux des fonctions `fn::connect_*` appelées au nom de l'appelant ; le reste
 //! (listes, réglages, partage, catalogue) passe par les fonctions SurrealQL, que la console
@@ -28,19 +38,25 @@ use super::auth::{self, ok, ApiError, ApiResult};
 use crate::context::AppContext;
 use crate::error::ServerError;
 use crate::modules::connect::ConnectHost;
-use axum::body::Bytes;
-use axum::extract::{DefaultBodyLimit, Path, Query, State};
-use axum::http::header::{LOCATION, SET_COOKIE};
+use axum::body::{Body, Bytes};
+use axum::extract::{ConnectInfo, DefaultBodyLimit, Path, Query, State};
+use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE, LOCATION, SET_COOKIE};
 use axum::http::{HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post};
 use axum::Router;
-use lyxal_connect::models::{ConnectionCreateParams, ConnectionView, InstallAction, Visibility};
-use lyxal_connect::{CallbackRequest, ConnectError, ConnectStore, StartRequest, StaticCredentials};
+use lyxal_connect::models::{
+    ConnectionCreateParams, ConnectionView, InstallAction, Subscriber, Visibility,
+};
+use lyxal_connect::{
+    CallbackRequest, ConnectError, ConnectStore, Incoming, Reply, StartRequest, StaticCredentials,
+    WebhookRequest,
+};
 use lyxal_crypto::SecretString;
 use lyxal_surreal::{SurrealValue, ToSql};
 use serde_json::{json, Map, Value};
 use std::collections::HashMap;
+use std::net::SocketAddr;
 
 /// Cookie du témoin du navigateur d'un parcours d'autorisation (préfixe `__Host-` : `Secure`,
 /// `Path=/`, sans domaine).
@@ -62,6 +78,13 @@ pub fn routes() -> Router<AppContext> {
         .route(
             "/definitions",
             post(definition_publish).layer(DefaultBodyLimit::max(DEFINITION_BODY_LIMIT)),
+        )
+        .route("/endpoints", post(endpoint_create))
+        .route("/endpoints/:id", delete(endpoint_delete))
+        // Corps lu par la route elle-même, borné au réglage du point d'arrivée
+        .route(
+            "/webhooks/:key",
+            post(webhook_receive).layer(DefaultBodyLimit::disable()),
         )
         .layer(axum::middleware::map_response(auth::no_store))
 }
@@ -478,11 +501,170 @@ async fn connection_delete(
 
 /// Identifiant de connexion : `connect_connection:<clé>` ou la clé seule.
 fn record(id: &str) -> String {
+    record_of("connect_connection", id)
+}
+
+/// Identifiant `table:<clé>`, ou la clé seule.
+fn record_of(table: &str, id: &str) -> String {
     if id.contains(':') {
         id.to_string()
     } else {
-        format!("connect_connection:{id}")
+        format!("{table}:{id}")
     }
+}
+
+/// Abonné d'un point d'arrivée : `{ module, ref }`.
+fn subscriber(object: &Map<String, Value>) -> Result<Option<Subscriber>, ApiError> {
+    match object.get("subscriber") {
+        None | Some(Value::Null) => Ok(None),
+        Some(Value::Object(fields)) => Ok(Some(Subscriber {
+            module: required(fields, "module")?,
+            reference: text(fields, "ref")?,
+        })),
+        Some(_) => Err(invalid("subscriber : objet { module, ref } attendu")),
+    }
+}
+
+/// `POST /connect/endpoints` : `{ tenant, connection | app | connector, trigger, config,
+/// subscriber, signing_secret }` → point d'arrivée créé (201) avec son adresse
+/// (`url`) et, pour un point manuel dont le secret est tiré par Lyxal, ce secret
+/// (`signing_secret`), rendus **une seule fois** ; abonnement créé chez le fournisseur s'il y a
+/// lieu. Organisation : celle du corps, sinon celle de la session (sauf webhook d'une
+/// application de l'installation : aucune).
+async fn endpoint_create(
+    State(context): State<AppContext>,
+    headers: HeaderMap,
+    bytes: Bytes,
+) -> Response {
+    handle(context, headers, |host, caller, user| async move {
+        if !host.webhooks.addressable() {
+            return Err(ApiError::Server(ServerError::Configuration {
+                message: "connect.public_base_url absent : aucun point d'arrivée de webhook"
+                    .to_string(),
+            }));
+        }
+        let object = body(&bytes)?;
+        let app = text(&object, "app")?;
+        let tenant = match (text(&object, "tenant")?, &app) {
+            (Some(tenant), _) => Some(tenant),
+            (None, Some(_)) => None,
+            (None, None) => Some(tenant(&object, &caller)?),
+        };
+        let created = host
+            .webhooks
+            .create(
+                &user,
+                WebhookRequest {
+                    tenant,
+                    connection: text(&object, "connection")?.map(|id| record(&id)),
+                    app: app.map(|id| record_of("connect_app", &id)),
+                    connector: text(&object, "connector")?,
+                    trigger: required(&object, "trigger")?,
+                    config: object.get("config").cloned(),
+                    subscriber: subscriber(&object)?,
+                    signing_secret: text(&object, "signing_secret")?.map(secret).transpose()?,
+                    language: None,
+                },
+            )
+            .await?;
+        let mut response = json!({
+            "webhook": created.webhook.into_value().into_json_value(),
+            "url": created.url.expose_secret(),
+        });
+        if let Some(signing_secret) = &created.signing_secret {
+            response["signing_secret"] = json!(signing_secret.expose_secret());
+        }
+        ok(StatusCode::CREATED, response)
+    })
+    .await
+}
+
+/// `DELETE /connect/endpoints/{id}` : point d'arrivée retiré (son adresse répond `404`),
+/// abonnement supprimé au mieux chez le fournisseur, secret de signature détruit aussitôt.
+async fn endpoint_delete(
+    State(context): State<AppContext>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> Response {
+    handle(context, headers, |host, _, user| async move {
+        let deleted = host
+            .webhooks
+            .delete(&user, &record_of("connect_webhook", &id))
+            .await?;
+        ok(StatusCode::OK, deleted.into_value().into_json_value())
+    })
+    .await
+}
+
+/// Réponse de la réception : statut, et défi d'une poignée de main seulement.
+fn webhook_reply(reply: Reply) -> Response {
+    let status = StatusCode::from_u16(reply.status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
+    let mut response = (status, reply.body).into_response();
+    if let Some(content_type) = reply.content_type {
+        response
+            .headers_mut()
+            .insert(CONTENT_TYPE, HeaderValue::from_static(content_type));
+    }
+    response
+}
+
+/// `POST /connect/webhooks/{clé}` (sans session) : webhook reçu d'un service. Débit par adresse
+/// IP et par point d'arrivée, `404` identique pour une adresse inconnue, retirée ou expirée,
+/// corps borné à la taille réglée (`413`) avant d'être lu en entier, poignée de main,
+/// signature vérifiée (`401` sans détail), message rangé une fois (`200`, doublon compris) ;
+/// aucun traitement métier pendant la requête. Le journal ne porte que le réseau masqué de
+/// l'expéditeur.
+async fn webhook_receive(
+    State(context): State<AppContext>,
+    Path(key): Path<String>,
+    address: Option<ConnectInfo<SocketAddr>>,
+    Query(query): Query<Vec<(String, String)>>,
+    headers: HeaderMap,
+    body: Body,
+) -> Response {
+    let Some(host) = context.connect.as_ref() else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let forwarded_for = headers.get("x-forwarded-for").and_then(|v| v.to_str().ok());
+    let ip = address.map(|ConnectInfo(address)| {
+        lyxal_host::net::client_ip(
+            address.ip(),
+            forwarded_for,
+            &context.config.server.trusted_proxies,
+        )
+    });
+    let ip_key = ip.map(|ip| ip.to_string()).unwrap_or_default();
+    let network = ip.map(lyxal_host::net::log_network).unwrap_or_default();
+    let length = headers
+        .get(CONTENT_LENGTH)
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.parse::<u64>().ok());
+    let reply = match host.receiver.open(&key, &ip_key, length).await {
+        Err(reply) => reply,
+        Ok(opened) => match axum::body::to_bytes(body, opened.max_bytes).await {
+            Err(_) => host.receiver.too_large(),
+            Ok(bytes) => {
+                let incoming = Incoming {
+                    headers: headers
+                        .iter()
+                        .filter_map(|(name, value)| {
+                            value
+                                .to_str()
+                                .ok()
+                                .map(|value| (name.as_str().to_string(), value.to_string()))
+                        })
+                        .collect(),
+                    query,
+                    body: bytes.to_vec(),
+                };
+                host.receiver.handle(&opened, &incoming).await
+            }
+        },
+    };
+    if reply.status >= 400 {
+        tracing::info!(status = reply.status, network = %network, "webhook reçu refusé");
+    }
+    webhook_reply(reply)
 }
 
 #[cfg(test)]

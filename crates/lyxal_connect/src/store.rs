@@ -26,9 +26,10 @@ use crate::models::{
     RefreshDueParams, RefreshExtendParams, RefreshExtended, RefreshFailParams, RefreshFailed,
     RefreshReleaseParams, RefreshReleased, RenewDueList, RenewDueParams, RenewedParams,
     SettingsGetParams, SettingsResult, SettingsSetParams, SourceGetParams, SourceResult,
-    UsableListParams, UsableListResult, UsageTouchParams, UsageTouched, WebhookCreateParams,
-    WebhookListParams, WebhookListResult, WebhookRefParams, WebhookResolveParams, WebhookResolved,
-    WebhookView,
+    UsableListParams, UsableListResult, UsageTouchParams, UsageTouched, WebhookCallPrepared,
+    WebhookCreateParams, WebhookCreated, WebhookLifecycleParams, WebhookListParams,
+    WebhookListResult, WebhookRefParams, WebhookResolveParams, WebhookResolved,
+    WebhookSystemParams, WebhookView,
 };
 use crate::models::{
     DefinitionAuth, DefinitionAuthParams, HealthParams, HealthSummary, RemoteRevokeParams,
@@ -314,9 +315,31 @@ impl ConnectStore {
 
     // ------------------------------------------------------------------ webhooks
 
-    /// `fn::connect_webhook_create` : point d'arrivée créé.
-    pub async fn webhook_create(&self, params: WebhookCreateParams) -> Call<WebhookView> {
+    /// `fn::connect_webhook_create` : point d'arrivée créé, origine de son secret et cycle de
+    /// vie de son abonnement.
+    pub async fn webhook_create(&self, params: WebhookCreateParams) -> Call<WebhookCreated> {
         self.call_fn("connect_webhook_create", params).await
+    }
+
+    /// `fn::connect_webhook_call_prepare` : contexte d'un appel du cycle de vie de
+    /// l'abonnement d'un point d'arrivée (session système).
+    pub async fn webhook_call_prepare(
+        &self,
+        params: WebhookSystemParams,
+    ) -> Call<WebhookCallPrepared> {
+        self.call_fn("connect_webhook_call_prepare", params).await
+    }
+
+    /// `fn::connect_webhook_lifecycle` : renouvellement demandé par le fournisseur (session
+    /// système).
+    pub async fn webhook_lifecycle(&self, params: WebhookLifecycleParams) -> Call<WebhookView> {
+        self.call_fn("connect_webhook_lifecycle", params).await
+    }
+
+    /// `fn::connect_webhook_secret_destroy` : secret de signature d'un point retiré ou expiré
+    /// détruit aussitôt (session système).
+    pub async fn webhook_secret_destroy(&self, params: WebhookSystemParams) -> Call<WebhookView> {
+        self.call_fn("connect_webhook_secret_destroy", params).await
     }
 
     /// `fn::connect_webhook_get` : point d'arrivée.

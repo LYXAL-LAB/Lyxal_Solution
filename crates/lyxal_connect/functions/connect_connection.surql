@@ -287,19 +287,24 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_secret_cleanup($row: object) ->
     IF $row.secret_destroyed_at IS NOT NONE { RETURN { done: true, code: NONE, row: $row }; };
     IF $row.state != "deleted" { RETURN { done: false, code: "CONNECT_CONNECTION_STATE_INVALID", row: $row }; };
     IF !fn::connect_caller().system { RETURN { done: false, code: "CONNECT_PERMISSION_DENIED", row: $row }; };
+    -- Points d'arrivée de la connexion : retirés avec elle, secrets de signature détruits d'abord
+    UPDATE connect_webhook SET state = "deleted" WHERE connection = $row.id AND state = "active";
+    LET $hooks = (SELECT * FROM connect_webhook WHERE connection = $row.id AND secret_destroyed_at IS NONE);
+    LET $left = array::filter(array::map($hooks, |$h| fn::connect_webhook_secret_cleanup($h)), |$c| !$c.done);
+    IF array::len($left) > 0 { RETURN { done: false, code: $left[0].code, row: $row }; };
     -- Contrats publics de lyxal_secrets ; fiche absente : rien à détruire
     LET $fiche = fn::secrets_secret_get({ tenant: <string> $row.tenant, path: $row.secret_path });
     IF !$fiche.ok AND $fiche.error.code != "SECRETS_SECRET_NOT_FOUND" { RETURN { done: false, code: $fiche.error.code, row: $row }; };
-    -- managed_token (jetons OAuth) : purge immédiate ; secret ordinaire : suppression douce (la
-    -- protection contre la purge s'applique, plan §8.6)
-    LET $destroyed = IF !$fiche.ok OR ($fiche.data.kind != "managed_token" AND $fiche.data.state = "deleted") { { ok: true } }
+    -- Destruction immédiate (décision du CTO, plan §8.6) : managed_token (jetons OAuth) et secret
+    -- ordinaire (clé d'API, mot de passe) purgés aussitôt, sans protection contre la purge
+    LET $destroyed = IF !$fiche.ok { { ok: true } }
         ELSE IF $fiche.data.kind = "managed_token" { fn::secrets_managed_token_delete({ secret: <string> $fiche.data.id, consumer: "lyxal_connect" }) }
-        ELSE { fn::secrets_secret_delete({ secret: <string> $fiche.data.id }) };
+        ELSE { fn::secrets_consumer_secret_destroy({ secret: <string> $fiche.data.id, consumer: "lyxal_connect" }) };
     IF !$destroyed.ok { RETURN { done: false, code: $destroyed.error.code, row: $row }; };
     LET $marked = (UPDATE ONLY $row.id SET secret_destroyed_at = time::now() RETURN AFTER);
     IF $marked == NONE { RETURN { done: false, code: "CONNECT_WRITE_FORBIDDEN", row: $row }; };
     RETURN { done: true, code: NONE, row: $marked };
-} COMMENT "Interne : détruit le secret d'une connexion supprimée ($row) par les contrats publics de lyxal_secrets (managed_token purgé aussitôt, secret ordinaire en suppression douce, fiche absente : rien à faire) puis note secret_destroyed_at ; déjà détruit : rien. Session système seulement. { done, code (refus, code de lyxal_secrets ou CONNECT_*), row }";
+} COMMENT "Interne : détruit aussitôt les secrets d'une connexion supprimée ($row) par les contrats publics de lyxal_secrets (décision du CTO, plan §8.6) : d'abord les secrets de signature de ses points d'arrivée (retirés avec elle), puis son propre secret (managed_token et secret ordinaire purgés sans protection contre la purge ; fiche absente : rien à faire), puis note secret_destroyed_at ; déjà détruit : rien. Session système seulement. { done, code (refus, code de lyxal_secrets ou CONNECT_*), row }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_secret_destroy
@@ -313,7 +318,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_secret_destroy($params: object)
     IF $cleanup.code = "CONNECT_WRITE_FORBIDDEN" { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $loaded.language, { table: "connect_connection" }); };
     IF !$cleanup.done { RETURN fn::error_result("CONNECT_SECRET_UNAVAILABLE", $loaded.language, { cause: $cleanup.code }); };
     RETURN fn::result_ok(fn::connect_connection_view($cleanup.row));
-} COMMENT "Session système : détruit le secret d'une connexion supprimée ({ connection }) après la révocation au mieux chez le fournisseur : managed_token purgé aussitôt (plan §8.8, point 5), secret ordinaire en suppression douce (plan §8.6), fiche absente : rien à faire ; puis secret_destroyed_at noté. Rejouable (déjà détruit : connexion rendue telle quelle). Refus du coffre-fort : CONNECT_SECRET_UNAVAILABLE (details.cause), connexion laissée à nettoyer : la tâche connect.purge reprend. Connexion non supprimée : CONNECT_CONNECTION_STATE_INVALID";
+} COMMENT "Session système : détruit aussitôt les secrets d'une connexion supprimée ({ connection }) après la révocation au mieux chez le fournisseur : secrets de signature de ses points d'arrivée, puis le sien, managed_token (plan §8.8, point 5) ou secret ordinaire (décision du CTO, plan §8.6), sans protection contre la purge ; fiche absente : rien à faire ; puis secret_destroyed_at noté. Rejouable (déjà détruit : connexion rendue telle quelle). Refus du coffre-fort : CONNECT_SECRET_UNAVAILABLE (details.cause), connexion laissée à nettoyer : la tâche connect.purge reprend. Connexion non supprimée : CONNECT_CONNECTION_STATE_INVALID";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_test_record

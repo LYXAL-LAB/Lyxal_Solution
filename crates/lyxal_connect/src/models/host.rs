@@ -103,4 +103,6 @@ pub struct HealthSummary {
     pub published_versions: i64,
     /// Messages reçus non pris en compte depuis plus d'une heure.
     pub inbox_pending: i64,
+    /// Abonnements de webhooks en retard de renouvellement.
+    pub webhooks_overdue: i64,
 }

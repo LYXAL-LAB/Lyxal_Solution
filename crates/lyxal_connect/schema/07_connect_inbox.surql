@@ -23,7 +23,8 @@ DEFINE FIELD OVERWRITE connection ON TABLE connect_inbox TYPE option<record<conn
 DEFINE FIELD OVERWRITE provider_event_id ON TABLE connect_inbox TYPE string READONLY COMMENT "Identifiant de l'événement chez le fournisseur";
 DEFINE FIELD OVERWRITE event_type ON TABLE connect_inbox TYPE option<string> READONLY COMMENT "Type d'événement chez le fournisseur";
 DEFINE FIELD OVERWRITE body_hash ON TABLE connect_inbox TYPE string READONLY COMMENT "SHA-256 (hexadécimal) du corps reçu";
-DEFINE FIELD OVERWRITE body ON TABLE connect_inbox TYPE object FLEXIBLE READONLY COMMENT "Corps reçu (objet JSON borné)";
+DEFINE FIELD OVERWRITE body ON TABLE connect_inbox TYPE object FLEXIBLE READONLY COMMENT "Corps reçu (objet JSON borné ; un élément d'un lot pour un déclencheur qui en reçoit plusieurs)";
+DEFINE FIELD OVERWRITE headers ON TABLE connect_inbox TYPE option<object> FLEXIBLE READONLY COMMENT "En-têtes gardés, déclarés par le déclencheur (keep_headers : X-Goog-Resource-State…), jamais un en-tête de signature ni de jeton";
 DEFINE FIELD OVERWRITE state ON TABLE connect_inbox
     TYPE string
     DEFAULT "received"

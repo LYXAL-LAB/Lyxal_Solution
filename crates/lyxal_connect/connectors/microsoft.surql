@@ -9,8 +9,8 @@
 -- organisation), PKCE S256, offline_access ; le jeton de renouvellement change à chaque usage
 -- (renouvellement réservé à génération, plan §8.3) et vit 90 jours glissants
 -- (keep_alive_days : renouvellement de fond au-delà de 30 jours sans usage). Pagination par
--- @odata.nextLink, dont les paramètres sont remis tels quels (même chemin). Abonnements
--- (notifications de changement, poignée de main validationToken) : PR 4 ;
+-- @odata.nextLink, dont les paramètres sont remis tels quels (même chemin). Déclencheurs
+-- mail_messages et calendar_events : abonnements Graph (schéma ms_graph_subscription) ;
 -- client_credentials par locataire : plus tard (plan §8.4, adresse du locataire à déclarer).
 --
 -- Documentation du fournisseur : https://learn.microsoft.com/graph/api/overview,
@@ -144,6 +144,39 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_definition() -> object {
                     unknown_keys: "reject"
                 },
                 output_example: { id: "01AB…", name: "Devis.pdf", size: 2048, web_url: "https://…" }
+            }
+        ],
+        triggers: [
+            {
+                -- Abonnement Graph aux messages de la boîte (créés) : poignée de main
+                -- validationToken à la création, clientState tiré par Lyxal et comparé dans
+                -- chaque élément du lot (value), renouvelé avant son échéance (≈ 3 jours au
+                -- plus), notifications de cycle de vie à la même adresse
+                id: "mail_messages",
+                kind: "webhook_subscription",
+                verification: "shared_token",
+                signature: { pointer: "/clientState" },
+                handshake: "ms_graph_validation_token",
+                subscription: "ms_graph_subscription",
+                subscription_options: { resource: "me/messages", change_type: "created", ttl_seconds: 252000 },
+                scopes: ["Mail.Read"],
+                items: "/value",
+                event_type: "/changeType",
+                labels: { name: "connect.microsoft.mail_messages" }
+            },
+            {
+                -- Abonnement Graph aux événements de l'agenda (créés, modifiés, supprimés)
+                id: "calendar_events",
+                kind: "webhook_subscription",
+                verification: "shared_token",
+                signature: { pointer: "/clientState" },
+                handshake: "ms_graph_validation_token",
+                subscription: "ms_graph_subscription",
+                subscription_options: { resource: "me/events", change_type: "created,updated,deleted", ttl_seconds: 252000 },
+                scopes: ["Calendars.Read"],
+                items: "/value",
+                event_type: "/changeType",
+                labels: { name: "connect.microsoft.calendar_events" }
             }
         ]
     };

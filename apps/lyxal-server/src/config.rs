@@ -52,14 +52,44 @@ pub struct AppConfig {
 ///   l'accès sans droits `lyxal_connect_runner` qui exécute les fonctions des connecteurs
 ///   (32 caractères `A-Z a-z 0-9 _ -`, la même pour tous les nœuds) ; l'accès est défini au
 ///   démarrage. Sans elle, l'accès n'est pas défini (avertissement au démarrage) : aucune
-///   fonction de connecteur ne peut être exécutée (exécution des opérations : PR 3).
-#[derive(Clone, Debug, Default, Deserialize)]
+///   fonction de connecteur ne peut être exécutée (aucun abonnement de webhook n'est créé ni
+///   renouvelé chez un fournisseur).
+/// * `webhook_rate_per_ip` (600 par défaut, 0 : sans plafond) et `webhook_rate_per_address`
+///   (1 200 par défaut) : webhooks reçus par minute et par nœud, par adresse IP de l'expéditeur
+///   et par point d'arrivée ; au-delà, `429` (le fournisseur réessaie). Les adresses des points
+///   d'arrivée sont `<public_base_url>/api/v1/connect/webhooks/<clé>` : sans `public_base_url`,
+///   aucun point d'arrivée n'est créé (`SERVER_CONFIGURATION_INVALID`), ceux qui existent
+///   restent servis.
+#[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ConnectConfig {
     #[serde(default)]
     pub public_base_url: Option<String>,
     #[serde(default)]
     pub runner_key: Option<SecretPassword>,
+    #[serde(default = "default_webhook_rate_per_ip")]
+    pub webhook_rate_per_ip: u32,
+    #[serde(default = "default_webhook_rate_per_address")]
+    pub webhook_rate_per_address: u32,
+}
+
+fn default_webhook_rate_per_ip() -> u32 {
+    lyxal_connect::RateLimits::default().per_ip
+}
+
+fn default_webhook_rate_per_address() -> u32 {
+    lyxal_connect::RateLimits::default().per_address
+}
+
+impl Default for ConnectConfig {
+    fn default() -> Self {
+        Self {
+            public_base_url: None,
+            runner_key: None,
+            webhook_rate_per_ip: default_webhook_rate_per_ip(),
+            webhook_rate_per_address: default_webhook_rate_per_address(),
+        }
+    }
 }
 
 /// Clés secrètes de la configuration, lues seulement dans l'environnement : celles communes aux

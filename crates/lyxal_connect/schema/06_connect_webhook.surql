@@ -5,8 +5,10 @@
 -- ============================================================================
 -- La clé de l'adresse est tirée par l'hôte (OsRng, 128 bits au moins) ; seule son empreinte
 -- SHA-256 est rangée, illisible (FOR select NONE). Le secret de signature est dans
--- lyxal_secrets (secret_path). Rattaché à une connexion (abonnement, manuel) ou à une
--- application (webhook d'application routé par compte).
+-- lyxal_secrets (secret_path), détruit aussitôt que le point est retiré ou expire. Rattaché à une
+-- connexion (abonnement, manuel), à une application (webhook d'application routé par compte), ou
+-- à la seule organisation pour un connecteur de réception sans service à appeler (webhook
+-- générique).
 
 DEFINE TABLE OVERWRITE connect_webhook
     TYPE NORMAL
@@ -36,9 +38,13 @@ DEFINE FIELD OVERWRITE key_hash ON TABLE connect_webhook
     PERMISSIONS FOR select NONE
     COMMENT "SHA-256 (hexadécimal) de la clé de l'adresse (illisible)";
 DEFINE FIELD OVERWRITE secret_path ON TABLE connect_webhook TYPE string READONLY COMMENT "Chemin du secret de signature dans lyxal_secrets";
-DEFINE FIELD OVERWRITE subscription_id ON TABLE connect_webhook TYPE option<string> COMMENT "Identifiant de l'abonnement chez le fournisseur";
+DEFINE FIELD OVERWRITE config ON TABLE connect_webhook TYPE object FLEXIBLE DEFAULT {} READONLY COMMENT "Configuration non secrète du déclencheur (agenda suivi, événements Stripe…), validée par le schéma config du déclencheur";
+DEFINE FIELD OVERWRITE subscription_id ON TABLE connect_webhook TYPE option<string> COMMENT "Identifiant de l'abonnement chez le fournisseur (canal Google, abonnement Microsoft, point d'arrivée Stripe créé par l'API)";
+DEFINE FIELD OVERWRITE subscription_resource ON TABLE connect_webhook TYPE option<string> COMMENT "Ressource de l'abonnement chez le fournisseur (resourceId d'un canal Google)";
 DEFINE FIELD OVERWRITE expires_at ON TABLE connect_webhook TYPE option<datetime> COMMENT "Expiration de l'abonnement chez le fournisseur";
-DEFINE FIELD OVERWRITE renewed_at ON TABLE connect_webhook TYPE option<datetime> COMMENT "Dernier renouvellement";
+DEFINE FIELD OVERWRITE renewed_at ON TABLE connect_webhook TYPE option<datetime> COMMENT "Dernier renouvellement (ou création chez le fournisseur)";
+DEFINE FIELD OVERWRITE renew_requested_at ON TABLE connect_webhook TYPE option<datetime> COMMENT "Renouvellement demandé par le fournisseur (notification de cycle de vie Microsoft), effacé au renouvellement";
+DEFINE FIELD OVERWRITE secret_destroyed_at ON TABLE connect_webhook TYPE option<datetime> COMMENT "Destruction du secret de signature (point retiré ou expiré)";
 DEFINE FIELD OVERWRITE subscriber ON TABLE connect_webhook TYPE option<object> COMMENT "Abonné : { module, ref }";
 DEFINE FIELD OVERWRITE subscriber.module ON TABLE connect_webhook TYPE string COMMENT "Module abonné";
 DEFINE FIELD OVERWRITE subscriber.ref ON TABLE connect_webhook TYPE option<string> COMMENT "Référence propre à l'abonné";

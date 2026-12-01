@@ -963,9 +963,10 @@ Révocation : appel du point de révocation déclaré (Google `revoke`, Slack `a
 (un échec est noté au journal, pas bloquant), puis état `revoked`. Suppression : révocation, puis
 **destruction immédiate** des versions du secret (pas seulement la suppression douce de 30 jours).
 Pour un `managed_token`, c'est une règle du sous-plan §8.8 (point 5). Pour un secret ordinaire
-(clé d'API, mot de passe), `lyxal_secrets` refuse aujourd'hui de détruire une version étiquetée
-`current`, et la purge anticipée demande `secrets.secret.purge` et cède à la protection contre la
-purge : la suppression douce s'applique alors, sans contournement (point ouvert, §21).
+(clé d'API, mot de passe, secret de signature d'un webhook), **décision du CTO (PR 4)** :
+destruction immédiate aussi, par le contrat public `fn::secrets_consumer_secret_destroy` de
+`lyxal_secrets` (session système, fiche `restricted` dont `lyxal_connect` est le seul
+consommateur, sans protection contre la purge, entrées `secret.delete` et `secret.purge`).
 
 Nettoyage repérable (relecture de PR 2) : la destruction est notée sur la connexion
 (`secret_destroyed_at`, par `fn::connect_connection_secret_destroy`, session système). Si le
@@ -1346,9 +1347,9 @@ strict s'il est retenu, qui détient `connect.definition.publish`) ; ce plan et
   paramètres OAuth, `iss`) sont **de mémoire** et à confirmer avant la PR qui s'en sert.
 * n8n, Windmill, Pipedream, Airbyte, Kestra, Camel : modèles en partie de mémoire (seuls les
   fichiers cités en recherche §14 ont été lus).
-* `lyxal_secrets` : destruction immédiate d'une version `current` d'un secret **ordinaire** par la
-  session système (§8.6) ; pour les jetons, le volume du journal est traité par `managed_token`
-  (§8.8).
+* `lyxal_secrets` : destruction immédiate d'un secret **ordinaire** par la session système —
+  tranchée par le CTO et faite en PR 4 (§8.6) ; pour les jetons, le volume du journal est traité
+  par `managed_token` (§8.8).
 * `reqwest` 0.12 avec `use_preconfigured_tls` pour **tous** les usages de `lyxal_notification`
   (HTTP/2 des API push) : fait pour `lyxal_infra` seulement.
 * `lettre` est compilé par `lyxal_notification` avec la feature `ring` : à regarder en PR 0 avec

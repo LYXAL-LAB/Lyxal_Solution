@@ -38,16 +38,26 @@ pub struct WebhookView {
     pub verification: String,
     /// Chemin du secret de signature.
     pub secret_path: String,
+    /// Configuration non secrète du déclencheur.
+    pub config: ConnectValue,
     /// Abonnement chez le fournisseur.
     pub subscription_id: Option<String>,
+    /// Ressource de l'abonnement chez le fournisseur (`resourceId` d'un canal Google).
+    pub subscription_resource: Option<String>,
     /// Expiration de l'abonnement.
     pub expires_at: Option<ConnectDatetime>,
-    /// Dernier renouvellement.
+    /// Dernier renouvellement (ou création chez le fournisseur).
     pub renewed_at: Option<ConnectDatetime>,
+    /// Renouvellement demandé par le fournisseur (cycle de vie Microsoft).
+    pub renew_requested_at: Option<ConnectDatetime>,
+    /// Destruction du secret de signature.
+    pub secret_destroyed_at: Option<ConnectDatetime>,
     /// Abonné.
     pub subscriber: Option<Subscriber>,
     /// État.
     pub state: WebhookState,
+    /// Auteur (identité au nom de qui l'abonnement est tenu chez le fournisseur).
+    pub created_by: String,
     /// Création.
     pub created_at: ConnectDatetime,
     /// Dernière modification.
@@ -63,18 +73,45 @@ pub struct WebhookCreateParams {
     pub connection: Option<String>,
     /// Application (webhook d'application).
     pub app: Option<String>,
+    /// Connecteur de réception seule (webhook générique), sans connexion ni application.
+    pub connector: Option<String>,
     /// Déclencheur des données du connecteur.
     pub trigger: String,
     /// SHA-256 (hexadécimal) de la clé de l'adresse, tirée par l'hôte.
     pub key_hash: String,
+    /// Configuration du déclencheur (schéma `config` de ses données).
+    pub config: Option<ConnectValue>,
     /// Abonné.
     pub subscriber: Option<Subscriber>,
-    /// Abonnement chez le fournisseur.
-    pub subscription_id: Option<String>,
-    /// Expiration de l'abonnement.
-    pub expires_at: Option<ConnectDatetime>,
     /// Langue des messages d'erreur.
     pub language: Option<String>,
+}
+
+/// Résultat de `fn::connect_webhook_create` : le point d'arrivée, l'origine de son secret de
+/// signature et le cycle de vie de son abonnement chez le fournisseur.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct WebhookCreated {
+    /// Identifiant.
+    pub id: ConnectRecordId,
+    /// Organisation (`None` : application de l'installation).
+    pub tenant: Option<ConnectRecordId>,
+    /// Connexion.
+    pub connection: Option<ConnectRecordId>,
+    /// Application.
+    pub app: Option<ConnectRecordId>,
+    /// Connecteur.
+    pub connector: String,
+    /// Déclencheur.
+    pub trigger: String,
+    /// Sorte du déclencheur.
+    pub kind: String,
+    /// Chemin du secret de signature.
+    pub secret_path: String,
+    /// Origine du secret : `generated` (tiré par Lyxal), `supplied` (saisi), `provider` (rendu
+    /// par le fournisseur à la création de l'abonnement, sinon saisi).
+    pub secret: String,
+    /// Cycle de vie de l'abonnement chez le fournisseur (schéma spécial), s'il y en a un.
+    pub subscription: Option<String>,
 }
 
 /// Paramètres de `fn::connect_webhook_get` et `_delete`.
@@ -144,6 +181,12 @@ pub struct WebhookResolved {
     pub verification: String,
     /// Chemin du secret de signature.
     pub secret_path: String,
+    /// Configuration du déclencheur.
+    pub config: ConnectValue,
+    /// Abonnement chez le fournisseur.
+    pub subscription_id: Option<String>,
+    /// Ressource de l'abonnement chez le fournisseur.
+    pub subscription_resource: Option<String>,
     /// Taille maximale du corps, en octets.
     pub max_bytes: i64,
 }
@@ -153,8 +196,8 @@ pub struct WebhookResolved {
 pub struct InboxRecordParams {
     /// Point d'arrivée.
     pub webhook: String,
-    /// Connexion routée (webhook d'application).
-    pub connection: Option<String>,
+    /// Webhook d'application : compte extérieur lu au champ de routage (`team_id` de Slack).
+    pub route_key: Option<String>,
     /// Identifiant de l'événement chez le fournisseur.
     pub provider_event_id: String,
     /// Type d'événement chez le fournisseur.
@@ -163,6 +206,70 @@ pub struct InboxRecordParams {
     pub body_hash: String,
     /// Corps (objet JSON).
     pub body: ConnectValue,
+    /// En-têtes gardés (déclarés par le déclencheur).
+    pub headers: Option<ConnectValue>,
+    /// Langue des messages d'erreur.
+    pub language: Option<String>,
+}
+
+/// Paramètres de `fn::connect_webhook_call_prepare` et `fn::connect_webhook_secret_destroy`
+/// (session système).
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct WebhookSystemParams {
+    /// Point d'arrivée.
+    pub webhook: String,
+    /// Langue des messages d'erreur.
+    pub language: Option<String>,
+}
+
+/// Point d'arrivée vu par le cycle de vie de son abonnement.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct WebhookCallTarget {
+    /// Point d'arrivée.
+    pub id: ConnectRecordId,
+    /// État.
+    pub state: WebhookState,
+    /// Données du déclencheur (schéma d'abonnement et ses options).
+    pub trigger: ConnectValue,
+    /// Configuration du déclencheur.
+    pub config: ConnectValue,
+    /// Abonnement chez le fournisseur.
+    pub subscription_id: Option<String>,
+    /// Ressource de l'abonnement chez le fournisseur.
+    pub subscription_resource: Option<String>,
+    /// Expiration de l'abonnement.
+    pub expires_at: Option<ConnectDatetime>,
+    /// Chemin du secret de signature.
+    pub secret_path: String,
+}
+
+/// Résultat de `fn::connect_webhook_call_prepare` : contexte de l'appel (même forme qu'une
+/// préparation d'opération) et point d'arrivée.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct WebhookCallPrepared {
+    /// Contexte de l'appel au nom de l'auteur du point d'arrivée.
+    pub call: crate::models::OperationPrepared,
+    /// Point d'arrivée.
+    pub webhook: WebhookCallTarget,
+}
+
+/// Notification de cycle de vie d'un abonnement (Microsoft Graph).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
+#[surreal(untagged, rename_all = "snake_case")]
+pub enum LifecycleEvent {
+    /// `reauthorizationRequired` : renouveler l'abonnement.
+    ReauthorizationRequired,
+    /// `subscriptionRemoved` : recréer l'abonnement.
+    SubscriptionRemoved,
+}
+
+/// Paramètres de `fn::connect_webhook_lifecycle` (session système).
+#[derive(Debug, Clone, SurrealValue)]
+pub struct WebhookLifecycleParams {
+    /// Point d'arrivée.
+    pub webhook: String,
+    /// Notification.
+    pub event: LifecycleEvent,
     /// Langue des messages d'erreur.
     pub language: Option<String>,
 }
@@ -201,6 +308,8 @@ pub struct InboxView {
     pub acknowledged_at: Option<ConnectDatetime>,
     /// Corps (lecture d'un message seulement).
     pub body: Option<ConnectValue>,
+    /// En-têtes gardés (lecture d'un message seulement).
+    pub headers: Option<ConnectValue>,
 }
 
 /// Paramètres de `fn::connect_inbox_list`.
@@ -277,8 +386,12 @@ pub struct RenewDueItem {
     pub trigger: String,
     /// Abonnement chez le fournisseur.
     pub subscription_id: Option<String>,
+    /// Ressource de l'abonnement chez le fournisseur.
+    pub subscription_resource: Option<String>,
     /// Expiration.
     pub expires_at: Option<ConnectDatetime>,
+    /// Renouvellement demandé par le fournisseur.
+    pub renew_requested_at: Option<ConnectDatetime>,
 }
 
 /// Résultat de `fn::connect_webhook_renew_due`.
@@ -295,10 +408,12 @@ pub struct RenewDueList {
 pub struct RenewedParams {
     /// Point d'arrivée.
     pub webhook: String,
-    /// Nouvelle expiration.
+    /// Nouvelle expiration (sans : inchangée).
     pub expires_at: Option<ConnectDatetime>,
     /// Nouvel identifiant de l'abonnement.
     pub subscription_id: Option<String>,
+    /// Nouvelle ressource de l'abonnement.
+    pub subscription_resource: Option<String>,
     /// Langue des messages d'erreur.
     pub language: Option<String>,
 }

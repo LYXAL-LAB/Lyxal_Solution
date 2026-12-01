@@ -3,15 +3,6 @@
 Évolutions à venir, d'après le plan validé ([`implementation_plan.md`](implementation_plan.md),
 §17). Ce qui existe est décrit par le [`README.md`](README.md).
 
-## PR 4 — webhooks entrants
-
-Réception (`POST /api/v1/connect/webhooks/<clé>`), schémas de vérification (`stripe_v1`,
-`slack_v0`, `hmac_sha256_hex`, `shared_token`) et poignées de main, abonnements Google (`watch`)
-et Microsoft (notifications de changement, cycle de vie), tâche `connect.webhook_renew`, webhook
-générique (connecteur `webhook`, sixième connecteur de la V1) ; déclencheurs des connecteurs
-`slack` (Events API), `stripe` (événements), `google` (Agenda) et `microsoft` (courrier, agenda)
-ajoutés à leurs fichiers.
-
 ## PR 5 — déclencheurs par interrogation
 
 `connect_poll_state`, tâche `connect.poll`, Gmail (`historyId`) et Agenda (`syncToken`) ;
@@ -21,8 +12,11 @@ ajoutés à leurs fichiers.
 
 Comptes d'essai fournis par le CTO (Google Cloud en mode « test », Microsoft Entra, espace
 Slack d'essai, Stripe en mode test) : un parcours complet par connecteur, renouvellement,
-révocation, webhook réel ; confirmation des règles des fournisseurs écrites de mémoire (forme
-des portées rendues par Microsoft, erreurs de Google, débit) ; retrait du plan et de la recherche
+révocation, webhook réel (signature Slack et Stripe, défi `url_verification`, poignée de main
+`validationToken` et cycle de vie de Microsoft, message `sync` d'un canal Google, création d'un
+point Stripe par l'API) ; confirmation des règles des fournisseurs écrites de mémoire (forme
+des portées rendues par Microsoft, erreurs de Google, débit, durées maximales des canaux et
+abonnements) ; retrait du plan et de la recherche
 (ce qui reste vrai repris dans le `README.md` et `CONNECTORS.md`).
 
 ## Plus tard (plan §19)
@@ -40,12 +34,20 @@ des portées rendues par Microsoft, erreurs de Google, débit) ; retrait du plan
   brancher sur les mesures de l'hôte.
 * Étiquette de sous-domaine déclarée (`{tenant}.zendesk.com`, plan §5.1) : aucun connecteur de la
   V1 n'en a besoin.
+* Webhooks : rotation du secret d'un point d'arrivée sans coupure (deux secrets acceptés un
+  temps) ; affichage de l'adresse d'un point existant (aujourd'hui rendue une seule fois) ;
+  suppression chez le fournisseur des abonnements d'une connexion supprimée (aujourd'hui : jeton
+  révoqué, notifications en `404` jusqu'à l'échéance ; point Stripe désactivé par Stripe) ;
+  notifications « riches » chiffrées de Microsoft (plan §19) ; GitHub (signature `sha256=` sans
+  horodatage, déjà permise par `hmac_sha256_hex`) ; débit partagé entre les nœuds.
 
 ## Points soumis au CTO
 
-* Destruction immédiate d'un secret **ordinaire** (clé d'API, mot de passe) à la suppression
-  d'une connexion : aujourd'hui suppression douce, la protection contre la purge s'applique
-  (plan §8.6, §21).
+* Décisions prises en PR 4, absentes du plan (README, « Décisions prises en PR 4 ») : routes
+  `/api/v1/connect/endpoints`, connecteur `webhook` de réception seule, vérification `none`
+  retirée, cycle de vie des abonnements écrit en Rust (schéma `stripe_webhook_endpoint` ajouté),
+  clé de l'adresse gardée avec le secret de signature, abonnements tenus au nom de l'auteur du
+  point, message d'un espace Slack sans connexion accepté sans être rangé.
 * Coût mesuré d'un appel (README, « Mesure des allers-retours ») : les deux fonctions du
   connecteur coûtent moins de 5 ms ; la préparation (≈ 20 à 30 ms, moteur de validation du Core)
   et la lecture d'une valeur saisie dans `lyxal_secrets` (≈ 33 à 50 ms : ticket de lecture et

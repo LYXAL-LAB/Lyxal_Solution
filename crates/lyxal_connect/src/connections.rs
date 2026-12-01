@@ -11,10 +11,11 @@
 //!   notée au journal (`fn::connect_connection_remote_revoke_record`), un échec n'empêche rien.
 //! * **Suppression** : `fn::connect_connection_delete` au nom de l'appelant, révocation au mieux,
 //!   puis destruction du secret (`fn::connect_connection_secret_destroy`, session système) :
-//!   purge immédiate d'un `managed_token` (jetons OAuth, point 5 du sous-plan §8.8) ; suppression
-//!   douce d'un secret ordinaire (la protection contre la purge s'applique, point ouvert du plan
-//!   §21) ; destruction notée sur la connexion (`secret_destroyed_at`). En échec, la suppression
-//!   est rejouable et la tâche `connect.purge` reprend le nettoyage.
+//!   purge immédiate d'un `managed_token` (jetons OAuth, point 5 du sous-plan §8.8) et d'un
+//!   secret ordinaire (`fn::secrets_consumer_secret_destroy`, décision du CTO, plan §8.6), ainsi
+//!   que des secrets de signature de ses points d'arrivée, sans protection contre la purge ;
+//!   destruction notée sur la connexion (`secret_destroyed_at`). En échec, la suppression est
+//!   rejouable et la tâche `connect.purge` reprend le nettoyage.
 
 use lyxal_outbound::auth::oauth2::{revoke, ClientAuth, OAuthClient};
 use lyxal_outbound::OutboundClient;
@@ -182,8 +183,9 @@ impl Connections {
     }
 
     /// Destruction du secret d'une connexion supprimée (`fn::connect_connection_secret_destroy`,
-    /// session système) : purge immédiate d'un `managed_token`, suppression douce d'un secret
-    /// ordinaire ; absent : rien à faire ; destruction notée sur la connexion. Un refus du
+    /// session système) : purge immédiate de son secret (`managed_token` ou secret ordinaire) et
+    /// des secrets de ses points d'arrivée ; absent : rien à faire ; destruction notée sur la
+    /// connexion. Un refus du
     /// coffre-fort laisse la connexion à nettoyer (`connect.purge` reprend) et est rendu.
     async fn destroy_secret(&self, connection: &ConnectionView) -> ConnectResult<ConnectionView> {
         self.system

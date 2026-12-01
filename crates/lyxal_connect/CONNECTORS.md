@@ -1,9 +1,9 @@
 # Écrire et publier un connecteur
 
 Guide pour la personne qui écrit, relit ou publie un connecteur de `lyxal_connect`. Version de la
-PR 3 : format des fichiers, contrat des fonctions, liste blanche, schémas spéciaux, ce que fait
-l'exécution, essais (SurrealQL et cas enregistrés), brouillon depuis OpenAPI, publication. Les
-webhooks arrivent avec la PR 4 et l'interrogation avec la PR 5 ; ce guide sera complété à chacune.
+PR 4 : format des fichiers, contrat des fonctions, liste blanche, schémas spéciaux, ce que fait
+l'exécution, essais (SurrealQL et cas enregistrés), brouillon depuis OpenAPI, publication,
+déclaration des webhooks (§13). L'interrogation arrive avec la PR 5 ; ce guide sera complété.
 
 Exemples : le connecteur d'essai [`connectors/test_echo.surql`](connectors/test_echo.surql) (court,
 commenté) et les connecteurs de la V1 (§11) ; leurs essais dans [`tests/connectors/`](tests/connectors/)
@@ -57,7 +57,7 @@ les lit avant l'installation).
 | `labels` | `{ name, description }` | clés `lyxal_i18n` (`connect.<id>.name`) |
 | `categories` | liste `snake_case` | `["communication"]` |
 | `stability`, `maintainers`, `documentation` | `beta` ou `stable` ; noms ; adresse HTTPS | facultatifs |
-| `destination` | `declared` (défaut) ou `user_chosen` | `user_chosen` : connecteur HTTP générique ; l'adresse de base est `config.base_url` de la connexion (HTTPS, hôte permis par `http_allowed_hosts` de l'installation et non refusé par `http_denied_hosts`, sinon `CONNECT_DESTINATION_FORBIDDEN`), ni `hosts` ni `base_url` dans les données |
+| `destination` | `declared` (défaut), `user_chosen` ou `none` | `none` : connecteur de réception seule (webhook générique), sans opération, sans `hosts` ni `base_url`, moyen `none` seulement ; `user_chosen` : connecteur HTTP générique ; l'adresse de base est `config.base_url` de la connexion (HTTPS, hôte permis par `http_allowed_hosts` de l'installation et non refusé par `http_denied_hosts`, sinon `CONNECT_DESTINATION_FORBIDDEN`), ni `hosts` ni `base_url` dans les données |
 | `hosts` | `{ exact: [...], suffixes: [...] }` | hôtes permis ; obligatoires pour `declared` ; un suffixe vaut pour le nom lui-même et ses sous-noms |
 | `base_url` | adresse HTTPS | son hôte est dans `hosts` ; peut porter un chemin (`https://graph.microsoft.com/v1.0`), auquel s'ajoutent les segments de la requête |
 | `auth` | liste (1 à 10) de moyens | `kind` et `apply` de la liste fermée (§7) ; `authorize_url`, `token_url`, `revoke_url` HTTPS d'un hôte déclaré ; `default_scopes`, `pkce` (`S256` par défaut, ou `none`), `scope_separator`, `token_fields` (pointeurs JSON `account_id` et `account_label` du compte extérieur dans la réponse du point de jeton, lus au retour OAuth ; sinon « qui suis-je »), `keep_alive_days` (renouvellement de fond d'un jeton à fenêtre glissante), `client_auth` (`client_secret_basic` par défaut, ou `client_secret_post`), `authorize_params` (paramètres propres de l'adresse d'autorisation, textes : `access_type`, `prompt`…), `issuer` (émetteur comparé au paramètre `iss` du retour, RFC 9207), `header` (en-tête de la clé pour `api_key_header`, en minuscules, refusé à la fonction de requête), `param` (paramètre de la clé pour `api_key_query`) |
@@ -66,7 +66,7 @@ les lit avant l'installation).
 | `test` | `{ operation }` | opération d'essai d'une connexion (route `POST /api/v1/connect/connections/{id}/test`, activation d'une connexion par clé), existante, sans entrée obligatoire |
 | `whoami` | `{ operation }` | opération « qui suis-je », existante, sans entrée obligatoire : sa sortie porte `{ account_id, account_label }` (compte extérieur). Appelée après l'essai d'une connexion par clé, et au retour OAuth quand `token_fields` ne donne pas le compte. Peut être la même que `test` |
 | `operations` | liste (200 au plus) | `id` (`snake_case`, unique), `effect` (`read` ou `write`, gouverne les reprises), `scopes`, `input` (schéma au format de règles de `lyxal_core`), `idempotency_header`, `max_pages` (1 à 100), `labels`, `output_example` |
-| `triggers` | liste (50 au plus) | `id`, `kind` (`webhook_app`, `webhook_subscription`, `webhook_manual`, `polling`), `verification` (obligatoire pour un webhook), `handshake`, `subscription`, `event_id` et `event_type` (pointeurs JSON), `route_by`, `operation` |
+| `triggers` | liste (50 au plus) | `id`, `kind` (`webhook_app`, `webhook_subscription`, `webhook_manual`, `polling`), `verification` (obligatoire pour un webhook), `signature`, `secret`, `handshake`, `subscription`, `subscription_options`, `scopes`, `config`, `items`, `event_id`, `event_id_headers`, `event_type`, `event_type_header`, `keep_headers`, `route_by`, `labels`, `operation` : §13 |
 
 Le **schéma d'entrée** d'une opération est celui du moteur de `lyxal_core` :
 
@@ -199,10 +199,10 @@ valeur demande une PR de `lyxal_connect`, jamais une publication à chaud.
 | Famille | Valeurs |
 | :--- | :--- |
 | Authentification (`kind`, `apply`) | `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`, `oauth2_code`, `oauth2_client_credentials`, `oauth2_jwt_bearer` (`apply` : les cinq premières) |
-| Vérification d'un webhook | `stripe_v1`, `slack_v0`, `hmac_sha256_hex`, `shared_token`, `none` |
+| Vérification d'un webhook | `stripe_v1`, `slack_v0`, `hmac_sha256_hex`, `shared_token` (aucune valeur « sans vérification ») |
 | Poignée de main | `slack_url_verification`, `ms_graph_validation_token`, `google_channel_sync` |
 | Encodeur de corps | `mime_base64url` : `value: { from, to, cc, bcc, reply_to, subject, text, html, thread_id }` → message RFC 5322 fabriqué par `lettre`, corps JSON `{ raw, threadId }` (Gmail) ; `multipart_related` : `value: { metadata, content_base64, content_type }` → corps `multipart/related` (partie JSON des métadonnées sérialisée par Rust, contenu décodé ; séparation tirée au hasard) |
-| Cycle de vie d'un abonnement | `google_watch`, `ms_graph_subscription` |
+| Cycle de vie d'un abonnement | `google_watch`, `ms_graph_subscription`, `stripe_webhook_endpoint` (§13) |
 
 ## 8. Ce que fait l'exécution
 
@@ -316,3 +316,69 @@ opération, essais (§9). Jamais de génération à l'exécution. La CI rejoue l
 | [`microsoft`](connectors/microsoft.surql) | OAuth 2.0 (point `common`), PKCE S256, `offline_access` | `me` (essai, « qui suis-je »), `mail_send`, `mail_message_list`, `calendar_event_create`, `calendar_event_list`, `drive_item_list`, `drive_file_upload` | Jeton de renouvellement tournant (réservation à génération), renouvellement de fond après 30 jours sans usage ; page suivante = paramètres de `@odata.nextLink` ; envoi simple de 4 Mio au plus |
 | [`slack`](connectors/slack.surql) | OAuth 2.0 v2 (portées à virgules, sans PKCE) ou jeton de robot | `auth_test` (essai, « qui suis-je »), `chat_post_message`, `conversations_list` | Erreurs en `200 { ok: false, error }` lues par l'aide `_error` ; compte extérieur = espace de travail (`team`) |
 | [`stripe`](connectors/stripe.surql) | Bearer (clé restreinte recommandée) | `account_get` (essai, « qui suis-je »), `customer_list`, `payment_intent_list`, `customer_create`, `invoice_create` | Écritures en formulaire avec `Idempotency-Key` (reprises sans double effet) ; facture toujours brouillon (`auto_advance` faux) ; pagination `starting_after` |
+| [`webhook`](connectors/webhook.surql) | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
+
+Déclencheurs de webhooks (§13) : `slack` → `events` (webhook d'application, signature `v0`,
+défi `url_verification`, routage par `team_id`) ; `stripe` → `events` (point d'arrivée par
+connexion, signature `v1`, créé par l'API si la clé le permet) ; `google` → `calendar_events`
+(canal `watch` d'un agenda, jeton de canal, message `sync`) ; `microsoft` → `mail_messages` et
+`calendar_events` (abonnements Graph, `clientState`, poignée de main `validationToken`, cycle de
+vie).
+
+## 13. Déclarer un webhook
+
+Un webhook entrant est un **déclencheur** des données (`triggers`). Le fichier n'a rien d'autre à
+écrire : la réception, la vérification, les poignées de main et le cycle de vie des abonnements
+sont faits par le Rust de `lyxal_connect` (schémas spéciaux, §7), selon ce que le déclencheur
+déclare. Les clés sont contrôlées à l'enregistrement (`fn::connect_definition_check`, clés
+inconnues refusées ; incohérences : `fn::connect_trigger_problems`).
+
+| Clé | Rôle |
+| :--- | :--- |
+| `id`, `labels` | identifiant `snake_case` unique ; libellé `lyxal_i18n` (`connect.<id>.<déclencheur>`) |
+| `kind` | `webhook_app` : une adresse pour une application OAuth (Slack), message routé vers la connexion de l'application dont le compte extérieur est la valeur de `route_by` ; `webhook_subscription` : une adresse par abonnement, créé, renouvelé et supprimé chez le fournisseur par le schéma `subscription` ; `webhook_manual` : une adresse par connexion (ou par organisation pour un connecteur `destination: "none"`), collée par une personne chez l'expéditeur, ou créée chez lui par le schéma `subscription` |
+| `verification` | `slack_v0`, `stripe_v1`, `hmac_sha256_hex`, `shared_token` (obligatoire ; aucun webhook sans signature ni jeton) |
+| `signature` | `hmac_sha256_hex` : `{ header, prefix, timestamp_header }` — en-tête de la signature hexadécimale, préfixe à retirer (`sha256=`), en-tête de l'horodatage signé (le HMAC porte alors sur `<horodatage>.<corps>`, à 5 minutes près ; sans lui, sur le corps seul, style GitHub) ; `shared_token` : `{ header }` (jeton dans un en-tête, `X-Goog-Channel-Token`) ou `{ pointer }` (jeton dans chaque élément du lot, `/clientState` de Microsoft) |
+| `secret` | origine du secret de signature : `generated` (défaut : tiré par Lyxal ; rendu une fois à la création d'un point manuel, gardé par Lyxal pour un abonnement), `supplied` (saisi à la création : secret d'une application Slack ; obligatoire pour `webhook_app`), `provider` (rendu une seule fois par le fournisseur à la création du point chez lui par `subscription`, Stripe ; sinon saisi) |
+| `handshake` | `slack_url_verification` (défi renvoyé en texte **après** la vérification de la signature), `ms_graph_validation_token` (paramètre `validationToken` renvoyé en texte, avant toute vérification : Microsoft ne signe pas ce message), `google_channel_sync` (message `sync` du canal accepté, rien de rangé) |
+| `subscription`, `subscription_options` | `google_watch` : `{ path, stop_path, ttl_seconds }` (segments ; `:nom` remplacé par la configuration du point) ; `ms_graph_subscription` : `{ resource, change_type, ttl_seconds }` ; `stripe_webhook_endpoint` : `{ enabled_events }` (remplacés par `config.events` s'ils sont donnés) |
+| `scopes` | portées exigées d'une connexion OAuth pour créer le point (`CONNECT_SCOPE_MISSING`) |
+| `config` | schéma de la configuration du point au format de règles de `lyxal_core` (agenda suivi, événements Stripe) ; sans schéma : aucune configuration |
+| `items` | pointeur JSON d'un lot d'éléments dans le corps (`/value` de Microsoft) : chaque élément est rangé à part |
+| `event_id`, `event_id_headers` | identifiant de l'événement chez le fournisseur (déduplication) : pointeur JSON dans l'élément, ou en-têtes joints par `:` (`x-goog-channel-id`, `x-goog-message-number`) ; à défaut, l'empreinte SHA-256 de l'élément |
+| `event_type`, `event_type_header` | type de l'événement : pointeur JSON ou en-tête |
+| `keep_headers` | en-têtes gardés avec le message (`x-goog-resource-state`…), jamais celui de la signature, `authorization` ni `cookie` |
+| `route_by` | `webhook_app` : pointeur JSON du compte extérieur (`/team_id`) |
+
+Exemple (signature HMAC horodatée, déduplication par en-tête) :
+
+```surql
+triggers: [{
+    id: "received",
+    kind: "webhook_manual",
+    verification: "hmac_sha256_hex",
+    signature: { header: "x-lyxal-signature", prefix: "sha256=", timestamp_header: "x-lyxal-timestamp" },
+    event_id_headers: ["x-lyxal-event-id"],
+    event_type_header: "x-lyxal-event-type",
+    labels: { name: "connect.webhook.received" }
+}]
+```
+
+**Ce que fait la réception** (`POST /api/v1/connect/webhooks/<clé>` de `lyxal-server`, sans
+session ; README, « Webhooks entrants ») : débit par adresse IP et par adresse ; adresse inconnue,
+retirée ou expirée : `404` identique ; taille bornée (`webhook_max_bytes`, 256 Kio par défaut,
+1 Mio au plus) avant lecture ; poignée de main ; vérification (`401` sans détail) ; corps : un
+objet JSON (vide : `{}`) ; chaque élément rangé une seule fois dans la boîte d'arrivée
+(`connect_inbox`, gardé 7 jours) avec l'événement `connect.webhook.received` (sans corps), que
+l'abonné lit par `fn::connect_inbox_get` ; `200`. Aucun traitement pendant la requête.
+
+**Côté expéditeur du webhook générique** (`connectors/webhook.surql`) : `POST` de l'adresse
+rendue, corps JSON, en-têtes `X-Lyxal-Timestamp: <secondes Unix>` et
+`X-Lyxal-Signature: sha256=<HMAC-SHA256 hexadécimal de « horodatage.corps » avec le secret
+rendu>`, et facultativement `X-Lyxal-Event-Id` (déduplication) et `X-Lyxal-Event-Type` ; ou,
+avec `received_token`, le secret tel quel dans `X-Lyxal-Token`.
+
+**Essais d'un déclencheur** : données contrôlées par le banc SurrealQL
+(`tests/connectors/<id>.test.surql`) ; réception, vérification et cycle de vie en Rust contre le
+faux fournisseur (`tests/it/webhook.rs`, avec les déclencheurs du connecteur d'essai
+`test_echo` : `event`, `app_event`, `watch`, `graph`, `payments`).

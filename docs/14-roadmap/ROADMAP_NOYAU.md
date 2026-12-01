@@ -94,8 +94,10 @@ PR 0 à 6). La PR 0 est faite : le client HTTP sortant commun
 blanche, installation et publication à chaud, exécutant sans droits), la PR 2 l'autorisation OAuth
 et les jetons dans `lyxal_secrets` avec l'hébergement par `lyxal-server`, la PR 3 l'exécution des
 opérations, la recherche dans le catalogue et les connecteurs de la V1 (HTTP générique, Google,
-Microsoft Graph, Slack, Stripe). Restent les webhooks entrants (PR 4), l'interrogation (PR 5) et
-les essais réels (PR 6) : [`crates/lyxal_connect/ROADMAP.md`](../../crates/lyxal_connect/ROADMAP.md).
+Microsoft Graph, Slack, Stripe), la PR 4 les webhooks entrants (réception signée et dédoublonnée,
+points d'arrivée, abonnements Google, Microsoft et Stripe, webhook générique, secrets détruits
+aussitôt à la suppression). Restent l'interrogation (PR 5) et les essais réels (PR 6) :
+[`crates/lyxal_connect/ROADMAP.md`](../../crates/lyxal_connect/ROADMAP.md).
 Préalable au module d'automatisation ci-dessous.
 
 ## Module à concevoir : automatisation (enchaînements entre services)

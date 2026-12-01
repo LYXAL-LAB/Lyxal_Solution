@@ -89,6 +89,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_health($params: object) {
         refresh_overdue: count(SELECT id FROM connect_connection WHERE state = "active" AND auth_mode = "oauth2_code"
             AND token_expires_at IS NOT NONE AND token_expires_at < $now - 1h AND refresh_failing_since IS NOT NONE),
         published_versions: count(SELECT id FROM connect_definition WHERE state = "in_service" AND origin = "publication"),
-        inbox_pending: count(SELECT id FROM connect_inbox WHERE state = "received" AND received_at < $now - 1h)
+        inbox_pending: count(SELECT id FROM connect_inbox WHERE state = "received" AND received_at < $now - 1h),
+        -- Abonnements que la tâche connect.webhook_renew aurait dû renouveler : échéance dans
+        -- moins d'une heure (elle les prend 24 h avant), ou demande du fournisseur vieille d'une heure
+        webhooks_overdue: count(SELECT id FROM connect_webhook WHERE state = "active" AND kind = "webhook_subscription"
+            AND ((expires_at IS NOT NONE AND expires_at < $now + 1h) OR (renew_requested_at IS NOT NONE AND renew_requested_at < $now - 1h)))
     });
-} COMMENT "Session système ou connect.worker : résumé de la sonde de santé ({}) : connexions actives, connexions abandonnées (refresh_exhausted), à réautoriser, en erreur, dont le renouvellement échoue depuis plus d'une heure après l'échéance du jeton, versions en service publiées à chaud (pas dans le binaire), messages reçus non pris en compte depuis plus d'une heure. Des nombres seulement, jamais d'organisation, de compte ni de secret";
+} COMMENT "Session système ou connect.worker : résumé de la sonde de santé ({}) : connexions actives, connexions abandonnées (refresh_exhausted), à réautoriser, en erreur, dont le renouvellement échoue depuis plus d'une heure après l'échéance du jeton, versions en service publiées à chaud (pas dans le binaire), messages reçus non pris en compte depuis plus d'une heure, abonnements de webhooks en retard de renouvellement (échéance à moins d'une heure, ou demande du fournisseur de plus d'une heure). Des nombres seulement, jamais d'organisation, de compte ni de secret";

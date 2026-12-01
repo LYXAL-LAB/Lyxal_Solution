@@ -10,7 +10,8 @@
 -- include_granted_scopes). Une seule adresse de base (www.googleapis.com) : Agenda, Drive,
 -- téléversement Drive, Gmail et userinfo y sont servis. Pagination par nextPageToken. Message
 -- Gmail fabriqué par Rust (encodeur mime_base64url, lettre) ; corps du téléversement Drive
--- (multipart/related) par l'encodeur multipart_related. Abonnements watch : PR 4 ;
+-- (multipart/related) par l'encodeur multipart_related. Déclencheur calendar_events : canal
+-- watch de l'Agenda (schéma google_watch) ;
 -- interrogation Gmail (historyId) : PR 5 ; compte de service (JWT) : V1.1.
 --
 -- Documentation du fournisseur : https://developers.google.com/identity/protocols/oauth2/web-server,
@@ -236,7 +237,31 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_definition() -> object {
                 },
                 output_example: { id: "18c…", threadId: "18c…", snippet: "Bonjour…", headers: { From: "client@exemple.fr", Subject: "Devis" } }
             }
-        ]
+        ],
+        triggers: [{
+            -- Canal watch de Google Agenda (events.watch) : une adresse par canal, jeton du canal
+            -- tiré par Lyxal (X-Goog-Channel-Token), canal recréé avant son échéance (7 jours
+            -- au plus) puis l'ancien arrêté (channels.stop) ; message sync de création accepté
+            -- sans être rangé ; la notification ne porte pas les événements changés (à relire
+            -- par events.list).
+            id: "calendar_events",
+            kind: "webhook_subscription",
+            verification: "shared_token",
+            signature: { header: "x-goog-channel-token" },
+            handshake: "google_channel_sync",
+            subscription: "google_watch",
+            subscription_options: {
+                path: ["calendar", "v3", "calendars", ":calendar_id", "events", "watch"],
+                stop_path: ["calendar", "v3", "channels", "stop"],
+                ttl_seconds: 604800
+            },
+            scopes: [$events],
+            config: { fields: { calendar_id: $calendar }, unknown_keys: "reject" },
+            event_id_headers: ["x-goog-channel-id", "x-goog-message-number"],
+            event_type_header: "x-goog-resource-state",
+            keep_headers: ["x-goog-channel-id", "x-goog-resource-id", "x-goog-resource-state", "x-goog-resource-uri", "x-goog-channel-expiration", "x-goog-message-number"],
+            labels: { name: "connect.google.calendar_events" }
+        }]
     };
 } COMMENT "Google 0.1.0 : données du connecteur (Agenda, Drive, Gmail ; OAuth 2.0 avec PKCE S256)" PERMISSIONS FULL;
 

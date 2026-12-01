@@ -3,9 +3,10 @@
 -- MODULE : lyxal_connect
 -- ============================================================================
 -- Rejouable et non destructif : chaque tâche est créée seulement si elle n'existe pas. Les
--- planifications (connect.refresh toutes les 15 minutes, connect.purge toutes les heures) sont
--- créées par le hook d'installation de ConnectModule ; la tâche handler connect.refresh n'est
--- réservée que par un nœud qui a son code (lyxal-server).
+-- planifications (connect.refresh toutes les 15 minutes, connect.webhook_renew et connect.purge
+-- toutes les heures) sont créées par le hook d'installation de ConnectModule ; les tâches
+-- handler connect.refresh et connect.webhook_renew ne sont réservées que par un nœud qui a leur
+-- code (lyxal-server).
 
 -- Renouvellement de fond : seules les connexions dont le jeton de renouvellement risque
 -- d'expirer faute d'usage (fn::connect_refresh_due) sont renouvelées, chacune sous réservation.
@@ -29,8 +30,31 @@ IF !record::exists(scheduler_task:⟨connect.refresh⟩) THEN (
     }
 ) END;
 
+-- Renouvellement des abonnements des webhooks chez les fournisseurs (canal Google, abonnement
+-- Microsoft) avant leur échéance ou à la demande du fournisseur (fn::connect_webhook_renew_due).
+IF !record::exists(scheduler_task:⟨connect.webhook_renew⟩) THEN (
+    CREATE scheduler_task:⟨connect.webhook_renew⟩ CONTENT {
+        module: "lyxal_connect",
+        executor: "handler",
+        target: "connect.webhook_renew",
+        permission: "connect.worker",
+        args_schema: NONE,
+        queue: scheduler_queue:default,
+        priority: 5,
+        retry: { max_attempts: 1, strategy: "exponential", initial_delay: 1m, max_delay: 1m },
+        timeout: 10m,
+        unique_for: 1m,
+        scope: "installation",
+        state: "active",
+        description: { fr: "Renouvellement des abonnements des webhooks chez les fournisseurs avant leur échéance", en: "Renewal of webhook subscriptions at providers before they expire" },
+        created_at: time::now(),
+        updated_at: time::now()
+    }
+) END;
+
 -- Purge : sessions d'autorisation et jetons de publication échus, boîte d'arrivée au-delà de
--- sa conservation, secrets des connexions supprimées restés à détruire (fn::connect_purge_due).
+-- sa conservation, secrets des connexions supprimées et des points d'arrivée retirés restés à
+-- détruire (fn::connect_purge_due).
 IF !record::exists(scheduler_task:⟨connect.purge⟩) THEN (
     CREATE scheduler_task:⟨connect.purge⟩ CONTENT {
         module: "lyxal_connect",

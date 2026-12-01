@@ -827,6 +827,65 @@ impl ConnectClient {
         ))
     }
 
+    /// Requête d'un schéma spécial écrit en Rust (cycle de vie d'un abonnement chez le
+    /// fournisseur, [`crate::subscriptions`]) avec le contexte `prepared` de
+    /// `fn::connect_webhook_call_prepare` : même transport qu'une opération (destination déclarée
+    /// par les données, secret de la connexion appliqué au dernier moment, débit, reprises
+    /// génériques de `lyxal_outbound`), sans fonction de connecteur : la requête est fabriquée
+    /// par le schéma, la réponse lue par lui (elle peut porter un secret rendu une seule fois,
+    /// qui ne passe donc jamais par SurrealDB). Jeton refusé (`401`) d'une connexion OAuth :
+    /// renouvelé une fois puis requête renvoyée. Rend la réponse, quel que soit son statut.
+    pub(crate) async fn call_scheme(
+        &self,
+        prepared: &OperationPrepared,
+        description: &RequestDescription,
+        effect: Effect,
+    ) -> ConnectResult<OutboundResponse> {
+        let profile = self.catalog.profile(prepared)?;
+        let (mut credentials, _) = self.credentials(prepared).await?;
+        let auth = prepared
+            .auth
+            .clone()
+            .map(lyxal_surreal::Value::into_json_value)
+            .unwrap_or(Value::Null);
+        let base_url = prepared
+            .base_url
+            .clone()
+            .ok_or_else(|| ConnectError::refused(DEFINITION_INVALID, "adresse de base absente"))?;
+        let target = Target {
+            base_url: &base_url,
+            hosts: &prepared.hosts,
+            user_chosen: prepared.destination == "user_chosen",
+            apply: &prepared.apply,
+            auth: &auth,
+        };
+        let limiter = self.limiter(prepared, &profile).await;
+        let attempts = self.http.settings().retry.attempts.max(1);
+        let mut renewed = false;
+        loop {
+            let response = self
+                .send(
+                    &target,
+                    description,
+                    &credentials,
+                    Sending {
+                        effect: effect.clone(),
+                        attempts,
+                    },
+                    limiter.as_deref(),
+                    None,
+                )
+                .await
+                .map_err(|error| ConnectError::refused(outbound_code(&error), error.detail))?;
+            if response.status == 401 && !renewed && self.renewable(prepared) {
+                renewed = true;
+                credentials = self.renew(prepared).await?;
+                continue;
+            }
+            return Ok(response);
+        }
+    }
+
     /// Effet de l'appel : lecture, écriture, ou écriture idempotente (en-tête déclaré, clé de
     /// l'appelant ou tirée par `OsRng`, la même à chaque essai).
     fn effect(&self, prepared: &OperationPrepared) -> ConnectResult<Effect> {

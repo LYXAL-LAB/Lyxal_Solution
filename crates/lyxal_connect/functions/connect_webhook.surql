@@ -5,7 +5,9 @@
 -- L'hôte tire la clé de l'adresse (OsRng) et ne remet ici que son empreinte SHA-256 ; il range
 -- le secret de signature dans lyxal_secrets (secret_path). Réception (route de l'hôte) :
 -- fn::connect_webhook_resolve → poignée de main et vérification de la signature en Rust →
--- fn::connect_inbox_record (déduplication, événement connect.webhook.received).
+-- fn::connect_inbox_record (déduplication, événement connect.webhook.received). Abonnements chez
+-- le fournisseur (canal Google, abonnement Microsoft, point d'arrivée Stripe) : créés,
+-- renouvelés et supprimés par le Rust de l'hôte avec le contexte de fn::connect_webhook_call_prepare.
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_webhook_view (interne)
@@ -23,11 +25,16 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_view($row: object) -> object {
         kind: $row.kind,
         verification: $row.verification,
         secret_path: $row.secret_path,
+        config: $row.config ?? {},
         subscription_id: $row.subscription_id,
+        subscription_resource: $row.subscription_resource,
         expires_at: $row.expires_at,
         renewed_at: $row.renewed_at,
+        renew_requested_at: $row.renew_requested_at,
+        secret_destroyed_at: $row.secret_destroyed_at,
         subscriber: $row.subscriber,
         state: $row.state,
+        created_by: $row.created_by,
         created_at: $row.created_at,
         updated_at: $row.updated_at
     };
@@ -63,21 +70,26 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_create($params: object) {
             tenant: { pipeline: [{ rule: "record", options: { expected_table: "auth_organization" } }] },
             connection: { pipeline: [{ rule: "record", options: { expected_table: "connect_connection" } }] },
             app: { pipeline: [{ rule: "record", options: { expected_table: "connect_app" } }] },
+            connector: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }] },
             trigger: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true },
             key_hash: { pipeline: [{ rule: "hexadecimal", options: { min_length: 64, max_length: 64, allow_prefix: false } }], required: true },
+            config: { pipeline: [{ rule: "is_object" }, { rule: "max_serialized_length", options: { max_length: 4096 } }], default: {} },
             subscriber: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {
                 module: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true },
                 ref: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 256 } }] }
             }, unknown_keys: "reject" } } }] },
-            subscription_id: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 256 } }] },
-            expires_at: { pipeline: [{ rule: "future_datetime", options: { allow_equal: false } }] },
             language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
         },
         unknown_keys: "reject"
     }, 30);
     IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
     LET $p = $report.value;
-    IF ($p.connection IS NONE) = ($p.app IS NONE) { RETURN fn::connect_invalid($params, { connection: ["CONNECT_CONNECTION_OR_APP"] }); };
+    -- Rattachement : une connexion (abonnement, manuel), une application (webhook d'application),
+    -- ou un connecteur de réception seule pour l'organisation (webhook générique)
+    IF array::len(array::filter([$p.connection, $p.app, $p.connector], |$v| $v IS NOT NONE)) != 1 {
+        RETURN fn::connect_invalid($params, { connection: ["CONNECT_CONNECTION_OR_APP"] });
+    };
+    IF $p.connector IS NOT NONE AND $p.tenant IS NONE { RETURN fn::connect_invalid($params, { tenant: ["CORE_VALIDATION_REQUIRED"] }); };
     IF !fn::connect_can({ action: "webhook_manage", tenant: $p.tenant }) { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
     LET $connection = IF $p.connection IS NONE { NONE } ELSE { (SELECT * FROM ONLY $p.connection) };
     IF $p.connection IS NOT NONE AND ($connection == NONE OR $connection.tenant != $p.tenant OR $connection.state IN ["revoked", "deleted"]) {
@@ -85,14 +97,27 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_create($params: object) {
     };
     LET $app = IF $p.app IS NONE { NONE } ELSE { (SELECT * FROM ONLY $p.app) };
     IF $p.app IS NOT NONE AND ($app == NONE OR $app.tenant != $p.tenant) { RETURN fn::error_result("CONNECT_APP_NOT_FOUND", $p.language, {}); };
-    LET $connector = $connection.connector ?? $app.connector;
+    LET $connector = $connection.connector ?? $app.connector ?? $p.connector;
     LET $definition = fn::connect_definition_current($connector, $connection.major);
     IF $definition IS NONE { RETURN fn::error_result("CONNECT_DEFINITION_NOT_FOUND", $p.language, { connector: $connector }); };
+    IF !fn::connect_enabled(fn::connect_settings_effective({ tenant: $p.tenant }), $connector) {
+        RETURN fn::error_result("CONNECT_DEFINITION_DISABLED", $p.language, { connector: $connector });
+    };
+    -- Connecteur de réception seule : sans connexion ; tout autre : jamais sans connexion ni application
+    IF ($definition.data.destination = "none") != ($p.connector IS NOT NONE) {
+        RETURN fn::error_result("CONNECT_TRIGGER_NOT_FOUND", $p.language, { trigger: $p.trigger });
+    };
     LET $trigger = array::find($definition.data.triggers, |$t| $t.id = $p.trigger AND $t.kind != "polling");
     -- Webhook d'application : rattaché à l'application ; abonnement et manuel : à une connexion
     IF $trigger IS NONE OR ($trigger.kind = "webhook_app") != ($p.app IS NOT NONE) {
         RETURN fn::error_result("CONNECT_TRIGGER_NOT_FOUND", $p.language, { trigger: $p.trigger });
     };
+    -- Portées exigées par le déclencheur, pour une connexion OAuth (autorisation progressive)
+    LET $missing = IF $connection.auth_mode = "oauth2_code" { array::complement($trigger.scopes ?? [], $connection.scopes ?? []) } ELSE { [] };
+    IF array::len($missing) > 0 { RETURN fn::error_result("CONNECT_SCOPE_MISSING", $p.language, { missing: $missing }); };
+    -- Configuration du déclencheur : schéma config de ses données (format de règles de lyxal_core)
+    LET $checked = fn::connect_input_check($p.config, $trigger.config ?? { fields: {}, unknown_keys: "reject" });
+    IF !$checked.valid { RETURN fn::error_result("CONNECT_INPUT_INVALID", $p.language, { fields: $checked.by_field }); };
     LET $key = fn::connect_new_key();
     LET $row = (CREATE ONLY type::record("connect_webhook", $key) CONTENT {
         tenant: $p.tenant,
@@ -105,15 +130,14 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_create($params: object) {
         verification: $trigger.verification,
         key_hash: string::lowercase($p.key_hash),
         secret_path: "connect/webhooks/" + $key + "/signing_secret",
-        subscription_id: $p.subscription_id,
-        expires_at: $p.expires_at,
+        config: $checked.value,
         subscriber: $p.subscriber,
         state: "active",
         created_by: fn::connect_caller().actor
     });
     IF $row == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_webhook" }); };
-    RETURN fn::result_ok(fn::connect_webhook_view($row));
-} COMMENT "Crée un point d'arrivée ({ tenant (NONE : application de l'installation), connection (abonnement, manuel) ou app (webhook d'application), trigger (déclencheur webhook des données du connecteur), key_hash (SHA-256 hexadécimal de la clé de l'adresse, tirée par l'hôte), subscriber ({ module, ref }), subscription_id, expires_at }) ; rend le point d'arrivée et le chemin du secret de signature (rangé par l'hôte). Droit connect.webhook.manage ; installation : connect.installation.manage";
+    RETURN fn::result_ok(object::extend(fn::connect_webhook_view($row), { secret: $trigger.secret ?? "generated", subscription: $trigger.subscription }));
+} COMMENT "Crée un point d'arrivée ({ tenant (NONE : application de l'installation), connection (abonnement, manuel), app (webhook d'application) ou connector (connecteur de réception seule, destination none : webhook générique), trigger (déclencheur webhook des données du connecteur), key_hash (SHA-256 hexadécimal de la clé de l'adresse, tirée par l'hôte), config (configuration du déclencheur, validée par son schéma config : CONNECT_INPUT_INVALID), subscriber ({ module, ref }) }) ; connecteur permis, portées du déclencheur accordées (CONNECT_SCOPE_MISSING). Rend le point d'arrivée, le chemin du secret de signature (rangé par l'hôte), l'origine du secret (secret : generated, supplied, provider) et le cycle de vie de l'abonnement chez le fournisseur (subscription). Droit connect.webhook.manage ; installation : connect.installation.manage";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_webhook_get
@@ -163,7 +187,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_delete($params: object) {
     LET $updated = (UPDATE ONLY $loaded.row.id SET state = "deleted" RETURN AFTER);
     IF $updated == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $loaded.language, { table: "connect_webhook" }); };
     RETURN fn::result_ok(fn::connect_webhook_view($updated));
-} COMMENT "Retire un point d'arrivée ({ webhook }) : l'adresse répond 404 ; l'hôte supprime l'abonnement chez le fournisseur et détruit le secret de signature (secret_path). Droit connect.webhook.manage";
+} COMMENT "Retire un point d'arrivée ({ webhook }) : l'adresse répond 404 ; l'hôte supprime l'abonnement chez le fournisseur au mieux puis détruit aussitôt le secret de signature (fn::connect_webhook_secret_destroy). Droit connect.webhook.manage";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_webhook_resolve
@@ -197,9 +221,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_resolve($params: object) {
         trigger: $trigger,
         verification: $row.verification,
         secret_path: $row.secret_path,
+        config: $row.config ?? {},
+        subscription_id: $row.subscription_id,
+        subscription_resource: $row.subscription_resource,
         max_bytes: fn::connect_settings_effective({ tenant: $row.tenant }).webhook_max_bytes
     });
-} COMMENT "Session système, à la réception : point d'arrivée actif désigné par l'empreinte de la clé de l'adresse ({ key_hash }) : { webhook, tenant, connection, app, connector, major, kind, trigger (données : poignée de main, pointeurs de l'identifiant et du type d'événement, routage), verification, secret_path, max_bytes }. Inconnu, retiré, expiré (état expired, ou échéance expires_at passée, quelle que soit la sorte du point), ou connexion révoquée : CONNECT_WEBHOOK_NOT_FOUND (même réponse)";
+} COMMENT "Session système, à la réception : point d'arrivée actif désigné par l'empreinte de la clé de l'adresse ({ key_hash }) : { webhook, tenant, connection, app, connector, major, kind, trigger (données : poignée de main, signature, pointeurs de l'identifiant et du type d'événement, en-têtes gardés, lot, routage), verification, secret_path, config, subscription_id, subscription_resource, max_bytes }. Inconnu, retiré, expiré (état expired, ou échéance expires_at passée, quelle que soit la sorte du point), ou connexion révoquée : CONNECT_WEBHOOK_NOT_FOUND (même réponse)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_inbox_record
@@ -208,11 +235,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_resolve($params: object) {
 DEFINE FUNCTION OVERWRITE fn::connect_inbox_record($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         webhook: { checks: [|$v: any| fn::validation_record($v, "connect_webhook")], required: true },
-        connection: { checks: [|$v: any| fn::validation_record($v, "connect_connection")] },
+        route_key: { checks: [|$v: any| fn::validation_optional_string($v, 1, 256)] },
         provider_event_id: { checks: [|$v: any| fn::validation_required_string($v, 1, 256)], required: true },
         event_type: { checks: [|$v: any| fn::validation_optional_string($v, 1, 128)] },
         body_hash: { checks: [|$v: any| fn::validation_hexadecimal($v, 64, 64, false)], required: true },
         body: { checks: [|$v: any| fn::validation_object($v), |$v: any| fn::validation_max_serialized_length($v, 1048576)], required: true },
+        headers: { checks: [|$v: any| fn::validation_object($v), |$v: any| fn::validation_max_serialized_length($v, 8192)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
@@ -220,9 +248,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_inbox_record($params: object) {
     IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
     LET $webhook = (SELECT id, tenant, connection, app, state, expires_at FROM ONLY $p.webhook);
     IF $webhook == NONE OR $webhook.state != "active" OR ($webhook.expires_at IS NOT NONE AND $webhook.expires_at <= time::now()) { RETURN fn::error_result("CONNECT_WEBHOOK_NOT_FOUND", $p.language, {}); };
-    -- Webhook d'application : connexion trouvée par le champ de routage (hôte), de la même application
-    LET $routed = IF $p.connection IS NONE { NONE } ELSE { (SELECT id, tenant, app FROM ONLY $p.connection) };
-    IF $p.connection IS NOT NONE AND ($routed == NONE OR $webhook.app IS NONE OR $routed.app != $webhook.app) { RETURN fn::error_result("CONNECT_CONNECTION_NOT_FOUND", $p.language, {}); };
+    -- Webhook d'application : connexion de la même application dont le compte extérieur est la
+    -- valeur du champ de routage (team_id de Slack) ; sans routage hors webhook d'application
+    IF ($webhook.app IS NOT NONE) != ($p.route_key IS NOT NONE) { RETURN fn::connect_invalid($params, { route_key: ["CONNECT_ROUTE_REQUIRED"] }); };
+    LET $routed = IF $webhook.app IS NONE { NONE } ELSE {
+        (SELECT id, tenant FROM connect_connection WHERE app = $webhook.app AND account_id = $p.route_key AND state NOT IN ["revoked", "deleted"] ORDER BY created_at ASC LIMIT 1)[0]
+    };
+    IF $webhook.app IS NOT NONE AND $routed IS NONE { RETURN fn::error_result("CONNECT_CONNECTION_NOT_FOUND", $p.language, {}); };
     LET $existing = (SELECT VALUE id FROM connect_inbox WHERE webhook = $webhook.id AND provider_event_id = $p.provider_event_id LIMIT 1)[0];
     IF $existing IS NOT NONE { RETURN fn::result_ok({ inbox: $existing, duplicate: true }); };
     LET $row = (CREATE ONLY connect_inbox CONTENT {
@@ -233,11 +265,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_inbox_record($params: object) {
         event_type: $p.event_type,
         body_hash: string::lowercase($p.body_hash),
         body: $p.body,
+        headers: $p.headers,
         state: "received"
     });
     IF $row == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_inbox" }); };
     RETURN fn::result_ok({ inbox: $row.id, duplicate: false });
-} COMMENT "Session système, après vérification de la signature : range un message reçu une seule fois ({ webhook, connection (routage d'un webhook d'application), provider_event_id, event_type, body_hash, body (objet JSON, 1 Mio au plus) }) ; doublon [point d'arrivée, identifiant] : { inbox, duplicate: true } sans nouvel événement ; sinon événement connect.webhook.received (sans corps). Point retiré, expiré ou échu : CONNECT_WEBHOOK_NOT_FOUND. { inbox, duplicate }";
+} COMMENT "Session système, après vérification de la signature : range un message reçu une seule fois ({ webhook, route_key (webhook d'application : compte extérieur lu au champ de routage, la connexion de l'application dont c'est le compte reçoit le message ; aucune : CONNECT_CONNECTION_NOT_FOUND), provider_event_id, event_type, body_hash, body (objet JSON, 1 Mio au plus), headers (en-têtes gardés, 8 Kio au plus) }) ; doublon [point d'arrivée, identifiant] : { inbox, duplicate: true } sans nouvel événement ; sinon événement connect.webhook.received (sans corps). Point retiré, expiré ou échu : CONNECT_WEBHOOK_NOT_FOUND. { inbox, duplicate }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_inbox_view (interne)
@@ -255,8 +288,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_inbox_view($row: object, $with_body: bool)
         state: $row.state,
         received_at: $row.received_at,
         acknowledged_at: $row.acknowledged_at
-    }, IF $with_body { { body: $row.body } } ELSE { {} });
-} COMMENT "Interne : vue d'un message de la boîte d'arrivée (corps sur demande)";
+    }, IF $with_body { { body: $row.body, headers: $row.headers } } ELSE { {} });
+} COMMENT "Interne : vue d'un message de la boîte d'arrivée (corps et en-têtes gardés sur demande)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_inbox_list
@@ -302,7 +335,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_inbox_get($params: object) {
     LET $row = (SELECT * FROM ONLY $p.inbox);
     IF $row == NONE { RETURN fn::error_result("CONNECT_WEBHOOK_NOT_FOUND", $p.language, {}); };
     RETURN fn::result_ok(fn::connect_inbox_view($row, true));
-} COMMENT "Message reçu avec son corps ({ inbox }) : lecture du consommateur d'un événement connect.webhook.received, avec ses droits (connect.webhook.manage de l'organisation ou connect.worker ; ligne invisible sinon : CONNECT_WEBHOOK_NOT_FOUND)";
+} COMMENT "Message reçu avec son corps et ses en-têtes gardés ({ inbox }) : lecture du consommateur d'un événement connect.webhook.received, avec ses droits (connect.webhook.manage de l'organisation ou connect.worker ; ligne invisible sinon : CONNECT_WEBHOOK_NOT_FOUND)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_inbox_ack
@@ -327,6 +360,80 @@ DEFINE FUNCTION OVERWRITE fn::connect_inbox_ack($params: object) {
 } COMMENT "Note le traitement d'un message reçu par son abonné ({ inbox, state : dispatched (défaut) ou failed }). Droit connect.webhook.manage ou connect.worker";
 
 -- ----------------------------------------------------------------------------
+-- fn::connect_webhook_call_prepare
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_webhook_call_prepare($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        webhook: { checks: [|$v: any| fn::validation_record($v, "connect_webhook")], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $hook = (SELECT * FROM ONLY $p.webhook);
+    IF $hook == NONE OR $hook.connection IS NONE { RETURN fn::error_result("CONNECT_WEBHOOK_NOT_FOUND", $p.language, {}); };
+    LET $row = (SELECT * FROM ONLY $hook.connection);
+    IF $row == NONE { RETURN fn::error_result("CONNECT_CONNECTION_NOT_FOUND", $p.language, {}); };
+    IF $row.state = "reauth_required" { RETURN fn::error_result("CONNECT_REAUTH_REQUIRED", $p.language, { connection: $row.id }); };
+    IF $row.state != "active" { RETURN fn::error_result("CONNECT_CONNECTION_STATE_INVALID", $p.language, { state: $row.state }); };
+    -- Au nom de l'auteur du point d'arrivée : il doit pouvoir encore utiliser la connexion
+    LET $actor = IF string::starts_with($hook.created_by, "auth_identity:") { <record> $hook.created_by } ELSE { NONE };
+    IF $actor IS NONE OR !fn::connect_operation_rights($row, $actor, true, false) { RETURN fn::error_result("CONNECT_CONNECTION_NOT_USABLE", $p.language, {}); };
+    LET $settings = fn::connect_settings_effective({ tenant: $row.tenant });
+    IF !fn::connect_enabled($settings, $row.connector) { RETURN fn::error_result("CONNECT_DEFINITION_DISABLED", $p.language, { connector: $row.connector }); };
+    LET $definition = fn::connect_definition_current($row.connector, $row.major);
+    IF $definition IS NONE { RETURN fn::error_result("CONNECT_DEFINITION_NOT_FOUND", $p.language, { connector: $row.connector, major: $row.major }); };
+    LET $trigger = array::find($definition.data.triggers ?? [], |$t| $t.id = $hook.trigger);
+    IF $trigger IS NONE OR $trigger.subscription IS NONE { RETURN fn::error_result("CONNECT_TRIGGER_NOT_FOUND", $p.language, { trigger: $hook.trigger }); };
+    LET $missing = IF $row.auth_mode = "oauth2_code" { array::complement($trigger.scopes ?? [], $row.scopes) } ELSE { [] };
+    IF array::len($missing) > 0 { RETURN fn::error_result("CONNECT_SCOPE_MISSING", $p.language, { missing: $missing }); };
+    LET $destination = fn::connect_operation_destination($definition, $row, $settings);
+    IF $destination.code IS NOT NONE { RETURN fn::error_result($destination.code, $p.language, { connector: $row.connector }); };
+    RETURN fn::result_ok({
+        call: fn::connect_call_context($row, $definition, $destination, {
+            operation: "subscription." + $trigger.id,
+            effect: "write",
+            scopes: $trigger.scopes ?? [],
+            request_function: "",
+            response_function: "",
+            input: {},
+            idempotency_header: NONE,
+            idempotency_key: NONE,
+            max_pages: 1
+        }),
+        webhook: {
+            id: $hook.id,
+            state: $hook.state,
+            trigger: $trigger,
+            config: $hook.config ?? {},
+            subscription_id: $hook.subscription_id,
+            subscription_resource: $hook.subscription_resource,
+            expires_at: $hook.expires_at,
+            secret_path: $hook.secret_path
+        }
+    });
+} COMMENT "Session système : contexte d'un appel du cycle de vie de l'abonnement d'un point d'arrivée chez le fournisseur ({ webhook } : création, renouvellement, suppression, faits en Rust par le schéma subscription du déclencheur), au nom de l'auteur du point d'arrivée : connexion active (CONNECT_REAUTH_REQUIRED, CONNECT_CONNECTION_STATE_INVALID), droit d'usage de l'auteur (CONNECT_CONNECTION_NOT_USABLE), connecteur permis, portées du déclencheur accordées (CONNECT_SCOPE_MISSING). { call (même forme que fn::connect_operation_prepare : moyen d'authentification, chemin du secret, adresse de base et hôtes permis, débit), webhook ({ id, state, trigger, config, subscription_id, subscription_resource, expires_at, secret_path }) }";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_webhook_lifecycle
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_webhook_lifecycle($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        webhook: { checks: [|$v: any| fn::validation_record($v, "connect_webhook")], required: true },
+        event: { checks: [|$v: any| fn::validation_enum($v, ["reauthorization_required", "subscription_removed"], true)], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $updated = (UPDATE ONLY $p.webhook SET renew_requested_at = time::now() WHERE state = "active" AND kind = "webhook_subscription" RETURN AFTER);
+    IF $updated == NONE { RETURN fn::error_result("CONNECT_WEBHOOK_NOT_FOUND", $p.language, {}); };
+    RETURN fn::result_ok(fn::connect_webhook_view($updated));
+} COMMENT "Session système, à la réception d'une notification de cycle de vie vérifiée (Microsoft Graph : reauthorizationRequired, subscriptionRemoved) : demande le renouvellement de l'abonnement ({ webhook, event : reauthorization_required ou subscription_removed }) ; la tâche connect.webhook_renew le renouvelle (ou le recrée) à son prochain passage. Point retiré, expiré ou sans abonnement : CONNECT_WEBHOOK_NOT_FOUND";
+
+-- ----------------------------------------------------------------------------
 -- fn::connect_webhook_renew_due
 -- ----------------------------------------------------------------------------
 
@@ -342,11 +449,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_renew_due($params: object) {
     LET $now = time::now();
     -- Abonnements échus : expirés (événement connect.webhook.expired)
     LET $expired = (UPDATE connect_webhook SET state = "expired" WHERE state = "active" AND kind = "webhook_subscription" AND expires_at IS NOT NONE AND expires_at <= $now RETURN id);
-    LET $rows = (SELECT id, tenant, connection, connector, major, trigger, subscription_id, expires_at FROM connect_webhook
-        WHERE state = "active" AND kind = "webhook_subscription" AND expires_at IS NOT NONE AND expires_at <= $now + $p.within
+    LET $rows = (SELECT id, tenant, connection, connector, major, trigger, subscription_id, subscription_resource, expires_at, renew_requested_at FROM connect_webhook
+        WHERE state = "active" AND kind = "webhook_subscription"
+            AND (renew_requested_at IS NOT NONE OR (expires_at IS NOT NONE AND expires_at <= $now + $p.within))
         ORDER BY expires_at ASC, id ASC LIMIT $p.limit);
     RETURN fn::result_ok({ items: array::map($rows, |$r| object::extend($r, { webhook: $r.id })), expired: array::len($expired) });
-} COMMENT "Abonnements à renouveler ({ within (24 h par défaut, de 1 min à 30 jours), limit }) : actifs, expirant dans la fenêtre, les plus pressés d'abord ; les abonnements déjà échus passent en expired (événement connect.webhook.expired). { items ({ webhook, tenant, connection, connector, major, trigger, subscription_id, expires_at }), expired }. Session système ou connect.worker";
+} COMMENT "Abonnements à renouveler ({ within (24 h par défaut, de 1 min à 30 jours), limit }) : actifs, expirant dans la fenêtre ou dont le fournisseur a demandé le renouvellement (renew_requested_at), les plus pressés d'abord ; les abonnements déjà échus passent en expired (événement connect.webhook.expired). { items ({ webhook, tenant, connection, connector, major, trigger, subscription_id, subscription_resource, expires_at, renew_requested_at }), expired }. Session système ou connect.worker";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_webhook_renewed
@@ -355,22 +463,68 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_renew_due($params: object) {
 DEFINE FUNCTION OVERWRITE fn::connect_webhook_renewed($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         webhook: { checks: [|$v: any| fn::validation_record($v, "connect_webhook")], required: true },
-        expires_at: { checks: [|$v: any| fn::validation_datetime($v, time::now(), NONE)], required: true },
+        expires_at: { checks: [|$v: any| fn::validation_datetime($v, time::now(), NONE)] },
         subscription_id: { checks: [|$v: any| fn::validation_optional_string($v, 1, 256)] },
+        subscription_resource: { checks: [|$v: any| fn::validation_optional_string($v, 1, 256)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
     LET $p = $report.value;
     IF !fn::connect_can({ action: "worker" }) { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
     LET $updated = (UPDATE ONLY $p.webhook SET
-        expires_at = $p.expires_at,
+        expires_at = $p.expires_at ?? expires_at,
         subscription_id = $p.subscription_id ?? subscription_id,
-        renewed_at = time::now()
+        subscription_resource = $p.subscription_resource ?? subscription_resource,
+        renewed_at = time::now(),
+        renew_requested_at = NONE
         WHERE state = "active"
         RETURN AFTER);
     IF $updated == NONE { RETURN fn::error_result("CONNECT_WEBHOOK_NOT_FOUND", $p.language, {}); };
     RETURN fn::result_ok(fn::connect_webhook_view($updated));
-} COMMENT "Enregistre le renouvellement d'un abonnement chez le fournisseur ({ webhook, expires_at (futur), subscription_id }). Point d'arrivée retiré ou expiré : CONNECT_WEBHOOK_NOT_FOUND. Session système ou connect.worker";
+} COMMENT "Enregistre la création ou le renouvellement d'un abonnement chez le fournisseur ({ webhook, expires_at (futur ; sans : inchangée, ex. point d'arrivée Stripe sans échéance), subscription_id, subscription_resource }) ; la demande de renouvellement du fournisseur est effacée. Point d'arrivée retiré ou expiré : CONNECT_WEBHOOK_NOT_FOUND. Session système ou connect.worker";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_webhook_secret_cleanup (interne)
+-- ----------------------------------------------------------------------------
+-- Session système seulement : sous un autre appelant, la fiche du secret peut être invisible et
+-- passerait pour absente (destruction notée à tort).
+
+DEFINE FUNCTION OVERWRITE fn::connect_webhook_secret_cleanup($row: object) -> object {
+    IF $row.secret_destroyed_at IS NOT NONE { RETURN { done: true, code: NONE, row: $row }; };
+    IF $row.state NOT IN ["deleted", "expired"] { RETURN { done: false, code: "CONNECT_WEBHOOK_STATE_INVALID", row: $row }; };
+    IF !fn::connect_caller().system { RETURN { done: false, code: "CONNECT_PERMISSION_DENIED", row: $row }; };
+    -- Contrat public de lyxal_secrets : destruction immédiate par le seul consommateur (décision
+    -- du CTO, plan §8.6) ; fiche absente (jamais rangée) : rien à détruire
+    LET $destroyed = fn::secrets_consumer_secret_destroy(object::extend(
+        IF $row.tenant IS NONE { {} } ELSE { { tenant: <string> $row.tenant } },
+        { path: $row.secret_path, consumer: "lyxal_connect" }
+    ));
+    IF !$destroyed.ok AND $destroyed.error.code != "SECRETS_SECRET_NOT_FOUND" { RETURN { done: false, code: $destroyed.error.code, row: $row }; };
+    LET $marked = (UPDATE ONLY $row.id SET secret_destroyed_at = time::now() RETURN AFTER);
+    IF $marked == NONE { RETURN { done: false, code: "CONNECT_WRITE_FORBIDDEN", row: $row }; };
+    RETURN { done: true, code: NONE, row: $marked };
+} COMMENT "Interne : détruit aussitôt le secret de signature d'un point d'arrivée retiré ou expiré ($row) par le contrat public fn::secrets_consumer_secret_destroy (fiche absente : rien à faire) puis note secret_destroyed_at ; déjà détruit : rien. Session système seulement. { done, code (refus, code de lyxal_secrets ou CONNECT_*), row }";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_webhook_secret_destroy
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_webhook_secret_destroy($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        webhook: { checks: [|$v: any| fn::validation_record($v, "connect_webhook")], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $row = (SELECT * FROM ONLY $p.webhook);
+    IF $row == NONE { RETURN fn::error_result("CONNECT_WEBHOOK_NOT_FOUND", $p.language, {}); };
+    LET $cleanup = fn::connect_webhook_secret_cleanup($row);
+    IF $cleanup.code = "CONNECT_WEBHOOK_STATE_INVALID" { RETURN fn::error_result("CONNECT_WEBHOOK_STATE_INVALID", $p.language, { state: $row.state }); };
+    IF $cleanup.code = "CONNECT_WRITE_FORBIDDEN" { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_webhook" }); };
+    IF !$cleanup.done { RETURN fn::error_result("CONNECT_SECRET_UNAVAILABLE", $p.language, { cause: $cleanup.code }); };
+    RETURN fn::result_ok(fn::connect_webhook_view($cleanup.row));
+} COMMENT "Session système : détruit aussitôt le secret de signature d'un point d'arrivée retiré ou expiré ({ webhook }), après la suppression au mieux de l'abonnement chez le fournisseur ; puis secret_destroyed_at noté. Rejouable (déjà détruit : point rendu tel quel). Point actif : CONNECT_WEBHOOK_STATE_INVALID ; refus du coffre-fort : CONNECT_SECRET_UNAVAILABLE (details.cause), la tâche connect.purge reprend";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_webhook_write_allowed (interne, garde de la table)
@@ -380,14 +534,16 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_write_allowed($old_row: option<obj
     IF $old_row IS NONE {
         LET $connection = IF $new_row.connection IS NONE { NONE } ELSE { (SELECT tenant FROM ONLY $new_row.connection) };
         LET $app = IF $new_row.app IS NONE { NONE } ELSE { (SELECT tenant FROM ONLY $new_row.app) };
-        RETURN $new_row.state = "active" AND $new_row.renewed_at IS NONE
+        RETURN $new_row.state = "active" AND $new_row.renewed_at IS NONE AND $new_row.renew_requested_at IS NONE
+            AND $new_row.secret_destroyed_at IS NONE AND $new_row.subscription_id IS NONE
+            AND $new_row.subscription_resource IS NONE AND $new_row.expires_at IS NONE
             AND $new_row.created_by = fn::connect_caller().actor
             AND $new_row.secret_path = "connect/webhooks/" + <string> record::id($new_row.id) + "/signing_secret"
             AND ($new_row.connection IS NONE OR ($connection != NONE AND $connection.tenant == $new_row.tenant))
             AND ($new_row.app IS NONE OR ($app != NONE AND $app.tenant == $new_row.tenant));
     };
     RETURN fn::connect_changed_fields($old_row, $new_row) == ["state"] AND $new_row.state = "deleted";
-} COMMENT "Interne (garde de connect_webhook, hors session système et connect.worker) : vrai si l'écriture directe ($old_row NONE : création) suit les fonctions publiques : création active, auteur = appelant, chemin du secret de signature du point lui-même, connexion ou application de la même portée ; ensuite, retrait seulement (état deleted). Échéance, abonnement et renouvellement restent au worker";
+} COMMENT "Interne (garde de connect_webhook, hors session système et connect.worker) : vrai si l'écriture directe ($old_row NONE : création) suit les fonctions publiques : création active sans abonnement ni échéance, auteur = appelant, chemin du secret de signature du point lui-même, connexion ou application de la même portée ; ensuite, retrait seulement (état deleted). Échéance, abonnement, renouvellement et destruction du secret restent à la session système et au worker";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_inbox_write_allowed (interne, garde de la table)

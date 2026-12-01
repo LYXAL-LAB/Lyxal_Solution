@@ -28,7 +28,7 @@
     RELATE (SELECT VALUE id FROM ONLY auth_member_of WHERE in = auth_identity:membre LIMIT 1)->auth_has_role->auth_role:createur;
     CREATE auth_identity:robot CONTENT { schema: auth_identity_schema:default_v1, traits: { email: "robot@lyxal.test" } };
     CREATE auth_session:robot CONTENT { identity: auth_identity:robot, idle_expires_at: time::now() + 1h, expires_at: time::now() + 1d };
-    LET $schemes = { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token", "none"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"], encoder: ["mime_base64url"], subscription: ["google_watch", "ms_graph_subscription"] };
+    LET $schemes = { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"], encoder: ["mime_base64url"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint"] };
     LET $register = |$connector: string, $data: object, $functions: array<string>, $fill: string| {
         LET $begin = fn::connect_definition_publish_begin({ connector: $connector, version: "0.1.0", fingerprint: string::repeat($fill, 64), origin: "release" });
         RETURN fn::connect_definition_register({ token: $begin.data.token, connector: $connector, version: "0.1.0", fingerprint: string::repeat($fill, 64), source: "-- " + $connector, functions: $functions, data: $data, schemes: $schemes }).ok;
@@ -160,7 +160,7 @@ RETURN fn::connect_operation_prepare({ tenant: "auth_organization:alpha", connec
 -- test: données refusées : opération « qui suis-je » inexistante
 {
     LET $data = object::extend(fn::connect_op_slack_v0_definition(), { version: "0.2.0", whoami: { operation: "absente" } });
-    LET $checked = fn::connect_definition_check({ data: $data, connector: "slack", version: "0.2.0", major: 0, functions: ["connect_op_slack_v0_definition", "connect_op_slack_v0_auth_test_request", "connect_op_slack_v0_auth_test_response", "connect_op_slack_v0_chat_post_message_request", "connect_op_slack_v0_chat_post_message_response", "connect_op_slack_v0_conversations_list_request", "connect_op_slack_v0_conversations_list_response"], schemes: { auth: ["bearer", "oauth2_code"], verification: [], handshake: [], encoder: [], subscription: [] } });
+    LET $checked = fn::connect_definition_check({ data: $data, connector: "slack", version: "0.2.0", major: 0, functions: ["connect_op_slack_v0_definition", "connect_op_slack_v0_auth_test_request", "connect_op_slack_v0_auth_test_response", "connect_op_slack_v0_chat_post_message_request", "connect_op_slack_v0_chat_post_message_response", "connect_op_slack_v0_conversations_list_request", "connect_op_slack_v0_conversations_list_response"], schemes: { auth: ["bearer", "oauth2_code"], verification: ["slack_v0"], handshake: ["slack_url_verification"], encoder: [], subscription: [] } });
     RETURN !$checked.valid AND $checked.by_field["whoami.operation"] == ["CONNECT_OPERATION_NOT_FOUND"];
 };
 

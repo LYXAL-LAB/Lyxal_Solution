@@ -534,3 +534,95 @@ IF !record::exists(i18n_translation:["connect.microsoft.drive_file_upload", "fr"
 IF !record::exists(i18n_translation:["connect.microsoft.drive_file_upload", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.microsoft.drive_file_upload", "en", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.drive_file_upload⟩, locale: i18n_locale:⟨en⟩, text: "Upload a file to OneDrive", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Téléverser un fichier dans OneDrive"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+-- Déclencheurs de webhooks (PR 4) : connecteur webhook générique, Slack, Stripe, Google, Microsoft
+
+IF !record::exists(i18n_key:⟨connect.webhook.name⟩) THEN (
+    CREATE i18n_key:⟨connect.webhook.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "webhook.name", full_key: "connect.webhook.name", description: "Nom d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.webhook.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.webhook.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.webhook.name⟩, locale: i18n_locale:⟨fr⟩, text: "Webhook entrant", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Webhook entrant"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.webhook.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.webhook.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.webhook.name⟩, locale: i18n_locale:⟨en⟩, text: "Incoming webhook", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Webhook entrant"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.webhook.description⟩) THEN (
+    CREATE i18n_key:⟨connect.webhook.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "webhook.description", full_key: "connect.webhook.description", description: "Description d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.webhook.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.webhook.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.webhook.description⟩, locale: i18n_locale:⟨fr⟩, text: "Recevoir les messages signés d'un service qui sait appeler une adresse", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Recevoir les messages signés d'un service qui sait appeler une adresse"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.webhook.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.webhook.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.webhook.description⟩, locale: i18n_locale:⟨en⟩, text: "Receive signed messages from a service that can call an address", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Recevoir les messages signés d'un service qui sait appeler une adresse"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.webhook.received⟩) THEN (
+    CREATE i18n_key:⟨connect.webhook.received⟩ CONTENT { namespace: i18n_namespace:connect, name: "webhook.received", full_key: "connect.webhook.received", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.webhook.received", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.webhook.received", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.webhook.received⟩, locale: i18n_locale:⟨fr⟩, text: "Message signé (HMAC-SHA256)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Message signé (HMAC-SHA256)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.webhook.received", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.webhook.received", "en", "installation"] CONTENT { key: i18n_key:⟨connect.webhook.received⟩, locale: i18n_locale:⟨en⟩, text: "Signed message (HMAC-SHA256)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Message signé (HMAC-SHA256)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.webhook.received_token⟩) THEN (
+    CREATE i18n_key:⟨connect.webhook.received_token⟩ CONTENT { namespace: i18n_namespace:connect, name: "webhook.received_token", full_key: "connect.webhook.received_token", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.webhook.received_token", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.webhook.received_token", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.webhook.received_token⟩, locale: i18n_locale:⟨fr⟩, text: "Message avec jeton partagé", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Message avec jeton partagé"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.webhook.received_token", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.webhook.received_token", "en", "installation"] CONTENT { key: i18n_key:⟨connect.webhook.received_token⟩, locale: i18n_locale:⟨en⟩, text: "Message with shared token", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Message avec jeton partagé"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.slack.events⟩) THEN (
+    CREATE i18n_key:⟨connect.slack.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "slack.events", full_key: "connect.slack.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.slack.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.slack.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.slack.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Slack (Events API)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Slack (Events API)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.slack.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.slack.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.slack.events⟩, locale: i18n_locale:⟨en⟩, text: "Slack event (Events API)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Slack (Events API)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.stripe.events⟩) THEN (
+    CREATE i18n_key:⟨connect.stripe.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "stripe.events", full_key: "connect.stripe.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stripe.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stripe.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.stripe.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Stripe", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Stripe"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stripe.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stripe.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.stripe.events⟩, locale: i18n_locale:⟨en⟩, text: "Stripe event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Stripe"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.google.calendar_events⟩) THEN (
+    CREATE i18n_key:⟨connect.google.calendar_events⟩ CONTENT { namespace: i18n_namespace:connect, name: "google.calendar_events", full_key: "connect.google.calendar_events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.calendar_events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.calendar_events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.google.calendar_events⟩, locale: i18n_locale:⟨fr⟩, text: "Changement dans un agenda Google", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Changement dans un agenda Google"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.calendar_events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.calendar_events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.google.calendar_events⟩, locale: i18n_locale:⟨en⟩, text: "Change in a Google calendar", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Changement dans un agenda Google"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.microsoft.mail_messages⟩) THEN (
+    CREATE i18n_key:⟨connect.microsoft.mail_messages⟩ CONTENT { namespace: i18n_namespace:connect, name: "microsoft.mail_messages", full_key: "connect.microsoft.mail_messages", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.mail_messages", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.mail_messages", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.mail_messages⟩, locale: i18n_locale:⟨fr⟩, text: "Nouveau message Outlook", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Nouveau message Outlook"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.mail_messages", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.mail_messages", "en", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.mail_messages⟩, locale: i18n_locale:⟨en⟩, text: "New Outlook message", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Nouveau message Outlook"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.microsoft.calendar_events⟩) THEN (
+    CREATE i18n_key:⟨connect.microsoft.calendar_events⟩ CONTENT { namespace: i18n_namespace:connect, name: "microsoft.calendar_events", full_key: "connect.microsoft.calendar_events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.calendar_events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.calendar_events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.calendar_events⟩, locale: i18n_locale:⟨fr⟩, text: "Changement dans l'agenda Outlook", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Changement dans l'agenda Outlook"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.calendar_events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.calendar_events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.calendar_events⟩, locale: i18n_locale:⟨en⟩, text: "Change in the Outlook calendar", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Changement dans l'agenda Outlook"), created_at: time::now(), updated_at: time::now() }
+) END;

@@ -194,7 +194,18 @@ Aucune table n'a de `CHANGEFEED` ni d'historique natif : une version détruite d
   la révocation du jeton chez le fournisseur) : la fiche passe par `deleted` (entrée
   `secret.delete`) puis est **purgée aussitôt** avec ses versions (entrée `secret.purge`), **sans
   protection contre la purge** (point 5 du sous-plan §8.8 du plan des connecteurs, validé par le
-  CTO le 2026-11-30) ; un secret ordinaire garde la suppression douce et la protection.
+  CTO le 2026-11-30).
+* **Destruction immédiate d'un secret ordinaire par son seul consommateur**
+  (`fn::secrets_consumer_secret_destroy`, session système ; décision du CTO, §8.6 du plan des
+  connecteurs) : après la suppression de ce qu'il protège (connexion, point d'arrivée de
+  webhook), un module détruit le secret qu'il a rangé pour lui seul — fiche `restricted` dont
+  la liste des consommateurs est exactement ce module — comme un `managed_token` : `deleted`
+  (entrée `secret.delete`, date de purge égale à la suppression ; une fiche déjà en
+  suppression douce voit sa date de purge avancée) puis purgée aussitôt avec ses versions
+  (entrée `secret.purge`), sans protection contre la purge. Un secret partagé avec d'autres
+  modules, ou lisible plus largement, garde la suppression douce et la protection
+  (`SECRETS_CONSUMER_NOT_ALLOWED`) ; un `managed_token` passe par
+  `fn::secrets_managed_token_delete` (`SECRETS_KIND_RESERVED`).
 * **Échéances** : la maintenance signale une seule fois l'échéance proche (délai d'alerte des
   réglages), l'échéance atteinte et la rotation due (`fn::secrets_due_mark`) ; une nouvelle
   échéance ou une nouvelle date de rotation remet ces alertes à zéro. Une clé d'organisation plus
@@ -293,7 +304,7 @@ Aucune table n'a de `CHANGEFEED` ni d'historique natif : une version détruite d
 | Protections | `secrets_policy_set`, `_delete`, `_list` |
 | Partages | `secrets_share_create`, `_list`, `_revoke` ; `_load`, `_fail`, `_consume` (session système) |
 | Worker | `secrets_purge_due`, `secrets_due_list`, `secrets_due_mark`, `secrets_access_due`, `secrets_share_due`, `secrets_managed_token_activity` (résumé journalier des `managed_token`) |
-| Jetons des modules | `secrets_managed_token_read` (session système, consommateur annoncé, sans ticket), `secrets_managed_token_delete` (session système : suppression et purge immédiate) |
+| Jetons des modules | `secrets_managed_token_read` (session système, consommateur annoncé, sans ticket), `secrets_managed_token_delete` (session système : suppression et purge immédiate), `secrets_consumer_secret_destroy` (session système : secret ordinaire du seul consommateur, suppression et purge immédiate) |
 
 Toutes renvoient `fn::result_ok` ou `fn::error_result` ; entrées validées par
 `fn::validation_object_execute` de `lyxal_core` (`fn::secrets_tenant_key_ring`, lue à chaque fichier
@@ -331,7 +342,7 @@ version ou étiquettes, échéance, rotation et code d'erreur, auteur ; jamais d
 
 Banc SurrealQL (`tests/*.test.surql`, exécuté par `scripts/ci/test_lyxal_modules.py`) : fiches,
 versions, lecture (dont double facteur), journal (dont falsification), droits, réglages,
-fonctions internes, clés des organisations (dont clés « fichiers » : trousseau séparé, clés retirées, destruction sur l'avis de l'hôte) et refus journalisés, échéances et rotations (dont celle des clés « fichiers »), accès, demandes, protections et urgence, partages, sondes de l'audit de clôture ; jetons des modules (`managed_token` : création réservée, deux versions, aucune entrée par écriture ni lecture, compteurs, résumé journalier, refus journalisés, purge immédiate malgré la protection, chaîne vérifiée) ; 284 assertions.
+fonctions internes, clés des organisations (dont clés « fichiers » : trousseau séparé, clés retirées, destruction sur l'avis de l'hôte) et refus journalisés, échéances et rotations (dont celle des clés « fichiers »), accès, demandes, protections et urgence, partages, sondes de l'audit de clôture ; jetons des modules (`managed_token` : création réservée, deux versions, aucune entrée par écriture ni lecture, compteurs, résumé journalier, refus journalisés, purge immédiate malgré la protection, chaîne vérifiée ; destruction immédiate d'un secret ordinaire par son seul consommateur et ses refus) ; 287 assertions.
 
 Tests Rust (`tests/it/`, base embarquée, sessions de personnes et de programmes par jetons de
 test) : valeur écrite puis relue, 64 Kio acceptés et au-delà refusés, enveloppe recopiée ou

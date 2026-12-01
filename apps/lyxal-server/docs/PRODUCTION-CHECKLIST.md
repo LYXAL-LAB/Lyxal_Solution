@@ -47,6 +47,19 @@
       `www.googleapis.com`, `login.microsoftonline.com`, `graph.microsoft.com`, `slack.com`,
       `api.stripe.com`) et vers les seuls hôtes du connecteur HTTP générique déclarés dans
       `connect_settings.http_allowed_hosts` (vide par défaut : aucun) ;
+- [ ] webhooks entrants (`lyxal_connect`) : `connect.public_base_url` joignable depuis
+      Internet en HTTPS sur le chemin `/api/v1/connect/webhooks/` (adresses des points
+      d'arrivée), sans session ni authentification devant (la signature fait foi), corps de
+      1 Mio au moins accepté par le répartiteur ; adresse réelle de l'expéditeur transmise
+      (`server.trusted_proxies` réglé, sinon le débit par IP vise le répartiteur) ; débits
+      `connect.webhook_rate_per_ip` et `webhook_rate_per_address` adaptés au volume ; heure
+      des nœuds synchronisée (NTP : horodatages signés refusés au-delà de 5 minutes) ;
+      `LYXAL__CONNECT__RUNNER_KEY` présente (sans elle, aucun abonnement n'est créé ni
+      renouvelé chez Google ou Microsoft) ; applications Slack : adresse de l'Events API
+      = celle rendue par `POST /api/v1/connect/endpoints`, secret de signature saisi ; Stripe :
+      clé restreinte avec le droit « Webhook Endpoints » pour la création par l'API, sinon
+      point créé à la main et son secret saisi ; `/health` : `lyxal_connect` sans
+      « abonnement(s) de webhook en retard » ni « webhook(s) refusé(s) » ;
 - [ ] endpoints `/live`, `/ready`, `/health` supervisés ;
 - [ ] arrêt `SIGTERM` testé ;
 - [ ] dépendances auditées avec `cargo audit` ;

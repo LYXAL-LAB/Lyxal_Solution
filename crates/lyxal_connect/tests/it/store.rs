@@ -411,25 +411,23 @@ async fn typed_contracts_round_trip() {
         })
         .await
         .expect("point d'arrivée");
-    assert_eq!(webhook.state, WebhookState::Active);
-    assert_eq!(
-        webhook
-            .subscriber
-            .as_ref()
-            .and_then(|s| s.reference.as_deref()),
-        Some("r1")
-    );
+    assert_eq!(webhook.secret, "generated");
+    assert!(webhook.subscription.is_none());
     let webhook_ref = WebhookRefParams {
         webhook: text(&webhook.id),
         language: None,
     };
+    let read = store
+        .webhook_get(webhook_ref.clone())
+        .await
+        .expect("lecture");
+    assert_eq!(read.trigger, "event");
+    assert_eq!(read.state, WebhookState::Active);
     assert_eq!(
-        store
-            .webhook_get(webhook_ref.clone())
-            .await
-            .expect("lecture")
-            .trigger,
-        "event"
+        read.subscriber
+            .as_ref()
+            .and_then(|s| s.reference.as_deref()),
+        Some("r1")
     );
     assert_eq!(
         store
