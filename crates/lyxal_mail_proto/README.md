@@ -1,13 +1,15 @@
 # `lyxal_mail_proto` — syntaxes du courrier
 
-**État : lot 8 du programme courrier réalisé (syntaxe IMAP, SASL commun, texte d'un message
-pour la recherche, oracle `imap-codec`).** Crate Rust membre
-du workspace, sous licence `AGPL-3.0-only`. Il contient cinq modules : `mime`, la lecture d'un
+**État : lot 9 du programme courrier en cours (sous-lots 9b et 9c réalisés : termes de l'index
+plein texte, texte des pièces jointes).** Crate Rust membre
+du workspace, sous licence `AGPL-3.0-only`. Il contient sept modules : `mime`, la lecture d'un
 message (lot 4) ; `smtp`, la syntaxe SMTP côté serveur (lot 5, `AUTH` au lot 6) et côté client
 (lot 6) ; `dsn`, l'écriture et la lecture des avis de non-remise (lot 6) ; `imap`, la syntaxe
 IMAP4rev2 et IMAP4rev1 côté serveur, portée de Stalwart `imap-proto` (lot 8) ; `sasl`, la
-lecture SASL commune à `AUTH` de SMTP et à `AUTHENTICATE` d'IMAP (lot 8). La session IMAP qui
-s'en sert est `lyxal_mail::imap`. Les syntaxes des autres protocoles
+lecture SASL commune à `AUTH` de SMTP et à `AUTHENTICATE` d'IMAP (lot 8) ; `text`, les termes de
+l'index plein texte (sous-lot 9b, pièces jointes au 9c) ; `extract`, le texte des pièces jointes
+(PDF, Office Open XML, OpenDocument, EPUB, RTF), porté de Stalwart `text-extract` (sous-lot 9c).
+La session IMAP qui s'en sert est `lyxal_mail::imap`. Les syntaxes des autres protocoles
 arrivent avec les lots qui les servent (voir [`ROADMAP.md`](ROADMAP.md)).
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
@@ -61,7 +63,9 @@ n'appelle ce module que pour les candidats, dans ses bornes). Sous-chaîne sans 
 Unicode des deux côtés, texte cherché mis en forme par `normalize_needle`) ; en-têtes : valeur
 brute dépliée et valeur décodée (mots RFC 2047) ; corps : texte décodé de chaque partie `text/*`
 (encodage de transfert et jeu de caractères par `mail-parser`), messages joints compris, HTML
-cherché balises comprises ; pièces jointes binaires non lues (texte des pièces jointes : lot 9).
+ramené au texte par `mail-parser` (balises, styles et scripts retirés, entités décodées ;
+sous-lot 9c, comme l'index) ; pièces jointes binaires non lues ici (leur texte est servi par
+l'index, champ `a`).
 Rien n'est gardé ; `Debug` sans contenu.
 
 ### Limites
@@ -103,7 +107,7 @@ module ne lit aucune clé et ne calcule aucun jeton.
 | `Subject` | `s` | sujet décodé | mots et préfixes (3 caractères et plus) |
 | `From`, `To`, `Cc`, `Bcc` | `f`, `t`, `c`, `k` | noms, groupes, adresses entières et leurs mots | mots et préfixes |
 | `Body` | `b` | texte des parties `text/*` (HTML ramené au texte par `mail-parser`) | mots et racines |
-| `Attachment` | `a` | texte des pièces jointes (sous-lot 9c ; aujourd'hui comptées, non lues) | mots et racines |
+| `Attachment` | `a` | pièces jointes (sous-lot 9c) : nom de fichier, texte des documents lus par `extract`, parties texte et HTML, sujet et corps des messages joints | mots et racines |
 | `Header` | `h` | autres en-têtes : `nom:mot` pour chaque mot de la valeur décodée | mots liés au nom |
 | `Name` | `n` | nom de chaque en-tête présent | nom |
 | `Any` | `x` | tout mot du message (en-têtes, noms d'en-têtes, corps) | mots et racines |
@@ -123,11 +127,64 @@ module ne lit aucune clé et ne calcule aucun jeton.
   par son début), `Header(nom)` (`h`, ou `n` pour un texte vide). `None` : critère que l'index ne
   sert pas (mot de moins de trois caractères pour un début de mot, plus de 32 mots, aucun mot).
   `MessageTerms::matches(&Criterion)` donne le même sens pour un message pas encore indexé.
-* `TEXT_VERSION` (1) : toute évolution qui change les termes l'augmente (réindexation).
+* **Pièces jointes** (`text::attachments`, sous-lot 9c) : lues après les en-têtes et le corps, dans
+  le même budget de texte (1 Mio) : un gros document ne chasse jamais le corps. Chacune donne les
+  mots de son nom ; une partie texte son texte (RTF lu par `extract`), une partie HTML son texte,
+  un document d'un format lu son texte par `extract` (langue détectée par pièce, racines dans
+  `a`), un message joint son sujet, son corps et ses propres pièces. Bornes
+  (`TextLimits::attachments`, `AttachmentLimits`) : 64 pièces lues (au-delà : non lues), bornes
+  d'un document de `extract::Limits` (décompression partagée par tout le message : 256 Mio), 3 s
+  depuis le début du découpage (`time`, ajout de Lyxal : sous le délai de 5 s de `lyxal_mail`,
+  le corps reste toujours indexé). Comptes (`MessageTerms::attachments`, `AttachmentCounts`) :
+  `read`, `unread` (format non lu, bornes atteintes avant la lecture), `unreadable` (format lu,
+  document refusé : chiffré, trop grand, abîmé), `encrypted` (PDF chiffrés, question Q5).
+* `TEXT_VERSION` (2 depuis le sous-lot 9c, pièces jointes) : toute évolution qui change les
+  termes l'augmente (réindexation).
 * `Debug` de `Term`, `Word`, `MessageTerms` et `Criterion` sans aucun texte.
 
 Écrit pour Lyxal OS sur le modèle de Stalwart `nlp` et `store/search` (champs, langue par
-message, racines, borne de 1 Mio), sans code repris (`SOURCES.md`).
+message, racines, borne de 1 Mio) et `email/.../attachment.rs` (budgets des pièces jointes), sans
+code repris (`SOURCES.md`).
+
+## Texte des pièces jointes (`lyxal_mail_proto::extract`, sous-lot 9c)
+
+```rust
+let mut extractor = Extractor::new(Limits::default());
+let extraction = extractor.extract_until(data, Hints::new().with_media_type(ct), &mut text, Some(deadline))?;
+```
+
+Porté de Stalwart `text-extract` (décision R5, `SOURCES.md` §8), sans réseau, sans base, sans
+cryptographie. Le format est reconnu d'après le contenu (signature PDF, en-tête RTF, archive ZIP :
+paquet Office Open XML, `mimetype` OpenDocument ou EPUB) ; les indices (`Hints` : type déclaré,
+nom de fichier) départagent et évitent d'ouvrir ce qui ne peut pas être lu (`may_be_supported` :
+images, sons…).
+
+| Format (`Format`) | Texte rendu |
+| :--- | :--- |
+| `Pdf` | texte des pages (polices simples, composites et Type 3, encodages, `ToUnicode`, tables CID d'Adobe, mise en lignes et colonnes, texte réel des contenus marqués), annotations et champs de formulaire ; réparation des tables de renvois abîmées ; filtres Flate, LZW, ASCII85, ASCIIHex, RunLength, prédicteurs |
+| `Docx`, `Xlsx`, `Pptx` | paragraphes, tableaux, notes, commentaires, en-têtes et pieds ; cellules (chaînes partagées, nombres mis en forme par leur format, dates) ; diapositives, notes, graphiques |
+| `Odt`, `Ods`, `Odp` | texte, cellules, diapositives, objets incorporés |
+| `Epub` | chapitres XHTML dans l'ordre de lecture (sans styles ni scripts) |
+| `Rtf` | texte, jeux de caractères et codes Unicode, sans groupes de destination |
+
+* **PDF chiffrés non lus** : un PDF qui déclare `/Encrypt` est refusé (`Error::Encrypted`) ; le
+  déchiffrement de Stalwart (RC4, AES-CBC, MD5, SHA-2) n'est pas porté : ces primitives n'existent
+  qu'à travers `lyxal_crypto` (§11.3 des standards, question Q5 du plan, aucun besoin signalé au
+  9c). Beaucoup de PDF chiffrés le sont avec un mot de passe vide (droits d'impression) : leur
+  texte n'est pas indexé ; `lyxal_mail` les compte (`search_pdf_encrypted`).
+* **Bornes** (`Limits`, valeurs par défaut de Stalwart) : 64 Mio lus par document
+  (`Error::TooLarge` au-delà), 4 Mio de texte produit, 10 000 entrées d'archive et 10 000 parties,
+  64 Mio décompressés par partie ou flux, 256 Mio au total (une bombe de décompression s'arrête
+  au budget : texte rendu jusque-là, `truncated`), profondeur RTF 256, 2²⁰ objets PDF ; échéance
+  par appel (`extract_until`, ajout de Lyxal : horloge lue tous les 64 appels, `timed_out`).
+* **Sûreté** : aucun `unsafe`, `unwrap`, `expect`, `panic!` ; indexation directe seulement dans
+  des tables de taille fixe ; aucune récursion non bornée ; essais de documents hostiles (bombes,
+  imbrications de 200 000 niveaux, arbres de pages en boucle, 12 000 entrées, documents tronqués
+  ou altérés, octets quelconques) et six cibles de fuzzing (`extract_pdf`, `extract_rtf`,
+  `extract_zip`, `extract_ooxml`, `extract_odf`, `extract_epub`) lancées 60 s à leur création ;
+  `lyxal_mail` appelle la lecture hors de la boucle asynchrone, sous délai.
+* `inflate` : DEFLATE brut par `miniz_oxide` (remplace `flate2` de Stalwart, aucun paquet ajouté).
+* Aucun texte n'est journalisé ; l'appelant décide quoi garder.
 
 ## Syntaxe SMTP (`lyxal_mail_proto::smtp`)
 

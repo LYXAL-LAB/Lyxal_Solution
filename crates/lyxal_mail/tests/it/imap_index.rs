@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Index plein texte (sous-lot 9b) de bout en bout : jetons écrits à la remise, contenus pas
+//! Index plein texte (sous-lots 9b et 9c) de bout en bout : jetons écrits à la remise, contenus pas
 //! encore indexés vérifiés par la session, worker qui rattrape, deux nœuds sans contenu indexé
 //! deux fois, recherche d'IMAP par l'index (mots, racines, débuts de mots, en-têtes, `NOT`,
 //! `OR`, drapeaux), contrôle du titulaire avant toute lecture de l'index (un non-titulaire est
 //! refusé, la lecture sous la session système n'est jamais offerte à une session d'utilisateur),
-//! et aucun texte au journal.
+//! aucun texte au journal ; texte des pièces jointes trouvé par `BODY` (indexé ou vérifié par la
+//! session), PDF chiffré compté et non lu, réindexation des contenus d'une version plus basse.
 
 use bytes::Bytes;
 use lyxal_mail::imap::{ChangeHub, ImapConfig};
-use lyxal_mail::models::{SearchLeaf, SearchTextResolveParams};
+use lyxal_mail::models::{
+    SearchExtracted, SearchIndexItem, SearchIndexWriteParams, SearchLeaf, SearchTextResolveParams,
+};
 use lyxal_mail::net::MemoryBudget;
 use lyxal_mail::{Delivery, DeliveryFlags, MailIngest, SearchIndex, SearchSettings};
 use std::sync::atomic::AtomicBool;
@@ -387,6 +390,263 @@ async fn the_index_stage_computes_terms_once_for_every_account_served() {
     let (a, b) = (tokens(&jean).await, tokens(&marie).await);
     let a: std::collections::HashSet<&str> = a.split(' ').collect();
     assert!(b.split(' ').all(|token| !a.contains(token)));
+}
+
+/// Archive ZIP rangée (sans compression ; le lecteur ne contrôle pas le CRC).
+fn stored_zip(members: &[(&str, &[u8])]) -> Vec<u8> {
+    let (mut out, mut central) = (Vec::new(), Vec::new());
+    for (name, data) in members {
+        let offset = u32::try_from(out.len()).unwrap();
+        let size = u32::try_from(data.len()).unwrap();
+        let mut fields = vec![0u8; 12];
+        fields.extend_from_slice(&size.to_le_bytes());
+        fields.extend_from_slice(&size.to_le_bytes());
+        fields.extend_from_slice(&u16::try_from(name.len()).unwrap().to_le_bytes());
+        fields.extend_from_slice(&[0, 0]);
+        out.extend_from_slice(b"PK\x03\x04\x14\x00");
+        out.extend_from_slice(&fields);
+        out.extend_from_slice(name.as_bytes());
+        out.extend_from_slice(data);
+        central.extend_from_slice(b"PK\x01\x02\x14\x00\x14\x00");
+        central.extend_from_slice(&fields);
+        central.extend_from_slice(&[0; 10]);
+        central.extend_from_slice(&offset.to_le_bytes());
+        central.extend_from_slice(name.as_bytes());
+    }
+    let start = u32::try_from(out.len()).unwrap();
+    let count = u16::try_from(members.len()).unwrap();
+    out.extend_from_slice(&central);
+    out.extend_from_slice(b"PK\x05\x06\x00\x00\x00\x00");
+    out.extend_from_slice(&count.to_le_bytes());
+    out.extend_from_slice(&count.to_le_bytes());
+    out.extend_from_slice(&u32::try_from(central.len()).unwrap().to_le_bytes());
+    out.extend_from_slice(&start.to_le_bytes());
+    out.extend_from_slice(&[0, 0]);
+    out
+}
+
+fn docx(text: &str) -> Vec<u8> {
+    let document = format!(
+        r#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>{text}</w:t></w:r></w:p></w:body></w:document>"#
+    );
+    stored_zip(&[
+        (
+            "_rels/.rels",
+            br#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>"#,
+        ),
+        ("word/document.xml", document.as_bytes()),
+    ])
+}
+
+/// PDF d'une ligne de texte ; `encrypt` ajoute un dictionnaire `/Encrypt`.
+fn pdf(text: &str, encrypt: bool) -> Vec<u8> {
+    let content = format!("BT /F1 12 Tf 72 720 Td ({text}) Tj ET");
+    let mut objects = vec![
+        "<< /Type /Catalog /Pages 2 0 R >>".to_string(),
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>".to_string(),
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>".to_string(),
+        format!("<< /Length {} >>\nstream\n{content}\nendstream", content.len()),
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>".to_string(),
+    ];
+    if encrypt {
+        objects.push("<< /Filter /Standard /V 1 /R 2 /O <00> /U <00> /P -4 >>".to_string());
+    }
+    let mut out = String::from("%PDF-1.4\n");
+    let mut offsets = Vec::new();
+    for (index, object) in objects.iter().enumerate() {
+        offsets.push(out.len());
+        out.push_str(&format!("{} 0 obj\n{object}\nendobj\n", index + 1));
+    }
+    let xref = out.len();
+    out.push_str(&format!(
+        "xref\n0 {}\n0000000000 65535 f \n",
+        objects.len() + 1
+    ));
+    for offset in offsets {
+        out.push_str(&format!("{offset:010} 00000 n \n"));
+    }
+    let extra = if encrypt { " /Encrypt 6 0 R" } else { "" };
+    out.push_str(&format!(
+        "trailer\n<< /Size {} /Root 1 0 R{extra} >>\nstartxref\n{xref}\n%%EOF\n",
+        objects.len() + 1
+    ));
+    out.into_bytes()
+}
+
+/// Message à pièces jointes `(type, nom, contenu)` en base64.
+fn with_attachments(subject: &str, parts: &[(&str, &str, Vec<u8>)]) -> String {
+    use base64::Engine;
+    let mut raw = format!(
+        "From: Anne <anne@b.test>\r\nTo: Jean <jean@alpha.test>\r\nSubject: {subject}\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=pj\r\n\r\n--pj\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nVoir les pièces.\r\n"
+    );
+    for (content_type, name, data) in parts {
+        raw.push_str(&format!(
+            "--pj\r\nContent-Type: {content_type}\r\nContent-Disposition: attachment; filename={name}\r\nContent-Transfer-Encoding: base64\r\n\r\n{}\r\n",
+            base64::engine::general_purpose::STANDARD.encode(data)
+        ));
+    }
+    raw.push_str("--pj--\r\n");
+    raw
+}
+
+#[tokio::test]
+async fn attachment_text_is_searched_and_older_versions_are_reindexed() {
+    let bench = bench().await;
+    let domain = bench.domain("alpha").await;
+    let jean = bench.person("jean", "alpha", &domain).await;
+    let index = index(&bench);
+    let indexing = bench.ingest.clone().with_search(index.clone());
+    let docx_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    // 1 : DOCX lu et PDF chiffré (illisible), indexés à la remise
+    deposit(
+        &indexing,
+        &jean,
+        &with_attachments(
+            "Chantier",
+            &[
+                (docx_type, "planning.docx", docx("Réfection de la toiture")),
+                (
+                    "application/pdf",
+                    "paie.pdf",
+                    pdf("Bulletin de salaire", true),
+                ),
+            ],
+        ),
+    )
+    .await;
+    // 2 : PDF lu, déposé sans index (vérifié par la session, puis rattrapé)
+    deposit(
+        &bench.ingest,
+        &jean,
+        &with_attachments(
+            "Devis",
+            &[(
+                "application/pdf",
+                "devis.pdf",
+                pdf("Devis du couvreur", false),
+            )],
+        ),
+    )
+    .await;
+    assert_eq!(states(&bench, &jean).await, ["indexed", "pending"]);
+    let extracted = bench
+        .value::<SearchExtracted>(&format!(
+            "RETURN (SELECT VALUE extracted FROM ONLY mail_search_doc WHERE account = {} AND state = 'indexed' LIMIT 1);",
+            jean.account
+        ))
+        .await;
+    assert_eq!(
+        (extracted.read, extracted.unread, extracted.unreadable),
+        (1, 0, 1)
+    );
+    let metrics = index.snapshot();
+    assert_eq!(metrics["search_attachments_read"], 1, "{metrics:?}");
+    assert_eq!(metrics["search_pdf_encrypted"], 1, "{metrics:?}");
+
+    let mut authenticator = FakeAuthenticator::default();
+    authenticator.users.insert(
+        "jean@alpha.test".into(),
+        Known {
+            store: jean.store.clone(),
+            permitted: true,
+            revoked: Arc::new(AtomicBool::new(false)),
+            unavailable: Arc::new(AtomicBool::new(false)),
+        },
+    );
+    let server = serve_with_search(
+        &bench,
+        authenticator,
+        ImapConfig::default(),
+        Tls::Implicit,
+        MemoryBudget::new(256 << 20),
+        ChangeHub::default(),
+        Some(index.clone()),
+    )
+    .await;
+    let (mut client, _) = Client::connect(&server).await;
+    client.login("jean@alpha.test").await;
+    client.command("s", "SELECT INBOX").await;
+    for (rank, (criteria, expected)) in [
+        ("BODY toiture", "* SEARCH 1"),
+        ("BODY planning", "* SEARCH 1"),
+        ("BODY paie", "* SEARCH 1"),
+        ("BODY bulletin", "* SEARCH"),
+        // Pas encore indexé : pièce jointe lue par la session
+        ("BODY couvreur", "* SEARCH 2"),
+        ("TEXT devis", "* SEARCH 2"),
+        ("BODY pièces", "* SEARCH 1 2"),
+    ]
+    .iter()
+    .enumerate()
+    {
+        let response = client
+            .command(&format!("a{rank}"), &format!("SEARCH {criteria}"))
+            .await;
+        assert_eq!(result_line(&response), *expected, "{criteria} : {response}");
+    }
+
+    // Rattrapage
+    assert_eq!(index.index_pending().await.expect("lot"), 1);
+    // 3 : rangé par la version 1 du découpage (avant les pièces jointes) : tenu pour pas encore
+    // indexé, remis à indexer par la réindexation, puis réécrit en version 2
+    deposit(
+        &bench.ingest,
+        &jean,
+        &with_attachments(
+            "Ancien",
+            &[(docx_type, "ancien.docx", docx("Charpente ancienne"))],
+        ),
+    )
+    .await;
+    let content = bench
+        .value::<String>(&format!(
+            "RETURN (SELECT VALUE <string> content FROM ONLY mail_search_doc WHERE account = {} AND state = 'pending' LIMIT 1);",
+            jean.account
+        ))
+        .await;
+    let written = bench
+        .system
+        .search_index_write(SearchIndexWriteParams {
+            items: vec![SearchIndexItem {
+                content,
+                version: 1,
+                terms: "abcdefghijklmnop".to_string(),
+                truncated: false,
+                extracted: SearchExtracted::default(),
+            }],
+            claim: None,
+        })
+        .await
+        .expect("écriture en version 1");
+    assert_eq!(written.written, 1);
+    // La session apprend le troisième message
+    client.command("n", "NOOP").await;
+    let response = client.command("b", "SEARCH BODY charpente").await;
+    assert_eq!(result_line(&response), "* SEARCH 3", "{response}");
+    let result = index.reindex_older().await.expect("réindexation");
+    assert_eq!((result.marked, result.next), (1, false));
+    assert_eq!(
+        states(&bench, &jean).await,
+        ["indexed", "indexed", "pending"]
+    );
+    assert_eq!(index.index_pending().await.expect("lot"), 1);
+    let versions = bench
+        .values::<i64>(&format!(
+            "SELECT VALUE version FROM mail_search_doc WHERE account = {};",
+            jean.account
+        ))
+        .await;
+    assert_eq!(versions, [2, 2, 2]);
+    let read_before = server.handler.snapshot()["search.content_read"];
+    let response = client.command("c", "SEARCH BODY charpente").await;
+    assert_eq!(result_line(&response), "* SEARCH 3", "{response}");
+    assert_eq!(
+        server.handler.snapshot()["search.content_read"],
+        read_before
+    );
+    assert_eq!(index.reindex_older().await.expect("rien").marked, 0);
+    assert_eq!(index.snapshot()["search_reindexed"], 1);
+    client.command("x", "LOGOUT").await;
 }
 
 struct CaptureWriter(Arc<Mutex<Vec<u8>>>);

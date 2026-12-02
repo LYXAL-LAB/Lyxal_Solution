@@ -14,7 +14,7 @@
 //! | `s` | sujet décodé | mots et préfixes (3 caractères et plus) | `SUBJECT` |
 //! | `f`, `t`, `c`, `k` | `From`, `To`, `Cc`, `Bcc` : noms, groupes, adresses entières et leurs mots | mots et préfixes | `FROM`, `TO`, `CC`, `BCC` |
 //! | `b` | texte des parties `text/*` (HTML ramené au texte) | mots et racines | `BODY` |
-//! | `a` | texte des pièces jointes (sous-lot 9c) | mots et racines | `BODY` |
+//! | `a` | pièces jointes : noms de fichiers, texte des documents lus ([`crate::extract`]), des parties texte et HTML, des messages joints | mots et racines | `BODY` |
 //! | `h` | autres en-têtes : `nom:mot` pour chaque mot de la valeur décodée | mots liés au nom | `HEADER <nom> <texte>` |
 //! | `n` | noms des en-têtes présents | nom | `HEADER <nom> ""` |
 //! | `x` | tout mot du message (en-têtes et corps) | mots et racines | `TEXT` |
@@ -23,21 +23,28 @@
 //! d'un message est détectée sur son texte ; celle d'un critère n'est pas devinée sur quelques
 //! mots : ses racines sont calculées dans les langues données par l'appelant (réglage de l'hôte).
 //!
+//! Les pièces jointes (sous-lot 9c, [`attachments`]) partagent le budget de texte du message,
+//! après les en-têtes et le corps : un gros document ne chasse jamais le corps de l'index.
+//!
 //! Écrit pour Lyxal OS sur le modèle de Stalwart (`crates/nlp` : découpage par mots, langue
 //! détectée par message, racines Snowball ; champs et borne de texte de `store/search`), sans
 //! code repris. Aucun texte n'est journalisé : `Debug` des termes et des messages masqué.
 
+pub mod attachments;
 mod language;
 mod words;
 
+pub use attachments::{AttachmentCounts, AttachmentLimits};
 pub use language::Language;
 pub use words::{normalize, words, Word, MAX_WORD_CHARS};
 
 use std::collections::BTreeSet;
+use std::time::Instant;
 
 /// Version du découpage : toute évolution qui change les termes l'augmente (réindexation des
-/// contenus rangés par une version plus basse).
-pub const TEXT_VERSION: u32 = 1;
+/// contenus rangés par une version plus basse). Version 2 (sous-lot 9c) : texte des pièces
+/// jointes dans `a`.
+pub const TEXT_VERSION: u32 = 2;
 /// Caractères au moins d'un préfixe rangé (sujet et adresses).
 pub const MIN_PREFIX_CHARS: usize = 3;
 /// Marque d'une racine dans un terme.
@@ -155,6 +162,8 @@ pub struct TextLimits {
     /// Langue des racines d'un message dont la langue n'est pas détectée avec sûreté (texte
     /// court) : langue principale de l'installation ; `None` : aucune racine.
     pub default_language: Option<Language>,
+    /// Bornes de la lecture des pièces jointes.
+    pub attachments: AttachmentLimits,
 }
 
 impl Default for TextLimits {
@@ -163,6 +172,7 @@ impl Default for TextLimits {
             max_text_bytes: DEFAULT_MAX_TEXT_BYTES,
             max_terms: DEFAULT_MAX_TERMS,
             default_language: None,
+            attachments: AttachmentLimits::default(),
         }
     }
 }
@@ -171,7 +181,7 @@ impl Default for TextLimits {
 pub struct MessageTerms {
     terms: BTreeSet<Term>,
     truncated: bool,
-    attachments: u32,
+    attachments: AttachmentCounts,
     language: Option<Language>,
 }
 
@@ -304,6 +314,7 @@ const OWN_FIELDS: [&str; 5] = ["subject", "from", "to", "cc", "bcc"];
 impl MessageTerms {
     /// Termes d'un message brut ; `None` s'il n'a aucun en-tête lisible.
     pub fn from_raw(raw: &[u8], limits: &TextLimits) -> Option<Self> {
+        let started = Instant::now();
         let message = mail_parser::MessageParser::new()
             .unknown_headers(mail_parser::HeaderForm::Text)
             .max_depth(8)
@@ -365,7 +376,9 @@ impl MessageTerms {
         for body in &bodies {
             builder.text(Field::Body, body);
         }
-        let attachments = u32::try_from(message.attachments().len()).unwrap_or(u32::MAX);
+        let mut reader = attachments::AttachmentReader::new(limits.attachments, started);
+        reader.read(&mut builder, message.root());
+        let attachments = reader.counts;
         Some(Self {
             terms: builder.terms,
             truncated: builder.truncated,
@@ -394,8 +407,8 @@ impl MessageTerms {
         self.truncated
     }
 
-    /// Pièces jointes du message (non lues avant le sous-lot 9c).
-    pub fn attachments(&self) -> u32 {
+    /// Comptes des pièces jointes du message (lues, non lues, illisibles, PDF chiffrés).
+    pub fn attachments(&self) -> AttachmentCounts {
         self.attachments
     }
 
@@ -578,7 +591,14 @@ c2VjcmV0\r\n\
     fn a_message_gives_the_terms_of_each_field() {
         let terms = terms();
         assert_eq!(terms.language(), Some(Language::French));
-        assert_eq!(terms.attachments(), 1);
+        // `f.pdf` annoncé PDF mais illisible : compté, son nom rangé dans `a`
+        assert_eq!(
+            terms.attachments(),
+            AttachmentCounts {
+                unreadable: 1,
+                ..AttachmentCounts::default()
+            }
+        );
         assert!(!terms.truncated());
         let has = |field, text: &str| terms.terms.contains(&Term::new(field, text));
         assert!(has(Field::Subject, "fac"));
@@ -593,8 +613,10 @@ c2VjcmV0\r\n\
         // HTML ramené au texte, balises retirées
         assert!(has(Field::Body, "montant"));
         assert!(!has(Field::Body, "p"));
-        // Pièce jointe non lue
+        // Pièce jointe illisible : ni dans le corps ni dans `a` ; son nom l'est
         assert!(!has(Field::Body, "secret"));
+        assert!(!has(Field::Attachment, "secret"));
+        assert!(has(Field::Attachment, "pdf"));
         assert!(has(Field::Header, "x-ticket:abc"));
         assert!(has(Field::Name, "x-ticket"));
         assert!(has(Field::Any, "abc"));

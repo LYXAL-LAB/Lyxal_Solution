@@ -6,8 +6,8 @@
 //! et rend des types Lyxal, rien d'autre. Il n'écoute aucun port, n'ouvre aucune session, ne
 //! touche pas à SurrealDB et ne décide d'aucune règle : tout cela appartient à `lyxal_mail`.
 //!
-//! **État : lot 9 du programme courrier (sous-lot 9b : termes de l'index plein texte).** Six
-//! modules :
+//! **État : lot 9 du programme courrier (sous-lots 9b et 9c : termes de l'index plein texte,
+//! texte des pièces jointes).** Sept modules :
 //!
 //! * [`mime`] (lot 4) : lecture d'un message par la bibliothèque `mail-parser` et projection en
 //!   types Lyxal (enveloppe, structure MIME avec positions, clés de fil, sujet de base), sous des
@@ -23,7 +23,11 @@
 //! * [`sasl`] (lot 8) : lecture SASL commune aux protocoles (éléments de l'échange, `PLAIN`),
 //!   sortie de `smtp::auth` pour servir aussi `AUTHENTICATE` d'IMAP ;
 //! * [`text`] (lot 9) : termes de l'index plein texte d'un message et d'un critère de recherche
-//!   (découpage en mots, normalisation, langue, racines, préfixes), sans clé ni jeton.
+//!   (découpage en mots, normalisation, langue, racines, préfixes ; pièces jointes au 9c), sans
+//!   clé ni jeton ;
+//! * [`extract`] (sous-lot 9c) : texte des pièces jointes (PDF non chiffrés, Office Open XML,
+//!   OpenDocument, EPUB, RTF), porté de Stalwart `text-extract`, dans des bornes de taille, de
+//!   décompression, d'imbrication et de temps.
 //!
 //! Les syntaxes POP3, ManageSieve, Sieve, les rapports DMARC et TLS et les types JMAP
 //! arrivent aux lots 7, 9, 10 et 12.
@@ -38,6 +42,7 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 pub mod dsn;
+pub mod extract;
 pub mod imap;
 pub mod mime;
 pub mod sasl;

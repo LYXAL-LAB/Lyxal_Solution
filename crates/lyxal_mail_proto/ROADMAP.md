@@ -13,7 +13,7 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 | Lot | Contenu pour ce crate | Source | Prérequis |
 | :- | :--- | :--- | :--- |
 | 7 — Transport sûr et rapports | Formats des rapports DMARC et TLS-RPT ; paramètre `REQUIRETLS` de `MAIL FROM` lu (refusé au lot 6, décision E26) | Stalwart `smtp-report` | lot 6 |
-| 9 — Recherche et POP3 (en cours) | Texte des pièces jointes (`extract`, sous-lot 9c) ; syntaxe POP3 ; `SORT`, `THREAD`, `ESORT` (écart X3 du lot 8) ; termes de l'index (`text`) : sous-lot 9b réalisé | Stalwart `text-extract`, `pop3`, `imap-proto` (`sort.rs`, `thread.rs`) | lot 8 |
+| 9 — Recherche et POP3 (en cours) | Syntaxe POP3 ; `SORT`, `THREAD`, `ESORT` (écart X3 du lot 8) ; termes de l'index (`text`, sous-lot 9b) et texte des pièces jointes (`extract`, sous-lot 9c) réalisés | Stalwart `pop3`, `imap-proto` (`sort.rs`, `thread.rs`) | lot 8 |
 | 10 — Sieve | Interprète Sieve et extensions, syntaxe ManageSieve | Stalwart `sieve`, `managesieve` | lots 5, 8 |
 | 12 — JMAP courrier | Types JMAP (cœur, courrier) | Stalwart `jmap-proto` | lots 6, 8 |
 | 21 — Durcissement et conformité | Fuzzing des analyseurs, corrections | Bancs de Mox transposés | lots 12, 20 |
@@ -35,8 +35,22 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
   n'est trouvé par une forme fléchie que si sa langue est réglée.
 * **Chinois et japonais** : bigrammes sans dictionnaire (un mot de trois caractères est cherché
   par ses deux bigrammes, dans n'importe quel ordre) ; à revoir avec de vrais messages (9f).
-* **Pièces jointes** : champ `a` réservé, rempli au sous-lot 9c (`extract`).
 * **Fuzzing** : cible `text_terms` à créer au lot 21.
+
+## Texte des pièces jointes : points ouverts (sous-lot 9c)
+
+* **PDF chiffrés** (question Q5) : non lus ; comptés par `lyxal_mail` (`search_pdf_encrypted`).
+  Décision du CTO après les essais réels : soit rester ainsi, soit ajouter à `lyxal_crypto` un
+  déchiffrement PDF (RC4, AES-128/256-CBC, MD5, SHA-2 ; déchiffrement seulement), au moins pour
+  le mot de passe utilisateur vide.
+* **Corpus réel** : les essais lisent des documents construits en mémoire ; à confronter à de
+  vrais documents (PDF de logiciels variés, Office, LibreOffice) reçus en essais réels (9f), et
+  mesurer l'extraction d'un PDF de 5 Mio (objectif ≤ 1 s, plan §9.4).
+* **Formats non lus** : anciens formats binaires d'Office (`.doc`, `.xls`, `.ppt`), archives
+  (`.zip` hors paquets bureautiques), images (aucune reconnaissance de caractères) : non prévus
+  au lot 9.
+* **Fuzzing** : six cibles `extract_*` lancées 60 s à leur création, longuement au lot 21 ;
+  dépassements arithmétiques vérifiés par le fuzzing (contrôles actifs) et non par les lints.
 
 ## Syntaxe SMTP : points ouverts (lot 5)
 
@@ -88,8 +102,8 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
   `multipart` sans partie lisible et pour un message joint illisible (la grammaire exige une
   partie) ; nombre de lignes 0 quand `mime` ne le connaît pas.
 * **Recherche dans le texte** (`mime::search`) : minuscules Unicode simples (pas la
-  comparaison `i;unicode-casemap` de la RFC 5051) ; HTML cherché balises comprises ; pièces
-  jointes non lues : index plein texte du lot 9.
+  comparaison `i;unicode-casemap` de la RFC 5051) ; pièces jointes non lues (servies par l'index
+  plein texte, champ `a`).
 * **Points de norme lus de mémoire** (à relire au lot 21) : RFC 7888 §4 (`LITERAL-`), RFC 6855
   §4 (`APPEND … UTF8 (~{n})`), RFC 7162 §3.1.5 (`MODSEQ` avec entrée de drapeau), RFC 9208
   (`DELETED-STORAGE`), RFC 8474 (`MAILBOXID`, `EMAILID`, `THREADID`), RFC 5182 §2.4 (`SAVE` avec

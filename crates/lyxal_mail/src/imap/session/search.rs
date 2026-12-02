@@ -35,12 +35,13 @@
 //! (`imapserver/search.go`), sans code repris. Le texte cherché n'est jamais journalisé
 //! (décision I26).
 
+use bytes::Bytes;
 use lyxal_mail_proto::imap::response::search::{
     Arguments, Response as SearchResponse, ResultOption, SearchKey,
 };
 use lyxal_mail_proto::imap::{Command, Flag, ResponseCode, StatusResponse};
 use lyxal_mail_proto::mime::search::{normalize_needle, SearchableMessage};
-use lyxal_mail_proto::text::{Criterion, CriterionKind, Field, MessageTerms, TextLimits};
+use lyxal_mail_proto::text::{Criterion, CriterionKind, Field, TextLimits};
 use lyxal_storage::ByteRange;
 use roaring::RoaringBitmap;
 use std::time::Instant;
@@ -1144,8 +1145,10 @@ impl ImapSession {
                 Err(error) => return Err(Refusal::Error(error)),
             };
             budget.content_read += 1;
+            let raw = Bytes::from(raw);
+            // Pièces jointes comprises : hors de la boucle asynchrone, comme l'indexation
             let terms = if wants_terms {
-                MessageTerms::from_raw(&raw, &limits)
+                crate::search::message_terms(raw.clone(), limits).await
             } else {
                 None
             };

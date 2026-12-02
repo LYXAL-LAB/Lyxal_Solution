@@ -188,6 +188,26 @@ pub struct SearchFailedResult {
     pub skipped: Vec<SearchSkipped>,
 }
 
+/// Paramètres de `fn::mail_search_reindex`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct SearchReindexParams {
+    /// Contenus indexés ou en échec sous une version plus basse que celle-ci.
+    pub below_version: i64,
+    /// Compte (`mail_account:<clé>`) ; absent : toute la base.
+    pub account: Option<String>,
+    /// Documents au plus remis à indexer (1 000 par défaut, 1 à 10 000).
+    pub limit: Option<i64>,
+}
+
+/// Résultat de `fn::mail_search_reindex`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
+pub struct SearchReindexResult {
+    /// Documents remis à indexer.
+    pub marked: i64,
+    /// Vrai : d'autres restent, rappeler.
+    pub next: bool,
+}
+
 /// Paramètres de `fn::mail_search_scope`.
 #[derive(Debug, Clone, SurrealValue)]
 pub struct SearchScopeParams {

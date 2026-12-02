@@ -1,7 +1,7 @@
 # Feuille de route — `lyxal_mail`
 
 Évolutions à venir du crate (contrat réseau réalisé au lot 3, socle courrier au lot 4,
-réception SMTP au lot 5, envoi au lot 6, IMAP au lot 8, index plein texte aux sous-lots 9a et 9b). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
+réception SMTP au lot 5, envoi au lot 6, IMAP au lot 8, index plein texte aux sous-lots 9a, 9b et 9c). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
 études et les mesures par [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md), la provenance des
 sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par `implementation_plan.md` à la
 racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute ligne de code
@@ -12,7 +12,7 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
 | 7 — Transport sûr et rapports | MTA-STS, DANE, TLS-RPT, rapports DMARC reçus et émis, ARC | Stalwart `smtp/reporting`, `outbound/{dane,mta_sts}` ; Mox | lot 6 |
-| 9 — Recherche et POP3 (en cours, plan validé) | Jetons et indexation, texte des pièces jointes, recherche d'IMAP par l'index (remplace la lecture bornée du texte), `SORT`, `THREAD`, `ESORT` ; POP3 (sous-lots 9a et 9b réalisés) | Stalwart `text-extract`, `nlp`, `pop3`, `imap-proto` | lot 8 |
+| 9 — Recherche et POP3 (en cours, plan validé) | `SORT`, `THREAD`, `ESORT` ; POP3 ; conformité et mesures (sous-lots 9a, 9b et 9c réalisés : index, jetons, recherche d'IMAP par l'index, texte des pièces jointes) | Stalwart `pop3`, `imap-proto` | lot 8 |
 | 10 — Sieve | Filtres à la réception, ManageSieve, réponse d'absence | Stalwart `managesieve`, `email/sieve` | lots 5, 8 |
 | 11 — Anti-spam | Règles, listes DNS, classement bayésien et apprentissage, réputation, quarantaine (sans la partie IA de Stalwart, propriétaire) | Stalwart `spam-filter`, `nlp` ; Mox `junk` | lot 5 |
 | 12 — JMAP courrier | Cœur JMAP, courrier, dépôt, identités, fils, push, WebSocket, blobs, quotas, Sieve | Stalwart `jmap` | lots 6, 8 |
@@ -22,11 +22,10 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 
 ## Lot 9 : sous-lots restants (plan du lot 9, `implementation_plan.md` de ce crate)
 
-Les sous-lots 9a (socle SurrealQL de l'index) et 9b (jetons, indexation, recherche d'IMAP par
-l'index) sont faits (README « État actuel : index plein texte »).
+Les sous-lots 9a (socle SurrealQL de l'index), 9b (jetons, indexation, recherche d'IMAP par
+l'index) et 9c (texte des pièces jointes) sont faits (README « État actuel : index plein texte »).
 Restent, dans l'ordre du plan (§7) :
 
-* **9c — Texte des pièces jointes** (`lyxal_mail_proto::extract`, sans `pdf/crypt`).
 * **9d — `SORT`, `THREAD`, `ESORT`** ; clés de tri et `sent_offset` dans `mail_message`
   (corrige `SENT*` et `ENVELOPE`, point « Date d'origine des messages » ci-dessous).
 * **9e — POP3.**
@@ -69,6 +68,22 @@ Points relevés au sous-lot 9b :
   découpage en Rust non mesuré à part (9f).
 * **Lecture des contenus pas encore indexés** : bornée par `imap.search_content_max_messages`
   (2 000) ; au-delà, `NO [LIMIT]` pendant un rattrapage.
+
+Points relevés au sous-lot 9c :
+
+* **PDF chiffrés non lus** (question Q5) : seul leur nom est indexé ; comptés par nœud
+  (`search_pdf_encrypted`). À trancher par le CTO après les essais réels : rester ainsi, ou
+  ajouter à `lyxal_crypto` un déchiffrement PDF (RC4, AES-128/256-CBC, MD5, SHA-2 ;
+  déchiffrement seulement), au moins pour le mot de passe utilisateur vide (droits d'impression).
+* **Réindexation après une version plus haute du découpage** (`TEXT_VERSION` 2 au 9c) : tous les
+  contenus rangés en version 1 sont tenus pour pas encore indexés jusqu'à leur nouvelle écriture
+  par le worker ; un compte de plus de 50 000 contenus reçoit `NO [LIMIT]` « Index under
+  construction » à une recherche de texte pendant ce rattrapage (débit visé : ≥ 100 messages par
+  seconde et par nœud, à mesurer sur de vrais messages en 9f). Pistes si c'est trop long :
+  garder les jetons de l'ancienne version comme réponse approchée pendant le rattrapage, ou
+  réindexer d'abord les messages récents.
+* **Extraction d'un PDF de 5 Mio** (objectif ≤ 1 s, plan §9.4) et place de l'index avec les
+  pièces jointes : à mesurer sur de vrais documents (9f).
 
 ## Publication DNS par `lyxal_infra` (après son lot 2)
 

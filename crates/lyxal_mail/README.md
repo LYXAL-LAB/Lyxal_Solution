@@ -8,8 +8,9 @@ adresses de retour, transfert d'alias), IMAP (lot 8, réalisé : IMAP4rev2 et re
 993, lecture, rangement, synchronisation rapide, veille, recherche, § « `lyxal_mail::login` et
 `lyxal_mail::imap` ») ; publication DNS des domaines par `lyxal_infra` (lot 2 de
 `lyxal_infra`, réalisé : MX, SPF, DMARC et clés DKIM déclarés par son contrat public SurrealQL, §
-« État actuel : publication DNS ») ; recherche plein texte (lot 9, en cours : sous-lot 9a
-réalisé, socle SurrealQL de l'index, § « État actuel : index plein texte »).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
+« État actuel : publication DNS ») ; recherche plein texte (lot 9, en cours : sous-lots 9a,
+9b et 9c réalisés, socle SurrealQL de l'index, jetons et indexation, texte des pièces jointes,
+§ « État actuel : index plein texte »).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
 permissions (`manifest.toml`, `[resources]`) ; son service Rust reçoit le courrier d'Internet
 sur le port 25 (session SMTP, refus dès `RCPT TO`, contrôles d'authenticité, politique DMARC,
 antivirus), dépose un message brut (lecture MIME, écriture **chiffrée au repos** par
@@ -220,7 +221,7 @@ travers des dates éloignées et des égalités, aucune fiche d'un autre compte 
 d'identifiants (autre membre, autre organisation, administrateur), vue par date fermée à
 l'écriture directe, identifiant et UID gardés.
 
-## État actuel : index plein texte (sous-lots 9a et 9b du lot 9)
+## État actuel : index plein texte (sous-lots 9a, 9b et 9c du lot 9)
 
 Plan du lot 9 (`implementation_plan.md` de ce crate) validé par le CTO : décisions R1 à R9, dont
 R1 et R2 (index plein texte de SurrealDB sur des **jetons opaques par compte**, clé de recherche
@@ -421,9 +422,31 @@ Choix faits au sous-lot 9a, hors du texte du plan :
 **Termes** (`lyxal_mail_proto::text`, README de ce crate) : mots Unicode (bigrammes pour le
 chinois, le japonais et le coréen), forme NFKD sans accents en minuscules, langue détectée par
 message (`whatlang`, sinon la première langue de `[search]`), racines Snowball (`~racine`),
-préfixes du sujet et des adresses ; champs `s`, `f`, `t`, `c`, `k`, `b`, `a` (vide jusqu'au 9c),
-`h` (`nom:mot`), `n` (noms d'en-têtes), `x` ; 1 Mio de texte et 200 000 termes par message au
-plus (`truncated`).
+préfixes du sujet et des adresses ; champs `s`, `f`, `t`, `c`, `k`, `b`, `a` (pièces jointes,
+ci-dessous), `h` (`nom:mot`), `n` (noms d'en-têtes), `x` ; 1 Mio de texte et 200 000 termes par
+message au plus (`truncated`) ; version du découpage `TEXT_VERSION` = 2 depuis le sous-lot 9c.
+
+**Pièces jointes** (sous-lot 9c, `lyxal_mail_proto::extract` et `text::attachments`, README de
+ce crate) : chaque pièce jointe donne au champ `a` les mots de son nom de fichier, puis le texte
+d'une partie texte ou HTML, d'un document PDF non chiffré, Office Open XML, OpenDocument, EPUB ou
+RTF, et le sujet, le corps et les pièces d'un message joint ; `BODY` les trouve (champs `b` et
+`a`), `TEXT` aussi (`x`). Lues après le corps, dans le même budget de 1 Mio, sous les bornes de
+`[search]` de l'hôte : 64 pièces lues par message, 64 Mio par document, 64 Mio décompressés par
+partie, 256 Mio décompressés pour tout le message, **3 s** depuis le début du découpage (sous le
+délai de 5 s : un document trop lent est coupé, le corps reste indexé, le message est noté
+`truncated`). Comptes rangés avec les jetons (`extracted { read, unread, unreadable }` de
+`mail_search_doc`) et mesures du nœud (`search_attachments_read`, `_unread`, `_unreadable`,
+`search_pdf_encrypted`). **PDF chiffrés non lus** (question Q5 : le déchiffrement n'est pas
+porté hors de `lyxal_crypto`) : seul leur nom est indexé, ils sont comptés. Le découpage se fait
+toujours hors de la boucle asynchrone : à la remise et par le worker (délai de 5 s), et pour les
+contenus pas encore indexés lus par la session IMAP (`search::message_terms`).
+
+**Réindexation** (plan §3.6.6) : au repos, le worker remet à indexer les contenus rangés par une
+version plus basse du découpage (`fn::mail_search_reindex`, 1 000 par appel tant qu'il en trouve,
+puis un contrôle toutes les 10 minutes ; mesure `search_reindexed`). Jusqu'à leur nouvelle
+écriture, la recherche les tient pour pas encore indexés (vérifiés par la session, dans ses
+bornes ; au-delà de 50 000 contenus pas encore indexés dans un compte : `NO [LIMIT]` « Index
+under construction » pendant le rattrapage).
 
 **Clé de recherche** (`lyxal_mail::search::SearchKeys`) : à la première indexation ou recherche
 d'un compte, une `HmacKey` tirée par `OsRng`, scellée par `FileKeys::seal_hmac_key` (clé
@@ -446,7 +469,9 @@ lots tant qu'il en trouve, attend 5 s sinon, s'arrête au signal d'arrêt entre 
 réservation interrompue expire et est reprise). Deux nœuds ne prennent jamais le même contenu
 (réservation en une écriture). Mesures (`SearchIndex::snapshot`) : `search_indexed`,
 `search_failed`, `search_skipped`, `search_indexed_on_delivery`,
-`search_delivery_index_failed`, `search_keys_created`, `search_index_reads` ; aucun texte.
+`search_delivery_index_failed`, `search_keys_created`, `search_index_reads`,
+`search_attachments_read`, `search_attachments_unread`, `search_attachments_unreadable`,
+`search_pdf_encrypted`, `search_reindexed` ; aucun texte.
 
 **Recherche d'IMAP** (`imap::session::search`, avec l'index remis par l'hôte) : `BODY`, `TEXT`,
 `HEADER` d'un autre champ et, pour un texte dont chaque mot a trois caractères au moins,
@@ -475,7 +500,11 @@ non-titulaire est refusé avant toute lecture de l'index** et aucune session d'u
 l'index elle-même ; étape index de la chaîne de remise pour deux comptes, jetons propres à chaque
 compte ; deux nœuds sur un arriéré de 40 contenus, une seule clé ; aucun texte au journal) ;
 `lyxal_crypto` et `lyxal_secrets` (scellement d'une clé HMAC, rotation, cache) ;
-`lyxal_mail_proto::text`.
+`lyxal_mail_proto::text` et `extract` (sous-lot 9c : chaque format, PDF chiffré, bombes de
+décompression, imbrications profondes, boucles, entrées en trop, échéance, documents tronqués et
+altérés, six cibles de fuzzing) ; `tests/it/imap_index.rs` étendu au 9c (mot d'une pièce jointe
+DOCX et PDF trouvé par `BODY` par l'index et, pas encore indexé, par la session ; PDF chiffré
+compté et non lu ; réindexation d'un contenu rangé par une version plus basse).
 
 Choix faits au sous-lot 9b, hors du texte du plan :
 
@@ -496,6 +525,21 @@ Choix faits au sous-lot 9b, hors du texte du plan :
   suffisent.
 * **Contenus non indexés vérifiés par les termes** (même sens que l'index) et non par la
   sous-chaîne du lot 8.
+
+Choix faits au sous-lot 9c, hors du texte du plan :
+
+* **Échéance de 3 s pour les pièces jointes**, sous le délai de 5 s du découpage : un document
+  lent est coupé (texte rendu jusque-là) au lieu de faire échouer tout le message (le plan
+  prévoyait un délai de 5 s par message, dont l'échec aurait laissé le corps hors de l'index).
+* **Noms de fichiers des pièces jointes dans `a`** (le plan les indexait pour un PDF chiffré) :
+  pour toute pièce jointe.
+* **Messages joints lus dans `a`** (sujet, corps, pièces), de proche en proche ; parties texte et
+  HTML jointes lues sans `extract`.
+* **Réindexation par le worker au repos** sur chaque nœud (appel rejouable), au lieu d'un appel
+  unique sous le bail d'installation au démarrage d'un hôte : un nœud d'une version plus ancienne
+  pendant une mise à jour progressive est rattrapé.
+* **Corpus d'essai écrit pour Lyxal** (documents construits en mémoire) : les fichiers d'essai
+  de Stalwart cités par ses mentions ne sont pas dans son dépôt au commit figé.
 
 ## État actuel : envoi (SurrealQL, sous-lot 6c du lot 6)
 
@@ -948,7 +992,7 @@ sessions ouvertes et lentes (mémoire), résolveur DNS réel, antivirus réel.
 | `smtp::SmtpInboundHandler`, `SmtpConfig`, `SmtpServices` | Réception SMTP (`SessionHandler` de l'écoute `smtp`), décrite ci-dessous (« `lyxal_mail::smtp` ») |
 | `smtp::BlockList`, `BlockRefreshWorker`, `Network`, `Offence` | Liste de blocage du nœud (S18) : réseaux de `mail_network_block` relus toutes les 30 s par le worker `lyxal_mail:mail.block_refresh` (criticité `Optional` ; un échec garde la dernière liste, compté), appliqués par l'hôte à l'acceptation ; bannissement d'une adresse (`/32`, `/64`) après 3 sessions fautives en 10 minutes (trop d'erreurs, recherche d'adresses, contrebande), écrit en base par `fn::mail_block_create` (durée calculée par la base) et appliqué aussitôt sur le nœud |
 | `MailModule`, `MailHealthCheck`, `RequiredHost` | `LyxalModule` du module (descripteur égal au manifeste) ; sonde : réglages lisibles (sinon « malade »), support de stockage et service de clés des fichiers présents (sinon « dégradé »), antivirus de la chaîne joignable (`with_scanner`), DNS qui répond sur le nom témoin `smtp.hostname` (`with_dns_probe`, une requête par minute au plus ; une absence est une réponse, seule une panne dégrade), et, avec `with_required_host`, un nœud vivant de l'hôte requis (`RequiredHost` : `lyxal_server`, lu dans `runtime_node` par `PresenceStore`) vu depuis moins de `REQUIRED_HOST_ABSENCE_LIMIT` (10 minutes ; sinon « dégradé », « aucun nœud lyxal_server vivant… ») ; l'hôte la compose avec celle des écoutes (une sonde par module) |
-| `SearchIndex`, `SearchKeys`, `SearchGrant`, `SearchTerms`, `SearchSettings`, `SearchIndexWorker` | Index plein texte (sous-lot 9b) : clés de recherche, jetons, indexation à la remise et au dépôt, worker `lyxal_mail:mail.search_index`, contrôle du titulaire puis lecture de l'index pour IMAP (« État actuel : index plein texte ») |
+| `SearchIndex`, `SearchKeys`, `SearchGrant`, `SearchTerms`, `SearchSettings`, `SearchIndexWorker`, `search::message_terms` | Index plein texte (sous-lots 9b et 9c) : clés de recherche, jetons, texte des pièces jointes, indexation à la remise et au dépôt, worker `lyxal_mail:mail.search_index` (rattrapage et réindexation), contrôle du titulaire puis lecture de l'index pour IMAP (« État actuel : index plein texte ») |
 | `MailError` | Code `MAIL_*` (dont `MAIL_MESSAGE_MALFORMED`, `MAIL_CONTENT_UNAVAILABLE` à réessayer, et `Refused` : code de l'élément refusé d'un lot de remise) ou `STORAGE_*` propagé ; `is_retryable()`, `is_business()` ; aucune adresse, aucun sujet, aucun contenu |
 
 **Chiffrement obligatoire (décision M1).** Sans support de stockage ou sans clé maîtresse du

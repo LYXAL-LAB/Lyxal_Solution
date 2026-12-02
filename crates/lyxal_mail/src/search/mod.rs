@@ -16,7 +16,14 @@
 //!   [`SearchIndexWorker`] (`lyxal_mail:mail.search_index`), qui réserve les contenus `pending`
 //!   sous bail (`fn::mail_search_pending`), lit et déchiffre leur fichier sous la session système,
 //!   calcule les termes hors de la boucle asynchrone sous délai, écrit les jetons
-//!   (`fn::mail_search_index_write`) et note les échecs (`fn::mail_search_failed`).
+//!   (`fn::mail_search_index_write`) et note les échecs (`fn::mail_search_failed`). Au repos, il
+//!   remet à indexer les contenus rangés par une version plus basse du découpage
+//!   (`fn::mail_search_reindex`, par lots de 1 000, puis toutes les 10 minutes).
+//! * **Pièces jointes** (sous-lot 9c) : le découpage lit aussi le texte des pièces jointes
+//!   (`lyxal_mail_proto::extract` : PDF non chiffrés, Office Open XML, OpenDocument, EPUB, RTF)
+//!   dans les bornes de `TextLimits::attachments` (section `[search]` de l'hôte) ; leurs comptes
+//!   (lues, non lues, illisibles) sont rangés avec les jetons (`extracted`), les PDF chiffrés
+//!   comptés dans les mesures (`search_pdf_encrypted`, question Q5 du plan).
 //! * **Recherche** (décisions du CTO après 9a) : la session contrôle d'abord les droits du
 //!   titulaire sur le dossier, une fois ([`SearchIndex::grant`] → `fn::mail_search_scope`, au nom
 //!   de l'utilisateur) ; la lecture de l'index ([`SearchIndex::resolve`] →
@@ -29,7 +36,7 @@
 
 mod worker;
 
-pub use lyxal_mail_proto::text::{Language, TextLimits};
+pub use lyxal_mail_proto::text::{AttachmentCounts, AttachmentLimits, Language, TextLimits};
 pub use worker::SearchIndexWorker;
 
 use bytes::Bytes;
@@ -50,7 +57,8 @@ use crate::error::{MailError, MailResult};
 use crate::models::{
     MailRecordId, PendingSearchContent, SearchExtracted, SearchFailedParams, SearchFailure,
     SearchIndexItem, SearchIndexWriteParams, SearchKeyGetParams, SearchKeySetParams, SearchLeaf,
-    SearchPendingParams, SearchScopeParams, SearchTextResolveParams, SearchTexts,
+    SearchPendingParams, SearchReindexParams, SearchReindexResult, SearchScopeParams,
+    SearchTextResolveParams, SearchTexts,
 };
 use crate::store::MailStore;
 use crate::MODULE_ID;
@@ -61,6 +69,8 @@ pub const SEARCH_KEY_CACHE_SECONDS: u64 = 60;
 pub const SEARCH_KEY_CACHE_ENTRIES: usize = 1_024;
 /// Contenus au plus d'un lot du worker (contrat de `fn::mail_search_index_write`).
 pub const MAX_INDEX_BATCH: u32 = 32;
+/// Documents remis à indexer par appel de `fn::mail_search_reindex`.
+pub const REINDEX_BATCH: i64 = 1_000;
 
 const ALPHABET: &[u8; 32] = b"abcdefghijklmnopqrstuvwxyz234567";
 
@@ -78,6 +88,16 @@ pub fn token(key: &HmacKey, term: &Term) -> MailResult<String> {
             char::from(ALPHABET[symbol as usize])
         })
         .collect())
+}
+
+/// Termes d'un message calculés hors de la boucle asynchrone (le découpage lit aussi les pièces
+/// jointes, borné en temps par `limits.attachments.time`) ; `None` : message illisible, ou
+/// calcul interrompu (aucune donnée du message dans l'erreur).
+pub async fn message_terms(raw: Bytes, limits: TextLimits) -> Option<MessageTerms> {
+    tokio::task::spawn_blocking(move || MessageTerms::from_raw(&raw, &limits))
+        .await
+        .ok()
+        .flatten()
 }
 
 /// Réglages de l'index (section `[search]` de l'hôte).
@@ -126,6 +146,11 @@ struct Metrics {
     on_delivery_failed: AtomicU64,
     keys_created: AtomicU64,
     resolves: AtomicU64,
+    attachments_read: AtomicU64,
+    attachments_unread: AtomicU64,
+    attachments_unreadable: AtomicU64,
+    pdf_encrypted: AtomicU64,
+    reindexed: AtomicU64,
 }
 
 /// Clé ouverte gardée.
@@ -397,6 +422,11 @@ impl SearchIndex {
             ("search_delivery_index_failed", &m.on_delivery_failed),
             ("search_keys_created", &m.keys_created),
             ("search_index_reads", &m.resolves),
+            ("search_attachments_read", &m.attachments_read),
+            ("search_attachments_unread", &m.attachments_unread),
+            ("search_attachments_unreadable", &m.attachments_unreadable),
+            ("search_pdf_encrypted", &m.pdf_encrypted),
+            ("search_reindexed", &m.reindexed),
         ]
         .into_iter()
         .map(|(name, value)| (name.to_string(), value.load(Ordering::Relaxed)))
@@ -479,14 +509,49 @@ impl SearchIndex {
             Ok(Err(_)) => Err("worker"),
             Ok(Ok(None)) => Err("unreadable"),
             Ok(Ok(Some(terms))) if terms.is_empty() => Err("empty"),
-            Ok(Ok(Some(terms))) => Ok(SearchTerms {
-                terms: Arc::new(terms),
-            }),
+            Ok(Ok(Some(terms))) => {
+                self.count_attachments(terms.attachments());
+                Ok(SearchTerms {
+                    terms: Arc::new(terms),
+                })
+            }
         }
+    }
+
+    fn count_attachments(&self, counts: AttachmentCounts) {
+        let m = &self.inner.metrics;
+        for (counter, value) in [
+            (&m.attachments_read, counts.read),
+            (&m.attachments_unread, counts.unread),
+            (&m.attachments_unreadable, counts.unreadable),
+            (&m.pdf_encrypted, counts.encrypted),
+        ] {
+            counter.fetch_add(u64::from(value), Ordering::Relaxed);
+        }
+    }
+
+    /// Remet à indexer un lot de contenus rangés par une version plus basse du découpage (session
+    /// système) ; rend le nombre remis et s'il en reste.
+    pub async fn reindex_older(&self) -> MailResult<SearchReindexResult> {
+        let result = self
+            .inner
+            .system
+            .search_reindex(SearchReindexParams {
+                below_version: i64::from(TEXT_VERSION),
+                account: None,
+                limit: Some(REINDEX_BATCH),
+            })
+            .await?;
+        self.inner
+            .metrics
+            .reindexed
+            .fetch_add(u64::try_from(result.marked).unwrap_or(0), Ordering::Relaxed);
+        Ok(result)
     }
 
     /// Élément d'écriture des jetons d'un contenu.
     fn item(content: &str, prepared: &SearchTerms, key: &HmacKey) -> MailResult<SearchIndexItem> {
+        let counts = prepared.terms.attachments();
         let mut terms = String::with_capacity(prepared.terms.len() * 17);
         for term in prepared.terms.terms() {
             if !terms.is_empty() {
@@ -500,9 +565,9 @@ impl SearchIndex {
             terms,
             truncated: prepared.terms.truncated(),
             extracted: SearchExtracted {
-                read: 0,
-                unread: i64::from(prepared.terms.attachments()),
-                unreadable: 0,
+                read: i64::from(counts.read),
+                unread: i64::from(counts.unread),
+                unreadable: i64::from(counts.unreadable),
             },
         })
     }
