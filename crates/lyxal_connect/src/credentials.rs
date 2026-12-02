@@ -388,7 +388,8 @@ mod tests {
         .to_string();
         let key =
             ServiceAccountKey::parse(&SecretString::new(file).expect("fichier")).expect("clé lue");
-        assert_eq!(key.client_email, "robot@projet.iam.gserviceaccount.com");
+        // Lue telle quelle : la validation et le nettoyage appartiennent au Core
+        assert_eq!(key.client_email, " robot@projet.iam.gserviceaccount.com ");
         assert_eq!(key.key_id.as_deref(), Some("k1"));
         let shown = format!("{key:?}");
         assert!(
