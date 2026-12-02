@@ -7,7 +7,10 @@
 -- SHA-256 est rangée, illisible (FOR select NONE). Le secret de signature est dans
 -- lyxal_secrets (secret_path), détruit aussitôt que le point est retiré ou expire. Rotation sans
 -- coupure (PR A4) : nouveau secret rangé à un autre chemin (rotation en attente), puis l'ancien
--- reste accepté jusqu'à previous_valid_until et est détruit par la tâche connect.purge. Rattaché à une
+-- reste accepté jusqu'à previous_valid_until et est détruit par la tâche connect.purge ; un
+-- abonnement recréé chez le fournisseur garde l'ancien (previous_subscription) jusqu'à la fin du
+-- chevauchement, où la même tâche le supprime au mieux avant de détruire l'ancien secret
+-- (décision du CTO du 2026-12-02). Rattaché à une
 -- connexion (abonnement, manuel), à une application (webhook d'application routé par compte), ou
 -- à la seule organisation pour un connecteur de réception sans service à appeler (webhook
 -- générique).
@@ -49,6 +52,10 @@ DEFINE FIELD OVERWRITE renew_requested_at ON TABLE connect_webhook TYPE option<d
 DEFINE FIELD OVERWRITE secret_destroyed_at ON TABLE connect_webhook TYPE option<datetime> COMMENT "Destruction du secret de signature (point retiré ou expiré)";
 DEFINE FIELD OVERWRITE previous_secret_path ON TABLE connect_webhook TYPE option<string> COMMENT "Rotation : chemin de l'ancien secret de signature, encore accepté jusqu'à previous_valid_until, puis détruit (tâche connect.purge)";
 DEFINE FIELD OVERWRITE previous_valid_until ON TABLE connect_webhook TYPE option<datetime> COMMENT "Rotation : fin du chevauchement (ancien secret refusé au-delà)";
+DEFINE FIELD OVERWRITE previous_subscription ON TABLE connect_webhook
+    TYPE option<{ subscription_id: string, resource: option<string>, expires_at: option<datetime>, attempts: int, failed_at: option<datetime> }>
+    COMMENT "Rotation qui a recréé l'abonnement chez le fournisseur (canal Google, abonnement Microsoft, point Stripe, Qonto, Pennylane) : ancien abonnement (identifiant, ressource, échéance) gardé pendant le chevauchement pour que ses renvois ne soient pas perdus, jamais renouvelé ; supprimé au mieux chez le fournisseur à la fin du chevauchement par la tâche connect.purge avant la destruction de l'ancien secret (décision du CTO du 2026-12-02), ou au retrait du point et à la suppression de la connexion ; échecs comptés (attempts, failed_at), abandon après trois essais (previous_subscriptions_abandoned) ; écrit par la seule session système";
+DEFINE FIELD OVERWRITE previous_subscriptions_abandoned ON TABLE connect_webhook TYPE int DEFAULT 0 ASSERT $value >= 0 COMMENT "Anciens abonnements dont la suppression chez le fournisseur a été abandonnée (journal : webhook.remote_delete, outcome abandoned)";
 DEFINE FIELD OVERWRITE rotation ON TABLE connect_webhook
     TYPE option<{ secret_path: string, overlap: duration, requested_by: string, requested_at: datetime, remote_at: option<datetime> }>
     COMMENT "Rotation en attente : chemin du nouveau secret (rangé par l'hôte, accepté dès son rangement), chevauchement demandé, auteur, demande, envoi du nouveau secret à un abonnement modifié en place (remote_at, posé avant l'écriture chez le fournisseur : la rotation n'est plus jamais abandonnée sans confirmation que le fournisseur a gardé l'ancien) ; effacée à la bascule ou à l'abandon";

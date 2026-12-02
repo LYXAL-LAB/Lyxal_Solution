@@ -27,8 +27,8 @@ use crate::modules::secrets::SecretsHost;
 use lyxal_connect::{
     CatalogInstallHandler, ClientParts, ConnectClient, ConnectHealthCheck, ConnectModule,
     ConnectStore, Connections, ConnectorRunner, DefinitionInstaller, Endpoints, OAuthFlow,
-    PollHandler, RateLimits, RefreshHandler, RunnerKey, TokenSettings, TokenSource, Triggers,
-    WebhookReceiver, WebhookRenewHandler, WebhookStats, Webhooks, SECRETS_CONSUMER,
+    PollHandler, PurgeHandler, RateLimits, RefreshHandler, RunnerKey, TokenSettings, TokenSource,
+    Triggers, WebhookReceiver, WebhookRenewHandler, WebhookStats, Webhooks, SECRETS_CONSUMER,
 };
 use lyxal_host::database::Database;
 use lyxal_outbound::{HttpSettings, OutboundClient};
@@ -138,6 +138,15 @@ pub fn register_services_with(
         .map_err(|error| ServerError::ModuleInstall {
             module: MODULE_ID.to_string(),
             message: format!("tâche connect.webhook_renew : {}", error.code()),
+        })?;
+    registry
+        .register(Arc::new(PurgeHandler::new(
+            host.webhooks.clone(),
+            ConnectStore::new(database.clone()),
+        )))
+        .map_err(|error| ServerError::ModuleInstall {
+            module: MODULE_ID.to_string(),
+            message: format!("tâche connect.purge : {}", error.code()),
         })?;
     registry
         .register(Arc::new(CatalogInstallHandler::new(host.installer.clone())))

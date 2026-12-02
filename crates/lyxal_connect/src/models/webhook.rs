@@ -56,6 +56,17 @@ pub struct WebhookView {
     pub previous_secret_path: Option<String>,
     /// Rotation : fin du chevauchement.
     pub previous_valid_until: Option<ConnectDatetime>,
+    /// Rotation qui a recréé l'abonnement : ancien abonnement chez le fournisseur, gardé jusqu'à
+    /// la fin du chevauchement puis supprimé au mieux par la tâche `connect.purge`.
+    pub previous_subscription_id: Option<String>,
+    /// Ressource de l'ancien abonnement (canal Google).
+    pub previous_subscription_resource: Option<String>,
+    /// Échéance de l'ancien abonnement chez le fournisseur.
+    pub previous_subscription_expires_at: Option<ConnectDatetime>,
+    /// Essais de suppression de l'ancien abonnement en échec.
+    pub previous_subscription_attempts: Option<i64>,
+    /// Anciens abonnements dont la suppression a été abandonnée (trois échecs).
+    pub previous_subscriptions_abandoned: i64,
     /// Rotation en attente : date de la demande.
     pub rotation_requested_at: Option<ConnectDatetime>,
     /// Rotations commencées.
@@ -208,6 +219,9 @@ pub struct WebhookResolved {
     pub previous_secret_path: Option<String>,
     /// Rotation en attente : nouveau secret, accepté dès son rangement.
     pub pending_secret_path: Option<String>,
+    /// Ancien abonnement recréé, gardé jusqu'à la fin du chevauchement : ses messages sont
+    /// reçus, ses notifications de cycle de vie ignorées.
+    pub previous_subscription_id: Option<String>,
     /// Secret attendu de la poignée de main (Asana, Notion), pas encore reçu.
     pub awaiting_secret: bool,
     /// Configuration du déclencheur.
@@ -272,10 +286,6 @@ pub struct WebhookRotateBegun {
     pub secret: String,
     /// Cycle de vie de l'abonnement chez le fournisseur.
     pub subscription: Option<String>,
-    /// Abonnement chez le fournisseur.
-    pub subscription_id: Option<String>,
-    /// Ressource de l'abonnement chez le fournisseur (canal Google).
-    pub subscription_resource: Option<String>,
 }
 
 /// Paramètres de `fn::connect_webhook_rotate_commit` (session système).
@@ -433,6 +443,10 @@ pub struct TeardownItem {
     pub connector: String,
     /// Déclencheur.
     pub trigger: String,
+    /// Ancien abonnement d'une rotation encore gardé (chevauchement), à supprimer aussi.
+    pub previous_subscription_id: Option<String>,
+    /// Ressource de l'ancien abonnement.
+    pub previous_subscription_resource: Option<String>,
 }
 
 /// Résultat de `fn::connect_webhook_teardown_list`.
@@ -672,6 +686,79 @@ pub struct RenewedParams {
     pub subscription_resource: Option<String>,
     /// Langue des messages d'erreur.
     pub language: Option<String>,
+}
+
+/// Paramètres de `fn::connect_webhook_previous_due` (session système).
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct PreviousDueParams {
+    /// Taille du lot (1 000 par défaut, 5 000 au plus).
+    pub limit: Option<i64>,
+    /// Langue des messages d'erreur.
+    pub language: Option<String>,
+}
+
+/// Ancien abonnement recréé par une rotation, à supprimer chez le fournisseur.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct PreviousDueItem {
+    /// Point d'arrivée.
+    pub webhook: ConnectRecordId,
+    /// Organisation.
+    pub tenant: Option<ConnectRecordId>,
+    /// Connecteur.
+    pub connector: String,
+    /// Déclencheur.
+    pub trigger: String,
+    /// Identifiant de l'ancien abonnement.
+    pub subscription_id: String,
+    /// Ressource de l'ancien abonnement (canal Google).
+    pub subscription_resource: Option<String>,
+    /// Échéance passée : rien à supprimer chez le fournisseur.
+    pub expired: bool,
+    /// Essais en échec.
+    pub attempts: i64,
+}
+
+/// Résultat de `fn::connect_webhook_previous_due`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct PreviousDueList {
+    /// Anciens abonnements dus.
+    pub items: Vec<PreviousDueItem>,
+}
+
+/// Issue de la suppression d'un ancien abonnement chez le fournisseur.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
+#[surreal(untagged, rename_all = "snake_case")]
+pub enum PreviousOutcome {
+    /// Supprimé (ou déjà absent chez le fournisseur).
+    Removed,
+    /// En échec : repris à la purge suivante, abandonné au troisième échec.
+    Failed,
+    /// Échéance passée : rien à supprimer.
+    Expired,
+}
+
+/// Paramètres de `fn::connect_webhook_previous_removed` (session système).
+#[derive(Debug, Clone, SurrealValue)]
+pub struct PreviousRemovedParams {
+    /// Point d'arrivée.
+    pub webhook: String,
+    /// Issue.
+    pub outcome: PreviousOutcome,
+    /// Code de l'échec, sans détail sensible.
+    pub code: Option<String>,
+    /// Aucun essai ne pourra suivre (connexion supprimée) : un échec abandonne aussitôt.
+    pub last_attempt: bool,
+}
+
+/// Résultat de `fn::connect_webhook_previous_removed`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct PreviousRemoved {
+    /// Point d'arrivée.
+    pub id: ConnectRecordId,
+    /// Issue notée : `removed`, `failed`, `expired`, `abandoned` (`None` : rien de gardé).
+    pub outcome: Option<String>,
+    /// Ancien abonnement encore gardé (échec repris à la purge suivante).
+    pub previous_subscription_id: Option<String>,
 }
 
 /// Paramètres de `fn::connect_purge_due`.

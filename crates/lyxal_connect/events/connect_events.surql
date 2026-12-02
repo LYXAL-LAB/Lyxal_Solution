@@ -170,7 +170,7 @@ THEN {
     LET $actions = array::filter([
         IF $before.url_reveals != $after.url_reveals { { action: "webhook.url_reveal", details: { reveals: $after.url_reveals } } } ELSE { NONE },
         IF $before.rotation IS NONE AND $after.rotation IS NOT NONE { { action: "webhook.rotate_begin", details: { rank: $after.rotations, overlap: <string> $after.rotation.overlap } } } ELSE { NONE },
-        IF $before.rotation IS NOT NONE AND $after.rotation IS NONE AND $before.secret_path != $after.secret_path { { action: "webhook.rotate", details: { rank: $after.rotations, previous_valid_until: $after.previous_valid_until } } } ELSE { NONE },
+        IF $before.rotation IS NOT NONE AND $after.rotation IS NONE AND $before.secret_path != $after.secret_path { { action: "webhook.rotate", details: { rank: $after.rotations, previous_valid_until: $after.previous_valid_until, previous_subscription_kept: $after.previous_subscription IS NOT NONE } } } ELSE { NONE },
         IF $before.rotation IS NOT NONE AND $after.rotation IS NONE AND $before.secret_path = $after.secret_path AND $after.secret_destroyed_at IS NONE { { action: "webhook.rotate_abort", details: { rank: $before.rotations } } } ELSE { NONE },
         IF $before.previous_secret_path IS NOT NONE AND $after.previous_secret_path IS NONE AND $after.secret_destroyed_at IS NONE { { action: "webhook.rotate_finish", details: { rank: $after.rotations } } } ELSE { NONE },
         IF $before.rotation_unsettled_at IS NONE AND $after.rotation_unsettled_at IS NOT NONE { { action: "webhook.rotate_unsettled", details: { rank: $after.rotations, unsettled: $after.rotations_unsettled } } } ELSE { NONE },

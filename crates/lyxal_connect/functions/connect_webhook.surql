@@ -34,6 +34,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_view($row: object) -> object {
         secret_destroyed_at: $row.secret_destroyed_at,
         previous_secret_path: $row.previous_secret_path,
         previous_valid_until: $row.previous_valid_until,
+        previous_subscription_id: $row.previous_subscription.subscription_id,
+        previous_subscription_resource: $row.previous_subscription.resource,
+        previous_subscription_expires_at: $row.previous_subscription.expires_at,
+        previous_subscription_attempts: $row.previous_subscription.attempts,
+        previous_subscriptions_abandoned: $row.previous_subscriptions_abandoned ?? 0,
         rotation_requested_at: $row.rotation.requested_at,
         rotations: $row.rotations ?? 0,
         rotation_unsettled_at: $row.rotation_unsettled_at,
@@ -47,7 +52,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_view($row: object) -> object {
         created_at: $row.created_at,
         updated_at: $row.updated_at
     };
-} COMMENT "Interne : vue d'un point d'arrivée (sans la clé de l'adresse ni secret) : chemins des secrets en service et précédent (rotation), fin du chevauchement, rotation en attente, bascule à issue inconnue chez le fournisseur (rotation_unsettled_at, rotations_unsettled), dernier réaffichage de l'adresse, secret reçu à la poignée de main et réservation de son rangement en cours (secret_learning_until ; jamais le jeton)";
+} COMMENT "Interne : vue d'un point d'arrivée (sans la clé de l'adresse ni secret) : chemins des secrets en service et précédent (rotation), fin du chevauchement, ancien abonnement recréé gardé jusqu'à la fin du chevauchement (previous_subscription_* : identifiant, ressource, échéance, essais de suppression en échec ; previous_subscriptions_abandoned), rotation en attente, bascule à issue inconnue chez le fournisseur (rotation_unsettled_at, rotations_unsettled), dernier réaffichage de l'adresse, secret reçu à la poignée de main et réservation de son rangement en cours (secret_learning_until ; jamais le jeton)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_webhook_trigger (interne)
@@ -205,7 +210,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_delete($params: object) {
     LET $updated = (UPDATE ONLY $loaded.row.id SET state = "deleted" RETURN AFTER);
     IF $updated == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $loaded.language, { table: "connect_webhook" }); };
     RETURN fn::result_ok(fn::connect_webhook_view($updated));
-} COMMENT "Retire un point d'arrivée ({ webhook }) : l'adresse répond 404 ; l'hôte supprime l'abonnement chez le fournisseur au mieux puis détruit aussitôt le secret de signature (fn::connect_webhook_secret_destroy). Droit connect.webhook.manage";
+} COMMENT "Retire un point d'arrivée ({ webhook }) : l'adresse répond 404 ; l'hôte supprime l'abonnement chez le fournisseur au mieux (et l'ancien abonnement d'une rotation encore gardé pendant le chevauchement) puis détruit aussitôt le secret de signature (fn::connect_webhook_secret_destroy). Droit connect.webhook.manage";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_webhook_resolve
@@ -243,6 +248,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_resolve($params: object) {
         -- (bascule à issue inconnue chez le fournisseur : ancien secret accepté jusqu'à la confirmation)
         previous_secret_path: IF $row.rotation_unsettled_at IS NOT NONE OR ($row.previous_valid_until IS NOT NONE AND $row.previous_valid_until > time::now()) { $row.previous_secret_path } ELSE { NONE },
         pending_secret_path: $row.rotation.secret_path,
+        -- Ancien abonnement recréé, gardé jusqu'à la fin du chevauchement : ses messages sont
+        -- reçus (ancien secret), ses notifications de cycle de vie ignorées (jamais renouvelé)
+        previous_subscription_id: $row.previous_subscription.subscription_id,
         -- Secret reçu à la poignée de main (Asana, Notion) : attendu tant qu'il n'est pas reçu
         awaiting_secret: ($trigger.secret ?? "generated") = "handshake" AND $row.secret_learned_at IS NONE,
         config: $row.config ?? {},
@@ -250,7 +258,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_resolve($params: object) {
         subscription_resource: $row.subscription_resource,
         max_bytes: fn::connect_settings_effective({ tenant: $row.tenant }).webhook_max_bytes
     });
-} COMMENT "Session système, à la réception : point d'arrivée actif désigné par l'empreinte de la clé de l'adresse ({ key_hash }) : { webhook, tenant, connection, app, connector, major, kind, trigger (données : poignée de main, signature, pointeurs de l'identifiant et du type d'événement, en-têtes gardés, lot, routage), verification, secret_path, previous_secret_path (rotation : ancien secret encore accepté, jusqu'à la fin du chevauchement, ou jusqu'à la confirmation d'une bascule à issue inconnue chez le fournisseur), pending_secret_path (rotation en attente : nouveau secret, accepté dès son rangement), awaiting_secret (secret attendu de la poignée de main), config, subscription_id, subscription_resource, max_bytes }. Inconnu, retiré, expiré (état expired, ou échéance expires_at passée, quelle que soit la sorte du point), ou connexion révoquée : CONNECT_WEBHOOK_NOT_FOUND (même réponse)";
+} COMMENT "Session système, à la réception : point d'arrivée actif désigné par l'empreinte de la clé de l'adresse ({ key_hash }) : { webhook, tenant, connection, app, connector, major, kind, trigger (données : poignée de main, signature, pointeurs de l'identifiant et du type d'événement, en-têtes gardés, lot, routage), verification, secret_path, previous_secret_path (rotation : ancien secret encore accepté, jusqu'à la fin du chevauchement, ou jusqu'à la confirmation d'une bascule à issue inconnue chez le fournisseur), pending_secret_path (rotation en attente : nouveau secret, accepté dès son rangement), previous_subscription_id (ancien abonnement recréé, gardé jusqu'à la fin du chevauchement : ses messages sont reçus, ses notifications de cycle de vie ignorées), awaiting_secret (secret attendu de la poignée de main), config, subscription_id, subscription_resource, max_bytes }. Inconnu, retiré, expiré (état expired, ou échéance expires_at passée, quelle que soit la sorte du point), ou connexion révoquée : CONNECT_WEBHOOK_NOT_FOUND (même réponse)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_inbox_record
@@ -587,6 +595,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_write_allowed($old_row: option<obj
             AND $new_row.previous_secret_path IS NONE AND $new_row.previous_valid_until IS NONE AND $new_row.rotation IS NONE
             AND $new_row.rotations = 0 AND $new_row.url_reveals = 0 AND $new_row.url_revealed_at IS NONE AND $new_row.secret_learned_at IS NONE
             AND $new_row.rotation_unsettled_at IS NONE AND $new_row.rotations_unsettled = 0 AND $new_row.secret_learning IS NONE
+            AND $new_row.previous_subscription IS NONE AND $new_row.previous_subscriptions_abandoned = 0
             AND $new_row.created_by = fn::connect_caller().actor
             AND $new_row.secret_path = fn::connect_webhook_secret_base($new_row.id)
             AND ($new_row.connection IS NONE OR ($connection != NONE AND $connection.tenant == $new_row.tenant))
@@ -602,13 +611,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_write_allowed($old_row: option<obj
     -- Rotation demandée (fn::connect_webhook_rotate_begin) : nouveau chemin du point lui-même,
     -- au rang suivant, par l'appelant, sans chevauchement en cours
     IF array::sort($changed) == ["rotation", "rotations"] {
-        RETURN $old_row.state = "active" AND $old_row.previous_secret_path IS NONE AND $new_row.rotation IS NOT NONE
+        RETURN $old_row.state = "active" AND $old_row.previous_secret_path IS NONE AND $old_row.previous_subscription IS NONE AND $new_row.rotation IS NOT NONE
             AND $new_row.rotations = $old_row.rotations + 1
             AND $new_row.rotation.secret_path = fn::connect_webhook_secret_base($new_row.id) + "_r" + <string> $new_row.rotations
             AND $new_row.rotation.requested_by = fn::connect_caller().actor;
     };
     RETURN false;
-} COMMENT "Interne (garde de connect_webhook, hors session système et connect.worker) : vrai si l'écriture directe ($old_row NONE : création) suit les fonctions publiques : création active sans abonnement, échéance, rotation ni réaffichage, auteur = appelant, chemin du secret de signature du point lui-même, connexion ou application de la même portée ; ensuite, retrait (état deleted), réaffichage de l'adresse compté, ou demande de rotation (chemin suivant du point, auteur = appelant, aucun chevauchement en cours). Échéance, abonnement, renouvellement, bascule d'une rotation et destruction des secrets restent à la session système et au worker";
+} COMMENT "Interne (garde de connect_webhook, hors session système et connect.worker) : vrai si l'écriture directe ($old_row NONE : création) suit les fonctions publiques : création active sans abonnement (ni ancien abonnement), échéance, rotation ni réaffichage, auteur = appelant, chemin du secret de signature du point lui-même, connexion ou application de la même portée ; ensuite, retrait (état deleted), réaffichage de l'adresse compté, ou demande de rotation (chemin suivant du point, auteur = appelant, aucun chevauchement en cours). Échéance, abonnement, ancien abonnement d'une rotation, renouvellement, bascule d'une rotation et destruction des secrets restent à la session système et au worker";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_webhook_secret_base (interne)
@@ -642,11 +651,18 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_teardown_list($params: object) {
     LET $row = (SELECT id, state, secret_destroyed_at FROM ONLY $p.connection);
     IF $row == NONE { RETURN fn::error_result("CONNECT_CONNECTION_NOT_FOUND", $p.language, {}); };
     IF $row.state != "deleted" OR $row.secret_destroyed_at IS NOT NONE { RETURN fn::error_result("CONNECT_CONNECTION_STATE_INVALID", $p.language, { state: $row.state }); };
-    LET $hooks = (SELECT id, connector, trigger, created_at FROM connect_webhook
-        WHERE connection = $row.id AND subscription_id IS NOT NONE AND secret_destroyed_at IS NONE
+    -- Abonnement en service, et ancien abonnement d'une rotation encore gardé (chevauchement)
+    LET $hooks = (SELECT id, connector, trigger, previous_subscription, created_at FROM connect_webhook
+        WHERE connection = $row.id AND (subscription_id IS NOT NONE OR previous_subscription IS NOT NONE) AND secret_destroyed_at IS NONE
         ORDER BY created_at ASC, id ASC);
-    RETURN fn::result_ok({ items: array::map($hooks, |$h| { webhook: $h.id, connector: $h.connector, trigger: $h.trigger }) });
-} COMMENT "Session système, à la suppression d'une connexion (décision du CTO) : points d'arrivée de la connexion supprimée ({ connection }) qui ont un abonnement chez le fournisseur (canal Google, abonnement Microsoft Graph, point d'arrivée Stripe créé par l'API) et dont le secret n'est pas encore détruit, à supprimer chez le fournisseur avant la révocation du jeton : { items ({ webhook, connector, trigger }) }. Connexion non supprimée, ou secrets déjà détruits : CONNECT_CONNECTION_STATE_INVALID";
+    RETURN fn::result_ok({ items: array::map($hooks, |$h| {
+        webhook: $h.id,
+        connector: $h.connector,
+        trigger: $h.trigger,
+        previous_subscription_id: $h.previous_subscription.subscription_id,
+        previous_subscription_resource: $h.previous_subscription.resource
+    }) });
+} COMMENT "Session système, à la suppression d'une connexion (décision du CTO) : points d'arrivée de la connexion supprimée ({ connection }) qui ont un abonnement chez le fournisseur (canal Google, abonnement Microsoft Graph, point d'arrivée Stripe créé par l'API) et dont le secret n'est pas encore détruit, à supprimer chez le fournisseur avant la révocation du jeton, avec l'ancien abonnement d'une rotation encore gardé pendant le chevauchement : { items ({ webhook, connector, trigger, previous_subscription_id, previous_subscription_resource }) }. Connexion non supprimée, ou secrets déjà détruits : CONNECT_CONNECTION_STATE_INVALID";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_webhook_remote_delete_record
@@ -674,6 +690,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_remote_delete_record($params: obje
             connector: $row.connector,
             trigger: $row.trigger,
             connection: IF $row.connection IS NONE { NONE } ELSE { <string> $row.connection },
+            previous: false,
             outcome: $p.outcome,
             code: $p.code
         }

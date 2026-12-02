@@ -110,6 +110,7 @@ async fn host_tasks_are_declared_and_scheduled_once() {
         vec![
             "auth.purge",
             "connect.catalog_install",
+            "connect.purge",
             "connect.refresh",
             "connect.webhook_renew",
             "infra.inventory",

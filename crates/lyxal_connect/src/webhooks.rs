@@ -26,10 +26,14 @@
 //!   nouveau secret (tiré par `OsRng`, saisi, ou rendu par le fournisseur) est rangé avec la clé
 //!   de l'adresse ; l'abonnement chez le fournisseur le reçoit (recréé, ou modifié en place) ;
 //!   `fn::connect_webhook_rotate_commit` bascule (l'ancien secret reste accepté pendant le
-//!   chevauchement, puis `connect.purge` le détruit) ; l'ancien abonnement recréé est supprimé
-//!   au mieux. Tout échec abandonne la rotation (`fn::connect_webhook_rotate_abort` : nouveau
-//!   secret détruit, abonnement neuf supprimé au mieux) ; le secret en service est inchangé. Le
-//!   secret tiré par Lyxal d'un point manuel est rendu **une seule fois**.
+//!   chevauchement, puis `connect.purge` le détruit). Un abonnement recréé garde l'ancien chez le
+//!   fournisseur jusqu'à la fin du chevauchement (décision du CTO du 2026-12-02 : ses renvois ne
+//!   sont pas perdus) ; la tâche `connect.purge` le supprime alors au mieux
+//!   ([`Webhooks::remove_previous_subscriptions`] : échec compté, repris à la purge suivante,
+//!   abandonné au troisième), puis détruit l'ancien secret. Tout échec abandonne la rotation
+//!   (`fn::connect_webhook_rotate_abort` : nouveau secret détruit, abonnement neuf supprimé au
+//!   mieux) ; le secret en service est inchangé. Le secret tiré par Lyxal d'un point manuel est
+//!   rendu **une seule fois**.
 //! * **Issue inconnue d'une écriture en place** (crochet GitHub, webhook Brevo) : l'envoi du
 //!   nouveau secret est marqué avant d'être fait (`fn::connect_webhook_rotate_remote_mark`) ; sur
 //!   une issue inconnue (délai dépassé, échange interrompu, `5xx`), la même écriture idempotente
@@ -42,9 +46,9 @@
 //!   détruit tant que l'issue chez le fournisseur n'est pas connue (rotation laissée en
 //!   attente, basculée à issue inconnue par la purge après 15 minutes).
 //! * **Suppression d'une connexion** (décision du CTO, [`Webhooks::teardown_connection`]) : les
-//!   abonnements de ses points d'arrivée sont supprimés chez le fournisseur **d'abord**, au mieux,
-//!   avec le jeton encore en place ; puis [`crate::Connections`] révoque le jeton et détruit les
-//!   secrets.
+//!   abonnements de ses points d'arrivée (et l'ancien abonnement d'une rotation encore gardé)
+//!   sont supprimés chez le fournisseur **d'abord**, au mieux, avec le jeton encore en place ;
+//!   puis [`crate::Connections`] révoque le jeton et détruit les secrets.
 //!
 //! Chaque suppression d'un abonnement chez le fournisseur est notée au journal
 //! (`fn::connect_webhook_remote_delete_record`) et comptée ([`crate::WebhookStats`], sonde) ; un
@@ -68,8 +72,9 @@ use crate::error::{
     ConnectError, ConnectResult, DEFINITION_INVALID, SECRET_UNAVAILABLE, URL_UNAVAILABLE,
 };
 use crate::models::{
-    RemoteDeleteOutcome, RemoteDeleteParams, RenewDueItem, RenewedParams, Subscriber,
-    TeardownListParams, WebhookCallPrepared, WebhookCreateParams, WebhookCreated, WebhookRefParams,
+    PreviousDueParams, PreviousOutcome, PreviousRemovedParams, RemoteDeleteOutcome,
+    RemoteDeleteParams, RenewDueItem, RenewedParams, Subscriber, TeardownListParams,
+    WebhookCallPrepared, WebhookCreateParams, WebhookCreated, WebhookRefParams,
     WebhookRotateAbortParams, WebhookRotateBeginParams, WebhookRotateBegun,
     WebhookRotateCommitParams, WebhookSystemParams, WebhookTeardownParams, WebhookView,
 };
@@ -226,6 +231,20 @@ impl fmt::Debug for WebhookRotateOutcome {
 struct RemoteRef {
     id: Option<String>,
     resource: Option<String>,
+}
+
+/// Anciens abonnements des rotations traités par une passe de la purge
+/// ([`Webhooks::remove_previous_subscriptions`]).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct PreviousCounts {
+    /// Supprimés chez le fournisseur (ou déjà absents).
+    pub removed: u32,
+    /// Échus chez le fournisseur : rien à supprimer.
+    pub expired: u32,
+    /// En échec, repris à la purge suivante.
+    pub failed: u32,
+    /// En échec pour la troisième fois (ou connexion supprimée) : abandonnés, comptés.
+    pub abandoned: u32,
 }
 
 /// Points d'arrivée côté hôte, sur la session système.
@@ -595,31 +614,7 @@ impl Webhooks {
         other: Option<RemoteRef>,
         teardown: bool,
     ) -> bool {
-        let result = async {
-            let client = self.client()?;
-            let prepared: WebhookCallPrepared = if teardown {
-                self.system
-                    .webhook_teardown_prepare(WebhookTeardownParams {
-                        webhook: webhook.to_string(),
-                        teardown: true,
-                    })
-                    .await?
-            } else {
-                self.system
-                    .webhook_call_prepare(WebhookSystemParams {
-                        webhook: webhook.to_string(),
-                        language: None,
-                    })
-                    .await?
-            };
-            let mut target = prepared.webhook;
-            if let Some(other) = other {
-                target.subscription_id = other.id;
-                target.subscription_resource = other.resource;
-            }
-            subscriptions::delete(client, &prepared.call, &target).await
-        }
-        .await;
+        let result = self.remote_delete(webhook, other, teardown).await;
         let (outcome, code) = match &result {
             Ok(()) => (RemoteDeleteOutcome::Removed, None),
             Err(error) => {
@@ -644,11 +639,132 @@ impl Webhooks {
         result.is_ok()
     }
 
+    /// Ancien abonnement recréé par une rotation supprimé au mieux chez le fournisseur (fin du
+    /// chevauchement, retrait du point, suppression de la connexion : `teardown`), sauf s'il est
+    /// déjà échu (`expired`) ; issue notée par `fn::connect_webhook_previous_removed` (oublié,
+    /// essai compté, ou abandon au troisième échec, aussitôt si `teardown` : aucun essai ne pourra
+    /// suivre) et comptée, jamais rendue en erreur. Rend l'issue notée (`None` : non notée).
+    async fn remove_previous(
+        &self,
+        webhook: &str,
+        previous: RemoteRef,
+        expired: bool,
+        teardown: bool,
+    ) -> Option<String> {
+        let (outcome, code) = if expired {
+            (PreviousOutcome::Expired, None)
+        } else {
+            let result = self.remote_delete(webhook, Some(previous), teardown).await;
+            if let Some(receiver) = &self.receiver {
+                receiver.stats().record_remote_delete(result.is_ok());
+            }
+            match result {
+                Ok(()) => (PreviousOutcome::Removed, None),
+                Err(error) => {
+                    tracing::warn!(code = %error.code(), "ancien abonnement d'une rotation non supprimé chez le fournisseur");
+                    (PreviousOutcome::Failed, Some(error.code()))
+                }
+            }
+        };
+        match self
+            .system
+            .webhook_previous_removed(PreviousRemovedParams {
+                webhook: webhook.to_string(),
+                outcome,
+                code,
+                last_attempt: teardown,
+            })
+            .await
+        {
+            Ok(noted) => noted.outcome,
+            Err(error) => {
+                tracing::warn!(code = %ConnectError::from(error).code(), "issue de la suppression d'un ancien abonnement non notée");
+                None
+            }
+        }
+    }
+
+    /// Fin du chevauchement des rotations (tâche `connect.purge`, décision du CTO du
+    /// 2026-12-02) : anciens abonnements recréés dus (`fn::connect_webhook_previous_due` :
+    /// chevauchement passé hors bascule à issue inconnue, ou point retiré dont la suppression a
+    /// échoué) supprimés un à un au mieux chez le fournisseur, avant que `fn::connect_purge_due`
+    /// détruise l'ancien secret. Un échec est journalisé et compté, repris à la purge suivante,
+    /// abandonné au troisième ; jamais bloquant.
+    pub async fn remove_previous_subscriptions(
+        &self,
+        limit: Option<i64>,
+    ) -> ConnectResult<PreviousCounts> {
+        let due = self
+            .system
+            .webhook_previous_due(PreviousDueParams {
+                limit,
+                language: None,
+            })
+            .await?;
+        let mut counts = PreviousCounts::default();
+        for item in &due.items {
+            let noted = self
+                .remove_previous(
+                    &item.webhook.to_sql(),
+                    RemoteRef {
+                        id: Some(item.subscription_id.clone()),
+                        resource: item.subscription_resource.clone(),
+                    },
+                    item.expired,
+                    false,
+                )
+                .await;
+            match noted.as_deref() {
+                Some("removed") => counts.removed += 1,
+                Some("expired") => counts.expired += 1,
+                Some("abandoned") => counts.abandoned += 1,
+                _ => counts.failed += 1,
+            }
+        }
+        Ok(counts)
+    }
+
+    /// Abonnement d'un point d'arrivée (`other` : un autre que celui noté sur le point) supprimé
+    /// chez le fournisseur, avec le contexte de l'auteur ou celui de la suppression d'une
+    /// connexion (`teardown`).
+    async fn remote_delete(
+        &self,
+        webhook: &str,
+        other: Option<RemoteRef>,
+        teardown: bool,
+    ) -> ConnectResult<()> {
+        {
+            let client = self.client()?;
+            let prepared: WebhookCallPrepared = if teardown {
+                self.system
+                    .webhook_teardown_prepare(WebhookTeardownParams {
+                        webhook: webhook.to_string(),
+                        teardown: true,
+                    })
+                    .await?
+            } else {
+                self.system
+                    .webhook_call_prepare(WebhookSystemParams {
+                        webhook: webhook.to_string(),
+                        language: None,
+                    })
+                    .await?
+            };
+            let mut target = prepared.webhook;
+            if let Some(other) = other {
+                target.subscription_id = other.id;
+                target.subscription_resource = other.resource;
+            }
+            subscriptions::delete(client, &prepared.call, &target).await
+        }
+    }
+
     /// Suppression d'une connexion (décision du CTO) : abonnements de ses points d'arrivée
     /// supprimés chez le fournisseur, au mieux, **avant** la révocation du jeton et la
     /// destruction des secrets (connexion déjà supprimée en base, secrets encore en place).
-    /// Rend le nombre d'abonnements supprimés et en échec ; un échec est journalisé et compté,
-    /// jamais bloquant.
+    /// L'ancien abonnement d'une rotation encore gardé (chevauchement) est supprimé aussi, sans
+    /// nouvel essai (le jeton va être révoqué). Rend le nombre d'abonnements supprimés et en
+    /// échec ; un échec est journalisé et compté, jamais bloquant.
     pub async fn teardown_connection(&self, connection: &str) -> (u32, u32) {
         let listed = match self
             .system
@@ -665,13 +781,25 @@ impl Webhooks {
         };
         let (mut removed, mut failed) = (0, 0);
         for item in &listed.items {
-            if self
-                .remove_remote_with(&item.webhook.to_sql(), None, true)
-                .await
-            {
+            let webhook = item.webhook.to_sql();
+            if self.remove_remote_with(&webhook, None, true).await {
                 removed += 1;
             } else {
                 failed += 1;
+            }
+            if let Some(id) = &item.previous_subscription_id {
+                let previous = RemoteRef {
+                    id: Some(id.clone()),
+                    resource: item.previous_subscription_resource.clone(),
+                };
+                match self
+                    .remove_previous(&webhook, previous, false, true)
+                    .await
+                    .as_deref()
+                {
+                    Some("removed") => removed += 1,
+                    _ => failed += 1,
+                }
             }
         }
         (removed, failed)
@@ -713,7 +841,8 @@ impl Webhooks {
     }
 
     /// Retire un point d'arrivée au nom de l'appelant : abonnement supprimé au mieux chez le
-    /// fournisseur, secret de signature détruit aussitôt. Un refus du coffre-fort est rendu (le
+    /// fournisseur (et l'ancien abonnement d'une rotation encore gardé pendant le chevauchement ;
+    /// en échec, repris par `connect.purge`), secret de signature détruit aussitôt. Un refus du coffre-fort est rendu (le
     /// point est retiré, `connect.purge` reprend la destruction).
     pub async fn delete(&self, caller: &ConnectStore, webhook: &str) -> ConnectResult<WebhookView> {
         let deleted = caller
@@ -725,6 +854,13 @@ impl Webhooks {
         let id = deleted.id.to_sql();
         if deleted.subscription_id.is_some() {
             self.remove_remote(&id, None).await;
+        }
+        if let Some(previous) = &deleted.previous_subscription_id {
+            let previous = RemoteRef {
+                id: Some(previous.clone()),
+                resource: deleted.previous_subscription_resource.clone(),
+            };
+            self.remove_previous(&id, previous, false, false).await;
         }
         self.destroy_secret(&id).await
     }
@@ -946,17 +1082,8 @@ impl Webhooks {
         if let Some(receiver) = &self.receiver {
             receiver.forget(&id);
         }
-        // Ancien abonnement, remplacé par le nouveau, supprimé au mieux
-        if replaced {
-            self.remove_remote(
-                &id,
-                Some(RemoteRef {
-                    id: begun.subscription_id.clone(),
-                    resource: begun.subscription_resource.clone(),
-                }),
-            )
-            .await;
-        }
+        // Ancien abonnement remplacé : gardé par la bascule (previous_subscription) jusqu'à la fin
+        // du chevauchement, où connect.purge le supprime (décision du CTO du 2026-12-02)
         Ok(WebhookRotateOutcome {
             webhook: committed,
             signing_secret: returned.then_some(secret),

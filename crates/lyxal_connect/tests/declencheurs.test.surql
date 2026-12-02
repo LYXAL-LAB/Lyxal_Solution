@@ -442,11 +442,11 @@ RETURN fn::connect_webhook_teardown_list({ connection: "connect_connection:quitt
     LET $removed = fn::connect_webhook_remote_delete_record({ webhook: "connect_webhook:abonne", outcome: "removed" });
     LET $failed = fn::connect_webhook_remote_delete_record({ webhook: "connect_webhook:abonne", outcome: "failed", code: "CONNECT_REMOTE_UNAVAILABLE" });
     LET $entries = (SELECT VALUE event FROM connect_audit WHERE event.action = "webhook.remote_delete" ORDER BY seq);
-    RETURN $list.ok AND count(SELECT id FROM connect_audit WHERE event.action = "trigger.unsubscribe") = 2 AND $list.data.items == [{ webhook: connect_webhook:abonne, connector: "test_echo", trigger: "watch" }]
+    RETURN $list.ok AND count(SELECT id FROM connect_audit WHERE event.action = "trigger.unsubscribe") = 2 AND $list.data.items == [{ webhook: connect_webhook:abonne, connector: "test_echo", trigger: "watch", previous_subscription_id: NONE, previous_subscription_resource: NONE }]
         AND $prepared.ok AND $prepared.data.call.state = "deleted" AND $prepared.data.webhook.subscription_id = "canal-1"
         AND $prepared.data.call.base_url = "https://echo.lyxal.test/v1"
         AND $normal.error.code = "CONNECT_CONNECTION_STATE_INVALID"
-        AND $removed.ok AND $failed.ok AND array::len($entries) = 2
+        AND $removed.ok AND $failed.ok AND array::len($entries) = 2 AND $entries[0].details.previous = false
         AND $entries[0].outcome = "success" AND $entries[1].outcome = "failure" AND $entries[1].details.code = "CONNECT_REMOTE_UNAVAILABLE"
         AND fn::connect_webhook_remote_delete_record({ webhook: "connect_webhook:absent", outcome: "removed" }).error.code = "CONNECT_WEBHOOK_NOT_FOUND"
         AND fn::connect_webhook_remote_delete_record({ webhook: "connect_webhook:abonne", outcome: "autre" }).error.code = "CONNECT_INVALID_PARAMETERS";

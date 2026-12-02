@@ -6,8 +6,8 @@
 -- planifications (connect.poll chaque minute, connect.refresh toutes les 15 minutes,
 -- connect.webhook_renew et connect.purge toutes les heures, connect.catalog_install chaque nuit)
 -- sont créées par le hook d'installation de ConnectModule ; les tâches handler connect.refresh,
--- connect.webhook_renew, connect.poll et connect.catalog_install ne sont réservées que par un
--- nœud qui a leur code (lyxal-server).
+-- connect.webhook_renew, connect.poll, connect.catalog_install et connect.purge ne sont réservées
+-- que par un nœud qui a leur code (lyxal-server).
 
 -- Renouvellement de fond : seules les connexions dont le jeton de renouvellement risque
 -- d'expirer faute d'usage (fn::connect_refresh_due) sont renouvelées, chacune sous réservation.
@@ -102,14 +102,16 @@ IF !record::exists(scheduler_task:⟨connect.catalog_install⟩) THEN (
     }
 ) END;
 
--- Purge : sessions d'autorisation et jetons de publication échus, boîte d'arrivée au-delà de
--- sa conservation, secrets des connexions supprimées et des points d'arrivée retirés restés à
--- détruire (fn::connect_purge_due).
+-- Purge : anciens abonnements recréés par une rotation supprimés au mieux chez le fournisseur à
+-- la fin du chevauchement (fn::connect_webhook_previous_due, décision du CTO du 2026-12-02), puis
+-- sessions d'autorisation et jetons de publication échus, boîte d'arrivée au-delà de sa
+-- conservation, secrets des connexions supprimées et des points d'arrivée retirés restés à
+-- détruire, anciens secrets des rotations (fn::connect_purge_due).
 IF !record::exists(scheduler_task:⟨connect.purge⟩) THEN (
     CREATE scheduler_task:⟨connect.purge⟩ CONTENT {
         module: "lyxal_connect",
-        executor: "function",
-        target: "connect_purge_due",
+        executor: "handler",
+        target: "connect.purge",
         permission: "connect.worker",
         args_schema: { fields: {
             limit: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 5000 } }] }
@@ -121,7 +123,7 @@ IF !record::exists(scheduler_task:⟨connect.purge⟩) THEN (
         unique_for: NONE,
         scope: "installation",
         state: "active",
-        description: { fr: "Purge des connecteurs : sessions d'autorisation et jetons de publication échus, messages reçus au-delà de leur conservation, secrets des connexions supprimées restés à détruire", en: "Connectors purge: expired authorization sessions and publication tokens, received messages beyond their retention, leftover secrets of deleted connections" },
+        description: { fr: "Purge des connecteurs : anciens abonnements des rotations supprimés chez le fournisseur à la fin du chevauchement, sessions d'autorisation et jetons de publication échus, messages reçus au-delà de leur conservation, secrets restés à détruire", en: "Connectors purge: previous subscriptions of rotations deleted at the provider at the end of the overlap, expired authorization sessions and publication tokens, received messages beyond their retention, leftover secrets" },
         created_at: time::now(),
         updated_at: time::now()
     }

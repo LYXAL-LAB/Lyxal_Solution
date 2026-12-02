@@ -36,14 +36,14 @@
     UPSERT passe:c SET id_connexion = <string> $created.data.id;
 };
 
--- test: tâches du planificateur déclarées par les seeds (handler et fonction), permission connect.worker
+-- test: tâches du planificateur déclarées par les seeds (handlers de lyxal-server), permission connect.worker
 {
     LET $refresh = (SELECT * FROM ONLY scheduler_task:⟨connect.refresh⟩);
     LET $purge = (SELECT * FROM ONLY scheduler_task:⟨connect.purge⟩);
     LET $renew = (SELECT * FROM ONLY scheduler_task:⟨connect.webhook_renew⟩);
     RETURN $refresh.executor = "handler" AND $refresh.target = "connect.refresh" AND $refresh.permission = "connect.worker"
         AND $renew.executor = "handler" AND $renew.target = "connect.webhook_renew" AND $renew.permission = "connect.worker"
-        AND $purge.executor = "function" AND $purge.target = "connect_purge_due" AND $purge.permission = "connect.worker";
+        AND $purge.executor = "handler" AND $purge.target = "connect.purge" AND $purge.permission = "connect.worker";
 };
 
 -- test: moyen OAuth de la version en service, sans secret

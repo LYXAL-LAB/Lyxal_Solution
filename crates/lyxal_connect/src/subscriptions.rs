@@ -30,10 +30,11 @@
 //!   par `DELETE <path>/<id>`.
 //!
 //! Rotation du secret de signature (plan §5.4, [`rotate`]) : un schéma qui porte le secret chez le
-//! fournisseur le reçoit à nouveau — canal Google et abonnement Microsoft recréés (l'ancien est
-//! supprimé après la bascule), crochet GitHub et webhook Brevo modifiés en place ; un schéma dont
-//! le fournisseur rend le secret (Stripe, Qonto, Pennylane) est recréé (l'ancien est supprimé
-//! après la bascule) ; Shopify n'a rien à changer chez le fournisseur.
+//! fournisseur le reçoit à nouveau — canal Google et abonnement Microsoft recréés, crochet GitHub
+//! et webhook Brevo modifiés en place ; un schéma dont le fournisseur rend le secret (Stripe,
+//! Qonto, Pennylane) est recréé ; Shopify n'a rien à changer chez le fournisseur. Un abonnement
+//! recréé garde l'ancien jusqu'à la fin du chevauchement, où la tâche `connect.purge` le supprime
+//! (décision du CTO du 2026-12-02).
 //!
 //! Chaque requête part par [`ConnectClient::call_scheme`] (destination déclarée par les données
 //! du connecteur, secret de la connexion appliqué au dernier moment, `lyxal_outbound`). Un refus
@@ -100,7 +101,8 @@ enum Scheme {
 pub struct Rotated {
     /// Abonnement chez le fournisseur après la rotation.
     pub outcome: SubscriptionOutcome,
-    /// Vrai si l'abonnement est nouveau : l'ancien est à supprimer après la bascule.
+    /// Vrai si l'abonnement est nouveau : l'ancien est gardé jusqu'à la fin du chevauchement,
+    /// puis supprimé par la tâche `connect.purge`.
     pub replaced: bool,
 }
 
@@ -364,7 +366,7 @@ pub(crate) async fn rotate(
             provider_secret: None,
         })),
         // Nouvel abonnement (nouveau secret porté, ou rendu par le fournisseur) ; l'ancien est
-        // supprimé après la bascule
+        // gardé jusqu'à la fin du chevauchement, puis supprimé par connect.purge
         _ => Ok(Rotated {
             outcome: create(client, prepared, target, address, secret, now).await?,
             replaced: true,

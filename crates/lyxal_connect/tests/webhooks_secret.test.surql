@@ -6,7 +6,10 @@
 -- confirmation, bascule à issue inconnue et confirmation), secret reçu à la poignée de main
 -- (réservation à échéance reprise après un arrêt, confirmée après le rangement, une seule fois),
 -- incohérences des déclarations de vérification (HMAC paramétré, signatures asymétriques, jeton
--- à préfixe), écritures directes refusées.
+-- à préfixe), écritures directes refusées ; abonnement recréé par une rotation : ancien abonnement
+-- gardé et reçu pendant le chevauchement, supprimé à sa fin avant la destruction de l'ancien
+-- secret (échec compté et repris, abandon au troisième, rien pendant une issue inconnue), aussi au
+-- retrait du point et à la suppression de la connexion (décision du CTO du 2026-12-02).
 -- connecteurs: test_echo
 --
 -- identité admin: { "id": "auth_session:admin", "pv": 1, "permissions": ["connect.catalog.read", "connect.connection.read", "connect.connection.manage", "connect.webhook.manage"] }
@@ -400,3 +403,135 @@ RETURN fn::connect_trigger_problems({ id: "t", kind: "webhook_manual", verificat
 -- test: fin de rotation hors session système : refusée sans rien détruire
 -- en tant que: robot
 RETURN fn::connect_webhook_rotation_cleanup({ previous_secret_path: "p", previous_valid_until: time::now() - 1h }).code == "CONNECT_PERMISSION_DENIED";
+
+-- test: abonnements chez le fournisseur (canal Google, point Stripe) créés et notés pour la rotation qui les recrée
+-- en tant que: admin
+{
+    LET $watch = fn::connect_webhook_create({ tenant: "auth_organization:alpha", connection: "connect_connection:echo", trigger: "watch", key_hash: string::repeat("5", 64), config: { list: "chantiers" } });
+    LET $graph = fn::connect_webhook_create({ tenant: "auth_organization:alpha", connection: "connect_connection:echo", trigger: "graph", key_hash: string::repeat("6", 64) });
+    UPSERT passe:p SET watch = <string> $watch.data.id, graph = <string> $graph.data.id;
+    RETURN $watch.ok AND $graph.ok AND $watch.data.previous_subscription_id IS NONE AND $watch.data.previous_subscriptions_abandoned = 0;
+};
+
+-- test: abonnement en service noté (session système), rotation commencée au nom de l'appelant
+{
+    LET $watch = (SELECT VALUE watch FROM ONLY passe:p);
+    LET $graph = (SELECT VALUE graph FROM ONLY passe:p);
+    LET $a = fn::connect_webhook_renewed({ webhook: $watch, expires_at: time::now() + 5d, subscription_id: "canal-1", subscription_resource: "ressource-1" });
+    LET $b = fn::connect_webhook_renewed({ webhook: $graph, expires_at: time::now() + 2d, subscription_id: "abo-1" });
+    RETURN $a.ok AND $b.ok;
+};
+
+-- test: rotations commencées
+-- en tant que: admin
+RETURN fn::connect_webhook_rotate_begin({ webhook: (SELECT VALUE watch FROM ONLY passe:p) }).ok
+    AND fn::connect_webhook_rotate_begin({ webhook: (SELECT VALUE graph FROM ONLY passe:p), overlap_seconds: 3600 }).ok;
+
+-- test: bascule d'un abonnement recréé : l'ancien est gardé jusqu'à la fin du chevauchement (décision du CTO du 2026-12-02), ses messages reçus avec l'ancien secret
+{
+    LET $watch = (SELECT VALUE watch FROM ONLY passe:p);
+    LET $initial_row = (SELECT * FROM ONLY <record> $watch);
+    LET $committed = fn::connect_webhook_rotate_commit({ webhook: $watch, subscription_id: "canal-2", subscription_resource: "ressource-2", expires_at: time::now() + 7d });
+    LET $graph = fn::connect_webhook_rotate_commit({ webhook: (SELECT VALUE graph FROM ONLY passe:p), subscription_id: "abo-2", expires_at: time::now() + 3d });
+    LET $row = (SELECT * FROM ONLY <record> $watch);
+    LET $resolved = fn::connect_webhook_resolve({ key_hash: string::repeat("5", 64) });
+    LET $due = fn::connect_webhook_previous_due({});
+    LET $renew = fn::connect_webhook_renew_due({ within: 30d });
+    RETURN $committed.ok AND $graph.ok AND $committed.data.subscription_id = "canal-2"
+        AND $committed.data.previous_subscription_id = "canal-1" AND $committed.data.previous_subscription_resource = "ressource-1"
+        AND $committed.data.previous_subscription_expires_at = $initial_row.expires_at AND $committed.data.previous_subscription_attempts = 0
+        AND $row.previous_subscription.subscription_id = "canal-1" AND $row.previous_secret_path = $initial_row.secret_path
+        AND $resolved.data.previous_subscription_id = "canal-1" AND $resolved.data.previous_secret_path = $initial_row.secret_path
+        AND $resolved.data.subscription_id = "canal-2"
+        AND $due.data.items == []
+        AND array::all($renew.data.items, |$i| $i.subscription_id IN ["canal-2", "abo-2"])
+        AND array::len(SELECT id FROM connect_audit WHERE event.action = "webhook.rotate" AND event.target = $watch AND event.details.previous_subscription_kept = true) = 1;
+};
+
+-- test: ancien abonnement forcé par écriture directe de l'appelant, refusé
+-- en tant que: admin
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+UPDATE <record> (SELECT VALUE watch FROM ONLY passe:p) SET previous_subscription = NONE;
+
+-- test: anciens abonnements et leur issue réservés à la session système
+-- en tant que: robot
+RETURN fn::connect_webhook_previous_due({}).error.code == "CONNECT_PERMISSION_DENIED"
+    AND fn::connect_webhook_previous_removed({ webhook: (SELECT VALUE watch FROM ONLY passe:p), outcome: "removed" }).error.code == "CONNECT_PERMISSION_DENIED";
+
+-- test: fin du chevauchement : ancien abonnement dû, ancien secret gardé tant qu'il n'est pas supprimé chez le fournisseur ; échec compté et repris, puis suppression et destruction de l'ancien secret
+{
+    LET $watch = (SELECT VALUE watch FROM ONLY passe:p);
+    LET $row = (SELECT * FROM ONLY <record> $watch);
+    LET $fiche = fn::secrets_secret_create({ tenant: "auth_organization:alpha", path: $row.previous_secret_path, kind: "signing_key", consumers: ["lyxal_connect"], visibility: "restricted" });
+    UPDATE <record> $watch SET previous_valid_until = time::now() - 1m;
+    LET $due = fn::connect_webhook_previous_due({});
+    LET $kept = fn::connect_purge_due({});
+    LET $finish = fn::connect_webhook_rotate_finish({ webhook: $watch });
+    LET $held = record::exists(<record> $fiche.data.id);
+    LET $failed = fn::connect_webhook_previous_removed({ webhook: $watch, outcome: "failed", code: "CONNECT_WEBHOOK_SUBSCRIPTION_FAILED" });
+    LET $again = fn::connect_webhook_previous_due({});
+    LET $removed = fn::connect_webhook_previous_removed({ webhook: $watch, outcome: "removed" });
+    LET $replayed = fn::connect_webhook_previous_removed({ webhook: $watch, outcome: "removed" });
+    LET $purged = fn::connect_purge_due({});
+    LET $final_row = (SELECT * FROM ONLY <record> $watch);
+    LET $events = (SELECT VALUE event FROM connect_audit WHERE event.action = "webhook.remote_delete" AND event.target = $watch ORDER BY seq ASC);
+    RETURN $fiche.ok AND $due.data.items.webhook == [<record> $watch] AND $due.data.items[0].subscription_id = "canal-1"
+        AND $due.data.items[0].subscription_resource = "ressource-1" AND !$due.data.items[0].expired AND $due.data.items[0].attempts = 0
+        AND $kept.data.rotations_finished = 0 AND $finish.ok AND !$finish.data.finished AND $held
+        AND $failed.ok AND $failed.data.outcome = "failed" AND $failed.data.previous_subscription_attempts = 1
+        AND $again.data.items[0].attempts = 1
+        AND $removed.data.outcome = "removed" AND $removed.data.previous_subscription_id IS NONE
+        AND $replayed.ok AND $replayed.data.outcome IS NONE
+        AND $purged.data.rotations_finished = 1 AND !record::exists(<record> $fiche.data.id)
+        AND $final_row.previous_secret_path IS NONE AND $final_row.previous_subscription IS NONE AND $final_row.subscription_id = "canal-2"
+        AND array::len($events) = 2 AND $events[0].outcome = "failure" AND $events[0].details.previous = true
+        AND $events[0].details.code = "CONNECT_WEBHOOK_SUBSCRIPTION_FAILED" AND $events[1].details.outcome = "removed"
+        AND !string::contains(<string> $events, "https://");
+};
+
+-- test: bascule à issue inconnue : ancien abonnement jamais dû tant que l'issue n'est pas levée ; ancien abonnement échu : rien à supprimer
+{
+    LET $graph = (SELECT VALUE graph FROM ONLY passe:p);
+    UPDATE <record> $graph SET previous_valid_until = time::now() - 1m, rotation_unsettled_at = time::now();
+    LET $unsettled = fn::connect_webhook_previous_due({});
+    UPDATE <record> $graph SET rotation_unsettled_at = NONE, previous_subscription.expires_at = time::now() - 1m;
+    LET $due = fn::connect_webhook_previous_due({});
+    RETURN $unsettled.data.items == [] AND $due.data.items.webhook == [<record> $graph] AND $due.data.items[0].expired;
+};
+
+-- test: trois échecs : suppression abandonnée, comptée et journalisée, l'ancien secret peut être détruit
+{
+    LET $graph = (SELECT VALUE graph FROM ONLY passe:p);
+    LET $first = fn::connect_webhook_previous_removed({ webhook: $graph, outcome: "failed" });
+    LET $second = fn::connect_webhook_previous_removed({ webhook: $graph, outcome: "failed" });
+    LET $third = fn::connect_webhook_previous_removed({ webhook: $graph, outcome: "failed" });
+    LET $purged = fn::connect_purge_due({});
+    LET $row = (SELECT * FROM ONLY <record> $graph);
+    RETURN $first.data.outcome = "failed" AND $second.data.outcome = "failed" AND $third.data.outcome = "abandoned"
+        AND $row.previous_subscription IS NONE AND $row.previous_subscriptions_abandoned = 1 AND $row.previous_secret_path IS NONE
+        AND $purged.data.rotations_finished = 1
+        AND array::len(SELECT id FROM connect_audit WHERE event.action = "webhook.remote_delete" AND event.target = $graph AND event.details.outcome = "abandoned" AND event.details.attempts = 3) = 1
+        AND fn::connect_webhook_previous_removed({ webhook: $graph, outcome: "gone" }).error.code = "CONNECT_INVALID_PARAMETERS"
+        AND fn::connect_webhook_previous_removed({ webhook: "connect_webhook:absent", outcome: "removed" }).error.code = "CONNECT_WEBHOOK_NOT_FOUND";
+};
+
+-- test: nouvelle rotation du canal, pour le retrait pendant le chevauchement
+-- en tant que: admin
+RETURN fn::connect_webhook_rotate_begin({ webhook: (SELECT VALUE watch FROM ONLY passe:p) }).ok;
+
+-- test: point retiré pendant le chevauchement : ancien abonnement dû aussitôt, listé avec la connexion supprimée, abandonné au dernier essai possible
+{
+    LET $watch = (SELECT VALUE watch FROM ONLY passe:p);
+    LET $committed = fn::connect_webhook_rotate_commit({ webhook: $watch, subscription_id: "canal-3", subscription_resource: "ressource-3", expires_at: time::now() + 7d });
+    UPDATE connect_connection:echo SET state = "deleted", deleted_at = time::now();
+    LET $teardown = fn::connect_webhook_teardown_list({ connection: "connect_connection:echo" });
+    UPDATE <record> $watch SET state = "deleted";
+    LET $due = fn::connect_webhook_previous_due({});
+    LET $last = fn::connect_webhook_previous_removed({ webhook: $watch, outcome: "failed", last_attempt: true });
+    LET $item = array::find($teardown.data.items, |$i| $i.webhook = <record> $watch);
+    RETURN $committed.data.previous_subscription_id = "canal-2" AND $item.previous_subscription_id = "canal-2"
+        AND $item.previous_subscription_resource = "ressource-2"
+        AND $due.data.items.webhook == [<record> $watch] AND $last.data.outcome = "abandoned"
+        AND (SELECT VALUE previous_subscriptions_abandoned FROM ONLY <record> $watch) = 1;
+};
+

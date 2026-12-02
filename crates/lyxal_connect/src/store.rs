@@ -37,12 +37,12 @@ use crate::models::{
 };
 use crate::models::{
     DefinitionAuth, DefinitionAuthParams, HealthParams, HealthSummary, PollClaim, PollClaimParams,
-    PollCommitParams, PollCommitted, PollRefParams, PollView, RemoteDeleteParams,
-    RemoteDeleteRecorded, RemoteRevokeParams, RemoteRevokeRecorded, TeardownList,
-    TeardownListParams, TriggerListParams, TriggerListResult, TriggerSubscribeParams,
-    WebhookLearnParams, WebhookLearned, WebhookRevealed, WebhookRotateAbortParams,
-    WebhookRotateBeginParams, WebhookRotateBegun, WebhookRotateCommitParams, WebhookRotateFinished,
-    WebhookTeardownParams,
+    PollCommitParams, PollCommitted, PollRefParams, PollView, PreviousDueList, PreviousDueParams,
+    PreviousRemoved, PreviousRemovedParams, RemoteDeleteParams, RemoteDeleteRecorded,
+    RemoteRevokeParams, RemoteRevokeRecorded, TeardownList, TeardownListParams, TriggerListParams,
+    TriggerListResult, TriggerSubscribeParams, WebhookLearnParams, WebhookLearned, WebhookRevealed,
+    WebhookRotateAbortParams, WebhookRotateBeginParams, WebhookRotateBegun,
+    WebhookRotateCommitParams, WebhookRotateFinished, WebhookTeardownParams,
 };
 
 /// Store de `lyxal_connect` sur un client SurrealDB (`Surreal<Any>`), ou sur le pool de
@@ -466,6 +466,21 @@ impl ConnectStore {
     /// supprimée (session système).
     pub async fn webhook_teardown_list(&self, params: TeardownListParams) -> Call<TeardownList> {
         self.call("connect_webhook_teardown_list", params).await
+    }
+
+    /// `fn::connect_webhook_previous_due` : anciens abonnements recréés par une rotation à
+    /// supprimer chez le fournisseur (session système).
+    pub async fn webhook_previous_due(&self, params: PreviousDueParams) -> Call<PreviousDueList> {
+        self.call("connect_webhook_previous_due", params).await
+    }
+
+    /// `fn::connect_webhook_previous_removed` : issue de la suppression d'un ancien abonnement
+    /// notée (oublié, essai compté, ou abandon) et journalisée (session système).
+    pub async fn webhook_previous_removed(
+        &self,
+        params: PreviousRemovedParams,
+    ) -> Call<PreviousRemoved> {
+        self.call("connect_webhook_previous_removed", params).await
     }
 
     /// `fn::connect_webhook_remote_delete_record` : issue de la suppression d'un abonnement

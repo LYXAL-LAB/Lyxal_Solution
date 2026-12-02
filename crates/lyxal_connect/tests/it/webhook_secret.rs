@@ -1,7 +1,9 @@
 //! Points d'arrivée (PR A4) : adresse réaffichée, rotation sans coupure du secret de signature
 //! (point manuel, canal Google, point Stripe, échec abandonné), HMAC paramétré et signatures
 //! asymétriques, poignées de main `GET` et `POST`, secret reçu à la poignée de main, abonnements
-//! du lot B chez le faux fournisseur (GitHub, Brevo, Shopify, Qonto).
+//! du lot B chez le faux fournisseur (GitHub, Brevo, Shopify, Qonto) ; ancien abonnement recréé
+//! gardé et reçu pendant le chevauchement, supprimé à sa fin (échec compté puis repris), et au
+//! retrait du point (décision du CTO du 2026-12-02).
 
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
@@ -10,7 +12,7 @@ use lyxal_connect::models::{
     WebhookState,
 };
 use lyxal_connect::{
-    Incoming, RateLimits, WebhookRequest, WebhookRotateRequest, TEST_ECHO, WEBHOOK,
+    Incoming, PreviousCounts, RateLimits, WebhookRequest, WebhookRotateRequest, TEST_ECHO, WEBHOOK,
 };
 use lyxal_crypto::{
     sign_external_hmac_sha256, Ed25519SigningKey, ExternalHmacKey, RsaModulusBits, RsaSigningKey,
@@ -21,7 +23,7 @@ use serde_json::{json, Value};
 
 use crate::execute::{world, TENANT};
 use crate::provider::Reply as Answer;
-use crate::support::{run, value};
+use crate::support::{run, value, values};
 use crate::webhook::{
     deliver, hmac_hex, hooks, inbox_count, incoming, key_of, now, secret, wanda, PUBLIC,
 };
@@ -335,7 +337,8 @@ async fn a_google_channel_is_recreated_with_the_new_token_and_a_failure_is_aband
     .await;
     assert_eq!(state.as_deref(), Some("canal-1"));
 
-    // Rotation : nouveau canal avec le nouveau jeton, l'ancien arrêté après la bascule
+    // Rotation : nouveau canal avec le nouveau jeton ; l'ancien reste ouvert jusqu'à la fin du
+    // chevauchement (décision du CTO du 2026-12-02)
     world.provider.reply(
         "/v1/lists/chantiers/watch",
         Answer::json(
@@ -372,21 +375,27 @@ async fn a_google_channel_is_recreated_with_the_new_token_and_a_failure_is_aband
         .expect("jeton")
         .to_string();
     assert_ne!(new_token, old_token);
-    let stop = world.provider.received("/v1/channels/stop");
-    assert_eq!(stop.len(), 1);
-    assert_eq!(
-        stop[0].json(),
-        json!({ "id": "canal-1", "resourceId": "ressource-1" })
+    assert!(
+        world.provider.received("/v1/channels/stop").is_empty(),
+        "ancien canal gardé pendant le chevauchement"
     );
-    // Les deux jetons acceptés pendant le chevauchement
-    for (token, number) in [(&old_token, "7"), (&new_token, "8")] {
+    assert_eq!(
+        rotated.webhook.previous_subscription_id.as_deref(),
+        Some("canal-1")
+    );
+    assert_eq!(
+        rotated.webhook.previous_subscription_resource.as_deref(),
+        Some("ressource-1")
+    );
+    // Les deux canaux livrent pendant le chevauchement : l'ancien avec l'ancien jeton
+    for (token, channel, number) in [(&old_token, "canal-1", "7"), (&new_token, "canal-2", "8")] {
         let reply = deliver(
             &hooks.receiver,
             &key,
             incoming(
                 &[
                     ("x-goog-channel-token", token),
-                    ("x-goog-channel-id", "canal-2"),
+                    ("x-goog-channel-id", channel),
                     ("x-goog-message-number", number),
                     ("x-goog-resource-state", "exists"),
                 ],
@@ -398,6 +407,40 @@ async fn a_google_channel_is_recreated_with_the_new_token_and_a_failure_is_aband
         assert_eq!(reply.status, 200);
     }
     assert_eq!(inbox_count(&world).await, 2);
+    // Le renouvellement ne touche que le canal en service
+    let due = world
+        .bench
+        .store
+        .webhook_renew_due(RenewDueParams {
+            within: Some(std::time::Duration::from_secs(30 * 24 * 3600).into()),
+            ..Default::default()
+        })
+        .await
+        .expect("renouvellements");
+    assert!(due
+        .items
+        .iter()
+        .all(|item| item.subscription_id.as_deref() == Some("canal-2")));
+
+    // Fin du chevauchement : l'ancien canal arrêté, puis l'ancien jeton détruit
+    end_overlap(&world, &hooks, &webhook).await;
+    let stop = world.provider.received("/v1/channels/stop");
+    assert_eq!(stop.len(), 1);
+    assert_eq!(
+        stop[0].json(),
+        json!({ "id": "canal-1", "resourceId": "ressource-1" })
+    );
+    assert_eq!(
+        fiches(&world, "/signing_secret").await,
+        0,
+        "ancien jeton détruit"
+    );
+    let cleared: bool = value(
+        &world.bench.client,
+        &format!("RETURN (SELECT VALUE previous_subscription IS NONE AND previous_secret_path IS NONE FROM ONLY {webhook});"),
+    )
+    .await;
+    assert!(cleared, "ancien canal et ancien jeton oubliés");
 }
 
 #[tokio::test]
@@ -430,16 +473,13 @@ async fn a_stripe_endpoint_is_recreated_for_a_new_provider_secret() {
         "/v1/webhook_endpoints",
         Answer::json(200, json!({ "id": "we_2", "secret": "whsec_nouveau" })),
     );
-    world.provider.reply(
-        "/v1/webhook_endpoints/we_1",
-        Answer::json(200, json!({ "deleted": true })),
-    );
+    let webhook = created.webhook.id.to_sql();
     let rotated = hooks
         .webhooks
         .rotate(
             &user,
             WebhookRotateRequest {
-                webhook: created.webhook.id.to_sql(),
+                webhook: webhook.clone(),
                 ..Default::default()
             },
         )
@@ -451,17 +491,26 @@ async fn a_stripe_endpoint_is_recreated_for_a_new_provider_secret() {
     );
     assert_eq!(rotated.webhook.subscription_id.as_deref(), Some("we_2"));
     assert_eq!(
-        world.provider.received("/v1/webhook_endpoints/we_1")[0].method,
-        "DELETE"
+        rotated.webhook.previous_subscription_id.as_deref(),
+        Some("we_1")
     );
-    let body = br#"{"id":"evt_9"}"#;
-    for (secret, id) in [("whsec_ancien", "evt_1"), ("whsec_nouveau", "evt_2")] {
+    // Ancien point gardé chez Stripe pendant le chevauchement (ses nouvelles tentatives, signées
+    // avec l'ancien secret, sont reçues)
+    assert!(world
+        .provider
+        .received("/v1/webhook_endpoints/we_1")
+        .is_empty());
+    let signed = |secret: &str, id: &str| {
         let body = format!(r#"{{"id":"{id}"}}"#);
         let at = now();
         let signature = format!(
             "t={at},v1={}",
             hmac_hex(secret, format!("{at}.{body}").as_bytes())
         );
+        (signature, body)
+    };
+    for (secret, id) in [("whsec_ancien", "evt_1"), ("whsec_nouveau", "evt_2")] {
+        let (signature, body) = signed(secret, id);
         let reply = deliver(
             &hooks.receiver,
             &key,
@@ -470,7 +519,140 @@ async fn a_stripe_endpoint_is_recreated_for_a_new_provider_secret() {
         .await;
         assert_eq!(reply.status, 200, "{secret}");
     }
-    let _ = body;
+
+    // Fin du chevauchement, suppression refusée par Stripe : échec compté, ancien secret gardé
+    world
+        .provider
+        .reply("/v1/webhook_endpoints/we_1", Answer::json(500, json!({})));
+    let previous = end_overlap(&world, &hooks, &webhook).await;
+    assert_eq!((previous.removed, previous.failed), (0, 1));
+    assert_eq!(
+        world.provider.received("/v1/webhook_endpoints/we_1")[0].method,
+        "DELETE"
+    );
+    let base = format!(
+        "connect/webhooks/{}/signing_secret",
+        webhook.trim_start_matches("connect_webhook:")
+    );
+    let old_fiche = format!("RETURN count(SELECT id FROM secrets_secret WHERE path = '{base}');");
+    assert_eq!(
+        value::<i64>(&world.bench.client, &old_fiche).await,
+        1,
+        "ancien secret gardé tant que l'ancien point existe chez Stripe"
+    );
+    let attempts: Option<i64> = value(
+        &world.bench.client,
+        &format!("RETURN (SELECT VALUE previous_subscription.attempts FROM ONLY {webhook});"),
+    )
+    .await;
+    assert_eq!(attempts, Some(1));
+    assert_eq!(hooks.receiver.stats().counts().remote_delete_failed, 1);
+
+    // Purge suivante : supprimé (réponse par défaut), puis l'ancien secret détruit
+    let previous = end_overlap(&world, &hooks, &webhook).await;
+    assert_eq!((previous.removed, previous.failed), (1, 0));
+    assert_eq!(
+        world.provider.received("/v1/webhook_endpoints/we_1").len(),
+        2
+    );
+    assert_eq!(value::<i64>(&world.bench.client, &old_fiche).await, 0);
+    let outcomes: Vec<String> = values(
+        &world.bench.client,
+        &format!(
+            "SELECT VALUE event.details.outcome FROM connect_audit WHERE event.action = 'webhook.remote_delete' AND event.target = '{webhook}' AND event.details.previous = true ORDER BY seq ASC;"
+        ),
+    )
+    .await;
+    assert_eq!(outcomes, ["failed", "removed"]);
+    let (signature, body) = signed("whsec_ancien", "evt_3");
+    let reply = deliver(
+        &hooks.receiver,
+        &key,
+        incoming(&[("stripe-signature", &signature)], &[], body.as_bytes()),
+    )
+    .await;
+    assert_eq!(
+        reply.status, 401,
+        "ancien secret refusé après le chevauchement"
+    );
+}
+
+#[tokio::test]
+async fn a_point_removed_during_the_overlap_deletes_both_subscriptions() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = wanda(&world).await;
+    let hooks = hooks(&world, RateLimits::default());
+    let connection = world
+        .oauth_connection("paiements", "test_echo", &["echo:read"], "jeton")
+        .await;
+    world.provider.reply(
+        "/v1/webhook_endpoints",
+        Answer::json(200, json!({ "id": "we_1", "secret": "whsec_ancien" })),
+    );
+    let created = hooks
+        .webhooks
+        .create(
+            &user,
+            WebhookRequest {
+                tenant: Some(TENANT.into()),
+                connection: Some(connection),
+                trigger: "payments".into(),
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("point Stripe");
+    let webhook = created.webhook.id.to_sql();
+    world.provider.reply(
+        "/v1/webhook_endpoints",
+        Answer::json(200, json!({ "id": "we_2", "secret": "whsec_nouveau" })),
+    );
+    hooks
+        .webhooks
+        .rotate(
+            &user,
+            WebhookRotateRequest {
+                webhook: webhook.clone(),
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("rotation");
+    assert!(world
+        .provider
+        .received("/v1/webhook_endpoints/we_1")
+        .is_empty());
+
+    // Retrait pendant le chevauchement : le nouveau et l'ancien point supprimés chez Stripe
+    let deleted = hooks
+        .webhooks
+        .delete(&user, &webhook)
+        .await
+        .expect("retrait");
+    assert!(deleted.secret_destroyed_at.is_some());
+    for path in ["/v1/webhook_endpoints/we_2", "/v1/webhook_endpoints/we_1"] {
+        let calls = world.provider.received(path);
+        assert_eq!(calls.len(), 1, "{path}");
+        assert_eq!(calls[0].method, "DELETE");
+    }
+    let cleared: bool = value(
+        &world.bench.client,
+        &format!("RETURN (SELECT VALUE previous_subscription IS NONE AND previous_subscriptions_abandoned = 0 FROM ONLY {webhook});"),
+    )
+    .await;
+    assert!(cleared, "ancien point supprimé, rien d'abandonné");
+    let left: i64 = value(
+        &world.bench.client,
+        &format!(
+            "RETURN count(SELECT id FROM secrets_secret WHERE string::starts_with(path, 'connect/webhooks/{}/'));",
+            webhook.trim_start_matches("connect_webhook:")
+        ),
+    )
+    .await;
+    assert_eq!(left, 0);
+    // Rien de plus pour la purge
+    let previous = end_overlap(&world, &hooks, &webhook).await;
+    assert_eq!(previous, PreviousCounts::default());
 }
 
 #[tokio::test]
@@ -1222,19 +1404,30 @@ async fn fiches(world: &crate::execute::World, suffix: &str) -> i64 {
     .await
 }
 
-/// Fin du chevauchement simulée, puis purge.
-async fn end_overlap(world: &crate::execute::World, webhook: &str) {
+/// Fin du chevauchement simulée, puis purge comme la tâche `connect.purge` : anciens
+/// abonnements recréés supprimés chez le fournisseur, puis `fn::connect_purge_due`.
+async fn end_overlap(
+    world: &crate::execute::World,
+    hooks: &crate::webhook::Hooks,
+    webhook: &str,
+) -> PreviousCounts {
     run(
         &world.bench.client,
-        &format!("UPDATE {webhook} SET previous_valid_until = time::now() - 1m;"),
+        &format!("UPDATE {webhook} SET previous_valid_until = time::now() - 1m WHERE previous_valid_until IS NOT NONE;"),
     )
     .await;
+    let previous = hooks
+        .webhooks
+        .remove_previous_subscriptions(None)
+        .await
+        .expect("anciens abonnements");
     world
         .bench
         .store
         .purge_due(PurgeParams::default())
         .await
         .expect("purge");
+    previous
 }
 
 /// Statut de la réception d'un message GitHub signé par `secret`.
@@ -1331,7 +1524,7 @@ async fn an_in_place_rotation_with_an_unknown_outcome_never_destroys_a_secret_th
     let second = patched_secret(&calls[1]);
     assert_eq!(patched_secret(&calls[0]), second, "écriture idempotente");
     assert_eq!(github_status(&hooks, &key, &second, "u1").await, 200);
-    end_overlap(&world, &webhook).await;
+    end_overlap(&world, &hooks, &webhook).await;
     hooks.receiver.forget(&webhook);
     assert_eq!(github_status(&hooks, &key, &first, "u2").await, 401);
 
@@ -1377,7 +1570,7 @@ async fn an_in_place_rotation_with_an_unknown_outcome_never_destroys_a_secret_th
     assert_eq!(fiches(&world, "_r3").await, 1, "nouveau secret gardé");
     assert_eq!(github_status(&hooks, &key, &second, "u5").await, 200);
     assert_eq!(github_status(&hooks, &key, &third, "u6").await, 200);
-    end_overlap(&world, &webhook).await;
+    end_overlap(&world, &hooks, &webhook).await;
     hooks.receiver.forget(&webhook);
     assert_eq!(
         github_status(&hooks, &key, &second, "u7").await,
@@ -1414,7 +1607,7 @@ async fn an_in_place_rotation_with_an_unknown_outcome_never_destroys_a_secret_th
     assert!(actions.contains(&"webhook.rotate_settled".to_string()));
     // Ancien secret accepté encore une heure, puis détruit par la purge
     assert_eq!(github_status(&hooks, &key, &second, "u8").await, 200);
-    end_overlap(&world, &webhook).await;
+    end_overlap(&world, &hooks, &webhook).await;
     hooks.receiver.forget(&webhook);
     assert_eq!(fiches(&world, "_r1").await, 0);
     assert_eq!(github_status(&hooks, &key, &second, "u9").await, 401);

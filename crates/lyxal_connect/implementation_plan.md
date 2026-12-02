@@ -776,6 +776,19 @@ poignées de main (PR A4) ») et le guide `CONNECTORS.md` (§8, §14). En résum
   `POST /api/v1/connect/endpoints/{id}/rotate` ; champs `previous_secret_path`,
   `previous_valid_until`, `rotation`, `rotations` de `connect_webhook` ; nouveau secret dans une
   nouvelle fiche `…/signing_secret_r<rang>` ; abonnement recréé ou modifié (`subscriptions::rotate`).
+* **Ancien abonnement recréé** (décision du CTO du 2026-12-02) : gardé chez le fournisseur
+  pendant le chevauchement (champ `previous_subscription` : identifiant, ressource, échéance,
+  essais, objet littéral écrit par la seule session système ; `previous_subscriptions_abandoned`),
+  reçu avec l'ancien secret, jamais renouvelé, ses notifications de cycle de vie Microsoft
+  acquittées sans effet ; supprimé au mieux à la fin du chevauchement par la tâche
+  `connect.purge`, devenue handler (`PurgeHandler` : `Webhooks::remove_previous_subscriptions`,
+  `fn::connect_webhook_previous_due`, `fn::connect_webhook_previous_removed`, puis
+  `fn::connect_purge_due`), **avant** la destruction de l'ancien secret
+  (`fn::connect_webhook_rotation_cleanup` attend que l'ancien abonnement soit supprimé ou
+  abandonné) ; échec journalisé (`webhook.remote_delete`, `previous: true`, sans adresse ni
+  secret) et compté, repris à la purge suivante, abandonné au troisième ; supprimé aussi au
+  retrait du point et à la suppression de la connexion (`fn::connect_webhook_teardown_list` rend
+  l'ancien abonnement, abandon sans nouvel essai) ; rien pendant une bascule à issue inconnue.
 * **Issue inconnue d'une écriture en place** (relecture de la PR A4, crochet GitHub, webhook
   Brevo) : envoi marqué avant l'écriture (`fn::connect_webhook_rotate_remote_mark`,
   `rotation.remote_at`), écriture idempotente réémise une fois, ancien secret rendu ; abandon
@@ -813,6 +826,8 @@ vérifiées sur `surreal` 3.3.4) :
 | Possibilité | Décision |
 | :--- | :--- |
 | Type objet littéral (`option<{ secret_path: string, overlap: duration, … }>`) | **Utilisé** : `connect_webhook.rotation` ; vérifié sur le binaire : clé inconnue refusée (« Couldn't coerce value for field »), sous-champ modifiable (`SET rotation.requested_at = …`) |
+| Type objet littéral pour l'ancien abonnement (`previous_subscription`) | **Utilisé** : identifiant, ressource, échéance, essais et dernier échec ensemble ; sous-champs lus par la purge, objet entier remplacé ou effacé par `fn::connect_webhook_previous_removed` |
+| Index sur `previous_subscription` | **Non retenu** : la purge le lit avec la fin du chevauchement (`previous_valid_until`, indexé) ou l'état retiré, au plus un ancien abonnement par point et par rotation ; lecture bornée par `LIMIT` |
 | Index (`previous_valid_until`) | **Utilisé** : `connect_webhook_previous` ; vérifié par `EXPLAIN` : `IndexScan` pour `previous_valid_until <= time::now()` (la purge réunit cette condition et la rotation en attente par `OR` : lecture bornée par `LIMIT`) |
 | Événements (`DEFINE EVENT`) | **Utilisé** : `connect_webhook_secret_event` journalise réaffichage, étapes d'une rotation et secret reçu dans la transaction de l'écriture ; la garde de la table n'admet de l'appelant que la création, le retrait, le réaffichage compté et la demande de rotation au chemin suivant |
 | Permissions par table | Inchangées : lecture et écriture par `connect.webhook.manage` de l'organisation, bascule, abandon et fin à la session système |

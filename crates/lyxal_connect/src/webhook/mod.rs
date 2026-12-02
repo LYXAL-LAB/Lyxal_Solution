@@ -821,6 +821,17 @@ impl WebhookReceiver {
             Some("subscriptionRemoved") => Some(LifecycleEvent::SubscriptionRemoved),
             _ => None,
         };
+        // Ancien abonnement d'une rotation, gardé jusqu'à la fin du chevauchement (décision du CTO
+        // du 2026-12-02) : ses messages sont reçus, mais il n'est jamais renouvelé ; sa
+        // notification de cycle de vie est acquittée sans rien demander
+        let previous = opened.resolved.previous_subscription_id.as_deref();
+        if event.is_some()
+            && previous.is_some()
+            && item.get("subscriptionId").and_then(Value::as_str) == previous
+        {
+            self.stats.record(Outcome::Handshake);
+            return None;
+        }
         if let Some(event) = event {
             return match self
                 .system

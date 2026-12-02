@@ -70,7 +70,7 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | Autorisation | `connect_oauth_begin`, `_consume`, `_complete`, `_fail` |
 | Exécution | `connect_operation_prepare` (dont l'essai d'une connexion : `test`, et la clé d'idempotence de l'appelant), `connect_usage_touch` |
 | Renouvellement | `connect_refresh_claim`, `_extend`, `_complete` (écrit le nouveau jeton ; session système), `_fail`, `_release` (réservation libérée sans issue : jeton remplacé entre-temps), `_due` |
-| Webhooks | `connect_webhook_create` (connexion, application, ou connecteur de réception seule ; configuration validée par le schéma du déclencheur ; portées), `_get`, `_list`, `_delete`, `_resolve`, `_call_prepare` (contexte du cycle de vie d'un abonnement, au nom de l'auteur ; `teardown` : suppression chez le fournisseur pendant la suppression d'une connexion ; session système), `_lifecycle` (renouvellement demandé par le fournisseur ; session système), `_renew_due`, `_renewed`, `_secret_destroy` (destruction aussitôt du secret de signature ; session système), `_teardown_list` (abonnements chez le fournisseur d'une connexion supprimée ; session système), `_remote_delete_record` (issue d'une suppression chez le fournisseur au journal ; session système), `_url_reveal` (adresse réaffichée : réaffichage compté et journalisé ; droit `connect.webhook.manage`), `_rotate_begin` (rotation du secret demandée ; même droit), `_rotate_remote_mark` (envoi du nouveau secret à un abonnement modifié en place marqué), `_rotate_commit` (dont bascule à issue inconnue), `_rotate_abort`, `_rotate_finish` (bascule, abandon, fin du chevauchement ; session système), `_rotate_settled` (issue confirmée ; session système ou `connect.worker`), `_secret_learn` (secret reçu à la poignée de main : réservation à échéance, confirmation, levée ; session système) ; `connect_inbox_record` (routage d'un webhook d'application par `route_key`, en-têtes gardés), `_list` (dont `poll`), `_get`, `_ack` |
+| Webhooks | `connect_webhook_create` (connexion, application, ou connecteur de réception seule ; configuration validée par le schéma du déclencheur ; portées), `_get`, `_list`, `_delete`, `_resolve`, `_call_prepare` (contexte du cycle de vie d'un abonnement, au nom de l'auteur ; `teardown` : suppression chez le fournisseur pendant la suppression d'une connexion ; session système), `_lifecycle` (renouvellement demandé par le fournisseur ; session système), `_renew_due`, `_renewed`, `_secret_destroy` (destruction aussitôt du secret de signature ; session système), `_teardown_list` (abonnements chez le fournisseur d'une connexion supprimée ; session système), `_remote_delete_record` (issue d'une suppression chez le fournisseur au journal ; session système), `_url_reveal` (adresse réaffichée : réaffichage compté et journalisé ; droit `connect.webhook.manage`), `_rotate_begin` (rotation du secret demandée ; même droit), `_rotate_remote_mark` (envoi du nouveau secret à un abonnement modifié en place marqué), `_rotate_commit` (dont bascule à issue inconnue), `_rotate_abort`, `_rotate_finish` (bascule, abandon, fin du chevauchement ; session système), `_rotate_settled` (issue confirmée ; session système ou `connect.worker`), `_previous_due` et `_previous_removed` (ancien abonnement recréé par une rotation, supprimé chez le fournisseur à la fin du chevauchement : liste due, issue notée, essais comptés et abandon ; session système), `_secret_learn` (secret reçu à la poignée de main : réservation à échéance, confirmation, levée ; session système) ; `connect_inbox_record` (routage d'un webhook d'application par `route_key`, en-têtes gardés), `_list` (dont `poll`), `_get`, `_ack` |
 | Interrogation | `connect_trigger_subscribe` (droit `connect.webhook.manage`, au nom d'une personne qui peut utiliser la connexion), `_unsubscribe`, `_list` ; `connect_poll_claim` (réservation à génération, un abonnement à la fois par la tâche, `since` : abonnements déjà réservés pendant l'exécution écartés ; session système), `connect_poll_commit` (page d'une passe : déduplication, boîte d'arrivée, lot signalé, curseur, garde de génération ; session système) |
 | Journal, maintenance | `connect_audit_list`, `_verify` ; `connect_purge_due` |
 | Appui de l'hôte | `connect_definition_auth` (moyen d'authentification de la version en service : adresses d'autorisation, de jeton et de révocation, PKCE, séparateur des portées, authentification du client, champs du compte ; adresse de base et opération « qui suis-je » ; session système ou `connect.worker`), `connect_connection_remote_revoke_record` (issue d'une révocation chez le fournisseur au journal ; session système), `connect_health` (résumé de la sonde, des nombres seulement ; session système ou `connect.worker`) |
@@ -401,11 +401,28 @@ corps `{ overlap_seconds, signing_secret }`, au nom de l'appelant, même droit) 
    recréés (nouveau secret rendu), crochet GitHub et webhook Brevo modifiés en place, Shopify
    inchangé (secret de l'application) ;
 4. `fn::connect_webhook_rotate_commit` (session système) : le nouveau secret passe en service,
-   l'ancien reste accepté jusqu'à `previous_valid_until` (journal : `webhook.rotate`) ; l'ancien
-   abonnement recréé est supprimé au mieux chez le fournisseur (`webhook.remote_delete`) ;
-5. fin du chevauchement : la tâche `connect.purge` détruit l'ancien secret aussitôt
+   l'ancien reste accepté jusqu'à `previous_valid_until` (journal : `webhook.rotate`) ; un
+   abonnement recréé (canal Google, abonnement Microsoft, point Stripe, Qonto, Pennylane) **garde
+   l'ancien** chez le fournisseur pendant le chevauchement (décision du CTO du 2026-12-02 :
+   `previous_subscription` — identifiant, ressource, échéance —, écrit par la seule session
+   système) : ses renvois (nouvelles tentatives de Stripe, notifications de l'ancien canal),
+   signés avec l'ancien secret, sont reçus ; il n'est jamais renouvelé
+   (`connect.webhook_renew` ne voit que l'abonnement en service ; échu avant la fin du
+   chevauchement, il est simplement oublié), et ses notifications de cycle de vie Microsoft
+   (`subscriptionId` de l'ancien abonnement) sont acquittées sans rien demander ;
+5. fin du chevauchement : la tâche `connect.purge` (handler `PurgeHandler`) supprime d'abord
+   l'ancien abonnement au mieux chez le fournisseur (`Webhooks::remove_previous_subscriptions` :
+   `fn::connect_webhook_previous_due`, suppression au nom de l'auteur, issue notée par
+   `fn::connect_webhook_previous_removed` et journalisée `webhook.remote_delete` avec
+   `previous: true`, sans adresse ni secret, comptée par la sonde ; échec repris à la purge
+   suivante, abandonné et compté (`previous_subscriptions_abandoned`) au troisième ; échu : rien
+   à supprimer), **puis** `fn::connect_purge_due` détruit l'ancien secret aussitôt
    (`fn::connect_webhook_rotation_cleanup` → `fn::secrets_consumer_secret_destroy`, journal
-   `webhook.rotate_finish`) ; la réception le refuse dès `previous_valid_until` passé.
+   `webhook.rotate_finish`), seulement une fois l'ancien abonnement supprimé ou abandonné ; la
+   réception refuse l'ancien secret dès `previous_valid_until` passé. Retrait du point ou
+   suppression de la connexion pendant le chevauchement : l'ancien abonnement est supprimé au
+   mieux avec le nouveau (à la suppression d'une connexion, sans nouvel essai : le jeton va être
+   révoqué). Bascule à issue inconnue : rien n'est supprimé tant que l'issue n'est pas levée.
 
 Tout échec après la demande abandonne la rotation (`fn::connect_webhook_rotate_abort` : nouveau
 secret détruit, abonnement neuf supprimé au mieux, `webhook.rotate_abort`) ; le secret en service
@@ -718,7 +735,7 @@ déclaré `https://oauth2.googleapis.com/token`, portées par défaut `openid` e
 | Étapes | Bascule et abandon par deux fonctions de la session système (`fn::connect_webhook_rotate_commit`, `_rotate_abort`) en plus de `_begin` et `_finish` du plan ; rotation restée en attente 15 minutes abandonnée par la purge |
 | Une rotation à la fois | Refusée pendant une rotation en attente **et** pendant le chevauchement (`CONNECT_WEBHOOK_ROTATION_IN_PROGRESS`) : jamais plus de deux secrets acceptés, plus le nouveau en attente |
 | Nouveau secret accepté tôt | Le secret d'une rotation en attente est accepté dès son rangement (un canal Google neuf envoie son message `sync` avant la bascule) |
-| Ancien abonnement | Supprimé au mieux **juste après la bascule** (pas à la fin du chevauchement) ; l'ancien secret reste accepté pour les messages déjà partis ; les nouvelles tentatives d'un point Stripe supprimé ne sont plus envoyées par Stripe |
+| Ancien abonnement | Décision du CTO du 2026-12-02 : ancien abonnement supprimé à la fin du chevauchement (et non plus juste après la bascule), par la tâche `connect.purge` avant la destruction de l'ancien secret, pour que ses renvois (nouvelles tentatives de Stripe) ne soient pas perdus ; gardé dans `previous_subscription`, jamais renouvelé ; suppression au mieux (échec journalisé et compté, repris à la purge suivante, abandonné au troisième essai) ; supprimé aussi au retrait du point et à la suppression de la connexion ; rien pendant une bascule à issue inconnue. `connect.purge` devient pour cela une tâche handler (`PurgeHandler`) |
 | Échec après une modification en place | Crochet GitHub et webhook Brevo : l'ancien secret leur est renvoyé si la bascule échoue ; abandon (nouveau secret détruit) seulement si ce rendu est confirmé |
 | Issue inconnue d'une modification en place (relecture de la PR A4) | Un nouveau secret envoyé (envoi marqué `rotation.remote_at`) n'est jamais détruit sans confirmation que le fournisseur garde l'ancien : écriture idempotente réémise une fois, puis ancien secret rendu ; rien de confirmé : bascule « à issue inconnue » (deux secrets acceptés, ancien sans échéance et jamais purgé, compté, journalisé `webhook.rotate_unsettled`), confirmée par la tâche horaire `connect.webhook_renew` qui réécrit le secret en service (`webhook.rotate_settled`, ancien accepté encore une heure au moins) ; la purge bascule à issue inconnue, au lieu de l'abandonner, une rotation marquée restée en attente. Choix le plus sûr : un secret de trop accepté un temps borné par la confirmation, plutôt qu'un secret détruit que le fournisseur utilise (livraisons refusées sans fin) |
 | Réponse `5xx` d'une modification en place | Classée issue inconnue (`CONNECT_OUTCOME_UNKNOWN`, comme `lyxal_outbound` le dit d'une écriture) pour le seul `PATCH` GitHub et `PUT` Brevo d'une rotation ; les créations gardent `CONNECT_WEBHOOK_SUBSCRIPTION_FAILED` (un abonnement neuf orphelin ne reçoit que des messages refusés) |
@@ -902,8 +919,9 @@ de `fn::connect_refresh_due`, renouvelées une à une sans attente) ; `connect.w
 (handler `WebhookRenewHandler`, toutes les heures : abonnements de `fn::connect_webhook_renew_due`,
 voir « Webhooks entrants ») ; `connect.poll` (handler `PollHandler`, chaque minute, et tout de
 suite pour un abonnement neuf : passes des abonnements d'interrogation, voir « Déclencheurs par
-interrogation » ; inscrit seulement avec l'exécutant) ; `connect.purge` (fonction
-`fn::connect_purge_due`, toutes les heures : aussi les secrets des connexions supprimées et des points d'arrivée retirés ou expirés
+interrogation » ; inscrit seulement avec l'exécutant) ; `connect.purge` (handler `PurgeHandler`,
+toutes les heures : anciens abonnements des rotations supprimés chez le fournisseur à la fin du
+chevauchement, puis `fn::connect_purge_due` : aussi les secrets des connexions supprimées et des points d'arrivée retirés ou expirés
 depuis plus de 15 minutes et restés à détruire, comptés dans `secrets_destroyed` et
 `secrets_failed`). Aucun `tokio::spawn`.
 
@@ -1105,7 +1123,11 @@ de X par `sign_external_hmac_sha256` ; PKCE et assertions par `lyxal_outbound`).
   (secret saisi refusé, deux secrets acceptés pendant le chevauchement, seconde rotation refusée,
   ancien refusé puis détruit par la purge, toutes les fiches détruites au retrait), canal Google
   recréé avec le nouveau jeton (échec du fournisseur abandonné, nouveau secret détruit, ancien
-  canal arrêté après la bascule), point Stripe recréé pour un nouveau secret, poignées de main
+  canal gardé et reçu pendant le chevauchement, jamais renouvelé, arrêté à sa fin avant la
+  destruction de l'ancien jeton), point Stripe recréé pour un nouveau secret (ancien point gardé et
+  reçu avec l'ancien secret pendant le chevauchement, suppression refusée comptée puis reprise à la
+  purge suivante, ancien secret détruit ensuite), retrait pendant le chevauchement qui supprime
+  l'ancien et le nouveau point, poignées de main
   `GET` (Meta, Dropbox, X ; `GET` d'un autre point : `404`) et `POST` (Zoom, secret d'Asana et de
   Notion reçus une fois, jamais en base), Ed25519, RS256, Twilio (formulaire et adresse signée),
   abonnements GitHub, Brevo, Shopify et Qonto chez le faux fournisseur ; interrogation (`tests/it/polling.rs`) :
