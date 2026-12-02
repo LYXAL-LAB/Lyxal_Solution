@@ -565,7 +565,7 @@ déclaré `https://oauth2.googleapis.com/token`, portées par défaut `openid` e
   `CONNECT_SCOPE_UNKNOWN`), avec le droit `connect.connection.manage` ; la connexion naît
   `pending` avec `service_account` (`{ client_email, key_id, subject }`, type objet littéral `READONLY` : une
   connexion par utilisateur délégué) et ses portées. La clé est rangée dans `lyxal_secrets`
-  (sorte `api_key`, `{ client_email, private_key_id, private_key }`, `lyxal_connect` seul
+  (sorte `private_key`, `{ client_email, private_key_id, private_key }`, `lyxal_connect` seul
   consommateur) ; un rangement en échec retire la connexion. Rien de la clé n'entre en base.
 * **Jeton** (`ConnectClient`) : assertion RS256 (`lyxal_outbound::jwt_bearer_assertion`, signée
   par `lyxal_crypto::RsaSigningKey::sign_rs256` : `iss` = adresse du compte, `kid`, `sub` =
@@ -584,7 +584,7 @@ déclaré `https://oauth2.googleapis.com/token`, portées par défaut `openid` e
 * **Révocation, suppression** : aucune révocation chez le fournisseur (aucun jeton rangé ; la clé
   se retire dans la console Google) ; la suppression détruit aussitôt la clé dans le coffre-fort.
 
-## Décisions prises en PR A3, absentes du plan (choix prudents, soumis au CTO)
+## Décisions prises en PR A3, absentes du plan (validées par le CTO le 2026-12-02)
 
 | Point | Décision |
 | :--- | :--- |
@@ -592,7 +592,7 @@ déclaré `https://oauth2.googleapis.com/token`, portées par défaut `openid` e
 | Compte de service gardé à part | Champ `service_account` (`READONLY`, schéma fermé) plutôt que `config` (modifiable) : un autre utilisateur incarné demande une nouvelle connexion (décision du CTO, plan §15 point 6) |
 | Compte extérieur | Lu par « qui suis-je » ; un utilisateur déjà relié par une autre connexion de l'organisation (OAuth par code, par exemple) : `CONNECT_CONNECTION_EXISTS` |
 | Portées | Choisies à la création, réunies aux portées par défaut du moyen, contrôlées à chaque appel comme `oauth2_code` (aussi pour les déclencheurs et points d'arrivée) |
-| Valeur rangée | Seuls `client_email`, `private_key_id` et `private_key`, pas le fichier entier |
+| Valeur rangée | Seuls `client_email`, `private_key_id` et `private_key`, pas le fichier entier, sous la sorte `private_key` de `lyxal_secrets` |
 | Refus de Google | `unauthorized_client`, `invalid_scope`, `access_denied` → `CONNECT_SCOPE_MISSING` ; le reste → `CONNECT_REMOTE_AUTH_FAILED` |
 | Révocation | Aucune chez le fournisseur (`unsupported` au journal) |
 | Publication | `oauth2_jwt_bearer` : `token_url` exigé, `authorize_url` et `revoke_url` refusés |

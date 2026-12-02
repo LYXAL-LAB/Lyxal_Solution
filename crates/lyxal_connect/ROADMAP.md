@@ -68,20 +68,12 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 * OAuth 1.0a et certificat client TLS (besoins `lyxal_crypto`, plan §10.4) ; protocoles hors HTTP
   (EBICS, DSN) dans un plan propre.
 * Écran de la console et éditeur de connecteurs (charte §15).
+* Remplacement de la clé d'un compte de service sans recréer la connexion (rotation chez Google),
+  avec `act_as` (plan §15 point 6) : avec les lots suivants du catalogue (décision du CTO du
+  2026-12-02) ; aujourd'hui une nouvelle connexion.
 
 ## Points soumis au CTO
 
-* Décisions prises en PR A3, absentes du plan (README, « Décisions prises en PR A3 ») : création
-  réservée à `connect.connection.manage`, compte de service gardé dans un champ fixé
-  (`service_account`), compte extérieur lu par « qui suis-je » (un utilisateur déjà relié par une
-  autre connexion est refusé), portées choisies à la création et contrôlées à chaque appel, seuls
-  trois champs de la clé rangés, refus de Google traduits, aucune révocation chez le fournisseur,
-  contrôle du moyen à la publication, forme du corps de la route, portées par défaut `openid
-  email`.
-* Sorte de la fiche de la clé d'un compte de service : `api_key` comme le dit le plan ;
-  `lyxal_secrets` offre aussi `private_key`, plus juste. À décider.
-* Remplacement de la clé d'un compte de service sans recréer la connexion (rotation chez Google) :
-  non prévu ; aujourd'hui une nouvelle connexion. À décider (avec `act_as`, plan §15 point 6).
 * Décisions prises en PR A2, absentes du plan (README, « Décisions prises en PR A2 ») : GraphQL
   exécuté dans A2, valeurs des étiquettes gardées à part (`address`) et fixées à la création,
   étiquette `token` en valeur nue, points permis dans une étiquette du chemin, essai et « qui

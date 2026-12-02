@@ -2,7 +2,7 @@
 //!
 //! * **Compte de service** (`oauth2_jwt_bearer`, plan §5.3) : [`Connections::create_service_account`]
 //!   lit la clé JSON en Rust, remet l'adresse du compte et l'identifiant de la clé à
-//!   `fn::connect_connection_create` et range la clé dans `lyxal_secrets` (sorte `api_key`) ; le
+//!   `fn::connect_connection_create` et range la clé dans `lyxal_secrets` (sorte `private_key`) ; le
 //!   jeton d'accès est demandé par [`crate::ConnectClient`] (assertion RS256) et gardé en mémoire.
 //! * **Création par clé, Basic ou Bearer** : `fn::connect_connection_create` au nom de l'appelant
 //!   (droits, connecteur, moyen) crée la connexion `pending` et rend le chemin de son secret ; la
@@ -160,7 +160,7 @@ impl Connections {
     /// clé RSA importée par `lyxal_crypto` : `CONNECT_SERVICE_ACCOUNT_INVALID`), l'adresse et
     /// l'identifiant de la clé sont remis à `fn::connect_connection_create` (vérifiés par le
     /// Core, gardés en clair avec l'utilisateur incarné), puis la clé est rangée dans
-    /// `lyxal_secrets` (sorte `api_key`, `lyxal_connect` seul consommateur), jamais en base.
+    /// `lyxal_secrets` (sorte `private_key`, `lyxal_connect` seul consommateur), jamais en base.
     /// Connexion `pending`, activée par l'opération d'essai.
     pub async fn create_service_account(
         &self,
@@ -201,7 +201,7 @@ impl Connections {
             "Clé du compte de service d'une connexion {}",
             created.connector
         );
-        self.store_secret(created, "api_key", value, description)
+        self.store_secret(created, "private_key", value, description)
             .await
     }
 

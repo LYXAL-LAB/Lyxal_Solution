@@ -687,7 +687,7 @@ vérifiées sur `surreal` 3.3.4) :
 
 * Moyen `oauth2_jwt_bearer` (déjà dans la liste fermée ; assertion RS256 par `lyxal_outbound` et
   `lyxal_crypto::RsaSigningKey`) branché : connexion créée avec la **clé JSON du compte de
-  service** (rangée dans `lyxal_secrets`, sorte `api_key`, jamais relue par SurrealQL ; seuls
+  service** (rangée dans `lyxal_secrets`, sorte `private_key` (décision du CTO du 2026-12-02), jamais relue par SurrealQL ; seuls
   `client_email` et l'identifiant de clé sont gardés en clair), **délégation à l'échelle du
   domaine** (`sub` = adresse de l'utilisateur au nom duquel agir, saisie par connexion ; une
   connexion par utilisateur délégué ou un champ `act_as` par appel, §15 point 6), portées
@@ -710,7 +710,7 @@ L'état est décrit par le `README.md` (« Compte de service Google (PR A3) ») 
   (`client_email`, `key_id`), `subject` et `scopes` à `fn::connect_connection_create`
   (aide interne `fn::connect_service_account_check` : droit `connect.connection.manage`,
   moteur du Core, portées connues) puis range `{ client_email, private_key_id, private_key }`
-  dans `lyxal_secrets` (sorte `api_key`). Champ `connect_connection.service_account`
+  dans `lyxal_secrets` (sorte `private_key`). Champ `connect_connection.service_account`
   (`READONLY`, type objet littéral), gardé par la garde de création de la table.
 * **Jeton** : assertion RS256 de `lyxal_outbound` (`jwt_bearer_assertion`, `jwt_bearer`), clé
   signée par `lyxal_crypto::RsaSigningKey::sign_rs256`, audience = point de jeton déclaré ; jeton
