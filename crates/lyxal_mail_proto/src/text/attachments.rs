@@ -130,14 +130,22 @@ impl AttachmentReader {
                 self.counts.read += 1;
                 stack.push(inner);
             }
-            PartKind::Text if !is_rtf(part) => match part.text() {
-                Some(text) => {
-                    self.index(builder, &text);
-                    self.counts.read += 1;
+            PartKind::Text if !is_rtf(part) => {
+                if !self.admit(builder, part) {
+                    return;
                 }
-                None => self.counts.unread += 1,
-            },
+                match part.text() {
+                    Some(text) => {
+                        self.index(builder, &text);
+                        self.counts.read += 1;
+                    }
+                    None => self.counts.unread += 1,
+                }
+            }
             PartKind::Html => {
+                if !self.admit(builder, part) {
+                    return;
+                }
                 if let Some(html) = part.text() {
                     self.index(builder, &mail_parser::html_to_text(&html));
                 }
@@ -153,6 +161,21 @@ impl AttachmentReader {
             }
             PartKind::Multipart => {}
         }
+    }
+
+    /// Budgets communs avant de lire une partie texte ou HTML : texte restant, échéance et
+    /// taille d'entrée (les mêmes que pour un document) ; la partie refusée est comptée.
+    fn admit(&mut self, builder: &mut Builder, part: &MessagePart<'_>) -> bool {
+        if builder.budget == 0 || Instant::now() >= self.deadline {
+            builder.truncated = true;
+            self.counts.unread += 1;
+            return false;
+        }
+        if part.decoded_len() > self.limits.extract.max_input_bytes {
+            self.counts.unreadable += 1;
+            return false;
+        }
+        true
     }
 
     /// Document d'un format lu par [`crate::extract`].
@@ -239,12 +262,13 @@ fn hints<'m>(part: &MessagePart<'m>) -> Hints<'m> {
     hints
 }
 
-/// Partie texte en RTF (`text/rtf`, `text/richtext` n'en est pas).
+/// Partie en RTF : type `text/rtf` (`text/richtext` n'en est pas), ou nom de fichier en `.rtf`
+/// quel que soit le type déclaré (une pièce RTF annoncée `text/plain`).
 fn is_rtf(part: &MessagePart<'_>) -> bool {
     part.content_type().is_some_and(|content_type| {
         content_type.ctype().eq_ignore_ascii_case("text")
             && content_type
                 .subtype()
                 .is_some_and(|subtype| subtype.eq_ignore_ascii_case("rtf"))
-    })
+    }) || hints(part).format() == Some(Format::Rtf)
 }

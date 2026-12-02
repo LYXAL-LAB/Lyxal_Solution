@@ -203,3 +203,44 @@ fn hostile_attachments_never_stop_the_message() {
     let counts = terms.attachments();
     assert_eq!(counts.read + counts.unread + counts.unreadable, 4);
 }
+
+#[test]
+fn an_rtf_declared_as_plain_text_is_read_as_rtf() {
+    let rtf = br"{\rtf1\ansi {\f0 R\u233\'e9union de chantier}}";
+    let raw = message(
+        "Corps",
+        &[("text/plain", "compte-rendu.rtf", rtf.as_slice())],
+    );
+    let terms = MessageTerms::from_raw(&raw, &limits()).expect("message");
+    assert!(has(&terms, Field::Attachment, "chantier"));
+    assert!(
+        !has(&terms, Field::Attachment, "rtf1"),
+        "source RTF non indexée"
+    );
+    assert_eq!(terms.attachments().read, 1);
+}
+
+#[test]
+fn text_and_html_attachments_respect_the_shared_budgets() {
+    let html = b"<p>Planning <b>urgent</b></p>".as_slice();
+    let parts = [
+        ("text/html", "a.html", html),
+        ("text/plain", "b.txt", b"Note interne".as_slice()),
+    ];
+    // Échéance déjà passée : ni HTML ni texte lus, comptés non lus, message tronqué
+    let raw = message("Corps", &parts);
+    let mut late = limits();
+    late.attachments.time = Duration::ZERO;
+    let terms = MessageTerms::from_raw(&raw, &late).expect("message");
+    assert!(has(&terms, Field::Body, "corps"));
+    assert!(!has(&terms, Field::Attachment, "planning"));
+    assert!(!has(&terms, Field::Attachment, "interne"));
+    assert_eq!(terms.attachments().unread, 2);
+    assert!(terms.truncated());
+    // Entrée plus grande que la borne d'un document : illisible, non convertie
+    let mut small = limits();
+    small.attachments.extract.max_input_bytes = 8;
+    let terms = MessageTerms::from_raw(&raw, &small).expect("message");
+    assert!(!has(&terms, Field::Attachment, "planning"));
+    assert_eq!(terms.attachments().unreadable, 2);
+}
