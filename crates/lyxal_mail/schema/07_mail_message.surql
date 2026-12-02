@@ -151,6 +151,12 @@ DEFINE FIELD OVERWRITE sent_at ON TABLE mail_message
     READONLY
     COMMENT "Date de l'en-tête Date";
 
+DEFINE FIELD OVERWRITE sent_offset ON TABLE mail_message
+    TYPE option<int>
+    READONLY
+    ASSERT $value IS NONE OR ($value >= -1439 AND $value <= 1439)
+    COMMENT "Décalage horaire de l'en-tête Date, en minutes (−1 439 à 1 439 ; sous-lot 9d, question Q6) : jour de SENTBEFORE, SENTON et SENTSINCE et date d'ENVELOPE dans le fuseau de l'en-tête ; absent sans date (ou décalage d'un jour ou plus : date lue en UTC)";
+
 DEFINE FIELD OVERWRITE size ON TABLE mail_message
     TYPE int
     READONLY
@@ -180,6 +186,47 @@ DEFINE FIELD OVERWRITE base_subject ON TABLE mail_message
     READONLY
     ASSERT $value IS NONE OR string::len($value) <= 16384
     COMMENT "Sujet de base (RFC 5256 §2.1)";
+
+-- Clés de tri (SORT d'IMAP, RFC 5256 §3 et RFC 5957 ; plan du lot 9, §5.2, décision R6) : calculées
+-- par lyxal_mail_proto à la lecture du message, recopiées par la copie et le déplacement, jamais
+-- changées ; 64 caractères au plus (64 octets, coupés à une limite de caractère, en Rust) ; une
+-- clé absente se trie comme la chaîne vide. Le sujet trie sur base_subject ; la date sur sent_at,
+-- et la date interne à défaut.
+DEFINE FIELD OVERWRITE sort_from ON TABLE mail_message
+    TYPE option<string>
+    READONLY
+    ASSERT $value IS NONE OR (string::len($value) >= 1 AND string::len($value) <= 64)
+    COMMENT "SORT FROM : partie locale de la première adresse de From, en minuscules ASCII";
+
+DEFINE FIELD OVERWRITE sort_to ON TABLE mail_message
+    TYPE option<string>
+    READONLY
+    ASSERT $value IS NONE OR (string::len($value) >= 1 AND string::len($value) <= 64)
+    COMMENT "SORT TO : partie locale de la première adresse de To, en minuscules ASCII";
+
+DEFINE FIELD OVERWRITE sort_cc ON TABLE mail_message
+    TYPE option<string>
+    READONLY
+    ASSERT $value IS NONE OR (string::len($value) >= 1 AND string::len($value) <= 64)
+    COMMENT "SORT CC : partie locale de la première adresse de Cc, en minuscules ASCII";
+
+DEFINE FIELD OVERWRITE sort_display_from ON TABLE mail_message
+    TYPE option<string>
+    READONLY
+    ASSERT $value IS NONE OR (string::len($value) >= 1 AND string::len($value) <= 64)
+    COMMENT "SORT DISPLAYFROM (RFC 5957) : nom affiché de la première adresse de From, sinon l'adresse, en minuscules";
+
+DEFINE FIELD OVERWRITE sort_display_to ON TABLE mail_message
+    TYPE option<string>
+    READONLY
+    ASSERT $value IS NONE OR (string::len($value) >= 1 AND string::len($value) <= 64)
+    COMMENT "SORT DISPLAYTO (RFC 5957) : nom affiché de la première adresse de To, sinon l'adresse, en minuscules";
+
+DEFINE FIELD OVERWRITE subject_reply ON TABLE mail_message
+    TYPE bool
+    DEFAULT false
+    READONLY
+    COMMENT "Le sujet portait une marque de réponse ou de transfert (Re:, Fwd:, (fwd), [fwd: …] ; RFC 5256 §2.1) : réunion des fils par le sujet de THREAD=REFERENCES (étape 6)";
 
 DEFINE FIELD OVERWRITE has_attachment ON TABLE mail_message
     TYPE bool

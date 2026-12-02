@@ -4,9 +4,10 @@
 //! destinataire, remise groupée et idempotente dans un compte, résultats des contrôles d'un
 //! message reçu.
 
-use lyxal_surreal::SurrealValue;
+// `Value` : nommé par le code dérivé des types aplatis (`flatten`)
+use lyxal_surreal::{SurrealValue, Value};
 
-use super::message::MessageEnvelope;
+use super::message::{MessageEnvelope, SortKeyFields};
 use super::types::{MailDatetime, MailRecordId, MailValue};
 use crate::auth::{DkimResult, DmarcResult, IprevResult, SpfResult};
 
@@ -171,6 +172,13 @@ pub struct DeliveryItem {
     pub references: Vec<String>,
     /// Sujet de base.
     pub base_subject: Option<String>,
+    /// Le sujet porte une marque de réponse ou de transfert.
+    pub subject_reply: bool,
+    /// Clés de tri (`SORT`).
+    #[surreal(flatten)]
+    pub sort: SortKeyFields,
+    /// Décalage horaire de l'en-tête `Date`, en minutes (gardé avec la date de l'enveloppe).
+    pub sent_offset: Option<i64>,
     /// Avis de non-remise : pas de rapprochement de fil par le sujet.
     pub is_report: bool,
     /// Enveloppe.

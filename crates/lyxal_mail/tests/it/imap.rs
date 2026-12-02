@@ -768,7 +768,7 @@ async fn select_and_fetch_every_item() {
         "{meta}"
     );
     assert!(
-        meta.contains("ENVELOPE (\"Tue, 3 Nov 2026 09:00:00 +0000\" \"Devis\""),
+        meta.contains("ENVELOPE (\"Tue, 3 Nov 2026 10:00:00 +0100\" \"Devis\""),
         "{meta}"
     );
     assert!(

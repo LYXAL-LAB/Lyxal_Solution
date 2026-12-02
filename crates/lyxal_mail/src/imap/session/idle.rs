@@ -27,14 +27,17 @@ use crate::login::LoginRefusal;
 use crate::models::MailboxRefParams;
 
 /// Vrai si une réponse non sollicitée `EXPUNGE` / `VANISHED` peut suivre la commande
-/// (RFC 9051 §7.5.1 : jamais pendant `FETCH`, `STORE` ou `SEARCH` non UID ; `COPY` non UID
-/// traité de même, comme à la fin de la commande).
+/// (RFC 9051 §7.5.1 : jamais pendant `FETCH`, `STORE` ou `SEARCH` non UID ; `COPY`, `SORT` et
+/// `THREAD` non UID, qui rendent des numéros de séquence, traités de même, comme à la fin de la
+/// commande).
 fn allows_expunge(command: Command) -> bool {
     !matches!(
         command,
         Command::Fetch(false)
             | Command::Store(false)
             | Command::Search(false)
+            | Command::Sort(false)
+            | Command::Thread(false)
             | Command::Copy(false)
     )
 }

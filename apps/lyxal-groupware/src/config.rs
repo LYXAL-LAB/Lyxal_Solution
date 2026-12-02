@@ -264,6 +264,11 @@ pub struct ImapSection {
     pub search_content_max_messages: u32,
     /// Octets lus au plus pour chercher dans le texte (0 à 1 Gio).
     pub search_content_max_bytes: u64,
+    /// Tri (`SORT`, sous-lot 9d) : messages trouvés au plus (100 à 2 000 000) ; au-delà,
+    /// `NO [LIMIT]`.
+    pub sort_max_messages: u32,
+    /// Fils (`THREAD`, sous-lot 9d) : messages trouvés au plus (100 à 1 000 000).
+    pub thread_max_messages: u32,
 }
 
 impl Default for ImapSection {
@@ -290,6 +295,8 @@ impl Default for ImapSection {
             search_timeout_seconds: d.search_timeout.as_secs(),
             search_content_max_messages: d.search_content_max_messages,
             search_content_max_bytes: d.search_content_max_bytes,
+            sort_max_messages: d.sort_max_messages,
+            thread_max_messages: d.thread_max_messages,
         }
     }
 }
@@ -318,6 +325,8 @@ impl ImapSection {
             search_timeout: Duration::from_secs(self.search_timeout_seconds),
             search_content_max_messages: self.search_content_max_messages,
             search_content_max_bytes: self.search_content_max_bytes,
+            sort_max_messages: self.sort_max_messages,
+            thread_max_messages: self.thread_max_messages,
         }
     }
 }

@@ -285,6 +285,14 @@ ou flux PDF), `attachment_max_decompressed_bytes` (256 Mio, 1 Mio à 1 Gio pour 
 `attachment_seconds` (3, au moins 1 et moins que `timeout_seconds` : un document trop lent est
 coupé, le corps reste indexé).
 
+Tri et fils (lot 9, sous-lot 9d ; README de `lyxal_mail`, « Tri et fils (sous-lot 9d) ») : IMAP
+annonce `SORT`, `SORT=DISPLAY`, `ESORT`, `THREAD=ORDEREDSUBJECT` et `THREAD=REFERENCES` ; la
+recherche est celle de `SEARCH` (par l'index quand l'hôte le fournit), le tri et les fils sont
+calculés dans le nœud, en mémoire réservée sur son budget. Réglages de `[imap]` :
+`sort_max_messages` (200 000, 100 à 2 000 000 messages trouvés par `SORT`) et
+`thread_max_messages` (100 000, 100 à 1 000 000 par `THREAD`) ; au-delà, `NO [LIMIT]` sans rien
+lire. Aucun worker ni aucune section nouvelle.
+
 ## 4 quater. Envoi (lot 6, sous-lot 6d)
 
 Avec `[outbound] enabled = true`, l'hôte inscrit le worker `lyxal_mail:mail.outbound`

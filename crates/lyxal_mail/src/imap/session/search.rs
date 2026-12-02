@@ -278,7 +278,7 @@ fn merge(node: Node) -> Node {
 const SEARCH_TOO_LONG: &str = "Search took too long, narrow it down.";
 
 /// Refus de la recherche avant toute réponse.
-enum Refusal {
+pub(super) enum Refusal {
     /// Borne (`NO [LIMIT]`).
     Limit(&'static str),
     /// Erreur d'un service.
@@ -642,22 +642,27 @@ fn uid_bounds(program: &Program) -> Option<(u32, u32)> {
 }
 
 /// Parcours de la base : messages parcourus et temps, pour les bornes de la recherche.
-struct Budget {
-    started: Instant,
+pub(super) struct Budget {
+    pub(super) started: Instant,
     scanned: u64,
     content_read: u64,
+}
+
+impl Budget {
+    pub(super) fn new() -> Self {
+        Self {
+            started: Instant::now(),
+            scanned: 0,
+            content_read: 0,
+        }
+    }
 }
 
 impl ImapSession {
     /// `SEARCH` / `UID SEARCH` (§13).
     pub(super) async fn search(&mut self, tag: &str, arguments: Arguments) -> Flow {
         let save = arguments.result_options.contains(&ResultOption::Save);
-        let started = Instant::now();
-        let mut budget = Budget {
-            started,
-            scanned: 0,
-            content_read: 0,
-        };
+        let mut budget = Budget::new();
         // Délai absolu : couvre aussi chaque appel à la base en cours (parcours, lecture du
         // contenu, `MODSEQ`), qu'un contrôle entre deux pages ne peut pas interrompre
         let timeout = self.shared.config.search_timeout;
@@ -670,35 +675,44 @@ impl ImapSession {
             };
         match outcome {
             Ok((found, modseq)) => {
-                self.shared
-                    .metrics
-                    .searched(budget.scanned, budget.content_read);
+                self.searched(&budget);
                 self.search_respond(tag, &arguments, found, modseq);
                 Flow::Continue
             }
-            Err(refusal) => {
-                // RFC 5182 §2.1 : une recherche `SAVE` en échec vide le résultat gardé
-                if save {
-                    if let Some(view) = self.selected.as_mut() {
-                        view.save_search(RoaringBitmap::new());
-                    }
-                }
-                match refusal {
-                    Refusal::Limit(text) => {
-                        self.shared.metrics.search_limited();
-                        self.finish(tag, StatusResponse::no(text).with_code(ResponseCode::Limit));
-                        Flow::Continue
-                    }
-                    Refusal::Error(error) => {
-                        if error.code() == "MAIL_SEARCH_LIMIT" {
-                            self.shared.metrics.search_limited();
-                        }
-                        self.finish_error(tag, &error, ErrorContext::Mailbox);
-                        Flow::Continue
-                    }
-                    Refusal::Flow(flow) => flow,
-                }
+            Err(refusal) => self.refuse_search(tag, refusal, save),
+        }
+    }
+
+    /// Compte d'une recherche menée à son terme (messages parcourus, contenus lus).
+    pub(super) fn searched(&self, budget: &Budget) {
+        self.shared
+            .metrics
+            .searched(budget.scanned, budget.content_read);
+    }
+
+    /// Refus d'une recherche, d'un tri ou d'un calcul de fils : `NO [LIMIT]` d'une borne,
+    /// erreur traduite, ou réponse déjà écrite ; `save` : le résultat gardé est vidé.
+    pub(super) fn refuse_search(&mut self, tag: &str, refusal: Refusal, save: bool) -> Flow {
+        // RFC 5182 §2.1 : une recherche `SAVE` en échec vide le résultat gardé
+        if save {
+            if let Some(view) = self.selected.as_mut() {
+                view.save_search(RoaringBitmap::new());
             }
+        }
+        match refusal {
+            Refusal::Limit(text) => {
+                self.shared.metrics.search_limited();
+                self.finish(tag, StatusResponse::no(text).with_code(ResponseCode::Limit));
+                Flow::Continue
+            }
+            Refusal::Error(error) => {
+                if error.code() == "MAIL_SEARCH_LIMIT" {
+                    self.shared.metrics.search_limited();
+                }
+                self.finish_error(tag, &error, ErrorContext::Mailbox);
+                Flow::Continue
+            }
+            Refusal::Flow(flow) => flow,
         }
     }
 
@@ -710,6 +724,56 @@ impl ImapSession {
         arguments: &Arguments,
         budget: &mut Budget,
     ) -> Result<(RoaringBitmap, Option<u64>), Refusal> {
+        let (found, modseq_wanted) = self.matching(tag, &arguments.criteria, budget).await?;
+        // RFC 7162 §3.1.5 et 4731 : MODSEQ des seuls messages rendus (MIN, MAX seuls : ces deux)
+        let options = &arguments.result_options;
+        let wants = |option: ResultOption| options.contains(&option);
+        let only_bounds = arguments.is_esearch
+            && !wants(ResultOption::All)
+            && !wants(ResultOption::Count)
+            && (wants(ResultOption::Min) || wants(ResultOption::Max));
+        let returned = if only_bounds {
+            let mut bounds = RoaringBitmap::new();
+            if wants(ResultOption::Min) {
+                bounds.extend(found.min());
+            }
+            if wants(ResultOption::Max) {
+                bounds.extend(found.max());
+            }
+            bounds
+        } else {
+            found.clone()
+        };
+        let modseq = self.modseq_of(tag, &returned, modseq_wanted).await?;
+        Ok((found, modseq))
+    }
+
+    /// `MODSEQ` de la réponse (RFC 7162 §3.1.5) : plus haut numéro de modification des messages
+    /// rendus, si un critère `MODSEQ` a été donné.
+    pub(super) async fn modseq_of(
+        &mut self,
+        tag: &str,
+        returned: &RoaringBitmap,
+        wanted: bool,
+    ) -> Result<Option<u64>, Refusal> {
+        if !wanted || returned.is_empty() {
+            return Ok(None);
+        }
+        let Some(mailbox) = self.selected.as_ref().map(|view| view.id.clone()) else {
+            return Ok(None);
+        };
+        let store = self.user_store(tag).await.map_err(Refusal::Flow)?;
+        Ok(Some(self.highest_modseq(&store, &mailbox, returned).await?))
+    }
+
+    /// UID qui satisfont les critères (connus de la vue), et vrai si un critère `MODSEQ` a été
+    /// donné (`CONDSTORE` alors activé). Recherche commune à `SEARCH`, `SORT` et `THREAD`.
+    pub(super) async fn matching(
+        &mut self,
+        tag: &str,
+        criteria: &SearchKey,
+        budget: &mut Budget,
+    ) -> Result<(RoaringBitmap, bool), Refusal> {
         let Some(view) = &self.selected else {
             self.finish(tag, StatusResponse::bad("No mailbox selected."));
             return Err(Refusal::Flow(Flow::Continue));
@@ -723,7 +787,7 @@ impl ImapSession {
             modseq: false,
             index: search.as_ref(),
         };
-        let tree = translator.translate(&arguments.criteria);
+        let tree = translator.translate(criteria);
         let contents = std::mem::take(&mut translator.contents);
         let modseq_wanted = translator.modseq;
         let known = view.uids.clone();
@@ -745,31 +809,7 @@ impl ImapSession {
                 .await?
         };
         found &= &known;
-        // RFC 7162 §3.1.5 et 4731 : MODSEQ des seuls messages rendus (MIN, MAX seuls : ces deux)
-        let options = &arguments.result_options;
-        let wants = |option: ResultOption| options.contains(&option);
-        let only_bounds = arguments.is_esearch
-            && !wants(ResultOption::All)
-            && !wants(ResultOption::Count)
-            && (wants(ResultOption::Min) || wants(ResultOption::Max));
-        let returned = if only_bounds {
-            let mut bounds = RoaringBitmap::new();
-            if wants(ResultOption::Min) {
-                bounds.extend(found.min());
-            }
-            if wants(ResultOption::Max) {
-                bounds.extend(found.max());
-            }
-            bounds
-        } else {
-            found.clone()
-        };
-        let modseq = if modseq_wanted && !returned.is_empty() {
-            Some(self.highest_modseq(&store, &mailbox, &returned).await?)
-        } else {
-            None
-        };
-        Ok((found, modseq))
+        Ok((found, modseq_wanted))
     }
 
     /// Critères de texte servis par l'index (décisions du CTO après 9a) : contrôle du titulaire

@@ -157,7 +157,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_commit($params: object) {
     LET $settings = fn::mail_settings_effective({ tenant: $account.tenant });
     -- Dans l'ordre du lot, chaque élément lit le compte et le dossier tels que le précédent les a laissés
     RETURN fn::result_ok({ items: array::map($p.items, |$item| fn::mail_delivery_item($account.id, $item, $settings, $p.language)) });
-} COMMENT "Inscrit un lot de messages remis à un compte ({ account, items : 1 à 32 × { content (réservé par fn::mail_delivery_begin), object (fichier écrit par lyxal_storage), role (inbox par défaut, ou junk ; dossier absent : boîte de réception), received_at, delivery_key, message_id, in_reply_to, references, base_subject, is_report, envelope, structure, has_attachment, reception ({ spf, dkim, dmarc, iprev, antivirus, spam, tls }) } }) en une transaction : pour chaque élément, lien du contenu à son fichier (bucket chiffré lyxal-mail de l'organisation, clé et taille du contenu), inscription d'origine delivery (UID suivant du dossier, numéro de modification suivant du compte, fil, compteurs), fiche d'idempotence de 7 jours ; publie mail.message.received par message inscrit ; { items : dans l'ordre du lot, { message, uid, mailbox, duplicate } (duplicate : message déjà remis, rien n'est inscrit), ou { error } (erreur de l'élément, qui n'annule pas les autres : MAIL_CONTENT_NOT_FOUND, MAIL_CONTENT_STATE_INVALID, MAIL_CONTENT_UNAVAILABLE, MAIL_MESSAGE_TOO_LARGE, MAIL_QUOTA_EXCEEDED, MAIL_MAILBOX_NOT_FOUND, MAIL_MAILBOX_UID_EXHAUSTED, MAIL_WRITE_FORBIDDEN) } ; plus de 32 éléments : MAIL_DELIVERY_BATCH_TOO_LARGE ; champs scalaires et tailles contrôlés par lyxal_core, forme de l'enveloppe et de la structure par le schéma de mail_message (une valeur hors schéma annule le lot). Droit : session système, ou compte de service qui lit les fichiers";
+} COMMENT "Inscrit un lot de messages remis à un compte ({ account, items : 1 à 32 × { content (réservé par fn::mail_delivery_begin), object (fichier écrit par lyxal_storage), role (inbox par défaut, ou junk ; dossier absent : boîte de réception), received_at, delivery_key, message_id, in_reply_to, references, base_subject, subject_reply, sort_from, sort_to, sort_cc, sort_display_from, sort_display_to (clés de tri, 64 caractères au plus), sent_offset (décalage horaire de Date, gardé avec la date de l'enveloppe), is_report, envelope, structure, has_attachment, reception ({ spf, dkim, dmarc, iprev, antivirus, spam, tls }) } }) en une transaction : pour chaque élément, lien du contenu à son fichier (bucket chiffré lyxal-mail de l'organisation, clé et taille du contenu), inscription d'origine delivery (UID suivant du dossier, numéro de modification suivant du compte, fil, compteurs), fiche d'idempotence de 7 jours ; publie mail.message.received par message inscrit ; { items : dans l'ordre du lot, { message, uid, mailbox, duplicate } (duplicate : message déjà remis, rien n'est inscrit), ou { error } (erreur de l'élément, qui n'annule pas les autres : MAIL_CONTENT_NOT_FOUND, MAIL_CONTENT_STATE_INVALID, MAIL_CONTENT_UNAVAILABLE, MAIL_MESSAGE_TOO_LARGE, MAIL_QUOTA_EXCEEDED, MAIL_MAILBOX_NOT_FOUND, MAIL_MAILBOX_UID_EXHAUSTED, MAIL_WRITE_FORBIDDEN) } ; plus de 32 éléments : MAIL_DELIVERY_BATCH_TOO_LARGE ; champs scalaires et tailles contrôlés par lyxal_core, forme de l'enveloppe et de la structure par le schéma de mail_message (une valeur hors schéma annule le lot). Droit : session système, ou compte de service qui lit les fichiers";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_delivery_purge
@@ -199,7 +199,11 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_item_check($item: any) -> object {
     LET $envelope = fn::validation_object($item.envelope);
     LET $structure = fn::validation_object($item.structure);
     LET $reception = $item.reception;
-    RETURN fn::validation_checks_report($item, {
+    -- Décalage horaire de Date (sous-lot 9d) : contrôlé quand il est donné ; absent (clé à NONE),
+    -- retiré de l'objet contrôlé
+    LET $given = !type::is_object($item) OR $item.sent_offset IS NOT NONE;
+    LET $offset = IF $given { { sent_offset: fn::validation_integer($item.sent_offset, -1439, 1439) } } ELSE { {} };
+    RETURN fn::validation_checks_report(IF $given { $item } ELSE { object::remove($item, "sent_offset") }, object::extend({
         content: fn::validation_record($item.content, "mail_content"),
         object: fn::validation_record($item.object, "storage_object"),
         role: fn::validation_enum(IF $item.role IS NONE { "inbox" } ELSE { $item.role }, ["inbox", "junk"], true),
@@ -209,6 +213,12 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_item_check($item: any) -> object {
         in_reply_to: IF $in_reply_to.valid { fn::validation_array_length($in_reply_to.value, NONE, 100) } ELSE { $in_reply_to },
         references: IF $references.valid { fn::validation_array_length($references.value, NONE, 1000) } ELSE { $references },
         base_subject: fn::validation_optional_string($item.base_subject, NONE, 16384),
+        subject_reply: fn::validation_boolean(IF $item.subject_reply IS NONE { false } ELSE { $item.subject_reply }),
+        sort_from: fn::validation_optional_string($item.sort_from, NONE, 64),
+        sort_to: fn::validation_optional_string($item.sort_to, NONE, 64),
+        sort_cc: fn::validation_optional_string($item.sort_cc, NONE, 64),
+        sort_display_from: fn::validation_optional_string($item.sort_display_from, NONE, 64),
+        sort_display_to: fn::validation_optional_string($item.sort_display_to, NONE, 64),
         is_report: fn::validation_boolean(IF $item.is_report IS NONE { false } ELSE { $item.is_report }),
         envelope: IF $envelope.valid { fn::validation_max_serialized_length($envelope.value, 262144) } ELSE { $envelope },
         structure: IF $structure.valid { fn::validation_max_serialized_length($structure.value, 1048576) } ELSE { $structure },
@@ -223,8 +233,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_item_check($item: any) -> object {
             spam: fn::validation_enum($reception.spam, ["none"], true),
             tls: fn::validation_boolean($reception.tls)
         })
-    });
-} COMMENT "Interne : contrôle d'un élément de fn::mail_delivery_commit par appels directs des primitives de lyxal_core et fn::validation_checks_report (décision P4) : content, object, received_at, delivery_key, envelope, structure (objets, 256 Kio et 1 Mio sérialisés au plus) et reception ({ spf, dkim, dmarc, iprev : mots de la RFC 8601, iprev none pour une remise sans réseau ; antivirus : clean ou not_scanned ; spam : none (lot 11) ; tls }, tous exigés) exigés ; role (inbox par défaut, ou junk), message_id (2 048 caractères), in_reply_to (100) et references (1 000 identifiants de 2 048 caractères, [] par défaut), base_subject (16 384), is_report et has_attachment (false par défaut) ; clés inconnues refusées. Rapport { valid, value, errors, warnings, by_field } de lyxal_core";
+    }, $offset));
+} COMMENT "Interne : contrôle d'un élément de fn::mail_delivery_commit par appels directs des primitives de lyxal_core et fn::validation_checks_report (décision P4) : content, object, received_at, delivery_key, envelope, structure (objets, 256 Kio et 1 Mio sérialisés au plus) et reception ({ spf, dkim, dmarc, iprev : mots de la RFC 8601, iprev none pour une remise sans réseau ; antivirus : clean ou not_scanned ; spam : none (lot 11) ; tls }, tous exigés) exigés ; role (inbox par défaut, ou junk), message_id (2 048 caractères), in_reply_to (100) et references (1 000 identifiants de 2 048 caractères, [] par défaut), base_subject (16 384), clés de tri (64), sent_offset (entier de −1 439 à 1 439, facultatif), subject_reply, is_report et has_attachment (false par défaut) ; clés inconnues refusées. Rapport { valid, value, errors, warnings, by_field } de lyxal_core";
 
 DEFINE FUNCTION OVERWRITE fn::mail_delivery_item($account: record<mail_account>, $item: object, $settings: object, $language: string) -> object {
     LET $fail = |$code, $details| { error: fn::error_result($code, $language, $details).error };
@@ -269,8 +279,9 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_item($account: record<mail_account>,
         tenant: $owner.tenant, account: $account, owner: $owner.identity, mailbox: $mailbox.id, content: $content.id, protection: $content.protection,
         origin: "delivery", reception: $item.reception, email_id: <string> rand::uuid::v7(),
         uid: $mailbox.uid_next, modseq: $modseq, create_modseq: $modseq, thread: $thread.thread, thread_orphan: $thread.orphan,
-        received_at: $item.received_at, sent_at: $item.envelope.date, size: $content.size,
-        message_id: $item.message_id, base_subject: $item.base_subject, has_attachment: $item.has_attachment, envelope: $item.envelope, structure: $item.structure
+        received_at: $item.received_at, sent_at: $item.envelope.date, sent_offset: IF $item.envelope.date IS NONE { NONE } ELSE { $item.sent_offset }, size: $content.size,
+        message_id: $item.message_id, base_subject: $item.base_subject, subject_reply: $item.subject_reply, has_attachment: $item.has_attachment, envelope: $item.envelope, structure: $item.structure,
+        sort_from: $item.sort_from, sort_to: $item.sort_to, sort_cc: $item.sort_cc, sort_display_from: $item.sort_display_from, sort_display_to: $item.sort_display_to
     });
     -- Inscription filtrée : le contenu lié reste sans lecteur, retiré avec son fichier par la maintenance
     IF $created == NONE { RETURN $fail("MAIL_WRITE_FORBIDDEN", { table: "mail_message" }); };

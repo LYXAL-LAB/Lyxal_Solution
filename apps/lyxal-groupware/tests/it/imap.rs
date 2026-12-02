@@ -345,4 +345,26 @@ fn imap_settings_are_bounded() {
         error.to_string().contains("imap.search_content_max_bytes"),
         "{error}"
     );
+    // Réglages du tri et des fils (sous-lot 9d)
+    for (setting, value) in [
+        ("sort_max_messages", 99),
+        ("thread_max_messages", 1_000_001),
+    ] {
+        let extra = format!(
+            "[imap]\n{setting} = {value}\n{}",
+            certificates.tls_section()
+        );
+        fs::write(
+            directory.path().join("default.toml"),
+            toml("bornes", &extra),
+        )
+        .expect("toml");
+        let error =
+            GroupwareConfig::load_with_environment(directory.path(), Some(config::Map::new()))
+                .expect_err("réglage hors bornes");
+        assert!(
+            error.to_string().contains(&format!("imap.{setting}")),
+            "{error}"
+        );
+    }
 }

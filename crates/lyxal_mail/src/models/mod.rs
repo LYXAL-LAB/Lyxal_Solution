@@ -55,8 +55,9 @@ pub use message::{
     FlagsSetParams, FlagsSetResult, Message, MessageChanges, MessageChangesParams,
     MessageCreateParams, MessageCursor, MessageEnvelope, MessageFlagsPage, MessageFlagsRow,
     MessageListParams, MessagePage, MessagePageNext, MessageRefParams, MessageSearchPage,
-    MessageSearchParams, MessageTarget, MessageUidPage, MessageVersion, MoveResult, MovedMessage,
-    RemovedEntry, SearchHeader, SearchNode, SystemFlag, ThreadGetParams, ThreadMessages,
+    MessageSearchParams, MessageSortPage, MessageSortRow, MessageTarget, MessageThreadPage,
+    MessageThreadRow, MessageUidPage, MessageVersion, MoveResult, MovedMessage, RemovedEntry,
+    SearchHeader, SearchNode, SortKeyFields, SystemFlag, ThreadGetParams, ThreadMessages,
     TransferParams, UidRange,
 };
 pub use queue::{

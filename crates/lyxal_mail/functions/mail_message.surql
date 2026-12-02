@@ -36,6 +36,9 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_create($params: object) {
             in_reply_to: $ids(100),
             references: $ids(1000),
             base_subject: $text(16384),
+            subject_reply: { pipeline: [{ rule: "boolean" }], default: false },
+            sent_offset: { pipeline: [{ rule: "integer", options: { min_value: -1439, max_value: 1439 } }] },
+            sort_from: $text(64), sort_to: $text(64), sort_cc: $text(64), sort_display_from: $text(64), sort_display_to: $text(64),
             is_report: { pipeline: [{ rule: "boolean" }], default: false },
             envelope: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: {
                 fields: {
@@ -88,13 +91,14 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_create($params: object) {
     LET $created = (CREATE ONLY fn::mail_message_key($mailbox.id, $mailbox.uid_next) CONTENT {
         tenant: $account.tenant, account: $account.id, owner: $account.identity, mailbox: $mailbox.id, content: $content.id, protection: $content.protection, origin: "append", email_id: <string> rand::uuid::v7(),
         uid: $mailbox.uid_next, modseq: $modseq, create_modseq: $modseq, thread: $thread.thread, thread_orphan: $thread.orphan,
-        received_at: $p.received_at, sent_at: $p.sent_at, size: $content.size,
+        received_at: $p.received_at, sent_at: $p.sent_at, sent_offset: IF $p.sent_at IS NONE { NONE } ELSE { $p.sent_offset }, size: $content.size,
         seen: $flags.seen, answered: $flags.answered, flagged: $flags.flagged, deleted: $flags.deleted, draft: $flags.draft, keywords: $flags.keywords,
-        message_id: $p.message_id, base_subject: $p.base_subject, has_attachment: $p.has_attachment, envelope: $p.envelope, structure: $p.structure
+        message_id: $p.message_id, base_subject: $p.base_subject, subject_reply: $p.subject_reply, has_attachment: $p.has_attachment, envelope: $p.envelope, structure: $p.structure,
+        sort_from: $p.sort_from, sort_to: $p.sort_to, sort_cc: $p.sort_cc, sort_display_from: $p.sort_display_from, sort_display_to: $p.sort_display_to
     });
     IF $created == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_message" }); };
     RETURN fn::result_ok($created);
-} COMMENT "Inscrit un message ({ content (stocké, jamais inscrit), mailbox, received_at, sent_at, seen, answered, flagged, deleted, draft, keywords, message_id, in_reply_to, references, base_subject, is_report (avis de non-remise), envelope, structure, has_attachment }) : origine append, UID suivant du dossier, numéro de modification suivant du compte, fil (décision M7), compteurs et lecteurs du contenu ; enveloppe et structure exigées pour un contenu platform (MAIL_MESSAGE_MALFORMED) ; MAIL_MESSAGE_TOO_LARGE, MAIL_KEYWORD_LIMIT (message, ou mots-clés en usage du dossier), MAIL_MAILBOX_UID_EXHAUSTED ; quota contrôlé : MAIL_QUOTA_EXCEEDED, et mail.quota.exceeded au premier refus. Droit : titulaire du compte, compte de service";
+} COMMENT "Inscrit un message ({ content (stocké, jamais inscrit), mailbox, received_at, sent_at, sent_offset (décalage horaire de Date en minutes, −1 439 à 1 439 ; gardé avec sent_at seulement), seen, answered, flagged, deleted, draft, keywords, message_id, in_reply_to, references, base_subject, subject_reply (marque de réponse ou de transfert du sujet), sort_from, sort_to, sort_cc, sort_display_from, sort_display_to (clés de tri de SORT, 64 caractères au plus), is_report (avis de non-remise), envelope, structure, has_attachment }) : origine append, UID suivant du dossier, numéro de modification suivant du compte, fil (décision M7), compteurs et lecteurs du contenu ; enveloppe et structure exigées pour un contenu platform (MAIL_MESSAGE_MALFORMED) ; MAIL_MESSAGE_TOO_LARGE, MAIL_KEYWORD_LIMIT (message, ou mots-clés en usage du dossier), MAIL_MAILBOX_UID_EXHAUSTED ; quota contrôlé : MAIL_QUOTA_EXCEEDED, et mail.quota.exceeded au premier refus. Droit : titulaire du compte, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_message_get
@@ -133,7 +137,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_list($params: object) {
         uid_max: { checks: [|$v: any| fn::validation_integer($v, 1, 4294967295)] },
         uids: { checks: [|$v: any| fn::validation_array_length($v, 1, 1000), |$v: any| fn::validation_array_integers($v, 1, 4294967295), |$v: any| fn::validation_array_unique($v)] },
         limit: { checks: [|$v: any| fn::validation_integer($v, 1, 50000)], default: 50 },
-        fields: { checks: [|$v: any| fn::validation_enum($v, ["uid", "flags", "summary", "full"], true)], default: "summary" },
+        fields: { checks: [|$v: any| fn::validation_enum($v, ["uid", "flags", "sort", "thread", "summary", "full"], true)], default: "summary" },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid {
@@ -141,17 +145,17 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_list($params: object) {
     };
     LET $p = $report.value;
     LET $by_range = $p.uid_min IS NOT NONE OR $p.uid_max IS NOT NONE;
-    -- Une seule sélection : curseur de date, plage d'UID ou liste d'UID ; projections uid et flags par UID seulement
+    -- Une seule sélection : curseur de date, plage d'UID ou liste d'UID ; projections uid, flags, sort et thread par UID seulement
     LET $refusal = IF array::len(array::filter([$p.before IS NOT NONE, $by_range, $p.uids IS NOT NONE], |$mode| $mode)) > 1 { { before: ["before_or_uid_range"] } }
-        ELSE IF $p.before IS NOT NONE AND $p.fields IN ["uid", "flags"] { { before: ["uid_order_only"] } }
-        ELSE IF $p.limit > { uid: 50000, flags: 5000, summary: 1000, full: 1000 }[$p.fields] { { limit: ["too_large_for_fields"] } }
+        ELSE IF $p.before IS NOT NONE AND $p.fields IN ["uid", "flags", "sort", "thread"] { { before: ["uid_order_only"] } }
+        ELSE IF $p.limit > { uid: 50000, flags: 5000, sort: 5000, thread: 5000, summary: 1000, full: 1000 }[$p.fields] { { limit: ["too_large_for_fields"] } }
         ELSE { NONE };
     IF $refusal IS NOT NONE { RETURN fn::error_result("MAIL_INVALID_PARAMETERS", $p.language, { fields: $refusal }); };
     LET $mailbox = (SELECT id, tenant, account, uid_next, total, received_min, received_max FROM ONLY $p.mailbox);
     IF $mailbox == NONE { RETURN fn::error_result("MAIL_MAILBOX_NOT_FOUND", $p.language, { mailbox: <string> $p.mailbox }); };
     -- Contrôle complet une fois par appel (min_aal compris) : la lecture du dossier n'a passé que la règle allégée
     IF !fn::mail_can({ action: "mailbox", tenant: $mailbox.tenant, account: $mailbox.account }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
-    LET $by_uid = $by_range OR $p.fields IN ["uid", "flags"];
+    LET $by_uid = $by_range OR $p.fields IN ["uid", "flags", "sort", "thread"];
     -- Lectures par identifiants (décision P1) : seules les fiches lues sont parcourues
     LET $rows = IF $p.uids IS NOT NONE {
         fn::mail_message_rows(fn::mail_message_uids_resolve($mailbox.id, $p.uids), $mailbox.id, $p.fields)
@@ -168,7 +172,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_list($params: object) {
         ELSE IF $by_uid { { uid_min: (IF $p.fields = "uid" { $last } ELSE { $last.uid }) + 1 } }
         ELSE { { before: { received_at: $last.received_at, id: <string> $last.id } } };
     RETURN fn::result_ok({ items: $items, next: $next });
-} COMMENT "Messages d'un dossier ({ mailbox ; une sélection : before ({ received_at, id } : curseur par date décroissante), uid_min / uid_max (plage d'UID croissants), ou uids (1 à 1 000 UID : ceux qui existent, par UID croissant, UID absents ignorés) ; sans sélection : par date, ou par UID pour les projections uid et flags ; limit (50 ; au plus 50 000 pour uid, 5 000 pour flags, 1 000 sinon) ; fields : uid (UID seuls, SELECT d'IMAP), flags (id, uid, modseq, drapeaux, mots-clés), summary (sans enveloppe ni structure), full }) : jamais par décalage ; lectures par plages d'identifiants bornées (seules les fiches rendues sont parcourues) ; { items (entiers pour uid), next (curseur suivant, NONE à la fin) }, protection du contenu comprise (summary, full). Droit : titulaire du compte";
+} COMMENT "Messages d'un dossier ({ mailbox ; une sélection : before ({ received_at, id } : curseur par date décroissante), uid_min / uid_max (plage d'UID croissants), ou uids (1 à 1 000 UID : ceux qui existent, par UID croissant, UID absents ignorés) ; sans sélection : par date, ou par UID pour les projections uid et flags ; limit (50 ; au plus 50 000 pour uid, 5 000 pour flags, sort et thread, 1 000 sinon) ; fields : uid (UID seuls, SELECT d'IMAP), flags (id, uid, modseq, drapeaux, mots-clés), sort (clés de SORT : uid, dates, taille, sujet de base coupé à 256 caractères, clés de tri ; 5 000 au plus), thread (clés de THREAD : uid, dates, Message-ID, premier In-Reply-To, 50 dernières References, sujet de base coupé à 256 caractères, marque de réponse ; 5 000 au plus), summary (sans enveloppe ni structure), full }) : jamais par décalage ; lectures par plages d'identifiants bornées (seules les fiches rendues sont parcourues) ; { items (entiers pour uid), next (curseur suivant, NONE à la fin) }, protection du contenu comprise (summary, full). Droit : titulaire du compte";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_message_changes
@@ -327,9 +331,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_move($params: object) {
         LET $created = (CREATE ONLY fn::mail_message_key($target.id, $uid) CONTENT {
             tenant: $source.tenant, account: $source.account, owner: $source.owner, mailbox: $target.id, content: $source.content, protection: $source.protection, origin: "move", email_id: $source.email_id,
             uid: $uid, modseq: $modseq, create_modseq: $modseq, thread: $source.thread, thread_orphan: $source.thread_orphan,
-            received_at: $source.received_at, sent_at: $source.sent_at, size: $source.size,
+            received_at: $source.received_at, sent_at: $source.sent_at, sent_offset: $source.sent_offset, size: $source.size,
             seen: $source.seen, answered: $source.answered, flagged: $source.flagged, deleted: $source.deleted, draft: $source.draft, keywords: $source.keywords,
-            message_id: $source.message_id, base_subject: $source.base_subject, has_attachment: $source.has_attachment, envelope: $source.envelope, structure: $source.structure
+            message_id: $source.message_id, base_subject: $source.base_subject, subject_reply: $source.subject_reply, has_attachment: $source.has_attachment, envelope: $source.envelope, structure: $source.structure,
+            sort_from: $source.sort_from, sort_to: $source.sort_to, sort_cc: $source.sort_cc, sort_display_from: $source.sort_display_from, sort_display_to: $source.sort_display_to
         });
         RETURN IF $created == NONE { NONE } ELSE { { id: $created.id, from: $source.id, from_uid: $source.uid, uid: $uid, modseq: $modseq } };
     });
@@ -376,9 +381,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_copy($params: object) {
         LET $created = (CREATE ONLY fn::mail_message_key($target.id, $target.uid_next + $i) CONTENT {
             tenant: $source.tenant, account: $source.account, owner: $source.owner, mailbox: $target.id, content: $source.content, protection: $source.protection, origin: "copy", email_id: <string> rand::uuid::v7(),
             uid: $target.uid_next + $i, modseq: $modseq, create_modseq: $modseq, thread: $source.thread, thread_orphan: $source.thread_orphan,
-            received_at: $source.received_at, sent_at: $source.sent_at, size: $source.size,
+            received_at: $source.received_at, sent_at: $source.sent_at, sent_offset: $source.sent_offset, size: $source.size,
             seen: $source.seen, answered: $source.answered, flagged: $source.flagged, deleted: $source.deleted, draft: $source.draft, keywords: $source.keywords,
-            message_id: $source.message_id, base_subject: $source.base_subject, has_attachment: $source.has_attachment, envelope: $source.envelope, structure: $source.structure
+            message_id: $source.message_id, base_subject: $source.base_subject, subject_reply: $source.subject_reply, has_attachment: $source.has_attachment, envelope: $source.envelope, structure: $source.structure,
+            sort_from: $source.sort_from, sort_to: $source.sort_to, sort_cc: $source.sort_cc, sort_display_from: $source.sort_display_from, sort_display_to: $source.sort_display_to
         });
         RETURN IF $created == NONE { NONE } ELSE { { source: $source.id, source_uid: $source.uid, id: $created.id, uid: $created.uid } };
     });
@@ -578,13 +584,19 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_rows($source: any, $mailbox: record<m
     } ELSE IF $fields = "flags" {
         (SELECT id, uid, modseq, seen, answered, flagged, deleted, draft, keywords FROM $source WHERE mailbox = $mailbox ORDER BY uid)
     } ELSE IF $fields = "search" {
-        (SELECT id, uid, modseq, seen, answered, flagged, deleted, draft, keywords, size, received_at, sent_at, email_id, thread, message_id, envelope FROM $source WHERE mailbox = $mailbox ORDER BY uid)
+        (SELECT id, uid, modseq, seen, answered, flagged, deleted, draft, keywords, size, received_at, sent_at, sent_offset, email_id, thread, message_id, envelope FROM $source WHERE mailbox = $mailbox ORDER BY uid)
+    } ELSE IF $fields = "sort" {
+        (SELECT uid, received_at, sent_at, size, IF base_subject IS NONE { NONE } ELSE { string::slice(base_subject, 0, 256) } AS base_subject,
+            sort_from, sort_to, sort_cc, sort_display_from, sort_display_to FROM $source WHERE mailbox = $mailbox ORDER BY uid)
+    } ELSE IF $fields = "thread" {
+        (SELECT uid, received_at, sent_at, message_id, (envelope.in_reply_to ?? [])[0] AS in_reply_to, array::slice(envelope.references ?? [], -50) AS references,
+            IF base_subject IS NONE { NONE } ELSE { string::slice(base_subject, 0, 256) } AS base_subject, subject_reply FROM $source WHERE mailbox = $mailbox ORDER BY uid)
     } ELSE IF $fields = "summary" {
         (SELECT * OMIT envelope, structure FROM $source WHERE mailbox = $mailbox ORDER BY uid)
     } ELSE {
         (SELECT * FROM $source WHERE mailbox = $mailbox ORDER BY uid)
     };
-} COMMENT "Interne : messages du dossier $mailbox lus dans $source (plage d'identifiants bornée, ou liste d'identifiants : seules les fiches qui existent et sont lisibles sont rendues), par UID croissant, selon la projection $fields : uid (UID seuls), flags (id, uid, modseq, drapeaux, mots-clés), search (champs des critères de recherche), summary (sans enveloppe ni structure), full";
+} COMMENT "Interne : messages du dossier $mailbox lus dans $source (plage d'identifiants bornée, ou liste d'identifiants : seules les fiches qui existent et sont lisibles sont rendues), par UID croissant, selon la projection $fields : uid (UID seuls), flags (id, uid, modseq, drapeaux, mots-clés), search (champs des critères de recherche), sort (clés de SORT), thread (clés de THREAD), summary (sans enveloppe ni structure), full";
 
 DEFINE FUNCTION OVERWRITE fn::mail_message_uid_page($mailbox: record<mail_mailbox>, $from: int, $to: int, $want: int, $fields: string) -> array {
     IF $from > $to OR $want < 1 { RETURN []; };

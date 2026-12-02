@@ -91,7 +91,8 @@
       confirmation ; clé applicative fournie (`LYXAL_GROUPWARE__CRYPTO__APPLICATION_KEY`, la même
       que `lyxal-server`), sinon démarrage refusé (`GROUPWARE_APPLICATION_KEY_MISSING`) ;
       `[imap]` relu (connexions par compte, cadence, délais, veille, bornes de la recherche :
-      `search_content_max_messages`, `search_content_max_bytes`) ; worker
+      `search_content_max_messages`, `search_content_max_bytes` ; du tri et des fils :
+      `sort_max_messages`, `thread_max_messages`, mémoire réservée sur le budget du nœud) ; worker
       `lyxal_mail:mail.imap_changes` « en service » dans `/health` (« dégradé » : requête `LIVE`
       inactive depuis plus d'une minute, veilles relues toutes les 30 s) ;
 - [ ] **répartiteur devant IMAP** : mode TCP, en-tête PROXY envoyé (`proxy_networks` réduit à ses

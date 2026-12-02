@@ -12,7 +12,7 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
 | 7 — Transport sûr et rapports | MTA-STS, DANE, TLS-RPT, rapports DMARC reçus et émis, ARC | Stalwart `smtp/reporting`, `outbound/{dane,mta_sts}` ; Mox | lot 6 |
-| 9 — Recherche et POP3 (en cours, plan validé) | `SORT`, `THREAD`, `ESORT` ; POP3 ; conformité et mesures (sous-lots 9a, 9b et 9c réalisés : index, jetons, recherche d'IMAP par l'index, texte des pièces jointes) | Stalwart `pop3`, `imap-proto` | lot 8 |
+| 9 — Recherche et POP3 (en cours, plan validé) | POP3 ; conformité et mesures (sous-lots 9a à 9d réalisés : index, jetons, recherche d'IMAP par l'index, texte des pièces jointes, `SORT`, `THREAD`, `ESORT`) | Stalwart `pop3` | lot 8 |
 | 10 — Sieve | Filtres à la réception, ManageSieve, réponse d'absence | Stalwart `managesieve`, `email/sieve` | lots 5, 8 |
 | 11 — Anti-spam | Règles, listes DNS, classement bayésien et apprentissage, réputation, quarantaine (sans la partie IA de Stalwart, propriétaire) | Stalwart `spam-filter`, `nlp` ; Mox `junk` | lot 5 |
 | 12 — JMAP courrier | Cœur JMAP, courrier, dépôt, identités, fils, push, WebSocket, blobs, quotas, Sieve | Stalwart `jmap` | lots 6, 8 |
@@ -23,11 +23,9 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 ## Lot 9 : sous-lots restants (plan du lot 9, `implementation_plan.md` de ce crate)
 
 Les sous-lots 9a (socle SurrealQL de l'index), 9b (jetons, indexation, recherche d'IMAP par
-l'index) et 9c (texte des pièces jointes) sont faits (README « État actuel : index plein texte »).
-Restent, dans l'ordre du plan (§7) :
+l'index), 9c (texte des pièces jointes) et 9d (tri et fils) sont faits (README « État actuel :
+index plein texte », « Tri et fils (sous-lot 9d) »). Restent, dans l'ordre du plan (§7) :
 
-* **9d — `SORT`, `THREAD`, `ESORT`** ; clés de tri et `sent_offset` dans `mail_message`
-  (corrige `SENT*` et `ENVELOPE`, point « Date d'origine des messages » ci-dessous).
 * **9e — POP3.**
 * **9f — Conformité, mesures de bout en bout, documents définitifs.**
 
@@ -84,6 +82,18 @@ Points relevés au sous-lot 9c :
   réindexer d'abord les messages récents.
 * **Extraction d'un PDF de 5 Mio** (objectif ≤ 1 s, plan §9.4) et place de l'index avec les
   pièces jointes : à mesurer sur de vrais documents (9f).
+
+Points relevés au sous-lot 9d :
+
+* **Tri et fils d'un gros dossier (objectifs non tenus).** `SORT (DATE) UTF-8 ALL` et
+  `THREAD=REFERENCES UTF-8 ALL` de 100 000 messages : environ 6,3 et 6,5 s de lecture des clés au
+  banc (objectifs 3 et 5 s), le tri et les fils en Rust moins de 0,2 s ; une recherche qui
+  parcourt tout le dossier ajoute environ 9 s. Pistes à trancher par le CTO (rapport du 9d) :
+  lecture des clés par une requête propre plus légère que `fn::mail_message_list` (deux fois
+  moins chère au banc), résultat du tri gardé par la session tant que le dossier ne change pas,
+  ou plafond annoncé au client ; à remesurer sur la machine de référence (9f).
+* **Conformité** : scripts `sort`, `thread`, `esort`, `search-date` et `fetch-envelope`
+  d'`imaptest` à lancer en 9f (les deux derniers étaient en échec au lot 8, corrigés au 9d).
 
 ## Publication DNS par `lyxal_infra` (après son lot 2)
 
@@ -208,11 +218,6 @@ Mesures : [`README.md`](README.md), section « Mesures ».
   (crate `unicode-normalization`) ; `fn::mail_mailbox_path_parse` range ce qu'il reçoit. Besoin du
   Core signalé au CTO (§5.7.7), non ajouté : un autre appelant (JMAP, lot 12) devra lui aussi
   normaliser, ou le Core recevoir la primitive.
-* **Date d'origine des messages (relevé par `imaptest`, 8e).** Le modèle du lot 4 range la date
-  de `Date` en UTC, sans le décalage écrit : `SENTBEFORE`, `SENTON` et `SENTSINCE` comparent le
-  jour UTC et non le jour de l'en-tête (RFC 9051 §6.4.4), et la date d'`ENVELOPE` est réécrite
-  en UTC. Garder le décalage dans la fiche (champ de `mail_message`, rupture coordonnée) :
-  plan à soumettre.
 * **Restes du lot 8.** `BINARY` décodé dans une mémoire réservée et bornée
   (`imap.max_binary_bytes`), pas en flux. Texte cherché par lecture bornée des messages candidats
   (`NO [LIMIT]` au-delà) jusqu'à l'index plein texte (lot 9). `\Recent` jamais posé (I16).

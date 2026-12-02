@@ -203,6 +203,26 @@ async fn imap_search_is_served_by_the_index_and_unindexed_contents_are_verified(
     }
     let reads = index.snapshot()["search_index_reads"];
     assert!(reads >= 20, "{reads}");
+    // Tri et fils (sous-lot 9d) : même recherche par l'index (contrôle du titulaire, contenus
+    // pas encore indexés vérifiés), puis clés lues au nom de l'utilisateur
+    let sorted = client
+        .command(
+            "t1",
+            "SORT (REVERSE ARRIVAL) UTF-8 OR BODY facture BODY rapport",
+        )
+        .await;
+    assert!(
+        sorted.lines().any(|line| line == "* SORT 4 3 2"),
+        "{sorted}"
+    );
+    let threaded = client
+        .command("t2", "THREAD ORDEREDSUBJECT UTF-8 BODY facture")
+        .await;
+    assert!(
+        threaded.lines().any(|line| line == "* THREAD (2)(3)"),
+        "{threaded}"
+    );
+    assert!(index.snapshot()["search_index_reads"] >= reads + 2);
 
     // Le worker rattrape le quatrième ; la recherche ne lit plus aucun message
     assert_eq!(index.index_pending().await.expect("lot"), 1);

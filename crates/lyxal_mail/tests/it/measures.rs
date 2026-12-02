@@ -391,6 +391,15 @@ async fn measures_steps_and_file_keys() {
             in_reply_to: Vec::new(),
             references: Vec::new(),
             base_subject: parsed.base_subject.clone(),
+            subject_reply: parsed.reply,
+            sort: lyxal_mail::models::SortKeyFields {
+                sort_from: parsed.sort.from.clone(),
+                sort_to: parsed.sort.to.clone(),
+                sort_cc: parsed.sort.cc.clone(),
+                sort_display_from: parsed.sort.display_from.clone(),
+                sort_display_to: parsed.sort.display_to.clone(),
+            },
+            sent_offset: None,
             is_report: false,
             envelope: MessageEnvelope {
                 date: Some(MailDatetime::now()),

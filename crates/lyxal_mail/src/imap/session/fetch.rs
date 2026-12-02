@@ -791,8 +791,12 @@ impl ImapSession {
                 }
                 Attribute::Envelope => {
                     let envelope = message
-                        .and_then(|message| message.envelope.as_ref())
-                        .map(structure::envelope)
+                        .and_then(|message| {
+                            message
+                                .envelope
+                                .as_ref()
+                                .map(|stored| structure::envelope(stored, message.sent_offset))
+                        })
                         .unwrap_or_default();
                     pieces.push(inline(
                         memory,

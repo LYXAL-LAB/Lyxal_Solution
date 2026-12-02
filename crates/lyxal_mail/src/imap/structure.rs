@@ -23,7 +23,7 @@ use lyxal_mail_proto::mime::{
 };
 use lyxal_surreal::Value;
 use std::ops::Range;
-use std::time::{Duration, UNIX_EPOCH};
+use time::{OffsetDateTime, UtcOffset};
 
 use crate::models::{EnvelopeAddress, MessageEnvelope};
 
@@ -123,21 +123,47 @@ fn addresses_value(object: &surrealdb::types::Object, key: &str) -> Vec<AddressE
     address_entries(&flat)
 }
 
-/// Date de l'en-tête `Date` (rangée en date) écrite comme un champ RFC 5322.
-fn date_text(date: &crate::models::MailDatetime) -> Option<String> {
-    let seconds = u64::try_from(date.timestamp()).ok()?;
-    Some(crate::smtp::rfc5322_date(
-        UNIX_EPOCH + Duration::from_secs(seconds),
+/// Date de l'en-tête `Date` (rangée en date) écrite comme un champ RFC 5322, dans le fuseau de
+/// l'en-tête (`offset`, en minutes ; sous-lot 9d, question Q6), en UTC sans décalage connu.
+fn date_text(date: &crate::models::MailDatetime, offset: Option<i64>) -> Option<String> {
+    let minutes = offset.unwrap_or(0);
+    let zone = i32::try_from(minutes.checked_mul(60)?)
+        .ok()
+        .and_then(|seconds| UtcOffset::from_whole_seconds(seconds).ok())?;
+    let local = OffsetDateTime::from_unix_timestamp(date.timestamp())
+        .ok()?
+        .to_offset(zone);
+    const WEEKDAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const MONTHS: [&str; 12] = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
+    let weekday = WEEKDAYS[usize::from(local.weekday().number_days_from_monday())];
+    let month = MONTHS[usize::from(u8::from(local.month()) - 1)];
+    let sign = if minutes < 0 { '-' } else { '+' };
+    let absolute = minutes.unsigned_abs();
+    Some(format!(
+        "{weekday}, {} {month} {} {:02}:{:02}:{:02} {sign}{:02}{:02}",
+        local.day(),
+        local.year(),
+        local.hour(),
+        local.minute(),
+        local.second(),
+        absolute / 60,
+        absolute % 60
     ))
 }
 
-/// Enveloppe d'IMAP depuis l'enveloppe rangée.
-pub(crate) fn envelope(stored: &MessageEnvelope) -> Envelope {
+/// Enveloppe d'IMAP depuis l'enveloppe rangée ; `offset` : décalage horaire de `Date`, en
+/// minutes (`sent_offset`).
+pub(crate) fn envelope(stored: &MessageEnvelope, offset: Option<i64>) -> Envelope {
     let list = |value: &Option<Vec<EnvelopeAddress>>| {
         address_entries(value.as_deref().unwrap_or_default())
     };
     Envelope {
-        date: stored.date.as_ref().and_then(date_text),
+        date: stored
+            .date
+            .as_ref()
+            .and_then(|date| date_text(date, offset)),
         subject: stored.subject.clone(),
         from: list(&stored.from),
         sender: list(&stored.sender),
@@ -919,10 +945,32 @@ YQ==\r\n\
     }
 
     #[test]
+    fn envelope_date_keeps_the_offset_of_the_header() {
+        let date = crate::models::MailDatetime::from_timestamp(1_793_696_400, 0).expect("date");
+        assert_eq!(
+            date_text(&date, Some(60)).as_deref(),
+            Some("Tue, 3 Nov 2026 10:00:00 +0100")
+        );
+        assert_eq!(
+            date_text(&date, Some(-330)).as_deref(),
+            Some("Tue, 3 Nov 2026 03:30:00 -0530")
+        );
+        assert_eq!(
+            date_text(&date, None).as_deref(),
+            Some("Tue, 3 Nov 2026 09:00:00 +0000")
+        );
+        // Jour changé par le fuseau
+        assert_eq!(
+            date_text(&date, Some(-660)).as_deref(),
+            Some("Mon, 2 Nov 2026 22:00:00 -1100")
+        );
+    }
+
+    #[test]
     fn envelope_groups_are_rebuilt() {
         let parsed = parse(MESSAGE, &MimeLimits::default()).expect("message");
         let stored = crate::mime::envelope(&parsed.envelope, None);
-        let rebuilt = envelope(&stored);
+        let rebuilt = envelope(&stored, None);
         assert_eq!(rebuilt.to, parsed.envelope.to);
         assert_eq!(rebuilt.from, parsed.envelope.from);
         assert_eq!(rebuilt.subject.as_deref(), Some("Devis"));

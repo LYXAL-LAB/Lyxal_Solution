@@ -40,6 +40,7 @@ mod fetch;
 mod idle;
 mod mailbox;
 mod search;
+mod sort;
 mod sync;
 mod write;
 
@@ -524,6 +525,8 @@ impl ImapSession {
             | Command::Unselect
             | Command::Expunge(_)
             | Command::Search(_)
+            | Command::Sort(_)
+            | Command::Thread(_)
             | Command::Fetch(_)
             | Command::Store(_)
             | Command::Copy(_)
@@ -573,6 +576,8 @@ impl ImapSession {
             }
             ParsedCommand::Idle => self.idle(tag).await,
             ParsedCommand::Search(arguments) => self.search(tag, arguments).await,
+            ParsedCommand::Sort(arguments) => self.sort(tag, arguments).await,
+            ParsedCommand::Thread(arguments) => self.thread(tag, arguments).await,
             ParsedCommand::Namespace => {
                 lyxal_mail_proto::imap::response::namespace::Response
                     .serialize_into(&mut self.io.out);

@@ -8,9 +8,10 @@ adresses de retour, transfert d'alias), IMAP (lot 8, réalisé : IMAP4rev2 et re
 993, lecture, rangement, synchronisation rapide, veille, recherche, § « `lyxal_mail::login` et
 `lyxal_mail::imap` ») ; publication DNS des domaines par `lyxal_infra` (lot 2 de
 `lyxal_infra`, réalisé : MX, SPF, DMARC et clés DKIM déclarés par son contrat public SurrealQL, §
-« État actuel : publication DNS ») ; recherche plein texte (lot 9, en cours : sous-lots 9a,
-9b et 9c réalisés, socle SurrealQL de l'index, jetons et indexation, texte des pièces jointes,
-§ « État actuel : index plein texte »).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
+« État actuel : publication DNS ») ; recherche plein texte, tri et fils (lot 9, en cours :
+sous-lots 9a, 9b, 9c et 9d réalisés, socle SurrealQL de l'index, jetons et indexation, texte des
+pièces jointes, § « État actuel : index plein texte » ; `SORT`, `THREAD`, `ESORT` et date de
+`Date` dans son fuseau, § « Tri et fils (sous-lot 9d) »).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
 permissions (`manifest.toml`, `[resources]`) ; son service Rust reçoit le courrier d'Internet
 sur le port 25 (session SMTP, refus dès `RCPT TO`, contrôles d'authenticité, politique DMARC,
 antivirus), dépose un message brut (lecture MIME, écriture **chiffrée au repos** par
@@ -54,7 +55,7 @@ CASCADE`) : une organisation supprimée emporte tout son courrier. Seule la list
 | `mail_mailbox` | Dossier : titulaire recopié du compte (`owner`, règle de lecture allégée), chemin (`/`), parent, rôle SPECIAL-USE, ordre, UIDVALIDITY, prochain UID, compteurs (total, non lus, `\Deleted` : `deleted_count`, volume, `HIGHESTMODSEQ`), mots-clés en usage (`keywords`, triés, jamais réduits tant que le dossier a des messages, oubliés quand il se vide ; `FLAGS` et `PERMANENTFLAGS` d'IMAP), tenus par les gardes |
 | `mail_subscription` | Abonnement IMAP d'un compte (lot 8, décision I10) : `mail_subscription:⟨<clé du compte>_<empreinte BLAKE3 du chemin>⟩`, chemin (existant ou non : `\NonExistent`), titulaire recopié ; survit à la suppression du dossier, suit son renommage ; un dossier créé est abonné ; 2 000 par compte pour un abonnement demandé (`MAIL_SUBSCRIPTION_LIMIT`) ; jamais modifié (un renommage en inscrit un autre) |
 | `mail_content` | Contenu d'un message (fichier `.eml` de `lyxal_storage`) : clé `<compte>/<UUID v7>.eml`, fiche de stockage, état `pending` → `stored` → `released`, taille, `protection` (`platform` ; `openpgp`, `client` réservés, M15), lecteurs (`refs`) |
-| `mail_message` | Message d'un dossier (un seul, M5), d'identifiant ordonné `mail_message:⟨<clé du dossier>_<10^10 + UID>⟩` (décision P1) : UID, identifiant JMAP (`email_id`, gardé par un déplacement), numéros de modification, fil immuable (M7), dates, drapeaux système en booléens, mots-clés en minuscules triés, `Message-ID`, sujet de base, enveloppe typée et structure MIME facultatives (M8) ; `origin` (immuable : `delivery`, `append`, `copy`, `move`, `import`) et, pour un message reçu seulement, `reception` : résultats `spf`, `dkim`, `dmarc`, `iprev` (mots de la RFC 8601), `antivirus`, `spam`, `tls`, sans domaine ni adresse |
+| `mail_message` | Message d'un dossier (un seul, M5), d'identifiant ordonné `mail_message:⟨<clé du dossier>_<10^10 + UID>⟩` (décision P1) : UID, identifiant JMAP (`email_id`, gardé par un déplacement), numéros de modification, fil immuable (M7), dates (et décalage horaire de `Date` en minutes, `sent_offset`, sous-lot 9d), drapeaux système en booléens, mots-clés en minuscules triés, `Message-ID`, sujet de base et marque de réponse ou de transfert (`subject_reply`), clés de tri (`sort_from`, `sort_to`, `sort_cc`, `sort_display_from`, `sort_display_to`, 64 caractères, sous-lot 9d), enveloppe typée et structure MIME facultatives (M8) ; `origin` (immuable : `delivery`, `append`, `copy`, `move`, `import`) et, pour un message reçu seulement, `reception` : résultats `spf`, `dkim`, `dmarc`, `iprev` (mots de la RFC 8601), `antivirus`, `spam`, `tls`, sans domaine ni adresse |
 | `mail_delivery` | Idempotence d'une remise SMTP (S8) : `mail_delivery:⟨<clé du compte>_<empreinte>⟩`, message inscrit, fin de conservation (7 jours) ; lue et écrite par la session système et le compte de service seulement ; purgée par la maintenance |
 | `mail_network_block` | Liste de blocage de l'installation (S18) : réseau (plage CIDR, unique), motif (`manual`, `errors`, `harvest`, `smuggling`), récidives (`strikes`), fin (`expires_at` ; absente : entrée manuelle sans fin), auteur d'une entrée manuelle |
 | `mail_tombstone` | Effacements (message effacé ou déplacé hors d'un dossier, dossier supprimé) avec leur numéro de modification, pour `QRESYNC` et `Email/changes` |
@@ -130,7 +131,7 @@ compte actif de son organisation. Le domaine de `lyxal_auth` est lu par son cont
 | Liste de blocage | `mail_block_create` (entrée manuelle : `mail.installation.manage` ; bannissement automatique : `mail.worker`, 1 h doublée à chaque récidive, 24 h au plus), `_list` (curseur : réseau), `_delete`, `_active` (réseaux en vigueur, lus par chaque nœud) |
 | Dossiers | `mail_mailbox_create` (par nom et parent, ou par chemin complet : parents manquants créés dans la transaction, 16 niveaux, rôle sur le dernier ; `CREATE` d'IMAP), `_get`, `_list` (`deleted_count`, `keywords`, `keywords_full`), `_update` (renommage, déplacement, par chemin complet avec parents créés ; sous-dossiers réécrits et abonnements déplacés ; `INBOX` jamais renommée), `_delete` (abonnement gardé) |
 | Abonnements | `mail_subscription_list` (`{ items: [{ path, exists }], next }`, page par chemin : `after`, `limit` de 1 000, 2 000 au plus ; les abonnements des dossiers créés dépassent la limite des abonnements demandés, rien n'est tronqué), `mail_subscription_set` (idempotente, nom existant ou non) |
-| Messages | `mail_message_create`, `_get`, `_list` (curseur de date, plage d'UID ou liste d'UID épars ; projections `uid` (50 000 par page), `flags` (5 000), `summary`, `full`), `_changes` (depuis un numéro de modification, effacements compris), `_flags_set` (`CONDSTORE` ; état après l'appel rendu), `_move` (nouvelle fiche dans le dossier cible, ancienne retirée, même `email_id` ; un message déjà dans le dossier cible reste inchangé), `_copy` (`_move` et `_copy` : `uid_validity` de la cible pour `COPYUID`), `_expunge` (messages nommés, UID `\Deleted`, ou tous les messages du dossier par lots de 500) ; messages désignés par identifiants (`messages`) ou par UID d'un dossier (`mailbox` et `uids`, décision I32, UID absents ignorés) ; `mail_thread_get` |
+| Messages | `mail_message_create`, `_get`, `_list` (curseur de date, plage d'UID ou liste d'UID épars ; projections `uid` (50 000 par page), `flags` (5 000), `sort` et `thread` (5 000, par UID seulement, sous-lot 9d), `summary`, `full`), `_changes` (depuis un numéro de modification, effacements compris), `_flags_set` (`CONDSTORE` ; état après l'appel rendu), `_move` (nouvelle fiche dans le dossier cible, ancienne retirée, même `email_id` ; un message déjà dans le dossier cible reste inchangé), `_copy` (`_move` et `_copy` : `uid_validity` de la cible pour `COPYUID`), `_expunge` (messages nommés, UID `\Deleted`, ou tous les messages du dossier par lots de 500) ; messages désignés par identifiants (`messages`) ou par UID d'un dossier (`mailbox` et `uids`, décision I32, UID absents ignorés) ; `mail_thread_get` |
 | Recherche | `mail_message_search` : critères de `SEARCH` sur les métadonnées (drapeaux, mots-clés, tailles, dates, `MODSEQ`, `EMAILID`, `THREADID`, enveloppe) et feuille `text` de l'index plein texte (lot 9, § « État actuel : index plein texte »), programme en notation postfixe évalué par une pile (SurrealDB 3.3.4 refuse une fonction récursive au-delà d'une dizaine de niveaux), une fenêtre de 1 000 à 50 000 messages par appel (`next_uid`), aucun fichier lu ; `{ uids, scanned, next_uid, unindexed }` ; `MAIL_SEARCH_LIMIT` au-delà de 5 000 000 évaluations par appel |
 | Index plein texte | `mail_search_key_get`, `_key_set`, `_index_write`, `_pending`, `_failed`, `_reindex`, `_status` (§ « État actuel : index plein texte ») |
 | Contenus, maintenance | `mail_content_begin`, `_attach`, `_open`, `_expire` ; `mail_tombstone_purge` ; `mail_account_purge_step` |
@@ -850,6 +851,15 @@ et du compte, lecteurs du contenu). Non tenu : à traiter avec le CTO (`ROADMAP.
 (estimé), soit quelques dizaines de milliers d'éléments : une page de 50 000 UID passait par lui ;
 l'opérateur `+` le remplace.
 
+### Mesures du tri et des fils, côté base (sous-lot 9d, `bench_mail_module.py --sort-thread`)
+
+100 000 messages, moteur en mémoire, machine de 4 cœurs partagée (2 décembre 2026 ; détail dans
+`implementation_plan.md`, « 9d réalisé ») : clés de tout le dossier lues au nom du membre par
+plages de 1 000, 6,3 s (`sort`) et 6,5 s (`thread`) en médiane ; un message sur trois par listes
+de 1 000 UID, 5,1 et 5,4 s ; recherche `UNFLAGGED` de tout le dossier, 8,9 s ; tri en Rust de
+200 000 messages et fils de 100 000 (`REFERENCES`, 0,16 s) négligeables. Objectifs du plan
+(`SORT` ≤ 3 s, `THREAD` ≤ 5 s) **non tenus** : `ROADMAP.md`.
+
 ### Mesures de la remise (`tests/it/measures.rs`, `scripts/bench/delivery/`)
 
 Mesures du 26 novembre 2026. Machine de développement à 4 cœurs, base et banc sur la même
@@ -1184,9 +1194,10 @@ permission exigée par protocole (`required_permission` : `mail.send` pour le d�
 `ENABLE`, `IDLE`, `NAMESPACE`, `CHILDREN`, `UNSELECT`, `UIDPLUS`, `MOVE`, `ESEARCH`, `SEARCHRES`,
 `WITHIN`, `BINARY`, `LIST-EXTENDED`, `LIST-STATUS`, `SPECIAL-USE`, `CREATE-SPECIAL-USE`,
 `STATUS=SIZE`, `CONDSTORE`, `QRESYNC`, `QUOTA`, `QUOTA=RES-STORAGE`, `APPENDLIMIT=<n>`,
-`UTF8=ACCEPT`, `OBJECTID`. Non offerts : `ACL` et dossiers partagés, `SORT`, `THREAD`, `ESORT`
-(lot 9), `NOTIFY`, `METADATA`, `COMPRESS=DEFLATE`, `MULTIAPPEND`, `CATENATE`, `PREVIEW`,
-`SCRAM`, `OAUTHBEARER`.
+`UTF8=ACCEPT`, `OBJECTID` ; `SORT`, `SORT=DISPLAY`, `ESORT`, `THREAD=ORDEREDSUBJECT`,
+`THREAD=REFERENCES` depuis le sous-lot 9d (§ « Tri et fils (sous-lot 9d) »). Non offerts : `ACL`
+et dossiers partagés, `NOTIFY`, `METADATA`, `COMPRESS=DEFLATE`, `MULTIAPPEND`, `CATENATE`,
+`PREVIEW`, `SCRAM`, `OAUTHBEARER`, `CONTEXT=SEARCH`, `CONTEXT=SORT`, `PARTIAL`.
 
 | Commandes | Règles | Réponses notables |
 | :--- | :--- | :--- |
@@ -1206,6 +1217,7 @@ permission exigée par protocole (`required_permission` : `mail.send` pour le d�
 | `NAMESPACE`, `GETQUOTA`, `GETQUOTAROOT`, `SETQUOTA` | espace personnel seul ; une racine `""` par compte, `STORAGE` | `SETQUOTA` : `NO [NOPERM]` |
 | `IDLE` | états authentifié et sélectionné ; changements en attente annoncés, puis `+ idling` ; réveil par le hub des notifications (relecture si le numéro du compte dépasse celui de la vue, une par `imap.notify_coalesce_ms` au plus ; relecture en échec reprise de 250 ms en 250 ms doublés jusqu'à 8 s, la notification restant due jusqu'à ce que la vue soit à jour) ; signe de vie `* OK Still here` (`imap.idle_keepalive_seconds`) ; toutes les 30 s : jeton renouvelé, session révoquée → `* BYE`, et, sans requête `LIVE` active, `HIGHESTMODSEQ` du dossier relu ; `imap.idle_timeout_seconds` → `* BYE` ; compte dans la limite de connexions du compte | `DONE` : `OK` ; autre ligne : `BAD` |
 | `SEARCH`, `UID SEARCH` | métadonnées en SurrealQL, texte dans des bornes (ci-dessous) ; `RETURN (MIN MAX COUNT ALL SAVE)` ; `$` dans toute commande ; `CHARSET` : `UTF-8`, `US-ASCII` et les jeux de `mail-parser` | `* SEARCH` (rev1), `* ESEARCH` (rev2 ou `RETURN`), `(MODSEQ n)` ; `NO [LIMIT]` au-delà des bornes ; `NO [BADCHARSET]` |
+| `SORT`, `UID SORT`, `THREAD`, `UID THREAD` (sous-lot 9d) | recherche de `SEARCH` (index compris), puis clés lues au nom de l'utilisateur et tri ou fils calculés en Rust (ci-dessous) ; `CHARSET` exigé | `* SORT` (`(MODSEQ n)` avec un critère `MODSEQ`), `* ESEARCH` avec `RETURN` (`ESORT`), `* THREAD` en arbre ; `NO [LIMIT]` au-delà de `imap.sort_max_messages` (200 000) ou `imap.thread_max_messages` (100 000) |
 
 Vue du dossier sélectionné (`selected`) : numéros de séquence par `rank` et `select` ;
 relecture par `fn::mail_message_changes` à `NOOP`, `CHECK`, après chaque écriture de la session,
@@ -1213,7 +1225,8 @@ pendant la veille et à la fin de toute commande quand le hub a signalé un chan
 (annonces insérées avant la réponse étiquetée ; effacements purgés : relecture complète des UID) ;
 `MODSEQ` joint aux drapeaux annoncés en `CONDSTORE`, `VANISHED` au lieu d'`EXPUNGE` en
 `QRESYNC` ; règles de la RFC 9051 §7.5.1 (aucun
-`EXPUNGE` pendant `FETCH`, `STORE` non UID ; `EXISTS` jamais en baisse sans `EXPUNGE`) ; dossier
+`EXPUNGE` pendant `FETCH`, `STORE`, `SEARCH`, `SORT`, `THREAD` non UID ; `EXISTS` jamais en
+baisse sans `EXPUNGE`) ; dossier
 sélectionné supprimé ailleurs : `* BYE`. Écritures rejouées sur conflit de transaction
 (`imap.write_attempts`, 5 ; `lyxal_surreal::ConflictReplay`), comptées (`conflicts_replayed`,
 `conflicts_refused`). Erreurs `MAIL_*` traduites code par code (`imap::errors`, plan §16.4) ; code
@@ -1259,7 +1272,8 @@ niveau ; `\Seen` et `\Deleted` (et leurs négations, seuls ou à deux) sont lus 
 ramenés aux UID de leurs bornes ; `$` (`SEARCHRES`) gardé en UID dans la vue, vide à la
 sélection, vidé par une recherche `SAVE` en échec ; `SAVE` avec `MIN` ou `MAX` seuls garde ces
 messages (RFC 5182 §2.4) ; `RETURN (SAVE)` seul ne rend aucune réponse. Dates sans heure ni
-fuseau prises à minuit UTC ; `OLDER` / `YOUNGER` en secondes depuis maintenant ; `RECENT` et
+fuseau prises à minuit UTC ; `SENTBEFORE`, `SENTON`, `SENTSINCE` comparés au jour de `Date` dans
+le fuseau de l'en-tête (date ramenée à son heure locale par `sent_offset`, sous-lot 9d) ; `OLDER` / `YOUNGER` en secondes depuis maintenant ; `RECENT` et
 `NEW` ne trouvent rien (I16). **Texte** (`BODY`, `TEXT`, `HEADER` d'un champ absent de
 l'enveloppe rangée) : programme « relâché » (critère de texte vrai sous un nombre pair de `NOT`,
 faux sinon) qui rend les candidats, puis lecture de chaque candidat par plage du fichier chiffré
@@ -1273,6 +1287,64 @@ journal (essai `text_search_can_be_refused_entirely_and_criteria_never_reach_the
 **Avec l'index plein texte** (sous-lot 9b, l'hôte le remet par `ImapServices::search`), le texte
 est cherché par l'index et seuls les messages pas encore indexés sont lus (« État actuel : index
 plein texte »).
+
+### Tri et fils (sous-lot 9d)
+
+Plan du lot 9, §5 (décision R6, question Q6). `imap::session::sort`, écrit pour Lyxal OS sans
+code repris ; syntaxe et réponses dans `lyxal_mail_proto::imap` (README de ce crate).
+
+* **Clés rangées** : à l'inscription (dépôt du titulaire `fn::mail_message_create`, remise du
+  service `fn::mail_delivery_commit`), `lyxal_mail_proto` calcule les clés de tri
+  (`mime::SortKeys` : partie locale en minuscules ASCII de la première adresse de `From`, `To`,
+  `Cc` ; nom affiché sinon adresse, en minuscules, de `From` et `To` pour `SORT=DISPLAY` ;
+  64 octets au plus), la marque de réponse ou de transfert du sujet (`subject_reply`) et le
+  décalage horaire de `Date` (`sent_offset`, de −1 439 à 1 439 minutes ; gardé avec la date
+  seulement) ; contrôlés par `lyxal_core` (64 caractères, entier borné ; rapport des primitives
+  appelées directement pour la remise, décision P4), `READONLY` dans le schéma, recopiés par la
+  copie et le déplacement. Sujet de base : celui de `mail-parser` (`thread_name`), conforme à la
+  RFC 5256 §2.1 (`Re:`, `Fwd:`, `[…]` de tête, `(fwd)` final, `[fwd: …]`, vérifié par l'essai
+  `base_subject_follows_rfc_5256_section_2_1`) et qui retire aussi les préfixes de réponse
+  d'autres langues (`AW:`, `SV:`, `Réf.`…).
+* **Recherche** : celle de `SEARCH` (`ImapSession::matching`), index plein texte compris, avec le
+  seul contrôle `fn::mail_can` du titulaire avant toute lecture de l'index et les lectures de
+  l'index par le seul chemin de la recherche (décisions du CTO après 9a) ; `ALL` seul : les
+  messages connus de la vue, sans parcours. Au-delà de `imap.sort_max_messages` (200 000) ou
+  `imap.thread_max_messages` (100 000) messages trouvés : `NO [LIMIT]` sans rien lire.
+* **Clés lues** au nom de l'utilisateur par les projections `sort` et `thread` de
+  `fn::mail_message_list` (sujet coupé à 256 caractères, premier `In-Reply-To`, 50 dernières
+  `References`), 1 000 messages trouvés par appel : par plage d'UID quand ils sont denses (la
+  moitié au moins des messages connus de la plage), par liste d'UID sinon ; seules les clés des
+  critères demandés sont gardées, en mémoire réservée sur le budget du nœud (classe lecture ;
+  manque : `NO [LIMIT]`). Messages effacés entre-temps : écartés.
+* **Tri** (RFC 5256 §3, RFC 5957) hors de la boucle asynchrone : `ARRIVAL` (date interne),
+  `DATE` (date de `Date`, date interne à défaut), `SIZE`, `SUBJECT` (`i;ascii-casemap`), `FROM`,
+  `TO`, `CC`, `DISPLAYFROM`, `DISPLAYTO` ; clé absente triée comme la chaîne vide ; `REVERSE` par
+  critère ; égalité départagée par le numéro de séquence. `ESORT` (RFC 5267 §3) : `MIN` et
+  `MAX` premier et dernier dans l'ordre du tri, `ALL` dans l'ordre du tri, `COUNT`, `SAVE`
+  (garde l'ensemble trouvé, ou les seuls `MIN` / `MAX`, RFC 5182 §2.4 ; vidé par un tri `SAVE`
+  refusé). `* SORT` sans `RETURN`, même en IMAP4rev2.
+* **Fils** (`lyxal_mail_proto::imap::thread`, RFC 5256 §2.1 et §2.2, hors de la boucle
+  asynchrone) : `ORDEREDSUBJECT` et `REFERENCES` (liens par `References`, à défaut le premier
+  `In-Reply-To` ; boucles refusées ; `Message-ID` en double : message à part ; parents manquants
+  gardés à la racine quand ils réunissent deux fils ou plus ; fils de même sujet de base réunis,
+  une réponse devenant l'enfant de l'original), réponse `* THREAD` en arbre. Indépendants du fil
+  rangé de JMAP (`THREADID`, décision M7, jamais fusionné) : les deux peuvent différer, comme
+  chez Dovecot.
+* **`ENVELOPE`** : date de `Date` écrite dans le fuseau de l'en-tête (`sent_offset`), en UTC
+  sans décalage connu.
+* **Bornes et mesures** : délai `imap.search_timeout_seconds` pour toute la commande ;
+  `search.done`, `search.limited` et les commandes `SORT` / `THREAD` dans les mesures par
+  commande ; aucun critère ni aucune clé au journal.
+
+Essais : unitaires (clés, tri de la RFC 5256 §3, plan des lectures), `lyxal_mail_proto`
+(analyseurs, réponses, algorithmes de fil sur les exemples de la RFC 5256 §4, boucles, doublons,
+chaîne de 100 000 messages sans récursion) ; dialogues sur une vraie socket
+(`tests/it/imap_sort.rs` : chaque critère, `REVERSE`, égalités, `UID SORT`, `CHARSET`, `ESORT`,
+`SAVE` et `$`, `MODSEQ`, rev2, `SENTON` / `SENTBEFORE` / `SENTSINCE` et `ENVELOPE` dans le fuseau
+de l'en-tête, bornes ; `tests/it/imap_thread.rs` : `REFERENCES` et `ORDEREDSUBJECT`, séquence et
+`UID` après un effacement, critères ; `tests/it/imap_index.rs` : tri et fils par l'index plein
+texte) ; banc `tests/tri.test.surql` (clés rangées, refusées, recopiées, immuables, projections,
+droits, `SENT*` dans le fuseau de l'en-tête).
 
 **Mots-clés nouveaux** : un mot-clé posé par cette session ou une autre est annoncé par
 `* FLAGS` et `* OK [PERMANENTFLAGS]` avant la première réponse `FETCH` qui le porte.
@@ -1307,9 +1379,11 @@ chiffré, vrais mots de passe d'application, TLS implicite) puis `imaptest`. Pas
   réussies sur 592**. Les 38 échecs restants sont tous des écarts voulus ou connus :
   * `\Recent` jamais posé (décision I16) : `select` (3), `copy` (4), `search-flags` (3) ;
   * `SENTBEFORE`, `SENTON`, `SENTSINCE` comparés à la date de `Date` ramenée en UTC, et non au
-    jour écrit dans le fuseau de l'en-tête (RFC 9051 §6.4.4) : `search-date` (18) ;
+    jour écrit dans le fuseau de l'en-tête (RFC 9051 §6.4.4) : `search-date` (18) ; **corrigé au
+    sous-lot 9d** (`sent_offset`), à reconfirmer par `imaptest` en 9f ;
   * date d'`ENVELOPE` réécrite en UTC (le modèle du lot 4 range la date, pas le texte de
-    l'en-tête) : `fetch-envelope` (1) ;
+    l'en-tête) : `fetch-envelope` (1) ; **corrigé au sous-lot 9d** (date écrite dans le fuseau de
+    l'en-tête), à reconfirmer en 9f ;
   * dossier créé abonné (plan §7.2, comme Mox) : `listext` (5), `subscribe` (2) ;
   * `MOVE` vers le dossier sélectionné refusé (`NO [CANNOT]`, plan §10.2) : `move` (2).
   Corrigés pendant le passage : `* FLAGS` d'un mot-clé nouveau avant le `FETCH` qui le porte
@@ -1317,8 +1391,8 @@ chiffré, vrais mots de passe d'application, TLS implicite) puis `imaptest`. Pas
   `HEADER To ""` sur un message sans `To` (`search-addresses`), `MODSEQ` d'`ESEARCH` réduit aux
   messages rendus (`esearch-condstore`), connexions simultanées d'un même mot de passe
   d'application (`append` : `NO [UNAVAILABLE]`, conflit de transaction de `lyxal_auth`, vérification
-  rejouée par l'hôte). Les deux premiers écarts (`SENT*`, date d'`ENVELOPE`) demandent de garder
-  le décalage horaire de `Date` dans le modèle : `ROADMAP.md`.
+  rejouée par l'hôte). Les écarts `SENT*` et date d'`ENVELOPE` sont corrigés au sous-lot 9d ;
+  les scripts `sort`, `thread` et `esort`, sautés au lot 8, seront lancés en 9f.
 * **Charge** (10 clients × 5 minutes, boîte de départ `dovecot-crlf`, un seul compte et un seul
   dossier) : **aucune erreur de protocole, aucune incohérence signalée par le suivi d'état
   d'`imaptest`** ; 2 écritures (un `STORE`, un `EXPUNGE`) sur 3 172 commandes rendues `NO [UNAVAILABLE]` après

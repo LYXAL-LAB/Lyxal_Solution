@@ -46,6 +46,10 @@ pub const DEFAULT_SEARCH_TIMEOUT: Duration = Duration::from_secs(30);
 pub const DEFAULT_SEARCH_CONTENT_MAX_MESSAGES: u32 = 2_000;
 /// Octets lus au plus pour chercher dans le texte (§13.2).
 pub const DEFAULT_SEARCH_CONTENT_MAX_BYTES: u64 = 256 << 20;
+/// Messages trouvés au plus par un tri (`SORT`, plan du lot 9, §5.3).
+pub const DEFAULT_SORT_MAX_MESSAGES: u32 = 200_000;
+/// Messages trouvés au plus par un calcul de fils (`THREAD`, plan du lot 9, §5.3).
+pub const DEFAULT_THREAD_MAX_MESSAGES: u32 = 100_000;
 
 const AUTH_FAILURES: RangeInclusive<u32> = 1..=10;
 const UNAUTHENTICATED_TIMEOUT: RangeInclusive<u64> = 10..=600;
@@ -58,6 +62,8 @@ const BINARY_BYTES: RangeInclusive<u64> = (1 << 20)..=(1 << 30);
 const COPY_MESSAGES: RangeInclusive<u32> = 500..=10_000_000;
 const WRITE_ATTEMPTS: RangeInclusive<u32> = 1..=10;
 const IDLE_TIMEOUT: RangeInclusive<u64> = 300..=7_200;
+const SORT_MESSAGES: RangeInclusive<u32> = 100..=2_000_000;
+const THREAD_MESSAGES: RangeInclusive<u32> = 100..=1_000_000;
 const IDLE_KEEPALIVE: RangeInclusive<u64> = 0..=600;
 const NOTIFY_COALESCE: RangeInclusive<u64> = 10..=5_000;
 const SEARCH_MESSAGES: RangeInclusive<u32> = 100..=10_000_000;
@@ -131,6 +137,11 @@ pub struct ImapConfig {
     pub search_content_max_messages: u32,
     /// Octets lus au plus pour chercher dans le texte (0 à 1 Gio).
     pub search_content_max_bytes: u64,
+    /// Messages trouvés au plus par `SORT` (100 à 2 000 000) ; au-delà, `NO [LIMIT]` sans rien
+    /// lire.
+    pub sort_max_messages: u32,
+    /// Messages trouvés au plus par `THREAD` (100 à 1 000 000) ; au-delà, `NO [LIMIT]`.
+    pub thread_max_messages: u32,
 }
 
 impl Default for ImapConfig {
@@ -156,6 +167,8 @@ impl Default for ImapConfig {
             search_timeout: DEFAULT_SEARCH_TIMEOUT,
             search_content_max_messages: DEFAULT_SEARCH_CONTENT_MAX_MESSAGES,
             search_content_max_bytes: DEFAULT_SEARCH_CONTENT_MAX_BYTES,
+            sort_max_messages: DEFAULT_SORT_MAX_MESSAGES,
+            thread_max_messages: DEFAULT_THREAD_MAX_MESSAGES,
         }
     }
 }
@@ -245,6 +258,12 @@ impl ImapConfig {
             self.search_content_max_bytes,
             SEARCH_CONTENT_BYTES,
         )?;
+        check("sort_max_messages", self.sort_max_messages, SORT_MESSAGES)?;
+        check(
+            "thread_max_messages",
+            self.thread_max_messages,
+            THREAD_MESSAGES,
+        )?;
         Ok(())
     }
 
@@ -306,6 +325,18 @@ mod tests {
             ..ImapConfig::default()
         };
         assert_eq!(config.validate(), Ok(()));
+        let config = ImapConfig {
+            sort_max_messages: 99,
+            ..ImapConfig::default()
+        };
+        let error = config.validate().unwrap_err().to_string();
+        assert!(error.contains("imap.sort_max_messages"), "{error}");
+        let config = ImapConfig {
+            thread_max_messages: 1_000_001,
+            ..ImapConfig::default()
+        };
+        let error = config.validate().unwrap_err().to_string();
+        assert!(error.contains("imap.thread_max_messages"), "{error}");
         let config = ImapConfig {
             max_line_bytes: 10,
             ..ImapConfig::default()
