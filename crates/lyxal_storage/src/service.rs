@@ -17,12 +17,10 @@ use futures::{Stream, StreamExt};
 use lyxal_crypto::hash::Blake3Hasher;
 use lyxal_crypto::{StreamDecryptor, STREAM_HEADER_BYTES};
 use lyxal_secrets::SealedFileKey;
-use lyxal_surreal::{LyxalSurrealError, ToSql};
+use lyxal_surreal::{ConflictReplay, ToSql};
 use object_store::{GetOptions, GetRange, ObjectStore, ObjectStoreExt, WriteMultipart};
-use std::future::Future;
 use std::ops::Range;
 use std::sync::Arc;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use crate::backend::{location, Backends};
 use crate::content::{detect, HEAD_SIZE};
@@ -38,38 +36,11 @@ use crate::store::StorageStore;
 /// Taille d'une partie écrite sur le support : rien n'est gardé en mémoire au-delà.
 pub const PART_SIZE: usize = 8 * 1024 * 1024;
 
-/// Essais d'une écriture de fiche refusée pour conflit de transaction : les compteurs de volume
-/// d'une portée sont répartis sur 64 lignes, deux écritures simultanées qui tirent la même se
-/// heurtent ; chaque essai tire une nouvelle ligne.
-const CONFLICT_ATTEMPTS: u32 = 6;
-
-/// Attente avant un nouvel essai : croissante, avec une part tirée de l'horloge pour que des
-/// écritures heurtées ne se heurtent pas de nouveau au même instant.
-fn conflict_pause(attempt: u32) -> Duration {
-    let jitter = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |elapsed| elapsed.subsec_nanos() % 20_000_000);
-    Duration::from_millis(u64::from(attempt) * 10) + Duration::from_nanos(u64::from(jitter))
-}
-
-/// Appel rejoué tant qu'il échoue sur un conflit de transaction (annulé par la base, sans
-/// effet), six essais au plus ; toute autre erreur est rendue telle quelle.
-pub(crate) async fn retry_conflicts<T, F, Fut>(mut call: F) -> Result<T, LyxalSurrealError>
-where
-    F: FnMut() -> Fut,
-    Fut: Future<Output = Result<T, LyxalSurrealError>>,
-{
-    let mut attempt = 1;
-    loop {
-        match call().await {
-            Err(error) if attempt < CONFLICT_ATTEMPTS && error.is_transient_conflict() => {
-                tokio::time::sleep(conflict_pause(attempt)).await;
-                attempt += 1;
-            }
-            other => return other,
-        }
-    }
-}
+/// Rejeu d'une écriture de fiche refusée pour conflit de transaction (annulée par la base, sans
+/// effet) : les compteurs de volume d'une portée sont répartis sur 64 lignes, deux écritures
+/// simultanées qui tirent la même se heurtent ; chaque essai tire une nouvelle ligne. 5 rejeux au
+/// plus (six essais) ; toute autre erreur est rendue telle quelle (`lyxal_surreal::ConflictReplay`).
+pub(crate) const CONFLICT_REPLAY: ConflictReplay = ConflictReplay::new(5);
 
 /// Fichier à écrire.
 #[derive(Debug, Clone)]
@@ -209,7 +180,9 @@ impl StorageService {
             declared_size,
             resumable: false,
         };
-        let begun = retry_conflicts(|| self.store.object_begin(params.clone())).await?;
+        let begun = CONFLICT_REPLAY
+            .run(|| self.store.object_begin(params.clone()))
+            .await?;
         let target = WriteTarget {
             id: &begun.id,
             backend: &begun.backend,
@@ -286,7 +259,9 @@ impl StorageService {
             content_key,
             claim,
         };
-        Ok(retry_conflicts(|| self.store.object_commit(params.clone())).await?)
+        Ok(CONFLICT_REPLAY
+            .run(|| self.store.object_commit(params.clone()))
+            .await?)
     }
 
     /// Retire du support les octets d'une écriture en échec ; un échec est journalisé.
@@ -309,7 +284,9 @@ impl StorageService {
         let params = ObjectRefParams {
             object: target.id.to_sql(),
         };
-        let deleted = retry_conflicts(|| self.store.object_delete(params.clone())).await;
+        let deleted = CONFLICT_REPLAY
+            .run(|| self.store.object_delete(params.clone()))
+            .await;
         if let Err(error) = deleted {
             tracing::warn!(object = %target.id.to_sql(), error = %error, "fiche d'une écriture en échec non supprimée");
         }

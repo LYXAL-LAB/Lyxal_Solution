@@ -343,7 +343,8 @@ valeur par défaut de SurrealQL) ; chaque résultat est une structure nommée (`
 Le jeton de bail (`LeaseToken`) est opaque et masqué dans `Debug`. Les appels du moteur, l'annulation
 d'une exécution et les écritures d'une personne sur une planification (modification, pause,
 reprise, suppression, déclenchement, rejeu) sont rejoués après un conflit d'écriture passager
-de SurrealDB (transaction non validée) : le planificateur réécrit les mêmes enregistrements.
+de SurrealDB (transaction non validée ; `lyxal_surreal::ConflictReplay`, 12 rejeux au plus) : le
+planificateur réécrit les mêmes enregistrements.
 
 ### Service (`service.rs`)
 

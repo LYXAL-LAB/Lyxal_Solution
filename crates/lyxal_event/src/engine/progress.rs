@@ -29,7 +29,7 @@
 //! - Tout rejet de fencing (`EVENT_STALE_LEADER_FENCED`) annule immédiatement le jeton local.
 
 use async_trait::async_trait;
-use lyxal_surreal::{LyxalSurrealCall, LyxalSurrealError, RecordId, ToSql};
+use lyxal_surreal::{ConflictReplay, LyxalSurrealCall, LyxalSurrealError, RecordId, ToSql};
 use std::collections::{BTreeMap, HashSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
@@ -66,8 +66,10 @@ impl From<LyxalSurrealError> for ProgressError {
     }
 }
 
-/// Nombre maximal de rejeux d'une écriture interrompue par un conflit transitoire.
-pub(crate) const MAX_CONFLICT_RETRIES: u32 = 8;
+/// Rejeu d'une écriture interrompue par un conflit de transaction transitoire : 8 rejeux au
+/// plus (`lyxal_surreal::ConflictReplay`). Chaque essai repasse par la garde du bail et de la
+/// génération dans la même écriture : le rejeu ne contourne jamais le fencing.
+pub(crate) const CONFLICT_REPLAY: ConflictReplay = ConflictReplay::new(8);
 
 /// Longueur maximale (en caractères) d'un diagnostic d'échec, identique à la borne validée par
 /// `fn::event_dead_letter_transfer` et `fn::event_delivery_failure`.
@@ -82,12 +84,6 @@ pub(crate) fn bounded_error_message(message: String) -> String {
     let mut bounded: String = message.chars().take(MAX_ERROR_CHARS - 1).collect();
     bounded.push('…');
     bounded
-}
-
-/// Attente aléatoire croissante avant un rejeu, pour désynchroniser les écrivains concurrents.
-pub(crate) async fn conflict_backoff(attempt: u32) {
-    let upper = 10 + 20 * u64::from(attempt);
-    tokio::time::sleep(std::time::Duration::from_millis(fastrand::u64(5..upper))).await;
 }
 
 /// Gestionnaire de suivi et de flush durable pour un abonnement spécifique.
@@ -212,19 +208,9 @@ impl SubscriptionProgressTracker {
             generation: gen,
         };
 
-        let mut attempt = 0;
-        let dlq_res: Result<DeadLetterTransferResult, LyxalSurrealError> = loop {
-            match self
-                .call_fn("event_dead_letter_transfer", params.clone())
-                .await
-            {
-                Err(e) if e.is_transient_conflict() && attempt < MAX_CONFLICT_RETRIES => {
-                    attempt += 1;
-                    conflict_backoff(attempt).await;
-                }
-                other => break other,
-            }
-        };
+        let dlq_res: Result<DeadLetterTransferResult, LyxalSurrealError> = self
+            .call_fn_replayed(CONFLICT_REPLAY, "event_dead_letter_transfer", params)
+            .await;
 
         match dlq_res {
             Ok(result) => {
@@ -295,16 +281,9 @@ impl SubscriptionProgressTracker {
             drop_reason: self.drop_reason.clone(),
         };
 
-        let mut attempt = 0;
-        let flush_res: Result<FlushBatchResult, LyxalSurrealError> = loop {
-            match self.call_fn("event_flush_batch", params.clone()).await {
-                Err(e) if e.is_transient_conflict() && attempt < MAX_CONFLICT_RETRIES => {
-                    attempt += 1;
-                    conflict_backoff(attempt).await;
-                }
-                other => break other,
-            }
-        };
+        let flush_res: Result<FlushBatchResult, LyxalSurrealError> = self
+            .call_fn_replayed(CONFLICT_REPLAY, "event_flush_batch", params)
+            .await;
 
         match flush_res {
             Ok(result) => {

@@ -44,13 +44,10 @@ use bytes::Bytes;
 use lyxal_mail_proto::mime::{parse, MimeLimits, ParsedMessage};
 use lyxal_storage::models::{Bucket, BucketCreateParams, BucketListParams};
 use lyxal_storage::{PutRequest, StorageService};
-use lyxal_surreal::{LyxalSurrealError, RecordId, ToSql};
+use lyxal_surreal::{ConflictReplay, LyxalSurrealError, RecordId, ToSql};
 use std::collections::HashMap;
 use std::convert::Infallible;
-use std::future::Future;
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
-use std::time::Duration;
 
 use crate::delivery::{AccountQueue, DeliveryOutcome, QueueStats};
 use crate::error::{MailError, MailResult};
@@ -69,44 +66,13 @@ pub const MAIL_BUCKET: &str = "lyxal-mail";
 const FILE_NAME: &str = "message.eml";
 /// Type annoncé d'un message.
 const CONTENT_TYPE: &str = "message/rfc822";
-/// Essais d'une écriture refusée pour conflit de transaction (le premier compris).
-const CONFLICT_ATTEMPTS: u32 = 4;
+/// Rejeu d'une écriture refusée pour conflit de transaction (annulée par la base, sans effet) :
+/// 3 rejeux au plus ; toute autre erreur est rendue telle quelle (`lyxal_surreal::ConflictReplay`).
+pub(crate) const CONFLICT_REPLAY: ConflictReplay = ConflictReplay::new(3);
 /// Buckets lus par page dans une organisation pour trouver celui du courrier.
 const BUCKET_PAGE: i64 = 1_000;
 /// Organisations dont le bucket du courrier est gardé en mémoire (au-delà : table vidée).
 const KNOWN_BUCKETS: usize = 4_096;
-
-/// Appel rejoué tant qu'il échoue sur un conflit de transaction (annulé par la base, sans
-/// effet), trois fois au plus ; toute autre erreur est rendue telle quelle.
-pub(crate) async fn retry_conflicts<T, F, Fut>(call: F) -> Result<T, LyxalSurrealError>
-where
-    F: FnMut() -> Fut,
-    Fut: Future<Output = Result<T, LyxalSurrealError>>,
-{
-    retry_conflicts_counted(&AtomicU64::new(0), call).await
-}
-
-/// Comme [`retry_conflicts`] ; chaque conflit rejoué est compté dans `conflicts` (mesures).
-pub(crate) async fn retry_conflicts_counted<T, F, Fut>(
-    conflicts: &AtomicU64,
-    mut call: F,
-) -> Result<T, LyxalSurrealError>
-where
-    F: FnMut() -> Fut,
-    Fut: Future<Output = Result<T, LyxalSurrealError>>,
-{
-    let mut attempt = 1;
-    loop {
-        match call().await {
-            Err(error) if attempt < CONFLICT_ATTEMPTS && error.is_transient_conflict() => {
-                conflicts.fetch_add(1, Ordering::Relaxed);
-                tokio::time::sleep(Duration::from_millis(u64::from(attempt) * 15)).await;
-                attempt += 1;
-            }
-            other => return other,
-        }
-    }
-}
 
 /// Message à déposer par son titulaire.
 #[derive(Debug, Clone)]
@@ -225,7 +191,9 @@ impl MailIngest {
             size: declared,
             protection: None,
         };
-        let reserved = retry_conflicts(|| caller.content_begin(begin.clone())).await?;
+        let reserved = CONFLICT_REPLAY
+            .run(|| caller.content_begin(begin.clone()))
+            .await?;
         let object_id = self
             .write_file(
                 &reserved.tenant,
@@ -239,7 +207,10 @@ impl MailIngest {
             content: reserved.content.to_sql(),
             object: object_id.clone(),
         };
-        if let Err(error) = retry_conflicts(|| self.system.content_attach(attach.clone())).await {
+        if let Err(error) = CONFLICT_REPLAY
+            .run(|| self.system.content_attach(attach.clone()))
+            .await
+        {
             return Err(self.abandon(&object_id, error.into()).await);
         }
         let params = message_params(
@@ -250,7 +221,9 @@ impl MailIngest {
             delivery.flags,
         );
         // Inscription refusée : contenu et fichier retirés ensemble par la maintenance
-        let message = retry_conflicts(|| caller.message_create(params.clone())).await?;
+        let message = CONFLICT_REPLAY
+            .run(|| caller.message_create(params.clone()))
+            .await?;
         if let Some(search) = &self.search {
             if let Ok(account) = RecordId::parse_simple(&delivery.account) {
                 search
@@ -288,16 +261,18 @@ impl MailIngest {
             size: declared,
             delivery_key: delivery.delivery_key.clone(),
         };
-        let (content, storage_key) =
-            match retry_conflicts(|| self.system.delivery_begin(begin.clone())).await? {
-                DeliveryReservation::Duplicate { message } => {
-                    return Ok(DeliveryOutcome::Duplicate { message })
-                }
-                DeliveryReservation::Reserved {
-                    content,
-                    storage_key,
-                } => (content, storage_key),
-            };
+        let (content, storage_key) = match CONFLICT_REPLAY
+            .run(|| self.system.delivery_begin(begin.clone()))
+            .await?
+        {
+            DeliveryReservation::Duplicate { message } => {
+                return Ok(DeliveryOutcome::Duplicate { message })
+            }
+            DeliveryReservation::Reserved {
+                content,
+                storage_key,
+            } => (content, storage_key),
+        };
         let object_id = self
             .write_file(
                 &delivery.tenant,
@@ -447,8 +422,9 @@ impl MailIngest {
                 };
                 // Deux premiers dépôts simultanés d'une organisation : l'un crée le bucket,
                 // l'autre, refusé pour conflit puis rejoué, le trouve déjà créé
-                let created =
-                    retry_conflicts(|| self.storage.store().bucket_create(params.clone())).await;
+                let created = CONFLICT_REPLAY
+                    .run(|| self.storage.store().bucket_create(params.clone()))
+                    .await;
                 match created {
                     Ok(bucket) => encrypted_bucket(bucket)?,
                     // Créé au même moment par un autre dépôt, ou par un autre appelant

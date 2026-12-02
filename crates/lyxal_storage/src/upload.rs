@@ -24,7 +24,7 @@ use crate::models::{
     ClaimedUpload, ObjectBeginParams, ObjectRefParams, ObjectState, PartName, StoredObject,
     UploadClaimParams, UploadPartAddParams, UploadRefParams, UploadReleaseParams, UploadStatus,
 };
-use crate::service::{retry_conflicts, StorageService, WriteTarget, PART_SIZE};
+use crate::service::{StorageService, WriteTarget, CONFLICT_REPLAY, PART_SIZE};
 use crate::store::StorageStore;
 
 /// Durée de la réservation de l'assemblage, en secondes : au-delà, un assemblage interrompu
@@ -127,7 +127,9 @@ impl StorageService {
             resumable: true,
         };
         // Compteurs de volume communs à la portée : conflit possible avec une autre écriture
-        let begun = retry_conflicts(|| self.store.object_begin(params.clone())).await?;
+        let begun = CONFLICT_REPLAY
+            .run(|| self.store.object_begin(params.clone()))
+            .await?;
         self.upload_status(&begun.id.to_sql()).await
     }
 

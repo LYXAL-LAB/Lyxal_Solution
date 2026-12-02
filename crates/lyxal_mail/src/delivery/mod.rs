@@ -38,7 +38,7 @@ use std::sync::{Mutex, PoisonError};
 use tokio::sync::oneshot;
 
 use crate::error::{MailError, MailResult};
-use crate::ingest::retry_conflicts_counted;
+use crate::ingest::CONFLICT_REPLAY;
 use crate::models::{
     DeliveryCommitParams, DeliveryCommitResult, DeliveryItem, DeliveryItemResult, MailRecordId,
 };
@@ -309,10 +309,15 @@ impl AccountQueue {
         &self,
         params: &DeliveryCommitParams,
     ) -> Result<DeliveryCommitResult, lyxal_surreal::LyxalSurrealError> {
-        let done = retry_conflicts_counted(&self.conflicts, || {
-            self.store.delivery_commit(params.clone())
-        })
-        .await?;
+        let done = CONFLICT_REPLAY
+            .run_with(
+                |error| Some(error),
+                || {
+                    self.conflicts.fetch_add(1, Ordering::Relaxed);
+                },
+                || self.store.delivery_commit(params.clone()),
+            )
+            .await?;
         self.batches.fetch_add(1, Ordering::Relaxed);
         Ok(done)
     }

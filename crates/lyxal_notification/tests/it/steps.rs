@@ -206,22 +206,17 @@ async fn wait_run(client: &Surreal<Any>, key: &str, status: &str, within: Durati
 }
 
 /// Appel rejoué après un conflit d'écriture passager de SurrealDB (les workers écrivent en même
-/// temps les mêmes tables), comme le fait le consommateur d'événements par sa redistribution.
+/// temps les mêmes tables), comme le fait le consommateur d'événements par sa redistribution :
+/// 19 rejeux au plus (`lyxal_surreal::ConflictReplay`).
 async fn retried<T, F, Fut>(call: F) -> T
 where
     F: Fn() -> Fut,
     Fut: std::future::Future<Output = Result<T, lyxal_surreal::LyxalSurrealError>>,
 {
-    for _ in 0..20 {
-        match call().await {
-            Ok(value) => return value,
-            Err(error) if error.is_transient_conflict() => {
-                tokio::time::sleep(Duration::from_millis(20)).await;
-            }
-            Err(error) => panic!("appel : {error}"),
-        }
-    }
-    panic!("appel : conflits répétés");
+    lyxal_surreal::ConflictReplay::new(19)
+        .run(call)
+        .await
+        .unwrap_or_else(|error| panic!("appel : {error}"))
 }
 
 async fn trigger_now(store: &NotificationStore, params: TriggerParams) {

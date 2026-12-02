@@ -29,7 +29,7 @@ use lyxal_mail::login::{
 };
 use lyxal_mail::net::MailProtocol;
 use lyxal_mail::MailStore;
-use lyxal_surreal::LyxalSurrealCall;
+use lyxal_surreal::{ConflictReplay, LyxalSurrealCall, LyxalSurrealError};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use surrealdb::engine::any::Any;
@@ -37,15 +37,20 @@ use surrealdb::Surreal;
 
 /// Un jeton d'accès est renouvelé quand il lui reste moins que cette durée.
 const RENEW_MARGIN: Duration = Duration::from_secs(60);
-/// Essais d'une vérification refusée pour conflit de transaction passager : les connexions
+/// Rejeu d'une vérification refusée pour conflit de transaction passager : les connexions
 /// simultanées d'un même mot de passe d'application (Thunderbird en ouvre plusieurs, `imaptest`
 /// aussi) écrivent la même session `app_password` (sous-lot 8e). Le conflit annule la
-/// transaction : la rejouer est sans effet double.
-const LOGIN_ATTEMPTS: u32 = 5;
+/// transaction : la rejouer est sans effet double. 4 rejeux au plus (cinq essais,
+/// `lyxal_surreal::ConflictReplay`).
+const LOGIN_REPLAY: ConflictReplay = ConflictReplay::new(4);
 
-/// Vrai pour un conflit de transaction passager de la base.
-fn transient(error: &AuthError) -> bool {
-    matches!(error, AuthError::Surreal(inner) if inner.is_transient_conflict())
+/// Erreur de base d'un échec SurrealQL ou du transport : seul son conflit de transaction est
+/// rejoué.
+fn surreal_error(error: &AuthError) -> Option<&LyxalSurrealError> {
+    match error {
+        AuthError::Surreal(inner) => Some(inner),
+        _ => None,
+    }
 }
 
 type Service = AppPasswordService<StaticKeyResolver>;
@@ -135,37 +140,40 @@ impl MailAuthenticator for GroupwareAuthenticator {
         // Un mot de passe d'application est en ASCII : autre chose ne peut pas correspondre
         let text = std::str::from_utf8(attempt.credentials.password())
             .map_err(|_| LoginRefusal::Invalid)?;
-        let mut tried = 1;
-        let login = loop {
-            let password =
-                SecretString::new(text.to_string()).map_err(|_| LoginRefusal::Invalid)?;
-            let result = self
-                .service
-                .authenticate(AppPasswordAttempt {
-                    username: attempt.credentials.authcid().to_string(),
-                    password,
-                    protocol,
-                    client: ClientInfo {
-                        ip: Some(attempt.client.to_string()),
-                        user_agent: None,
-                    },
-                    client_name: attempt.client_name.clone(),
-                    secure: true,
-                })
-                .await;
-            match result {
-                Ok(login) => break login,
-                Err(error) if tried < LOGIN_ATTEMPTS && transient(&error) => {
-                    tokio::time::sleep(Duration::from_millis(15 * u64::from(tried))).await;
-                    tried += 1;
+        // Mot de passe trop long : refusé avant tout essai ; chaque rejeu en prend une copie neuve
+        let mut first =
+            Some(SecretString::new(text.to_string()).map_err(|_| LoginRefusal::Invalid)?);
+        let result = LOGIN_REPLAY
+            .run_with(
+                surreal_error,
+                || {},
+                || {
+                    let password = first
+                        .take()
+                        .map_or_else(|| SecretString::new(text.to_string()), Ok);
+                    let request = password.map(|password| AppPasswordAttempt {
+                        username: attempt.credentials.authcid().to_string(),
+                        password,
+                        protocol,
+                        client: ClientInfo {
+                            ip: Some(attempt.client.to_string()),
+                            user_agent: None,
+                        },
+                        client_name: attempt.client_name.clone(),
+                        secure: true,
+                    });
+                    async move { self.service.authenticate(request?).await }
+                },
+            )
+            .await;
+        let login = match result {
+            Ok(login) => login,
+            Err(error) => {
+                let refused = refusal(&error);
+                if refused == LoginRefusal::Unavailable {
+                    tracing::warn!(code = %error.code(), "vérification d'un mot de passe d'application en échec");
                 }
-                Err(error) => {
-                    let refused = refusal(&error);
-                    if refused == LoginRefusal::Unavailable {
-                        tracing::warn!(code = %error.code(), "vérification d'un mot de passe d'application en échec");
-                    }
-                    return Err(refused);
-                }
+                return Err(refused);
             }
         };
         if !permitted(&login, permission) {

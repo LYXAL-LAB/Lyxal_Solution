@@ -32,7 +32,8 @@ résultat, définitions d'erreurs), `lyxal_surreal` (transport), `lyxal_crypto` 
   plus renouveler, libérer ni écrire. Sur un serveur SurrealDB, deux nœuds qui écrivent le même
   bail en même temps (deux hôtes qui démarrent ensemble) font échouer l'une des transactions par
   un conflit d'écriture transitoire : la prise, le renouvellement et la libération sont alors
-  rejoués (8 fois au plus) et rendent la réponse ordinaire ; toute autre erreur remonte.
+  rejoués par `lyxal_surreal::ConflictReplay` (8 fois au plus) et rendent la réponse ordinaire ;
+  toute autre erreur remonte.
 * **Dérive détectée** : une migration appliquée dont le contenu a changé arrête l'installation
   (`RUNTIME_MIGRATION_CHECKSUM_MISMATCH`).
 * **Migration interrompue jamais rejouée d'office** : une migration restée `Applying` après une
