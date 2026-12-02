@@ -1,5 +1,9 @@
 //! Connexions côté hôte (décision L24) : [`Connections`].
 //!
+//! * **Compte de service** (`oauth2_jwt_bearer`, plan §5.3) : [`Connections::create_service_account`]
+//!   lit la clé JSON en Rust, remet l'adresse du compte et l'identifiant de la clé à
+//!   `fn::connect_connection_create` et range la clé dans `lyxal_secrets` (sorte `api_key`) ; le
+//!   jeton d'accès est demandé par [`crate::ConnectClient`] (assertion RS256) et gardé en mémoire.
 //! * **Création par clé, Basic ou Bearer** : `fn::connect_connection_create` au nom de l'appelant
 //!   (droits, connecteur, moyen) crée la connexion `pending` et rend le chemin de son secret ; la
 //!   valeur saisie est écrite dans `lyxal_secrets` par la session système (sorte ordinaire
@@ -29,7 +33,7 @@
 //!   destruction notée sur la connexion (`secret_destroyed_at`). En échec, la suppression est
 //!   rejouable et la tâche `connect.purge` reprend le nettoyage.
 
-use lyxal_crypto::SecretString;
+use lyxal_crypto::{SecretBytes, SecretString};
 use lyxal_outbound::auth::oauth2::{revoke, ClientAuth, OAuthClient};
 use lyxal_outbound::OutboundClient;
 use lyxal_secrets::models::SecretCreateParams;
@@ -39,13 +43,15 @@ use serde_json::Value;
 use std::sync::Arc;
 
 use crate::credentials::{
-    client_secret, client_secret_value, OAuthTokens, StaticCredentials, SECRET_UNAVAILABLE,
+    client_secret, client_secret_value, OAuthTokens, ServiceAccountKey, StaticCredentials,
+    SECRET_UNAVAILABLE,
 };
 use crate::endpoints::Endpoints;
 use crate::error::{ConnectError, ConnectResult};
 use crate::models::{
     AppCreateParams, AppRefParams, AppView, ConnectionCreateParams, ConnectionRefParams,
     ConnectionView, DefinitionAuthParams, RemoteRevokeOutcome, RemoteRevokeParams,
+    ServiceAccountParams, Visibility,
 };
 use crate::store::ConnectStore;
 use crate::webhooks::Webhooks;
@@ -53,6 +59,41 @@ use crate::MODULE_ID;
 
 /// Moyen d'authentification sans rapport avec les identifiants remis.
 pub const AUTH_MODE_MISMATCH: &str = "CONNECT_INVALID_PARAMETERS";
+
+/// Connexion à un compte de service (moyen `oauth2_jwt_bearer`, plan §5.3 et §12).
+pub struct ServiceAccountConnectionParams {
+    /// Organisation (`auth_organization:<clé>`).
+    pub tenant: String,
+    /// Connecteur (`google`).
+    pub connector: String,
+    /// Version majeure (la plus haute en service si absente).
+    pub major: Option<i64>,
+    /// Libellé.
+    pub label: String,
+    /// Visibilité (`private` par défaut).
+    pub visibility: Option<Visibility>,
+    /// Rôles (visibilité `roles`).
+    pub roles: Option<Vec<String>>,
+    /// Fichier de clé JSON du compte de service, tel que le fournisseur le donne (jamais affiché).
+    pub key_json: SecretString,
+    /// Utilisateur incarné (délégation à l'échelle du domaine) ; absent : le compte lui-même.
+    pub subject: Option<String>,
+    /// Portées demandées, parmi celles du connecteur (ajoutées aux portées par défaut du moyen).
+    pub scopes: Vec<String>,
+    /// Langue des messages d'erreur.
+    pub language: Option<String>,
+}
+
+impl std::fmt::Debug for ServiceAccountConnectionParams {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ServiceAccountConnectionParams")
+            .field("tenant", &self.tenant)
+            .field("connector", &self.connector)
+            .field("key_json", &"[REDACTED]")
+            .field("scopes", &self.scopes)
+            .finish_non_exhaustive()
+    }
+}
 
 /// Connexions côté hôte, sur la session système.
 #[derive(Clone)]
@@ -107,20 +148,71 @@ impl Connections {
                 "identifiants sans rapport avec le moyen d'authentification",
             ));
         }
+        let value = credentials.to_secret()?;
         let created = caller.connection_create(params).await?;
+        let description = format!("Identifiants d'une connexion {}", created.connector);
+        self.store_secret(created, credentials.kind(), value, description)
+            .await
+    }
+
+    /// Crée une connexion à un compte de service (moyen `oauth2_jwt_bearer`, plan §5.3) au nom
+    /// de l'appelant (`caller`) : la clé JSON est lue en Rust (type, adresse, identifiant,
+    /// clé RSA importée par `lyxal_crypto` : `CONNECT_SERVICE_ACCOUNT_INVALID`), l'adresse et
+    /// l'identifiant de la clé sont remis à `fn::connect_connection_create` (vérifiés par le
+    /// Core, gardés en clair avec l'utilisateur incarné), puis la clé est rangée dans
+    /// `lyxal_secrets` (sorte `api_key`, `lyxal_connect` seul consommateur), jamais en base.
+    /// Connexion `pending`, activée par l'opération d'essai.
+    pub async fn create_service_account(
+        &self,
+        caller: &ConnectStore,
+        params: ServiceAccountConnectionParams,
+    ) -> ConnectResult<ConnectionView> {
+        let key = ServiceAccountKey::parse(&params.key_json)?;
+        let value = key.to_secret()?;
+        let created = caller
+            .connection_create(ConnectionCreateParams {
+                tenant: params.tenant,
+                connector: params.connector,
+                major: params.major,
+                auth_mode: "oauth2_jwt_bearer".to_string(),
+                label: params.label,
+                visibility: params.visibility,
+                roles: params.roles,
+                service_account: Some(ServiceAccountParams {
+                    client_email: key.client_email.clone(),
+                    key_id: key.key_id.clone(),
+                }),
+                subject: params.subject,
+                scopes: Some(params.scopes),
+                language: params.language,
+                ..Default::default()
+            })
+            .await?;
+        let description = format!(
+            "Clé du compte de service d'une connexion {}",
+            created.connector
+        );
+        self.store_secret(created, "api_key", value, description)
+            .await
+    }
+
+    /// Range le secret d'une connexion qui vient d'être créée (fiche `kind`, `lyxal_connect`
+    /// seul consommateur, visibilité restreinte, puis valeur) ; un échec retire la connexion et
+    /// détruit la fiche éventuellement créée (reprise par `connect.purge`).
+    async fn store_secret(
+        &self,
+        created: ConnectionView,
+        kind: &str,
+        value: SecretBytes,
+        description: String,
+    ) -> ConnectResult<ConnectionView> {
         let tenant = Some(created.tenant.to_sql());
         let stored = async {
-            let mut fiche = SecretCreateParams::new(
-                tenant.clone(),
-                created.secret_path.clone(),
-                credentials.kind(),
-            );
+            let mut fiche =
+                SecretCreateParams::new(tenant.clone(), created.secret_path.clone(), kind);
             fiche.consumers = vec![MODULE_ID.to_string()];
             fiche.visibility = Some("restricted".to_string());
-            fiche.description = Some(format!(
-                "Identifiants d'une connexion {}",
-                created.connector
-            ));
+            fiche.description = Some(description);
             self.vault
                 .secret_create(fiche)
                 .await
@@ -129,9 +221,7 @@ impl Connections {
                 .write(ClientWrite {
                     tenant: tenant.clone(),
                     path: created.secret_path.clone(),
-                    value: credentials
-                        .to_secret()
-                        .map_err(|_| lyxal_secrets::SecretsError::ValueCorrupted)?,
+                    value,
                     stage: lyxal_secrets::models::Stage::Current,
                 })
                 .await

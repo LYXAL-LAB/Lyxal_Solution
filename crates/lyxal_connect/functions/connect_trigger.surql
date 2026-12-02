@@ -98,7 +98,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_trigger_subscribe($params: object) {
     IF $polling IS NONE { RETURN fn::error_result("CONNECT_TRIGGER_NOT_FOUND", $p.language, { trigger: $p.trigger }); };
     -- Portées du déclencheur et de son opération, pour une connexion OAuth (autorisation progressive)
     LET $wanted = array::union($polling.trigger.scopes ?? [], $polling.operation.scopes ?? []);
-    LET $missing = IF $row.auth_mode = "oauth2_code" { array::complement($wanted, $row.scopes ?? []) } ELSE { [] };
+    LET $missing = IF $row.auth_mode IN ["oauth2_code", "oauth2_jwt_bearer"] { array::complement($wanted, $row.scopes ?? []) } ELSE { [] };
     IF array::len($missing) > 0 { RETURN fn::error_result("CONNECT_SCOPE_MISSING", $p.language, { missing: $missing }); };
     LET $checked = fn::connect_input_check($p.config, $polling.trigger.config ?? { fields: {}, unknown_keys: "reject" });
     IF !$checked.valid { RETURN fn::error_result("CONNECT_INPUT_INVALID", $p.language, { fields: $checked.by_field }); };

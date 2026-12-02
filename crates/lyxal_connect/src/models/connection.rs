@@ -17,6 +17,28 @@ pub struct RefreshHealth {
     pub exhausted: bool,
 }
 
+/// Compte de service d'une connexion `oauth2_jwt_bearer` (plan §5.3), non secret : la clé
+/// privée est dans `lyxal_secrets`, jamais ici.
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct ServiceAccountRef {
+    /// Adresse du compte de service (émetteur de l'assertion).
+    pub client_email: String,
+    /// Identifiant de la clé (`kid` de l'assertion).
+    pub key_id: Option<String>,
+    /// Utilisateur incarné (`sub`, délégation à l'échelle du domaine) ; absent : le compte de
+    /// service lui-même.
+    pub subject: Option<String>,
+}
+
+/// Compte de service lu par l'hôte dans la clé JSON, remis à `fn::connect_connection_create`.
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct ServiceAccountParams {
+    /// Adresse du compte de service.
+    pub client_email: String,
+    /// Identifiant de la clé.
+    pub key_id: Option<String>,
+}
+
 /// Connexion, sans secret (chemin des identifiants dans `lyxal_secrets`).
 #[derive(Debug, Clone, SurrealValue)]
 pub struct ConnectionView {
@@ -48,7 +70,9 @@ pub struct ConnectionView {
     pub config: ConnectValue,
     /// Valeurs des étiquettes d'adresse (décision L42), fixées à la création.
     pub address: Option<ConnectValue>,
-    /// Portées accordées.
+    /// Compte de service (`oauth2_jwt_bearer`), fixé à la création.
+    pub service_account: Option<ServiceAccountRef>,
+    /// Portées accordées (compte de service : portées demandées à la création).
     pub scopes: Vec<String>,
     /// Chemin des identifiants dans `lyxal_secrets`.
     pub secret_path: String,
@@ -88,7 +112,7 @@ pub struct ConnectionCreateParams {
     /// Version majeure (la plus haute en service si absente).
     pub major: Option<i64>,
     /// Moyen : `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`,
-    /// `oauth2_client_credentials`.
+    /// `oauth2_client_credentials`, `oauth2_jwt_bearer`.
     pub auth_mode: String,
     /// Libellé.
     pub label: String,
@@ -100,6 +124,12 @@ pub struct ConnectionCreateParams {
     pub config: Option<ConnectValue>,
     /// Application (`client_credentials`).
     pub app: Option<String>,
+    /// Compte de service (`oauth2_jwt_bearer` : lu par l'hôte dans la clé JSON).
+    pub service_account: Option<ServiceAccountParams>,
+    /// Utilisateur incarné (`oauth2_jwt_bearer`, délégation à l'échelle du domaine).
+    pub subject: Option<String>,
+    /// Portées demandées (`oauth2_jwt_bearer`), parmi celles du connecteur.
+    pub scopes: Option<Vec<String>>,
     /// Langue des messages d'erreur.
     pub language: Option<String>,
 }

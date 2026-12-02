@@ -9,6 +9,7 @@ mod polling;
 mod provider;
 mod runner;
 mod scale;
+mod service_account;
 mod store;
 mod support;
 mod webhook;

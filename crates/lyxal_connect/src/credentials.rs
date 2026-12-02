@@ -1,10 +1,11 @@
 //! Identifiants d'une connexion, tels qu'ils sont rangés dans `lyxal_secrets` :
 //! jetons OAuth (`managed_token`) `{ access_token, refresh_token, token_type, expires_at, scope }`,
-//! clé d'API `{ api_key }`, Basic `{ username, password }`, jeton fixe `{ token }`. Interne au
+//! clé d'API `{ api_key }`, Basic `{ username, password }`, jeton fixe `{ token }`, clé de compte de
+//! service `{ client_email, private_key_id, private_key }`. Interne au
 //! crate : pas de `Serialize`, `Debug` masqué ; la valeur rangée est une [`SecretBytes`]
 //! (effacée à la libération) et chaque jeton lu une [`SecretString`].
 
-use lyxal_crypto::{SecretBytes, SecretString};
+use lyxal_crypto::{RsaSigningKey, SecretBytes, SecretString};
 use serde_json::{json, Value};
 use std::fmt;
 
@@ -182,6 +183,102 @@ impl StaticCredentials {
     }
 }
 
+/// Taille maximale d'un fichier de clé de compte de service (un fichier Google en fait ≈ 2,4 Kio).
+const SERVICE_ACCOUNT_MAX_BYTES: usize = 16 * 1024;
+
+/// Fichier de clé JSON d'un compte de service : seuls ces champs sont lus ; `token_uri` et les
+/// autres adresses du fichier ne le sont jamais (le point de jeton est celui que déclare le
+/// connecteur).
+#[derive(serde::Deserialize)]
+struct ServiceAccountFile {
+    #[serde(rename = "type")]
+    kind: String,
+    client_email: String,
+    private_key: String,
+    #[serde(default)]
+    private_key_id: Option<String>,
+}
+
+/// Clé d'un compte de service (moyen `oauth2_jwt_bearer`, plan §5.3) : adresse du compte,
+/// identifiant de la clé et clé privée RSA en PKCS#8 PEM. Rangée dans `lyxal_secrets`
+/// `{ client_email, private_key_id, private_key }`, jamais lue par SurrealQL ; `Debug` masqué.
+pub(crate) struct ServiceAccountKey {
+    /// Adresse du compte de service (émetteur de l'assertion).
+    pub client_email: String,
+    /// Identifiant de la clé (`kid`).
+    pub key_id: Option<String>,
+    private_key: SecretString,
+}
+
+impl fmt::Debug for ServiceAccountKey {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("ServiceAccountKey")
+            .field("private_key", &"[REDACTED]")
+            .finish_non_exhaustive()
+    }
+}
+
+impl ServiceAccountKey {
+    /// Clé lue dans le fichier JSON saisi par une personne : type `service_account`, adresse,
+    /// identifiant de clé facultatif, clé privée RSA importée par `lyxal_crypto` pour en
+    /// vérifier la forme. Tout autre contenu : `CONNECT_SERVICE_ACCOUNT_INVALID`, sans rien en
+    /// dire (ni valeur ni position). L'adresse et l'identifiant sont vérifiés ensuite par le Core.
+    pub fn parse(file: &SecretString) -> ConnectResult<Self> {
+        let invalid = |detail: &'static str| {
+            ConnectError::refused(crate::error::SERVICE_ACCOUNT_INVALID, detail)
+        };
+        let text = file.expose_secret();
+        if text.len() > SERVICE_ACCOUNT_MAX_BYTES {
+            return Err(invalid("fichier de clé trop grand"));
+        }
+        let parsed: ServiceAccountFile =
+            serde_json::from_str(text).map_err(|_| invalid("fichier de clé illisible"))?;
+        if parsed.kind != "service_account" {
+            return Err(invalid("type de clé autre que service_account"));
+        }
+        let key = Self {
+            client_email: parsed.client_email.trim().to_string(),
+            key_id: parsed
+                .private_key_id
+                .map(|id| id.trim().to_string())
+                .filter(|id| !id.is_empty()),
+            private_key: SecretString::new(parsed.private_key)
+                .map_err(|_| invalid("clé privée trop longue"))?,
+        };
+        key.signing_key()
+            .map_err(|_| invalid("clé privée RSA illisible"))?;
+        Ok(key)
+    }
+
+    /// Clé relue dans `lyxal_secrets` ; hors format : `CONNECT_SECRET_UNAVAILABLE`.
+    pub fn from_secret(bytes: &SecretBytes) -> ConnectResult<Self> {
+        let value = parse(bytes)?;
+        let text = |name: &str| value.get(name).and_then(Value::as_str).map(str::to_string);
+        Ok(Self {
+            client_email: text("client_email").ok_or_else(|| unavailable("adresse absente"))?,
+            key_id: text("private_key_id"),
+            private_key: secret(&value, "private_key")?
+                .ok_or_else(|| unavailable("clé privée absente"))?,
+        })
+    }
+
+    /// Valeur à ranger dans `lyxal_secrets`.
+    pub fn to_secret(&self) -> ConnectResult<SecretBytes> {
+        encode(json!({
+            "client_email": self.client_email,
+            "private_key_id": self.key_id,
+            "private_key": self.private_key.expose_secret(),
+        }))
+    }
+
+    /// Clé de signature RS256 (`lyxal_crypto`, PKCS#8 PEM ou DER, 2048 à 4096 bits).
+    pub fn signing_key(&self) -> ConnectResult<RsaSigningKey> {
+        let bytes = SecretBytes::new(self.private_key.expose_secret().as_bytes().to_vec())
+            .map_err(|_| unavailable("clé privée trop longue"))?;
+        RsaSigningKey::import_pkcs8(bytes).map_err(|_| unavailable("clé privée illisible"))
+    }
+}
+
 /// Secret de signature d'un point d'arrivée de webhook : `{ secret, key }` (secret
 /// de signature Slack, `whsec_…` de Stripe, `clientState` Microsoft, jeton de canal Google, secret
 /// du webhook générique) ; `key` est la clé de l'adresse, gardée ici seulement (la table n'en a
@@ -271,5 +368,54 @@ mod tests {
                 .expose_secret(),
             "brut"
         );
+    }
+
+    #[test]
+    fn service_account_keys_are_checked_kept_and_hidden() {
+        use base64::Engine;
+        let der = RsaSigningKey::generate(lyxal_crypto::RsaModulusBits::Rsa2048)
+            .expect("clé")
+            .export_pkcs8();
+        let pem = format!(
+            "-----BEGIN PRIVATE KEY-----\n{}\n-----END PRIVATE KEY-----\n",
+            base64::engine::general_purpose::STANDARD.encode(der.expose_secret())
+        );
+        let file = json!({
+            "type": "service_account",
+            "client_email": " robot@projet.iam.gserviceaccount.com ",
+            "private_key_id": "k1",
+            "private_key": pem,
+            "token_uri": "https://ailleurs.test/token"
+        })
+        .to_string();
+        let key =
+            ServiceAccountKey::parse(&SecretString::new(file).expect("fichier")).expect("clé lue");
+        assert_eq!(key.client_email, "robot@projet.iam.gserviceaccount.com");
+        assert_eq!(key.key_id.as_deref(), Some("k1"));
+        let shown = format!("{key:?}");
+        assert!(
+            shown.contains("[REDACTED]") && !shown.contains("PRIVATE"),
+            "{shown}"
+        );
+        let stored = key.to_secret().expect("valeur");
+        let text = std::str::from_utf8(stored.expose_secret()).expect("texte");
+        assert!(!text.contains("token_uri"));
+        let again = ServiceAccountKey::from_secret(&stored).expect("relue");
+        assert_eq!(again.client_email, key.client_email);
+        assert!(again.signing_key().is_ok());
+        for refused in [
+            "{}".to_string(),
+            "pas du JSON".to_string(),
+            json!({ "type": "authorized_user", "client_email": "a@b.c", "private_key": "x" })
+                .to_string(),
+            json!({ "type": "service_account", "client_email": "a@b.c", "private_key": "x" })
+                .to_string(),
+            "x".repeat(SERVICE_ACCOUNT_MAX_BYTES + 1),
+        ] {
+            let error = ServiceAccountKey::parse(&SecretString::new(refused).expect("texte"))
+                .expect_err("refusée");
+            assert_eq!(error.code(), "CONNECT_SERVICE_ACCOUNT_INVALID");
+        }
+        assert!(ServiceAccountKey::from_secret(&bytes(r#"{"client_email":"a@b.c"}"#)).is_err());
     }
 }

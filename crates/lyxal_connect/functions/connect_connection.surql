@@ -2,10 +2,12 @@
 -- FONCTIONS : connexions
 -- MODULE    : lyxal_connect
 -- ============================================================================
--- Une connexion lie une organisation à un compte extérieur. Connexions par clé, Basic ou
--- Bearer : créées pending par fn::connect_connection_create, la valeur est écrite par l'hôte
--- dans lyxal_secrets puis l'opération d'essai réussie les active (fn::connect_connection_activate,
--- session système). Connexions OAuth : créées par fn::connect_oauth_complete. Jamais de secret ici.
+-- Une connexion lie une organisation à un compte extérieur. Connexions par clé, Basic, Bearer
+-- ou compte de service (oauth2_jwt_bearer) : créées pending par fn::connect_connection_create,
+-- la valeur (clé saisie, clé privée du compte de service) est écrite par l'hôte dans
+-- lyxal_secrets puis l'opération d'essai réussie les active (fn::connect_connection_activate,
+-- session système). Connexions OAuth par code : créées par fn::connect_oauth_complete. Jamais de
+-- secret ici.
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_view (interne)
@@ -27,6 +29,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_view($row: object) -> object {
         account_label: $row.account_label,
         config: $row.config,
         address: $row.address,
+        service_account: $row.service_account,
         scopes: $row.scopes,
         secret_path: $row.secret_path,
         state: $row.state,
@@ -85,16 +88,19 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_create($params: object) {
             tenant: { pipeline: [{ rule: "record", options: { expected_table: "auth_organization" } }], required: true },
             connector: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true },
             major: { pipeline: [{ rule: "integer", options: { min_value: 0, max_value: 9999 } }] },
-            auth_mode: { pipeline: [{ rule: "enum", options: { allowed: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_client_credentials"], case_sensitive: true } }], required: true },
+            auth_mode: { pipeline: [{ rule: "enum", options: { allowed: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_client_credentials", "oauth2_jwt_bearer"], case_sensitive: true } }], required: true },
             label: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 120 } }], required: true },
             visibility: { pipeline: [{ rule: "enum", options: { allowed: ["private", "organization", "roles"], case_sensitive: true } }], default: "private" },
             roles: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "array_length", options: { max_length: 20 } }, { rule: "array_unique" }, { rule: "each", options: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }] } }], default: [] },
             config: { pipeline: [{ rule: "is_object" }, { rule: "max_serialized_length", options: { max_length: 4096 } }], default: {} },
             app: { pipeline: [{ rule: "record", options: { expected_table: "connect_app" } }] },
+            service_account: { pipeline: [{ rule: "is_object" }, { rule: "max_serialized_length", options: { max_length: 1024 } }] },
+            subject: { pipeline: [{ rule: "email", options: { max_length: 254 } }] },
+            scopes: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "array_length", options: { max_length: 100 } }, { rule: "array_unique" }, { rule: "each", options: { pipeline: [{ rule: "regex", options: { pattern: "^[\\x21\\x23-\\x5B\\x5D-\\x7E]{1,256}$" } }] } }] },
             language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
         },
         unknown_keys: "reject"
-    }, 30);
+    }, 40);
     IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
     LET $p = $report.value;
     IF $p.visibility = "roles" AND array::len($p.roles) = 0 { RETURN fn::connect_invalid($params, { roles: ["CORE_VALIDATION_REQUIRED"] }); };
@@ -117,6 +123,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_create($params: object) {
         IF $app.dedicated AND array::len(SELECT VALUE id FROM connect_connection WHERE app = $app.id AND state != "deleted" LIMIT 1) > 0 { RETURN fn::error_result("CONNECT_APP_IN_USE", $p.language, {}); };
     };
     LET $mode = array::find($definition.data.auth, |$a| $a.kind = $p.auth_mode);
+    -- Compte de service : adresse et clé vérifiées par le Core, portées connues du connecteur ;
+    -- délégation à l'échelle du domaine : administrateurs d'organisation seulement
+    LET $service = fn::connect_service_account_check($p, $mode, $definition, $manage, $params);
+    IF $service.error IS NOT NONE { RETURN $service.error; };
     -- Connecteur à adresse choisie : application propre exigée, adresses saisies permises
     IF $p.app IS NOT NONE {
         LET $entry = fn::connect_oauth_entry($definition, $mode, $app);
@@ -143,13 +153,15 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_create($params: object) {
         label: $p.label,
         config: $address.config,
         address: $address.address,
+        service_account: $service.service_account,
+        scopes: $service.scopes,
         secret_path: "connect/connections/" + $key + "/credentials",
         state: "pending",
         created_by: $caller.actor
     });
     IF $row == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_connection" }); };
     RETURN fn::result_ok(fn::connect_connection_view($row));
-} COMMENT "Crée une connexion par clé, Basic, Bearer, client_credentials ou sans authentification ({ tenant, connector, major (la plus haute en service si absent), auth_mode (moyen des données du connecteur), label, visibility (private, organization, roles), roles, config (non secrète ; les valeurs des étiquettes d'adresse config y sont saisies, vérifiées par les règles du connecteur et gardées à part dans address : CONNECT_ADDRESS_LABEL_INVALID ; nom de l'en-tête de la clé quand le moyen déclare header_config), app (client_credentials ; étiquettes app de ses réglages : CONNECT_TENANT_REQUIRED ; connecteur à adresse choisie : application propre de l'organisation, ne servant aucune autre connexion, CONNECT_APP_IN_USE, adresses saisies permises, CONNECT_DESTINATION_FORBIDDEN) }) dans l'état pending ; l'hôte écrit la valeur dans lyxal_secrets (secret_path) puis l'active après l'opération d'essai. Droit connect.connection.create (ou connect.connection.manage ; seul ce dernier pour le connecteur HTTP générique ou si le réglage connection_creation vaut admins)";
+} COMMENT "Crée une connexion par clé, Basic, Bearer, client_credentials, compte de service ou sans authentification ({ tenant, connector, major (la plus haute en service si absent), auth_mode (moyen des données du connecteur), label, visibility (private, organization, roles), roles, config (non secrète ; les valeurs des étiquettes d'adresse config y sont saisies, vérifiées par les règles du connecteur et gardées à part dans address : CONNECT_ADDRESS_LABEL_INVALID ; nom de l'en-tête de la clé quand le moyen déclare header_config), app (client_credentials ; étiquettes app de ses réglages : CONNECT_TENANT_REQUIRED ; connecteur à adresse choisie : application propre de l'organisation, ne servant aucune autre connexion, CONNECT_APP_IN_USE, adresses saisies permises, CONNECT_DESTINATION_FORBIDDEN), service_account, subject et scopes (oauth2_jwt_bearer seulement : { client_email, key_id } lus par l'hôte dans la clé du compte de service, CONNECT_SERVICE_ACCOUNT_INVALID ; subject : utilisateur incarné, adresse ; scopes : portées demandées parmi celles du connecteur, CONNECT_SCOPE_UNKNOWN, ajoutées aux portées par défaut du moyen ; droit connect.connection.manage) }) dans l'état pending ; l'hôte écrit la valeur dans lyxal_secrets (secret_path) puis l'active après l'opération d'essai. Droit connect.connection.create (ou connect.connection.manage ; seul ce dernier pour le connecteur HTTP générique ou si le réglage connection_creation vaut admins)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_key_header_check (interne)
@@ -163,6 +175,36 @@ DEFINE FUNCTION OVERWRITE fn::connect_key_header_check($mode: any, $config: any)
     }, 10);
     RETURN { valid: $report.valid, by_field: object::from_entries(array::map(object::entries($report.by_field), |$e| ["config." + $e[0], $e[1]])) };
 } COMMENT "Interne : nom de l'en-tête de la clé choisi par une connexion (champ de configuration déclaré par header_config du moyen $mode) : nom d'en-tête en minuscules (1 à 64 caractères, regex du Core) ; les en-têtes réservés sont refusés par Rust au moment de l'appel. { valid, by_field (config.<champ>) }";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_service_account_check (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_service_account_check($p: object, $mode: any, $definition: object, $manage: bool, $params: object) -> object {
+    IF $p.auth_mode != "oauth2_jwt_bearer" {
+        LET $extra = array::filter(["service_account", "subject", "scopes"], |$k| $p[$k] IS NOT NONE);
+        IF array::len($extra) > 0 { RETURN { error: fn::connect_invalid($params, object::from_entries(array::map($extra, |$k| [$k, ["CORE_VALIDATION_NOT_ALLOWED"]]))) }; };
+        RETURN { service_account: NONE, scopes: [] };
+    };
+    -- Une clé de compte de service peut incarner tout utilisateur du domaine qui l'a déléguée
+    IF !$manage { RETURN { error: fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}) }; };
+    IF $p.service_account IS NONE { RETURN { error: fn::connect_invalid($params, { service_account: ["CORE_VALIDATION_REQUIRED"] }) }; };
+    LET $report = fn::validation_object_execute($p.service_account, {
+        fields: {
+            client_email: { pipeline: [{ rule: "email", options: { max_length: 254 } }], required: true },
+            key_id: { pipeline: [{ rule: "regex", options: { pattern: "^[A-Za-z0-9_-]{1,128}$" } }] }
+        },
+        unknown_keys: "reject"
+    }, 10);
+    IF !$report.valid { RETURN { error: fn::error_result("CONNECT_SERVICE_ACCOUNT_INVALID", $p.language, { fields: $report.by_field }) }; };
+    LET $requested = $p.scopes ?? [];
+    LET $unknown = array::complement($requested, array::union($mode.default_scopes ?? [], $definition.scopes ?? []));
+    IF array::len($unknown) > 0 { RETURN { error: fn::connect_invalid($params, { scopes: ["CONNECT_SCOPE_UNKNOWN"] }) }; };
+    RETURN {
+        service_account: { client_email: $report.value.client_email, key_id: $report.value.key_id, subject: $p.subject },
+        scopes: array::union($mode.default_scopes ?? [], $requested)
+    };
+} COMMENT "Interne : compte de service d'une nouvelle connexion ($p : paramètres validés de fn::connect_connection_create ; $mode : moyen des données ; $manage : droit connect.connection.manage). Moyen oauth2_jwt_bearer : droit connect.connection.manage exigé, service_account ({ client_email : adresse, key_id : identifiant de la clé }, lus par l'hôte dans la clé) vérifié par le moteur du Core (CONNECT_SERVICE_ACCOUNT_INVALID), portées demandées parmi les portées par défaut du moyen et celles des opérations du connecteur (CONNECT_SCOPE_UNKNOWN), puis réunies aux portées par défaut ; autre moyen : service_account, subject et scopes refusés. { service_account, scopes } ou { error }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_activate
@@ -456,14 +498,23 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_usable_list($params: object) {
 DEFINE FUNCTION OVERWRITE fn::connect_connection_write_allowed($old_row: option<object>, $new_row: object) -> bool {
     LET $caller = fn::connect_caller();
     IF $old_row IS NONE {
+        -- Compte de service : portées demandées à la création, sinon aucune portée
+        LET $service = $new_row.auth_mode = "oauth2_jwt_bearer";
         LET $fresh = {
-            account_id: NONE, account_label: NONE, account_key: NONE, scopes: [], state: "pending",
+            account_id: NONE, account_label: NONE, account_key: NONE, state: "pending",
             token_expires_at: NONE, last_refresh_success: NONE, last_refresh_failure: NONE, refresh_failing_since: NONE,
             refresh_attempts: 0, refresh_exhausted: false, last_error_code: NONE,
             claim_node: NONE, claim_until: NONE, claim_generation: 0,
             last_test_at: NONE, last_test_ok: NONE, last_used_at: NONE, revoked_at: NONE, deleted_at: NONE, secret_destroyed_at: NONE
         };
         RETURN array::all(object::keys($fresh), |$k| $new_row[$k] == $fresh[$k])
+            AND (IF $service { array::len($new_row.scopes) <= 120 } ELSE { array::len($new_row.scopes) = 0 })
+            -- Compte de service : présent pour ce seul moyen, adresses vérifiées par le Core
+            AND (IF $service {
+                $new_row.service_account IS NOT NONE
+                    AND fn::validation_email($new_row.service_account.client_email, 254).valid
+                    AND ($new_row.service_account.subject IS NONE OR fn::validation_email($new_row.service_account.subject, 254).valid)
+            } ELSE { $new_row.service_account IS NONE })
             AND $new_row.owner == $caller.identity
             AND $new_row.created_by = $caller.actor
             AND $new_row.secret_path = "connect/connections/" + <string> record::id($new_row.id) + "/credentials"
@@ -482,4 +533,4 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_write_allowed($old_row: option<
     LET $unset_app = IF $old_row.state = "deleted" AND $new_row.app IS NONE { ["app"] } ELSE { [] };
     LET $allowed = array::concat(["label", "visibility", "roles", "config"], $lifecycle, $unset_app);
     RETURN array::len(array::complement(fn::connect_changed_fields($old_row, $new_row), $allowed)) = 0;
-} COMMENT "Interne (garde de connect_connection, hors session système et connect.worker) : vrai si l'écriture directe ($old_row NONE : création) ne touche que les champs des fonctions publiques de l'appelant : création pending sans champ du runtime, propriétaire et auteur = appelant, chemin du secret de la connexion elle-même, app_dedicated conforme à l'application ; libellé, visibilité, rôles, configuration ; révocation ; suppression ; application retirée d'une connexion supprimée";
+} COMMENT "Interne (garde de connect_connection, hors session système et connect.worker) : vrai si l'écriture directe ($old_row NONE : création) ne touche que les champs des fonctions publiques de l'appelant : création pending sans champ du runtime (portées : celles d'un compte de service seulement ; compte de service présent pour ce seul moyen, adresses vérifiées par le Core), propriétaire et auteur = appelant, chemin du secret de la connexion elle-même, app_dedicated conforme à l'application ; libellé, visibilité, rôles, configuration ; révocation ; suppression ; application retirée d'une connexion supprimée";

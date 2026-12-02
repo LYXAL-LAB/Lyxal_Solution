@@ -12,11 +12,10 @@ possibles**.
 ## Lot A — finir le socle (validé par le CTO)
 
 A1 (format à grande échelle), A1 bis (catalogue par lots, recherche sur un seul index trié par
-pertinence) et A2 (adresses paramétrées, GraphQL, connexion d'application Microsoft, en-tête de
-la clé et OAuth 2.0 du connecteur HTTP générique) sont faits : voir le `README.md` et le plan
-(§5.1 bis, §5.2 bis).
+pertinence), A2 (adresses paramétrées, GraphQL, connexion d'application Microsoft, en-tête de
+la clé et OAuth 2.0 du connecteur HTTP générique) et A3 (compte de service Google, délégation à
+l'échelle du domaine) sont faits : voir le `README.md` et le plan (§5.1 bis, §5.2 bis, §5.3 bis).
 
-* **A3** : compte de service Google (assertion JWT, délégation à l'échelle du domaine).
 * **A4** : réafficher l'adresse d'un point d'arrivée (route au nom de l'appelant,
   `connect.webhook.manage`, lecture tracée) ; faire tourner son secret sans coupure (deux secrets
   acceptés pendant un délai, puis l'ancien détruit) ; vérification HMAC paramétrée et poignées de
@@ -72,6 +71,17 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Décisions prises en PR A3, absentes du plan (README, « Décisions prises en PR A3 ») : création
+  réservée à `connect.connection.manage`, compte de service gardé dans un champ fixé
+  (`service_account`), compte extérieur lu par « qui suis-je » (un utilisateur déjà relié par une
+  autre connexion est refusé), portées choisies à la création et contrôlées à chaque appel, seuls
+  trois champs de la clé rangés, refus de Google traduits, aucune révocation chez le fournisseur,
+  contrôle du moyen à la publication, forme du corps de la route, portées par défaut `openid
+  email`.
+* Sorte de la fiche de la clé d'un compte de service : `api_key` comme le dit le plan ;
+  `lyxal_secrets` offre aussi `private_key`, plus juste. À décider.
+* Remplacement de la clé d'un compte de service sans recréer la connexion (rotation chez Google) :
+  non prévu ; aujourd'hui une nouvelle connexion. À décider (avec `act_as`, plan §15 point 6).
 * Décisions prises en PR A2, absentes du plan (README, « Décisions prises en PR A2 ») : GraphQL
   exécuté dans A2, valeurs des étiquettes gardées à part (`address`) et fixées à la création,
   étiquette `token` en valeur nue, points permis dans une étiquette du chemin, essai et « qui

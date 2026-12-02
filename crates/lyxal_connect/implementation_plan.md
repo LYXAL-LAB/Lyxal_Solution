@@ -696,6 +696,52 @@ vérifiées sur `surreal` 3.3.4) :
 * Codes : `CONNECT_SERVICE_ACCOUNT_INVALID` (clé mal formée), refus de Google traduits
   (`CONNECT_REMOTE_AUTH_FAILED`, `CONNECT_SCOPE_MISSING`).
 
+#### 5.3 bis. Exécution de la PR A3 (faite)
+
+L'état est décrit par le `README.md` (« Compte de service Google (PR A3) ») et le guide
+`CONNECTORS.md` (§3, §9, §13). En résumé :
+
+* **Moyen** `oauth2_jwt_bearer` du connecteur `google` (point de jeton déclaré, portées par
+  défaut `openid email`) ; contrôle de publication : `token_url` exigé, `authorize_url` et
+  `revoke_url` refusés.
+* **Création** : `Connections::create_service_account` (`ServiceAccountConnectionParams`, §12 ;
+  route `POST /api/v1/connect/connections`) lit la clé JSON en Rust, importe la clé RSA par
+  `lyxal_crypto` (`CONNECT_SERVICE_ACCOUNT_INVALID`), remet `service_account`
+  (`client_email`, `key_id`), `subject` et `scopes` à `fn::connect_connection_create`
+  (aide interne `fn::connect_service_account_check` : droit `connect.connection.manage`,
+  moteur du Core, portées connues) puis range `{ client_email, private_key_id, private_key }`
+  dans `lyxal_secrets` (sorte `api_key`). Champ `connect_connection.service_account`
+  (`READONLY`, type objet littéral), gardé par la garde de création de la table.
+* **Jeton** : assertion RS256 de `lyxal_outbound` (`jwt_bearer_assertion`, `jwt_bearer`), clé
+  signée par `lyxal_crypto::RsaSigningKey::sign_rs256`, audience = point de jeton déclaré ; jeton
+  gardé en mémoire par nœud (`TokenCache` des connexions d'application), redemandé après un
+  `401` ; contexte d'appel complété par `service_account` et `granted_scopes`
+  (`fn::connect_call_context`) ; portées contrôlées comme `oauth2_code` (préparation,
+  déclencheurs, points d'arrivée).
+* **Code** `CONNECT_SERVICE_ACCOUNT_INVALID` (thème autorisation, `fr` et `en`).
+* Fonctions de `lyxal_core` réutilisées : `fn::validation_object_execute` (règles `email`,
+  `regex`, `array_of_strings`, `array_length`, `array_unique`, `each`, `is_object`,
+  `max_serialized_length`), `fn::validation_email` (garde de la table). Aucune primitive nouvelle
+  de `lyxal_core`, `lyxal_crypto`, `lyxal_outbound` ni `lyxal_secrets`.
+
+**Décisions hors plan** : README, « Décisions prises en PR A3 » (droit de création, champ fixé,
+compte par « qui suis-je », portées, valeur rangée, refus traduits, pas de révocation,
+publication, route, portées par défaut).
+
+**Possibilités SurrealDB évaluées** (A3 ; `.agents/rules/lyxal_standards_and_checklist.md` §13 ;
+vérifiées sur `surreal` 3.3.4) :
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Type objet littéral (`option<{ client_email: string, … }>`) et `READONLY` | **Utilisé** : `connect_connection.service_account` ; vérifié sur le binaire : modification d'un sous-champ refusée, objet ajouté après la création refusé, clé inconnue ou adresse absente refusée (la clé privée ne peut pas y être glissée). Sous-champs définis à part (`service_account.client_email TYPE string`) **non retenus** : 3.3.4 les contrôle aussi sur une ligne sans compte de service, et toute mise à jour d'une autre connexion échoue (« Expected `string` but found `NONE` ») |
+| Objet souple (`FLEXIBLE`) | **Non retenu** : champs connus, schéma fermé voulu |
+| Événements (`DEFINE EVENT`) | **Utilisé** : la garde de création de `connect_connection` refuse un compte de service sur un autre moyen, une adresse refusée par le Core et des portées sur une connexion autre qu'un compte de service |
+| Index unique | Gardé : `account_key` (une connexion par compte extérieur, donc par utilisateur délégué) ; aucun nouvel index (aucune recherche par compte de service) |
+| Table de relation connexion → compte de service | **Non retenu** : un compte de service n'est pas partagé ni cherché ; une connexion par utilisateur délégué |
+| Champ calculé (`VALUE`) pour les portées | **Non retenu** : portées vérifiées contre les données du connecteur (autre table) |
+| Transactions | Inchangées : connexion créée puis clé rangée, connexion retirée si le rangement échoue (comme les connexions par clé) |
+| Recherche plein texte, `HNSW`, `LIVE SELECT`, `CHANGEFEED`, séquences, vues calculées, `DEFINE ACCESS` | Sans objet pour A3 : aucune donnée à chercher, suivre, compter ni d'accès nouveau |
+
 ### 5.4. PR A4 — points d'arrivée : adresse réaffichée, rotation du secret, vérifications
 
 Décisions du CTO déjà prises (ROADMAP) et **L43**.

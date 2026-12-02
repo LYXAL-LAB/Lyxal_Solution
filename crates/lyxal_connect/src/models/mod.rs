@@ -27,7 +27,7 @@ pub use audit::{
 pub use connection::{
     ConnectionActivateParams, ConnectionCreateParams, ConnectionListParams, ConnectionListResult,
     ConnectionRefParams, ConnectionTestParams, ConnectionUpdateParams, ConnectionView,
-    RefreshHealth, UsableListParams, UsableListResult,
+    RefreshHealth, ServiceAccountParams, ServiceAccountRef, UsableListParams, UsableListResult,
 };
 pub use definition::{
     DefinitionGetParams, DefinitionListParams, DefinitionListResult, DefinitionResult,

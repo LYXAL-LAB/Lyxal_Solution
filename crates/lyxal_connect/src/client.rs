@@ -6,7 +6,8 @@
 //!    désigné par la session système) : droits, visibilité, état, connecteur permis, portées,
 //!    entrées validées par `lyxal_core`, version en service et son empreinte ;
 //! 2. **Identifiants** : jeton d'accès OAuth par [`TokenSource`] (cache par nœud, renouvellement
-//!    réservé), jeton `client_credentials` gardé en mémoire, ou valeur saisie lue dans
+//!    réservé), jeton `client_credentials` ou de compte de service (assertion JWT RS256 signée
+//!    par `lyxal_crypto`, plan §5.3) gardé en mémoire, ou valeur saisie lue dans
 //!    `lyxal_secrets` ; jamais visibles des fonctions du connecteur ;
 //! 3. **Fonction de requête** (`ConnectorRunner`, accès sans droits) : fonction déclarée du
 //!    module (`fn::connect_declared_request`, avec la déclaration de l'opération) ou fonction
@@ -42,7 +43,10 @@ use std::time::{Duration, Instant};
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
 use lyxal_crypto::SecretString;
-use lyxal_outbound::auth::oauth2::{client_credentials, ClientAuth, OAuthClient, TokenCache};
+use lyxal_outbound::auth::oauth2::{
+    client_credentials, jwt_bearer, jwt_bearer_assertion, ClientAuth, JwtClaims, OAuthClient,
+    TokenCache, TokenError,
+};
 use lyxal_outbound::header::{HeaderMap, HeaderName, HeaderValue};
 use lyxal_outbound::{
     Auth, Body, CancellationToken, Destination, Effect, Failure, HostRule, Method, OutboundClient,
@@ -58,13 +62,13 @@ use tokio::sync::OnceCell;
 
 use crate::address;
 use crate::catalog::{Catalog, Profile, RateLevel};
-use crate::credentials::{client_secret, StaticCredentials};
+use crate::credentials::{client_secret, ServiceAccountKey, StaticCredentials};
 use crate::encoder;
 use crate::endpoints::Endpoints;
 use crate::error::{
     ConnectError, ConnectResult, CANCELLED, CONNECTOR_FAILED, DEFINITION_INVALID,
     DESTINATION_FORBIDDEN, OUTCOME_UNKNOWN, REMOTE_AUTH_FAILED, REMOTE_RATE_LIMITED,
-    REMOTE_UNAVAILABLE, REQUEST_INVALID, RESPONSE_TOO_LARGE, SECRET_UNAVAILABLE,
+    REMOTE_UNAVAILABLE, REQUEST_INVALID, RESPONSE_TOO_LARGE, SCOPE_MISSING, SECRET_UNAVAILABLE,
 };
 use crate::models::{
     AppRefParams, ConnectionActivateParams, ConnectionRefParams, ConnectionState,
@@ -85,8 +89,10 @@ const TOUCH_EVERY: Duration = Duration::from_secs(60);
 const NODES_EVERY: Duration = Duration::from_secs(60);
 /// Attente plafond demandée par une fonction de réponse (`retry_after`).
 const MAX_RETRY_AFTER: Duration = Duration::from_secs(60);
-/// Marge avant l'échéance d'un jeton `client_credentials` gardé.
+/// Marge avant l'échéance d'un jeton `client_credentials` ou de compte de service gardé.
 const APP_TOKEN_MARGIN: i64 = 60;
+/// Durée de vie demandée pour l'assertion d'un compte de service (une heure au plus chez Google).
+const ASSERTION_SECONDS: i64 = 3600;
 
 /// Code et version du connecteur qui ont produit une sortie ou une erreur.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -964,7 +970,7 @@ impl ConnectClient {
     fn renewable(&self, prepared: &OperationPrepared) -> bool {
         matches!(
             prepared.auth_mode.as_str(),
-            "oauth2_code" | "oauth2_client_credentials"
+            "oauth2_code" | "oauth2_client_credentials" | "oauth2_jwt_bearer"
         )
     }
 
@@ -988,6 +994,7 @@ impl ConnectClient {
                 Ok((CallCredentials::Token(token.token), 1))
             }
             "oauth2_client_credentials" => self.app_token(prepared).await,
+            "oauth2_jwt_bearer" => self.service_account_token(prepared).await,
             _ => {
                 let read = self
                     .secrets
@@ -1010,12 +1017,19 @@ impl ConnectClient {
     }
 
     /// Identifiants refusés par le service : jeton oublié puis renouvelé (OAuth : réservation
-    /// à génération ; `client_credentials` : nouvelle demande).
+    /// à génération ; `client_credentials` et compte de service : nouvelle demande).
     async fn renew(&self, prepared: &OperationPrepared) -> ConnectResult<CallCredentials> {
         let connection = prepared.connection.to_sql();
         if prepared.auth_mode == "oauth2_client_credentials" {
             self.app_tokens.forget(&connection);
             return self.app_token(prepared).await.map(|(found, _)| found);
+        }
+        if prepared.auth_mode == "oauth2_jwt_bearer" {
+            self.app_tokens.forget(&connection);
+            return self
+                .service_account_token(prepared)
+                .await
+                .map(|(found, _)| found);
         }
         self.tokens.forget(&connection);
         self.tokens.refresh(&connection).await?;
@@ -1038,16 +1052,7 @@ impl ConnectClient {
         prepared: &OperationPrepared,
     ) -> ConnectResult<(CallCredentials, u32)> {
         let connection = prepared.connection.to_sql();
-        if let Some(header) = self
-            .app_tokens
-            .header(&connection, now_unix(), "")
-            .map_err(|_| ConnectError::refused(SECRET_UNAVAILABLE, "jeton gardé illisible"))?
-        {
-            let token = header
-                .to_str()
-                .map_err(|_| ConnectError::refused(SECRET_UNAVAILABLE, "jeton gardé illisible"))?;
-            let token = SecretString::new(token.to_string())
-                .map_err(|_| ConnectError::refused(SECRET_UNAVAILABLE, "jeton trop long"))?;
+        if let Some(token) = self.kept_token(&connection)? {
             return Ok((CallCredentials::Token(token), 0));
         }
         let app = prepared
@@ -1114,6 +1119,104 @@ impl ConnectClient {
             until,
         );
         Ok((CallCredentials::Token(token.access_token), 2))
+    }
+
+    /// Jeton gardé en mémoire pour la connexion `connection`, s'il vaut encore la marge.
+    fn kept_token(&self, connection: &str) -> ConnectResult<Option<SecretString>> {
+        let unreadable = || ConnectError::refused(SECRET_UNAVAILABLE, "jeton gardé illisible");
+        let Some(header) = self
+            .app_tokens
+            .header(connection, now_unix(), "")
+            .map_err(|_| unreadable())?
+        else {
+            return Ok(None);
+        };
+        let token = header.to_str().map_err(|_| unreadable())?;
+        SecretString::new(token.to_string())
+            .map(Some)
+            .map_err(|_| ConnectError::refused(SECRET_UNAVAILABLE, "jeton trop long"))
+    }
+
+    /// Jeton d'une connexion à un compte de service (plan §5.3) : gardé en mémoire par nœud
+    /// jusqu'à son échéance (moins une minute), jamais rangé ; sinon assertion JWT RS256
+    /// (`lyxal_outbound`, signée par `lyxal_crypto::RsaSigningKey::sign_rs256` avec la clé lue
+    /// dans `lyxal_secrets` : émetteur = adresse du compte, `sub` = utilisateur incarné, portées
+    /// de la connexion, audience = point de jeton déclaré) échangée au point de jeton déclaré.
+    /// Refus du fournisseur : `CONNECT_SCOPE_MISSING` (délégation ou portées non accordées :
+    /// `unauthorized_client`, `invalid_scope`, `access_denied`), sinon
+    /// `CONNECT_REMOTE_AUTH_FAILED` ; jamais la clé, l'assertion ni le jeton dans une erreur.
+    async fn service_account_token(
+        &self,
+        prepared: &OperationPrepared,
+    ) -> ConnectResult<(CallCredentials, u32)> {
+        let connection = prepared.connection.to_sql();
+        if let Some(token) = self.kept_token(&connection)? {
+            return Ok((CallCredentials::Token(token), 0));
+        }
+        let account = prepared
+            .service_account
+            .as_ref()
+            .ok_or_else(|| ConnectError::refused(SECRET_UNAVAILABLE, "compte de service absent"))?;
+        let read = self
+            .secrets
+            .read(ClientRead {
+                tenant: Some(prepared.tenant.to_sql()),
+                path: prepared.secret_path.clone(),
+                label: None,
+            })
+            .await
+            .map_err(|error| {
+                tracing::warn!(code = %error.code(), "clé d'un compte de service illisible");
+                ConnectError::refused(SECRET_UNAVAILABLE, error.code())
+            })?;
+        let key = ServiceAccountKey::from_secret(&read.value)?;
+        // La clé rangée est celle du compte gardé avec la connexion
+        if key.client_email != account.client_email {
+            return Err(ConnectError::refused(
+                SECRET_UNAVAILABLE,
+                "clé d'un autre compte de service",
+            ));
+        }
+        let signing = key.signing_key()?;
+        let auth = prepared
+            .auth
+            .clone()
+            .map(lyxal_surreal::Value::into_json_value)
+            .unwrap_or(Value::Null);
+        let declared = auth.get("token_url").and_then(Value::as_str).unwrap_or("");
+        let values = address::values_of(prepared.address.as_ref());
+        // Audience : l'adresse déclarée du point de jeton (gabarit rempli, hôte contrôlé)
+        let audience = address::resolve(declared, &values, &prepared.hosts)?;
+        let token_url = self
+            .endpoints
+            .oauth_point(declared, false, &values, &prepared.hosts)?;
+        let scope = prepared.granted_scopes.join(" ");
+        let assertion = jwt_bearer_assertion(
+            &signing,
+            &JwtClaims {
+                key_id: account.key_id.as_deref(),
+                issuer: &account.client_email,
+                subject: account.subject.as_deref(),
+                scope: &scope,
+                audience: &audience,
+                issued_at: now_unix(),
+                lifetime_seconds: ASSERTION_SECONDS,
+            },
+        )
+        .map_err(|_| ConnectError::refused(SECRET_UNAVAILABLE, "assertion impossible à signer"))?;
+        let token = jwt_bearer(&self.http, token_url.destination(), &assertion)
+            .await
+            .map_err(|error| {
+                tracing::warn!(error = %error, "jeton d'un compte de service refusé");
+                service_account_refusal(&error)
+            })?;
+        let until = now_unix() + token.expires_in.unwrap_or(3600) - APP_TOKEN_MARGIN;
+        self.app_tokens.insert(
+            &connection,
+            crate::credentials::copy(&token.access_token)?,
+            until,
+        );
+        Ok((CallCredentials::Token(token.access_token), 1))
     }
 
     /// Envoie une requête décrite par `lyxal_outbound`.
@@ -1311,6 +1414,29 @@ struct RunOptions {
 /// Adresse de base d'un appel : gabarit de la version en service rempli par les valeurs des
 /// étiquettes (décision L42) et hôte contrôlé ; adresse choisie du connecteur HTTP générique
 /// telle quelle (déjà contrôlée par les réglages).
+/// Refus du point de jeton à l'assertion d'un compte de service : délégation ou portées non
+/// accordées (`unauthorized_client`, `invalid_scope`, `access_denied`) en `CONNECT_SCOPE_MISSING`,
+/// destination refusée par le contrôle de `lyxal_outbound` en `CONNECT_DESTINATION_FORBIDDEN`,
+/// sinon `CONNECT_REMOTE_AUTH_FAILED` (clé inconnue ou retirée, utilisateur incarné inconnu…).
+fn service_account_refusal(error: &TokenError) -> ConnectError {
+    match error {
+        TokenError::Refused {
+            error: Some(code), ..
+        } if matches!(
+            code.as_str(),
+            "unauthorized_client" | "invalid_scope" | "access_denied"
+        ) =>
+        {
+            ConnectError::refused(SCOPE_MISSING, "délégation ou portées refusées")
+        }
+        _ => crate::endpoints::token_failure(
+            error,
+            REMOTE_AUTH_FAILED,
+            "jeton d'un compte de service refusé",
+        ),
+    }
+}
+
 fn base_url_of(prepared: &OperationPrepared) -> ConnectResult<String> {
     let base_url = prepared
         .base_url
