@@ -30,8 +30,8 @@ actuel : index plein texte », « Tri et fils (sous-lot 9d) », « État actuel 
 
 * **9f — Conformité, mesures de bout en bout, documents définitifs** ; pour POP3 : dialogues avec
   `poplib` de Python et `fetchmail` (`scripts/conformance/pop3.sh`, hors CI), mesures du plan
-  §9.4 (`STAT` d'une boîte de 50 000 messages ≤ 2 s, `RETR` de 10 Kio p95 ≤ 60 ms ; photographie de
-  POP3 lue par la même requête plus légère que les clés du tri (réponse du CTO), `CRLF` strict
+  §9.4 (`STAT` d'une boîte de 50 000 messages ≤ 2 s, `RETR` de 10 Kio p95 ≤ 60 ms) ; photographie
+  de POP3 lue par la même requête plus légère que les clés du tri (réponse du CTO), `CRLF` strict
   confirmé avec ces logiciels.
 
 Points relevés au sous-lot 9a :
