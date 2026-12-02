@@ -88,10 +88,11 @@ Points relevés au sous-lot 9d :
 * **Tri et fils d'un gros dossier (objectifs non tenus).** `SORT (DATE) UTF-8 ALL` et
   `THREAD=REFERENCES UTF-8 ALL` de 100 000 messages : environ 6,3 et 6,5 s de lecture des clés au
   banc (objectifs 3 et 5 s), le tri et les fils en Rust moins de 0,2 s ; une recherche qui
-  parcourt tout le dossier ajoute environ 9 s. Pistes à trancher par le CTO (rapport du 9d) :
-  lecture des clés par une requête propre plus légère que `fn::mail_message_list` (deux fois
-  moins chère au banc), résultat du tri gardé par la session tant que le dossier ne change pas,
-  ou plafond annoncé au client ; à remesurer sur la machine de référence (9f).
+  parcourt tout le dossier ajoute environ 9 s. Retenu (réponse du CTO) : lecture des clés par
+  une requête propre plus légère que `fn::mail_message_list` (deux fois moins chère au banc),
+  faite en 9f, puis remesurée sur la machine de référence.
+* **`DISPLAYFROM` et `DISPLAYTO`** : comparés en minuscules Unicode simples jusqu'aux essais réels
+  (réponse du CTO) ; comparaison `i;unicode-casemap` de la RFC 5051 à revoir après eux.
 * **Conformité** : scripts `sort`, `thread`, `esort`, `search-date` et `fetch-envelope`
   d'`imaptest` à lancer en 9f (les deux derniers étaient en échec au lot 8, corrigés au 9d).
 

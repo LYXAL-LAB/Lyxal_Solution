@@ -207,6 +207,12 @@ Décisions hors plan (option la plus prudente quand le plan laissait le choix) :
 9. **Bornes de réglage** : `sort_max_messages` de 100 à 2 000 000, `thread_max_messages` de 100
    à 1 000 000 ; budget de pas du contrôle des boucles : 1 000 000 + 256 par message.
 
+Réponses du CTO aux questions du 9d (2 décembre 2026, recommandations retenues) : lecture des
+clés de tri et des fils par une requête propre plus légère que `fn::mail_message_list`, faite au
+sous-lot 9f puis remesurée sur la machine de référence ; `DISPLAYFROM` et `DISPLAYTO` comparés en
+minuscules Unicode simples (pas la comparaison `i;unicode-casemap` complète de la RFC 5051)
+jusqu'aux essais réels.
+
 Mesures (`bench_mail_module.py --messages 100000 --sort-thread --repeat 3`, moteur en mémoire,
 binaire 3.3.4, machine virtuelle de 4 cœurs partagée avec des compilations et des essais ;
 médiane / 95e centile ; au nom du membre, comme la session IMAP) :
