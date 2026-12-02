@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 //! Analyseurs des commandes IMAP (lot 8, plan §4.5) : exemples des RFC 9051 (§8), 7162,
-//! 4315, 6851, 4731, 5258, 6154 transcrits ; cas de Mox transposés (`imapserver/*_test.go`,
+//! 4315, 6851, 4731, 5258, 6154 transcrits ; `SORT`, `THREAD` et `ESORT` (sous-lot 9d,
+//! exemples des RFC 5256 §4, 5267 §3.3 et 5957) ; cas de Mox transposés (`imapserver/*_test.go`,
 //! commit `b32f0de`, MIT, avis `LICENSES/MIT-Mox.txt`) : commandes acceptées (`ok`, `no`) ou
 //! refusées pour leur syntaxe (`bad`).
 
@@ -15,8 +16,10 @@ use lyxal_mail_proto::imap::response::list::{
     self, Attribute as ListAttribute, ReturnOption, SelectionOption,
 };
 use lyxal_mail_proto::imap::response::search::{EntryType, ResultOption, SearchKey};
+use lyxal_mail_proto::imap::response::sort::{Comparator, SortCriterion};
 use lyxal_mail_proto::imap::response::status::Status;
 use lyxal_mail_proto::imap::response::store::Operation;
+use lyxal_mail_proto::imap::thread::Algorithm;
 use lyxal_mail_proto::imap::{
     Flag, ImapParseError, Keyword, ParseContext, ParsedCommand, ProtocolVersion, Sequence,
     MAX_SEARCH_DEPTH,
@@ -683,6 +686,124 @@ fn search_criteria() {
     // Jeu de caractères inconnu : `NO [BADCHARSET]`.
     let error = parse_with("a SEARCH CHARSET X-UNKNOWN TEXT x", REV1).expect_err("charset");
     assert_eq!(error.error, ImapParseError::BadCharset);
+}
+
+#[test]
+fn sort_thread_and_esort() {
+    // RFC 5256 §4
+    match ok("A282 SORT (SUBJECT) UTF-8 SINCE 1-Feb-1994") {
+        ParsedCommand::Sort(arguments) => {
+            assert_eq!(
+                arguments.comparators,
+                vec![Comparator {
+                    criterion: SortCriterion::Subject,
+                    reverse: false
+                }]
+            );
+            assert!(!arguments.is_esearch && !arguments.is_uid);
+            assert!(matches!(arguments.criteria, SearchKey::Since(_)));
+        }
+        other => panic!("{other:?}"),
+    }
+    match ok("A283 SORT (SUBJECT REVERSE DATE) UTF-8 ALL") {
+        ParsedCommand::Sort(arguments) => assert_eq!(
+            arguments.comparators,
+            vec![
+                Comparator {
+                    criterion: SortCriterion::Subject,
+                    reverse: false
+                },
+                Comparator {
+                    criterion: SortCriterion::Date,
+                    reverse: true
+                }
+            ]
+        ),
+        other => panic!("{other:?}"),
+    }
+    match ok("A284 UID SORT (reverse displayfrom displayTO Arrival cc to from size) US-ASCII OR SEEN TEXT \"x\"") {
+        ParsedCommand::Sort(arguments) => {
+            assert!(arguments.is_uid);
+            assert_eq!(arguments.comparators.len(), 7);
+            assert_eq!(arguments.comparators[0].criterion, SortCriterion::DisplayFrom);
+            assert!(arguments.comparators[0].reverse && !arguments.comparators[1].reverse);
+            assert!(matches!(arguments.criteria, SearchKey::Or(_, _)));
+        }
+        other => panic!("{other:?}"),
+    }
+    // RFC 5267 §3.3 : ESORT ; rev2 sans RETURN : réponse SORT
+    match ok("A301 UID SORT RETURN (MIN COUNT SAVE) (DATE) utf-8 SINCE 1-Feb-1994") {
+        ParsedCommand::Sort(arguments) => {
+            assert!(arguments.is_esearch && arguments.is_uid);
+            assert_eq!(
+                arguments.result_options,
+                vec![ResultOption::Min, ResultOption::Count, ResultOption::Save]
+            );
+        }
+        other => panic!("{other:?}"),
+    }
+    match parse_with("a SORT (DATE) UTF-8 ALL", REV2).expect("rev2") {
+        ParsedCommand::Sort(arguments) => assert!(!arguments.is_esearch),
+        other => panic!("{other:?}"),
+    }
+    // Jeu de caractères connu : texte décodé (octets 64 E9 6A de Latin-1) ; inconnu :
+    // NO [BADCHARSET]
+    let mut latin1 = b"a SORT (DATE) ISO-8859-1 SUBJECT {3}\r\n".to_vec();
+    latin1.extend_from_slice(&[0x64, 0xE9, 0x6A]);
+    let mut receiver = imap_support::receiver();
+    latin1.extend_from_slice(b"\r\n");
+    let request = match imap_support::receive_all(&mut receiver, &latin1).pop() {
+        Some(Ok(lyxal_mail_proto::imap::Received::Request(request))) => request,
+        other => panic!("{other:?}"),
+    };
+    match request.parse(REV1).map(|(_, command)| command) {
+        Ok(ParsedCommand::Sort(arguments)) => {
+            assert_eq!(arguments.criteria, SearchKey::Subject("déj".into()));
+        }
+        other => panic!("{other:?}"),
+    }
+    let error = parse_with("a SORT (DATE) X-UNKNOWN ALL", REV1).expect_err("charset");
+    assert_eq!(error.error, ImapParseError::BadCharset);
+    // RFC 5256 §4 : THREAD
+    match ok("A283 THREAD ORDEREDSUBJECT UTF-8 SINCE 5-MAR-2000") {
+        ParsedCommand::Thread(arguments) => {
+            assert_eq!(arguments.algorithm, Algorithm::OrderedSubject);
+            assert!(!arguments.is_uid);
+        }
+        other => panic!("{other:?}"),
+    }
+    match ok("A285 UID THREAD references US-ASCII TEXT \"gewp\"") {
+        ParsedCommand::Thread(arguments) => {
+            assert_eq!(arguments.algorithm, Algorithm::References);
+            assert!(arguments.is_uid);
+            assert_eq!(arguments.criteria, SearchKey::Text("gewp".into()));
+        }
+        other => panic!("{other:?}"),
+    }
+    let error = parse_with("a THREAD REFERENCES X-UNKNOWN ALL", REV1).expect_err("charset");
+    assert_eq!(error.error, ImapParseError::BadCharset);
+    for bad in [
+        "a SORT",
+        "a SORT DATE UTF-8 ALL",
+        "a SORT () UTF-8 ALL",
+        "a SORT (REVERSE) UTF-8 ALL",
+        "a SORT (REVERSE REVERSE DATE) UTF-8 ALL",
+        "a SORT (DATE REVERSE) UTF-8 ALL",
+        "a SORT (MODSEQ) UTF-8 ALL",
+        "a SORT (DATE) UTF-8",
+        "a SORT (DATE)",
+        "a SORT RETURN (PARTIAL 1:10) (DATE) UTF-8 ALL",
+        "a SORT (DATE) UTF-8 FROBNICATE",
+        "a THREAD",
+        "a THREAD REFERENCES",
+        "a THREAD REFERENCES UTF-8",
+        "a THREAD REFS UTF-8 ALL",
+        "a THREAD (REFERENCES) UTF-8 ALL",
+    ] {
+        assert!(is_bad(bad), "{bad}");
+    }
+    let many = format!("a SORT ({}) UTF-8 ALL", "DATE ".repeat(19).trim_end());
+    assert!(is_bad(&many), "{many}");
 }
 
 #[test]

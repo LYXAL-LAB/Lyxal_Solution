@@ -3,8 +3,8 @@
 **État : validé par le CTO** (`.agents/AGENTS.md` §3) : plan entier, toutes les recommandations
 des questions Q1 à Q10 retenues (décisions R1 à R9, dont Q1 : jetons opaques par compte et
 extension `HmacKey::seal` / `open` de `lyxal_crypto`, `FileKeys::seal_hmac_key` /
-`open_hmac_key` de `lyxal_secrets`). Exécution par sous-lots (§7) : **9a, 9b et 9c réalisés** (README,
-« État actuel : index plein texte »).
+`open_hmac_key` de `lyxal_secrets`). Exécution par sous-lots (§7) : **9a, 9b, 9c et 9d réalisés** (README,
+« État actuel : index plein texte » ; « Tri et fils (sous-lot 9d) »).
 
 **Décisions du CTO après 9a** (questions du rapport de 9a, recommandations retenues) :
 1. Mot fréquent hors objectif : en 9b, les documents d'index sont lus sous la session système de
@@ -149,6 +149,112 @@ Possibilités SurrealDB évaluées pour 9c (checklist §13 des standards ; véri
 | Événements, transactions | **inchangés** : aucune écriture nouvelle ; la réindexation remet des documents à `pending` en une écriture (fonction du 9a) |
 | Tables de relation, séquences, vues, champs calculés | **non retenus** : rien à relier ni à compter de plus au 9c |
 
+
+**9d réalisé** (2 décembre 2026 ; README de `lyxal_mail`, « Tri et fils (sous-lot 9d) » ; README
+de `lyxal_mail_proto`, « Syntaxe IMAP » et « Lecture MIME » ; `SOURCES.md` §3) :
+`lyxal_mail_proto` : `Command::Sort` / `Thread`, analyseurs `parser::sort` et `parser::thread`
+(sur l'analyseur de `SEARCH` : `RETURN`, jeu de caractères exigé, critères et leurs bornes ;
+18 critères de tri au plus), réponses `response::sort` (`* SORT`, `(MODSEQ n)`, `* ESEARCH` dans
+l'ordre du tri) et `response::thread` (`* THREAD` en arbre, écrit sans récursion), algorithmes
+`imap::thread` (`ORDEREDSUBJECT`, `REFERENCES`, `Threader`, `ThreadTree` libéré sans récursion,
+budget de pas), clés `mime::SortKeys`, marque de réponse `ParsedMessage::reply`,
+`ParsedMessage::sent_offset()` ; capacités `SORT`, `SORT=DISPLAY`, `ESORT`,
+`THREAD=ORDEREDSUBJECT`, `THREAD=REFERENCES`. `lyxal_mail` : champs `sort_from`, `sort_to`,
+`sort_cc`, `sort_display_from`, `sort_display_to`, `subject_reply`, `sent_offset` de
+`mail_message` (`READONLY`), écrits par `fn::mail_message_create` et `fn::mail_delivery_commit`
+(réécrites en place), recopiés par `fn::mail_message_copy` et `_move` ; projections `sort` et
+`thread` de `fn::mail_message_list` (5 000 au plus, par UID seulement) ; feuilles `sent_before`
+et `sent_since` de `fn::mail_message_search` au jour du fuseau de l'en-tête ; date d'`ENVELOPE`
+dans ce fuseau ; session `imap::session::sort` ; réglages `imap.sort_max_messages` (200 000) et
+`imap.thread_max_messages` (100 000), section `[imap]` de l'hôte. Aucune fonction publique,
+aucun code d'erreur, aucun événement nouveau. Aucun besoin nouveau de `lyxal_core` ni de
+`lyxal_crypto` : contrôles par `fn::validation_object_execute` (dépôt) et par les primitives
+appelées directement avec `fn::validation_checks_report` (remise, décision P4).
+
+Contrôles d'accès : la recherche de `SORT` et `THREAD` est celle de `SEARCH`
+(`ImapSession::matching`) ; l'index plein texte n'est lu qu'après le contrôle unique
+`fn::mail_search_scope` du titulaire et par le seul chemin `fn::mail_search_text_resolve`
+(décisions du CTO après 9a) ; les clés sont lues au nom de l'utilisateur (`fn::mail_can` une
+fois par appel, règle allégée par fiche). Bornes : `NO [LIMIT]` au-delà du nombre de messages
+trouvés, de la mémoire réservée sur le budget du nœud, du délai de la recherche, ou du budget de
+pas du calcul des fils ; jamais de résultat partiel.
+
+Décisions hors plan (validées par le CTO le 2 décembre 2026) :
+
+1. **Analyseurs écrits pour Lyxal sur le modèle de Stalwart** (§5.1 prévoyait un portage) : les
+   ~190 lignes de `parser/sort.rs`, `parser/thread.rs` et `protocol/thread.rs` n'apportaient
+   rien de plus que la grammaire, et leurs erreurs recopiaient l'entrée ; inscrit dans
+   `SOURCES.md` §3 comme modèle.
+2. **Champ `subject_reply`** (marque de réponse ou de transfert du sujet), absent de la liste du
+   §5.2 : exigé par la RFC 5256 §2.2, étape 6 (réunion des fils par sujet). Sujet de base gardé
+   tel que `mail-parser` le donne, vérifié contre la RFC 5256 §2.1 (`(fwd)`, `[…]`, `[fwd: …]`) ;
+   il retire aussi les préfixes de réponse d'autres langues.
+3. **Pas de fonction `fn::mail_sort_keys_check`** (§8.2) : les clés sont contrôlées dans le
+   schéma de `fn::mail_message_create` et dans `fn::mail_delivery_item_check`, comme les autres
+   champs de l'enveloppe.
+4. **`sent_offset` gardé avec la date seulement** (ignoré sans `sent_at`) ; un décalage d'un jour
+   ou plus n'est pas rangé (date lue en UTC).
+5. **Clés lues par plage d'UID quand les trouvés sont denses** (la moitié au moins de la plage),
+   par liste de 1 000 sinon (le §5.3 disait listes) : une lecture par plage coûte environ deux
+   fois et demie moins (banc ci-dessous) ; projections limitées à 5 000 au lieu de 1 000.
+6. **`ALL` seul sans parcours** : messages connus de la vue (les effacés entre-temps manquent aux
+   projections et sont écartés).
+7. **Sujet coupé à 256 caractères** dans les projections, premier `In-Reply-To` seulement
+   (borne de mémoire ; au-delà, égalité départagée par la séquence).
+8. **Dates de tri à la nanoseconde** (`ARRIVAL`, `DATE`) ; **`ORDEREDSUBJECT`** : messages sans
+   sujet réunis en un fil (lecture littérale de la RFC) ; **`* SORT` sans `RETURN` même en
+   IMAP4rev2** ; `MODSEQ` dans `* SORT` avec un critère `MODSEQ` (RFC 7162 §3.1.5).
+9. **Bornes de réglage** : `sort_max_messages` de 100 à 2 000 000, `thread_max_messages` de 100
+   à 1 000 000 ; budget de pas du contrôle des boucles : 1 000 000 + 256 par message.
+
+Réponses du CTO aux questions du 9d (2 décembre 2026, recommandations retenues) : lecture des
+clés de tri et des fils par une requête propre plus légère que `fn::mail_message_list`, faite au
+sous-lot 9f puis remesurée sur la machine de référence ; `DISPLAYFROM` et `DISPLAYTO` comparés en
+minuscules Unicode simples (pas la comparaison `i;unicode-casemap` complète de la RFC 5051)
+jusqu'aux essais réels.
+
+Mesures (`bench_mail_module.py --messages 100000 --sort-thread --repeat 3`, moteur en mémoire,
+binaire 3.3.4, machine virtuelle de 4 cœurs partagée avec des compilations et des essais ;
+médiane / 95e centile ; au nom du membre, comme la session IMAP) :
+
+| Mesure | Résultat |
+| :--- | -: |
+| Projection `sort` de tout le dossier (100 plages de 1 000) : part de la base de `SORT (DATE) UTF-8 ALL` | 6,3 / 6,6 s |
+| Projection `thread` de tout le dossier : part de la base de `THREAD=REFERENCES UTF-8 ALL` | 6,5 / 6,5 s |
+| Projections d'un message sur trois (34 listes de 1 000 UID) | `sort` 5,1 / 5,3 s ; `thread` 5,4 / 5,6 s |
+| Recherche d'un critère vrai pour tout le dossier (`UNFLAGGED`, fenêtres de 50 000) : première étape d'un `SORT` qui n'est pas `ALL` | 8,9 / 9,0 s |
+| Pour comparaison : `ORDER BY sent_at` par SurrealDB, tout le dossier, membre / système | 2,9 / 1,3 s ; avec index `(mailbox, sent_at)` : 2,7 / 1,0 s |
+| Tri en Rust de 200 000 messages (essai `#[ignore]` `measure_sort_of_200_000_messages`, profil optimisé) | `DATE` 50 / 84 ms ; `SUBJECT REVERSE SIZE` 119 / 235 ms ; `FROM REVERSE DATE` 118 / 130 ms (clés construites comprises) |
+| Fils en Rust de 100 000 messages (`measure_threads_of_100_000_messages`, profil optimisé) | `REFERENCES` 160 / 183 ms, `ORDEREDSUBJECT` 74 / 75 ms ; mémoire comptée 12,5 Mio |
+
+Lecture : objectifs du §9.4 (**`SORT` ≤ 3 s, `THREAD` ≤ 5 s** pour 100 000 messages) **non
+tenus** sur cette machine : la lecture des clés coûte environ 63 µs par message par plage
+(153 µs par liste), le calcul en Rust moins de 0,2 s. Une lecture directe de la même plage hors
+de `fn::mail_message_list` coûte deux fois moins (26 ms au lieu de 55 ms pour 1 000, banc local),
+et une table étroite des seules clés (31 ms au nom du système) n'y gagne presque rien : le coût
+est celui de la fonction (contrôles, fenêtres) et de la règle de lecture, pas de la taille de la
+fiche. Question au CTO dans le rapport.
+
+Possibilités SurrealDB évaluées pour 9d (checklist §13 des standards ; vérifiées sur le binaire
+`surreal` 3.3.4 par `tests/tri.test.surql`, le banc ci-dessus et des essais à la main) :
+
+| Fonction de SurrealDB 3.3.4 | Décision |
+| :--- | :--- |
+| Index composés (`(mailbox, sent_at)`…) et `ORDER BY` | **non retenus** : l'index est bien employé (`IndexScan` au plan) mais le tri du dossier par SurrealDB reste à 2,7 s au nom du membre (règle de lecture sur chaque fiche) pour un seul critère ; neuf critères, `REVERSE` et départage par séquence demanderaient neuf index et un `ORDER BY` par combinaison, sur l'ensemble trouvé par la recherche (index plein texte compris) qu'aucun index ne connaît ; tri en Rust sur les clés lues (moins de 0,2 s) |
+| Champs calculés (`COMPUTED`, `VALUE`) pour les clés | **non retenus** : règles de la RFC (première adresse, partie locale, coupe à 64 octets à une limite de caractère) écrites une fois en Rust (`lyxal_mail_proto`) ; un champ `COMPUTED` est recalculé à chaque lecture et « Computed fields cannot be indexed » (vérifié) ; clés rangées à l'inscription, `READONLY` |
+| Vues (`DEFINE TABLE … AS SELECT`) ou table étroite des clés | **non retenues** : une écriture de plus par message (remise, copie, déplacement, effacement) pour un gain mesuré faible (table étroite : 31 ms contre 39 ms par 1 000 au nom du système) |
+| Tables de relation (`TYPE RELATION`) pour les références des fils | **non retenues** : `THREAD` se calcule sur l'ensemble trouvé de chaque commande, `References` lues par la projection (50 dernières) ; le fil rangé de JMAP (M7) reste distinct |
+| Recherche plein texte (`FULLTEXT`) | **utilisée** sans changement : `SORT` et `THREAD` passent par la recherche de `SEARCH` |
+| Fonctions `string::slice`, `array::slice` (négatif), `time::unix` | **utilisées** : sujet coupé et 50 dernières références dans les projections ; `SENT*` au jour du fuseau de l'en-tête (`time::unix(sent_at) + sent_offset × 60`) |
+| Permissions par table, `READONLY` | **utilisées** : projections au nom de l'utilisateur (refus d'un autre membre, de l'administrateur, d'une autre organisation : `tri.test.surql`) ; clés immuables |
+| `LIVE SELECT`, `CHANGEFEED`, séquences, `HNSW`, événements nouveaux | **non retenus** : rien à suivre ni à compter ; aucune donnée publiée par un tri |
+| Objets imbriqués (un objet `sort`) | **non retenu** : champs à plat nommés par le plan (§5.2), chacun borné par le schéma |
+
+Essais : `tests/tri.test.surql` (17 assertions : clés rangées et refusées au dépôt et à la
+remise, recopiées, immuables, projections, droits, `SENT*`), unitaires et d'intégration (README).
+Oracle `imap-codec` : 0 désaccord, `SORT` et `THREAD` hors de sa portée (README de
+`lyxal_mail_proto`). `imaptest` (scripts `sort`, `thread`, `esort`, `search-date`,
+`fetch-envelope`) : en 9f.
 
 Ce plan sera
 supprimé après l'exécution du lot (§0.3, point 4) ; son texte restera dans l'historique Git.

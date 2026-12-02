@@ -46,6 +46,20 @@ et drapeau, mot sans drapeau, négation, petit compte, contenus pas encore index
 `--engine rocksdb` (après le chargement, puis après un redémarrage et `--settle` secondes de
 repos : SurrealDB 3.3.4 n'offre pas de compactage à la demande).
 
+Avec `--sort-thread` (sous-lot 9d, plan du lot 9, §5.3 et §9.4 côté base ; à lancer avec une
+grande boîte) : boîte chargée par écriture directe avec des clés de tri et des fils variés (sujets
+de base, adresses, dates d'envoi et décalages, une réponse sur deux rattachée à un message
+précédent par `References`), puis, au nom du membre comme la session IMAP : lecture des
+projections `sort` et `thread` de `fn::mail_message_list` de tout le dossier (`SORT … ALL`,
+`THREAD … ALL` : messages connus de la vue, sans recherche) par plages de 1 000 UID, et d'un
+message sur trois par listes de 1 000 UID (trouvés épars) ; recherche d'un critère vrai pour
+tout le dossier (`UNFLAGGED`, fenêtres de 50 000 de `fn::mail_message_search`), première étape
+d'un `SORT` qui n'est pas `ALL` ; pour comparaison, tri fait par SurrealDB (`ORDER BY sent_at`
+sur tout le dossier, sans puis avec un index `(mailbox, sent_at)` d'essai).
+Le tri et le calcul des fils eux-mêmes sont faits en Rust : mesurés par les essais `#[ignore]`
+`measure_sort_of_200_000_messages` (`lyxal_mail`) et `measure_threads_of_100_000_messages`
+(`lyxal_mail_proto`).
+
 Seuils de la décision C5 (lot 0) : page et synchronisation en moins de 100 ms, changement de
 drapeau en moins de 20 ms, remise d'au moins 300 messages par seconde. Objectifs du lot 8 (§20) :
 `SELECT` de 100 000 messages ≤ 1,5 s, drapeaux de 100 000 messages ≤ 10 s, `UID STORE` ≤ 30 ms
@@ -57,6 +71,7 @@ Usage :
     python3 -I scripts/bench/mailbox/bench_mail_module.py --messages 100000 --fast-load --imap --out resultats.json
     python3 -I scripts/bench/mailbox/bench_mail_module.py --messages 100000 --fulltext-only --engine rocksdb \\
         --data-dir /chemin/vide --out resultats.json
+    python3 -I scripts/bench/mailbox/bench_mail_module.py --messages 100000 --sort-thread --repeat 3 --out resultats.json
 
 Binaire : `${LYXAL_SURREAL_BIN:-surreal}` (3.3.4). Moteur en mémoire, ou RocksDB (`--engine`).
 """
@@ -326,6 +341,83 @@ def imap(root, jean, account, inbox, repetitions):
     for name, limit in (("store_uid_member", 30.0), ("list_200_member", 50.0)):
         measures[name]["objective_p95_ms"] = limit
         measures[name]["holds"] = measures[name]["p95_ms"] <= limit
+    return measures
+
+
+SORT_LOAD = """FOR $c IN {ids} {{
+    LET $box = (SELECT uid_next FROM ONLY {inbox});
+    LET $n = $box.uid_next;
+    LET $m = (SELECT VALUE modseq FROM ONLY {account}) + 1;
+    LET $reply = $n > 1 AND $n % 2 = 0;
+    LET $parent = string::concat("m", <string> ($n - 1 - ($n % 7)), "@banc.test");
+    CREATE fn::mail_message_key({inbox}, $n) CONTENT {{ tenant: auth_organization:alpha, account: {account}, owner: auth_identity:jean, mailbox: {inbox},
+        content: type::record($c), origin: "import", uid: $n, modseq: $m, create_modseq: $m, thread: <string> rand::uuid::v7(),
+        received_at: time::now(), sent_at: d"2026-01-01T00:00:00Z" + <duration> string::concat(<string> (($n * 7919) % 31536000), "s"),
+        sent_offset: (($n % 5) - 2) * 60, size: 4096, keywords: [],
+        message_id: string::concat("m", <string> $n, "@banc.test"), base_subject: string::concat("Sujet ", <string> ($n % 997)), subject_reply: $reply,
+        sort_from: string::concat("exp", <string> ($n % 13)), sort_to: "jean", sort_display_from: string::concat("expéditeur ", <string> ($n % 101)),
+        envelope: {{ subject: "Sujet", from: [{{ name: "Expéditeur", address: "exp@ailleurs.test" }}], to: [{{ address: "jean@bench.test" }}],
+            in_reply_to: IF $reply {{ [$parent] }} ELSE {{ [] }}, references: IF $reply {{ [$parent] }} ELSE {{ [] }} }},
+        structure: {{ type: "text/plain", size: 4096, lines: 80 }} }};
+}};"""
+
+
+def walk_keys(client, inbox, field, total, step=1, chunk=1000):
+    """Projection `field` des UID `1, 1 + step, …` du dossier (UID 1 à `total`), 1 000 par appel,
+    comme la session IMAP : plages d'UID pour tout le dossier (`step` 1), listes d'UID sinon.
+    Durée totale, appels, éléments."""
+    uids = list(range(1, total + 1, step))
+    total_ms, calls, items = 0.0, 0, 0
+    for start in range(0, len(uids), chunk):
+        part = uids[start:start + chunk]
+        selection = (f"uid_min: {part[0]}, uid_max: {part[-1]}" if step == 1 else f"uids: {json.dumps(part)}")
+        result, elapsed = client.one(f'RETURN fn::mail_message_list({{ mailbox: "{inbox}", {selection}, limit: {len(part)}, fields: "{field}" }});')
+        if not result["ok"]:
+            raise RuntimeError(result["error"]["code"])
+        total_ms += elapsed
+        calls += 1
+        items += len(result["data"]["items"])
+    return {"total_ms": round(total_ms, 1), "calls": calls, "items": items}
+
+
+def sort_thread(root, jean, account, inbox, total, repetitions):
+    """Mesures du sous-lot 9d côté base (plan du lot 9, §5.3, §9.4)."""
+    measures = {}
+    done, start = 0, time.perf_counter()
+    while done < total:
+        batch = min(500, total - done)
+        ids = contents(root, account, batch)
+        result = root.sql(SORT_LOAD.format(ids=json.dumps(ids), inbox=inbox, account=account))[-1]
+        if result["status"] != "OK":
+            raise RuntimeError(str(result["result"])[:300])
+        done += batch
+        print(f"  chargement : {done}/{total}", file=sys.stderr)
+    measures["load_per_second_root"] = round(total / (time.perf_counter() - start), 1)
+    runs = {"search_unflagged": [], "sort_projection": [], "thread_projection": [],
+            "sort_projection_sparse": [], "thread_projection_sparse": []}
+    for _ in range(repetitions):
+        runs["search_unflagged"].append(walk(jean, lambda cursor: f'RETURN fn::mail_message_search({{ mailbox: "{inbox}", criteria: [{{ op: "flag", name: "flagged" }}, {{ op: "not" }}], limit: 50000, uid_min: {cursor or 1} }});', "next_uid"))
+        runs["sort_projection"].append(walk_keys(jean, inbox, "sort", total))
+        runs["thread_projection"].append(walk_keys(jean, inbox, "thread", total))
+        runs["sort_projection_sparse"].append(walk_keys(jean, inbox, "sort", total, step=3))
+        runs["thread_projection_sparse"].append(walk_keys(jean, inbox, "thread", total, step=3))
+    for name, values in runs.items():
+        measured = stats([run["total_ms"] for run in values])
+        measured.update(calls=values[0]["calls"], items=values[0]["items"])
+        measures[f"{name}_member"] = measured
+    # Tri fait par SurrealDB, pour comparaison : tout le dossier, sans puis avec un index d'essai
+    order = f"RETURN array::len(SELECT uid, sent_at FROM mail_message WHERE mailbox = {inbox} ORDER BY sent_at);"
+    measures["surreal_order_by_sent_at_member"] = repeat(jean, order, repetitions)
+    measures["surreal_order_by_sent_at_root"] = repeat(root, order, repetitions)
+    root.one("DEFINE INDEX OVERWRITE banc_tri_sent_at ON TABLE mail_message FIELDS mailbox, sent_at;")
+    measures["surreal_order_by_sent_at_indexed_member"] = repeat(jean, order, repetitions)
+    measures["surreal_order_by_sent_at_indexed_root"] = repeat(root, order, repetitions)
+    measures["explain_order_indexed"] = root.one(f"SELECT uid FROM mail_message WHERE mailbox = {inbox} ORDER BY sent_at EXPLAIN;")[0]
+    root.one("REMOVE INDEX banc_tri_sent_at ON TABLE mail_message;")
+    # Objectifs du plan (§9.4) : SORT (DATE) UTF-8 ALL ≤ 3 s, THREAD=REFERENCES UTF-8 ALL ≤ 5 s de
+    # bout en bout ; part de la base ici (ALL : aucune recherche), tri et fils en Rust à ajouter
+    measures["sort_all_database_part_p50_ms"] = measures["sort_projection_member"]["p50_ms"]
+    measures["thread_all_database_part_p50_ms"] = measures["thread_projection_member"]["p50_ms"]
     return measures
 
 
@@ -630,6 +722,7 @@ def main():
     parser.add_argument("--fulltext-body", action="store_true", help="mesures du lot 9a (index plein texte du schéma réel)")
     parser.add_argument("--fulltext-only", action="store_true", help="mesures du lot 9a seulement")
     parser.add_argument("--words", type=int, default=250, help="mots tirés par message (index plein texte)")
+    parser.add_argument("--sort-thread", action="store_true", help="mesures du sous-lot 9d seulement (SORT, THREAD, côté base)")
     parser.add_argument("--engine", choices=["memory", "rocksdb"], default="memory")
     parser.add_argument("--data-dir", type=Path, help="dossier de données vide ou absent (rocksdb)")
     parser.add_argument("--settle", type=int, default=60, help="secondes de repos après le redémarrage (rocksdb)")
@@ -650,6 +743,14 @@ def main():
         setup = root.sql(SETUP)[-1]["result"]
         account, boxes = setup["account"], dict(setup["boxes"])
         inbox = boxes["INBOX"]
+        if args.sort_thread:
+            print("Tri et fils…", file=sys.stderr)
+            results["sort_thread"] = sort_thread(root, jean, account, inbox, args.messages, args.repeat)
+            text = json.dumps(results, indent=2, ensure_ascii=False)
+            if args.out:
+                args.out.write_text(text + "\n")
+            print(text)
+            return
         if args.fulltext_body or args.fulltext_only:
             results["fulltext"] = fulltext(server, database, root, jean, service, account, inbox, args)
             if args.engine == "rocksdb":

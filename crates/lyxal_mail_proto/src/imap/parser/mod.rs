@@ -7,7 +7,8 @@
 // 3adead9). Changements : un analyseur par commande sous forme de fonction sur les jetons
 // (l'étiquette est portée par `Request` et par `ParseFailure`) ; aiguillage `Request::parse`
 // selon l'état de la session (`ParseContext`) ; commandes écartées au lot 8 non portées
-// (`acl`, `metadata`, `sort`, `thread`, `uidbatches`, décision I3) ; `hashify` remplacé par des
+// (`acl`, `metadata`, `uidbatches`, décision I3 ; `sort` et `thread` écrits pour Lyxal au
+// sous-lot 9d) ; `hashify` remplacé par des
 // comparaisons sans égard à la casse ; erreurs à texte fixe ; dates et ensembles de séquences
 // dans leurs modules (`date`, `sequence`).
 
@@ -27,8 +28,10 @@ pub mod quota;
 pub mod rename;
 pub mod search;
 pub mod select;
+pub mod sort;
 pub mod status;
 pub mod store;
+pub mod thread;
 
 use std::str::FromStr;
 
@@ -112,6 +115,10 @@ pub enum ParsedCommand {
     UidExpunge(Sequence),
     /// `SEARCH` ou `UID SEARCH`.
     Search(response::search::Arguments),
+    /// `SORT` ou `UID SORT` (sous-lot 9d).
+    Sort(response::sort::Arguments),
+    /// `THREAD` ou `UID THREAD` (sous-lot 9d).
+    Thread(response::thread::Arguments),
     /// `FETCH` ou `UID FETCH`.
     Fetch(response::fetch::Arguments),
     /// `STORE` ou `UID STORE`.
@@ -190,6 +197,8 @@ fn parse_command(command: Command, tokens: Vec<Token>, ctx: ParseContext) -> Res
         Command::Status => status::parse(tokens, ctx).map(ParsedCommand::Status),
         Command::Append => append::parse(tokens, ctx).map(ParsedCommand::Append),
         Command::Search(uid) => search::parse(tokens, ctx, uid).map(ParsedCommand::Search),
+        Command::Sort(uid) => sort::parse(tokens, ctx, uid).map(ParsedCommand::Sort),
+        Command::Thread(uid) => thread::parse(tokens, ctx, uid).map(ParsedCommand::Thread),
         Command::Fetch(uid) => fetch::parse(tokens, uid).map(ParsedCommand::Fetch),
         Command::Store(uid) => store::parse(tokens, uid).map(ParsedCommand::Store),
         Command::Copy(uid) => copy_move::parse(tokens, ctx, uid).map(ParsedCommand::Copy),

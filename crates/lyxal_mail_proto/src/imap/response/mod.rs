@@ -36,9 +36,11 @@ pub mod quota;
 pub mod rename;
 pub mod search;
 pub mod select;
+pub mod sort;
 pub mod status;
 pub mod store;
 pub mod subscribe;
+pub mod thread;
 
 use super::{ResponseCode, ResponseType, StatusResponse};
 

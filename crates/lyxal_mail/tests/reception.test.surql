@@ -458,7 +458,7 @@ RETURN (SELECT VALUE [origin, reception] FROM ONLY passe:append) == ["append", N
     LET $reports = [$full, NONE, object::remove($full, "tls"), object::extend($full, { iprev: "neutral" }), object::extend($full, { domaine: "alpha.test" })]
         .map(|$reception| fn::mail_delivery_item_check(object::extend($item, { reception: $reception })));
     RETURN $reports.valid == [true, false, false, false, false]
-        AND $reports[0].value == object::extend($item, { content: mail_content:essai, object: storage_object:essai, reception: $full, role: "inbox", in_reply_to: [], references: [], is_report: false, has_attachment: false })
+        AND $reports[0].value == object::extend($item, { content: mail_content:essai, object: storage_object:essai, reception: $full, role: "inbox", in_reply_to: [], references: [], is_report: false, subject_reply: false, has_attachment: false })
         AND $reports[1].by_field == { reception: ["CORE_VALIDATION_REQUIRED"] }
         AND $reports[2].by_field == { "reception.tls": ["CORE_VALIDATION_REQUIRED"] }
         AND $reports[3].by_field.keys() == ["reception.iprev"]

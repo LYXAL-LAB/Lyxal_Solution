@@ -7,7 +7,8 @@
 // commit 3adead9) ; capacités réduites à celles du plan §3.2 (décisions I3, I4) : `LITERAL-`
 // au lieu de `LITERAL+`, `AUTH=PLAIN` seul, `APPENDLIMIT=` (RFC 7889) et `OBJECTID` (RFC 8474)
 // ajoutés ; listes par moment de la session (port 143 avant TLS, avant authentification,
-// après authentification).
+// après authentification). Sous-lot 9d : `SORT`, `SORT=DISPLAY`, `ESORT`,
+// `THREAD=ORDEREDSUBJECT`, `THREAD=REFERENCES`.
 
 //! `CAPABILITY` (RFC 9051 §6.1.1) et capacités annoncées.
 
@@ -78,6 +79,16 @@ pub enum Capability {
     Utf8Accept,
     /// `OBJECTID` (RFC 8474).
     ObjectId,
+    /// `SORT` (RFC 5256, sous-lot 9d).
+    Sort,
+    /// `SORT=DISPLAY` (RFC 5957).
+    SortDisplay,
+    /// `ESORT` (RFC 5267).
+    ESort,
+    /// `THREAD=ORDEREDSUBJECT` (RFC 5256).
+    ThreadOrderedSubject,
+    /// `THREAD=REFERENCES` (RFC 5256).
+    ThreadReferences,
 }
 
 impl Capability {
@@ -119,6 +130,11 @@ impl Capability {
             Capability::QuotaResStorage => b"QUOTA=RES-STORAGE",
             Capability::Utf8Accept => b"UTF8=ACCEPT",
             Capability::ObjectId => b"OBJECTID",
+            Capability::Sort => b"SORT",
+            Capability::SortDisplay => b"SORT=DISPLAY",
+            Capability::ESort => b"ESORT",
+            Capability::ThreadOrderedSubject => b"THREAD=ORDEREDSUBJECT",
+            Capability::ThreadReferences => b"THREAD=REFERENCES",
         });
     }
 
@@ -148,7 +164,8 @@ impl Capability {
         ]
     }
 
-    /// Après authentification (plan §3.2), `APPENDLIMIT` de l'organisation. La session retire
+    /// Après authentification (plan §3.2 du lot 8 ; tri et fils du lot 9, §5.3),
+    /// `APPENDLIMIT` de l'organisation. La session retire
     /// celles qu'un sous-lot ne sert pas encore (`CONDSTORE`, `QRESYNC`, `IDLE` avant 8d).
     pub fn authenticated(append_limit: u32) -> Vec<Capability> {
         vec![
@@ -179,6 +196,11 @@ impl Capability {
             Capability::AppendLimit(append_limit),
             Capability::Utf8Accept,
             Capability::ObjectId,
+            Capability::Sort,
+            Capability::SortDisplay,
+            Capability::ESort,
+            Capability::ThreadOrderedSubject,
+            Capability::ThreadReferences,
         ]
     }
 }

@@ -22,9 +22,10 @@ use crate::models::{
     FlagsSetParams, FlagsSetResult, Mailbox, MailboxCreateParams, MailboxDeleteParams,
     MailboxDeleted, MailboxListParams, MailboxRefParams, MailboxUpdateParams, MaintenanceParams,
     Message, MessageChanges, MessageChangesParams, MessageCreateParams, MessageListParams,
-    MessagePage, MessageRefParams, MoveResult, NetworkBlock, Quota, RecipientResolveParams,
-    ResolvedRecipient, SettingsGetParams, SettingsSetParams, SettingsView, StoredSettings,
-    ThreadGetParams, ThreadMessages, TombstonesPurged, TransferParams,
+    MessagePage, MessageRefParams, MessageSortPage, MessageThreadPage, MoveResult, NetworkBlock,
+    Quota, RecipientResolveParams, ResolvedRecipient, SettingsGetParams, SettingsSetParams,
+    SettingsView, StoredSettings, ThreadGetParams, ThreadMessages, TombstonesPurged,
+    TransferParams,
 };
 use crate::models::{
     DkimKey, DkimKeyActivateParams, DkimKeyCreateParams, DkimKeyListParams, DkimKeyPage,
@@ -250,6 +251,16 @@ impl MailStore {
 
     /// `fn::mail_message_list` en projection `flags` (`fields: "flags"`) : drapeaux et mots-clés.
     pub async fn message_list_flags(&self, params: MessageListParams) -> Call<MessageFlagsPage> {
+        self.call_fn("mail_message_list", params).await
+    }
+
+    /// `fn::mail_message_list` en projection `sort` (`fields: "sort"`) : clés de `SORT`.
+    pub async fn message_list_sort(&self, params: MessageListParams) -> Call<MessageSortPage> {
+        self.call_fn("mail_message_list", params).await
+    }
+
+    /// `fn::mail_message_list` en projection `thread` (`fields: "thread"`) : clés de `THREAD`.
+    pub async fn message_list_thread(&self, params: MessageListParams) -> Call<MessageThreadPage> {
         self.call_fn("mail_message_list", params).await
     }
 

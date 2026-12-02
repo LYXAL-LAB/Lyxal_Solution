@@ -15,6 +15,7 @@ use lyxal_mail::models::{
     BlockDeleteParams, BlockListParams, BlockReason, DeliveryBeginParams, DeliveryItem,
     DeliveryReservation, DeliveryRole, DomainUpdateParams, MailDatetime, MailboxRefParams,
     MessageEnvelope, MessageRefParams, Reception, RecipientResolveParams, SettingsSetParams,
+    SortKeyFields,
 };
 use lyxal_mail::{
     delivery_key, AccountQueue, DeliveryOutcome, MailError, ReceivedDelivery, MAX_BATCH,
@@ -543,6 +544,9 @@ async fn prepared_item(bench: &Bench, person: &Person, id: &str, subject: String
         in_reply_to: Vec::new(),
         references: Vec::new(),
         base_subject: None,
+        subject_reply: false,
+        sort: SortKeyFields::default(),
+        sent_offset: None,
         is_report: false,
         envelope: MessageEnvelope {
             subject: Some(subject),

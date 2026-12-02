@@ -69,7 +69,9 @@ compte de service et la session système : remise, contention, pages, synchronis
 IMAP côté base (`--imap`, lot 8b) et index plein texte (`--fulltext-body` ou `--fulltext-only`,
 sous-lot 9a : jetons opaques par compte, corpus de Zipf de `--words` mots par message, recherches,
 écriture des jetons, réservation, réindexation, vérification qu'une mise à jour de la liste
-`messages` d'un document ne recalcule pas l'index). Moteur en mémoire, ou RocksDB
+`messages` d'un document ne recalcule pas l'index), tri et fils (`--sort-thread`, sous-lot 9d :
+projections `sort` et `thread` par plages et par listes de 1 000 UID, recherche de tout le
+dossier, `ORDER BY` de SurrealDB pour comparaison). Moteur en mémoire, ou RocksDB
 (`--engine rocksdb --data-dir <dossier vide>`, place sur disque après le chargement, après l'arrêt
 et après un redémarrage suivi de `--settle` secondes ; le dossier est laissé en place). Résultats :
 `crates/lyxal_mail/README.md`.
@@ -77,4 +79,6 @@ et après un redémarrage suivi de `--settle` secondes ; le dossier est laissé 
 ```bash
 python3 -I scripts/bench/mailbox/bench_mail_module.py --messages 100000 --fulltext-only \
     --engine rocksdb --data-dir /chemin/vide --out /tmp/fulltext_100000.json
+python3 -I scripts/bench/mailbox/bench_mail_module.py --messages 100000 --sort-thread --repeat 3 \
+    --out /tmp/tri_100000.json
 ```

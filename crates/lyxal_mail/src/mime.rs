@@ -17,7 +17,7 @@ use surrealdb::types::{Object, SurrealValue, Value};
 
 use crate::models::{
     DeliveryItem, DeliveryRole, EnvelopeAddress, MailDatetime, MessageCreateParams,
-    MessageEnvelope, Reception,
+    MessageEnvelope, Reception, SortKeyFields,
 };
 
 /// Longueur maximale d'un sujet (schéma de `mail_message`).
@@ -226,6 +226,18 @@ pub(crate) fn structure(part: &BodyPart) -> Value {
     Value::Object(object)
 }
 
+/// Clés de tri d'un message lu (calculées par `lyxal_mail_proto`, bornées à 64 octets).
+fn sort_keys(parsed: &ParsedMessage) -> SortKeyFields {
+    let keys = &parsed.sort;
+    SortKeyFields {
+        sort_from: keys.from.clone(),
+        sort_to: keys.to.clone(),
+        sort_cc: keys.cc.clone(),
+        sort_display_from: keys.display_from.clone(),
+        sort_display_to: keys.display_to.clone(),
+    }
+}
+
 /// Paramètres de `fn::mail_message_create` pour un message lu, son contenu stocké, son dossier,
 /// sa date interne et ses drapeaux.
 pub(crate) fn message_params(
@@ -244,6 +256,7 @@ pub(crate) fn message_params(
         mailbox,
         received_at,
         sent_at,
+        sent_offset: parsed.sent_offset().map(i64::from),
         seen: flags.seen,
         answered: flags.answered,
         flagged: flags.flagged,
@@ -254,6 +267,8 @@ pub(crate) fn message_params(
         in_reply_to: envelope.in_reply_to.clone().unwrap_or_default(),
         references: envelope.references.clone().unwrap_or_default(),
         base_subject: cut_option(&parsed.base_subject, MAX_SUBJECT),
+        subject_reply: parsed.reply,
+        sort: sort_keys(parsed),
         is_report: parsed.is_report,
         envelope: Some(envelope),
         structure: Some(structure(&parsed.structure)),
@@ -284,6 +299,9 @@ pub(crate) fn delivery_item(
         in_reply_to: envelope.in_reply_to.clone().unwrap_or_default(),
         references: envelope.references.clone().unwrap_or_default(),
         base_subject: cut_option(&parsed.base_subject, MAX_SUBJECT),
+        subject_reply: parsed.reply,
+        sort: sort_keys(parsed),
+        sent_offset: parsed.sent_offset().map(i64::from),
         is_report: parsed.is_report,
         envelope,
         structure: structure(&parsed.structure),

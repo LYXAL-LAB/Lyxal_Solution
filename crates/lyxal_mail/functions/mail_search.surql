@@ -35,7 +35,8 @@
 --   { op: "keyword", value }                             KEYWORD (insensible à la casse)
 --   { op: "larger" | "smaller", value: octets }          LARGER, SMALLER (taille en clair)
 --   { op: "received_before" | "received_since", value: datetime }   date interne (<, >=) : BEFORE, ON, SINCE, OLDER, YOUNGER
---   { op: "sent_before" | "sent_since", value: datetime }           en-tête Date (<, >=) : SENTBEFORE, SENTON, SENTSINCE
+--   { op: "sent_before" | "sent_since", value: datetime }           en-tête Date (<, >=) : SENTBEFORE, SENTON, SENTSINCE ; date
+--                                                        lue à l'heure locale de l'en-tête (sent_offset), value à minuit UTC du jour cherché
 --   { op: "modseq", value }                              MODSEQ (numéro au moins égal)
 --   { op: "email_id" | "thread_id", value }              EMAILID, THREADID (OBJECTID)
 --   { op: "header", field: from|to|cc|bcc|subject|message-id|in-reply-to|references, value }
@@ -245,8 +246,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_match($program: array, $rows: array, $
             ELSE IF $node.op = "smaller" { $rows[WHERE size < $wanted].uid }
             ELSE IF $node.op = "received_before" { $rows[WHERE received_at < $wanted].uid }
             ELSE IF $node.op = "received_since" { $rows[WHERE received_at >= $wanted].uid }
-            ELSE IF $node.op = "sent_before" { $rows[WHERE sent_at IS NOT NONE AND sent_at < $wanted].uid }
-            ELSE IF $node.op = "sent_since" { $rows[WHERE sent_at IS NOT NONE AND sent_at >= $wanted].uid }
+            -- Jour de l'en-tête Date dans son propre fuseau (sous-lot 9d, question Q6) : date ramenée à
+            -- l'heure locale de l'en-tête (sent_offset, en minutes), comparée en secondes à minuit du jour cherché
+            ELSE IF $node.op = "sent_before" { $rows[WHERE sent_at IS NOT NONE AND time::unix(sent_at) + (sent_offset ?? 0) * 60 < time::unix($wanted)].uid }
+            ELSE IF $node.op = "sent_since" { $rows[WHERE sent_at IS NOT NONE AND time::unix(sent_at) + (sent_offset ?? 0) * 60 >= time::unix($wanted)].uid }
             ELSE IF $node.op = "modseq" { $rows[WHERE modseq >= $wanted].uid }
             ELSE IF $node.op = "email_id" { $rows[WHERE email_id = $wanted].uid }
             ELSE IF $node.op = "thread_id" { $rows[WHERE thread = $wanted].uid }

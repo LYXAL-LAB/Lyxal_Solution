@@ -27,7 +27,7 @@ use crate::imap::response::ObjectId;
 use crate::imap::sequence::parse_sequence_set;
 use crate::imap::Flag;
 
-type Tokens = Peekable<IntoIter<Token>>;
+pub(super) type Tokens = Peekable<IntoIter<Token>>;
 
 /// Lit `SEARCH` et `UID SEARCH`.
 pub fn parse(tokens: Vec<Token>, ctx: ParseContext, is_uid: bool) -> Result<Arguments> {
@@ -66,7 +66,7 @@ pub fn parse(tokens: Vec<Token>, ctx: ParseContext, is_uid: bool) -> Result<Argu
 }
 
 /// `UTF-8` et `US-ASCII` : aucun décodage ; sinon un jeu connu de `mail-parser`.
-fn charset_decoder_for(charset: &[u8]) -> Result<Option<DecoderFnc>> {
+pub(super) fn charset_decoder_for(charset: &[u8]) -> Result<Option<DecoderFnc>> {
     if charset.eq_ignore_ascii_case(b"UTF-8") || charset.eq_ignore_ascii_case(b"US-ASCII") {
         return Ok(None);
     }
@@ -76,7 +76,7 @@ fn charset_decoder_for(charset: &[u8]) -> Result<Option<DecoderFnc>> {
 }
 
 /// `"(" [option *(SP option)] ")"`.
-fn parse_result_options(tokens: &mut Tokens) -> Result<Vec<ResultOption>> {
+pub(super) fn parse_result_options(tokens: &mut Tokens) -> Result<Vec<ResultOption>> {
     if !tokens
         .next()
         .is_some_and(|token| token.is_parenthesis_open())
@@ -112,7 +112,10 @@ struct Frame {
 }
 
 /// Lit les critères jusqu'à la fin des jetons ; pile explicite, aucune récursion.
-fn parse_criteria(tokens: &mut Tokens, decoder: Option<DecoderFnc>) -> Result<SearchKey> {
+pub(super) fn parse_criteria(
+    tokens: &mut Tokens,
+    decoder: Option<DecoderFnc>,
+) -> Result<SearchKey> {
     let mut stack = vec![Frame {
         operator: Operator::And,
         keys: Vec::new(),

@@ -47,6 +47,79 @@ pub struct MessageEnvelope {
     pub bcc: Option<Vec<EnvelopeAddress>>,
 }
 
+/// Clés de tri d'un message (`SORT`, RFC 5256 §3 et RFC 5957 ; plan du lot 9, §5.2), calculées
+/// par `lyxal_mail_proto` ; absentes, triées comme la chaîne vide.
+#[derive(Debug, Clone, Default, PartialEq, Eq, SurrealValue)]
+pub struct SortKeyFields {
+    /// `FROM` : partie locale de la première adresse de `From`, minuscules ASCII.
+    pub sort_from: Option<String>,
+    /// `TO` : partie locale de la première adresse de `To`.
+    pub sort_to: Option<String>,
+    /// `CC` : partie locale de la première adresse de `Cc`.
+    pub sort_cc: Option<String>,
+    /// `DISPLAYFROM` : nom affiché de la première adresse de `From`, sinon l'adresse.
+    pub sort_display_from: Option<String>,
+    /// `DISPLAYTO` : nom affiché de la première adresse de `To`, sinon l'adresse.
+    pub sort_display_to: Option<String>,
+}
+
+/// Clés de `SORT` d'un message (projection `sort` de `fn::mail_message_list`).
+#[derive(Debug, Clone, PartialEq, SurrealValue)]
+pub struct MessageSortRow {
+    /// UID.
+    pub uid: i64,
+    /// Date interne (`ARRIVAL`).
+    pub received_at: MailDatetime,
+    /// Date de `Date` (`DATE`, date interne à défaut).
+    pub sent_at: Option<MailDatetime>,
+    /// Taille (`SIZE`).
+    pub size: i64,
+    /// Sujet de base, 256 caractères au plus (`SUBJECT`).
+    pub base_subject: Option<String>,
+    /// Clés des adresses.
+    #[surreal(flatten)]
+    pub keys: SortKeyFields,
+}
+
+/// Résultat de `fn::mail_message_list` en projection `sort`.
+#[derive(Debug, Clone, PartialEq, SurrealValue)]
+pub struct MessageSortPage {
+    /// Clés des messages, par UID croissant.
+    pub items: Vec<MessageSortRow>,
+    /// Page suivante (`uid_min`), absente à la fin.
+    pub next: Option<MessagePageNext>,
+}
+
+/// Clés de `THREAD` d'un message (projection `thread` de `fn::mail_message_list`).
+#[derive(Debug, Clone, PartialEq, SurrealValue)]
+pub struct MessageThreadRow {
+    /// UID.
+    pub uid: i64,
+    /// Date interne (date d'envoi à défaut de `Date`).
+    pub received_at: MailDatetime,
+    /// Date de `Date`.
+    pub sent_at: Option<MailDatetime>,
+    /// `Message-ID`, sans chevrons.
+    pub message_id: Option<String>,
+    /// Premier identifiant de `In-Reply-To`.
+    pub in_reply_to: Option<String>,
+    /// Les 50 dernières `References`, du plus ancien au plus récent.
+    pub references: Vec<String>,
+    /// Sujet de base, 256 caractères au plus.
+    pub base_subject: Option<String>,
+    /// Le sujet portait une marque de réponse ou de transfert.
+    pub subject_reply: bool,
+}
+
+/// Résultat de `fn::mail_message_list` en projection `thread`.
+#[derive(Debug, Clone, PartialEq, SurrealValue)]
+pub struct MessageThreadPage {
+    /// Clés des messages, par UID croissant.
+    pub items: Vec<MessageThreadRow>,
+    /// Page suivante (`uid_min`), absente à la fin.
+    pub next: Option<MessagePageNext>,
+}
+
 /// Message d'un dossier.
 #[derive(Debug, Clone, SurrealValue)]
 pub struct Message {
@@ -84,6 +157,8 @@ pub struct Message {
     pub received_at: MailDatetime,
     /// Date de l'en-tête `Date`.
     pub sent_at: Option<MailDatetime>,
+    /// Décalage horaire de l'en-tête `Date`, en minutes.
+    pub sent_offset: Option<i64>,
     /// Taille en clair, en octets.
     pub size: i64,
     /// `\Seen`.
@@ -102,6 +177,11 @@ pub struct Message {
     pub message_id: Option<String>,
     /// Sujet de base (RFC 5256 §2.1).
     pub base_subject: Option<String>,
+    /// Le sujet portait une marque de réponse ou de transfert.
+    pub subject_reply: bool,
+    /// Clés de tri (`SORT`).
+    #[surreal(flatten)]
+    pub sort: SortKeyFields,
     /// Le message porte au moins une pièce jointe.
     pub has_attachment: bool,
     /// Enveloppe (absente d'une page `summary`).
@@ -125,6 +205,8 @@ pub struct MessageCreateParams {
     pub received_at: MailDatetime,
     /// Date de l'en-tête `Date`.
     pub sent_at: Option<MailDatetime>,
+    /// Décalage horaire de l'en-tête `Date`, en minutes (gardé avec `sent_at` seulement).
+    pub sent_offset: Option<i64>,
     /// `\Seen`.
     pub seen: bool,
     /// `\Answered`.
@@ -145,6 +227,11 @@ pub struct MessageCreateParams {
     pub references: Vec<String>,
     /// Sujet de base.
     pub base_subject: Option<String>,
+    /// Le sujet porte une marque de réponse ou de transfert.
+    pub subject_reply: bool,
+    /// Clés de tri (`SORT`).
+    #[surreal(flatten)]
+    pub sort: SortKeyFields,
     /// Avis de non-remise : pas de rapprochement de fil par le sujet.
     pub is_report: bool,
     /// Enveloppe.
@@ -189,6 +276,8 @@ pub struct MessageListParams {
     pub limit: Option<i64>,
     /// Projection : `uid` ([`MailStore::message_list_uids`](crate::MailStore::message_list_uids)),
     /// `flags` ([`MailStore::message_list_flags`](crate::MailStore::message_list_flags)),
+    /// `sort` ([`MailStore::message_list_sort`](crate::MailStore::message_list_sort)), `thread`
+    /// ([`MailStore::message_list_thread`](crate::MailStore::message_list_thread)),
     /// `summary` (sans enveloppe ni structure, par défaut) ou `full`.
     pub fields: Option<String>,
 }
