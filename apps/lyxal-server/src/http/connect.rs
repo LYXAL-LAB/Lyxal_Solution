@@ -269,7 +269,8 @@ where
 }
 
 /// `POST /connect/oauth/start` : `{ connector, tenant, major, scopes, return_to, label,
-/// connection, config (valeurs des étiquettes d'adresse), app ou oauth (connecteur HTTP générique :
+/// connection, config (configuration de la nouvelle connexion : adresse de base `base_url` du
+/// connecteur HTTP générique, valeurs des étiquettes d'adresse), app ou oauth (connecteur HTTP générique :
 /// application propre existante, ou créée ici) }` → `{ authorize_url, session, expires_at }` et
 /// le cookie du témoin.
 async fn oauth_start(
@@ -310,7 +311,8 @@ async fn oauth_start(
                     return_to: text(&object, "return_to")?,
                     label,
                     connection: text(&object, "connection")?,
-                    // Valeurs des étiquettes d'adresse (sous-domaine, région…), vérifiées par la base
+                    // Configuration de la nouvelle connexion (adresse de base, étiquettes
+                    // d'adresse : sous-domaine, région…), vérifiée par la base
                     config: object.get("config").cloned(),
                     app: match &created {
                         Some(app) => Some(app.clone()),

@@ -51,7 +51,7 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | `connect_publication` | Jeton d'une installation (60 s, usage unique) |
 | `connect_app` | Applications OAuth de l'installation ou d'une organisation : identifiant du client, chemin du secret client ; application propre à une connexion du connecteur HTTP générique (`dedicated` : adresses saisies dans `settings`, fixées à la création, une seule connexion, supprimée avec elle) |
 | `connect_connection` | Connexions : organisation, connecteur et majeure, moyen d'authentification, application, propriétaire, visibilité (`private`, `organization`, `roles`), compte extérieur (unique par organisation et connecteur), configuration, valeurs des étiquettes d'adresse (`address` : `config` et `token`, fixées à la création), portées, chemin du secret, état, santé et réservation du renouvellement |
-| `connect_oauth_session` | Parcours d'autorisation (10 min, usage unique) ; valeurs des étiquettes d'adresse `config` saisies au début (`address`) ; empreinte du `state`, vérificateur PKCE et empreinte du témoin de navigateur illisibles (`FOR select NONE`) |
+| `connect_oauth_session` | Parcours d'autorisation (10 min, usage unique) ; valeurs des étiquettes d'adresse `config` saisies au début (`address`) et configuration non secrète d'une nouvelle connexion (`config`) ; empreinte du `state`, vérificateur PKCE et empreinte du témoin de navigateur illisibles (`FOR select NONE`) |
 | `connect_webhook` | Points d'arrivée : empreinte de la clé de l'adresse (illisible), connexion, application ou seule organisation (connecteur de réception seule), schéma de vérification, chemin du secret de signature, configuration du déclencheur (`config`), abonnement chez le fournisseur (`subscription_id`, `subscription_resource`, échéance, renouvellement, demande du fournisseur `renew_requested_at`), destruction du secret (`secret_destroyed_at`), abonné |
 | `connect_poll_state` | Abonnements d'interrogation : connexion, déclencheur `polling`, configuration (et son empreinte : un abonnement par connexion, déclencheur et configuration), déduplication déclarée, intervalle, curseur du fournisseur, page suivante d'une passe inachevée, premier passage fait (`primed_at`), fenêtre des 500 dernières clés vues, repère d'horodatage des passes terminées (`high_water`) et plus grand horodatage de la passe en cours (`pass_high_water`), prochaine passe, échecs de suite, dernier lot signalé (source de `connect.trigger.items`), curseurs repris, réservation à génération (`claim_*`), abonné, auteur ; écrit par la session système seulement après sa création |
 | `connect_inbox` | Messages reçus et vérifiés, et éléments trouvés par interrogation, une fois chacun (`[source, identifiant chez le fournisseur]` unique ; source : le point d'arrivée `webhook` ou l'abonnement d'interrogation `poll`), corps (un élément d'un lot, ou les données de l'élément) et en-têtes déclarés par le déclencheur (`headers`), gardés 7 jours |
@@ -509,8 +509,18 @@ propre** (`connect_app.dedicated`), créée avec elle :
   est refusé (`fn::connect_app_discard`).
 * **Une seule connexion** : `fn::connect_connection_create` et `fn::connect_oauth_begin`
   (paramètre `app`, exigé pour une nouvelle connexion du connecteur `http`, refusé ailleurs)
-  refusent une application déjà servie (`CONNECT_APP_IN_USE`) ; jamais choisie par
-  `fn::connect_app_choose`. Une réautorisation garde l'application de la connexion.
+  refusent une application déjà servie (`CONNECT_APP_IN_USE`), et `fn::connect_oauth_complete`
+  le contrôle de nouveau au retour (deux parcours ouverts avec la même application libre : le
+  second conclu est refusé, issue notée, jetons détruits par l'hôte) ; la connexion réserve son
+  application (`connect_connection.dedicated_app`, recopiée tant qu'elle n'est pas supprimée,
+  index unique `connect_connection_dedicated_app` : deux écritures simultanées ne passent pas
+  toutes les deux) ; jamais choisie par `fn::connect_app_choose`. Une réautorisation garde
+  l'application de la connexion.
+* **Adresse de base** : une nouvelle connexion `oauth2_code` du connecteur `http` reçoit sa
+  configuration (`config.base_url`) au début de l'autorisation (`config` de
+  `fn::connect_oauth_begin`, route `oauth/start`), vérifiée comme à la création d'une connexion,
+  gardée dans le parcours (`connect_oauth_session.config`) et recopiée par la connexion créée ;
+  une réautorisation garde la configuration de la connexion.
 * **Réglages fixés** : modification refusée par `fn::connect_app_update` et par la garde de la
   table (une autre adresse de jeton recevrait les jetons de renouvellement).
 * **Moyen effectif** : `fn::connect_oauth_entry` complète le moyen déclaré par les réglages de

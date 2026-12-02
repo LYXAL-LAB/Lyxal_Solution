@@ -615,7 +615,7 @@ L'état est décrit par le `README.md` (« Adresses paramétrées et GraphQL (PR
   réglages vérifiés par le moteur du Core (`fn::connect_app_chosen_check`) et hôtes par
   `http_allowed_hosts` / `http_denied_hosts` (`fn::connect_app_chosen_allowed`, relus à chaque
   usage par `fn::connect_oauth_entry`), réglages fixés à la création (fonction et garde de la
-  table), une seule connexion (`CONNECT_APP_IN_USE`), supprimée avec elle (secret client détruit
+  table), une seule connexion (`CONNECT_APP_IN_USE`, contrôlée au début et à la conclusion d'une autorisation, index unique `connect_connection_dedicated_app`), adresse de base saisie au début d'une autorisation (`connect_oauth_session.config`, recopiée par la connexion créée), supprimée avec elle (secret client détruit
   par `fn::connect_app_cleanup`), retirée si la connexion n'a pas pu naître
   (`fn::connect_app_discard`) ou, jamais servie, par `connect.purge` après un jour. Rust :
   `Endpoints::oauth_point` et `authorize_endpoint` (un seul endroit pour les points déclarés et
@@ -671,11 +671,11 @@ vérifiées sur `surreal` 3.3.4) :
 
 | Possibilité | Décision |
 | :--- | :--- |
-| Objets souples (`FLEXIBLE`) | **Utilisé** : `connect_connection.address` et `connect_oauth_session.address` (étiquettes propres à chaque connecteur, jamais cherchées ni indexées) ; `connect_app.settings` porte les adresses saisies d'une application propre (validées par le moteur du Core à la création, jamais cherchées) |
+| Objets souples (`FLEXIBLE`) | **Utilisé** : `connect_connection.address`, `connect_oauth_session.address` et `connect_oauth_session.config` (étiquettes et configuration propres à chaque connecteur, jamais cherchées ni indexées) ; `connect_app.settings` porte les adresses saisies d'une application propre (validées par le moteur du Core à la création, jamais cherchées) |
 | Événements (`DEFINE EVENT`) pour l'application propre | **Utilisé** : la garde de `connect_app` refuse toute modification de `settings` d'une application `dedicated` (adresses fixées, comme `address` d'une connexion) et une création directe dont `dedicated` ou les réglages ne sont pas conformes |
 | `READONLY` pour `connect_app.dedicated` | **Utilisé** (posé à la création) ; `READONLY` sur `settings` **non retenu** : les applications partagées gardent des réglages modifiables (locataire Microsoft) |
 | Référence (`REFERENCE ON DELETE`) | Gardée : supprimer l'application propre retire `app` de la connexion supprimée ; une connexion non supprimée l'empêche (`CONNECT_APP_IN_USE`) |
-| Table de relation connexion → application | **Non retenu** : un lien `record<connect_app>` (une seule application par connexion) suffit ; l'unicité « une connexion par application propre » est contrôlée par la fonction (un index unique sur `app` refuserait aussi les connexions supprimées qui la gardent jusqu'au nettoyage) |
+| Table de relation connexion → application | **Non retenu** : un lien `record<connect_app>` (une seule application par connexion) suffit ; l'unicité « une connexion par application propre » est contrôlée par les fonctions (début et conclusion d'une autorisation, création) et garantie par l'index unique `connect_connection_dedicated_app` sur le champ calculé `dedicated_app` (`VALUE` : l'application tant que la connexion n'est pas supprimée, NONE ensuite ; un index unique sur `app` refuserait aussi les connexions supprimées qui la gardent jusqu'au nettoyage) |
 | Événements (`DEFINE EVENT`) et permissions | **Utilisés** : la garde existante de `connect_connection` refuse toute écriture directe de `address` (absent des champs permis) et borne ses valeurs à la création ; lecture de `connect_app` ouverte à `connect.worker` |
 | Champ calculé (`VALUE`, `COMPUTED`) ou `READONLY` pour `address` | **Non retenu** : les valeurs se vérifient par les règles du connecteur (autre table, moteur du Core) ; `READONLY` empêcherait la session système de relire les étiquettes `token` à une réautorisation |
 | Expressions régulières (`string::replace` avec `<regex>`) | **Utilisé** pour remplir un gabarit d'une valeur d'exemple avant le contrôle du Core (`fn::connect_address_sample`) ; vérifié sur le binaire |

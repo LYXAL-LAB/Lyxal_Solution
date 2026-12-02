@@ -119,7 +119,7 @@ UPDATE <record> (SELECT VALUE boutique FROM ONLY passe:c) SET address = { shop: 
     LET $app = fn::connect_app_create({ tenant: "auth_organization:alpha", connector: "test_shop", label: "Boutique", client_id: "lyxal-shop" });
     LET $begun = fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "test_shop", state_hash: string::repeat("1", 64), browser_hash: string::repeat("2", 64), config: { shop: "boutique" } });
     LET $missing = fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "test_shop", state_hash: string::repeat("3", 64), browser_hash: string::repeat("4", 64) });
-    LET $second = fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "test_shop", state_hash: string::repeat("5", 64), browser_hash: string::repeat("6", 64), config: { shop: "boutique" }, label: "Boutique OAuth" });
+    LET $second = fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "test_shop", state_hash: string::repeat("c", 64), browser_hash: string::repeat("d", 64), config: { shop: "boutique" }, label: "Boutique OAuth" });
     UPSERT passe:o SET session = <string> $begun.data.session, second = <string> $second.data.session;
     RETURN $app.ok AND $begun.ok AND $begun.data.authorize.authorize_url = "https://{shop}.shop.lyxal.test/admin/oauth/authorize"
         AND $begun.data.authorize.address == { shop: "boutique" } AND $begun.data.authorize.hosts == { exact: [], suffixes: ["shop.lyxal.test"] }
@@ -144,7 +144,7 @@ UPDATE <record> (SELECT VALUE boutique FROM ONLY passe:c) SET address = { shop: 
 
 -- test: retour accepté : connexion OAuth avec la boutique et l'étiquette rendue par le point de jeton, rendues pour la révocation
 {
-    LET $consumed = fn::connect_oauth_consume({ state_hash: string::repeat("5", 64), browser_hash: string::repeat("6", 64) });
+    LET $consumed = fn::connect_oauth_consume({ state_hash: string::repeat("c", 64), browser_hash: string::repeat("d", 64) });
     LET $completed = fn::connect_oauth_complete({ session: (SELECT VALUE second FROM ONLY passe:o), account_id: "shop-1", account_label: "Boutique", address: { grant: "g-1" } });
     LET $mode = fn::connect_definition_auth({ connector: "test_shop", major: 0, kind: "oauth2_code", connection: <string> $completed.data.connection.id });
     RETURN $consumed.ok AND $completed.ok AND $completed.data.connection.address == { shop: "boutique", grant: "g-1" }
@@ -323,11 +323,13 @@ RETURN fn::connect_definition_auth({ connector: "http", major: 0, kind: "oauth2_
     LET $declared = fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "test_shop", state_hash: string::repeat("a", 64), browser_hash: string::repeat("b", 64), config: { shop: "boutique" }, app: $code });
     LET $served = fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "http", state_hash: string::repeat("a", 64), browser_hash: string::repeat("b", 64), code_verifier: $verifier, app: (SELECT VALUE machine FROM ONLY passe:g) });
     LET $scope = fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "http", state_hash: string::repeat("a", 64), browser_hash: string::repeat("b", 64), code_verifier: $verifier, app: $code, scopes: ["admin"] });
-    LET $begun = fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "http", state_hash: string::repeat("7", 64), browser_hash: string::repeat("8", 64), code_verifier: $verifier, app: $code, label: "CRM" });
+    LET $config = fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "http", state_hash: string::repeat("a", 64), browser_hash: string::repeat("b", 64), code_verifier: $verifier, app: $code, config: "https://api.crm.exemple.test/v2" });
+    LET $begun = fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "http", state_hash: string::repeat("7", 64), browser_hash: string::repeat("8", 64), code_verifier: $verifier, app: $code, label: "CRM", config: { base_url: "https://api.crm.exemple.test/v2" } });
     RETURN $missing.error.details.fields.app == ["CORE_VALIDATION_REQUIRED"]
         AND $declared.error.details.fields.app == ["CORE_VALIDATION_NOT_ALLOWED"]
         AND $served.error.code = "CONNECT_APP_IN_USE"
         AND $scope.error.details.fields.scopes == ["CONNECT_SCOPE_UNKNOWN"]
+        AND $config.error.details.fields.config != NONE
         AND $begun.ok AND $begun.data.authorize.destination = "user_chosen"
         AND $begun.data.authorize.authorize_url = "https://sso.crm.exemple.test/oauth/authorize"
         AND $begun.data.authorize.client_id = "crm-code" AND $begun.data.authorize.scopes == ["clients.read"]
@@ -348,8 +350,57 @@ RETURN fn::connect_definition_auth({ connector: "http", major: 0, kind: "oauth2_
         AND $mode.data.auth.account_default = "app:" + <string> record::id($consumed.data.app)
         AND $alone.error.code = "CONNECT_APP_NOT_FOUND"
         AND $completed.ok AND $completed.data.connection.app == $consumed.data.app
+        AND $completed.data.connection.config == { base_url: "https://api.crm.exemple.test/v2" }
         AND fn::connect_definition_auth({ connector: "http", major: 0, kind: "oauth2_code", connection: <string> $completed.data.connection.id }).data.auth.revoke_url = "https://sso.crm.exemple.test/oauth/revoke";
 };
+
+-- test: connexion OAuth du connecteur HTTP générique : adresse de base saisie au début, appel préparé vers elle
+-- en tant que: admin
+{
+    LET $prepared = fn::connect_operation_prepare({ tenant: "auth_organization:alpha", connection: (SELECT VALUE oauth FROM ONLY passe:g), operation: "http@0/request", input: { method: "GET" } });
+    LET $again = fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "http", connection: (SELECT VALUE oauth FROM ONLY passe:g), state_hash: string::repeat("6", 64), browser_hash: string::repeat("d", 64), code_verifier: string::repeat("v", 43), config: { base_url: "https://autre.exemple.test" } });
+    RETURN $prepared.ok AND $prepared.data.base_url = "https://api.crm.exemple.test/v2" AND $prepared.data.apply = "bearer"
+        AND $again.ok;
+};
+
+-- test: réautorisation : la configuration de la connexion est gardée
+{
+    LET $consumed = fn::connect_oauth_consume({ state_hash: string::repeat("6", 64), browser_hash: string::repeat("d", 64) });
+    LET $completed = fn::connect_oauth_complete({ session: <string> $consumed.data.session, account_id: "app:" + <string> record::id($consumed.data.app), scopes: ["clients.read"] });
+    RETURN $completed.ok AND $completed.data.connection.id == <record> (SELECT VALUE oauth FROM ONLY passe:g)
+        AND $completed.data.connection.config == { base_url: "https://api.crm.exemple.test/v2" };
+};
+
+-- test: deux autorisations ouvertes avec la même application propre encore libre
+-- en tant que: admin
+{
+    LET $app = fn::connect_app_create({ tenant: "auth_organization:alpha", connector: "http", label: "Double", client_id: "crm-double", settings: { authorize_url: "https://sso.crm.exemple.test/oauth/authorize", token_url: "https://sso.crm.exemple.test/oauth/token", account_id_pointer: "/user_id" } });
+    LET $base = { base_url: "https://api.crm.exemple.test/v2" };
+    LET $first = fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "http", state_hash: string::repeat("e", 64), browser_hash: string::repeat("f", 64), code_verifier: string::repeat("v", 43), app: <string> $app.data.id, config: $base });
+    LET $second = fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "http", state_hash: string::repeat("9", 64), browser_hash: string::repeat("0", 64), code_verifier: string::repeat("v", 43), app: <string> $app.data.id, config: $base });
+    UPSERT passe:g MERGE { double: <string> $app.data.id };
+    RETURN $app.ok AND $first.ok AND $second.ok;
+};
+
+-- test: une seule connexion par application propre : la seconde autorisation conclue est refusée (CONNECT_APP_IN_USE), son issue notée ; application réservée par la connexion vivante (index unique)
+{
+    LET $one = fn::connect_oauth_consume({ state_hash: string::repeat("e", 64), browser_hash: string::repeat("f", 64) });
+    LET $two = fn::connect_oauth_consume({ state_hash: string::repeat("9", 64), browser_hash: string::repeat("0", 64) });
+    LET $first = fn::connect_oauth_complete({ session: <string> $one.data.session, account_id: "u-1", scopes: [] });
+    LET $second = fn::connect_oauth_complete({ session: <string> $two.data.session, account_id: "u-2", scopes: [] });
+    LET $app = <record> (SELECT VALUE double FROM ONLY passe:g);
+    RETURN $first.ok AND $second.error.code = "CONNECT_APP_IN_USE"
+        AND (SELECT VALUE outcome FROM ONLY $two.data.session) = "CONNECT_APP_IN_USE"
+        AND (SELECT VALUE outcome FROM ONLY $one.data.session) = "completed"
+        AND count(SELECT id FROM connect_connection WHERE app = $app) = 1
+        AND (SELECT VALUE dedicated_app FROM ONLY $first.data.connection.id) == $app
+        AND (SELECT VALUE dedicated_app FROM ONLY <record> (SELECT VALUE oauth FROM ONLY passe:g)) == <record> (SELECT VALUE code FROM ONLY passe:g);
+};
+
+-- test: connexion écrite directement sur une application propre sans la réserver : refusée par la table
+-- en tant que: admin
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+CREATE connect_connection:intruse CONTENT { tenant: auth_organization:alpha, connector: "http", major: 0, auth_mode: "oauth2_client_credentials", app: <record> (SELECT VALUE double FROM ONLY passe:g), owner: auth_identity:admin, label: "Intruse", secret_path: "connect/connections/intruse/credentials", created_by: "auth_identity:admin" };
 
 -- test: application propre : retrait réservé à la session système, à une application propre jamais servie
 {
@@ -374,7 +425,8 @@ RETURN fn::connect_app_discard({ app: (SELECT VALUE code FROM ONLY passe:g) }).e
     LET $deleted = fn::connect_connection_delete({ connection: $connection });
     LET $destroyed = fn::connect_connection_secret_destroy({ connection: $connection });
     RETURN $deleted.ok AND $destroyed.ok AND $destroyed.data.secret_destroyed_at IS NOT NONE
-        AND $destroyed.data.app IS NONE AND !record::exists($app);
+        AND $destroyed.data.app IS NONE AND !record::exists($app)
+        AND (SELECT VALUE dedicated_app FROM ONLY <record> $connection) IS NONE;
 };
 
 -- test: application propre jamais servie depuis plus d'un jour : retirée par la purge

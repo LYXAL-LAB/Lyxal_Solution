@@ -135,6 +135,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_create($params: object) {
         major: $definition.major,
         auth_mode: $p.auth_mode,
         app: $p.app,
+        -- Application propre : une seule connexion non supprimée (index unique, écritures simultanées)
+        app_dedicated: $app.dedicated ?? false,
         owner: $caller.identity,
         visibility: $p.visibility,
         roles: $p.roles,
@@ -465,6 +467,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_write_allowed($old_row: option<
             AND $new_row.owner == $caller.identity
             AND $new_row.created_by = $caller.actor
             AND $new_row.secret_path = "connect/connections/" + <string> record::id($new_row.id) + "/credentials"
+            -- Application propre déclarée comme telle : la connexion la réserve (index unique)
+            AND ($new_row.app_dedicated ?? false) == ($new_row.app IS NOT NONE AND ((SELECT VALUE dedicated FROM ONLY $new_row.app) ?? false))
             -- Étiquettes d'adresse : textes bornés ; leur forme et l'hôte obtenu sont contrôlés par Rust
             AND array::len(object::keys($new_row.address ?? {})) <= 16
             AND array::all(object::values($new_row.address ?? {}), |$v| type::is_string($v) AND string::len($v) <= 255);
@@ -473,9 +477,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_write_allowed($old_row: option<
     LET $lifecycle = IF $new_row.state = "revoked" AND $old_row.state NOT IN ["revoked", "deleted"] AND $released AND $new_row.revoked_at IS NOT NONE {
         ["state", "revoked_at", "claim_node", "claim_until"]
     } ELSE IF $new_row.state = "deleted" AND $old_row.state != "deleted" AND $released AND $new_row.deleted_at IS NOT NONE AND $new_row.account_key IS NONE {
-        ["state", "deleted_at", "account_key", "claim_node", "claim_until"]
+        ["state", "deleted_at", "account_key", "dedicated_app", "claim_node", "claim_until"]
     } ELSE { [] };
     LET $unset_app = IF $old_row.state = "deleted" AND $new_row.app IS NONE { ["app"] } ELSE { [] };
     LET $allowed = array::concat(["label", "visibility", "roles", "config"], $lifecycle, $unset_app);
     RETURN array::len(array::complement(fn::connect_changed_fields($old_row, $new_row), $allowed)) = 0;
-} COMMENT "Interne (garde de connect_connection, hors session système et connect.worker) : vrai si l'écriture directe ($old_row NONE : création) ne touche que les champs des fonctions publiques de l'appelant : création pending sans champ du runtime, propriétaire et auteur = appelant, chemin du secret de la connexion elle-même ; libellé, visibilité, rôles, configuration ; révocation ; suppression ; application retirée d'une connexion supprimée";
+} COMMENT "Interne (garde de connect_connection, hors session système et connect.worker) : vrai si l'écriture directe ($old_row NONE : création) ne touche que les champs des fonctions publiques de l'appelant : création pending sans champ du runtime, propriétaire et auteur = appelant, chemin du secret de la connexion elle-même, app_dedicated conforme à l'application ; libellé, visibilité, rôles, configuration ; révocation ; suppression ; application retirée d'une connexion supprimée";

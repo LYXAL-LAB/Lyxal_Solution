@@ -55,6 +55,21 @@ DEFINE FIELD OVERWRITE app ON TABLE connect_connection
     }
     COMMENT "Application OAuth utilisée (OAuth seulement) ; sa suppression est refusée (CONNECT_APP_IN_USE) tant qu'une connexion non supprimée s'en sert, et la retire des connexions supprimées";
 
+-- Application propre à une connexion (connecteur à adresse choisie) : une seule connexion non
+-- supprimée s'en sert. dedicated_app recopie l'application tant que la connexion n'est pas
+-- supprimée ; son index unique refuse une seconde connexion dans la même écriture, même quand
+-- deux autorisations ouvertes avec la même application se concluent en même temps.
+DEFINE FIELD OVERWRITE app_dedicated ON TABLE connect_connection
+    TYPE bool
+    DEFAULT false
+    READONLY
+    COMMENT "Vrai si l'application est propre à cette connexion (connect_app.dedicated), fixé à la création";
+
+DEFINE FIELD OVERWRITE dedicated_app ON TABLE connect_connection
+    TYPE option<record<connect_app>>
+    VALUE IF app_dedicated AND state != "deleted" { app } ELSE { NONE }
+    COMMENT "Application propre servie par la connexion tant qu'elle n'est pas supprimée (index unique : une seule connexion par application propre)";
+
 DEFINE FIELD OVERWRITE owner ON TABLE connect_connection
     TYPE option<record<auth_identity>>
     READONLY
@@ -135,6 +150,7 @@ DEFINE FIELD OVERWRITE secret_destroyed_at ON TABLE connect_connection
 DEFINE INDEX OVERWRITE connect_connection_account ON TABLE connect_connection FIELDS account_key UNIQUE;
 DEFINE INDEX OVERWRITE connect_connection_tenant ON TABLE connect_connection FIELDS tenant, connector;
 DEFINE INDEX OVERWRITE connect_connection_app ON TABLE connect_connection FIELDS app;
+DEFINE INDEX OVERWRITE connect_connection_dedicated_app ON TABLE connect_connection FIELDS dedicated_app UNIQUE;
 DEFINE INDEX OVERWRITE connect_connection_cleanup ON TABLE connect_connection FIELDS state, secret_destroyed_at;
 
 -- Garde des champs gérés par le runtime (état, portées, compte extérieur, renouvellement,

@@ -70,7 +70,9 @@ pub struct StartRequest {
     pub label: Option<String>,
     /// Connexion à réautoriser.
     pub connection: Option<String>,
-    /// Valeurs des étiquettes d'adresse `config` (décision L42 ; `{ "shop": "boutique" }`).
+    /// Configuration non secrète de la nouvelle connexion, recopiée par elle au retour : adresse
+    /// de base du connecteur HTTP générique (`{ "base_url": … }`) et valeurs des étiquettes
+    /// d'adresse `config` (décision L42 ; `{ "shop": "boutique" }`).
     pub config: Option<Value>,
     /// Application propre à la nouvelle connexion (connecteur HTTP générique : adresses saisies,
     /// [`crate::Connections::create_dedicated_app`]).
