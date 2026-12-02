@@ -111,7 +111,9 @@ fn capabilities() {
         " QRESYNC ",
         " APPENDLIMIT=52428800 ",
         " UTF8=ACCEPT ",
-        " OBJECTID\r\n",
+        " OBJECTID ",
+        " SORT SORT=DISPLAY ESORT ",
+        " THREAD=ORDEREDSUBJECT THREAD=REFERENCES\r\n",
     ] {
         assert!(after.contains(expected), "{expected} absent de {after}");
     }

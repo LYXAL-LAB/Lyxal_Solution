@@ -121,6 +121,10 @@ voir §6). Chaque lot ajoute ses lignes.
 | `LICENSES/text-extract-CREDITS.md` | Stalwart `text-extract` | `3adead9` | mentions des projets tiers | `crates/text-extract/CREDITS.md` | copié (sans modification ; ses sections sur `pdf/crypt` et sur les fichiers d'essai ne concernent pas Lyxal, §8) | 9c |
 | `src/extract/inflate.rs`, `src/text/attachments.rs` | Stalwart `email` (modèle de `attachment.rs` : indices, budgets du message, langue par pièce) | `3adead9` | `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue | `crates/email/src/message/index/attachment.rs` | écrit pour Lyxal (`inflate.rs` : adaptateur de `miniz_oxide` à la forme d'appel de `flate2`) ; modèle pour `attachments.rs`, sans `catch_unwind` | 9c |
 | `tests/extract.rs`, `tests/text_attachments.rs`, `tests/extract_support/`, cibles `fuzz/fuzz_targets/extract_*` | — | — | — | — | écrit pour Lyxal : documents d'essai construits en mémoire (aucun fichier d'essai de Stalwart, absent de son dépôt au commit figé) | 9c |
+| `src/imap/parser/sort.rs`, `src/imap/parser/thread.rs`, `src/imap/response/sort.rs` (`SortCriterion`, `Comparator`, `Arguments`, `Response`) | Stalwart `imap-proto` | `3adead9` | `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue | `crates/imap-proto/src/parser/{sort,thread}.rs`, `src/protocol/{search,thread}.rs` (`Sort`, `Comparator`, `Algorithm`) | modèle (écrit pour Lyxal sur l'analyseur de `SEARCH` porté au lot 8, dont il reprend `RETURN`, le jeu de caractères et les critères ; le plan prévoyait un portage : les ~190 lignes de la source n'apportaient rien de plus que la grammaire de la RFC 5256, et leurs erreurs recopiaient l'entrée) | 9d |
+| `src/imap/response/thread.rs` (réponse `* THREAD` en arbre), `src/imap/thread.rs` (`ORDEREDSUBJECT`, `REFERENCES`, `Threader`, `ThreadTree`) | — | — | — | RFC 5256 §2.1, §2.2 et §4 | écrit pour Lyxal (Stalwart n'écrit que des suites plates et ne calcule pas ces arbres) | 9d |
+| `src/mime/sort.rs` (`SortKeys`), `is_reply_or_forward` de `src/mime/build.rs` | — | — | — | RFC 5256 §2.1 et §3, RFC 5957 | écrit pour Lyxal ; sujet de base laissé à `mail-parser` (`thread_name`), vérifié contre la RFC 5256 §2.1 | 9d |
+| `tests/imap_commands.rs` (`sort_thread_and_esort`), essais de `src/imap/thread.rs` et `src/imap/response/thread.rs` (exemples) | RFC 5256 (§4), 5267 (§3.3), 5957 | — | IETF Trust (extraits courts cités) | exemples des RFC | copié (commandes et arbres de réponse transcrits ; messages d'essai qui les produisent écrits pour Lyxal) | 9d |
 
 « Porté » : code repris et adapté. « Modèle » : fonctionnement repris, code réécrit. « Copié » :
 fichier repris tel quel. Les mentions de droit d'auteur et de licence des fichiers portés sont
@@ -192,7 +196,8 @@ littéraux. Dépendances externes de Stalwart non reprises : `jiff` (remplacé p
 
 Écarts voulus à la source, outre la réduction aux extensions du plan §3.2 (`ACL`, `METADATA`,
 `SORT`, `THREAD`, `UIDBATCHES`, `UIDONLY`, `PREVIEW`, `MULTIAPPEND`, `UNAUTHENTICATE`,
-`JMAPACCESS`, `MESSAGELIMIT` retirés) :
+`JMAPACCESS`, `MESSAGELIMIT` retirés ; `SORT` et `THREAD` réécrits pour Lyxal au sous-lot 9d,
+§3) :
 
 * **Récepteur** : bornes du plan §4.3 (ligne `max_line_bytes`, commande `max_command_bytes`,
   64 Kio avant authentification, littéral 64 Kio hors message d'`APPEND`, 1 000 littéraux,

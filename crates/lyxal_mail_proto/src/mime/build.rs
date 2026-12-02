@@ -60,11 +60,16 @@ pub(super) fn parse(raw: &[u8], limits: &MimeLimits) -> Result<ParsedMessage, Mi
     let structure = context.tree(root.root_part())?;
     let thread = thread_keys(&envelope);
     let is_report = structure.media_type == "multipart" && structure.media_subtype == "report";
+    let sort = super::SortKeys::from_envelope(&envelope);
     Ok(ParsedMessage {
+        sort,
         envelope,
         structure,
         thread,
         base_subject: root.thread_name().and_then(normalize_subject),
+        reply: root
+            .subject()
+            .is_some_and(|subject| is_reply_or_forward(subject, root.thread_name())),
         sent_at: root.date().as_ref().and_then(to_offset_date_time),
         has_attachment: context.has_attachment,
         is_report,
@@ -461,6 +466,29 @@ fn normalize_subject(subject: &str) -> Option<String> {
     (!normalized.is_empty()).then_some(normalized)
 }
 
+/// Vrai si le sujet porte une marque de réponse ou de transfert (RFC 5256 §2.1 : préfixe
+/// `Re:` / `Fwd:`, suffixe `(fwd)`, enveloppe `[fwd: …]`), c'est-à-dire si le sujet de base
+/// diffère du sujet privé de ses seuls blocs `[…]` de tête ; un sujet fait du seul bloc garde
+/// celui-ci (RFC 5256 §2.1, étape 4).
+fn is_reply_or_forward(subject: &str, thread_name: Option<&str>) -> bool {
+    let Some(subject) = normalize_subject(subject) else {
+        return false;
+    };
+    let base = thread_name.and_then(normalize_subject).unwrap_or_default();
+    let mut rest = subject.as_str();
+    while let Some(inner) = rest.strip_prefix('[') {
+        let Some(end) = inner.find(']') else {
+            break;
+        };
+        let after = inner[end + 1..].trim_start();
+        if after.is_empty() {
+            break;
+        }
+        rest = after;
+    }
+    rest != base
+}
+
 /// Date de `mail-parser` en [`OffsetDateTime`] ; `None` si elle n'existe pas au calendrier.
 pub(crate) fn to_offset_date_time(date: &DateTime) -> Option<OffsetDateTime> {
     let month = Month::try_from(date.month).ok()?;
@@ -476,6 +504,43 @@ pub(crate) fn to_offset_date_time(date: &DateTime) -> Option<OffsetDateTime> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Sujet de base et marque de réponse d'un sujet, comme les range `parse`.
+    fn base(subject: &str) -> (Option<String>, bool) {
+        let name = mail_parser::thread_name(subject);
+        (
+            normalize_subject(name),
+            is_reply_or_forward(subject, Some(name)),
+        )
+    }
+
+    #[test]
+    fn base_subject_follows_rfc_5256_section_2_1() {
+        let cases = [
+            ("Devis", "Devis", false),
+            ("Re: Devis", "Devis", true),
+            ("RE:Devis", "Devis", true),
+            ("Re: Re: Fwd: Devis", "Devis", true),
+            ("Re [2]: Devis", "Devis", true),
+            ("[liste] Devis", "Devis", false),
+            ("[liste][autre]   Devis", "Devis", false),
+            ("Re: [liste] Re: Devis", "Devis", true),
+            ("[liste] Re: Devis", "Devis", true),
+            ("Devis (fwd)", "Devis", true),
+            ("Devis (fwd) (FWD)", "Devis", true),
+            ("[fwd: Devis]", "Devis", true),
+            ("Re: [fwd: Re: Devis (fwd)]", "Devis", true),
+            ("[liste]", "[liste]", false),
+            ("Devis   du\tchantier", "Devis du chantier", false),
+        ];
+        for (subject, expected, reply) in cases {
+            assert_eq!(
+                base(subject),
+                (Some(expected.to_string()), reply),
+                "{subject:?}"
+            );
+        }
+    }
 
     #[test]
     fn compte_les_lignes() {

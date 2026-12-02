@@ -13,7 +13,7 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 | Lot | Contenu pour ce crate | Source | Prérequis |
 | :- | :--- | :--- | :--- |
 | 7 — Transport sûr et rapports | Formats des rapports DMARC et TLS-RPT ; paramètre `REQUIRETLS` de `MAIL FROM` lu (refusé au lot 6, décision E26) | Stalwart `smtp-report` | lot 6 |
-| 9 — Recherche et POP3 (en cours) | Syntaxe POP3 ; `SORT`, `THREAD`, `ESORT` (écart X3 du lot 8) ; termes de l'index (`text`, sous-lot 9b) et texte des pièces jointes (`extract`, sous-lot 9c) réalisés | Stalwart `pop3`, `imap-proto` (`sort.rs`, `thread.rs`) | lot 8 |
+| 9 — Recherche et POP3 (en cours) | Syntaxe POP3 ; termes de l'index (`text`, sous-lot 9b), texte des pièces jointes (`extract`, sous-lot 9c) et syntaxe de `SORT`, `THREAD`, `ESORT` avec les algorithmes de fil (sous-lot 9d) réalisés | Stalwart `pop3` | lot 8 |
 | 10 — Sieve | Interprète Sieve et extensions, syntaxe ManageSieve | Stalwart `sieve`, `managesieve` | lots 5, 8 |
 | 12 — JMAP courrier | Types JMAP (cœur, courrier) | Stalwart `jmap-proto` | lots 6, 8 |
 | 21 — Durcissement et conformité | Fuzzing des analyseurs, corrections | Bancs de Mox transposés | lots 12, 20 |
@@ -21,9 +21,6 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 
 ## Lecture MIME : points ouverts (lot 4)
 
-* **Sujet de base** : celui de `mail-parser` (`thread_name`) ; à comparer à la RFC 5256 §2.1
-  (suffixe `(fwd)`, crochets `[...]` en tête) au lot 9, avec `THREAD` et `SORT` (écart X3 du
-  plan du lot 8, supprimé après le lot ; texte dans l'historique Git).
 * **Dates** : seule la date de `Date` est lue (`sent_at`) ; la date de réception est celle du
   dépôt (`lyxal_mail`).
 * **Fuzzing** : cible `fuzz/` préparée, lancée au lot 21.
@@ -36,6 +33,25 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 * **Chinois et japonais** : bigrammes sans dictionnaire (un mot de trois caractères est cherché
   par ses deux bigrammes, dans n'importe quel ordre) ; à revoir avec de vrais messages (9f).
 * **Fuzzing** : cible `text_terms` à créer au lot 21.
+
+## Tri et fils : points ouverts (sous-lot 9d)
+
+* **Comparaisons** : `i;ascii-casemap` pour le sujet de base et les parties locales (RFC 5256
+  §3) ; pour `DISPLAYFROM` et `DISPLAYTO`, minuscules Unicode simples et non la comparaison
+  `i;unicode-casemap` complète de la RFC 5051 (titres, décomposition) ; clés coupées à 64
+  octets et sujet de base à 256 caractères (au-delà, égalité départagée par la séquence). À
+  confronter aux logiciels réels (essais réels).
+* **Sujet de base** : celui de `mail-parser`, qui retire aussi les préfixes de réponse d'autres
+  langues (`AW:`, `SV:`, `Réf.`…) que la RFC 5256 §2.1 ne connaît pas : des fils de
+  `REFERENCES` peuvent être réunis par sujet là où un serveur strict les garderait à part.
+* **`ORDEREDSUBJECT`** : les messages sans sujet forment un seul fil (sujet de base vide égal
+  pour tous, lecture littérale de la RFC 5256 §2.1) ; Dovecot fait de même, à vérifier par
+  `imaptest` en 9f.
+* **Oracle** : `imap-codec` 1.0.0 ne lit ni `* SORT` ni `* THREAD` ; réponses vérifiées sur les
+  exemples de la RFC 5256 §4 seulement, en attendant `imaptest` (9f) ou `imap-codec` 2.0.
+* **Fuzzing** : `SORT` et `THREAD` passent par la cible `imap_command` ; cible propre du calcul
+  des fils (`imap_thread` : entrées quelconques, budget de pas, aucune récursion) à créer au
+  lot 21.
 
 ## Texte des pièces jointes : points ouverts (sous-lot 9c)
 

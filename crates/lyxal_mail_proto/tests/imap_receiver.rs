@@ -402,8 +402,6 @@ fn uid_prefix_rules() {
 #[test]
 fn refused_extensions_are_unknown_commands() {
     for line in [
-        "a SORT (DATE) UTF-8 ALL",
-        "a THREAD REFERENCES UTF-8 ALL",
         "a GETACL INBOX",
         "a GETMETADATA INBOX /private/comment",
         "a UNAUTHENTICATE",

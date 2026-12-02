@@ -4,7 +4,8 @@
 //! I27 ; sous-lot 8e), lancé à la main :
 //!
 //! 1. **Réponses** : chaque réponse écrite par `lyxal_mail_proto::imap::response` (états et
-//!    codes, capacités, `SELECT`, `LIST`, `STATUS`, `SEARCH`, `ESEARCH`, `EXPUNGE`, `VANISHED`,
+//!    codes, capacités, `SELECT`, `LIST`, `STATUS`, `SEARCH`, `ESEARCH`, `SORT`, `THREAD`
+//!    (sous-lot 9d), `EXPUNGE`, `VANISHED`,
 //!    `QUOTA`, `FETCH` de chaque élément, `ENVELOPE` et `BODYSTRUCTURE` de chaque message du
 //!    corpus MIME de `tests/corpus`, en UTF-7 modifié et en UTF-8) est relue par
 //!    `imap-codec` 1.0.0, qui doit la consommer entière ;
@@ -28,7 +29,8 @@ use lyxal_mail_proto::imap::response::fetch::{DataItem, FetchItem, Rfc822Kind, S
 use lyxal_mail_proto::imap::response::list::{self, Attribute, ListItem};
 use lyxal_mail_proto::imap::response::quota::{self, QuotaItem};
 use lyxal_mail_proto::imap::response::status::{Status, StatusItem, StatusValue};
-use lyxal_mail_proto::imap::response::{continuation, id, namespace, search, select};
+use lyxal_mail_proto::imap::response::{continuation, id, namespace, search, select, sort, thread};
+use lyxal_mail_proto::imap::thread::ThreadTree;
 use lyxal_mail_proto::imap::response::{ImapResponse, ObjectId};
 use lyxal_mail_proto::imap::{
     Command, Flag, ImapLimits, Keyword, ParseContext, ProtocolVersion, Received, Receiver,
@@ -55,6 +57,8 @@ const UNKNOWN_TO_CODEC: &[(&str, &str)] = &[
     ("MAILBOXID", "OBJECTID, RFC 8474"),
     ("EMAILID", "OBJECTID, RFC 8474"),
     ("BINARY", "BINARY, RFC 3516"),
+    ("* SORT", "SORT, RFC 5256 (imap-codec 1.0.0 : aucune extension de tri)"),
+    ("* THREAD", "THREAD, RFC 5256 (imap-codec 1.0.0 : aucune extension de fil)"),
 ];
 
 /// Commandes d'extensions qu'imap-codec 1.0.0 ne lit pas (comparaison sans objet), et refus
@@ -65,6 +69,9 @@ const COMMANDS_APART: &[(&str, &str)] = &[
     ("CHANGEDSINCE", "hors d'imap-codec : CHANGEDSINCE, RFC 7162 §3.1.4.1"),
     ("\\Inconnu", "refus voulu de Lyxal : drapeau système inconnu (flag-extension) refusé par BAD (RFC 9051 §2.3.2 : seul un serveur futur en définira)"),
     ("STATUS INBOX ()", "refus voulu de Lyxal : la grammaire de STATUS exige un élément (RFC 9051 §9)"),
+    ("SORT (", "hors d'imap-codec : SORT, RFC 5256"),
+    ("SORT RETURN", "hors d'imap-codec : ESORT, RFC 5267"),
+    ("THREAD ", "hors d'imap-codec : THREAD, RFC 5256"),
 ];
 
 /// Raison pour laquelle imap-codec 1.0.0 ne lit pas `bytes`, si elle est connue.
@@ -424,6 +431,57 @@ fn search_responses(report: &mut Report) {
         response.serialize_into(&mut buf, "A282");
         report.responses("SEARCH", &buf);
     }
+    // SORT et ESORT (sous-lot 9d) : ordre du tri gardé
+    for (is_esearch, modseq) in [(false, None), (false, Some(917_162_500)), (true, None)] {
+        let mut buf = Vec::new();
+        sort::Response {
+            is_uid: true,
+            is_esearch,
+            ids: vec![33, 2, 10, 12, 11],
+            min: is_esearch.then_some(33),
+            max: is_esearch.then_some(11),
+            count: is_esearch.then_some(5),
+            highest_modseq: modseq,
+        }
+        .serialize_into(&mut buf, "A283");
+        report.responses("SORT", &buf);
+    }
+    // THREAD : exemples de la RFC 5256 §4
+    let leaf = |id| ThreadTree {
+        id: Some(id),
+        children: Vec::new(),
+    };
+    let mut buf = Vec::new();
+    thread::Response {
+        threads: vec![
+            leaf(2),
+            ThreadTree {
+                id: Some(3),
+                children: vec![ThreadTree {
+                    id: Some(6),
+                    children: vec![
+                        ThreadTree {
+                            id: Some(4),
+                            children: vec![leaf(23)],
+                        },
+                        ThreadTree {
+                            id: Some(44),
+                            children: vec![ThreadTree {
+                                id: Some(7),
+                                children: vec![leaf(96)],
+                            }],
+                        },
+                    ],
+                }],
+            },
+            ThreadTree {
+                id: None,
+                children: vec![leaf(3), leaf(5)],
+            },
+        ],
+    }
+    .serialize_into(&mut buf);
+    report.responses("THREAD", &buf);
     report.response(
         "EXPUNGE",
         &expunge::Response {
@@ -574,6 +632,11 @@ fn commands(report: &mut Report) -> usize {
         b"a UID SEARCH 1:* BODY \"facture\"\r\n",
         b"a SEARCH HEADER X-Ticket 42 LARGER 1000\r\n",
         b"a SEARCH MODSEQ 620162338\r\n",
+        b"a SORT (DATE) UTF-8 ALL\r\n",
+        b"a UID SORT (REVERSE SUBJECT FROM) US-ASCII SINCE 1-Feb-2026\r\n",
+        b"a SORT RETURN (MIN MAX) (DISPLAYFROM) UTF-8 UNSEEN\r\n",
+        b"a THREAD REFERENCES UTF-8 ALL\r\n",
+        b"a UID THREAD ORDEREDSUBJECT UTF-8 UNSEEN\r\n",
         b"a FETCH 1:* (FLAGS)\r\n",
         b"a FETCH 1 (BODY.PEEK[HEADER.FIELDS (FROM SUBJECT)] BODYSTRUCTURE)\r\n",
         b"a UID FETCH 1:* (UID FLAGS) (CHANGEDSINCE 12345)\r\n",
@@ -597,6 +660,8 @@ fn commands(report: &mut Report) -> usize {
         b"a LOGIN jean\r\n",
         b"a SEARCH (\r\n",
         b"a SEARCH NOT\r\n",
+        b"a SORT DATE UTF-8 ALL\r\n",
+        b"a THREAD UTF-8 ALL\r\n",
         b"a STORE 1 +FLAGS (\\Inconnu)\r\n",
         b"a FETCH 1 BODY[0]\r\n",
         b"a COPY 1\r\n",

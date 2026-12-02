@@ -19,9 +19,14 @@
 
 mod build;
 pub mod search;
+mod sort;
 
 pub(crate) use build::to_offset_date_time;
+pub use sort::{SortKeys, MAX_SORT_KEY_BYTES};
 use time::OffsetDateTime;
+
+/// Plus grand décalage horaire rangé, en minutes (un jour moins une minute).
+pub const MAX_SENT_OFFSET_MINUTES: i16 = 1_439;
 
 /// Limites appliquées à la lecture d'un message.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -99,13 +104,29 @@ pub struct ParsedMessage {
     /// Sujet de base (RFC 5256 §2.1), `None` si le message n'a pas de sujet ou s'il est vide
     /// une fois les préfixes de réponse et de transfert retirés.
     pub base_subject: Option<String>,
+    /// Le sujet porte une marque de réponse ou de transfert (`Re:`, `Fwd:`, `(fwd)`,
+    /// `[fwd: …]` ; RFC 5256 §2.1) : réunion des fils par le sujet (`THREAD=REFERENCES`,
+    /// étape 6).
+    pub reply: bool,
     /// Date du champ `Date`, `None` si elle est absente ou illisible.
     pub sent_at: Option<OffsetDateTime>,
+    /// Clés de tri (`SORT`, RFC 5256 §3 et RFC 5957).
+    pub sort: SortKeys,
     /// Vrai si le message porte au moins une pièce jointe (voir [`BodyPart::is_attachment`]).
     pub has_attachment: bool,
     /// Vrai si la partie racine est un `multipart/report` (avis de non-remise, rapport) : pas
     /// de rapprochement de fil par le sujet.
     pub is_report: bool,
+}
+
+impl ParsedMessage {
+    /// Décalage horaire du champ `Date`, en minutes (de −1 439 à 1 439) : jour de `SENTON` et
+    /// date d'`ENVELOPE` dans le fuseau de l'en-tête. `None` sans date, ou pour un décalage d'un
+    /// jour ou plus (date gardée, lue en UTC).
+    pub fn sent_offset(&self) -> Option<i16> {
+        let minutes = self.sent_at?.offset().whole_minutes();
+        (minutes.abs() <= MAX_SENT_OFFSET_MINUTES).then_some(minutes)
+    }
 }
 
 /// Enveloppe d'un message (champs de sa partie racine ; dernier champ retenu quand un champ est

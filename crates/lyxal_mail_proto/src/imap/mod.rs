@@ -42,6 +42,7 @@ pub mod parser;
 pub mod receiver;
 pub mod response;
 mod sequence;
+pub mod thread;
 pub mod utf7;
 
 use std::borrow::Cow;
@@ -63,8 +64,9 @@ pub use sequence::{parse_sequence_set, Sequence};
 
 use response::capability::Capability;
 
-/// Commandes reconnues (plan §3.2). Une commande inconnue, ou d'une extension écartée au lot 8
-/// (`SORT`, `THREAD`, `GETACL`, `GETMETADATA`, `UNAUTHENTICATE`…, plan §3.3), rend `BAD`. Le
+/// Commandes reconnues (plan §3.2 du lot 8 ; `SORT` et `THREAD` au sous-lot 9d). Une commande
+/// inconnue, ou d'une extension écartée (`GETACL`, `GETMETADATA`, `UNAUTHENTICATE`…, plan
+/// §3.3 du lot 8), rend `BAD`. Le
 /// booléen des commandes à préfixe `UID` vaut vrai pour la forme `UID …`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Command {
@@ -122,6 +124,10 @@ pub enum Command {
     Expunge(bool),
     /// `SEARCH` ou `UID SEARCH`.
     Search(bool),
+    /// `SORT` ou `UID SORT` (RFC 5256, RFC 5267, RFC 5957).
+    Sort(bool),
+    /// `THREAD` ou `UID THREAD` (RFC 5256).
+    Thread(bool),
     /// `FETCH` ou `UID FETCH`.
     Fetch(bool),
     /// `STORE` ou `UID STORE`.
@@ -177,6 +183,8 @@ impl Command {
             b"UNSELECT" => Command::Unselect,
             b"EXPUNGE" => Command::Expunge(uid),
             b"SEARCH" => Command::Search(uid),
+            b"SORT" => Command::Sort(uid),
+            b"THREAD" => Command::Thread(uid),
             b"FETCH" => Command::Fetch(uid),
             b"STORE" => Command::Store(uid),
             b"COPY" => Command::Copy(uid),
@@ -198,6 +206,8 @@ impl Command {
             self,
             Command::Fetch(true)
                 | Command::Search(true)
+                | Command::Sort(true)
+                | Command::Thread(true)
                 | Command::Copy(true)
                 | Command::Move(true)
                 | Command::Store(true)
@@ -243,12 +253,16 @@ impl Command {
             Command::Unselect => "UNSELECT completed",
             Command::Expunge(false) => "EXPUNGE completed",
             Command::Search(false) => "SEARCH completed",
+            Command::Sort(false) => "SORT completed",
+            Command::Thread(false) => "THREAD completed",
             Command::Fetch(false) => "FETCH completed",
             Command::Store(false) => "STORE completed",
             Command::Copy(false) => "COPY completed",
             Command::Move(false) => "MOVE completed",
             Command::Expunge(true) => "UID EXPUNGE completed",
             Command::Search(true) => "UID SEARCH completed",
+            Command::Sort(true) => "UID SORT completed",
+            Command::Thread(true) => "UID THREAD completed",
             Command::Fetch(true) => "UID FETCH completed",
             Command::Store(true) => "UID STORE completed",
             Command::Copy(true) => "UID COPY completed",

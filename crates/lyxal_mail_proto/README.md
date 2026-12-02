@@ -1,7 +1,8 @@
 # `lyxal_mail_proto` — syntaxes du courrier
 
-**État : lot 9 du programme courrier en cours (sous-lots 9b et 9c réalisés : termes de l'index
-plein texte, texte des pièces jointes).** Crate Rust membre
+**État : lot 9 du programme courrier en cours (sous-lots 9b, 9c et 9d réalisés : termes de
+l'index plein texte, texte des pièces jointes ; syntaxe de `SORT`, `THREAD` et `ESORT`, clés de
+tri, algorithmes de fil).** Crate Rust membre
 du workspace, sous licence `AGPL-3.0-only`. Il contient sept modules : `mime`, la lecture d'un
 message (lot 4) ; `smtp`, la syntaxe SMTP côté serveur (lot 5, `AUTH` au lot 6) et côté client
 (lot 6) ; `dsn`, l'écriture et la lecture des avis de non-remise (lot 6) ; `imap`, la syntaxe
@@ -44,8 +45,10 @@ aperçu, décision M8) :
 | `envelope` | Valeur brute de `Date`, sujet décodé, adresses de `From`, `Sender`, `Reply-To`, `To`, `Cc`, `Bcc` (groupes compris), `Message-ID`, `In-Reply-To`, `References` (sans `<>`) |
 | `structure` | Arbre des parties : type et sous-type en minuscules, paramètres, disposition, nom de fichier (RFC 2231 décodé), `Content-ID`, description, langues, emplacement, encodage de transfert, positions dans le message brut (`header_offset`, `body_offset`, `end_offset`), taille et nombre de lignes du corps transmis, pièce jointe ou non, réparation signalée (`malformed`) ; messages joints lus avec leur enveloppe |
 | `thread` | `Message-ID` et ancêtres sans doublon, du plus proche au plus lointain (`In-Reply-To`, puis `References` de la fin vers le début) |
-| `base_subject` | Sujet de base (RFC 5256 §2.1) : préfixes de réponse et de transfert retirés par `mail-parser` (`thread_name`), blancs ramenés à une espace |
-| `sent_at` | Date de `Date` (`time::OffsetDateTime`), `None` si absente ou illisible |
+| `base_subject` | Sujet de base (RFC 5256 §2.1) : préfixes de réponse et de transfert retirés par `mail-parser` (`thread_name` : `Re:`, `Fwd:`, `[…]` de tête, `(fwd)` final, `[fwd: …]`, et les préfixes de réponse d'autres langues), blancs ramenés à une espace ; conformité à la RFC 5256 §2.1 vérifiée au sous-lot 9d (essai `base_subject_follows_rfc_5256_section_2_1`) |
+| `reply` | Le sujet porte une marque de réponse ou de transfert (sujet de base différent du sujet privé de ses seuls blocs `[…]` de tête ; RFC 5256 §2.1) : réunion des fils par le sujet de `THREAD=REFERENCES` (sous-lot 9d) |
+| `sent_at` | Date de `Date` (`time::OffsetDateTime`), `None` si absente ou illisible ; `sent_offset()` : son décalage en minutes (de −1 439 à 1 439, `None` au-delà), gardé par `lyxal_mail` pour `SENTON` et `ENVELOPE` (sous-lot 9d) |
+| `sort` | Clés de tri (`SortKeys`, sous-lot 9d) : partie locale en minuscules ASCII de la première adresse de `From`, `To`, `Cc` (RFC 5256 §3) ; nom affiché, sinon adresse, en minuscules, de la première adresse de `From` et `To` (`SORT=DISPLAY`, RFC 5957) ; 64 octets au plus, coupés à une limite de caractère ; première adresse : la première qui porte une adresse, membres des groupes compris |
 | `has_attachment` | Au moins une pièce jointe : disposition `attachment`, message joint, ou nom de fichier sans disposition `inline` ; un `multipart` par sa seule disposition `attachment` (parties des messages joints exclues) |
 | `is_report` | Partie racine `multipart/report` (avis de non-remise : pas de rapprochement de fil par le sujet) |
 
@@ -327,6 +330,9 @@ session.
 | `Flag`, `Keyword` | Drapeaux système et mots-clés (atomes de 128 octets au plus, règle `fn::mail_keywords_rule`) |
 | `Sequence`, `parse_sequence_set` | Ensembles de séquences (`*`, `$`, plages inversées ; numéros `nz-number` : ni `0` ni zéro en tête), `resolve` en intervalles croissants |
 | `ImapLimits` | `max_line_bytes`, `max_command_bytes`, `max_append_bytes` (section `[imap]` de l'hôte, plan §15) |
+| `response::sort`, `parser::sort` (sous-lot 9d) | `SORT [RETURN (…)] (critères) charset recherche` et `UID SORT` : critères `ARRIVAL`, `CC`, `DATE`, `FROM`, `SIZE`, `SUBJECT`, `TO`, `DISPLAYFROM`, `DISPLAYTO` (RFC 5957), chacun précédé ou non de `REVERSE`, 18 au plus ; `CHARSET` exigé (`UTF-8`, `US-ASCII`, jeux de `mail-parser` ; inconnu : `NO [BADCHARSET]`) ; options de `RETURN` et critères lus par l'analyseur de `SEARCH`, avec ses bornes ; réponse `* SORT …` (`(MODSEQ n)` avec un critère `MODSEQ`) ou `* ESEARCH` (`ESORT`, RFC 5267 : `ALL` dans l'ordre du tri, plages croissantes seules réunies) |
+| `response::thread`, `parser::thread` (sous-lot 9d) | `THREAD algorithme charset recherche` et `UID THREAD` (`ORDEREDSUBJECT`, `REFERENCES`) ; réponse `* THREAD` **en arbre** (parenthèses imbriquées de la RFC 5256 §4 : enfants uniques à plat, une liste par enfant à partir de deux, parent manquant sans numéro), écrite sans récursion |
+| `thread` (sous-lot 9d) | Algorithmes de la RFC 5256 §2.1 (`ORDEREDSUBJECT`) et §2.2 (`REFERENCES` : conteneurs et liens par `References`, à défaut premier `In-Reply-To`, 50 dernières références, boucles refusées, `Message-ID` en double tenu pour un message à part, parents manquants retirés ou gardés à la racine, fils réunis par sujet de base, frères triés par date d'envoi puis numéro) ; `Threader` (identifiants et sujets internés, mémoire tenue rendue par `memory()` pour la réservation de l'appelant), `ThreadTree` (libéré sans récursion), budget de pas du contrôle des boucles (`ThreadError::TooComplex`) ; aucune récursion, liens en listes doublement chaînées |
 
 ### Bornes (plan §4.3)
 
@@ -340,7 +346,8 @@ session.
 | Message d'`APPEND` (`max_append_bytes`) | 50 Mio (1 Mio à 1 Gio) ; la session le réduit à l'`APPENDLIMIT` |
 | Étiquette | 128 octets |
 | Littéraux par commande | 1 000 |
-| Critères de `SEARCH` | 64 niveaux, 1 000 nœuds (pile explicite, aucune récursion) |
+| Critères de `SEARCH` (et de `SORT`, `THREAD`) | 64 niveaux, 1 000 nœuds (pile explicite, aucune récursion) |
+| Critères de tri | 18 |
 | Ensemble de séquences | 10 000 éléments |
 
 Une erreur de lecture rend `BAD` avec un texte fixe et **saute le reste de sa ligne** (littéraux
@@ -412,11 +419,18 @@ pour `LOGIN` et `AUTHENTICATE PLAIN` (réponse initiale de `SASL-IR` ou ligne ap
 * `tests/imap_commands.rs` (lot 8) : chaque commande, exemples des RFC 9051 (§8), 7162, 5258,
   5819, 6154 ; cas de Mox `imapserver/*_test.go` transposés (commandes acceptées et refusées
   pour leur syntaxe) ; noms en UTF-7 modifié et UTF-8 ; arbre de `SEARCH` et ses bornes ;
-  ensembles de séquences ;
+  ensembles de séquences ; `SORT`, `UID SORT`, `ESORT` et `THREAD` (exemples des RFC 5256 §4 et
+  5267, `REVERSE`, `CHARSET` connu, décodé ou inconnu, refus de syntaxe, bornes ; sous-lot 9d) ;
 * `tests/imap_responses.rs` (lot 8) : réponses d'état et codes, capacités, `SELECT`, `LIST` et
   `STATUS`, `ESEARCH`, `EXPUNGE` et `VANISHED`, `QUOTA`, `FETCH` (dont en-têtes de littéral en
   flux), `ENVELOPE` et `BODYSTRUCTURE` depuis des messages lus par `mime`, règles de guillemets
-  et de littéraux, cas de Mox `utf7_test.go`, dates ;
+  et de littéraux, cas de Mox `utf7_test.go`, dates ; capacités du tri et des fils (9d) ;
+* essais unitaires du sous-lot 9d : clés de tri (`mime::sort`), sujet de base et marque de
+  réponse de la RFC 5256 §2.1, réponses `* SORT`, `* ESEARCH` dans l'ordre du tri et `* THREAD`
+  (exemples de la RFC 5256 §4, chaîne de 100 000 messages écrite sans récursion), algorithmes de
+  fil (`REFERENCES` : exemple de la RFC 5256 §4, parent manquant, réunion par sujet, boucles,
+  doublons, `In-Reply-To` ; `ORDEREDSUBJECT` ; chaîne de 100 000 réponses) ; mesure `#[ignore]`
+  `measure_threads_of_100_000_messages` ;
 * `tests/imap_properties.rs` (lot 8) : propriétés `proptest` (nom UTF-8 → UTF-7 modifié → UTF-8
   inchangé ; aucun découpage ne change le résultat du récepteur ; aucun arrêt sur des octets
   quelconques ; chaîne écrite puis relue par le récepteur ; ensemble de séquences et mot-clé
@@ -440,7 +454,8 @@ fonctionnalités `ext_condstore_qresync` et `starttls`, fins de ligne strictes) 
 `imap::response` (codes, capacités, `SELECT` rev1 et rev2, `LIST` / `LSUB` / `STATUS`, `SEARCH`,
 `ESEARCH`, `EXPUNGE`, `VANISHED`, `QUOTA`, `FETCH` de chaque élément, `ENVELOPE` et
 `BODYSTRUCTURE` des 33 messages lisibles du corpus, UTF-7 modifié et UTF-8, salutation,
-continuation) et compare l'accueil de 60 commandes (dont 14 fautives) par les deux analyseurs.
+continuation ; `SORT`, `ESORT` et `THREAD` au sous-lot 9d) et compare l'accueil de 67 commandes
+(dont 16 fautives) par les deux analyseurs.
 
 Résultat du 30 novembre 2026 : **240 réponses relues sans erreur, 0 désaccord** ; 23 cas à part,
 tous expliqués : réponses d'extensions qu'`imap-codec` 1.0.0 ne lit pas (`ESEARCH`, `VANISHED`,
@@ -451,6 +466,15 @@ de `FETCH` et de `SEARCH`, `STATUS=SIZE` et `DELETED`, `OBJECTID`, `BINARY`, nom
 dans `STORE` (`\Inconnu`, `BAD`) et `STATUS INBOX ()` (la grammaire exige un élément). Ces
 réponses-là n'ont donc pas d'oracle indépendant (`imap-codec` 2.0, encore en version alpha, à
 essayer quand il sera stable : `ROADMAP.md`).
+
+Passage du 2 décembre 2026 (sous-lot 9d) : **240 réponses relues sans erreur, 0 désaccord sur
+67 commandes** ; 32 cas à part, les 23 ci-dessus et 9 du tri et des fils : `imap-codec` 1.0.0
+n'a aucune extension de tri ni de fil (réponses `* SORT`, `* SORT … (MODSEQ n)`, `* ESEARCH` de
+`ESORT`, `* THREAD` en arbre, et commandes `SORT`, `UID SORT`, `SORT RETURN`, `THREAD`,
+`UID THREAD`, non comparées) ; les deux commandes fautives (`SORT DATE …` sans parenthèses,
+`THREAD` sans algorithme) sont refusées par les deux. Le tri et les fils n'ont donc pas d'oracle
+indépendant : leurs réponses sont vérifiées sur les exemples de la RFC 5256 §4 par les essais, et
+par `imaptest` en 9f.
 
 ## Licence
 
