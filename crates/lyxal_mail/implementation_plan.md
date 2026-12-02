@@ -94,6 +94,11 @@ Rust (`SearchReindexParams` / `SearchReindexResult`, prévus au §8.3) servent t
 besoin nouveau de `lyxal_core` ni de `lyxal_crypto` (le déchiffrement PDF reste la question Q5,
 non demandé).
 
+Décisions du CTO après 9c (2 décembre 2026) : PDF chiffrés non lus pour l'instant (Q5 :
+décision après les essais réels, d'après la mesure `search_pdf_encrypted`) ; pendant la
+réindexation vers une version plus haute du découpage, la réponse `NO [LIMIT]` « Index under
+construction » d'un compte de plus de 50 000 contenus est acceptée.
+
 Décisions hors plan (option la plus prudente quand le plan laissait le choix) :
 
 1. **Échéance des pièces jointes à 3 s** (`[search] attachment_seconds`, moins que le délai de
