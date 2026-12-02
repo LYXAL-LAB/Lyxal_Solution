@@ -76,12 +76,12 @@ Règles :
   copie de la connexion fixe (`pool.fixed().clone()` ouvre une session à part sur la même
   connexion), authentifiée par son jeton, puis remise à un store (`Store::new(session)`).
 * **Une copie du pool partage ses clients et son tour** (`Clone`) : elle n'ouvre aucune session.
-* **Rien n'est rejoué.** Un appel en échec rend son erreur. Deux appels simultanés d'un même
+* **Le pool ne rejoue rien.** Un appel en échec rend son erreur. Deux appels simultanés d'un même
   processus peuvent se heurter dans la base (conflit de transaction,
-  `LyxalSurrealError::is_transient_conflict`), comme ceux de deux nœuds ; le rejeu appartient
-  au module. C'était déjà vrai sur une seule connexion, dont les requêtes s'entrelacent
-  (mesuré : deux transactions simultanées d'une même connexion se heurtent) : aucun ordre
-  n'était garanti entre des appels simultanés.
+  `LyxalSurrealError::is_transient_conflict`), comme ceux de deux nœuds ; le module choisit de
+  rejouer ses appels par `ConflictReplay` (§4). C'était déjà vrai sur une seule connexion, dont
+  les requêtes s'entrelacent (mesuré : deux transactions simultanées d'une même connexion se
+  heurtent) : aucun ordre n'était garanti entre des appels simultanés.
 * **Connexion coupée** : seuls les appels en cours sur cette connexion échouent (`Database`,
   « Connection reset ») ; le SDK rouvre la connexion et rétablit sa session, les appels suivants
   aboutissent. Les autres connexions ne sont pas touchées. L'appelant d'un appel coupé ne sait
@@ -140,7 +140,49 @@ l'original. `call_fn` :
 Le crate réexporte `LyxalCallError`, `LyxalError`, `LyxalResult` et les types du SDK
 `Datetime`, `RecordId`, `SurrealValue`, `ToSql`, `Value`, ainsi que `SecretString`.
 
-## 4. Erreurs : `LyxalSurrealError`
+## 4. Rejeu des conflits de transaction : `ConflictReplay`
+
+SurrealDB valide les transactions de façon optimiste : deux transactions qui écrivent la même
+donnée au même instant, l'une échoue en conflit (`LyxalSurrealError::is_transient_conflict`).
+La transaction en conflit n'a rien validé (ni ligne, ni journal, ni événement) : la rejouer telle
+quelle est sûr, et le nouvel essai relit l'état écrit par l'autre. La boucle de rejeu existe ici
+seulement ; le module choisit le nombre de rejeux.
+
+```rust
+use lyxal_surreal::ConflictReplay;
+
+const CONFLICT_REPLAY: ConflictReplay = ConflictReplay::new(8);
+
+// Appel d'une fonction publique, rejoué après un conflit
+store.call_fn_replayed(CONFLICT_REPLAY, "booking_create", params).await?;
+
+// Toute autre opération (instruction de définition…) : un nouvel essai par appel de la fermeture
+CONFLICT_REPLAY.run(|| async { /* requête */ }).await?;
+```
+
+| Élément | Rôle |
+| :- | :- |
+| `ConflictReplay::new(max_replays)` | Politique : `max_replays` rejeux au plus après le premier essai (`const`) |
+| `run(attempt)` | Exécute `attempt` (fermeture qui rend un `Future` de `Result<T, LyxalSurrealError>`) et la rappelle après chaque conflit |
+| `LyxalSurrealCall::call_fn_replayed(replay, nom, params)` | `call_fn` rejoué selon `replay` ; paramètres recopiés à chaque essai (`Clone + Sync`) |
+
+Règles :
+
+* seul le conflit de transaction est rejoué ; toute autre erreur est rendue telle quelle dès le
+  premier essai (`.agents/rules/lyxal_standards_and_checklist.md` §11.4), et le conflit qui dure est rendu après `max_replays` rejeux
+  (`max_replays + 1` essais en tout) ;
+* entre deux essais, attente tirée au hasard entre la moitié du plafond et le plafond ; plafond
+  de 10 ms doublé à chaque rejeu, borné à 200 ms : deux transactions en conflit ne se rejouent
+  pas au même instant. Le hasard vient de `fastrand` (étalement des essais, pas de
+  cryptographie) ;
+* une opération dont l'issue est inconnue (connexion coupée, §2) n'est pas un conflit : elle
+  n'est jamais rejouée par `ConflictReplay`.
+
+Utilisateurs : `AuthStore` (8 rejeux, tous les appels et les définitions d'accès),
+`ConnectStore` (8 rejeux, tous les appels), `NotificationStore` (12 rejeux, appels des workers
+seulement).
+
+## 5. Erreurs : `LyxalSurrealError`
 
 | Variante | Cause | Code | HTTP |
 | :- | :- | :- | :- |
@@ -163,11 +205,15 @@ Les définitions de ces codes (traductions fr/en) sont dans `error/error_definit
 déclaré dans `manifest.toml` (dépendance `lyxal_error`, dont elles alimentent la table
 `error_definition`). Un test vérifie que chaque code émis y figure avec les mêmes attributs.
 
-## 5. Vérification
+## 6. Vérification
 
 ```bash
 cargo test -p lyxal_surreal --all-features
 ```
+
+Le rejeu (`src/replay.rs`) est essayé sans base, sur une horloge suspendue : conflit rejoué
+jusqu'au succès, conflit qui dure rendu après `max_replays + 1` essais, autre erreur jamais
+rejouée, attente bornée de 5 à 200 ms.
 
 Les essais du pool (`tests/it/pool_tests.rs`) lancent un serveur SurrealDB 3.3.4 réel
 (`LYXAL_SURREAL_BIN`, à défaut `surreal` dans le `PATH`) et le joignent à travers un relais TCP

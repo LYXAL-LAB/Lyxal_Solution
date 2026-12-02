@@ -6,8 +6,9 @@
 //! appelle, sous l'accès sans droits.
 
 use async_trait::async_trait;
-use lyxal_surreal::{LyxalSurrealCall, LyxalSurrealError, SurrealPool, SurrealValue};
-use rand_core::{OsRng, RngCore};
+use lyxal_surreal::{
+    ConflictReplay, LyxalSurrealCall, LyxalSurrealError, SurrealPool, SurrealValue,
+};
 use surrealdb::engine::any::Any;
 use surrealdb::Surreal;
 
@@ -58,8 +59,8 @@ impl LyxalSurrealCall for ConnectStore {
 
 type Call<T> = Result<T, LyxalSurrealError>;
 
-/// Rejeux d'un appel après un conflit d'écriture transitoire de SurrealDB.
-const CONFLICT_RETRIES: u32 = 8;
+/// Rejeu d'un appel après un conflit d'écriture transitoire de SurrealDB : 8 rejeux au plus.
+const CONFLICT_REPLAY: ConflictReplay = ConflictReplay::new(8);
 
 impl ConnectStore {
     /// Store sur un client déjà connecté (espace de noms et base choisis), ou sur un pool de
@@ -72,26 +73,15 @@ impl ConnectStore {
     /// (contrôle de concurrence optimiste) : la transaction en conflit n'a rien validé (ni ligne,
     /// ni journal, ni événement), le rejeu est donc sûr et relit l'état écrit par l'autre
     /// transaction (désabonnement pendant la réservation d'une passe, renouvellement pendant un
-    /// usage…). Après les rejeux, ou pour toute autre erreur, l'erreur est rendue telle quelle.
+    /// usage…). Après les rejeux, ou pour toute autre erreur, l'erreur est rendue telle quelle
+    /// (`lyxal_surreal::ConflictReplay`).
     async fn call<T, P>(&self, function: &str, params: P) -> Call<T>
     where
         T: SurrealValue + Send,
-        P: SurrealValue + Clone + Send + 'static,
+        P: SurrealValue + Clone + Send + Sync + 'static,
     {
-        let mut attempt = 0;
-        loop {
-            match self.call_fn(function, params.clone()).await {
-                Err(error) if error.is_transient_conflict() && attempt < CONFLICT_RETRIES => {
-                    attempt += 1;
-                    // Attente croissante (10 à 200 ms) tirée au hasard : deux transactions en
-                    // conflit ne se rejouent pas au même instant
-                    let ceiling = (5u64 << attempt).min(200);
-                    let pause = ceiling / 2 + OsRng.next_u64() % (ceiling / 2 + 1);
-                    tokio::time::sleep(std::time::Duration::from_millis(pause)).await;
-                }
-                other => return other,
-            }
-        }
+        self.call_fn_replayed(CONFLICT_REPLAY, function, params)
+            .await
     }
 
     // ------------------------------------------------------------------ réglages

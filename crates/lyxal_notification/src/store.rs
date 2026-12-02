@@ -4,7 +4,9 @@
 //! connectée pour ses propres préférences).
 
 use async_trait::async_trait;
-use lyxal_surreal::{LyxalSurrealCall, LyxalSurrealError, SurrealPool, SurrealValue};
+use lyxal_surreal::{
+    ConflictReplay, LyxalSurrealCall, LyxalSurrealError, SurrealPool, SurrealValue,
+};
 use surrealdb::engine::any::Any;
 use surrealdb::Surreal;
 
@@ -56,8 +58,8 @@ impl LyxalSurrealCall for NotificationStore {
     }
 }
 
-/// Rejeux d'un appel du worker après un conflit d'écriture transitoire.
-const CONFLICT_RETRIES: u32 = 12;
+/// Rejeu d'un appel du worker après un conflit d'écriture transitoire : 12 rejeux au plus.
+const WORKER_CONFLICT_REPLAY: ConflictReplay = ConflictReplay::new(12);
 
 impl NotificationStore {
     /// Store sur un client déjà connecté (espace de noms et base choisis), ou sur un pool de
@@ -70,26 +72,14 @@ impl NotificationStore {
     /// SurrealDB (contrôle de concurrence optimiste : la transaction n'a pas été validée, le
     /// rejeu est sûr). L'issue d'un envoi doit être enregistrée même quand un déclenchement ou
     /// un autre worker écrit au même moment : sinon la réservation expirerait et le message
-    /// repartirait. Toute autre erreur est rendue telle quelle.
+    /// repartirait. Toute autre erreur est rendue telle quelle (`lyxal_surreal::ConflictReplay`).
     async fn worker_call<T, P>(&self, function: &str, params: P) -> Result<T, LyxalSurrealError>
     where
         T: SurrealValue + Send,
-        P: SurrealValue + Clone + Send + 'static,
+        P: SurrealValue + Clone + Send + Sync + 'static,
     {
-        let mut attempt = 0;
-        loop {
-            match self.call_fn(function, params.clone()).await {
-                Err(error) if error.is_transient_conflict() && attempt < CONFLICT_RETRIES => {
-                    attempt += 1;
-                    // Attente croissante (10 ms à 200 ms) tirée au hasard : deux transactions en
-                    // conflit ne se rejouent pas en même temps
-                    let ceiling = (5u64 << attempt).min(200);
-                    let pause = ceiling / 2 + fastrand::u64(0..=ceiling / 2);
-                    tokio::time::sleep(std::time::Duration::from_millis(pause)).await;
-                }
-                other => return other,
-            }
-        }
+        self.call_fn_replayed(WORKER_CONFLICT_REPLAY, function, params)
+            .await
     }
 
     /// Client SurrealDB sous-jacent : le client unique du store, ou celui du tour suivant

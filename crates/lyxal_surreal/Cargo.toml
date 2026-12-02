@@ -13,13 +13,15 @@ thiserror = { workspace = true }
 lyxal_error = { workspace = true }
 lyxal_crypto = { workspace = true }
 tokio = { workspace = true }
+# Hasard de l'attente entre deux rejeux d'un conflit (étalement, pas de cryptographie)
+fastrand = { workspace = true }
 axum = { workspace = true, optional = true }
 
 [dev-dependencies]
 toml = { workspace = true }
 # Essais du pool : relais TCP devant un serveur SurrealDB réel, appels simultanés
 futures = { version = "0.3", default-features = false, features = ["std"] }
-tokio = { workspace = true, features = ["net", "io-util"] }
+tokio = { workspace = true, features = ["net", "io-util", "test-util"] }
 
 [features]
 default = []
