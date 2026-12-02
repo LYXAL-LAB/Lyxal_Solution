@@ -13,13 +13,11 @@ possibles**.
 
 A1 (format à grande échelle), A1 bis (catalogue par lots, recherche sur un seul index trié par
 pertinence), A2 (adresses paramétrées, GraphQL, connexion d'application Microsoft, en-tête de
-la clé et OAuth 2.0 du connecteur HTTP générique) et A3 (compte de service Google, délégation à
-l'échelle du domaine) sont faits : voir le `README.md` et le plan (§5.1 bis, §5.2 bis, §5.3 bis).
+la clé et OAuth 2.0 du connecteur HTTP générique), A3 (compte de service Google, délégation à
+l'échelle du domaine) et A4 (adresse réaffichée, rotation sans coupure du secret, vérification
+HMAC paramétrée et signatures asymétriques, poignées de main `GET` et `POST`, abonnements du lot B)
+sont faits : voir le `README.md` et le plan (§5.1 bis, §5.2 bis, §5.3 bis, §5.4 bis).
 
-* **A4** : réafficher l'adresse d'un point d'arrivée (route au nom de l'appelant,
-  `connect.webhook.manage`, lecture tracée) ; faire tourner son secret sans coupure (deux secrets
-  acceptés pendant un délai, puis l'ancien détruit) ; vérification HMAC paramétrée et poignées de
-  main `GET` ; abonnements chez le fournisseur du lot B.
 * **A5** : interrogation de Microsoft Graph (requête delta), de Stripe (événements) et de Drive
   (`changes`) ; intervalle modifiable d'un abonnement ; reprise par `connect.purge` des
   suppressions chez le fournisseur restées en échec.
@@ -38,7 +36,10 @@ l'échelle du domaine) sont faits : voir le `README.md` et le plan (§5.1 bis, �
 ## Lot B — nouveaux connecteurs (validé par le CTO)
 
 Qonto, Pennylane, HubSpot, Brevo, Notion, GitHub, Shopify, WhatsApp Business, Dropbox : services
-complets (plan §7), en trois PR.
+complets (plan §7), en trois PR. Les schémas d'abonnement `github_hook`,
+`shopify_webhook_subscription`, `brevo_webhook`, `qonto_webhook_subscription` et
+`pennylane_webhook_subscription` (PR A4) y sont confirmés sur la documentation et les comptes
+d'essai des fournisseurs (chemins, champs rendus, signature de Qonto et de Pennylane).
 
 ## Complétion des connecteurs de la V1
 
@@ -64,6 +65,8 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 * Fichiers de plus de 4 Mio en flux vers `lyxal_storage` (téléchargements, opérations en masse).
 * Poussée Gmail par Pub/Sub (demande `RsaPublicKey::from_jwk` dans `lyxal_crypto`, décision L26).
 * Notifications « riches » chiffrées de Microsoft (déchiffrement RSA-OAEP absent de `lyxal_crypto`).
+* Vérification `ecdsa_p256` des webhooks (SendGrid) et HMAC-SHA512 (Paystack) : attendent
+  `lyxal_crypto` (plan §10.4, lots C10 et C38).
 * Débit des webhooks partagé entre les nœuds.
 * OAuth 1.0a et certificat client TLS (besoins `lyxal_crypto`, plan §10.4) ; protocoles hors HTTP
   (EBICS, DSN) dans un plan propre.
@@ -74,6 +77,15 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Décisions prises en PR A4, absentes du plan (README, « Décisions prises en PR A4 ») : nouveau
+  secret d'une rotation dans une nouvelle fiche, paramètres `{ webhook, overlap_seconds }`,
+  fonctions de bascule et d'abandon, une rotation à la fois (chevauchement compris), nouveau secret
+  accepté dès son rangement, ancien abonnement supprimé juste après la bascule, ancien secret rendu
+  à un abonnement modifié en place si la bascule échoue, origine `handshake` (Asana, Notion) reçue
+  une seule fois, jeton de vérification de Meta tiré par Lyxal (et non égal au secret, comme le
+  disait le plan), jeton de Notion réaffiché, codes de déclaration `CONNECT_SIGNATURE_INVALID` et
+  `CONNECT_HANDSHAKE_REQUIRED`, clé `body_format`, `GET` hors poignée de main en `404`, abonnements
+  du lot B écrits d'après la documentation.
 * Décisions prises en PR A2, absentes du plan (README, « Décisions prises en PR A2 ») : GraphQL
   exécuté dans A2, valeurs des étiquettes gardées à part (`address`) et fixées à la création,
   étiquette `token` en valeur nue, points permis dans une étiquette du chemin, essai et « qui

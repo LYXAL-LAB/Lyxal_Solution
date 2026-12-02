@@ -348,11 +348,11 @@ publication à chaud.
 | Famille | Valeurs |
 | :--- | :--- |
 | Authentification (`kind`, `apply`) | `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`, `oauth2_code`, `oauth2_client_credentials`, `oauth2_jwt_bearer` (`apply` : les cinq premières) |
-| Vérification d'un webhook | `stripe_v1`, `slack_v0`, `hmac_sha256_hex`, `shared_token` (aucune valeur « sans vérification ») |
-| Poignée de main | `slack_url_verification`, `ms_graph_validation_token`, `google_channel_sync` |
+| Vérification d'un webhook | `hmac` (paramétré par `signature`, §14), `ed25519`, `rsa_sha256` (clé publique saisie), `shared_token` (aucune valeur « sans vérification ») |
+| Poignée de main | `POST` : `slack_url_verification`, `ms_graph_validation_token`, `google_channel_sync`, `zoom_url_validation`, `asana_hook_secret`, `notion_verification_token` ; `GET` : `meta_hub_challenge`, `dropbox_challenge`, `twitter_crc` |
 | Encodeur de corps | `mime_base64url` : `value: { from, to, cc, bcc, reply_to, subject, text, html, thread_id }` → message RFC 5322 fabriqué par `lettre`, corps JSON `{ raw, threadId }` (Gmail) ; `multipart_related` : `value: { metadata, content_base64, content_type }` → corps `multipart/related` (partie JSON des métadonnées sérialisée par Rust, contenu décodé) ; `multipart_form_data` : `value: { fields: { <nom>: texte }, file: { field, filename, content_type, content_base64 } }` → corps `multipart/form-data` (64 parties texte au plus, un fichier facultatif ; noms sans guillemet, barre oblique inverse ni caractère de contrôle). Séparations tirées par `OsRng` |
 | En-tête JSON | `json_headers` d'une déclaration ou d'une description : objet sérialisé par Rust (§5) |
-| Cycle de vie d'un abonnement | `google_watch`, `ms_graph_subscription`, `stripe_webhook_endpoint` (§14) |
+| Cycle de vie d'un abonnement | `google_watch`, `ms_graph_subscription`, `stripe_webhook_endpoint` ; lot B (forme à confirmer à la PR B) : `github_hook`, `shopify_webhook_subscription`, `brevo_webhook`, `qonto_webhook_subscription`, `pennylane_webhook_subscription` (§14) |
 
 ## 9. Ce que fait l'exécution
 
@@ -524,11 +524,12 @@ clés inconnues refusées ; incohérences : `fn::connect_trigger_problems`).
 | :--- | :--- |
 | `id`, `labels` | identifiant `snake_case` unique ; libellé `lyxal_i18n` (`connect.<id>.<déclencheur>`) |
 | `kind` | `webhook_app` : une adresse pour une application OAuth (Slack), message routé vers la connexion de l'application dont le compte extérieur est la valeur de `route_by` ; `webhook_subscription` : une adresse par abonnement, créé, renouvelé et supprimé chez le fournisseur par le schéma `subscription` ; `webhook_manual` : une adresse par connexion (ou par organisation pour un connecteur `destination: "none"`), collée par une personne chez l'expéditeur, ou créée chez lui par le schéma `subscription` |
-| `verification` | `slack_v0`, `stripe_v1`, `hmac_sha256_hex`, `shared_token` (obligatoire ; aucun webhook sans signature ni jeton) |
-| `signature` | `hmac_sha256_hex` : `{ header, prefix, timestamp_header }` — en-tête de la signature hexadécimale, préfixe à retirer (`sha256=`), en-tête de l'horodatage signé (le HMAC porte alors sur `<horodatage>.<corps>`, à 5 minutes près ; sans lui, sur le corps seul) ; `shared_token` : `{ header }` (jeton dans un en-tête) ou `{ pointer }` (jeton dans chaque élément du lot, `/clientState` de Microsoft) ; le jeton lu par `pointer` est retiré de l'élément avant son rangement, et l'en-tête de la signature ou du jeton n'est jamais gardé |
-| `secret` | origine du secret de signature : `generated` (défaut : tiré par Lyxal), `supplied` (saisi à la création ; obligatoire pour `webhook_app`), `provider` (rendu une seule fois par le fournisseur à la création du point chez lui, Stripe ; sinon saisi) |
-| `handshake` | `slack_url_verification` (défi renvoyé en texte **après** la vérification de la signature), `ms_graph_validation_token` (paramètre `validationToken` renvoyé en texte, avant toute vérification), `google_channel_sync` (message `sync` du canal accepté, rien de rangé) |
-| `subscription`, `subscription_options` | `google_watch` : `{ path, stop_path, ttl_seconds }` (segments ; `:nom` remplacé par la configuration du point) ; `ms_graph_subscription` : `{ resource, change_type, ttl_seconds }` ; `stripe_webhook_endpoint` : `{ enabled_events }` (remplacés par `config.events` s'ils sont donnés) |
+| `verification` | `hmac`, `ed25519`, `rsa_sha256`, `shared_token` (obligatoire ; aucun webhook sans signature ni jeton) |
+| `signature` | `hmac` (décision L43) : `{ header, prefix, list, timestamp_header, timestamp_unit, tolerance_seconds, algorithm, encoding, content }` — en-tête de la signature (obligatoire) ; préfixe à retirer (`sha256=`, `v0=`) **ou** liste `k=v,…` de l'en-tête (`list: { timestamp: "t", signature: "v1" }`, Stripe : une des signatures suffit) ; horodatage (en-tête, ou clé de la liste ; `seconds` par défaut ou `milliseconds` ; tolérance de 30 à 3 600 s, 300 par défaut ; toujours contrôlé quand il est déclaré, exigé par un contenu horodaté) ; `algorithm` `sha256` (défaut) ou `sha1` (vérification seulement) ; `encoding` `hex` (défaut) ou `base64` ; `content` (contenu signé) : `body` (défaut), `timestamp.body`, `timestamp+body`, `v0:timestamp:body`, `url+body`, `body+url`, `method+url+body+timestamp`, `url+sorted_params` (l'adresse est l'adresse publique appelée, paramètres compris ; les paramètres triés sont ceux d'un corps de formulaire). `ed25519`, `rsa_sha256` : `{ header, encoding, content, timestamp_header, … }` sans `algorithm` ni `list` (encodage par défaut : `hex` pour Ed25519, `base64` pour RSA) ; secret `supplied` obligatoire (clé publique : Ed25519 en hexadécimal ou Base64, RSA en PEM ou DER Base64, contrôlée à la création). `shared_token` : `{ header, prefix }` (jeton dans un en-tête, préfixe permis : `Bearer`) ou `{ pointer }` (jeton dans chaque élément du lot, `/clientState` de Microsoft) ; le jeton lu par `pointer` est retiré de l'élément avant son rangement, et l'en-tête de la signature ou du jeton n'est jamais gardé. Incohérences refusées (`CONNECT_SIGNATURE_REQUIRED`, `CONNECT_SIGNATURE_INVALID`) |
+| `secret` | origine du secret de signature : `generated` (défaut : tiré par Lyxal), `supplied` (saisi à la création ; obligatoire pour `webhook_app` et les signatures asymétriques), `provider` (rendu une seule fois par le fournisseur à la création du point chez lui, Stripe, Qonto, Pennylane ; sinon saisi), `handshake` (envoyé par le fournisseur à sa poignée de main, Asana et Notion ; reçu une seule fois, jamais changé par une rotation ; obligatoire avec `asana_hook_secret` et `notion_verification_token`, refusé sans eux : `CONNECT_HANDSHAKE_REQUIRED`) |
+| `handshake` | `POST` : `slack_url_verification` (défi renvoyé en texte **après** la vérification de la signature), `ms_graph_validation_token` (paramètre `validationToken` renvoyé en texte, avant toute vérification), `google_channel_sync` (message `sync` du canal accepté, rien de rangé), `zoom_url_validation` (après la vérification : `{ plainToken, encryptedToken }`, HMAC-SHA256 hexadécimal du jeton), `asana_hook_secret` (`X-Hook-Secret` rangé et renvoyé), `notion_verification_token` (`verification_token` du corps rangé ; réaffiché par la route de l'adresse pour être recopié dans Notion) ; `GET` (la réception n'accepte `GET` que pour elles) : `meta_hub_challenge` (`hub.challenge` renvoyé si `hub.verify_token` est le jeton de vérification tiré par Lyxal, rendu à la création et au réaffichage), `dropbox_challenge` (`challenge` renvoyé en texte), `twitter_crc` (`{ response_token: "sha256=<Base64>" }`) |
+| `body_format` | `json` (défaut) ou `form` (corps `application/x-www-form-urlencoded`, Twilio : rangé en objet de textes) |
+| `subscription`, `subscription_options` | `google_watch` : `{ path, stop_path, ttl_seconds }` (segments ; `:nom` remplacé par la configuration du point) ; `ms_graph_subscription` : `{ resource, change_type, ttl_seconds }` ; `stripe_webhook_endpoint` : `{ enabled_events }` (remplacés par `config.events` s'ils sont donnés) ; `github_hook` : `{ path, events }` (`path` obligatoire : `["repos", ":owner", ":repo", "hooks"]`) ; `shopify_webhook_subscription` : `{ path, topic }` (`graphql.json` par défaut, `config.topic` prioritaire) ; `brevo_webhook` : `{ path, events, type }` (`webhooks` et `transactional` par défaut ; vérifier en `shared_token` sur `authorization`, préfixe `Bearer`) ; `qonto_webhook_subscription`, `pennylane_webhook_subscription` : `{ path, events }` (`webhook_subscriptions` par défaut, secret `provider`) ; `config.events` remplace `events` |
 | `scopes` | portées exigées d'une connexion OAuth pour créer le point (`CONNECT_SCOPE_MISSING`) |
 | `config` | schéma de la configuration du point au format de règles de `lyxal_core` ; sans schéma : aucune configuration |
 | `items` | pointeur JSON d'un lot d'éléments dans le corps (`/value` de Microsoft) : chaque élément est rangé à part |
@@ -543,18 +544,37 @@ Exemple (signature HMAC horodatée, déduplication par en-tête) :
 "triggers": [{
   "id": "received",
   "kind": "webhook_manual",
-  "verification": "hmac_sha256_hex",
-  "signature": { "header": "x-lyxal-signature", "prefix": "sha256=", "timestamp_header": "x-lyxal-timestamp" },
+  "verification": "hmac",
+  "signature": { "header": "x-lyxal-signature", "prefix": "sha256=", "timestamp_header": "x-lyxal-timestamp", "content": "timestamp.body" },
   "event_id_headers": ["x-lyxal-event-id"],
   "event_type_header": "x-lyxal-event-type",
   "labels": { "name": "connect.webhook.received" }
 }]
 ```
 
-**Ce que fait la réception** (`POST /api/v1/connect/webhooks/<clé>` de `lyxal-server`, sans
-session ; README, « Webhooks entrants ») : débit par adresse IP et par adresse ; adresse inconnue,
-retirée ou expirée : `404` identique ; taille bornée (`webhook_max_bytes`, 256 Kio par défaut,
-1 Mio au plus) avant lecture ; poignée de main ; vérification (`401` sans détail) ; corps : un
+Exemples de vérifications (lot B et au-delà) :
+
+```json
+{ "verification": "hmac", "signature": { "header": "x-slack-signature", "prefix": "v0=", "timestamp_header": "x-slack-request-timestamp", "content": "v0:timestamp:body" } }
+{ "verification": "hmac", "signature": { "header": "stripe-signature", "list": { "timestamp": "t", "signature": "v1" }, "content": "timestamp.body" } }
+{ "verification": "hmac", "signature": { "header": "x-shopify-hmac-sha256", "encoding": "base64" }, "secret": "supplied" }
+{ "verification": "hmac", "signature": { "header": "x-hubspot-signature-v3", "encoding": "base64", "timestamp_header": "x-hubspot-request-timestamp", "timestamp_unit": "milliseconds", "content": "method+url+body+timestamp" }, "secret": "supplied" }
+{ "verification": "hmac", "signature": { "header": "x-twilio-signature", "algorithm": "sha1", "encoding": "base64", "content": "url+sorted_params" }, "secret": "supplied", "body_format": "form" }
+{ "verification": "hmac", "signature": { "header": "x-hub-signature-256", "prefix": "sha256=" }, "secret": "supplied", "handshake": "meta_hub_challenge" }
+{ "verification": "hmac", "signature": { "header": "x-notion-signature", "prefix": "sha256=" }, "secret": "handshake", "handshake": "notion_verification_token" }
+{ "verification": "ed25519", "signature": { "header": "x-signature-ed25519", "timestamp_header": "x-signature-timestamp", "content": "timestamp+body" }, "secret": "supplied" }
+```
+
+**Adresse et rotation** (README, « Points d'arrivée (PR A4) ») : l'adresse se réaffiche par
+`GET /api/v1/connect/endpoints/{id}/url` (journalisé) ; le secret tourne sans coupure par
+`POST /api/v1/connect/endpoints/{id}/rotate` (ancien secret accepté pendant le chevauchement,
+24 h par défaut, puis détruit ; abonnement recréé ou modifié avec le nouveau secret). Rien à
+déclarer pour cela dans le paquet.
+
+**Ce que fait la réception** (`POST` et `GET /api/v1/connect/webhooks/<clé>` de `lyxal-server`,
+sans session ; README, « Webhooks entrants ») : débit par adresse IP et par adresse ; adresse
+inconnue, retirée ou expirée : `404` identique ; taille bornée (`webhook_max_bytes`, 256 Kio par
+défaut, 1 Mio au plus) avant lecture ; poignée de main ; vérification (`401` sans détail) ; corps : un
 objet JSON (vide : `{}`) ; chaque élément rangé une seule fois dans la boîte d'arrivée
 (`connect_inbox`, gardé 7 jours) avec l'événement `connect.webhook.received` (sans corps), que
 l'abonné lit par `fn::connect_inbox_get` ; `200`. Aucun traitement pendant la requête.
@@ -568,7 +588,9 @@ facultativement `X-Lyxal-Event-Id` (déduplication) et `X-Lyxal-Event-Type` ; ou
 **Essais d'un déclencheur** : en-tête contrôlé par le banc SurrealQL
 (`tests/connectors/<id>.test.surql`) ; réception, vérification et cycle de vie en Rust contre le
 faux fournisseur (`tests/it/webhook.rs`, avec les déclencheurs du connecteur d'essai
-`test_echo` : `event`, `app_event`, `watch`, `graph`, `payments`).
+`test_echo` : `event`, `app_event`, `watch`, `graph`, `payments`, et pour la PR A4 `meta`,
+`dropbox`, `zoom`, `asana`, `notion`, `crc`, `discord`, `wise`, `twilio`, `repo`, `brevo`, `shop`,
+`bank` dans `tests/it/webhook_secret.rs`).
 
 ## 15. Déclarer un déclencheur par interrogation
 

@@ -204,7 +204,7 @@ async fn refused_publication_keeps_previous_functions() {
     // l'enregistrement, transaction annulée, fonctions de 0.1.0 en place
     let mut broken = echo_version("0.3.0");
     let header = broken["connector.json"].replacen(
-        "\"verification\": \"hmac_sha256_hex\"",
+        "\"verification\": \"hmac\"",
         "\"verification\": \"inconnue\"",
         1,
     );

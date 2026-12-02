@@ -15,16 +15,17 @@ services : [`CATALOGUE_INVENTAIRE.md`](CATALOGUE_INVENTAIRE.md)). Les renvois «
 document et du code désignent ce plan. Ce document décrit ce qui existe après la **PR A1**
 (format à grande échelle), la **PR A1 bis** (catalogue par lots, recherche sur un seul
 index), la **PR A2** (adresses paramétrées, GraphQL, connexion d'application Microsoft, OAuth
-2.0 du connecteur HTTP générique) et la **PR A3** (compte de service Google) ; la
-suite est dans [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
+2.0 du connecteur HTTP générique), la **PR A3** (compte de service Google) et la **PR A4**
+(points d'arrivée : adresse réaffichée, rotation du secret, vérification paramétrée, poignées de
+main, abonnements du lot B) ; la suite est dans [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
 ## Ce qui existe
 
 | Partie | Contenu |
 | :--- | :--- |
-| SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 66 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
-| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail et de l'agenda), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (`web_api`, Events API), `stripe` (`core`, `billing` ; événements) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) |
+| SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 69 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
+| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail et de l'agenda), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (`web_api`, Events API), `stripe` (`core`, `billing` ; événements) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées ; un déclencheur par vérification, poignée de main et abonnement du lot B) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) |
 | Rust (`src/`) | `address` (gabarits d'adresses), `ConnectStore`, `ConnectorPackage`, `ConnectorChecker`, `PackageRegistry`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `Triggers`, `PollHandler`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
 | Outils | `scripts/connect/openapi_draft.py` : paquet brouillon (opérations déclarées) depuis une description OpenAPI 3 (hors exécution, à relire) |
 | CI | `scripts/ci/check_connectors.py` (paquets de connecteurs, fichiers SurrealQL refusés, brouillon OpenAPI d'essai, liste blanche du Core) ; banc SurrealQL `tests/**/*.test.surql` ; essais Rust `tests/it/` |
@@ -34,8 +35,8 @@ Hébergé par `lyxal-server` (`apps/lyxal-server/src/modules/connect.rs`, routes
 lu par « qui suis-je » si besoin), connexions par clé activées par leur opération d'essai, essai
 d'une connexion, installation d'un connecteur à sa première connexion, publication à chaud d'un
 connecteur (paquet en JSON), révocation, suppression, points d'arrivée
-des webhooks (`/api/v1/connect/endpoints`) et réception (`/api/v1/connect/webhooks/<clé>`, sans
-session), abonnements d'interrogation (`/api/v1/connect/triggers`), tâches `connect.refresh`,
+des webhooks (`/api/v1/connect/endpoints`, adresse réaffichée `…/{id}/url`, rotation du secret
+`…/{id}/rotate`) et réception (`POST` et `GET /api/v1/connect/webhooks/<clé>`, sans session), abonnements d'interrogation (`/api/v1/connect/triggers`), tâches `connect.refresh`,
 `connect.webhook_renew`, `connect.poll`, `connect.purge` et `connect.catalog_install`, sonde ; exécution
 des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 `ConnectClient::execute`).
@@ -52,7 +53,7 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | `connect_app` | Applications OAuth de l'installation ou d'une organisation : identifiant du client, chemin du secret client ; application propre à une connexion du connecteur HTTP générique (`dedicated` : adresses saisies dans `settings`, fixées à la création, une seule connexion, supprimée avec elle) |
 | `connect_connection` | Connexions : organisation, connecteur et majeure, moyen d'authentification, application, propriétaire, visibilité (`private`, `organization`, `roles`), compte extérieur (unique par organisation et connecteur), configuration, valeurs des étiquettes d'adresse (`address` : `config` et `token`, fixées à la création), compte de service (`service_account` : adresse, identifiant de la clé, utilisateur incarné, fixé à la création ; jamais la clé), portées, chemin du secret, état, santé et réservation du renouvellement |
 | `connect_oauth_session` | Parcours d'autorisation (10 min, usage unique) ; valeurs des étiquettes d'adresse `config` saisies au début (`address`) et configuration non secrète d'une nouvelle connexion (`config`) ; empreinte du `state`, vérificateur PKCE et empreinte du témoin de navigateur illisibles (`FOR select NONE`) |
-| `connect_webhook` | Points d'arrivée : empreinte de la clé de l'adresse (illisible), connexion, application ou seule organisation (connecteur de réception seule), schéma de vérification, chemin du secret de signature, configuration du déclencheur (`config`), abonnement chez le fournisseur (`subscription_id`, `subscription_resource`, échéance, renouvellement, demande du fournisseur `renew_requested_at`), destruction du secret (`secret_destroyed_at`), abonné |
+| `connect_webhook` | Points d'arrivée : empreinte de la clé de l'adresse (illisible), connexion, application ou seule organisation (connecteur de réception seule), schéma de vérification, chemin du secret de signature, configuration du déclencheur (`config`), abonnement chez le fournisseur (`subscription_id`, `subscription_resource`, échéance, renouvellement, demande du fournisseur `renew_requested_at`), destruction du secret (`secret_destroyed_at`), rotation (chemin de l'ancien secret `previous_secret_path` accepté jusqu'à `previous_valid_until`, rotation en attente `rotation` : chemin du nouveau secret, chevauchement, auteur, demande ; rang `rotations`), réaffichages de l'adresse (`url_reveals`, `url_revealed_at`), secret reçu à la poignée de main (`secret_learned_at`), abonné |
 | `connect_poll_state` | Abonnements d'interrogation : connexion, déclencheur `polling`, configuration (et son empreinte : un abonnement par connexion, déclencheur et configuration), déduplication déclarée, intervalle, curseur du fournisseur, page suivante d'une passe inachevée, premier passage fait (`primed_at`), fenêtre des 500 dernières clés vues, repère d'horodatage des passes terminées (`high_water`) et plus grand horodatage de la passe en cours (`pass_high_water`), prochaine passe, échecs de suite, dernier lot signalé (source de `connect.trigger.items`), curseurs repris, réservation à génération (`claim_*`), abonné, auteur ; écrit par la session système seulement après sa création |
 | `connect_inbox` | Messages reçus et vérifiés, et éléments trouvés par interrogation, une fois chacun (`[source, identifiant chez le fournisseur]` unique ; source : le point d'arrivée `webhook` ou l'abonnement d'interrogation `poll`), corps (un élément d'un lot, ou les données de l'élément) et en-têtes déclarés par le déclencheur (`headers`), gardés 7 jours |
 | `connect_audit`, `connect_audit_head` | Journal chaîné par portée (`fn::security_audit_entry`) |
@@ -69,7 +70,7 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | Autorisation | `connect_oauth_begin`, `_consume`, `_complete`, `_fail` |
 | Exécution | `connect_operation_prepare` (dont l'essai d'une connexion : `test`, et la clé d'idempotence de l'appelant), `connect_usage_touch` |
 | Renouvellement | `connect_refresh_claim`, `_extend`, `_complete` (écrit le nouveau jeton ; session système), `_fail`, `_release` (réservation libérée sans issue : jeton remplacé entre-temps), `_due` |
-| Webhooks | `connect_webhook_create` (connexion, application, ou connecteur de réception seule ; configuration validée par le schéma du déclencheur ; portées), `_get`, `_list`, `_delete`, `_resolve`, `_call_prepare` (contexte du cycle de vie d'un abonnement, au nom de l'auteur ; `teardown` : suppression chez le fournisseur pendant la suppression d'une connexion ; session système), `_lifecycle` (renouvellement demandé par le fournisseur ; session système), `_renew_due`, `_renewed`, `_secret_destroy` (destruction aussitôt du secret de signature ; session système), `_teardown_list` (abonnements chez le fournisseur d'une connexion supprimée ; session système), `_remote_delete_record` (issue d'une suppression chez le fournisseur au journal ; session système) ; `connect_inbox_record` (routage d'un webhook d'application par `route_key`, en-têtes gardés), `_list` (dont `poll`), `_get`, `_ack` |
+| Webhooks | `connect_webhook_create` (connexion, application, ou connecteur de réception seule ; configuration validée par le schéma du déclencheur ; portées), `_get`, `_list`, `_delete`, `_resolve`, `_call_prepare` (contexte du cycle de vie d'un abonnement, au nom de l'auteur ; `teardown` : suppression chez le fournisseur pendant la suppression d'une connexion ; session système), `_lifecycle` (renouvellement demandé par le fournisseur ; session système), `_renew_due`, `_renewed`, `_secret_destroy` (destruction aussitôt du secret de signature ; session système), `_teardown_list` (abonnements chez le fournisseur d'une connexion supprimée ; session système), `_remote_delete_record` (issue d'une suppression chez le fournisseur au journal ; session système), `_url_reveal` (adresse réaffichée : réaffichage compté et journalisé ; droit `connect.webhook.manage`), `_rotate_begin` (rotation du secret demandée ; même droit), `_rotate_commit`, `_rotate_abort`, `_rotate_finish` (bascule, abandon, fin du chevauchement ; session système), `_secret_learn` (secret reçu à la poignée de main, une fois ; session système) ; `connect_inbox_record` (routage d'un webhook d'application par `route_key`, en-têtes gardés), `_list` (dont `poll`), `_get`, `_ack` |
 | Interrogation | `connect_trigger_subscribe` (droit `connect.webhook.manage`, au nom d'une personne qui peut utiliser la connexion), `_unsubscribe`, `_list` ; `connect_poll_claim` (réservation à génération, un abonnement à la fois par la tâche, `since` : abonnements déjà réservés pendant l'exécution écartés ; session système), `connect_poll_commit` (page d'une passe : déduplication, boîte d'arrivée, lot signalé, curseur, garde de génération ; session système) |
 | Journal, maintenance | `connect_audit_list`, `_verify` ; `connect_purge_due` |
 | Appui de l'hôte | `connect_definition_auth` (moyen d'authentification de la version en service : adresses d'autorisation, de jeton et de révocation, PKCE, séparateur des portées, authentification du client, champs du compte ; adresse de base et opération « qui suis-je » ; session système ou `connect.worker`), `connect_connection_remote_revoke_record` (issue d'une révocation chez le fournisseur au journal ; session système), `connect_health` (résumé de la sonde, des nombres seulement ; session système ou `connect.worker`) |
@@ -107,8 +108,11 @@ fournisseur, module abonné) ; `connect.trigger.items` (nouveautés d'une passe 
 un lot : abonnement, connexion, connecteur, déclencheur, module abonné, numéro du lot, nombre et
 identifiants des messages de la boîte d'arrivée) et `connect.trigger.cursor_reset` (curseur refusé
 par le fournisseur, repris neuf : des changements peuvent manquer). Abonnement et désabonnement
-d'interrogation, et issue de chaque suppression d'un abonnement chez le fournisseur, sont notés au
-journal (`trigger.subscribe`, `trigger.unsubscribe`, `webhook.remote_delete`). Charges : identifiants, connecteur, état et codes ; jamais de jeton, de corps, de
+d'interrogation, issue de chaque suppression d'un abonnement chez le fournisseur, réaffichage d'une
+adresse, étapes d'une rotation et secret reçu à la poignée de main sont notés au journal
+(`trigger.subscribe`, `trigger.unsubscribe`, `webhook.remote_delete`, `webhook.url_reveal`,
+`webhook.rotate_begin`, `webhook.rotate`, `webhook.rotate_abort`, `webhook.rotate_finish`,
+`webhook.secret_learned`, `webhook.secret_learn_undo`). Charges : identifiants, connecteur, état et codes ; jamais de jeton, de corps, de
 compte extérieur ni de libellé. Le corps d'un message reçu se lit par `fn::connect_inbox_get`, avec
 les droits du consommateur.
 
@@ -338,16 +342,20 @@ Renouvellement : tâche `connect.webhook_renew` (toutes les heures), abonnements
    la base dans tous les cas ;
 3. taille annoncée (`Content-Length`) au-delà de `webhook_max_bytes` (256 Kio par défaut, 1 Mio
    au plus) → `413` avant toute lecture ; le corps est ensuite lu borné à cette taille ;
-4. poignée de main `validationToken` de Microsoft renvoyée en texte (avant la vérification :
-   Microsoft ne signe pas ce message ; 1 024 caractères au plus) ;
-5. secret lu dans `lyxal_secrets` (cache de 60 s par nœud, oublié au retrait par ce nœud) ;
-   vérification par le schéma nommé (`slack_v0`, `stripe_v1`, `hmac_sha256_hex`, `shared_token`,
-   par `lyxal_crypto`, comparaisons en temps constant ; horodatage signé à 5 minutes près) ; échec
-   → `401` sans corps, compté pour la sonde, journalisé avec le seul code et le réseau masqué de
-   l'expéditeur ;
-6. défi `url_verification` de Slack renvoyé en texte (après la vérification) ; message `sync` de
-   Google accepté sans être rangé ;
-7. corps : objet JSON (vide : `{}` ; sinon `400`), ou lot d'éléments au pointeur `items`
+4. `GET` : poignée de main déclarée servie en `GET` seulement (Meta, Dropbox, X ; voir
+   « Points d'arrivée (PR A4) »), sinon `404` identique ; `POST` : poignée de main
+   `validationToken` de Microsoft renvoyée en texte (avant la vérification : Microsoft ne signe pas
+   ce message ; 1 024 caractères au plus) ; secret attendu de la poignée de main (Asana, Notion) ;
+5. secrets lus dans `lyxal_secrets` (cache de 60 s par nœud, oublié au retrait, à la rotation et
+   au secret reçu par ce nœud) : secret en service, nouveau secret d'une rotation en attente,
+   ancien secret pendant le chevauchement, un seul suffit ; vérification par le schéma nommé
+   (`hmac` paramétré, `ed25519`, `rsa_sha256`, `shared_token`, par `lyxal_crypto`, comparaisons
+   en temps constant ; horodatage signé à 5 minutes près par défaut) ; échec → `401` sans corps,
+   compté pour la sonde, journalisé avec le seul code et le réseau masqué de l'expéditeur ;
+6. défi `url_verification` de Slack renvoyé en texte et défi `endpoint.url_validation` de Zoom
+   (après la vérification) ; message `sync` de Google accepté sans être rangé ;
+7. corps : objet JSON (vide : `{}` ; sinon `400`), formulaire encodé (`body_format: "form"`,
+   Twilio : rangé en objet de textes), ou lot d'éléments au pointeur `items`
    (Microsoft) ; pour chaque élément : identifiant (pointeur, en-têtes déclarés, sinon empreinte
    SHA-256), type, compte routé d'un webhook d'application, en-têtes gardés ; notifications de cycle
    de vie de Microsoft passées à `fn::connect_webhook_lifecycle` (`missed` est rangé, type
@@ -360,6 +368,87 @@ l'abonnement est supprimé au mieux chez le fournisseur (au nom de l'auteur), pu
 signature est **détruit aussitôt** (`fn::connect_webhook_secret_destroy`, décision du CTO) ; un
 refus du coffre-fort est rendu et la tâche `connect.purge` reprend. Une connexion supprimée
 retire ses points d'arrivée et détruit leurs secrets avec le sien.
+
+## Points d'arrivée : adresse, rotation, vérifications, poignées de main (PR A4)
+
+Plan §4.10 et §5.4 (décision L43). Déclarer une vérification ou une poignée de main :
+[`CONNECTORS.md`](CONNECTORS.md) §14.
+
+**Adresse réaffichée** (`Webhooks::reveal_url`, route `GET /api/v1/connect/endpoints/{id}/url`,
+au nom de l'appelant, droit `connect.webhook.manage`) : `fn::connect_webhook_url_reveal` contrôle
+le droit et l'état (point actif), compte et date le réaffichage (`url_reveals`,
+`url_revealed_at`) et le journalise (`webhook.url_reveal`, sans valeur) ; l'hôte lit la clé de
+l'adresse dans la fiche du secret en service (`{ secret, key, verify_token }` de `lyxal_secrets`,
+lecture tracée par le coffre-fort ; illisible : `CONNECT_WEBHOOK_URL_UNAVAILABLE`). La réponse
+porte aussi le jeton de vérification d'une poignée de main `GET` de Meta (`verify_token`) et le
+jeton reçu de Notion (`verification_token`), à recopier chez le fournisseur.
+
+**Rotation sans coupure** (`Webhooks::rotate`, route `POST /api/v1/connect/endpoints/{id}/rotate`,
+corps `{ overlap_seconds, signing_secret }`, au nom de l'appelant, même droit) :
+
+1. `fn::connect_webhook_rotate_begin` : point actif, aucune rotation en attente ni chevauchement en
+   cours (`CONNECT_WEBHOOK_ROTATION_IN_PROGRESS`), chevauchement de 1 h à 7 jours (24 h par
+   défaut), secret reçu à la poignée de main jamais changé par Lyxal
+   (`CONNECT_WEBHOOK_STATE_INVALID`) ; chemin du nouveau secret réservé
+   (`…/signing_secret_r<rang>`), rotation en attente journalisée (`webhook.rotate_begin`) ;
+2. nouveau secret selon l'origine du déclencheur : tiré par `OsRng` (`generated`), saisi
+   (`supplied`, clé publique d'une signature asymétrique contrôlée), ou rendu par le fournisseur
+   (`provider` avec abonnement : nouvel abonnement créé d'abord) ; rangé dans une nouvelle fiche
+   (`signing_key`, `lyxal_connect` seul consommateur, `restricted`) avec la clé de l'adresse et
+   le jeton de vérification : la réception l'accepte **dès son rangement** ;
+3. abonnement chez le fournisseur (`subscriptions::rotate`) : canal Google et abonnement Microsoft
+   recréés avec le nouveau jeton ou `clientState`, point Stripe et abonnements Qonto et Pennylane
+   recréés (nouveau secret rendu), crochet GitHub et webhook Brevo modifiés en place, Shopify
+   inchangé (secret de l'application) ;
+4. `fn::connect_webhook_rotate_commit` (session système) : le nouveau secret passe en service,
+   l'ancien reste accepté jusqu'à `previous_valid_until` (journal : `webhook.rotate`) ; l'ancien
+   abonnement recréé est supprimé au mieux chez le fournisseur (`webhook.remote_delete`) ;
+5. fin du chevauchement : la tâche `connect.purge` détruit l'ancien secret aussitôt
+   (`fn::connect_webhook_rotation_cleanup` → `fn::secrets_consumer_secret_destroy`, journal
+   `webhook.rotate_finish`) ; la réception le refuse dès `previous_valid_until` passé.
+
+Tout échec après la demande abandonne la rotation (`fn::connect_webhook_rotate_abort` : nouveau
+secret détruit, abonnement neuf supprimé au mieux, ancien secret rendu au fournisseur d'un
+abonnement modifié en place, `webhook.rotate_abort`) ; le secret en service est inchangé. Une
+rotation restée en attente plus de 15 minutes (arrêt du nœud) est abandonnée par la purge. Le
+nouveau secret tiré par Lyxal d'un point manuel est rendu **une seule fois**. Le retrait d'un point
+détruit ensemble le secret en service, l'ancien et le nouveau.
+
+**Vérifications** (`webhook::verify`, liste fermée `hmac`, `ed25519`, `rsa_sha256`,
+`shared_token` ; les anciens `slack_v0`, `stripe_v1`, `hmac_sha256_hex` sont devenus des cas du
+schéma `hmac`) :
+
+* `hmac` : algorithme `sha256` ou `sha1` (vérification seulement, `verify_external_hmac_sha1`),
+  encodage `hex` ou `base64`, contenu signé (`body`, `timestamp.body`, `timestamp+body`,
+  `v0:timestamp:body`, `url+body`, `body+url`, `method+url+body+timestamp`, `url+sorted_params`),
+  en-tête et préfixe, ou liste `t=…,v1=…` (Stripe : une des signatures suffit), horodatage (en-tête
+  ou liste, secondes ou millisecondes, tolérance de 30 s à 1 h, 5 minutes par défaut) ; l'adresse
+  signée est l'adresse publique remise par l'hôte (`public_base_url`, chemin et paramètres reçus) ;
+* `ed25519` (Discord) et `rsa_sha256` (Wise) : clé publique saisie (Ed25519 en hexadécimal ou
+  Base64 ; RSA en PEM ou DER Base64), contrôlée à la création et à la rotation
+  (`CONNECT_INVALID_PARAMETERS`), signature vérifiée par `Ed25519PublicKey::verify` ou
+  `RsaPublicKey::verify_rs256` ; `ecdsa_p256` (SendGrid) attend la vérification ES256 de
+  `lyxal_crypto` (plan §10.4) ;
+* `shared_token` : en-tête (préfixe permis, `Bearer`) ou pointeur dans chaque élément.
+
+**Poignées de main** : `GET` (la réception n'accepte `GET` que pour elles) — `meta_hub_challenge`
+(`hub.challenge` renvoyé si `hub.verify_token` est le jeton de vérification tiré par Lyxal à la
+création, sinon `403`), `dropbox_challenge` (`challenge` renvoyé en texte,
+`X-Content-Type-Options: nosniff`), `twitter_crc` (`{ response_token: "sha256=<Base64 du
+HMAC-SHA256 du crc_token>" }`) ; `POST` — `zoom_url_validation` (après la vérification :
+`{ plainToken, encryptedToken }`), `asana_hook_secret` et `notion_verification_token` (origine du
+secret `handshake` : le secret de signature est envoyé par le fournisseur à sa poignée de main,
+**reçu une seule fois** — `fn::connect_webhook_secret_learn` le réserve, puis l'hôte le range
+dans la fiche du point ; un second envoi est refusé ; tout autre message est refusé tant qu'il
+n'est pas reçu ; `X-Hook-Secret` renvoyé à Asana). Défis bornés (1 024 caractères, sans caractère
+de contrôle).
+
+**Abonnements du lot B** (`subscriptions`, forme écrite d'après la documentation publique des
+fournisseurs, à confirmer à la PR B) : `github_hook` (crochet d'un dépôt, `config.secret`),
+`shopify_webhook_subscription` (mutations GraphQL `webhookSubscriptionCreate` et `…Delete`,
+`userErrors` refusés), `brevo_webhook` (jeton porteur dans `auth`, vérifié en `shared_token` sur
+`Authorization`), `qonto_webhook_subscription` et `pennylane_webhook_subscription` (secret rendu
+par le fournisseur) ; aucun n'a d'échéance (rien à renouveler).
 
 ## Déclencheurs par interrogation (PR 5)
 
@@ -583,6 +672,28 @@ déclaré `https://oauth2.googleapis.com/token`, portées par défaut `openid` e
   l'utilisateur incarné, ou le compte de service lui-même sans délégation.
 * **Révocation, suppression** : aucune révocation chez le fournisseur (aucun jeton rangé ; la clé
   se retire dans la console Google) ; la suppression détruit aussitôt la clé dans le coffre-fort.
+
+## Décisions prises en PR A4, absentes du plan (choix prudents, soumis au CTO)
+
+| Point | Décision |
+| :--- | :--- |
+| Nouveau secret d'une rotation | Rangé dans une **nouvelle fiche** (`…/signing_secret_r<rang>`) plutôt qu'en nouvelle version de la même fiche : `fn::secrets_consumer_secret_destroy` (plan §5.4) détruit une fiche entière, et `lyxal_secrets` refuse de détruire une version étiquetée (`previous`) |
+| Paramètres | `{ webhook, overlap_seconds }` (identifiant `webhook` des autres fonctions, organisation lue sur le point) plutôt que `{ tenant, endpoint, … }` du plan §12 |
+| Étapes | Bascule et abandon par deux fonctions de la session système (`fn::connect_webhook_rotate_commit`, `_rotate_abort`) en plus de `_begin` et `_finish` du plan ; rotation restée en attente 15 minutes abandonnée par la purge |
+| Une rotation à la fois | Refusée pendant une rotation en attente **et** pendant le chevauchement (`CONNECT_WEBHOOK_ROTATION_IN_PROGRESS`) : jamais plus de deux secrets acceptés, plus le nouveau en attente |
+| Nouveau secret accepté tôt | Le secret d'une rotation en attente est accepté dès son rangement (un canal Google neuf envoie son message `sync` avant la bascule) |
+| Ancien abonnement | Supprimé au mieux **juste après la bascule** (pas à la fin du chevauchement) ; l'ancien secret reste accepté pour les messages déjà partis ; les nouvelles tentatives d'un point Stripe supprimé ne sont plus envoyées par Stripe |
+| Échec après une modification en place | Crochet GitHub et webhook Brevo : l'ancien secret leur est renvoyé au mieux si la bascule échoue |
+| Secret reçu à la poignée de main | Origine `handshake` ajoutée à la liste fermée (Asana, Notion) ; reçu une seule fois (premier arrivé), jamais changé par une rotation ; un point qui l'attend refuse tout autre message |
+| Jeton de vérification de Meta | Tiré par Lyxal (`OsRng`) et gardé dans la fiche du point, rendu à la création et au réaffichage, **jamais égal au secret de signature** (le plan disait « égale le secret » : le secret de l'application Meta passerait dans l'adresse d'une requête `GET`) |
+| Jeton de Notion | Réaffiché par la route de l'adresse (lecture tracée), puisque Notion demande de le recopier |
+| Réaffichage | Point actif seulement (`CONNECT_WEBHOOK_STATE_INVALID` sinon) ; compté sur le point et journalisé par un événement de la table |
+| Codes de la déclaration | `CONNECT_SIGNATURE_INVALID` (paramètres incohérents) et `CONNECT_HANDSHAKE_REQUIRED` (origine `handshake` sans poignée de main qui le porte, ou l'inverse), refus du contrôle de publication comme les autres `CONNECT_*_REQUIRED` |
+| Corps de formulaire | Clé `body_format` (`json`, `form`) ajoutée à la déclaration d'un déclencheur, pour Twilio (`url+sorted_params`) |
+| Préfixe d'un jeton | Les espaces entre le préfixe et le jeton sont ignorés (`Bearer` ou `Bearer ` : le moteur du Core retire l'espace final d'un texte déclaré) |
+| `GET` hors poignée de main | `404` identique à une adresse inconnue (rien ne révèle le point) |
+| Abonnements du lot B | Écrits d'après la documentation publique (chemins par défaut `webhooks`, `webhook_subscriptions`, `graphql.json` ; identifiant et secret lus à plusieurs pointeurs), à confirmer à la PR B |
+| Versions | Paquets gardés en `0.1.0` (pré-production, bases recréées) |
 
 ## Décisions prises en PR A3, absentes du plan (validées par le CTO le 2026-12-02)
 
@@ -847,23 +958,31 @@ publiques de l'appelant est refusée (`CONNECT_WRITE_FORBIDDEN`) :
 | `Endpoints` | adresses OAuth déclarées → `FixedUrl` de `lyxal_outbound` (production : HTTPS ; essais : faux service local) |
 | `tasks` | `RefreshHandler` (`connect.refresh`), `WebhookRenewHandler` (`connect.webhook_renew`), `CatalogInstallHandler` (`connect.catalog_install`), `enqueue_catalog_install`, `ensure_schedules` (dont `connect.poll` chaque minute et `connect.catalog_install` chaque nuit) |
 | `Triggers`, `PollHandler` | `Triggers::subscribe(&appelant, TriggerSubscribeParams)` (première passe lancée tout de suite), `unsubscribe`, `list` ; `PollHandler` (`connect.poll`) : `poll(abonnement, annulation)` → `PollCounts { claimed, done, emitted, failed, fenced, resets }` ; `PAGES_PER_PASS` |
-| `WebhookReceiver` | `open(clé, ip, taille annoncée)` → `Opened` (débit, résolution, `404`, `413`) ou `Reply` ; `handle(&Opened, Incoming)` → `Reply` (poignées de main, vérification, rangement) ; `too_large`, `forget`, `stats` ; `RateLimits` (plafonds par minute), `WebhookStats` (compteurs de la sonde) ; `webhook::verify` (schémas de vérification), `WEBHOOK_PATH` |
-| `Webhooks` | `create(&appelant, WebhookRequest)` → `WebhookCreatedOutcome { webhook, url, signing_secret }` (adresse et secret rendus une fois, `Debug` masqué), `delete(&appelant, point)`, `renew(&RenewDueItem)`, `teardown_connection(connexion)` (abonnements d'une connexion supprimée, au mieux), `addressable` |
-| `subscriptions` | Cycle de vie des abonnements chez le fournisseur (`google_watch`, `ms_graph_subscription`, `stripe_webhook_endpoint`) par `ConnectClient::call_scheme` |
+| `WebhookReceiver` | `open(clé, ip, taille annoncée)` → `Opened` (débit, résolution, `404`, `413`) ou `Reply` ; `handle(&Opened, Incoming { method, url, headers, query, body })` → `Reply { status, content_type, headers, body }` (poignées de main `GET` et `POST`, secret reçu à la poignée de main, secrets acceptés pendant une rotation, vérification, rangement) ; `too_large`, `forget`, `stats` ; `RateLimits` (plafonds par minute), `WebhookStats` (compteurs de la sonde) ; `webhook::verify` (schémas de vérification, `Verification`, `Message`), `webhook::form` (corps de formulaire), `WEBHOOK_PATH` |
+| `Webhooks` | `create(&appelant, WebhookRequest)` → `WebhookCreatedOutcome { webhook, url, signing_secret, verify_token }` (adresse, secret et jeton de vérification rendus une fois, `Debug` masqué), `reveal_url(&appelant, point)` → `WebhookUrlRevealed { webhook, url, verify_token, verification_token }`, `rotate(&appelant, WebhookRotateRequest)` → `WebhookRotateOutcome { webhook, signing_secret }`, `delete(&appelant, point)`, `renew(&RenewDueItem)`, `teardown_connection(connexion)` (abonnements d'une connexion supprimée, au mieux), `addressable` |
+| `subscriptions` | Cycle de vie des abonnements chez le fournisseur (`google_watch`, `ms_graph_subscription`, `stripe_webhook_endpoint`, `github_hook`, `shopify_webhook_subscription`, `brevo_webhook`, `qonto_webhook_subscription`, `pennylane_webhook_subscription`) par `ConnectClient::call_scheme` ; `rotate` (abonnement recréé ou modifié avec le nouveau secret) |
 | `ConnectHealthCheck` | sonde : mode strict de la base, tables du module présentes (`CONNECT_TABLES`, `missing_tables`, sans `INFO FOR DB`, décision L41), résumé `fn::connect_health` ; `with_webhook_stats` (compteurs des webhooks reçus et des suppressions d'abonnements chez le fournisseur) |
 
 Identifiants internes au crate (`credentials.rs`) : sans `Serialize`, `Debug` masqué, valeur
-rangée en `SecretBytes` et jetons lus en `SecretString` (secret de signature d'un point d'arrivée :
-`{ secret, key }`). Aucun `panic!` hors des essais, aucun
+rangée en `SecretBytes` et jetons lus en `SecretString` (fiche d'un point d'arrivée :
+`{ secret, key, verify_token }`, `SigningRecord`). Aucun `panic!` hors des essais, aucun
 `tokio::spawn` hors des faux serveurs des essais ; appels HTTP par `lyxal_outbound` seulement
 (points de jeton et de révocation, adresses fixes des définitions) ; cryptographie par
 `lyxal_crypto` seulement (SHA-256, HMAC-SHA256 du jeton de l'exécutant, vérification des
-signatures des webhooks par `verify_external_hmac_sha256` ; PKCE et assertions par
-`lyxal_outbound`).
+signatures des webhooks par `verify_external_hmac_sha256`, `verify_external_hmac_sha1`,
+`Ed25519PublicKey::verify` et `RsaPublicKey::verify_rs256`, réponses des poignées de main de Zoom et
+de X par `sign_external_hmac_sha256` ; PKCE et assertions par `lyxal_outbound`).
 
 ## Essais
 
-* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 20 fichiers (dont
+* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 21 fichiers (dont
+  `tests/webhooks_secret.test.surql` : origines du secret, adresse réaffichée (droit, compte,
+  journal, écriture directe refusée), rotation (chevauchement borné, une à la fois, nouveau secret
+  accepté en attente, bascule, abandon et fin réservés à la session système, ancien secret
+  accepté puis détruit, rotation en attente abandonnée par la purge, étapes journalisées), secret
+  reçu à la poignée de main (une fois, réservation levée, rotation refusée), secrets d'un point
+  retiré détruits ensemble, incohérences des déclarations (HMAC paramétré, signatures
+  asymétriques, jeton à préfixe, origine `handshake`, `body_format`) ;
   `tests/compte_service.test.surql` : moyen déclaré et contrôlé à la publication, création
   réservée à `connect.connection.manage`, compte et clé vérifiés par le Core, utilisateur
   incarné, portées inconnues, autres moyens refusés, compte fixé, écritures directes refusées par
@@ -942,7 +1061,15 @@ signatures des webhooks par `verify_external_hmac_sha256` ; PKCE et assertions p
   recrée le canal et arrête l'ancien, retrait) ; abonnement Microsoft (poignée de main, lot,
   `clientState` faux dans un élément, cycle de vie, renouvellement, recréation après `404`) ; point
   Stripe créé par l'API (secret rendu une fois, jamais en base en clair, signature `v1`, refus du
-  fournisseur, point manuel, retrait) ; débit par IP ; interrogation (`tests/it/polling.rs`) :
+  fournisseur, point manuel, retrait) ; débit par IP ; points d'arrivée de la PR A4
+  (`tests/it/webhook_secret.rs`) : adresse réaffichée et journalisée, rotation d'un point manuel
+  (secret saisi refusé, deux secrets acceptés pendant le chevauchement, seconde rotation refusée,
+  ancien refusé puis détruit par la purge, toutes les fiches détruites au retrait), canal Google
+  recréé avec le nouveau jeton (échec du fournisseur abandonné, nouveau secret détruit, ancien
+  canal arrêté après la bascule), point Stripe recréé pour un nouveau secret, poignées de main
+  `GET` (Meta, Dropbox, X ; `GET` d'un autre point : `404`) et `POST` (Zoom, secret d'Asana et de
+  Notion reçus une fois, jamais en base), Ed25519, RS256, Twilio (formulaire et adresse signée),
+  abonnements GitHub, Brevo, Shopify et Qonto chez le faux fournisseur ; interrogation (`tests/it/polling.rs`) :
   premier passage silencieux puis nouveautés signalées une fois, curseur gardé, pagination suivie
   et curseur gardé en fin de passe, curseur refusé repris neuf (événement), passe en échec et
   réponse hors contrat comptées, deux nœuds en même temps (une seule passe), génération dépassée
@@ -963,7 +1090,8 @@ signatures des webhooks par `verify_external_hmac_sha256` ; PKCE et assertions p
   créée sans identifiant propre, essayée au point de jeton de son locataire et activée, compte de service Google créé par la route (clé mal formée refusée, assertion échangée, activé par « qui suis-je »), publication à chaud d'un paquet : droit exigé, version
   installée, fichier refusé avec sa règle, son fichier et sa ligne ; webhooks : point d'arrivée par la route, message signé, doublon, signature fausse
   et expirée, taille dépassée, adresse inconnue et retirée, défi de Slack, abonnement Microsoft et
-  sa poignée de main ; déclencheurs par interrogation : abonnement, première passe lancée,
+  sa poignée de main, adresse réaffichée (session exigée), rotation par la route (deux secrets
+  acceptés, seconde rotation `409`), `GET` sans poignée de main (`404`) ; déclencheurs par interrogation : abonnement, première passe lancée,
   doublon `409`, déclencheur inconnu, liste, désabonnement, abonnements supprimés avec leur
   connexion).
 * CI : `python3 -I scripts/ci/check_connectors.py`.

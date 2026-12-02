@@ -113,7 +113,10 @@ pub use tokens::{AccessToken, RefreshOutcome, TokenSettings, TokenSource};
 pub use webhook::{
     Incoming, Opened, RateLimits, Reply, WebhookCounts, WebhookReceiver, WebhookStats, WEBHOOK_PATH,
 };
-pub use webhooks::{WebhookCreatedOutcome, WebhookRequest, Webhooks};
+pub use webhooks::{
+    WebhookCreatedOutcome, WebhookRequest, WebhookRotateOutcome, WebhookRotateRequest,
+    WebhookUrlRevealed, Webhooks,
+};
 
 /// Consommateur annoncé à `lyxal_secrets` (fiches des secrets des connexions et des applications).
 pub const SECRETS_CONSUMER: &str = MODULE_ID;

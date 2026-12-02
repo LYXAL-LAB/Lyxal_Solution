@@ -64,6 +64,8 @@ pub const RESPONSE_TOO_LARGE: &str = "CONNECT_RESPONSE_TOO_LARGE";
 pub const CANCELLED: &str = "CONNECT_CANCELLED";
 /// Secret de la connexion illisible ou inutilisable.
 pub const SECRET_UNAVAILABLE: &str = "CONNECT_SECRET_UNAVAILABLE";
+/// Clé de l'adresse d'un point d'arrivée illisible dans le coffre-fort (réaffichage).
+pub const URL_UNAVAILABLE: &str = "CONNECT_WEBHOOK_URL_UNAVAILABLE";
 /// Clé de compte de service mal formée (JSON, type, adresse, identifiant de clé, clé RSA).
 pub const SERVICE_ACCOUNT_INVALID: &str = "CONNECT_SERVICE_ACCOUNT_INVALID";
 /// Portées refusées par le fournisseur (délégation d'un compte de service non accordée).

@@ -1,0 +1,203 @@
+-- ============================================================================
+-- FONCTIONS : adresse réaffichée, rotation du secret de signature, secret de la poignée de main
+-- MODULE    : lyxal_connect
+-- ============================================================================
+-- Plan §5.4 (PR A4). La clé de l'adresse et les secrets de signature restent dans lyxal_secrets
+-- ({ secret, key } au chemin du point) : ces fonctions ne les lisent jamais, elles tiennent les
+-- chemins et les dates ; l'hôte lit, tire (OsRng) et range les valeurs. Chaque réaffichage et
+-- chaque étape d'une rotation est journalisé (événement connect_webhook_secret_event).
+--
+-- Rotation sans coupure : fn::connect_webhook_rotate_begin (au nom de l'appelant) réserve le chemin
+-- du nouveau secret (rotation en attente, acceptée à la réception dès son rangement) ; l'hôte range
+-- le nouveau secret (et recrée l'abonnement chez le fournisseur avec lui), puis
+-- fn::connect_webhook_rotate_commit (session système) bascule : le nouveau secret est en service,
+-- l'ancien reste accepté pendant le chevauchement (24 h par défaut, 1 h à 7 jours), puis la tâche
+-- connect.purge le détruit (fn::connect_webhook_rotation_cleanup). Un échec de l'hôte abandonne la
+-- rotation (fn::connect_webhook_rotate_abort : nouveau secret détruit) ; une rotation restée en
+-- attente plus de 15 minutes (arrêt du nœud) est abandonnée par la purge.
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_webhook_url_reveal
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_webhook_url_reveal($params: object) {
+    LET $loaded = fn::connect_webhook_load($params);
+    IF $loaded.error IS NOT NONE { RETURN $loaded.error; };
+    LET $row = $loaded.row;
+    IF $row.state != "active" { RETURN fn::error_result("CONNECT_WEBHOOK_STATE_INVALID", $loaded.language, { state: $row.state }); };
+    LET $trigger = fn::connect_webhook_trigger($row);
+    IF $trigger IS NONE { RETURN fn::error_result("CONNECT_TRIGGER_NOT_FOUND", $loaded.language, { trigger: $row.trigger }); };
+    -- Écriture principale : réaffichage compté et daté, journalisé (webhook.url_reveal)
+    LET $updated = (UPDATE ONLY $row.id SET url_reveals = ($row.url_reveals ?? 0) + 1, url_revealed_at = time::now() RETURN AFTER);
+    IF $updated == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $loaded.language, { table: "connect_webhook" }); };
+    RETURN fn::result_ok(object::extend(fn::connect_webhook_view($updated), { handshake: $trigger.handshake, secret: $trigger.secret ?? "generated" }));
+} COMMENT "Réaffiche l'adresse d'un point d'arrivée actif ({ webhook }) au nom de l'appelant : réaffichage compté, daté et journalisé (webhook.url_reveal). Rend le point d'arrivée (chemin du secret en service, où l'hôte lit la clé de l'adresse : lyxal_secrets), la poignée de main et l'origine du secret ; jamais la clé elle-même. Point retiré ou expiré : CONNECT_WEBHOOK_STATE_INVALID. Droit connect.webhook.manage ; installation : connect.installation.manage";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_webhook_rotate_begin
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_webhook_rotate_begin($params: object) {
+    LET $report = fn::validation_object_execute($params, {
+        fields: {
+            webhook: { pipeline: [{ rule: "record", options: { expected_table: "connect_webhook" } }], required: true },
+            overlap_seconds: { pipeline: [{ rule: "integer", options: { min_value: 3600, max_value: 604800 } }], default: 86400 },
+            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
+        },
+        unknown_keys: "reject"
+    }, 10);
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    LET $row = (SELECT * FROM ONLY $p.webhook);
+    IF $row == NONE { RETURN fn::error_result("CONNECT_WEBHOOK_NOT_FOUND", $p.language, {}); };
+    IF !fn::connect_can({ action: "webhook_manage", tenant: $row.tenant }) { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    IF $row.state != "active" { RETURN fn::error_result("CONNECT_WEBHOOK_STATE_INVALID", $p.language, { state: $row.state }); };
+    -- Une rotation à la fois : en attente, ou ancien secret encore accepté (chevauchement)
+    IF $row.rotation IS NOT NONE OR $row.previous_secret_path IS NOT NONE {
+        RETURN fn::error_result("CONNECT_WEBHOOK_ROTATION_IN_PROGRESS", $p.language, { previous_valid_until: $row.previous_valid_until });
+    };
+    LET $trigger = fn::connect_webhook_trigger($row);
+    IF $trigger IS NONE { RETURN fn::error_result("CONNECT_TRIGGER_NOT_FOUND", $p.language, { trigger: $row.trigger }); };
+    -- Secret reçu à la poignée de main (Asana, Notion) : choisi par le fournisseur, jamais changé ici
+    IF ($trigger.secret ?? "generated") = "handshake" { RETURN fn::error_result("CONNECT_WEBHOOK_STATE_INVALID", $p.language, { state: $row.state, secret: "handshake" }); };
+    LET $rank = ($row.rotations ?? 0) + 1;
+    LET $updated = (UPDATE ONLY $row.id SET rotations = $rank, rotation = {
+        secret_path: fn::connect_webhook_secret_base($row.id) + "_r" + <string> $rank,
+        overlap: duration::from_secs($p.overlap_seconds),
+        requested_by: fn::connect_caller().actor,
+        requested_at: time::now()
+    } RETURN AFTER);
+    IF $updated == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_webhook" }); };
+    RETURN fn::result_ok(object::extend(fn::connect_webhook_view($updated), {
+        pending_secret_path: $updated.rotation.secret_path,
+        overlap_seconds: $p.overlap_seconds,
+        secret: $trigger.secret ?? "generated",
+        subscription: $trigger.subscription,
+        handshake: $trigger.handshake
+    }));
+} COMMENT "Commence la rotation sans coupure du secret de signature d'un point d'arrivée actif ({ webhook, overlap_seconds : chevauchement, 1 h à 7 jours, 24 h par défaut }) au nom de l'appelant : chemin du nouveau secret réservé (rotation en attente, journalisée : webhook.rotate_begin). L'hôte range ensuite le nouveau secret (tiré par OsRng, saisi, ou rendu par le fournisseur), recrée l'abonnement chez le fournisseur avec lui, puis bascule (fn::connect_webhook_rotate_commit) ou abandonne (fn::connect_webhook_rotate_abort). Rotation en attente ou chevauchement en cours : CONNECT_WEBHOOK_ROTATION_IN_PROGRESS ; point retiré ou expiré, ou secret reçu à la poignée de main : CONNECT_WEBHOOK_STATE_INVALID. Rend le point d'arrivée, pending_secret_path, overlap_seconds, l'origine du secret, l'abonnement et la poignée de main. Droit connect.webhook.manage";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_webhook_rotate_commit
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_webhook_rotate_commit($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        webhook: { checks: [|$v: any| fn::validation_record($v, "connect_webhook")], required: true },
+        expires_at: { checks: [|$v: any| fn::validation_datetime($v, time::now(), NONE)] },
+        subscription_id: { checks: [|$v: any| fn::validation_optional_string($v, 1, 256)] },
+        subscription_resource: { checks: [|$v: any| fn::validation_optional_string($v, 1, 256)] },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $row = (SELECT * FROM ONLY $p.webhook);
+    IF $row == NONE { RETURN fn::error_result("CONNECT_WEBHOOK_NOT_FOUND", $p.language, {}); };
+    IF $row.state != "active" OR $row.rotation IS NONE { RETURN fn::error_result("CONNECT_WEBHOOK_STATE_INVALID", $p.language, { state: $row.state }); };
+    LET $now = time::now();
+    LET $resubscribed = $p.subscription_id IS NOT NONE;
+    LET $updated = (UPDATE ONLY $row.id SET
+        previous_secret_path = $row.secret_path,
+        previous_valid_until = $now + $row.rotation.overlap,
+        secret_path = $row.rotation.secret_path,
+        rotation = NONE,
+        subscription_id = IF $resubscribed { $p.subscription_id } ELSE { $row.subscription_id },
+        subscription_resource = IF $resubscribed { $p.subscription_resource } ELSE { $row.subscription_resource },
+        expires_at = IF $resubscribed { $p.expires_at } ELSE { $row.expires_at },
+        renewed_at = IF $resubscribed { $now } ELSE { $row.renewed_at },
+        renew_requested_at = IF $resubscribed { NONE } ELSE { $row.renew_requested_at }
+        RETURN AFTER);
+    IF $updated == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_webhook" }); };
+    RETURN fn::result_ok(fn::connect_webhook_view($updated));
+} COMMENT "Session système : bascule la rotation en attente d'un point d'arrivée actif ({ webhook, subscription_id, subscription_resource, expires_at : abonnement recréé chez le fournisseur avec le nouveau secret, s'il y en a un }) : le nouveau secret passe en service, l'ancien reste accepté jusqu'à la fin du chevauchement (previous_valid_until) puis la tâche connect.purge le détruit ; journalisé (webhook.rotate). Sans rotation en attente, ou point retiré : CONNECT_WEBHOOK_STATE_INVALID";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_webhook_rotate_abort
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_webhook_rotate_abort($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        webhook: { checks: [|$v: any| fn::validation_record($v, "connect_webhook")], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $row = (SELECT * FROM ONLY $p.webhook);
+    IF $row == NONE { RETURN fn::error_result("CONNECT_WEBHOOK_NOT_FOUND", $p.language, {}); };
+    IF $row.rotation IS NONE { RETURN fn::result_ok(fn::connect_webhook_view($row)); };
+    LET $code = fn::connect_webhook_fiche_destroy($row, $row.rotation.secret_path);
+    IF $code IS NOT NONE { RETURN fn::error_result("CONNECT_SECRET_UNAVAILABLE", $p.language, { cause: $code }); };
+    LET $updated = (UPDATE ONLY $row.id SET rotation = NONE RETURN AFTER);
+    IF $updated == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_webhook" }); };
+    RETURN fn::result_ok(fn::connect_webhook_view($updated));
+} COMMENT "Session système : abandonne la rotation en attente d'un point d'arrivée ({ webhook }) après un échec de l'hôte (rangement, abonnement) : nouveau secret détruit aussitôt (fiche absente : rien), rotation effacée, journalisé (webhook.rotate_abort) ; le secret en service est inchangé. Sans rotation en attente : rien (point rendu). Refus du coffre-fort : CONNECT_SECRET_UNAVAILABLE (la purge reprend après 15 minutes)";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_webhook_rotation_cleanup (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_webhook_rotation_cleanup($row: object) -> object {
+    IF !fn::connect_caller().system { RETURN { done: false, acted: false, code: "CONNECT_PERMISSION_DENIED", row: $row }; };
+    LET $now = time::now();
+    LET $finish = $row.previous_secret_path IS NOT NONE AND ($row.previous_valid_until IS NONE OR $row.previous_valid_until <= $now);
+    LET $abandon = $row.rotation IS NOT NONE AND $row.rotation.requested_at < $now - 15m;
+    IF !$finish AND !$abandon { RETURN { done: true, acted: false, code: NONE, row: $row }; };
+    LET $codes = array::filter([
+        IF $finish { fn::connect_webhook_fiche_destroy($row, $row.previous_secret_path) } ELSE { NONE },
+        IF $abandon { fn::connect_webhook_fiche_destroy($row, $row.rotation.secret_path) } ELSE { NONE }
+    ], |$c| $c IS NOT NONE);
+    IF array::len($codes) > 0 { RETURN { done: false, acted: true, code: $codes[0], row: $row }; };
+    LET $updated = (UPDATE ONLY $row.id SET
+        previous_secret_path = IF $finish { NONE } ELSE { $row.previous_secret_path },
+        previous_valid_until = IF $finish { NONE } ELSE { $row.previous_valid_until },
+        rotation = IF $abandon { NONE } ELSE { $row.rotation }
+        RETURN AFTER);
+    IF $updated == NONE { RETURN { done: false, acted: true, code: "CONNECT_WRITE_FORBIDDEN", row: $row }; };
+    RETURN { done: true, acted: true, code: NONE, row: $updated };
+} COMMENT "Interne (tâche connect.purge, fn::connect_webhook_rotate_finish ; session système seulement) : fin d'une rotation ($row) : ancien secret détruit aussitôt une fois le chevauchement passé (journalisé : webhook.rotate_finish), rotation restée en attente plus de 15 minutes abandonnée (nouveau secret détruit : webhook.rotate_abort). { done, acted (quelque chose était dû), code (refus de lyxal_secrets ou CONNECT_*), row }";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_webhook_rotate_finish
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_webhook_rotate_finish($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        webhook: { checks: [|$v: any| fn::validation_record($v, "connect_webhook")], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $row = (SELECT * FROM ONLY $p.webhook);
+    IF $row == NONE { RETURN fn::error_result("CONNECT_WEBHOOK_NOT_FOUND", $p.language, {}); };
+    LET $cleanup = fn::connect_webhook_rotation_cleanup($row);
+    IF $cleanup.code = "CONNECT_WRITE_FORBIDDEN" { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_webhook" }); };
+    IF !$cleanup.done { RETURN fn::error_result("CONNECT_SECRET_UNAVAILABLE", $p.language, { cause: $cleanup.code }); };
+    RETURN fn::result_ok(object::extend(fn::connect_webhook_view($cleanup.row), { finished: $cleanup.acted }));
+} COMMENT "Session système (aussi appelée par la tâche connect.purge pour chaque point dû) : termine la rotation d'un point d'arrivée ({ webhook }) : chevauchement passé, ancien secret détruit aussitôt (fn::secrets_consumer_secret_destroy) ; rotation restée en attente plus de 15 minutes, abandonnée. Rien de dû : point rendu avec finished = false. Refus du coffre-fort : CONNECT_SECRET_UNAVAILABLE (details.cause)";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_webhook_secret_learn
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_webhook_secret_learn($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        webhook: { checks: [|$v: any| fn::validation_record($v, "connect_webhook")], required: true },
+        undo: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $row = (SELECT * FROM ONLY $p.webhook);
+    IF $row == NONE OR $row.state != "active" { RETURN fn::error_result("CONNECT_WEBHOOK_NOT_FOUND", $p.language, {}); };
+    LET $trigger = fn::connect_webhook_trigger($row);
+    IF ($trigger.secret ?? "generated") != "handshake" { RETURN fn::error_result("CONNECT_HANDSHAKE_INVALID", $p.language, {}); };
+    -- Le premier qui réserve range le secret ; un second message de poignée de main est refusé
+    IF !$p.undo AND $row.secret_learned_at IS NOT NONE { RETURN fn::error_result("CONNECT_HANDSHAKE_INVALID", $p.language, {}); };
+    LET $updated = (UPDATE ONLY $row.id SET secret_learned_at = IF $p.undo { NONE } ELSE { time::now() } RETURN AFTER);
+    IF $updated == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_webhook" }); };
+    RETURN fn::result_ok(fn::connect_webhook_view($updated));
+} COMMENT "Session système, à la réception d'une poignée de main qui porte le secret de signature (origine handshake : X-Hook-Secret d'Asana, verification_token de Notion) : réserve le rangement du secret ({ webhook }) une seule fois, avant que l'hôte ne l'écrive dans lyxal_secrets (journalisé : webhook.secret_learned) ; undo : réservation levée si l'écriture a échoué. Secret déjà reçu, ou déclencheur d'une autre origine : CONNECT_HANDSHAKE_INVALID ; point retiré ou expiré : CONNECT_WEBHOOK_NOT_FOUND";

@@ -28,7 +28,7 @@
     RELATE (SELECT VALUE id FROM ONLY auth_member_of WHERE in = auth_identity:membre LIMIT 1)->auth_has_role->auth_role:createur;
     CREATE auth_identity:robot CONTENT { schema: auth_identity_schema:default_v1, traits: { email: "robot@lyxal.test" } };
     CREATE auth_session:robot CONTENT { identity: auth_identity:robot, idle_expires_at: time::now() + 1h, expires_at: time::now() + 1d };
-    LET $schemes = { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint"] };
+    LET $schemes = { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"] };
     -- Paquet enregistré puis installé (comme PackageRegistry et DefinitionInstaller)
     LET $install = |$pkg: object| {
         LET $package = fn::connect_package_register({ connector: $pkg.connector, version: $pkg.version, fingerprint: $pkg.fingerprint, header: $pkg.header, operations: $pkg.summaries, bundle: "liasse", origin: "release" });
@@ -168,7 +168,7 @@ RETURN fn::connect_operation_prepare({ tenant: "auth_organization:alpha", connec
 {
     LET $pkg = fn::test_connector_slack();
     LET $data = object::extend($pkg.header, { version: "0.2.0", whoami: { operation: "absente" } });
-    LET $checked = fn::connect_definition_check({ data: $data, connector: "slack", version: "0.2.0", major: 0, operations: $pkg.profiles, schemes: { auth: ["bearer", "oauth2_code"], verification: ["slack_v0"], handshake: ["slack_url_verification"], encoder: [], subscription: [] } });
+    LET $checked = fn::connect_definition_check({ data: $data, connector: "slack", version: "0.2.0", major: 0, operations: $pkg.profiles, schemes: { auth: ["bearer", "oauth2_code"], verification: ["hmac"], handshake: ["slack_url_verification"], encoder: [], subscription: [] } });
     RETURN !$checked.valid AND $checked.by_field["whoami.operation"] == ["CONNECT_OPERATION_NOT_FOUND"];
 };
 

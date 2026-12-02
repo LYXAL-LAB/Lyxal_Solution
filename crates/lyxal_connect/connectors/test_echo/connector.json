@@ -68,11 +68,12 @@
     {
       "id": "event",
       "kind": "webhook_manual",
-      "verification": "hmac_sha256_hex",
+      "verification": "hmac",
       "signature": {
         "header": "x-echo-signature",
         "prefix": "sha256=",
-        "timestamp_header": "x-echo-timestamp"
+        "timestamp_header": "x-echo-timestamp",
+        "content": "timestamp.body"
       },
       "event_id": "/id",
       "event_type": "/type",
@@ -83,7 +84,13 @@
     {
       "id": "app_event",
       "kind": "webhook_app",
-      "verification": "slack_v0",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-slack-signature",
+        "prefix": "v0=",
+        "timestamp_header": "x-slack-request-timestamp",
+        "content": "v0:timestamp:body"
+      },
       "secret": "supplied",
       "handshake": "slack_url_verification",
       "event_id": "/event_id",
@@ -164,7 +171,15 @@
     {
       "id": "payments",
       "kind": "webhook_manual",
-      "verification": "stripe_v1",
+      "verification": "hmac",
+      "signature": {
+        "header": "stripe-signature",
+        "list": {
+          "timestamp": "t",
+          "signature": "v1"
+        },
+        "content": "timestamp.body"
+      },
       "secret": "provider",
       "subscription": "stripe_webhook_endpoint",
       "subscription_options": {
@@ -225,6 +240,224 @@
       "operation": "changes_list",
       "dedup": "timestamp",
       "interval_seconds": 60
+    },
+    {
+      "id": "meta",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-hub-signature-256",
+        "prefix": "sha256="
+      },
+      "secret": "supplied",
+      "handshake": "meta_hub_challenge",
+      "event_id": "/id"
+    },
+    {
+      "id": "dropbox",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-dropbox-signature"
+      },
+      "secret": "supplied",
+      "handshake": "dropbox_challenge"
+    },
+    {
+      "id": "zoom",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-zm-signature",
+        "prefix": "v0=",
+        "timestamp_header": "x-zm-request-timestamp",
+        "content": "v0:timestamp:body"
+      },
+      "secret": "supplied",
+      "handshake": "zoom_url_validation",
+      "event_type": "/event"
+    },
+    {
+      "id": "asana",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-hook-signature"
+      },
+      "secret": "handshake",
+      "handshake": "asana_hook_secret"
+    },
+    {
+      "id": "notion",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-notion-signature",
+        "prefix": "sha256="
+      },
+      "secret": "handshake",
+      "handshake": "notion_verification_token",
+      "event_id": "/id"
+    },
+    {
+      "id": "crc",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-twitter-webhooks-signature",
+        "prefix": "sha256=",
+        "encoding": "base64"
+      },
+      "secret": "supplied",
+      "handshake": "twitter_crc"
+    },
+    {
+      "id": "discord",
+      "kind": "webhook_manual",
+      "verification": "ed25519",
+      "signature": {
+        "header": "x-signature-ed25519",
+        "timestamp_header": "x-signature-timestamp",
+        "content": "timestamp+body"
+      },
+      "secret": "supplied"
+    },
+    {
+      "id": "wise",
+      "kind": "webhook_manual",
+      "verification": "rsa_sha256",
+      "signature": {
+        "header": "x-signature-sha256"
+      },
+      "secret": "supplied"
+    },
+    {
+      "id": "twilio",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-twilio-signature",
+        "algorithm": "sha1",
+        "encoding": "base64",
+        "content": "url+sorted_params"
+      },
+      "secret": "supplied",
+      "body_format": "form",
+      "event_id": "/MessageSid"
+    },
+    {
+      "id": "repo",
+      "kind": "webhook_subscription",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-hub-signature-256",
+        "prefix": "sha256="
+      },
+      "subscription": "github_hook",
+      "subscription_options": {
+        "path": [
+          "repos",
+          ":owner",
+          ":repo",
+          "hooks"
+        ],
+        "events": [
+          "push"
+        ]
+      },
+      "scopes": [
+        "echo:write"
+      ],
+      "config": {
+        "fields": {
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "snake_case_name",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo": {
+            "pipeline": [
+              {
+                "rule": "snake_case_name",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "event_id_headers": [
+        "x-github-delivery"
+      ],
+      "event_type_header": "x-github-event"
+    },
+    {
+      "id": "brevo",
+      "kind": "webhook_subscription",
+      "verification": "shared_token",
+      "signature": {
+        "header": "authorization",
+        "prefix": "Bearer"
+      },
+      "subscription": "brevo_webhook",
+      "subscription_options": {
+        "events": [
+          "delivered"
+        ]
+      },
+      "scopes": [
+        "echo:write"
+      ]
+    },
+    {
+      "id": "shop",
+      "kind": "webhook_subscription",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-shopify-hmac-sha256",
+        "encoding": "base64"
+      },
+      "secret": "supplied",
+      "subscription": "shopify_webhook_subscription",
+      "subscription_options": {
+        "topic": "ORDERS_CREATE"
+      },
+      "scopes": [
+        "echo:write"
+      ],
+      "event_id_headers": [
+        "x-shopify-webhook-id"
+      ]
+    },
+    {
+      "id": "bank",
+      "kind": "webhook_subscription",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-qonto-signature"
+      },
+      "secret": "provider",
+      "subscription": "qonto_webhook_subscription",
+      "subscription_options": {
+        "events": [
+          "transaction.created"
+        ]
+      },
+      "scopes": [
+        "echo:write"
+      ],
+      "event_id": "/id"
     }
   ]
 }

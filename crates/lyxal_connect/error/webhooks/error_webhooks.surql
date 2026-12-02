@@ -48,13 +48,13 @@ IF !record::exists(error_definition:CONNECT_WEBHOOK_STATE_INVALID) THEN (
         translations: {
             fr: {
                 label: "État du point d'arrivée incompatible",
-                description: "Le secret de signature d'un point d'arrivée n'est détruit qu'une fois le point retiré ou expiré.",
-                resolution: "Retirez d'abord le point d'arrivée."
+                description: "L'opération demande un autre état du point d'arrivée : secret détruit une fois le point retiré ou expiré, adresse réaffichée et secret changé pour un point actif seulement, secret reçu à la poignée de main jamais changé par Lyxal, bascule d'une rotation en attente seulement.",
+                resolution: "Vérifiez l'état du point d'arrivée ; pour un secret reçu à la poignée de main, recréez le point d'arrivée."
             },
             en: {
                 label: "Webhook endpoint state invalid",
-                description: "The signing secret of an endpoint is only destroyed once the endpoint is removed or expired.",
-                resolution: "Remove the endpoint first."
+                description: "The operation needs another endpoint state: the secret is destroyed once the endpoint is removed or expired, the address is revealed and the secret rotated for an active endpoint only, a secret received at the handshake is never changed by Lyxal, only a pending rotation is committed.",
+                resolution: "Check the endpoint state; for a secret received at the handshake, recreate the endpoint."
             }
         }
     }
@@ -217,6 +217,87 @@ IF !record::exists(error_definition:CONNECT_WEBHOOK_SUBSCRIPTION_FAILED) THEN (
                 label: "Subscription refused by the service",
                 description: "The service did not create or renew the subscription (Google channel, Microsoft subscription, Stripe endpoint); no endpoint was kept for a creation.",
                 resolution: "Check the connection's rights at the service and retry; for Stripe, paste the secret of a manually created endpoint."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:CONNECT_WEBHOOK_ROTATION_IN_PROGRESS) THEN (
+    CREATE error_definition:CONNECT_WEBHOOK_ROTATION_IN_PROGRESS CONTENT {
+        code: "CONNECT_WEBHOOK_ROTATION_IN_PROGRESS",
+        module: "connect",
+        domain: "webhooks",
+        category: "conflict",
+        severity: "warning",
+        message: "A signing secret rotation is already in progress on this endpoint",
+        default_language: "fr",
+        http_status: 409,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Rotation déjà en cours",
+                description: "Une rotation du secret de signature est en attente, ou l'ancien secret est encore accepté jusqu'à la fin du chevauchement.",
+                resolution: "Attendez la fin du chevauchement (previous_valid_until) avant une nouvelle rotation."
+            },
+            en: {
+                label: "Rotation already in progress",
+                description: "A signing secret rotation is pending, or the previous secret is still accepted until the end of the overlap.",
+                resolution: "Wait for the end of the overlap (previous_valid_until) before a new rotation."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:CONNECT_WEBHOOK_URL_UNAVAILABLE) THEN (
+    CREATE error_definition:CONNECT_WEBHOOK_URL_UNAVAILABLE CONTENT {
+        code: "CONNECT_WEBHOOK_URL_UNAVAILABLE",
+        module: "connect",
+        domain: "webhooks",
+        category: "dependency",
+        severity: "error",
+        message: "Webhook endpoint address cannot be read from the vault",
+        default_language: "fr",
+        http_status: 503,
+        retryable: true,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Adresse illisible",
+                description: "La clé de l'adresse du point d'arrivée n'a pas pu être lue dans le coffre-fort.",
+                resolution: "Réessayez ; si l'erreur persiste, recréez le point d'arrivée."
+            },
+            en: {
+                label: "Address unavailable",
+                description: "The endpoint address key could not be read from the vault.",
+                resolution: "Retry; if the error persists, recreate the endpoint."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:CONNECT_HANDSHAKE_INVALID) THEN (
+    CREATE error_definition:CONNECT_HANDSHAKE_INVALID CONTENT {
+        code: "CONNECT_HANDSHAKE_INVALID",
+        module: "connect",
+        domain: "webhooks",
+        category: "authentication",
+        severity: "warning",
+        message: "Webhook handshake refused",
+        default_language: "fr",
+        http_status: 403,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Poignée de main refusée",
+                description: "La poignée de main du fournisseur est refusée : jeton de vérification faux, secret déjà reçu, ou défi mal formé.",
+                resolution: "Vérifiez le jeton de vérification saisi chez le fournisseur ; recréez le point d'arrivée pour recevoir un nouveau secret."
+            },
+            en: {
+                label: "Handshake refused",
+                description: "The provider handshake is refused: wrong verification token, secret already received, or malformed challenge.",
+                resolution: "Check the verification token entered at the provider; recreate the endpoint to receive a new secret."
             }
         }
     }

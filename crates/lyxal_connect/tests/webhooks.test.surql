@@ -34,7 +34,7 @@
     LET $registered = fn::connect_definition_register({
         token: $begin.data.token, connector: $begin_pkg.connector, version: $begin_pkg.version, fingerprint: $begin_pkg.fingerprint, bundle: "liasse",
         functions: $begin_pkg.functions, data: $begin_pkg.header, operations: $begin_pkg.profiles,
-        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint"] }
+        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"] }
     });
     IF !$begin_package.ok OR !array::all($begin_operations) OR !$registered.ok { THROW "PREPARATION_REFUSEE"; };
     -- Paquet webhook enregistré puis installé (comme PackageRegistry et DefinitionInstaller)
@@ -45,7 +45,7 @@
     LET $generic_registered = fn::connect_definition_register({
         token: $generic.data.token, connector: $generic_pkg.connector, version: $generic_pkg.version, fingerprint: $generic_pkg.fingerprint, bundle: "liasse",
         functions: $generic_pkg.functions, data: $generic_pkg.header, operations: $generic_pkg.profiles,
-        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint"] }
+        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"] }
     });
     IF !$generic_package.ok OR !array::all($generic_operations) OR !$generic_registered.ok { THROW "PREPARATION_REFUSEE"; };
     CREATE connect_connection:echo CONTENT { tenant: auth_organization:alpha, connector: "test_echo", major: 0, auth_mode: "bearer", owner: auth_identity:admin, label: "Écho", secret_path: "connect/connections/echo/credentials", state: "active", created_by: "system" };
@@ -57,7 +57,7 @@
 {
     LET $created = fn::connect_webhook_create({ tenant: "auth_organization:alpha", connection: "connect_connection:echo", trigger: "event", key_hash: string::repeat("A", 64), subscriber: { module: "lyxal_automation", ref: "flux-1" } });
     UPSERT passe:w SET first = <string> $created.data.id;
-    RETURN $created.ok AND $created.data.kind = "webhook_manual" AND $created.data.verification = "hmac_sha256_hex" AND $created.data.state = "active"
+    RETURN $created.ok AND $created.data.kind = "webhook_manual" AND $created.data.verification = "hmac" AND $created.data.state = "active"
         AND $created.data.secret = "generated" AND $created.data.subscription IS NONE AND $created.data.config == {}
         AND $created.data.created_by = "auth_identity:admin"
         AND string::starts_with($created.data.secret_path, "connect/webhooks/k") AND string::ends_with($created.data.secret_path, "/signing_secret")
@@ -111,7 +111,7 @@ RETURN fn::connect_webhook_get({ webhook: (SELECT VALUE first FROM ONLY passe:w)
 -- test: résolution par l'empreinte de la clé (session système) ; inconnue : même réponse
 {
     LET $resolved = fn::connect_webhook_resolve({ key_hash: string::repeat("a", 64) });
-    RETURN $resolved.ok AND $resolved.data.webhook = <record> (SELECT VALUE first FROM ONLY passe:w) AND $resolved.data.verification = "hmac_sha256_hex"
+    RETURN $resolved.ok AND $resolved.data.webhook = <record> (SELECT VALUE first FROM ONLY passe:w) AND $resolved.data.verification = "hmac"
         AND $resolved.data.trigger.event_id = "/id" AND $resolved.data.max_bytes = 262144 AND $resolved.data.kind = "webhook_manual"
         AND fn::connect_webhook_resolve({ key_hash: string::repeat("f", 64) }).error.code = "CONNECT_WEBHOOK_NOT_FOUND"
         AND fn::connect_webhook_resolve({ key_hash: "court" }).error.code = "CONNECT_INVALID_PARAMETERS";
@@ -274,7 +274,7 @@ UPDATE <record> (SELECT VALUE soon FROM ONLY passe:w) SET expires_at = time::now
 -- attendu-erreur: CONNECT_WRITE_FORBIDDEN
 CREATE connect_webhook:voleur CONTENT {
     tenant: auth_organization:alpha, connection: connect_connection:echo, connector: "test_echo", major: 0, trigger: "event",
-    kind: "webhook_manual", verification: "hmac_sha256_hex", key_hash: string::repeat("9", 64),
+    kind: "webhook_manual", verification: "hmac", key_hash: string::repeat("9", 64),
     secret_path: "connect/webhooks/" + record::id(<record> (SELECT VALUE soon FROM ONLY passe:w)) + "/signing_secret",
     state: "active", created_by: "auth_identity:admin"
 };
@@ -314,7 +314,7 @@ RETURN fn::connect_webhook_resolve({ key_hash: string::repeat("a", 64) }).error.
     };
     CREATE connect_webhook:manuel_echu CONTENT {
         tenant: auth_organization:alpha, connection: connect_connection:echo, connector: "test_echo", major: 0, trigger: "event",
-        kind: "webhook_manual", verification: "hmac_sha256_hex", key_hash: string::repeat("8", 64),
+        kind: "webhook_manual", verification: "hmac", key_hash: string::repeat("8", 64),
         secret_path: "connect/webhooks/manuel_echu/signing_secret", expires_at: time::now() - 1s, state: "active", created_by: "system"
     };
 };
@@ -356,20 +356,20 @@ RETURN fn::connect_webhook_resolve({ key_hash: string::repeat("7", 64) }).error.
     UPSERT connect_settings:alpha MERGE { tenant: auth_organization:alpha, inbox_retention_days: 1 };
     CREATE connect_inbox:vieux CONTENT { tenant: auth_organization:alpha, webhook: <record> (SELECT VALUE first FROM ONLY passe:w), source: <record> (SELECT VALUE first FROM ONLY passe:w), provider_event_id: "old", body_hash: string::repeat("3", 64), body: {}, received_at: time::now() - 2d };
     LET $purged = fn::connect_purge_due({});
-    RETURN $purged.data == { oauth_sessions: 1, publications: 1, inbox: 1, secrets_destroyed: 0, secrets_failed: 0 }
+    RETURN $purged.data == { oauth_sessions: 1, publications: 1, inbox: 1, secrets_destroyed: 0, secrets_failed: 0, rotations_finished: 0, rotations_failed: 0 }
         AND !record::exists(connect_inbox:vieux) AND record::exists(<record> (SELECT VALUE inbox FROM ONLY passe:w))
         AND !record::exists(connect_publication:vieux) AND !record::exists(connect_oauth_session:vieille);
 };
 
 -- test: le compte de service connect.worker purge
 -- en tant que: robot
-RETURN fn::connect_purge_due({ limit: 10 }).data == { oauth_sessions: 0, publications: 0, inbox: 0, secrets_destroyed: 0, secrets_failed: 0 };
+RETURN fn::connect_purge_due({ limit: 10 }).data == { oauth_sessions: 0, publications: 0, inbox: 0, secrets_destroyed: 0, secrets_failed: 0, rotations_finished: 0, rotations_failed: 0 };
 
 -- test: fonctions internes : incohérences d'un déclencheur, contexte d'un appel, nettoyage du secret d'un point actif
-RETURN fn::connect_trigger_problems({ id: "t", kind: "webhook_manual", verification: "hmac_sha256_hex", secret: "generated" }) == [["triggers.t", "CONNECT_SIGNATURE_REQUIRED"]]
+RETURN fn::connect_trigger_problems({ id: "t", kind: "webhook_manual", verification: "hmac", secret: "generated" }) == [["triggers.t", "CONNECT_SIGNATURE_REQUIRED"]]
     AND fn::connect_trigger_problems({ id: "t", kind: "webhook_subscription", verification: "shared_token", secret: "generated", signature: { header: "x-jeton", pointer: "/jeton" } }) == [["triggers.t", "CONNECT_SIGNATURE_REQUIRED"], ["triggers.t", "CONNECT_SUBSCRIPTION_REQUIRED"]]
-    AND fn::connect_trigger_problems({ id: "t", kind: "webhook_app", verification: "slack_v0", secret: "generated" }) == [["triggers.t", "CONNECT_ROUTE_REQUIRED"], ["triggers.t", "CONNECT_SECRET_SUPPLIED_REQUIRED"]]
-    AND fn::connect_trigger_problems({ id: "t", kind: "webhook_manual", verification: "hmac_sha256_hex", secret: "provider", signature: { header: "x-signature" }, keep_headers: ["x-signature"] }) == [["triggers.t", "CONNECT_SUBSCRIPTION_REQUIRED"], ["triggers.t", "CONNECT_HEADER_NOT_KEPT"]]
+    AND fn::connect_trigger_problems({ id: "t", kind: "webhook_app", verification: "hmac", secret: "generated" }) == [["triggers.t", "CONNECT_SIGNATURE_REQUIRED"], ["triggers.t", "CONNECT_ROUTE_REQUIRED"], ["triggers.t", "CONNECT_SECRET_SUPPLIED_REQUIRED"]]
+    AND fn::connect_trigger_problems({ id: "t", kind: "webhook_manual", verification: "hmac", secret: "provider", signature: { header: "x-signature" }, keep_headers: ["x-signature"] }) == [["triggers.t", "CONNECT_SUBSCRIPTION_REQUIRED"], ["triggers.t", "CONNECT_HEADER_NOT_KEPT"]]
     AND array::all(fn::test_connector_webhook().header.triggers, |$t| fn::connect_trigger_problems(object::extend($t, { secret: "generated" })) == [])
     AND fn::connect_call_context(
         { id: connect_connection:x, tenant: auth_organization:alpha, state: "active", connector: "test_echo", major: 0, auth_mode: "bearer", secret_path: "p", config: {} },
@@ -387,12 +387,12 @@ RETURN fn::connect_trigger_problems({ id: "t", kind: "webhook_manual", verificat
 
 -- test: connecteur de réception seule refusé s'il déclare un service à appeler (adresse, opération, moyen d'authentification)
 {
-    LET $check = |$data: object| fn::connect_definition_check({ data: $data, connector: "webhook", version: "0.2.0", major: 0, operations: [], schemes: { auth: ["none", "bearer"], verification: ["hmac_sha256_hex", "shared_token"], handshake: [], encoder: [], subscription: [] } });
+    LET $check = |$data: object| fn::connect_definition_check({ data: $data, connector: "webhook", version: "0.2.0", major: 0, operations: [], schemes: { auth: ["none", "bearer"], verification: ["hmac", "shared_token"], handshake: [], encoder: [], subscription: [] } });
     LET $base = object::extend(fn::test_connector_webhook().header, { version: "0.2.0" });
     LET $valid = $check($base);
     LET $address = $check(object::extend($base, { base_url: "https://exemple.fr", hosts: { exact: ["exemple.fr"], suffixes: [] } }));
     LET $secret = $check(object::extend($base, { auth: [{ kind: "bearer", apply: "bearer" }] }));
-    LET $unsigned = $check(object::extend($base, { triggers: [{ id: "x", kind: "webhook_manual", verification: "hmac_sha256_hex" }] }));
+    LET $unsigned = $check(object::extend($base, { triggers: [{ id: "x", kind: "webhook_manual", verification: "hmac" }] }));
     RETURN $valid.valid
         AND $address.by_field.destination == ["CONNECT_DESTINATION_NONE_INVALID"]
         AND $secret.by_field.destination == ["CONNECT_DESTINATION_NONE_INVALID"]

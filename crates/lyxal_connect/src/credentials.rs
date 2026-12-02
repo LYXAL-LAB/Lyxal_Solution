@@ -277,25 +277,54 @@ impl ServiceAccountKey {
     }
 }
 
-/// Secret de signature d'un point d'arrivée de webhook : `{ secret, key }` (secret
-/// de signature Slack, `whsec_…` de Stripe, `clientState` Microsoft, jeton de canal Google, secret
-/// du webhook générique) ; `key` est la clé de l'adresse, gardée ici seulement (la table n'en a
-/// que l'empreinte) pour la redonner au fournisseur quand un abonnement est recréé.
-pub(crate) fn signing_secret(bytes: &SecretBytes) -> ConnectResult<SecretString> {
-    secret(&parse(bytes)?, "secret")?.ok_or_else(|| unavailable("secret de signature absent"))
+/// Fiche d'un point d'arrivée de webhook : `{ secret, key, verify_token }`.
+///
+/// * `secret` : secret de signature (Slack, `whsec_…` de Stripe, `clientState` Microsoft, jeton de
+///   canal Google, clé publique Ed25519 ou RSA d'une signature asymétrique) ; absent tant qu'un
+///   secret reçu à la poignée de main (Asana, Notion) n'est pas arrivé ;
+/// * `key` : clé de l'adresse, gardée ici seulement (la table n'en a que l'empreinte) pour la
+///   réafficher et la redonner au fournisseur quand un abonnement est recréé ;
+/// * `verify_token` : jeton de vérification d'une poignée de main `GET` (Meta), tiré par Lyxal.
+pub(crate) struct SigningRecord {
+    /// Secret de signature.
+    pub secret: Option<SecretString>,
+    /// Clé de l'adresse.
+    pub key: SecretString,
+    /// Jeton de vérification de la poignée de main.
+    pub verify_token: Option<SecretString>,
 }
 
-/// Clé de l'adresse rangée avec le secret de signature.
-pub(crate) fn signing_address_key(bytes: &SecretBytes) -> ConnectResult<SecretString> {
-    secret(&parse(bytes)?, "key")?.ok_or_else(|| unavailable("clé de l'adresse absente"))
-}
+impl SigningRecord {
+    /// Fiche lue dans la valeur rangée.
+    pub fn read(bytes: &SecretBytes) -> ConnectResult<Self> {
+        let value = parse(bytes)?;
+        Ok(Self {
+            secret: secret(&value, "secret")?,
+            key: secret(&value, "key")?.ok_or_else(|| unavailable("clé de l'adresse absente"))?,
+            verify_token: secret(&value, "verify_token")?,
+        })
+    }
 
-/// Valeur rangée d'un secret de signature et de la clé de son adresse.
-pub(crate) fn signing_secret_value(
-    secret: &SecretString,
-    key: &SecretString,
-) -> ConnectResult<SecretBytes> {
-    encode(json!({ "secret": secret.expose_secret(), "key": key.expose_secret() }))
+    /// Valeur rangée de la fiche.
+    pub fn value(&self) -> ConnectResult<SecretBytes> {
+        let mut value = json!({ "key": self.key.expose_secret() });
+        if let Some(secret) = &self.secret {
+            value["secret"] = json!(secret.expose_secret());
+        }
+        if let Some(token) = &self.verify_token {
+            value["verify_token"] = json!(token.expose_secret());
+        }
+        encode(value)
+    }
+
+    /// Secret de signature (exigé).
+    pub fn signing_secret(&self) -> ConnectResult<SecretString> {
+        self.secret
+            .as_ref()
+            .map(copy)
+            .transpose()?
+            .ok_or_else(|| unavailable("secret de signature absent"))
+    }
 }
 
 /// Valeur rangée du secret client d'une application OAuth : `{ client_secret }`.

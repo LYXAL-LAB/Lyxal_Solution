@@ -5,7 +5,9 @@
 -- ============================================================================
 -- La clé de l'adresse est tirée par l'hôte (OsRng, 128 bits au moins) ; seule son empreinte
 -- SHA-256 est rangée, illisible (FOR select NONE). Le secret de signature est dans
--- lyxal_secrets (secret_path), détruit aussitôt que le point est retiré ou expire. Rattaché à une
+-- lyxal_secrets (secret_path), détruit aussitôt que le point est retiré ou expire. Rotation sans
+-- coupure (PR A4) : nouveau secret rangé à un autre chemin (rotation en attente), puis l'ancien
+-- reste accepté jusqu'à previous_valid_until et est détruit par la tâche connect.purge. Rattaché à une
 -- connexion (abonnement, manuel), à une application (webhook d'application routé par compte), ou
 -- à la seule organisation pour un connecteur de réception sans service à appeler (webhook
 -- générique).
@@ -37,7 +39,7 @@ DEFINE FIELD OVERWRITE key_hash ON TABLE connect_webhook
     READONLY
     PERMISSIONS FOR select NONE
     COMMENT "SHA-256 (hexadécimal) de la clé de l'adresse (illisible)";
-DEFINE FIELD OVERWRITE secret_path ON TABLE connect_webhook TYPE string READONLY COMMENT "Chemin du secret de signature dans lyxal_secrets";
+DEFINE FIELD OVERWRITE secret_path ON TABLE connect_webhook TYPE string COMMENT "Chemin du secret de signature en service dans lyxal_secrets (changé par la seule bascule d'une rotation, session système)";
 DEFINE FIELD OVERWRITE config ON TABLE connect_webhook TYPE object FLEXIBLE DEFAULT {} READONLY COMMENT "Configuration non secrète du déclencheur (agenda suivi, événements Stripe…), validée par le schéma config du déclencheur";
 DEFINE FIELD OVERWRITE subscription_id ON TABLE connect_webhook TYPE option<string> COMMENT "Identifiant de l'abonnement chez le fournisseur (canal Google, abonnement Microsoft, point d'arrivée Stripe créé par l'API)";
 DEFINE FIELD OVERWRITE subscription_resource ON TABLE connect_webhook TYPE option<string> COMMENT "Ressource de l'abonnement chez le fournisseur (resourceId d'un canal Google)";
@@ -45,6 +47,15 @@ DEFINE FIELD OVERWRITE expires_at ON TABLE connect_webhook TYPE option<datetime>
 DEFINE FIELD OVERWRITE renewed_at ON TABLE connect_webhook TYPE option<datetime> COMMENT "Dernier renouvellement (ou création chez le fournisseur)";
 DEFINE FIELD OVERWRITE renew_requested_at ON TABLE connect_webhook TYPE option<datetime> COMMENT "Renouvellement demandé par le fournisseur (notification de cycle de vie Microsoft), effacé au renouvellement";
 DEFINE FIELD OVERWRITE secret_destroyed_at ON TABLE connect_webhook TYPE option<datetime> COMMENT "Destruction du secret de signature (point retiré ou expiré)";
+DEFINE FIELD OVERWRITE previous_secret_path ON TABLE connect_webhook TYPE option<string> COMMENT "Rotation : chemin de l'ancien secret de signature, encore accepté jusqu'à previous_valid_until, puis détruit (tâche connect.purge)";
+DEFINE FIELD OVERWRITE previous_valid_until ON TABLE connect_webhook TYPE option<datetime> COMMENT "Rotation : fin du chevauchement (ancien secret refusé au-delà)";
+DEFINE FIELD OVERWRITE rotation ON TABLE connect_webhook
+    TYPE option<{ secret_path: string, overlap: duration, requested_by: string, requested_at: datetime }>
+    COMMENT "Rotation en attente : chemin du nouveau secret (rangé par l'hôte, accepté dès son rangement), chevauchement demandé, auteur, demande ; effacée à la bascule ou à l'abandon";
+DEFINE FIELD OVERWRITE rotations ON TABLE connect_webhook TYPE int DEFAULT 0 ASSERT $value >= 0 COMMENT "Rotations commencées (rang du chemin du secret suivant)";
+DEFINE FIELD OVERWRITE url_reveals ON TABLE connect_webhook TYPE int DEFAULT 0 ASSERT $value >= 0 COMMENT "Réaffichages de l'adresse (chacun journalisé : webhook.url_reveal)";
+DEFINE FIELD OVERWRITE url_revealed_at ON TABLE connect_webhook TYPE option<datetime> COMMENT "Dernier réaffichage de l'adresse";
+DEFINE FIELD OVERWRITE secret_learned_at ON TABLE connect_webhook TYPE option<datetime> COMMENT "Secret de signature reçu à la poignée de main (origine handshake : Asana, Notion), une seule fois";
 DEFINE FIELD OVERWRITE subscriber ON TABLE connect_webhook TYPE option<object> COMMENT "Abonné : { module, ref }";
 DEFINE FIELD OVERWRITE subscriber.module ON TABLE connect_webhook TYPE string COMMENT "Module abonné";
 DEFINE FIELD OVERWRITE subscriber.ref ON TABLE connect_webhook TYPE option<string> COMMENT "Référence propre à l'abonné";
@@ -69,3 +80,4 @@ THEN {
 
 DEFINE INDEX OVERWRITE connect_webhook_key ON TABLE connect_webhook FIELDS key_hash UNIQUE;
 DEFINE INDEX OVERWRITE connect_webhook_tenant ON TABLE connect_webhook FIELDS tenant, state;
+DEFINE INDEX OVERWRITE connect_webhook_previous ON TABLE connect_webhook FIELDS previous_valid_until;

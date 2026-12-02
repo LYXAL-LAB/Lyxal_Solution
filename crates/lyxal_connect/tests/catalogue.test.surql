@@ -28,10 +28,10 @@
     DEFINE TABLE OVERWRITE passe SCHEMALESS PERMISSIONS FULL;
     CREATE passe:schemes CONTENT {
         auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"],
-        verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"],
-        handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"],
+        verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"],
+        handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"],
         encoder: ["mime_base64url", "multipart_related", "multipart_form_data"],
-        subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint"]
+        subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"]
     };
     CREATE passe:pkg CONTENT fn::test_connector_test_echo();
 };
@@ -215,7 +215,7 @@ RETURN fn::connect_definition_publish_begin({ connector: "Echo", version: "1.0",
     LET $schemes = (SELECT * OMIT id FROM ONLY passe:schemes);
     LET $check = |$data: object, $operations: array, $schemes: object| fn::connect_definition_check({ data: $data, connector: "test_echo", version: "0.1.0", major: 0, operations: $operations, schemes: $schemes });
     LET $host = $check(object::extend($pkg.header, { base_url: "https://ailleurs.test/v1" }), $pkg.profiles, $schemes);
-    LET $scheme = $check($pkg.header, $pkg.profiles, object::extend($schemes, { verification: ["stripe_v1"] }));
+    LET $scheme = $check($pkg.header, $pkg.profiles, object::extend($schemes, { verification: ["shared_token"] }));
     LET $test_op = $check(object::extend($pkg.header, { test: { operation: "absente" } }), $pkg.profiles, $schemes);
     LET $twice = $check(object::extend($pkg.header, { services: array::concat($pkg.header.services, $pkg.header.services) }), $pkg.profiles, $schemes);
     LET $other = $check(object::extend($pkg.header, { id: "autre", inconnu: 1 }), $pkg.profiles, $schemes);
@@ -414,7 +414,7 @@ RETURN fn::connect_definition_publish_fail({ connector: "test_echo", code: "X_Y"
     RETURN $list.ok AND $list.data.total = 1 AND $item.connector = "test_echo" AND $item.version = "0.2.0" AND $item.enabled
         AND $item.services[0].id = "echo" AND $item.operation_count = array::len((SELECT VALUE operations FROM ONLY passe:pkg))
         AND $item.auth == ["bearer", "api_key_header", "oauth2_code"]
-        AND $item.triggers == [{ id: "event", kind: "webhook_manual" }, { id: "app_event", kind: "webhook_app" }, { id: "watch", kind: "webhook_subscription" }, { id: "graph", kind: "webhook_subscription" }, { id: "payments", kind: "webhook_manual" }, { id: "changes", kind: "polling" }, { id: "recent", kind: "polling" }] AND $item.categories == ["test"]
+        AND $item.triggers == [{ id: "event", kind: "webhook_manual" }, { id: "app_event", kind: "webhook_app" }, { id: "watch", kind: "webhook_subscription" }, { id: "graph", kind: "webhook_subscription" }, { id: "payments", kind: "webhook_manual" }, { id: "changes", kind: "polling" }, { id: "recent", kind: "polling" }, { id: "meta", kind: "webhook_manual" }, { id: "dropbox", kind: "webhook_manual" }, { id: "zoom", kind: "webhook_manual" }, { id: "asana", kind: "webhook_manual" }, { id: "notion", kind: "webhook_manual" }, { id: "crc", kind: "webhook_manual" }, { id: "discord", kind: "webhook_manual" }, { id: "wise", kind: "webhook_manual" }, { id: "twilio", kind: "webhook_manual" }, { id: "repo", kind: "webhook_subscription" }, { id: "brevo", kind: "webhook_subscription" }, { id: "shop", kind: "webhook_subscription" }, { id: "bank", kind: "webhook_subscription" }] AND $item.categories == ["test"]
         AND fn::connect_definition_list({ tenant: "auth_organization:alpha", category: "payment" }).data.total = 0
         AND fn::connect_definition_list({}).data.total = 1
         AND $package.install_state = "current" AND $package.installed_version = "0.2.0"

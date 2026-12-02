@@ -52,6 +52,18 @@ pub struct WebhookView {
     pub renew_requested_at: Option<ConnectDatetime>,
     /// Destruction du secret de signature.
     pub secret_destroyed_at: Option<ConnectDatetime>,
+    /// Rotation : chemin de l'ancien secret, encore accepté jusqu'à `previous_valid_until`.
+    pub previous_secret_path: Option<String>,
+    /// Rotation : fin du chevauchement.
+    pub previous_valid_until: Option<ConnectDatetime>,
+    /// Rotation en attente : date de la demande.
+    pub rotation_requested_at: Option<ConnectDatetime>,
+    /// Rotations commencées.
+    pub rotations: i64,
+    /// Dernier réaffichage de l'adresse.
+    pub url_revealed_at: Option<ConnectDatetime>,
+    /// Secret de signature reçu à la poignée de main.
+    pub secret_learned_at: Option<ConnectDatetime>,
     /// Abonné.
     pub subscriber: Option<Subscriber>,
     /// État.
@@ -112,6 +124,10 @@ pub struct WebhookCreated {
     pub secret: String,
     /// Cycle de vie de l'abonnement chez le fournisseur (schéma spécial), s'il y en a un.
     pub subscription: Option<String>,
+    /// Poignée de main (schéma spécial), s'il y en a une.
+    pub handshake: Option<String>,
+    /// Schéma de vérification.
+    pub verification: String,
 }
 
 /// Paramètres de `fn::connect_webhook_get` et `_delete`.
@@ -179,8 +195,14 @@ pub struct WebhookResolved {
     pub trigger: ConnectValue,
     /// Schéma de vérification.
     pub verification: String,
-    /// Chemin du secret de signature.
+    /// Chemin du secret de signature en service.
     pub secret_path: String,
+    /// Rotation : ancien secret, encore accepté (fin du chevauchement pas atteinte).
+    pub previous_secret_path: Option<String>,
+    /// Rotation en attente : nouveau secret, accepté dès son rangement.
+    pub pending_secret_path: Option<String>,
+    /// Secret attendu de la poignée de main (Asana, Notion), pas encore reçu.
+    pub awaiting_secret: bool,
     /// Configuration du déclencheur.
     pub config: ConnectValue,
     /// Abonnement chez le fournisseur.
@@ -189,6 +211,99 @@ pub struct WebhookResolved {
     pub subscription_resource: Option<String>,
     /// Taille maximale du corps, en octets.
     pub max_bytes: i64,
+}
+
+/// Point d'arrivée réaffiché (`fn::connect_webhook_url_reveal`) : la clé de l'adresse est lue
+/// par l'hôte dans `lyxal_secrets`, au chemin du secret en service.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct WebhookRevealed {
+    /// Point d'arrivée.
+    pub id: ConnectRecordId,
+    /// Organisation.
+    pub tenant: Option<ConnectRecordId>,
+    /// Chemin du secret en service (fiche `{ secret, key, verify_token }`).
+    pub secret_path: String,
+    /// Poignée de main du déclencheur.
+    pub handshake: Option<String>,
+    /// Origine du secret.
+    pub secret: String,
+    /// Dernier réaffichage.
+    pub url_revealed_at: Option<ConnectDatetime>,
+}
+
+/// Paramètres de `fn::connect_webhook_rotate_begin`.
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct WebhookRotateBeginParams {
+    /// Point d'arrivée.
+    pub webhook: String,
+    /// Chevauchement, en secondes (1 h à 7 jours, 24 h par défaut).
+    pub overlap_seconds: Option<i64>,
+    /// Langue des messages d'erreur.
+    pub language: Option<String>,
+}
+
+/// Rotation commencée (`fn::connect_webhook_rotate_begin`).
+#[derive(Debug, Clone, SurrealValue)]
+pub struct WebhookRotateBegun {
+    /// Point d'arrivée.
+    pub id: ConnectRecordId,
+    /// Organisation.
+    pub tenant: Option<ConnectRecordId>,
+    /// Connecteur.
+    pub connector: String,
+    /// Déclencheur.
+    pub trigger: String,
+    /// Schéma de vérification.
+    pub verification: String,
+    /// Chemin du secret en service (clé de l'adresse lue ici).
+    pub secret_path: String,
+    /// Chemin réservé du nouveau secret.
+    pub pending_secret_path: String,
+    /// Chevauchement, en secondes.
+    pub overlap_seconds: i64,
+    /// Origine du secret : `generated`, `supplied`, `provider`.
+    pub secret: String,
+    /// Cycle de vie de l'abonnement chez le fournisseur.
+    pub subscription: Option<String>,
+    /// Abonnement chez le fournisseur.
+    pub subscription_id: Option<String>,
+    /// Ressource de l'abonnement chez le fournisseur (canal Google).
+    pub subscription_resource: Option<String>,
+}
+
+/// Paramètres de `fn::connect_webhook_rotate_commit` (session système).
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct WebhookRotateCommitParams {
+    /// Point d'arrivée.
+    pub webhook: String,
+    /// Échéance de l'abonnement recréé.
+    pub expires_at: Option<ConnectDatetime>,
+    /// Identifiant de l'abonnement recréé (sans : abonnement inchangé).
+    pub subscription_id: Option<String>,
+    /// Ressource de l'abonnement recréé.
+    pub subscription_resource: Option<String>,
+    /// Langue des messages d'erreur.
+    pub language: Option<String>,
+}
+
+/// Résultat de `fn::connect_webhook_rotate_finish`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct WebhookRotateFinished {
+    /// Point d'arrivée.
+    pub id: ConnectRecordId,
+    /// Vrai si l'ancien secret a été détruit (ou une rotation abandonnée).
+    pub finished: bool,
+    /// Ancien secret encore accepté (rien de dû).
+    pub previous_secret_path: Option<String>,
+}
+
+/// Paramètres de `fn::connect_webhook_secret_learn` (session système).
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct WebhookLearnParams {
+    /// Point d'arrivée.
+    pub webhook: String,
+    /// Réservation levée (écriture du secret en échec).
+    pub undo: bool,
 }
 
 /// Paramètres de `fn::connect_inbox_record` (session système).
@@ -511,4 +626,8 @@ pub struct PurgeResult {
     /// Secrets de connexions supprimées toujours à détruire (refus du coffre-fort, ou purge
     /// hors session système).
     pub secrets_failed: i64,
+    /// Rotations terminées (ancien secret détruit) ou abandonnées (en attente depuis 15 minutes).
+    pub rotations_finished: i64,
+    /// Rotations dont la fin a échoué (refus du coffre-fort, ou purge hors session système).
+    pub rotations_failed: i64,
 }

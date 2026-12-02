@@ -16,6 +16,20 @@
 //!   `connect.purge` reprend la destruction.
 //! * **Renouvellement** (tâche `connect.webhook_renew`) : abonnement prolongé ou recréé avant
 //!   son échéance, ou à la demande du fournisseur (cycle de vie Microsoft).
+//! * **Réaffichage de l'adresse** (plan §5.4, [`Webhooks::reveal_url`]) au nom de l'appelant
+//!   (`fn::connect_webhook_url_reveal` : droit, point actif, réaffichage compté et journalisé) :
+//!   clé de l'adresse lue dans la fiche du secret en service (`lyxal_secrets`), avec le jeton de
+//!   vérification d'une poignée de main `GET` (Meta) et le jeton reçu de Notion, à recopier chez
+//!   le fournisseur.
+//! * **Rotation sans coupure du secret** (plan §5.4, [`Webhooks::rotate`]) au nom de
+//!   l'appelant : `fn::connect_webhook_rotate_begin` réserve le chemin du nouveau secret ; le
+//!   nouveau secret (tiré par `OsRng`, saisi, ou rendu par le fournisseur) est rangé avec la clé
+//!   de l'adresse ; l'abonnement chez le fournisseur le reçoit (recréé, ou modifié en place) ;
+//!   `fn::connect_webhook_rotate_commit` bascule (l'ancien secret reste accepté pendant le
+//!   chevauchement, puis `connect.purge` le détruit) ; l'ancien abonnement recréé est supprimé
+//!   au mieux. Tout échec abandonne la rotation (`fn::connect_webhook_rotate_abort` : nouveau
+//!   secret détruit, abonnement neuf supprimé au mieux) ; le secret en service est inchangé. Le
+//!   secret tiré par Lyxal d'un point manuel est rendu **une seule fois**.
 //! * **Suppression d'une connexion** (décision du CTO, [`Webhooks::teardown_connection`]) : les
 //!   abonnements de ses points d'arrivée sont supprimés chez le fournisseur **d'abord**, au mieux,
 //!   avec le jeton encore en place ; puis [`crate::Connections`] révoque le jeton et détruit les
@@ -38,16 +52,18 @@ use rand_core::{OsRng, RngCore};
 use serde_json::Value;
 
 use crate::client::ConnectClient;
-use crate::credentials::{signing_address_key, signing_secret, signing_secret_value};
-use crate::error::{ConnectError, ConnectResult, SECRET_UNAVAILABLE};
+use crate::credentials::{copy, SigningRecord};
+use crate::error::{ConnectError, ConnectResult, SECRET_UNAVAILABLE, URL_UNAVAILABLE};
 use crate::models::{
     RemoteDeleteOutcome, RemoteDeleteParams, RenewDueItem, RenewedParams, Subscriber,
     TeardownListParams, WebhookCallPrepared, WebhookCreateParams, WebhookCreated, WebhookRefParams,
-    WebhookSystemParams, WebhookTeardownParams, WebhookView,
+    WebhookRotateBeginParams, WebhookRotateBegun, WebhookRotateCommitParams, WebhookSystemParams,
+    WebhookTeardownParams, WebhookView,
 };
 use crate::store::ConnectStore;
-use crate::subscriptions::{self, SubscriptionOutcome, SUBSCRIPTION_FAILED};
+use crate::subscriptions::{self, Rotated, SubscriptionOutcome, SUBSCRIPTION_FAILED};
 use crate::tokens::{datetime_from_unix, now_unix};
+use crate::webhook::verify::public_key_readable;
 use crate::webhook::{WebhookReceiver, WEBHOOK_PATH};
 use crate::MODULE_ID;
 
@@ -102,6 +118,8 @@ pub struct WebhookCreatedOutcome {
     pub url: SecretString,
     /// Secret de signature tiré par Lyxal, pour un point manuel seulement.
     pub signing_secret: Option<SecretString>,
+    /// Jeton de vérification d'une poignée de main `GET` (Meta), tiré par Lyxal.
+    pub verify_token: Option<SecretString>,
 }
 
 impl fmt::Debug for WebhookCreatedOutcome {
@@ -113,8 +131,88 @@ impl fmt::Debug for WebhookCreatedOutcome {
                 "signing_secret",
                 &self.signing_secret.as_ref().map(|_| "[REDACTED]"),
             )
+            .field(
+                "verify_token",
+                &self.verify_token.as_ref().map(|_| "[REDACTED]"),
+            )
             .finish()
     }
+}
+
+/// Adresse d'un point d'arrivée réaffichée ([`Webhooks::reveal_url`]).
+pub struct WebhookUrlRevealed {
+    /// Point d'arrivée.
+    pub webhook: String,
+    /// Adresse publique.
+    pub url: SecretString,
+    /// Jeton de vérification d'une poignée de main `GET` (Meta), à recopier chez le fournisseur.
+    pub verify_token: Option<SecretString>,
+    /// Jeton reçu à la poignée de main de Notion, à recopier dans Notion pour finir
+    /// l'abonnement.
+    pub verification_token: Option<SecretString>,
+}
+
+impl fmt::Debug for WebhookUrlRevealed {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("WebhookUrlRevealed")
+            .field("webhook", &self.webhook)
+            .field("url", &"[REDACTED]")
+            .finish_non_exhaustive()
+    }
+}
+
+/// Demande de rotation du secret de signature d'un point d'arrivée.
+#[derive(Default)]
+pub struct WebhookRotateRequest {
+    /// Point d'arrivée.
+    pub webhook: String,
+    /// Chevauchement, en secondes (1 h à 7 jours, 24 h par défaut).
+    pub overlap_seconds: Option<i64>,
+    /// Nouveau secret saisi (déclencheur `supplied`, ou `provider` sans abonnement).
+    pub signing_secret: Option<SecretString>,
+    /// Langue des erreurs.
+    pub language: Option<String>,
+}
+
+impl fmt::Debug for WebhookRotateRequest {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("WebhookRotateRequest")
+            .field("webhook", &self.webhook)
+            .field("overlap_seconds", &self.overlap_seconds)
+            .field(
+                "signing_secret",
+                &self.signing_secret.as_ref().map(|_| "[REDACTED]"),
+            )
+            .finish_non_exhaustive()
+    }
+}
+
+/// Rotation faite : point d'arrivée après la bascule (`previous_valid_until` : fin du
+/// chevauchement) et nouveau secret tiré par Lyxal d'un point manuel, rendu **une seule fois**.
+pub struct WebhookRotateOutcome {
+    /// Point d'arrivée après la bascule.
+    pub webhook: WebhookView,
+    /// Nouveau secret tiré par Lyxal, pour un point manuel seulement.
+    pub signing_secret: Option<SecretString>,
+}
+
+impl fmt::Debug for WebhookRotateOutcome {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("WebhookRotateOutcome")
+            .field("webhook", &self.webhook.id)
+            .field(
+                "signing_secret",
+                &self.signing_secret.as_ref().map(|_| "[REDACTED]"),
+            )
+            .finish()
+    }
+}
+
+/// Abonnement chez le fournisseur désigné (identifiant et ressource), pour le supprimer.
+#[derive(Debug, Clone)]
+struct RemoteRef {
+    id: Option<String>,
+    resource: Option<String>,
 }
 
 /// Points d'arrivée côté hôte, sur la session système.
@@ -144,6 +242,19 @@ fn random_text() -> ConnectResult<SecretString> {
 
 fn secret_error(error: &lyxal_secrets::SecretsError) -> ConnectError {
     ConnectError::refused(SECRET_UNAVAILABLE, error.code())
+}
+
+fn invalid_parameters(detail: &str) -> ConnectError {
+    ConnectError::refused(INVALID_PARAMETERS, detail.to_string())
+}
+
+/// Un secret saisi pour une signature asymétrique doit être une clé publique lisible.
+fn check_supplied(verification: &str, secret: &SecretString) -> ConnectResult<()> {
+    if public_key_readable(verification, secret) {
+        Ok(())
+    } else {
+        Err(invalid_parameters("clé publique illisible"))
+    }
 }
 
 impl Webhooks {
@@ -235,28 +346,68 @@ impl Webhooks {
     ) -> ConnectResult<WebhookCreatedOutcome> {
         let id = created.id.to_sql();
         let subscription = created.subscription.is_some();
+        // Jeton de vérification d'une poignée de main GET (Meta), tiré par Lyxal, rendu une fois
+        let verify_token = match created.handshake.as_deref() {
+            Some("meta_hub_challenge") => Some(random_text()?),
+            _ => None,
+        };
         let (secret, returned) = match (created.secret.as_str(), supplied) {
-            ("supplied" | "provider", Some(secret)) => (Some(secret), false),
+            ("supplied" | "provider", Some(secret)) => {
+                check_supplied(&created.verification, &secret)?;
+                (Some(secret), false)
+            }
             ("supplied", None) => {
-                return Err(ConnectError::refused(
-                    INVALID_PARAMETERS,
+                return Err(invalid_parameters(
                     "secret de signature exigé par le déclencheur",
                 ))
             }
             ("provider", None) => (None, false),
+            ("handshake", None) => {
+                // Secret envoyé par le fournisseur à sa poignée de main : fiche rangée sans lui
+                self.store_record(
+                    created,
+                    &created.secret_path,
+                    &SigningRecord {
+                        secret: None,
+                        key: copy(key)?,
+                        verify_token: None,
+                    },
+                )
+                .await?;
+                let webhook = self
+                    .system
+                    .webhook_get(WebhookRefParams {
+                        webhook: id,
+                        language: None,
+                    })
+                    .await?;
+                return Ok(WebhookCreatedOutcome {
+                    webhook,
+                    url: self.address(key)?,
+                    signing_secret: None,
+                    verify_token: None,
+                });
+            }
             (_, Some(_)) => {
-                return Err(ConnectError::refused(
-                    INVALID_PARAMETERS,
-                    "le secret de ce déclencheur est tiré par Lyxal",
+                return Err(invalid_parameters(
+                    "le secret de ce déclencheur est tiré par Lyxal ou le fournisseur",
                 ))
             }
             (_, None) => (Some(random_text()?), !subscription),
         };
         let address = self.address(key)?;
         let now = now_unix();
+        let record = |secret: &SecretString| -> ConnectResult<SigningRecord> {
+            Ok(SigningRecord {
+                secret: Some(copy(secret)?),
+                key: copy(key)?,
+                verify_token: verify_token.as_ref().map(copy).transpose()?,
+            })
+        };
         let (secret, outcome) = match secret {
             Some(secret) => {
-                self.store_secret(created, &secret, key).await?;
+                self.store_record(created, &created.secret_path, &record(&secret)?)
+                    .await?;
                 // Abonnement après le rangement : le fournisseur peut appeler l'adresse
                 // pendant sa création (poignée de main de Microsoft, message sync de Google)
                 let outcome = match (subscription, created.secret.as_str()) {
@@ -284,9 +435,11 @@ impl Webhooks {
                         "secret du point d'arrivée absent",
                     ));
                 };
-                if let Err(error) = self.store_secret(created, &secret, key).await {
-                    self.remove_remote(&id, outcome.subscription_id.clone())
-                        .await;
+                if let Err(error) = self
+                    .store_record(created, &created.secret_path, &record(&secret)?)
+                    .await
+                {
+                    self.remove_remote(&id, Some(RemoteRef::of(&outcome))).await;
                     return Err(error);
                 }
                 (secret, Some(outcome))
@@ -296,8 +449,7 @@ impl Webhooks {
             Some(outcome) => {
                 let recorded = self.record(&id, &outcome).await;
                 if recorded.is_err() {
-                    self.remove_remote(&id, outcome.subscription_id.clone())
-                        .await;
+                    self.remove_remote(&id, Some(RemoteRef::of(&outcome))).await;
                 }
                 recorded?
             }
@@ -314,24 +466,26 @@ impl Webhooks {
             webhook,
             url: address,
             signing_secret: returned.then_some(secret),
+            verify_token,
         })
     }
 
-    /// Fiche `signing_key` (`lyxal_connect` seul consommateur, `restricted`) et sa valeur.
-    async fn store_secret(
+    /// Fiche `signing_key` (`lyxal_connect` seul consommateur, `restricted`) au chemin `path`
+    /// et sa valeur (secret de signature, clé de l'adresse, jeton de vérification).
+    async fn store_record(
         &self,
-        created: &WebhookCreated,
-        secret: &SecretString,
-        key: &SecretString,
+        owner: &impl FicheOwner,
+        path: &str,
+        record: &SigningRecord,
     ) -> ConnectResult<()> {
-        let tenant = created.tenant.as_ref().map(ToSql::to_sql);
-        let mut fiche =
-            SecretCreateParams::new(tenant.clone(), created.secret_path.clone(), "signing_key");
+        let tenant = owner.tenant_text();
+        let mut fiche = SecretCreateParams::new(tenant.clone(), path.to_string(), "signing_key");
         fiche.consumers = vec![MODULE_ID.to_string()];
         fiche.visibility = Some("restricted".to_string());
         fiche.description = Some(format!(
             "Secret de signature d'un webhook {} ({})",
-            created.connector, created.trigger
+            owner.connector(),
+            owner.trigger()
         ));
         self.vault
             .secret_create(fiche)
@@ -340,13 +494,31 @@ impl Webhooks {
         self.secrets
             .write(ClientWrite {
                 tenant,
-                path: created.secret_path.clone(),
-                value: signing_secret_value(secret, key)?,
+                path: path.to_string(),
+                value: record.value()?,
                 stage: Stage::Current,
             })
             .await
             .map_err(|error| secret_error(&error))?;
         Ok(())
+    }
+
+    /// Fiche du secret en service d'un point d'arrivée.
+    async fn read_record(
+        &self,
+        tenant: Option<String>,
+        path: &str,
+    ) -> ConnectResult<SigningRecord> {
+        let read = self
+            .secrets
+            .read(ClientRead {
+                tenant,
+                path: path.to_string(),
+                label: None,
+            })
+            .await
+            .map_err(|error| secret_error(&error))?;
+        SigningRecord::read(&read.value)
     }
 
     /// Abonnement créé chez le fournisseur, au nom de l'auteur du point d'arrivée.
@@ -394,10 +566,10 @@ impl Webhooks {
             .await?)
     }
 
-    /// Abonnement d'un point d'arrivée supprimé au mieux chez le fournisseur.
-    async fn remove_remote(&self, webhook: &str, subscription_id: Option<String>) -> bool {
-        self.remove_remote_with(webhook, subscription_id, false)
-            .await
+    /// Abonnement d'un point d'arrivée supprimé au mieux chez le fournisseur (`target` : un autre
+    /// abonnement que celui noté sur le point, recréé ou remplacé).
+    async fn remove_remote(&self, webhook: &str, target: Option<RemoteRef>) -> bool {
+        self.remove_remote_with(webhook, target, false).await
     }
 
     /// Abonnement supprimé au mieux chez le fournisseur, avec le contexte de l'auteur (point
@@ -407,7 +579,7 @@ impl Webhooks {
     async fn remove_remote_with(
         &self,
         webhook: &str,
-        subscription_id: Option<String>,
+        other: Option<RemoteRef>,
         teardown: bool,
     ) -> bool {
         let result = async {
@@ -428,8 +600,9 @@ impl Webhooks {
                     .await?
             };
             let mut target = prepared.webhook;
-            if subscription_id.is_some() {
-                target.subscription_id = subscription_id;
+            if let Some(other) = other {
+                target.subscription_id = other.id;
+                target.subscription_resource = other.resource;
             }
             subscriptions::delete(client, &prepared.call, &target).await
         }
@@ -543,6 +716,242 @@ impl Webhooks {
         self.destroy_secret(&id).await
     }
 
+    /// Réaffiche l'adresse d'un point d'arrivée au nom de l'appelant (`caller`) : droit,
+    /// point actif, réaffichage compté et journalisé par `fn::connect_webhook_url_reveal` ; clé
+    /// lue dans la fiche du secret en service (illisible : `CONNECT_WEBHOOK_URL_UNAVAILABLE`).
+    pub async fn reveal_url(
+        &self,
+        caller: &ConnectStore,
+        webhook: &str,
+    ) -> ConnectResult<WebhookUrlRevealed> {
+        let revealed = caller
+            .webhook_url_reveal(WebhookRefParams {
+                webhook: webhook.to_string(),
+                language: None,
+            })
+            .await?;
+        let record = self
+            .read_record(
+                revealed.tenant.as_ref().map(ToSql::to_sql),
+                &revealed.secret_path,
+            )
+            .await
+            .map_err(|error| ConnectError::refused(URL_UNAVAILABLE, error.code()))?;
+        let verification_token = match revealed.handshake.as_deref() {
+            Some("notion_verification_token") => record.secret.as_ref().map(copy).transpose()?,
+            _ => None,
+        };
+        Ok(WebhookUrlRevealed {
+            webhook: revealed.id.to_sql(),
+            url: self.address(&record.key)?,
+            verify_token: record.verify_token.as_ref().map(copy).transpose()?,
+            verification_token,
+        })
+    }
+
+    /// Fait tourner sans coupure le secret de signature d'un point d'arrivée au nom de
+    /// l'appelant (`caller`). Tout échec après la demande abandonne la rotation.
+    pub async fn rotate(
+        &self,
+        caller: &ConnectStore,
+        request: WebhookRotateRequest,
+    ) -> ConnectResult<WebhookRotateOutcome> {
+        let begun = caller
+            .webhook_rotate_begin(WebhookRotateBeginParams {
+                webhook: request.webhook.clone(),
+                overlap_seconds: request.overlap_seconds,
+                language: request.language.clone(),
+            })
+            .await?;
+        let mut created_remote = None;
+        match self
+            .rotate_steps(&begun, request.signing_secret, &mut created_remote)
+            .await
+        {
+            Ok(outcome) => Ok(outcome),
+            Err(error) => {
+                let id = begun.id.to_sql();
+                if let Some(remote) = created_remote {
+                    self.remove_remote(&id, Some(remote)).await;
+                }
+                if let Err(abort) = self
+                    .system
+                    .webhook_rotate_abort(WebhookSystemParams {
+                        webhook: id.clone(),
+                        language: None,
+                    })
+                    .await
+                {
+                    // La purge abandonne la rotation restée en attente après 15 minutes
+                    tracing::warn!(code = %ConnectError::from(abort).code(), "rotation en échec non abandonnée");
+                }
+                if let Some(receiver) = &self.receiver {
+                    receiver.forget(&id);
+                }
+                Err(error)
+            }
+        }
+    }
+
+    /// Étapes d'une rotation commencée : nouveau secret, abonnement chez le fournisseur,
+    /// bascule. `created_remote` : abonnement neuf créé chez le fournisseur, à supprimer si la
+    /// rotation échoue ensuite.
+    async fn rotate_steps(
+        &self,
+        begun: &WebhookRotateBegun,
+        supplied: Option<SecretString>,
+        created_remote: &mut Option<RemoteRef>,
+    ) -> ConnectResult<WebhookRotateOutcome> {
+        let id = begun.id.to_sql();
+        let tenant = begun.tenant.as_ref().map(ToSql::to_sql);
+        let current = self.read_record(tenant, &begun.secret_path).await?;
+        let subscription = begun.subscription.as_deref();
+        let carried = subscription.is_some_and(subscriptions::carries_secret);
+        let (secret, returned) = match (begun.secret.as_str(), supplied) {
+            ("supplied", Some(secret)) => {
+                check_supplied(&begun.verification, &secret)?;
+                (Some(secret), false)
+            }
+            ("provider", Some(secret)) if subscription.is_none() => (Some(secret), false),
+            ("provider", None) if subscription.is_some() => (None, false),
+            ("supplied" | "provider", None) => {
+                return Err(invalid_parameters(
+                    "nouveau secret de signature exigé par le déclencheur",
+                ))
+            }
+            (_, Some(_)) => {
+                return Err(invalid_parameters(
+                    "le secret de ce déclencheur est tiré par Lyxal ou le fournisseur",
+                ))
+            }
+            (_, None) => (Some(random_text()?), subscription.is_none()),
+        };
+        let record = |secret: &SecretString| -> ConnectResult<SigningRecord> {
+            Ok(SigningRecord {
+                secret: Some(copy(secret)?),
+                key: copy(&current.key)?,
+                verify_token: current.verify_token.as_ref().map(copy).transpose()?,
+            })
+        };
+        let (secret, rotated) = match secret {
+            Some(secret) => {
+                // Rangé d'abord : la réception l'accepte dès maintenant (nouvel abonnement)
+                self.store_record(begun, &begun.pending_secret_path, &record(&secret)?)
+                    .await?;
+                let rotated = if carried {
+                    Some(self.rotate_remote(&id, &current.key, Some(&secret)).await?)
+                } else {
+                    None
+                };
+                (secret, rotated)
+            }
+            None => {
+                // Secret rendu par le fournisseur : nouvel abonnement d'abord
+                let rotated = self.rotate_remote(&id, &current.key, None).await?;
+                *created_remote = Some(RemoteRef::of(&rotated.outcome));
+                let secret = rotated
+                    .outcome
+                    .provider_secret
+                    .as_ref()
+                    .map(copy)
+                    .transpose()?
+                    .ok_or_else(|| {
+                        ConnectError::refused(
+                            SUBSCRIPTION_FAILED,
+                            "secret du point d'arrivée absent",
+                        )
+                    })?;
+                self.store_record(begun, &begun.pending_secret_path, &record(&secret)?)
+                    .await?;
+                (secret, Some(rotated))
+            }
+        };
+        if let Some(rotated) = &rotated {
+            if rotated.replaced {
+                *created_remote = Some(RemoteRef::of(&rotated.outcome));
+            }
+        }
+        let replaced = rotated.as_ref().is_some_and(|rotated| rotated.replaced);
+        let commit = WebhookRotateCommitParams {
+            webhook: id.clone(),
+            expires_at: rotated
+                .as_ref()
+                .filter(|_| replaced)
+                .and_then(|rotated| rotated.outcome.expires_at)
+                .and_then(datetime_from_unix),
+            subscription_id: rotated
+                .as_ref()
+                .filter(|_| replaced)
+                .and_then(|rotated| rotated.outcome.subscription_id.clone()),
+            subscription_resource: rotated
+                .as_ref()
+                .filter(|_| replaced)
+                .and_then(|rotated| rotated.outcome.resource.clone()),
+            language: None,
+        };
+        let committed = match self.system.webhook_rotate_commit(commit).await {
+            Ok(committed) => committed,
+            Err(error) => {
+                if carried && !replaced {
+                    // Secret changé en place chez le fournisseur : l'ancien lui est rendu au mieux
+                    if let Some(old) = &current.secret {
+                        if let Err(restore) = self.rotate_remote(&id, &current.key, Some(old)).await
+                        {
+                            tracing::warn!(code = %restore.code(), "ancien secret non rendu au fournisseur");
+                        }
+                    }
+                }
+                return Err(error.into());
+            }
+        };
+        *created_remote = None;
+        if let Some(receiver) = &self.receiver {
+            receiver.forget(&id);
+        }
+        // Ancien abonnement, remplacé par le nouveau, supprimé au mieux
+        if replaced {
+            self.remove_remote(
+                &id,
+                Some(RemoteRef {
+                    id: begun.subscription_id.clone(),
+                    resource: begun.subscription_resource.clone(),
+                }),
+            )
+            .await;
+        }
+        Ok(WebhookRotateOutcome {
+            webhook: committed,
+            signing_secret: returned.then_some(secret),
+        })
+    }
+
+    /// Abonnement chez le fournisseur recréé ou modifié avec le nouveau secret.
+    async fn rotate_remote(
+        &self,
+        webhook: &str,
+        key: &SecretString,
+        secret: Option<&SecretString>,
+    ) -> ConnectResult<Rotated> {
+        let client = self.client()?;
+        let address = self.address(key)?;
+        let prepared = self
+            .system
+            .webhook_call_prepare(WebhookSystemParams {
+                webhook: webhook.to_string(),
+                language: None,
+            })
+            .await?;
+        subscriptions::rotate(
+            client,
+            &prepared.call,
+            &prepared.webhook,
+            address.expose_secret(),
+            secret,
+            now_unix(),
+        )
+        .await
+    }
+
     /// Renouvelle l'abonnement d'un point d'arrivée (tâche `connect.webhook_renew`).
     pub async fn renew(&self, item: &RenewDueItem) -> ConnectResult<WebhookView> {
         let client = self.client()?;
@@ -554,17 +963,14 @@ impl Webhooks {
                 language: None,
             })
             .await?;
-        let read = self
-            .secrets
-            .read(ClientRead {
-                tenant: item.tenant.as_ref().map(ToSql::to_sql),
-                path: prepared.webhook.secret_path.clone(),
-                label: None,
-            })
-            .await
-            .map_err(|error| secret_error(&error))?;
-        let secret = signing_secret(&read.value)?;
-        let address = self.address(&signing_address_key(&read.value)?)?;
+        let record = self
+            .read_record(
+                item.tenant.as_ref().map(ToSql::to_sql),
+                &prepared.webhook.secret_path,
+            )
+            .await?;
+        let secret = record.signing_secret()?;
+        let address = self.address(&record.key)?;
         let outcome = subscriptions::renew(
             client,
             &prepared.call,
@@ -575,5 +981,45 @@ impl Webhooks {
         )
         .await?;
         self.record(&webhook, &outcome).await
+    }
+}
+
+impl RemoteRef {
+    fn of(outcome: &SubscriptionOutcome) -> Self {
+        Self {
+            id: outcome.subscription_id.clone(),
+            resource: outcome.resource.clone(),
+        }
+    }
+}
+
+/// Point d'arrivée propriétaire d'une fiche de secret (création, rotation).
+trait FicheOwner {
+    fn tenant_text(&self) -> Option<String>;
+    fn connector(&self) -> &str;
+    fn trigger(&self) -> &str;
+}
+
+impl FicheOwner for WebhookCreated {
+    fn tenant_text(&self) -> Option<String> {
+        self.tenant.as_ref().map(ToSql::to_sql)
+    }
+    fn connector(&self) -> &str {
+        &self.connector
+    }
+    fn trigger(&self) -> &str {
+        &self.trigger
+    }
+}
+
+impl FicheOwner for WebhookRotateBegun {
+    fn tenant_text(&self) -> Option<String> {
+        self.tenant.as_ref().map(ToSql::to_sql)
+    }
+    fn connector(&self) -> &str {
+        &self.connector
+    }
+    fn trigger(&self) -> &str {
+        &self.trigger
     }
 }

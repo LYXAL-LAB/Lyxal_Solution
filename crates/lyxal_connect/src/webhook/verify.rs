@@ -1,37 +1,45 @@
 //! Vérification d'un message reçu par le schéma nommé de son déclencheur (liste fermée
-//! [`crate::schemes::VERIFICATION`]), par `lyxal_crypto` seulement :
+//! [`crate::schemes::VERIFICATION`], décision L43), par `lyxal_crypto` seulement :
 //!
-//! * `slack_v0` : `X-Slack-Signature: v0=<hex>`, HMAC-SHA256 de `v0:<horodatage>:<corps>` avec
-//!   l'horodatage de `X-Slack-Request-Timestamp` ;
-//! * `stripe_v1` : `Stripe-Signature: t=<horodatage>,v1=<hex>[,v1=…]`, HMAC-SHA256 de
-//!   `<horodatage>.<corps>` (une des signatures `v1` suffit, pendant la rotation du secret) ;
-//! * `hmac_sha256_hex` : en-tête et préfixe déclarés par le déclencheur (`signature.header`,
-//!   `signature.prefix`), HMAC-SHA256 en hexadécimal du corps, ou de `<horodatage>.<corps>` si
-//!   un en-tête d'horodatage est déclaré (`signature.timestamp_header`) ;
-//! * `shared_token` : jeton partagé dans l'en-tête déclaré (`X-Goog-Channel-Token`), ou dans
+//! * `hmac` : HMAC paramétré par la déclaration (`signature`) — algorithme (`sha256`, ou `sha1`
+//!   en vérification seulement), encodage (`hex`, `base64`), contenu signé (liste fermée
+//!   [`Content`] : `body`, `timestamp.body`, `timestamp+body`, `v0:timestamp:body` (Slack, Zoom),
+//!   `url+body`, `body+url` (Trello), `method+url+body+timestamp` (HubSpot v3),
+//!   `url+sorted_params` (Twilio)), en-tête et préfixe (`sha256=`, `v0=`) ou liste `t=…,v1=…`
+//!   (Stripe : une des signatures suffit), horodatage (en-tête ou liste, secondes ou
+//!   millisecondes, tolérance déclarée, 5 minutes par défaut) ;
+//! * `ed25519` (Discord) : signature de l'en-tête vérifiée par `Ed25519PublicKey::verify`, clé
+//!   publique saisie (hexadécimal ou Base64 de 32 octets) ;
+//! * `rsa_sha256` (Wise) : signature RS256 vérifiée par `RsaPublicKey::verify_rs256`, clé
+//!   publique saisie (PEM `PUBLIC KEY` ou `RSA PUBLIC KEY`, ou DER en Base64) ;
+//! * `shared_token` : jeton partagé dans l'en-tête déclaré (préfixe retiré : `Bearer `), ou dans
 //!   chaque élément du lot au pointeur déclaré (`clientState` de Microsoft), comparé en temps
 //!   constant.
 //!
-//! Un horodatage signé doit être à moins de 5 minutes de l'heure du nœud. Les comparaisons de
-//! signatures passent par `verify_external_hmac_sha256` (temps constant).
+//! Les comparaisons passent par `verify_external_hmac_sha256` / `_sha1` (temps constant).
+//! Pendant une rotation, l'appelant essaie chaque secret accepté ([`verify`] par secret).
 
+use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
+use base64::Engine;
 use lyxal_crypto::{
-    sign_external_hmac_sha256, verify_external_hmac_sha256, ExternalHmacKey, SecretBytes,
-    SecretString,
+    sign_external_hmac_sha256, verify_external_hmac_sha1, verify_external_hmac_sha256,
+    Ed25519PublicKey, ExternalHmacKey, RsaPublicKey, SecretBytes, SecretString,
 };
 use serde_json::Value;
 
-/// Écart permis entre un horodatage signé et l'heure du nœud, en secondes.
+/// Écart permis par défaut entre un horodatage signé et l'heure du nœud, en secondes.
 pub const TOLERANCE_SECONDS: i64 = 300;
-/// Signatures `v1` lues au plus dans un en-tête `Stripe-Signature`.
-const MAX_STRIPE_SIGNATURES: usize = 8;
+/// Signatures lues au plus dans une liste `t=…,v1=…`.
+const MAX_LISTED_SIGNATURES: usize = 8;
+/// Taille maximale d'une signature lue (après le préfixe).
+const MAX_SIGNATURE_TEXT: usize = 1024;
 
 /// Refus d'une vérification.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Refusal {
     /// Signature ou jeton absent, mal formé ou faux.
     Signature,
-    /// Horodatage signé absent, illisible ou hors des 5 minutes.
+    /// Horodatage signé absent, illisible ou hors de la tolérance.
     Timestamp,
 }
 
@@ -49,23 +57,98 @@ impl Refusal {
 pub fn header<'a>(headers: &'a [(String, String)], name: &str) -> Option<&'a str> {
     headers
         .iter()
-        .find(|(key, _)| key == name)
+        .find(|(key, _)| key.eq_ignore_ascii_case(name))
         .map(|(_, value)| value.as_str())
+}
+
+/// Algorithme d'un HMAC.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Algorithm {
+    /// HMAC-SHA256.
+    Sha256,
+    /// HMAC-SHA1, vérification seulement (Twilio, Trello).
+    Sha1,
+}
+
+/// Encodage d'une signature reçue.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Encoding {
+    /// Hexadécimal (casse indifférente).
+    Hex,
+    /// Base64 standard (ou base64url).
+    Base64,
+}
+
+/// Contenu signé (liste fermée de la déclaration).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Content {
+    /// Corps seul.
+    Body,
+    /// `<horodatage>.<corps>` (Stripe, webhook générique).
+    TimestampDotBody,
+    /// `<horodatage><corps>` (Discord).
+    TimestampBody,
+    /// `v0:<horodatage>:<corps>` (Slack, Zoom).
+    V0,
+    /// `<adresse><corps>`.
+    UrlBody,
+    /// `<corps><adresse>` (Trello).
+    BodyUrl,
+    /// `<méthode><adresse><corps><horodatage>` (HubSpot v3).
+    MethodUrlBodyTimestamp,
+    /// `<adresse>` puis chaque paramètre du formulaire trié par nom, nom et valeur (Twilio).
+    UrlSortedParams,
+}
+
+impl Content {
+    fn of(text: Option<&str>) -> Option<Self> {
+        Some(match text.unwrap_or("body") {
+            "body" => Self::Body,
+            "timestamp.body" => Self::TimestampDotBody,
+            "timestamp+body" => Self::TimestampBody,
+            "v0:timestamp:body" => Self::V0,
+            "url+body" => Self::UrlBody,
+            "body+url" => Self::BodyUrl,
+            "method+url+body+timestamp" => Self::MethodUrlBodyTimestamp,
+            "url+sorted_params" => Self::UrlSortedParams,
+            _ => return None,
+        })
+    }
+
+    /// Vrai si l'horodatage fait partie du contenu signé.
+    fn timed(self) -> bool {
+        matches!(
+            self,
+            Self::TimestampDotBody | Self::TimestampBody | Self::V0 | Self::MethodUrlBodyTimestamp
+        )
+    }
 }
 
 /// Vérification attendue par un déclencheur.
 #[derive(Debug, Clone, Copy)]
 pub struct Verification<'a> {
-    /// Schéma (`slack_v0`, `stripe_v1`, `hmac_sha256_hex`, `shared_token`).
+    /// Schéma (`hmac`, `ed25519`, `rsa_sha256`, `shared_token`).
     pub scheme: &'a str,
     /// En-tête de la signature ou du jeton.
     pub header: Option<&'a str>,
-    /// Préfixe de la signature (`sha256=`).
+    /// Préfixe de la signature (`sha256=`) ou du jeton (`Bearer `).
     pub prefix: Option<&'a str>,
     /// En-tête de l'horodatage signé.
     pub timestamp_header: Option<&'a str>,
     /// Pointeur JSON du jeton dans chaque élément reçu.
     pub pointer: Option<&'a str>,
+    /// Algorithme du HMAC.
+    pub algorithm: Option<Algorithm>,
+    /// Encodage de la signature.
+    pub encoding: Option<Encoding>,
+    /// Contenu signé (`None` : valeur inconnue du binaire, jamais acceptée).
+    pub content: Option<Content>,
+    /// En-tête en liste `k=v,…` : clé de l'horodatage, clé des signatures.
+    pub list: Option<(Option<&'a str>, &'a str)>,
+    /// Horodatage en millisecondes (HubSpot v3).
+    pub millis: bool,
+    /// Tolérance de l'horodatage, en secondes.
+    pub tolerance: i64,
 }
 
 impl<'a> Verification<'a> {
@@ -73,6 +156,21 @@ impl<'a> Verification<'a> {
     pub fn of(trigger: &'a Value) -> Self {
         let signature = trigger.get("signature");
         let field = |name: &str| signature.and_then(|s| s.get(name)).and_then(Value::as_str);
+        let list = signature.and_then(|s| s.get("list")).and_then(|list| {
+            let signature = list.get("signature").and_then(Value::as_str)?;
+            Some((list.get("timestamp").and_then(Value::as_str), signature))
+        });
+        let algorithm = match field("algorithm") {
+            None | Some("sha256") => Some(Algorithm::Sha256),
+            Some("sha1") => Some(Algorithm::Sha1),
+            Some(_) => None,
+        };
+        let (encoding, known_encoding) = match field("encoding") {
+            None => (None, true),
+            Some("hex") => (Some(Encoding::Hex), true),
+            Some("base64") => (Some(Encoding::Base64), true),
+            Some(_) => (None, false),
+        };
         Self {
             scheme: trigger
                 .get("verification")
@@ -82,6 +180,17 @@ impl<'a> Verification<'a> {
             prefix: field("prefix"),
             timestamp_header: field("timestamp_header"),
             pointer: field("pointer"),
+            algorithm,
+            encoding,
+            // Valeur inconnue du binaire (refusée à l'enregistrement) : jamais acceptée
+            content: Content::of(field("content")).filter(|_| known_encoding),
+            list,
+            millis: field("timestamp_unit") == Some("milliseconds"),
+            tolerance: signature
+                .and_then(|s| s.get("tolerance_seconds"))
+                .and_then(Value::as_i64)
+                .filter(|seconds| (30..=3600).contains(seconds))
+                .unwrap_or(TOLERANCE_SECONDS),
         }
     }
 
@@ -91,16 +200,38 @@ impl<'a> Verification<'a> {
     }
 }
 
-fn key(secret: &SecretString) -> Result<ExternalHmacKey, Refusal> {
+/// Message reçu, tel que le voit la vérification.
+#[derive(Debug, Clone, Copy)]
+pub struct Message<'a> {
+    /// En-têtes (noms en minuscules).
+    pub headers: &'a [(String, String)],
+    /// Corps tel que reçu.
+    pub body: &'a [u8],
+    /// Éléments du lot déjà lus (jeton lu dans le corps).
+    pub items: &'a [Value],
+    /// Méthode HTTP (`POST`).
+    pub method: &'a str,
+    /// Adresse publique complète telle que l'a appelée l'expéditeur (paramètres compris).
+    pub url: Option<&'a str>,
+    /// Paramètres d'un corps de formulaire, dans l'ordre reçu.
+    pub form: &'a [(String, String)],
+}
+
+fn hmac_key(secret: &SecretString) -> Result<ExternalHmacKey, Refusal> {
     let bytes = SecretBytes::new(secret.expose_secret().as_bytes().to_vec())
         .map_err(|_| Refusal::Signature)?;
     ExternalHmacKey::import(bytes).map_err(|_| Refusal::Signature)
 }
 
-/// 32 octets d'une signature hexadécimale de 64 caractères.
-fn hex32(text: &str) -> Option<[u8; 32]> {
+/// HMAC-SHA256 de `data` sous le secret (réponses des poignées de main de Zoom et de X).
+pub fn hmac_sha256(secret: &SecretString, data: &[u8]) -> Result<[u8; 32], Refusal> {
+    sign_external_hmac_sha256(&hmac_key(secret)?, data).map_err(|_| Refusal::Signature)
+}
+
+/// Octets d'un texte hexadécimal (longueur paire, casse indifférente).
+pub fn hex_decode(text: &str) -> Option<Vec<u8>> {
     let text = text.as_bytes();
-    if text.len() != 64 {
+    if text.is_empty() || !text.len().is_multiple_of(2) {
         return None;
     }
     let nibble = |c: u8| match c {
@@ -109,112 +240,247 @@ fn hex32(text: &str) -> Option<[u8; 32]> {
         b'A'..=b'F' => Some(c - b'A' + 10),
         _ => None,
     };
-    let mut out = [0u8; 32];
-    for (index, pair) in text.chunks(2).enumerate() {
-        out[index] = (nibble(pair[0])? << 4) | nibble(pair[1])?;
-    }
-    Some(out)
+    text.chunks(2)
+        .map(|pair| Some((nibble(pair[0])? << 4) | nibble(pair[1])?))
+        .collect()
 }
 
-/// Horodatage signé lu et contrôlé (5 minutes autour de `now`).
-fn timestamp(text: Option<&str>, now: i64) -> Result<i64, Refusal> {
-    let seconds = text
-        .and_then(|text| text.trim().parse::<i64>().ok())
-        .ok_or(Refusal::Timestamp)?;
-    if (now - seconds).abs() > TOLERANCE_SECONDS {
+/// Texte hexadécimal (minuscules) d'octets.
+pub fn hex_encode(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn base64_decode(text: &str) -> Option<Vec<u8>> {
+    STANDARD
+        .decode(text)
+        .ok()
+        .or_else(|| URL_SAFE_NO_PAD.decode(text.trim_end_matches('=')).ok())
+}
+
+fn decode(text: &str, encoding: Encoding) -> Option<Vec<u8>> {
+    if text.is_empty() || text.len() > MAX_SIGNATURE_TEXT {
+        return None;
+    }
+    match encoding {
+        Encoding::Hex => hex_decode(text),
+        Encoding::Base64 => base64_decode(text),
+    }
+}
+
+/// Horodatage signé lu et contrôlé (tolérance autour de `now`) ; rend le texte tel que reçu.
+fn timestamp<'a>(
+    text: Option<&'a str>,
+    verification: &Verification<'_>,
+    now: i64,
+) -> Result<&'a str, Refusal> {
+    let text = text.map(str::trim).ok_or(Refusal::Timestamp)?;
+    let value = text.parse::<i64>().map_err(|_| Refusal::Timestamp)?;
+    let seconds = if verification.millis {
+        value / 1000
+    } else {
+        value
+    };
+    if (now - seconds).abs() > verification.tolerance {
         return Err(Refusal::Timestamp);
     }
-    Ok(seconds)
+    Ok(text)
 }
 
-fn hmac_matches(secret: &SecretString, data: &[u8], tag_hex: &str) -> Result<bool, Refusal> {
-    let Some(tag) = hex32(tag_hex.trim()) else {
-        return Ok(false);
-    };
-    verify_external_hmac_sha256(&key(secret)?, data, &tag).map_err(|_| Refusal::Signature)
+/// Signatures candidates et horodatage lus dans les en-têtes.
+fn read_signatures<'a>(
+    verification: &Verification<'_>,
+    headers: &'a [(String, String)],
+) -> Result<(Vec<&'a str>, Option<&'a str>), Refusal> {
+    let name = verification.header.ok_or(Refusal::Signature)?;
+    let value = header(headers, name).ok_or(Refusal::Signature)?;
+    match verification.list {
+        Some((stamp_key, signature_key)) => {
+            let mut stamp = None;
+            let mut signatures = Vec::new();
+            for part in value.split(',') {
+                if let Some((key, text)) = part.trim().split_once('=') {
+                    if Some(key) == stamp_key {
+                        stamp = Some(text);
+                    } else if key == signature_key && signatures.len() < MAX_LISTED_SIGNATURES {
+                        signatures.push(text);
+                    }
+                }
+            }
+            if stamp_key.is_some() && stamp.is_none() {
+                return Err(Refusal::Timestamp);
+            }
+            Ok((signatures, stamp))
+        }
+        None => {
+            let signature = match verification.prefix {
+                Some(prefix) => value.strip_prefix(prefix).ok_or(Refusal::Signature)?,
+                None => value,
+            };
+            let stamp = match verification.timestamp_header {
+                Some(stamp) => Some(header(headers, stamp).ok_or(Refusal::Timestamp)?),
+                None => None,
+            };
+            Ok((vec![signature.trim()], stamp))
+        }
+    }
+}
+
+/// Contenu signé, selon la déclaration.
+fn signed_content(
+    content: Content,
+    message: &Message<'_>,
+    stamp: Option<&str>,
+) -> Result<Vec<u8>, Refusal> {
+    let stamp = || stamp.ok_or(Refusal::Timestamp);
+    let url = || message.url.ok_or(Refusal::Signature);
+    let join = |parts: &[&[u8]]| parts.concat();
+    Ok(match content {
+        Content::Body => message.body.to_vec(),
+        Content::TimestampDotBody => join(&[stamp()?.as_bytes(), b".", message.body]),
+        Content::TimestampBody => join(&[stamp()?.as_bytes(), message.body]),
+        Content::V0 => join(&[b"v0:", stamp()?.as_bytes(), b":", message.body]),
+        Content::UrlBody => join(&[url()?.as_bytes(), message.body]),
+        Content::BodyUrl => join(&[message.body, url()?.as_bytes()]),
+        Content::MethodUrlBodyTimestamp => join(&[
+            message.method.as_bytes(),
+            url()?.as_bytes(),
+            message.body,
+            stamp()?.as_bytes(),
+        ]),
+        Content::UrlSortedParams => {
+            let mut params: Vec<&(String, String)> = message.form.iter().collect();
+            params.sort();
+            let mut data = url()?.as_bytes().to_vec();
+            for (name, value) in params {
+                data.extend_from_slice(name.as_bytes());
+                data.extend_from_slice(value.as_bytes());
+            }
+            data
+        }
+    })
+}
+
+/// Clé publique Ed25519 saisie : 32 octets en hexadécimal ou en Base64.
+fn ed25519_key(secret: &SecretString) -> Option<Ed25519PublicKey> {
+    let text = secret.expose_secret().trim();
+    let bytes = hex_decode(text).or_else(|| base64_decode(text))?;
+    Ed25519PublicKey::from_bytes(&bytes).ok()
+}
+
+/// Clé publique RSA saisie : PEM (`PUBLIC KEY` : SPKI ; `RSA PUBLIC KEY` : PKCS#1), ou DER
+/// SPKI en Base64.
+fn rsa_key(secret: &SecretString) -> Option<RsaPublicKey> {
+    let text = secret.expose_secret().trim();
+    let pkcs1 = text.contains("BEGIN RSA PUBLIC KEY");
+    let body: String = text
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.starts_with("-----"))
+        .collect();
+    let der = STANDARD.decode(body).ok()?;
+    if pkcs1 {
+        RsaPublicKey::from_pkcs1_der(&der).ok()
+    } else {
+        RsaPublicKey::from_spki_der(&der).ok()
+    }
+}
+
+/// Vrai si un secret saisi est une clé publique lisible du schéma asymétrique (contrôlé à la
+/// création et à la rotation d'un point d'arrivée) ; vrai pour les autres schémas.
+pub fn public_key_readable(scheme: &str, secret: &SecretString) -> bool {
+    match scheme {
+        "ed25519" => ed25519_key(secret).is_some(),
+        "rsa_sha256" => rsa_key(secret).is_some(),
+        _ => true,
+    }
 }
 
 /// Vrai si `received` est le jeton `expected`, en temps constant : les deux étiquettes
 /// HMAC-SHA256 (clé : le jeton attendu) sont comparées, jamais les jetons eux-mêmes.
 pub fn same_token(expected: &SecretString, received: &str) -> Result<bool, Refusal> {
-    let key = key(expected)?;
+    let key = hmac_key(expected)?;
     let tag = sign_external_hmac_sha256(&key, expected.expose_secret().as_bytes())
         .map_err(|_| Refusal::Signature)?;
     verify_external_hmac_sha256(&key, received.as_bytes(), &tag).map_err(|_| Refusal::Signature)
 }
 
-fn signed(prefix: &str, body: &[u8]) -> Vec<u8> {
-    let mut data = Vec::with_capacity(prefix.len() + body.len());
-    data.extend_from_slice(prefix.as_bytes());
-    data.extend_from_slice(body);
-    data
+fn hmac_matches(
+    secret: &SecretString,
+    algorithm: Algorithm,
+    data: &[u8],
+    tag: &[u8],
+) -> Result<bool, Refusal> {
+    let key = hmac_key(secret)?;
+    // Longueur fausse : signature fausse, pas une erreur
+    Ok(match algorithm {
+        Algorithm::Sha256 => verify_external_hmac_sha256(&key, data, tag).unwrap_or(false),
+        Algorithm::Sha1 => verify_external_hmac_sha1(&key, data, tag).unwrap_or(false),
+    })
 }
 
-/// Vérifie un message reçu (`headers` en minuscules, `body` tel que reçu, `items` : éléments du
-/// lot déjà lus, pour un jeton lu dans le corps) avec le secret de signature du point d'arrivée.
+/// Vérifie un message reçu avec un secret de signature du point d'arrivée (pendant une
+/// rotation, l'appelant essaie chaque secret accepté).
 pub fn verify(
     verification: &Verification<'_>,
-    headers: &[(String, String)],
-    body: &[u8],
-    items: &[Value],
+    message: &Message<'_>,
     secret: &SecretString,
     now: i64,
 ) -> Result<(), Refusal> {
     let accepted = match verification.scheme {
-        "slack_v0" => {
-            let seconds = timestamp(header(headers, "x-slack-request-timestamp"), now)?;
-            let signature = header(headers, "x-slack-signature")
-                .and_then(|value| value.strip_prefix("v0="))
-                .ok_or(Refusal::Signature)?;
-            hmac_matches(secret, &signed(&format!("v0:{seconds}:"), body), signature)?
-        }
-        "stripe_v1" => {
-            let value = header(headers, "stripe-signature").ok_or(Refusal::Signature)?;
-            let mut stamp = None;
-            let mut signatures = Vec::new();
-            for part in value.split(',') {
-                match part.trim().split_once('=') {
-                    Some(("t", text)) => stamp = Some(text),
-                    Some(("v1", text)) if signatures.len() < MAX_STRIPE_SIGNATURES => {
-                        signatures.push(text)
-                    }
-                    _ => {}
-                }
-            }
-            let seconds = timestamp(stamp, now)?;
-            let data = signed(&format!("{seconds}."), body);
+        "hmac" | "ed25519" | "rsa_sha256" => {
+            let content = verification.content.ok_or(Refusal::Signature)?;
+            let (signatures, stamp) = read_signatures(verification, message.headers)?;
+            // Horodatage déclaré : toujours contrôlé, même hors du contenu signé
+            let stamp = match stamp {
+                Some(text) => Some(timestamp(Some(text), verification, now)?),
+                None if content.timed() => return Err(Refusal::Timestamp),
+                None => None,
+            };
+            let data = signed_content(content, message, stamp)?;
+            let encoding = verification.encoding.unwrap_or(match verification.scheme {
+                "rsa_sha256" => Encoding::Base64,
+                _ => Encoding::Hex,
+            });
             let mut matched = false;
-            for signature in signatures {
-                matched |= hmac_matches(secret, &data, signature)?;
+            for text in signatures {
+                let Some(tag) = decode(text.trim(), encoding) else {
+                    continue;
+                };
+                matched |= match verification.scheme {
+                    "hmac" => hmac_matches(
+                        secret,
+                        verification.algorithm.ok_or(Refusal::Signature)?,
+                        &data,
+                        &tag,
+                    )?,
+                    "ed25519" => ed25519_key(secret)
+                        .ok_or(Refusal::Signature)?
+                        .verify(&data, &tag)
+                        .unwrap_or(false),
+                    _ => rsa_key(secret)
+                        .ok_or(Refusal::Signature)?
+                        .verify_rs256(&data, &tag)
+                        .unwrap_or(false),
+                };
             }
             matched
         }
-        "hmac_sha256_hex" => {
-            let name = verification.header.ok_or(Refusal::Signature)?;
-            let value = header(headers, name).ok_or(Refusal::Signature)?;
-            let signature = match verification.prefix {
-                Some(prefix) => value.strip_prefix(prefix).ok_or(Refusal::Signature)?,
-                None => value,
-            };
-            let data = match verification.timestamp_header {
-                Some(stamp) => {
-                    let seconds = timestamp(header(headers, stamp), now)?;
-                    signed(&format!("{seconds}."), body)
-                }
-                None => body.to_vec(),
-            };
-            hmac_matches(secret, &data, signature)?
-        }
         "shared_token" => match (verification.header, verification.pointer) {
             (Some(name), _) => {
-                same_token(secret, header(headers, name).ok_or(Refusal::Signature)?)?
+                let value = header(message.headers, name).ok_or(Refusal::Signature)?;
+                // Préfixe retiré (`Bearer`), puis les espaces qui le séparent du jeton
+                let token = match verification.prefix {
+                    Some(prefix) => value.strip_prefix(prefix).ok_or(Refusal::Signature)?.trim(),
+                    None => value,
+                };
+                same_token(secret, token)?
             }
             (None, Some(pointer)) => {
-                if items.is_empty() {
+                if message.items.is_empty() {
                     return Err(Refusal::Signature);
                 }
                 let mut all = true;
-                for item in items {
+                for item in message.items {
                     let token = item
                         .pointer(pointer)
                         .and_then(Value::as_str)
@@ -237,251 +503,4 @@ pub fn verify(
 
 #[cfg(test)]
 #[allow(clippy::expect_used)]
-mod tests {
-    use super::*;
-    use serde_json::json;
-
-    const NOW: i64 = 1_796_119_200;
-
-    fn secret(text: &str) -> SecretString {
-        SecretString::new(text.to_string()).expect("secret")
-    }
-
-    fn sign(secret: &str, data: &[u8]) -> String {
-        let key =
-            ExternalHmacKey::import(SecretBytes::new(secret.as_bytes().to_vec()).expect("octets"))
-                .expect("clé");
-        sign_external_hmac_sha256(&key, data)
-            .expect("signature")
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect()
-    }
-
-    fn headers(pairs: &[(&str, &str)]) -> Vec<(String, String)> {
-        pairs
-            .iter()
-            .map(|(k, v)| ((*k).to_string(), (*v).to_string()))
-            .collect()
-    }
-
-    fn scheme(trigger: &Value) -> Verification<'_> {
-        Verification::of(trigger)
-    }
-
-    #[test]
-    fn slack_signature_is_checked_with_its_timestamp() {
-        let body = br#"{"type":"event_callback"}"#;
-        let trigger = json!({ "verification": "slack_v0" });
-        let good = format!(
-            "v0={}",
-            sign("s3cr3t", &signed(&format!("v0:{NOW}:"), body))
-        );
-        let ok = headers(&[
-            ("x-slack-request-timestamp", &NOW.to_string()),
-            ("x-slack-signature", &good),
-        ]);
-        assert_eq!(
-            verify(&scheme(&trigger), &ok, body, &[], &secret("s3cr3t"), NOW),
-            Ok(())
-        );
-        assert_eq!(
-            verify(&scheme(&trigger), &ok, body, &[], &secret("autre"), NOW),
-            Err(Refusal::Signature)
-        );
-        assert_eq!(
-            verify(&scheme(&trigger), &ok, b"{}", &[], &secret("s3cr3t"), NOW),
-            Err(Refusal::Signature)
-        );
-        assert_eq!(
-            verify(
-                &scheme(&trigger),
-                &ok,
-                body,
-                &[],
-                &secret("s3cr3t"),
-                NOW + 301
-            ),
-            Err(Refusal::Timestamp)
-        );
-        let missing = headers(&[("x-slack-signature", &good)]);
-        assert_eq!(
-            verify(
-                &scheme(&trigger),
-                &missing,
-                body,
-                &[],
-                &secret("s3cr3t"),
-                NOW
-            ),
-            Err(Refusal::Timestamp)
-        );
-    }
-
-    #[test]
-    fn stripe_accepts_any_listed_v1_signature() {
-        let body = br#"{"id":"evt_1"}"#;
-        let trigger = json!({ "verification": "stripe_v1" });
-        let good = sign("whsec_essai", &signed(&format!("{NOW}."), body));
-        let header_value = format!("t={NOW},v1={},v1={good},v0=ignore", "0".repeat(64));
-        let ok = headers(&[("stripe-signature", &header_value)]);
-        assert_eq!(
-            verify(
-                &scheme(&trigger),
-                &ok,
-                body,
-                &[],
-                &secret("whsec_essai"),
-                NOW
-            ),
-            Ok(())
-        );
-        let old = headers(&[("stripe-signature", &format!("t={},v1={good}", NOW - 600))]);
-        assert_eq!(
-            verify(
-                &scheme(&trigger),
-                &old,
-                body,
-                &[],
-                &secret("whsec_essai"),
-                NOW
-            ),
-            Err(Refusal::Timestamp)
-        );
-        let short = headers(&[("stripe-signature", &format!("t={NOW},v1=abc"))]);
-        assert_eq!(
-            verify(
-                &scheme(&trigger),
-                &short,
-                body,
-                &[],
-                &secret("whsec_essai"),
-                NOW
-            ),
-            Err(Refusal::Signature)
-        );
-    }
-
-    #[test]
-    fn generic_hmac_uses_the_declared_header_prefix_and_timestamp() {
-        let body = br#"{"a":1}"#;
-        let trigger = json!({ "verification": "hmac_sha256_hex", "signature": { "header": "x-lyxal-signature", "prefix": "sha256=", "timestamp_header": "x-lyxal-timestamp" } });
-        let good = format!("sha256={}", sign("k", &signed(&format!("{NOW}."), body)));
-        let ok = headers(&[
-            ("x-lyxal-signature", &good),
-            ("x-lyxal-timestamp", &NOW.to_string()),
-        ]);
-        assert_eq!(
-            verify(&scheme(&trigger), &ok, body, &[], &secret("k"), NOW),
-            Ok(())
-        );
-        let unprefixed = headers(&[
-            ("x-lyxal-signature", &good[7..]),
-            ("x-lyxal-timestamp", &NOW.to_string()),
-        ]);
-        assert_eq!(
-            verify(&scheme(&trigger), &unprefixed, body, &[], &secret("k"), NOW),
-            Err(Refusal::Signature)
-        );
-        // Sans horodatage déclaré (style GitHub) : HMAC du corps seul
-        let plain = json!({ "verification": "hmac_sha256_hex", "signature": { "header": "x-hub-signature-256", "prefix": "sha256=" } });
-        let github = headers(&[(
-            "x-hub-signature-256",
-            &format!("sha256={}", sign("k", body)),
-        )]);
-        assert_eq!(
-            verify(&scheme(&plain), &github, body, &[], &secret("k"), NOW),
-            Ok(())
-        );
-    }
-
-    #[test]
-    fn shared_tokens_are_compared_in_headers_or_in_each_item() {
-        let header_trigger = json!({ "verification": "shared_token", "signature": { "header": "x-goog-channel-token" } });
-        let ok = headers(&[("x-goog-channel-token", "jeton-canal")]);
-        assert_eq!(
-            verify(
-                &scheme(&header_trigger),
-                &ok,
-                b"",
-                &[],
-                &secret("jeton-canal"),
-                NOW
-            ),
-            Ok(())
-        );
-        let bad = headers(&[("x-goog-channel-token", "jeton-canaL")]);
-        assert_eq!(
-            verify(
-                &scheme(&header_trigger),
-                &bad,
-                b"",
-                &[],
-                &secret("jeton-canal"),
-                NOW
-            ),
-            Err(Refusal::Signature)
-        );
-        assert_eq!(
-            verify(
-                &scheme(&header_trigger),
-                &[],
-                b"",
-                &[],
-                &secret("jeton-canal"),
-                NOW
-            ),
-            Err(Refusal::Signature)
-        );
-        let item_trigger =
-            json!({ "verification": "shared_token", "signature": { "pointer": "/clientState" } });
-        assert!(scheme(&item_trigger).reads_items());
-        let items = [
-            json!({ "clientState": "etat" }),
-            json!({ "clientState": "etat" }),
-        ];
-        assert_eq!(
-            verify(
-                &scheme(&item_trigger),
-                &[],
-                b"",
-                &items,
-                &secret("etat"),
-                NOW
-            ),
-            Ok(())
-        );
-        let mixed = [
-            json!({ "clientState": "etat" }),
-            json!({ "clientState": "autre" }),
-        ];
-        assert_eq!(
-            verify(
-                &scheme(&item_trigger),
-                &[],
-                b"",
-                &mixed,
-                &secret("etat"),
-                NOW
-            ),
-            Err(Refusal::Signature)
-        );
-        assert_eq!(
-            verify(&scheme(&item_trigger), &[], b"", &[], &secret("etat"), NOW),
-            Err(Refusal::Signature)
-        );
-    }
-
-    #[test]
-    fn unknown_schemes_are_never_accepted() {
-        let trigger = json!({ "verification": "none" });
-        assert_eq!(
-            verify(&scheme(&trigger), &[], b"{}", &[], &secret("x"), NOW),
-            Err(Refusal::Signature)
-        );
-        assert_eq!(
-            Refusal::Timestamp.code(),
-            "CONNECT_WEBHOOK_TIMESTAMP_INVALID"
-        );
-    }
-}
+mod tests;

@@ -25,10 +25,10 @@ use crate::execute::{world, World, TENANT};
 use crate::provider::Reply as Answer;
 use crate::support::{person, run, value};
 
-const PUBLIC: &str = "https://console.lyxal.test";
+pub(crate) const PUBLIC: &str = "https://console.lyxal.test";
 const IP: &str = "192.0.2.10";
 
-fn now() -> i64 {
+pub(crate) fn now() -> i64 {
     i64::try_from(
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -38,7 +38,7 @@ fn now() -> i64 {
     .expect("secondes")
 }
 
-fn hmac_hex(secret: &str, data: &[u8]) -> String {
+pub(crate) fn hmac_hex(secret: &str, data: &[u8]) -> String {
     let key =
         ExternalHmacKey::import(SecretBytes::new(secret.as_bytes().to_vec()).expect("octets"))
             .expect("clé");
@@ -49,17 +49,17 @@ fn hmac_hex(secret: &str, data: &[u8]) -> String {
         .collect()
 }
 
-fn secret(text: &str) -> SecretString {
+pub(crate) fn secret(text: &str) -> SecretString {
     SecretString::new(text.to_string()).expect("secret")
 }
 
 /// Points d'arrivée et réception du banc.
-struct Hooks {
-    webhooks: Webhooks,
-    receiver: Arc<WebhookReceiver>,
+pub(crate) struct Hooks {
+    pub(crate) webhooks: Webhooks,
+    pub(crate) receiver: Arc<WebhookReceiver>,
 }
 
-fn hooks(world: &World, limits: RateLimits) -> Hooks {
+pub(crate) fn hooks(world: &World, limits: RateLimits) -> Hooks {
     let receiver = Arc::new(WebhookReceiver::new(
         world.bench.store.clone(),
         world.secrets.clone(),
@@ -80,7 +80,7 @@ fn hooks(world: &World, limits: RateLimits) -> Hooks {
 /// Session de Wanda, administratrice des webhooks et des connexions d'alpha (droits de la
 /// session et rôle d'administratrice en base : le cycle de vie des abonnements est tenu en son
 /// nom par la session système).
-async fn wanda(world: &World) -> ConnectStore {
+pub(crate) async fn wanda(world: &World) -> ConnectStore {
     let session = person(
         &world.bench.client,
         "wanda",
@@ -101,7 +101,7 @@ async fn wanda(world: &World) -> ConnectStore {
     ConnectStore::new(session)
 }
 
-fn key_of(url: &SecretString) -> String {
+pub(crate) fn key_of(url: &SecretString) -> String {
     let url = url.expose_secret();
     assert!(
         url.starts_with(&format!("{PUBLIC}{WEBHOOK_PATH}")),
@@ -110,7 +110,7 @@ fn key_of(url: &SecretString) -> String {
     url.rsplit('/').next().expect("clé").to_string()
 }
 
-fn incoming(headers: &[(&str, &str)], query: &[(&str, &str)], body: &[u8]) -> Incoming {
+pub(crate) fn incoming(headers: &[(&str, &str)], query: &[(&str, &str)], body: &[u8]) -> Incoming {
     Incoming {
         headers: headers
             .iter()
@@ -121,11 +121,12 @@ fn incoming(headers: &[(&str, &str)], query: &[(&str, &str)], body: &[u8]) -> In
             .map(|(k, v)| ((*k).to_string(), (*v).to_string()))
             .collect(),
         body: body.to_vec(),
+        ..Default::default()
     }
 }
 
 /// Réception complète d'un message.
-async fn deliver(receiver: &WebhookReceiver, key: &str, message: Incoming) -> Reply {
+pub(crate) async fn deliver(receiver: &WebhookReceiver, key: &str, message: Incoming) -> Reply {
     let opened: Opened = match receiver
         .open(key, IP, Some(message.body.len() as u64))
         .await
@@ -136,7 +137,7 @@ async fn deliver(receiver: &WebhookReceiver, key: &str, message: Incoming) -> Re
     receiver.handle(&opened, &message).await
 }
 
-async fn inbox_count(world: &World) -> usize {
+pub(crate) async fn inbox_count(world: &World) -> usize {
     world
         .bench
         .store
@@ -175,8 +176,8 @@ fn signed_generic(secret: &str, body: &[u8], at: i64, event: &str) -> Vec<(Strin
 fn with_headers(headers: Vec<(String, String)>, body: &[u8]) -> Incoming {
     Incoming {
         headers,
-        query: Vec::new(),
         body: body.to_vec(),
+        ..Default::default()
     }
 }
 
@@ -357,6 +358,7 @@ async fn a_generic_webhook_is_signed_verified_stored_once_and_its_secret_destroy
         Reply {
             status: 404,
             content_type: None,
+            headers: Vec::new(),
             body: Vec::new()
         }
     );

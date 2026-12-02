@@ -21,24 +21,42 @@ pub const AUTH: &[&str] = &[
     "oauth2_client_credentials",
     "oauth2_jwt_bearer",
 ];
-/// Vérifications de la signature d'un webhook (`verification`, [`crate::webhook::verify`]).
-/// Aucune valeur « sans vérification » : un webhook sans signature ni jeton n'est jamais reçu.
-pub const VERIFICATION: &[&str] = &["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"];
-/// Poignées de main d'un webhook (`handshake`).
+/// Vérifications de la signature d'un webhook (`verification`, [`crate::webhook::verify`],
+/// décision L43) : HMAC paramétré par la déclaration, signatures asymétriques (Ed25519, RS256)
+/// à clé publique saisie, jeton partagé. Aucune valeur « sans vérification » : un webhook sans
+/// signature ni jeton n'est jamais reçu.
+pub const VERIFICATION: &[&str] = &["hmac", "ed25519", "rsa_sha256", "shared_token"];
+/// Poignées de main d'un webhook (`handshake`) : `POST` (Slack, Microsoft, Google, Zoom,
+/// Asana, Notion) ou `GET` (Meta, Dropbox, X).
 pub const HANDSHAKE: &[&str] = &[
     "slack_url_verification",
     "ms_graph_validation_token",
     "google_channel_sync",
+    "meta_hub_challenge",
+    "dropbox_challenge",
+    "zoom_url_validation",
+    "asana_hook_secret",
+    "twitter_crc",
+    "notion_verification_token",
 ];
+/// Poignées de main servies en `GET` (la réception accepte `GET` pour elles seulement).
+pub const GET_HANDSHAKE: &[&str] = &["meta_hub_challenge", "dropbox_challenge", "twitter_crc"];
 /// Encodeurs de corps nommés (`{ encoder, value }` d'une description de requête).
 pub const ENCODER: &[&str] = &["mime_base64url", "multipart_related", "multipart_form_data"];
 /// Cycles de vie d'un abonnement chez le fournisseur (`subscription`,
 /// [`crate::subscriptions`]) : canal `watch` de Google, abonnement de Microsoft Graph, point
-/// d'arrivée Stripe créé par l'API (secret rendu une seule fois).
+/// d'arrivée Stripe créé par l'API (secret rendu une seule fois) ; pour le lot B (forme écrite
+/// d'après la documentation des fournisseurs, confirmée à la PR B) : crochet de dépôt GitHub,
+/// abonnement Shopify (GraphQL), webhook Brevo, abonnements Qonto et Pennylane.
 pub const SUBSCRIPTION: &[&str] = &[
     "google_watch",
     "ms_graph_subscription",
     "stripe_webhook_endpoint",
+    "github_hook",
+    "shopify_webhook_subscription",
+    "brevo_webhook",
+    "qonto_webhook_subscription",
+    "pennylane_webhook_subscription",
 ];
 
 /// Schémas spéciaux connus du binaire, remis à `fn::connect_definition_register`.
