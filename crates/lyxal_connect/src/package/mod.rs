@@ -680,6 +680,9 @@ fn graphql_definitions(document: &str) -> Option<Vec<String>> {
     let bytes = document.as_bytes();
     let mut kinds = Vec::new();
     let mut depth = 0usize;
+    // Parenthèses ouvertes hors d'un ensemble de sélection : définitions de variables et
+    // arguments de directives, dont les valeurs par défaut peuvent être des objets `{ ... }`
+    let mut parens = 0usize;
     let mut expecting = true;
     let mut i = 0;
     while i < bytes.len() {
@@ -709,6 +712,9 @@ fn graphql_definitions(document: &str) -> Option<Vec<String>> {
                     i += 1;
                 }
             }
+            b'(' if depth == 0 => parens += 1,
+            b')' if depth == 0 => parens = parens.checked_sub(1)?,
+            b'{' | b'}' if depth == 0 && parens > 0 => {}
             b'{' => {
                 if depth == 0 && expecting {
                     kinds.push("{".to_string());
@@ -722,7 +728,7 @@ fn graphql_definitions(document: &str) -> Option<Vec<String>> {
                     expecting = true;
                 }
             }
-            _ if depth == 0 && expecting && byte.is_ascii_alphabetic() => {
+            _ if depth == 0 && parens == 0 && expecting && byte.is_ascii_alphabetic() => {
                 let end = document[i..]
                     .find(|c: char| !c.is_ascii_alphanumeric() && c != '_')
                     .map_or(bytes.len(), |n| i + n);
@@ -735,7 +741,7 @@ fn graphql_definitions(document: &str) -> Option<Vec<String>> {
         }
         i += 1;
     }
-    (depth == 0).then_some(kinds)
+    (depth == 0 && parens == 0).then_some(kinds)
 }
 
 fn labels_check(labels: &format::Labels, file: &str, violations: &mut Vec<Violation>) {

@@ -132,6 +132,24 @@ pub struct TokenLabel {
     pub pointer: String,
 }
 
+/// Paramètres de `fn::connect_oauth_address_check` (session système).
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct OauthAddressCheckParams {
+    /// Session d'autorisation.
+    pub session: String,
+    /// Valeurs des étiquettes `token` lues dans la réponse du point de jeton.
+    pub address: Option<ConnectValue>,
+    /// Langue des messages d'erreur.
+    pub language: Option<String>,
+}
+
+/// Résultat de `fn::connect_oauth_address_check`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct OauthAddressChecked {
+    /// Valeurs acceptées par les règles du connecteur.
+    pub address: ConnectValue,
+}
+
 /// Paramètres de `fn::connect_oauth_complete` (session système).
 #[derive(Debug, Clone, Default, SurrealValue)]
 pub struct OauthCompleteParams {

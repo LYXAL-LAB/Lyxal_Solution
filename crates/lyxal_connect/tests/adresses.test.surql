@@ -128,8 +128,13 @@ UPDATE <record> (SELECT VALUE boutique FROM ONLY passe:c) SET address = { shop: 
 {
     LET $consumed = fn::connect_oauth_consume({ state_hash: string::repeat("1", 64), browser_hash: string::repeat("2", 64) });
     LET $flow = (SELECT VALUE session FROM ONLY passe:o);
+    LET $checked_bad = fn::connect_oauth_address_check({ session: $flow, address: { grant: "pas valide !" } });
+    LET $checked = fn::connect_oauth_address_check({ session: $flow, address: { grant: "g-0" } });
+    LET $untouched = (SELECT VALUE outcome FROM ONLY type::record($flow));
     LET $refused = fn::connect_oauth_complete({ session: $flow, account_id: "shop-1", address: { grant: "pas valide !" } });
-    RETURN $consumed.ok AND $consumed.data.address == { shop: "boutique" } AND $consumed.data.token_labels == [{ name: "grant", pointer: "/grant" }]
+    RETURN $checked_bad.error.code = "CONNECT_ADDRESS_LABEL_INVALID" AND $checked.ok AND $checked.data.address == { grant: "g-0" }
+        AND $untouched IS NONE
+        AND $consumed.ok AND $consumed.data.address == { shop: "boutique" } AND $consumed.data.token_labels == [{ name: "grant", pointer: "/grant" }]
         AND $consumed.data.hosts == { exact: [], suffixes: ["shop.lyxal.test"] }
         AND $refused.error.code = "CONNECT_ADDRESS_LABEL_INVALID";
 };

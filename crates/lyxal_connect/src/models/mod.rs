@@ -40,8 +40,9 @@ pub use host::{
     RemoteRevokeParams, RemoteRevokeRecorded, WhoamiFunctions,
 };
 pub use oauth::{
-    AuthorizeData, OauthBeginParams, OauthBegun, OauthCompleteParams, OauthCompleted,
-    OauthConsumeParams, OauthConsumed, OauthFailParams, OauthFailed, TokenLabel,
+    AuthorizeData, OauthAddressCheckParams, OauthAddressChecked, OauthBeginParams, OauthBegun,
+    OauthCompleteParams, OauthCompleted, OauthConsumeParams, OauthConsumed, OauthFailParams,
+    OauthFailed, TokenLabel,
 };
 pub use operation::{
     AccountRef, OperationCall, OperationPrepareParams, OperationPrepared, RefreshClaim,

@@ -37,7 +37,8 @@ use crate::endpoints::Endpoints;
 use crate::error::{ConnectError, ConnectResult};
 use crate::models::{
     ConnectDatetime, ConnectRecordId, ConnectionRefParams, ConnectionView, DefinitionAuthParams,
-    OauthBeginParams, OauthCompleteParams, OauthConsumeParams, OauthConsumed, OauthFailParams,
+    OauthAddressCheckParams, OauthBeginParams, OauthCompleteParams, OauthConsumeParams,
+    OauthConsumed, OauthFailParams,
 };
 use crate::store::ConnectStore;
 use crate::tokens::{datetime_from_unix, now_unix, split_scopes};
@@ -397,7 +398,8 @@ impl OAuthFlow {
             ConnectError::refused(OAUTH_EXCHANGE_FAILED, "échange du code refusé")
         })?;
         // Étiquettes rendues par le point de jeton (décision L42) : textes aux pointeurs déclarés,
-        // vérifiés ensuite par les règles du connecteur (fn::connect_oauth_complete)
+        // vérifiés par les règles du connecteur avant tout usage des jetons et avant de
+        // remplacer ceux d'une connexion réautorisée (fn::connect_oauth_address_check)
         let mut from_token = serde_json::Map::new();
         for label in &consumed.token_labels {
             let value = tokens
@@ -414,6 +416,17 @@ impl OAuthFlow {
                     )
                 })?;
             from_token.insert(label.name.clone(), Value::String(value.to_string()));
+        }
+        if !consumed.token_labels.is_empty() {
+            self.system
+                .oauth_address_check(OauthAddressCheckParams {
+                    session: consumed.session.to_sql(),
+                    address: Some(lyxal_surreal::SurrealValue::into_value(Value::Object(
+                        from_token.clone(),
+                    ))),
+                    language: None,
+                })
+                .await?;
         }
         address.extend(from_token.clone());
         let (account_id, account_label) = match account(&auth, &tokens) {

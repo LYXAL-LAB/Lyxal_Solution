@@ -169,6 +169,34 @@ DEFINE FUNCTION OVERWRITE fn::connect_oauth_consume($params: object) {
 } COMMENT "Session système, au retour du fournisseur : consomme la session d'autorisation désignée par l'empreinte du state ({ state_hash, browser_hash (empreinte du témoin du cookie), error (erreur rendue par le fournisseur) }) ; usage unique, 10 minutes (CONNECT_OAUTH_STATE_EXPIRED), témoin obligatoire et identique (CONNECT_OAUTH_STATE_INVALID), refus de l'utilisateur (CONNECT_OAUTH_DENIED). Rend le contexte de l'échange : organisation, identité, connecteur, application (identifiant client, chemin et portée du secret client), connexion à réautoriser, chemin du secret de la connexion, portées, adresse de retour, vérificateur PKCE, hôtes déclarés, valeurs des étiquettes d'adresse connues (address) et étiquettes token à lire dans la réponse du point de jeton (token_labels : { name, pointer })";
 
 -- ----------------------------------------------------------------------------
+-- fn::connect_oauth_address_check
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_oauth_address_check($params: object) {
+    LET $report = fn::validation_object_execute($params, {
+        fields: {
+            session: { pipeline: [{ rule: "record", options: { expected_table: "connect_oauth_session" } }], required: true },
+            address: { pipeline: [{ rule: "is_object" }, { rule: "max_serialized_length", options: { max_length: 4096 } }], default: {} },
+            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
+        },
+        unknown_keys: "reject"
+    }, 10);
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $flow = (SELECT * FROM ONLY $p.session);
+    IF $flow == NONE OR $flow.consumed_at IS NONE OR $flow.outcome IS NOT NONE OR $flow.expires_at + 5m <= time::now() {
+        RETURN fn::error_result("CONNECT_OAUTH_STATE_INVALID", $p.language, {});
+    };
+    LET $data = (fn::connect_definition_current($flow.connector, $flow.major)).data ?? {};
+    LET $from_token = fn::connect_address_check($data, fn::connect_address_needed($data, array::find($data.auth ?? [], |$a| $a.kind = "oauth2_code")), "token", $p.address);
+    IF !$from_token.valid {
+        RETURN fn::error_result("CONNECT_ADDRESS_LABEL_INVALID", $p.language, { fields: $from_token.by_field });
+    };
+    RETURN fn::result_ok({ address: $from_token.value });
+} COMMENT "Session système, après l'échange du code et avant tout usage des jetons : contrôle par les règles du connecteur des étiquettes token lues dans la réponse du point de jeton ({ session, address }) ; rien n'est écrit. CONNECT_ADDRESS_LABEL_INVALID si une valeur est refusée : l'hôte ne remplace alors pas les jetons rangés d'une connexion réautorisée";
+
+-- ----------------------------------------------------------------------------
 -- fn::connect_oauth_complete
 -- ----------------------------------------------------------------------------
 

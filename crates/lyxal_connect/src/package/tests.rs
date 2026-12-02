@@ -465,3 +465,19 @@ fn bindings_and_versions() {
     assert_eq!(version_major("2.10"), None);
     assert_eq!(version_major("v2.1.0"), None);
 }
+
+#[test]
+fn graphql_default_objects_are_not_operations() {
+    let kinds = |text: &str| graphql_definitions(text).expect("document équilibré");
+    assert_eq!(
+        kinds(
+            "query Products($filter: Filter = {active: true}) { products(filter: $filter) { id } }"
+        ),
+        vec!["query".to_string()]
+    );
+    assert_eq!(
+        kinds("query Q($f: F = {a: {b: 1}}) @cached(opts: {ttl: 5}) { x } fragment F on T { id }"),
+        vec!["query".to_string(), "fragment".to_string()]
+    );
+    assert_eq!(graphql_definitions("query Q($f: F = {a: 1} { x }"), None);
+}

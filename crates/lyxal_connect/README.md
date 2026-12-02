@@ -468,7 +468,7 @@ déclarées par `address_labels` de l'en-tête avec leur source et leurs règles
 | :--- | :--- | :--- | :--- |
 | `config` | saisie à la création d'une connexion (`config`) ou au début d'une autorisation (`config` de `fn::connect_oauth_begin`, route `oauth/start`) | par `fn::connect_address_check` (moteur du Core) | `connect_connection.address`, retirée de `config`, fixée ensuite (fonction et garde de la table) |
 | `app` | réglage de l'application OAuth (`settings`) | à la création de la connexion ; absente : `CONNECT_TENANT_REQUIRED` | dans l'application, lue à chaque appel |
-| `token` | lue par Rust au pointeur déclaré dans la réponse du point de jeton | par `fn::connect_oauth_complete` | `connect_connection.address` (relue à chaque réautorisation) |
+| `token` | lue par Rust au pointeur déclaré dans la réponse du point de jeton | par `fn::connect_oauth_address_check` avant tout usage des jetons (une réautorisation refusée garde les jetons rangés), puis `fn::connect_oauth_complete` | `connect_connection.address` (relue à chaque réautorisation) |
 
 Chaque contexte remis à Rust porte les valeurs (`address`) : préparation d'un appel et cycle de
 vie des abonnements (`fn::connect_call_context`), début et retour d'une autorisation,

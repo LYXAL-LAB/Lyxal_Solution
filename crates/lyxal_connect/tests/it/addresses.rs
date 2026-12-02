@@ -195,7 +195,11 @@ async fn shop_oauth_addresses_carry_the_shop_and_the_grant_returned_by_the_token
         person(
             &world.bench.client,
             "marie",
-            &["connect.catalog.read", "connect.connection.create"],
+            &[
+                "connect.catalog.read",
+                "connect.connection.create",
+                "connect.connection.read",
+            ],
         )
         .await,
     );
@@ -276,6 +280,45 @@ async fn shop_oauth_addresses_carry_the_shop_and_the_grant_returned_by_the_token
         Some("lyxal-shop")
     );
 
+    // Réautorisation dont le point de jeton rend une étiquette hors règle : refusée avant de
+    // remplacer les jetons rangés (révoqués ensuite avec le jeton d'origine)
+    let again = flow
+        .start(
+            &user,
+            StartRequest {
+                tenant: TENANT.into(),
+                connector: "test_shop".into(),
+                connection: Some(connection.id.to_sql()),
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("réautorisation");
+    let again_query: HashMap<String, String> = lyxal_outbound::Url::parse(&again.authorize_url)
+        .expect("adresse")
+        .query_pairs()
+        .into_owned()
+        .collect();
+    world.provider.reply(
+        "/admin/oauth/access_token",
+        Reply::json(
+            200,
+            json!({ "access_token": "jeton-pirate", "shop_id": "shop-1", "grant": "pas valide !" }),
+        ),
+    );
+    let rejected = local
+        .callback(CallbackRequest {
+            state: Some(secret(again_query.get("state").expect("state"))),
+            code: Some(secret("code-2")),
+            browser_token: Some(secret(again.browser_token.expose_secret())),
+            ..Default::default()
+        })
+        .await;
+    assert_eq!(
+        rejected.result.err().as_deref(),
+        Some("CONNECT_ADDRESS_LABEL_INVALID")
+    );
+
     // Révocation : adresse remplie par la boutique et l'étiquette rendue par le point de jeton
     let manager = ConnectStore::new(
         person(
@@ -290,10 +333,12 @@ async fn shop_oauth_addresses_carry_the_shop_and_the_grant_returned_by_the_token
         .revoke(&manager, &connection.id.to_sql())
         .await
         .expect("révocation");
+    let revoked = world.provider.received("/admin/oauth/g-1/revoke");
+    assert_eq!(revoked.len(), 1, "révocation à l'adresse remplie");
     assert_eq!(
-        world.provider.received("/admin/oauth/g-1/revoke").len(),
-        1,
-        "révocation à l'adresse remplie"
+        revoked[0].form().get("token").map(String::as_str),
+        Some("jeton-boutique"),
+        "jetons d'origine gardés après la réautorisation refusée"
     );
 }
 
