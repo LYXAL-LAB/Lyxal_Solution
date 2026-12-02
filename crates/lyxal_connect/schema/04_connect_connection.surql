@@ -86,7 +86,13 @@ DEFINE FIELD OVERWRITE config ON TABLE connect_connection
     TYPE object
     FLEXIBLE
     DEFAULT {}
-    COMMENT "Configuration non secrète (sous-domaine, région, utilisateur incarné)";
+    COMMENT "Configuration non secrète (utilisateur incarné, adresse choisie du connecteur HTTP générique)";
+
+DEFINE FIELD OVERWRITE address ON TABLE connect_connection
+    TYPE object
+    FLEXIBLE
+    DEFAULT {}
+    COMMENT "Valeurs des étiquettes d'adresse (décision L42 : config saisies à la création, token rendues par le point de jeton), fixées par les fonctions du module ; non secrètes";
 
 DEFINE FIELD OVERWRITE scopes ON TABLE connect_connection
     TYPE array<string>

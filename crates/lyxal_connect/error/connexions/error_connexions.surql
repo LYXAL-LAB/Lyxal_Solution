@@ -137,3 +137,30 @@ IF !record::exists(error_definition:CONNECT_SCOPE_MISSING) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:CONNECT_ADDRESS_LABEL_INVALID) THEN (
+    CREATE error_definition:CONNECT_ADDRESS_LABEL_INVALID CONTENT {
+        code: "CONNECT_ADDRESS_LABEL_INVALID",
+        module: "connect",
+        domain: "connexions",
+        category: "validation",
+        severity: "error",
+        message: "Address label missing or refused",
+        default_language: "fr",
+        http_status: 400,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Étiquette d'adresse absente ou refusée",
+                description: "Une valeur de l'adresse du service (sous-domaine, région, locataire, instance) manque ou ne respecte pas les règles du connecteur, ou ne peut plus changer après la création de la connexion.",
+                resolution: "Donnez une valeur permise pour chaque étiquette indiquée dans le détail de l'erreur, à la création de la connexion."
+            },
+            en: {
+                label: "Address label missing or refused",
+                description: "A value of the service address (subdomain, region, tenant, instance) is missing or does not follow the connector rules, or can no longer change after the connection is created.",
+                resolution: "Give an allowed value for each label named in the error details, when creating the connection."
+            }
+        }
+    }
+) END;

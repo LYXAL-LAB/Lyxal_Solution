@@ -4,7 +4,8 @@
 -- RÔLE   : Applications OAuth (inscription de Lyxal chez un fournisseur)
 -- ============================================================================
 -- Portée de l'installation (tenant NONE, connect.installation.manage) ou d'une organisation
--- (connect.app.manage). Lisible des membres qui lisent le catalogue (parcours d'autorisation) :
+-- (connect.app.manage). Lisible des membres qui lisent le catalogue (parcours d'autorisation) et du
+-- compte de service connect.worker (réglages : étiquettes d'adresse app, décision L42) :
 -- identifiant du client et chemin du secret seulement. Le secret client est rangé dans lyxal_secrets au chemin secret_path ;
 -- aucune valeur secrète dans cette table.
 
@@ -12,7 +13,7 @@ DEFINE TABLE OVERWRITE connect_app
     TYPE NORMAL
     SCHEMAFULL
     PERMISSIONS
-        FOR select WHERE fn::connect_can({ action: "app_manage", tenant: tenant }) OR fn::connect_can({ action: "catalog_read", tenant: tenant })
+        FOR select WHERE fn::connect_can({ action: "app_manage", tenant: tenant }) OR fn::connect_can({ action: "catalog_read", tenant: tenant }) OR fn::connect_can({ action: "worker" })
         FOR create, update, delete WHERE fn::connect_can({ action: "app_manage", tenant: tenant })
     COMMENT "Applications OAuth de l'installation ou d'une organisation (sans secret)";
 

@@ -16,6 +16,8 @@ pub struct DefinitionAuthParams {
     pub kind: String,
     /// Lire aussi l'opération « qui suis-je » (`false` par défaut : renouvellement, révocation).
     pub whoami: Option<bool>,
+    /// Connexion dont les valeurs des étiquettes d'adresse sont rendues (`address`).
+    pub connection: Option<String>,
 }
 
 /// Résultat de `fn::connect_definition_auth` : moyen d'authentification déclaré par la version
@@ -39,6 +41,8 @@ pub struct DefinitionAuth {
     /// Opération « qui suis-je » : lit le compte extérieur quand la réponse du point de jeton ne
     /// le porte pas.
     pub whoami: Option<WhoamiFunctions>,
+    /// Valeurs des étiquettes d'adresse de la connexion demandée (décision L42).
+    pub address: Option<ConnectValue>,
 }
 
 /// Opération « qui suis-je » d'un connecteur : ses deux fonctions et sa déclaration.

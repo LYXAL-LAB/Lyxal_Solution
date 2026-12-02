@@ -23,6 +23,19 @@
     "suffixes": []
   },
   "base_url": "https://graph.microsoft.com/v1.0",
+  "address_labels": {
+    "tenant": {
+      "source": "app",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^(?:[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63})$"
+          }
+        }
+      ]
+    }
+  },
   "auth": [
     {
       "kind": "oauth2_code",
@@ -40,6 +53,21 @@
         "prompt": "select_account"
       },
       "keep_alive_days": 30
+    },
+    {
+      "kind": "oauth2_client_credentials",
+      "apply": "bearer",
+      "token_url": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token",
+      "client_auth": "client_secret_post",
+      "default_scopes": [
+        "https://graph.microsoft.com/.default"
+      ],
+      "test": {
+        "operation": "organization_get"
+      },
+      "whoami": {
+        "operation": "organization_get"
+      }
     }
   ],
   "rate_limit": {

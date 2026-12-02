@@ -20,18 +20,19 @@ use crate::models::{
     ConnectionView, DefinitionGetParams, DefinitionListParams, DefinitionListResult,
     DefinitionResult, DefinitionToggleParams, DefinitionToggleResult, DefinitionVersionsParams,
     DefinitionVersionsResult, InboxAckParams, InboxGetParams, InboxListParams, InboxListResult,
-    InboxRecordParams, InboxRecorded, InboxView, OauthBeginParams, OauthBegun, OauthCompleteParams,
-    OauthCompleted, OauthConsumeParams, OauthConsumed, OauthFailParams, OauthFailed,
-    OperationGetParams, OperationPrepareParams, OperationPrepared, OperationResult,
-    OperationSearchParams, OperationSearchResult, PackageGetParams, PackageListParams,
-    PackageListResult, PackageRegisterParams, PackageRegistered, PackageView, PublishBeginParams,
-    PublishBegun, PublishFailParams, PublishFailed, PurgeParams, PurgeResult, RefreshClaim,
-    RefreshClaimParams, RefreshCompleteParams, RefreshCompleted, RefreshDueList, RefreshDueParams,
-    RefreshExtendParams, RefreshExtended, RefreshFailParams, RefreshFailed, RefreshReleaseParams,
-    RefreshReleased, RenewDueList, RenewDueParams, RenewedParams, SettingsGetParams,
-    SettingsResult, SettingsSetParams, SourceGetParams, SourceResult, UsableListParams,
-    UsableListResult, UsageTouchParams, UsageTouched, WebhookCallPrepared, WebhookCreateParams,
-    WebhookCreated, WebhookLifecycleParams, WebhookListParams, WebhookListResult, WebhookRefParams,
+    InboxRecordParams, InboxRecorded, InboxView, OauthAddressCheckParams, OauthAddressChecked,
+    OauthBeginParams, OauthBegun, OauthCompleteParams, OauthCompleted, OauthConsumeParams,
+    OauthConsumed, OauthFailParams, OauthFailed, OperationGetParams, OperationPrepareParams,
+    OperationPrepared, OperationResult, OperationSearchParams, OperationSearchResult,
+    PackageGetParams, PackageListParams, PackageListResult, PackageRegisterParams,
+    PackageRegistered, PackageView, PublishBeginParams, PublishBegun, PublishFailParams,
+    PublishFailed, PurgeParams, PurgeResult, RefreshClaim, RefreshClaimParams,
+    RefreshCompleteParams, RefreshCompleted, RefreshDueList, RefreshDueParams, RefreshExtendParams,
+    RefreshExtended, RefreshFailParams, RefreshFailed, RefreshReleaseParams, RefreshReleased,
+    RenewDueList, RenewDueParams, RenewedParams, SettingsGetParams, SettingsResult,
+    SettingsSetParams, SourceGetParams, SourceResult, UsableListParams, UsableListResult,
+    UsageTouchParams, UsageTouched, WebhookCallPrepared, WebhookCreateParams, WebhookCreated,
+    WebhookLifecycleParams, WebhookListParams, WebhookListResult, WebhookRefParams,
     WebhookResolveParams, WebhookResolved, WebhookSystemParams, WebhookView,
 };
 use crate::models::{
@@ -296,6 +297,14 @@ impl ConnectStore {
     /// `fn::connect_oauth_consume` : retour du fournisseur consommé.
     pub async fn oauth_consume(&self, params: OauthConsumeParams) -> Call<OauthConsumed> {
         self.call("connect_oauth_consume", params).await
+    }
+
+    /// `fn::connect_oauth_address_check` : étiquettes `token` contrôlées, rien n'est écrit.
+    pub async fn oauth_address_check(
+        &self,
+        params: OauthAddressCheckParams,
+    ) -> Call<OauthAddressChecked> {
+        self.call("connect_oauth_address_check", params).await
     }
 
     /// `fn::connect_oauth_complete` : connexion créée ou réautorisée.

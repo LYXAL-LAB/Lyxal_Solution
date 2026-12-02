@@ -262,6 +262,7 @@ impl Connections {
                 major: connection.major,
                 kind: "oauth2_code".to_string(),
                 whoami: None,
+                connection: Some(connection.id.to_sql()),
             })
             .await?;
         let auth = mode.auth.into_json_value();
@@ -271,7 +272,12 @@ impl Connections {
         let Some(app) = connection.app.as_ref() else {
             return Ok(RemoteRevokeOutcome::Unsupported);
         };
-        let revoke_url = self.endpoints.fixed(revoke_url)?;
+        // Gabarit rempli par les étiquettes de la connexion (décision L42), hôte contrôlé
+        let revoke_url = self.endpoints.fixed(&crate::address::resolve(
+            revoke_url,
+            &crate::address::values_of(mode.address.as_ref()),
+            &crate::address::host_list(&mode.hosts.into_json_value()),
+        )?)?;
         let app = self
             .system
             .app_get(AppRefParams {

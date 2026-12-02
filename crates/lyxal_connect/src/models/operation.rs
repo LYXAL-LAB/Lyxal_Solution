@@ -101,11 +101,13 @@ pub struct OperationPrepared {
     pub base_url: Option<String>,
     /// Hôtes permis : déclarés, ou le seul hôte de l'adresse choisie.
     pub hosts: HostList,
+    /// Valeurs des étiquettes d'adresse (décision L42), remplacées par Rust dans les gabarits.
+    pub address: Option<ConnectValue>,
     /// Débit déclaré.
     pub rate_limit: Option<ConnectValue>,
-    /// Opération d'essai des données.
+    /// Opération d'essai du moyen de la connexion, sinon des données.
     pub test_operation: Option<String>,
-    /// Opération « qui suis-je » des données (compte extérieur).
+    /// Opération « qui suis-je » du moyen de la connexion, sinon des données (compte extérieur).
     pub whoami_operation: Option<String>,
 }
 

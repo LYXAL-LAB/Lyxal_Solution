@@ -169,7 +169,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
         name: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 128 } }], required: true },
         description: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 128 } }] }
     }, unknown_keys: "reject" } } }] };
-    LET $report = fn::validation_object_execute($params.data, {
+    -- Gabarits d'adresses (décision L42) remplis d'une valeur d'exemple : forme contrôlée comme
+    -- une adresse ordinaire, gabarit d'origine gardé ensuite
+    LET $report = fn::validation_object_execute(fn::connect_address_shape($params.data), {
         fields: {
             id: { pipeline: [{ rule: "enum", options: { allowed: [$params.connector], case_sensitive: true } }], required: true },
             version: { pipeline: [{ rule: "enum", options: { allowed: [$params.version], case_sensitive: true } }], required: true },
@@ -181,6 +183,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
             destination: { pipeline: [{ rule: "enum", options: { allowed: ["declared", "user_chosen", "none"], case_sensitive: true } }], default: "declared" },
             hosts: object::extend(fn::connect_hosts_rule(), { default: { exact: [], suffixes: [] } }),
             base_url: $https,
+            address_labels: { pipeline: [{ rule: "is_object" }, { rule: "max_serialized_length", options: { max_length: 65536 } }], default: {} },
             auth: { pipeline: [
                 { rule: "array_objects", options: { allow_empty_objects: false } },
                 { rule: "array_length", options: { min_length: 1, max_length: 10 } },
@@ -250,15 +253,30 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
         unknown_keys: "reject"
     }, 400);
     IF !$report.valid { RETURN { valid: false, by_field: $report.by_field, value: NONE }; };
-    LET $data = $report.value;
+    LET $data = object::extend($report.value, fn::connect_declared_compact({
+        base_url: $params.data.base_url,
+        auth: array::map($report.value.auth, |$a, $i| object::extend($a, fn::connect_declared_compact({
+            authorize_url: $params.data.auth[$i].authorize_url,
+            token_url: $params.data.auth[$i].token_url,
+            revoke_url: $params.data.auth[$i].revoke_url
+        })))
+    }));
     LET $profiles = $params.operations ?? [];
+    LET $label_sources = ["config", "app", "token"];
     LET $operations = $profiles.id;
     LET $problems = array::flatten([
         IF $data.destination = "declared" AND (array::len($data.hosts.exact) + array::len($data.hosts.suffixes) = 0 OR $data.base_url IS NONE) { [["hosts", "CONNECT_HOSTS_REQUIRED"]] } ELSE { [] },
-        IF $data.base_url IS NOT NONE AND !fn::connect_host_declared($data.base_url, $data.hosts) { [["base_url", "CONNECT_HOST_NOT_DECLARED"]] } ELSE { [] },
+        IF $data.base_url IS NOT NONE AND !fn::connect_host_declared(fn::connect_address_sample($data.base_url), $data.hosts) { [["base_url", "CONNECT_HOST_NOT_DECLARED"]] } ELSE { [] },
+        -- Étiquettes d'adresse : source connue, pointeur de la seule source token, règles du Core
+        array::map(array::filter(object::entries($data.address_labels), |$e| !type::is_object($e[1]) OR $e[1].source NOT IN $label_sources OR (($e[1].source = "token") != type::is_string($e[1].pointer)) OR !type::is_array($e[1].pipeline) OR array::len($e[1].pipeline) = 0), |$e| ["address_labels." + $e[0], "CONNECT_ADDRESS_LABEL_INVALID"]),
+        -- Une étiquette d'adresse n'existe que pour un connecteur à hôtes déclarés
+        IF $data.destination != "declared" AND !object::is_empty($data.address_labels) { [["address_labels", "CONNECT_ADDRESS_LABEL_INVALID"]] } ELSE { [] },
         array::flatten(array::map($data.auth, |$a, $i| array::flatten([
             IF $a.kind = "oauth2_code" AND ($a.authorize_url IS NONE OR $a.token_url IS NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_REQUIRED"]] } ELSE { [] },
-            array::map(array::filter([$a.authorize_url, $a.token_url, $a.revoke_url], |$u| $u IS NOT NONE AND $data.destination = "declared" AND !fn::connect_host_declared($u, $data.hosts)), |$u| ["auth[" + <string> $i + "]", "CONNECT_HOST_NOT_DECLARED"])
+            array::map(array::filter([$a.authorize_url, $a.token_url, $a.revoke_url], |$u| $u IS NOT NONE AND $data.destination = "declared" AND !fn::connect_host_declared(fn::connect_address_sample($u), $data.hosts)), |$u| ["auth[" + <string> $i + "]", "CONNECT_HOST_NOT_DECLARED"]),
+            -- Essai et « qui suis-je » propres au moyen : opérations existantes
+            array::map(array::filter([$a.test.operation, $a.whoami.operation], |$o| $o IS NOT NONE AND $o NOT IN $operations), |$o| ["auth[" + <string> $i + "]", "CONNECT_OPERATION_NOT_FOUND"]),
+            IF $a.header_config IS NOT NONE AND ($a.kind != "api_key_header" OR $data.destination != "user_chosen") { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] }
         ]))),
         IF array::len(array::distinct($operations)) != array::len($operations) { [["operations", "CONNECT_DUPLICATE_ID"]] } ELSE { [] },
         IF array::len(array::distinct($data.triggers.id)) != array::len($data.triggers.id) { [["triggers", "CONNECT_DUPLICATE_ID"]] } ELSE { [] },
@@ -280,6 +298,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
     -- (CORE_INVALID_ARGUMENT, transaction annulée) ; ceux des opérations le sont par
     -- fn::connect_operations_register
     FOR $trigger IN $data.triggers { fn::connect_input_check({}, $trigger.config ?? { fields: {}, unknown_keys: "reject" }); };
+    -- Règles des étiquettes d'adresse : même contrôle par le Core
+    IF !object::is_empty($data.address_labels) {
+        fn::connect_input_check({}, { fields: object::from_entries(array::map(object::entries($data.address_labels), |$e| [$e[0], { pipeline: $e[1].pipeline }])), unknown_keys: "keep" });
+    };
     RETURN { valid: true, by_field: {}, value: $data };
 } COMMENT "Interne (fn::connect_definition_register) : contrôle l'en-tête d'un paquet ({ data (connector.json), connector, version, major, operations (profils { id, effect, scopes, inputs }), schemes }) contre le format (moteur de lyxal_core), puis la cohérence : hôtes déclarés (adresse de base, adresses OAuth), identifiants uniques (opérations, services, déclencheurs), opérations d'essai et « qui suis-je » (whoami) existantes, schéma de vérification de chaque webhook, opération de liste, déduplication et entrées de chaque déclencheur polling, schémas spéciaux connus du binaire (schemes). Les opérations sont contrôlées par fn::connect_operations_register, une fois pour le paquet. { valid, by_field, value (en-tête normalisé) }";
 

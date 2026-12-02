@@ -506,6 +506,8 @@ est décrit par le `README.md` (« Mesure à l'échelle », « Décisions prises
 5. **Connecteurs non permis** écartés dans la condition, avant la fenêtre et la limite (correctif
    de revue A1 gardé) ; la règle de `fn::connect_enabled` y est écrite en ligne (70 ms pour 1 000
    lignes lues par appel de fonction) ; son commentaire le signale.
+   Décision du CTO (2026-12-01) : la règle de fn::connect_enabled écrite dans la condition de
+   fn::connect_operation_search est acceptée comme exception documentée (performance).
 6. **Taille d'un message WebSocket** : un paquet de 3 000 opérations et 13 Mio d'opérations (près
    de la limite de 16 Mio) s'enregistre et s'installe en une requête `ws://` sur `surreal` 3.3.4
    (limite par défaut du SDK : 64 Mio par message) : aucun découpage en tranches.
@@ -568,6 +570,88 @@ lignes.
   par `http_allowed_hosts`, contrôle SSRF de `lyxal_outbound` en destination choisie) ; nom de
   l'en-tête de la clé choisi par la connexion (contrôlé : nom d'en-tête en minuscules, hors liste
   interdite) ; application OAuth par connexion (créée avec elle).
+
+#### 5.2 bis. Exécution de la PR A2 (faite, sauf l'OAuth du connecteur HTTP générique)
+
+L'état est décrit par le `README.md` (« Adresses paramétrées et GraphQL (PR A2) ») et le guide
+`CONNECTORS.md` (§3, §5, §13). En résumé :
+
+* **Gabarits d'adresses** (L42) : l'en-tête déclare `address_labels` (`{ <nom>: { source,
+  pointer, pipeline } }`, sources `config`, `app`, `token`, règles au format du Core) ; une
+  étiquette `{nom}` occupe un label entier de l'hôte (suivi d'un nom fixe) ou un segment entier du
+  chemin, jamais les paramètres (contrôle du paquet, Rust) ; une étiquette `token` n'est jamais
+  dans les adresses d'autorisation ni de jeton. Valeurs vérifiées par le moteur du Core
+  (`fn::connect_address_check`) à la création d'une connexion, au début d'une autorisation
+  (`config`, nouvelle entrée de `fn::connect_oauth_begin`) et à son retour (`token`, lue par Rust
+  au pointeur déclaré dans la réponse du point de jeton) ; gardées dans
+  `connect_connection.address` (retirées de `config`), fixées à la création (modification
+  refusée par la fonction et par la garde de la table) ; valeurs `app` lues dans les réglages de
+  l'application à chaque appel. Rust remplace les étiquettes en un seul endroit
+  (`src/address.rs`) dans les quatre adresses (exécution, cycle de vie des abonnements, « qui
+  suis-je », jeton `client_credentials`, autorisation, échange du code, renouvellement,
+  révocation), contrôle chaque valeur (label DNS dans l'hôte ; caractères non réservés, ni `.` ni
+  `..`, dans le chemin) puis l'hôte obtenu contre les hôtes déclarés. Codes
+  `CONNECT_ADDRESS_LABEL_INVALID` (connexions) et `CONNECT_TENANT_REQUIRED` (applications).
+* **Microsoft `client_credentials`** : moyen `oauth2_client_credentials` du connecteur
+  `microsoft`, point de jeton `https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token`
+  (étiquette `tenant` de source `app` : GUID ou nom de domaine, règle `regex` du Core), portée
+  `https://graph.microsoft.com/.default`, `client_secret_post` ; essai et « qui suis-je » propres
+  au moyen (`test`, `whoami` d'une entrée `auth`) : opération `organization_get`
+  (`GET /organization`, compte extérieur = locataire). La route `POST
+  /api/v1/connect/connections` crée une connexion d'application sans identifiant propre (elle
+  exigeait des identifiants : défaut corrigé).
+* **HTTP générique** : nom de l'en-tête de la clé choisi par la connexion
+  (`header_config: "key_header"` du moyen `api_key_header` ; nom contrôlé par la règle `regex` du
+  Core ; en-têtes réservés refusés par Rust au moment de l'appel). **L'OAuth 2.0 à adresses
+  saisies n'est pas fait** : `lyxal_outbound` n'offre ses demandes de jeton (échange du code,
+  renouvellement, `client_credentials`, révocation) qu'en destination fixe (`FixedUrl`) ; une
+  adresse saisie par une personne exige le contrôle SSRF de la destination choisie. Question au
+  CTO (ROADMAP) : ajouter à `lyxal_outbound` une demande de jeton en destination choisie.
+* **GraphQL** (L44), ajouté à A2 : la ligne de `lyxal_connect` du §6 de `.agents/AGENTS.md`
+  nomme A2 « adresses paramétrées et GraphQL », ce plan rangeait l'exécution GraphQL hors de tout
+  lot (seul le générateur est en G2). Corps déclaré `graphql` (document littéral d'une seule
+  opération, `query` ou forme abrégée pour une lecture, `mutation` pour une écriture, contrôlé
+  par Rust ; variables en gabarit ; `operation_name`), pagination `graphql_cursor` (`pageInfo` :
+  `field` = variable du curseur, `next`, `has_more`), style `graphql_errors` complété :
+  `user_errors` (pointeur des `userErrors` d'une mutation, refus `CONNECT_REMOTE_REJECTED` avec
+  le code du premier), attente calculée par le coût (`extensions.cost` : coût demandé moins coût
+  disponible, divisé par le débit de reconstitution) quand `Retry-After` manque.
+* **Connecteur d'essai `test_shop`** (boutique fictive `https://{shop}.shop.lyxal.test`, jamais
+  publié par la release) : étiquettes `config` et `token`, trois opérations GraphQL, cas
+  enregistrés rejoués avec ceux de la V1.
+
+**Décisions hors plan** (choix les plus proches de A1, soumis au CTO) :
+
+1. GraphQL exécuté dans A2 (ci-dessus) ; la chaîne de génération GraphQL reste en G2.
+2. Valeurs des étiquettes `config` et `token` gardées dans un champ propre
+   `connect_connection.address`, retirées de `config` et fixées à la création : un changement
+   enverrait les identifiants d'une connexion vers un autre compte du même domaine ; une
+   nouvelle valeur demande une nouvelle connexion. Une réautorisation reprend les valeurs
+   `config` de la connexion et relit les valeurs `token`.
+3. Étiquette `token` : valeur nue (un label ou un segment) ; une adresse complète rendue par le
+   point de jeton (Salesforce `instance_url`) sera traitée par le lot qui en a besoin.
+4. Une étiquette dans le chemin accepte les caractères non réservés, points compris (le domaine
+   d'un locataire Microsoft) ; la règle « ni `.`, `/`, `@`, `:` » du §4.9 vaut pour l'hôte.
+5. Essai et « qui suis-je » déclarables par moyen d'authentification (`test`, `whoami` d'une
+   entrée `auth`), à la place de ceux de l'en-tête : une connexion d'application n'a pas d'`/me`.
+6. Nom de l'en-tête de la clé choisi par une connexion : clé `header_config` du moyen (nom du
+   champ de configuration), réservée à un connecteur à adresse choisie.
+7. Lecture de `connect_app` permise au compte de service `connect.worker` (réglages lus pour les
+   étiquettes `app` au renouvellement et à la révocation ; aucune valeur secrète dans la table).
+8. Versions des paquets inchangées (`0.1.0`) : régime pré-production, bases recréées.
+
+**Possibilités SurrealDB évaluées** (A2 ; `.agents/rules/lyxal_standards_and_checklist.md` §13 ;
+vérifiées sur `surreal` 3.3.4) :
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Objets souples (`FLEXIBLE`) | **Utilisé** : `connect_connection.address` et `connect_oauth_session.address` (étiquettes propres à chaque connecteur, jamais cherchées ni indexées) |
+| Événements (`DEFINE EVENT`) et permissions | **Utilisés** : la garde existante de `connect_connection` refuse toute écriture directe de `address` (absent des champs permis) et borne ses valeurs à la création ; lecture de `connect_app` ouverte à `connect.worker` |
+| Champ calculé (`VALUE`, `COMPUTED`) ou `READONLY` pour `address` | **Non retenu** : les valeurs se vérifient par les règles du connecteur (autre table, moteur du Core) ; `READONLY` empêcherait la session système de relire les étiquettes `token` à une réautorisation |
+| Expressions régulières (`string::replace` avec `<regex>`) | **Utilisé** pour remplir un gabarit d'une valeur d'exemple avant le contrôle du Core (`fn::connect_address_sample`) ; vérifié sur le binaire |
+| Calcul de l'attente GraphQL | Constat 3.3.4 : la division de deux entiers tronque (`201 / 50 = 4`) ; conversion `<float>` avant `math::ceil` |
+| Variables protégées | Constat 3.3.4 : `LET $token`, `$session`, `$auth` sont refusés (« protected variable ») ; noms changés |
+| Tables de relation, recherche plein texte, `HNSW`, `LIVE SELECT`, `CHANGEFEED`, séquences, vues calculées, index, `DEFINE ACCESS`, transactions | Sans objet pour A2 : aucune donnée nouvelle à relier, chercher, suivre ou compter ; transactions d'installation inchangées |
 
 ### 5.3. PR A3 — compte de service Google
 

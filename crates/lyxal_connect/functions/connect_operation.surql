@@ -63,7 +63,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_operation_destination($definition: object,
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::connect_call_context($row: object, $definition: object, $destination: object, $call: object) -> object {
-    LET $auth_entry = array::find($definition.data.auth, |$a| $a.kind = $row.auth_mode);
+    LET $declared = array::find($definition.data.auth, |$a| $a.kind = $row.auth_mode);
+    -- En-tête de la clé choisi par la connexion (header_config, connecteur à adresse choisie)
+    LET $chosen = IF $declared.header_config IS NONE { NONE } ELSE { $row.config[$declared.header_config] };
+    LET $auth_entry = IF type::is_string($chosen) { object::extend($declared, { header: $chosen }) } ELSE { $declared };
+    -- Réglages de l'application lus seulement si une étiquette d'adresse vient d'elle
+    LET $labels = $definition.data.address_labels ?? {};
+    LET $app_settings = IF $row.app IS NONE OR !array::any(object::values($labels), |$l| $l.source = "app") { NONE } ELSE { (SELECT VALUE settings FROM ONLY $row.app) };
     RETURN object::extend({
         connection: $row.id,
         tenant: $row.tenant,
@@ -83,11 +89,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_call_context($row: object, $definition: ob
         destination: $definition.data.destination,
         base_url: $destination.base_url,
         hosts: $destination.hosts,
+        address: fn::connect_address_values($definition.data, $row.address, $app_settings),
         rate_limit: $definition.data.rate_limit,
-        test_operation: $definition.data.test.operation,
-        whoami_operation: $definition.data.whoami.operation
+        test_operation: $declared.test.operation ?? $definition.data.test.operation,
+        whoami_operation: $declared.whoami.operation ?? $definition.data.whoami.operation
     }, $call);
-} COMMENT "Interne : contexte d'un appel avec une connexion ($row) et la version en service ($definition) : connexion, organisation, version et empreinte, moyen d'authentification et sa façon de s'appliquer, application, chemin du secret, configuration, compte extérieur, adresse de base et hôtes permis ($destination), débit, opérations d'essai et whoami ; complété par ce que dit l'appel ($call : opération, effet, portées, fonctions, entrées, idempotence, pages). Même forme pour une opération (fn::connect_operation_prepare) et pour le cycle de vie d'un abonnement (fn::connect_webhook_call_prepare)";
+} COMMENT "Interne : contexte d'un appel avec une connexion ($row) et la version en service ($definition) : connexion, organisation, version et empreinte, moyen d'authentification et sa façon de s'appliquer (en-tête de la clé choisi par la connexion quand le moyen déclare header_config), application, chemin du secret, configuration, compte extérieur, adresse de base (gabarit) et hôtes permis ($destination), valeurs des étiquettes d'adresse (address : réglages de l'application, puis valeurs gardées avec la connexion), débit, opérations d'essai et whoami (celles du moyen, sinon celles de l'en-tête) ; complété par ce que dit l'appel ($call : opération, effet, portées, fonctions, entrées, idempotence, pages). Même forme pour une opération (fn::connect_operation_prepare) et pour le cycle de vie d'un abonnement (fn::connect_webhook_call_prepare)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_operation_prepare
@@ -127,8 +134,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_operation_prepare($params: object) {
     };
     LET $definition = fn::connect_definition_current($row.connector, $row.major);
     IF $definition IS NONE { RETURN fn::connect_definition_missing($row.connector, $row.major, $p.language); };
-    -- Essai : l'opération d'essai ou « qui suis-je » des données, jamais une autre
-    LET $probes = array::filter([$definition.data.test.operation, $definition.data.whoami.operation], |$o| $o IS NOT NONE);
+    -- Essai : l'opération d'essai ou « qui suis-je » du moyen de la connexion, sinon des données,
+    -- jamais une autre
+    LET $mode = array::find($definition.data.auth, |$a| $a.kind = $row.auth_mode);
+    LET $probes = array::filter([$mode.test.operation ?? $definition.data.test.operation, $mode.whoami.operation ?? $definition.data.whoami.operation], |$o| $o IS NOT NONE);
     LET $operation_id = IF $ref IS NOT NONE { $ref.operation } ELSE { $probes[0] };
     IF $operation_id IS NONE OR ($p.test AND $operation_id NOT IN $probes) { RETURN fn::error_result("CONNECT_OPERATION_NOT_FOUND", $p.language, { operation: $p.operation }); };
     -- Opération installée de la version en service (une ligne connect_operation, décision L33)

@@ -30,13 +30,15 @@ use serde_json::Value;
 use std::fmt;
 use std::sync::Arc;
 
+use crate::address;
 use crate::client::ConnectClient;
 use crate::credentials::{client_secret, OAuthTokens};
 use crate::endpoints::Endpoints;
 use crate::error::{ConnectError, ConnectResult};
 use crate::models::{
     ConnectDatetime, ConnectRecordId, ConnectionRefParams, ConnectionView, DefinitionAuthParams,
-    OauthBeginParams, OauthCompleteParams, OauthConsumeParams, OauthConsumed, OauthFailParams,
+    OauthAddressCheckParams, OauthBeginParams, OauthCompleteParams, OauthConsumeParams,
+    OauthConsumed, OauthFailParams,
 };
 use crate::store::ConnectStore;
 use crate::tokens::{datetime_from_unix, now_unix, split_scopes};
@@ -68,6 +70,8 @@ pub struct StartRequest {
     pub label: Option<String>,
     /// Connexion à réautoriser.
     pub connection: Option<String>,
+    /// Valeurs des étiquettes d'adresse `config` (décision L42 ; `{ "shop": "boutique" }`).
+    pub config: Option<Value>,
     /// Langue des erreurs.
     pub language: Option<String>,
 }
@@ -197,11 +201,17 @@ impl OAuthFlow {
                 return_to: request.return_to,
                 label: request.label,
                 connection: request.connection,
+                config: request.config.map(lyxal_surreal::SurrealValue::into_value),
                 language: request.language,
             })
             .await?;
         let authorize = &begun.authorize;
-        let endpoint = self.endpoints.fixed(&authorize.authorize_url)?;
+        // Gabarit rempli par les étiquettes (décision L42), hôte contrôlé
+        let endpoint = self.endpoints.fixed(&address::resolve(
+            &authorize.authorize_url,
+            &address::values_of(authorize.address.as_ref()),
+            &authorize.hosts,
+        )?)?;
         let scopes: Vec<&str> = authorize.scopes.iter().map(String::as_str).collect();
         let extra = string_pairs(&authorize.extra.clone().into_json_value());
         let extra: Vec<(&str, &str)> = extra
@@ -316,9 +326,11 @@ impl OAuthFlow {
                 major: consumed.major,
                 kind: "oauth2_code".to_string(),
                 whoami: None,
+                connection: None,
             })
             .await?;
         let auth = mode.auth.clone().into_json_value();
+        let mut address = address::values_of(consumed.address.as_ref());
         // Émetteur (RFC 9207) : comparé quand le fournisseur le renvoie et que la définition le
         // déclare (parade contre le mélange de fournisseurs)
         if let (Some(issuer), Some(expected)) = (
@@ -336,9 +348,11 @@ impl OAuthFlow {
             .code
             .as_ref()
             .ok_or_else(|| ConnectError::refused(OAUTH_EXCHANGE_FAILED, "code absent"))?;
-        let token_url = self
-            .endpoints
-            .fixed(auth.get("token_url").and_then(Value::as_str).unwrap_or(""))?;
+        let token_url = self.endpoints.fixed(&address::resolve(
+            auth.get("token_url").and_then(Value::as_str).unwrap_or(""),
+            &address,
+            &consumed.hosts,
+        )?)?;
         let secret = self
             .secrets
             .read(ClientRead {
@@ -383,6 +397,38 @@ impl OAuthFlow {
             tracing::warn!(error = %error, "échange du code refusé");
             ConnectError::refused(OAUTH_EXCHANGE_FAILED, "échange du code refusé")
         })?;
+        // Étiquettes rendues par le point de jeton (décision L42) : textes aux pointeurs déclarés,
+        // vérifiés par les règles du connecteur avant tout usage des jetons et avant de
+        // remplacer ceux d'une connexion réautorisée (fn::connect_oauth_address_check)
+        let mut from_token = serde_json::Map::new();
+        for label in &consumed.token_labels {
+            let value = tokens
+                .extra
+                .pointer(&label.pointer)
+                .and_then(Value::as_str)
+                .ok_or_else(|| {
+                    ConnectError::refused(
+                        address::ADDRESS_LABEL_INVALID,
+                        format!(
+                            "étiquette {} absente de la réponse du point de jeton",
+                            label.name
+                        ),
+                    )
+                })?;
+            from_token.insert(label.name.clone(), Value::String(value.to_string()));
+        }
+        if !consumed.token_labels.is_empty() {
+            self.system
+                .oauth_address_check(OauthAddressCheckParams {
+                    session: consumed.session.to_sql(),
+                    address: Some(lyxal_surreal::SurrealValue::into_value(Value::Object(
+                        from_token.clone(),
+                    ))),
+                    language: None,
+                })
+                .await?;
+        }
+        address.extend(from_token.clone());
         let (account_id, account_label) = match account(&auth, &tokens) {
             Ok(found) => found,
             // Compte absent de la réponse du point de jeton : opération « qui suis-je »
@@ -393,6 +439,7 @@ impl OAuthFlow {
                             &consumed.connector,
                             consumed.major,
                             &tokens.access_token,
+                            &address,
                         )
                         .await
                         .map_err(|error| {
@@ -495,6 +542,9 @@ impl OAuthFlow {
                 account_label,
                 scopes: Some(granted),
                 token_expires_at: expires_at.and_then(datetime_from_unix),
+                address: Some(lyxal_surreal::SurrealValue::into_value(Value::Object(
+                    from_token,
+                ))),
                 language: None,
             })
             .await;

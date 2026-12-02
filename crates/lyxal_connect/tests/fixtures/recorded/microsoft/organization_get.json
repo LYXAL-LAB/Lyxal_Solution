@@ -1,0 +1,35 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "User.Read"
+  ],
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/organization",
+    "query": {
+      "$select": "id,displayName"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "value": [
+        {
+          "id": "8c1d2c7e-0b6a-4f5e-9a51-3c2d1e0f9a8b",
+          "displayName": "Dupont BTP"
+        }
+      ]
+    }
+  },
+  "output": {
+    "account_id": "8c1d2c7e-0b6a-4f5e-9a51-3c2d1e0f9a8b",
+    "account_label": "Dupont BTP"
+  }
+}

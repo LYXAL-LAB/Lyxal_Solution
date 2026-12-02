@@ -13,17 +13,18 @@ Décisions validées L1 à L46 : [`implementation_plan.md`](implementation_plan.
 « catalogue complet », validé par le CTO ; décisions L1 à L32 en annexe A ; inventaire des
 services : [`CATALOGUE_INVENTAIRE.md`](CATALOGUE_INVENTAIRE.md)). Les renvois « plan §n » de ce
 document et du code désignent ce plan. Ce document décrit ce qui existe après la **PR A1**
-(format à grande échelle) et la **PR A1 bis** (catalogue par lots, recherche sur un seul
-index) ; la suite est dans [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
+(format à grande échelle), la **PR A1 bis** (catalogue par lots, recherche sur un seul
+index) et la **PR A2** (adresses paramétrées, GraphQL, connexion d'application Microsoft) ; la
+suite est dans [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
 ## Ce qui existe
 
 | Partie | Contenu |
 | :--- | :--- |
-| SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 59 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
-| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; canal `watch` de l'agenda ; interrogation de l'historique Gmail et de l'agenda), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda), `slack` (`web_api`, Events API), `stripe` (`core`, `billing` ; événements) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées) |
-| Rust (`src/`) | `ConnectStore`, `ConnectorPackage`, `ConnectorChecker`, `PackageRegistry`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `Triggers`, `PollHandler`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
+| SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 65 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
+| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; canal `watch` de l'agenda ; interrogation de l'historique Gmail et de l'agenda), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (`web_api`, Events API), `stripe` (`core`, `billing` ; événements) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) |
+| Rust (`src/`) | `address` (gabarits d'adresses), `ConnectStore`, `ConnectorPackage`, `ConnectorChecker`, `PackageRegistry`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `Triggers`, `PollHandler`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
 | Outils | `scripts/connect/openapi_draft.py` : paquet brouillon (opérations déclarées) depuis une description OpenAPI 3 (hors exécution, à relire) |
 | CI | `scripts/ci/check_connectors.py` (paquets de connecteurs, fichiers SurrealQL refusés, brouillon OpenAPI d'essai, liste blanche du Core) ; banc SurrealQL `tests/**/*.test.surql` ; essais Rust `tests/it/` |
 
@@ -48,8 +49,8 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | `connect_definition` | Versions installées, une ligne `[connecteur, version]` : empreinte du paquet, liasse (lisible par `connect.installation.manage` seulement), fonctions propres définies, en-tête, services, nombre d'opérations, portées connues, origine (`release`, `publication`), auteur, état (`in_service`, `superseded`) ; une seule version en service par majeure (`service_key` unique) ; texte de recherche `search` (même analyseur) |
 | `connect_publication` | Jeton d'une installation (60 s, usage unique) |
 | `connect_app` | Applications OAuth de l'installation ou d'une organisation : identifiant du client, chemin du secret client |
-| `connect_connection` | Connexions : organisation, connecteur et majeure, moyen d'authentification, application, propriétaire, visibilité (`private`, `organization`, `roles`), compte extérieur (unique par organisation et connecteur), portées, chemin du secret, état, santé et réservation du renouvellement |
-| `connect_oauth_session` | Parcours d'autorisation (10 min, usage unique) ; empreinte du `state`, vérificateur PKCE et empreinte du témoin de navigateur illisibles (`FOR select NONE`) |
+| `connect_connection` | Connexions : organisation, connecteur et majeure, moyen d'authentification, application, propriétaire, visibilité (`private`, `organization`, `roles`), compte extérieur (unique par organisation et connecteur), configuration, valeurs des étiquettes d'adresse (`address` : `config` et `token`, fixées à la création), portées, chemin du secret, état, santé et réservation du renouvellement |
+| `connect_oauth_session` | Parcours d'autorisation (10 min, usage unique) ; valeurs des étiquettes d'adresse `config` saisies au début (`address`) ; empreinte du `state`, vérificateur PKCE et empreinte du témoin de navigateur illisibles (`FOR select NONE`) |
 | `connect_webhook` | Points d'arrivée : empreinte de la clé de l'adresse (illisible), connexion, application ou seule organisation (connecteur de réception seule), schéma de vérification, chemin du secret de signature, configuration du déclencheur (`config`), abonnement chez le fournisseur (`subscription_id`, `subscription_resource`, échéance, renouvellement, demande du fournisseur `renew_requested_at`), destruction du secret (`secret_destroyed_at`), abonné |
 | `connect_poll_state` | Abonnements d'interrogation : connexion, déclencheur `polling`, configuration (et son empreinte : un abonnement par connexion, déclencheur et configuration), déduplication déclarée, intervalle, curseur du fournisseur, page suivante d'une passe inachevée, premier passage fait (`primed_at`), fenêtre des 500 dernières clés vues, repère d'horodatage des passes terminées (`high_water`) et plus grand horodatage de la passe en cours (`pass_high_water`), prochaine passe, échecs de suite, dernier lot signalé (source de `connect.trigger.items`), curseurs repris, réservation à génération (`claim_*`), abonné, auteur ; écrit par la session système seulement après sa création |
 | `connect_inbox` | Messages reçus et vérifiés, et éléments trouvés par interrogation, une fois chacun (`[source, identifiant chez le fournisseur]` unique ; source : le point d'arrivée `webhook` ou l'abonnement d'interrogation `poll`), corps (un élément d'un lot, ou les données de l'élément) et en-têtes déclarés par le déclencheur (`headers`), gardés 7 jours |
@@ -183,7 +184,7 @@ d'entrée y sont lus, contrôlés et écrits ; elle tient dans les 60 s du jeton
 `fn::connect_declared_request($op, $p)` et `fn::connect_declared_response($op, $p)`, pures,
 exécutées par `ConnectorRunner` sous l'accès sans droits, lisent la déclaration de l'opération
 (`$op`, remise par `fn::connect_operation_prepare`) : liaisons `input.`, `config.`, `account.`,
-`page.` ; corps JSON, formulaire ou encodeur ; en-têtes JSON (`json_headers`) ; neuf styles de
+`page.` ; corps JSON, formulaire, GraphQL ou encodeur ; en-têtes JSON (`json_headers`) ; dix styles de
 pagination (dont l'adresse complète de la page suivante, contrôlée en Rust comme l'adresse de
 base, et la suite par une autre opération) ; sept styles d'erreur vers la liste fermée des codes ;
 sortie par pointeur JSON.
@@ -453,6 +454,68 @@ et destruction retentés). Le retrait d'un seul point d'arrivée (`DELETE
 `connect.purge`, qui reprend la destruction des secrets restés en place, ne rappelle pas le
 fournisseur.
 
+## Adresses paramétrées et GraphQL (PR A2)
+
+Plan §4.9, §4.11, §5.2 et §5.2 bis (décisions L42, L44).
+
+**Gabarits d'adresses.** L'adresse de base et les adresses d'autorisation, de jeton et de
+révocation d'un connecteur peuvent porter des étiquettes `{nom}`
+(`https://{shop}.myshopify.com/admin`, `https://login.microsoftonline.com/{tenant}/…`),
+déclarées par `address_labels` de l'en-tête avec leur source et leurs règles au format du Core
+(guide : [`CONNECTORS.md`](CONNECTORS.md) §3) :
+
+| Source | Valeur | Vérifiée | Gardée |
+| :--- | :--- | :--- | :--- |
+| `config` | saisie à la création d'une connexion (`config`) ou au début d'une autorisation (`config` de `fn::connect_oauth_begin`, route `oauth/start`) | par `fn::connect_address_check` (moteur du Core) | `connect_connection.address`, retirée de `config`, fixée ensuite (fonction et garde de la table) |
+| `app` | réglage de l'application OAuth (`settings`) | à la création de la connexion ; absente : `CONNECT_TENANT_REQUIRED` | dans l'application, lue à chaque appel |
+| `token` | lue par Rust au pointeur déclaré dans la réponse du point de jeton | par `fn::connect_oauth_address_check` avant tout usage des jetons (une réautorisation refusée garde les jetons rangés), puis `fn::connect_oauth_complete` | `connect_connection.address` (relue à chaque réautorisation) |
+
+Chaque contexte remis à Rust porte les valeurs (`address`) : préparation d'un appel et cycle de
+vie des abonnements (`fn::connect_call_context`), début et retour d'une autorisation,
+`fn::connect_definition_auth` (avec `connection` : renouvellement, révocation). Rust remplace
+les étiquettes en un seul endroit (`lyxal_connect::address::resolve`), contrôle chaque valeur
+(label DNS dans l'hôte ; caractères non réservés, ni `.` ni `..`, dans le chemin) puis l'hôte
+obtenu contre les hôtes déclarés ; une valeur absente ou refusée rend
+`CONNECT_ADDRESS_LABEL_INVALID` (le nom de l'étiquette, jamais sa valeur), un hôte non déclaré
+`CONNECT_DESTINATION_FORBIDDEN`. Rien n'est envoyé.
+
+**Connexion d'application Microsoft.** Moyen `oauth2_client_credentials` du connecteur
+`microsoft` : point de jeton du locataire de l'application (`settings.tenant`, GUID ou nom de
+domaine), portée `https://graph.microsoft.com/.default` (droits d'application de Graph), jeton
+gardé en mémoire par nœud ; essai et « qui suis-je » propres au moyen (`GET /organization` :
+compte extérieur = le locataire). La route `POST /api/v1/connect/connections` crée une telle
+connexion sans identifiant propre (`app` désigne l'application), puis l'essaie et l'active.
+
+**HTTP générique.** Le nom de l'en-tête de la clé peut être choisi par la connexion
+(`config.key_header`, déclaré par `header_config` du moyen `api_key_header`) : nom en
+minuscules contrôlé par le Core, en-têtes réservés refusés par Rust au moment de l'appel, et
+refusé dans les en-têtes de la requête. L'OAuth 2.0 à adresses saisies attend une décision du
+CTO ([`ROADMAP.md`](ROADMAP.md)).
+
+**GraphQL.** Corps déclaré `graphql` : document **littéral** d'une seule opération (`query` ou
+forme abrégée pour une lecture, `mutation` pour une écriture : contrôlé par Rust, fragments
+permis), variables en gabarit lié aux entrées, `operation_name` ; envoyé en `POST` JSON
+`{ query, variables, operationName }`. Pagination `graphql_cursor` (`pageInfo.endCursor`,
+`hasNextPage` ; le curseur va dans la variable déclarée). Style d'erreur `graphql_errors` :
+`errors` non vide (débit `THROTTLED`, identifiants `UNAUTHENTICATED`, sinon refus), `userErrors`
+non vides d'une mutation au pointeur `user_errors` (refus avec le code du premier), attente
+calculée par le coût (`extensions.cost`) quand `Retry-After` manque. Aucun document n'est
+construit à l'exécution.
+
+## Décisions prises en PR A2, absentes du plan (choix prudents, soumis au CTO)
+
+| Point | Décision |
+| :--- | :--- |
+| GraphQL | Exécution des opérations GraphQL (L44) faite en A2, comme le nomme `.agents/AGENTS.md` §6 ; la chaîne de génération reste en G2 |
+| Valeurs des étiquettes | Gardées dans `address`, retirées de `config`, fixées à la création : une autre valeur enverrait les identifiants vers un autre compte du même domaine ; nouvelle valeur = nouvelle connexion ; une réautorisation reprend les valeurs `config` et relit les valeurs `token` |
+| Étiquette `token` | Valeur nue (label ou segment) ; une adresse complète rendue par le point de jeton (`instance_url`) attend le lot qui la demande |
+| Étiquette dans le chemin | Caractères non réservés, points compris (domaine d'un locataire Microsoft) ; « ni `.`, `/`, `@`, `:` » vaut pour l'hôte |
+| Essai par moyen | `test` et `whoami` déclarables dans une entrée `auth`, à la place de ceux de l'en-tête (une connexion d'application n'a pas d'`/me`) |
+| En-tête choisi | Clé `header_config` du moyen `api_key_header` (nom du champ de configuration), connecteur à adresse choisie seulement |
+| `connect_app` | Lisible du compte de service `connect.worker` (étiquettes `app` au renouvellement et à la révocation ; aucune valeur secrète) |
+| Route des connexions | Connexion `oauth2_client_credentials` créée sans `credentials` (elle en exigeait : défaut corrigé) |
+| Versions | Paquets gardés en `0.1.0` (pré-production, bases recréées) |
+
 ## Décisions prises en PR A1 bis (performance du catalogue, accord du CTO)
 
 | Point | Décision |
@@ -462,7 +525,7 @@ fournisseur.
 | Contrôle des opérations | `fn::connect_operations_register`, une fois pour le paquet : forme par `fn::validation_fields_execute` colonne par colonne (identifiants, services, effets, portées, libellés, déclarations), schémas d'entrée par les primitives (`fn::validation_array_objects`) hors du rapport (13 s dans le rapport pour un paquet de 16 Mio, 2,5 s hors), chaque définition distincte d'un champ d'entrée vérifiée une fois par `fn::validation_object_execute`, 25 par appel (le moteur rapproche les définitions identiques ; 1,3 ms par définition distincte) |
 | Recherche | Un seul texte `search` (français et anglais réunis) et un seul index BM25 par table (`connect_operation`, `connect_package`, `connect_definition`), analyseur `connect_search` aux deux racines (`snowball(french)` puis `snowball(english)` : « factures » et « facture », « invoices » et « invoice » ont la même racine) |
 | Pertinence | `search::score` rétabli ; il exige une variable simple dans la condition `@1@` (`$p.query` refusé par 3.3.4 : « no MATCHES clause found »). Classement des 500 premières opérations trouvées (un mot présent dans 51 000 opérations : 25 ms, contre 1,1 s pour les classer toutes) ; `partial` dit qu'il y en avait plus |
-| Connecteurs non permis | Écartés dans la condition, avant la limite et la fenêtre de 500 ; règle de `fn::connect_enabled` écrite dans la condition (un appel de fonction par ligne lue : 70 ms de plus pour 1 000 lignes) |
+| Connecteurs non permis | Écartés dans la condition, avant la limite et la fenêtre de 500 ; règle de `fn::connect_enabled` écrite dans la condition (un appel de fonction par ligne lue : 70 ms de plus pour 1 000 lignes) ; exception documentée acceptée par le CTO (2026-12-01) |
 | Démarrage de `lyxal_runtime` | Inchangé (`INFO FOR DB` lu une fois au démarrage) : voir `implementation_plan.md`, « A1 bis » |
 
 ## Décisions prises en PR A1, absentes du plan (choix prudents, soumis au CTO)
@@ -478,7 +541,6 @@ fournisseur.
 | Nouvelle release | Tâche `connect.catalog_install` chaque nuit (03:17 UTC) et lancée une fois (clé unique) par le hook `install` quand une release change un paquet installé |
 | Portées connues | Champ `scopes` de `connect_definition` (réunion des portées des opérations), lu par le parcours OAuth |
 | Sonde | Tables du module seulement, par `INFO FOR TABLE` (décision L41) ; le contrôle des tables déclarées par tous les fichiers de l'hôte est retiré |
-| Hors A1 | Opérations GraphQL (L44) et adresses paramétrées (L42) : lots suivants (`ROADMAP.md`) |
 | Liasse | Le champ `bundle` (paquet compressé en Base64) remplace le texte `source` ; pas de dossier `migrations/` (le module n'en a pas : ses fichiers `schema/` sont le schéma) |
 | Codes de refus | `CONNECT_PACKAGE_INVALID` pour les règles du paquet (disposition, JSON, déclaration, taille hors fichier SurrealQL) ; `CONNECT_DEFINITION_FORBIDDEN_STATEMENT` pour les fichiers SurrealQL |
 | Profils | Un profil d'exécution par connecteur et majeure (débit, authentification), pas par service |
@@ -700,9 +762,13 @@ signatures des webhooks par `verify_external_hmac_sha256` ; PKCE et assertions p
 
 ## Essais
 
-* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 17 fichiers (dont
+* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 19 fichiers (dont
   `tests/declarees.test.surql` : chaque liaison, corps, en-tête JSON, style de pagination et
-  d'erreur des opérations déclarées, Unicode et bornes ; `tests/catalogue.test.surql` :
+  d'erreur des opérations déclarées, GraphQL (document, variables, `pageInfo`, `userErrors`,
+  attente calculée par le coût), Unicode et bornes ; `tests/adresses.test.surql` : étiquettes
+  d'adresse `config`, `app` et `token` vérifiées, gardées à part, fixées à la création (fonction
+  et table), rendues avec chaque contexte, connexion d'application Microsoft (locataire absent ou
+  refusé, essai par l'organisation), en-tête de la clé choisi par une connexion HTTP générique ; `tests/catalogue.test.surql` :
   enregistrement des paquets, rejeu, empreinte différente refusée, publication gardée, recherche
   des opérations, installation exigée, opérations et déclarations refusées ;
   `tests/declencheurs.test.surql` : abonnements d'interrogation (droits, état, portées,
@@ -718,7 +784,7 @@ signatures des webhooks par `verify_external_hmac_sha256` ; PKCE et assertions p
   fonctions d'appui de l'hôte, tâches déclarées ; `tests/execution.test.surql` : essai d'une
   connexion, adresse choisie du connecteur HTTP générique, clé d'idempotence, « qui suis-je »,
   recherche plein texte, réservation libérée sans issue), dont `tests/connectors/<id>.test.surql`
-  (un par connecteur : `test_echo`, `http`, `google`, `microsoft`, `slack`, `stripe`) joués sous
+  (un par connecteur : `test_echo`, `test_shop`, `http`, `google`, `microsoft`, `slack`, `stripe`) joués sous
   l'identité sans droits ; chaque fonction du module et des connecteurs est appelée. La ligne
   `-- connecteurs: <id>, …` installe les fonctions propres des paquets et définit
   `fn::test_connector_<id>()` (données du paquet telles que Rust les remet à la base).
@@ -745,8 +811,14 @@ signatures des webhooks par `verify_external_hmac_sha256` ; PKCE et assertions p
   avec la même clé, écriture sans clé jamais rejouée (`outcome_unknown`), débit rendu par le
   connecteur repris pour une lecture seulement, jeton refusé renouvelé une fois, description
   refusée et adresse interne refusée sans envoi, hôte retiré des réglages, message Gmail fabriqué
-  par l'encodeur, portée manquante, compte d'une autorisation Google par « qui suis-je » ; **cas
-  enregistrés** de chaque opération des connecteurs de la V1 (`tests/fixtures/recorded/<id>/<opération>.json` :
+  par l'encodeur, portée manquante, compte d'une autorisation Google par « qui suis-je » ;
+  adresses paramétrées et GraphQL (`tests/it/addresses.rs`) : boutique appelée à son hôte, pages
+  GraphQL par `pageInfo`, débit calculé par le coût repris, `userErrors` d'une mutation jamais
+  rejouée, autorisation OAuth aux adresses de la boutique et révocation à l'adresse remplie par
+  l'étiquette rendue par le point de jeton, boutique hors règle refusée, connexion d'application
+  Microsoft au point de jeton de son locataire essayée et activée (compte = locataire), locataire
+  absent refusé, en-tête de la clé choisi par une connexion HTTP générique ; **cas
+  enregistrés** de chaque opération des connecteurs de la V1 et de `test_shop` (`tests/fixtures/recorded/<id>/<opération>.json` :
   entrées, requête HTTP attendue après application du secret, réponse servie, sortie ou erreur
   attendue ; recherche de motifs de vrais jetons) ; mesure des allers-retours (ignorée par défaut) ;
   webhooks (`tests/it/webhook.rs`) : webhook générique signé, doublon, signature fausse,
@@ -768,7 +840,8 @@ signatures des webhooks par `verify_external_hmac_sha256` ; PKCE et assertions p
   l'abonnement Microsoft.
 * Hôte : `apps/lyxal-server/tests/connect_http.rs` (routes, cookie, redirection, base stricte,
   planifications, sonde, connecteurs de la V1 au catalogue sans installation, connexion par jeton
-  activée par son essai, route d'essai, publication à chaud d'un paquet : droit exigé, version
+  activée par son essai, route d'essai, connexion d'application Microsoft (`client_credentials`)
+  créée sans identifiant propre, essayée au point de jeton de son locataire et activée, publication à chaud d'un paquet : droit exigé, version
   installée, fichier refusé avec sa règle, son fichier et sa ligne ; webhooks : point d'arrivée par la route, message signé, doublon, signature fausse
   et expirée, taille dépassée, adresse inconnue et retirée, défi de Slack, abonnement Microsoft et
   sa poignée de main ; déclencheurs par interrogation : abonnement, première passe lancée,

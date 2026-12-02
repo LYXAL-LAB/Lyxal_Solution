@@ -484,7 +484,9 @@ async fn webhooks(
         .await
         .expect("applications")
         .items
-        .remove(0);
+        .into_iter()
+        .find(|app| app.connector == "test_echo")
+        .expect("application du connecteur d'essai");
     let slack = host
         .webhooks
         .create(
@@ -678,7 +680,9 @@ async fn connectors_are_hosted_and_served_through_http() {
         OutboundClient::for_local_tests(
             "lyxal-connect",
             HttpSettings::default(),
-            StaticResolver::new().with("echo.lyxal.test", address),
+            StaticResolver::new()
+                .with("echo.lyxal.test", address)
+                .with("graph.microsoft.com", address),
         )
         .expect("client sortant"),
     );
@@ -957,6 +961,78 @@ async fn connectors_are_hosted_and_served_through_http() {
     assert_eq!(tested.json()["data"]["ok"], true);
     assert_eq!(tested.json()["data"]["connection"]["state"], "active");
     assert_eq!(fake.count("/v1/ping"), 2);
+
+    // --- Connexion d'application Microsoft (client_credentials, lot A2) -----------------------
+    // Application de l'installation : locataire dans ses réglages (étiquette d'adresse app) ;
+    // la connexion n'a pas d'identifiant propre, l'essai lit l'organisation (compte = locataire)
+    let tenant_id = "8c1d2c7e-0b6a-4f5e-9a51-3c2d1e0f9a8b";
+    let graph = system
+        .app_create(AppCreateParams {
+            connector: "microsoft".into(),
+            label: "Lyxal Graph".into(),
+            client_id: "lyxal-graph".into(),
+            settings: Some(lyxal_surreal::SurrealValue::into_value(
+                json!({ "tenant": tenant_id }),
+            )),
+            ..Default::default()
+        })
+        .await
+        .expect("application Microsoft");
+    let mut fiche = SecretCreateParams::new(None, graph.secret_path.clone(), "oauth_client");
+    fiche.consumers = vec!["lyxal_connect".into()];
+    SecretsStore::new(client.clone())
+        .secret_create(fiche)
+        .await
+        .expect("fiche du secret client");
+    started
+        .secrets
+        .client("lyxal_connect")
+        .write(ClientWrite {
+            tenant: None,
+            path: graph.secret_path.clone(),
+            value: SecretBytes::new(br#"{"client_secret":"secret-graph"}"#.to_vec())
+                .expect("valeur"),
+            stage: lyxal_secrets::models::Stage::Current,
+        })
+        .await
+        .expect("secret client");
+    fake.reply(
+        &format!("/{tenant_id}/oauth2/v2.0/token"),
+        r#"{"access_token":"jeton-application","token_type":"Bearer","expires_in":3600}"#,
+    );
+    fake.reply(
+        "/v1.0/organization",
+        &json!({ "value": [{ "id": tenant_id, "displayName": "Dupont BTP" }] }).to_string(),
+    );
+    let application = send(
+        &router,
+        "POST",
+        "/api/v1/connect/connections",
+        Some(&token),
+        None,
+        Some(json!({
+            "connector": "microsoft",
+            "auth_mode": "oauth2_client_credentials",
+            "label": "Locataire Dupont",
+            "app": lyxal_surreal::ToSql::to_sql(&graph.id)
+        })),
+    )
+    .await;
+    assert_eq!(
+        application.status,
+        StatusCode::CREATED,
+        "{}",
+        application.body
+    );
+    assert_eq!(
+        application.json()["data"]["state"],
+        "active",
+        "{}",
+        application.body
+    );
+    assert_eq!(application.json()["data"]["account_id"], tenant_id);
+    assert_eq!(fake.count(&format!("/{tenant_id}/oauth2/v2.0/token")), 1);
+    assert_eq!(fake.count("/v1.0/organization"), 1);
 
     // --- Publication à chaud d'un connecteur ---------------------------------------------------
     let mut newer = files_from_bundle(TEST_ECHO.bundle).expect("paquet d'essai");

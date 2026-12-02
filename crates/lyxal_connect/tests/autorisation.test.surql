@@ -68,6 +68,7 @@ RETURN fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "
 -- en tant que: membre
 RETURN fn::connect_oauth_consume({ state_hash: string::repeat("1", 64), browser_hash: string::repeat("2", 64) }).error.code == "CONNECT_PERMISSION_DENIED"
     AND fn::connect_oauth_complete({ session: (SELECT VALUE first FROM ONLY passe:o), account_id: "x" }).error.code == "CONNECT_PERMISSION_DENIED"
+    AND fn::connect_oauth_address_check({ session: (SELECT VALUE first FROM ONLY passe:o) }).error.code == "CONNECT_PERMISSION_DENIED"
     AND fn::connect_oauth_fail({ session: (SELECT VALUE first FROM ONLY passe:o), code: "X_Y" }).error.code == "CONNECT_PERMISSION_DENIED";
 
 -- test: retour sans le témoin du navigateur : refusé, session consommée (usage unique)

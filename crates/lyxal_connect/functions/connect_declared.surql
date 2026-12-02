@@ -120,8 +120,15 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_failure($errors: object, $respons
     LET $status = $response.status;
     LET $body = $response.body;
     LET $graphql_errors = $style = "graphql_errors" AND type::is_array($body.errors) AND array::len($body.errors) > 0;
-    LET $success = $status >= 200 AND $status < 300 AND ($style != "slack_ok" OR $body.ok = true) AND !$graphql_errors;
+    -- Erreurs d'utilisateur d'une mutation GraphQL (userErrors de Shopify, pointeur déclaré)
+    LET $user_errors = IF $style = "graphql_errors" AND $errors.user_errors IS NOT NONE { fn::connect_declared_pointer($body, $errors.user_errors) } ELSE { NONE };
+    LET $user_failed = type::is_array($user_errors) AND array::len($user_errors) > 0;
+    LET $success = $status >= 200 AND $status < 300 AND ($style != "slack_ok" OR $body.ok = true) AND !$graphql_errors AND !$user_failed;
     IF $success { RETURN NONE; };
+    IF $status >= 200 AND $status < 300 AND $user_failed {
+        LET $user_code = fn::connect_declared_text($user_errors[0].code);
+        RETURN { code: "CONNECT_REMOTE_REJECTED", details: fn::connect_declared_compact({ status: $status, provider_code: IF type::is_string($user_code) { $user_code } ELSE { NONE } }) };
+    };
     LET $found = IF $style = "stripe" { $body.error.code ?? $body.error.type }
         ELSE IF $style = "google" { $body.error.errors[0].reason ?? $body.error.details[0].reason ?? $body.error.status }
         ELSE IF $style = "graph" { $body.error.code }
@@ -131,7 +138,14 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_failure($errors: object, $respons
         ELSE { NONE };
     LET $provider = fn::connect_declared_text($found);
     LET $details = fn::connect_declared_compact({ status: $status, provider_code: IF type::is_string($provider) { $provider } ELSE { NONE } });
-    LET $retry = fn::connect_declared_compact({ retry_after: $response.headers["retry-after"] });
+    -- Attente : en-tête Retry-After, sinon coût GraphQL (extensions.cost : coût demandé moins
+    -- coût disponible, divisé par le débit de reconstitution, en secondes entières)
+    LET $cost = $body.extensions.cost;
+    LET $throttle = $cost.throttleStatus;
+    LET $by_cost = IF $style = "graphql_errors" AND type::is_number($cost.requestedQueryCost) AND type::is_number($throttle.currentlyAvailable) AND type::is_number($throttle.restoreRate) AND $throttle.restoreRate > 0 {
+        math::max([1, <int> math::ceil(<float> ($cost.requestedQueryCost - $throttle.currentlyAvailable) / $throttle.restoreRate)])
+    } ELSE { NONE };
+    LET $retry = fn::connect_declared_compact({ retry_after: $response.headers["retry-after"] ?? $by_cost });
     LET $rate = $status = 429
         OR ($style = "slack_ok" AND $provider = "ratelimited")
         OR ($style = "google" AND $status = 403 AND $provider IN ["rateLimitExceeded", "userRateLimitExceeded", "RATE_LIMIT_EXCEEDED"])
@@ -150,7 +164,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_failure($errors: object, $respons
         RETURN { code: "CONNECT_INPUT_INVALID", details: object::extend($details, { param: $body.error.param }) };
     };
     RETURN { code: "CONNECT_REMOTE_REJECTED", details: $details };
-} COMMENT "Interne (opérations déclarées) : échec d'une réponse lu selon le style déclaré ($errors : http_status, stripe, google, graph, slack_ok, graphql_errors, json_pointer avec le pointeur code) : NONE pour un succès (2xx ; ok vrai pour slack_ok ; sans errors pour graphql_errors), sinon { code (liste fermée : débit avec retry_after, indisponibilité, identifiants refusés, portée manquante, paramètre refusé par Stripe, refus), details ({ status, provider_code, retry_after, param }) }";
+} COMMENT "Interne (opérations déclarées) : échec d'une réponse lu selon le style déclaré ($errors : http_status, stripe, google, graph, slack_ok, graphql_errors avec le pointeur user_errors facultatif, json_pointer avec le pointeur code) : NONE pour un succès (2xx ; ok vrai pour slack_ok ; sans errors ni userErrors pour graphql_errors), sinon { code (liste fermée : refus pour des userErrors non vides avec le code du premier ; débit avec retry_after, lu dans Retry-After ou calculé par le coût GraphQL extensions.cost, indisponibilité, identifiants refusés, portée manquante, paramètre refusé par Stripe, refus), details ({ status, provider_code, retry_after, param }) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_next (interne)
@@ -161,10 +175,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_next($pagination: any, $p: object
     LET $style = $pagination.style;
     LET $body = $p.response.body;
     IF $pagination.has_more IS NOT NONE AND fn::connect_declared_pointer($body, $pagination.has_more) != true { RETURN NONE; };
-    IF $style IN ["cursor_param", "page_token", "body_cursor", "continue_operation"] {
+    IF $style IN ["cursor_param", "page_token", "body_cursor", "continue_operation", "graphql_cursor"] {
         LET $cursor = fn::connect_declared_text(fn::connect_declared_pointer($body, $pagination.next));
         IF !type::is_string($cursor) OR string::len($cursor) = 0 { RETURN NONE; };
-        LET $key = IF $style = "body_cursor" { $pagination.field } ELSE IF $style = "continue_operation" { "cursor" } ELSE { $pagination.param };
+        LET $key = IF $style IN ["body_cursor", "graphql_cursor"] { $pagination.field } ELSE IF $style = "continue_operation" { "cursor" } ELSE { $pagination.param };
         RETURN object::from_entries([[$key, $cursor]]);
     };
     IF $style IN ["next_url", "link_header"] {
@@ -181,7 +195,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_next($pagination: any, $p: object
         RETURN object::from_entries([[$pagination.param, $next]]);
     };
     RETURN NONE;
-} COMMENT "Interne (opérations déclarées) : page suivante selon la pagination déclarée ($pagination), la réponse ($p) et la sortie ($data) : { <param> : curseur ou jeton } (cursor_param, page_token), { <field> : curseur } (body_cursor), { cursor } (continue_operation), { url } (next_url, link_header), { <param> : décalage ou numéro } (offset_limit, page_number : page pleine seulement) ; NONE sur la dernière page (has_more faux, valeur absente ou vide)";
+} COMMENT "Interne (opérations déclarées) : page suivante selon la pagination déclarée ($pagination), la réponse ($p) et la sortie ($data) : { <param> : curseur ou jeton } (cursor_param, page_token), { <field> : curseur } (body_cursor, graphql_cursor : variable), { cursor } (continue_operation), { url } (next_url, link_header), { <param> : décalage ou numéro } (offset_limit, page_number : page pleine seulement) ; NONE sur la dernière page (has_more faux, valeur absente ou vide)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_body (interne)
@@ -189,13 +203,22 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_next($pagination: any, $p: object
 
 DEFINE FUNCTION OVERWRITE fn::connect_declared_body($body: any, $p: object, $cursor: any) -> any {
     IF $body IS NONE { RETURN NONE; };
+    -- GraphQL (décision L44) : document littéral, variables liées, curseur dans les variables
+    IF $body.graphql IS NOT NONE {
+        LET $variables = fn::connect_declared_template($body.graphql.variables ?? {}, $p, 0);
+        RETURN { json: fn::connect_declared_compact({
+            query: $body.graphql.query,
+            variables: IF $cursor IS NONE { $variables } ELSE { object::extend($variables, $cursor) },
+            operationName: $body.graphql.operation_name
+        }) };
+    };
     IF $body.json IS NOT NONE {
         LET $json = fn::connect_declared_template($body.json, $p, 0);
         RETURN { json: IF $cursor IS NONE { $json } ELSE { object::extend($json, $cursor) } };
     };
     IF $body.form IS NOT NONE { RETURN { form: fn::connect_declared_fields($body.form, $p) }; };
     RETURN { encoder: $body.encoder, value: fn::connect_declared_template($body.value, $p, 0) };
-} COMMENT "Interne (opérations déclarées) : corps déclaré ($body : json, form, ou encoder et value) rempli par les paramètres ($p) ; $cursor (body_cursor) : champs ajoutés au corps JSON";
+} COMMENT "Interne (opérations déclarées) : corps déclaré ($body : json, form, graphql, ou encoder et value) rempli par les paramètres ($p) ; GraphQL : corps JSON { query (document littéral), variables (gabarit rempli), operationName } ; $cursor (body_cursor : champs ajoutés au corps JSON ; graphql_cursor : ajoutés aux variables)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_request
@@ -219,14 +242,14 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_request($op: object, $p: object) 
     };
     LET $query = fn::connect_declared_fields($http.query, $p);
     LET $paged = $page IS NOT NONE AND $style IN ["cursor_param", "page_token", "offset_limit", "page_number"] AND $page[$pagination.param] IS NOT NONE;
-    LET $cursor = IF $page IS NOT NONE AND $style = "body_cursor" AND $page[$pagination.field] IS NOT NONE { object::from_entries([[$pagination.field, $page[$pagination.field]]]) } ELSE { NONE };
+    LET $cursor = IF $page IS NOT NONE AND $style IN ["body_cursor", "graphql_cursor"] AND $page[$pagination.field] IS NOT NONE { object::from_entries([[$pagination.field, $page[$pagination.field]]]) } ELSE { NONE };
     LET $request = object::extend($base, {
         path: array::map($http.path ?? [], |$segment| fn::connect_declared_text(fn::connect_declared_bind($segment, $p))),
         query: IF $paged { object::extend($query, object::from_entries([[$pagination.param, fn::connect_declared_text($page[$pagination.param])]])) } ELSE { $query }
     });
     LET $body = fn::connect_declared_body($http.body, $p, $cursor);
     RETURN IF $body IS NONE { $request } ELSE { object::extend($request, { body: $body }) };
-} COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : description de requête d'une opération déclarée ($op : http, pagination) avec les paramètres ($p : input, config, account, page, language) : méthode, segments, paramètres et en-têtes liés (valeurs absentes omises), en-têtes JSON (json_headers, sérialisés par Rust), corps (json, form, encoder), auth ; page suivante ajoutée selon la pagination (paramètre, champ du corps, ou adresse complète url)";
+} COMMENT "Opérations déclarées (accès lyxal_connect_runner, appelée par ConnectorRunner) : description de requête d'une opération déclarée ($op : http, pagination) avec les paramètres ($p : input, config, account, page, language) : méthode, segments, paramètres et en-têtes liés (valeurs absentes omises), en-têtes JSON (json_headers, sérialisés par Rust), corps (json, form, graphql, encoder), auth ; page suivante ajoutée selon la pagination (paramètre, champ du corps, variable GraphQL, ou adresse complète url)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_response
