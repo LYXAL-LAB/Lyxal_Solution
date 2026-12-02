@@ -583,8 +583,9 @@ données.
   purge, réglages ; étapes typées `WorkflowStep`, énumération par `type`). Les fonctions de
   gestion des parcours, gabarits et mises en page sont appelées par la console. Les appels des
   workers qui enregistrent une issue (`job_complete`, `job_fail`, `wait_schedule`) sont rejoués
-  après un conflit d'écriture transitoire de SurrealDB (transaction non validée) : un envoi fait
-  n'est jamais refait faute d'avoir pu l'enregistrer. Adresses, téléphones et noms masqués dans
+  après un conflit d'écriture transitoire de SurrealDB (transaction non validée), 12 fois au plus
+  par `lyxal_surreal::ConflictReplay` : un envoi fait n'est jamais refait faute d'avoir pu
+  l'enregistrer. Adresses, téléphones et noms masqués dans
   `Debug`.
 * `SecretCodec` : ouverture et rescellement (`CryptoEngine`, contextes non vides) ; scellement et
   ouverture des adresses (`seal_endpoint_value`, `open_endpoint_value`, `EndpointField`) ;

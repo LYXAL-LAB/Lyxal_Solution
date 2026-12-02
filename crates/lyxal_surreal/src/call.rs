@@ -5,6 +5,7 @@ use surrealdb::types::SurrealValue;
 use surrealdb::Surreal;
 
 use crate::error::LyxalSurrealError;
+use crate::replay::ConflictReplay;
 
 /// Valide que le nom de la fonction ne contient que des minuscules alphanumériques et des underscores ASCII.
 pub fn validate_function_name(name: &str) -> bool {
@@ -57,6 +58,25 @@ pub trait LyxalSurrealCall {
             function: function_name.to_string(),
         })?;
         Ok(result.into_result(function_name)?)
+    }
+
+    /// [`call_fn`](Self::call_fn) rejoué après un conflit de transaction transitoire selon
+    /// `replay` ([`ConflictReplay::run`]) : la transaction en conflit n'a rien validé, le rejeu
+    /// est sûr. Toute autre erreur, ou le conflit qui dure après les rejeux, est rendue telle
+    /// quelle.
+    async fn call_fn_replayed<T, P>(
+        &self,
+        replay: ConflictReplay,
+        function_name: &str,
+        params: P,
+    ) -> Result<T, LyxalSurrealError>
+    where
+        T: SurrealValue + Send,
+        P: SurrealValue + Clone + Send + Sync + 'static,
+    {
+        replay
+            .run(|| self.call_fn(function_name, params.clone()))
+            .await
     }
 
     /// Erreur levée par `THROW "<CODE>"` ou `THROW "<CODE>: …"` (annulation d'une écriture

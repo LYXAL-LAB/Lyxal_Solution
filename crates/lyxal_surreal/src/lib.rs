@@ -4,6 +4,7 @@ pub mod call;
 pub mod client;
 pub mod error;
 pub mod pool;
+pub mod replay;
 
 pub use call::{thrown_code, validate_function_name, LyxalSurrealCall};
 pub use client::{
@@ -14,6 +15,7 @@ pub use error::LyxalSurrealError;
 pub use lyxal_crypto::SecretString;
 pub use lyxal_error::{LyxalCallError, LyxalError, LyxalResult};
 pub use pool::{PoolProbe, SurrealPool};
+pub use replay::ConflictReplay;
 
 /// Types natifs du SDK SurrealDB exposés aux modules (§12.2 : alias définis dans `models/types.rs`).
 pub use surrealdb::types::{Datetime, RecordId, SurrealValue, ToSql, Value};

@@ -4,11 +4,10 @@
 //! [`AuthStore::call`] (ou [`AuthStore::execute`] pour les définitions d'accès), qui le rejoue
 //! après un conflit d'écriture transitoire de SurrealDB.
 
-use std::future::Future;
-
 use async_trait::async_trait;
-use lyxal_surreal::{LyxalSurrealCall, LyxalSurrealError, SurrealPool, SurrealValue};
-use rand_core::{OsRng, RngCore};
+use lyxal_surreal::{
+    ConflictReplay, LyxalSurrealCall, LyxalSurrealError, SurrealPool, SurrealValue,
+};
 use surrealdb::engine::any::Any;
 use surrealdb::Surreal;
 
@@ -62,34 +61,12 @@ impl LyxalSurrealCall for AuthStore {
     }
 }
 
-/// Rejeux d'un appel après un conflit d'écriture transitoire de SurrealDB.
-const CONFLICT_RETRIES: u32 = 8;
-
-/// Exécute `attempt`, rejoué après un conflit d'écriture transitoire de SurrealDB (contrôle de
-/// concurrence optimiste) : la transaction en conflit n'a rien validé (ni ligne, ni journal, ni
-/// événement), le rejeu est donc sûr et relit l'état écrit par l'autre transaction (deux échecs
-/// de connexion comptés au même instant, deux adhésions à la même organisation…). Après
-/// [`CONFLICT_RETRIES`] rejeux, ou pour toute autre erreur, l'erreur est rendue telle quelle.
-async fn replay_on_conflict<T, F, Fut>(mut attempt: F) -> Result<T, LyxalSurrealError>
-where
-    F: FnMut() -> Fut,
-    Fut: Future<Output = Result<T, LyxalSurrealError>>,
-{
-    let mut retries = 0;
-    loop {
-        match attempt().await {
-            Err(error) if error.is_transient_conflict() && retries < CONFLICT_RETRIES => {
-                retries += 1;
-                // Attente croissante (10 à 200 ms) tirée au hasard : deux transactions en
-                // conflit ne se rejouent pas au même instant
-                let ceiling = (5u64 << retries).min(200);
-                let pause = ceiling / 2 + OsRng.next_u64() % (ceiling / 2 + 1);
-                tokio::time::sleep(std::time::Duration::from_millis(pause)).await;
-            }
-            other => return other,
-        }
-    }
-}
+/// Rejeu d'un appel après un conflit d'écriture transitoire de SurrealDB (contrôle de concurrence
+/// optimiste) : la transaction en conflit n'a rien validé (ni ligne, ni journal, ni événement), le
+/// rejeu est donc sûr et relit l'état écrit par l'autre transaction (deux échecs de connexion
+/// comptés au même instant, deux adhésions à la même organisation…). 8 rejeux au plus ; toute
+/// autre erreur est rendue telle quelle (`lyxal_surreal::ConflictReplay`).
+const CONFLICT_REPLAY: ConflictReplay = ConflictReplay::new(8);
 
 impl AuthStore {
     /// Store sur un client déjà connecté (espace de noms et base choisis), ou sur un pool de
@@ -105,27 +82,29 @@ impl AuthStore {
     }
 
     /// Appel d'une fonction publique, rejoué après un conflit d'écriture transitoire
-    /// ([`replay_on_conflict`]).
+    /// ([`CONFLICT_REPLAY`]).
     async fn call<T, P>(&self, function: &str, params: P) -> Result<T, LyxalSurrealError>
     where
         T: SurrealValue + Send,
-        P: SurrealValue + Clone + Send + 'static,
+        P: SurrealValue + Clone + Send + Sync + 'static,
     {
-        replay_on_conflict(|| self.call_fn(function, params.clone())).await
+        self.call_fn_replayed(CONFLICT_REPLAY, function, params)
+            .await
     }
 
     /// Instruction de définition (accès des jetons, `KeyService`), rejouée après un conflit
     /// d'écriture transitoire comme les appels de fonctions.
     pub(crate) async fn execute(&self, statement: &str) -> Result<(), LyxalSurrealError> {
-        replay_on_conflict(|| async {
-            self.client()
-                .query(statement)
-                .await
-                .and_then(|response| response.check())
-                .map(|_| ())
-                .map_err(LyxalSurrealError::from)
-        })
-        .await
+        CONFLICT_REPLAY
+            .run(|| async {
+                self.client()
+                    .query(statement)
+                    .await
+                    .and_then(|response| response.check())
+                    .map(|_| ())
+                    .map_err(LyxalSurrealError::from)
+            })
+            .await
     }
 
     /// `fn::auth_context` : contexte de l'appelant.
@@ -794,63 +773,5 @@ impl AuthStore {
         params: AppPasswordSessionRenewParams,
     ) -> Result<AppPasswordSessionIssued, LyxalSurrealError> {
         self.call("auth_app_password_session_renew", params).await
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{replay_on_conflict, CONFLICT_RETRIES};
-    use lyxal_surreal::LyxalSurrealError;
-    use std::sync::atomic::{AtomicU32, Ordering};
-
-    /// Erreur dont le texte est celui d'un conflit de SurrealDB (`is_transient_conflict`).
-    fn conflict() -> LyxalSurrealError {
-        LyxalSurrealError::InvalidFunctionName {
-            function: "Transaction conflict: Resource busy".into(),
-        }
-    }
-
-    #[tokio::test]
-    async fn a_conflict_is_replayed_until_success() {
-        let attempts = AtomicU32::new(0);
-        let result = replay_on_conflict(|| async {
-            if attempts.fetch_add(1, Ordering::SeqCst) < 3 {
-                Err(conflict())
-            } else {
-                Ok(7)
-            }
-        })
-        .await;
-        assert_eq!(result.expect("rejoué"), 7);
-        assert_eq!(attempts.load(Ordering::SeqCst), 4);
-    }
-
-    #[tokio::test]
-    async fn a_lasting_conflict_is_returned_after_the_replays() {
-        let attempts = AtomicU32::new(0);
-        let result: Result<(), _> = replay_on_conflict(|| async {
-            attempts.fetch_add(1, Ordering::SeqCst);
-            Err(conflict())
-        })
-        .await;
-        assert!(result.expect_err("conflit rendu").is_transient_conflict());
-        assert_eq!(attempts.load(Ordering::SeqCst), CONFLICT_RETRIES + 1);
-    }
-
-    #[tokio::test]
-    async fn another_error_is_never_replayed() {
-        let attempts = AtomicU32::new(0);
-        let result: Result<(), _> = replay_on_conflict(|| async {
-            attempts.fetch_add(1, Ordering::SeqCst);
-            Err(LyxalSurrealError::InvalidFunctionName {
-                function: "auth_inconnue".into(),
-            })
-        })
-        .await;
-        assert!(matches!(
-            result.expect_err("erreur rendue"),
-            LyxalSurrealError::InvalidFunctionName { .. }
-        ));
-        assert_eq!(attempts.load(Ordering::SeqCst), 1);
     }
 }
