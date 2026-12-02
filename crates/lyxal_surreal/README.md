@@ -187,8 +187,9 @@ ventilations reprises ; la garde du bail est refaite à chaque essai), `lyxal_ru
 pour les baux, 4 pour une ressource de schéma ou une migration), `lyxal_storage` (5 rejeux,
 ouverture, fin d'écriture et suppression d'un fichier), `lyxal_pipeline_ingestion` (5 rejeux,
 prise d'un lot), `lyxal_mail` (3 rejeux pour les écritures du dépôt et de la remise ;
-`imap.write_attempts` moins un pour IMAP, rejeux et refus comptés) et `lyxal-groupware`
-(4 rejeux, vérification d'un mot de passe d'application).
+`imap.write_attempts` moins un pour IMAP, rejeux et refus comptés). La vérification d'un mot de
+passe d'application par `lyxal-groupware` n'ajoute pas de rejeu : chaque appel du store de
+`lyxal_auth` est déjà rejoué (décision du CTO du 2026-12-02, pas de rejeu empilé).
 
 ## 5. Erreurs : `LyxalSurrealError`
 
