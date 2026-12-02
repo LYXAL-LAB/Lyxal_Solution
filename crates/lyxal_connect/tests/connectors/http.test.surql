@@ -14,7 +14,9 @@
     LET $pkg = fn::test_connector_http();
     LET $data = object::extend($pkg.header, { operations: $pkg.operations });
     RETURN $data.id = "http" AND $data.destination = "user_chosen" AND $data.base_url IS NONE
-        AND $data.auth.kind == ["none", "bearer", "basic", "api_key_header", "api_key_query"]
+        AND $data.auth.kind == ["none", "bearer", "basic", "api_key_header", "api_key_query", "oauth2_code", "oauth2_client_credentials"]
+        -- Adresses OAuth jamais déclarées : saisies dans l'application propre de chaque connexion
+        AND array::all(array::filter($data.auth, |$a| string::starts_with($a.kind, "oauth2_")), |$a| $a.token_url IS NONE AND $a.authorize_url IS NONE AND $a.revoke_url IS NONE)
         AND $data.operations.id == ["request"] AND $data.operations[0].effect = "write" AND $data.test.operation = "request";
 };
 

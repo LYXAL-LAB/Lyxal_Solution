@@ -73,6 +73,7 @@ RETURN fn::connect_changed_fields({ a: 1, b: [1], updated_at: 1 }, { a: 1, b: [2
     AND fn::connect_changed_fields(NONE, { a: 1 }) == ["a"]
     AND fn::connect_connection_write_allowed(NONE, { id: connect_connection:k1, created_by: "system", secret_path: "connect/connections/k1/credentials", scopes: [], state: "pending", refresh_attempts: 0, refresh_exhausted: false, claim_generation: 0 })
     AND !fn::connect_connection_write_allowed(NONE, { id: connect_connection:k1, created_by: "system", secret_path: "connect/connections/k2/credentials", scopes: [], state: "pending", refresh_attempts: 0, refresh_exhausted: false, claim_generation: 0 })
+    AND !fn::connect_connection_write_allowed(NONE, { id: connect_connection:k1, created_by: "system", secret_path: "connect/connections/k1/credentials", scopes: [], state: "pending", refresh_attempts: 0, refresh_exhausted: false, claim_generation: 0, app_dedicated: true })
     AND fn::connect_connection_write_allowed({ state: "active", label: "A" }, { state: "active", label: "B" })
     AND fn::connect_connection_write_allowed({ state: "active", claim_node: "w1" }, { state: "revoked", revoked_at: time::now() })
     AND !fn::connect_connection_write_allowed({ state: "revoked" }, { state: "active" })
@@ -83,8 +84,10 @@ RETURN fn::connect_changed_fields({ a: 1, b: [1], updated_at: 1 }, { a: 1, b: [2
     AND !fn::connect_webhook_write_allowed({ state: "active" }, { state: "active", expires_at: time::now() })
     AND fn::connect_inbox_write_allowed({ state: "received" }, { state: "dispatched", acknowledged_at: time::now() })
     AND !fn::connect_inbox_write_allowed({ state: "dispatched", acknowledged_at: time::now() }, { state: "received" })
-    AND fn::connect_app_write_allowed({ id: connect_app:k1, created_by: "system", secret_path: "connect/apps/k1/client_secret" })
-    AND !fn::connect_app_write_allowed({ id: connect_app:k1, created_by: "system", secret_path: "connect/apps/k2/client_secret" })
+    AND fn::connect_app_write_allowed({ id: connect_app:k1, connector: "test_echo", created_by: "system", secret_path: "connect/apps/k1/client_secret", dedicated: false })
+    AND !fn::connect_app_write_allowed({ id: connect_app:k1, connector: "test_echo", created_by: "system", secret_path: "connect/apps/k2/client_secret", dedicated: false })
+    AND !fn::connect_app_write_allowed({ id: connect_app:k1, connector: "test_echo", created_by: "system", secret_path: "connect/apps/k1/client_secret", dedicated: true })
+    AND !fn::connect_user_chosen(NONE) AND !fn::connect_user_chosen("absent")
     AND !fn::connect_publication_write_allowed({ origin: "release", actor: "system", expires_at: time::now() });
 
 -- test: administrateur : permissions de son organisation, rien ailleurs ni à l'installation

@@ -11,7 +11,8 @@
 -- créée par un administrateur d'organisation seulement (connect.connection.manage).
 -- Authentification : aucune, Bearer, Basic, clé d'API dans l'en-tête X-API-Key (ou celui que choisit la
 -- connexion : config.key_header, nom en minuscules, en-têtes réservés refusés) ou dans le
--- paramètre api_key. L'opération request est une écriture (méthode quelconque) : jamais
+-- paramètre api_key ; OAuth 2.0 (code avec PKCE, client_credentials) à adresses saisies dans
+-- l'application propre de la connexion (connect_app.dedicated), jamais dans ce paquet. L'opération request est une écriture (méthode quelconque) : jamais
 -- reprise après une réponse 5xx ou une coupure (issue inconnue) ; son essai est un GET sur
 -- l'adresse de base.
 --

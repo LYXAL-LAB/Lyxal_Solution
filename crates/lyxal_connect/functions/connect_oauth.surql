@@ -27,6 +27,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_oauth_begin($params: object) {
             label: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 120 } }] },
             connection: { pipeline: [{ rule: "record", options: { expected_table: "connect_connection" } }] },
             config: { pipeline: [{ rule: "is_object" }, { rule: "max_serialized_length", options: { max_length: 4096 } }], default: {} },
+            app: { pipeline: [{ rule: "record", options: { expected_table: "connect_app" } }] },
             language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
         },
         unknown_keys: "reject"
@@ -50,18 +51,37 @@ DEFINE FUNCTION OVERWRITE fn::connect_oauth_begin($params: object) {
     LET $definition = fn::connect_definition_current($p.connector, $existing.major ?? $p.major);
     IF $definition IS NONE { RETURN fn::connect_definition_missing($p.connector, $existing.major ?? $p.major, $p.language); };
     IF !fn::connect_enabled($settings, $p.connector) { RETURN fn::error_result("CONNECT_DEFINITION_DISABLED", $p.language, { connector: $p.connector }); };
-    LET $oauth = array::find($definition.data.auth, |$a| $a.kind = "oauth2_code");
-    IF $oauth IS NONE { RETURN fn::connect_invalid($params, { connector: ["CONNECT_AUTH_MODE_UNSUPPORTED"] }); };
+    LET $declared = array::find($definition.data.auth, |$a| $a.kind = "oauth2_code");
+    IF $declared IS NONE { RETURN fn::connect_invalid($params, { connector: ["CONNECT_AUTH_MODE_UNSUPPORTED"] }); };
+    -- Application : connecteur à adresse choisie, celle propre à la connexion (désignée, ou celle
+    -- de la connexion réautorisée), servant au plus cette connexion ; sinon la première active
+    -- de l'organisation, puis de l'installation
+    LET $chosen = $definition.data.destination = "user_chosen";
+    IF !$chosen AND $p.app IS NOT NONE { RETURN fn::connect_invalid($params, { app: ["CORE_VALIDATION_NOT_ALLOWED"] }); };
+    LET $wanted = IF $existing IS NOT NONE { $existing.app } ELSE { $p.app };
+    IF $chosen AND $wanted IS NONE { RETURN fn::connect_invalid($params, { app: ["CORE_VALIDATION_REQUIRED"] }); };
+    IF $chosen AND $existing IS NOT NONE AND $p.app IS NOT NONE AND $p.app != $existing.app { RETURN fn::connect_invalid($params, { app: ["CORE_VALIDATION_NOT_ALLOWED"] }); };
+    LET $own = IF $chosen { (SELECT * FROM ONLY $wanted) } ELSE { NONE };
+    LET $app = IF !$chosen { fn::connect_app_choose($p.tenant, $p.connector) }
+        ELSE IF $own == NONE OR !$own.dedicated OR $own.connector != $p.connector OR $own.tenant != $p.tenant { { code: "CONNECT_APP_NOT_FOUND", app: NONE } }
+        ELSE IF $own.state != "active" { { code: "CONNECT_APP_DISABLED", app: NONE } }
+        ELSE IF array::len(SELECT VALUE id FROM connect_connection WHERE app = $own.id AND state != "deleted" AND id != $existing.id LIMIT 1) > 0 { { code: "CONNECT_APP_IN_USE", app: NONE } }
+        ELSE { { code: NONE, app: $own } };
+    IF $app.code IS NOT NONE { RETURN fn::error_result($app.code, $p.language, { connector: $p.connector }); };
+    LET $entry = fn::connect_oauth_entry($definition, $declared, $app.app);
+    IF $entry.code IS NOT NONE { RETURN fn::error_result($entry.code, $p.language, $entry.details); };
+    LET $oauth = $entry.auth;
     IF ($oauth.pkce ?? "S256") = "S256" AND $p.code_verifier IS NONE { RETURN fn::connect_invalid($params, { code_verifier: ["CORE_VALIDATION_REQUIRED"] }); };
     -- Portées : au plus celles du connecteur (par défaut et des opérations) ; l'union avec les portées déjà accordées
     LET $known = array::union($oauth.default_scopes ?? [], $definition.scopes);
     LET $unknown = array::complement($p.scopes, $known);
     IF array::len($unknown) > 0 { RETURN fn::connect_invalid($params, { scopes: ["CONNECT_SCOPE_UNKNOWN"] }); };
     LET $scopes = array::union(array::union($oauth.default_scopes ?? [], $existing.scopes ?? []), $p.scopes);
-    LET $app = fn::connect_app_choose($p.tenant, $p.connector);
-    IF $app.code IS NOT NONE { RETURN fn::error_result($app.code, $p.language, { connector: $p.connector }); };
-    -- Étiquettes d'adresse (décision L42) : saisies au début (réautorisation : celles de la
-    -- connexion), vérifiées par le Core ; la configuration n'est gardée que pour elles
+    -- Étiquettes d'adresse (décision L42) et configuration d'une nouvelle connexion (adresse de
+    -- base du connecteur HTTP générique) : saisies au début, vérifiées comme à la création d'une
+    -- connexion (fn::connect_connection_create) ; réautorisation : la connexion garde les siennes
+    LET $key_header = IF $existing IS NOT NONE { { valid: true, by_field: {} } } ELSE { fn::connect_key_header_check($oauth, $p.config) };
+    IF !$key_header.valid { RETURN fn::connect_invalid($params, $key_header.by_field); };
     LET $address = fn::connect_address_prepare($definition.data, $oauth, IF $existing IS NOT NONE { $existing.address } ELSE { $p.config }, $app.app.settings, $p.language);
     IF $address.error IS NOT NONE { RETURN $address.error; };
     LET $flow = (CREATE ONLY connect_oauth_session CONTENT {
@@ -77,6 +97,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_oauth_begin($params: object) {
         return_to: fn::sanitize_safe_redirect($p.return_to, "/"),
         label: $p.label,
         address: $address.address,
+        config: IF $existing IS NOT NONE { {} } ELSE { $address.config },
         state_hash: string::lowercase($p.state_hash),
         code_verifier: IF ($oauth.pkce ?? "S256") = "S256" { $p.code_verifier } ELSE { NONE },
         browser_hash: string::lowercase($p.browser_hash),
@@ -93,11 +114,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_oauth_begin($params: object) {
             scope_separator: $oauth.scope_separator ?? " ",
             pkce: $oauth.pkce ?? "S256",
             extra: $oauth.authorize_params ?? {},
+            destination: $definition.data.destination,
             hosts: $definition.data.hosts,
             address: fn::connect_address_values($definition.data, $address.address, $app.app.settings)
         }
     });
-} COMMENT "Session de l'utilisateur : ouvre un parcours d'autorisation ({ tenant (organisation active), connector, major, state_hash et browser_hash (SHA-256 hexadécimal du state et du témoin tirés par l'hôte), code_verifier (PKCE, sauf pkce = none), scopes (au plus celles du connecteur), return_to (chemin relatif de la console, sinon /), label, connection (réautorisation, même compte exigé au retour), config (valeurs des étiquettes d'adresse config : CONNECT_ADDRESS_LABEL_INVALID ; étiquettes app des réglages de l'application : CONNECT_TENANT_REQUIRED) }) ; 10 minutes, usage unique. Rend { session, expires_at, authorize ({ authorize_url (gabarit), client_id, scopes, scope_separator, pkce, extra, hosts, address (valeurs des étiquettes) }) } pour fabriquer l'adresse chez le fournisseur. Droit connect.connection.create (propriétaire ou connect.connection.manage pour une réautorisation)";
+} COMMENT "Session de l'utilisateur : ouvre un parcours d'autorisation ({ tenant (organisation active), connector, major, state_hash et browser_hash (SHA-256 hexadécimal du state et du témoin tirés par l'hôte), code_verifier (PKCE, sauf pkce = none), scopes (au plus celles du connecteur), return_to (chemin relatif de la console, sinon /), label, connection (réautorisation, même compte exigé au retour ; la connexion garde sa configuration et ses adresses), config (configuration non secrète de la nouvelle connexion, vérifiée comme à sa création et recopiée par elle au retour : adresse de base base_url du connecteur HTTP générique ; valeurs des étiquettes d'adresse config : CONNECT_ADDRESS_LABEL_INVALID ; étiquettes app des réglages de l'application : CONNECT_TENANT_REQUIRED), app (connecteur à adresse choisie seulement, exigée pour une nouvelle connexion : application propre de l'organisation, active, ne servant aucune autre connexion : CONNECT_APP_NOT_FOUND, CONNECT_APP_DISABLED, CONNECT_APP_IN_USE ; adresses saisies relues contre les hôtes permis : CONNECT_DESTINATION_FORBIDDEN) }) ; 10 minutes, usage unique. Rend { session, expires_at, authorize ({ authorize_url (gabarit, ou adresse saisie), client_id, scopes, scope_separator, pkce, extra, destination (declared ou user_chosen), hosts, address (valeurs des étiquettes) }) } pour fabriquer l'adresse chez le fournisseur. Droit connect.connection.create (propriétaire ou connect.connection.manage pour une réautorisation)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_oauth_consume
@@ -152,6 +174,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_oauth_consume($params: object) {
         identity: $flow.identity,
         connector: $flow.connector,
         major: $flow.major,
+        destination: $data.destination ?? "declared",
         app: $flow.app,
         app_client_id: $app.client_id,
         app_secret_path: $app.secret_path,
@@ -166,7 +189,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_oauth_consume($params: object) {
         address: fn::connect_address_values($data, $flow.address, $app.settings),
         token_labels: array::map(array::filter($needed, |$name| $data.address_labels[$name].source = "token"), |$name| { name: $name, pointer: $data.address_labels[$name].pointer })
     });
-} COMMENT "Session système, au retour du fournisseur : consomme la session d'autorisation désignée par l'empreinte du state ({ state_hash, browser_hash (empreinte du témoin du cookie), error (erreur rendue par le fournisseur) }) ; usage unique, 10 minutes (CONNECT_OAUTH_STATE_EXPIRED), témoin obligatoire et identique (CONNECT_OAUTH_STATE_INVALID), refus de l'utilisateur (CONNECT_OAUTH_DENIED). Rend le contexte de l'échange : organisation, identité, connecteur, application (identifiant client, chemin et portée du secret client), connexion à réautoriser, chemin du secret de la connexion, portées, adresse de retour, vérificateur PKCE, hôtes déclarés, valeurs des étiquettes d'adresse connues (address) et étiquettes token à lire dans la réponse du point de jeton (token_labels : { name, pointer })";
+} COMMENT "Session système, au retour du fournisseur : consomme la session d'autorisation désignée par l'empreinte du state ({ state_hash, browser_hash (empreinte du témoin du cookie), error (erreur rendue par le fournisseur) }) ; usage unique, 10 minutes (CONNECT_OAUTH_STATE_EXPIRED), témoin obligatoire et identique (CONNECT_OAUTH_STATE_INVALID), refus de l'utilisateur (CONNECT_OAUTH_DENIED). Rend le contexte de l'échange : organisation, identité, connecteur, destination (declared ou user_chosen), application (identifiant client, chemin et portée du secret client), connexion à réautoriser, chemin du secret de la connexion, portées, adresse de retour, vérificateur PKCE, hôtes déclarés, valeurs des étiquettes d'adresse connues (address) et étiquettes token à lire dans la réponse du point de jeton (token_labels : { name, pointer })";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_oauth_address_check
@@ -245,6 +268,14 @@ DEFINE FUNCTION OVERWRITE fn::connect_oauth_complete($params: object) {
         UPDATE $flow.id SET outcome = "CONNECT_CONNECTION_EXISTS";
         RETURN fn::error_result("CONNECT_CONNECTION_EXISTS", $p.language, {});
     };
+    -- Application propre à une connexion : contrôlée au début, puis ici (deux parcours ouverts
+    -- avec la même application libre) ; deux conclusions simultanées sont départagées par l'index
+    -- unique connect_connection_dedicated_app
+    LET $dedicated = (SELECT VALUE dedicated FROM ONLY $flow.app) ?? false;
+    IF $dedicated AND array::len(SELECT VALUE id FROM connect_connection WHERE app = $flow.app AND state != "deleted" AND id != $existing.id LIMIT 1) > 0 {
+        UPDATE $flow.id SET outcome = "CONNECT_APP_IN_USE";
+        RETURN fn::error_result("CONNECT_APP_IN_USE", $p.language, { connector: $flow.connector });
+    };
     LET $row = IF $existing IS NOT NONE {
         (UPDATE ONLY $existing.id SET
             state = "active", app = $flow.app, scopes = $p.scopes, account_id = $p.account_id, address = $address,
@@ -259,6 +290,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_oauth_complete($params: object) {
             major: $flow.major,
             auth_mode: "oauth2_code",
             app: $flow.app,
+            app_dedicated: $dedicated,
             owner: $flow.identity,
             visibility: "private",
             roles: [],
@@ -266,6 +298,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_oauth_complete($params: object) {
             account_id: $p.account_id,
             account_label: $p.account_label,
             account_key: $account_key,
+            config: $flow.config ?? {},
             address: $address,
             scopes: $p.scopes,
             secret_path: "connect/connections/" + $key + "/credentials",
@@ -278,7 +311,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_oauth_complete($params: object) {
     IF $row == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_connection" }); };
     UPDATE $flow.id SET outcome = "completed";
     RETURN fn::result_ok({ connection: fn::connect_connection_view($row), return_to: $flow.return_to });
-} COMMENT "Session système, après l'échange du code et l'écriture du secret : conclut un parcours ({ session, account_id, account_label (compte extérieur), scopes (portées réellement accordées), token_expires_at, address (valeurs des étiquettes token lues dans la réponse du point de jeton, vérifiées par les règles du connecteur : CONNECT_ADDRESS_LABEL_INVALID) }) : nouvelle connexion active (propriétaire : l'identité du parcours, visibilité private) ou connexion réautorisée (même compte exigé : CONNECT_OAUTH_ACCOUNT_MISMATCH) ; un compte déjà relié à une autre connexion : CONNECT_CONNECTION_EXISTS. { connection, return_to }";
+} COMMENT "Session système, après l'échange du code et l'écriture du secret : conclut un parcours ({ session, account_id, account_label (compte extérieur), scopes (portées réellement accordées), token_expires_at, address (valeurs des étiquettes token lues dans la réponse du point de jeton, vérifiées par les règles du connecteur : CONNECT_ADDRESS_LABEL_INVALID) }) : nouvelle connexion active (propriétaire : l'identité du parcours, visibilité private, configuration saisie au début) ou connexion réautorisée (même compte exigé : CONNECT_OAUTH_ACCOUNT_MISMATCH ; configuration gardée) ; un compte déjà relié à une autre connexion : CONNECT_CONNECTION_EXISTS ; application propre déjà servie par une autre connexion (autorisation concurrente) : CONNECT_APP_IN_USE, issue notée, et l'hôte détruit les jetons rangés pour la connexion refusée. { connection, return_to }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_oauth_fail

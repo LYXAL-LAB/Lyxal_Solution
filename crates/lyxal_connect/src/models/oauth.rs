@@ -31,6 +31,8 @@ pub struct OauthBeginParams {
     pub connection: Option<String>,
     /// Valeurs des étiquettes d'adresse `config` (décision L42 ; `{ shop: "boutique" }`).
     pub config: Option<ConnectValue>,
+    /// Application propre à la nouvelle connexion (connecteur à adresse choisie seulement).
+    pub app: Option<String>,
     /// Langue des messages d'erreur.
     pub language: Option<String>,
 }
@@ -50,7 +52,10 @@ pub struct AuthorizeData {
     pub pkce: String,
     /// Paramètres supplémentaires déclarés.
     pub extra: ConnectValue,
+    /// `declared` (gabarit déclaré) ou `user_chosen` (adresse saisie de l'application propre).
+    pub destination: String,
     /// Hôtes déclarés (`{ exact, suffixes }`).
+    #[surreal(default)]
     pub hosts: HostList,
     /// Valeurs des étiquettes d'adresse.
     pub address: Option<ConnectValue>,
@@ -93,6 +98,8 @@ pub struct OauthConsumed {
     pub connector: String,
     /// Version majeure.
     pub major: i64,
+    /// `declared` ou `user_chosen` (adresses saisies de l'application propre).
+    pub destination: String,
     /// Application.
     pub app: ConnectRecordId,
     /// Identifiant du client.

@@ -18,8 +18,8 @@ mod types;
 mod webhook;
 
 pub use app::{
-    AppCreateParams, AppDeleted, AppListParams, AppListResult, AppRefParams, AppResolveParams,
-    AppResolved, AppUpdateParams, AppView,
+    AppCreateParams, AppDeleted, AppDiscarded, AppListParams, AppListResult, AppRefParams,
+    AppResolveParams, AppResolved, AppUpdateParams, AppView,
 };
 pub use audit::{
     AuditItem, AuditListParams, AuditListResult, AuditVerifyParams, AuditVerifyResult,

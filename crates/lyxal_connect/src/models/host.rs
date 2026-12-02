@@ -18,6 +18,9 @@ pub struct DefinitionAuthParams {
     pub whoami: Option<bool>,
     /// Connexion dont les valeurs des étiquettes d'adresse sont rendues (`address`).
     pub connection: Option<String>,
+    /// Application d'une connexion pas encore créée (échange du code) : ses réglages donnent les
+    /// étiquettes `app` et les adresses saisies d'un connecteur à adresse choisie.
+    pub app: Option<String>,
 }
 
 /// Résultat de `fn::connect_definition_auth` : moyen d'authentification déclaré par la version
@@ -32,6 +35,9 @@ pub struct DefinitionAuth {
     pub major: i64,
     /// Empreinte SHA-256 du texte de la version.
     pub fingerprint: String,
+    /// `declared` ou `user_chosen` : adresses de `auth` saisies dans l'application propre de la
+    /// connexion, appelées en destination choisie.
+    pub destination: String,
     /// Hôtes déclarés (`{ exact, suffixes }`).
     pub hosts: ConnectValue,
     /// Adresse de base déclarée.

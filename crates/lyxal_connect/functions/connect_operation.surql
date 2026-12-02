@@ -48,6 +48,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_operation_destination($definition: object,
     IF $definition.data.destination != "user_chosen" {
         RETURN { base_url: $definition.data.base_url, hosts: $definition.data.hosts };
     };
+    -- Moyen OAuth : adresses saisies de l'application propre de la connexion, relues contre les
+    -- hôtes permis (jeton client_credentials, renouvellement)
+    LET $declared = array::find($definition.data.auth, |$a| $a.kind = $row.auth_mode);
+    LET $entry = IF string::starts_with($row.auth_mode ?? "", "oauth2_") {
+        fn::connect_oauth_entry($definition, $declared, IF $row.app IS NONE { NONE } ELSE { (SELECT * FROM ONLY $row.app) })
+    } ELSE { { auth: $declared } };
+    IF $entry.code IS NOT NONE { RETURN { code: $entry.code }; };
     -- Connecteur à adresse choisie (HTTP générique) : adresse de base de la connexion, en HTTPS,
     -- d'un hôte permis par les réglages de l'installation et non refusé par ceux de l'organisation
     LET $base = $row.config.base_url;
@@ -55,15 +62,15 @@ DEFINE FUNCTION OVERWRITE fn::connect_operation_destination($definition: object,
     IF !fn::connect_host_declared($base, $settings.http_allowed_hosts) OR fn::connect_host_declared($base, $settings.http_denied_hosts) {
         RETURN { code: "CONNECT_DESTINATION_FORBIDDEN" };
     };
-    RETURN { base_url: $base, hosts: { exact: [string::lowercase(parse::url::host($base))], suffixes: [] } };
-} COMMENT "Interne : adresse de base et hôtes permis d'un appel ({ base_url, hosts } ou { code }) : ceux des données pour un connecteur à hôtes déclarés ; pour un connecteur à adresse choisie (destination user_chosen), l'adresse config.base_url de la connexion (HTTPS, hôte dans http_allowed_hosts et hors http_denied_hosts des réglages effectifs, sinon CONNECT_DESTINATION_FORBIDDEN), son seul hôte permis";
+    RETURN { base_url: $base, hosts: { exact: [string::lowercase(parse::url::host($base))], suffixes: [] }, auth: $entry.auth };
+} COMMENT "Interne : adresse de base et hôtes permis d'un appel ({ base_url, hosts } ou { code }) : ceux des données pour un connecteur à hôtes déclarés ; pour un connecteur à adresse choisie (destination user_chosen), l'adresse config.base_url de la connexion (HTTPS, hôte dans http_allowed_hosts et hors http_denied_hosts des réglages effectifs, sinon CONNECT_DESTINATION_FORBIDDEN), son seul hôte permis, et le moyen effectif (auth : moyen OAuth complété par l'application propre de la connexion, fn::connect_oauth_entry)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_call_context (interne)
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::connect_call_context($row: object, $definition: object, $destination: object, $call: object) -> object {
-    LET $declared = array::find($definition.data.auth, |$a| $a.kind = $row.auth_mode);
+    LET $declared = $destination.auth ?? array::find($definition.data.auth, |$a| $a.kind = $row.auth_mode);
     -- En-tête de la clé choisi par la connexion (header_config, connecteur à adresse choisie)
     LET $chosen = IF $declared.header_config IS NONE { NONE } ELSE { $row.config[$declared.header_config] };
     LET $auth_entry = IF type::is_string($chosen) { object::extend($declared, { header: $chosen }) } ELSE { $declared };

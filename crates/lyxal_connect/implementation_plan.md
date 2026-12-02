@@ -571,7 +571,7 @@ lignes.
   l'en-tête de la clé choisi par la connexion (contrôlé : nom d'en-tête en minuscules, hors liste
   interdite) ; application OAuth par connexion (créée avec elle).
 
-#### 5.2 bis. Exécution de la PR A2 (faite, sauf l'OAuth du connecteur HTTP générique)
+#### 5.2 bis. Exécution de la PR A2 (faite)
 
 L'état est décrit par le `README.md` (« Adresses paramétrées et GraphQL (PR A2) ») et le guide
 `CONNECTORS.md` (§3, §5, §13). En résumé :
@@ -602,11 +602,25 @@ L'état est décrit par le `README.md` (« Adresses paramétrées et GraphQL (PR
   exigeait des identifiants : défaut corrigé).
 * **HTTP générique** : nom de l'en-tête de la clé choisi par la connexion
   (`header_config: "key_header"` du moyen `api_key_header` ; nom contrôlé par la règle `regex` du
-  Core ; en-têtes réservés refusés par Rust au moment de l'appel). **L'OAuth 2.0 à adresses
-  saisies n'est pas fait** : `lyxal_outbound` n'offre ses demandes de jeton (échange du code,
-  renouvellement, `client_credentials`, révocation) qu'en destination fixe (`FixedUrl`) ; une
-  adresse saisie par une personne exige le contrôle SSRF de la destination choisie. Question au
-  CTO (ROADMAP) : ajouter à `lyxal_outbound` une demande de jeton en destination choisie.
+  Core ; en-têtes réservés refusés par Rust au moment de l'appel).
+* **OAuth 2.0 du connecteur HTTP générique** (accord du CTO du 2026-12-02 : demandes de jeton en
+  destination choisie dans `lyxal_outbound`) : `client_credentials`, `jwt_bearer`,
+  `exchange_code`, `refresh_token` et `revoke` de `lyxal_outbound` prennent une `Destination`
+  (fixe, déclarée ou choisie) au lieu d'une `FixedUrl`, un seul chemin (`token_request`) ;
+  `authorization_url` complète une `Url` quelconque. Appelants mis à jour (`lyxal_connect`,
+  `lyxal_notification` : jeton FCM en `Destination::Fixed`). Moyens `oauth2_code` et
+  `oauth2_client_credentials` du connecteur `http`, sans adresse déclarée ; **application propre
+  à une connexion** (`connect_app.dedicated`) créée avec elle (routes `oauth/start` et
+  `connections`, objet `oauth` ; `Connections::create_dedicated_app`, secret client rangé),
+  réglages vérifiés par le moteur du Core (`fn::connect_app_chosen_check`) et hôtes par
+  `http_allowed_hosts` / `http_denied_hosts` (`fn::connect_app_chosen_allowed`, relus à chaque
+  usage par `fn::connect_oauth_entry`), réglages fixés à la création (fonction et garde de la
+  table), une seule connexion (`CONNECT_APP_IN_USE`, contrôlée au début et à la conclusion d'une autorisation, index unique `connect_connection_dedicated_app`), adresse de base saisie au début d'une autorisation (`connect_oauth_session.config`, recopiée par la connexion créée), supprimée avec elle (secret client détruit
+  par `fn::connect_app_cleanup`), retirée si la connexion n'a pas pu naître
+  (`fn::connect_app_discard`) ou, jamais servie, par `connect.purge` après un jour. Rust :
+  `Endpoints::oauth_point` et `authorize_endpoint` (un seul endroit pour les points déclarés et
+  saisis), `OAuthPoint::destination` (destination choisie limitée à l'hôte saisi). Aucune
+  primitive nouvelle de `lyxal_core` ni de `lyxal_crypto`.
 * **GraphQL** (L44), ajouté à A2 : la ligne de `lyxal_connect` du §6 de `.agents/AGENTS.md`
   nomme A2 « adresses paramétrées et GraphQL », ce plan rangeait l'exécution GraphQL hors de tout
   lot (seul le générateur est en G2). Corps déclaré `graphql` (document littéral d'une seule
@@ -639,13 +653,29 @@ L'état est décrit par le `README.md` (« Adresses paramétrées et GraphQL (PR
 7. Lecture de `connect_app` permise au compte de service `connect.worker` (réglages lus pour les
    étiquettes `app` au renouvellement et à la révocation ; aucune valeur secrète dans la table).
 8. Versions des paquets inchangées (`0.1.0`) : régime pré-production, bases recréées.
+9. OAuth du connecteur HTTP générique, compte extérieur : pointeurs saisis dans l'application
+   propre ; sans pointeur, `app:<clé de l'application>` (une seule connexion par application ;
+   aucune opération « qui suis-je » générique).
+10. Portées d'une connexion HTTP générique : permises et demandées par défaut = `settings.scopes`
+    de son application propre.
+11. Point de jeton ou de révocation refusé par le contrôle de `lyxal_outbound` :
+    `CONNECT_DESTINATION_FORBIDDEN` (au lieu de `CONNECT_REMOTE_AUTH_FAILED`,
+    `CONNECT_OAUTH_EXCHANGE_FAILED`…), pour tous les connecteurs.
+12. `oauth2_jwt_bearer` refusé pour un connecteur à adresse choisie ; séparateur des portées saisi
+    `space` ou `comma` (la règle `enum` du Core refuse une valeur faite d'espaces).
+13. Application propre jamais servie retirée par `connect.purge` après un jour ; suppression par
+    `fn::connect_app_delete` refusée (elle part avec sa connexion, secret compris).
 
 **Possibilités SurrealDB évaluées** (A2 ; `.agents/rules/lyxal_standards_and_checklist.md` §13 ;
 vérifiées sur `surreal` 3.3.4) :
 
 | Possibilité | Décision |
 | :--- | :--- |
-| Objets souples (`FLEXIBLE`) | **Utilisé** : `connect_connection.address` et `connect_oauth_session.address` (étiquettes propres à chaque connecteur, jamais cherchées ni indexées) |
+| Objets souples (`FLEXIBLE`) | **Utilisé** : `connect_connection.address`, `connect_oauth_session.address` et `connect_oauth_session.config` (étiquettes et configuration propres à chaque connecteur, jamais cherchées ni indexées) ; `connect_app.settings` porte les adresses saisies d'une application propre (validées par le moteur du Core à la création, jamais cherchées) |
+| Événements (`DEFINE EVENT`) pour l'application propre | **Utilisé** : la garde de `connect_app` refuse toute modification de `settings` d'une application `dedicated` (adresses fixées, comme `address` d'une connexion) et une création directe dont `dedicated` ou les réglages ne sont pas conformes |
+| `READONLY` pour `connect_app.dedicated` | **Utilisé** (posé à la création) ; `READONLY` sur `settings` **non retenu** : les applications partagées gardent des réglages modifiables (locataire Microsoft) |
+| Référence (`REFERENCE ON DELETE`) | Gardée : supprimer l'application propre retire `app` de la connexion supprimée ; une connexion non supprimée l'empêche (`CONNECT_APP_IN_USE`) |
+| Table de relation connexion → application | **Non retenu** : un lien `record<connect_app>` (une seule application par connexion) suffit ; l'unicité « une connexion par application propre » est contrôlée par les fonctions (début et conclusion d'une autorisation, création) et garantie par l'index unique `connect_connection_dedicated_app` sur le champ calculé `dedicated_app` (`VALUE` : l'application tant que la connexion n'est pas supprimée, NONE ensuite ; un index unique sur `app` refuserait aussi les connexions supprimées qui la gardent jusqu'au nettoyage) |
 | Événements (`DEFINE EVENT`) et permissions | **Utilisés** : la garde existante de `connect_connection` refuse toute écriture directe de `address` (absent des champs permis) et borne ses valeurs à la création ; lecture de `connect_app` ouverte à `connect.worker` |
 | Champ calculé (`VALUE`, `COMPUTED`) ou `READONLY` pour `address` | **Non retenu** : les valeurs se vérifient par les règles du connecteur (autre table, moteur du Core) ; `READONLY` empêcherait la session système de relire les étiquettes `token` à une réautorisation |
 | Expressions régulières (`string::replace` avec `<regex>`) | **Utilisé** pour remplir un gabarit d'une valeur d'exemple avant le contrôle du Core (`fn::connect_address_sample`) ; vérifié sur le binaire |

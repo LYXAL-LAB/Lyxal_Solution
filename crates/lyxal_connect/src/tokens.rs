@@ -554,18 +554,22 @@ impl TokenSource {
                 kind: "oauth2_code".to_string(),
                 whoami: None,
                 connection: Some(claim.connection.to_sql()),
+                app: None,
             })
             .await
             .map_err(|error| Failure::transient(error.into()))?;
         let auth = mode.auth.into_json_value();
-        // Gabarit rempli par les étiquettes de la connexion (décision L42), hôte contrôlé
-        let token_url = crate::address::resolve(
-            auth.get("token_url").and_then(Value::as_str).unwrap_or(""),
-            &crate::address::values_of(mode.address.as_ref()),
-            &crate::address::host_list(&mode.hosts.into_json_value()),
-        )
-        .and_then(|url| self.endpoints.fixed(&url))
-        .map_err(Failure::transient)?;
+        // Gabarit rempli par les étiquettes de la connexion (décision L42), hôte contrôlé ; ou
+        // adresse saisie de l'application propre (HTTP générique), destination choisie
+        let token_url = self
+            .endpoints
+            .oauth_point(
+                auth.get("token_url").and_then(Value::as_str).unwrap_or(""),
+                mode.destination == "user_chosen",
+                &crate::address::values_of(mode.address.as_ref()),
+                &crate::address::host_list(&mode.hosts.into_json_value()),
+            )
+            .map_err(Failure::transient)?;
         let app = claim.app.as_ref().ok_or_else(|| {
             Failure::reauth(ConnectError::refused(
                 REAUTH_REQUIRED,
@@ -616,13 +620,14 @@ impl TokenSource {
         };
         // Échange sous réservation prolongée (reprises sur 429 et Retry-After de lyxal_outbound)
         let exchange = async {
-            refresh_token(&self.http, &token_url, &client, refresh, &[])
+            refresh_token(&self.http, token_url.destination(), &client, refresh, &[])
                 .await
                 .map_err(|error| match &error {
                     TokenError::Refused { .. } if error.is_invalid_grant() => {
                         Failure::reauth(ConnectError::refused(REAUTH_REQUIRED, "jeton refusé"))
                     }
-                    _ => Failure::transient(ConnectError::refused(
+                    _ => Failure::transient(crate::endpoints::token_failure(
+                        &error,
                         REFRESH_FAILED,
                         "renouvellement refusé",
                     )),

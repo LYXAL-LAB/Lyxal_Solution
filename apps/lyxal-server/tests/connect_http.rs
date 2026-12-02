@@ -682,7 +682,9 @@ async fn connectors_are_hosted_and_served_through_http() {
             HttpSettings::default(),
             StaticResolver::new()
                 .with("echo.lyxal.test", address)
-                .with("graph.microsoft.com", address),
+                .with("graph.microsoft.com", address)
+                .with("sso.crm.exemple.test", address)
+                .with("api.crm.exemple.test", address),
         )
         .expect("client sortant"),
     );
@@ -1033,6 +1035,77 @@ async fn connectors_are_hosted_and_served_through_http() {
     assert_eq!(application.json()["data"]["account_id"], tenant_id);
     assert_eq!(fake.count(&format!("/{tenant_id}/oauth2/v2.0/token")), 1);
     assert_eq!(fake.count("/v1.0/organization"), 1);
+
+    // --- HTTP générique : connexion d'application à son application propre (objet oauth) -----
+    run(
+        &client,
+        "UPSERT connect_settings:installation MERGE { http_allowed_hosts: { exact: ['api.crm.exemple.test', 'sso.crm.exemple.test'], suffixes: [] } };",
+    )
+    .await;
+    fake.reply(
+        "/crm/token",
+        r#"{"access_token":"jeton-crm","token_type":"Bearer","expires_in":3600}"#,
+    );
+    fake.reply("/crm-v2", r#"{"ok":true}"#);
+    let refused = send(
+        &router,
+        "POST",
+        "/api/v1/connect/connections",
+        Some(&token),
+        None,
+        Some(json!({
+            "connector": "http",
+            "auth_mode": "oauth2_client_credentials",
+            "label": "CRM pirate",
+            "config": { "base_url": "https://api.crm.exemple.test/crm-v2" },
+            "oauth": { "client_id": "crm", "client_secret": "secret-crm", "token_url": "https://pirate.exemple.test/token" }
+        })),
+    )
+    .await;
+    assert_eq!(
+        refused.json()["error"]["code"],
+        "CONNECT_DESTINATION_FORBIDDEN",
+        "{}",
+        refused.body
+    );
+    let generic = send(
+        &router,
+        "POST",
+        "/api/v1/connect/connections",
+        Some(&token),
+        None,
+        Some(json!({
+            "connector": "http",
+            "auth_mode": "oauth2_client_credentials",
+            "label": "CRM robot",
+            "config": { "base_url": "https://api.crm.exemple.test/crm-v2" },
+            "oauth": {
+                "client_id": "crm",
+                "client_secret": "secret-crm",
+                "token_url": "https://sso.crm.exemple.test/crm/token",
+                "client_auth": "client_secret_post"
+            }
+        })),
+    )
+    .await;
+    assert_eq!(generic.status, StatusCode::CREATED, "{}", generic.body);
+    assert_eq!(
+        generic.json()["data"]["state"],
+        "active",
+        "{}",
+        generic.body
+    );
+    assert!(!generic.body.contains("secret-crm"));
+    assert_eq!(fake.count("/crm/token"), 1);
+    assert_eq!(fake.count("/crm-v2"), 1);
+    // L'application propre refusée n'est pas restée ; celle de la connexion lui est propre
+    let apps: Vec<String> = client
+        .query("SELECT VALUE client_id FROM connect_app WHERE connector = 'http'")
+        .await
+        .expect("requête")
+        .take(0)
+        .expect("applications");
+    assert_eq!(apps, vec!["crm".to_string()]);
 
     // --- Publication à chaud d'un connecteur ---------------------------------------------------
     let mut newer = files_from_bundle(TEST_ECHO.bundle).expect("paquet d'essai");

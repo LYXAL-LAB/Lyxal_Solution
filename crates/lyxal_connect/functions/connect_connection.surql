@@ -109,12 +109,19 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_create($params: object) {
     IF $p.auth_mode NOT IN $definition.data.auth.kind { RETURN fn::connect_invalid($params, { auth_mode: ["CONNECT_AUTH_MODE_UNSUPPORTED"] }); };
     -- Application : client_credentials seulement, de l'organisation ou de l'installation
     IF ($p.auth_mode = "oauth2_client_credentials") != ($p.app IS NOT NONE) { RETURN fn::connect_invalid($params, { app: ["CORE_VALIDATION_REQUIRED"] }); };
-    LET $app = IF $p.app IS NONE { NONE } ELSE { (SELECT tenant, connector, state, settings FROM ONLY $p.app) };
+    LET $app = IF $p.app IS NONE { NONE } ELSE { (SELECT * FROM ONLY $p.app) };
     IF $p.app IS NOT NONE {
         IF $app == NONE OR $app.connector != $p.connector OR ($app.tenant IS NOT NONE AND $app.tenant != $p.tenant) { RETURN fn::error_result("CONNECT_APP_NOT_FOUND", $p.language, {}); };
         IF $app.state != "active" { RETURN fn::error_result("CONNECT_APP_DISABLED", $p.language, {}); };
+        -- Application propre à une connexion (connecteur à adresse choisie) : une seule connexion
+        IF $app.dedicated AND array::len(SELECT VALUE id FROM connect_connection WHERE app = $app.id AND state != "deleted" LIMIT 1) > 0 { RETURN fn::error_result("CONNECT_APP_IN_USE", $p.language, {}); };
     };
     LET $mode = array::find($definition.data.auth, |$a| $a.kind = $p.auth_mode);
+    -- Connecteur à adresse choisie : application propre exigée, adresses saisies permises
+    IF $p.app IS NOT NONE {
+        LET $entry = fn::connect_oauth_entry($definition, $mode, $app);
+        IF $entry.code IS NOT NONE { RETURN fn::error_result($entry.code, $p.language, $entry.details); };
+    };
     LET $key_header = fn::connect_key_header_check($mode, $p.config);
     IF !$key_header.valid { RETURN fn::connect_invalid($params, $key_header.by_field); };
     -- Étiquettes d'adresse (décision L42) : vérifiées par le Core, gardées à part
@@ -128,6 +135,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_create($params: object) {
         major: $definition.major,
         auth_mode: $p.auth_mode,
         app: $p.app,
+        -- Application propre : une seule connexion non supprimée (index unique, écritures simultanées)
+        app_dedicated: $app.dedicated ?? false,
         owner: $caller.identity,
         visibility: $p.visibility,
         roles: $p.roles,
@@ -140,7 +149,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_create($params: object) {
     });
     IF $row == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_connection" }); };
     RETURN fn::result_ok(fn::connect_connection_view($row));
-} COMMENT "Crée une connexion par clé, Basic, Bearer, client_credentials ou sans authentification ({ tenant, connector, major (la plus haute en service si absent), auth_mode (moyen des données du connecteur), label, visibility (private, organization, roles), roles, config (non secrète ; les valeurs des étiquettes d'adresse config y sont saisies, vérifiées par les règles du connecteur et gardées à part dans address : CONNECT_ADDRESS_LABEL_INVALID ; nom de l'en-tête de la clé quand le moyen déclare header_config), app (client_credentials ; étiquettes app de ses réglages : CONNECT_TENANT_REQUIRED) }) dans l'état pending ; l'hôte écrit la valeur dans lyxal_secrets (secret_path) puis l'active après l'opération d'essai. Droit connect.connection.create (ou connect.connection.manage ; seul ce dernier pour le connecteur HTTP générique ou si le réglage connection_creation vaut admins)";
+} COMMENT "Crée une connexion par clé, Basic, Bearer, client_credentials ou sans authentification ({ tenant, connector, major (la plus haute en service si absent), auth_mode (moyen des données du connecteur), label, visibility (private, organization, roles), roles, config (non secrète ; les valeurs des étiquettes d'adresse config y sont saisies, vérifiées par les règles du connecteur et gardées à part dans address : CONNECT_ADDRESS_LABEL_INVALID ; nom de l'en-tête de la clé quand le moyen déclare header_config), app (client_credentials ; étiquettes app de ses réglages : CONNECT_TENANT_REQUIRED ; connecteur à adresse choisie : application propre de l'organisation, ne servant aucune autre connexion, CONNECT_APP_IN_USE, adresses saisies permises, CONNECT_DESTINATION_FORBIDDEN) }) dans l'état pending ; l'hôte écrit la valeur dans lyxal_secrets (secret_path) puis l'active après l'opération d'essai. Droit connect.connection.create (ou connect.connection.manage ; seul ce dernier pour le connecteur HTTP générique ou si le réglage connection_creation vaut admins)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_key_header_check (interne)
@@ -337,10 +346,15 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_secret_cleanup($row: object) ->
         ELSE IF $fiche.data.kind = "managed_token" { fn::secrets_managed_token_delete({ secret: <string> $fiche.data.id, consumer: "lyxal_connect" }) }
         ELSE { fn::secrets_consumer_secret_destroy({ secret: <string> $fiche.data.id, consumer: "lyxal_connect" }) };
     IF !$destroyed.ok { RETURN { done: false, code: $destroyed.error.code, row: $row }; };
+    -- Application propre à la connexion (connecteur à adresse choisie) : supprimée avec elle,
+    -- secret client détruit
+    LET $app = IF $row.app IS NONE { NONE } ELSE { (SELECT * FROM ONLY $row.app) };
+    LET $app_cleanup = IF $app == NONE OR !$app.dedicated { { done: true, code: NONE } } ELSE { fn::connect_app_cleanup($app) };
+    IF !$app_cleanup.done { RETURN { done: false, code: $app_cleanup.code, row: $row }; };
     LET $marked = (UPDATE ONLY $row.id SET secret_destroyed_at = time::now() RETURN AFTER);
     IF $marked == NONE { RETURN { done: false, code: "CONNECT_WRITE_FORBIDDEN", row: $row }; };
     RETURN { done: true, code: NONE, row: $marked };
-} COMMENT "Interne : détruit aussitôt les secrets d'une connexion supprimée ($row) par les contrats publics de lyxal_secrets (décision du CTO) : supprime ses abonnements d'interrogation, puis détruit d'abord les secrets de signature de ses points d'arrivée (retirés avec elle), puis son propre secret (managed_token et secret ordinaire purgés sans protection contre la purge ; fiche absente : rien à faire), puis note secret_destroyed_at ; déjà détruit : rien. Session système seulement. { done, code (refus, code de lyxal_secrets ou CONNECT_*), row }";
+} COMMENT "Interne : détruit aussitôt les secrets d'une connexion supprimée ($row) par les contrats publics de lyxal_secrets (décision du CTO) : supprime ses abonnements d'interrogation, puis détruit d'abord les secrets de signature de ses points d'arrivée (retirés avec elle), puis son propre secret (managed_token et secret ordinaire purgés sans protection contre la purge ; fiche absente : rien à faire), puis son application propre (connecteur à adresse choisie : secret client détruit, ligne supprimée), puis note secret_destroyed_at ; déjà détruit : rien. Session système seulement. { done, code (refus, code de lyxal_secrets ou CONNECT_*), row }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_secret_destroy
@@ -453,6 +467,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_write_allowed($old_row: option<
             AND $new_row.owner == $caller.identity
             AND $new_row.created_by = $caller.actor
             AND $new_row.secret_path = "connect/connections/" + <string> record::id($new_row.id) + "/credentials"
+            -- Application propre déclarée comme telle : la connexion la réserve (index unique)
+            AND ($new_row.app_dedicated ?? false) == ($new_row.app IS NOT NONE AND ((SELECT VALUE dedicated FROM ONLY $new_row.app) ?? false))
             -- Étiquettes d'adresse : textes bornés ; leur forme et l'hôte obtenu sont contrôlés par Rust
             AND array::len(object::keys($new_row.address ?? {})) <= 16
             AND array::all(object::values($new_row.address ?? {}), |$v| type::is_string($v) AND string::len($v) <= 255);
@@ -461,9 +477,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_write_allowed($old_row: option<
     LET $lifecycle = IF $new_row.state = "revoked" AND $old_row.state NOT IN ["revoked", "deleted"] AND $released AND $new_row.revoked_at IS NOT NONE {
         ["state", "revoked_at", "claim_node", "claim_until"]
     } ELSE IF $new_row.state = "deleted" AND $old_row.state != "deleted" AND $released AND $new_row.deleted_at IS NOT NONE AND $new_row.account_key IS NONE {
-        ["state", "deleted_at", "account_key", "claim_node", "claim_until"]
+        ["state", "deleted_at", "account_key", "dedicated_app", "claim_node", "claim_until"]
     } ELSE { [] };
     LET $unset_app = IF $old_row.state = "deleted" AND $new_row.app IS NONE { ["app"] } ELSE { [] };
     LET $allowed = array::concat(["label", "visibility", "roles", "config"], $lifecycle, $unset_app);
     RETURN array::len(array::complement(fn::connect_changed_fields($old_row, $new_row), $allowed)) = 0;
-} COMMENT "Interne (garde de connect_connection, hors session système et connect.worker) : vrai si l'écriture directe ($old_row NONE : création) ne touche que les champs des fonctions publiques de l'appelant : création pending sans champ du runtime, propriétaire et auteur = appelant, chemin du secret de la connexion elle-même ; libellé, visibilité, rôles, configuration ; révocation ; suppression ; application retirée d'une connexion supprimée";
+} COMMENT "Interne (garde de connect_connection, hors session système et connect.worker) : vrai si l'écriture directe ($old_row NONE : création) ne touche que les champs des fonctions publiques de l'appelant : création pending sans champ du runtime, propriétaire et auteur = appelant, chemin du secret de la connexion elle-même, app_dedicated conforme à l'application ; libellé, visibilité, rôles, configuration ; révocation ; suppression ; application retirée d'une connexion supprimée";

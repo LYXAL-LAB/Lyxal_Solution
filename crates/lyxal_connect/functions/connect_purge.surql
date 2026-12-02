@@ -33,9 +33,14 @@ DEFINE FUNCTION OVERWRITE fn::connect_purge_due($params: object) {
     -- l'abonnement chez le fournisseur en cours ou en échec), après 15 minutes
     LET $hooks = (SELECT * FROM connect_webhook WHERE state IN ["deleted", "expired"] AND secret_destroyed_at IS NONE AND updated_at < $now - 15m
         ORDER BY updated_at ASC, id ASC LIMIT $p.limit);
+    -- Applications propres à une connexion jamais servies (parcours abandonné), après un jour
+    LET $orphans = (SELECT * FROM connect_app WHERE dedicated AND created_at < $now - 1d
+        AND array::len((SELECT VALUE id FROM connect_connection WHERE app = $parent.id LIMIT 1)) = 0
+        ORDER BY created_at ASC, id ASC LIMIT $p.limit);
     LET $cleanups = array::concat(
         array::map($leftovers, |$row| fn::connect_connection_secret_cleanup($row)),
-        array::map($hooks, |$row| fn::connect_webhook_secret_cleanup($row))
+        array::map($hooks, |$row| fn::connect_webhook_secret_cleanup($row)),
+        array::map($orphans, |$app| fn::connect_app_cleanup($app))
     );
     LET $destroyed = array::len(array::filter($cleanups, |$c| $c.done));
     RETURN fn::result_ok({
@@ -45,4 +50,4 @@ DEFINE FUNCTION OVERWRITE fn::connect_purge_due($params: object) {
         secrets_destroyed: $destroyed,
         secrets_failed: array::len($cleanups) - $destroyed
     });
-} COMMENT "Purge ({ limit par sorte, 5 000 au plus }) : sessions d'autorisation et jetons de publication échus depuis plus d'une heure, messages de la boîte d'arrivée au-delà de la conservation de leur organisation (inbox_retention_days, 7 jours par défaut), secrets des connexions supprimées et des points d'arrivée retirés ou expirés depuis plus de 15 minutes et pas encore détruits (fn::connect_connection_secret_cleanup, fn::connect_webhook_secret_cleanup ; session système seulement, refus comptés dans secrets_failed). { oauth_sessions, publications, inbox, secrets_destroyed, secrets_failed }. Session système ou connect.worker";
+} COMMENT "Purge ({ limit par sorte, 5 000 au plus }) : sessions d'autorisation et jetons de publication échus depuis plus d'une heure, messages de la boîte d'arrivée au-delà de la conservation de leur organisation (inbox_retention_days, 7 jours par défaut), secrets des connexions supprimées et des points d'arrivée retirés ou expirés depuis plus de 15 minutes et pas encore détruits (fn::connect_connection_secret_cleanup, fn::connect_webhook_secret_cleanup), applications propres à une connexion jamais servies depuis plus d'un jour (fn::connect_app_cleanup : secret client et ligne) ; session système seulement, refus comptés dans secrets_failed. { oauth_sessions, publications, inbox, secrets_destroyed, secrets_failed }. Session système ou connect.worker";

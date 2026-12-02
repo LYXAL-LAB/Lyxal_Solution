@@ -6,6 +6,14 @@
 //!   `api_key`, `password` ou `token`, journal complet, `lyxal_connect` seul consommateur). Une
 //!   écriture du secret en échec retire la connexion. L'opération d'essai qui l'active arrive
 //!   avec l'exécution des opérations (PR 3).
+//! * **Application propre à une connexion** (connecteur HTTP générique, plan §5.2) :
+//!   [`Connections::create_dedicated_app`] crée l'application au nom de l'appelant
+//!   (`fn::connect_app_create` : droit `connect.app.manage`, adresses saisies vérifiées par le
+//!   Core et les hôtes permis) et range son secret client (sorte `oauth_client`, `lyxal_connect`
+//!   seul consommateur) ; la connexion est créée ensuite avec elle (`client_credentials`) ou au
+//!   retour du parcours d'autorisation (`oauth2_code`). Elle est supprimée avec la connexion
+//!   (`fn::connect_connection_secret_destroy`), et retirée si la connexion n'a pas pu être créée
+//!   ([`Connections::discard_dedicated_app`]) ou, jamais servie, par la tâche `connect.purge`.
 //! * **Révocation** : `fn::connect_connection_revoke` au nom de l'appelant, puis révocation au
 //!   mieux chez le fournisseur (point de révocation de la définition, RFC 7009) ; l'issue est
 //!   notée au journal (`fn::connect_connection_remote_revoke_record`), un échec n'empêche rien.
@@ -21,6 +29,7 @@
 //!   destruction notée sur la connexion (`secret_destroyed_at`). En échec, la suppression est
 //!   rejouable et la tâche `connect.purge` reprend le nettoyage.
 
+use lyxal_crypto::SecretString;
 use lyxal_outbound::auth::oauth2::{revoke, ClientAuth, OAuthClient};
 use lyxal_outbound::OutboundClient;
 use lyxal_secrets::models::SecretCreateParams;
@@ -29,12 +38,14 @@ use lyxal_surreal::ToSql;
 use serde_json::Value;
 use std::sync::Arc;
 
-use crate::credentials::{client_secret, OAuthTokens, StaticCredentials, SECRET_UNAVAILABLE};
+use crate::credentials::{
+    client_secret, client_secret_value, OAuthTokens, StaticCredentials, SECRET_UNAVAILABLE,
+};
 use crate::endpoints::Endpoints;
 use crate::error::{ConnectError, ConnectResult};
 use crate::models::{
-    AppRefParams, ConnectionCreateParams, ConnectionRefParams, ConnectionView,
-    DefinitionAuthParams, RemoteRevokeOutcome, RemoteRevokeParams,
+    AppCreateParams, AppRefParams, AppView, ConnectionCreateParams, ConnectionRefParams,
+    ConnectionView, DefinitionAuthParams, RemoteRevokeOutcome, RemoteRevokeParams,
 };
 use crate::store::ConnectStore;
 use crate::webhooks::Webhooks;
@@ -151,6 +162,90 @@ impl Connections {
         Ok(created)
     }
 
+    /// Crée l'application propre à une connexion d'un connecteur à adresse choisie (HTTP
+    /// générique) au nom de l'appelant (`caller`) et range son secret client. Un connecteur à
+    /// hôtes déclarés est refusé (l'application créée est retirée) ; un échec du rangement retire
+    /// l'application et sa fiche.
+    pub async fn create_dedicated_app(
+        &self,
+        caller: &ConnectStore,
+        params: AppCreateParams,
+        secret: &SecretString,
+    ) -> ConnectResult<AppView> {
+        let created = caller.app_create(params).await?;
+        if !created.dedicated {
+            // Application partagée créée par erreur : retirée, rien n'a été rangé
+            if let Err(error) = self
+                .system
+                .app_delete(AppRefParams {
+                    app: created.id.to_sql(),
+                    language: None,
+                })
+                .await
+            {
+                tracing::warn!(code = %ConnectError::from(error).code(), "application partagée non retirée");
+            }
+            return Err(ConnectError::refused(
+                AUTH_MODE_MISMATCH,
+                "application propre réservée au connecteur à adresse choisie",
+            ));
+        }
+        let tenant = created.tenant.as_ref().map(ToSql::to_sql);
+        let stored = async {
+            let mut fiche = SecretCreateParams::new(
+                tenant.clone(),
+                created.secret_path.clone(),
+                "oauth_client",
+            );
+            fiche.consumers = vec![MODULE_ID.to_string()];
+            fiche.visibility = Some("restricted".to_string());
+            fiche.description = Some(format!(
+                "Secret client de l'application d'une connexion {}",
+                created.connector
+            ));
+            self.vault
+                .secret_create(fiche)
+                .await
+                .map_err(lyxal_secrets::SecretsError::from)?;
+            self.secrets
+                .write(ClientWrite {
+                    tenant: tenant.clone(),
+                    path: created.secret_path.clone(),
+                    value: client_secret_value(secret)
+                        .map_err(|_| lyxal_secrets::SecretsError::ValueCorrupted)?,
+                    stage: lyxal_secrets::models::Stage::Current,
+                })
+                .await
+        }
+        .await;
+        if let Err(error) = stored {
+            tracing::warn!(code = %error.code(), "secret client d'une application non rangé");
+            // Échec journalisé par discard_dedicated_app ; reprise par connect.purge
+            let _ = self.discard_dedicated_app(&created.id.to_sql()).await;
+            return Err(ConnectError::refused(SECRET_UNAVAILABLE, error.code()));
+        }
+        Ok(created)
+    }
+
+    /// Retire une application propre à une connexion qu'aucune connexion non supprimée ne sert
+    /// (connexion refusée, parcours non ouvert) : secret client détruit aussitôt, puis la ligne
+    /// (`fn::connect_app_discard`, session système). Un échec est journalisé et rendu ; la tâche
+    /// `connect.purge` reprend une application jamais servie après un jour.
+    pub async fn discard_dedicated_app(&self, app: &str) -> ConnectResult<()> {
+        self.system
+            .app_discard(AppRefParams {
+                app: app.to_string(),
+                language: None,
+            })
+            .await
+            .map(|_| ())
+            .map_err(|error| {
+                let error = ConnectError::from(error);
+                tracing::warn!(code = %error.code(), "application propre non retirée");
+                error
+            })
+    }
+
     /// Révoque une connexion au nom de l'appelant, puis au mieux chez le fournisseur.
     pub async fn revoke(
         &self,
@@ -263,6 +358,7 @@ impl Connections {
                 kind: "oauth2_code".to_string(),
                 whoami: None,
                 connection: Some(connection.id.to_sql()),
+                app: None,
             })
             .await?;
         let auth = mode.auth.into_json_value();
@@ -272,12 +368,14 @@ impl Connections {
         let Some(app) = connection.app.as_ref() else {
             return Ok(RemoteRevokeOutcome::Unsupported);
         };
-        // Gabarit rempli par les étiquettes de la connexion (décision L42), hôte contrôlé
-        let revoke_url = self.endpoints.fixed(&crate::address::resolve(
+        // Gabarit rempli par les étiquettes de la connexion (décision L42), hôte contrôlé ; ou
+        // adresse saisie de l'application propre (HTTP générique), destination choisie
+        let revoke_url = self.endpoints.oauth_point(
             revoke_url,
+            mode.destination == "user_chosen",
             &crate::address::values_of(mode.address.as_ref()),
             &crate::address::host_list(&mode.hosts.into_json_value()),
-        )?)?;
+        )?;
         let app = self
             .system
             .app_get(AppRefParams {
@@ -317,9 +415,17 @@ impl Connections {
             Some(refresh) => (refresh, "refresh_token"),
             None => (&tokens.access_token, "access_token"),
         };
-        revoke(&self.http, &revoke_url, &client, token, Some(hint))
-            .await
-            .map_err(|_| ConnectError::refused("CONNECT_REMOTE_REJECTED", "révocation refusée"))?;
+        revoke(
+            &self.http,
+            revoke_url.destination(),
+            &client,
+            token,
+            Some(hint),
+        )
+        .await
+        .map_err(|error| {
+            crate::endpoints::token_failure(&error, "CONNECT_REMOTE_REJECTED", "révocation refusée")
+        })?;
         Ok(RemoteRevokeOutcome::Revoked)
     }
 }

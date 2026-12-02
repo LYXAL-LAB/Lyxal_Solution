@@ -30,6 +30,7 @@ DEFINE FIELD OVERWRITE scopes ON TABLE connect_oauth_session TYPE array<string> 
 DEFINE FIELD OVERWRITE return_to ON TABLE connect_oauth_session TYPE string READONLY COMMENT "Chemin relatif de la console où revenir";
 DEFINE FIELD OVERWRITE label ON TABLE connect_oauth_session TYPE option<string> READONLY COMMENT "Libellé de la nouvelle connexion";
 DEFINE FIELD OVERWRITE address ON TABLE connect_oauth_session TYPE object FLEXIBLE DEFAULT {} READONLY COMMENT "Valeurs des étiquettes d'adresse config vérifiées au début (décision L42), reprises par la connexion";
+DEFINE FIELD OVERWRITE config ON TABLE connect_oauth_session TYPE object FLEXIBLE DEFAULT {} READONLY COMMENT "Configuration non secrète d'une nouvelle connexion (adresse de base du connecteur HTTP générique), vérifiée au début comme à la création d'une connexion et recopiée par la connexion créée ; vide pour une réautorisation (la connexion garde la sienne)";
 DEFINE FIELD OVERWRITE state_hash ON TABLE connect_oauth_session
     TYPE string
     READONLY

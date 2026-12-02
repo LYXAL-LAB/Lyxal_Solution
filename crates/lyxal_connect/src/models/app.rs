@@ -19,6 +19,10 @@ pub struct AppView {
     pub client_id: String,
     /// Paramètres non secrets.
     pub settings: ConnectValue,
+    /// Application propre à une connexion (connecteur à adresse choisie) : réglages fixés à la
+    /// création, une seule connexion, supprimée avec elle.
+    #[surreal(default)]
+    pub dedicated: bool,
     /// Chemin du secret client.
     pub secret_path: String,
     /// `active` ou `disabled`.
@@ -63,7 +67,7 @@ pub struct AppUpdateParams {
     pub language: Option<String>,
 }
 
-/// Paramètres de `fn::connect_app_get`, `_disable`, `_delete`.
+/// Paramètres de `fn::connect_app_get`, `_disable`, `_delete`, `_discard`.
 #[derive(Debug, Clone, Default, SurrealValue)]
 pub struct AppRefParams {
     /// Application.
@@ -103,6 +107,13 @@ pub struct AppDeleted {
     pub app: ConnectRecordId,
     /// Chemin du secret client, que l'hôte détruit.
     pub secret_path: String,
+}
+
+/// Résultat de `fn::connect_app_discard` (session système).
+#[derive(Debug, Clone, SurrealValue)]
+pub struct AppDiscarded {
+    /// Application retirée (secret client détruit).
+    pub app: ConnectRecordId,
 }
 
 /// Paramètres de `fn::connect_app_resolve` (session système).

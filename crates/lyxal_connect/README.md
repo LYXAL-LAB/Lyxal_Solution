@@ -14,7 +14,8 @@ Décisions validées L1 à L46 : [`implementation_plan.md`](implementation_plan.
 services : [`CATALOGUE_INVENTAIRE.md`](CATALOGUE_INVENTAIRE.md)). Les renvois « plan §n » de ce
 document et du code désignent ce plan. Ce document décrit ce qui existe après la **PR A1**
 (format à grande échelle), la **PR A1 bis** (catalogue par lots, recherche sur un seul
-index) et la **PR A2** (adresses paramétrées, GraphQL, connexion d'application Microsoft) ; la
+index) et la **PR A2** (adresses paramétrées, GraphQL, connexion d'application Microsoft, OAuth
+2.0 du connecteur HTTP générique) ; la
 suite est dans [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -48,9 +49,9 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | `connect_operation` | Opérations d'un paquet, une ligne `[connecteur, version, opération]` : service, effet, portées, libellés `fr` et `en`, schéma d'entrée ; déclaration complète (`declaration`, écrite à l'installation) ; `listed` (version la plus récente de la majeure : cherchable) ; texte de recherche `search` (français et anglais réunis, un index plein texte BM25, analyseur `connect_search` : racines `snowball(french)` puis `snowball(english)`) ; lignes d'un paquet écrites par une instruction `INSERT` |
 | `connect_definition` | Versions installées, une ligne `[connecteur, version]` : empreinte du paquet, liasse (lisible par `connect.installation.manage` seulement), fonctions propres définies, en-tête, services, nombre d'opérations, portées connues, origine (`release`, `publication`), auteur, état (`in_service`, `superseded`) ; une seule version en service par majeure (`service_key` unique) ; texte de recherche `search` (même analyseur) |
 | `connect_publication` | Jeton d'une installation (60 s, usage unique) |
-| `connect_app` | Applications OAuth de l'installation ou d'une organisation : identifiant du client, chemin du secret client |
+| `connect_app` | Applications OAuth de l'installation ou d'une organisation : identifiant du client, chemin du secret client ; application propre à une connexion du connecteur HTTP générique (`dedicated` : adresses saisies dans `settings`, fixées à la création, une seule connexion, supprimée avec elle) |
 | `connect_connection` | Connexions : organisation, connecteur et majeure, moyen d'authentification, application, propriétaire, visibilité (`private`, `organization`, `roles`), compte extérieur (unique par organisation et connecteur), configuration, valeurs des étiquettes d'adresse (`address` : `config` et `token`, fixées à la création), portées, chemin du secret, état, santé et réservation du renouvellement |
-| `connect_oauth_session` | Parcours d'autorisation (10 min, usage unique) ; valeurs des étiquettes d'adresse `config` saisies au début (`address`) ; empreinte du `state`, vérificateur PKCE et empreinte du témoin de navigateur illisibles (`FOR select NONE`) |
+| `connect_oauth_session` | Parcours d'autorisation (10 min, usage unique) ; valeurs des étiquettes d'adresse `config` saisies au début (`address`) et configuration non secrète d'une nouvelle connexion (`config`) ; empreinte du `state`, vérificateur PKCE et empreinte du témoin de navigateur illisibles (`FOR select NONE`) |
 | `connect_webhook` | Points d'arrivée : empreinte de la clé de l'adresse (illisible), connexion, application ou seule organisation (connecteur de réception seule), schéma de vérification, chemin du secret de signature, configuration du déclencheur (`config`), abonnement chez le fournisseur (`subscription_id`, `subscription_resource`, échéance, renouvellement, demande du fournisseur `renew_requested_at`), destruction du secret (`secret_destroyed_at`), abonné |
 | `connect_poll_state` | Abonnements d'interrogation : connexion, déclencheur `polling`, configuration (et son empreinte : un abonnement par connexion, déclencheur et configuration), déduplication déclarée, intervalle, curseur du fournisseur, page suivante d'une passe inachevée, premier passage fait (`primed_at`), fenêtre des 500 dernières clés vues, repère d'horodatage des passes terminées (`high_water`) et plus grand horodatage de la passe en cours (`pass_high_water`), prochaine passe, échecs de suite, dernier lot signalé (source de `connect.trigger.items`), curseurs repris, réservation à génération (`claim_*`), abonné, auteur ; écrit par la session système seulement après sa création |
 | `connect_inbox` | Messages reçus et vérifiés, et éléments trouvés par interrogation, une fois chacun (`[source, identifiant chez le fournisseur]` unique ; source : le point d'arrivée `webhook` ou l'abonnement d'interrogation `poll`), corps (un élément d'un lot, ou les données de l'élément) et en-têtes déclarés par le déclencheur (`headers`), gardés 7 jours |
@@ -489,8 +490,53 @@ connexion sans identifiant propre (`app` désigne l'application), puis l'essaie 
 **HTTP générique.** Le nom de l'en-tête de la clé peut être choisi par la connexion
 (`config.key_header`, déclaré par `header_config` du moyen `api_key_header`) : nom en
 minuscules contrôlé par le Core, en-têtes réservés refusés par Rust au moment de l'appel, et
-refusé dans les en-têtes de la requête. L'OAuth 2.0 à adresses saisies attend une décision du
-CTO ([`ROADMAP.md`](ROADMAP.md)).
+refusé dans les en-têtes de la requête.
+
+**OAuth 2.0 du connecteur HTTP générique** (plan §5.2, accord du CTO du 2026-12-02). Moyens
+`oauth2_code` et `oauth2_client_credentials` du connecteur `http`, sans adresse déclarée par le
+paquet (`CONNECT_OAUTH_URLS_FORBIDDEN` à la publication). Chaque connexion a son **application
+propre** (`connect_app.dedicated`), créée avec elle :
+
+* **Création** : `fn::connect_app_create` (droit `connect.app.manage`, organisation exigée)
+  vérifie les réglages par le moteur du Core (`fn::connect_app_chosen_check` : `authorize_url`,
+  `token_url` exigée, `revoke_url` en HTTPS ; `scopes`, `scope_separator`, `client_auth`, `pkce`,
+  `account_id_pointer`, `account_label_pointer` ; clés inconnues refusées), puis chaque hôte
+  contre `http_allowed_hosts` et `http_denied_hosts` (`CONNECT_DESTINATION_FORBIDDEN`). Le secret
+  client est rangé par `Connections::create_dedicated_app` (sorte `oauth_client`, `lyxal_connect`
+  seul consommateur). Les routes `POST /api/v1/connect/connections` (`client_credentials`) et
+  `POST /api/v1/connect/oauth/start` (`oauth2_code`) la créent depuis l'objet `oauth` du corps
+  (`client_id`, `client_secret` et les réglages), et la retirent si la connexion ou le parcours
+  est refusé (`fn::connect_app_discard`).
+* **Une seule connexion** : `fn::connect_connection_create` et `fn::connect_oauth_begin`
+  (paramètre `app`, exigé pour une nouvelle connexion du connecteur `http`, refusé ailleurs)
+  refusent une application déjà servie (`CONNECT_APP_IN_USE`), et `fn::connect_oauth_complete`
+  le contrôle de nouveau au retour (deux parcours ouverts avec la même application libre : le
+  second conclu est refusé, issue notée, jetons détruits par l'hôte) ; la connexion réserve son
+  application (`connect_connection.dedicated_app`, recopiée tant qu'elle n'est pas supprimée,
+  index unique `connect_connection_dedicated_app` : deux écritures simultanées ne passent pas
+  toutes les deux) ; jamais choisie par `fn::connect_app_choose`. Une réautorisation garde
+  l'application de la connexion.
+* **Adresse de base** : une nouvelle connexion `oauth2_code` du connecteur `http` reçoit sa
+  configuration (`config.base_url`) au début de l'autorisation (`config` de
+  `fn::connect_oauth_begin`, route `oauth/start`), vérifiée comme à la création d'une connexion,
+  gardée dans le parcours (`connect_oauth_session.config`) et recopiée par la connexion créée ;
+  une réautorisation garde la configuration de la connexion.
+* **Réglages fixés** : modification refusée par `fn::connect_app_update` et par la garde de la
+  table (une autre adresse de jeton recevrait les jetons de renouvellement).
+* **Moyen effectif** : `fn::connect_oauth_entry` complète le moyen déclaré par les réglages de
+  l'application (adresses, portées permises et demandées, séparateur, authentification du
+  client, PKCE, pointeurs du compte extérieur, compte par défaut `app:<clé>` sans pointeur) et
+  **relit les hôtes permis à chaque usage** (début d'autorisation, préparation d'un appel,
+  `fn::connect_definition_auth` pour l'échange du code, le renouvellement et la révocation).
+* **Appels** : Rust appelle les points de jeton et de révocation saisis en **destination choisie**
+  de `lyxal_outbound` (`Endpoints::oauth_point`, `OAuthPoint::destination` : seul l'hôte saisi
+  permis, résolution vérifiée et épinglée, réseaux internes et adresses de métadonnées refusés,
+  aucune redirection, adresse jamais dans une erreur ni un journal) ; un refus du contrôle rend
+  `CONNECT_DESTINATION_FORBIDDEN`, rien n'étant parti. L'adresse d'autorisation saisie (où va le
+  navigateur) est relue en HTTPS (`Endpoints::authorize_endpoint`).
+* **Suppression** : l'application part avec la connexion, secret client détruit aussitôt
+  (`fn::connect_connection_secret_destroy`, après la révocation au mieux) ; une application jamais
+  servie est retirée par `connect.purge` après un jour.
 
 **GraphQL.** Corps déclaré `graphql` : document **littéral** d'une seule opération (`query` ou
 forme abrégée pour une lecture, `mutation` pour une écriture : contrôlé par Rust, fragments
@@ -515,6 +561,10 @@ construit à l'exécution.
 | `connect_app` | Lisible du compte de service `connect.worker` (étiquettes `app` au renouvellement et à la révocation ; aucune valeur secrète) |
 | Route des connexions | Connexion `oauth2_client_credentials` créée sans `credentials` (elle en exigeait : défaut corrigé) |
 | Versions | Paquets gardés en `0.1.0` (pré-production, bases recréées) |
+| OAuth du connecteur HTTP générique : compte extérieur | Pointeurs `account_id_pointer` et `account_label_pointer` des réglages de l'application propre ; sans pointeur (ou champ absent de la réponse), compte `app:<clé de l'application>` (une seule connexion par application, aucune opération « qui suis-je » générique) |
+| OAuth du connecteur HTTP générique : portées | Portées permises et demandées par défaut = `settings.scopes` de l'application propre (aucune portée déclarée par le paquet) |
+| OAuth du connecteur HTTP générique : refus de destination | Un point de jeton ou de révocation refusé par le contrôle de `lyxal_outbound` rend `CONNECT_DESTINATION_FORBIDDEN` (et non `CONNECT_REMOTE_AUTH_FAILED`), pour tous les connecteurs |
+| OAuth du connecteur HTTP générique : assertion JWT | Moyen `oauth2_jwt_bearer` refusé pour un connecteur à adresse choisie (`CONNECT_AUTH_MODE_UNSUPPORTED`) |
 
 ## Décisions prises en PR A1 bis (performance du catalogue, accord du CTO)
 
@@ -679,7 +729,7 @@ déclencheur de 5 minutes.
 | Essai d'une connexion | `fn::connect_operation_prepare({ test: true })` : opération d'essai ou « qui suis-je » seulement, connexion `pending` ou `error` permise, propriétaire titulaire de `connect.connection.create` admis ; activation réservée aux connexions par clé (une connexion OAuth se réautorise) |
 | Corps `multipart/related` | Encodeur `multipart_related` ajouté à la liste fermée (téléversement Google Drive) : SurrealQL n'a pas de sérialisation JSON |
 | Renouvellement concurrent d'une nouvelle autorisation | La version écrite doit suivre celle de la valeur échangée ; une valeur écrite pendant l'échange est plus récente et reste en place (ni succès ni échec, réservation libérée), au lieu d'être remplacée |
-| Connecteur HTTP générique | Moyens : aucun, Bearer, Basic, clé dans `X-API-Key` ou `?api_key=` ; `request` est une écriture (jamais rejouée après un `5xx`) ; OAuth à adresses saisies et nom d'en-tête choisi : plus tard (`ROADMAP.md`) |
+| Connecteur HTTP générique | Moyens : aucun, Bearer, Basic, clé dans `X-API-Key` ou `?api_key=` ; `request` est une écriture (jamais rejouée après un `5xx`) ; nom d'en-tête choisi et OAuth 2.0 à adresses saisies faits en A2 (« Adresses paramétrées et GraphQL ») |
 | `client_credentials` | Exécuté (jeton en mémoire seulement), mais aucun connecteur de la V1 ne le déclare : l'adresse de jeton de Microsoft dépend du locataire |
 | Débit | Seau de `lyxal_outbound` (rafale du double du débit) : `burst` des données non lu |
 | Mesures (`ConnectMetrics`) | Durées rendues par chaque appel (`CallTimings`) ; compteurs exportés plus tard |
@@ -715,7 +765,7 @@ publiques de l'appelant est refusée (`CONNECT_WRITE_FORBIDDEN`) :
 | `connect_connection` | Création `pending` sans champ du runtime, propriétaire et auteur = appelant, chemin du secret de la connexion elle-même ; libellé, visibilité, rôles, configuration ; révocation ; suppression. État, portées, compte extérieur, renouvellement, réservation, essais, dernier usage : session système et worker seulement |
 | `connect_webhook` | Création active, auteur = appelant, chemin du secret de signature du point lui-même, connexion ou application de la même portée ; ensuite, retrait seulement |
 | `connect_inbox` | Prise en compte (`dispatched` ou `failed`, horodatée) |
-| `connect_app` | Création au chemin du secret client de l'application elle-même |
+| `connect_app` | Création au chemin du secret client de l'application elle-même, `dedicated` conforme au connecteur (application propre : organisation, réglages vérifiés, hôtes permis) ; réglages d'une application propre jamais modifiés |
 | `connect_oauth_session` | Parcours de l'appelant (identité, session), neuf, 10 minutes au plus ; réautorisation d'une connexion dont il est propriétaire, à sa propre clé. Au retour, une clé de nouvelle connexion qui désigne une connexion existante est refusée (`CONNECT_OAUTH_STATE_INVALID`) |
 | `connect_publication` | Publication de l'appelant, 60 s au plus, avec l'assurance exigée par `fn::connect_definition_publish_begin` |
 
@@ -768,7 +818,11 @@ signatures des webhooks par `verify_external_hmac_sha256` ; PKCE et assertions p
   attente calculée par le coût), Unicode et bornes ; `tests/adresses.test.surql` : étiquettes
   d'adresse `config`, `app` et `token` vérifiées, gardées à part, fixées à la création (fonction
   et table), rendues avec chaque contexte, connexion d'application Microsoft (locataire absent ou
-  refusé, essai par l'organisation), en-tête de la clé choisi par une connexion HTTP générique ; `tests/catalogue.test.surql` :
+  refusé, essai par l'organisation), en-tête de la clé choisi par une connexion HTTP générique,
+  OAuth 2.0 du connecteur HTTP générique (application propre : organisation, réglages et hôtes
+  vérifiés, réglages fixés par la fonction et la table, une seule connexion, moyen effectif rendu
+  à Rust, hôte refusé après la création, autorisation et retour, retrait par la session système,
+  suppression avec la connexion, purge d'une application jamais servie) ; `tests/catalogue.test.surql` :
   enregistrement des paquets, rejeu, empreinte différente refusée, publication gardée, recherche
   des opérations, installation exigée, opérations et déclarations refusées ;
   `tests/declencheurs.test.surql` : abonnements d'interrogation (droits, état, portées,
@@ -817,7 +871,11 @@ signatures des webhooks par `verify_external_hmac_sha256` ; PKCE et assertions p
   rejouée, autorisation OAuth aux adresses de la boutique et révocation à l'adresse remplie par
   l'étiquette rendue par le point de jeton, boutique hors règle refusée, connexion d'application
   Microsoft au point de jeton de son locataire essayée et activée (compte = locataire), locataire
-  absent refusé, en-tête de la clé choisi par une connexion HTTP générique ; **cas
+  absent refusé, en-tête de la clé choisi par une connexion HTTP générique, OAuth 2.0 du
+  connecteur HTTP générique (connexion d'application : jeton à l'adresse saisie, hôte épinglé,
+  point de jeton résolu vers un réseau interne refusé sans envoi ; autorisation par code à
+  l'adresse saisie, compte au pointeur, seconde autorisation avec la même application refusée,
+  révocation à l'adresse saisie ; application et secret client supprimés avec la connexion) ; **cas
   enregistrés** de chaque opération des connecteurs de la V1 et de `test_shop` (`tests/fixtures/recorded/<id>/<opération>.json` :
   entrées, requête HTTP attendue après application du secret, réponse servie, sortie ou erreur
   attendue ; recherche de motifs de vrais jetons) ; mesure des allers-retours (ignorée par défaut) ;

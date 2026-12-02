@@ -6,12 +6,13 @@ PR 0). Bibliothèque Rust **sans base de données** : ni manifeste, ni table, ni
 ni code d'erreur. Licence `MIT OR Apache-2.0`.
 
 Utilisée par `lyxal_notification` (API d'e-mail et de SMS, messageries, adresses web, Web Push,
-FCM, APNs) et `lyxal_infra` (API Scaleway) ; `lyxal_connect` s'en servira pour ses connecteurs.
+FCM, APNs), `lyxal_infra` (API Scaleway) et `lyxal_connect` (opérations des connecteurs,
+autorisation, jetons, révocation).
 
 ## Place dans le noyau
 
 ```text
-lyxal_crypto ──► lyxal_outbound ──► lyxal_infra, lyxal_notification (puis lyxal_connect)
+lyxal_crypto ──► lyxal_outbound ──► lyxal_infra, lyxal_notification, lyxal_connect
 ```
 
 Dépendances : `lyxal_crypto` (TLS, RS256, SHA-256, `SecretString`) et des crates déjà dans
@@ -91,7 +92,7 @@ d'une réponse trop grande ou interrompue), `retry_after`, `class` (`None` pour 
 `Cancelled` ; `class()` rend l'`ErrorClass` (`Transient`, `RateLimited`, `Auth`, `Permanent`,
 `Forbidden`, `Invalid`, `TooLarge`, `Cancelled`). `ErrorClass::of_status` classe un statut. Chaque
 module traduit en ses codes : `NOTIFICATION_*` (`provider/mod.rs`), `INFRA_*`
-(`provider/scaleway/mod.rs`), `CONNECT_*` (à venir).
+(`provider/scaleway/mod.rs`), `CONNECT_*` (`lyxal_connect`, `src/client.rs` et `src/endpoints.rs`).
 
 ## Authentification sans état (§5.5 du plan)
 
@@ -104,6 +105,16 @@ module traduit en ses codes : `NOTIFICATION_*` (`provider/mod.rs`), `INFRA_*`
 | Renouvellement, révocation (RFC 7009) | `refresh_token`, `revoke` ; `TokenError::is_invalid_grant` |
 | Jetons gardés en mémoire | `TokenCache` (clé et horloge de l'appelant, en-tête sensible) |
 | Jeton compact JWS | `jws_compact` (signature remise par l'appelant : RS256 ici, ES256 de VAPID et APNs dans `lyxal_notification`) |
+
+**Destination des demandes de jeton.** `client_credentials`, `jwt_bearer`, `exchange_code`,
+`refresh_token` et `revoke` prennent une `Destination`, comme toute requête, et passent par le
+même chemin que `OutboundClient::send` : adresse fixe du code (`Destination::Fixed` : FCM,
+Google, Microsoft), déclarée par un connecteur, ou **saisie par une personne**
+(`Destination::UserChosen` : points de jeton et de révocation du connecteur HTTP générique de
+`lyxal_connect`, avec le contrôle SSRF complet — résolution vérifiée et épinglée, réseaux internes
+et adresses de métadonnées refusés, IP littérale refusée, HTTPS seulement, aucune redirection
+suivie). `authorization_url` complète une `Url` quelconque : l'adresse d'autorisation n'est
+jamais appelée par `lyxal_outbound` (le navigateur y est envoyé), son contrôle reste à l'appelant.
 
 Les secrets restent en `SecretString` ; corps et en-têtes construits sont effacés à la
 libération (`Zeroizing`) ; `Debug` de `Auth`, `TokenResponse`, `Pkce`, `OAuthClient`,
@@ -118,4 +129,7 @@ l'ordre, `FixedUrl`, débit et pause, recul et `Retry-After`, en-têtes sensible
 authentifications, reprises en lecture, écriture et écriture idempotente, `outcome_unknown`,
 délai, port fermé, réponses trop grandes, annulation, destinations choisies et déclarées
 (épinglage, adresses privées, liste de l'installation), clients de production construits avec la
-configuration TLS de `lyxal_crypto`, formulaires des subventions OAuth.
+configuration TLS de `lyxal_crypto`, formulaires des subventions OAuth, demandes de jeton et de
+révocation vers une adresse saisie (réseau interne, adresse de métadonnées, IP littérale et HTTP
+refusés sans envoi, adresse jamais dans l'erreur ; adresse publique épinglée ; redirection du
+point de jeton jamais suivie).

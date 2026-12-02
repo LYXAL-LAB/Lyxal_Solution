@@ -8,6 +8,10 @@
 -- compte de service connect.worker (réglages : étiquettes d'adresse app, décision L42) :
 -- identifiant du client et chemin du secret seulement. Le secret client est rangé dans lyxal_secrets au chemin secret_path ;
 -- aucune valeur secrète dans cette table.
+-- Application propre à une connexion (dedicated : connecteur à adresse choisie, HTTP générique) :
+-- adresses d'autorisation, de jeton et de révocation saisies dans settings, fixées à la création
+-- (garde ci-dessous) ; une seule connexion s'en sert ; supprimée avec elle, secret client détruit
+-- (fn::connect_app_cleanup).
 
 DEFINE TABLE OVERWRITE connect_app
     TYPE NORMAL
@@ -44,6 +48,12 @@ DEFINE FIELD OVERWRITE settings ON TABLE connect_app
     DEFAULT {}
     COMMENT "Paramètres non secrets (locataire Microsoft…)";
 
+DEFINE FIELD OVERWRITE dedicated ON TABLE connect_app
+    TYPE bool
+    DEFAULT false
+    READONLY
+    COMMENT "Application propre à une connexion (connecteur à adresse choisie) : réglages fixés à la création, une seule connexion, supprimée avec elle";
+
 DEFINE FIELD OVERWRITE secret_path ON TABLE connect_app
     TYPE string
     READONLY
@@ -59,11 +69,13 @@ DEFINE FIELD OVERWRITE created_by ON TABLE connect_app TYPE string READONLY COMM
 DEFINE FIELD OVERWRITE created_at ON TABLE connect_app TYPE datetime DEFAULT time::now() READONLY COMMENT "Création";
 DEFINE FIELD OVERWRITE updated_at ON TABLE connect_app TYPE datetime VALUE time::now() COMMENT "Dernière modification";
 
--- Garde : une application créée directement garde le chemin de son propre secret client
+-- Garde : une application créée directement garde le chemin de son propre secret client et dit
+-- vrai sur dedicated ; les réglages (adresses saisies) d'une application propre à une connexion
+-- sont fixés à la création : un changement enverrait ses jetons vers un autre hôte
 DEFINE EVENT OVERWRITE connect_app_fields_guard ON TABLE connect_app
-WHEN $event = "CREATE" AND !fn::connect_caller().system
+WHEN ($event = "CREATE" AND !fn::connect_caller().system) OR ($event = "UPDATE" AND $before.dedicated AND $before.settings != $after.settings)
 THEN {
-    IF !fn::connect_app_write_allowed($after) {
+    IF $event = "UPDATE" OR !fn::connect_app_write_allowed($after) {
         THROW "CONNECT_WRITE_FORBIDDEN";
     };
 };
