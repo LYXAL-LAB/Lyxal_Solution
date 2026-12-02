@@ -60,10 +60,17 @@ pub struct WebhookView {
     pub rotation_requested_at: Option<ConnectDatetime>,
     /// Rotations commencées.
     pub rotations: i64,
+    /// Bascule dont l'écriture en place chez le fournisseur n'est pas confirmée : ancien et
+    /// nouveau secrets acceptés jusqu'à la confirmation.
+    pub rotation_unsettled_at: Option<ConnectDatetime>,
+    /// Bascules à issue inconnue chez le fournisseur.
+    pub rotations_unsettled: i64,
     /// Dernier réaffichage de l'adresse.
     pub url_revealed_at: Option<ConnectDatetime>,
-    /// Secret de signature reçu à la poignée de main.
+    /// Secret de signature reçu à la poignée de main (rangé et confirmé).
     pub secret_learned_at: Option<ConnectDatetime>,
+    /// Rangement en cours du secret reçu à la poignée de main : échéance de la réservation.
+    pub secret_learning_until: Option<ConnectDatetime>,
     /// Abonné.
     pub subscriber: Option<Subscriber>,
     /// État.
@@ -282,6 +289,21 @@ pub struct WebhookRotateCommitParams {
     pub subscription_id: Option<String>,
     /// Ressource de l'abonnement recréé.
     pub subscription_resource: Option<String>,
+    /// Faux si l'écriture du nouveau secret chez le fournisseur (abonnement modifié en place)
+    /// n'est pas confirmée : ancien et nouveau secrets restent acceptés (défaut : vrai).
+    pub settled: Option<bool>,
+    /// Langue des messages d'erreur.
+    pub language: Option<String>,
+}
+
+/// Paramètres de `fn::connect_webhook_rotate_abort` (session système).
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct WebhookRotateAbortParams {
+    /// Point d'arrivée.
+    pub webhook: String,
+    /// Vrai si le fournisseur garde à coup sûr l'ancien secret (nouveau jamais envoyé, refusé,
+    /// ou ancien rendu et confirmé) : exigé pour détruire un nouveau secret déjà envoyé.
+    pub provider_unchanged: bool,
     /// Langue des messages d'erreur.
     pub language: Option<String>,
 }
@@ -297,13 +319,60 @@ pub struct WebhookRotateFinished {
     pub previous_secret_path: Option<String>,
 }
 
+/// Temps de `fn::connect_webhook_secret_learn`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WebhookLearnStep {
+    /// Rangement réservé (5 minutes), jeton rendu.
+    Reserve,
+    /// Secret rangé : marqué reçu.
+    Confirm,
+    /// Rangement en échec avant l'envoi au coffre-fort : réservation levée.
+    Release,
+}
+
+impl WebhookLearnStep {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Reserve => "reserve",
+            Self::Confirm => "confirm",
+            Self::Release => "release",
+        }
+    }
+}
+
 /// Paramètres de `fn::connect_webhook_secret_learn` (session système).
-#[derive(Debug, Clone, Default, SurrealValue)]
+#[derive(Debug, Clone, SurrealValue)]
 pub struct WebhookLearnParams {
     /// Point d'arrivée.
     pub webhook: String,
-    /// Réservation levée (écriture du secret en échec).
-    pub undo: bool,
+    /// `reserve`, `confirm` ou `release`.
+    pub step: String,
+    /// Jeton de la réservation (`confirm`, `release`).
+    pub token: Option<String>,
+}
+
+impl WebhookLearnParams {
+    /// Paramètres d'un temps du rangement.
+    pub fn new(webhook: impl Into<String>, step: WebhookLearnStep, token: Option<String>) -> Self {
+        Self {
+            webhook: webhook.into(),
+            step: step.as_str().to_string(),
+            token,
+        }
+    }
+}
+
+/// Résultat de `fn::connect_webhook_secret_learn`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct WebhookLearned {
+    /// Point d'arrivée.
+    pub id: ConnectRecordId,
+    /// Jeton de la réservation (`reserve` seulement).
+    pub token: Option<String>,
+    /// Secret reçu et confirmé.
+    pub secret_learned_at: Option<ConnectDatetime>,
+    /// Échéance de la réservation en cours.
+    pub secret_learning_until: Option<ConnectDatetime>,
 }
 
 /// Paramètres de `fn::connect_inbox_record` (session système).
@@ -577,6 +646,8 @@ pub struct RenewDueItem {
     pub expires_at: Option<ConnectDatetime>,
     /// Renouvellement demandé par le fournisseur.
     pub renew_requested_at: Option<ConnectDatetime>,
+    /// Bascule à issue inconnue chez le fournisseur : nouveau secret à réécrire.
+    pub unsettled: bool,
 }
 
 /// Résultat de `fn::connect_webhook_renew_due`.

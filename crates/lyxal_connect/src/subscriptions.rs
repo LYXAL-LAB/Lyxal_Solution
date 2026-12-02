@@ -50,7 +50,7 @@ use rand_core::{OsRng, RngCore};
 use serde_json::{json, Value};
 
 use crate::client::ConnectClient;
-use crate::error::{ConnectError, ConnectResult, DEFINITION_INVALID};
+use crate::error::{ConnectError, ConnectResult, DEFINITION_INVALID, OUTCOME_UNKNOWN};
 use crate::models::{OperationPrepared, WebhookCallTarget};
 use crate::request::{RequestBody, RequestDescription};
 
@@ -112,6 +112,19 @@ pub(crate) fn carries_secret(subscription: &str) -> bool {
     )
 }
 
+/// Vrai si une rotation modifie l'abonnement en place chez le fournisseur (crochet GitHub,
+/// webhook Brevo) : écriture idempotente du nouveau secret, rejouable, dont l'issue peut rester
+/// inconnue ([`OUTCOME_UNKNOWN`]).
+pub(crate) fn rewrites_in_place(subscription: &str) -> bool {
+    matches!(subscription, "github_hook" | "brevo_webhook")
+}
+
+/// Vrai si l'échec d'une écriture chez le fournisseur laisse son issue inconnue (délai dépassé,
+/// échange interrompu, réponse `5xx` à une écriture) : le fournisseur a pu l'appliquer.
+pub(crate) fn outcome_unknown(error: &ConnectError) -> bool {
+    error.code() == OUTCOME_UNKNOWN
+}
+
 impl Scheme {
     fn of(target: &WebhookCallTarget) -> ConnectResult<(Self, Value, Value)> {
         let trigger = target.trigger.clone().into_json_value();
@@ -145,6 +158,18 @@ fn refused(response: &OutboundResponse) -> ConnectError {
         SUBSCRIPTION_FAILED,
         format!("statut {} du fournisseur", response.status),
     )
+}
+
+/// Refus d'une écriture en place (rotation) : réponse `5xx` à une écriture, issue inconnue
+/// ([`OUTCOME_UNKNOWN`], le fournisseur a pu l'appliquer) ; sinon [`refused`].
+fn refused_in_place(response: &OutboundResponse) -> ConnectError {
+    if response.outcome_unknown {
+        return ConnectError::refused(
+            OUTCOME_UNKNOWN,
+            format!("statut {} du fournisseur, issue inconnue", response.status),
+        );
+    }
+    refused(response)
 }
 
 fn success(response: &OutboundResponse) -> bool {
@@ -304,7 +329,7 @@ pub(crate) async fn rotate(
                 )
                 .await?;
             if !success(&response) {
-                return Err(refused(&response));
+                return Err(refused_in_place(&response));
             }
             Ok(same(SubscriptionOutcome {
                 subscription_id: Some(id),
@@ -843,7 +868,11 @@ async fn brevo_write(
         )
         .await?;
     if !success(&response) {
-        return Err(refused(&response));
+        return Err(if id.is_some() {
+            refused_in_place(&response)
+        } else {
+            refused(&response)
+        });
     }
     let subscription_id = match id {
         Some(id) => Some(id),

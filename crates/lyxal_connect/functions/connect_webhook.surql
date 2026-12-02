@@ -36,15 +36,18 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_view($row: object) -> object {
         previous_valid_until: $row.previous_valid_until,
         rotation_requested_at: $row.rotation.requested_at,
         rotations: $row.rotations ?? 0,
+        rotation_unsettled_at: $row.rotation_unsettled_at,
+        rotations_unsettled: $row.rotations_unsettled ?? 0,
         url_revealed_at: $row.url_revealed_at,
         secret_learned_at: $row.secret_learned_at,
+        secret_learning_until: $row.secret_learning.until,
         subscriber: $row.subscriber,
         state: $row.state,
         created_by: $row.created_by,
         created_at: $row.created_at,
         updated_at: $row.updated_at
     };
-} COMMENT "Interne : vue d'un point d'arrivée (sans la clé de l'adresse ni secret) : chemins des secrets en service et précédent (rotation), fin du chevauchement, rotation en attente, dernier réaffichage de l'adresse, secret reçu à la poignée de main";
+} COMMENT "Interne : vue d'un point d'arrivée (sans la clé de l'adresse ni secret) : chemins des secrets en service et précédent (rotation), fin du chevauchement, rotation en attente, bascule à issue inconnue chez le fournisseur (rotation_unsettled_at, rotations_unsettled), dernier réaffichage de l'adresse, secret reçu à la poignée de main et réservation de son rangement en cours (secret_learning_until ; jamais le jeton)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_webhook_trigger (interne)
@@ -237,7 +240,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_resolve($params: object) {
         verification: $row.verification,
         secret_path: $row.secret_path,
         -- Rotation : ancien secret pendant le chevauchement, nouveau dès son rangement
-        previous_secret_path: IF $row.previous_valid_until IS NOT NONE AND $row.previous_valid_until > time::now() { $row.previous_secret_path } ELSE { NONE },
+        -- (bascule à issue inconnue chez le fournisseur : ancien secret accepté jusqu'à la confirmation)
+        previous_secret_path: IF $row.rotation_unsettled_at IS NOT NONE OR ($row.previous_valid_until IS NOT NONE AND $row.previous_valid_until > time::now()) { $row.previous_secret_path } ELSE { NONE },
         pending_secret_path: $row.rotation.secret_path,
         -- Secret reçu à la poignée de main (Asana, Notion) : attendu tant qu'il n'est pas reçu
         awaiting_secret: ($trigger.secret ?? "generated") = "handshake" AND $row.secret_learned_at IS NONE,
@@ -246,7 +250,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_resolve($params: object) {
         subscription_resource: $row.subscription_resource,
         max_bytes: fn::connect_settings_effective({ tenant: $row.tenant }).webhook_max_bytes
     });
-} COMMENT "Session système, à la réception : point d'arrivée actif désigné par l'empreinte de la clé de l'adresse ({ key_hash }) : { webhook, tenant, connection, app, connector, major, kind, trigger (données : poignée de main, signature, pointeurs de l'identifiant et du type d'événement, en-têtes gardés, lot, routage), verification, secret_path, previous_secret_path (rotation : ancien secret encore accepté, jusqu'à la fin du chevauchement seulement), pending_secret_path (rotation en attente : nouveau secret, accepté dès son rangement), awaiting_secret (secret attendu de la poignée de main), config, subscription_id, subscription_resource, max_bytes }. Inconnu, retiré, expiré (état expired, ou échéance expires_at passée, quelle que soit la sorte du point), ou connexion révoquée : CONNECT_WEBHOOK_NOT_FOUND (même réponse)";
+} COMMENT "Session système, à la réception : point d'arrivée actif désigné par l'empreinte de la clé de l'adresse ({ key_hash }) : { webhook, tenant, connection, app, connector, major, kind, trigger (données : poignée de main, signature, pointeurs de l'identifiant et du type d'événement, en-têtes gardés, lot, routage), verification, secret_path, previous_secret_path (rotation : ancien secret encore accepté, jusqu'à la fin du chevauchement, ou jusqu'à la confirmation d'une bascule à issue inconnue chez le fournisseur), pending_secret_path (rotation en attente : nouveau secret, accepté dès son rangement), awaiting_secret (secret attendu de la poignée de main), config, subscription_id, subscription_resource, max_bytes }. Inconnu, retiré, expiré (état expired, ou échéance expires_at passée, quelle que soit la sorte du point), ou connexion révoquée : CONNECT_WEBHOOK_NOT_FOUND (même réponse)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_inbox_record
@@ -480,12 +484,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_renew_due($params: object) {
     LET $now = time::now();
     -- Abonnements échus : expirés (événement connect.webhook.expired)
     LET $expired = (UPDATE connect_webhook SET state = "expired" WHERE state = "active" AND kind = "webhook_subscription" AND expires_at IS NOT NONE AND expires_at <= $now RETURN id);
-    LET $rows = (SELECT id, tenant, connection, connector, major, trigger, subscription_id, subscription_resource, expires_at, renew_requested_at FROM connect_webhook
+    -- Bascules à issue inconnue chez le fournisseur : nouveau secret à réécrire (unsettled)
+    LET $rows = (SELECT id, tenant, connection, connector, major, trigger, subscription_id, subscription_resource, expires_at, renew_requested_at, rotation_unsettled_at IS NOT NONE AS unsettled FROM connect_webhook
         WHERE state = "active" AND kind = "webhook_subscription"
-            AND (renew_requested_at IS NOT NONE OR (expires_at IS NOT NONE AND expires_at <= $now + $p.within))
+            AND (rotation_unsettled_at IS NOT NONE OR renew_requested_at IS NOT NONE OR (expires_at IS NOT NONE AND expires_at <= $now + $p.within))
         ORDER BY expires_at ASC, id ASC LIMIT $p.limit);
     RETURN fn::result_ok({ items: array::map($rows, |$r| object::extend($r, { webhook: $r.id })), expired: array::len($expired) });
-} COMMENT "Abonnements à renouveler ({ within (24 h par défaut, de 1 min à 30 jours), limit }) : actifs, expirant dans la fenêtre ou dont le fournisseur a demandé le renouvellement (renew_requested_at), les plus pressés d'abord ; les abonnements déjà échus passent en expired (événement connect.webhook.expired). { items ({ webhook, tenant, connection, connector, major, trigger, subscription_id, subscription_resource, expires_at, renew_requested_at }), expired }. Session système ou connect.worker";
+} COMMENT "Abonnements à renouveler ({ within (24 h par défaut, de 1 min à 30 jours), limit }) : actifs, expirant dans la fenêtre, dont le fournisseur a demandé le renouvellement (renew_requested_at), ou dont la dernière bascule est à issue inconnue chez le fournisseur (unsettled : nouveau secret à réécrire, fn::connect_webhook_rotate_settled), les plus pressés d'abord ; les abonnements déjà échus passent en expired (événement connect.webhook.expired). { items ({ webhook, tenant, connection, connector, major, trigger, subscription_id, subscription_resource, expires_at, renew_requested_at, unsettled }), expired }. Session système ou connect.worker";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_webhook_renewed
@@ -581,6 +586,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_write_allowed($old_row: option<obj
             AND $new_row.subscription_resource IS NONE AND $new_row.expires_at IS NONE
             AND $new_row.previous_secret_path IS NONE AND $new_row.previous_valid_until IS NONE AND $new_row.rotation IS NONE
             AND $new_row.rotations = 0 AND $new_row.url_reveals = 0 AND $new_row.url_revealed_at IS NONE AND $new_row.secret_learned_at IS NONE
+            AND $new_row.rotation_unsettled_at IS NONE AND $new_row.rotations_unsettled = 0 AND $new_row.secret_learning IS NONE
             AND $new_row.created_by = fn::connect_caller().actor
             AND $new_row.secret_path = fn::connect_webhook_secret_base($new_row.id)
             AND ($new_row.connection IS NONE OR ($connection != NONE AND $connection.tenant == $new_row.tenant))

@@ -40,8 +40,9 @@ use crate::models::{
     PollCommitParams, PollCommitted, PollRefParams, PollView, RemoteDeleteParams,
     RemoteDeleteRecorded, RemoteRevokeParams, RemoteRevokeRecorded, TeardownList,
     TeardownListParams, TriggerListParams, TriggerListResult, TriggerSubscribeParams,
-    WebhookLearnParams, WebhookRevealed, WebhookRotateBeginParams, WebhookRotateBegun,
-    WebhookRotateCommitParams, WebhookRotateFinished, WebhookTeardownParams,
+    WebhookLearnParams, WebhookLearned, WebhookRevealed, WebhookRotateAbortParams,
+    WebhookRotateBeginParams, WebhookRotateBegun, WebhookRotateCommitParams, WebhookRotateFinished,
+    WebhookTeardownParams,
 };
 
 /// Store de `lyxal_connect` sur un client SurrealDB (`Surreal<Any>`), ou sur le pool de
@@ -500,10 +501,30 @@ impl ConnectStore {
         self.call("connect_webhook_rotate_commit", params).await
     }
 
+    /// `fn::connect_webhook_rotate_remote_mark` : envoi du nouveau secret à un abonnement
+    /// modifié en place marqué, juste avant l'écriture chez le fournisseur (session système).
+    pub async fn webhook_rotate_remote_mark(
+        &self,
+        params: WebhookSystemParams,
+    ) -> Call<WebhookView> {
+        self.call("connect_webhook_rotate_remote_mark", params)
+            .await
+    }
+
     /// `fn::connect_webhook_rotate_abort` : rotation en attente abandonnée, nouveau secret
-    /// détruit (session système).
-    pub async fn webhook_rotate_abort(&self, params: WebhookSystemParams) -> Call<WebhookView> {
+    /// détruit (session système ; nouveau secret déjà envoyé : seulement si le fournisseur garde
+    /// à coup sûr l'ancien).
+    pub async fn webhook_rotate_abort(
+        &self,
+        params: WebhookRotateAbortParams,
+    ) -> Call<WebhookView> {
         self.call("connect_webhook_rotate_abort", params).await
+    }
+
+    /// `fn::connect_webhook_rotate_settled` : bascule à issue inconnue confirmée après la
+    /// réécriture du nouveau secret chez le fournisseur (session système ou `connect.worker`).
+    pub async fn webhook_rotate_settled(&self, params: WebhookSystemParams) -> Call<WebhookView> {
+        self.call("connect_webhook_rotate_settled", params).await
     }
 
     /// `fn::connect_webhook_rotate_finish` : ancien secret détruit à la fin du chevauchement
@@ -515,9 +536,9 @@ impl ConnectStore {
         self.call("connect_webhook_rotate_finish", params).await
     }
 
-    /// `fn::connect_webhook_secret_learn` : secret reçu à la poignée de main réservé une fois
-    /// (session système).
-    pub async fn webhook_secret_learn(&self, params: WebhookLearnParams) -> Call<WebhookView> {
+    /// `fn::connect_webhook_secret_learn` : rangement du secret reçu à la poignée de main
+    /// réservé (avec échéance), confirmé après le rangement, ou levé (session système).
+    pub async fn webhook_secret_learn(&self, params: WebhookLearnParams) -> Call<WebhookLearned> {
         self.call("connect_webhook_secret_learn", params).await
     }
 

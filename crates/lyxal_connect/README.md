@@ -53,7 +53,7 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | `connect_app` | Applications OAuth de l'installation ou d'une organisation : identifiant du client, chemin du secret client ; application propre à une connexion du connecteur HTTP générique (`dedicated` : adresses saisies dans `settings`, fixées à la création, une seule connexion, supprimée avec elle) |
 | `connect_connection` | Connexions : organisation, connecteur et majeure, moyen d'authentification, application, propriétaire, visibilité (`private`, `organization`, `roles`), compte extérieur (unique par organisation et connecteur), configuration, valeurs des étiquettes d'adresse (`address` : `config` et `token`, fixées à la création), compte de service (`service_account` : adresse, identifiant de la clé, utilisateur incarné, fixé à la création ; jamais la clé), portées, chemin du secret, état, santé et réservation du renouvellement |
 | `connect_oauth_session` | Parcours d'autorisation (10 min, usage unique) ; valeurs des étiquettes d'adresse `config` saisies au début (`address`) et configuration non secrète d'une nouvelle connexion (`config`) ; empreinte du `state`, vérificateur PKCE et empreinte du témoin de navigateur illisibles (`FOR select NONE`) |
-| `connect_webhook` | Points d'arrivée : empreinte de la clé de l'adresse (illisible), connexion, application ou seule organisation (connecteur de réception seule), schéma de vérification, chemin du secret de signature, configuration du déclencheur (`config`), abonnement chez le fournisseur (`subscription_id`, `subscription_resource`, échéance, renouvellement, demande du fournisseur `renew_requested_at`), destruction du secret (`secret_destroyed_at`), rotation (chemin de l'ancien secret `previous_secret_path` accepté jusqu'à `previous_valid_until`, rotation en attente `rotation` : chemin du nouveau secret, chevauchement, auteur, demande ; rang `rotations`), réaffichages de l'adresse (`url_reveals`, `url_revealed_at`), secret reçu à la poignée de main (`secret_learned_at`), abonné |
+| `connect_webhook` | Points d'arrivée : empreinte de la clé de l'adresse (illisible), connexion, application ou seule organisation (connecteur de réception seule), schéma de vérification, chemin du secret de signature, configuration du déclencheur (`config`), abonnement chez le fournisseur (`subscription_id`, `subscription_resource`, échéance, renouvellement, demande du fournisseur `renew_requested_at`), destruction du secret (`secret_destroyed_at`), rotation (chemin de l'ancien secret `previous_secret_path` accepté jusqu'à `previous_valid_until`, rotation en attente `rotation` : chemin du nouveau secret, chevauchement, auteur, demande ; rang `rotations`), bascule à issue inconnue chez le fournisseur (`rotation_unsettled_at`, compteur `rotations_unsettled`), réaffichages de l'adresse (`url_reveals`, `url_revealed_at`), secret reçu à la poignée de main (`secret_learned_at`, posé après le rangement) et réservation de son rangement (`secret_learning` : jeton et échéance), abonné |
 | `connect_poll_state` | Abonnements d'interrogation : connexion, déclencheur `polling`, configuration (et son empreinte : un abonnement par connexion, déclencheur et configuration), déduplication déclarée, intervalle, curseur du fournisseur, page suivante d'une passe inachevée, premier passage fait (`primed_at`), fenêtre des 500 dernières clés vues, repère d'horodatage des passes terminées (`high_water`) et plus grand horodatage de la passe en cours (`pass_high_water`), prochaine passe, échecs de suite, dernier lot signalé (source de `connect.trigger.items`), curseurs repris, réservation à génération (`claim_*`), abonné, auteur ; écrit par la session système seulement après sa création |
 | `connect_inbox` | Messages reçus et vérifiés, et éléments trouvés par interrogation, une fois chacun (`[source, identifiant chez le fournisseur]` unique ; source : le point d'arrivée `webhook` ou l'abonnement d'interrogation `poll`), corps (un élément d'un lot, ou les données de l'élément) et en-têtes déclarés par le déclencheur (`headers`), gardés 7 jours |
 | `connect_audit`, `connect_audit_head` | Journal chaîné par portée (`fn::security_audit_entry`) |
@@ -70,7 +70,7 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | Autorisation | `connect_oauth_begin`, `_consume`, `_complete`, `_fail` |
 | Exécution | `connect_operation_prepare` (dont l'essai d'une connexion : `test`, et la clé d'idempotence de l'appelant), `connect_usage_touch` |
 | Renouvellement | `connect_refresh_claim`, `_extend`, `_complete` (écrit le nouveau jeton ; session système), `_fail`, `_release` (réservation libérée sans issue : jeton remplacé entre-temps), `_due` |
-| Webhooks | `connect_webhook_create` (connexion, application, ou connecteur de réception seule ; configuration validée par le schéma du déclencheur ; portées), `_get`, `_list`, `_delete`, `_resolve`, `_call_prepare` (contexte du cycle de vie d'un abonnement, au nom de l'auteur ; `teardown` : suppression chez le fournisseur pendant la suppression d'une connexion ; session système), `_lifecycle` (renouvellement demandé par le fournisseur ; session système), `_renew_due`, `_renewed`, `_secret_destroy` (destruction aussitôt du secret de signature ; session système), `_teardown_list` (abonnements chez le fournisseur d'une connexion supprimée ; session système), `_remote_delete_record` (issue d'une suppression chez le fournisseur au journal ; session système), `_url_reveal` (adresse réaffichée : réaffichage compté et journalisé ; droit `connect.webhook.manage`), `_rotate_begin` (rotation du secret demandée ; même droit), `_rotate_commit`, `_rotate_abort`, `_rotate_finish` (bascule, abandon, fin du chevauchement ; session système), `_secret_learn` (secret reçu à la poignée de main, une fois ; session système) ; `connect_inbox_record` (routage d'un webhook d'application par `route_key`, en-têtes gardés), `_list` (dont `poll`), `_get`, `_ack` |
+| Webhooks | `connect_webhook_create` (connexion, application, ou connecteur de réception seule ; configuration validée par le schéma du déclencheur ; portées), `_get`, `_list`, `_delete`, `_resolve`, `_call_prepare` (contexte du cycle de vie d'un abonnement, au nom de l'auteur ; `teardown` : suppression chez le fournisseur pendant la suppression d'une connexion ; session système), `_lifecycle` (renouvellement demandé par le fournisseur ; session système), `_renew_due`, `_renewed`, `_secret_destroy` (destruction aussitôt du secret de signature ; session système), `_teardown_list` (abonnements chez le fournisseur d'une connexion supprimée ; session système), `_remote_delete_record` (issue d'une suppression chez le fournisseur au journal ; session système), `_url_reveal` (adresse réaffichée : réaffichage compté et journalisé ; droit `connect.webhook.manage`), `_rotate_begin` (rotation du secret demandée ; même droit), `_rotate_remote_mark` (envoi du nouveau secret à un abonnement modifié en place marqué), `_rotate_commit` (dont bascule à issue inconnue), `_rotate_abort`, `_rotate_finish` (bascule, abandon, fin du chevauchement ; session système), `_rotate_settled` (issue confirmée ; session système ou `connect.worker`), `_secret_learn` (secret reçu à la poignée de main : réservation à échéance, confirmation, levée ; session système) ; `connect_inbox_record` (routage d'un webhook d'application par `route_key`, en-têtes gardés), `_list` (dont `poll`), `_get`, `_ack` |
 | Interrogation | `connect_trigger_subscribe` (droit `connect.webhook.manage`, au nom d'une personne qui peut utiliser la connexion), `_unsubscribe`, `_list` ; `connect_poll_claim` (réservation à génération, un abonnement à la fois par la tâche, `since` : abonnements déjà réservés pendant l'exécution écartés ; session système), `connect_poll_commit` (page d'une passe : déduplication, boîte d'arrivée, lot signalé, curseur, garde de génération ; session système) |
 | Journal, maintenance | `connect_audit_list`, `_verify` ; `connect_purge_due` |
 | Appui de l'hôte | `connect_definition_auth` (moyen d'authentification de la version en service : adresses d'autorisation, de jeton et de révocation, PKCE, séparateur des portées, authentification du client, champs du compte ; adresse de base et opération « qui suis-je » ; session système ou `connect.worker`), `connect_connection_remote_revoke_record` (issue d'une révocation chez le fournisseur au journal ; session système), `connect_health` (résumé de la sonde, des nombres seulement ; session système ou `connect.worker`) |
@@ -112,7 +112,7 @@ d'interrogation, issue de chaque suppression d'un abonnement chez le fournisseur
 adresse, étapes d'une rotation et secret reçu à la poignée de main sont notés au journal
 (`trigger.subscribe`, `trigger.unsubscribe`, `webhook.remote_delete`, `webhook.url_reveal`,
 `webhook.rotate_begin`, `webhook.rotate`, `webhook.rotate_abort`, `webhook.rotate_finish`,
-`webhook.secret_learned`, `webhook.secret_learn_undo`). Charges : identifiants, connecteur, état et codes ; jamais de jeton, de corps, de
+`webhook.rotate_unsettled`, `webhook.rotate_settled`, `webhook.secret_learned`, `webhook.secret_learn_undo`). Charges : identifiants, connecteur, état et codes ; jamais de jeton, de corps, de
 compte extérieur ni de libellé. Le corps d'un message reçu se lit par `fn::connect_inbox_get`, avec
 les droits du consommateur.
 
@@ -408,9 +408,38 @@ corps `{ overlap_seconds, signing_secret }`, au nom de l'appelant, même droit) 
    `webhook.rotate_finish`) ; la réception le refuse dès `previous_valid_until` passé.
 
 Tout échec après la demande abandonne la rotation (`fn::connect_webhook_rotate_abort` : nouveau
-secret détruit, abonnement neuf supprimé au mieux, ancien secret rendu au fournisseur d'un
-abonnement modifié en place, `webhook.rotate_abort`) ; le secret en service est inchangé. Une
-rotation restée en attente plus de 15 minutes (arrêt du nœud) est abandonnée par la purge. Le
+secret détruit, abonnement neuf supprimé au mieux, `webhook.rotate_abort`) ; le secret en service
+est inchangé. Une rotation restée en attente plus de 15 minutes (arrêt du nœud) est abandonnée
+par la purge.
+
+**Issue inconnue d'une écriture en place** (crochet GitHub, webhook Brevo : le nouveau secret est
+écrit dans l'abonnement existant, et le fournisseur peut l'appliquer sans que la réponse arrive —
+délai dépassé, échange interrompu, `5xx`) : un nouveau secret peut-être en service chez le
+fournisseur n'est **jamais détruit** tant que l'issue n'est pas connue.
+
+1. l'envoi est marqué avant d'être fait (`fn::connect_webhook_rotate_remote_mark`,
+   `rotation.remote_at`) ; dès lors l'abandon exige `provider_unchanged` (le fournisseur garde à
+   coup sûr l'ancien secret), sinon `CONNECT_WEBHOOK_STATE_INVALID` ;
+2. issue inconnue : la même écriture (idempotente) est réémise une fois ; confirmée, la rotation
+   se poursuit ;
+3. sinon l'ancien secret est rendu au fournisseur ; confirmé, la rotation est abandonnée
+   (`CONNECT_WEBHOOK_SUBSCRIPTION_FAILED`) ; refus franc du fournisseur dès le premier envoi :
+   abandon aussi (rien d'appliqué) ;
+4. rien de confirmé : la rotation **bascule à issue inconnue** (`fn::connect_webhook_rotate_commit`
+   avec `settled: false`) — nouveau secret en service, ancien accepté **sans échéance** et jamais
+   détruit par la purge, `rotation_unsettled_at` noté, compté (`rotations_unsettled`) et journalisé
+   (`webhook.rotate_unsettled`, sans secret ni adresse) ; la rotation rendue le montre
+   (`webhook.rotation_unsettled_at`) ; nouvelle rotation refusée
+   (`CONNECT_WEBHOOK_ROTATION_IN_PROGRESS`) ;
+5. la tâche `connect.webhook_renew` (toutes les heures) réécrit le secret en service chez le
+   fournisseur (`Webhooks::settle`) ; confirmé, `fn::connect_webhook_rotate_settled` lève l'issue
+   (`webhook.rotate_settled`) et l'ancien secret reste accepté jusqu'à la fin du chevauchement,
+   une heure au moins, puis la purge le détruit ;
+6. bascule refusée par sa fonction après une écriture confirmée : l'ancien secret est rendu,
+   abandon seulement si ce rendu est confirmé ; base injoignable pendant la bascule (elle a pu
+   être écrite) : rien n'est rendu, la rotation reste en attente ; arrêt du nœud après l'envoi : la rotation reste en attente, et la
+   purge (15 minutes) la **bascule à issue inconnue** au lieu de l'abandonner (aucun secret
+   détruit), puis l'étape 5 la confirme. Le
 nouveau secret tiré par Lyxal d'un point manuel est rendu **une seule fois**. Le retrait d'un point
 détruit ensemble le secret en service, l'ancien et le nouveau.
 
@@ -438,9 +467,16 @@ création, sinon `403`), `dropbox_challenge` (`challenge` renvoyé en texte,
 HMAC-SHA256 du crc_token>" }`) ; `POST` — `zoom_url_validation` (après la vérification :
 `{ plainToken, encryptedToken }`), `asana_hook_secret` et `notion_verification_token` (origine du
 secret `handshake` : le secret de signature est envoyé par le fournisseur à sa poignée de main,
-**reçu une seule fois** — `fn::connect_webhook_secret_learn` le réserve, puis l'hôte le range
-dans la fiche du point ; un second envoi est refusé ; tout autre message est refusé tant qu'il
-n'est pas reçu ; `X-Hook-Secret` renvoyé à Asana). Défis bornés (1 024 caractères, sans caractère
+**reçu une seule fois** — `fn::connect_webhook_secret_learn` en trois temps : `reserve`
+(réservation à jeton, échéance de 5 minutes, `secret_learning` ; une réservation vivante refuse
+les autres envois, `403`), l'hôte range le secret dans la fiche du point en 30 s au plus, puis
+`confirm` (au jeton de la réservation : `secret_learned_at` posé **après** le rangement réussi) ;
+échec avant tout envoi au coffre-fort : `release` ; écriture du coffre-fort en échec ou trop
+longue : la réservation n'est pas levée (l'écriture a pu passer) et échoit. Un nœud arrêté entre
+la réservation et la confirmation ne bloque donc rien : la poignée de main suivante, rejouée par le
+fournisseur, reprend la réservation échue. Une fois confirmé, plus aucun secret n'est appris (un
+second envoi est refusé) ; tout autre message est refusé tant qu'il n'est pas reçu ;
+`X-Hook-Secret` renvoyé à Asana). Défis bornés (1 024 caractères, sans caractère
 de contrôle).
 
 **Abonnements du lot B** (`subscriptions`, forme écrite d'après la documentation publique des
@@ -683,8 +719,11 @@ déclaré `https://oauth2.googleapis.com/token`, portées par défaut `openid` e
 | Une rotation à la fois | Refusée pendant une rotation en attente **et** pendant le chevauchement (`CONNECT_WEBHOOK_ROTATION_IN_PROGRESS`) : jamais plus de deux secrets acceptés, plus le nouveau en attente |
 | Nouveau secret accepté tôt | Le secret d'une rotation en attente est accepté dès son rangement (un canal Google neuf envoie son message `sync` avant la bascule) |
 | Ancien abonnement | Supprimé au mieux **juste après la bascule** (pas à la fin du chevauchement) ; l'ancien secret reste accepté pour les messages déjà partis ; les nouvelles tentatives d'un point Stripe supprimé ne sont plus envoyées par Stripe |
-| Échec après une modification en place | Crochet GitHub et webhook Brevo : l'ancien secret leur est renvoyé au mieux si la bascule échoue |
-| Secret reçu à la poignée de main | Origine `handshake` ajoutée à la liste fermée (Asana, Notion) ; reçu une seule fois (premier arrivé), jamais changé par une rotation ; un point qui l'attend refuse tout autre message |
+| Échec après une modification en place | Crochet GitHub et webhook Brevo : l'ancien secret leur est renvoyé si la bascule échoue ; abandon (nouveau secret détruit) seulement si ce rendu est confirmé |
+| Issue inconnue d'une modification en place (relecture de la PR A4) | Un nouveau secret envoyé (envoi marqué `rotation.remote_at`) n'est jamais détruit sans confirmation que le fournisseur garde l'ancien : écriture idempotente réémise une fois, puis ancien secret rendu ; rien de confirmé : bascule « à issue inconnue » (deux secrets acceptés, ancien sans échéance et jamais purgé, compté, journalisé `webhook.rotate_unsettled`), confirmée par la tâche horaire `connect.webhook_renew` qui réécrit le secret en service (`webhook.rotate_settled`, ancien accepté encore une heure au moins) ; la purge bascule à issue inconnue, au lieu de l'abandonner, une rotation marquée restée en attente. Choix le plus sûr : un secret de trop accepté un temps borné par la confirmation, plutôt qu'un secret détruit que le fournisseur utilise (livraisons refusées sans fin) |
+| Réponse `5xx` d'une modification en place | Classée issue inconnue (`CONNECT_OUTCOME_UNKNOWN`, comme `lyxal_outbound` le dit d'une écriture) pour le seul `PATCH` GitHub et `PUT` Brevo d'une rotation ; les créations gardent `CONNECT_WEBHOOK_SUBSCRIPTION_FAILED` (un abonnement neuf orphelin ne reçoit que des messages refusés) |
+| Secret reçu à la poignée de main | Origine `handshake` ajoutée à la liste fermée (Asana, Notion) ; reçu une seule fois (premier rangé et confirmé), jamais changé par une rotation ; un point qui l'attend refuse tout autre message |
+| Réservation du secret de la poignée de main (relecture de la PR A4) | Réservation à jeton et échéance de 5 minutes, `secret_learned_at` posé après le rangement réussi : une réservation laissée par un nœud arrêté échoit et la poignée de main suivante la reprend (rien à faire pour la purge) ; écriture du coffre-fort bornée à 30 s (bien en deçà de l'échéance, pour qu'une écriture partie n'arrive pas après la reprise par un autre envoi) ; confirmation au seul jeton de la réservation en cours |
 | Jeton de vérification de Meta | Tiré par Lyxal (`OsRng`) et gardé dans la fiche du point, rendu à la création et au réaffichage, **jamais égal au secret de signature** (le plan disait « égale le secret » : le secret de l'application Meta passerait dans l'adresse d'une requête `GET`) |
 | Jeton de Notion | Réaffiché par la route de l'adresse (lecture tracée), puisque Notion demande de le recopier |
 | Réaffichage | Point actif seulement (`CONNECT_WEBHOOK_STATE_INVALID` sinon) ; compté sur le point et journalisé par un événement de la table |

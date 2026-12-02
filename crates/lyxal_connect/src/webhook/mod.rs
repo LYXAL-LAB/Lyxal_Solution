@@ -51,8 +51,8 @@ use serde_json::{json, Map, Value};
 use crate::credentials::{copy, SigningRecord};
 use crate::error::ConnectError;
 use crate::models::{
-    InboxRecordParams, LifecycleEvent, WebhookLearnParams, WebhookLifecycleParams,
-    WebhookResolveParams, WebhookResolved,
+    InboxRecordParams, LifecycleEvent, WebhookLearnParams, WebhookLearnStep,
+    WebhookLifecycleParams, WebhookResolveParams, WebhookResolved,
 };
 use crate::store::ConnectStore;
 use crate::tokens::now_unix;
@@ -60,6 +60,10 @@ use crate::tokens::now_unix;
 pub use limiter::{InboundLimiter, RateLimits};
 pub use stats::{Outcome, WebhookCounts, WebhookStats};
 pub use verify::{Refusal, Verification};
+
+/// Délai d'écriture du secret reçu à la poignée de main dans `lyxal_secrets`, bien en deçà de la
+/// réservation de 5 minutes de `fn::connect_webhook_secret_learn`.
+pub const LEARN_WRITE_BUDGET: Duration = Duration::from_secs(30);
 
 /// Chemin des adresses des points d'arrivée sous l'adresse publique de l'hôte.
 pub const WEBHOOK_PATH: &str = "/api/v1/connect/webhooks/";
@@ -631,9 +635,14 @@ impl WebhookReceiver {
         }
     }
 
-    /// Secret de signature reçu à la poignée de main, tant qu'il est attendu : réservé une fois
-    /// (`fn::connect_webhook_secret_learn`), puis rangé dans `lyxal_secrets` ; tout autre message
-    /// est refusé (`401`) tant que le secret n'est pas reçu.
+    /// Secret de signature reçu à la poignée de main, tant qu'il est attendu, en trois temps
+    /// (`fn::connect_webhook_secret_learn`) : rangement réservé pour 5 minutes (jeton), secret
+    /// écrit dans `lyxal_secrets` dans un délai borné ([`LEARN_WRITE_BUDGET`]), puis marqué reçu
+    /// (confirmation au jeton de la réservation). Un arrêt du nœud entre la réservation et la
+    /// confirmation ne bloque rien : la réservation échue est reprise par la poignée de main
+    /// suivante. Une fois confirmé, aucun autre secret n'est appris. Tout autre message est
+    /// refusé (`401`) tant que le secret n'est pas reçu ; une réservation vivante d'un autre
+    /// envoi : `403`.
     async fn learn(&self, opened: &Opened, incoming: &Incoming, handshake: Option<&str>) -> Reply {
         let received = match handshake {
             Some("asana_hook_secret") => {
@@ -652,30 +661,60 @@ impl WebhookReceiver {
             return self.refuse(Outcome::Rejected, 401);
         };
         let webhook = opened.resolved.webhook.to_sql();
-        if let Err(error) = self
+        let reserved = match self
             .system
-            .webhook_secret_learn(WebhookLearnParams {
-                webhook: webhook.clone(),
-                undo: false,
-            })
+            .webhook_secret_learn(WebhookLearnParams::new(
+                webhook.clone(),
+                WebhookLearnStep::Reserve,
+                None,
+            ))
             .await
         {
-            let error = ConnectError::from(error);
-            tracing::warn!(code = %error.code(), connector = %opened.resolved.connector, "poignée de main refusée");
-            return self.refuse(Outcome::Rejected, 403);
-        }
-        if let Err(error) = self.store_learned(opened, &received).await {
-            tracing::warn!(code = %error.code(), "secret de la poignée de main non rangé");
-            if let Err(undo) = self
-                .system
-                .webhook_secret_learn(WebhookLearnParams {
-                    webhook: webhook.clone(),
-                    undo: true,
-                })
-                .await
-            {
-                tracing::warn!(code = %ConnectError::from(undo).code(), "réservation du secret non levée");
+            Ok(reserved) => reserved,
+            Err(error) => {
+                let error = ConnectError::from(error);
+                tracing::warn!(code = %error.code(), connector = %opened.resolved.connector, "poignée de main refusée");
+                return self.refuse(Outcome::Rejected, 403);
             }
+        };
+        let Some(token) = reserved.token else {
+            return self.refuse(Outcome::Unavailable, 503);
+        };
+        let step = match self.prepare_learned(opened, &received).await {
+            Ok(write) => {
+                // Écriture bornée, bien en deçà de la réservation : une écriture partie ne peut
+                // pas arriver après qu'un autre envoi a repris une réservation échue
+                match tokio::time::timeout(LEARN_WRITE_BUDGET, self.secrets.write(write)).await {
+                    Ok(Ok(_)) => WebhookLearnStep::Confirm,
+                    Ok(Err(error)) => {
+                        // Écriture peut-être appliquée : la réservation n'est pas levée, elle
+                        // échoit (aucune confirmation, la poignée de main suivante reprend)
+                        tracing::warn!(code = %error.code(), "secret de la poignée de main non rangé");
+                        return self.refuse(Outcome::Unavailable, 503);
+                    }
+                    Err(_) => {
+                        tracing::warn!("secret de la poignée de main : rangement trop long");
+                        return self.refuse(Outcome::Unavailable, 503);
+                    }
+                }
+            }
+            Err(error) => {
+                // Rien n'est parti vers le coffre-fort : réservation levée
+                tracing::warn!(code = %error.code(), "secret de la poignée de main non rangé");
+                WebhookLearnStep::Release
+            }
+        };
+        let done = self
+            .system
+            .webhook_secret_learn(WebhookLearnParams::new(webhook.clone(), step, Some(token)))
+            .await;
+        if let Err(error) = done {
+            // Confirmation perdue : le secret n'est pas marqué reçu, la poignée de main est
+            // refusée et sera rejouée par le fournisseur
+            tracing::warn!(code = %ConnectError::from(error).code(), "réservation du secret non soldée");
+            return self.refuse(Outcome::Unavailable, 503);
+        }
+        if step == WebhookLearnStep::Release {
             return self.refuse(Outcome::Unavailable, 503);
         }
         self.forget(&webhook);
@@ -687,8 +726,13 @@ impl WebhookReceiver {
         reply
     }
 
-    /// Range le secret reçu dans la fiche du point (clé de l'adresse gardée).
-    async fn store_learned(&self, opened: &Opened, received: &str) -> Result<(), ConnectError> {
+    /// Écriture du secret reçu dans la fiche du point (clé de l'adresse gardée), préparée sans
+    /// rien envoyer au coffre-fort.
+    async fn prepare_learned(
+        &self,
+        opened: &Opened,
+        received: &str,
+    ) -> Result<ClientWrite, ConnectError> {
         let tenant = opened.resolved.tenant.as_ref().map(ToSql::to_sql);
         let read = self
             .secrets
@@ -705,18 +749,12 @@ impl WebhookReceiver {
         record.secret = Some(SecretString::new(received.to_string()).map_err(|_| {
             ConnectError::refused(crate::error::SECRET_UNAVAILABLE, "secret trop long")
         })?);
-        self.secrets
-            .write(ClientWrite {
-                tenant,
-                path: opened.resolved.secret_path.clone(),
-                value: record.value()?,
-                stage: Stage::Current,
-            })
-            .await
-            .map_err(|error| {
-                ConnectError::refused(crate::error::SECRET_UNAVAILABLE, error.code())
-            })?;
-        Ok(())
+        Ok(ClientWrite {
+            tenant,
+            path: opened.resolved.secret_path.clone(),
+            value: record.value()?,
+            stage: Stage::Current,
+        })
     }
 
     /// Corps (objet JSON, ou formulaire en objet de textes ; vide : `{}`) et éléments du lot

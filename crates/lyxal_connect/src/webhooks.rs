@@ -30,6 +30,17 @@
 //!   au mieux. Tout échec abandonne la rotation (`fn::connect_webhook_rotate_abort` : nouveau
 //!   secret détruit, abonnement neuf supprimé au mieux) ; le secret en service est inchangé. Le
 //!   secret tiré par Lyxal d'un point manuel est rendu **une seule fois**.
+//! * **Issue inconnue d'une écriture en place** (crochet GitHub, webhook Brevo) : l'envoi du
+//!   nouveau secret est marqué avant d'être fait (`fn::connect_webhook_rotate_remote_mark`) ; sur
+//!   une issue inconnue (délai dépassé, échange interrompu, `5xx`), la même écriture idempotente
+//!   est réémise une fois ; en échec, l'ancien secret est rendu au fournisseur, et la rotation
+//!   n'est abandonnée (nouveau secret détruit) que si ce rendu est confirmé. Sinon la rotation
+//!   bascule **à issue inconnue** (`settled: false` : ancien et nouveau secrets acceptés, ancien
+//!   jamais détruit), comptée et journalisée (`webhook.rotate_unsettled`) ; la tâche
+//!   `connect.webhook_renew` réécrit le nouveau secret ([`Webhooks::settle`]) jusqu'à la
+//!   confirmation (`fn::connect_webhook_rotate_settled`). Un nouveau secret envoyé n'est jamais
+//!   détruit tant que l'issue chez le fournisseur n'est pas connue (rotation laissée en
+//!   attente, basculée à issue inconnue par la purge après 15 minutes).
 //! * **Suppression d'une connexion** (décision du CTO, [`Webhooks::teardown_connection`]) : les
 //!   abonnements de ses points d'arrivée sont supprimés chez le fournisseur **d'abord**, au mieux,
 //!   avec le jeton encore en place ; puis [`crate::Connections`] révoque le jeton et détruit les
@@ -47,18 +58,20 @@ use base64::Engine;
 use lyxal_crypto::{sha256_hex, SecretString};
 use lyxal_secrets::models::{SecretCreateParams, Stage};
 use lyxal_secrets::{ClientRead, ClientWrite, SecretsClient, SecretsStore};
-use lyxal_surreal::{SurrealValue, ToSql};
+use lyxal_surreal::{LyxalCallError, LyxalSurrealError, SurrealValue, ToSql};
 use rand_core::{OsRng, RngCore};
 use serde_json::Value;
 
 use crate::client::ConnectClient;
 use crate::credentials::{copy, SigningRecord};
-use crate::error::{ConnectError, ConnectResult, SECRET_UNAVAILABLE, URL_UNAVAILABLE};
+use crate::error::{
+    ConnectError, ConnectResult, DEFINITION_INVALID, SECRET_UNAVAILABLE, URL_UNAVAILABLE,
+};
 use crate::models::{
     RemoteDeleteOutcome, RemoteDeleteParams, RenewDueItem, RenewedParams, Subscriber,
     TeardownListParams, WebhookCallPrepared, WebhookCreateParams, WebhookCreated, WebhookRefParams,
-    WebhookRotateBeginParams, WebhookRotateBegun, WebhookRotateCommitParams, WebhookSystemParams,
-    WebhookTeardownParams, WebhookView,
+    WebhookRotateAbortParams, WebhookRotateBeginParams, WebhookRotateBegun,
+    WebhookRotateCommitParams, WebhookSystemParams, WebhookTeardownParams, WebhookView,
 };
 use crate::store::ConnectStore;
 use crate::subscriptions::{self, Rotated, SubscriptionOutcome, SUBSCRIPTION_FAILED};
@@ -764,8 +777,14 @@ impl Webhooks {
             })
             .await?;
         let mut created_remote = None;
+        let mut sent_in_place = false;
         match self
-            .rotate_steps(&begun, request.signing_secret, &mut created_remote)
+            .rotate_steps(
+                &begun,
+                request.signing_secret,
+                &mut created_remote,
+                &mut sent_in_place,
+            )
             .await
         {
             Ok(outcome) => Ok(outcome),
@@ -774,10 +793,15 @@ impl Webhooks {
                 if let Some(remote) = created_remote {
                     self.remove_remote(&id, Some(remote)).await;
                 }
-                if let Err(abort) = self
+                if sent_in_place {
+                    // Nouveau secret peut-être appliqué chez le fournisseur : jamais détruit ;
+                    // la purge bascule la rotation à issue inconnue après 15 minutes
+                    tracing::warn!(code = %error.code(), connector = %begun.connector, "rotation laissée en attente : issue inconnue chez le fournisseur");
+                } else if let Err(abort) = self
                     .system
-                    .webhook_rotate_abort(WebhookSystemParams {
+                    .webhook_rotate_abort(WebhookRotateAbortParams {
                         webhook: id.clone(),
+                        provider_unchanged: true,
                         language: None,
                     })
                     .await
@@ -795,18 +819,23 @@ impl Webhooks {
 
     /// Étapes d'une rotation commencée : nouveau secret, abonnement chez le fournisseur,
     /// bascule. `created_remote` : abonnement neuf créé chez le fournisseur, à supprimer si la
-    /// rotation échoue ensuite.
+    /// rotation échoue ensuite. `sent_in_place` : nouveau secret envoyé à un abonnement modifié
+    /// en place sans confirmation que le fournisseur garde l'ancien (la rotation n'est alors
+    /// jamais abandonnée).
     async fn rotate_steps(
         &self,
         begun: &WebhookRotateBegun,
         supplied: Option<SecretString>,
         created_remote: &mut Option<RemoteRef>,
+        sent_in_place: &mut bool,
     ) -> ConnectResult<WebhookRotateOutcome> {
         let id = begun.id.to_sql();
         let tenant = begun.tenant.as_ref().map(ToSql::to_sql);
         let current = self.read_record(tenant, &begun.secret_path).await?;
         let subscription = begun.subscription.as_deref();
         let carried = subscription.is_some_and(subscriptions::carries_secret);
+        let in_place = subscription.is_some_and(subscriptions::rewrites_in_place);
+        let mut settled = true;
         let (secret, returned) = match (begun.secret.as_str(), supplied) {
             ("supplied", Some(secret)) => {
                 check_supplied(&begun.verification, &secret)?;
@@ -838,7 +867,13 @@ impl Webhooks {
                 // Rangé d'abord : la réception l'accepte dès maintenant (nouvel abonnement)
                 self.store_record(begun, &begun.pending_secret_path, &record(&secret)?)
                     .await?;
-                let rotated = if carried {
+                let rotated = if in_place {
+                    let rotated = self
+                        .rotate_in_place(&id, &current, &secret, sent_in_place)
+                        .await?;
+                    settled = rotated.is_some();
+                    rotated
+                } else if carried {
                     Some(self.rotate_remote(&id, &current.key, Some(&secret)).await?)
                 } else {
                     None
@@ -887,23 +922,26 @@ impl Webhooks {
                 .as_ref()
                 .filter(|_| replaced)
                 .and_then(|rotated| rotated.outcome.resource.clone()),
+            settled: Some(settled),
             language: None,
         };
         let committed = match self.system.webhook_rotate_commit(commit).await {
             Ok(committed) => committed,
             Err(error) => {
-                if carried && !replaced {
-                    // Secret changé en place chez le fournisseur : l'ancien lui est rendu au mieux
-                    if let Some(old) = &current.secret {
-                        if let Err(restore) = self.rotate_remote(&id, &current.key, Some(old)).await
-                        {
-                            tracing::warn!(code = %restore.code(), "ancien secret non rendu au fournisseur");
-                        }
-                    }
+                // Secret changé en place chez le fournisseur et bascule refusée par la fonction
+                // (rien d'écrit) : l'ancien lui est rendu, la rotation n'est abandonnée que si ce
+                // rendu est confirmé. Base injoignable (bascule peut-être écrite) : rien n'est
+                // rendu, la rotation reste en attente et la purge la bascule à issue inconnue
+                let refused = matches!(error, LyxalSurrealError::Call(LyxalCallError::Business(_)));
+                if *sent_in_place && refused && self.restore_in_place(&id, &current).await {
+                    *sent_in_place = false;
                 }
                 return Err(error.into());
             }
         };
+        if !settled {
+            tracing::warn!(connector = %begun.connector, "rotation basculée à issue inconnue chez le fournisseur : ancien et nouveau secrets acceptés");
+        }
         *created_remote = None;
         if let Some(receiver) = &self.receiver {
             receiver.forget(&id);
@@ -923,6 +961,130 @@ impl Webhooks {
             webhook: committed,
             signing_secret: returned.then_some(secret),
         })
+    }
+
+    /// Nouveau secret écrit en place chez le fournisseur (crochet GitHub, webhook Brevo), envoi
+    /// marqué d'abord (`fn::connect_webhook_rotate_remote_mark`). `Some` : écriture confirmée ;
+    /// `None` : issue inconnue (écriture réémise une fois sans confirmation, ancien secret non
+    /// rendu à coup sûr), la rotation bascule avec les deux secrets acceptés ; erreur : le
+    /// fournisseur garde à coup sûr l'ancien secret (`sent` remis à faux), ou l'envoi n'a pas eu
+    /// lieu.
+    async fn rotate_in_place(
+        &self,
+        webhook: &str,
+        current: &SigningRecord,
+        secret: &SecretString,
+        sent: &mut bool,
+    ) -> ConnectResult<Option<Rotated>> {
+        self.system
+            .webhook_rotate_remote_mark(WebhookSystemParams {
+                webhook: webhook.to_string(),
+                language: None,
+            })
+            .await?;
+        *sent = true;
+        let first = match self
+            .rotate_remote(webhook, &current.key, Some(secret))
+            .await
+        {
+            Ok(rotated) => return Ok(Some(rotated)),
+            Err(error) if !subscriptions::outcome_unknown(&error) => {
+                // Refus du fournisseur ou envoi impossible : rien d'appliqué
+                *sent = false;
+                return Err(error);
+            }
+            Err(error) => error,
+        };
+        // Écriture idempotente (même secret, même abonnement) : réémise une fois
+        tracing::warn!(code = %first.code(), "nouveau secret envoyé au fournisseur, issue inconnue : écriture réémise");
+        match self
+            .rotate_remote(webhook, &current.key, Some(secret))
+            .await
+        {
+            Ok(rotated) => return Ok(Some(rotated)),
+            Err(again) => {
+                tracing::warn!(code = %again.code(), "nouveau secret non confirmé par le fournisseur");
+            }
+        }
+        if self.restore_in_place(webhook, current).await {
+            *sent = false;
+            return Err(ConnectError::refused(
+                SUBSCRIPTION_FAILED,
+                "nouveau secret non confirmé par le fournisseur, ancien secret rendu",
+            ));
+        }
+        Ok(None)
+    }
+
+    /// Ancien secret rendu au fournisseur d'un abonnement modifié en place ; vrai si le
+    /// fournisseur l'a confirmé.
+    async fn restore_in_place(&self, webhook: &str, current: &SigningRecord) -> bool {
+        let Some(old) = &current.secret else {
+            return false;
+        };
+        match self.rotate_remote(webhook, &current.key, Some(old)).await {
+            Ok(_) => true,
+            Err(error) => {
+                tracing::warn!(code = %error.code(), "ancien secret non rendu au fournisseur");
+                false
+            }
+        }
+    }
+
+    /// Bascule à issue inconnue (tâche `connect.webhook_renew`) : le secret en service (nouveau
+    /// secret de la rotation) est réécrit en place chez le fournisseur ; confirmé, l'issue est
+    /// levée (`fn::connect_webhook_rotate_settled`) et l'ancien secret retrouve une fin de
+    /// chevauchement ordinaire (une heure au moins). En échec, rien ne change : les deux secrets
+    /// restent acceptés, la passe suivante recommence.
+    pub async fn settle(&self, item: &RenewDueItem) -> ConnectResult<WebhookView> {
+        let client = self.client()?;
+        let webhook = item.webhook.to_sql();
+        let prepared = self
+            .system
+            .webhook_call_prepare(WebhookSystemParams {
+                webhook: webhook.clone(),
+                language: None,
+            })
+            .await?;
+        let trigger = prepared.webhook.trigger.clone().into_json_value();
+        let in_place = trigger
+            .get("subscription")
+            .and_then(Value::as_str)
+            .is_some_and(subscriptions::rewrites_in_place);
+        if !in_place {
+            return Err(ConnectError::refused(
+                DEFINITION_INVALID,
+                "abonnement non modifiable en place",
+            ));
+        }
+        let record = self
+            .read_record(
+                item.tenant.as_ref().map(ToSql::to_sql),
+                &prepared.webhook.secret_path,
+            )
+            .await?;
+        let secret = record.signing_secret()?;
+        let address = self.address(&record.key)?;
+        subscriptions::rotate(
+            client,
+            &prepared.call,
+            &prepared.webhook,
+            address.expose_secret(),
+            Some(&secret),
+            now_unix(),
+        )
+        .await?;
+        let settled = self
+            .system
+            .webhook_rotate_settled(WebhookSystemParams {
+                webhook: webhook.clone(),
+                language: None,
+            })
+            .await?;
+        if let Some(receiver) = &self.receiver {
+            receiver.forget(&webhook);
+        }
+        Ok(settled)
     }
 
     /// Abonnement chez le fournisseur recréé ou modifié avec le nouveau secret.

@@ -5,7 +5,10 @@
 
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
-use lyxal_connect::models::{AuditListParams, PurgeParams, WebhookState};
+use lyxal_connect::models::{
+    AuditListParams, PurgeParams, RenewDueParams, WebhookLearnParams, WebhookLearnStep,
+    WebhookState,
+};
 use lyxal_connect::{
     Incoming, RateLimits, WebhookRequest, WebhookRotateRequest, TEST_ECHO, WEBHOOK,
 };
@@ -1208,4 +1211,300 @@ async fn lot_b_subscriptions_are_created_rotated_and_deleted_at_the_provider() {
     );
     let state: Vec<WebhookState> = vec![bank.webhook.state];
     assert_eq!(state, vec![WebhookState::Active]);
+}
+
+/// Nombre de fiches du coffre-fort dont le chemin finit par `suffix`.
+async fn fiches(world: &crate::execute::World, suffix: &str) -> i64 {
+    value(
+        &world.bench.client,
+        &format!("RETURN count(SELECT id FROM secrets_secret WHERE string::ends_with(path, '{suffix}'));"),
+    )
+    .await
+}
+
+/// Fin du chevauchement simulée, puis purge.
+async fn end_overlap(world: &crate::execute::World, webhook: &str) {
+    run(
+        &world.bench.client,
+        &format!("UPDATE {webhook} SET previous_valid_until = time::now() - 1m;"),
+    )
+    .await;
+    world
+        .bench
+        .store
+        .purge_due(PurgeParams::default())
+        .await
+        .expect("purge");
+}
+
+/// Statut de la réception d'un message GitHub signé par `secret`.
+async fn github_status(
+    hooks: &crate::webhook::Hooks,
+    key: &str,
+    secret: &str,
+    delivery: &str,
+) -> u16 {
+    let body = br#"{"zen":"ok"}"#;
+    let signature = format!("sha256={}", hmac_hex(secret, body));
+    deliver(
+        &hooks.receiver,
+        key,
+        incoming(
+            &[
+                ("x-hub-signature-256", &signature),
+                ("x-github-delivery", delivery),
+            ],
+            &[],
+            body,
+        ),
+    )
+    .await
+    .status
+}
+
+/// Secret envoyé dans le `PATCH` d'un crochet GitHub.
+fn patched_secret(call: &crate::provider::Received) -> String {
+    assert_eq!(call.method, "PATCH");
+    call.json()["config"]["secret"]
+        .as_str()
+        .expect("secret")
+        .to_string()
+}
+
+#[tokio::test]
+async fn an_in_place_rotation_with_an_unknown_outcome_never_destroys_a_secret_the_provider_may_use()
+{
+    let world = world(&[TEST_ECHO]).await;
+    let user = wanda(&world).await;
+    let hooks = hooks(&world, RateLimits::default());
+    let connection = world
+        .oauth_connection(
+            "inconnue",
+            "test_echo",
+            &["echo:read", "echo:write"],
+            "jeton-inconnue",
+        )
+        .await;
+    world.provider.reply(
+        "/v1/repos/lyxal/os/hooks",
+        Answer::json(201, json!({ "id": 77 })),
+    );
+    let repo = hooks
+        .webhooks
+        .create(
+            &user,
+            WebhookRequest {
+                tenant: Some(TENANT.into()),
+                connection: Some(connection.clone()),
+                trigger: "repo".into(),
+                config: Some(json!({ "owner": "lyxal", "repo": "os" })),
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("crochet GitHub");
+    let webhook = repo.webhook.id.to_sql();
+    let key = key_of(&repo.url);
+    let first = world.provider.received("/v1/repos/lyxal/os/hooks")[0].json()["config"]["secret"]
+        .as_str()
+        .expect("secret")
+        .to_string();
+    let hook = "/v1/repos/lyxal/os/hooks/77";
+    let request = || WebhookRotateRequest {
+        webhook: webhook.clone(),
+        ..Default::default()
+    };
+
+    // 1. Issue inconnue (5xx d'une écriture), écriture réémise et confirmée : bascule ordinaire
+    world.provider.reply(hook, Answer::json(503, json!({})));
+    world
+        .provider
+        .reply(hook, Answer::json(200, json!({ "id": 77 })));
+    let rotated = hooks
+        .webhooks
+        .rotate(&user, request())
+        .await
+        .expect("écriture réémise et confirmée");
+    assert!(rotated.webhook.rotation_unsettled_at.is_none());
+    let calls = world.provider.received(hook);
+    assert_eq!(calls.len(), 2, "même écriture réémise une fois");
+    let second = patched_secret(&calls[1]);
+    assert_eq!(patched_secret(&calls[0]), second, "écriture idempotente");
+    assert_eq!(github_status(&hooks, &key, &second, "u1").await, 200);
+    end_overlap(&world, &webhook).await;
+    hooks.receiver.forget(&webhook);
+    assert_eq!(github_status(&hooks, &key, &first, "u2").await, 401);
+
+    // 2. Issue inconnue, réémission en échec, ancien secret rendu et confirmé : abandon sûr
+    world.provider.reply(hook, Answer::json(503, json!({})));
+    world.provider.reply(hook, Answer::json(503, json!({})));
+    world
+        .provider
+        .reply(hook, Answer::json(200, json!({ "id": 77 })));
+    let failed = hooks
+        .webhooks
+        .rotate(&user, request())
+        .await
+        .expect_err("ancien secret rendu");
+    assert_eq!(failed.code(), "CONNECT_WEBHOOK_SUBSCRIPTION_FAILED");
+    let calls = world.provider.received(hook);
+    assert_eq!(calls.len(), 5);
+    let tried = patched_secret(&calls[2]);
+    assert_ne!(tried, second);
+    assert_eq!(patched_secret(&calls[3]), tried);
+    assert_eq!(patched_secret(&calls[4]), second, "ancien secret rendu");
+    assert_eq!(fiches(&world, "_r2").await, 0, "nouveau secret détruit");
+    assert_eq!(github_status(&hooks, &key, &second, "u3").await, 200);
+    assert_eq!(github_status(&hooks, &key, &tried, "u4").await, 401);
+
+    // 3. Rien de confirmé (écriture, réémission et rendu en échec) : bascule à issue inconnue,
+    // les deux secrets acceptés, aucun détruit, même après la fin du chevauchement
+    for _ in 0..3 {
+        world.provider.reply(hook, Answer::json(503, json!({})));
+    }
+    let unsettled = hooks
+        .webhooks
+        .rotate(&user, request())
+        .await
+        .expect("bascule à issue inconnue");
+    assert!(unsettled.webhook.rotation_unsettled_at.is_some());
+    assert_eq!(unsettled.webhook.rotations_unsettled, 1);
+    let calls = world.provider.received(hook);
+    assert_eq!(calls.len(), 8);
+    let third = patched_secret(&calls[5]);
+    assert_eq!(patched_secret(&calls[6]), third);
+    assert_eq!(patched_secret(&calls[7]), second, "rendu de l'ancien tenté");
+    assert_eq!(fiches(&world, "_r3").await, 1, "nouveau secret gardé");
+    assert_eq!(github_status(&hooks, &key, &second, "u5").await, 200);
+    assert_eq!(github_status(&hooks, &key, &third, "u6").await, 200);
+    end_overlap(&world, &webhook).await;
+    hooks.receiver.forget(&webhook);
+    assert_eq!(
+        github_status(&hooks, &key, &second, "u7").await,
+        200,
+        "ancien secret gardé tant que l'issue est inconnue"
+    );
+    assert_eq!(
+        fiches(&world, "_r1").await,
+        1,
+        "ancien secret jamais détruit"
+    );
+
+    // Tâche connect.webhook_renew : nouveau secret réécrit chez le fournisseur, issue levée
+    let due = world
+        .bench
+        .store
+        .webhook_renew_due(RenewDueParams::default())
+        .await
+        .expect("à reprendre");
+    let item = due
+        .items
+        .iter()
+        .find(|item| item.webhook.to_sql() == webhook)
+        .expect("bascule à issue inconnue reprise");
+    assert!(item.unsettled);
+    world
+        .provider
+        .reply(hook, Answer::json(200, json!({ "id": 77 })));
+    let settled = hooks.webhooks.settle(item).await.expect("issue confirmée");
+    assert!(settled.rotation_unsettled_at.is_none());
+    assert_eq!(patched_secret(&world.provider.received(hook)[8]), third);
+    let actions = audit_actions(&world, &webhook).await;
+    assert!(actions.contains(&"webhook.rotate_unsettled".to_string()));
+    assert!(actions.contains(&"webhook.rotate_settled".to_string()));
+    // Ancien secret accepté encore une heure, puis détruit par la purge
+    assert_eq!(github_status(&hooks, &key, &second, "u8").await, 200);
+    end_overlap(&world, &webhook).await;
+    hooks.receiver.forget(&webhook);
+    assert_eq!(fiches(&world, "_r1").await, 0);
+    assert_eq!(github_status(&hooks, &key, &second, "u9").await, 401);
+    assert_eq!(github_status(&hooks, &key, &third, "u10").await, 200);
+}
+
+#[tokio::test]
+async fn a_handshake_secret_reservation_left_by_a_stopped_node_is_resumed() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = wanda(&world).await;
+    let hooks = hooks(&world, RateLimits::default());
+    let connection = world
+        .oauth_connection("arret", "test_echo", &["echo:read"], "jeton")
+        .await;
+    let asana = hooks
+        .webhooks
+        .create(
+            &user,
+            WebhookRequest {
+                tenant: Some(TENANT.into()),
+                connection: Some(connection),
+                trigger: "asana".into(),
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("Asana");
+    let webhook = asana.webhook.id.to_sql();
+    let key = key_of(&asana.url);
+    let handshake = |secret: &str| incoming(&[("x-hook-secret", secret)], &[], b"");
+    // Nœud arrêté entre la réservation et le rangement du secret
+    let reserved = world
+        .bench
+        .store
+        .webhook_secret_learn(WebhookLearnParams::new(
+            webhook.clone(),
+            WebhookLearnStep::Reserve,
+            None,
+        ))
+        .await
+        .expect("réservation");
+    assert!(reserved.token.is_some() && reserved.secret_learned_at.is_none());
+    assert_eq!(
+        deliver(&hooks.receiver, &key, handshake("secret-pendant"))
+            .await
+            .status,
+        403,
+        "réservation vivante"
+    );
+    // Réservation échue : la poignée de main suivante la reprend et range son secret
+    run(
+        &world.bench.client,
+        &format!("UPDATE {webhook} SET secret_learning.until = time::now() - 1s;"),
+    )
+    .await;
+    let resumed = deliver(&hooks.receiver, &key, handshake("secret-asana")).await;
+    assert_eq!(resumed.status, 200, "réservation échue reprise");
+    let body = br#"{"events":[]}"#;
+    let signed = |secret: &str| {
+        let signature = hmac_hex(secret, body);
+        incoming(&[("x-hook-signature", &signature)], &[], body)
+    };
+    assert_eq!(
+        deliver(&hooks.receiver, &key, signed("secret-asana"))
+            .await
+            .status,
+        200
+    );
+    // Secret rangé et confirmé : plus aucun autre
+    assert_eq!(
+        deliver(&hooks.receiver, &key, handshake("secret-voleur"))
+            .await
+            .status,
+        401
+    );
+    let late = world
+        .bench
+        .store
+        .webhook_secret_learn(WebhookLearnParams::new(
+            webhook.clone(),
+            WebhookLearnStep::Confirm,
+            reserved.token.clone(),
+        ))
+        .await
+        .expect_err("réservation perdue");
+    assert!(late.is_business_code("CONNECT_HANDSHAKE_INVALID"));
+    assert_eq!(
+        deliver(&hooks.receiver, &key, signed("secret-voleur"))
+            .await
+            .status,
+        401
+    );
 }

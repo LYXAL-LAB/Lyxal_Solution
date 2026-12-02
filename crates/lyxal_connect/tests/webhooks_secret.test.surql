@@ -2,7 +2,9 @@
 -- Points d'arrivée (PR A4) : adresse réaffichée (droit, compte, journal), rotation sans coupure du
 -- secret de signature (demande au nom de l'appelant, une à la fois, bascule et abandon réservés à
 -- la session système, ancien secret accepté pendant le chevauchement puis détruit par la purge,
--- rotation restée en attente abandonnée), secret reçu à la poignée de main (une seule fois),
+-- rotation restée en attente abandonnée ; nouveau secret envoyé en place : jamais détruit sans
+-- confirmation, bascule à issue inconnue et confirmation), secret reçu à la poignée de main
+-- (réservation à échéance reprise après un arrêt, confirmée après le rangement, une seule fois),
 -- incohérences des déclarations de vérification (HMAC paramétré, signatures asymétriques, jeton
 -- à préfixe), écritures directes refusées.
 -- connecteurs: test_echo
@@ -121,7 +123,9 @@ UPDATE <record> (SELECT VALUE manual FROM ONLY passe:r) SET url_reveals = 10, ur
 RETURN fn::connect_webhook_rotate_commit({ webhook: (SELECT VALUE manual FROM ONLY passe:r) }).error.code == "CONNECT_PERMISSION_DENIED"
     AND fn::connect_webhook_rotate_abort({ webhook: (SELECT VALUE manual FROM ONLY passe:r) }).error.code == "CONNECT_PERMISSION_DENIED"
     AND fn::connect_webhook_rotate_finish({ webhook: (SELECT VALUE manual FROM ONLY passe:r) }).error.code == "CONNECT_PERMISSION_DENIED"
-    AND fn::connect_webhook_secret_learn({ webhook: (SELECT VALUE asana FROM ONLY passe:r) }).error.code == "CONNECT_PERMISSION_DENIED";
+    AND fn::connect_webhook_rotate_remote_mark({ webhook: (SELECT VALUE manual FROM ONLY passe:r) }).error.code == "CONNECT_PERMISSION_DENIED"
+    AND fn::connect_webhook_rotate_settled({ webhook: (SELECT VALUE manual FROM ONLY passe:r) }).error.code == "CONNECT_PERMISSION_DENIED"
+    AND fn::connect_webhook_secret_learn({ webhook: (SELECT VALUE asana FROM ONLY passe:r), step: "reserve" }).error.code == "CONNECT_PERMISSION_DENIED";
 
 -- test: bascule par écriture directe de l'appelant (chemin du secret), refusée
 -- en tant que: admin
@@ -204,22 +208,122 @@ RETURN fn::connect_webhook_rotate_begin({ webhook: (SELECT VALUE manual FROM ONL
         AND array::len(array::filter($actions, |$a| $a = "webhook.rotate_abort")) = 2;
 };
 
--- test: secret reçu à la poignée de main : attendu, réservé une seule fois, réservation levée si l'écriture échoue ; jamais changé par une rotation
+-- test: nouveau secret envoyé à un abonnement modifié en place (envoi marqué) puis nœud arrêté
+-- en tant que: admin
+RETURN fn::connect_webhook_rotate_begin({ webhook: (SELECT VALUE manual FROM ONLY passe:r), overlap_seconds: 3600 }).ok;
+
+-- test: envoi marqué : abandon refusé sans confirmation du fournisseur, purge qui bascule à issue inconnue sans rien détruire, ancien secret gardé après le chevauchement
+{
+    LET $manual = (SELECT VALUE manual FROM ONLY passe:r);
+    LET $initial = (SELECT * FROM ONLY <record> $manual);
+    LET $pending = fn::secrets_secret_create({ tenant: "auth_organization:alpha", path: $initial.rotation.secret_path, kind: "signing_key", consumers: ["lyxal_connect"], visibility: "restricted" });
+    LET $marked = fn::connect_webhook_rotate_remote_mark({ webhook: $manual });
+    LET $replayed = fn::connect_webhook_rotate_remote_mark({ webhook: $manual });
+    LET $refused = fn::connect_webhook_rotate_abort({ webhook: $manual });
+    LET $kept = (SELECT * FROM ONLY <record> $manual);
+    UPDATE <record> $manual SET rotation.requested_at = time::now() - 20m;
+    LET $purged = fn::connect_purge_due({});
+    LET $row = (SELECT * FROM ONLY <record> $manual);
+    LET $resolved = fn::connect_webhook_resolve({ key_hash: string::repeat("1", 64) });
+    UPDATE <record> $manual SET previous_valid_until = time::now() - 1m;
+    LET $late = fn::connect_purge_due({});
+    LET $finish = fn::connect_webhook_rotate_finish({ webhook: $manual });
+    LET $still = fn::connect_webhook_resolve({ key_hash: string::repeat("1", 64) });
+    UPSERT passe:r SET unsettled_previous = $row.previous_secret_path, unsettled_fiche = <string> $pending.data.id;
+    RETURN $pending.ok AND $marked.ok AND $kept.rotation.remote_at IS NOT NONE AND $replayed.ok
+        AND $refused.error.code = "CONNECT_WEBHOOK_STATE_INVALID" AND $kept.rotation IS NOT NONE
+        AND $purged.data.rotations_finished = 1 AND $row.rotation IS NONE AND $row.secret_path = $initial.rotation.secret_path
+        AND $row.previous_secret_path = $initial.secret_path AND $row.rotation_unsettled_at IS NOT NONE AND $row.rotations_unsettled = 1
+        AND record::exists(<record> $pending.data.id)
+        AND $resolved.data.secret_path = $row.secret_path AND $resolved.data.previous_secret_path = $initial.secret_path
+        AND $late.data.rotations_finished = 0 AND $late.data.rotations_failed = 0
+        AND $finish.ok AND !$finish.data.finished AND $still.data.previous_secret_path = $initial.secret_path;
+};
+
+-- test: bascule à issue inconnue : nouvelle rotation refusée tant que l'issue n'est pas connue
+-- en tant que: admin
+RETURN fn::connect_webhook_rotate_begin({ webhook: (SELECT VALUE manual FROM ONLY passe:r) }).error.code == "CONNECT_WEBHOOK_ROTATION_IN_PROGRESS";
+
+-- test: issue confirmée par connect.worker (nouveau secret réécrit chez le fournisseur) : ancien secret accepté une heure au moins
+-- en tant que: robot
+{
+    LET $manual = (SELECT VALUE manual FROM ONLY passe:r);
+    LET $settled = fn::connect_webhook_rotate_settled({ webhook: $manual });
+    LET $again = fn::connect_webhook_rotate_settled({ webhook: $manual });
+    RETURN $settled.ok AND $settled.data.rotation_unsettled_at IS NONE AND $settled.data.rotations_unsettled = 1
+        AND $settled.data.previous_valid_until > time::now() + 59m AND $again.ok
+        AND fn::connect_webhook_rotate_settled({ webhook: "connect_webhook:absent" }).error.code = "CONNECT_WEBHOOK_NOT_FOUND";
+};
+
+-- test: issue confirmée : fin du chevauchement ordinaire, ancien secret détruit par la purge, nouveau gardé
+{
+    LET $manual = (SELECT VALUE manual FROM ONLY passe:r);
+    LET $fiche = fn::secrets_secret_create({ tenant: "auth_organization:alpha", path: (SELECT VALUE unsettled_previous FROM ONLY passe:r), kind: "signing_key", consumers: ["lyxal_connect"], visibility: "restricted" });
+    UPDATE <record> $manual SET previous_valid_until = time::now() - 1m;
+    LET $purged = fn::connect_purge_due({});
+    LET $row = (SELECT * FROM ONLY <record> $manual);
+    RETURN $fiche.ok AND $purged.data.rotations_finished = 1 AND $row.previous_secret_path IS NONE
+        AND !record::exists(<record> $fiche.data.id) AND record::exists(<record> (SELECT VALUE unsettled_fiche FROM ONLY passe:r));
+};
+
+-- test: rotation suivante, sans envoi marqué
+-- en tant que: admin
+RETURN fn::connect_webhook_rotate_begin({ webhook: (SELECT VALUE manual FROM ONLY passe:r), overlap_seconds: 3600 }).ok;
+
+-- test: bascule à issue inconnue sans envoi marqué refusée ; abandon sans envoi permis
+{
+    LET $manual = (SELECT VALUE manual FROM ONLY passe:r);
+    LET $refused = fn::connect_webhook_rotate_commit({ webhook: $manual, settled: false });
+    LET $aborted = fn::connect_webhook_rotate_abort({ webhook: $manual });
+    RETURN $refused.error.code = "CONNECT_WEBHOOK_STATE_INVALID" AND $aborted.ok AND $aborted.data.rotation_requested_at IS NONE
+        AND $aborted.data.rotation_unsettled_at IS NONE;
+};
+
+-- test: bascule à issue inconnue et confirmation journalisées, sans valeur
+{
+    LET $events = (SELECT VALUE event FROM connect_audit WHERE event.target = (SELECT VALUE manual FROM ONLY passe:r) ORDER BY seq ASC);
+    LET $actions = array::map($events, |$e| $e.action);
+    RETURN array::len(array::filter($actions, |$a| $a = "webhook.rotate_unsettled")) = 1
+        AND array::len(array::filter($actions, |$a| $a = "webhook.rotate_settled")) = 1
+        AND array::find($events, |$e| $e.action = "webhook.rotate_unsettled").details.unsettled = 1;
+};
+
+-- test: secret reçu à la poignée de main : réservation à échéance, confirmée après le rangement, levée, reprise après un arrêt du nœud ; une fois confirmé, plus aucun autre
 {
     LET $asana = (SELECT VALUE asana FROM ONLY passe:r);
     LET $waiting = fn::connect_webhook_resolve({ key_hash: string::repeat("3", 64) });
-    LET $learned = fn::connect_webhook_secret_learn({ webhook: $asana });
-    LET $twice = fn::connect_webhook_secret_learn({ webhook: $asana });
+    LET $reserved = fn::connect_webhook_secret_learn({ webhook: $asana, step: "reserve" });
+    LET $busy = fn::connect_webhook_secret_learn({ webhook: $asana, step: "reserve" });
+    LET $during = fn::connect_webhook_resolve({ key_hash: string::repeat("3", 64) });
+    LET $wrong = fn::connect_webhook_secret_learn({ webhook: $asana, step: "confirm", token: "faux" });
+    LET $released = fn::connect_webhook_secret_learn({ webhook: $asana, step: "release", token: $reserved.data.token });
+    -- Arrêt du nœud entre la réservation et la confirmation : réservation échue, reprise
+    LET $crashed = fn::connect_webhook_secret_learn({ webhook: $asana, step: "reserve" });
+    UPDATE <record> $asana SET secret_learning.until = time::now() - 1s;
+    LET $stuck = fn::connect_webhook_resolve({ key_hash: string::repeat("3", 64) });
+    LET $resumed = fn::connect_webhook_secret_learn({ webhook: $asana, step: "reserve" });
+    LET $late = fn::connect_webhook_secret_learn({ webhook: $asana, step: "confirm", token: $crashed.data.token });
+    LET $confirmed = fn::connect_webhook_secret_learn({ webhook: $asana, step: "confirm", token: $resumed.data.token });
     LET $learned_view = fn::connect_webhook_resolve({ key_hash: string::repeat("3", 64) });
-    LET $undone = fn::connect_webhook_secret_learn({ webhook: $asana, undo: true });
-    LET $again = fn::connect_webhook_resolve({ key_hash: string::repeat("3", 64) });
-    LET $relearned = fn::connect_webhook_secret_learn({ webhook: $asana });
-    RETURN $waiting.data.awaiting_secret AND $learned.ok AND $learned.data.secret_learned_at IS NOT NONE
-        AND $twice.error.code = "CONNECT_HANDSHAKE_INVALID" AND !$learned_view.data.awaiting_secret
-        AND $undone.ok AND $undone.data.secret_learned_at IS NONE AND $again.data.awaiting_secret AND $relearned.ok
-        AND fn::connect_webhook_secret_learn({ webhook: (SELECT VALUE manual FROM ONLY passe:r) }).error.code = "CONNECT_HANDSHAKE_INVALID"
-        AND fn::connect_webhook_secret_learn({ webhook: "connect_webhook:absent" }).error.code = "CONNECT_WEBHOOK_NOT_FOUND"
-        AND array::len(SELECT id FROM connect_audit WHERE event.action = "webhook.secret_learned" AND event.target = $asana) = 2;
+    LET $confirmed_again = fn::connect_webhook_secret_learn({ webhook: $asana, step: "reserve" });
+    LET $release_after = fn::connect_webhook_secret_learn({ webhook: $asana, step: "release", token: $resumed.data.token });
+    RETURN $waiting.data.awaiting_secret AND $reserved.ok AND string::len($reserved.data.token) > 30
+        AND $reserved.data.secret_learning_until > time::now() + 4m AND $reserved.data.secret_learned_at IS NONE
+        AND $busy.error.code = "CONNECT_HANDSHAKE_INVALID" AND $during.data.awaiting_secret
+        AND $wrong.error.code = "CONNECT_HANDSHAKE_INVALID"
+        AND $released.ok AND $released.data.secret_learning_until IS NONE AND $released.data.secret_learned_at IS NONE
+        AND $crashed.ok AND $stuck.data.awaiting_secret
+        AND $resumed.ok AND $resumed.data.token != $crashed.data.token
+        AND $late.error.code = "CONNECT_HANDSHAKE_INVALID"
+        AND $confirmed.ok AND $confirmed.data.secret_learned_at IS NOT NONE AND $confirmed.data.secret_learning_until IS NONE
+        AND !$learned_view.data.awaiting_secret
+        AND $confirmed_again.error.code = "CONNECT_HANDSHAKE_INVALID" AND $release_after.error.code = "CONNECT_HANDSHAKE_INVALID"
+        AND fn::connect_webhook_secret_learn({ webhook: $asana }).error.code = "CONNECT_INVALID_PARAMETERS"
+        AND fn::connect_webhook_secret_learn({ webhook: (SELECT VALUE manual FROM ONLY passe:r), step: "reserve" }).error.code = "CONNECT_HANDSHAKE_INVALID"
+        AND fn::connect_webhook_secret_learn({ webhook: "connect_webhook:absent", step: "reserve" }).error.code = "CONNECT_WEBHOOK_NOT_FOUND"
+        AND array::len(SELECT id FROM connect_audit WHERE event.action = "webhook.secret_learned" AND event.target = $asana) = 1
+        AND array::len(SELECT id FROM connect_audit WHERE event.action = "webhook.secret_learn_undo" AND event.target = $asana) = 1
+        AND !string::contains(<string> (SELECT VALUE event FROM connect_audit WHERE event.target = $asana), $resumed.data.token);
 };
 
 -- test: secret reçu à la poignée de main : rotation refusée

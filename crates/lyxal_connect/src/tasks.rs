@@ -5,7 +5,7 @@
 //!   une par [`TokenSource::refresh`] (réservation à génération ; une connexion réservée par un
 //!   autre nœud est laissée à ce nœud) ; inscrite par l'hôte qui a ce code (`lyxal-server`) ;
 //! * `connect.webhook_renew` (handler, toutes les heures) : abonnements des webhooks renouvelés
-//!   avant leur échéance ([`WebhookRenewHandler`]) ;
+//!   avant leur échéance, et rotations basculées à issue inconnue confirmées ([`WebhookRenewHandler`]) ;
 //! * `connect.poll` (handler, chaque minute, et tout de suite pour un abonnement neuf) :
 //!   passes des abonnements d'interrogation ([`crate::polling::PollHandler`]) ;
 //! * `connect.catalog_install` (handler, chaque nuit à 03:17 UTC, et une fois après
@@ -172,8 +172,9 @@ impl TaskHandler for RefreshHandler {
 /// Handler de `connect.webhook_renew` : abonnements à renouveler
 /// (`fn::connect_webhook_renew_due` : échéance dans les 24 heures, ou demande du fournisseur ;
 /// les abonnements déjà échus passent en `expired`), renouvelés un à un par
-/// [`Webhooks::renew`]. Un échec est compté et journalisé ; l'abonnement est repris au passage
-/// suivant jusqu'à son échéance.
+/// [`Webhooks::renew`] ; les bascules de rotation à issue inconnue chez le fournisseur sont
+/// confirmées par [`Webhooks::settle`] (nouveau secret réécrit en place). Un échec est compté et
+/// journalisé ; l'abonnement est repris au passage suivant jusqu'à son échéance.
 pub struct WebhookRenewHandler {
     webhooks: Webhooks,
     system: ConnectStore,
@@ -209,10 +210,21 @@ impl TaskHandler for WebhookRenewHandler {
                     retryable: error.is_retryable(),
                 }
             })?;
-        let (mut renewed, mut failed) = (0u64, 0u64);
+        let (mut renewed, mut settled, mut failed) = (0u64, 0u64, 0u64);
         for item in &due.items {
             if ctx.cancellation.is_cancelled() {
                 break;
+            }
+            // Bascule à issue inconnue : nouveau secret réécrit chez le fournisseur d'abord
+            if item.unsettled {
+                match self.webhooks.settle(item).await {
+                    Ok(_) => settled += 1,
+                    Err(error) => {
+                        tracing::warn!(code = %error.code(), connector = %item.connector, "rotation à issue inconnue non confirmée");
+                        failed += 1;
+                    }
+                }
+                continue;
             }
             match self.webhooks.renew(item).await {
                 Ok(_) => renewed += 1,
@@ -225,6 +237,7 @@ impl TaskHandler for WebhookRenewHandler {
         let mut object = Object::new();
         object.insert("due", number(due.items.len() as u64));
         object.insert("renewed", number(renewed));
+        object.insert("settled", number(settled));
         object.insert("failed", number(failed));
         object.insert(
             "expired",
