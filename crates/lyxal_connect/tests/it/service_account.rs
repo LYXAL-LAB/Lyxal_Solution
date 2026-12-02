@@ -314,11 +314,14 @@ async fn a_malformed_service_account_key_is_refused_before_anything_is_written()
         json!("-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----\n");
     let mut bad_email: Value = serde_json::from_str(&file).expect("JSON");
     bad_email["client_email"] = json!("pas une adresse");
+    let mut blank_key_id: Value = serde_json::from_str(&file).expect("JSON");
+    blank_key_id["private_key_id"] = json!("  ");
     for (case, text) in [
         ("JSON illisible", "pas du JSON".to_string()),
         ("autre type", other_type.to_string()),
         ("clé illisible", broken_key.to_string()),
         ("adresse refusée par le Core", bad_email.to_string()),
+        ("identifiant de clé blanc", blank_key_id.to_string()),
     ] {
         let error = world
             .connections()
@@ -376,4 +379,32 @@ async fn a_refused_delegation_is_reported_as_a_missing_scope() {
         Some("CONNECT_REMOTE_AUTH_FAILED")
     );
     assert!(world.provider.received("/oauth2/v3/userinfo").is_empty());
+}
+
+#[tokio::test]
+async fn the_vault_keeps_the_account_values_validated_by_the_core() {
+    let world = world(&[GOOGLE]).await;
+    let user = marie(&world).await;
+    let (_, file) = key_file().await;
+    let mut padded: Value = serde_json::from_str(&file).expect("JSON");
+    padded["client_email"] = json!(format!("  {ACCOUNT} "));
+    let created = world
+        .connections()
+        .create_service_account(&user, params(&padded.to_string(), None))
+        .await
+        .expect("connexion au compte de service");
+    let account = created.service_account.clone().expect("compte de service");
+    let stored = world
+        .secrets
+        .read(ClientRead {
+            tenant: Some(TENANT.into()),
+            path: created.secret_path.clone(),
+            label: None,
+        })
+        .await
+        .expect("clé rangée");
+    let stored: Value = serde_json::from_slice(stored.value.expose_secret()).expect("JSON");
+    // Aucun nettoyage local : la valeur rangée est celle que le Core a rendue
+    assert_eq!(stored["client_email"], json!(account.client_email));
+    assert_eq!(stored["private_key_id"], json!(account.key_id));
 }

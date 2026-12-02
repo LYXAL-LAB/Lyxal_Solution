@@ -167,8 +167,10 @@ impl Connections {
         caller: &ConnectStore,
         params: ServiceAccountConnectionParams,
     ) -> ConnectResult<ConnectionView> {
-        let key = ServiceAccountKey::parse(&params.key_json)?;
-        let value = key.to_secret()?;
+        let mut key = ServiceAccountKey::parse(&params.key_json)?;
+        // Taille contrôlée avant toute écriture ; la valeur rangée est refaite plus bas avec
+        // l'adresse et l'identifiant rendus par le Core (jamais plus longs).
+        key.to_secret()?;
         let created = caller
             .connection_create(ConnectionCreateParams {
                 tenant: params.tenant,
@@ -188,6 +190,13 @@ impl Connections {
                 ..Default::default()
             })
             .await?;
+        // Adresse et identifiant de la clé tels que le Core les a validés et rangés sur la
+        // connexion (`fn::connect_service_account_check`) : même contrat que l'appel direct.
+        if let Some(account) = &created.service_account {
+            key.client_email = account.client_email.clone();
+            key.key_id = account.key_id.clone();
+        }
+        let value = key.to_secret()?;
         let description = format!(
             "Clé du compte de service d'une connexion {}",
             created.connector

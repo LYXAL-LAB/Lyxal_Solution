@@ -222,7 +222,8 @@ impl ServiceAccountKey {
     /// Clé lue dans le fichier JSON saisi par une personne : type `service_account`, adresse,
     /// identifiant de clé facultatif, clé privée RSA importée par `lyxal_crypto` pour en
     /// vérifier la forme. Tout autre contenu : `CONNECT_SERVICE_ACCOUNT_INVALID`, sans rien en
-    /// dire (ni valeur ni position). L'adresse et l'identifiant sont vérifiés ensuite par le Core.
+    /// dire (ni valeur ni position). L'adresse et l'identifiant sont remis tels quels au Core
+    /// (`fn::connect_service_account_check`), avant tout rangement : aucun nettoyage local.
     pub fn parse(file: &SecretString) -> ConnectResult<Self> {
         let invalid = |detail: &'static str| {
             ConnectError::refused(crate::error::SERVICE_ACCOUNT_INVALID, detail)
@@ -237,11 +238,8 @@ impl ServiceAccountKey {
             return Err(invalid("type de clé autre que service_account"));
         }
         let key = Self {
-            client_email: parsed.client_email.trim().to_string(),
-            key_id: parsed
-                .private_key_id
-                .map(|id| id.trim().to_string())
-                .filter(|id| !id.is_empty()),
+            client_email: parsed.client_email,
+            key_id: parsed.private_key_id,
             private_key: SecretString::new(parsed.private_key)
                 .map_err(|_| invalid("clé privée trop longue"))?,
         };
