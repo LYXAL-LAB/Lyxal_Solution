@@ -285,7 +285,7 @@ sur le budget du nœud (total tenu à part de la réservation arrondie à 64 Kio
 envoi ; UID hors bornes ou désordonné, taille négative ou `UIDVALIDITY` hors bornes : refus net
 (`-ERR [SYS/TEMP]`, compté), jamais une photographie partielle.
 
-Décisions hors plan (option la plus prudente quand le plan laissait le choix) :
+Décisions hors plan (validées par le CTO le 2 décembre 2026) :
 
 1. **Projection `uid_size` distincte** au lieu de la taille ajoutée à la projection `uid` (§8.2) :
    `SELECT` d'IMAP garde des entiers (ni plus lourd ni plus lent, banc ci-dessous) ; mêmes
@@ -320,6 +320,12 @@ Décisions hors plan (option la plus prudente quand le plan laissait le choix) :
    1 à 1 000 ; échecs d'authentification (3) et essais d'une écriture (5) fixes, non réglables
    (le plan ne nomme que trois réglages) ; boîte coupée à `pop3.max_messages` : journal et
    mesure `mailboxes_truncated`, rien n'est dit au logiciel.
+
+Réponses du CTO aux questions du 9e (2 décembre 2026, recommandations retenues) : objectif
+`STAT` ≤ 2 s traité au sous-lot 9f avec la lecture plus légère prévue pour le tri du 9d, puis
+remesuré sur la machine de référence ; effacement de `QUIT` en deux écritures par lot gardé
+(contrat de `fn::mail_message_expunge` inchangé) ; `CRLF` strict gardé, à confirmer aux essais
+avec de vrais logiciels.
 
 Mesures (`bench_mail_module.py --pop3 --messages 50000 --repeat 3`, moteur en mémoire, binaire
 3.3.4, machine virtuelle de 4 cœurs partagée avec des compilations ; médiane / 95e centile ; au
