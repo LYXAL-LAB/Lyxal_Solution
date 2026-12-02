@@ -44,7 +44,8 @@ use crate::models::{
 use crate::models::{
     SearchFailedParams, SearchFailedResult, SearchIndexWriteParams, SearchIndexWritten,
     SearchKeyGetParams, SearchKeyRecord, SearchKeySetParams, SearchPending, SearchPendingParams,
-    SearchScope, SearchScopeParams, SearchTextResolveParams, SearchTexts,
+    SearchReindexParams, SearchReindexResult, SearchScope, SearchScopeParams,
+    SearchTextResolveParams, SearchTexts,
 };
 
 /// Store de `lyxal_mail` sur un client SurrealDB (`Surreal<Any>`), ou sur le pool de
@@ -295,6 +296,12 @@ impl MailStore {
     /// `fn::mail_search_failed` : échecs d'indexation notés.
     pub async fn search_failed(&self, params: SearchFailedParams) -> Call<SearchFailedResult> {
         self.call_fn("mail_search_failed", params).await
+    }
+
+    /// `fn::mail_search_reindex` : contenus d'une version du découpage plus basse remis à
+    /// indexer.
+    pub async fn search_reindex(&self, params: SearchReindexParams) -> Call<SearchReindexResult> {
+        self.call_fn("mail_search_reindex", params).await
     }
 
     /// `fn::mail_message_changes` : changements depuis un numéro de modification.

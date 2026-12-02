@@ -13,7 +13,7 @@ autre : plan, registre mis à jour, validation du CTO (décision P14).
 
 | Source | Adresse | Commit figé | Licence | Usage pour ce crate |
 | :--- | :--- | :--- | :--- | :--- |
-| Stalwart 1.1.1 | <https://github.com/stalwartlabs/stalwart> | `3adead91f3c87e7415b58c9ed8e6ec05a5dda521` | `AGPL-3.0-only OR LicenseRef-SEL` (option AGPL retenue) | Source principale : `crates/smtp-proto`, `imap-proto`, `sieve`, `smtp-report`, `jmap-proto` |
+| Stalwart 1.1.1 | <https://github.com/stalwartlabs/stalwart> | `3adead91f3c87e7415b58c9ed8e6ec05a5dda521` | `AGPL-3.0-only OR LicenseRef-SEL` (option AGPL retenue) | Source principale : `crates/smtp-proto`, `imap-proto`, `text-extract`, `sieve`, `smtp-report`, `jmap-proto` |
 | Mox | <https://github.com/mjl-/mox> | `b32f0def9763b2644ad7bd1e8b3894786e80858b` | MIT | Complément : comportements, cas de test |
 | `mail-parser` | <https://crates.io/crates/mail-parser> | version 1.0.1 (dépendance ; commit du paquet `a56d5f1dc0050a9de123df926081e436334ba9e5`) ; corpus d'essai copié de la version 0.11.9 (commit `918cc0c891f5e2a0009ccab4e935e91f68c673be`) | Apache-2.0 OR MIT | Lecture des messages (lot 4) ; corpus d'essai (§3) |
 
@@ -27,6 +27,7 @@ tri pour les crates de Stalwart qui alimentent ce crate (commit figé ; rapport 
 | :--- | -: | -: | -: | -: |
 | `smtp-proto` | 9 | 4 393 | 0 | 0 |
 | `imap-proto` | 51 | 8 771 | 0 | 0 |
+| `text-extract` | 117 (et 4 tables `.bin`) | 22 762 | 0 | 0 |
 | `sieve` | 100 | 24 113 | 0 | 0 |
 | `smtp-report` | 14 | 3 891 | 0 | 0 |
 | `jmap-proto` | 60 | 18 023 | 0 | 1 (`src/error/request.rs`, 12 lignes) |
@@ -49,6 +50,15 @@ Lot 9b (`text`) : `whatlang` 0.18 (MIT, **paquet nouveau** prévu par le plan du
 déjà dans l'arbre) deviennent des dépendances directes. `Cargo.lock` : `whatlang` et ses deux
 dépendances `hashbrown` 0.15 et `foldhash` 0.1 (MIT OR Apache-2.0, Zlib), seules entrées
 nouvelles.
+
+Sous-lot 9c (`extract`) : `miniz_oxide` 0.9 (`MIT OR Zlib OR Apache-2.0`, déjà dans l'arbre et
+employé par `lyxal_connect`), `hashify` 0.3 (`Apache-2.0 OR MIT`, déjà dans l'arbre par
+`mail-parser`) et `encoding_rs` 0.8 (`(Apache-2.0 OR MIT) AND BSD-3-Clause`, déjà dans l'arbre
+par `mail-parser`) deviennent des dépendances directes ; **aucun paquet ajouté à l'arbre**.
+Dépendances de Stalwart `text-extract` non reprises : `flate2` et `zlib-rs` (remplacés par
+`miniz_oxide`, module `extract::inflate`), `aws-lc-rs` et `md5` (déchiffrement PDF non porté,
+§8). Développement : aucune dépendance nouvelle (`zip` de Stalwart remplacé par un écrivain ZIP
+des essais, `tests/extract_support`).
 
 Lot 8 (`imap`, `sasl`) : `encodify` 1.0.2 (`Apache-2.0 OR MIT`, déjà dans l'arbre par
 `mail-parser`) devient une dépendance directe (UTF-7 modifié des noms de dossiers) ; aucun
@@ -106,6 +116,11 @@ voir §6). Chaque lot ajoute ses lignes.
 | `tests/imap_commands.rs` (listes `bad` et cas acceptés), `tests/imap_responses.rs` (`mox_utf7_cases`) | Mox | `b32f0de` | MIT | `imapserver/{fetch,store,status,list,condstore,server,delete,rename,subscribe,unsubscribe,expunge,unselect,quota,authenticate,copy,move,lsub}_test.go` (commandes de `transactf` dont l'issue tient à la syntaxe), `imapserver/utf7_test.go` (`TestUTF7`) | porté (cas transposés en lectures de commandes ; issues tenant à l'état de la session écartées) | 8 |
 | `tests/imap_commands.rs`, `tests/imap_responses.rs` (exemples) | RFC 9051 (§6.3, §6.4, §7, §8), 7162 (§3.1.5, §3.2.5), 4315, 5258 (§5), 5819, 6154 (§6), 4731 | — | IETF Trust (extraits courts cités) | exemples des RFC | copié (commandes et réponses transcrites) | 8 |
 | `src/text/` (termes de l'index plein texte : mots, normalisation, langue, racines, préfixes, champs) | Stalwart `nlp`, `store` | `3adead9` | `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue | `crates/nlp/src/{language/detect.rs,language/stemmer.rs,tokenizers/word.rs}`, `crates/store/src/search` (champs, borne de 1 Mio) | modèle (écrit pour Lyxal autour de `unicode-segmentation`, `whatlang` et `rust-stemmers` ; le plan prévoyait un portage : aucune ligne de Stalwart n'a été nécessaire) | 9 |
+| `src/extract/` (texte des pièces jointes : PDF, Office Open XML, OpenDocument, EPUB, RTF ; sauf `inflate.rs`) | Stalwart `text-extract` | `3adead9` | `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue ; parties reprises par Stalwart de projets tiers sous Apache-2.0, MIT, BSD-3-Clause et licence d'Unicode (mentions : `LICENSES/text-extract-CREDITS.md`, texte d'Apache-2.0 : `LICENSES/Apache-2.0.txt`) | `crates/text-extract/src/**` sauf `pdf/crypt/` (non porté, §8) ; `src/lib.rs` devenu `extract/mod.rs` | porté (§8) | 9c |
+| `src/extract/pdf/tables/cid_{japan1,gb1,cns1,korea1}.bin` | Stalwart `text-extract` (données d'Adobe) | `3adead9` | BSD-3-Clause (Adobe ; mention dans `LICENSES/text-extract-CREDITS.md`, §2) | `crates/text-extract/src/pdf/tables/*.bin` | copié (tables de correspondance, sans modification) | 9c |
+| `LICENSES/text-extract-CREDITS.md` | Stalwart `text-extract` | `3adead9` | mentions des projets tiers | `crates/text-extract/CREDITS.md` | copié (sans modification ; ses sections sur `pdf/crypt` et sur les fichiers d'essai ne concernent pas Lyxal, §8) | 9c |
+| `src/extract/inflate.rs`, `src/text/attachments.rs` | Stalwart `email` (modèle de `attachment.rs` : indices, budgets du message, langue par pièce) | `3adead9` | `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue | `crates/email/src/message/index/attachment.rs` | écrit pour Lyxal (`inflate.rs` : adaptateur de `miniz_oxide` à la forme d'appel de `flate2`) ; modèle pour `attachments.rs`, sans `catch_unwind` | 9c |
+| `tests/extract.rs`, `tests/text_attachments.rs`, `tests/extract_support/`, cibles `fuzz/fuzz_targets/extract_*` | — | — | — | — | écrit pour Lyxal : documents d'essai construits en mémoire (aucun fichier d'essai de Stalwart, absent de son dépôt au commit figé) | 9c |
 
 « Porté » : code repris et adapté. « Modèle » : fonctionnement repris, code réécrit. « Copié » :
 fichier repris tel quel. Les mentions de droit d'auteur et de licence des fichiers portés sont
@@ -237,3 +252,54 @@ Les cas d'essai de Mox transposés (`*_test.go`, `utf7_test.go`) relèvent de l'
 | `imaptest` (Dovecot) | commit `f0fbd425be10348a5fc95abdd440fc65d1aaedea` de `dovecot/imaptest`, avec les bibliothèques de `dovecot/core` au commit `bf4b1eadd502e25e63d94ddacc882e180dce81a3` | MIT (`COPYING`, `COPYING.MIT`) ; bibliothèques de Dovecot MIT ou LGPL-2.1 (même `COPYING`) | Banc de conformité extérieur (`scripts/conformance/imaptest.sh`), construit hors du dépôt suivi et lancé contre l'hôte ; jamais lié ni distribué, aucun code repris |
 
 `mime::search` (texte pour la recherche) est écrit pour Lyxal, sans code repris.
+
+## 8. Texte des pièces jointes : portage de Stalwart `text-extract` (sous-lot 9c, décision R5)
+
+Source : `crates/text-extract/` de la copie triée (`3adead9`), 117 fichiers `.rs` (22 762 lignes)
+sous `AGPL-3.0-only OR LicenseRef-SEL`, **sans aucune partie propriétaire** (aucune ligne
+`SPDX-License-Identifier: LicenseRef-SEL`, aucun bloc `SPDX-Snippet` : vérifié le 1er décembre
+2026 sur la copie triée). Portés : 111 fichiers dans `src/extract/` (21 970 lignes après
+retraits et mise en forme), plus les quatre tables CID d'Adobe. Comme au lot 8, **chaque fichier
+porté garde la mention `SPDX-FileCopyrightText: 2020 Stalwart Labs LLC`, déclare
+`SPDX-License-Identifier: AGPL-3.0-only` et porte une ligne « Modifié pour Lyxal OS »**.
+
+Stalwart a lui-même repris du code, des algorithmes et des données de projets tiers (pdf.js et
+Apache PDFBox sous Apache-2.0 ; pdfminer.six, lopdf sous MIT ; pypdf, tables d'Adobe sous
+BSD-3-Clause ; hayro, pdf_oxide sous MIT ou Apache-2.0 ; données d'Unicode) : ses mentions sont
+copiées sans modification dans `LICENSES/text-extract-CREDITS.md`, et le texte de la licence
+Apache-2.0 dans `LICENSES/Apache-2.0.txt`. Toutes ces licences sont compatibles avec
+l'AGPL-3.0-only du crate. MuPDF (AGPL) et poppler (GPL) n'ont servi à Stalwart que d'idées, sans
+code ni données (selon ces mentions).
+
+Écarts voulus à la source :
+
+* **Déchiffrement PDF non porté** (plan §4, questions Q5 et §11.3 des standards) : le module
+  `pdf/crypt/` (7 fichiers, 832 lignes : RC4, AES-CBC par `aws-lc-rs`, MD5 par `md5`,
+  dérivation des clés) n'est pas repris ; `pdf/document/crypt.rs` ne garde que la détection d'un
+  dictionnaire `/Encrypt` (document refusé par `Error::Encrypted`, nouveau), y compris quand une
+  réparation tardive le découvre ; la notion de « propriétaire » d'une chaîne (`owner`), qui ne
+  servait qu'à dériver la clé d'un objet, est retirée de la couche des objets ; l'étape `Crypt`
+  d'une chaîne de filtres reste lue (filtre identité d'un document non chiffré).
+* **`flate2` remplacé par `miniz_oxide`** : `extract::inflate::Decompress` (écrit pour Lyxal)
+  offre la même forme d'appel (`total_in`, `total_out`, `reset`, `decompress`) sur
+  `miniz_oxide::inflate::stream` en DEFLATE brut ; tables CID décompressées par
+  `decompress_to_vec_with_limit` (taille attendue exigée).
+* **Échéance** (ajout de Lyxal, plan §4 : délai par message) : `Output` lit l'horloge tous les
+  64 appels et se dit plein à l'échéance ; toutes les boucles de lecture qui consultent
+  `is_full` (pages PDF, parties d'archive, XML, RTF) s'arrêtent ; `Extractor::extract_until`,
+  `Extraction::timed_out`.
+* **Édition 2021** : les 55 chaînes `if let … && …` de l'édition 2024 réécrites en `if`
+  imbriqués ou en `match` ; deux types de retour `impl Iterator` reçoivent leurs durées de vie
+  explicites.
+* **Essais de Stalwart retirés** : les modules d'essai (`#[cfg(all(test, stalwart_tests))]`, dans
+  un dépôt `stalwart-tests` séparé, non publié) et les éléments qui ne servaient qu'à eux
+  (sommes de contrôle des tables CID, accesseurs, champs `id` et `rotate` d'une page) ; les
+  fichiers d'essai cités par `CREDITS.md` (§3) ne sont pas dans le dépôt de Stalwart au commit
+  figé : le corpus d'essai de Lyxal est construit en mémoire par les essais.
+* **Types publics documentés** (`#![deny(missing_docs)]`) ; `Limits` devient `Copy` ; aucun
+  `catch_unwind` (Stalwart en entourait l'appel) : la lecture ne s'arrête que par ses bornes.
+
+Sûreté de la source, relevée avant le portage : aucun `unsafe`, aucun `unwrap`, `expect`,
+`panic!` ni `unreachable!` (les lints du crate le vérifient) ; indexation directe
+(`clippy::indexing_slicing`) seulement dans des tables de taille fixe, par un octet ou un indice
+masqué ; récursion bornée (profondeur RTF, arbre des pages, chaînes de renvois, `usecmap`).

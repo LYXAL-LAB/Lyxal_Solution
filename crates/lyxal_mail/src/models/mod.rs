@@ -76,7 +76,8 @@ pub use search::{
     PendingSearchContent, SearchExtracted, SearchFailedParams, SearchFailedResult, SearchFailure,
     SearchIndexItem, SearchIndexWriteParams, SearchIndexWritten, SearchKeyGetParams,
     SearchKeyRecord, SearchKeySetParams, SearchLeaf, SearchPending, SearchPendingParams,
-    SearchScope, SearchScopeParams, SearchSkipped, SearchTextResolveParams, SearchTexts,
+    SearchReindexParams, SearchReindexResult, SearchScope, SearchScopeParams, SearchSkipped,
+    SearchTextResolveParams, SearchTexts,
 };
 pub use settings::{
     EffectiveSettings, SettingsGetParams, SettingsSetParams, SettingsView, StoredSettings,

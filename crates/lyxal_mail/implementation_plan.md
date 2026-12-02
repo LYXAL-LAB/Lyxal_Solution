@@ -3,8 +3,8 @@
 **État : validé par le CTO** (`.agents/AGENTS.md` §3) : plan entier, toutes les recommandations
 des questions Q1 à Q10 retenues (décisions R1 à R9, dont Q1 : jetons opaques par compte et
 extension `HmacKey::seal` / `open` de `lyxal_crypto`, `FileKeys::seal_hmac_key` /
-`open_hmac_key` de `lyxal_secrets`). Exécution par sous-lots (§7) : **9a et 9b réalisés** (README, « État
-actuel : index plein texte »).
+`open_hmac_key` de `lyxal_secrets`). Exécution par sous-lots (§7) : **9a, 9b et 9c réalisés** (README,
+« État actuel : index plein texte »).
 
 **Décisions du CTO après 9a** (questions du rapport de 9a, recommandations retenues) :
 1. Mot fréquent hors objectif : en 9b, les documents d'index sont lus sous la session système de
@@ -77,6 +77,72 @@ Points arrêtés plutôt que contournés (questions au CTO dans le rapport) : la
 clé « fichiers » retirée suit l'avis du seul nettoyage de `lyxal_storage`, qui ne connaît pas les
 clés de recherche scellées par elle ; aucun rescellement des clés de recherche n'est fait au 9b
 (voir `ROADMAP.md`).
+
+**9c réalisé** (2 décembre 2026 ; README de `lyxal_mail`, « État actuel : index plein texte »,
+« Pièces jointes » ; README de `lyxal_mail_proto`, « Texte des pièces jointes » ; `SOURCES.md`
+§8) : `lyxal_mail_proto::extract` porté de Stalwart `text-extract` (117 fichiers, 22 762 lignes,
+aucune partie `LicenseRef-SEL` ; 111 fichiers portés), **sans `pdf/crypt`** (PDF chiffré refusé
+par `Error::Encrypted`, compté), `flate2` remplacé par `miniz_oxide` (`extract::inflate`), échéance
+par appel (`extract_until`) ; `lyxal_mail_proto::text::attachments` remplit le champ `a` (noms de
+fichiers, documents lus, parties texte et HTML, messages joints) dans le budget de texte du
+message, sous `AttachmentLimits` ; comptes `extracted { read, unread, unreadable }` rangés avec
+les jetons ; `TEXT_VERSION` = 2 et réindexation des versions plus basses par le worker au repos ;
+HTML de la lecture bornée du lot 8 (`mime::search`) ramené au texte ; section `[search]` de
+l'hôte (`attachment_*`) ; six cibles de fuzzing `extract_*`. Aucune fonction SurrealQL, aucun
+schéma ni code d'erreur nouveau : `extracted` (9a), `fn::mail_search_reindex` (9a) et son wrapper
+Rust (`SearchReindexParams` / `SearchReindexResult`, prévus au §8.3) servent tels quels. Aucun
+besoin nouveau de `lyxal_core` ni de `lyxal_crypto` (le déchiffrement PDF reste la question Q5,
+non demandé).
+
+Décisions hors plan (option la plus prudente quand le plan laissait le choix) :
+
+1. **Échéance des pièces jointes à 3 s** (`[search] attachment_seconds`, moins que le délai de
+   5 s du découpage) : un document lent est coupé, texte rendu jusque-là et message `truncated`,
+   au lieu d'un échec de tout le message (corps hors de l'index, trois essais puis `failed`).
+2. **Noms de fichiers dans `a` pour toute pièce jointe** (le §4 ne les nommait que pour un PDF
+   chiffré), **messages joints lus** (sujet, corps, pièces, de proche en proche), parties texte
+   et HTML jointes lues sans `extract`, 64 pièces lues au plus par message.
+3. **Réindexation par le worker au repos, sur chaque nœud** (lots de 1 000, contrôle toutes les
+   10 minutes ensuite) au lieu d'un appel unique sous le bail d'installation au démarrage d'un
+   hôte (§3.6.6) : l'appel est rejouable, et un nœud d'une version plus ancienne pendant une mise
+   à jour progressive est rattrapé.
+4. **Corpus d'essai écrit pour Lyxal** : les fichiers d'essai de Stalwart (mentions de
+   `CREDITS.md`, §3) ne sont pas dans son dépôt au commit figé ; les documents de chaque format,
+   les PDF chiffrés et les documents hostiles sont construits en mémoire par les essais. Mentions
+   des projets tiers repris par Stalwart copiées (`LICENSES/text-extract-CREDITS.md`, texte
+   d'Apache-2.0).
+5. **Lecture des contenus pas encore indexés par la session IMAP hors de la boucle asynchrone**
+   (`search::message_terms`, `spawn_blocking`) : elle lit maintenant les pièces jointes.
+6. **Code mort de la source retiré** (régime zéro dette) : essais de Stalwart et accesseurs qui
+   ne servaient qu'à eux, champ « propriétaire » des chaînes PDF (clé de déchiffrement), champs
+   `id` et `rotate` d'une page.
+
+Mesures (machine virtuelle de 4 cœurs partagée avec d'autres compilations) : PDF de 4 Mio
+(1 200 pages, 3,4 Mio de texte) lu en 160 ms en médiane, 181 ms au pire (objectif ≤ 1 s pour
+5 Mio : tenu) ; DOCX du même texte en 8 ms (essai `#[ignore]`
+`measure_a_five_mebibyte_pdf_and_docx`, profil optimisé). Essais en profil de développement :
+bombe XML de 32 Mio dans un DOCX de moins de 1 Mio arrêtée au budget de 2 Mio ; 64 Mio de zéros
+d'un flux PDF arrêtés au budget ; 200 000 niveaux d'imbrication XML et RTF lus sans débordement
+de pile ; échéance passée : lecture arrêtée. Fuzzing (60 s par cible, `cargo +nightly-2026-10-20
+fuzz run`, contrôles de dépassement actifs) : aucun arrêt — `extract_pdf` 182 092 exécutions,
+`extract_rtf` 865 177, `extract_zip` 530 458, `extract_ooxml` 292 321, `extract_odf` 529 843,
+`extract_epub` 416 248. Banc `bench_mail_module.py` non relancé : aucune fonction ni aucun schéma
+SurrealQL ne change au 9c (même index, mêmes requêtes ; seuls les documents portent plus de
+jetons, effet à mesurer sur de vrais messages en 9f).
+
+Possibilités SurrealDB évaluées pour 9c (checklist §13 des standards ; vérifiées sur le binaire
+`surreal` 3.3.4 par le banc `tests/recherche.test.surql`, inchangé, et les essais Rust sur base) :
+
+| Fonction de SurrealDB 3.3.4 | Décision |
+| :--- | :--- |
+| Recherche plein texte (`FULLTEXT`) | **utilisée** sans changement : les jetons du champ `a` vont dans le même document et le même index (`mail_search_terms`) que ceux du corps ; un second index sur un champ `attachment_terms` est **non retenu** (deux lectures par mot de `BODY` au lieu d'une ; `BODY` cherche `b` et `a` dans le même groupe de jetons) |
+| Analyseurs (`snowball`, `ascii`…), `search::highlight` | **non retenus** : le texte d'une pièce jointe ne quitte jamais le processus en clair ; racines et découpage en Rust avant le HMAC |
+| Objets imbriqués (`extracted { read, unread, unreadable }`) | **utilisés** (schéma du 9a) : compteurs d'une fiche, jamais cherchés ; une table des pièces jointes par contenu est **non retenue** (rien à indexer ni à joindre, une écriture de plus par message) |
+| Champ `encrypted` dans `extracted` | **non retenu** : compte d'exploitation du nœud (`search_pdf_encrypted`), sans besoin de requête ; le contrat `extracted` du 9a reste fermé |
+| Index vectoriels `HNSW` | **non retenus** : aucune recherche par similarité ; des vecteurs du texte d'un document en divulgueraient le sens |
+| `CHANGEFEED`, `LIVE SELECT` (réindexation) | **non retenus** : `fn::mail_search_reindex` lit l'index `(state, version)` par lots ; un flux de changements ne dit pas quels documents sont d'une version plus basse |
+| Événements, transactions | **inchangés** : aucune écriture nouvelle ; la réindexation remet des documents à `pending` en une écriture (fonction du 9a) |
+| Tables de relation, séquences, vues, champs calculés | **non retenus** : rien à relier ni à compter de plus au 9c |
 
 
 Ce plan sera

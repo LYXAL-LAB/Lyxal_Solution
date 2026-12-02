@@ -102,8 +102,19 @@ pub struct SearchSection {
     pub idle_seconds: u64,
     /// Délai du découpage d'un message, en secondes (1 à 60).
     pub timeout_seconds: u64,
-    /// Octets de texte lus au plus par message (64 Kio à 16 Mio).
+    /// Octets de texte lus au plus par message (64 Kio à 16 Mio), pièces jointes comprises.
     pub max_text_bytes: usize,
+    /// Pièces jointes lues au plus par message (0 à 1 000 ; 0 : noms seulement, sous-lot 9c).
+    pub attachment_max_count: usize,
+    /// Taille au plus d'un document lu, en octets (1 Mio à 256 Mio).
+    pub attachment_max_bytes: usize,
+    /// Octets décompressés au plus par partie d'une archive ou flux d'un PDF (1 Mio à 1 Gio).
+    pub attachment_max_part_bytes: u64,
+    /// Octets décompressés au plus pour toutes les pièces jointes d'un message (1 Mio à 1 Gio).
+    pub attachment_max_decompressed_bytes: u64,
+    /// Temps au plus de la lecture des pièces jointes d'un message, en secondes (1 à 59, moins
+    /// que `timeout_seconds` : le corps reste indexé quand un document est trop lent).
+    pub attachment_seconds: u64,
 }
 
 impl Default for SearchSection {
@@ -117,6 +128,11 @@ impl Default for SearchSection {
             idle_seconds: d.idle.as_secs(),
             timeout_seconds: d.timeout.as_secs(),
             max_text_bytes: d.limits.max_text_bytes,
+            attachment_max_count: d.limits.attachments.max_attachments,
+            attachment_max_bytes: d.limits.attachments.extract.max_input_bytes,
+            attachment_max_part_bytes: d.limits.attachments.extract.max_part_bytes,
+            attachment_max_decompressed_bytes: d.limits.attachments.extract.max_total_bytes,
+            attachment_seconds: d.limits.attachments.time.as_secs(),
         }
     }
 }
@@ -162,13 +178,46 @@ impl SearchSection {
                 "search.max_text_bytes doit être compris entre 65536 et 16777216",
             ));
         }
+        if self.attachment_max_count > 1_000 {
+            return Err(invalid(
+                "search.attachment_max_count doit être compris entre 0 et 1000",
+            ));
+        }
+        const MIB: u64 = 1024 * 1024;
+        if !(MIB..=256 * MIB).contains(&(self.attachment_max_bytes as u64)) {
+            return Err(invalid(
+                "search.attachment_max_bytes doit être compris entre 1048576 et 268435456",
+            ));
+        }
+        if !(MIB..=1024 * MIB).contains(&self.attachment_max_part_bytes) {
+            return Err(invalid(
+                "search.attachment_max_part_bytes doit être compris entre 1048576 et 1073741824",
+            ));
+        }
+        if !(MIB..=1024 * MIB).contains(&self.attachment_max_decompressed_bytes) {
+            return Err(invalid(
+                "search.attachment_max_decompressed_bytes doit être compris entre 1048576 et 1073741824",
+            ));
+        }
+        if self.attachment_seconds == 0 || self.attachment_seconds >= self.timeout_seconds {
+            return Err(invalid(
+                "search.attachment_seconds doit être d'au moins 1 et inférieur à search.timeout_seconds",
+            ));
+        }
         let defaults = lyxal_mail::SearchSettings::default();
         let default_language = languages.first().copied();
+        let mut attachments = defaults.limits.attachments;
+        attachments.max_attachments = self.attachment_max_count;
+        attachments.extract.max_input_bytes = self.attachment_max_bytes;
+        attachments.extract.max_part_bytes = self.attachment_max_part_bytes;
+        attachments.extract.max_total_bytes = self.attachment_max_decompressed_bytes;
+        attachments.time = Duration::from_secs(self.attachment_seconds);
         Ok(lyxal_mail::SearchSettings {
             languages,
             limits: lyxal_mail::search::TextLimits {
                 max_text_bytes: self.max_text_bytes,
                 default_language,
+                attachments,
                 ..defaults.limits
             },
             batch: self.batch,

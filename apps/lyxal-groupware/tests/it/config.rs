@@ -6,6 +6,7 @@ use lyxal_groupware::config::{GroupwareConfig, LogClientIp};
 use lyxal_mail::net::{MailProtocol, TlsMode};
 use std::fs;
 use std::path::Path;
+use std::time::Duration;
 
 fn refused(extra: &str) -> String {
     match try_config(&toml("config", extra)) {
@@ -393,14 +394,27 @@ fn the_search_section_has_defaults_and_bounds() {
     let settings = config.search.settings().expect("réglages");
     assert_eq!(settings.languages.len(), 2);
     assert_eq!(settings.batch, 32);
+    // Pièces jointes (sous-lot 9c) : valeurs de Stalwart, 3 s sous le délai de 5 s
+    let attachments = settings.limits.attachments;
+    assert_eq!(attachments.max_attachments, 64);
+    assert_eq!(attachments.extract.max_input_bytes, 64 << 20);
+    assert_eq!(attachments.extract.max_part_bytes, 64 << 20);
+    assert_eq!(attachments.extract.max_total_bytes, 256 << 20);
+    assert_eq!(attachments.time, Duration::from_secs(3));
     let config = try_config(&toml(
         "config",
-        "\n[search]\nlanguages = [\"de\", \"DE\", \"fr\"]\nbatch = 8\n",
+        "\n[search]\nlanguages = [\"de\", \"DE\", \"fr\"]\nbatch = 8\nattachment_max_count = 0\nattachment_max_bytes = 2097152\nattachment_max_part_bytes = 1048576\nattachment_max_decompressed_bytes = 4194304\nattachment_seconds = 2\n",
     ))
     .expect("configuration");
     let settings = config.search.settings().expect("réglages");
     assert_eq!(settings.languages.len(), 2);
     assert_eq!(settings.batch, 8);
+    let attachments = settings.limits.attachments;
+    assert_eq!(attachments.max_attachments, 0);
+    assert_eq!(attachments.extract.max_input_bytes, 2 << 20);
+    assert_eq!(attachments.extract.max_part_bytes, 1 << 20);
+    assert_eq!(attachments.extract.max_total_bytes, 4 << 20);
+    assert_eq!(attachments.time, Duration::from_secs(2));
     for (extra, named) in [
         ("languages = []", "search.languages"),
         ("languages = [\"zh\"]", "search.languages"),
@@ -409,6 +423,18 @@ fn the_search_section_has_defaults_and_bounds() {
         ("idle_seconds = 0", "search.idle_seconds"),
         ("timeout_seconds = 61", "search.timeout_seconds"),
         ("max_text_bytes = 1024", "search.max_text_bytes"),
+        ("attachment_max_count = 1001", "search.attachment_max_count"),
+        ("attachment_max_bytes = 1024", "search.attachment_max_bytes"),
+        (
+            "attachment_max_part_bytes = 0",
+            "search.attachment_max_part_bytes",
+        ),
+        (
+            "attachment_max_decompressed_bytes = 2147483648",
+            "search.attachment_max_decompressed_bytes",
+        ),
+        ("attachment_seconds = 5", "search.attachment_seconds"),
+        ("attachment_seconds = 0", "search.attachment_seconds"),
     ] {
         let message = refused(&format!("\n[search]\n{extra}\n"));
         assert!(message.contains(named), "{extra} : {message}");

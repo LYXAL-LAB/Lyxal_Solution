@@ -12,13 +12,15 @@
 //! * En-têtes : valeur brute du champ (lignes repliées réunies) et valeur décodée (mots encodés
 //!   de la RFC 2047, jeux de caractères par `mail-parser`).
 //! * Corps : texte décodé (encodage de transfert et jeu de caractères) de chaque partie `text/*`,
-//!   messages joints compris ; le HTML est cherché tel quel, balises comprises ; les autres
-//!   parties (pièces jointes binaires) ne sont pas lues : leur texte attend l'index du lot 9.
+//!   messages joints compris ; le HTML est ramené au texte (balises, styles et scripts retirés,
+//!   entités décodées) par `mail-parser`, comme pour l'index plein texte (sous-lot 9c) ; les
+//!   autres parties (pièces jointes binaires) ne sont pas lues ici : leur texte est servi par
+//!   l'index (champ `a` de [`crate::text`]).
 //!
 //! Aucun texte du message ni texte cherché n'est gardé ni journalisé : l'appelant lit, compare,
 //! puis libère.
 
-use mail_parser::{HeaderForm, MessageParser};
+use mail_parser::{html_to_text, HeaderForm, MessageParser, PartKind};
 
 /// Profondeur des messages joints lus (racine comprise).
 const MAX_DEPTH: usize = 8;
@@ -79,10 +81,12 @@ impl<'a> SearchableMessage<'a> {
             return true;
         }
         self.message.parts().any(|part| {
-            part.is_text()
-                && part
-                    .text()
-                    .is_some_and(|text| text.to_lowercase().contains(needle))
+            let text = match part.kind() {
+                PartKind::Text => part.text(),
+                PartKind::Html => part.text().map(|html| html_to_text(&html).into()),
+                _ => None,
+            };
+            text.is_some_and(|text| text.to_lowercase().contains(needle))
         })
     }
 
@@ -133,6 +137,10 @@ Content-Type: application/octet-stream\r\n\
 Content-Transfer-Encoding: base64\r\n\
 \r\n\
 c2VjcmV0LWJpbmFpcmU=\r\n\
+--b\r\n\
+Content-Type: text/html; charset=utf-8\r\n\
+\r\n\
+<p class=\"note\">Rendez-vous <b>lundi</b> &agrave; midi</p>\r\n\
 --b--\r\n";
 
     fn message() -> SearchableMessage<'static> {
@@ -160,5 +168,9 @@ c2VjcmV0LWJpbmFpcmU=\r\n\
         assert!(message.text_contains("facture"));
         assert!(message.text_contains("régler"));
         assert!(!message.text_contains("absent"));
+        // HTML ramené au texte : ni balise ni attribut, entités décodées
+        assert!(message.body_contains("rendez-vous lundi à midi"));
+        assert!(!message.body_contains("class"));
+        assert!(!message.body_contains("<b>"));
     }
 }
