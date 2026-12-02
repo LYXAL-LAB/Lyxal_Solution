@@ -4,7 +4,8 @@
 //! écriture jamais rejouée, renouvellement après un jeton refusé, description de requête
 //! refusée, destination interne refusée, adresse choisie du connecteur HTTP générique,
 //! encodeur du message Gmail, compte extérieur d'une autorisation Google par « qui suis-je »,
-//! cas enregistrés de chaque opération des connecteurs de la V1 (`tests/fixtures/recorded/`).
+//! cas enregistrés de chaque opération des connecteurs de la V1 et du connecteur d'essai
+//! `test_shop` (`tests/fixtures/recorded/`).
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -19,7 +20,7 @@ use lyxal_connect::{
     CallbackRequest, ClientParts, ConnectClient, ConnectStore, Connections, ConnectorRunner,
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
     StartRequest, StaticCredentials, TokenSettings, TokenSource, GOOGLE, HTTP, MICROSOFT, SLACK,
-    STRIPE, TEST_ECHO,
+    STRIPE, TEST_ECHO, TEST_SHOP,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -42,6 +43,7 @@ const HOSTS: &[&str] = &[
     "www.googleapis.com",
     "graph.microsoft.com",
     "api.crm.exemple.test",
+    "boutique.shop.lyxal.test",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1226,7 +1228,7 @@ fn check_recorded(world_name: &str, case: &Value, seen: &crate::provider::Receiv
 
 #[tokio::test]
 async fn recorded_cases_of_every_v1_operation_are_replayed() {
-    let world = world(&[HTTP, GOOGLE, MICROSOFT, SLACK, STRIPE]).await;
+    let world = world(&[HTTP, GOOGLE, MICROSOFT, SLACK, STRIPE, TEST_SHOP]).await;
     let user = marie(&world).await;
     run(
         &world.bench.client,

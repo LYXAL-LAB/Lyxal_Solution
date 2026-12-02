@@ -90,6 +90,28 @@ pub struct AuthEntry {
     pub header: Option<String>,
     /// Paramètre de la clé (`api_key_query`).
     pub param: Option<String>,
+    /// Champ de la configuration d'une connexion qui choisit le nom de l'en-tête de la clé
+    /// (`api_key_header` d'un connecteur à adresse choisie, plan §5.2).
+    pub header_config: Option<String>,
+    /// Opération d'essai propre à ce moyen, à la place de celle de l'en-tête (une connexion
+    /// d'application `client_credentials` n'a pas d'utilisateur).
+    pub test: Option<OperationRef>,
+    /// Opération « qui suis-je » propre à ce moyen.
+    pub whoami: Option<OperationRef>,
+}
+
+/// Étiquette d'adresse (décision L42, plan §4.9) : valeur remplacée dans les gabarits des
+/// adresses de base, d'autorisation, de jeton et de révocation (`{nom}`).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AddressLabel {
+    /// `config` (saisie à la connexion), `app` (réglage de l'application OAuth) ou `token`
+    /// (réponse du point de jeton, gardée avec la connexion).
+    pub source: String,
+    /// Pointeur JSON de la valeur dans la réponse du point de jeton (`token` seulement).
+    pub pointer: Option<String>,
+    /// Règles de la valeur au format de `lyxal_core` (moteur unique), vérifiées à l'installation.
+    pub pipeline: Vec<Value>,
 }
 
 /// Débit déclaré.
@@ -207,8 +229,11 @@ pub struct Header {
     pub destination: Option<String>,
     /// Hôtes permis.
     pub hosts: Option<Hosts>,
-    /// Adresse de base.
+    /// Adresse de base (gabarit : étiquettes `{nom}` permises).
     pub base_url: Option<String>,
+    /// Étiquettes des gabarits d'adresses (décision L42).
+    #[serde(default)]
+    pub address_labels: BTreeMap<String, AddressLabel>,
     /// Moyens d'authentification.
     pub auth: Vec<AuthEntry>,
     /// Débit déclaré.
@@ -258,6 +283,21 @@ pub struct DeclaredBody {
     pub encoder: Option<String>,
     /// Gabarit de la valeur remise à l'encodeur.
     pub value: Option<Value>,
+    /// Requête GraphQL (décision L44).
+    pub graphql: Option<GraphqlBody>,
+}
+
+/// Corps GraphQL déclaré (décision L44) : un document **littéral** (une requête ou une
+/// mutation), jamais construit à l'exécution ; variables liées aux entrées.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GraphqlBody {
+    /// Document GraphQL : une seule opération, `query` (lecture) ou `mutation` (écriture).
+    pub query: String,
+    /// Gabarit des variables (objet, liaisons aux feuilles).
+    pub variables: Option<Value>,
+    /// Nom de l'opération (`operationName`).
+    pub operation_name: Option<String>,
 }
 
 /// Forme HTTP déclarée d'une opération.
@@ -292,7 +332,8 @@ pub struct Pagination {
     pub style: String,
     /// Paramètre de la requête qui porte le curseur, le jeton, le décalage ou la page.
     pub param: Option<String>,
-    /// Champ du corps JSON qui porte le curseur (`body_cursor`).
+    /// Champ du corps JSON (`body_cursor`) ou variable GraphQL (`graphql_cursor`) qui porte le
+    /// curseur.
     pub field: Option<String>,
     /// Pointeur JSON de la valeur suivante (curseur, jeton, adresse).
     pub next: Option<String>,
@@ -316,6 +357,9 @@ pub struct Errors {
     pub style: String,
     /// Pointeur JSON du code du fournisseur (`json_pointer`).
     pub code: Option<String>,
+    /// Pointeur JSON des erreurs d'utilisateur d'une mutation GraphQL (`graphql_errors` :
+    /// `userErrors` de Shopify) ; une liste non vide est un refus.
+    pub user_errors: Option<String>,
 }
 
 /// Sortie déclarée.
@@ -371,7 +415,11 @@ pub const PAGINATION_STYLES: &[&str] = &[
     "page_number",
     "body_cursor",
     "continue_operation",
+    "graphql_cursor",
 ];
+
+/// Sources des étiquettes d'adresse (décision L42).
+pub const ADDRESS_SOURCES: &[&str] = &["config", "app", "token"];
 
 /// Styles d'erreur (décision L33).
 pub const ERROR_STYLES: &[&str] = &[

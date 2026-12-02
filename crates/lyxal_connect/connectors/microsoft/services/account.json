@@ -18,6 +18,33 @@
         "request": true,
         "response": true
       }
+    },
+    {
+      "id": "organization_get",
+      "effect": "read",
+      "scopes": [
+        "User.Read"
+      ],
+      "labels": {
+        "fr": "Lire l'organisation Microsoft (locataire)",
+        "en": "Read the Microsoft organization (tenant)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organization"
+        ],
+        "query": {
+          "$select": "id,displayName"
+        }
+      },
+      "functions": {
+        "response": true
+      }
     }
   ]
 }

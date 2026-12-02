@@ -14,9 +14,12 @@
     LET $pkg = fn::test_connector_microsoft();
     LET $data = object::extend($pkg.header, { operations: $pkg.operations });
     RETURN $data.id = "microsoft" AND $data.version = "0.1.0"
-        AND $data.operations.id == ["me", "mail_send", "mail_message_list", "calendar_event_create", "calendar_event_list", "drive_item_list", "drive_file_upload"]
+        AND $data.operations.id == ["me", "organization_get", "mail_send", "mail_message_list", "calendar_event_create", "calendar_event_list", "drive_item_list", "drive_file_upload"]
         AND $data.test.operation = "me" AND $data.whoami.operation = "me"
         AND $data.auth[0].keep_alive_days = 30 AND $data.auth[0].default_scopes == ["offline_access", "User.Read"]
+        AND $data.auth[1].kind = "oauth2_client_credentials" AND $data.auth[1].token_url = "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token"
+        AND $data.auth[1].default_scopes == ["https://graph.microsoft.com/.default"] AND $data.auth[1].test.operation = "organization_get"
+        AND $data.address_labels.tenant.source = "app"
         AND $data.base_url = "https://graph.microsoft.com/v1.0";
 };
 
@@ -27,6 +30,18 @@ RETURN fn::connect_op_microsoft_v0_me_request({ input: {}, config: {}, account: 
     AND fn::connect_op_microsoft_v0_me_response({ response: { status: 200, headers: {}, body: { id: "6c2f", displayName: "Marie Dupont", userPrincipalName: "marie@dupont.onmicrosoft.com" } }, input: {}, language: "fr" }).data
         == { output: { account_id: "6c2f", account_label: "marie@dupont.onmicrosoft.com", display_name: "Marie Dupont" } }
     AND fn::connect_op_microsoft_v0_me_response({ response: { status: 200, headers: {}, body: {} }, input: {}, language: "fr" }).error.code == "CONNECT_RESPONSE_INVALID";
+
+-- test: organization_get (essai d'une connexion d'application) : requête déclarée, locataire lu, réponse illisible, droit refusé
+-- en tant que: runner
+{
+    LET $op = array::find(fn::test_connector_microsoft().operations, |$o| $o.id = "organization_get");
+    RETURN fn::connect_declared_request($op, { input: {}, config: {}, account: {}, language: "fr" })
+            == { method: "GET", path: ["organization"], query: { "$select": "id,displayName" }, headers: {}, auth: "default" }
+        AND fn::connect_op_microsoft_v0_organization_get_response({ response: { status: 200, headers: {}, body: { value: [{ id: "8c1d2c7e-0b6a-4f5e-9a51-3c2d1e0f9a8b", displayName: "Dupont BTP" }] } }, input: {}, language: "fr" }).data
+            == { output: { account_id: "8c1d2c7e-0b6a-4f5e-9a51-3c2d1e0f9a8b", account_label: "Dupont BTP" } }
+        AND fn::connect_op_microsoft_v0_organization_get_response({ response: { status: 200, headers: {}, body: { value: [] } }, input: {}, language: "fr" }).error.code == "CONNECT_RESPONSE_INVALID"
+        AND fn::connect_op_microsoft_v0_organization_get_response({ response: { status: 403, headers: {}, body: { error: { code: "Authorization_RequestDenied" } } }, input: {}, language: "fr" }).error.code == "CONNECT_SCOPE_MISSING";
+};
 
 -- test: mail_send : message (texte ou HTML, destinataires) ; accepté (202) ; débit
 -- en tant que: runner

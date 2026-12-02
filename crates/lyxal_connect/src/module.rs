@@ -41,6 +41,9 @@ macro_rules! embedded {
 
 /// Connecteur d'essai (jamais appelé chez un vrai service) : installé par les essais seulement.
 pub const TEST_ECHO: EmbeddedPackage = embedded!("test_echo");
+/// Connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive
+/// `{shop}.shop.lyxal.test`, jamais appelée chez un vrai service) : installé par les essais seulement.
+pub const TEST_SHOP: EmbeddedPackage = embedded!("test_shop");
 /// Connecteur HTTP générique (adresse choisie par une personne, contrôle SSRF complet).
 pub const HTTP: EmbeddedPackage = embedded!("http");
 /// Connecteur Google (Agenda, Drive, Gmail).
@@ -54,7 +57,8 @@ pub const STRIPE: EmbeddedPackage = embedded!("stripe");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
-/// Paquets enregistrés par la release. Le connecteur d'essai [`TEST_ECHO`] n'en fait pas partie.
+/// Paquets enregistrés par la release. Les connecteurs d'essai [`TEST_ECHO`] et [`TEST_SHOP`] n'en
+/// font pas partie.
 pub const RELEASE_CONNECTORS: &[EmbeddedPackage] =
     &[HTTP, WEBHOOK, GOOGLE, MICROSOFT, SLACK, STRIPE];
 

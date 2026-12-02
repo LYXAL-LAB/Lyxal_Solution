@@ -54,6 +54,7 @@
 // crate ; même règle que `lyxal_infra` et `lyxal_storage`.
 #![allow(clippy::result_large_err)]
 
+pub mod address;
 pub mod catalog;
 pub mod checker;
 pub mod client;
@@ -95,7 +96,7 @@ pub use installer::{
 };
 pub use module::{
     ConnectModule, EmbeddedPackage, GOOGLE, HTTP, MICROSOFT, RELEASE_CONNECTORS, SLACK, STRIPE,
-    TEST_ECHO, WEBHOOK,
+    TEST_ECHO, TEST_SHOP, WEBHOOK,
 };
 pub use oauth::{
     CallbackOutcome, CallbackRequest, OAuthFlow, StartRequest, Started, CALLBACK_PATH,

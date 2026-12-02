@@ -1,0 +1,87 @@
+{
+  "id": "test_shop",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.test_shop.name",
+    "description": "connect.test_shop.description"
+  },
+  "categories": [
+    "test"
+  ],
+  "stability": "beta",
+  "maintainers": [
+    "équipe noyau"
+  ],
+  "hosts": {
+    "exact": [],
+    "suffixes": [
+      "shop.lyxal.test"
+    ]
+  },
+  "base_url": "https://{shop}.shop.lyxal.test/admin/api/2026-10",
+  "address_labels": {
+    "shop": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+          }
+        }
+      ]
+    },
+    "grant": {
+      "source": "token",
+      "pointer": "/grant",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "api_key_header",
+      "apply": "api_key_header",
+      "header": "x-shop-access-token"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://{shop}.shop.lyxal.test/admin/oauth/authorize",
+      "token_url": "https://{shop}.shop.lyxal.test/admin/oauth/access_token",
+      "revoke_url": "https://{shop}.shop.lyxal.test/admin/oauth/{grant}/revoke",
+      "pkce": "none",
+      "client_auth": "client_secret_post",
+      "scope_separator": ",",
+      "default_scopes": [
+        "read_products"
+      ],
+      "token_fields": {
+        "account_id": "/shop_id",
+        "account_label": "/shop_name"
+      }
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 5
+  },
+  "test": {
+    "operation": "shop_get"
+  },
+  "services": [
+    {
+      "id": "admin",
+      "labels": {
+        "fr": "Administration de la boutique (essai)",
+        "en": "Shop administration (test)"
+      }
+    }
+  ]
+}

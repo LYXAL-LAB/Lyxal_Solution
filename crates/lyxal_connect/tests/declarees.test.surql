@@ -151,6 +151,43 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["customers"
         AND $fail({ style: "json_pointer", code: "/fault/code" }, 422, { fault: { code: 17 } }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 422, provider_code: "17" } };
 };
 
+-- test: GraphQL (décision L44) : document littéral, variables liées (absentes omises), nom d'opération, curseur dans les variables
+-- en tant que: runner
+{
+    LET $op = { http: { method: "POST", path: ["graphql.json"], body: { graphql: { query: "query P($first: Int!, $after: String) { products(first: $first, after: $after) { nodes { id } } }", variables: { first: "input.first", filter: "input.absent", tags: ["input.tag"] }, operation_name: "P" } } }, pagination: { style: "graphql_cursor", field: "after", next: "/data/products/pageInfo/endCursor" } };
+    LET $first = fn::connect_declared_request($op, { input: { first: 10, tag: "été" } });
+    LET $second = fn::connect_declared_request($op, { input: { first: 10 }, page: { after: "c2" } });
+    RETURN $first.body == { json: { query: "query P($first: Int!, $after: String) { products(first: $first, after: $after) { nodes { id } } }", variables: { first: 10, tags: ["été"] }, operationName: "P" } }
+        AND $second.body.json.variables == { first: 10, tags: [], after: "c2" }
+        AND fn::connect_declared_request({ http: { method: "POST", path: ["graphql"], body: { graphql: { query: "{ shop { id } }" } } } }, { input: {} }).body == { json: { query: "{ shop { id } }", variables: {} } }
+        AND fn::connect_declared_body({ graphql: { query: "query { a }", variables: { input: "input.x" } } }, { input: { x: "input.y" } }, NONE) == { json: { query: "query { a }", variables: { input: "input.y" } } };
+};
+
+-- test: GraphQL : page suivante par pageInfo (hasNextPage, endCursor), dernière page
+-- en tant que: runner
+{
+    LET $pagination = { style: "graphql_cursor", field: "after", next: "/data/products/pageInfo/endCursor", has_more: "/data/products/pageInfo/hasNextPage" };
+    LET $read = |$info: object| fn::connect_declared_response({ pagination: $pagination, output: { pointer: "/data/products/nodes", key: "products" }, errors: { style: "graphql_errors" } }, { response: { status: 200, headers: {}, body: { data: { products: { nodes: [{ id: "p1" }], pageInfo: $info } } } }, input: {}, language: "fr" });
+    RETURN ($read({ hasNextPage: true, endCursor: "c2" })).data == { output: { products: [{ id: "p1" }] }, next: { after: "c2" } }
+        AND ($read({ hasNextPage: false, endCursor: "c3" })).data == { output: { products: [{ id: "p1" }] } };
+};
+
+-- test: GraphQL : erreurs d'utilisateur d'une mutation (userErrors), débit calculé par le coût, refus du document
+-- en tant que: runner
+{
+    LET $errors = { style: "graphql_errors", user_errors: "/data/productCreate/userErrors" };
+    LET $fail = |$status: int, $headers: object, $body: any| fn::connect_declared_failure($errors, { status: $status, headers: $headers, body: $body });
+    LET $throttled = { errors: [{ message: "Throttled", extensions: { code: "THROTTLED" } }], extensions: { cost: { requestedQueryCost: 201, throttleStatus: { maximumAvailable: 1000, currentlyAvailable: 2, restoreRate: 50 } } } };
+    RETURN $fail(200, {}, { data: { productCreate: { product: { id: "p1" }, userErrors: [] } } }) IS NONE
+        AND $fail(200, {}, { data: { productCreate: { product: NULL, userErrors: [{ field: ["title"], message: "Title can't be blank", code: "BLANK" }] } } })
+            == { code: "CONNECT_REMOTE_REJECTED", details: { status: 200, provider_code: "BLANK" } }
+        AND $fail(200, {}, { data: { productCreate: { userErrors: [{ field: ["title"], message: "x" }] } } }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 200 } }
+        AND $fail(200, {}, $throttled) == { code: "CONNECT_REMOTE_RATE_LIMITED", details: { status: 200, provider_code: "THROTTLED", retry_after: 4 } }
+        AND ($fail(200, { "retry-after": "9" }, $throttled)).details.retry_after = "9"
+        AND ($fail(200, {}, { errors: [{ message: "Field 'x' doesn't exist", extensions: { code: "undefinedField" } }] })).code = "CONNECT_REMOTE_REJECTED"
+        AND fn::connect_declared_response({ errors: $errors, output: { pointer: "/data/productCreate/product" } }, { response: { status: 200, headers: {}, body: { data: { productCreate: { product: NULL, userErrors: [{ code: "TAKEN" }] } } } }, input: {}, language: "en" }).error.code = "CONNECT_REMOTE_REJECTED";
+};
+
 -- test: aucune table lisible ni modifiable sous l'identité sans droits
 -- en tant que: runner
 RETURN (SELECT * FROM connect_operation) == [] AND (SELECT * FROM connect_package) == [];

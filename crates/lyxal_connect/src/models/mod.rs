@@ -41,7 +41,7 @@ pub use host::{
 };
 pub use oauth::{
     AuthorizeData, OauthBeginParams, OauthBegun, OauthCompleteParams, OauthCompleted,
-    OauthConsumeParams, OauthConsumed, OauthFailParams, OauthFailed,
+    OauthConsumeParams, OauthConsumed, OauthFailParams, OauthFailed, TokenLabel,
 };
 pub use operation::{
     AccountRef, OperationCall, OperationPrepareParams, OperationPrepared, RefreshClaim,

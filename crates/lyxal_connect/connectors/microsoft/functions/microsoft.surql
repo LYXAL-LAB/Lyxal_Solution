@@ -10,8 +10,11 @@
 -- (renouvellement réservé à génération) et vit 90 jours glissants
 -- (keep_alive_days : renouvellement de fond au-delà de 30 jours sans usage). Pagination par
 -- @odata.nextLink, dont les paramètres sont remis tels quels (même chemin). Déclencheurs
--- mail_messages et calendar_events : abonnements Graph (schéma ms_graph_subscription) ;
--- client_credentials par locataire : plus tard (adresse du locataire à déclarer).
+-- mail_messages et calendar_events : abonnements Graph (schéma ms_graph_subscription).
+-- Connexion d'application (client_credentials, droits d'application de Graph, portée .default) :
+-- point de jeton du locataire de l'application (étiquette d'adresse tenant, réglage de
+-- l'application OAuth), sans compte humain ; essai et « qui suis-je » par GET /organization
+-- (compte extérieur = le locataire).
 --
 -- Documentation du fournisseur : https://learn.microsoft.com/graph/api/overview,
 -- https://learn.microsoft.com/entra/identity-platform/v2-oauth2-auth-code-flow,
@@ -74,6 +77,17 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_me_response($p: object) ->
     IF !type::is_string($me.id) { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
     RETURN fn::result_ok({ output: { account_id: $me.id, account_label: $me.mail ?? $me.userPrincipalName, display_name: $me.displayName } });
 } COMMENT "Microsoft Graph GET /me : lit la réponse (identifiant : account_id ; adresse ou nom principal : account_label ; nom affiché)" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- organization_get : organisation (locataire), essai d'une connexion d'application
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_organization_get_response($p: object) -> object {
+    IF $p.response.status != 200 { RETURN fn::connect_op_microsoft_v0_error($p); };
+    LET $organization = $p.response.body.value[0];
+    IF !type::is_string($organization.id) { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
+    RETURN fn::result_ok({ output: { account_id: $organization.id, account_label: $organization.displayName } });
+} COMMENT "Microsoft Graph GET /organization : lit la réponse (identifiant du locataire : account_id ; nom de l'organisation : account_label) ; requête déclarée" PERMISSIONS FULL;
 
 -- ----------------------------------------------------------------------------
 -- mail_send : envoyer un courriel

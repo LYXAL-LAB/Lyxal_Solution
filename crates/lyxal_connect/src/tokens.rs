@@ -553,14 +553,19 @@ impl TokenSource {
                 major: claim.major,
                 kind: "oauth2_code".to_string(),
                 whoami: None,
+                connection: Some(claim.connection.to_sql()),
             })
             .await
             .map_err(|error| Failure::transient(error.into()))?;
         let auth = mode.auth.into_json_value();
-        let token_url = self
-            .endpoints
-            .fixed(auth.get("token_url").and_then(Value::as_str).unwrap_or(""))
-            .map_err(Failure::transient)?;
+        // Gabarit rempli par les étiquettes de la connexion (décision L42), hôte contrôlé
+        let token_url = crate::address::resolve(
+            auth.get("token_url").and_then(Value::as_str).unwrap_or(""),
+            &crate::address::values_of(mode.address.as_ref()),
+            &crate::address::host_list(&mode.hosts.into_json_value()),
+        )
+        .and_then(|url| self.endpoints.fixed(&url))
+        .map_err(Failure::transient)?;
         let app = claim.app.as_ref().ok_or_else(|| {
             Failure::reauth(ConnectError::refused(
                 REAUTH_REQUIRED,

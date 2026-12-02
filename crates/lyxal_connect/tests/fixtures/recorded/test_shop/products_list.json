@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "config": {
+    "shop": "boutique"
+  },
+  "input": {
+    "first": 2,
+    "query": "title:Devis"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "headers": {
+      "x-shop-access-token": "cle-essai"
+    },
+    "body_json": {
+      "query": "query Products($first: Int!, $after: String, $query: String) {\n  products(first: $first, after: $after, query: $query) {\n    nodes { id title }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+      "variables": {
+        "first": 2,
+        "query": "title:Devis"
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "products": {
+          "nodes": [
+            {
+              "id": "gid://shop/Product/1",
+              "title": "Devis carrelage"
+            },
+            {
+              "id": "gid://shop/Product/2",
+              "title": "Devis été"
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": true,
+            "endCursor": "curseur-2"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "products": [
+      {
+        "id": "gid://shop/Product/1",
+        "title": "Devis carrelage"
+      },
+      {
+        "id": "gid://shop/Product/2",
+        "title": "Devis été"
+      }
+    ]
+  },
+  "next": {
+    "after": "curseur-2"
+  }
+}

@@ -35,7 +35,10 @@ use crate::checker::{prefix, ConnectorChecker, Violation};
 use crate::error::{ConnectError, ConnectResult, PACKAGE_INVALID};
 use crate::request::{METHODS, RESERVED_HEADERS};
 use crate::schemes;
-use format::{Header, Http, Operation, ServiceFile, ERROR_STYLES, PAGINATION_STYLES};
+use format::{
+    GraphqlBody, Header, Http, Operation, ServiceFile, ADDRESS_SOURCES, ERROR_STYLES,
+    PAGINATION_STYLES,
+};
 
 /// Opérations au plus par connecteur (décision L40).
 pub const MAX_OPERATIONS: usize = 3000;
@@ -51,6 +54,8 @@ const MAX_BUNDLE_JSON_BYTES: usize = 2 * MAX_PACKAGE_BYTES;
 pub const MAX_FILES: usize = 512;
 /// Profondeur au plus d'un gabarit de corps ou d'en-tête JSON.
 pub const MAX_TEMPLATE_DEPTH: usize = 8;
+/// Taille au plus d'un document GraphQL déclaré.
+pub const MAX_GRAPHQL_BYTES: usize = 64 * 1024;
 
 /// Paquet contrôlé.
 #[derive(Debug, Clone, PartialEq)]
@@ -345,6 +350,12 @@ impl ConnectorPackage {
             .test
             .iter()
             .chain(header.whoami.iter())
+            .chain(
+                header
+                    .auth
+                    .iter()
+                    .flat_map(|a| a.test.iter().chain(a.whoami.iter())),
+            )
             .map(|r| r.operation.as_str())
             .chain(
                 header
@@ -372,7 +383,18 @@ impl ConnectorPackage {
                     ),
                 ));
             }
+            if auth.header_config.is_some()
+                && (auth.kind != "api_key_header"
+                    || !auth.header_config.as_deref().is_some_and(snake_case))
+            {
+                violations.push(rule(
+                    "declaration",
+                    "connector.json",
+                    "header_config : champ snake_case d'un moyen api_key_header",
+                ));
+            }
         }
+        address_check(&header, &mut violations);
         if !violations.is_empty() {
             return Err(violations);
         }
@@ -518,6 +540,204 @@ fn json_detail(error: &serde_json::Error) -> String {
         .to_string()
 }
 
+/// Gabarits d'adresses et étiquettes déclarées (décision L42) : forme de chaque gabarit
+/// ([`crate::address::template_labels`]), étiquettes déclarées et toutes utilisées, source
+/// connue, pointeur pour la seule source `token`, règles du Core présentes ; une étiquette
+/// `token` n'est connue qu'après l'échange du code, donc jamais dans les adresses
+/// d'autorisation ni de jeton.
+fn address_check(header: &Header, violations: &mut Vec<Violation>) {
+    let mut refuse = |detail: String| {
+        violations.push(rule("declaration", "connector.json", detail));
+    };
+    let labels = &header.address_labels;
+    for (name, label) in labels {
+        if !snake_case(name) {
+            refuse(format!("address_labels : nom snake_case attendu ({name})"));
+        }
+        if !ADDRESS_SOURCES.contains(&label.source.as_str()) {
+            refuse(format!(
+                "address_labels.{name}.source : config, app ou token"
+            ));
+        }
+        if (label.source == "token")
+            != label
+                .pointer
+                .as_deref()
+                .is_some_and(|p| !p.is_empty() && pointer(p))
+        {
+            refuse(format!(
+                "address_labels.{name}.pointer : exigé par la source token seulement"
+            ));
+        }
+        if label.pipeline.is_empty() || label.pipeline.iter().any(|step| !step.is_object()) {
+            refuse(format!(
+                "address_labels.{name}.pipeline : règles du Core attendues"
+            ));
+        }
+    }
+    let mut addresses: Vec<(&str, &str)> = header
+        .base_url
+        .iter()
+        .map(|url| ("base_url", url.as_str()))
+        .collect();
+    for auth in &header.auth {
+        for (field, url) in [
+            ("authorize_url", &auth.authorize_url),
+            ("token_url", &auth.token_url),
+            ("revoke_url", &auth.revoke_url),
+        ] {
+            if let Some(url) = url {
+                addresses.push((field, url.as_str()));
+            }
+        }
+    }
+    let mut used = BTreeSet::new();
+    for (field, url) in addresses {
+        let found = match crate::address::template_labels(url) {
+            Ok(found) => found,
+            Err(detail) => {
+                // Adresse sans étiquette : sa forme est contrôlée par le Core à l'installation
+                if url.contains(['{', '}']) {
+                    refuse(format!("{field} : {detail}"));
+                }
+                continue;
+            }
+        };
+        for (name, _) in found {
+            match labels.get(&name) {
+                None => refuse(format!("{field} : étiquette non déclarée {name}")),
+                Some(label)
+                    if label.source == "token"
+                        && matches!(field, "authorize_url" | "token_url") =>
+                {
+                    refuse(format!(
+                        "{field} : étiquette token {name} inconnue avant l'échange du code"
+                    ));
+                }
+                Some(_) => {}
+            }
+            used.insert(name);
+        }
+    }
+    for name in labels.keys() {
+        if !used.contains(name) {
+            refuse(format!("address_labels.{name} : étiquette inutilisée"));
+        }
+    }
+}
+
+/// Contrôle d'un corps GraphQL déclaré (décision L44) : document littéral d'une seule opération,
+/// `query` (ou forme abrégée `{ … }`) pour une lecture, `mutation` pour une écriture, jamais
+/// `subscription` ; variables en gabarit d'objet ; nom d'opération GraphQL.
+fn graphql_check(graphql: &GraphqlBody, effect: &str, refuse: &mut impl FnMut(String)) {
+    if graphql.query.trim().is_empty() || graphql.query.len() > MAX_GRAPHQL_BYTES {
+        refuse(format!(
+            "http.body.graphql.query : 1 à {MAX_GRAPHQL_BYTES} octets"
+        ));
+    }
+    let definitions = graphql_definitions(&graphql.query).unwrap_or_default();
+    let operations: Vec<&str> = definitions
+        .iter()
+        .map(String::as_str)
+        .filter(|kind| *kind != "fragment")
+        .collect();
+    let expected = if effect == "write" {
+        "mutation"
+    } else {
+        "query"
+    };
+    let kind = match operations.as_slice() {
+        ["{"] => "query",
+        [kind] => kind,
+        _ => "",
+    };
+    if kind != expected {
+        refuse(format!(
+            "http.body.graphql.query : une seule opération, {expected} pour l'effet {effect}"
+        ));
+    }
+    if graphql
+        .variables
+        .as_ref()
+        .is_some_and(|v| !v.is_object() || !template(v, 0))
+    {
+        refuse("http.body.graphql.variables : gabarit d'objet".into());
+    }
+    if graphql.operation_name.as_deref().is_some_and(|name| {
+        name.is_empty()
+            || name.len() > 128
+            || name.starts_with(|c: char| c.is_ascii_digit())
+            || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+    }) {
+        refuse("http.body.graphql.operation_name : nom GraphQL".into());
+    }
+}
+
+/// Genre de chaque définition de premier niveau d'un document GraphQL (`query`, `mutation`,
+/// `subscription`, `fragment`, ou `{` pour la forme abrégée d'une requête), chaînes et
+/// commentaires écartés ; `None` si les accolades ne s'équilibrent pas.
+fn graphql_definitions(document: &str) -> Option<Vec<String>> {
+    let bytes = document.as_bytes();
+    let mut kinds = Vec::new();
+    let mut depth = 0usize;
+    let mut expecting = true;
+    let mut i = 0;
+    while i < bytes.len() {
+        let byte = bytes[i];
+        match byte {
+            b'#' => {
+                while i < bytes.len() && bytes[i] != b'\n' {
+                    i += 1;
+                }
+            }
+            b'"' => {
+                let block = bytes[i..].starts_with(b"\"\"\"");
+                let close: &[u8] = if block { b"\"\"\"" } else { b"\"" };
+                i += close.len();
+                loop {
+                    if i >= bytes.len() {
+                        return None;
+                    }
+                    if bytes[i] == b'\\' {
+                        i += 2;
+                        continue;
+                    }
+                    if bytes[i..].starts_with(close) {
+                        i += close.len() - 1;
+                        break;
+                    }
+                    i += 1;
+                }
+            }
+            b'{' => {
+                if depth == 0 && expecting {
+                    kinds.push("{".to_string());
+                    expecting = false;
+                }
+                depth += 1;
+            }
+            b'}' => {
+                depth = depth.checked_sub(1)?;
+                if depth == 0 {
+                    expecting = true;
+                }
+            }
+            _ if depth == 0 && expecting && byte.is_ascii_alphabetic() => {
+                let end = document[i..]
+                    .find(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+                    .map_or(bytes.len(), |n| i + n);
+                kinds.push(document[i..end].to_string());
+                expecting = false;
+                i = end;
+                continue;
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    (depth == 0).then_some(kinds)
+}
+
 fn labels_check(labels: &format::Labels, file: &str, violations: &mut Vec<Violation>) {
     let ok = |text: &str| !text.trim().is_empty() && text.chars().count() <= 200;
     if !ok(&labels.fr) || !ok(&labels.en) {
@@ -583,7 +803,7 @@ fn operation_check(
     match (&op.http, op.functions.request) {
         (None, false) => refuse("http attendu (ou fonction de requête propre)".into()),
         (Some(_), true) => refuse("http et fonction de requête propre exclusifs".into()),
-        (Some(http), false) => http_check(http, &mut refuse),
+        (Some(http), false) => http_check(http, &op.effect, &mut refuse),
         (None, true) => {}
     }
     if op.functions.response && (op.output.is_some() || op.errors.is_some()) {
@@ -604,6 +824,13 @@ fn operation_check(
         if wants_code != errors.code.as_deref().is_some_and(pointer) {
             refuse("errors.code : pointeur du style json_pointer seulement".into());
         }
+        if errors
+            .user_errors
+            .as_deref()
+            .is_some_and(|p| errors.style != "graphql_errors" || p.is_empty() || !pointer(p))
+        {
+            refuse("errors.user_errors : pointeur du style graphql_errors seulement".into());
+        }
     }
     if let Some(pagination) = &op.pagination {
         if op.functions.request && op.functions.response {
@@ -623,7 +850,12 @@ fn operation_check(
         );
         let needs_next = matches!(
             style,
-            "cursor_param" | "page_token" | "next_url" | "body_cursor" | "continue_operation"
+            "cursor_param"
+                | "page_token"
+                | "next_url"
+                | "body_cursor"
+                | "continue_operation"
+                | "graphql_cursor"
         );
         let needs_size = matches!(style, "offset_limit" | "page_number");
         if needs_param
@@ -653,13 +885,22 @@ fn operation_check(
         {
             refuse("pagination : pointeurs JSON attendus".into());
         }
-        if (style == "body_cursor")
+        if matches!(style, "body_cursor" | "graphql_cursor")
             != pagination
                 .field
                 .as_deref()
                 .is_some_and(|f| !f.is_empty() && f.len() <= 64)
         {
-            refuse("pagination.field : exigé par body_cursor seulement".into());
+            refuse("pagination.field : exigé par body_cursor et graphql_cursor seulement".into());
+        }
+        if style == "graphql_cursor"
+            && !op
+                .http
+                .as_ref()
+                .and_then(|h| h.body.as_ref())
+                .is_some_and(|b| b.graphql.is_some())
+        {
+            refuse("pagination graphql_cursor : corps graphql attendu".into());
         }
         if style == "body_cursor"
             && !op
@@ -686,7 +927,7 @@ fn operation_check(
 }
 
 /// Contrôle de la forme HTTP déclarée.
-fn http_check(http: &Http, refuse: &mut impl FnMut(String)) {
+fn http_check(http: &Http, effect: &str, refuse: &mut impl FnMut(String)) {
     if !METHODS.contains(&http.method.as_str()) {
         refuse(format!("http.method hors liste : {}", http.method));
     }
@@ -738,12 +979,19 @@ fn http_check(http: &Http, refuse: &mut impl FnMut(String)) {
             body.json.is_some(),
             body.form.is_some(),
             body.encoder.is_some(),
+            body.graphql.is_some(),
         ]
         .iter()
         .filter(|k| **k)
         .count();
         if kinds != 1 || body.value.is_some() != body.encoder.is_some() {
-            refuse("http.body : json, form ou encoder avec value".into());
+            refuse("http.body : json, form, graphql ou encoder avec value".into());
+        }
+        if let Some(graphql) = &body.graphql {
+            graphql_check(graphql, effect, refuse);
+            if http.method != "POST" {
+                refuse("http.body.graphql : méthode POST".into());
+            }
         }
         if body.json.as_ref().is_some_and(|j| !template(j, 0))
             || body.value.as_ref().is_some_and(|v| !template(v, 0))

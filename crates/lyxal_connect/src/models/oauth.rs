@@ -3,6 +3,7 @@
 use lyxal_surreal::SurrealValue;
 
 use super::connection::ConnectionView;
+use super::settings::HostList;
 use super::types::{ConnectDatetime, ConnectRecordId, ConnectValue};
 
 /// Paramètres de `fn::connect_oauth_begin` (session de l'utilisateur).
@@ -28,6 +29,8 @@ pub struct OauthBeginParams {
     pub label: Option<String>,
     /// Connexion à réautoriser.
     pub connection: Option<String>,
+    /// Valeurs des étiquettes d'adresse `config` (décision L42 ; `{ shop: "boutique" }`).
+    pub config: Option<ConnectValue>,
     /// Langue des messages d'erreur.
     pub language: Option<String>,
 }
@@ -35,7 +38,7 @@ pub struct OauthBeginParams {
 /// Données pour fabriquer l'adresse d'autorisation chez le fournisseur.
 #[derive(Debug, Clone, SurrealValue)]
 pub struct AuthorizeData {
-    /// Adresse d'autorisation déclarée.
+    /// Adresse d'autorisation déclarée (gabarit, décision L42).
     pub authorize_url: String,
     /// Identifiant du client de l'application.
     pub client_id: String,
@@ -47,6 +50,10 @@ pub struct AuthorizeData {
     pub pkce: String,
     /// Paramètres supplémentaires déclarés.
     pub extra: ConnectValue,
+    /// Hôtes déclarés (`{ exact, suffixes }`).
+    pub hosts: HostList,
+    /// Valeurs des étiquettes d'adresse.
+    pub address: Option<ConnectValue>,
 }
 
 /// Résultat de `fn::connect_oauth_begin`.
@@ -106,6 +113,23 @@ pub struct OauthConsumed {
     pub return_to: String,
     /// Vérificateur PKCE.
     pub code_verifier: Option<String>,
+    /// Hôtes déclarés (`{ exact, suffixes }`).
+    #[surreal(default)]
+    pub hosts: HostList,
+    /// Valeurs connues des étiquettes d'adresse (`config`, `app`).
+    pub address: Option<ConnectValue>,
+    /// Étiquettes `token` à lire dans la réponse du point de jeton.
+    #[surreal(default)]
+    pub token_labels: Vec<TokenLabel>,
+}
+
+/// Étiquette d'adresse lue dans la réponse du point de jeton (décision L42).
+#[derive(Debug, Clone, SurrealValue)]
+pub struct TokenLabel {
+    /// Nom de l'étiquette.
+    pub name: String,
+    /// Pointeur JSON dans la réponse.
+    pub pointer: String,
 }
 
 /// Paramètres de `fn::connect_oauth_complete` (session système).
@@ -121,6 +145,8 @@ pub struct OauthCompleteParams {
     pub scopes: Option<Vec<String>>,
     /// Expiration du jeton d'accès.
     pub token_expires_at: Option<ConnectDatetime>,
+    /// Valeurs des étiquettes `token` lues dans la réponse du point de jeton.
+    pub address: Option<ConnectValue>,
     /// Langue des messages d'erreur.
     pub language: Option<String>,
 }

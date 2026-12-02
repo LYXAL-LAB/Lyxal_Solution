@@ -46,6 +46,8 @@ pub struct ConnectionView {
     pub account_label: Option<String>,
     /// Configuration non secrète.
     pub config: ConnectValue,
+    /// Valeurs des étiquettes d'adresse (décision L42), fixées à la création.
+    pub address: Option<ConnectValue>,
     /// Portées accordées.
     pub scopes: Vec<String>,
     /// Chemin des identifiants dans `lyxal_secrets`.

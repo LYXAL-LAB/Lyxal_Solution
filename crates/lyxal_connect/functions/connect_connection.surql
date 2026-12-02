@@ -26,6 +26,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_view($row: object) -> object {
         account_id: $row.account_id,
         account_label: $row.account_label,
         config: $row.config,
+        address: $row.address,
         scopes: $row.scopes,
         secret_path: $row.secret_path,
         state: $row.state,
@@ -108,11 +109,17 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_create($params: object) {
     IF $p.auth_mode NOT IN $definition.data.auth.kind { RETURN fn::connect_invalid($params, { auth_mode: ["CONNECT_AUTH_MODE_UNSUPPORTED"] }); };
     -- Application : client_credentials seulement, de l'organisation ou de l'installation
     IF ($p.auth_mode = "oauth2_client_credentials") != ($p.app IS NOT NONE) { RETURN fn::connect_invalid($params, { app: ["CORE_VALIDATION_REQUIRED"] }); };
+    LET $app = IF $p.app IS NONE { NONE } ELSE { (SELECT tenant, connector, state, settings FROM ONLY $p.app) };
     IF $p.app IS NOT NONE {
-        LET $app = (SELECT tenant, connector, state FROM ONLY $p.app);
         IF $app == NONE OR $app.connector != $p.connector OR ($app.tenant IS NOT NONE AND $app.tenant != $p.tenant) { RETURN fn::error_result("CONNECT_APP_NOT_FOUND", $p.language, {}); };
         IF $app.state != "active" { RETURN fn::error_result("CONNECT_APP_DISABLED", $p.language, {}); };
     };
+    LET $mode = array::find($definition.data.auth, |$a| $a.kind = $p.auth_mode);
+    LET $key_header = fn::connect_key_header_check($mode, $p.config);
+    IF !$key_header.valid { RETURN fn::connect_invalid($params, $key_header.by_field); };
+    -- Étiquettes d'adresse (décision L42) : vérifiées par le Core, gardées à part
+    LET $address = fn::connect_address_prepare($definition.data, $mode, $p.config, $app.settings, $p.language);
+    IF $address.error IS NOT NONE { RETURN $address.error; };
     LET $caller = fn::connect_caller();
     LET $key = fn::connect_new_key();
     LET $row = (CREATE ONLY type::record("connect_connection", $key) CONTENT {
@@ -125,14 +132,28 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_create($params: object) {
         visibility: $p.visibility,
         roles: $p.roles,
         label: $p.label,
-        config: $p.config,
+        config: $address.config,
+        address: $address.address,
         secret_path: "connect/connections/" + $key + "/credentials",
         state: "pending",
         created_by: $caller.actor
     });
     IF $row == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_connection" }); };
     RETURN fn::result_ok(fn::connect_connection_view($row));
-} COMMENT "Crée une connexion par clé, Basic, Bearer, client_credentials ou sans authentification ({ tenant, connector, major (la plus haute en service si absent), auth_mode (moyen des données du connecteur), label, visibility (private, organization, roles), roles, config (non secrète), app (client_credentials) }) dans l'état pending ; l'hôte écrit la valeur dans lyxal_secrets (secret_path) puis l'active après l'opération d'essai. Droit connect.connection.create (ou connect.connection.manage ; seul ce dernier pour le connecteur HTTP générique ou si le réglage connection_creation vaut admins)";
+} COMMENT "Crée une connexion par clé, Basic, Bearer, client_credentials ou sans authentification ({ tenant, connector, major (la plus haute en service si absent), auth_mode (moyen des données du connecteur), label, visibility (private, organization, roles), roles, config (non secrète ; les valeurs des étiquettes d'adresse config y sont saisies, vérifiées par les règles du connecteur et gardées à part dans address : CONNECT_ADDRESS_LABEL_INVALID ; nom de l'en-tête de la clé quand le moyen déclare header_config), app (client_credentials ; étiquettes app de ses réglages : CONNECT_TENANT_REQUIRED) }) dans l'état pending ; l'hôte écrit la valeur dans lyxal_secrets (secret_path) puis l'active après l'opération d'essai. Droit connect.connection.create (ou connect.connection.manage ; seul ce dernier pour le connecteur HTTP générique ou si le réglage connection_creation vaut admins)";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_key_header_check (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_key_header_check($mode: any, $config: any) -> object {
+    IF $mode.header_config IS NONE OR !type::is_object($config) OR $config[$mode.header_config] IS NONE { RETURN { valid: true, by_field: {} }; };
+    LET $report = fn::validation_object_execute($config, {
+        fields: object::from_entries([[$mode.header_config, { pipeline: [{ rule: "regex", options: { pattern: "^[a-z0-9][a-z0-9-]{0,63}$" } }] }]]),
+        unknown_keys: "keep"
+    }, 10);
+    RETURN { valid: $report.valid, by_field: object::from_entries(array::map(object::entries($report.by_field), |$e| ["config." + $e[0], $e[1]])) };
+} COMMENT "Interne : nom de l'en-tête de la clé choisi par une connexion (champ de configuration déclaré par header_config du moyen $mode) : nom d'en-tête en minuscules (1 à 64 caractères, regex du Core) ; les en-têtes réservés sont refusés par Rust au moment de l'appel. { valid, by_field (config.<champ>) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_activate
@@ -235,6 +256,16 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_update($params: object) {
     LET $row = $loaded.row;
     IF $row.state = "deleted" { RETURN fn::error_result("CONNECT_CONNECTION_STATE_INVALID", $p.language, { state: $row.state }); };
     IF ($p.visibility ?? $row.visibility) = "roles" AND array::len($p.roles ?? $row.roles) = 0 { RETURN fn::connect_invalid($params, { roles: ["CORE_VALIDATION_REQUIRED"] }); };
+    IF $p.config IS NOT NONE {
+        LET $definition = fn::connect_definition_current($row.connector, $row.major);
+        LET $key_header = fn::connect_key_header_check(array::find($definition.data.auth ?? [], |$a| $a.kind = $row.auth_mode), $p.config);
+        IF !$key_header.valid { RETURN fn::connect_invalid($params, $key_header.by_field); };
+        -- Étiquettes d'adresse : fixées à la création (une autre valeur enverrait les identifiants ailleurs)
+        LET $fixed = array::filter(object::keys($p.config), |$k| $k IN object::keys($definition.data.address_labels ?? {}));
+        IF array::len($fixed) > 0 {
+            RETURN fn::error_result("CONNECT_ADDRESS_LABEL_INVALID", $p.language, { fields: object::from_entries(array::map($fixed, |$k| [$k, ["CORE_VALIDATION_NOT_ALLOWED"]])) });
+        };
+    };
     LET $updated = (UPDATE ONLY $row.id SET
         label = $p.label ?? label,
         visibility = $p.visibility ?? visibility,
@@ -243,7 +274,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_update($params: object) {
         RETURN AFTER);
     IF $updated == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_connection" }); };
     RETURN fn::result_ok(fn::connect_connection_view($updated));
-} COMMENT "Modifie une connexion ({ connection, label, visibility, roles, config }) ; un champ absent est conservé ; un partage (visibilité, rôles) est journalisé. Propriétaire ou connect.connection.manage";
+} COMMENT "Modifie une connexion ({ connection, label, visibility, roles, config }) ; un champ absent est conservé ; les étiquettes d'adresse sont fixées à la création (CONNECT_ADDRESS_LABEL_INVALID) ; un partage (visibilité, rôles) est journalisé. Propriétaire ou connect.connection.manage";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_revoke
@@ -421,7 +452,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_write_allowed($old_row: option<
         RETURN array::all(object::keys($fresh), |$k| $new_row[$k] == $fresh[$k])
             AND $new_row.owner == $caller.identity
             AND $new_row.created_by = $caller.actor
-            AND $new_row.secret_path = "connect/connections/" + <string> record::id($new_row.id) + "/credentials";
+            AND $new_row.secret_path = "connect/connections/" + <string> record::id($new_row.id) + "/credentials"
+            -- Étiquettes d'adresse : textes bornés ; leur forme et l'hôte obtenu sont contrôlés par Rust
+            AND array::len(object::keys($new_row.address ?? {})) <= 16
+            AND array::all(object::values($new_row.address ?? {}), |$v| type::is_string($v) AND string::len($v) <= 255);
     };
     LET $released = $new_row.claim_node IS NONE AND $new_row.claim_until IS NONE;
     LET $lifecycle = IF $new_row.state = "revoked" AND $old_row.state NOT IN ["revoked", "deleted"] AND $released AND $new_row.revoked_at IS NOT NONE {

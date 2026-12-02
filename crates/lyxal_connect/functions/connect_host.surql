@@ -17,6 +17,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_auth($params: object) {
         major: { checks: [|$v: any| fn::validation_integer($v, 0, 9999)], required: true },
         kind: { checks: [|$v: any| fn::validation_enum($v, ["oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], true)], required: true },
         whoami: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
+        connection: { checks: [|$v: any| fn::validation_record($v, "connect_connection")] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
@@ -28,10 +29,14 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_auth($params: object) {
     IF $mode IS NONE { RETURN fn::connect_invalid($params, { kind: ["CONNECT_AUTH_MODE_UNSUPPORTED"] }); };
     -- Opération « qui suis-je » lue seulement si elle est demandée (retour OAuth) : jamais sur le
     -- chemin du renouvellement ni de la révocation
-    LET $call = IF !$p.whoami OR $definition.data.whoami IS NONE { NONE } ELSE { fn::connect_operation_call($definition, $definition.data.whoami.operation, false) };
+    LET $whoami_operation = $mode.whoami.operation ?? $definition.data.whoami.operation;
+    LET $call = IF !$p.whoami OR $whoami_operation IS NONE { NONE } ELSE { fn::connect_operation_call($definition, $whoami_operation, false) };
     LET $whoami = IF $call IS NONE { NONE } ELSE {
         { operation: $call.operation, request_function: $call.request_function, response_function: $call.response_function, declaration: $call.declaration }
     };
+    -- Valeurs des étiquettes d'adresse d'une connexion (renouvellement, révocation)
+    LET $row = IF $p.connection IS NONE { NONE } ELSE { (SELECT address, app FROM ONLY $p.connection) };
+    LET $app_settings = IF $row.app IS NONE { NONE } ELSE { (SELECT VALUE settings FROM ONLY $row.app) };
     RETURN fn::result_ok({
         connector: $definition.connector,
         version: $definition.version,
@@ -40,9 +45,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_auth($params: object) {
         hosts: $definition.data.hosts,
         base_url: $definition.data.base_url,
         auth: $mode,
-        whoami: $whoami
+        whoami: $whoami,
+        address: fn::connect_address_values($definition.data, $row.address, $app_settings)
     });
-} COMMENT "Session système ou connect.worker : moyen d'authentification ({ connector, major, kind : oauth2_code, oauth2_client_credentials, oauth2_jwt_bearer, whoami : vrai pour lire aussi l'opération « qui suis-je », faux par défaut }) de la version en service, tel que ses données le déclarent (adresses d'autorisation, de jeton et de révocation, PKCE, séparateur des portées, authentification du client, champs du compte extérieur, émetteur) : { connector, version, major, fingerprint, hosts, base_url, auth, whoami (NONE sans whoami : vrai ; { operation, request_function, response_function, declaration } de l'opération « qui suis-je », qui lit le compte extérieur quand la réponse du point de jeton ne le porte pas) }. Aucun secret : les données d'un connecteur n'en portent jamais";
+} COMMENT "Session système ou connect.worker : moyen d'authentification ({ connector, major, kind : oauth2_code, oauth2_client_credentials, oauth2_jwt_bearer, whoami : vrai pour lire aussi l'opération « qui suis-je », faux par défaut, connection : connexion dont les valeurs des étiquettes d'adresse sont rendues (address) }) de la version en service, tel que ses données le déclarent (adresses d'autorisation, de jeton et de révocation, PKCE, séparateur des portées, authentification du client, champs du compte extérieur, émetteur) : { connector, version, major, fingerprint, hosts, base_url, auth, whoami (NONE sans whoami : vrai ; { operation, request_function, response_function, declaration } de l'opération « qui suis-je », qui lit le compte extérieur quand la réponse du point de jeton ne le porte pas) }. Aucun secret : les données d'un connecteur n'en portent jamais";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_remote_revoke_record

@@ -8,7 +8,8 @@ publication à chaud, webhooks (§14) et déclencheurs par interrogation (§15).
 Exemples : le connecteur d'essai [`connectors/test_echo/`](connectors/test_echo/) (toutes les
 formes : opérations déclarées, fonctions propres, pagination par curseur, en-tête `Link` et
 suite par une autre opération, en-tête JSON, formulaire en plusieurs parties, sortie binaire,
-déclencheurs) et les connecteurs du §13 ; leurs essais dans
+déclencheurs), le connecteur d'essai [`connectors/test_shop/`](connectors/test_shop/) (adresses
+paramétrées et opérations GraphQL) et les connecteurs du §13 ; leurs essais dans
 [`tests/connectors/`](tests/connectors/), [`tests/declarees.test.surql`](tests/declarees.test.surql)
 et [`tests/fixtures/recorded/`](tests/fixtures/recorded/).
 
@@ -66,13 +67,44 @@ de `lyxal_core`, à l'installation.
 | `stability`, `maintainers`, `documentation` | `beta` ou `stable` ; noms ; adresse HTTPS | facultatifs |
 | `destination` | `declared` (défaut), `user_chosen` ou `none` | `none` : connecteur de réception seule (webhook générique), sans opération, sans `hosts` ni `base_url`, moyen `none` seulement ; `user_chosen` : connecteur HTTP générique ; l'adresse de base est `config.base_url` de la connexion (HTTPS, hôte permis par `http_allowed_hosts` de l'installation et non refusé par `http_denied_hosts`, sinon `CONNECT_DESTINATION_FORBIDDEN`), ni `hosts` ni `base_url` dans l'en-tête |
 | `hosts` | `{ exact, suffixes }` | hôtes permis ; obligatoires pour `declared` ; un suffixe vaut pour le nom lui-même et ses sous-noms |
-| `base_url` | adresse HTTPS | son hôte est dans `hosts` ; peut porter un chemin (`https://graph.microsoft.com/v1.0`), auquel s'ajoutent les segments de la requête |
-| `auth` | liste (1 à 10) de moyens | `kind` et `apply` de la liste fermée (§8) ; `authorize_url`, `token_url`, `revoke_url` HTTPS d'un hôte déclaré ; `default_scopes`, `pkce` (`S256` par défaut, ou `none`), `scope_separator`, `token_fields` (pointeurs JSON `account_id` et `account_label` du compte extérieur dans la réponse du point de jeton ; sinon « qui suis-je »), `keep_alive_days` (renouvellement de fond d'un jeton à fenêtre glissante), `client_auth` (`client_secret_basic` par défaut, ou `client_secret_post`), `authorize_params` (paramètres propres de l'adresse d'autorisation, textes), `issuer` (émetteur comparé au paramètre `iss` du retour, RFC 9207), `header` (en-tête de la clé pour `api_key_header`, en minuscules, refusé aux requêtes), `param` (paramètre de la clé pour `api_key_query`) |
+| `base_url` | adresse HTTPS | son hôte est dans `hosts` ; peut porter un chemin (`https://graph.microsoft.com/v1.0`), auquel s'ajoutent les segments de la requête ; gabarit à étiquettes permis (`https://{shop}.myshopify.com/admin`, §3.1) |
+| `address_labels` | `{ <nom>: { source, pointer, pipeline } }` | étiquettes des gabarits d'adresses (§3.1) : `source` `config`, `app` ou `token` ; `pointer` (source `token` seulement) ; `pipeline` : règles de la valeur au format du Core ; chacune utilisée par une adresse |
+| `auth` | liste (1 à 10) de moyens | `kind` et `apply` de la liste fermée (§8) ; `authorize_url`, `token_url`, `revoke_url` HTTPS d'un hôte déclaré ; `default_scopes`, `pkce` (`S256` par défaut, ou `none`), `scope_separator`, `token_fields` (pointeurs JSON `account_id` et `account_label` du compte extérieur dans la réponse du point de jeton ; sinon « qui suis-je »), `keep_alive_days` (renouvellement de fond d'un jeton à fenêtre glissante), `client_auth` (`client_secret_basic` par défaut, ou `client_secret_post`), `authorize_params` (paramètres propres de l'adresse d'autorisation, textes), `issuer` (émetteur comparé au paramètre `iss` du retour, RFC 9207), `header` (en-tête de la clé pour `api_key_header`, en minuscules, refusé aux requêtes), `header_config` (connecteur à adresse choisie : champ de la configuration d'une connexion qui choisit le nom de l'en-tête de la clé, `key_header` du connecteur `http`), `param` (paramètre de la clé pour `api_key_query`), `test` et `whoami` (`{ operation }` : essai et « qui suis-je » propres à ce moyen, à la place de ceux de l'en-tête ; une connexion d'application `client_credentials` n'a pas d'utilisateur) ; adresses `authorize_url`, `token_url`, `revoke_url` : gabarits à étiquettes permis (§3.1) |
 | `rate_limit` | `{ per_second, burst, level }` | débit permis pour toute l'installation, divisé par Rust entre les nœuds vivants ; `level` : `connection` (défaut), `app` (quotas d'une application OAuth), `provider` (tout le connecteur) ; `burst` informatif |
 | `test` | `{ operation }` | opération d'essai d'une connexion (route `POST /api/v1/connect/connections/{id}/test`, activation d'une connexion par clé), existante, sans entrée obligatoire |
 | `whoami` | `{ operation }` | opération « qui suis-je », existante, sans entrée obligatoire : sa sortie porte `{ account_id, account_label }` (compte extérieur). Appelée après l'essai d'une connexion par clé, et au retour OAuth quand `token_fields` ne donne pas le compte. Peut être la même que `test` |
 | `services` | liste (64 au plus) | `{ id, labels: { fr, en } }` : un fichier `services/<id>.json` chacun ; libellés dans le paquet (décision L39) |
 | `triggers` | liste (200 au plus) | webhooks (§14) et déclencheurs par interrogation (§15) ; libellés `{ name }` en clés `lyxal_i18n` |
+
+### 3.1. Adresses paramétrées (décision L42)
+
+Une adresse par compte (sous-domaine, région, locataire, instance) s'écrit en gabarit : chaque
+étiquette `{nom}` occupe un **label entier de l'hôte**, suivi d'un nom fixe
+(`https://{shop}.myshopify.com/admin`), ou un **segment entier du chemin**
+(`https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token`), jamais les paramètres ni le
+fragment. L'hôte obtenu doit rester dans `hosts` (un suffixe pour une étiquette d'hôte :
+`myshopify.com`).
+
+```json
+"hosts": { "exact": [], "suffixes": ["shop.lyxal.test"] },
+"base_url": "https://{shop}.shop.lyxal.test/admin/api/2026-10",
+"address_labels": {
+  "shop": { "source": "config", "pipeline": [{ "rule": "regex", "options": { "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$" } }] },
+  "grant": { "source": "token", "pointer": "/grant", "pipeline": [{ "rule": "regex", "options": { "pattern": "^[A-Za-z0-9_-]{1,64}$" } }] }
+}
+```
+
+| Source | D'où vient la valeur | Où elle peut servir |
+| :--- | :--- | :--- |
+| `config` | saisie à la création de la connexion (`config.<nom>`) ou au début de l'autorisation OAuth (`config` de la route `oauth/start`) ; gardée à part, fixée ensuite | toutes les adresses |
+| `app` | réglage de l'application OAuth (`settings.<nom>`) ; absent : `CONNECT_TENANT_REQUIRED` | toutes les adresses |
+| `token` | réponse du point de jeton, au `pointer` déclaré (moyen `oauth2_code` seulement) | adresse de base et de révocation (jamais d'autorisation ni de jeton) |
+
+Seules les étiquettes des adresses du moyen choisi sont demandées. Les valeurs sont vérifiées par
+les règles déclarées (moteur du Core, `CONNECT_ADDRESS_LABEL_INVALID` avec le détail par
+étiquette), puis Rust contrôle chaque valeur au remplacement (label DNS dans l'hôte : jamais
+`.`, `/`, `@`, `:` ; caractères non réservés dans le chemin, jamais `.` ni `..`) et l'hôte
+obtenu.
 
 ## 4. Les opérations (`services/<service>.json`)
 
@@ -138,7 +170,7 @@ entier, nombre décimal sans suffixe, liste de textes.
 | `query` | nom → liaison ou littéral |
 | `headers` | nom en minuscules → liaison ou littéral ; refusés : `authorization`, `proxy-authorization`, `cookie`, `host`, `content-length`, `transfer-encoding`, `connection`, `te`, `upgrade` et l'en-tête de la clé |
 | `json_headers` | nom → **gabarit d'objet**, sérialisé en JSON par Rust dans l'en-tête (caractères hors ASCII en `\uXXXX`), contrôlé comme un en-tête (`Dropbox-API-Arg`, décision L45) |
-| `body` | un seul genre : `{ "json": gabarit }` (objet ou liste, liaisons aux feuilles, 8 niveaux au plus), `{ "form": { nom: liaison } }`, ou `{ "encoder": nom, "value": gabarit }` (§8) ; jamais pour `GET` |
+| `body` | un seul genre : `{ "json": gabarit }` (objet ou liste, liaisons aux feuilles, 8 niveaux au plus), `{ "form": { nom: liaison } }`, `{ "graphql": { query, variables, operation_name } }` (§5.1), ou `{ "encoder": nom, "value": gabarit }` (§8) ; jamais pour `GET` |
 | `auth` | `default` (défaut, moyen de la connexion), `none`, ou le nom d'un moyen |
 
 Une valeur liée (objet, liste) est rendue telle quelle dans un gabarit, jamais relue comme
@@ -158,6 +190,7 @@ remise telle quelle à la requête suivante (`page`) :
 | `page_number` | `param`, `size`, `start` (1), `items`, `has_more` | paramètre `param` = numéro | numéro suivant, si la page est pleine |
 | `body_cursor` | `field`, `next`, `has_more` ; corps JSON objet | champ `field` du corps = curseur | `{ <field>: curseur }` (Notion `start_cursor`) |
 | `continue_operation` | `operation` (opération de suite, déclarée, en lecture), `next`, `has_more` | **l'opération de suite**, avec `{ cursor }` pour entrées | `{ cursor }` (Dropbox `…/continue`) |
+| `graphql_cursor` | `field` (variable du curseur), `next` (`/data/…/pageInfo/endCursor`), `has_more` (`…/hasNextPage`) ; corps `graphql` | variable `field` = curseur | `{ <field>: curseur }` (Shopify, GitHub GraphQL) |
 
 Sans page suivante : `has_more` faux, valeur absente ou vide. Une adresse complète (`url`) est
 contrôlée par Rust comme l'adresse de base : HTTPS, hôte déclaré (ou seul hôte permis du
@@ -174,11 +207,32 @@ connecteur HTTP générique) ; sinon `CONNECT_DESTINATION_FORBIDDEN`, rien n'est
 | `google` | `error.errors[0].reason`, `error.details[0].reason`, sinon `error.status` | 403 `rateLimitExceeded`, `userRateLimitExceeded`, `RATE_LIMIT_EXCEEDED` : débit ; 403 `insufficientPermissions`, `ACCESS_TOKEN_SCOPE_INSUFFICIENT` : portée manquante |
 | `graph` | `error.code` | 403 `Authorization_RequestDenied`, `ErrorAccessDenied`, `AccessDenied` : portée manquante |
 | `slack_ok` | `error` | `ratelimited` : débit ; `invalid_auth`, `not_authed`, `token_revoked`, `token_expired`, `account_inactive` : identifiants refusés ; `missing_scope` : portée manquante |
-| `graphql_errors` | `errors[0].extensions.code` | `THROTTLED` : débit ; `UNAUTHENTICATED` : identifiants refusés |
+| `graphql_errors` | `errors[0].extensions.code` ; `userErrors[0].code` | `THROTTLED` : débit (attente : `Retry-After`, sinon coût `extensions.cost` : coût demandé moins disponible, divisé par le débit de reconstitution) ; `UNAUTHENTICATED` : identifiants refusés ; `user_errors` (pointeur des `userErrors` d'une mutation) non vide : refus |
 | `json_pointer` | valeur au pointeur `code` | règles de `http_status` |
 
 Dans tous les styles : 429 donne le débit (`retry_after` lu dans `Retry-After`), 5xx
 l'indisponibilité, 401 les identifiants refusés.
+
+### 5.1. GraphQL (décision L44)
+
+Une opération GraphQL déclare un document **littéral** : une seule opération, `query` (ou forme
+abrégée `{ … }`) pour une lecture, `mutation` pour une écriture, jamais `subscription`
+(fragments permis ; contrôlé par Rust). Les variables sont un gabarit lié aux entrées ; rien
+n'est construit à l'exécution. Méthode `POST`, corps JSON `{ query, variables, operationName }`.
+
+```json
+{
+  "id": "products_list", "effect": "read",
+  "http": { "method": "POST", "path": ["graphql.json"], "body": { "graphql": {
+    "query": "query Products($first: Int!, $after: String) { products(first: $first, after: $after) { nodes { id title } pageInfo { hasNextPage endCursor } } }",
+    "variables": { "first": "input.first" } } } },
+  "pagination": { "style": "graphql_cursor", "field": "after", "next": "/data/products/pageInfo/endCursor", "has_more": "/data/products/pageInfo/hasNextPage" },
+  "output": { "pointer": "/data/products/nodes", "key": "products" },
+  "errors": { "style": "graphql_errors" }
+}
+```
+
+Une mutation déclare en plus `"errors": { "style": "graphql_errors", "user_errors": "/data/productCreate/userErrors" }`.
 
 **Sortie** (`output`) : la valeur au pointeur JSON `pointer` du corps (défaut : le corps entier ;
 pointeur sans valeur : `CONNECT_RESPONSE_INVALID`), rendue sous la clé `key` si elle est donnée.
@@ -435,9 +489,9 @@ l'exécution. La CI rejoue le générateur sur `tests/fixtures/openapi/` et cont
 
 | Connecteur | Services | Authentification | Opérations | À savoir |
 | :--- | :--- | :--- | :--- | :--- |
-| [`http`](connectors/http/) | `http` | aucune, Bearer, Basic, clé `X-API-Key` ou `?api_key=` | `request` (propre) | Adresse choisie (`config.base_url`) ; connexion créée par un administrateur d'organisation ; `request` est une écriture (jamais rejouée après un `5xx`) ; essai : `GET` sur l'adresse de base |
+| [`http`](connectors/http/) | `http` | aucune, Bearer, Basic, clé `X-API-Key` (ou l'en-tête choisi par la connexion : `config.key_header`) ou `?api_key=` | `request` (propre) | Adresse choisie (`config.base_url`) ; connexion créée par un administrateur d'organisation ; `request` est une écriture (jamais rejouée après un `5xx`) ; essai : `GET` sur l'adresse de base |
 | [`google`](connectors/google/) | `account`, `calendar`, `drive`, `gmail` | OAuth 2.0, PKCE S256, accès hors ligne | `userinfo` (essai, « qui suis-je » ; requête déclarée), Agenda : `calendar_event_list`, `_create`, `_update`, `_delete`, `calendar_freebusy`, `calendar_event_changes` (interrogation) ; Drive : `drive_file_list`, `drive_file_get` (déclarée), `drive_file_upload` ; Gmail : `gmail_message_send`, `gmail_message_list`, `gmail_message_get`, `gmail_history_list` (interrogation) | Une adresse de base (`www.googleapis.com`) ; portées par opération (autorisation progressive) ; dates `AAAA-MM-JJTHH:MM[:SS][décalage]` avec `time_zone` ; message Gmail par `mime_base64url`, téléversement par `multipart_related` (4 Mio au plus) |
-| [`microsoft`](connectors/microsoft/) | `account`, `outlook`, `calendar`, `onedrive` | OAuth 2.0 (point `common`), PKCE S256, `offline_access` | `me` (essai, « qui suis-je »), `mail_send`, `mail_message_list`, `calendar_event_create`, `calendar_event_list`, `drive_item_list`, `drive_file_upload` (propres) | Jeton de renouvellement tournant (réservation à génération), renouvellement de fond après 30 jours sans usage ; page suivante = paramètres de `@odata.nextLink` ; envoi simple de 4 Mio au plus |
+| [`microsoft`](connectors/microsoft/) | `account`, `outlook`, `calendar`, `onedrive` | OAuth 2.0 (point `common`), PKCE S256, `offline_access` ; connexion d'application `client_credentials` au point de jeton du locataire (étiquette `tenant` des réglages de l'application), portée `.default` | `me` (essai, « qui suis-je »), `organization_get` (essai et « qui suis-je » d'une connexion d'application : compte extérieur = locataire), `mail_send`, `mail_message_list`, `calendar_event_create`, `calendar_event_list`, `drive_item_list`, `drive_file_upload` (propres) | Jeton de renouvellement tournant (réservation à génération), renouvellement de fond après 30 jours sans usage ; page suivante = paramètres de `@odata.nextLink` ; envoi simple de 4 Mio au plus |
 | [`slack`](connectors/slack/) | `web_api` | OAuth 2.0 v2 (portées à virgules, sans PKCE) ou jeton de robot | `auth_test` (essai, « qui suis-je »), `conversations_list` (requêtes déclarées, réponses propres), `chat_post_message` (propre) | Erreurs en `200 { ok: false, error }` lues par l'aide `_error` ; compte extérieur = espace de travail (`team`) |
 | [`stripe`](connectors/stripe/) | `core`, `billing` | Bearer (clé restreinte recommandée) | `customer_list`, `payment_intent_list` (déclarées : `cursor_param` sur `starting_after`, erreurs `stripe`), `account_get` (essai, « qui suis-je »), `customer_create`, `invoice_create` (propres) | Écritures en formulaire avec `Idempotency-Key` (reprises sans double effet) ; facture toujours brouillon (`auto_advance` faux) |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |

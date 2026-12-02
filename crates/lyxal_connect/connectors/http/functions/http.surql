@@ -9,7 +9,8 @@
 -- lyxal_outbound vérifie à chaque appel toutes les adresses résolues (régime « choisie par une
 -- personne » : réseaux internes refusés, adresse épinglée, aucune redirection). Connexion
 -- créée par un administrateur d'organisation seulement (connect.connection.manage).
--- Authentification : aucune, Bearer, Basic, clé d'API dans l'en-tête X-API-Key ou dans le
+-- Authentification : aucune, Bearer, Basic, clé d'API dans l'en-tête X-API-Key (ou celui que choisit la
+-- connexion : config.key_header, nom en minuscules, en-têtes réservés refusés) ou dans le
 -- paramètre api_key. L'opération request est une écriture (méthode quelconque) : jamais
 -- reprise après une réponse 5xx ou une coupure (issue inconnue) ; son essai est un GET sur
 -- l'adresse de base.

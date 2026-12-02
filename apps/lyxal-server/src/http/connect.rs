@@ -211,7 +211,8 @@ where
 }
 
 /// `POST /connect/oauth/start` : `{ connector, tenant, major, scopes, return_to, label,
-/// connection }` → `{ authorize_url, session, expires_at }` et le cookie du témoin.
+/// connection, config (valeurs des étiquettes d'adresse) }` → `{ authorize_url, session,
+/// expires_at }` et le cookie du témoin.
 async fn oauth_start(
     State(context): State<AppContext>,
     headers: HeaderMap,
@@ -239,6 +240,8 @@ async fn oauth_start(
                     return_to: text(&object, "return_to")?,
                     label: text(&object, "label")?,
                     connection: text(&object, "connection")?,
+                    // Valeurs des étiquettes d'adresse (sous-domaine, région…), vérifiées par la base
+                    config: object.get("config").cloned(),
                     language: None,
                 },
             )
@@ -392,7 +395,8 @@ fn visibility(object: &Map<String, Value>) -> Result<Option<Visibility>, ApiErro
 }
 
 /// `POST /connect/connections` : `{ tenant, connector, major, auth_mode, label, visibility, roles,
-/// config, credentials }` (sans `credentials` pour `auth_mode: none`) → connexion après
+/// config, app, credentials }` (sans `credentials` pour `auth_mode: none` et pour une connexion
+/// d'application `oauth2_client_credentials`, qui nomme son `app`) → connexion après
 /// l'opération d'essai (201) : `active` si l'essai a réussi, sinon `pending` avec le code de
 /// l'échec. Sans exécutant (`connect.runner_key` absent) : `pending`, sans essai.
 async fn connection_create(
@@ -418,7 +422,12 @@ async fn connection_create(
             language: None,
         };
         activate(&host, &params.connector, params.major).await?;
-        let created = if params.auth_mode == "none" {
+        // Sans identifiant propre : aucune authentification, ou connexion d'application
+        // (`client_credentials` : secret client de l'application, locataire dans ses réglages)
+        let created = if matches!(
+            params.auth_mode.as_str(),
+            "none" | "oauth2_client_credentials"
+        ) {
             user.connection_create(params)
                 .await
                 .map_err(ConnectError::from)?

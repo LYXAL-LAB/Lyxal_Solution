@@ -56,6 +56,7 @@ use surrealdb::engine::any::Any;
 use surrealdb::Surreal;
 use tokio::sync::OnceCell;
 
+use crate::address;
 use crate::catalog::{Catalog, Profile, RateLevel};
 use crate::credentials::{client_secret, StaticCredentials};
 use crate::encoder;
@@ -70,7 +71,7 @@ use crate::models::{
     ConnectionTestParams, ConnectionView, DefinitionAuthParams, HostList, OperationPrepareParams,
     OperationPrepared, UsageTouchParams,
 };
-use crate::request::{RequestBody, RequestDescription, RequestRules};
+use crate::request::{RequestBody, RequestDescription, RequestRules, RESERVED_HEADERS};
 use crate::runner::{ConnectorRunner, ResponseOutcome, RunnerKey};
 use crate::store::ConnectStore;
 use crate::tokens::{now_unix, TokenSource};
@@ -519,6 +520,7 @@ impl ConnectClient {
         connector: &str,
         major: i64,
         token: &SecretString,
+        address: &Map<String, Value>,
     ) -> ConnectResult<Option<Account>> {
         let mode = self
             .system
@@ -527,15 +529,20 @@ impl ConnectClient {
                 major,
                 kind: "oauth2_code".to_string(),
                 whoami: Some(true),
+                connection: None,
             })
             .await?;
         let Some(whoami) = mode.whoami else {
             return Ok(None);
         };
-        let base_url = mode
-            .base_url
-            .ok_or_else(|| ConnectError::refused(DEFINITION_INVALID, "adresse de base absente"))?;
-        let hosts = host_list(&mode.hosts.into_json_value());
+        let hosts = address::host_list(&mode.hosts.into_json_value());
+        let base_url = address::resolve(
+            mode.base_url.as_deref().ok_or_else(|| {
+                ConnectError::refused(DEFINITION_INVALID, "adresse de base absente")
+            })?,
+            address,
+            &hosts,
+        )?;
         let auth = mode.auth.into_json_value();
         let apply = auth
             .get("apply")
@@ -680,12 +687,7 @@ impl ConnectClient {
             account.insert("label".into(), json!(label));
         }
         let language = options.language.clone().unwrap_or_else(|| "fr".to_string());
-        let base_url = prepared.base_url.clone().ok_or_else(|| {
-            remote(
-                ConnectError::refused(DEFINITION_INVALID, "adresse de base absente"),
-                &definition,
-            )
-        })?;
+        let base_url = base_url_of(&prepared).map_err(|error| remote(error, &definition))?;
         let target = Target {
             base_url: &base_url,
             hosts: &prepared.hosts,
@@ -898,10 +900,7 @@ impl ConnectClient {
             .clone()
             .map(lyxal_surreal::Value::into_json_value)
             .unwrap_or(Value::Null);
-        let base_url = prepared
-            .base_url
-            .clone()
-            .ok_or_else(|| ConnectError::refused(DEFINITION_INVALID, "adresse de base absente"))?;
+        let base_url = base_url_of(prepared)?;
         let target = Target {
             base_url: &base_url,
             hosts: &prepared.hosts,
@@ -1076,9 +1075,12 @@ impl ConnectClient {
             .clone()
             .map(lyxal_surreal::Value::into_json_value)
             .unwrap_or(Value::Null);
-        let token_url = self
-            .endpoints
-            .fixed(auth.get("token_url").and_then(Value::as_str).unwrap_or(""))?;
+        // Point de jeton : gabarit rempli (locataire de l'application, décision L42), hôte déclaré
+        let token_url = self.endpoints.fixed(&address::resolve(
+            auth.get("token_url").and_then(Value::as_str).unwrap_or(""),
+            &address::values_of(prepared.address.as_ref()),
+            &prepared.hosts,
+        )?)?;
         let scopes: Vec<&str> = auth
             .get("default_scopes")
             .and_then(Value::as_array)
@@ -1299,25 +1301,22 @@ struct RunOptions {
     cancellation: Option<CancellationToken>,
 }
 
-/// Hôtes `{ exact, suffixes }` d'une valeur JSON.
-fn host_list(value: &Value) -> HostList {
-    let list = |name: &str| {
-        value
-            .get(name)
-            .and_then(Value::as_array)
-            .map(|items| {
-                items
-                    .iter()
-                    .filter_map(Value::as_str)
-                    .map(str::to_string)
-                    .collect()
-            })
-            .unwrap_or_default()
-    };
-    HostList {
-        exact: list("exact"),
-        suffixes: list("suffixes"),
+/// Adresse de base d'un appel : gabarit de la version en service rempli par les valeurs des
+/// étiquettes (décision L42) et hôte contrôlé ; adresse choisie du connecteur HTTP générique
+/// telle quelle (déjà contrôlée par les réglages).
+fn base_url_of(prepared: &OperationPrepared) -> ConnectResult<String> {
+    let base_url = prepared
+        .base_url
+        .as_deref()
+        .ok_or_else(|| ConnectError::refused(DEFINITION_INVALID, "adresse de base absente"))?;
+    if prepared.destination == "user_chosen" {
+        return Ok(base_url.to_string());
     }
+    address::resolve(
+        base_url,
+        &address::values_of(prepared.address.as_ref()),
+        &prepared.hosts,
+    )
 }
 
 /// Authentification `apply` appliquée avec les identifiants de l'appel.
@@ -1348,6 +1347,10 @@ fn apply<'a>(
                 .get("header")
                 .and_then(Value::as_str)
                 .ok_or_else(|| OutboundError::invalid("en-tête de la clé non déclaré"))?;
+            // Nom choisi par une connexion (header_config) : jamais un en-tête réservé
+            if RESERVED_HEADERS.contains(&name.to_ascii_lowercase().as_str()) {
+                return Err(OutboundError::invalid("en-tête de la clé réservé"));
+            }
             Auth::ApiKeyHeader {
                 name: HeaderName::from_bytes(name.to_ascii_lowercase().as_bytes())
                     .map_err(|_| OutboundError::invalid("en-tête de la clé"))?,

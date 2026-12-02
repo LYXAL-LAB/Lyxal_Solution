@@ -1,5 +1,5 @@
 use super::*;
-use crate::module::{RELEASE_CONNECTORS, TEST_ECHO};
+use crate::module::{RELEASE_CONNECTORS, TEST_ECHO, TEST_SHOP};
 
 fn echo_files() -> BTreeMap<String, String> {
     files_from_bundle(TEST_ECHO.bundle).expect("liasse de test_echo")
@@ -27,7 +27,7 @@ fn edit_service(files: &mut BTreeMap<String, String>, edit: impl FnOnce(&mut Val
 
 #[test]
 fn embedded_packages_are_accepted() {
-    for package in RELEASE_CONNECTORS.iter().chain([&TEST_ECHO]) {
+    for package in RELEASE_CONNECTORS.iter().chain([&TEST_ECHO, &TEST_SHOP]) {
         let checked =
             ConnectorPackage::from_bundle(package.bundle, Some(package.id)).expect(package.id);
         assert_eq!(checked.id, package.id);
@@ -238,6 +238,205 @@ fn calls_between_two_files_are_checked_on_the_whole_package() {
     assert!(violations
         .iter()
         .any(|v| v.rule == "loop" && v.file == "functions/impair.surql"));
+}
+
+fn shop_files() -> BTreeMap<String, String> {
+    files_from_bundle(TEST_SHOP.bundle).expect("liasse de test_shop")
+}
+
+fn edit_json(files: &mut BTreeMap<String, String>, path: &str, edit: impl FnOnce(&mut Value)) {
+    let mut value: Value = serde_json::from_str(&files[path]).expect(path);
+    edit(&mut value);
+    files.insert(path.into(), serde_json::to_string(&value).expect("JSON"));
+}
+
+fn shop_refused(edit: impl FnOnce(&mut BTreeMap<String, String>)) -> Vec<Violation> {
+    let mut files = shop_files();
+    edit(&mut files);
+    ConnectorPackage::check(files, Some("test_shop")).expect_err("paquet refusé")
+}
+
+#[test]
+fn address_labels_are_declared_used_and_placed() {
+    let shop = ConnectorPackage::check(shop_files(), Some("test_shop")).expect("test_shop");
+    assert_eq!(shop.operations.len(), 3);
+    let header = |edit: Box<dyn FnOnce(&mut Value)>| {
+        shop_refused(|files| edit_json(files, "connector.json", edit))
+    };
+    // Étiquette non déclarée, inutilisée, source inconnue, pointeur hors source token
+    assert!(has(
+        &header(Box::new(
+            |h| h["base_url"] = json!("https://{boutique}.shop.lyxal.test")
+        )),
+        "declaration",
+        "étiquette non déclarée boutique"
+    ));
+    assert!(has(
+        &header(Box::new(|h| h["address_labels"]["region"] =
+            json!({ "source": "config", "pipeline": [{ "rule": "slug" }] }))),
+        "declaration",
+        "address_labels.region : étiquette inutilisée"
+    ));
+    assert!(has(
+        &header(Box::new(
+            |h| h["address_labels"]["shop"]["source"] = json!("query")
+        )),
+        "declaration",
+        "address_labels.shop.source"
+    ));
+    assert!(has(
+        &header(Box::new(
+            |h| h["address_labels"]["shop"]["pointer"] = json!("/shop")
+        )),
+        "declaration",
+        "address_labels.shop.pointer"
+    ));
+    assert!(has(
+        &header(Box::new(
+            |h| h["address_labels"]["shop"]["pipeline"] = json!([])
+        )),
+        "declaration",
+        "address_labels.shop.pipeline"
+    ));
+    // Étiquette mal placée : collée à un nom, en fin d'hôte, dans les paramètres
+    for url in [
+        "https://shop-{shop}.shop.lyxal.test",
+        "https://shop.lyxal.{shop}",
+        "https://x.shop.lyxal.test/a?shop={shop}",
+    ] {
+        let url = url.to_string();
+        assert!(
+            has(
+                &header(Box::new(move |h| h["base_url"] = json!(url))),
+                "declaration",
+                "base_url"
+            ),
+            "gabarit refusé"
+        );
+    }
+    // Étiquette token dans l'adresse de jeton : inconnue avant l'échange du code
+    assert!(has(
+        &header(Box::new(
+            |h| h["auth"][1]["token_url"] = json!("https://{shop}.shop.lyxal.test/{grant}/token")
+        )),
+        "declaration",
+        "inconnue avant l'échange"
+    ));
+    // Essai propre à un moyen : opération existante ; en-tête choisi : api_key_header seulement
+    assert!(has(
+        &header(Box::new(
+            |h| h["auth"][0]["test"] = json!({ "operation": "absente" })
+        )),
+        "declaration",
+        "opération inconnue : absente"
+    ));
+    assert!(has(
+        &header(Box::new(
+            |h| h["auth"][1]["header_config"] = json!("key_header")
+        )),
+        "declaration",
+        "header_config"
+    ));
+}
+
+#[test]
+fn graphql_bodies_hold_one_literal_operation_matching_the_effect() {
+    let service = |edit: Box<dyn FnOnce(&mut Value)>| {
+        shop_refused(|files| edit_json(files, "services/admin.json", edit))
+    };
+    let query = |text: &'static str| -> Box<dyn FnOnce(&mut Value)> {
+        Box::new(move |s| s["operations"][0]["http"]["body"]["graphql"]["query"] = json!(text))
+    };
+    // Lecture : requête (ou forme abrégée) ; une mutation est refusée, deux opérations aussi
+    assert!(has(
+        &service(query("mutation M { a }")),
+        "declaration",
+        "une seule opération"
+    ));
+    assert!(has(
+        &service(query("query A { a } query B { b }")),
+        "declaration",
+        "une seule opération"
+    ));
+    assert!(has(
+        &service(query("subscription S { a }")),
+        "declaration",
+        "une seule opération"
+    ));
+    assert!(has(
+        &service(query("query A { a ")),
+        "declaration",
+        "une seule opération"
+    ));
+    assert!(has(&service(query("   ")), "declaration", "graphql.query"));
+    // Écriture : mutation exigée
+    assert!(has(
+        &service(Box::new(|s| s["operations"][2]["http"]["body"]
+            ["graphql"]["query"] =
+            json!("query Q { a }"))),
+        "declaration",
+        "mutation pour l'effet write"
+    ));
+    // Méthode POST, variables en objet, nom d'opération GraphQL, un seul genre de corps
+    assert!(has(
+        &service(Box::new(
+            |s| s["operations"][0]["http"]["method"] = json!("PUT")
+        )),
+        "declaration",
+        "méthode POST"
+    ));
+    assert!(has(
+        &service(Box::new(|s| s["operations"][1]["http"]["body"]
+            ["graphql"]["variables"] =
+            json!(["input.first"]))),
+        "declaration",
+        "graphql.variables"
+    ));
+    assert!(has(
+        &service(Box::new(|s| s["operations"][0]["http"]["body"]
+            ["graphql"]["operation_name"] =
+            json!("1 nom"))),
+        "declaration",
+        "operation_name"
+    ));
+    assert!(has(
+        &service(Box::new(
+            |s| s["operations"][0]["http"]["body"]["json"] = json!({})
+        )),
+        "declaration",
+        "http.body"
+    ));
+    // Pagination graphql_cursor : variable exigée, corps GraphQL exigé ; userErrors du style GraphQL
+    assert!(has(
+        &service(Box::new(|s| {
+            s["operations"][1]["pagination"]
+                .as_object_mut()
+                .expect("pagination")
+                .remove("field");
+        })),
+        "declaration",
+        "pagination.field"
+    ));
+    assert!(has(
+        &service(Box::new(|s| s["operations"][2]["errors"] =
+            json!({ "style": "http_status", "user_errors": "/data/x" }))),
+        "declaration",
+        "errors.user_errors"
+    ));
+    // Fragments permis, chaînes et commentaires sans effet sur le compte des opérations
+    let mut files = shop_files();
+    edit_json(&mut files, "services/admin.json", |s| {
+        s["operations"][0]["http"]["body"]["graphql"]["query"] = json!(
+            "# query cachée { }\nquery Shop { shop { ...Champs name(arg: \"mutation { }\") } }\nfragment Champs on Shop { id }"
+        )
+    });
+    assert!(ConnectorPackage::check(files, Some("test_shop")).is_ok());
+    let mut echo = echo_files();
+    edit_service(&mut echo, |s| {
+        s["operations"][2]["pagination"] =
+            json!({ "style": "graphql_cursor", "field": "after", "next": "/x" })
+    });
+    assert!(has(&refused(echo), "declaration", "corps graphql attendu"));
 }
 
 #[test]

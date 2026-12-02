@@ -11,16 +11,14 @@ possibles**.
 
 ## Lot A — finir le socle (validé par le CTO)
 
-A1 (format à grande échelle) et A1 bis (catalogue par lots, recherche sur un seul index trié par
-pertinence) sont faits : voir le `README.md` (« Mesure à l'échelle ») et le plan (§5.1 bis).
-Paquet de 1 500 opérations enregistré en 2,1 s et installé en 4,0 s (moteur embarqué), recherche
-sur 51 000 opérations en moins de 60 ms ; un paquet de près de 16 Mio passe en une requête
-`ws://`.
+A1 (format à grande échelle), A1 bis (catalogue par lots, recherche sur un seul index trié par
+pertinence) et A2 (adresses paramétrées, GraphQL, connexion d'application Microsoft, en-tête de
+la clé du connecteur HTTP générique) sont faits : voir le `README.md` et le plan (§5.1 bis,
+§5.2 bis).
 
-* **A2** : adresses paramétrées (sous-domaine, région, locataire, adresse rendue par le jeton) ;
-  Microsoft `client_credentials` à point de jeton propre au locataire ; connecteur HTTP générique
-  avec OAuth 2.0 (code et `client_credentials`) à adresses saisies et nom de l'en-tête de la clé
-  choisi par la connexion.
+* **Reste de A2** : OAuth 2.0 du connecteur HTTP générique (code et `client_credentials`) à
+  adresses saisies et application OAuth par connexion ; attend la décision du CTO sur une demande
+  de jeton en destination choisie dans `lyxal_outbound` (points soumis ci-dessous).
 * **A3** : compte de service Google (assertion JWT, délégation à l'échelle du domaine).
 * **A4** : réafficher l'adresse d'un point d'arrivée (route au nom de l'appelant,
   `connect.webhook.manage`, lecture tracée) ; faire tourner son secret sans coupure (deux secrets
@@ -77,6 +75,18 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* OAuth 2.0 du connecteur HTTP générique (plan §5.2) : `lyxal_outbound` n'envoie ses demandes de
+  jeton (échange du code, renouvellement, `client_credentials`, révocation) qu'à une adresse fixe
+  (`FixedUrl`, régime `Fixed`) ; une adresse de jeton saisie par une personne exige le contrôle
+  SSRF de la destination choisie (résolution vérifiée et épinglée, réseaux internes refusés).
+  À décider : ajouter à `lyxal_outbound` ces demandes en destination choisie (recommandé : une
+  variante des fonctions OAuth qui prend une `Destination` au lieu d'une `FixedUrl`), puis finir
+  ce point de A2.
+* Décisions prises en PR A2, absentes du plan (README, « Décisions prises en PR A2 ») : GraphQL
+  exécuté dans A2, valeurs des étiquettes gardées à part (`address`) et fixées à la création,
+  étiquette `token` en valeur nue, points permis dans une étiquette du chemin, essai et « qui
+  suis-je » par moyen d'authentification, `header_config`, lecture de `connect_app` par
+  `connect.worker`, versions des paquets inchangées.
 * Décisions prises en PR A1 bis (README, « Décisions prises en PR A1 bis ») : classement par
   pertinence des 500 premières opérations trouvées (champ `partial` au-delà) plutôt que de toutes ;
   règle de `fn::connect_enabled` écrite dans la condition de la recherche ; contrôle des

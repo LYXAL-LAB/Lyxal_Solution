@@ -110,3 +110,30 @@ IF !record::exists(error_definition:CONNECT_APP_IN_USE) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:CONNECT_TENANT_REQUIRED) THEN (
+    CREATE error_definition:CONNECT_TENANT_REQUIRED CONTENT {
+        code: "CONNECT_TENANT_REQUIRED",
+        module: "connect",
+        domain: "applications",
+        category: "validation",
+        severity: "error",
+        message: "Tenant missing from the OAuth application settings",
+        default_language: "fr",
+        http_status: 400,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Locataire manquant",
+                description: "Le point de jeton du connecteur est propre au locataire, et les réglages de l'application OAuth ne le donnent pas.",
+                resolution: "Renseignez le locataire (identifiant ou nom de domaine vérifié) dans les réglages de l'application OAuth."
+            },
+            en: {
+                label: "Tenant missing",
+                description: "The connector token endpoint is tenant specific, and the OAuth application settings do not give the tenant.",
+                resolution: "Fill in the tenant (identifier or verified domain name) in the OAuth application settings."
+            }
+        }
+    }
+) END;

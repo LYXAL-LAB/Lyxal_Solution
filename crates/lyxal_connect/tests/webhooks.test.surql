@@ -379,7 +379,7 @@ RETURN fn::connect_trigger_problems({ id: "t", kind: "webhook_manual", verificat
     ) == {
         connection: connect_connection:x, tenant: auth_organization:alpha, state: "active", connector: "test_echo", major: 0, version: "0.1.0", fingerprint: "f",
         auth_mode: "bearer", apply: "bearer", auth: { kind: "bearer", apply: "bearer" }, app: NONE, secret_path: "p", token_expires_at: NONE, config: {},
-        account: { id: NONE, label: NONE }, destination: "declared", base_url: "https://echo.lyxal.test/v1", hosts: { exact: ["echo.lyxal.test"], suffixes: [] },
+        account: { id: NONE, label: NONE }, destination: "declared", base_url: "https://echo.lyxal.test/v1", hosts: { exact: ["echo.lyxal.test"], suffixes: [] }, address: {},
         rate_limit: NONE, test_operation: NONE, whoami_operation: NONE, operation: "subscription.watch", effect: "write"
     }
     AND fn::connect_webhook_secret_cleanup({ state: "active", secret_destroyed_at: NONE }).code = "CONNECT_WEBHOOK_STATE_INVALID"

@@ -1,0 +1,171 @@
+{
+  "operations": [
+    {
+      "id": "shop_get",
+      "effect": "read",
+      "scopes": [
+        "read_products"
+      ],
+      "labels": {
+        "fr": "Lire la boutique",
+        "en": "Read the shop"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Shop { shop { id name } }",
+            "operation_name": "Shop"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/shop",
+        "key": "shop"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "products_list",
+      "effect": "read",
+      "scopes": [
+        "read_products"
+      ],
+      "labels": {
+        "fr": "Lister les produits",
+        "en": "List products"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 250
+                }
+              }
+            ],
+            "default": 50
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "optional_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 512
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Products($first: Int!, $after: String, $query: String) {\n  products(first: $first, after: $after, query: $query) {\n    nodes { id title }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "query": "input.query"
+            }
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/products/pageInfo/endCursor",
+        "has_more": "/data/products/pageInfo/hasNextPage"
+      },
+      "output": {
+        "pointer": "/data/products/nodes",
+        "key": "products"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      },
+      "max_pages": 10
+    },
+    {
+      "id": "product_create",
+      "effect": "write",
+      "scopes": [
+        "write_products"
+      ],
+      "labels": {
+        "fr": "Créer un produit",
+        "en": "Create a product"
+      },
+      "input": {
+        "fields": {
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ],
+            "required": true
+          },
+          "vendor": {
+            "pipeline": [
+              {
+                "rule": "optional_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql.json"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation ProductCreate($product: ProductCreateInput!) {\n  productCreate(product: $product) {\n    product { id title }\n    userErrors { field message code }\n  }\n}",
+            "variables": {
+              "product": {
+                "title": "input.title",
+                "vendor": "input.vendor"
+              }
+            },
+            "operation_name": "ProductCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/productCreate/product",
+        "key": "product"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/productCreate/userErrors"
+      }
+    }
+  ]
+}
