@@ -4,7 +4,10 @@
 -- point de jeton) ; valeurs vérifiées par les règles du connecteur (moteur de lyxal_core),
 -- gardées à part (address), fixées après la création, rendues avec le contexte d'un appel et du
 -- moyen d'authentification ; essai et « qui suis-je » propres au moyen ; nom de l'en-tête de la
--- clé choisi par une connexion HTTP générique ; aides internes appelées directement.
+-- clé choisi par une connexion HTTP générique ; OAuth 2.0 du connecteur HTTP générique
+-- (application propre à une connexion, adresses saisies vérifiées et relues contre les hôtes
+-- permis, réglages fixés, supprimée avec sa connexion ou retirée jamais servie) ; aides internes
+-- appelées directement.
 -- connecteurs: test_shop, microsoft, http
 --
 -- identité admin: { "id": "auth_session:admin", "pv": 1, "permissions": ["connect.catalog.read", "connect.connection.read", "connect.connection.create", "connect.connection.use", "connect.connection.manage", "connect.app.manage"] }
@@ -208,4 +211,177 @@ RETURN fn::connect_definition_auth({ connector: "microsoft", major: 0, kind: "oa
     LET $connection = (SELECT VALUE connection FROM ONLY passe:h);
     LET $prepared = fn::connect_operation_prepare({ tenant: "auth_organization:alpha", connection: $connection, operation: "http@0/request", input: { method: "GET" } });
     RETURN $prepared.ok AND $prepared.data.auth.header = "x-crm-token" AND $prepared.data.apply = "api_key_header";
+};
+
+
+-- préparation: service d'identité du CRM permis (installation)
+{
+    UPSERT connect_settings:installation MERGE { http_allowed_hosts: { exact: ["api.crm.exemple.test", "sso.crm.exemple.test"], suffixes: [] } };
+};
+
+-- test: HTTP générique, application propre : organisation exigée, adresses vérifiées par le Core et les hôtes permis ; jamais choisie pour une autre connexion
+-- en tant que: admin
+{
+    LET $sso = { authorize_url: "https://sso.crm.exemple.test/oauth/authorize", token_url: "https://sso.crm.exemple.test/oauth/token", revoke_url: "https://sso.crm.exemple.test/oauth/revoke", scopes: ["clients.read"] };
+    LET $installation = fn::connect_app_create({ connector: "http", label: "CRM", client_id: "crm", settings: $sso });
+    LET $plain = fn::connect_app_create({ tenant: "auth_organization:alpha", connector: "http", label: "CRM", client_id: "crm", settings: { token_url: "http://sso.crm.exemple.test/oauth/token" } });
+    LET $unknown = fn::connect_app_create({ tenant: "auth_organization:alpha", connector: "http", label: "CRM", client_id: "crm", settings: { token_url: "https://sso.crm.exemple.test/oauth/token", region: "eu" } });
+    LET $missing = fn::connect_app_create({ tenant: "auth_organization:alpha", connector: "http", label: "CRM", client_id: "crm", settings: { authorize_url: "https://sso.crm.exemple.test/oauth/authorize" } });
+    LET $elsewhere = fn::connect_app_create({ tenant: "auth_organization:alpha", connector: "http", label: "CRM", client_id: "crm", settings: { token_url: "https://pirate.exemple.test/oauth/token" } });
+    LET $code = fn::connect_app_create({ tenant: "auth_organization:alpha", connector: "http", label: "CRM", client_id: "crm-code", settings: $sso });
+    LET $machine = fn::connect_app_create({ tenant: "auth_organization:alpha", connector: "http", label: "CRM robot", client_id: "crm-robot", settings: { token_url: "https://sso.crm.exemple.test/oauth/token", scopes: ["clients.read"], client_auth: "client_secret_post" } });
+    UPSERT passe:g SET code = <string> $code.data.id, machine = <string> $machine.data.id;
+    RETURN $installation.error.code = "CONNECT_INVALID_PARAMETERS" AND $installation.error.details.fields.tenant == ["CORE_VALIDATION_REQUIRED"]
+        AND $plain.error.code = "CONNECT_INVALID_PARAMETERS" AND $plain.error.details.fields["settings.token_url"] != NONE
+        AND $unknown.error.code = "CONNECT_INVALID_PARAMETERS"
+        AND $missing.error.details.fields["settings.token_url"] == ["CORE_VALIDATION_REQUIRED"]
+        AND $elsewhere.error.code = "CONNECT_DESTINATION_FORBIDDEN"
+        AND $code.ok AND $code.data.dedicated AND $code.data.settings.client_auth = "client_secret_basic" AND $code.data.settings.pkce = "S256"
+        AND $machine.ok AND $machine.data.dedicated
+        AND fn::connect_user_chosen("http") AND fn::connect_oauth_entry(fn::connect_definition_current("http", 0), { kind: "oauth2_code" }, $machine.data).code = "CONNECT_INVALID_PARAMETERS"
+        AND fn::connect_oauth_entry(fn::connect_definition_current("http", 0), { kind: "bearer" }, NONE).auth == { kind: "bearer" }
+        AND fn::connect_app_choose(auth_organization:alpha, "http").code = "CONNECT_APP_NOT_CONFIGURED"
+        AND fn::connect_app_chosen_check({ token_url: "https://sso.crm.exemple.test/t", scope_separator: "comma" }).value.scope_separator = "comma"
+        AND !fn::connect_app_chosen_check({ token_url: "https://sso.crm.exemple.test/t", scope_separator: ";" }).valid
+        AND fn::connect_app_chosen_allowed({ token_url: "https://sso.crm.exemple.test/t" }, auth_organization:alpha)
+        AND !fn::connect_app_chosen_allowed({ token_url: "https://sso.crm.exemple.test/t", revoke_url: "https://pirate.exemple.test/r" }, auth_organization:alpha);
+};
+
+-- test: application propre : réglages fixés à la création ; suppression refusée (supprimée avec sa connexion)
+-- en tant que: admin
+{
+    LET $app = (SELECT VALUE machine FROM ONLY passe:g);
+    RETURN fn::connect_app_update({ app: $app, settings: { token_url: "https://sso.crm.exemple.test/autre" } }).error.details.fields.settings == ["CORE_VALIDATION_NOT_ALLOWED"]
+        AND fn::connect_app_update({ app: $app, label: "CRM machine" }).ok
+        AND fn::connect_app_delete({ app: $app }).error.details.fields.app == ["CORE_VALIDATION_NOT_ALLOWED"]
+        AND fn::connect_app_get({ app: $app }).data.settings.token_url = "https://sso.crm.exemple.test/oauth/token";
+};
+
+-- test: application propre : adresses saisies modifiées directement, refusées par la table
+-- en tant que: admin
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+UPDATE <record> (SELECT VALUE machine FROM ONLY passe:g) SET settings.token_url = "https://pirate.exemple.test/oauth/token";
+
+-- test: connexion d'application (client_credentials) avec son application propre : application exigée, une seule connexion
+-- en tant que: admin
+{
+    LET $app = (SELECT VALUE machine FROM ONLY passe:g);
+    LET $base = { base_url: "https://api.crm.exemple.test/v2" };
+    LET $without = fn::connect_connection_create({ tenant: "auth_organization:alpha", connector: "http", auth_mode: "oauth2_client_credentials", label: "CRM robot", config: $base });
+    LET $shared = fn::connect_connection_create({ tenant: "auth_organization:alpha", connector: "http", auth_mode: "oauth2_client_credentials", label: "CRM robot", config: $base, app: <string> (SELECT VALUE id FROM ONLY connect_app WHERE connector = "test_shop" LIMIT 1) });
+    LET $created = fn::connect_connection_create({ tenant: "auth_organization:alpha", connector: "http", auth_mode: "oauth2_client_credentials", label: "CRM robot", config: $base, app: $app });
+    LET $second = fn::connect_connection_create({ tenant: "auth_organization:alpha", connector: "http", auth_mode: "oauth2_client_credentials", label: "CRM robot 2", config: $base, app: $app });
+    UPSERT passe:g MERGE { connection: <string> $created.data.id };
+    RETURN $without.error.details.fields.app == ["CORE_VALIDATION_REQUIRED"]
+        AND $shared.error.code = "CONNECT_APP_NOT_FOUND"
+        AND $created.ok AND $created.data.state = "pending"
+        AND $second.error.code = "CONNECT_APP_IN_USE";
+};
+
+-- préparation: connexion d'application HTTP générique activée (session système)
+{
+    fn::connect_connection_activate({ connection: (SELECT VALUE connection FROM ONLY passe:g) });
+};
+
+-- test: appel avec la connexion d'application : moyen effectif de l'application propre (adresse de jeton saisie, portées, authentification du client) rendu à Rust
+-- en tant que: admin
+{
+    LET $prepared = fn::connect_operation_prepare({ tenant: "auth_organization:alpha", connection: (SELECT VALUE connection FROM ONLY passe:g), operation: "http@0/request", input: { method: "GET" } });
+    RETURN $prepared.ok AND $prepared.data.destination = "user_chosen" AND $prepared.data.apply = "bearer"
+        AND $prepared.data.auth.token_url = "https://sso.crm.exemple.test/oauth/token"
+        AND $prepared.data.auth.default_scopes == ["clients.read"] AND $prepared.data.auth.client_auth = "client_secret_post"
+        AND $prepared.data.base_url = "https://api.crm.exemple.test/v2";
+};
+
+-- préparation: service d'identité du CRM refusé par l'organisation
+{
+    UPSERT connect_settings:alpha MERGE { http_denied_hosts: { exact: ["sso.crm.exemple.test"], suffixes: [] } };
+};
+
+-- test: adresses saisies relues à chaque usage : hôte refusé depuis la création, appel et moyen refusés
+-- en tant que: admin
+{
+    LET $prepared = fn::connect_operation_prepare({ tenant: "auth_organization:alpha", connection: (SELECT VALUE connection FROM ONLY passe:g), operation: "http@0/request", input: { method: "GET" } });
+    RETURN $prepared.error.code = "CONNECT_DESTINATION_FORBIDDEN";
+};
+
+-- test: moyen pour l'hôte (renouvellement, révocation) : hôte refusé
+-- en tant que: robot
+RETURN fn::connect_definition_auth({ connector: "http", major: 0, kind: "oauth2_client_credentials", connection: (SELECT VALUE connection FROM ONLY passe:g) }).error.code = "CONNECT_DESTINATION_FORBIDDEN";
+
+-- préparation: refus de l'organisation retiré
+{
+    UPDATE connect_settings:alpha SET http_denied_hosts = { exact: [], suffixes: [] };
+};
+
+-- test: autorisation : application propre exigée, réservée au connecteur à adresse choisie, jamais une application déjà servie ; adresse saisie rendue
+-- en tant que: admin
+{
+    LET $code = (SELECT VALUE code FROM ONLY passe:g);
+    LET $verifier = string::repeat("v", 43);
+    LET $missing = fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "http", state_hash: string::repeat("a", 64), browser_hash: string::repeat("b", 64), code_verifier: $verifier });
+    LET $declared = fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "test_shop", state_hash: string::repeat("a", 64), browser_hash: string::repeat("b", 64), config: { shop: "boutique" }, app: $code });
+    LET $served = fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "http", state_hash: string::repeat("a", 64), browser_hash: string::repeat("b", 64), code_verifier: $verifier, app: (SELECT VALUE machine FROM ONLY passe:g) });
+    LET $scope = fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "http", state_hash: string::repeat("a", 64), browser_hash: string::repeat("b", 64), code_verifier: $verifier, app: $code, scopes: ["admin"] });
+    LET $begun = fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "http", state_hash: string::repeat("7", 64), browser_hash: string::repeat("8", 64), code_verifier: $verifier, app: $code, label: "CRM" });
+    RETURN $missing.error.details.fields.app == ["CORE_VALIDATION_REQUIRED"]
+        AND $declared.error.details.fields.app == ["CORE_VALIDATION_NOT_ALLOWED"]
+        AND $served.error.code = "CONNECT_APP_IN_USE"
+        AND $scope.error.details.fields.scopes == ["CONNECT_SCOPE_UNKNOWN"]
+        AND $begun.ok AND $begun.data.authorize.destination = "user_chosen"
+        AND $begun.data.authorize.authorize_url = "https://sso.crm.exemple.test/oauth/authorize"
+        AND $begun.data.authorize.client_id = "crm-code" AND $begun.data.authorize.scopes == ["clients.read"]
+        AND $begun.data.authorize.pkce = "S256";
+};
+
+-- test: retour : moyen effectif de l'application désignée (échange du code), compte par défaut, connexion créée avec son application
+{
+    LET $consumed = fn::connect_oauth_consume({ state_hash: string::repeat("7", 64), browser_hash: string::repeat("8", 64) });
+    LET $mode = fn::connect_definition_auth({ connector: "http", major: 0, kind: "oauth2_code", app: <string> $consumed.data.app });
+    LET $alone = fn::connect_definition_auth({ connector: "http", major: 0, kind: "oauth2_code" });
+    LET $completed = fn::connect_oauth_complete({ session: <string> $consumed.data.session, account_id: $mode.data.auth.account_default, scopes: ["clients.read"] });
+    UPSERT passe:g MERGE { oauth: <string> $completed.data.connection.id };
+    RETURN $consumed.ok AND $consumed.data.destination = "user_chosen" AND $consumed.data.app_client_id = "crm-code"
+        AND $mode.data.destination = "user_chosen"
+        AND $mode.data.auth.token_url = "https://sso.crm.exemple.test/oauth/token"
+        AND $mode.data.auth.revoke_url = "https://sso.crm.exemple.test/oauth/revoke"
+        AND $mode.data.auth.account_default = "app:" + <string> record::id($consumed.data.app)
+        AND $alone.error.code = "CONNECT_APP_NOT_FOUND"
+        AND $completed.ok AND $completed.data.connection.app == $consumed.data.app
+        AND fn::connect_definition_auth({ connector: "http", major: 0, kind: "oauth2_code", connection: <string> $completed.data.connection.id }).data.auth.revoke_url = "https://sso.crm.exemple.test/oauth/revoke";
+};
+
+-- test: application propre : retrait réservé à la session système, à une application propre jamais servie
+{
+    LET $orphan = fn::connect_app_create({ tenant: "auth_organization:alpha", connector: "http", label: "Abandon", client_id: "abandon", settings: { token_url: "https://sso.crm.exemple.test/oauth/token" } });
+    LET $discarded = fn::connect_app_discard({ app: <string> $orphan.data.id });
+    LET $shared_cleanup = fn::connect_app_cleanup((SELECT * FROM ONLY connect_app WHERE connector = "test_shop" LIMIT 1));
+    LET $shared = fn::connect_app_discard({ app: <string> (SELECT VALUE id FROM ONLY connect_app WHERE connector = "test_shop" LIMIT 1) });
+    LET $served = fn::connect_app_discard({ app: (SELECT VALUE code FROM ONLY passe:g) });
+    RETURN $discarded.ok AND !record::exists($orphan.data.id)
+        AND $shared.error.code = "CONNECT_INVALID_PARAMETERS" AND $shared_cleanup == { done: false, code: "CONNECT_INVALID_PARAMETERS" }
+        AND $served.error.code = "CONNECT_APP_IN_USE";
+};
+
+-- test: retrait d'une application propre refusé hors session système
+-- en tant que: admin
+RETURN fn::connect_app_discard({ app: (SELECT VALUE code FROM ONLY passe:g) }).error.code = "CONNECT_PERMISSION_DENIED";
+
+-- test: connexion supprimée : son application propre supprimée avec ses secrets, retirée de la connexion
+{
+    LET $connection = (SELECT VALUE connection FROM ONLY passe:g);
+    LET $app = <record> (SELECT VALUE machine FROM ONLY passe:g);
+    LET $deleted = fn::connect_connection_delete({ connection: $connection });
+    LET $destroyed = fn::connect_connection_secret_destroy({ connection: $connection });
+    RETURN $deleted.ok AND $destroyed.ok AND $destroyed.data.secret_destroyed_at IS NOT NONE
+        AND $destroyed.data.app IS NONE AND !record::exists($app);
+};
+
+-- test: application propre jamais servie depuis plus d'un jour : retirée par la purge
+{
+    CREATE connect_app:abandonnee CONTENT { tenant: auth_organization:alpha, connector: "http", label: "Abandonnée", client_id: "x", settings: { token_url: "https://sso.crm.exemple.test/oauth/token" }, dedicated: true, secret_path: "connect/apps/abandonnee/client_secret", created_by: "system", created_at: time::now() - 2d };
+    CREATE connect_app:recente CONTENT { tenant: auth_organization:alpha, connector: "http", label: "Récente", client_id: "y", settings: { token_url: "https://sso.crm.exemple.test/oauth/token" }, dedicated: true, secret_path: "connect/apps/recente/client_secret", created_by: "system" };
+    LET $purged = fn::connect_purge_due({});
+    RETURN $purged.ok AND !record::exists(connect_app:abandonnee) AND record::exists(connect_app:recente)
+        AND record::exists(<record> (SELECT VALUE code FROM ONLY passe:g));
 };

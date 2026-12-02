@@ -10,8 +10,14 @@
 //! * jetons d'accès gardés en mémoire jusqu'à leur échéance ([`TokenCache`], horloge de
 //!   l'appelant).
 //!
-//! Les points de jeton sont des adresses fixes ([`FixedUrl`]) ; un refus du serveur rend son code
-//! d'erreur OAuth (`invalid_grant`…) réduit aux lettres minuscules et `_`, jamais sa description.
+//! Les points de jeton et de révocation sont des [`Destination`] comme toute requête : adresse
+//! fixe du code ([`Destination::Fixed`]), déclarée par la définition d'un connecteur
+//! ([`Destination::Declared`]) ou saisie par une personne ([`Destination::UserChosen`] : contrôle
+//! SSRF complet, résolution vérifiée et épinglée, réseaux internes refusés) ; un seul chemin
+//! (`token_request`), aucune redirection suivie. L'adresse d'autorisation n'est pas appelée ici
+//! (le navigateur y est envoyé) : [`authorization_url`] la complète, quel que soit le régime. Un
+//! refus du serveur rend son code d'erreur OAuth (`invalid_grant`…) réduit aux lettres minuscules
+//! et `_`, jamais sa description.
 
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
@@ -27,7 +33,7 @@ use zeroize::Zeroizing;
 
 use super::{basic_header, jws_compact, sensitive_header};
 use crate::client::{Body, BodyRead, OutboundClient, OutboundRequest};
-use crate::destination::{Destination, FixedUrl};
+use crate::destination::Destination;
 use crate::error::{ErrorClass, OutboundError};
 
 /// Type de subvention d'une assertion JWT (RFC 7523 §2.1).
@@ -150,15 +156,16 @@ fn oauth_error(body: Option<&[u8]>) -> Option<String> {
     (!code.is_empty()).then_some(code)
 }
 
-/// Demande au point de jeton : formulaire, authentification du client, réponse lue.
+/// Demande au point de jeton ou de révocation (`destination`, régime quelconque) : formulaire,
+/// authentification du client, réponse lue.
 async fn token_request(
     http: &OutboundClient,
     operation: &'static str,
-    token_url: &FixedUrl,
+    destination: Destination<'_>,
     client: Option<&OAuthClient<'_>>,
     mut form: Vec<(&str, &str)>,
 ) -> Result<Option<Vec<u8>>, TokenError> {
-    let mut request = OutboundRequest::new(operation, Method::POST, Destination::Fixed(token_url))
+    let mut request = OutboundRequest::new(operation, Method::POST, destination)
         .header(ACCEPT, HeaderValue::from_static("application/json"))
         .read(BodyRead::Lenient);
     if let Some(client) = client {
@@ -235,7 +242,7 @@ fn token_response(body: Option<Vec<u8>>) -> Result<TokenResponse, TokenError> {
 /// Jeton d'une application (`grant_type=client_credentials`).
 pub async fn client_credentials(
     http: &OutboundClient,
-    token_url: &FixedUrl,
+    token_url: Destination<'_>,
     client: &OAuthClient<'_>,
     scopes: &[&str],
 ) -> Result<TokenResponse, TokenError> {
@@ -304,7 +311,7 @@ pub fn jwt_bearer_assertion(
 /// Échange d'une assertion JWT contre un jeton d'accès (`grant_type` RFC 7523).
 pub async fn jwt_bearer(
     http: &OutboundClient,
-    token_url: &FixedUrl,
+    token_url: Destination<'_>,
     assertion: &SecretString,
 ) -> Result<TokenResponse, TokenError> {
     let form = vec![
@@ -401,8 +408,10 @@ impl fmt::Debug for AuthorizationRequest<'_> {
     }
 }
 
-/// Adresse d'autorisation (`response_type=code`) sur le point d'autorisation fixe `endpoint`.
-pub fn authorization_url(endpoint: &FixedUrl, request: &AuthorizationRequest<'_>) -> Url {
+/// Adresse d'autorisation (`response_type=code`) sur le point d'autorisation `endpoint` (adresse
+/// fixe, déclarée ou saisie, contrôlée par l'appelant : elle n'est pas appelée ici, le navigateur
+/// y est envoyé) ; paramètres ajoutés encodés, jamais l'hôte.
+pub fn authorization_url(endpoint: &Url, request: &AuthorizationRequest<'_>) -> Url {
     let scope = request.scopes.join(request.scope_separator);
     let challenge = request.pkce.map(Pkce::challenge);
     let mut pairs = vec![
@@ -419,13 +428,15 @@ pub fn authorization_url(endpoint: &FixedUrl, request: &AuthorizationRequest<'_>
         pairs.push(("code_challenge_method", "S256"));
     }
     pairs.extend_from_slice(request.extra);
-    Url::clone(&endpoint.with_query(&pairs))
+    let mut url = endpoint.clone();
+    url.query_pairs_mut().extend_pairs(pairs);
+    url
 }
 
 /// Échange du code d'autorisation contre des jetons.
 pub async fn exchange_code(
     http: &OutboundClient,
-    token_url: &FixedUrl,
+    token_url: Destination<'_>,
     client: &OAuthClient<'_>,
     code: &SecretString,
     redirect_uri: &str,
@@ -446,7 +457,7 @@ pub async fn exchange_code(
 /// renouvellement (rotation) : l'appelant le range avant tout autre usage.
 pub async fn refresh_token(
     http: &OutboundClient,
-    token_url: &FixedUrl,
+    token_url: Destination<'_>,
     client: &OAuthClient<'_>,
     refresh_token: &SecretString,
     scopes: &[&str],
@@ -465,7 +476,7 @@ pub async fn refresh_token(
 /// Révocation d'un jeton (RFC 7009) ; `hint` : `access_token` ou `refresh_token`.
 pub async fn revoke(
     http: &OutboundClient,
-    revoke_url: &FixedUrl,
+    revoke_url: Destination<'_>,
     client: &OAuthClient<'_>,
     token: &SecretString,
     hint: Option<&str>,
@@ -570,7 +581,7 @@ mod tests {
     #[test]
     fn the_authorization_url_carries_state_and_challenge() {
         let endpoint =
-            FixedUrl::production("https://accounts.exemple.fr/o/oauth2/auth").expect("a");
+            crate::FixedUrl::production("https://accounts.exemple.fr/o/oauth2/auth").expect("a");
         let state = secret("etat-tire");
         let pkce = Pkce::from_verifier(secret("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"))
             .expect("vérificateur");

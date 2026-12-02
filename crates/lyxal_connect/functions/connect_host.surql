@@ -18,6 +18,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_auth($params: object) {
         kind: { checks: [|$v: any| fn::validation_enum($v, ["oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], true)], required: true },
         whoami: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
         connection: { checks: [|$v: any| fn::validation_record($v, "connect_connection")] },
+        app: { checks: [|$v: any| fn::validation_record($v, "connect_app")] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
@@ -25,8 +26,17 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_auth($params: object) {
     IF !fn::connect_can({ action: "worker" }) { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
     LET $definition = fn::connect_definition_current($p.connector, $p.major);
     IF $definition IS NONE { RETURN fn::connect_definition_missing($p.connector, $p.major, $p.language); };
-    LET $mode = array::find($definition.data.auth ?? [], |$a| $a.kind = $p.kind);
-    IF $mode IS NONE { RETURN fn::connect_invalid($params, { kind: ["CONNECT_AUTH_MODE_UNSUPPORTED"] }); };
+    LET $declared = array::find($definition.data.auth ?? [], |$a| $a.kind = $p.kind);
+    IF $declared IS NONE { RETURN fn::connect_invalid($params, { kind: ["CONNECT_AUTH_MODE_UNSUPPORTED"] }); };
+    -- Application : celle de la connexion, sinon celle désignée (échange du code d'une nouvelle
+    -- connexion) ; ses réglages donnent les étiquettes app et, pour un connecteur à adresse
+    -- choisie, les adresses saisies (fn::connect_oauth_entry)
+    LET $row = IF $p.connection IS NONE { NONE } ELSE { (SELECT address, app FROM ONLY $p.connection) };
+    LET $app_ref = $row.app ?? $p.app;
+    LET $app = IF $app_ref IS NONE { NONE } ELSE { (SELECT * FROM ONLY $app_ref) };
+    LET $entry = fn::connect_oauth_entry($definition, $declared, $app);
+    IF $entry.code IS NOT NONE { RETURN fn::error_result($entry.code, $p.language, $entry.details); };
+    LET $mode = $entry.auth;
     -- Opération « qui suis-je » lue seulement si elle est demandée (retour OAuth) : jamais sur le
     -- chemin du renouvellement ni de la révocation
     LET $whoami_operation = $mode.whoami.operation ?? $definition.data.whoami.operation;
@@ -35,20 +45,20 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_auth($params: object) {
         { operation: $call.operation, request_function: $call.request_function, response_function: $call.response_function, declaration: $call.declaration }
     };
     -- Valeurs des étiquettes d'adresse d'une connexion (renouvellement, révocation)
-    LET $row = IF $p.connection IS NONE { NONE } ELSE { (SELECT address, app FROM ONLY $p.connection) };
-    LET $app_settings = IF $row.app IS NONE { NONE } ELSE { (SELECT VALUE settings FROM ONLY $row.app) };
+    LET $app_settings = $app.settings;
     RETURN fn::result_ok({
         connector: $definition.connector,
         version: $definition.version,
         major: $definition.major,
         fingerprint: $definition.fingerprint,
+        destination: $definition.data.destination ?? "declared",
         hosts: $definition.data.hosts,
         base_url: $definition.data.base_url,
         auth: $mode,
         whoami: $whoami,
         address: fn::connect_address_values($definition.data, $row.address, $app_settings)
     });
-} COMMENT "Session système ou connect.worker : moyen d'authentification ({ connector, major, kind : oauth2_code, oauth2_client_credentials, oauth2_jwt_bearer, whoami : vrai pour lire aussi l'opération « qui suis-je », faux par défaut, connection : connexion dont les valeurs des étiquettes d'adresse sont rendues (address) }) de la version en service, tel que ses données le déclarent (adresses d'autorisation, de jeton et de révocation, PKCE, séparateur des portées, authentification du client, champs du compte extérieur, émetteur) : { connector, version, major, fingerprint, hosts, base_url, auth, whoami (NONE sans whoami : vrai ; { operation, request_function, response_function, declaration } de l'opération « qui suis-je », qui lit le compte extérieur quand la réponse du point de jeton ne le porte pas) }. Aucun secret : les données d'un connecteur n'en portent jamais";
+} COMMENT "Session système ou connect.worker : moyen d'authentification ({ connector, major, kind : oauth2_code, oauth2_client_credentials, oauth2_jwt_bearer, whoami : vrai pour lire aussi l'opération « qui suis-je », faux par défaut, connection : connexion dont les valeurs des étiquettes d'adresse sont rendues (address), app : application d'une connexion pas encore créée (échange du code) }) de la version en service, tel que ses données le déclarent (adresses d'autorisation, de jeton et de révocation, PKCE, séparateur des portées, authentification du client, champs du compte extérieur, émetteur) ; connecteur à adresse choisie : complété par les réglages de l'application propre de la connexion (fn::connect_oauth_entry : CONNECT_APP_NOT_FOUND, CONNECT_DESTINATION_FORBIDDEN). { connector, version, major, fingerprint, destination (declared ou user_chosen), hosts, base_url, auth, whoami (NONE sans whoami : vrai ; { operation, request_function, response_function, declaration } de l'opération « qui suis-je », qui lit le compte extérieur quand la réponse du point de jeton ne le porte pas) }. Aucun secret : les données d'un connecteur n'en portent jamais";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_remote_revoke_record

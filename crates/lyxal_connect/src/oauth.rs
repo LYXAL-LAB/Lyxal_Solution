@@ -72,6 +72,9 @@ pub struct StartRequest {
     pub connection: Option<String>,
     /// Valeurs des étiquettes d'adresse `config` (décision L42 ; `{ "shop": "boutique" }`).
     pub config: Option<Value>,
+    /// Application propre à la nouvelle connexion (connecteur HTTP générique : adresses saisies,
+    /// [`crate::Connections::create_dedicated_app`]).
+    pub app: Option<String>,
     /// Langue des erreurs.
     pub language: Option<String>,
 }
@@ -202,16 +205,19 @@ impl OAuthFlow {
                 label: request.label,
                 connection: request.connection,
                 config: request.config.map(lyxal_surreal::SurrealValue::into_value),
+                app: request.app,
                 language: request.language,
             })
             .await?;
         let authorize = &begun.authorize;
-        // Gabarit rempli par les étiquettes (décision L42), hôte contrôlé
-        let endpoint = self.endpoints.fixed(&address::resolve(
+        // Gabarit rempli par les étiquettes (décision L42), hôte contrôlé ; ou adresse saisie de
+        // l'application propre (HTTP générique), vérifiée par la base
+        let endpoint = self.endpoints.authorize_endpoint(
             &authorize.authorize_url,
+            authorize.destination == "user_chosen",
             &address::values_of(authorize.address.as_ref()),
             &authorize.hosts,
-        )?)?;
+        )?;
         let scopes: Vec<&str> = authorize.scopes.iter().map(String::as_str).collect();
         let extra = string_pairs(&authorize.extra.clone().into_json_value());
         let extra: Vec<(&str, &str)> = extra
@@ -327,6 +333,7 @@ impl OAuthFlow {
                 kind: "oauth2_code".to_string(),
                 whoami: None,
                 connection: None,
+                app: Some(consumed.app.to_sql()),
             })
             .await?;
         let auth = mode.auth.clone().into_json_value();
@@ -348,11 +355,12 @@ impl OAuthFlow {
             .code
             .as_ref()
             .ok_or_else(|| ConnectError::refused(OAUTH_EXCHANGE_FAILED, "code absent"))?;
-        let token_url = self.endpoints.fixed(&address::resolve(
+        let token_url = self.endpoints.oauth_point(
             auth.get("token_url").and_then(Value::as_str).unwrap_or(""),
+            mode.destination == "user_chosen",
             &address,
             &consumed.hosts,
-        )?)?;
+        )?;
         let secret = self
             .secrets
             .read(ClientRead {
@@ -386,7 +394,7 @@ impl OAuthFlow {
         };
         let tokens = exchange_code(
             &self.http,
-            &token_url,
+            token_url.destination(),
             &client,
             code,
             &self.redirect_uri,
@@ -395,7 +403,7 @@ impl OAuthFlow {
         .await
         .map_err(|error| {
             tracing::warn!(error = %error, "échange du code refusé");
-            ConnectError::refused(OAUTH_EXCHANGE_FAILED, "échange du code refusé")
+            crate::endpoints::token_failure(&error, OAUTH_EXCHANGE_FAILED, "échange du code refusé")
         })?;
         // Étiquettes rendues par le point de jeton (décision L42) : textes aux pointeurs déclarés,
         // vérifiés par les règles du connecteur avant tout usage des jetons et avant de
@@ -592,7 +600,8 @@ fn string_pairs(value: &Value) -> Vec<(String, String)> {
 }
 
 /// Compte extérieur lu aux pointeurs JSON `token_fields.account_id` et `.account_label` de la
-/// définition, dans la réponse du point de jeton (jetons exclus).
+/// définition (ou des réglages de l'application propre d'une connexion HTTP générique), dans la
+/// réponse du point de jeton (jetons exclus) ; à défaut, `account_default` du moyen effectif.
 fn account(auth: &Value, tokens: &TokenResponse) -> ConnectResult<(String, Option<String>)> {
     let field = |name: &str| {
         auth.get("token_fields")
@@ -606,11 +615,19 @@ fn account(auth: &Value, tokens: &TokenResponse) -> ConnectResult<(String, Optio
             })
             .map(|text| text.chars().take(256).collect::<String>())
     };
-    let account_id = field("account_id").ok_or_else(|| {
-        ConnectError::refused(
-            OAUTH_EXCHANGE_FAILED,
-            "compte extérieur absent de la réponse",
-        )
-    })?;
+    // Application propre à une connexion (HTTP générique) sans pointeur ou champ absent : le
+    // compte est l'application elle-même (`app:<clé>`, une seule connexion s'en sert)
+    let account_id = field("account_id")
+        .or_else(|| {
+            auth.get("account_default")
+                .and_then(Value::as_str)
+                .map(str::to_string)
+        })
+        .ok_or_else(|| {
+            ConnectError::refused(
+                OAUTH_EXCHANGE_FAILED,
+                "compte extérieur absent de la réponse",
+            )
+        })?;
     Ok((account_id, field("account_label")))
 }

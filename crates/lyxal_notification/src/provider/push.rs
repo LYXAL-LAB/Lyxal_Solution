@@ -767,19 +767,23 @@ impl PushApi {
                 lifetime_seconds: FCM_ASSERTION_SECONDS,
             },
         )?;
-        let tokens = jwt_bearer(&self.http, &self.endpoints.fcm_token, &assertion)
-            .await
-            .map_err(|error| match error {
-                TokenError::Transport(error) => transport_error(error, "service push injoignable"),
-                TokenError::Refused { status, .. } => {
-                    let mut error = classify_status(status);
-                    error.detail = format!("jeton d'accès FCM refusé (HTTP {status})");
-                    error
-                }
-                TokenError::InvalidResponse(_) => {
-                    ProviderError::unavailable("jeton d'accès FCM absent")
-                }
-            })?;
+        let tokens = jwt_bearer(
+            &self.http,
+            Destination::Fixed(&self.endpoints.fcm_token),
+            &assertion,
+        )
+        .await
+        .map_err(|error| match error {
+            TokenError::Transport(error) => transport_error(error, "service push injoignable"),
+            TokenError::Refused { status, .. } => {
+                let mut error = classify_status(status);
+                error.detail = format!("jeton d'accès FCM refusé (HTTP {status})");
+                error
+            }
+            TokenError::InvalidResponse(_) => {
+                ProviderError::unavailable("jeton d'accès FCM absent")
+            }
+        })?;
         let lifetime = tokens.expires_in.unwrap_or(3600).clamp(60, 86_400);
         let header = bearer_header(&tokens.access_token)?;
         self.fcm_tokens

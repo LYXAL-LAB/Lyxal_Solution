@@ -2,13 +2,17 @@
 //!
 //! * `POST /oauth/start` (session) : début d'un parcours d'autorisation ; rend l'adresse du
 //!   fournisseur et pose le témoin du navigateur dans un cookie `__Host-` (`HttpOnly`, `Secure`,
-//!   `SameSite=Lax`, 10 minutes) ;
+//!   `SameSite=Lax`, 10 minutes) ; connecteur HTTP générique : l'objet `oauth` du corps crée
+//!   d'abord l'application propre à la connexion (adresses saisies, secret client rangé dans
+//!   `lyxal_secrets`), retirée si le parcours ne s'ouvre pas ;
 //! * `GET /oauth/callback` (sans session : le témoin du cookie fait foi) : retour du fournisseur,
 //!   échange du code, jetons rangés dans `lyxal_secrets` ; redirection `303` vers la console
 //!   (`connect.public_base_url` + adresse de retour du parcours) avec `connect=ok` et la
 //!   connexion, ou `connect_error=<CODE>` ; jamais de jeton ;
 //! * `POST /connections` (session) : connexion par clé, Basic ou Bearer (valeur saisie dans le
-//!   corps, rangée dans `lyxal_secrets`) ou sans authentification, puis opération d'essai : la
+//!   corps, rangée dans `lyxal_secrets`), sans authentification, ou d'application
+//!   (`client_credentials` : `app`, ou objet `oauth` du connecteur HTTP générique qui crée
+//!   l'application propre, retirée si la connexion est refusée), puis opération d'essai : la
 //!   connexion est rendue `active` si l'essai réussit (compte extérieur lu par « qui suis-je »),
 //!   sinon `pending` avec le code de l'échec (`last_test_ok`, `last_error_code`) ;
 //! * `POST /connections/{id}/test` (session) : opération d'essai (et « qui suis-je ») ; résultat
@@ -59,8 +63,8 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post};
 use axum::Router;
 use lyxal_connect::models::{
-    ConnectionCreateParams, ConnectionView, InstallAction, Subscriber, TriggerListParams,
-    TriggerSubscribeParams, Visibility,
+    AppCreateParams, ConnectionCreateParams, ConnectionView, InstallAction, Subscriber,
+    TriggerListParams, TriggerSubscribeParams, Visibility,
 };
 use lyxal_connect::{
     CallbackRequest, ConnectError, ConnectStore, Incoming, Reply, StartRequest, StaticCredentials,
@@ -178,6 +182,60 @@ fn tenant(
     }
 }
 
+/// Application propre à une connexion du connecteur HTTP générique, décrite par l'objet `oauth`
+/// du corps (`{ client_id, client_secret, authorize_url, token_url, revoke_url, scopes,
+/// scope_separator, client_auth, pkce, account_id_pointer, account_label_pointer }`) : créée au
+/// nom de l'appelant (adresses vérifiées par la base), secret client rangé ; `None` sans objet.
+async fn dedicated_app(
+    host: &ConnectHost,
+    user: &ConnectStore,
+    object: &Map<String, Value>,
+    tenant: &str,
+    connector: &str,
+    label: &str,
+) -> Result<Option<String>, ApiError> {
+    let Some(oauth) = object.get("oauth") else {
+        return Ok(None);
+    };
+    let Value::Object(oauth) = oauth else {
+        return Err(invalid("oauth : objet attendu"));
+    };
+    let client_id = required(oauth, "client_id")?;
+    let client_secret = secret(required(oauth, "client_secret")?)?;
+    // Réglages : tout sauf l'identifiant et le secret, vérifiés par fn::connect_app_create
+    let settings: Map<String, Value> = oauth
+        .iter()
+        .filter(|(name, _)| !matches!(name.as_str(), "client_id" | "client_secret"))
+        .map(|(name, value)| (name.clone(), value.clone()))
+        .collect();
+    let app = host
+        .connections
+        .create_dedicated_app(
+            user,
+            AppCreateParams {
+                tenant: Some(tenant.to_string()),
+                connector: connector.to_string(),
+                label: label.to_string(),
+                client_id,
+                settings: Some(Value::Object(settings).into_value()),
+                language: None,
+            },
+            &client_secret,
+        )
+        .await?;
+    Ok(Some(app.id.to_sql()))
+}
+
+/// Retire l'application propre créée pour une connexion qui n'a pas pu naître (échec journalisé,
+/// reprise par `connect.purge`), puis rend l'erreur d'origine.
+async fn discard_app(host: &ConnectHost, app: Option<&String>, error: ApiError) -> ApiError {
+    if let Some(app) = app {
+        // Échec journalisé par discard_dedicated_app, reprise par connect.purge
+        let _ = host.connections.discard_dedicated_app(app).await;
+    }
+    error
+}
+
 /// Installation à l'activation : le paquet enregistré du connecteur est installé s'il n'est pas
 /// la version en service. Connecteur sans paquet : rien ici, la fonction SurrealQL appelée
 /// ensuite le refuse.
@@ -211,8 +269,9 @@ where
 }
 
 /// `POST /connect/oauth/start` : `{ connector, tenant, major, scopes, return_to, label,
-/// connection, config (valeurs des étiquettes d'adresse) }` → `{ authorize_url, session,
-/// expires_at }` et le cookie du témoin.
+/// connection, config (valeurs des étiquettes d'adresse), app ou oauth (connecteur HTTP générique :
+/// application propre existante, ou créée ici) }` → `{ authorize_url, session, expires_at }` et
+/// le cookie du témoin.
 async fn oauth_start(
     State(context): State<AppContext>,
     headers: HeaderMap,
@@ -229,23 +288,42 @@ async fn oauth_start(
         let connector = required(&object, "connector")?;
         let major = object.get("major").and_then(Value::as_i64);
         activate(&host, &connector, major).await?;
+        let tenant = tenant(&object, &caller)?;
+        let label = text(&object, "label")?;
+        let created = dedicated_app(
+            &host,
+            &user,
+            &object,
+            &tenant,
+            &connector,
+            label.as_deref().unwrap_or(&connector),
+        )
+        .await?;
         let started = flow
             .start(
                 &user,
                 StartRequest {
-                    tenant: tenant(&object, &caller)?,
+                    tenant,
                     connector,
                     major,
                     scopes: texts(&object, "scopes")?.unwrap_or_default(),
                     return_to: text(&object, "return_to")?,
-                    label: text(&object, "label")?,
+                    label,
                     connection: text(&object, "connection")?,
                     // Valeurs des étiquettes d'adresse (sous-domaine, région…), vérifiées par la base
                     config: object.get("config").cloned(),
+                    app: match &created {
+                        Some(app) => Some(app.clone()),
+                        None => text(&object, "app")?,
+                    },
                     language: None,
                 },
             )
-            .await?;
+            .await;
+        let started = match started {
+            Ok(started) => started,
+            Err(error) => return Err(discard_app(&host, created.as_ref(), error.into()).await),
+        };
         let cookie = format!(
             "{OAUTH_COOKIE}={}; Path=/; Max-Age={OAUTH_COOKIE_SECONDS}; HttpOnly; Secure; SameSite=Lax",
             started.browser_token.expose_secret()
@@ -395,8 +473,9 @@ fn visibility(object: &Map<String, Value>) -> Result<Option<Visibility>, ApiErro
 }
 
 /// `POST /connect/connections` : `{ tenant, connector, major, auth_mode, label, visibility, roles,
-/// config, app, credentials }` (sans `credentials` pour `auth_mode: none` et pour une connexion
-/// d'application `oauth2_client_credentials`, qui nomme son `app`) → connexion après
+/// config, app, oauth, credentials }` (sans `credentials` pour `auth_mode: none` et pour une
+/// connexion d'application `oauth2_client_credentials`, qui nomme son `app` ou, pour le connecteur
+/// HTTP générique, décrit son application propre dans `oauth`) → connexion après
 /// l'opération d'essai (201) : `active` si l'essai a réussi, sinon `pending` avec le code de
 /// l'échec. Sans exécutant (`connect.runner_key` absent) : `pending`, sans essai.
 async fn connection_create(
@@ -406,7 +485,7 @@ async fn connection_create(
 ) -> Response {
     handle(context, headers, |host, caller, user| async move {
         let object = body(&bytes)?;
-        let params = ConnectionCreateParams {
+        let mut params = ConnectionCreateParams {
             tenant: tenant(&object, &caller)?,
             connector: required(&object, "connector")?,
             major: object.get("major").and_then(Value::as_i64),
@@ -423,14 +502,35 @@ async fn connection_create(
         };
         activate(&host, &params.connector, params.major).await?;
         // Sans identifiant propre : aucune authentification, ou connexion d'application
-        // (`client_credentials` : secret client de l'application, locataire dans ses réglages)
+        // (`client_credentials` : secret client de l'application, locataire dans ses réglages ;
+        // HTTP générique : application propre créée ici depuis `oauth`)
         let created = if matches!(
             params.auth_mode.as_str(),
             "none" | "oauth2_client_credentials"
         ) {
-            user.connection_create(params)
-                .await
-                .map_err(ConnectError::from)?
+            let app = if params.auth_mode == "oauth2_client_credentials" {
+                dedicated_app(
+                    &host,
+                    &user,
+                    &object,
+                    &params.tenant,
+                    &params.connector,
+                    &params.label,
+                )
+                .await?
+            } else {
+                None
+            };
+            if app.is_some() {
+                params.app = app.clone();
+            }
+            match user.connection_create(params).await {
+                Ok(created) => created,
+                Err(error) => {
+                    let error = ApiError::from(ConnectError::from(error));
+                    return Err(discard_app(&host, app.as_ref(), error).await);
+                }
+            }
         } else {
             host.connections
                 .create_with_credentials(&user, params, credentials(&object)?)

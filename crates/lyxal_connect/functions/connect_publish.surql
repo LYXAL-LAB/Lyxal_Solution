@@ -272,7 +272,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
         -- Une étiquette d'adresse n'existe que pour un connecteur à hôtes déclarés
         IF $data.destination != "declared" AND !object::is_empty($data.address_labels) { [["address_labels", "CONNECT_ADDRESS_LABEL_INVALID"]] } ELSE { [] },
         array::flatten(array::map($data.auth, |$a, $i| array::flatten([
-            IF $a.kind = "oauth2_code" AND ($a.authorize_url IS NONE OR $a.token_url IS NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_REQUIRED"]] } ELSE { [] },
+            IF $a.kind = "oauth2_code" AND $data.destination = "declared" AND ($a.authorize_url IS NONE OR $a.token_url IS NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_REQUIRED"]] } ELSE { [] },
+            -- Connecteur à adresse choisie : adresses OAuth saisies dans l'application propre de
+            -- chaque connexion, jamais déclarées par le paquet
+            IF $data.destination = "user_chosen" AND string::starts_with($a.kind, "oauth2_") AND array::any([$a.authorize_url, $a.token_url, $a.revoke_url, $a.default_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
+            IF $data.destination = "user_chosen" AND $a.kind = "oauth2_jwt_bearer" { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
             array::map(array::filter([$a.authorize_url, $a.token_url, $a.revoke_url], |$u| $u IS NOT NONE AND $data.destination = "declared" AND !fn::connect_host_declared(fn::connect_address_sample($u), $data.hosts)), |$u| ["auth[" + <string> $i + "]", "CONNECT_HOST_NOT_DECLARED"]),
             -- Essai et « qui suis-je » propres au moyen : opérations existantes
             array::map(array::filter([$a.test.operation, $a.whoami.operation], |$o| $o IS NOT NONE AND $o NOT IN $operations), |$o| ["auth[" + <string> $i + "]", "CONNECT_OPERATION_NOT_FOUND"]),

@@ -530,6 +530,7 @@ impl ConnectClient {
                 kind: "oauth2_code".to_string(),
                 whoami: Some(true),
                 connection: None,
+                app: None,
             })
             .await?;
         let Some(whoami) = mode.whoami else {
@@ -1075,12 +1076,14 @@ impl ConnectClient {
             .clone()
             .map(lyxal_surreal::Value::into_json_value)
             .unwrap_or(Value::Null);
-        // Point de jeton : gabarit rempli (locataire de l'application, décision L42), hôte déclaré
-        let token_url = self.endpoints.fixed(&address::resolve(
+        // Point de jeton : gabarit rempli (locataire de l'application, décision L42), hôte
+        // déclaré ; ou adresse saisie de l'application propre (HTTP générique), destination choisie
+        let token_url = self.endpoints.oauth_point(
             auth.get("token_url").and_then(Value::as_str).unwrap_or(""),
+            prepared.destination == "user_chosen",
             &address::values_of(prepared.address.as_ref()),
             &prepared.hosts,
-        )?)?;
+        )?;
         let scopes: Vec<&str> = auth
             .get("default_scopes")
             .and_then(Value::as_array)
@@ -1094,11 +1097,15 @@ impl ConnectClient {
                 _ => ClientAuth::Basic,
             },
         };
-        let token = client_credentials(&self.http, &token_url, &client, &scopes)
+        let token = client_credentials(&self.http, token_url.destination(), &client, &scopes)
             .await
             .map_err(|error| {
                 tracing::warn!(error = %error, "jeton client_credentials refusé");
-                ConnectError::refused(REMOTE_AUTH_FAILED, "jeton client_credentials refusé")
+                crate::endpoints::token_failure(
+                    &error,
+                    REMOTE_AUTH_FAILED,
+                    "jeton client_credentials refusé",
+                )
             })?;
         let until = now_unix() + token.expires_in.unwrap_or(300) - APP_TOKEN_MARGIN;
         self.app_tokens.insert(

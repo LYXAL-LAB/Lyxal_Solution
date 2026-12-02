@@ -2,14 +2,15 @@
 //! authentification, reprises (lecture, écriture, écriture idempotente), `Retry-After`,
 //! `outcome_unknown`, délais, réponses trop grandes, annulation, mesures par essai, OAuth 2.0
 //! (`client_credentials`, assertion JWT RS256, code avec PKCE, renouvellement refusé,
-//! révocation).
+//! révocation ; points de jeton et de révocation saisis par une personne : réseaux internes
+//! refusés, adresse épinglée, aucune redirection).
 
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
 use base64::Engine;
 use lyxal_crypto::{RsaSigningKey, SecretBytes, SecretString};
 use lyxal_outbound::auth::oauth2::{
     client_credentials, exchange_code, jwt_bearer, jwt_bearer_assertion, refresh_token, revoke,
-    ClientAuth, JwtClaims, OAuthClient, Pkce, JWT_BEARER_GRANT,
+    ClientAuth, JwtClaims, OAuthClient, Pkce, TokenError, JWT_BEARER_GRANT,
 };
 use lyxal_outbound::header::{HeaderName, HeaderValue};
 use lyxal_outbound::{
@@ -671,7 +672,7 @@ async fn oauth2_grants_send_the_expected_forms() {
         auth: ClientAuth::Post,
         ..basic
     };
-    let tokens = client_credentials(&http, &token_url, &basic, &["a", "b"])
+    let tokens = client_credentials(&http, Destination::Fixed(&token_url), &basic, &["a", "b"])
         .await
         .expect("jeton");
     assert_eq!(tokens.access_token.expose_secret(), "a-1");
@@ -698,13 +699,13 @@ async fn oauth2_grants_send_the_expected_forms() {
         serde_json::from_slice(&URL_SAFE_NO_PAD.decode(parts[1]).expect("b64")).expect("json");
     assert_eq!(claims["exp"], 1_800_003_600);
     assert_eq!(URL_SAFE_NO_PAD.decode(parts[2]).expect("b64").len(), 256);
-    jwt_bearer(&http, &token_url, &assertion)
+    jwt_bearer(&http, Destination::Fixed(&token_url), &assertion)
         .await
         .expect("jeton");
     let pkce = Pkce::generate().expect("pkce");
     let tokens = exchange_code(
         &http,
-        &token_url,
+        Destination::Fixed(&token_url),
         &post,
         &secret("code-1"),
         "https://console.exemple.fr/retour",
@@ -713,14 +714,20 @@ async fn oauth2_grants_send_the_expected_forms() {
     .await
     .expect("jetons");
     let refresh = tokens.refresh_token.expect("renouvellement");
-    let error = refresh_token(&http, &token_url, &post, &refresh, &[])
+    let error = refresh_token(&http, Destination::Fixed(&token_url), &post, &refresh, &[])
         .await
         .expect_err("refusé");
     assert!(error.is_invalid_grant());
     assert!(!error.to_string().contains("Bad Request"));
-    revoke(&http, &token_url, &post, &refresh, Some("refresh_token"))
-        .await
-        .expect("révoqué");
+    revoke(
+        &http,
+        Destination::Fixed(&token_url),
+        &post,
+        &refresh,
+        Some("refresh_token"),
+    )
+    .await
+    .expect("révoqué");
     let seen = fake.seen();
     let form = seen[0].form();
     assert_eq!(form["grant_type"], "client_credentials");
@@ -741,6 +748,105 @@ async fn oauth2_grants_send_the_expected_forms() {
     assert!(!seen[2].headers.contains_key("authorization"));
     assert_eq!(seen[3].form()["grant_type"], "refresh_token");
     assert_eq!(seen[4].form()["token_type_hint"], "refresh_token");
+}
+
+#[tokio::test]
+async fn oauth2_requests_to_chosen_addresses_are_vetted_pinned_and_never_redirected() {
+    let fake = Fake::start(vec![
+        Reply::json(200, r#"{"access_token":"a-1","expires_in":3600}"#),
+        Reply::status(302).header("location", "https://ailleurs.exemple.fr/token"),
+        Reply::status(200),
+    ])
+    .await;
+    let port = fake.base.rsplit(':').next().expect("port");
+    let resolver = StaticResolver::new()
+        .with(
+            "sso.exemple.fr",
+            format!("127.0.0.1:{port}").parse().expect("a"),
+        )
+        .with("sso.interne.exemple.fr", "10.0.0.9:443".parse().expect("a"))
+        .with(
+            "metadonnees.exemple.fr",
+            "169.254.169.254:443".parse().expect("a"),
+        );
+    let http = OutboundClient::for_local_tests(USER_AGENT, fast(1), resolver).expect("client");
+    let client_secret = secret("secret-client");
+    let client = OAuthClient {
+        client_id: "id-client",
+        client_secret: Some(&client_secret),
+        auth: ClientAuth::Post,
+    };
+    let chosen = |url| Destination::UserChosen {
+        url,
+        hosts: HostRule::Listed {
+            exact: &[
+                "sso.exemple.fr",
+                "sso.interne.exemple.fr",
+                "metadonnees.exemple.fr",
+            ],
+            suffixes: &[],
+        },
+        allowed_hosts: &[],
+    };
+    // Adresse publique (résolue vers le faux service des essais) : connexion à l'adresse vérifiée
+    let tokens = client_credentials(&http, chosen("https://sso.exemple.fr/token"), &client, &[])
+        .await
+        .expect("jeton");
+    assert_eq!(tokens.access_token.expose_secret(), "a-1");
+    assert_eq!(fake.seen()[0].headers["host"], "sso.exemple.fr");
+    // Réseau interne, adresse de métadonnées, IP littérale, HTTP : refusés avant tout envoi,
+    // adresse jamais rendue dans l'erreur
+    for url in [
+        "https://sso.interne.exemple.fr/token",
+        "https://metadonnees.exemple.fr/latest/meta-data",
+        "https://10.0.0.9/token",
+        "http://sso.exemple.fr/token",
+    ] {
+        let error = client_credentials(&http, chosen(url), &client, &[])
+            .await
+            .expect_err(url);
+        match error {
+            TokenError::Transport(error) => {
+                assert_eq!(error.failure, Failure::Forbidden, "{url}");
+                assert!(!error.to_string().contains("exemple.fr"), "{url}");
+            }
+            other => unreachable!("refus de transport attendu ({url}) : {other:?}"),
+        }
+    }
+    // Hôte hors de la règle du service
+    let error = revoke(
+        &http,
+        chosen("https://pirate.exemple.org/revoke"),
+        &client,
+        &client_secret,
+        None,
+    )
+    .await
+    .expect_err("hôte refusé");
+    assert!(matches!(error, TokenError::Transport(ref e) if e.failure == Failure::Forbidden));
+    // Redirection du point de jeton : jamais suivie, rendue comme un refus
+    let error = refresh_token(
+        &http,
+        chosen("https://sso.exemple.fr/token"),
+        &client,
+        &secret("renouv-1"),
+        &[],
+    )
+    .await
+    .expect_err("redirection");
+    assert!(matches!(error, TokenError::Refused { status: 302, .. }));
+    revoke(
+        &http,
+        chosen("https://sso.exemple.fr/revoke"),
+        &client,
+        &secret("renouv-1"),
+        Some("refresh_token"),
+    )
+    .await
+    .expect("révoqué");
+    let seen = fake.seen();
+    assert_eq!(seen.len(), 3, "seules les adresses permises sont appelées");
+    assert_eq!(seen[2].target, "/revoke");
 }
 
 #[tokio::test]

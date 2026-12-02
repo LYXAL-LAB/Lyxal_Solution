@@ -13,26 +13,26 @@ use surrealdb::engine::any::Any;
 use surrealdb::Surreal;
 
 use crate::models::{
-    AppCreateParams, AppDeleted, AppListParams, AppListResult, AppRefParams, AppResolveParams,
-    AppResolved, AppUpdateParams, AppView, AuditListParams, AuditListResult, AuditVerifyParams,
-    AuditVerifyResult, ConnectionActivateParams, ConnectionCreateParams, ConnectionListParams,
-    ConnectionListResult, ConnectionRefParams, ConnectionTestParams, ConnectionUpdateParams,
-    ConnectionView, DefinitionGetParams, DefinitionListParams, DefinitionListResult,
-    DefinitionResult, DefinitionToggleParams, DefinitionToggleResult, DefinitionVersionsParams,
-    DefinitionVersionsResult, InboxAckParams, InboxGetParams, InboxListParams, InboxListResult,
-    InboxRecordParams, InboxRecorded, InboxView, OauthAddressCheckParams, OauthAddressChecked,
-    OauthBeginParams, OauthBegun, OauthCompleteParams, OauthCompleted, OauthConsumeParams,
-    OauthConsumed, OauthFailParams, OauthFailed, OperationGetParams, OperationPrepareParams,
-    OperationPrepared, OperationResult, OperationSearchParams, OperationSearchResult,
-    PackageGetParams, PackageListParams, PackageListResult, PackageRegisterParams,
-    PackageRegistered, PackageView, PublishBeginParams, PublishBegun, PublishFailParams,
-    PublishFailed, PurgeParams, PurgeResult, RefreshClaim, RefreshClaimParams,
-    RefreshCompleteParams, RefreshCompleted, RefreshDueList, RefreshDueParams, RefreshExtendParams,
-    RefreshExtended, RefreshFailParams, RefreshFailed, RefreshReleaseParams, RefreshReleased,
-    RenewDueList, RenewDueParams, RenewedParams, SettingsGetParams, SettingsResult,
-    SettingsSetParams, SourceGetParams, SourceResult, UsableListParams, UsableListResult,
-    UsageTouchParams, UsageTouched, WebhookCallPrepared, WebhookCreateParams, WebhookCreated,
-    WebhookLifecycleParams, WebhookListParams, WebhookListResult, WebhookRefParams,
+    AppCreateParams, AppDeleted, AppDiscarded, AppListParams, AppListResult, AppRefParams,
+    AppResolveParams, AppResolved, AppUpdateParams, AppView, AuditListParams, AuditListResult,
+    AuditVerifyParams, AuditVerifyResult, ConnectionActivateParams, ConnectionCreateParams,
+    ConnectionListParams, ConnectionListResult, ConnectionRefParams, ConnectionTestParams,
+    ConnectionUpdateParams, ConnectionView, DefinitionGetParams, DefinitionListParams,
+    DefinitionListResult, DefinitionResult, DefinitionToggleParams, DefinitionToggleResult,
+    DefinitionVersionsParams, DefinitionVersionsResult, InboxAckParams, InboxGetParams,
+    InboxListParams, InboxListResult, InboxRecordParams, InboxRecorded, InboxView,
+    OauthAddressCheckParams, OauthAddressChecked, OauthBeginParams, OauthBegun,
+    OauthCompleteParams, OauthCompleted, OauthConsumeParams, OauthConsumed, OauthFailParams,
+    OauthFailed, OperationGetParams, OperationPrepareParams, OperationPrepared, OperationResult,
+    OperationSearchParams, OperationSearchResult, PackageGetParams, PackageListParams,
+    PackageListResult, PackageRegisterParams, PackageRegistered, PackageView, PublishBeginParams,
+    PublishBegun, PublishFailParams, PublishFailed, PurgeParams, PurgeResult, RefreshClaim,
+    RefreshClaimParams, RefreshCompleteParams, RefreshCompleted, RefreshDueList, RefreshDueParams,
+    RefreshExtendParams, RefreshExtended, RefreshFailParams, RefreshFailed, RefreshReleaseParams,
+    RefreshReleased, RenewDueList, RenewDueParams, RenewedParams, SettingsGetParams,
+    SettingsResult, SettingsSetParams, SourceGetParams, SourceResult, UsableListParams,
+    UsableListResult, UsageTouchParams, UsageTouched, WebhookCallPrepared, WebhookCreateParams,
+    WebhookCreated, WebhookLifecycleParams, WebhookListParams, WebhookListResult, WebhookRefParams,
     WebhookResolveParams, WebhookResolved, WebhookSystemParams, WebhookView,
 };
 use crate::models::{
@@ -215,6 +215,12 @@ impl ConnectStore {
     /// `fn::connect_app_delete` : application supprimée (chemin du secret à détruire).
     pub async fn app_delete(&self, params: AppRefParams) -> Call<AppDeleted> {
         self.call("connect_app_delete", params).await
+    }
+
+    /// `fn::connect_app_discard` (session système) : application propre à une connexion, jamais
+    /// servie, retirée avec son secret client.
+    pub async fn app_discard(&self, params: AppRefParams) -> Call<AppDiscarded> {
+        self.call("connect_app_discard", params).await
     }
 
     /// `fn::connect_app_resolve` : application d'une organisation et d'un connecteur.

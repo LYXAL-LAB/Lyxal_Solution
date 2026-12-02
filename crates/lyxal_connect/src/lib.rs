@@ -88,7 +88,7 @@ pub use client::{
 };
 pub use connections::Connections;
 pub use credentials::StaticCredentials;
-pub use endpoints::Endpoints;
+pub use endpoints::{Endpoints, OAuthPoint};
 pub use error::{ConnectError, ConnectResult};
 pub use health::{ConnectHealthCheck, CONNECT_TABLES};
 pub use installer::{

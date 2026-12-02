@@ -43,6 +43,7 @@ const HOSTS: &[&str] = &[
     "www.googleapis.com",
     "graph.microsoft.com",
     "api.crm.exemple.test",
+    "sso.crm.exemple.test",
     "boutique.shop.lyxal.test",
 ];
 

@@ -203,6 +203,11 @@ pub(crate) fn signing_secret_value(
     encode(json!({ "secret": secret.expose_secret(), "key": key.expose_secret() }))
 }
 
+/// Valeur rangée du secret client d'une application OAuth : `{ client_secret }`.
+pub(crate) fn client_secret_value(secret: &SecretString) -> ConnectResult<SecretBytes> {
+    encode(json!({ "client_secret": secret.expose_secret() }))
+}
+
 /// Secret client d'une application OAuth : `{ client_secret }` (ou la valeur brute).
 pub(crate) fn client_secret(bytes: &SecretBytes) -> ConnectResult<SecretString> {
     match serde_json::from_slice::<Value>(bytes.expose_secret()) {

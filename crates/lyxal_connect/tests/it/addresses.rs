@@ -4,7 +4,10 @@
 //! d'autorisation et de jeton portent la boutique et dont l'adresse de révocation porte une
 //! étiquette rendue par le point de jeton ; connexion d'application Microsoft
 //! (`client_credentials`) au point de jeton de son locataire, essayée et activée par
-//! l'organisation ; nom de l'en-tête de la clé choisi par une connexion HTTP générique.
+//! l'organisation ; nom de l'en-tête de la clé choisi par une connexion HTTP générique ; OAuth 2.0
+//! du connecteur HTTP générique (application propre à une connexion, points de jeton, de
+//! révocation et d'autorisation saisis, appelés en destination choisie : hôte épinglé, adresse
+//! résolue interne refusée sans envoi ; application supprimée avec sa connexion).
 
 use std::collections::HashMap;
 
@@ -14,7 +17,7 @@ use lyxal_connect::{
     StaticCredentials, HTTP, MICROSOFT, TEST_SHOP,
 };
 use lyxal_crypto::{SecretBytes, SecretString};
-use lyxal_secrets::models::SecretCreateParams;
+use lyxal_secrets::models::{SecretCreateParams, SecretGetParams};
 use lyxal_secrets::ClientWrite;
 use lyxal_surreal::ToSql;
 use serde_json::{json, Value};
@@ -487,4 +490,331 @@ async fn a_generic_connection_chooses_the_name_of_its_key_header() {
         .await
         .expect_err("en-tête de la clé dans la requête");
     assert_eq!(refused.code(), "CONNECT_REQUEST_INVALID");
+}
+
+/// Session d'une administratrice du CRM : applications et connexions de l'organisation alpha.
+async fn crm_admin(world: &World) -> ConnectStore {
+    ConnectStore::new(
+        person(
+            &world.bench.client,
+            "claire",
+            &[
+                "connect.catalog.read",
+                "connect.app.manage",
+                "connect.connection.read",
+                "connect.connection.create",
+                "connect.connection.use",
+                "connect.connection.manage",
+            ],
+        )
+        .await,
+    )
+}
+
+/// Application propre à une connexion HTTP générique (adresses saisies `settings`), créée au nom
+/// de `user` avec son secret client.
+async fn crm_app(world: &World, user: &ConnectStore, client_id: &str, settings: Value) -> String {
+    world
+        .connections()
+        .create_dedicated_app(
+            user,
+            AppCreateParams {
+                tenant: Some(TENANT.into()),
+                connector: "http".into(),
+                label: format!("CRM {client_id}"),
+                client_id: client_id.into(),
+                settings: Some(lyxal_surreal::SurrealValue::into_value(settings)),
+                ..Default::default()
+            },
+            &secret(&format!("secret-{client_id}")),
+        )
+        .await
+        .expect("application propre")
+        .id
+        .to_sql()
+}
+
+#[tokio::test]
+async fn a_generic_application_connection_gets_its_token_at_the_typed_address() {
+    let world = world(&[HTTP]).await;
+    run(
+        &world.bench.client,
+        "UPSERT connect_settings:installation MERGE { http_allowed_hosts: { exact: ['api.crm.exemple.test', 'sso.crm.exemple.test', 'interne.exemple.test'], suffixes: [] } };",
+    )
+    .await;
+    let user = crm_admin(&world).await;
+    let app = crm_app(
+        &world,
+        &user,
+        "crm-robot",
+        json!({ "token_url": "https://sso.crm.exemple.test/oauth/token", "scopes": ["clients.read"], "client_auth": "client_secret_post" }),
+    )
+    .await;
+    // Application partagée par erreur : refusée par Rust, rien n'est rangé
+    let shared = world
+        .connections()
+        .create_dedicated_app(
+            &user,
+            AppCreateParams {
+                tenant: Some(TENANT.into()),
+                connector: "http".into(),
+                label: "CRM".into(),
+                client_id: "crm".into(),
+                settings: Some(lyxal_surreal::SurrealValue::into_value(
+                    json!({ "token_url": "https://pirate.exemple.test/oauth/token" }),
+                )),
+                ..Default::default()
+            },
+            &secret("secret"),
+        )
+        .await
+        .expect_err("hôte non permis");
+    assert_eq!(shared.code(), "CONNECT_DESTINATION_FORBIDDEN");
+    let created = user
+        .connection_create(ConnectionCreateParams {
+            tenant: TENANT.into(),
+            connector: "http".into(),
+            auth_mode: "oauth2_client_credentials".into(),
+            label: "CRM robot".into(),
+            config: Some(lyxal_surreal::SurrealValue::into_value(
+                json!({ "base_url": "https://api.crm.exemple.test/v2" }),
+            )),
+            app: Some(app.clone()),
+            ..Default::default()
+        })
+        .await
+        .expect("connexion d'application");
+    world.provider.reply(
+        "/oauth/token",
+        Reply::json(
+            200,
+            json!({ "access_token": "jeton-robot", "token_type": "Bearer", "expires_in": 3600 }),
+        ),
+    );
+    world
+        .provider
+        .reply("/v2", Reply::json(200, json!({ "ok": true })));
+    let tested = world
+        .client
+        .test(&user, &created.id.to_sql(), None)
+        .await
+        .expect("essai");
+    assert!(tested.ok, "{:?}", tested.code);
+    assert_eq!(tested.connection.state, ConnectionState::Active);
+    let token = world.provider.received("/oauth/token");
+    assert_eq!(token.len(), 1, "point de jeton saisi appelé une fois");
+    assert_eq!(token[0].header("host"), Some("sso.crm.exemple.test"));
+    let form = token[0].form();
+    assert_eq!(
+        form.get("grant_type").map(String::as_str),
+        Some("client_credentials")
+    );
+    assert_eq!(form.get("scope").map(String::as_str), Some("clients.read"));
+    assert_eq!(
+        form.get("client_secret").map(String::as_str),
+        Some("secret-crm-robot")
+    );
+    let called = world.provider.received("/v2");
+    assert_eq!(
+        called[0].header("authorization"),
+        Some("Bearer jeton-robot")
+    );
+
+    // Point de jeton dont le nom résout vers un réseau interne : refusé par lyxal_outbound, rien
+    // n'est envoyé, l'adresse n'apparaît pas dans l'erreur
+    let internal = crm_app(
+        &world,
+        &user,
+        "crm-interne",
+        json!({ "token_url": "https://interne.exemple.test/oauth/token" }),
+    )
+    .await;
+    let refused = user
+        .connection_create(ConnectionCreateParams {
+            tenant: TENANT.into(),
+            connector: "http".into(),
+            auth_mode: "oauth2_client_credentials".into(),
+            label: "CRM interne".into(),
+            config: Some(lyxal_surreal::SurrealValue::into_value(
+                json!({ "base_url": "https://api.crm.exemple.test/v2" }),
+            )),
+            app: Some(internal),
+            ..Default::default()
+        })
+        .await
+        .expect("connexion");
+    let failed = world
+        .client
+        .test(&user, &refused.id.to_sql(), None)
+        .await
+        .expect("essai rendu");
+    assert!(!failed.ok);
+    assert_eq!(
+        failed.code.as_deref(),
+        Some("CONNECT_DESTINATION_FORBIDDEN")
+    );
+    assert_eq!(world.provider.received("/oauth/token").len(), 1);
+
+    // Suppression : l'application propre part avec la connexion, secret client détruit
+    world
+        .connections()
+        .delete(&user, &created.id.to_sql())
+        .await
+        .expect("suppression");
+    let gone = world
+        .bench
+        .store
+        .app_get(lyxal_connect::models::AppRefParams {
+            app: app.clone(),
+            language: None,
+        })
+        .await
+        .expect_err("application supprimée");
+    assert_eq!(
+        lyxal_connect::ConnectError::from(gone).code(),
+        "CONNECT_APP_NOT_FOUND"
+    );
+    let purged = world
+        .vault
+        .secret_get(SecretGetParams::by_path(
+            Some(TENANT.into()),
+            format!(
+                "connect/apps/{}/client_secret",
+                app.trim_start_matches("connect_app:")
+            ),
+        ))
+        .await
+        .expect_err("secret client détruit");
+    assert!(purged.is_business_code("SECRETS_SECRET_NOT_FOUND"));
+}
+
+#[tokio::test]
+async fn a_generic_oauth_authorization_uses_the_typed_addresses_of_its_own_application() {
+    let world = world(&[HTTP]).await;
+    run(
+        &world.bench.client,
+        "UPSERT connect_settings:installation MERGE { http_allowed_hosts: { exact: ['api.crm.exemple.test', 'sso.crm.exemple.test'], suffixes: [] } };",
+    )
+    .await;
+    let user = crm_admin(&world).await;
+    let app = crm_app(
+        &world,
+        &user,
+        "crm-code",
+        json!({
+            "authorize_url": "https://sso.crm.exemple.test/oauth/authorize",
+            "token_url": "https://sso.crm.exemple.test/oauth/token",
+            "revoke_url": "https://sso.crm.exemple.test/oauth/revoke",
+            "scopes": ["clients.read"],
+            "account_id_pointer": "/user_id"
+        }),
+    )
+    .await;
+    // Faux service des essais pour les adresses déclarées : jamais utilisé pour une adresse saisie
+    let flow = OAuthFlow::new(
+        world.bench.store.clone(),
+        world.secrets.clone(),
+        world.http.clone(),
+        Endpoints::local(world.provider.base.clone()),
+        PUBLIC,
+    );
+    let started = flow
+        .start(
+            &user,
+            StartRequest {
+                tenant: TENANT.into(),
+                connector: "http".into(),
+                app: Some(app.clone()),
+                label: Some("CRM".into()),
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("début");
+    assert!(started
+        .authorize_url
+        .starts_with("https://sso.crm.exemple.test/oauth/authorize?"));
+    let query: HashMap<String, String> = lyxal_outbound::Url::parse(&started.authorize_url)
+        .expect("adresse")
+        .query_pairs()
+        .into_owned()
+        .collect();
+    assert_eq!(query.get("client_id").map(String::as_str), Some("crm-code"));
+    assert_eq!(query.get("scope").map(String::as_str), Some("clients.read"));
+    assert_eq!(
+        query.get("code_challenge_method").map(String::as_str),
+        Some("S256")
+    );
+    world.provider.reply(
+        "/oauth/token",
+        Reply::json(
+            200,
+            json!({ "access_token": "jeton-crm", "refresh_token": "renouv-crm", "expires_in": 3600, "user_id": "u-42" }),
+        ),
+    );
+    let outcome = flow
+        .callback(CallbackRequest {
+            state: Some(secret(query.get("state").expect("state"))),
+            code: Some(secret("code-crm")),
+            browser_token: Some(secret(started.browser_token.expose_secret())),
+            ..Default::default()
+        })
+        .await;
+    let connection = outcome.result.expect("connexion");
+    assert_eq!(connection.account_id.as_deref(), Some("u-42"));
+    assert_eq!(
+        connection.app.as_ref().map(ToSql::to_sql).as_deref(),
+        Some(app.as_str())
+    );
+    let exchanged = world.provider.received("/oauth/token");
+    assert_eq!(exchanged.len(), 1);
+    assert_eq!(exchanged[0].header("host"), Some("sso.crm.exemple.test"));
+    let form = exchanged[0].form();
+    assert_eq!(
+        form.get("grant_type").map(String::as_str),
+        Some("authorization_code")
+    );
+    assert!(form.contains_key("code_verifier"));
+
+    // Une seconde autorisation avec la même application est refusée (une seule connexion)
+    let again = flow
+        .start(
+            &user,
+            StartRequest {
+                tenant: TENANT.into(),
+                connector: "http".into(),
+                app: Some(app.clone()),
+                ..Default::default()
+            },
+        )
+        .await
+        .expect_err("application déjà servie");
+    assert_eq!(again.code(), "CONNECT_APP_IN_USE");
+
+    // Suppression : révocation à l'adresse saisie, puis application et secrets détruits
+    world
+        .connections()
+        .delete(&user, &connection.id.to_sql())
+        .await
+        .expect("suppression");
+    let revoked = world.provider.received("/oauth/revoke");
+    assert_eq!(revoked.len(), 1, "révocation à l'adresse saisie");
+    assert_eq!(revoked[0].header("host"), Some("sso.crm.exemple.test"));
+    assert_eq!(
+        revoked[0].form().get("token").map(String::as_str),
+        Some("renouv-crm")
+    );
+    let gone = world
+        .bench
+        .store
+        .app_get(lyxal_connect::models::AppRefParams {
+            app,
+            language: None,
+        })
+        .await
+        .expect_err("application supprimée");
+    assert_eq!(
+        lyxal_connect::ConnectError::from(gone).code(),
+        "CONNECT_APP_NOT_FOUND"
+    );
 }
