@@ -179,7 +179,7 @@ fois par appel, règle allégée par fiche). Bornes : `NO [LIMIT]` au-delà du n
 trouvés, de la mémoire réservée sur le budget du nœud, du délai de la recherche, ou du budget de
 pas du calcul des fils ; jamais de résultat partiel.
 
-Décisions hors plan (option la plus prudente quand le plan laissait le choix) :
+Décisions hors plan (validées par le CTO le 2 décembre 2026) :
 
 1. **Analyseurs écrits pour Lyxal sur le modèle de Stalwart** (§5.1 prévoyait un portage) : les
    ~190 lignes de `parser/sort.rs`, `parser/thread.rs` et `protocol/thread.rs` n'apportaient
