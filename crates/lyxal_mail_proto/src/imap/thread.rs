@@ -128,6 +128,30 @@ pub struct Threader {
 }
 
 /// Octets comptés pour une chaîne rangée (texte, clé de la table, rang).
+/// Identifiant de message sans guillemets (RFC 5256 §3, REFERENCES étape 1 : `<"abc"@x>` et
+/// `<abc@x>` sont le même identifiant) : guillemets retirés, caractère échappé par `\` dans
+/// une partie entre guillemets gardé seul.
+fn unquote_id(text: &str) -> std::borrow::Cow<'_, str> {
+    if !text.contains('"') {
+        return std::borrow::Cow::Borrowed(text);
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut quoted = false;
+    let mut chars = text.chars();
+    while let Some(c) = chars.next() {
+        match c {
+            '"' => quoted = !quoted,
+            '\\' if quoted => {
+                if let Some(next) = chars.next() {
+                    out.push(next);
+                }
+            }
+            other => out.push(other),
+        }
+    }
+    std::borrow::Cow::Owned(out)
+}
+
 fn interned_bytes(text: &str) -> usize {
     text.len() + 48
 }
@@ -163,7 +187,8 @@ impl Threader {
     }
 
     fn intern_id(&mut self, text: &str) -> Option<u32> {
-        let text = text.trim();
+        let text = unquote_id(text.trim());
+        let text = text.as_ref();
         if text.is_empty() {
             return None;
         }
@@ -709,6 +734,17 @@ mod tests {
             threads(Algorithm::References, &cases),
             "* THREAD (2)(3 6 (4 23)(44 7 96))\r\n"
         );
+    }
+
+    #[test]
+    fn references_treat_quoted_and_plain_message_ids_alike() {
+        // RFC 5256 §3 : <"abc"@x> et <abc@x> sont le même identifiant
+        let cases = [
+            case(1, "\"abc\"@example.test", &[], "original"),
+            case(2, "r@example.test", &["abc@example.test"], "autre sujet"),
+        ];
+        assert_eq!(threads(Algorithm::References, &cases), "* THREAD (1 2)\r\n");
+        assert_eq!(unquote_id(r#""a\"b"@x"#), r#"a"b@x"#);
     }
 
     #[test]

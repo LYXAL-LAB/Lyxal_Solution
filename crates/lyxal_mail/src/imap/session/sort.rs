@@ -191,11 +191,13 @@ fn thread_date(row: &MessageThreadRow) -> i64 {
 }
 
 impl ImapSession {
-    /// Réserve `bytes` octets de plus sur le budget du nœud, ou refuse (`NO [LIMIT]`).
-    fn grow(memory: &mut MemoryReservation, bytes: u64) -> Result<(), Refusal> {
-        let wanted = memory.reserved().saturating_add(bytes);
+    /// Réserve `bytes` octets de plus sur le budget du nœud, ou refuse (`NO [LIMIT]`). Le total
+    /// demandé est tenu à part (`used`) : la réservation est arrondie au pas de 64 Kio, et
+    /// ajouter à ce montant arrondi réserverait un pas entier de plus à chaque message.
+    fn grow(memory: &mut MemoryReservation, used: &mut u64, bytes: u64) -> Result<(), Refusal> {
+        *used = used.saturating_add(bytes);
         memory
-            .try_reserve_within_limit(wanted)
+            .try_reserve_within_limit(*used)
             .map_err(|_| Refusal::Limit("Server memory exhausted, try again later."))
     }
 
@@ -268,9 +270,11 @@ impl ImapSession {
             .shared
             .budget
             .reservation(MemoryClass::Read, self.shared.budget.limit());
+        let mut used = 0_u64;
         let count = usize::try_from(found.len()).unwrap_or(usize::MAX);
         Self::grow(
             &mut memory,
+            &mut used,
             u64::try_from(count).unwrap_or(u64::MAX) * SORT_ROW_BYTES,
         )?;
         let mut entries: Vec<SortEntry> = Vec::with_capacity(count);
@@ -300,6 +304,7 @@ impl ImapSession {
                 };
                 Self::grow(
                     &mut memory,
+                    &mut used,
                     entry_bytes(&entry).saturating_sub(SORT_ROW_BYTES),
                 )?;
                 entries.push(entry);
@@ -458,6 +463,7 @@ impl ImapSession {
             .shared
             .budget
             .reservation(MemoryClass::Read, self.shared.budget.limit());
+        let mut used = 0_u64;
         let mut threader = Threader::new(arguments.algorithm);
         for read in plan_reads(&found, &known) {
             if budget.started.elapsed() > self.shared.config.search_timeout {
@@ -494,12 +500,17 @@ impl ImapSession {
                     reply: row.subject_reply,
                     date: thread_date(row),
                 });
-                Self::grow(&mut memory, u64::try_from(added).unwrap_or(u64::MAX))?;
+                Self::grow(
+                    &mut memory,
+                    &mut used,
+                    u64::try_from(added).unwrap_or(u64::MAX),
+                )?;
             }
         }
         // Calcul : arbres d'au plus deux nœuds par message, comptés avant d'être faits
         Self::grow(
             &mut memory,
+            &mut used,
             u64::try_from(threader.len()).unwrap_or(u64::MAX) * 2 * SORT_ROW_BYTES,
         )?;
         let threads = tokio::task::spawn_blocking(move || threader.finish())
@@ -514,6 +525,20 @@ impl ImapSession {
 mod tests {
     use super::*;
     use crate::models::SortKeyFields;
+    use crate::net::MemoryBudget;
+
+    #[test]
+    fn many_small_entries_reserve_their_total_not_a_granule_each() {
+        // 100 000 entrées de 16 octets : environ 1,6 Mo, sous un budget de 8 Mio
+        let budget = MemoryBudget::new(8 * 1024 * 1024);
+        let mut memory = budget.reservation(MemoryClass::Read, 8 * 1024 * 1024);
+        let mut used = 0_u64;
+        for _ in 0..100_000 {
+            assert!(ImapSession::grow(&mut memory, &mut used, 16).is_ok());
+        }
+        assert_eq!(used, 1_600_000);
+        assert!(memory.reserved() < 1_600_000 + 64 * 1024);
+    }
 
     fn row(uid: i64, date: i64, size: i64, subject: &str, from: Option<&str>) -> MessageSortRow {
         MessageSortRow {
