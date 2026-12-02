@@ -14,8 +14,8 @@ Décisions validées L1 à L46 : [`implementation_plan.md`](implementation_plan.
 services : [`CATALOGUE_INVENTAIRE.md`](CATALOGUE_INVENTAIRE.md)). Les renvois « plan §n » de ce
 document et du code désignent ce plan. Ce document décrit ce qui existe après la **PR A1**
 (format à grande échelle), la **PR A1 bis** (catalogue par lots, recherche sur un seul
-index) et la **PR A2** (adresses paramétrées, GraphQL, connexion d'application Microsoft, OAuth
-2.0 du connecteur HTTP générique) ; la
+index), la **PR A2** (adresses paramétrées, GraphQL, connexion d'application Microsoft, OAuth
+2.0 du connecteur HTTP générique) et la **PR A3** (compte de service Google) ; la
 suite est dans [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -23,8 +23,8 @@ suite est dans [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 
 | Partie | Contenu |
 | :--- | :--- |
-| SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 65 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
-| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; canal `watch` de l'agenda ; interrogation de l'historique Gmail et de l'agenda), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (`web_api`, Events API), `stripe` (`core`, `billing` ; événements) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) |
+| SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 66 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
+| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail et de l'agenda), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (`web_api`, Events API), `stripe` (`core`, `billing` ; événements) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) |
 | Rust (`src/`) | `address` (gabarits d'adresses), `ConnectStore`, `ConnectorPackage`, `ConnectorChecker`, `PackageRegistry`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `Triggers`, `PollHandler`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
 | Outils | `scripts/connect/openapi_draft.py` : paquet brouillon (opérations déclarées) depuis une description OpenAPI 3 (hors exécution, à relire) |
 | CI | `scripts/ci/check_connectors.py` (paquets de connecteurs, fichiers SurrealQL refusés, brouillon OpenAPI d'essai, liste blanche du Core) ; banc SurrealQL `tests/**/*.test.surql` ; essais Rust `tests/it/` |
@@ -50,7 +50,7 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | `connect_definition` | Versions installées, une ligne `[connecteur, version]` : empreinte du paquet, liasse (lisible par `connect.installation.manage` seulement), fonctions propres définies, en-tête, services, nombre d'opérations, portées connues, origine (`release`, `publication`), auteur, état (`in_service`, `superseded`) ; une seule version en service par majeure (`service_key` unique) ; texte de recherche `search` (même analyseur) |
 | `connect_publication` | Jeton d'une installation (60 s, usage unique) |
 | `connect_app` | Applications OAuth de l'installation ou d'une organisation : identifiant du client, chemin du secret client ; application propre à une connexion du connecteur HTTP générique (`dedicated` : adresses saisies dans `settings`, fixées à la création, une seule connexion, supprimée avec elle) |
-| `connect_connection` | Connexions : organisation, connecteur et majeure, moyen d'authentification, application, propriétaire, visibilité (`private`, `organization`, `roles`), compte extérieur (unique par organisation et connecteur), configuration, valeurs des étiquettes d'adresse (`address` : `config` et `token`, fixées à la création), portées, chemin du secret, état, santé et réservation du renouvellement |
+| `connect_connection` | Connexions : organisation, connecteur et majeure, moyen d'authentification, application, propriétaire, visibilité (`private`, `organization`, `roles`), compte extérieur (unique par organisation et connecteur), configuration, valeurs des étiquettes d'adresse (`address` : `config` et `token`, fixées à la création), compte de service (`service_account` : adresse, identifiant de la clé, utilisateur incarné, fixé à la création ; jamais la clé), portées, chemin du secret, état, santé et réservation du renouvellement |
 | `connect_oauth_session` | Parcours d'autorisation (10 min, usage unique) ; valeurs des étiquettes d'adresse `config` saisies au début (`address`) et configuration non secrète d'une nouvelle connexion (`config`) ; empreinte du `state`, vérificateur PKCE et empreinte du témoin de navigateur illisibles (`FOR select NONE`) |
 | `connect_webhook` | Points d'arrivée : empreinte de la clé de l'adresse (illisible), connexion, application ou seule organisation (connecteur de réception seule), schéma de vérification, chemin du secret de signature, configuration du déclencheur (`config`), abonnement chez le fournisseur (`subscription_id`, `subscription_resource`, échéance, renouvellement, demande du fournisseur `renew_requested_at`), destruction du secret (`secret_destroyed_at`), abonné |
 | `connect_poll_state` | Abonnements d'interrogation : connexion, déclencheur `polling`, configuration (et son empreinte : un abonnement par connexion, déclencheur et configuration), déduplication déclarée, intervalle, curseur du fournisseur, page suivante d'une passe inachevée, premier passage fait (`primed_at`), fenêtre des 500 dernières clés vues, repère d'horodatage des passes terminées (`high_water`) et plus grand horodatage de la passe en cours (`pass_high_water`), prochaine passe, échecs de suite, dernier lot signalé (source de `connect.trigger.items`), curseurs repris, réservation à génération (`claim_*`), abonné, auteur ; écrit par la session système seulement après sa création |
@@ -548,6 +548,57 @@ non vides d'une mutation au pointeur `user_errors` (refus avec le code du premie
 calculée par le coût (`extensions.cost`) quand `Retry-After` manque. Aucun document n'est
 construit à l'exécution.
 
+## Compte de service Google (PR A3)
+
+Plan §5.3 et §5.3 bis. Moyen `oauth2_jwt_bearer` du connecteur `google` : point de jeton
+déclaré `https://oauth2.googleapis.com/token`, portées par défaut `openid` et `email`.
+
+* **Création** (`Connections::create_service_account`, route `POST /api/v1/connect/connections`
+  avec `auth_mode: "oauth2_jwt_bearer"`, `credentials.service_account_key` : texte ou objet du
+  fichier JSON, `subject`, `scopes`) : la clé est lue en Rust (`type` = `service_account`,
+  `client_email`, `private_key_id`, clé RSA importée par `lyxal_crypto` ; sinon
+  `CONNECT_SERVICE_ACCOUNT_INVALID`, 16 Kio au plus ; `token_uri` et les autres champs du fichier
+  jamais lus) ; `fn::connect_connection_create` reçoit l'adresse du compte et l'identifiant de la
+  clé (`service_account`, vérifiés par le moteur du Core : `CONNECT_SERVICE_ACCOUNT_INVALID`),
+  l'utilisateur incarné (`subject`, adresse, délégation à l'échelle du domaine) et les portées
+  (parmi les portées par défaut du moyen et celles des opérations du connecteur :
+  `CONNECT_SCOPE_UNKNOWN`), avec le droit `connect.connection.manage` ; la connexion naît
+  `pending` avec `service_account` (`{ client_email, key_id, subject }`, type objet littéral `READONLY` : une
+  connexion par utilisateur délégué) et ses portées. La clé est rangée dans `lyxal_secrets`
+  (sorte `private_key`, `{ client_email, private_key_id, private_key }`, `lyxal_connect` seul
+  consommateur) ; un rangement en échec retire la connexion. Rien de la clé n'entre en base.
+* **Jeton** (`ConnectClient`) : assertion RS256 (`lyxal_outbound::jwt_bearer_assertion`, signée
+  par `lyxal_crypto::RsaSigningKey::sign_rs256` : `iss` = adresse du compte, `kid`, `sub` =
+  utilisateur incarné, `scope` = portées de la connexion, `aud` = point de jeton déclaré, une
+  heure) échangée par `lyxal_outbound::jwt_bearer` au point de jeton déclaré (régime fixe) ; jeton
+  gardé en mémoire par nœud jusqu'à son échéance moins une minute, jamais écrit ; redemandé une
+  fois après un `401`. Clé illisible ou d'un autre compte : `CONNECT_SECRET_UNAVAILABLE`. Refus du
+  point de jeton : `unauthorized_client`, `invalid_scope`, `access_denied` (délégation ou portées
+  non accordées) en `CONNECT_SCOPE_MISSING`, autres en `CONNECT_REMOTE_AUTH_FAILED`, destination
+  refusée en `CONNECT_DESTINATION_FORBIDDEN`.
+* **Portées** : une opération, un déclencheur par interrogation ou un point d'arrivée qui demande
+  une portée absente de la connexion est refusé avant tout appel (`CONNECT_SCOPE_MISSING`), comme
+  pour une connexion OAuth par code.
+* **Essai et activation** : opération « qui suis-je » (`userinfo`) ; compte extérieur =
+  l'utilisateur incarné, ou le compte de service lui-même sans délégation.
+* **Révocation, suppression** : aucune révocation chez le fournisseur (aucun jeton rangé ; la clé
+  se retire dans la console Google) ; la suppression détruit aussitôt la clé dans le coffre-fort.
+
+## Décisions prises en PR A3, absentes du plan (validées par le CTO le 2026-12-02)
+
+| Point | Décision |
+| :--- | :--- |
+| Droit de création | `connect.connection.manage` seulement : une clé déléguée peut incarner tout utilisateur du domaine (comme le connecteur HTTP générique) |
+| Compte de service gardé à part | Champ `service_account` (`READONLY`, schéma fermé) plutôt que `config` (modifiable) : un autre utilisateur incarné demande une nouvelle connexion (décision du CTO, plan §15 point 6) |
+| Compte extérieur | Lu par « qui suis-je » ; un utilisateur déjà relié par une autre connexion de l'organisation (OAuth par code, par exemple) : `CONNECT_CONNECTION_EXISTS` |
+| Portées | Choisies à la création, réunies aux portées par défaut du moyen, contrôlées à chaque appel comme `oauth2_code` (aussi pour les déclencheurs et points d'arrivée) |
+| Valeur rangée | Seuls `client_email`, `private_key_id` et `private_key`, pas le fichier entier, sous la sorte `private_key` de `lyxal_secrets` |
+| Refus de Google | `unauthorized_client`, `invalid_scope`, `access_denied` → `CONNECT_SCOPE_MISSING` ; le reste → `CONNECT_REMOTE_AUTH_FAILED` |
+| Révocation | Aucune chez le fournisseur (`unsupported` au journal) |
+| Publication | `oauth2_jwt_bearer` : `token_url` exigé, `authorize_url` et `revoke_url` refusés |
+| Route | Clé dans `credentials.service_account_key` (texte ou objet JSON), `subject` et `scopes` au premier niveau |
+| Portées par défaut | `openid` et `email` (essai par `userinfo`) : acceptation par Google pour un compte de service à confirmer aux essais réels |
+
 ## Décisions prises en PR A2, absentes du plan (choix prudents, soumis au CTO)
 
 | Point | Décision |
@@ -792,7 +843,7 @@ publiques de l'appelant est refusée (`CONNECT_WRITE_FORBIDDEN`) :
 
 | `OAuthFlow` | `start(&session de l'appelant, StartRequest)` → `Started { authorize_url, browser_token, session, expires_at }` ; `callback(CallbackRequest)` → `CallbackOutcome { return_to, result }` ; `CALLBACK_PATH` |
 | `TokenSource` | `access_token(connexion)` → `AccessToken` (`Debug` masqué), `refresh` (avec attente d'un autre nœud), `refresh_once` (sans attente), `forget` ; réglages `TokenSettings` (marge, attente, durée et prolongation de la réservation) |
-| `Connections` | `create_with_credentials(&session, ConnectionCreateParams, StaticCredentials)`, `revoke`, `delete` (abonnements chez le fournisseur supprimés d'abord avec `with_webhooks`) |
+| `Connections` | `create_with_credentials(&session, ConnectionCreateParams, StaticCredentials)`, `create_service_account(&session, ServiceAccountConnectionParams)` (clé JSON lue et rangée, `Debug` masqué), `revoke`, `delete` (abonnements chez le fournisseur supprimés d'abord avec `with_webhooks`) |
 | `Endpoints` | adresses OAuth déclarées → `FixedUrl` de `lyxal_outbound` (production : HTTPS ; essais : faux service local) |
 | `tasks` | `RefreshHandler` (`connect.refresh`), `WebhookRenewHandler` (`connect.webhook_renew`), `CatalogInstallHandler` (`connect.catalog_install`), `enqueue_catalog_install`, `ensure_schedules` (dont `connect.poll` chaque minute et `connect.catalog_install` chaque nuit) |
 | `Triggers`, `PollHandler` | `Triggers::subscribe(&appelant, TriggerSubscribeParams)` (première passe lancée tout de suite), `unsubscribe`, `list` ; `PollHandler` (`connect.poll`) : `poll(abonnement, annulation)` → `PollCounts { claimed, done, emitted, failed, fenced, resets }` ; `PAGES_PER_PASS` |
@@ -812,7 +863,11 @@ signatures des webhooks par `verify_external_hmac_sha256` ; PKCE et assertions p
 
 ## Essais
 
-* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 19 fichiers (dont
+* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 20 fichiers (dont
+  `tests/compte_service.test.surql` : moyen déclaré et contrôlé à la publication, création
+  réservée à `connect.connection.manage`, compte et clé vérifiés par le Core, utilisateur
+  incarné, portées inconnues, autres moyens refusés, compte fixé, écritures directes refusées par
+  la garde, contexte rendu à Rust, portées manquantes refusées, suppression ;
   `tests/declarees.test.surql` : chaque liaison, corps, en-tête JSON, style de pagination et
   d'erreur des opérations déclarées, GraphQL (document, variables, `pageInfo`, `userErrors`,
   attente calculée par le coût), Unicode et bornes ; `tests/adresses.test.surql` : étiquettes
@@ -895,11 +950,17 @@ signatures des webhooks par `verify_external_hmac_sha256` ; PKCE et assertions p
   plafond de pages (repère fixe, maximum promu à la fin), réservation de chaque abonnement juste
   avant sa passe, historique Gmail (`historyId`, `404` repris), suppression d'une connexion qui arrête
   d'abord le canal Google (jeton encore en place, échec journalisé et compté) et supprime
-  l'abonnement Microsoft.
+  l'abonnement Microsoft ; compte de service (`tests/it/service_account.rs`) : clé rangée dans le
+  coffre-fort seulement, assertion RS256 vérifiée par le faux point de jeton (émetteur, `kid`,
+  utilisateur incarné, portées, audience déclarée, une heure ; jamais le `token_uri` du fichier),
+  activation par « qui suis-je », jeton gardé puis redemandé après un `401`, portée manquante
+  refusée sans échange, sans délégation (aucun `sub`), clés mal formées refusées sans rien écrire,
+  délégation refusée (`CONNECT_SCOPE_MISSING`) et clé retirée (`CONNECT_REMOTE_AUTH_FAILED`), clé
+  détruite à la suppression.
 * Hôte : `apps/lyxal-server/tests/connect_http.rs` (routes, cookie, redirection, base stricte,
   planifications, sonde, connecteurs de la V1 au catalogue sans installation, connexion par jeton
   activée par son essai, route d'essai, connexion d'application Microsoft (`client_credentials`)
-  créée sans identifiant propre, essayée au point de jeton de son locataire et activée, publication à chaud d'un paquet : droit exigé, version
+  créée sans identifiant propre, essayée au point de jeton de son locataire et activée, compte de service Google créé par la route (clé mal formée refusée, assertion échangée, activé par « qui suis-je »), publication à chaud d'un paquet : droit exigé, version
   installée, fichier refusé avec sa règle, son fichier et sa ligne ; webhooks : point d'arrivée par la route, message signé, doublon, signature fausse
   et expirée, taille dépassée, adresse inconnue et retirée, défi de Slack, abonnement Microsoft et
   sa poignée de main ; déclencheurs par interrogation : abonnement, première passe lancée,

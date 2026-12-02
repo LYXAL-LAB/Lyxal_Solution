@@ -19,7 +19,8 @@ use lyxal_connect::models::AppCreateParams;
 use lyxal_connect::package::{files_from_bundle, fingerprint};
 use lyxal_connect::{ConnectStore, DefinitionInstaller, Endpoints, TEST_ECHO};
 use lyxal_crypto::{
-    CryptoEngine, EncryptionKey, KeyId, KeyRingBuilder, KeyUse, SecretBytes, StaticKeyResolver,
+    CryptoEngine, EncryptionKey, KeyId, KeyRingBuilder, KeyUse, RsaModulusBits, RsaSigningKey,
+    SecretBytes, StaticKeyResolver,
 };
 use lyxal_host::{health::HealthRegistry, metrics::Metrics};
 use lyxal_outbound::{HttpSettings, OutboundClient, StaticResolver};
@@ -683,6 +684,7 @@ async fn connectors_are_hosted_and_served_through_http() {
             StaticResolver::new()
                 .with("echo.lyxal.test", address)
                 .with("graph.microsoft.com", address)
+                .with("www.googleapis.com", address)
                 .with("sso.crm.exemple.test", address)
                 .with("api.crm.exemple.test", address),
         )
@@ -1035,6 +1037,78 @@ async fn connectors_are_hosted_and_served_through_http() {
     assert_eq!(application.json()["data"]["account_id"], tenant_id);
     assert_eq!(fake.count(&format!("/{tenant_id}/oauth2/v2.0/token")), 1);
     assert_eq!(fake.count("/v1.0/organization"), 1);
+
+    // --- Compte de service Google (oauth2_jwt_bearer, lot A3) --------------------------------
+    // Clé JSON dans le corps, rangée dans lyxal_secrets ; assertion échangée au point de jeton
+    // déclaré ; essai par « qui suis-je » (compte = utilisateur incarné)
+    let rsa = tokio::task::spawn_blocking(|| RsaSigningKey::generate(RsaModulusBits::Rsa2048))
+        .await
+        .expect("tâche")
+        .expect("clé RSA");
+    let pem = format!(
+        "-----BEGIN PRIVATE KEY-----\n{}\n-----END PRIVATE KEY-----\n",
+        STANDARD.encode(rsa.export_pkcs8().expose_secret())
+    );
+    let key_file = json!({
+        "type": "service_account",
+        "private_key_id": "k1",
+        "private_key": pem,
+        "client_email": "robot@projet-lyxal.iam.gserviceaccount.com"
+    });
+    let malformed = send(
+        &router,
+        "POST",
+        "/api/v1/connect/connections",
+        Some(&token),
+        None,
+        Some(json!({
+            "connector": "google",
+            "auth_mode": "oauth2_jwt_bearer",
+            "label": "Robot",
+            "credentials": { "service_account_key": "pas une clé" }
+        })),
+    )
+    .await;
+    assert_eq!(
+        malformed.json()["error"]["code"],
+        "CONNECT_SERVICE_ACCOUNT_INVALID",
+        "{}",
+        malformed.body
+    );
+    fake.reply(
+        "/token",
+        r#"{"access_token":"jeton-compte","token_type":"Bearer","expires_in":3600}"#,
+    );
+    fake.reply(
+        "/oauth2/v3/userinfo",
+        r#"{"sub":"108234567890","email":"marie@alpha.test"}"#,
+    );
+    let robot = send(
+        &router,
+        "POST",
+        "/api/v1/connect/connections",
+        Some(&token),
+        None,
+        Some(json!({
+            "connector": "google",
+            "auth_mode": "oauth2_jwt_bearer",
+            "label": "Agenda de Marie",
+            "credentials": { "service_account_key": key_file },
+            "subject": "marie@alpha.test",
+            "scopes": ["https://www.googleapis.com/auth/calendar.events"]
+        })),
+    )
+    .await;
+    assert_eq!(robot.status, StatusCode::CREATED, "{}", robot.body);
+    assert_eq!(robot.json()["data"]["state"], "active", "{}", robot.body);
+    assert_eq!(robot.json()["data"]["account_id"], "108234567890");
+    assert_eq!(
+        robot.json()["data"]["service_account"]["subject"],
+        "marie@alpha.test"
+    );
+    assert!(!robot.body.contains("PRIVATE KEY"));
+    assert_eq!(fake.count("/token"), 1);
+    assert_eq!(fake.count("/oauth2/v3/userinfo"), 1);
 
     // --- HTTP générique : connexion d'application à son application propre (objet oauth) -----
     run(

@@ -31,7 +31,8 @@
 //! * [`OAuthFlow`] : parcours d'autorisation OAuth (PKCE S256, témoin de navigateur, échange du
 //!   code par `lyxal_outbound`, jetons rangés dans `lyxal_secrets` en `managed_token`) ;
 //! * [`TokenSource`] : jetons d'accès (cache par nœud, renouvellement réservé à génération) ;
-//! * [`Connections`] : connexions par clé, Basic ou Bearer (valeur rangée dans `lyxal_secrets`),
+//! * [`Connections`] : connexions par clé, Basic, Bearer ou compte de service (valeur rangée dans
+//!   `lyxal_secrets`),
 //!   révocation chez le fournisseur au mieux, suppression et destruction du secret ;
 //! * [`WebhookReceiver`] : réception des webhooks (débit, adresse opaque, poignées de main,
 //!   vérification par le schéma nommé du déclencheur, boîte d'arrivée dédoublonnée) ;
@@ -86,7 +87,7 @@ pub use client::{
     Account, CallTimings, ClientParts, ConnectClient, DefinitionRef, ExecuteError, ExecuteOutput,
     ExecuteRequest, TestOutcome, MAX_PAGES,
 };
-pub use connections::Connections;
+pub use connections::{Connections, ServiceAccountConnectionParams};
 pub use credentials::StaticCredentials;
 pub use endpoints::{Endpoints, OAuthPoint};
 pub use error::{ConnectError, ConnectResult};

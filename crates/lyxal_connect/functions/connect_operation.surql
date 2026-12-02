@@ -93,6 +93,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_call_context($row: object, $definition: ob
         token_expires_at: $row.token_expires_at,
         config: $row.config,
         account: { id: $row.account_id, label: $row.account_label },
+        service_account: $row.service_account,
+        granted_scopes: $row.scopes,
         destination: $definition.data.destination,
         base_url: $destination.base_url,
         hosts: $destination.hosts,
@@ -101,7 +103,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_call_context($row: object, $definition: ob
         test_operation: $declared.test.operation ?? $definition.data.test.operation,
         whoami_operation: $declared.whoami.operation ?? $definition.data.whoami.operation
     }, $call);
-} COMMENT "Interne : contexte d'un appel avec une connexion ($row) et la version en service ($definition) : connexion, organisation, version et empreinte, moyen d'authentification et sa façon de s'appliquer (en-tête de la clé choisi par la connexion quand le moyen déclare header_config), application, chemin du secret, configuration, compte extérieur, adresse de base (gabarit) et hôtes permis ($destination), valeurs des étiquettes d'adresse (address : réglages de l'application, puis valeurs gardées avec la connexion), débit, opérations d'essai et whoami (celles du moyen, sinon celles de l'en-tête) ; complété par ce que dit l'appel ($call : opération, effet, portées, fonctions, entrées, idempotence, pages). Même forme pour une opération (fn::connect_operation_prepare) et pour le cycle de vie d'un abonnement (fn::connect_webhook_call_prepare)";
+} COMMENT "Interne : contexte d'un appel avec une connexion ($row) et la version en service ($definition) : connexion, organisation, version et empreinte, moyen d'authentification et sa façon de s'appliquer (en-tête de la clé choisi par la connexion quand le moyen déclare header_config), application, chemin du secret, configuration, compte extérieur, adresse de base (gabarit) et hôtes permis ($destination), valeurs des étiquettes d'adresse (address : réglages de l'application, puis valeurs gardées avec la connexion), compte de service (adresse, identifiant de la clé, utilisateur incarné ; jamais la clé) et portées de la connexion (granted_scopes : celles que demande l'assertion d'un compte de service), débit, opérations d'essai et whoami (celles du moyen, sinon celles de l'en-tête) ; complété par ce que dit l'appel ($call : opération, effet, portées, fonctions, entrées, idempotence, pages). Même forme pour une opération (fn::connect_operation_prepare) et pour le cycle de vie d'un abonnement (fn::connect_webhook_call_prepare)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_operation_prepare
@@ -150,8 +152,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_operation_prepare($params: object) {
     -- Opération installée de la version en service (une ligne connect_operation, décision L33)
     LET $call = fn::connect_operation_call($definition, $operation_id, true);
     IF $call IS NONE { RETURN fn::error_result("CONNECT_OPERATION_NOT_FOUND", $p.language, { operation: $p.operation }); };
-    -- Portées exigées par l'opération, pour une connexion OAuth (autorisation progressive)
-    LET $missing = IF $row.auth_mode = "oauth2_code" { array::complement($call.scopes, $row.scopes) } ELSE { [] };
+    -- Portées exigées par l'opération, pour une connexion OAuth (autorisation progressive) ou
+    -- un compte de service (portées choisies à la création)
+    LET $missing = IF $row.auth_mode IN ["oauth2_code", "oauth2_jwt_bearer"] { array::complement($call.scopes, $row.scopes) } ELSE { [] };
     IF array::len($missing) > 0 { RETURN fn::error_result("CONNECT_SCOPE_MISSING", $p.language, { missing: $missing }); };
     -- Entrées : schéma de l'opération (format de règles de lyxal_core), validé par le moteur unique
     LET $checked = fn::connect_input_check($p.input, $call.input_schema ?? { fields: {}, unknown_keys: "reject" });

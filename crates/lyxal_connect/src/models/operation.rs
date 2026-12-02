@@ -86,6 +86,10 @@ pub struct OperationPrepared {
     pub config: ConnectValue,
     /// Compte extérieur.
     pub account: AccountRef,
+    /// Compte de service (`oauth2_jwt_bearer`) : adresse, clé, utilisateur incarné.
+    pub service_account: Option<super::ServiceAccountRef>,
+    /// Portées de la connexion (demandées par l'assertion d'un compte de service).
+    pub granted_scopes: Vec<String>,
     /// Entrées validées par le schéma de l'opération.
     pub input: ConnectValue,
     /// En-tête d'idempotence déclaré.

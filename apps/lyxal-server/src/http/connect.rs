@@ -12,7 +12,9 @@
 //! * `POST /connections` (session) : connexion par clé, Basic ou Bearer (valeur saisie dans le
 //!   corps, rangée dans `lyxal_secrets`), sans authentification, ou d'application
 //!   (`client_credentials` : `app`, ou objet `oauth` du connecteur HTTP générique qui crée
-//!   l'application propre, retirée si la connexion est refusée), puis opération d'essai : la
+//!   l'application propre, retirée si la connexion est refusée), ou à un compte de service
+//!   (`oauth2_jwt_bearer` : clé JSON dans `credentials.service_account_key`, rangée dans
+//!   `lyxal_secrets`, utilisateur incarné `subject`, portées `scopes`), puis opération d'essai : la
 //!   connexion est rendue `active` si l'essai réussit (compte extérieur lu par « qui suis-je »),
 //!   sinon `pending` avec le code de l'échec (`last_test_ok`, `last_error_code`) ;
 //! * `POST /connections/{id}/test` (session) : opération d'essai (et « qui suis-je ») ; résultat
@@ -67,8 +69,8 @@ use lyxal_connect::models::{
     TriggerListParams, TriggerSubscribeParams, Visibility,
 };
 use lyxal_connect::{
-    CallbackRequest, ConnectError, ConnectStore, Incoming, Reply, StartRequest, StaticCredentials,
-    WebhookRequest,
+    CallbackRequest, ConnectError, ConnectStore, Incoming, Reply, ServiceAccountConnectionParams,
+    StartRequest, StaticCredentials, WebhookRequest,
 };
 use lyxal_crypto::SecretString;
 use lyxal_surreal::{SurrealValue, ToSql};
@@ -474,10 +476,27 @@ fn visibility(object: &Map<String, Value>) -> Result<Option<Visibility>, ApiErro
     })
 }
 
+/// Clé JSON d'un compte de service saisie (`credentials.service_account_key` : le texte du fichier
+/// rendu par le fournisseur, ou l'objet JSON lui-même), jamais renvoyée ni journalisée.
+fn service_account_key(object: &Map<String, Value>) -> Result<SecretString, ApiError> {
+    let Some(Value::Object(fields)) = object.get("credentials") else {
+        return Err(invalid("credentials : objet attendu"));
+    };
+    match fields.get("service_account_key") {
+        Some(Value::String(text)) => secret(text.clone()),
+        Some(file @ Value::Object(_)) => secret(file.to_string()),
+        _ => Err(invalid(
+            "credentials.service_account_key : clé JSON du compte de service attendue",
+        )),
+    }
+}
+
 /// `POST /connect/connections` : `{ tenant, connector, major, auth_mode, label, visibility, roles,
-/// config, app, oauth, credentials }` (sans `credentials` pour `auth_mode: none` et pour une
-/// connexion d'application `oauth2_client_credentials`, qui nomme son `app` ou, pour le connecteur
-/// HTTP générique, décrit son application propre dans `oauth`) → connexion après
+/// config, app, oauth, credentials, subject, scopes }` (sans `credentials` pour `auth_mode: none`
+/// et pour une connexion d'application `oauth2_client_credentials`, qui nomme son `app` ou, pour
+/// le connecteur HTTP générique, décrit son application propre dans `oauth` ; compte de service
+/// `oauth2_jwt_bearer` : `credentials.service_account_key`, utilisateur incarné `subject` et
+/// portées `scopes`) → connexion après
 /// l'opération d'essai (201) : `active` si l'essai a réussi, sinon `pending` avec le code de
 /// l'échec. Sans exécutant (`connect.runner_key` absent) : `pending`, sans essai.
 async fn connection_create(
@@ -500,13 +519,35 @@ async fn connection_create(
                 .cloned()
                 .map(|config| config.into_value()),
             app: text(&object, "app")?,
+            service_account: None,
+            subject: None,
+            scopes: None,
             language: None,
         };
         activate(&host, &params.connector, params.major).await?;
         // Sans identifiant propre : aucune authentification, ou connexion d'application
         // (`client_credentials` : secret client de l'application, locataire dans ses réglages ;
         // HTTP générique : application propre créée ici depuis `oauth`)
-        let created = if matches!(
+        let created = if params.auth_mode == "oauth2_jwt_bearer" {
+            // Compte de service : clé lue en Rust, rangée dans lyxal_secrets, jamais en base
+            host.connections
+                .create_service_account(
+                    &user,
+                    ServiceAccountConnectionParams {
+                        tenant: params.tenant,
+                        connector: params.connector,
+                        major: params.major,
+                        label: params.label,
+                        visibility: params.visibility,
+                        roles: params.roles,
+                        key_json: service_account_key(&object)?,
+                        subject: text(&object, "subject")?,
+                        scopes: texts(&object, "scopes")?.unwrap_or_default(),
+                        language: None,
+                    },
+                )
+                .await?
+        } else if matches!(
             params.auth_mode.as_str(),
             "none" | "oauth2_client_credentials"
         ) {

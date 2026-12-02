@@ -137,3 +137,30 @@ IF !record::exists(error_definition:CONNECT_OAUTH_EXCHANGE_FAILED) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:CONNECT_SERVICE_ACCOUNT_INVALID) THEN (
+    CREATE error_definition:CONNECT_SERVICE_ACCOUNT_INVALID CONTENT {
+        code: "CONNECT_SERVICE_ACCOUNT_INVALID",
+        module: "connect",
+        domain: "autorisation",
+        category: "validation",
+        severity: "error",
+        message: "Service account key invalid",
+        default_language: "fr",
+        http_status: 400,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Clé de compte de service invalide",
+                description: "La clé du compte de service est mal formée : JSON illisible, type autre que service_account, adresse du compte ou identifiant de clé refusé, ou clé privée RSA illisible.",
+                resolution: "Téléchargez une nouvelle clé JSON du compte de service chez le fournisseur et recommencez la connexion."
+            },
+            en: {
+                label: "Service account key invalid",
+                description: "The service account key is malformed: unreadable JSON, type other than service_account, refused account address or key identifier, or unreadable RSA private key.",
+                resolution: "Download a new JSON key of the service account from the provider and create the connection again."
+            }
+        }
+    }
+) END;

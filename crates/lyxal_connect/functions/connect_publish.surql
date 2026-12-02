@@ -273,6 +273,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
         IF $data.destination != "declared" AND !object::is_empty($data.address_labels) { [["address_labels", "CONNECT_ADDRESS_LABEL_INVALID"]] } ELSE { [] },
         array::flatten(array::map($data.auth, |$a, $i| array::flatten([
             IF $a.kind = "oauth2_code" AND $data.destination = "declared" AND ($a.authorize_url IS NONE OR $a.token_url IS NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_REQUIRED"]] } ELSE { [] },
+            -- Compte de service : point de jeton déclaré (audience de l'assertion), sans adresse
+            -- d'autorisation ni de révocation (aucun navigateur, aucun jeton de renouvellement)
+            IF $a.kind = "oauth2_jwt_bearer" AND $data.destination = "declared" AND $a.token_url IS NONE { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_REQUIRED"]] } ELSE { [] },
+            IF $a.kind = "oauth2_jwt_bearer" AND ($a.authorize_url IS NOT NONE OR $a.revoke_url IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
             -- Connecteur à adresse choisie : adresses OAuth saisies dans l'application propre de
             -- chaque connexion, jamais déclarées par le paquet
             IF $data.destination = "user_chosen" AND string::starts_with($a.kind, "oauth2_") AND array::any([$a.authorize_url, $a.token_url, $a.revoke_url, $a.default_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },

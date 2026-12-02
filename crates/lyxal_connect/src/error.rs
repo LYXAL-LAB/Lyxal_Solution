@@ -64,6 +64,10 @@ pub const RESPONSE_TOO_LARGE: &str = "CONNECT_RESPONSE_TOO_LARGE";
 pub const CANCELLED: &str = "CONNECT_CANCELLED";
 /// Secret de la connexion illisible ou inutilisable.
 pub const SECRET_UNAVAILABLE: &str = "CONNECT_SECRET_UNAVAILABLE";
+/// Clé de compte de service mal formée (JSON, type, adresse, identifiant de clé, clé RSA).
+pub const SERVICE_ACCOUNT_INVALID: &str = "CONNECT_SERVICE_ACCOUNT_INVALID";
+/// Portées refusées par le fournisseur (délégation d'un compte de service non accordée).
+pub const SCOPE_MISSING: &str = "CONNECT_SCOPE_MISSING";
 
 /// Refus locaux qu'une nouvelle tentative peut lever (même règle que leur master data :
 /// indisponibilité, débit, renouvellement en cours, secret momentanément illisible).

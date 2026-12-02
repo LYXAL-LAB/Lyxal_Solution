@@ -12,11 +12,10 @@ possibles**.
 ## Lot A — finir le socle (validé par le CTO)
 
 A1 (format à grande échelle), A1 bis (catalogue par lots, recherche sur un seul index trié par
-pertinence) et A2 (adresses paramétrées, GraphQL, connexion d'application Microsoft, en-tête de
-la clé et OAuth 2.0 du connecteur HTTP générique) sont faits : voir le `README.md` et le plan
-(§5.1 bis, §5.2 bis).
+pertinence), A2 (adresses paramétrées, GraphQL, connexion d'application Microsoft, en-tête de
+la clé et OAuth 2.0 du connecteur HTTP générique) et A3 (compte de service Google, délégation à
+l'échelle du domaine) sont faits : voir le `README.md` et le plan (§5.1 bis, §5.2 bis, §5.3 bis).
 
-* **A3** : compte de service Google (assertion JWT, délégation à l'échelle du domaine).
 * **A4** : réafficher l'adresse d'un point d'arrivée (route au nom de l'appelant,
   `connect.webhook.manage`, lecture tracée) ; faire tourner son secret sans coupure (deux secrets
   acceptés pendant un délai, puis l'ancien détruit) ; vérification HMAC paramétrée et poignées de
@@ -69,6 +68,9 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 * OAuth 1.0a et certificat client TLS (besoins `lyxal_crypto`, plan §10.4) ; protocoles hors HTTP
   (EBICS, DSN) dans un plan propre.
 * Écran de la console et éditeur de connecteurs (charte §15).
+* Remplacement de la clé d'un compte de service sans recréer la connexion (rotation chez Google),
+  avec `act_as` (plan §15 point 6) : avec les lots suivants du catalogue (décision du CTO du
+  2026-12-02) ; aujourd'hui une nouvelle connexion.
 
 ## Points soumis au CTO
 

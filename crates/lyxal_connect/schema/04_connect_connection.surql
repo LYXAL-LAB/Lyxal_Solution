@@ -4,7 +4,8 @@
 -- RÔLE   : Connexions d'une organisation à un compte extérieur
 -- ============================================================================
 -- Aucun jeton, aucune clé : les identifiants sont dans lyxal_secrets au chemin secret_path
--- (connect/connections/<clé>/credentials). Visibilité : private (propriétaire seul),
+-- (connect/connections/<clé>/credentials ; clé du compte de service d'une connexion
+-- oauth2_jwt_bearer comprise). Visibilité : private (propriétaire seul),
 -- organization (titulaires de connect.connection.use / .read), roles (titulaires de l'un des
 -- rôles listés) ; connect.connection.manage voit et gère tout. Une connexion supprimée garde sa
 -- ligne (état deleted) et note la destruction de son secret (secret_destroyed_at) ; account_key n'est renseignée que hors de cet état, sous un index
@@ -101,13 +102,23 @@ DEFINE FIELD OVERWRITE config ON TABLE connect_connection
     TYPE object
     FLEXIBLE
     DEFAULT {}
-    COMMENT "Configuration non secrète (utilisateur incarné, adresse choisie du connecteur HTTP générique)";
+    COMMENT "Configuration non secrète (adresse choisie du connecteur HTTP générique, en-tête de la clé)";
 
 DEFINE FIELD OVERWRITE address ON TABLE connect_connection
     TYPE object
     FLEXIBLE
     DEFAULT {}
     COMMENT "Valeurs des étiquettes d'adresse (décision L42 : config saisies à la création, token rendues par le point de jeton), fixées par les fonctions du module ; non secrètes";
+
+-- Compte de service (moyen oauth2_jwt_bearer, plan §5.3) : adresse du compte, identifiant de sa
+-- clé et utilisateur incarné (délégation à l'échelle du domaine), non secrets, fixés à la
+-- création (une connexion par utilisateur délégué) ; la clé privée est dans lyxal_secrets
+-- (secret_path), jamais lue par SurrealQL.
+-- Type objet littéral : toute autre clé est refusée (la clé privée ne peut pas y être glissée).
+DEFINE FIELD OVERWRITE service_account ON TABLE connect_connection
+    TYPE option<{ client_email: string, key_id: option<string>, subject: option<string> }>
+    READONLY
+    COMMENT "Compte de service d'une connexion oauth2_jwt_bearer, fixé à la création : client_email (émetteur de l'assertion), key_id (kid), subject (utilisateur incarné, sub ; absent : le compte lui-même) ; sans clé privée";
 
 DEFINE FIELD OVERWRITE scopes ON TABLE connect_connection
     TYPE array<string>
@@ -154,7 +165,7 @@ DEFINE INDEX OVERWRITE connect_connection_dedicated_app ON TABLE connect_connect
 DEFINE INDEX OVERWRITE connect_connection_cleanup ON TABLE connect_connection FIELDS state, secret_destroyed_at;
 
 -- Garde des champs gérés par le runtime (état, portées, compte extérieur, renouvellement,
--- réservation, essais, dernier usage, chemin du secret) : hors session système et connect.worker,
+-- réservation, essais, dernier usage, chemin du secret, compte de service) : hors session système et connect.worker,
 -- une écriture directe est refusée si elle sort de ce que font les fonctions publiques de
 -- l'appelant (fn::connect_connection_write_allowed). Les permissions de la table disent qui écrit
 -- une ligne ; cette garde dit quels champs.

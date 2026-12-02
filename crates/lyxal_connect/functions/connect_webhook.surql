@@ -113,7 +113,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_create($params: object) {
         RETURN fn::error_result("CONNECT_TRIGGER_NOT_FOUND", $p.language, { trigger: $p.trigger });
     };
     -- Portées exigées par le déclencheur, pour une connexion OAuth (autorisation progressive)
-    LET $missing = IF $connection.auth_mode = "oauth2_code" { array::complement($trigger.scopes ?? [], $connection.scopes ?? []) } ELSE { [] };
+    LET $missing = IF $connection.auth_mode IN ["oauth2_code", "oauth2_jwt_bearer"] { array::complement($trigger.scopes ?? [], $connection.scopes ?? []) } ELSE { [] };
     IF array::len($missing) > 0 { RETURN fn::error_result("CONNECT_SCOPE_MISSING", $p.language, { missing: $missing }); };
     -- Configuration du déclencheur : schéma config de ses données (format de règles de lyxal_core)
     LET $checked = fn::connect_input_check($p.config, $trigger.config ?? { fields: {}, unknown_keys: "reject" });
@@ -397,7 +397,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_call_prepare($params: object) {
     IF $definition IS NONE { RETURN fn::error_result("CONNECT_DEFINITION_NOT_FOUND", $p.language, { connector: $row.connector, major: $row.major }); };
     LET $trigger = array::find($definition.data.triggers ?? [], |$t| $t.id = $hook.trigger);
     IF $trigger IS NONE OR $trigger.subscription IS NONE { RETURN fn::error_result("CONNECT_TRIGGER_NOT_FOUND", $p.language, { trigger: $hook.trigger }); };
-    LET $missing = IF $row.auth_mode = "oauth2_code" { array::complement($trigger.scopes ?? [], $row.scopes) } ELSE { [] };
+    LET $missing = IF $row.auth_mode IN ["oauth2_code", "oauth2_jwt_bearer"] { array::complement($trigger.scopes ?? [], $row.scopes) } ELSE { [] };
     IF array::len($missing) > 0 { RETURN fn::error_result("CONNECT_SCOPE_MISSING", $p.language, { missing: $missing }); };
     LET $destination = fn::connect_operation_destination($definition, $row, $settings);
     IF $destination.code IS NOT NONE { RETURN fn::error_result($destination.code, $p.language, { connector: $row.connector }); };

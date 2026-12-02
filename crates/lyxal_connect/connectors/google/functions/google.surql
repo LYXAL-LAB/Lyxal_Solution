@@ -15,9 +15,11 @@
 -- (curseur historyId, premier passage par users.getProfile) ; calendar_changes, interrogation
 -- de l'Agenda (curseur syncToken, premier passage par une synchronisation complète). Curseur
 -- refusé (historique Gmail : 404 ; Agenda : 410 Gone) : CONNECT_POLL_CURSOR_INVALID. Compte de
--- service (JWT) : V1.1.
+-- service : moyen oauth2_jwt_bearer (assertion RS256 signée par Rust, délégation à l'échelle du
+-- domaine par l'utilisateur incarné de la connexion), mêmes opérations.
 --
 -- Documentation du fournisseur : https://developers.google.com/identity/protocols/oauth2/web-server,
+-- https://developers.google.com/identity/protocols/oauth2/service-account,
 -- https://developers.google.com/calendar/api/v3/reference,
 -- https://developers.google.com/drive/api/reference/rest/v3,
 -- https://developers.google.com/gmail/api/reference/rest,
