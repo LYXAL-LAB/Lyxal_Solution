@@ -9,9 +9,10 @@ adresses de retour, transfert d'alias), IMAP (lot 8, réalisé : IMAP4rev2 et re
 `lyxal_mail::imap` ») ; publication DNS des domaines par `lyxal_infra` (lot 2 de
 `lyxal_infra`, réalisé : MX, SPF, DMARC et clés DKIM déclarés par son contrat public SurrealQL, §
 « État actuel : publication DNS ») ; recherche plein texte, tri et fils (lot 9, en cours :
-sous-lots 9a, 9b, 9c et 9d réalisés, socle SurrealQL de l'index, jetons et indexation, texte des
+sous-lots 9a, 9b, 9c, 9d et 9e réalisés, socle SurrealQL de l'index, jetons et indexation, texte des
 pièces jointes, § « État actuel : index plein texte » ; `SORT`, `THREAD`, `ESORT` et date de
-`Date` dans son fuseau, § « Tri et fils (sous-lot 9d) »).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
+`Date` dans son fuseau, § « Tri et fils (sous-lot 9d) » ; serveur POP3 des ports 110 et 995,
+§ « État actuel : `lyxal_mail::pop3` (sous-lot 9e) »).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
 permissions (`manifest.toml`, `[resources]`) ; son service Rust reçoit le courrier d'Internet
 sur le port 25 (session SMTP, refus dès `RCPT TO`, contrôles d'authenticité, politique DMARC,
 antivirus), dépose un message brut (lecture MIME, écriture **chiffrée au repos** par
@@ -131,7 +132,7 @@ compte actif de son organisation. Le domaine de `lyxal_auth` est lu par son cont
 | Liste de blocage | `mail_block_create` (entrée manuelle : `mail.installation.manage` ; bannissement automatique : `mail.worker`, 1 h doublée à chaque récidive, 24 h au plus), `_list` (curseur : réseau), `_delete`, `_active` (réseaux en vigueur, lus par chaque nœud) |
 | Dossiers | `mail_mailbox_create` (par nom et parent, ou par chemin complet : parents manquants créés dans la transaction, 16 niveaux, rôle sur le dernier ; `CREATE` d'IMAP), `_get`, `_list` (`deleted_count`, `keywords`, `keywords_full`), `_update` (renommage, déplacement, par chemin complet avec parents créés ; sous-dossiers réécrits et abonnements déplacés ; `INBOX` jamais renommée), `_delete` (abonnement gardé) |
 | Abonnements | `mail_subscription_list` (`{ items: [{ path, exists }], next }`, page par chemin : `after`, `limit` de 1 000, 2 000 au plus ; les abonnements des dossiers créés dépassent la limite des abonnements demandés, rien n'est tronqué), `mail_subscription_set` (idempotente, nom existant ou non) |
-| Messages | `mail_message_create`, `_get`, `_list` (curseur de date, plage d'UID ou liste d'UID épars ; projections `uid` (50 000 par page), `flags` (5 000), `sort` et `thread` (5 000, par UID seulement, sous-lot 9d), `summary`, `full`), `_changes` (depuis un numéro de modification, effacements compris), `_flags_set` (`CONDSTORE` ; état après l'appel rendu), `_move` (nouvelle fiche dans le dossier cible, ancienne retirée, même `email_id` ; un message déjà dans le dossier cible reste inchangé), `_copy` (`_move` et `_copy` : `uid_validity` de la cible pour `COPYUID`), `_expunge` (messages nommés, UID `\Deleted`, ou tous les messages du dossier par lots de 500) ; messages désignés par identifiants (`messages`) ou par UID d'un dossier (`mailbox` et `uids`, décision I32, UID absents ignorés) ; `mail_thread_get` |
+| Messages | `mail_message_create`, `_get`, `_list` (curseur de date, plage d'UID ou liste d'UID épars ; projections `uid` (50 000 par page), `uid_size` (UID et taille, 50 000 par page, par UID seulement, photographie de POP3, sous-lot 9e), `flags` (5 000), `sort` et `thread` (5 000, par UID seulement, sous-lot 9d), `summary`, `full`), `_changes` (depuis un numéro de modification, effacements compris), `_flags_set` (`CONDSTORE` ; état après l'appel rendu), `_move` (nouvelle fiche dans le dossier cible, ancienne retirée, même `email_id` ; un message déjà dans le dossier cible reste inchangé), `_copy` (`_move` et `_copy` : `uid_validity` de la cible pour `COPYUID`), `_expunge` (messages nommés, UID `\Deleted`, ou tous les messages du dossier par lots de 500) ; messages désignés par identifiants (`messages`) ou par UID d'un dossier (`mailbox` et `uids`, décision I32, UID absents ignorés) ; `mail_thread_get` |
 | Recherche | `mail_message_search` : critères de `SEARCH` sur les métadonnées (drapeaux, mots-clés, tailles, dates, `MODSEQ`, `EMAILID`, `THREADID`, enveloppe) et feuille `text` de l'index plein texte (lot 9, § « État actuel : index plein texte »), programme en notation postfixe évalué par une pile (SurrealDB 3.3.4 refuse une fonction récursive au-delà d'une dizaine de niveaux), une fenêtre de 1 000 à 50 000 messages par appel (`next_uid`), aucun fichier lu ; `{ uids, scanned, next_uid, unindexed }` ; `MAIL_SEARCH_LIMIT` au-delà de 5 000 000 évaluations par appel |
 | Index plein texte | `mail_search_key_get`, `_key_set`, `_index_write`, `_pending`, `_failed`, `_reindex`, `_status` (§ « État actuel : index plein texte ») |
 | Contenus, maintenance | `mail_content_begin`, `_attach`, `_open`, `_expire` ; `mail_tombstone_purge` ; `mail_account_purge_step` |
@@ -213,7 +214,10 @@ expiration, récidive, droits des entrées manuelles et des bannissements), `ima
 abonnements, création et renommage par chemin, `keywords` et `deleted_count` égaux au contenu
 réel, limite des mots-clés d'un dossier, projections `uid` et `flags`, écritures par UID,
 effacement en mode `all` sur 1 536 messages, recherche par chaque critère, droits, écritures
-filtrées), `recherche` (lot 9a : index plein texte, § « État actuel : index plein texte ») —
+filtrées), `recherche` (lot 9a : index plein texte, § « État actuel : index plein texte »),
+`tri` (sous-lot 9d), `pop3` (sous-lot 9e : projection `uid_size`, pages, bornes, droits ;
+`\Seen` de `RETR` ; effacements de `QUIT` par UID, message effacé ailleurs ignoré, message non
+marqué jamais effacé) —
 chaque fonction appelée ; sessions système, compte de service, administrateur, titulaire, autre
 membre, autre organisation ; écritures filtrées (`MAIL_WRITE_FORBIDDEN`) ; écritures directes
 refusées par les gardes ; compteurs égaux au contenu réel ; suppression d'une organisation ;
@@ -1186,8 +1190,8 @@ mots de passe d'application de `lyxal_auth`), `MailUser` (store SurrealDB **au n
 l'utilisateur**, jeton renouvelé), `LoginAttempt` (identifiants, adresse réelle, protocole, nom
 du logiciel donné par `ID`), `LoginRefusal` (`invalid`, `forbidden`, `locked`, `unavailable`) ;
 permission exigée par protocole (`required_permission` : `mail.send` pour le dépôt,
-`mail.mailbox.access` pour IMAP). Un authentificateur par hôte, partagé par les écoutes
-`submission` et `imap`.
+`mail.mailbox.access` pour IMAP et POP3). Un authentificateur par hôte, partagé par les écoutes
+`submission`, `imap` et `pop3`.
 
 **Session IMAP** (`ImapHandler`, écoutes `protocol = "imap"`, réglages `ImapConfig` de la section
 `[imap]` de l'hôte) : IMAP4rev2 et IMAP4rev1 ; après authentification : `LITERAL-`, `ID`,
@@ -1441,6 +1445,71 @@ vue à jour), écriture d'un numéro de modification par compte (`STORE`), lectu
 contenu et déchiffrement (`BODY.PEEK[]`). Mesures à refaire sur la machine de référence avec un
 serveur SurrealDB (`LYXAL_SURREAL_WS_URL`) ; décisions à prendre avec le CTO (`ROADMAP.md`).
 
+## État actuel : `lyxal_mail::pop3` (sous-lot 9e)
+
+Plan du lot 9 (§6, décision R8, question Q8 ; `implementation_plan.md` de ce crate, validé par
+le CTO). Session des écoutes `protocol = "pop3"` de `lyxal-groupware` (`Pop3Handler`, services
+`Pop3Services` : lecture des messages et authentificateur commun ; réglages `Pop3Config` de la
+section `[pop3]` de l'hôte), sur la syntaxe portée de Stalwart `pop3`
+(`lyxal_mail_proto::pop3`). RFC 1939, 2449 (`CAPA`, codes de réponse), 2595 §4 (`STLS`), 3206,
+5034 (`AUTH`), 6856 (`UTF8`).
+
+| Commandes | Règles | Réponses notables |
+| :--- | :--- | :--- |
+| Avant TLS (port 110) | `CAPA` (`STLS`, `TOP`, `UIDL`, `RESP-CODES`, `AUTH-RESP-CODE`, `PIPELINING`, `UTF8` ; ni `USER` ni `SASL`), `STLS`, `UTF8`, `QUIT` ; entrée lue d'avance après `STLS` : fermeture | `USER`, `PASS`, `AUTH` : `-ERR [SYS/PERM] Authentication requires TLS.` |
+| `USER` / `PASS`, `AUTH PLAIN` (réponse initiale ou continuation `+ `, `*` annule) | mot de passe d'application (`MailAuthenticator`, protocole `pop3` du journal de `lyxal_auth`, permission `mail.mailbox.access`) ; compte actif ; 10 connexions par compte et par nœud ; `USER` jamais recopié dans la réponse ; `PASS` : tout le reste de la ligne ; `APOP` et les autres mécanismes non offerts | `+OK Mailbox ready, n messages (s octets).` ; `-ERR [AUTH]` (faux, révoqué, sans permission, échange illisible ; fermeture au troisième) ; `-ERR [SYS/TEMP]` (adresse bloquée par `lyxal_auth` : puis fermeture ; base indisponible ; mémoire) ; `-ERR [SYS/PERM]` (compte désactivé) ; `-ERR [IN-USE]` puis fermeture (plafond du compte) |
+| Photographie à l'authentification | dossier `INBOX` du compte ; UID et tailles par la projection `uid_size` de `fn::mail_message_list` au nom de l'utilisateur, pages de 50 000 ; `pop3.max_messages` (100 000) au plus, les plus anciens (plus petits UID) au-delà, compté (`mailboxes_truncated`) ; 13 octets par message réservés sur le budget du nœud (total tenu à part de la réservation arrondie à 64 Kio) ; UID hors bornes ou désordonné, taille négative, `UIDVALIDITY` hors bornes : refus net, jamais une photographie partielle | `-ERR [SYS/TEMP] Server memory exhausted, try again later.` |
+| `STAT`, `LIST [n]`, `UIDL [n]` | messages non marqués par `DELE` ; listes écrites par morceaux de 64 Kio ; `UIDL` : `<UIDVALIDITY>.<UID>`, stable d'une session à l'autre et unique (RFC 1939 §7) ; `LIST` : taille rangée (`CRLF`, avant bourrage) | `-ERR No such message.`, `-ERR Message is marked as deleted.` |
+| `RETR n`, `TOP n l` | fiche relue au nom de l'utilisateur (identifiant, `\Seen`) : effacée ailleurs, `-ERR Message no longer exists.` ; contenu ouvert (`fn::mail_content_open`, droits du titulaire) **avant** `\Seen` ; `RETR` pose `\Seen` (`pop3.mark_seen`, vrai par défaut ; écriture rejouée sur conflit) ; contenu chiffré lu **en flux**, points bourrés et LF isolés changés en CRLF à la volée, 256 Kio réservés le temps de l'envoi ; `TOP` : en-têtes, ligne vide, `l` lignes du corps, le reste jamais lu, jamais `\Seen` ; segment altéré, flux trop court ou trop long : connexion fermée au milieu de la réponse (jamais terminée par `.`) | `+OK <taille> octets` |
+| `DELE n`, `RSET`, `NOOP` | marques en mémoire seulement | |
+| `QUIT` | état d'autorisation : fermeture ; état de transaction : marqués effacés par lots de 500 (`fn::mail_message_flags_set` `$deleted` puis `fn::mail_message_expunge` `{ mailbox, uids }`, rejoués sur conflit ; un message effacé ailleurs est ignoré, un message non marqué jamais effacé) ; aucune autre fin de session (délai, coupure, arrêt du nœud, session révoquée) n'efface rien | `+OK Goodbye, n messages deleted.` ; `-ERR [SYS/TEMP] Some messages could not be deleted.` (les non effacés restent) |
+
+Lignes : 512 octets au plus (`AUTH` et ligne SASL : 1 088), `CRLF` exigé ; ligne refusée :
+`-ERR` à texte fixe, trois d'affilée avant l'authentification (dix après) ferment la session.
+Délai d'inactivité de l'écoute (600 s, RFC 1939 §3) : `-ERR` puis fermeture sans effacement.
+Commandes enchaînées (`PIPELINING`) lues une à une. Aucun verrou exclusif de la boîte (écart voulu
+à la RFC 1939 §3, comme Stalwart et Dovecot `pop3_lock_session = no`) : IMAP et POP3 cohabitent,
+la photographie et l'effacement par UID suffisent. `UTF8` (RFC 6856) : état d'autorisation
+seulement ; les messages sont servis tels qu'ils sont rangés, avec ou sans `UTF8` (aucune
+conversion vers ASCII). Toutes les lectures et écritures au nom de l'utilisateur (règle de
+lecture par fiche, `fn::mail_can`).
+
+Erreurs traduites code par code (`pop3::errors`) : `MAIL_MESSAGE_NOT_FOUND` → `-ERR` ;
+`MAIL_PERMISSION_DENIED`, `MAIL_WRITE_FORBIDDEN`, `MAIL_ACCOUNT_DISABLED`,
+`MAIL_ACCOUNT_DELETING` → `[SYS/PERM]` ; `MAIL_MAILBOX_NOT_FOUND`, `MAIL_ACCOUNT_NOT_FOUND`,
+`MAIL_CONTENT_UNAVAILABLE`, `MAIL_CONTENT_NOT_FOUND` et toute panne passagère → `[SYS/TEMP]` ;
+code inattendu → `-ERR [SYS/TEMP] Internal server error.`, compté (`unexpected_codes`) et
+journalisé par son code. Aucun code d'erreur, aucune fonction publique, aucun événement nouveau :
+seule la projection `uid_size` de `fn::mail_message_list` est ajoutée (réécrite en place).
+
+Journal : fin de session (session, réseau masqué, durée, commandes, octets, issue),
+authentification (issue, échecs), commande lente (plus de 5 s), boîte coupée à
+`pop3.max_messages` ; jamais d'adresse, d'identifiant, de compte ni de contenu. Mesures
+(`Pop3Handler::snapshot`, `/metrics` de l'hôte) : sessions ouvertes et authentifiées,
+authentifications par issue, plafond du compte, commandes par nom (`ok`, `err`, durée), octets,
+messages lus (`RETR`), en-têtes lus (`TOP`), messages effacés, boîtes coupées, conflits rejoués et
+refusés, codes inattendus.
+
+Essais : unitaires (`pop3::{config,errors,metrics,session}`) ; `tests/it/pop3.rs` (dialogues sur
+une vraie socket : capacités avant et après `STLS`, `STLS` avec entrée lue d'avance, `USER` /
+`PASS` et `AUTH PLAIN` avec réponse initiale ou continuation, annulation, mécanisme inconnu,
+trois échecs, permission absente ; `STAT`, `LIST`, `UIDL` stable entre deux sessions, `RETR`
+bourré et `\Seen`, `TOP`, `DELE`, `RSET`, `QUIT` avec effacement, fermeture sans `QUIT` sans
+effacement ; `pop3.mark_seen = false` ; effacement concurrent par la session IMAP ; plafond du
+compte ; session révoquée à `QUIT` sans effacement ; lignes trop longues, sans CR, trois
+erreurs ; commandes enchaînées ; message de 4 Mio lu en flux dans un budget de 2 Mio, budget
+rendu ; budget trop petit pour la photographie) ; `tests/pop3.test.surql` ; hôte (`lyxal-groupware`,
+écoutes `pop3` et `pop3s` en vrai TLS). Dialogues avec `poplib` et `fetchmail`, mesures de bout
+en bout du §9.4 du plan : sous-lot 9f.
+
+Mesures côté base (`bench_mail_module.py --pop3 --messages 50000 --repeat 3`, moteur en mémoire,
+machine de 4 cœurs chargée par une compilation, au nom du membre ; médiane / 95e centile) :
+photographie de 50 000 messages par la projection `uid_size` 2 055 / 2 138 ms (projection `uid`
+de `SELECT` d'IMAP, pour comparaison : 1 553 / 1 766 ms) ; fiche relue par `RETR` 25 / 30 ms ;
+`\Seen` posé 29 / 39 ms. Objectif de `STAT` sur 50 000 messages (≤ 2 s de bout en bout, plan
+§9.4) : **non tenu** sur cette machine chargée, la seule part de la base le dépasse de peu
+(2,1 s) ; à remesurer en 9f sur la machine de référence (question au CTO).
+
 ## État actuel : retours, rétrodiffusion et transfert (sous-lot 6f du lot 6)
 
 Décisions E20, E21, E23, E25. Rust : `src/delivery/reception.rs` (`Reception` : chemin de
@@ -1517,7 +1586,7 @@ retiré de la copie transférée).
 | `ConnectionLimiter`, `InFlight` | Plafond de connexions simultanées d'une écoute ; place rendue à la libération (porté de Stalwart) |
 | `IpRateLimiter`, `WindowLimit` | Limites par réseau à fenêtres fixes, trois niveaux (IPv4 `/32`, `/26`, `/21` ; IPv6 `/64`, `/48`, `/32`) ; fenêtre sans fin pour les connexions ouvertes ; nombre de réseaux suivis borné (transposé de Mox) |
 | `MemoryBudget`, `MemoryReservation`, `MemoryClass` | Budget mémoire du processus en deux classes (messages reçus : réception SMTP, dépôt, `APPEND` ; lecture), plancher d'un quart par classe, réservations par pas de 64 Kio rendues à la libération, portée annulable ; la somme réservée ne dépasse jamais le budget (porté de Stalwart) |
-| `refusal_line`, `RefusalReason`, `UnavailableHandler` | Ligne de refus poli par protocole (`421` SMTP, `* BYE` IMAP, `-ERR` POP3, `BYE` ManageSieve), sans donnée du client ; handler « service indisponible » des protocoles pas encore écrits (POP3 et ManageSieve ; retiré au lot 10) |
+| `refusal_line`, `RefusalReason`, `UnavailableHandler` | Ligne de refus poli par protocole (`421` SMTP, `* BYE` IMAP, `-ERR` POP3, `BYE` ManageSieve), sans donnée du client ; handler « service indisponible » du protocole pas encore écrit (ManageSieve ; retiré au lot 10) |
 
 Dépendances du module `net` : `tokio`, `tokio-util`, `async-trait`, `thiserror` ; aucun crate
 Lyxal, aucune crate cryptographique.

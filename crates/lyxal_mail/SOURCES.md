@@ -313,6 +313,14 @@ le `README.md` (« Mesure de la réservation »).
 | `src/imap/idle.rs` (sous-lot 8d) | écrit pour Lyxal | modèle interne : `FeedHubWorker` de `lyxal-server` (requête `LIVE` unique, reprise, contrôle par `INFO FOR TABLE`) |
 | `tests/it/imap_sync.rs` (sous-lot 8d) | écrit pour Lyxal | exemples de la RFC 7162 (§3.1, §3.2.5) adaptés |
 
+### 3.7. Sous-lot 9e : session POP3 (`src/pop3/`)
+
+| Fichier Lyxal | Nature | Source |
+| :--- | :--- | :--- |
+| `src/pop3/session.rs`, `src/pop3/mod.rs` | modèle | Stalwart `pop3/src/{client,session,mailbox,lib}.rs`, `op/{authenticate,list,fetch,delete,mod}.rs` (`3adead9`, copie limitée au dossier `crates/pop3`, sans aucune partie propriétaire : rapport §2.1, revérifié le 2 décembre 2026 ; lus pour leur organisation : photographie de la boîte à l'authentification, marques de `DELE` en mémoire, effacement à `QUIT`, aucun verrou de la boîte) ; session IMAP du lot 8 (machine d'états, délais, budget mémoire, authentification commune). Écarts : `RETR` et `TOP` lus en flux du contenu chiffré (Stalwart lisait le message entier en mémoire) ; message marqué par `DELE` refusé à `RETR`, `LIST`, `UIDL` et exclu de `STAT` (RFC 1939 §5 ; Stalwart les servait) ; `UTF8` dans l'état d'autorisation seulement (RFC 6856 §2) ; `USER` jamais recopié dans la réponse |
+| `src/pop3/{config,errors,metrics}.rs` | écrit pour Lyxal | sur le modèle de `src/imap/{config,errors,metrics}.rs` |
+| `tests/it/pop3.rs` | écrit pour Lyxal | dialogues sur les exemples de la RFC 1939 (§7 à §9) et de la RFC 2449 |
+
 Chaque fichier porté garde son en-tête `SPDX-FileCopyrightText` d'origine, déclare sa licence
 retenue (`AGPL-3.0-only` pour Stalwart, `MIT` pour Mox) et décrit ses modifications pour Lyxal
 OS. Textes des licences : `LICENSES/AGPL-3.0-only.txt` (copie de `LICENSES/AGPL-3.0-only.txt` de

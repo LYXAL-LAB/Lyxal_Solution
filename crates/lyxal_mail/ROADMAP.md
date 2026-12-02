@@ -1,7 +1,8 @@
 # Feuille de route — `lyxal_mail`
 
 Évolutions à venir du crate (contrat réseau réalisé au lot 3, socle courrier au lot 4,
-réception SMTP au lot 5, envoi au lot 6, IMAP au lot 8, index plein texte aux sous-lots 9a, 9b et 9c). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
+réception SMTP au lot 5, envoi au lot 6, IMAP au lot 8, index plein texte aux sous-lots 9a, 9b et 9c,
+tri et fils au sous-lot 9d, POP3 au sous-lot 9e). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
 études et les mesures par [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md), la provenance des
 sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par `implementation_plan.md` à la
 racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute ligne de code
@@ -12,7 +13,7 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
 | 7 — Transport sûr et rapports | MTA-STS, DANE, TLS-RPT, rapports DMARC reçus et émis, ARC | Stalwart `smtp/reporting`, `outbound/{dane,mta_sts}` ; Mox | lot 6 |
-| 9 — Recherche et POP3 (en cours, plan validé) | POP3 ; conformité et mesures (sous-lots 9a à 9d réalisés : index, jetons, recherche d'IMAP par l'index, texte des pièces jointes, `SORT`, `THREAD`, `ESORT`) | Stalwart `pop3` | lot 8 |
+| 9 — Recherche et POP3 (en cours, plan validé) | Conformité et mesures (sous-lots 9a à 9e réalisés : index, jetons, recherche d'IMAP par l'index, texte des pièces jointes, `SORT`, `THREAD`, `ESORT`, POP3) | — | lot 8 |
 | 10 — Sieve | Filtres à la réception, ManageSieve, réponse d'absence | Stalwart `managesieve`, `email/sieve` | lots 5, 8 |
 | 11 — Anti-spam | Règles, listes DNS, classement bayésien et apprentissage, réputation, quarantaine (sans la partie IA de Stalwart, propriétaire) | Stalwart `spam-filter`, `nlp` ; Mox `junk` | lot 5 |
 | 12 — JMAP courrier | Cœur JMAP, courrier, dépôt, identités, fils, push, WebSocket, blobs, quotas, Sieve | Stalwart `jmap` | lots 6, 8 |
@@ -23,11 +24,15 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 ## Lot 9 : sous-lots restants (plan du lot 9, `implementation_plan.md` de ce crate)
 
 Les sous-lots 9a (socle SurrealQL de l'index), 9b (jetons, indexation, recherche d'IMAP par
-l'index), 9c (texte des pièces jointes) et 9d (tri et fils) sont faits (README « État actuel :
-index plein texte », « Tri et fils (sous-lot 9d) »). Restent, dans l'ordre du plan (§7) :
+l'index), 9c (texte des pièces jointes), 9d (tri et fils) et 9e (POP3) sont faits (README « État
+actuel : index plein texte », « Tri et fils (sous-lot 9d) », « État actuel : `lyxal_mail::pop3`
+(sous-lot 9e) »). Reste, dans l'ordre du plan (§7) :
 
-* **9e — POP3.**
-* **9f — Conformité, mesures de bout en bout, documents définitifs.**
+* **9f — Conformité, mesures de bout en bout, documents définitifs** ; pour POP3 : dialogues avec
+  `poplib` de Python et `fetchmail` (`scripts/conformance/pop3.sh`, hors CI), mesures du plan
+  §9.4 (`STAT` d'une boîte de 50 000 messages ≤ 2 s, `RETR` de 10 Kio p95 ≤ 60 ms) ; photographie
+  de POP3 lue par la même requête plus légère que les clés du tri (réponse du CTO), `CRLF` strict
+  confirmé avec ces logiciels.
 
 Points relevés au sous-lot 9a :
 

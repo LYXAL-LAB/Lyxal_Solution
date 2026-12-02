@@ -31,15 +31,15 @@ pub struct Started {
     pub services: MailHost,
 }
 
-/// Session d'un protocole qui n'existe pas encore (`pop3`, `managesieve`) : refus poli
+/// Session d'un protocole qui n'existe pas encore (`managesieve`) : refus poli
 /// « service indisponible » (décision G3).
 pub fn unavailable(protocol: MailProtocol) -> Arc<dyn SessionHandler> {
     Arc::new(UnavailableHandler::new(protocol))
 }
 
 /// Session de chaque protocole : réception SMTP (lot 5) pour `smtp`, dépôt authentifié (lot 6)
-/// pour `submission`, IMAP (lot 8) pour `imap`, refus poli pour les autres (`pop3`,
-/// `managesieve`).
+/// pour `submission`, IMAP (lot 8) pour `imap`, POP3 (sous-lot 9e) pour `pop3`, refus poli
+/// pour `managesieve`.
 fn hosted(services: &MailHost, protocol: MailProtocol) -> Arc<dyn SessionHandler> {
     match protocol {
         MailProtocol::Smtp => match &services.smtp {
@@ -54,7 +54,11 @@ fn hosted(services: &MailHost, protocol: MailProtocol) -> Arc<dyn SessionHandler
             Some(imap) => Arc::new(imap.clone()),
             None => unavailable(protocol),
         },
-        MailProtocol::Pop3 | MailProtocol::ManageSieve => unavailable(protocol),
+        MailProtocol::Pop3 => match &services.pop3 {
+            Some(pop3) => Arc::new(pop3.clone()),
+            None => unavailable(protocol),
+        },
+        MailProtocol::ManageSieve => unavailable(protocol),
     }
 }
 
@@ -144,6 +148,7 @@ async fn start_inner(
     .with_smtp_metrics(services.mail.smtp.clone())
     .with_submission_metrics(services.mail.submission.clone())
     .with_imap_metrics(services.mail.imap.clone())
+    .with_pop3_metrics(services.mail.pop3.clone())
     .with_outbound_metrics(services.mail.outbound.clone());
     for worker in mail.workers()? {
         runtime.register_worker(worker)?;

@@ -15,6 +15,7 @@ mod limits;
 mod listeners;
 mod mail_service;
 mod outbound;
+mod pop3;
 mod proxy;
 mod reload;
 mod shutdown;

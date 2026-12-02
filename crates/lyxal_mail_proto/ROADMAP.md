@@ -2,7 +2,8 @@
 
 Évolutions à venir du crate. Son état (lecture MIME, lot 4 ; syntaxe SMTP, lot 5 ; client SMTP,
 `AUTH` et avis de non-remise, lot 6 ; syntaxe IMAP, SASL commun, texte pour la recherche et
-oracle `imap-codec`, lot 8) est décrit par
+oracle `imap-codec`, lot 8 ; termes de l'index, texte des pièces jointes, tri et fils, syntaxe
+POP3, sous-lots 9b à 9e) est décrit par
 le [`README.md`](README.md), la provenance
 de ses sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par
 `implementation_plan.md` à la racine du dépôt ; chaque lot a son propre plan, validé par le CTO
@@ -13,7 +14,7 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 | Lot | Contenu pour ce crate | Source | Prérequis |
 | :- | :--- | :--- | :--- |
 | 7 — Transport sûr et rapports | Formats des rapports DMARC et TLS-RPT ; paramètre `REQUIRETLS` de `MAIL FROM` lu (refusé au lot 6, décision E26) | Stalwart `smtp-report` | lot 6 |
-| 9 — Recherche et POP3 (en cours) | Syntaxe POP3 ; termes de l'index (`text`, sous-lot 9b), texte des pièces jointes (`extract`, sous-lot 9c) et syntaxe de `SORT`, `THREAD`, `ESORT` avec les algorithmes de fil (sous-lot 9d) réalisés | Stalwart `pop3` | lot 8 |
+| 9 — Recherche et POP3 (en cours) | Conformité et mesures (sous-lot 9f) ; termes de l'index (`text`, sous-lot 9b), texte des pièces jointes (`extract`, sous-lot 9c), syntaxe de `SORT`, `THREAD`, `ESORT` avec les algorithmes de fil (sous-lot 9d) et syntaxe POP3 (`pop3`, sous-lot 9e) réalisés | — | lot 8 |
 | 10 — Sieve | Interprète Sieve et extensions, syntaxe ManageSieve | Stalwart `sieve`, `managesieve` | lots 5, 8 |
 | 12 — JMAP courrier | Types JMAP (cœur, courrier) | Stalwart `jmap-proto` | lots 6, 8 |
 | 21 — Durcissement et conformité | Fuzzing des analyseurs, corrections | Bancs de Mox transposés | lots 12, 20 |
@@ -126,6 +127,14 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
   `MIN` ou `MAX`), RFC 5032 (`OLDER`, `YOUNGER`).
 * **Fuzzing** : cibles `imap_receiver`, `imap_command`, `imap_sequence_set`, `imap_search`,
   `imap_utf7` lancées 60 à 120 s à leur création, longuement au lot 21.
+
+## Syntaxe POP3 : points ouverts (sous-lot 9e)
+
+* **Aucun oracle** : pas d'analyseur POP3 indépendant comparable à `imap-codec` ; les réponses
+  seront relues par `poplib` de Python et `fetchmail` au sous-lot 9f (`scripts/conformance/pop3.sh`).
+* **Lignes** : `CRLF` exigé (LF seul refusé, plus strict que Stalwart), 512 octets ; à confronter
+  aux logiciels réels (essais réels).
+* **Fuzzing** : cible `pop3_request` lancée brièvement à sa création, longuement au lot 21.
 
 ## Chiffrement des boîtes (décision C7)
 

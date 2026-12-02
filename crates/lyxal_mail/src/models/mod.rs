@@ -55,10 +55,10 @@ pub use message::{
     FlagsSetParams, FlagsSetResult, Message, MessageChanges, MessageChangesParams,
     MessageCreateParams, MessageCursor, MessageEnvelope, MessageFlagsPage, MessageFlagsRow,
     MessageListParams, MessagePage, MessagePageNext, MessageRefParams, MessageSearchPage,
-    MessageSearchParams, MessageSortPage, MessageSortRow, MessageTarget, MessageThreadPage,
-    MessageThreadRow, MessageUidPage, MessageVersion, MoveResult, MovedMessage, RemovedEntry,
-    SearchHeader, SearchNode, SortKeyFields, SystemFlag, ThreadGetParams, ThreadMessages,
-    TransferParams, UidRange,
+    MessageSearchParams, MessageSizePage, MessageSizeRow, MessageSortPage, MessageSortRow,
+    MessageTarget, MessageThreadPage, MessageThreadRow, MessageUidPage, MessageVersion, MoveResult,
+    MovedMessage, RemovedEntry, SearchHeader, SearchNode, SortKeyFields, SystemFlag,
+    ThreadGetParams, ThreadMessages, TransferParams, UidRange,
 };
 pub use queue::{
     ClaimedRecipient, DeliveredItem, DestinationFailure, DsnAction, DsnDoneParams, DsnDue,

@@ -146,3 +146,17 @@ log_client_ip = "network"
 # idle_timeout_seconds = 1800
 # idle_keepalive_seconds = 120
 # notify_coalesce_ms = 100
+#
+# POP3 (sous-lot 9e du lot 9), servi : mots de passe d'application (clé applicative de
+# lyxal-server obligatoire, comme pour submission et imap), INBOX seule, effacements à QUIT ;
+# le répartiteur garde les connexions inactives au moins 10 minutes (RFC 1939) :
+# [[listeners]]
+# id = "pop3s"
+# protocol = "pop3"
+# bind = ["[::]:995"]
+# tls = "implicit"
+# proxy_networks = ["10.0.0.0/8"]
+# [pop3]
+# max_messages = 100000            # photographie de INBOX : les plus anciens au-delà
+# mark_seen = true                 # RETR pose \Seen
+# max_connections_per_account = 10

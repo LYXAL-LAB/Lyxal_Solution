@@ -272,9 +272,11 @@ pub struct MessageListParams {
     pub uid_max: Option<i64>,
     /// UID épars (1 à 1 000) : ceux qui existent, par UID croissant, absents ignorés.
     pub uids: Option<Vec<i64>>,
-    /// Messages au plus (50 par défaut ; 50 000 pour `uid`, 5 000 pour `flags`, 1 000 sinon).
+    /// Messages au plus (50 par défaut ; 50 000 pour `uid` et `uid_size`, 5 000 pour `flags`,
+    /// `sort` et `thread`, 1 000 sinon).
     pub limit: Option<i64>,
     /// Projection : `uid` ([`MailStore::message_list_uids`](crate::MailStore::message_list_uids)),
+    /// `uid_size` ([`MailStore::message_list_sizes`](crate::MailStore::message_list_sizes)),
     /// `flags` ([`MailStore::message_list_flags`](crate::MailStore::message_list_flags)),
     /// `sort` ([`MailStore::message_list_sort`](crate::MailStore::message_list_sort)), `thread`
     /// ([`MailStore::message_list_thread`](crate::MailStore::message_list_thread)),
@@ -306,6 +308,25 @@ pub struct MessagePage {
 pub struct MessageUidPage {
     /// UID.
     pub items: Vec<i64>,
+    /// Page suivante (`uid_min`), absente à la fin.
+    pub next: Option<MessagePageNext>,
+}
+
+/// UID et taille d'un message (projection `uid_size` de `fn::mail_message_list`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
+pub struct MessageSizeRow {
+    /// UID.
+    pub uid: i64,
+    /// Taille rangée du message brut, en octets.
+    pub size: i64,
+}
+
+/// Résultat de `fn::mail_message_list` en projection `uid_size` : UID et tailles, par UID
+/// croissant (photographie de la boîte de POP3).
+#[derive(Debug, Clone, PartialEq, SurrealValue)]
+pub struct MessageSizePage {
+    /// UID et tailles.
+    pub items: Vec<MessageSizeRow>,
     /// Page suivante (`uid_min`), absente à la fin.
     pub next: Option<MessagePageNext>,
 }

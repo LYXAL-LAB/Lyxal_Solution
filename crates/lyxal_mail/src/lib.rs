@@ -52,6 +52,7 @@ pub mod models;
 pub mod module;
 pub mod net;
 pub mod outbound;
+pub mod pop3;
 pub mod search;
 pub mod smtp;
 pub mod store;

@@ -21,6 +21,7 @@ use lyxal_mail::dns::{HickoryResolver, MailResolver};
 use lyxal_mail::imap::{ChangeHub, ImapChangesWorker, ImapHandler, ImapServices};
 use lyxal_mail::net::MemoryBudget;
 use lyxal_mail::outbound::{OutboundDispatcher, OutboundMetrics, OutboundServices};
+use lyxal_mail::pop3::{Pop3Handler, Pop3Services};
 use lyxal_mail::smtp::{BlockList, BlockRefreshWorker, SmtpInboundHandler, SmtpServices};
 use lyxal_mail::submission::SubmissionHandler;
 use lyxal_mail::{
@@ -86,6 +87,8 @@ pub struct MailHost {
     pub submission: Option<SubmissionHandler>,
     /// IMAP du nœud (écoutes `imap`), si une écoute `imap` est déclarée.
     pub imap: Option<ImapHandler>,
+    /// POP3 du nœud (écoutes `pop3`), si une écoute `pop3` est déclarée.
+    pub pop3: Option<Pop3Handler>,
     /// Liste de blocage du nœud, relue toutes les 30 s ; appliquée à l'acceptation de toutes
     /// les écoutes.
     pub blocks: BlockList,
@@ -240,7 +243,7 @@ pub fn register_services(
         }
         _ => None,
     };
-    // Mots de passe d'application : un authentificateur pour le dépôt et IMAP
+    // Mots de passe d'application : un authentificateur pour le dépôt, IMAP et POP3
     let authenticator = crate::login::authenticator(config, database)?;
     let submission = crate::submission::submission_handler(
         config,
@@ -283,6 +286,24 @@ pub fn register_services(
         }
         _ => None,
     };
+    // POP3 (sous-lot 9e) : session des écoutes pop3, au nom de l'utilisateur
+    let pop3 = match &authenticator {
+        Some(authenticator) if config.has_pop3_listener() => {
+            let handler = Pop3Handler::new(
+                config.pop3.pop3_config(),
+                Pop3Services {
+                    content: content.clone(),
+                    authenticator: authenticator.clone(),
+                },
+            )
+            .map_err(|error| GroupwareError::Configuration {
+                message: error.to_string(),
+            })?;
+            tracing::info!("POP3 actif (permission mail.mailbox.access)");
+            Some(handler)
+        }
+        _ => None,
+    };
     // Envoi (lot 6) : worker du nœud, TLS côté client de l'hôte, sonde
     let outbound = match (&config.smtp.hostname, &resolver) {
         (Some(hostname), Some(resolver)) if config.outbound.enabled => {
@@ -320,6 +341,7 @@ pub fn register_services(
         content,
         storage,
         imap,
+        pop3,
         maintenance: MailMaintenance::new(system.clone(), MAINTENANCE_BATCH),
         system: system.clone(),
         smtp,

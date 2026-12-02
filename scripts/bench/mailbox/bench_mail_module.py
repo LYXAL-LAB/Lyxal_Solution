@@ -421,6 +421,39 @@ def sort_thread(root, jean, account, inbox, total, repetitions):
     return measures
 
 
+def pop3(root, jean, account, inbox, total, repetitions):
+    """Mesures du sous-lot 9e côté base (plan du lot 9, §6.2, §9.4) : photographie de la boîte de
+    POP3 (projection `uid_size`, pages de 50 000, au nom du membre) comparée à la liste des UID de
+    `SELECT` d'IMAP (projection `uid`) ; fiche d'un message relue par `RETR` (projection `flags`
+    d'un UID) ; `\\Seen` posé par `RETR`."""
+    measures = {}
+    done, start = 0, time.perf_counter()
+    while done < total:
+        batch = min(500, total - done)
+        ids = contents(root, account, batch)
+        result = root.sql(SORT_LOAD.format(ids=json.dumps(ids), inbox=inbox, account=account))[-1]
+        if result["status"] != "OK":
+            raise RuntimeError(str(result["result"])[:300])
+        done += batch
+        print(f"  chargement : {done}/{total}", file=sys.stderr)
+    measures["load_per_second_root"] = round(total / (time.perf_counter() - start), 1)
+    page = lambda field: (lambda cursor: f'RETURN fn::mail_message_list({{ mailbox: "{inbox}", fields: "{field}", limit: 50000, uid_min: {cursor or 1} }});')
+    runs = {"snapshot_uid_size": [], "select_uid": []}
+    for _ in range(repetitions):
+        runs["snapshot_uid_size"].append(walk(jean, page("uid_size"), "uid_min"))
+        runs["select_uid"].append(walk(jean, page("uid"), "uid_min"))
+    for name, values in runs.items():
+        measured = stats([run["total_ms"] for run in values])
+        measured.update(calls=values[0]["calls"], items=values[0]["items"])
+        measures[f"{name}_member"] = measured
+    middle = max(1, total // 2)
+    measures["retr_row_member"] = repeat_fn(jean, lambda i: f'RETURN fn::mail_message_list({{ mailbox: "{inbox}", uids: [{1 + (i * 7919) % total}], limit: 1, fields: "flags" }});', repetitions)
+    measures["retr_seen_member"] = repeat_fn(jean, lambda i: f'RETURN fn::mail_message_flags_set({{ mailbox: "{inbox}", uids: [{1 + (i * 104729 + middle) % total}], add: ["$seen"] }});', repetitions)
+    # Objectif du plan (§9.4) : STAT d'une boîte de 50 000 messages ≤ 2 s de bout en bout
+    measures["stat_database_part_p50_ms"] = measures["snapshot_uid_size_member"]["p50_ms"]
+    return measures
+
+
 FT_VOCABULARY = 40000
 FT_KEY = b"cle-de-recherche-du-banc"
 FT_BATCH = 32
@@ -723,6 +756,7 @@ def main():
     parser.add_argument("--fulltext-only", action="store_true", help="mesures du lot 9a seulement")
     parser.add_argument("--words", type=int, default=250, help="mots tirés par message (index plein texte)")
     parser.add_argument("--sort-thread", action="store_true", help="mesures du sous-lot 9d seulement (SORT, THREAD, côté base)")
+    parser.add_argument("--pop3", action="store_true", help="mesures du sous-lot 9e seulement (photographie de POP3, côté base)")
     parser.add_argument("--engine", choices=["memory", "rocksdb"], default="memory")
     parser.add_argument("--data-dir", type=Path, help="dossier de données vide ou absent (rocksdb)")
     parser.add_argument("--settle", type=int, default=60, help="secondes de repos après le redémarrage (rocksdb)")
@@ -743,6 +777,14 @@ def main():
         setup = root.sql(SETUP)[-1]["result"]
         account, boxes = setup["account"], dict(setup["boxes"])
         inbox = boxes["INBOX"]
+        if args.pop3:
+            print("POP3…", file=sys.stderr)
+            results["pop3"] = pop3(root, jean, account, inbox, args.messages, args.repeat)
+            text = json.dumps(results, indent=2, ensure_ascii=False)
+            if args.out:
+                args.out.write_text(text + "\n")
+            print(text)
+            return
         if args.sort_thread:
             print("Tri et fils…", file=sys.stderr)
             results["sort_thread"] = sort_thread(root, jean, account, inbox, args.messages, args.repeat)

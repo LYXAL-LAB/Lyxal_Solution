@@ -14,11 +14,14 @@ seul binaire de Lyxal OS qui lie des crates AGPL (`lyxal_mail`) et porte du code
 **État : lots 3 (hôte et socle réseau), 4 (socle courrier), 5 (réception SMTP) et 6 (envoi)
 du programme courrier réalisés : réception du port 25 avec avis reçus sur les adresses de
 retour, règle contre la rétrodiffusion et transfert des alias vers l'extérieur (§4 bis), dépôt
-authentifié des ports 587 et 465 (§4 ter), envoi vers Internet (§4 quater).** L'hôte porte les services du courrier (réception SMTP, dépôt d'un message
+authentifié des ports 587 et 465 (§4 ter), envoi vers Internet (§4 quater) ; lot 8 (IMAP des
+ports 143 et 993, §4 quinquies) ; lot 9 en cours (index plein texte, tri et fils, POP3 des ports
+110 et 995, §4 sexies).** L'hôte porte les services du courrier (réception SMTP, dépôt d'un message
 chiffré au repos, lecture, maintenance exécutée par `lyxal_scheduler`) et les modules dont ils ont
 besoin (coffre-fort, stockage, planificateur, §2). Les écoutes `smtp` sont servies par la
 réception SMTP de `lyxal_mail` (§4 bis), les écoutes `submission` par son dépôt authentifié
-(§4 ter) ; les autres protocoles n'existent pas encore : leurs
+(§4 ter), les écoutes `imap` et `pop3` par ses sessions IMAP et POP3 (§4 quinquies, §4 sexies) ;
+ManageSieve n'existe pas encore : ses
 ports répondent par un **refus poli et standard** (« service indisponible, réessayez plus
 tard ») puis ferment, en clair ou après la poignée de main TLS selon l'écoute. L'hôte offre aux
 protocoles le TLS implicite, la mise à niveau STARTTLS, le PROXY protocol, des certificats
@@ -117,9 +120,10 @@ arrête le démarrage, sans être écrite au journal).
 | `secrets` | section commune aux hôtes (`lyxal_host::services`) : `master_key_id`, `previous_master_key_id` ; les clés elles-mêmes **seulement** par `LYXAL_GROUPWARE__SECRETS__MASTER_KEY` et `LYXAL_GROUPWARE__SECRETS__PREVIOUS_MASTER_KEY` (32 octets en Base64 canonique, lues par `lyxal_crypto::EnvironmentKeyProvider`) : **la même clé que `lyxal-server`** (`LYXAL__SECRETS__MASTER_KEY`), sans quoi les fichiers écrits par l'un ne s'ouvrent pas chez l'autre |
 | `storage` | section commune aux hôtes (`lyxal_host::services`) : `disk.root` (support `default`, dossier partagé avec `lyxal-server`), `[storage.s3.<nom>]` (`endpoint`, `region`, `bucket`, `access_key_id`, `secret_access_key` par l'environnement seulement, `path_style`, `allow_http`), `antivirus` (`address` ou `socket`, `timeout_seconds`) : **les mêmes supports nommés que `lyxal-server`** |
 | `scheduler` | `workers` (places de chaque exécuteur de file sur ce nœud, 4 par défaut, de 1 à 64) |
-| `crypto` | section commune aux hôtes (`lyxal_host::services`) : `application_key_id` ; la clé applicative elle-même **seulement** par `LYXAL_GROUPWARE__CRYPTO__APPLICATION_KEY` (32 octets en Base64 canonique) : **la même clé que `lyxal-server`** (`LYXAL__CRYPTO__APPLICATION_KEY`), qui scelle les clés de signature des jetons de `lyxal_auth` ; **obligatoire** dès qu'une écoute `submission` ou `imap` existe (démarrage refusé sinon : `GROUPWARE_APPLICATION_KEY_MISSING`, décisions E30 et I6) |
+| `crypto` | section commune aux hôtes (`lyxal_host::services`) : `application_key_id` ; la clé applicative elle-même **seulement** par `LYXAL_GROUPWARE__CRYPTO__APPLICATION_KEY` (32 octets en Base64 canonique) : **la même clé que `lyxal-server`** (`LYXAL__CRYPTO__APPLICATION_KEY`), qui scelle les clés de signature des jetons de `lyxal_auth` ; **obligatoire** dès qu'une écoute `submission`, `imap` ou `pop3` existe (démarrage refusé sinon : `GROUPWARE_APPLICATION_KEY_MISSING`, décisions E30 et I6) |
 | `mail` | `storage_backend` (support des fichiers du courrier, `default` par défaut ; doit exister dans `[storage]` dès qu'un support est déclaré) |
 | `imap` | IMAP (§4 quinquies) : `max_line_bytes` (65 536, 8 192 à 1 Mio), `max_command_bytes` (1 Mio, 64 Kio à 16 Mio), `max_append_bytes` (50 Mio, 1 Mio à 1 Gio), `max_auth_failures` (3, 1 à 10), `unauthenticated_timeout_seconds` (60, 10 à 600), `authenticated_timeout_seconds` (1 800, 1 800 à 7 200), `max_connections_per_account` (20, 1 à 1 000, par nœud), `commands_per_minute_per_account` (2 000, 10 à 100 000), `max_selected_messages` (2 000 000), `fetch_batch` (500, 50 à 5 000), `max_binary_bytes` (64 Mio), `max_copy_messages` (100 000), `write_attempts` (5, 1 à 10) ; contrôlés au démarrage, réglage fautif nommé |
+| `pop3` | POP3 (§4 sexies) : `max_messages` (100 000, 1 000 à 1 000 000), `mark_seen` (`true`), `max_connections_per_account` (10, 1 à 1 000, par nœud) ; contrôlés au démarrage, réglage fautif nommé |
 | `smtp` | réception SMTP (§4 bis) : `hostname` (**obligatoire** dès qu'une écoute `smtp` existe : bannière, `Received`, `authserv-id` ; nom de domaine en forme ASCII, celui du MX et du DNS inverse de l'adresse publique), `max_message_bytes` (52 428 800, de 1 Mio à 1 Gio, annoncé par `SIZE`), `max_recipients` (100, 1 à 1 000), `max_messages_per_session` (50, 1 à 1 000), `max_errors` (10, 1 à 100), `max_line_bytes` (4 096, 512 à 65 536), `command_timeout_seconds` (300, 30 à 3 600), `data_timeout_seconds` (180, 30 à 3 600), `session_max_seconds` (1 800, 60 à 86 400), `data_min_bytes_per_second` (1 024, 0 à 1 Mio), `messages_per_network_per_minute` (`[60, 180, 540]`, 1 à 1 000 000), `dmarc_enforce` (`true` ; `false` : résultat DMARC seulement, pour une mise en service progressive) |
 | `outbound` | envoi (§4 quater, lot 6) : `enabled` (`false`), `source_ipv4`, `source_ipv6`, `ip_families` (`["ipv4", "ipv6"]`), `smtp_port` (25 ; autre valeur : essais), `allow_private_networks` (`false` ; `true` : essais et développement), `tls` (`opportunistic` ; `disabled` : essais), `max_connections` (100, 1 à 10 000), `connections_per_destination` (4, 1 à 100), `messages_per_connection` (100, 1 à 10 000), `recipients_per_transaction` (100, 1 à 1 000), `claim_batch` (50, 1 à 500), `lease_seconds` (600, 60 à 1 800), `drain_seconds` (30, 1 à 300), délais du dialogue `connect_timeout_seconds` (30), `greeting_timeout_seconds` (300), `ehlo_timeout_seconds` (300), `starttls_timeout_seconds` (60), `mail_timeout_seconds` (300), `rcpt_timeout_seconds` (300), `data_timeout_seconds` (120), `data_block_timeout_seconds` (180), `data_end_timeout_seconds` (600), `idle_timeout_seconds` (60) ; `[[outbound.destinations]]` (`domain`, `connections`, `messages_per_minute`) ; `[outbound.relay]` (`host`, `port`, `tls` = `starttls` ou `implicit`, jamais en clair, vérifié par `webpki-roots` ; `credentials_path` : chemin `lyxal_secrets` de l'installation, `{ "username": …, "password": … }`). `smtp.hostname` est obligatoire avec `enabled = true` |
 | `dns` | résolveur du nœud (`hickory-resolver`, sans DNSSEC) : `servers` (`ip` ou `ip:port` ; vide : ceux du système, `/etc/resolv.conf`), `timeout_seconds` (5, 1 à 30), `attempts` (2, 1 à 5), `cache_size` (16 384, 0 à 1 000 000) ; un résolveur récursif local (Unbound) est recommandé |
@@ -145,7 +149,7 @@ arrête le démarrage (`GROUPWARE_DNS_UNAVAILABLE`).
 4190), avec un certificat de développement **à fournir** (commande `openssl` en tête du
 fichier), et `smtp.hostname = "localhost"`. `production.toml` : aucune écoute active ; exemples
 commentés (`[tls]`, `[smtp]`, `[dns]`, `[crypto]`, ports 25, 587 et 465, 993 derrière un
-répartiteur au lot 8). Les écoutes `submission` de `development.toml` demandent la clé
+répartiteur au lot 8, 995 et `[pop3]` au sous-lot 9e). Les écoutes `submission` de `development.toml` demandent la clé
 applicative de développement de `lyxal-server` dans l'environnement.
 
 ## 4. Écoutes et acceptation
@@ -247,8 +251,7 @@ servies par `lyxal_mail::imap::ImapHandler` (comportement complet : README de `l
 l'authentificateur commun (mots de passe d'application, permission `mail.mailbox.access`,
 protocole `imap` du journal de `lyxal_auth`, nom du logiciel donné par `ID`, client SurrealDB
 au nom de l'utilisateur), la lecture et le dépôt des messages (stockage chiffré de l'hôte) et le
-budget mémoire du nœud. Le refus poli « service indisponible » reste pour `pop3` et
-`managesieve`. `/metrics` ajoute, sous `mail.imap`, les mesures d'IMAP (sessions par état,
+budget mémoire du nœud. Le refus poli « service indisponible » reste pour `managesieve`. `/metrics` ajoute, sous `mail.imap`, les mesures d'IMAP (sessions par état,
 authentifications par issue, commandes par nom et par issue, octets, messages lus, déposés,
 copiés, déplacés, effacés, conflits, veilles, relectures, et celles du hub des notifications
 `changes.*` ; aucune adresse, aucun compte, aucun dossier).
@@ -292,6 +295,23 @@ calculés dans le nœud, en mémoire réservée sur son budget. Réglages de `[i
 `sort_max_messages` (200 000, 100 à 2 000 000 messages trouvés par `SORT`) et
 `thread_max_messages` (100 000, 100 à 1 000 000 par `THREAD`) ; au-delà, `NO [LIMIT]` sans rien
 lire. Aucun worker ni aucune section nouvelle.
+
+## 4 sexies. POP3 (lot 9, sous-lot 9e)
+
+Les écoutes `protocol = "pop3"` (110 en `starttls`, 995 en `implicit` ; `none` refusé, §5.1 ;
+ALPN `pop3` ; délai d'inactivité 600 s) sont servies par `lyxal_mail::pop3::Pop3Handler`
+(comportement complet : README de `lyxal_mail`, « État actuel : `lyxal_mail::pop3` (sous-lot
+9e) »), avec les réglages de `[pop3]`. L'hôte lui remet l'authentificateur commun (mots de passe
+d'application, permission `mail.mailbox.access`, protocole `pop3` du journal de `lyxal_auth`,
+client SurrealDB au nom de l'utilisateur) et la lecture des messages (stockage chiffré de
+l'hôte) ; la mémoire vient de la réservation de chaque connexion sur le budget du nœud. Boîte =
+`INBOX` seule, `APOP` non offert, effacements à `QUIT`, aucun verrou de la boîte (IMAP et POP3
+cohabitent). Réglages de `[pop3]` : `max_messages` (100 000, 1 000 à 1 000 000 ; au-delà, les
+plus anciens seuls), `mark_seen` (`true` : `RETR` pose `\Seen`), `max_connections_per_account`
+(10, 1 à 1 000, par nœud) ; contrôlés au démarrage, réglage fautif nommé. Aucun worker ni aucune
+table nouvelle. `/metrics` ajoute, sous `mail.pop3`, les mesures de POP3 (sessions,
+authentifications par issue, commandes par nom et par issue, octets, messages lus et effacés,
+boîtes coupées, conflits ; aucune adresse, aucun compte).
 
 ## 4 quater. Envoi (lot 6, sous-lot 6d)
 
@@ -543,7 +563,11 @@ avant TLS, mauvais mot de passe et mot de passe sans `mail.send` refusés (`535`
 l'installation refusé, envoi inscrit dans la file (`queued`, fichier chiffré relu : `Bcc` retiré,
 `Date` et `Message-ID` ajoutés, `Received` sans adresse IP), limite de destinataires de
 l'organisation, panne de la base (`451`, rien en file), mesures ; démarrage refusé sans clé
-applicative) ; **deux hôtes** avec le vrai `lyxal-server`
+applicative) ; POP3 (`pop3` : ports 110 en `STLS` et 995 en TLS implicite par le client TLS de
+`lyxal_crypto`, `USER` refusé avant TLS, mot de passe sans `mail.mailbox.access` refusé,
+`USER` / `PASS` et `AUTH PLAIN`, message remis par le service puis relu par `RETR` (bourrage),
+`UIDL` stable entre deux sessions, `DELE` et `QUIT` effaçant le message, mesures ; démarrage
+refusé sans clé applicative ; réglages de `[pop3]` bornés) ; **deux hôtes** avec le vrai `lyxal-server`
 (décision G16) sur base embarquée et sur `ws://` ; bout en bout du binaire (démarrage, routes
 HTTP, accueil SMTP et relais refusé, arrêt par SIGTERM). Les essais n'interrogent jamais le vrai
 DNS : un serveur DNS d'essai (réponse « n'existe pas » à toute question) est désigné par `[dns]`.

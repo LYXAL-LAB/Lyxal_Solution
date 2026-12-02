@@ -25,6 +25,12 @@ Lot 5 : le branchement de la réception SMTP (`src/services.rs`, `src/runtime.rs
 (`tests/it/smtp_reception.rs`, serveur DNS d'essai de `tests/it/support.rs`) sont écrits pour
 Lyxal OS, sans code repris ; la session elle-même est dans `lyxal_mail` (`crates/lyxal_mail/SOURCES.md` §3.3).
 
+Sous-lot 9e (lot 9) : le branchement de POP3 (`src/services.rs`, `src/runtime.rs`, section
+`[pop3]` de `src/config.rs`, mesures de `src/net/mod.rs`) et ses essais (`tests/it/pop3.rs`)
+sont écrits pour Lyxal OS, sans code repris ; la session est dans `lyxal_mail`
+(`crates/lyxal_mail/SOURCES.md` §3.7), la syntaxe portée de Stalwart `pop3` dans
+`lyxal_mail_proto` (`crates/lyxal_mail_proto/SOURCES.md` §9).
+
 Chaque fichier porté garde son en-tête `SPDX-FileCopyrightText` d'origine, déclare
 `SPDX-License-Identifier: AGPL-3.0-only` et décrit ses modifications pour Lyxal OS. Les autres
 fichiers sont écrits pour Lyxal OS. Le code commun aux hôtes vient de `crates/lyxal_host`, qui ne

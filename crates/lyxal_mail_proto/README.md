@@ -1,16 +1,17 @@
 # `lyxal_mail_proto` — syntaxes du courrier
 
-**État : lot 9 du programme courrier en cours (sous-lots 9b, 9c et 9d réalisés : termes de
+**État : lot 9 du programme courrier en cours (sous-lots 9b, 9c, 9d et 9e réalisés : termes de
 l'index plein texte, texte des pièces jointes ; syntaxe de `SORT`, `THREAD` et `ESORT`, clés de
-tri, algorithmes de fil).** Crate Rust membre
-du workspace, sous licence `AGPL-3.0-only`. Il contient sept modules : `mime`, la lecture d'un
+tri, algorithmes de fil ; syntaxe POP3).** Crate Rust membre
+du workspace, sous licence `AGPL-3.0-only`. Il contient huit modules : `mime`, la lecture d'un
 message (lot 4) ; `smtp`, la syntaxe SMTP côté serveur (lot 5, `AUTH` au lot 6) et côté client
 (lot 6) ; `dsn`, l'écriture et la lecture des avis de non-remise (lot 6) ; `imap`, la syntaxe
 IMAP4rev2 et IMAP4rev1 côté serveur, portée de Stalwart `imap-proto` (lot 8) ; `sasl`, la
 lecture SASL commune à `AUTH` de SMTP et à `AUTHENTICATE` d'IMAP (lot 8) ; `text`, les termes de
 l'index plein texte (sous-lot 9b, pièces jointes au 9c) ; `extract`, le texte des pièces jointes
-(PDF, Office Open XML, OpenDocument, EPUB, RTF), porté de Stalwart `text-extract` (sous-lot 9c).
-La session IMAP qui s'en sert est `lyxal_mail::imap`. Les syntaxes des autres protocoles
+(PDF, Office Open XML, OpenDocument, EPUB, RTF), porté de Stalwart `text-extract` (sous-lot 9c) ;
+`pop3`, la syntaxe POP3 côté serveur, portée de Stalwart `pop3` (sous-lot 9e). Les sessions qui
+s'en servent sont `lyxal_mail::imap` et `lyxal_mail::pop3`. Les syntaxes des autres protocoles
 arrivent avec les lots qui les servent (voir [`ROADMAP.md`](ROADMAP.md)).
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
@@ -355,13 +356,43 @@ non synchronisés compris : la ligne suivante est bien une commande) ; seuls un 
 synchronisé trop grand et une annonce de littéral illisible ferment la connexion. Le compte des
 `BAD` consécutifs (trois avant authentification, dix après) appartient à la session.
 
+## Syntaxe POP3 (`lyxal_mail_proto::pop3`, sous-lot 9e)
+
+Portée de Stalwart `pop3/src/protocol` (décision R8 ; provenance et écarts : `SOURCES.md` §9).
+RFC 1939, 2449, 2595 §4, 3206, 5034, 6856.
+
+* **Récepteur** (`Receiver`, `Received`, `RequestError`) : une ligne entière à la fois, les
+  octets qui suivent restent à l'appelant (commandes enchaînées, refus de l'entrée lue avant
+  `STLS` par la session) ; 512 octets au plus CRLF compris (`MAX_LINE_BYTES`), `AUTH` et ligne de
+  l'échange SASL 1 088 (`MAX_SASL_LINE_BYTES`) ; ligne trop longue sautée jusqu'à sa fin puis
+  refusée, mémoire bornée ; `CRLF` exigé, CR isolé et octet nul refusés ; ligne vide ignorée ;
+  ligne de l'échange SASL lue à la demande (`expect_sasl_line`, après `+ `).
+* **Commandes** (`Command`) : `USER`, `PASS` (tout le reste de la ligne, tampon effacé, `Debug`
+  masqué), `AUTH` (`Mechanism::Plain`, les autres « non offerts », réponse initiale en
+  `SaslData`), `QUIT`, `STAT`, `LIST`, `RETR`, `DELE`, `NOOP`, `RSET`, `TOP`, `UIDL`, `CAPA`,
+  `STLS`, `UTF8` ; noms sans égard à la casse ; arguments séparés par des espaces ou des
+  tabulations ; numéro de message de 1 à 4 294 967 295 (0, signe, plus de dix chiffres :
+  `InvalidNumber`), lignes de `TOP` de 0 à 4 294 967 295 ; identifiant et mot de passe de
+  255 octets au plus. **`APOP` n'est pas porté** (commande inconnue).
+* **Réponses** (`response`) : `+OK` (texte facultatif), `-ERR [code]` (`ResponseCode` :
+  `SYS/TEMP`, `SYS/PERM`, `AUTH`, `IN-USE`), `STAT`, listes de `LIST` et `UIDL` écrites ligne
+  par ligne (`<UIDVALIDITY>.<UID>`), `+OK <taille> octets`, `Capabilities` (`USER` et
+  `SASL PLAIN` seulement sous TLS avant l'authentification, `STLS` en clair, puis `TOP`, `UIDL`,
+  `RESP-CODES`, `AUTH-RESP-CODE`, `PIPELINING`, `UTF8`). Texte d'erreur fixe, jamais une recopie
+  de l'entrée.
+* **Bourrage en flux** (`DotStuffer`, `MessageEnd`) : point de tête doublé, LF isolé changé en
+  CRLF, CRLF ajouté à une dernière ligne qui n'en a pas, puis `.` ; morceaux reçus un à un.
+  `TopFilter` (`TOP msg n`) : en-têtes, ligne vide (`CRLF` ou LF seul), `n` lignes du corps,
+  puis `is_done` (le reste n'est pas lu) ; ligne vide ajoutée à un message sans corps.
+
 ## SASL commun (`lyxal_mail_proto::sasl`, lot 8)
 
 `decode_element` (Base64, `=` réponse vide, `*` annulation, 1 024 octets encodés au plus),
 `parse_plain` et `read_plain` (`[authzid] NUL authcid NUL passwd`, `authzid` différent de
 `authcid` refusé), `Credentials` (mot de passe en `Zeroizing<Vec<u8>>`, `Debug` masqué),
-`SaslData`. Employé par `smtp::AuthExchange` (`AUTH PLAIN` et `LOGIN`) et par la session IMAP
-pour `LOGIN` et `AUTHENTICATE PLAIN` (réponse initiale de `SASL-IR` ou ligne après `+`).
+`SaslData`. Employé par `smtp::AuthExchange` (`AUTH PLAIN` et `LOGIN`), par la session IMAP
+pour `LOGIN` et `AUTHENTICATE PLAIN` (réponse initiale de `SASL-IR` ou ligne après `+`) et par la
+session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
 
 ## Essais
 
@@ -431,6 +462,16 @@ pour `LOGIN` et `AUTHENTICATE PLAIN` (réponse initiale de `SASL-IR` ou ligne ap
   fil (`REFERENCES` : exemple de la RFC 5256 §4, parent manquant, réunion par sujet, boucles,
   doublons, `In-Reply-To` ; `ORDEREDSUBJECT` ; chaîne de 100 000 réponses) ; mesure `#[ignore]`
   `measure_threads_of_100_000_messages` ;
+* `tests/pop3_receiver.rs` et essais unitaires de `src/pop3/` (sous-lot 9e) : chaque commande,
+  refus (inconnue, `APOP`, arguments absents ou en trop, numéro 0, hors bornes ou à onze
+  chiffres, UTF-8 invalide, LF seul, CR isolé, octet nul), lignes trop longues sautées par
+  morceaux, `AUTH` et ligne SASL plus longues, lignes vides, `Debug` sans mot de passe ;
+  réponses et capacités selon l'état ; bourrage (points, LF isolés, fin) et `TOP` (zéro ligne,
+  `n` lignes, LF seuls, en-têtes seuls) ; dialogue de la RFC 1939 §10 lu sous chaque découpage ;
+  propriétés `proptest` (bourrage en flux égal à un bourrage de référence octet par octet quel
+  que soit le découpage, aucune ligne `.` avant la fin ; `TOP` indépendant du découpage ;
+  récepteur sans arrêt et indépendant du découpage sur des octets quelconques et sur des
+  commandes assemblées) ;
 * `tests/imap_properties.rs` (lot 8) : propriétés `proptest` (nom UTF-8 → UTF-7 modifié → UTF-8
   inchangé ; aucun découpage ne change le résultat du récepteur ; aucun arrêt sur des octets
   quelconques ; chaîne écrite puis relue par le récepteur ; ensemble de séquences et mot-clé
@@ -439,7 +480,8 @@ pour `LOGIN` et `AUTHENTICATE PLAIN` (réponse initiale de `SASL-IR` ou ligne ap
   `smtp_reply` (réponses, extensions, réécriture relue à l'identique, bourrage relu par le
   serveur) et `dsn_parse` (avis, échanges `AUTH`) (lot 6), `imap_receiver` (même résultat quel
   que soit le découpage, littéraux acceptés ou refusés), `imap_command`, `imap_sequence_set`,
-  `imap_search` (profondeur et nœuds bornés) et `imap_utf7` (lot 8), paquet hors du workspace ;
+  `imap_search` (profondeur et nœuds bornés) et `imap_utf7` (lot 8), `pop3_request` (sous-lot
+  9e : récepteur et bourrage indépendants du découpage), paquet hors du workspace ;
   cibles lancées 60 s chacune à leur création, longuement au lot 21
   (`cargo +nightly-2026-10-20 fuzz run <cible>`). Au lot 8, `imap_receiver` a trouvé une
   dépendance du point d'arrêt d'une borne au découpage de l'entrée (corrigée, couverte par un

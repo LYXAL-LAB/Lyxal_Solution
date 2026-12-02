@@ -28,7 +28,7 @@
 - [ ] port HTTP de santé lié à une adresse interne (`127.0.0.1:8090` par défaut) ; `/live`,
       `/ready`, `/health`, `/metrics` supervisés ;
 - [ ] écoutes de courrier déclarées une à une ; pare-feu ouvert pour les seuls ports déclarés ;
-      ports des protocoles pas encore écrits (POP3, ManageSieve) fermés sur Internet ;
+      port du protocole pas encore écrit (ManageSieve, 4190) fermé sur Internet ;
 - [ ] réception SMTP (port 25) : `smtp.hostname` renseigné (nom du MX du domaine, égal au DNS
       inverse de l'adresse publique) ; enregistrement MX publié ; hébergeur qui laisse passer le
       port 25 entrant ; écoute `smtp` en `starttls` avec un certificat couvrant `hostname` ;
@@ -125,5 +125,26 @@
   8. derrière le répartiteur : adresse réelle du client dans le journal des connexions de
      `lyxal_auth` ;
   9. `/metrics` (`mail.imap`) relevé : aucun `unexpected_codes`, aucun `conflicts_refused` ;
+- [ ] **POP3** (sous-lot 9e), seulement si des utilisateurs en ont besoin (IMAP le remplace pour
+      tout logiciel récent) : écoute `pop3s` sur le port **995** en `tls = "implicit"` (et, si
+      voulu, `pop3` sur 110 en `starttls` ; `none` refusé) ; même certificat reconnu qu'IMAP ;
+      clé applicative fournie (sinon `GROUPWARE_APPLICATION_KEY_MISSING`) ; `[pop3]` relu
+      (`max_messages` : les plus anciens messages seuls au-delà ; `mark_seen` ;
+      `max_connections_per_account`) ; répartiteur en mode TCP avec en-tête PROXY et délai
+      d'inactivité d'au moins 10 minutes ; les utilisateurs sont prévenus que POP3 ne voit que la
+      boîte de réception et que « supprimer du serveur » efface aussi pour IMAP et le webmail ;
+- [ ] **essais réels POP3** avant d'annoncer le service (moyens du CTO, décision P11 ; résultats
+      notés dans `crates/lyxal_mail/README.md`) :
+  1. certificat : `openssl s_client -connect <nom>:995 -servername <nom>` → chaîne vérifiée,
+     `+OK POP3 server ready.` ; `openssl s_client -starttls pop3 -connect <nom>:110` ;
+  2. **Thunderbird** et **Outlook classique** en POP3 (995, « mot de passe normal ») : relève,
+     « laisser sur le serveur » puis suppression après N jours (`UIDL` stable : aucun message
+     relevé deux fois), suppression à la relève ;
+  3. **fetchmail** ou **getmail** (relève automatique) : boîte de plusieurs milliers de
+     messages, message de 25 Mio, relève interrompue puis reprise sans perte ni double ;
+  4. même boîte ouverte en IMAP pendant la relève : messages effacés par POP3 disparus d'IMAP
+     après `QUIT` seulement ;
+  5. `/metrics` (`mail.pop3`) relevé : aucun `unexpected_codes`, aucun `conflicts_refused`,
+     `mailboxes_truncated` à 0 (sinon, revoir `pop3.max_messages`) ;
 - [ ] licences contrôlées (`cargo deny check licenses`, `scripts/ci/check_agpl_isolation.py`) ;
       offre du code source (AGPL, article 13) tranchée par le CTO.
