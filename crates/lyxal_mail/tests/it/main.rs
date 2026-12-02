@@ -18,6 +18,7 @@ mod imap_sync;
 mod imap_thread;
 mod measures;
 mod outbound;
+mod pop3;
 mod queue;
 mod reception;
 mod returns;

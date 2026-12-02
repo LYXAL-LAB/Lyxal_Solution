@@ -1,8 +1,8 @@
 # Cibles de fuzzing de lyxal_mail_proto (cargo-fuzz) : mime_parse (lot 4), smtp_request et
 # smtp_data (lot 5), smtp_reply et dsn_parse (lot 6), imap_receiver, imap_command,
 # imap_sequence_set, imap_search et imap_utf7 (lot 8), extract_pdf, extract_rtf, extract_zip,
-# extract_ooxml, extract_odf et extract_epub (sous-lot 9c) ; lancées brièvement à leur création,
-# longuement au lot 21 :
+# extract_ooxml, extract_odf et extract_epub (sous-lot 9c), pop3_request (sous-lot 9e) ; lancées
+# brièvement à leur création, longuement au lot 21 :
 #   cargo +nightly-2026-10-20 fuzz run <cible>      (depuis crates/lyxal_mail_proto)
 # Paquet hors du workspace (son propre `[workspace]`) : ni la CI ni `cargo build --workspace` ne
 # le compilent.
@@ -132,7 +132,13 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "pop3_request"
+path = "fuzz_targets/pop3_request.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
 members = ["."]
 resolver = "2"
-

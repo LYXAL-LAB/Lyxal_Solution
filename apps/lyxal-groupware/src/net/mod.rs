@@ -22,6 +22,7 @@ use lyxal_mail::net::{
     ConnectionLimiter, IpRateLimiter, MailProtocol, MemoryBudget, SessionHandler, TlsMode,
     WindowLimit,
 };
+use lyxal_mail::pop3::Pop3Handler;
 use lyxal_mail::smtp::{BlockList, SmtpInboundHandler};
 use lyxal_mail::submission::SubmissionHandler;
 use lyxal_runtime::health::{HealthCheckResult, HealthStatus, ModuleHealthCheck};
@@ -174,6 +175,8 @@ pub struct MailNet {
     submission: Option<SubmissionHandler>,
     /// IMAP du nœud, pour ses mesures.
     imap: Option<ImapHandler>,
+    /// POP3 du nœud, pour ses mesures.
+    pop3: Option<Pop3Handler>,
     outbound: Option<Arc<lyxal_mail::outbound::OutboundMetrics>>,
 }
 
@@ -266,6 +269,7 @@ impl MailNet {
             smtp: None,
             submission: None,
             imap: None,
+            pop3: None,
             outbound: None,
         })
     }
@@ -285,6 +289,12 @@ impl MailNet {
     /// Mesures d'IMAP ajoutées à celles des écoutes (`/metrics`).
     pub fn with_imap_metrics(mut self, imap: Option<ImapHandler>) -> Self {
         self.imap = imap;
+        self
+    }
+
+    /// Mesures de POP3 ajoutées à celles des écoutes (`/metrics`).
+    pub fn with_pop3_metrics(mut self, pop3: Option<Pop3Handler>) -> Self {
+        self.pop3 = pop3;
         self
     }
 
@@ -367,6 +377,7 @@ impl MailNet {
             smtp: self.smtp.as_ref().map(SmtpInboundHandler::snapshot),
             submission: self.submission.as_ref().map(SubmissionHandler::snapshot),
             imap: self.imap.as_ref().map(ImapHandler::snapshot),
+            pop3: self.pop3.as_ref().map(Pop3Handler::snapshot),
             outbound: self.outbound.as_ref().map(|metrics| metrics.snapshot()),
         }
     }
@@ -397,6 +408,10 @@ pub struct MailSnapshot {
     /// octets, messages lus, déposés, copiés, déplacés, effacés, conflits ; aucune adresse,
     /// aucun compte, aucun dossier) ; absent sans écoute `imap`.
     pub imap: Option<BTreeMap<String, u64>>,
+    /// POP3 (sessions ouvertes et authentifiées, authentifications par issue, commandes par nom
+    /// et par issue, octets, messages lus, effacés, boîtes coupées, conflits ; aucune adresse,
+    /// aucun compte) ; absent sans écoute `pop3`.
+    pub pop3: Option<BTreeMap<String, u64>>,
     /// Envoi (destinataires remis, retentés, en échec par étape, connexions, TLS, avis, clés
     /// DKIM, réservations), sans adresse ni domaine ; absent si l'envoi n'est pas actif.
     pub outbound: Option<BTreeMap<String, u64>>,

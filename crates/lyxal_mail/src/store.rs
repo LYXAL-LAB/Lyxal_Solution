@@ -22,10 +22,10 @@ use crate::models::{
     FlagsSetParams, FlagsSetResult, Mailbox, MailboxCreateParams, MailboxDeleteParams,
     MailboxDeleted, MailboxListParams, MailboxRefParams, MailboxUpdateParams, MaintenanceParams,
     Message, MessageChanges, MessageChangesParams, MessageCreateParams, MessageListParams,
-    MessagePage, MessageRefParams, MessageSortPage, MessageThreadPage, MoveResult, NetworkBlock,
-    Quota, RecipientResolveParams, ResolvedRecipient, SettingsGetParams, SettingsSetParams,
-    SettingsView, StoredSettings, ThreadGetParams, ThreadMessages, TombstonesPurged,
-    TransferParams,
+    MessagePage, MessageRefParams, MessageSizePage, MessageSortPage, MessageThreadPage, MoveResult,
+    NetworkBlock, Quota, RecipientResolveParams, ResolvedRecipient, SettingsGetParams,
+    SettingsSetParams, SettingsView, StoredSettings, ThreadGetParams, ThreadMessages,
+    TombstonesPurged, TransferParams,
 };
 use crate::models::{
     DkimKey, DkimKeyActivateParams, DkimKeyCreateParams, DkimKeyListParams, DkimKeyPage,
@@ -246,6 +246,12 @@ impl MailStore {
 
     /// `fn::mail_message_list` en projection `uid` (`fields: "uid"`) : UID seuls.
     pub async fn message_list_uids(&self, params: MessageListParams) -> Call<MessageUidPage> {
+        self.call_fn("mail_message_list", params).await
+    }
+
+    /// `fn::mail_message_list` en projection `uid_size` (`fields: "uid_size"`) : UID et tailles
+    /// (photographie de la boîte de POP3).
+    pub async fn message_list_sizes(&self, params: MessageListParams) -> Call<MessageSizePage> {
         self.call_fn("mail_message_list", params).await
     }
 

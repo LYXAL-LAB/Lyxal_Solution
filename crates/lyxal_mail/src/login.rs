@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 //! Authentification commune aux protocoles du courrier (plan du lot 8, §5.2, décision I6) :
-//! dépôt authentifié (ports 587 et 465, lot 6) et IMAP (ports 143 et 993, lot 8) ; POP3 et
-//! ManageSieve suivront.
+//! dépôt authentifié (ports 587 et 465, lot 6), IMAP (ports 143 et 993, lot 8) et POP3 (ports
+//! 110 et 995, sous-lot 9e) ; ManageSieve suivra.
 //!
 //! `lyxal_mail` ne dépend pas de `lyxal_auth` : l'hôte fournit la vérification des mots de passe
 //! d'application ([`MailAuthenticator`] : service de `lyxal_auth`, droits recalculés par la
@@ -22,7 +22,7 @@ use crate::store::MailStore;
 
 /// Permission qui donne le droit d'envoyer sous ses adresses (dépôt authentifié).
 pub const SEND_PERMISSION: &str = "mail.send";
-/// Permission qui donne accès à sa boîte (IMAP, puis POP3).
+/// Permission qui donne accès à sa boîte (IMAP, POP3).
 pub const MAILBOX_PERMISSION: &str = "mail.mailbox.access";
 
 /// Permission exigée d'un mot de passe d'application pour le protocole `protocol` ; `None` pour
@@ -107,6 +107,10 @@ mod tests {
         );
         assert_eq!(
             required_permission(MailProtocol::Imap),
+            Some("mail.mailbox.access")
+        );
+        assert_eq!(
+            required_permission(MailProtocol::Pop3),
             Some("mail.mailbox.access")
         );
         assert_eq!(required_permission(MailProtocol::Smtp), None);

@@ -3,8 +3,9 @@
 **État : validé par le CTO** (`.agents/AGENTS.md` §3) : plan entier, toutes les recommandations
 des questions Q1 à Q10 retenues (décisions R1 à R9, dont Q1 : jetons opaques par compte et
 extension `HmacKey::seal` / `open` de `lyxal_crypto`, `FileKeys::seal_hmac_key` /
-`open_hmac_key` de `lyxal_secrets`). Exécution par sous-lots (§7) : **9a, 9b, 9c et 9d réalisés** (README,
-« État actuel : index plein texte » ; « Tri et fils (sous-lot 9d) »).
+`open_hmac_key` de `lyxal_secrets`). Exécution par sous-lots (§7) : **9a, 9b, 9c, 9d et 9e réalisés** (README,
+« État actuel : index plein texte » ; « Tri et fils (sous-lot 9d) » ; « État actuel :
+`lyxal_mail::pop3` (sous-lot 9e) »).
 
 **Décisions du CTO après 9a** (questions du rapport de 9a, recommandations retenues) :
 1. Mot fréquent hors objectif : en 9b, les documents d'index sont lus sous la session système de
@@ -255,6 +256,111 @@ remise, recopiées, immuables, projections, droits, `SENT*`), unitaires et d'int
 Oracle `imap-codec` : 0 désaccord, `SORT` et `THREAD` hors de sa portée (README de
 `lyxal_mail_proto`). `imaptest` (scripts `sort`, `thread`, `esort`, `search-date`,
 `fetch-envelope`) : en 9f.
+
+**9e réalisé** (2 décembre 2026 ; README de `lyxal_mail`, « État actuel : `lyxal_mail::pop3`
+(sous-lot 9e) » ; README de `lyxal_mail_proto`, « Syntaxe POP3 » ; `SOURCES.md` §9 de
+`lyxal_mail_proto` et §3.7 de `lyxal_mail` ; README de l'hôte, §4 sexies) :
+`lyxal_mail_proto::pop3` porté de Stalwart `pop3/src/protocol` (4 fichiers, 834 lignes ; copie du
+dossier `crates/pop3` sans aucune partie propriétaire, `strip_sel.py --check` revérifié),
+**`APOP` non porté** (décision R8) : récepteur de lignes bornées (`Receiver`), commandes,
+réponses et codes de la RFC 3206, `CAPA` selon l'état, `UIDL` en `<UIDVALIDITY>.<UID>`, bourrage
+des points en flux (`DotStuffer`) et filtre de `TOP` (`TopFilter`, écrit pour Lyxal) ; cible de
+fuzzing `pop3_request`. `lyxal_mail::pop3` (session écrite sur le modèle de Stalwart et de la
+session IMAP du lot 8 : `Pop3Handler`, `Pop3Services`, `Pop3Config`, traduction des erreurs code
+par code, mesures) ; projection **`uid_size`** de `fn::mail_message_list` (réécrite en place) et
+son wrapper `MailStore::message_list_sizes` (`MessageSizeRow`, `MessageSizePage`) ; section
+`[pop3]` de l'hôte (`max_messages`, `mark_seen`, `max_connections_per_account`), écoutes `pop3`
+servies, mesures sous `mail.pop3` ; authentificateur de l'hôte construit aussi pour une écoute
+`pop3` seule. Aucune fonction publique, aucun code d'erreur, aucun événement, aucune table
+nouvelle. Aucun besoin nouveau de `lyxal_core` (entrées de `fn::mail_message_list` par
+`fn::validation_fields_execute`, liste de l'énumération `fields` étendue) ni de `lyxal_crypto`
+(TLS par l'hôte, aucune primitive : `APOP` écarté).
+
+Contrôles d'accès : toutes les lectures et écritures au nom de l'utilisateur (`fn::mail_can`
+une fois par appel, règle allégée par fiche) ; `tests/pop3.test.surql` (projection lue par le
+titulaire et le compte de service, refusée à un autre membre, à l'administrateur, à une autre
+organisation ; `\Seen` et effacement refusés à un autre membre). Bornes : photographie de
+`pop3.max_messages` messages au plus (les plus anciens au-delà), 13 octets par message réservés
+sur le budget du nœud (total tenu à part de la réservation arrondie à 64 Kio), 256 Kio pendant un
+envoi ; UID hors bornes ou désordonné, taille négative ou `UIDVALIDITY` hors bornes : refus net
+(`-ERR [SYS/TEMP]`, compté), jamais une photographie partielle.
+
+Décisions hors plan (option la plus prudente quand le plan laissait le choix) :
+
+1. **Projection `uid_size` distincte** au lieu de la taille ajoutée à la projection `uid` (§8.2) :
+   `SELECT` d'IMAP garde des entiers (ni plus lourd ni plus lent, banc ci-dessous) ; mêmes
+   bornes (50 000, par UID seulement).
+2. **Effacement de `QUIT` en deux écritures par lot** : `\Deleted` posé par
+   `fn::mail_message_flags_set`, puis `fn::mail_message_expunge` `{ mailbox, uids }` (qui n'efface
+   que les `\Deleted`, plan §6.2) ; aucune fonction modifiée. Un échec entre les deux laisse des
+   messages `\Deleted` visibles d'IMAP, rien n'est perdu ; la réponse est `-ERR [SYS/TEMP]`.
+3. **`RETR`** : contenu ouvert (droits du titulaire) **avant** de poser `\Seen`, `\Seen` posé
+   **avant** d'écrire la réponse (échec : `-ERR`, rien d'envoyé) ; un envoi interrompu ensuite
+   laisse `\Seen` (comme `FETCH` d'IMAP). `+OK <n> octets` annonce la taille rangée, avant
+   bourrage (Stalwart comptait les octets bourrés, message entier en mémoire).
+4. **Message marqué par `DELE`** : refusé par `RETR`, `TOP`, `LIST n`, `UIDL n`, `DELE n` et exclu
+   de `STAT` et des listes (RFC 1939 §5 ; Stalwart le servait encore).
+5. **Lignes** : `CRLF` exigé (LF seul refusé, plus strict que Stalwart), 512 octets, `AUTH` et
+   ligne SASL 1 088 (RFC 5034 §4) ; `PASS` prend tout le reste de la ligne (RFC 1939 §7) ; ligne
+   vide ignorée ; trois lignes refusées d'affilée avant l'authentification, dix après, ferment la
+   session (comme les `BAD` d'IMAP ; le plan ne bornait que les échecs d'authentification).
+6. **Codes de réponse** : identifiants refusés, mot de passe sans permission, échange SASL
+   illisible : `-ERR [AUTH]`, comptés pour la fermeture au troisième ; mécanisme inconnu et
+   annulation `*` non comptés ; adresse bloquée par `lyxal_auth` : `-ERR [SYS/TEMP]` puis
+   fermeture ; compte désactivé ou en suppression : `-ERR [SYS/PERM]` ; plafond du compte :
+   `-ERR [IN-USE]` puis fermeture (comme `NO [LIMIT]` puis `* BYE` d'IMAP).
+7. **`CAPA`** sans `EXPIRE` ni `IMPLEMENTATION` (aucune promesse de conservation, aucun nom de
+   logiciel), avec `AUTH-RESP-CODE` ; bannière sans nom de logiciel ni horodatage ; `UTF8`
+   annoncé sans le paramètre `USER`, accepté dans l'état d'autorisation seulement (RFC 6856 §2),
+   messages servis tels qu'ils sont rangés avec ou sans `UTF8` (aucune conversion vers ASCII).
+8. **Délai** : celui de l'écoute (600 s) avant et après l'authentification, sans délai propre
+   avant l'authentification (le plan ne nommait que celui-ci) ; délai et arrêt du nœud : `-ERR`
+   puis fermeture, sans effacement.
+9. **Réglages** : bornes `max_messages` de 1 000 à 1 000 000, `max_connections_per_account` de
+   1 à 1 000 ; échecs d'authentification (3) et essais d'une écriture (5) fixes, non réglables
+   (le plan ne nomme que trois réglages) ; boîte coupée à `pop3.max_messages` : journal et
+   mesure `mailboxes_truncated`, rien n'est dit au logiciel.
+
+Mesures (`bench_mail_module.py --pop3 --messages 50000 --repeat 3`, moteur en mémoire, binaire
+3.3.4, machine virtuelle de 4 cœurs partagée avec des compilations ; médiane / 95e centile ; au
+nom du membre, comme la session POP3) :
+
+| Mesure | Résultat |
+| :--- | -: |
+| Photographie de 50 000 messages, projection `uid_size` (une page de 50 000) | 2 055 / 2 138 ms |
+| Pour comparaison : liste des UID de `SELECT` d'IMAP, projection `uid` (une page) | 1 553 / 1 766 ms |
+| Fiche d'un message relue par `RETR` (projection `flags` d'un UID) | 25 / 30 ms |
+| `\Seen` posé par `RETR` (`fn::mail_message_flags_set`, un UID) | 29 / 39 ms |
+
+Lecture : rendre des objets `{ uid, size }` coûte un tiers de plus que des entiers (2,1 s contre
+1,6 s) : d'où la projection distincte (décision 1), qui laisse `SELECT` d'IMAP inchangé. La part
+de la base de `STAT` sur 50 000 messages (2,1 s, machine chargée par une compilation) dépasse
+déjà de peu l'objectif de 2 s du §9.4 (**non tenu** ici) : à remesurer de bout en bout au sous-lot 9f sur la machine de
+référence ; piste si l'objectif reste manqué : lecture sous la session système après un seul
+contrôle `fn::mail_can` du titulaire, comme l'index plein texte (décision du CTO après 9a),
+question posée au CTO.
+
+Objectif du §9.4 (`STAT` d'une boîte de 50 000 messages ≤ 2 s ; `RETR` de 10 Kio p95 ≤ 60 ms) :
+à mesurer de bout en bout au sous-lot 9f (photographie, `STAT` et `RETR` d'un message chiffré par
+une vraie session).
+
+Possibilités SurrealDB évaluées pour 9e (checklist §13 des standards ; vérifiées sur le binaire
+`surreal` 3.3.4 par `tests/pop3.test.surql`, le banc ci-dessus et les essais Rust sur base) :
+
+| Fonction de SurrealDB 3.3.4 | Décision |
+| :--- | :--- |
+| Lecture par plages d'identifiants (`fn::mail_message_uid_page`) | **utilisée** : la photographie lit `uid` et `size` par la plage `(dossier, UID)` des clés, comme `SELECT` d'IMAP ; seules les fiches de la plage sont parcourues, règle de lecture comprise |
+| Projection `uid` étendue de la taille | **non retenue** (projection `uid_size` distincte) : `SELECT VALUE uid` rend des entiers, `SELECT uid, size` des objets ; voir le banc |
+| Champ calculé ou vue (`DEFINE TABLE … AS SELECT`) des tailles par dossier | **non retenu** : une écriture de plus à chaque remise, copie, déplacement et effacement, pour une lecture faite une fois par session POP3 |
+| `LIVE SELECT` pendant la session | **non retenu** : POP3 travaille sur une photographie (RFC 1939) ; aucun changement n'est annoncé pendant la session |
+| Verrou de la boîte (fiche de verrou, transaction longue) | **non retenu** (plan §6.2) : cohabitation avec IMAP, photographie et effacement par UID |
+| Transactions | **utilisées** par les fonctions existantes : `\Deleted` et effacement d'un lot de 500 chacun dans sa transaction, rejoués sur conflit (`ConflictReplay`) ; un `QUIT` entier en une transaction est **non retenu** (lots de 500 imposés par les fonctions, transaction de taille non bornée sinon) |
+| Permissions par table, `fn::mail_can` | **utilisées** sans changement : projection et écritures au nom de l'utilisateur (`pop3.test.surql`) |
+| Événements, `CHANGEFEED`, séquences, `HNSW`, plein texte, tables de relation | **non retenus** : rien à publier (lire et effacer par POP3 passe par les gardes existantes), ni à suivre, ni à chercher |
+
+Essais : `tests/pop3.test.surql` (10 assertions), unitaires et d'intégration (README de
+`lyxal_mail`, de `lyxal_mail_proto` et de l'hôte) ; fuzzing `pop3_request` (60 s, `cargo +nightly-2026-10-20 fuzz run` : 436 163 exécutions, aucun arrêt). Dialogues avec
+`poplib` et `fetchmail` : en 9f (aucun oracle POP3 indépendant dans le dépôt).
 
 Ce plan sera
 supprimé après l'exécution du lot (§0.3, point 4) ; son texte restera dans l'historique Git.

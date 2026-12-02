@@ -80,7 +80,8 @@ La lecture MIME (lot 4) est écrite pour Lyxal OS autour de la dépendance `mail
 syntaxe SMTP (lots 5 et 6) et les avis de non-remise (lot 6) sont écrits pour Lyxal OS sur le
 **modèle** de Stalwart `smtp-proto` et de Mox : aucune ligne de code n'est recopiée (voir §4 et
 §5). La syntaxe IMAP (lot 8) est au contraire **portée** de Stalwart `imap-proto` (décision I1,
-voir §6). Chaque lot ajoute ses lignes.
+voir §6), comme la syntaxe POP3 (sous-lot 9e) de Stalwart `pop3` (voir §9). Chaque lot ajoute
+ses lignes.
 
 | Élément de Lyxal (fichier ou dossier) | Projet | Commit | Licence | Chemin d'origine | Nature (porté / modèle / copié) | Lot |
 | :--- | :--- | :--- | :--- | :--- | :--- | :- |
@@ -125,6 +126,11 @@ voir §6). Chaque lot ajoute ses lignes.
 | `src/imap/response/thread.rs` (réponse `* THREAD` en arbre), `src/imap/thread.rs` (`ORDEREDSUBJECT`, `REFERENCES`, `Threader`, `ThreadTree`) | — | — | — | RFC 5256 §2.1, §2.2 et §4 | écrit pour Lyxal (Stalwart n'écrit que des suites plates et ne calcule pas ces arbres) | 9d |
 | `src/mime/sort.rs` (`SortKeys`), `is_reply_or_forward` de `src/mime/build.rs` | — | — | — | RFC 5256 §2.1 et §3, RFC 5957 | écrit pour Lyxal ; sujet de base laissé à `mail-parser` (`thread_name`), vérifié contre la RFC 5256 §2.1 | 9d |
 | `tests/imap_commands.rs` (`sort_thread_and_esort`), essais de `src/imap/thread.rs` et `src/imap/response/thread.rs` (exemples) | RFC 5256 (§4), 5267 (§3.3), 5957 | — | IETF Trust (extraits courts cités) | exemples des RFC | copié (commandes et arbres de réponse transcrits ; messages d'essai qui les produisent écrits pour Lyxal) | 9d |
+| `src/pop3/mod.rs` (`Command`, `Mechanism`) | Stalwart `pop3` | `3adead9` | `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue | `crates/pop3/src/protocol/mod.rs` | porté (§9) | 9e |
+| `src/pop3/request.rs` (`Receiver`, `RequestError`) | Stalwart `pop3` | `3adead9` | idem | `crates/pop3/src/protocol/request.rs` | porté (§9 : lecture par lignes entières) | 9e |
+| `src/pop3/response.rs` (réponses, `Capabilities`, `ResponseCode`) | Stalwart `pop3` | `3adead9` | idem | `crates/pop3/src/protocol/response.rs` | porté (§9) | 9e |
+| `src/pop3/dot_stuffer.rs` (`DotStuffer`, `MessageEnd`) | Stalwart `pop3` | `3adead9` | idem | `crates/pop3/src/protocol/dot_stuffer.rs`, `MessageEnd` de `src/protocol/response.rs` | porté (§9 : morceaux reçus un à un) | 9e |
+| `TopFilter` de `src/pop3/dot_stuffer.rs`, essais de `src/pop3/` et cible `fuzz/fuzz_targets/pop3_request.rs` | — | — | — | RFC 1939 §7 (`TOP`) | écrit pour Lyxal (Stalwart coupait le message entier en mémoire par la position de ses en-têtes ; ses essais sont dans un dépôt séparé, non publié) | 9e |
 
 « Porté » : code repris et adapté. « Modèle » : fonctionnement repris, code réécrit. « Copié » :
 fichier repris tel quel. Les mentions de droit d'auteur et de licence des fichiers portés sont
@@ -308,3 +314,53 @@ Sûreté de la source, relevée avant le portage : aucun `unsafe`, aucun `unwrap
 `panic!` ni `unreachable!` (les lints du crate le vérifient) ; indexation directe
 (`clippy::indexing_slicing`) seulement dans des tables de taille fixe, par un octet ou un indice
 masqué ; récursion bornée (profondeur RTF, arbre des pages, chaînes de renvois, `usecmap`).
+
+## 9. Syntaxe POP3 : portage de Stalwart `pop3` (sous-lot 9e, décision R8)
+
+Source : `crates/pop3/` de Stalwart au commit figé `3adead9`, 13 fichiers `.rs` (2 091 lignes)
+sous `AGPL-3.0-only OR LicenseRef-SEL`, **sans aucune partie propriétaire** (rapport du tri,
+`crates/lyxal_mail/SOURCES.md` §2 ; revérifié le 2 décembre 2026 : `strip_sel.py --check` sur le
+seul dossier `crates/pop3` rend 0 partie propriétaire, 13 mentions de double licence, aucun bloc
+`SPDX-Snippet`). Seul `src/protocol/` (4 fichiers, 834 lignes) est porté ; `src/{client,session,
+mailbox,lib}.rs` et `src/op/` (session, authentification, opérations sur le magasin de
+Stalwart) ont servi de **modèle** à `lyxal_mail::pop3`, sans ligne reprise (voir
+`crates/lyxal_mail/SOURCES.md`). Comme aux sous-lots précédents, **chaque fichier porté garde la
+mention `SPDX-FileCopyrightText: 2020 Stalwart Labs LLC`, déclare
+`SPDX-License-Identifier: AGPL-3.0-only` et porte une ligne « Modifié pour Lyxal OS »**.
+
+Crates internes de Stalwart remplacés : `utils::chained_bytes::ChainedBytes` (le message entier
+en mémoire) par des morceaux reçus un à un ; `trc` (réponse d'erreur tirée du journal) par
+`RequestError` à texte fixe et la traduction des erreurs du courrier dans `lyxal_mail::pop3`.
+Dépendance externe non reprise : `itoa` (remplacé par `write!`).
+
+Écarts voulus à la source :
+
+* **`APOP` non porté** (décision R8 : un mot de passe d'application haché ne peut pas servir
+  l'empreinte MD5 d'`APOP`, et MD5 n'est pas offert par `lyxal_crypto`) : la commande est
+  inconnue ; aucun horodatage dans la bannière. Mécanismes SASL autres que `PLAIN` reconnus
+  comme « non offerts », sans que leur nom soit gardé.
+* **Récepteur** : lignes entières au lieu d'un automate octet par octet ; 512 octets au plus
+  (RFC 2449 §4), `AUTH` et ligne de l'échange SASL 1 088 octets (RFC 5034 §4) ; une ligne trop
+  longue est sautée jusqu'à sa fin puis refusée (Stalwart coupait chaque argument à 256 octets et
+  acceptait une ligne sans fin) ; `CRLF` exigé, CR isolé et octet nul refusés ; numéro de
+  message 0 refusé à la lecture ; `PASS` : tout le reste de la ligne est le mot de passe (RFC 1939
+  §7 le permet ; Stalwart refusait un mot de passe avec espace) ; mot de passe et données SASL
+  dans des tampons effacés et jamais affichés ; ligne SASL lue à la demande de la session
+  (Stalwart réécrivait l'état de son automate) ; regroupement des `DELE` (`DeleMany`) retiré.
+* **Réponses** : `UIDL` en `<UIDVALIDITY>.<UID>` (Stalwart les accolait sans séparateur : `1` et
+  `23` donnaient le même texte que `12` et `3`) ; `CAPA` selon l'état (`USER` et `SASL PLAIN`
+  seulement sous TLS avant l'authentification, `STLS` seulement en clair), `AUTH-RESP-CODE`
+  ajouté, ni `EXPIRE NEVER` ni `IMPLEMENTATION` (aucun nom de logiciel annoncé) ; codes de
+  réponse de la RFC 3206 (`[AUTH]`, `[SYS/TEMP]`, `[SYS/PERM]`, `[IN-USE]`) ; `+OK` seul permis.
+* **Bourrage en flux** : `DotStuffer` (algorithme de Stalwart : recherche des LF par `memchr`,
+  passage à la copie octet par octet après huit lignes courtes) gardé, appliqué à des morceaux
+  successifs ; compte préalable des octets bourrés (`wire_len`) retiré : `RETR` annonce la
+  taille rangée ; filtre de `TOP` écrit pour Lyxal sur le flux.
+* **Essais de Stalwart** : dans un dépôt `stalwart-tests` séparé, non publié ; les essais de
+  `src/pop3/` sont écrits pour Lyxal (dont une propriété : le bourrage en flux, quel que soit le
+  découpage, égale un bourrage de référence octet par octet).
+
+Sûreté de la source, relevée avant le portage : aucun `unsafe` ; un `unwrap` (`params.last_mut()`
+d'`AUTH`) et un `unreachable!` de session non repris ; indexation directe seulement dans le
+tampon de quatre octets du nom de commande.
+

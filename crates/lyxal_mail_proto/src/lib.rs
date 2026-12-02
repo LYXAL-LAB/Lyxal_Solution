@@ -6,8 +6,8 @@
 //! et rend des types Lyxal, rien d'autre. Il n'écoute aucun port, n'ouvre aucune session, ne
 //! touche pas à SurrealDB et ne décide d'aucune règle : tout cela appartient à `lyxal_mail`.
 //!
-//! **État : lot 9 du programme courrier (sous-lots 9b et 9c : termes de l'index plein texte,
-//! texte des pièces jointes).** Sept modules :
+//! **État : lot 9 du programme courrier (sous-lots 9b à 9e : termes de l'index plein texte,
+//! texte des pièces jointes, tri et fils d'IMAP, POP3).** Huit modules :
 //!
 //! * [`mime`] (lot 4) : lecture d'un message par la bibliothèque `mail-parser` et projection en
 //!   types Lyxal (enveloppe, structure MIME avec positions, clés de fil, sujet de base), sous des
@@ -27,10 +27,12 @@
 //!   clé ni jeton ;
 //! * [`extract`] (sous-lot 9c) : texte des pièces jointes (PDF non chiffrés, Office Open XML,
 //!   OpenDocument, EPUB, RTF), porté de Stalwart `text-extract`, dans des bornes de taille, de
-//!   décompression, d'imbrication et de temps.
+//!   décompression, d'imbrication et de temps ;
+//! * [`pop3`] (sous-lot 9e) : syntaxe POP3 côté serveur, portée de Stalwart `pop3` (récepteur
+//!   des lignes bornées, réponses, bourrage des points en flux, filtre de `TOP`).
 //!
-//! Les syntaxes POP3, ManageSieve, Sieve, les rapports DMARC et TLS et les types JMAP
-//! arrivent aux lots 7, 9, 10 et 12.
+//! Les syntaxes ManageSieve, Sieve, les rapports DMARC et TLS et les types JMAP arrivent aux
+//! lots 7, 10 et 12.
 //!
 //! Le crate ne chiffre rien et ne lit aucune clé ; ses types ne supposent jamais que le contenu
 //! d'un message est lisible par le serveur au-delà de ce que l'appelant lui remet.
@@ -45,6 +47,7 @@ pub mod dsn;
 pub mod extract;
 pub mod imap;
 pub mod mime;
+pub mod pop3;
 pub mod sasl;
 pub mod smtp;
 pub mod text;

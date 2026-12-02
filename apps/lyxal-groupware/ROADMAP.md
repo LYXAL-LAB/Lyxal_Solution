@@ -6,8 +6,6 @@ décrit par `implementation_plan.md` à la racine du dépôt.
 
 | Étape | Thème | Plan ou lot |
 | :--- | :--- | :--- |
-| 2 | IMAP | lot 8 |
-| 3 | POP3 | lot 9 |
 | 4 | ManageSieve (dernier protocole : retrait de `UnavailableHandler`) | lot 10 |
 | 5 | JMAP et découverte `/.well-known/…` sur le port HTTP | lot 12 |
 | 6 | Certificats de `lyxal_secrets`, ACME, échéances, OCSP ; signal de rechargement immédiat si le besoin apparaît | lot 13 |

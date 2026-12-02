@@ -174,7 +174,7 @@ pub(crate) struct AccountLimits {
 }
 
 impl AccountLimits {
-    fn new(max_connections: u32, commands_per_window: u32) -> Self {
+    pub(crate) fn new(max_connections: u32, commands_per_window: u32) -> Self {
         Self {
             max_connections,
             commands_per_window,

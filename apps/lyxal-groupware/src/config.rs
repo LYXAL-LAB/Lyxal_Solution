@@ -78,6 +78,10 @@ pub struct GroupwareConfig {
     /// IMAP (écoutes `imap`, lot 8) : bornes de la syntaxe, délais, limites par compte, lots.
     #[serde(default)]
     pub imap: ImapSection,
+    /// POP3 (écoutes `pop3`, sous-lot 9e du lot 9) : photographie de la boîte, `\Seen` posé par
+    /// `RETR`, connexions par compte.
+    #[serde(default)]
+    pub pop3: Pop3Section,
     /// Index plein texte du courrier (lot 9, sous-lot 9b) : indexation à la remise, worker du
     /// nœud, recherche d'IMAP par l'index.
     #[serde(default)]
@@ -327,6 +331,42 @@ impl ImapSection {
             search_content_max_bytes: self.search_content_max_bytes,
             sort_max_messages: self.sort_max_messages,
             thread_max_messages: self.thread_max_messages,
+        }
+    }
+}
+
+/// POP3 (plan du lot 9 de `lyxal_mail`, §6.2) : valeurs par défaut et bornes de
+/// `lyxal_mail::pop3::Pop3Config`, contrôlées au démarrage (réglage fautif nommé).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct Pop3Section {
+    /// Messages au plus de la photographie de `INBOX` (1 000 à 1 000 000) : au-delà, les plus
+    /// anciens seuls.
+    pub max_messages: u32,
+    /// `RETR` pose `\Seen` (vrai par défaut).
+    pub mark_seen: bool,
+    /// Connexions par compte, sur ce nœud (1 à 1 000).
+    pub max_connections_per_account: u32,
+}
+
+impl Default for Pop3Section {
+    fn default() -> Self {
+        let d = lyxal_mail::pop3::Pop3Config::default();
+        Self {
+            max_messages: d.max_messages,
+            mark_seen: d.mark_seen,
+            max_connections_per_account: d.max_connections_per_account,
+        }
+    }
+}
+
+impl Pop3Section {
+    /// Réglages de la session POP3.
+    pub fn pop3_config(&self) -> lyxal_mail::pop3::Pop3Config {
+        lyxal_mail::pop3::Pop3Config {
+            max_messages: self.max_messages,
+            mark_seen: self.mark_seen,
+            max_connections_per_account: self.max_connections_per_account,
         }
     }
 }
@@ -1063,6 +1103,12 @@ impl GroupwareConfig {
             .map_err(|error| GroupwareError::Configuration {
                 message: error.to_string(),
             })?;
+        self.pop3
+            .pop3_config()
+            .validate()
+            .map_err(|error| GroupwareError::Configuration {
+                message: error.to_string(),
+            })?;
         self.validate_dns_publish()?;
         self.search.settings()?;
 
@@ -1284,6 +1330,13 @@ impl GroupwareConfig {
         self.listeners
             .iter()
             .any(|listener| listener.protocol == MailProtocol::Imap)
+    }
+
+    /// POP3 sur ce nœud, s'il a une écoute `pop3` (ports 110 et 995).
+    pub fn has_pop3_listener(&self) -> bool {
+        self.listeners
+            .iter()
+            .any(|listener| listener.protocol == MailProtocol::Pop3)
     }
 
     fn validate_services(&self) -> Result<(), GroupwareError> {
