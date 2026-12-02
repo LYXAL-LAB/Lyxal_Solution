@@ -92,8 +92,9 @@ pub struct Ingested {
     pub item: Option<Result<Received, RequestError>>,
 }
 
-/// Récepteur des lignes d'une session POP3.
-#[derive(Debug, Default)]
+/// Récepteur des lignes d'une session POP3. `Debug` masque la ligne en cours, qui peut porter
+/// un mot de passe ou une réponse SASL reçus en partie.
+#[derive(Default)]
 pub struct Receiver {
     /// Ligne en cours (effacée à sa libération : elle peut porter un mot de passe).
     line: Zeroizing<Vec<u8>>,
@@ -101,6 +102,19 @@ pub struct Receiver {
     overflow: bool,
     /// La prochaine ligne est une ligne de l'échange SASL.
     sasl_line: bool,
+}
+
+impl std::fmt::Debug for Receiver {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Receiver")
+            .field(
+                "line",
+                &format_args!("[REDACTED; {} octets]", self.line.len()),
+            )
+            .field("overflow", &self.overflow)
+            .field("sasl_line", &self.sasl_line)
+            .finish()
+    }
 }
 
 impl Receiver {
@@ -319,6 +333,27 @@ fn parse_command(line: &[u8]) -> Result<Command, RequestError> {
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn debug_hides_a_partially_received_password_or_sasl_line() {
+        let mut receiver = Receiver::new();
+        let ingested = receiver.ingest(b"PASS secret-du-compte");
+        assert!(ingested.item.is_none());
+        let shown = format!("{receiver:?}");
+        assert!(
+            !shown.contains("secret") && !shown.contains("115"),
+            "{shown}"
+        );
+        assert!(shown.contains("[REDACTED"), "{shown}");
+        let mut sasl = Receiver::new();
+        sasl.expect_sasl_line();
+        sasl.ingest(b"AGFsaWNlAHNlY3JldA");
+        let shown = format!("{sasl:?}");
+        assert!(
+            !shown.contains("AGFsaWNl") && !shown.contains("65, 71"),
+            "{shown}"
+        );
+    }
 
     fn one(input: &[u8]) -> Result<Received, RequestError> {
         let mut receiver = Receiver::new();
