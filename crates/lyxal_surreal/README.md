@@ -164,6 +164,7 @@ CONFLICT_REPLAY.run(|| async { /* requête */ }).await?;
 | :- | :- |
 | `ConflictReplay::new(max_replays)` | Politique : `max_replays` rejeux au plus après le premier essai (`const`) |
 | `run(attempt)` | Exécute `attempt` (fermeture qui rend un `Future` de `Result<T, LyxalSurrealError>`) et la rappelle après chaque conflit |
+| `run_with(erreur_de_base, à_chaque_rejeu, attempt)` | Comme `run`, pour un essai dont l'erreur est celle d'un module : `erreur_de_base` rend la `LyxalSurrealError` qu'elle porte (`None` : jamais rejouée) ; `à_chaque_rejeu` est appelé avant chaque rejeu (mesures) |
 | `LyxalSurrealCall::call_fn_replayed(replay, nom, params)` | `call_fn` rejoué selon `replay` ; paramètres recopiés à chaque essai (`Clone + Sync`) |
 
 Règles :
@@ -180,7 +181,15 @@ Règles :
 
 Utilisateurs : `AuthStore` (8 rejeux, tous les appels et les définitions d'accès),
 `ConnectStore` (8 rejeux, tous les appels), `NotificationStore` (12 rejeux, appels des workers
-seulement).
+seulement), `SchedulerStore` (12 rejeux, appels du moteur et écritures d'une planification),
+`lyxal_event` (8 rejeux : bail de l'hôte, transfert en dead letter, avancement du curseur,
+ventilations reprises ; la garde du bail est refaite à chaque essai), `lyxal_runtime` (8 rejeux
+pour les baux, 4 pour une ressource de schéma ou une migration), `lyxal_storage` (5 rejeux,
+ouverture, fin d'écriture et suppression d'un fichier), `lyxal_pipeline_ingestion` (5 rejeux,
+prise d'un lot), `lyxal_mail` (3 rejeux pour les écritures du dépôt et de la remise ;
+`imap.write_attempts` moins un pour IMAP, rejeux et refus comptés). La vérification d'un mot de
+passe d'application par `lyxal-groupware` n'ajoute pas de rejeu : chaque appel du store de
+`lyxal_auth` est déjà rejoué (décision du CTO du 2026-12-02, pas de rejeu empilé).
 
 ## 5. Erreurs : `LyxalSurrealError`
 

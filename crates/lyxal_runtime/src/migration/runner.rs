@@ -19,13 +19,17 @@ use crate::migration::status::MigrationStatus;
 use crate::resource::provider::ResourceProvider;
 use crate::store::traits::RuntimeStore;
 use crate::types::ModuleId;
-use lyxal_surreal::LyxalSurrealCall;
+use lyxal_surreal::{ConflictReplay, LyxalSurrealCall, LyxalSurrealError};
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use surrealdb::engine::any::Any;
 use surrealdb::Surreal;
 use tokio::time::sleep;
+
+/// Rejeu d'une migration interrompue par un conflit de transaction transitoire : 4 rejeux au
+/// plus (`lyxal_surreal::ConflictReplay`), sous le bail de migration renouvelé pendant ce temps.
+const MIGRATION_CONFLICT_REPLAY: ConflictReplay = ConflictReplay::new(4);
 
 /// Résultat d'une exécution de migrations par `MigrationRunner`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -551,7 +555,8 @@ impl MigrationRunner {
         }
     }
 
-    /// Exécute le SurrealQL de la migration, avec quelques reprises sur conflit transactionnel.
+    /// Exécute le SurrealQL de la migration, rejoué après un conflit de transaction transitoire
+    /// ([`MIGRATION_CONFLICT_REPLAY`]) ; toute autre erreur est rendue dès le premier essai.
     async fn execute_content(
         &self,
         plan: &MigrationPlan,
@@ -563,22 +568,13 @@ impl MigrationRunner {
             migration: item.definition.id.to_string(),
             message,
         };
-        let mut attempts: u64 = 0;
-        loop {
-            attempts += 1;
-            let message = match self.client.query(content).await {
-                Ok(res) => match res.check() {
-                    Ok(_) => return Ok(()),
-                    Err(err) => format!("SurrealDB execution check failed: {err}"),
-                },
-                Err(err) => format!("SurrealDB query dispatch failed: {err}"),
-            };
-            let retryable = message.contains("conflict") || message.contains("retry");
-            if attempts >= 5 || !retryable {
-                return Err(failure(message));
-            }
-            sleep(Duration::from_millis(25 * attempts)).await;
-        }
+        MIGRATION_CONFLICT_REPLAY
+            .run(|| async {
+                self.client.query(content).await?.check()?;
+                Ok::<_, LyxalSurrealError>(())
+            })
+            .await
+            .map_err(|err| failure(format!("SurrealDB execution failed: {err}")))
     }
 }
 

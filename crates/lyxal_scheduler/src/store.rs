@@ -3,8 +3,9 @@
 //! restent dans SurrealQL ; la session SurrealDB du client détermine l'appelant.
 
 use async_trait::async_trait;
-use lyxal_surreal::{LyxalSurrealCall, LyxalSurrealError, SurrealPool, SurrealValue};
-use rand_core::{OsRng, RngCore};
+use lyxal_surreal::{
+    ConflictReplay, LyxalSurrealCall, LyxalSurrealError, SurrealPool, SurrealValue,
+};
 use surrealdb::engine::any::Any;
 use surrealdb::Surreal;
 
@@ -40,8 +41,9 @@ impl LyxalSurrealCall for SchedulerStore {
 
 type Call<T> = Result<T, LyxalSurrealError>;
 
-/// Rejeux d'un appel du moteur après un conflit d'écriture transitoire.
-const CONFLICT_RETRIES: u32 = 12;
+/// Rejeu d'un appel du moteur après un conflit d'écriture transitoire : 12 rejeux au plus
+/// (`lyxal_surreal::ConflictReplay`).
+const CONFLICT_REPLAY: ConflictReplay = ConflictReplay::new(12);
 
 impl SchedulerStore {
     /// Store sur un client déjà connecté (espace de noms et base choisis), ou sur un pool de
@@ -58,22 +60,10 @@ impl SchedulerStore {
     async fn engine_call<T, P>(&self, function: &str, params: P) -> Call<T>
     where
         T: SurrealValue + Send,
-        P: SurrealValue + Clone + Send + 'static,
+        P: SurrealValue + Clone + Send + Sync + 'static,
     {
-        let mut attempt = 0;
-        loop {
-            match self.call_fn(function, params.clone()).await {
-                Err(error) if error.is_transient_conflict() && attempt < CONFLICT_RETRIES => {
-                    attempt += 1;
-                    // Attente croissante (10 ms à 200 ms) et tirée au hasard, pour que deux
-                    // transactions en conflit ne se rejouent pas en même temps
-                    let ceiling = (5u64 << attempt).min(200);
-                    let pause = ceiling / 2 + u64::from(OsRng.next_u32()) % (ceiling / 2 + 1);
-                    tokio::time::sleep(std::time::Duration::from_millis(pause)).await;
-                }
-                other => return other,
-            }
-        }
+        self.call_fn_replayed(CONFLICT_REPLAY, function, params)
+            .await
     }
 
     /// `fn::scheduler_settings_get` : réglages enregistrés et effectifs d'une portée.

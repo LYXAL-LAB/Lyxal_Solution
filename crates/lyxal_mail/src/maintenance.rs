@@ -20,7 +20,7 @@
 use lyxal_runtime::worker::CancellationToken;
 
 use crate::error::MailResult;
-use crate::ingest::retry_conflicts;
+use crate::ingest::CONFLICT_REPLAY;
 use crate::models::{MaintenanceParams, QueuePurgeParams};
 use crate::store::MailStore;
 
@@ -81,7 +81,9 @@ impl MailMaintenance {
             if cancellation.is_cancelled() {
                 return Ok(report);
             }
-            let done = retry_conflicts(|| self.store.content_expire(params)).await?;
+            let done = CONFLICT_REPLAY
+                .run(|| self.store.content_expire(params))
+                .await?;
             report.expired += count(done.expired);
             report.released += count(done.released);
             if done.expired + done.released < self.batch {
@@ -92,7 +94,9 @@ impl MailMaintenance {
             if cancellation.is_cancelled() {
                 return Ok(report);
             }
-            let done = retry_conflicts(|| self.store.tombstone_purge(params)).await?;
+            let done = CONFLICT_REPLAY
+                .run(|| self.store.tombstone_purge(params))
+                .await?;
             report.tombstones += count(done.purged);
             if done.purged < self.batch {
                 break;
@@ -102,7 +106,9 @@ impl MailMaintenance {
             if cancellation.is_cancelled() {
                 return Ok(report);
             }
-            let done = retry_conflicts(|| self.store.delivery_purge(params)).await?;
+            let done = CONFLICT_REPLAY
+                .run(|| self.store.delivery_purge(params))
+                .await?;
             report.deliveries += count(done.removed);
             if done.removed < self.batch {
                 break;
@@ -112,7 +118,9 @@ impl MailMaintenance {
             if cancellation.is_cancelled() {
                 return Ok(report);
             }
-            let step = retry_conflicts(|| self.store.account_purge_step(params)).await?;
+            let step = CONFLICT_REPLAY
+                .run(|| self.store.account_purge_step(params))
+                .await?;
             report.accounts += count(step.accounts);
             report.messages += count(step.messages);
             if step.done {
@@ -126,7 +134,9 @@ impl MailMaintenance {
             if cancellation.is_cancelled() {
                 return Ok(report);
             }
-            let done = retry_conflicts(|| self.store.queue_purge(queue)).await?;
+            let done = CONFLICT_REPLAY
+                .run(|| self.store.queue_purge(queue))
+                .await?;
             report.submissions += count(done.submissions);
             report.queue_contents += count(done.contents);
             report.queue_records += count(done.tokens + done.counters + done.seconds);

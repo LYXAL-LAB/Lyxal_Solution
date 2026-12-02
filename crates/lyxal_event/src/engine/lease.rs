@@ -42,7 +42,7 @@ use super::dto::{
     LeaseAcquireParams, LeaseAcquireResult, LeaseReleaseParams, LeaseReleaseResult,
     LeaseRenewParams, LeaseRenewResult,
 };
-use super::progress::{conflict_backoff, MAX_CONFLICT_RETRIES};
+use super::progress::CONFLICT_REPLAY;
 
 /// Erreurs liées à la gestion du bail distribué.
 #[derive(Debug, Error)]
@@ -181,7 +181,7 @@ impl OutboxLeaseManager {
         };
 
         let res: Result<LeaseRenewResult, LyxalSurrealError> = self
-            .call_with_conflict_retry("event_lease_renew", params)
+            .call_fn_replayed(CONFLICT_REPLAY, "event_lease_renew", params)
             .await;
 
         match res {
@@ -213,7 +213,7 @@ impl OutboxLeaseManager {
         };
 
         let result: LeaseReleaseResult = self
-            .call_with_conflict_retry("event_lease_release", params)
+            .call_fn_replayed(CONFLICT_REPLAY, "event_lease_release", params)
             .await?;
         self.is_leader.store(false, Ordering::SeqCst);
         self.cancellation_token().cancel();
@@ -225,29 +225,6 @@ impl OutboxLeaseManager {
             "Bail de streaming outbox libéré formellement"
         );
         Ok(result.released)
-    }
-
-    /// Appel SurrealQL rejoué en cas de conflit d'écriture transitoire (bail partagé par
-    /// plusieurs nœuds qui tentent tous de l'écrire).
-    async fn call_with_conflict_retry<T, P>(
-        &self,
-        function: &'static str,
-        params: P,
-    ) -> Result<T, LyxalSurrealError>
-    where
-        T: lyxal_surreal::SurrealValue + Send,
-        P: lyxal_surreal::SurrealValue + Clone + Send + 'static,
-    {
-        let mut attempt = 0;
-        loop {
-            match self.call_fn(function, params.clone()).await {
-                Err(e) if e.is_transient_conflict() && attempt < MAX_CONFLICT_RETRIES => {
-                    attempt += 1;
-                    conflict_backoff(attempt).await;
-                }
-                other => return other,
-            }
-        }
     }
 
     fn handle_lease_lost(&self, generation: u64) {

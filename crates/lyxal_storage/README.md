@@ -129,7 +129,7 @@ correspondantes.
   et retirée d'une autre à la fin de l'écriture.
 * **Conflits.** Deux écritures simultanées d'une portée ne se heurtent plus que si elles tirent
   le même numéro (une fois sur 64 pour deux écritures). Le service Rust rejoue alors l'ouverture,
-  la fin d'écriture ou la suppression (six essais au plus, attente croissante).
+  la fin d'écriture ou la suppression par `lyxal_surreal::ConflictReplay` (six essais au plus).
 * **Quota approché.** Le quota est contrôlé sur la somme vue par la transaction (son instantané).
   Deux écritures simultanées qui tirent deux numéros différents ne se voient pas : elles peuvent
   être acceptées toutes les deux et dépasser ensemble le quota, de la somme de leurs tailles au

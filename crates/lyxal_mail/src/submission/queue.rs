@@ -21,7 +21,7 @@ use bytes::Bytes;
 use lyxal_surreal::ToSql;
 
 use crate::error::{MailError, MailResult};
-use crate::ingest::{retry_conflicts, MailIngest};
+use crate::ingest::{MailIngest, CONFLICT_REPLAY};
 use crate::models::{
     SubmissionBeginParams, SubmissionCommitParams, SubmissionQueued, SubmissionRefParams,
 };
@@ -43,7 +43,9 @@ impl MailIngest {
             ));
         }
         let size = raw.len() as u64;
-        let reserved = retry_conflicts(|| caller.submission_begin(params.clone())).await?;
+        let reserved = CONFLICT_REPLAY
+            .run(|| caller.submission_begin(params.clone()))
+            .await?;
         // Transfert ou avis déjà mis en file (nouvel essai, reprise) : aucun second envoi
         if let Some(queued) = reserved.queued {
             return Ok(queued);
@@ -69,7 +71,10 @@ impl MailIngest {
             submission: submission.clone(),
             object: object.clone(),
         };
-        match retry_conflicts(|| self.system().submission_commit(commit.clone())).await {
+        match CONFLICT_REPLAY
+            .run(|| self.system().submission_commit(commit.clone()))
+            .await
+        {
             Ok(queued) => Ok(queued),
             Err(error) => {
                 let error = MailError::from(error);

@@ -138,6 +138,14 @@ séquences, vues calculées, champs calculés, événements, permissions) ferait
 écrit, avec mesure à l'appui et rapport au CTO. Grille : section « Possibilités SurrealDB
 évaluées » de la checklist (`.agents/rules/lyxal_standards_and_checklist.md` §13).
 
+## À vérifier avant la première mise en production
+
+- **Migrations rejouables** (décision du CTO, 2026-12-02) : `lyxal_runtime` rejoue une migration
+  entière après un conflit de transaction ; une migration à plusieurs instructions sans
+  `BEGIN` / `COMMIT` peut avoir validé ses premières instructions. Vrai en pré-production
+  (`0001_initial.surql` en `DEFINE … OVERWRITE`) ; à garantir pour chaque migration incrémentale
+  (une transaction par migration, ou instructions rejouables) quand le régime du §0 prend fin.
+
 ---
 
 ## Critère « créé », commun à ces crates

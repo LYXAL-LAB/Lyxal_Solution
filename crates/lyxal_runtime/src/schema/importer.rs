@@ -1,11 +1,16 @@
 use crate::error::RuntimeError;
 use crate::schema::plan::SchemaImportPlan;
 use crate::types::ModuleId;
-use lyxal_surreal::LyxalSurrealCall;
+use lyxal_surreal::{ConflictReplay, LyxalSurrealCall, LyxalSurrealError};
 use serde::{Deserialize, Serialize};
 use std::time::Instant;
 use surrealdb::engine::any::Any;
 use surrealdb::Surreal;
+
+/// Rejeu d'une ressource interrompue par un conflit de transaction transitoire (deux hôtes qui
+/// installent en même temps) : 4 rejeux au plus (`lyxal_surreal::ConflictReplay`). Une ressource
+/// est rejouable, comme toute l'installation : la rejouer entière est sans effet double.
+const CONFLICT_REPLAY: ConflictReplay = ConflictReplay::new(4);
 
 /// Résultat d'une opération d'importation de schéma.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -50,39 +55,17 @@ impl SchemaImporter {
                 continue;
             }
 
-            let mut attempts = 0;
-            loop {
-                attempts += 1;
-                let query_res = self.client.query(&res.content).await.map_err(|err| {
-                    RuntimeError::SchemaImportFailed {
-                        module: plan.module_id.clone(),
-                        resource: res.logical_path.clone(),
-                        message: format!("Failed to send query: {}", err),
-                    }
+            CONFLICT_REPLAY
+                .run(|| async {
+                    self.client.query(res.content.as_str()).await?.check()?;
+                    Ok::<_, LyxalSurrealError>(())
+                })
+                .await
+                .map_err(|err| RuntimeError::SchemaImportFailed {
+                    module: plan.module_id.clone(),
+                    resource: res.logical_path.clone(),
+                    message: format!("SurrealDB error executing '{}': {}", res.logical_path, err),
                 })?;
-
-                match query_res.check() {
-                    Ok(_) => break,
-                    Err(err) => {
-                        let err_str = err.to_string();
-                        if attempts < 5
-                            && (err_str.contains("conflict") || err_str.contains("retried"))
-                        {
-                            tokio::time::sleep(std::time::Duration::from_millis(25 * attempts))
-                                .await;
-                            continue;
-                        }
-                        return Err(RuntimeError::SchemaImportFailed {
-                            module: plan.module_id.clone(),
-                            resource: res.logical_path.clone(),
-                            message: format!(
-                                "SurrealDB error executing '{}': {}",
-                                res.logical_path, err
-                            ),
-                        });
-                    }
-                }
-            }
 
             imported.push(res.logical_path.clone());
         }

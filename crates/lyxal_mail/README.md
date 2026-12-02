@@ -1215,7 +1215,7 @@ pendant la veille et à la fin de toute commande quand le hub a signalé un chan
 `QRESYNC` ; règles de la RFC 9051 §7.5.1 (aucun
 `EXPUNGE` pendant `FETCH`, `STORE` non UID ; `EXISTS` jamais en baisse sans `EXPUNGE`) ; dossier
 sélectionné supprimé ailleurs : `* BYE`. Écritures rejouées sur conflit de transaction
-(`imap.write_attempts`, 5 ; 15 ms × essai ± 50 %), comptées (`conflicts_replayed`,
+(`imap.write_attempts`, 5 ; `lyxal_surreal::ConflictReplay`), comptées (`conflicts_replayed`,
 `conflicts_refused`). Erreurs `MAIL_*` traduites code par code (`imap::errors`, plan §16.4) ; code
 inattendu : `NO [SERVERBUG]` compté (`unexpected_codes`).
 

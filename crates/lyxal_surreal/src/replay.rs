@@ -1,6 +1,7 @@
 //! Rejeu d'un appel après un conflit de transaction de SurrealDB (contrôle de concurrence
 //! optimiste). La boucle existe ici seulement : les stores des modules choisissent le nombre de
-//! rejeux ([`ConflictReplay::new`]) et passent par [`ConflictReplay::run`] ou par
+//! rejeux ([`ConflictReplay::new`]) et passent par [`ConflictReplay::run`], par
+//! [`ConflictReplay::run_with`] (erreur d'un module, mesures) ou par
 //! [`LyxalSurrealCall::call_fn_replayed`](crate::LyxalSurrealCall::call_fn_replayed).
 
 use std::future::Future;
@@ -41,16 +42,41 @@ impl ConflictReplay {
 
     /// Exécute `attempt`, rejoué après un conflit de transaction transitoire selon la politique.
     /// `attempt` construit un nouvel essai à chaque appel (requête refaite, paramètres recopiés).
-    pub async fn run<T, F, Fut>(&self, mut attempt: F) -> Result<T, LyxalSurrealError>
+    pub async fn run<T, F, Fut>(&self, attempt: F) -> Result<T, LyxalSurrealError>
     where
         F: FnMut() -> Fut,
         Fut: Future<Output = Result<T, LyxalSurrealError>>,
     {
+        self.run_with(|error| Some(error), || {}, attempt).await
+    }
+
+    /// Comme [`run`](Self::run), pour un essai dont l'erreur est celle d'un module qui enveloppe
+    /// une [`LyxalSurrealError`] : `surreal_error` rend l'erreur de base portée par l'erreur du
+    /// module (`None` : jamais rejouée), et seul le conflit de transaction de cette erreur de
+    /// base est rejoué. `on_replay` est appelé avant chaque rejeu (mesures) ; le conflit rendu
+    /// après les rejeux reste à compter par l'appelant.
+    pub async fn run_with<T, E, F, Fut, S, R>(
+        &self,
+        surreal_error: S,
+        mut on_replay: R,
+        mut attempt: F,
+    ) -> Result<T, E>
+    where
+        F: FnMut() -> Fut,
+        Fut: Future<Output = Result<T, E>>,
+        S: Fn(&E) -> Option<&LyxalSurrealError>,
+        R: FnMut(),
+    {
         let mut replays = 0;
         loop {
             match attempt().await {
-                Err(error) if error.is_transient_conflict() && replays < self.max_replays => {
+                Err(error)
+                    if replays < self.max_replays
+                        && surreal_error(&error)
+                            .is_some_and(|base| base.is_transient_conflict()) =>
+                {
                     replays += 1;
+                    on_replay();
                     tokio::time::sleep(pause(replays)).await;
                 }
                 other => return other,
@@ -127,6 +153,75 @@ mod tests {
             LyxalSurrealError::InvalidFunctionName { .. }
         ));
         assert_eq!(attempts.load(Ordering::SeqCst), 1);
+    }
+
+    /// Erreur d'un module qui enveloppe l'erreur de base.
+    #[derive(Debug)]
+    enum ModuleError {
+        Surreal(Box<LyxalSurrealError>),
+        Other,
+    }
+
+    fn base(error: &ModuleError) -> Option<&LyxalSurrealError> {
+        match error {
+            ModuleError::Surreal(inner) => Some(inner),
+            ModuleError::Other => None,
+        }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_wrapped_conflict_is_replayed_and_each_replay_observed() {
+        let attempts = AtomicU32::new(0);
+        let mut observed = 0;
+        let result = ConflictReplay::new(8)
+            .run_with(
+                base,
+                || observed += 1,
+                || async {
+                    if attempts.fetch_add(1, Ordering::SeqCst) < 2 {
+                        Err(ModuleError::Surreal(Box::new(conflict())))
+                    } else {
+                        Ok(5)
+                    }
+                },
+            )
+            .await;
+        assert_eq!(result.expect("rejoué"), 5);
+        assert_eq!(attempts.load(Ordering::SeqCst), 3);
+        assert_eq!(observed, 2);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_lasting_wrapped_conflict_is_returned_after_the_replays() {
+        let mut observed = 0;
+        let result: Result<(), _> = ConflictReplay::new(2)
+            .run_with(
+                base,
+                || observed += 1,
+                || async { Err(ModuleError::Surreal(Box::new(conflict()))) },
+            )
+            .await;
+        assert!(matches!(result, Err(ModuleError::Surreal(ref e)) if e.is_transient_conflict()));
+        assert_eq!(observed, 2);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_module_error_is_never_replayed() {
+        let attempts = AtomicU32::new(0);
+        let mut observed = 0;
+        let result: Result<(), _> = ConflictReplay::new(8)
+            .run_with(
+                base,
+                || observed += 1,
+                || async {
+                    attempts.fetch_add(1, Ordering::SeqCst);
+                    Err(ModuleError::Other)
+                },
+            )
+            .await;
+        assert!(matches!(result, Err(ModuleError::Other)));
+        assert_eq!(attempts.load(Ordering::SeqCst), 1);
+        assert_eq!(observed, 0);
     }
 
     #[test]

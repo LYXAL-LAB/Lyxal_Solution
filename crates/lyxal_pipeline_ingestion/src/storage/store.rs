@@ -6,7 +6,9 @@
 //! Une erreur métier (`fn::error_result`) remonte avec son code dans
 //! [`IngestionError::Surreal`].
 
-use lyxal_surreal::{Datetime, LyxalSurrealCall, LyxalSurrealError, SurrealPool, SurrealValue};
+use lyxal_surreal::{
+    ConflictReplay, Datetime, LyxalSurrealCall, LyxalSurrealError, SurrealPool, SurrealValue,
+};
 use serde::{Deserialize, Serialize};
 use surrealdb::engine::any::Any;
 use surrealdb::Surreal;
@@ -25,8 +27,10 @@ use crate::types::{
     SourceEncoding, SourceFormat,
 };
 
-/// Nombre maximal de rejeux d'une prise de réservation interrompue par un conflit transitoire.
-const CLAIM_CONFLICT_RETRIES: u32 = 5;
+/// Rejeu d'une prise de réservation interrompue par un conflit transitoire : deux prises
+/// simultanées, SurrealDB n'en valide qu'une et refuse l'autre ; rejouée, la prise perdante lit la
+/// réservation gagnante. 5 rejeux au plus (`lyxal_surreal::ConflictReplay`).
+const CLAIM_CONFLICT_REPLAY: ConflictReplay = ConflictReplay::new(5);
 
 /// Taille des pages lues pour charger tous les articles ou anomalies d'un lot.
 const PAGE_SIZE: i64 = 1000;
@@ -543,35 +547,29 @@ impl IngestionStore {
         owner: &str,
         ttl_seconds: u32,
     ) -> IngestionResult<BatchClaim> {
-        let mut attempt = 0;
-        loop {
-            let params = BatchClaimParams {
-                id: key(batch_id, "ingestion_batch").to_string(),
+        let granted: Result<BatchClaimGranted, _> = CLAIM_CONFLICT_REPLAY
+            .run(|| {
+                self.call_fn(
+                    "ingestion_batch_claim",
+                    BatchClaimParams {
+                        id: key(batch_id, "ingestion_batch").to_string(),
+                        owner: owner.to_string(),
+                        ttl_seconds: i64::from(ttl_seconds),
+                    },
+                )
+            })
+            .await;
+        match granted {
+            Ok(granted) => Ok(BatchClaim {
                 owner: owner.to_string(),
-                ttl_seconds: i64::from(ttl_seconds),
-            };
-            let granted: Result<BatchClaimGranted, _> =
-                self.call_fn("ingestion_batch_claim", params).await;
-            return match granted {
-                Ok(granted) => Ok(BatchClaim {
-                    owner: owner.to_string(),
-                    generation: granted.generation,
-                }),
-                Err(e) if is_business(&e, "INGESTION_BATCH_ALREADY_CLAIMED") => {
-                    Err(IngestionError::BatchAlreadyClaimed {
-                        batch_id: batch_id.to_string(),
-                    })
-                }
-                // Deux prises simultanées : SurrealDB n'en valide qu'une et refuse l'autre par un
-                // conflit transitoire ; rejouée, la prise perdante lit la réservation gagnante.
-                Err(e) if e.is_transient_conflict() && attempt < CLAIM_CONFLICT_RETRIES => {
-                    attempt += 1;
-                    tokio::time::sleep(std::time::Duration::from_millis(5 * u64::from(attempt)))
-                        .await;
-                    continue;
-                }
-                Err(e) => Err(e.into()),
-            };
+                generation: granted.generation,
+            }),
+            Err(e) if is_business(&e, "INGESTION_BATCH_ALREADY_CLAIMED") => {
+                Err(IngestionError::BatchAlreadyClaimed {
+                    batch_id: batch_id.to_string(),
+                })
+            }
+            Err(e) => Err(e.into()),
         }
     }
 

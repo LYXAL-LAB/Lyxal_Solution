@@ -22,6 +22,7 @@ use lyxal_mail::net::{
 };
 use lyxal_mail::{Delivery, DeliveryFlags, MailError, MailIngest, MailResult, MailStore};
 use lyxal_runtime::worker::CancellationToken;
+use lyxal_surreal::ConflictReplay;
 use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -358,29 +359,21 @@ pub(crate) fn last(response: &str) -> &str {
     response.lines().last().unwrap_or_default()
 }
 
-/// Essais d'une remise d'essai refusée pour conflit de transaction (le premier compris).
-const DELIVERY_ATTEMPTS: u32 = 8;
-
 /// Remise d'essai rejouée, comme les remises du service, tant que la base la refuse pour
-/// conflit de transaction passager (annulée par la base, sans effet) ; toute autre erreur est
-/// rendue telle quelle.
+/// conflit de transaction passager (annulée par la base, sans effet) : 7 rejeux au plus ; toute
+/// autre erreur est rendue telle quelle.
 pub(crate) async fn deliver_retrying(
     ingest: &MailIngest,
     store: &MailStore,
     delivery: Delivery,
 ) -> MailResult<Message> {
-    let mut attempt = 1;
-    loop {
-        match ingest.deliver(store, delivery.clone()).await {
-            Err(MailError::Surreal(error))
-                if attempt < DELIVERY_ATTEMPTS && error.is_transient_conflict() =>
-            {
-                tokio::time::sleep(Duration::from_millis(u64::from(attempt) * 15)).await;
-                attempt += 1;
-            }
-            other => return other,
-        }
-    }
+    ConflictReplay::new(7)
+        .run_with(
+            MailError::surreal,
+            || {},
+            || ingest.deliver(store, delivery.clone()),
+        )
+        .await
 }
 
 pub(crate) async fn deliver(bench: &Bench, person: &Person, mailbox: &str, raw: &str) -> i64 {

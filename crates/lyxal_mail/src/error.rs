@@ -69,6 +69,15 @@ impl MailError {
         }
     }
 
+    /// Erreur de base d'un échec SurrealQL ou du transport (rejeu des conflits de transaction
+    /// par `lyxal_surreal::ConflictReplay::run_with`) ; `None` pour toute autre erreur.
+    pub fn surreal(&self) -> Option<&LyxalSurrealError> {
+        match self {
+            Self::Surreal(error) => Some(error),
+            _ => None,
+        }
+    }
+
     /// Vrai si l'erreur est un refus rendu par une fonction SurrealQL (code métier) : la base a
     /// répondu, l'opération n'a pas eu lieu. Faux pour une panne (transport, réponse
     /// illisible), après laquelle on ne sait pas si l'opération a eu lieu.

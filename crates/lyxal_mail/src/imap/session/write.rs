@@ -15,10 +15,9 @@ use lyxal_mail_proto::imap::response::copy_move::Arguments as CopyArguments;
 use lyxal_mail_proto::imap::response::push_int;
 use lyxal_mail_proto::imap::response::store::{Arguments as StoreArguments, Operation};
 use lyxal_mail_proto::imap::{Command, Flag, ResponseCode, Sequence, StatusResponse};
-use lyxal_surreal::{LyxalSurrealError, ToSql};
+use lyxal_surreal::{ConflictReplay, LyxalSurrealError, ToSql};
 use roaring::RoaringBitmap;
 use std::future::Future;
-use std::time::Duration;
 
 use super::{ErrorContext, Flow, ImapSession};
 use crate::error::MailError;
@@ -42,34 +41,27 @@ pub(super) fn uid_list(uids: &[u32]) -> Vec<i64> {
 }
 
 /// Écriture rejouée tant qu'elle échoue sur un conflit de transaction (annulée par la base,
-/// sans effet), `attempts` essais au plus ; chaque rejeu et chaque refus final sont comptés.
+/// sans effet), `attempts` essais au plus (`lyxal_surreal::ConflictReplay`) ; chaque rejeu et
+/// chaque refus final sont comptés.
 pub(super) async fn retry_writes<T, F, Fut>(
     metrics: &ImapMetrics,
     attempts: u32,
-    mut call: F,
+    call: F,
 ) -> Result<T, LyxalSurrealError>
 where
     F: FnMut() -> Fut,
     Fut: Future<Output = Result<T, LyxalSurrealError>>,
 {
-    let mut attempt = 1;
-    loop {
-        match call().await {
-            Err(error) if error.is_transient_conflict() => {
-                if attempt >= attempts {
-                    metrics.conflict_refused();
-                    return Err(error);
-                }
-                metrics.conflict_replayed();
-                // 15 ms × essai, ± 50 % (aucun usage cryptographique du tirage)
-                let base = 15 * u64::from(attempt);
-                let jitter = fastrand::u64(0..=base);
-                tokio::time::sleep(Duration::from_millis(base / 2 + jitter)).await;
-                attempt += 1;
-            }
-            other => return other,
-        }
+    let result = ConflictReplay::new(attempts.saturating_sub(1))
+        .run_with(|error| Some(error), || metrics.conflict_replayed(), call)
+        .await;
+    if result
+        .as_ref()
+        .is_err_and(LyxalSurrealError::is_transient_conflict)
+    {
+        metrics.conflict_refused();
     }
+    result
 }
 
 /// Drapeau d'IMAP → nom de la base (`$seen`… ; mots-clés tels quels, mis en minuscules par la
@@ -701,23 +693,18 @@ impl ImapSession {
         // Dépôt rejoué sur conflit de transaction (décision I24), comme les autres écritures :
         // la transaction annulée n'a rien inscrit
         let (metrics, attempts) = self.write_settings();
-        let mut attempt = 1;
-        let delivered = loop {
-            match self.shared.ingest.deliver(&store, delivery.clone()).await {
-                Err(MailError::Surreal(error)) if error.is_transient_conflict() => {
-                    if attempt >= attempts {
-                        metrics.conflict_refused();
-                        break Err(MailError::Surreal(error));
-                    }
-                    metrics.conflict_replayed();
-                    let base = 15 * u64::from(attempt);
-                    let jitter = fastrand::u64(0..=base);
-                    tokio::time::sleep(Duration::from_millis(base / 2 + jitter)).await;
-                    attempt += 1;
-                }
-                other => break other,
-            }
-        };
+        let delivered = ConflictReplay::new(attempts.saturating_sub(1))
+            .run_with(
+                MailError::surreal,
+                || metrics.conflict_replayed(),
+                || self.shared.ingest.deliver(&store, delivery.clone()),
+            )
+            .await;
+        if delivered.as_ref().is_err_and(|error| {
+            MailError::surreal(error).is_some_and(LyxalSurrealError::is_transient_conflict)
+        }) {
+            metrics.conflict_refused();
+        }
         match delivered {
             Ok(message) => {
                 self.shared.metrics.appended();
