@@ -673,14 +673,23 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_remote_delete_record($params: obje
         webhook: { checks: [|$v: any| fn::validation_record($v, "connect_webhook")], required: true },
         outcome: { checks: [|$v: any| fn::validation_enum($v, ["removed", "failed"], true)], required: true },
         code: { checks: [|$v: any| fn::validation_optional_string($v, 1, 128)] },
+        retry: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
+        subscription_id: { checks: [|$v: any| fn::validation_optional_string($v, 1, 512)] },
+        subscription_resource: { checks: [|$v: any| fn::validation_optional_string($v, 1, 512)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
     LET $p = $report.value;
     -- Journal écrit par la fonction elle-même : session système seulement
     IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
-    LET $row = (SELECT id, tenant, connection, connector, trigger FROM ONLY $p.webhook);
+    LET $row = (SELECT id, tenant, connection, connector, major, trigger, config, subscription_id, subscription_resource FROM ONLY $p.webhook);
     IF $row == NONE { RETURN fn::error_result("CONNECT_WEBHOOK_NOT_FOUND", $p.language, {}); };
+    -- Retrait d'un point ou suppression d'une connexion (retry) : reprise ouverte avant la
+    -- destruction des secrets (abonnement désigné, sinon celui noté sur le point)
+    LET $subscription_id = $p.subscription_id ?? $row.subscription_id;
+    LET $cleanup = IF $p.outcome = "failed" AND $p.retry AND $subscription_id IS NOT NONE {
+        fn::connect_remote_cleanup_open($row, $subscription_id, IF $p.subscription_id IS NONE { $row.subscription_resource } ELSE { $p.subscription_resource }, false, $p.code)
+    } ELSE { NONE };
     LET $entry = fn::connect_audit_write({
         tenant: $row.tenant,
         action: "webhook.remote_delete",
@@ -692,8 +701,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_remote_delete_record($params: obje
             connection: IF $row.connection IS NONE { NONE } ELSE { <string> $row.connection },
             previous: false,
             outcome: $p.outcome,
-            code: $p.code
+            code: $p.code,
+            cleanup: IF $cleanup IS NONE { NONE } ELSE { <string> $cleanup }
         }
     });
-    RETURN fn::result_ok({ webhook: $row.id, seq: $entry.seq });
-} COMMENT "Session système : note au journal l'issue de la suppression d'un abonnement chez le fournisseur ({ webhook, outcome : removed ou failed (au mieux : un échec n'empêche ni le retrait du point d'arrivée ni la suppression de la connexion), code (code d'erreur, sans détail sensible) }) ; { webhook, seq }";
+    RETURN fn::result_ok({ webhook: $row.id, seq: $entry.seq, cleanup: $cleanup });
+} COMMENT "Session système : note au journal l'issue de la suppression d'un abonnement chez le fournisseur ({ webhook, outcome : removed ou failed (au mieux : un échec n'empêche ni le retrait du point d'arrivée ni la suppression de la connexion), code (code d'erreur, sans détail sensible), retry (retrait du point ou suppression de la connexion : un échec ouvre une reprise par la tâche connect.purge, connect_remote_cleanup, avant la destruction des secrets), subscription_id et subscription_resource (abonnement supprimé, s'il n'est pas celui noté sur le point) }) ; { webhook, seq, cleanup (reprise ouverte ; NONE sinon) }";

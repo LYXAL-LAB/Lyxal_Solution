@@ -5,6 +5,7 @@
 
 mod app;
 mod audit;
+mod cleanup;
 mod connection;
 mod definition;
 mod host;
@@ -23,6 +24,10 @@ pub use app::{
 };
 pub use audit::{
     AuditItem, AuditListParams, AuditListResult, AuditVerifyParams, AuditVerifyResult,
+};
+pub use cleanup::{
+    RemoteCleanupDue, RemoteCleanupDueParams, RemoteCleanupItem, RemoteCleanupRecordParams,
+    RemoteCleanupRecorded,
 };
 pub use connection::{
     ConnectionActivateParams, ConnectionCreateParams, ConnectionListParams, ConnectionListResult,
@@ -65,6 +70,7 @@ pub use settings::{
 pub use trigger::{
     PollClaim, PollClaimItem, PollClaimParams, PollCommitParams, PollCommitted, PollItem,
     PollRefParams, PollView, TriggerListParams, TriggerListResult, TriggerSubscribeParams,
+    TriggerUpdateParams,
 };
 pub use types::{
     ConnectDatetime, ConnectRecordId, ConnectValue, ConnectionState, InboxState, Visibility,

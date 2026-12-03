@@ -1382,6 +1382,53 @@ async fn connectors_are_hosted_and_served_through_http() {
     .await;
     assert_eq!(listed.status, StatusCode::OK, "{}", listed.body);
     assert_eq!(listed.json()["data"]["total"], 1);
+    // Intervalle modifié (PR A5)
+    let updated = send(
+        &router,
+        "PATCH",
+        &format!("/api/v1/connect/triggers/{poll}"),
+        Some(&token),
+        None,
+        Some(json!({ "interval_seconds": 1800 })),
+    )
+    .await;
+    assert_eq!(updated.status, StatusCode::OK, "{}", updated.body);
+    assert_eq!(updated.json()["data"]["interval_seconds"], 1800);
+    let refused = send(
+        &router,
+        "PATCH",
+        &format!("/api/v1/connect/triggers/{poll}"),
+        Some(&token),
+        None,
+        Some(json!({ "interval_seconds": 5 })),
+    )
+    .await;
+    assert_eq!(refused.status, StatusCode::BAD_REQUEST, "{}", refused.body);
+    let malformed = send(
+        &router,
+        "PATCH",
+        &format!("/api/v1/connect/triggers/{poll}"),
+        Some(&token),
+        None,
+        Some(json!({ "interval_seconds": "souvent" })),
+    )
+    .await;
+    assert_eq!(
+        malformed.status,
+        StatusCode::BAD_REQUEST,
+        "{}",
+        malformed.body
+    );
+    let anonymous = send(
+        &router,
+        "PATCH",
+        &format!("/api/v1/connect/triggers/{poll}"),
+        None,
+        None,
+        Some(json!({ "interval_seconds": 1800 })),
+    )
+    .await;
+    assert_eq!(anonymous.json()["error"]["code"], "AUTH_SESSION_REQUIRED");
     let removed = send(
         &router,
         "DELETE",

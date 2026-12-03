@@ -125,4 +125,8 @@ pub struct HealthSummary {
     pub polls_overdue: i64,
     /// Abonnements d'interrogation en échec 5 passes de suite au moins.
     pub polls_failing: i64,
+    /// Suppressions chez le fournisseur à reprendre (plan §5.5).
+    pub remote_cleanups_pending: i64,
+    /// Suppressions à reprendre dues depuis plus de 2 heures (tâche `connect.purge` arrêtée).
+    pub remote_cleanups_overdue: i64,
 }

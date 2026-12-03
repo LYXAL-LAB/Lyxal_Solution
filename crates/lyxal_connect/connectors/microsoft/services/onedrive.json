@@ -110,6 +110,54 @@
         "request": true,
         "response": true
       }
+    },
+    {
+      "id": "drive_item_changes",
+      "effect": "read",
+      "scopes": [
+        "Files.Read"
+      ],
+      "labels": {
+        "fr": "Lister les changements de OneDrive (requête delta)",
+        "en": "List OneDrive changes (delta query)"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "optional_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/\\S+$"
+                }
+              }
+            ]
+          },
+          "drive_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9!_.-]{1,256}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "max_pages": 20,
+      "functions": {
+        "request": true,
+        "response": true
+      }
     }
   ]
 }

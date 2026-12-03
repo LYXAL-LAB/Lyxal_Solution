@@ -504,7 +504,7 @@ RETURN count(SELECT id FROM event_outbox WHERE event_type = "connect.connection.
         AND (SELECT VALUE secret_destroyed_at FROM ONLY connect_connection:vieille) IS NOT NONE
         AND (SELECT VALUE secret_destroyed_at FROM ONLY connect_connection:ordinaire) IS NOT NONE
         AND (SELECT VALUE secret_destroyed_at FROM ONLY connect_connection:recente) IS NONE
-        AND fn::connect_purge_due({}).data == { oauth_sessions: 0, publications: 0, inbox: 0, secrets_destroyed: 0, secrets_failed: 0, rotations_finished: 0, rotations_failed: 0 };
+        AND fn::connect_purge_due({}).data == { oauth_sessions: 0, publications: 0, inbox: 0, secrets_destroyed: 0, secrets_held: 0, secrets_failed: 0, rotations_finished: 0, rotations_failed: 0 };
 };
 
 -- préparation: écriture des connexions refusée par la table

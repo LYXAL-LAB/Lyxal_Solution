@@ -111,6 +111,50 @@
       "labels": {
         "name": "connect.stripe.events"
       }
+    },
+    {
+      "id": "events_polled",
+      "kind": "polling",
+      "config": {
+        "fields": {
+          "types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^[a-z_]+(\\.[a-z_]+)+$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "operation": "event_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "labels": {
+        "name": "connect.stripe.events_polled"
+      }
     }
   ]
 }

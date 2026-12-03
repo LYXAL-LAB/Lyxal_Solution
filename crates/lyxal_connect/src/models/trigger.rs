@@ -83,6 +83,17 @@ pub struct PollRefParams {
     pub language: Option<String>,
 }
 
+/// Paramètres de `fn::connect_trigger_update`.
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct TriggerUpdateParams {
+    /// Abonnement d'interrogation.
+    pub poll: String,
+    /// Nouvel intervalle entre deux passes (60 à 86 400 secondes).
+    pub interval_seconds: i64,
+    /// Langue des messages d'erreur.
+    pub language: Option<String>,
+}
+
 /// Paramètres de `fn::connect_trigger_list`.
 #[derive(Debug, Clone, Default, SurrealValue)]
 pub struct TriggerListParams {

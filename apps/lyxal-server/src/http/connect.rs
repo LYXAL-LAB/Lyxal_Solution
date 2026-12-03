@@ -44,6 +44,8 @@
 //!   d'une connexion à un déclencheur par interrogation (déclencheur, configuration, intervalle,
 //!   abonné) ; première passe lancée tout de suite, sans rien signaler de l'existant ;
 //! * `GET /triggers?tenant&connection&limit&start` (session) : abonnements d'interrogation ;
+//! * `PATCH /triggers/{id}` (session : `connect.webhook.manage`) : intervalle d'un abonnement
+//!   modifié (`{ interval_seconds }`), prochaine passe recalculée ;
 //! * `DELETE /triggers/{id}` (session) : désabonnement ;
 //! * `POST /webhooks/{clé}` (sans session : signature) : réception d'un webhook (débit, `404`
 //!   identique, taille bornée avant lecture, poignée de main, vérification, boîte d'arrivée
@@ -114,7 +116,10 @@ pub fn routes() -> Router<AppContext> {
         .route("/endpoints/:id/url", get(endpoint_url))
         .route("/endpoints/:id/rotate", post(endpoint_rotate))
         .route("/triggers", post(trigger_subscribe).get(trigger_list))
-        .route("/triggers/:id", delete(trigger_unsubscribe))
+        .route(
+            "/triggers/:id",
+            delete(trigger_unsubscribe).patch(trigger_update),
+        )
         // Corps lu par la route elle-même, borné au réglage du point d'arrivée
         .route(
             "/webhooks/:key",
@@ -956,6 +961,33 @@ async fn trigger_list(
             )
             .await?;
         ok(StatusCode::OK, listed.into_value().into_json_value())
+    })
+    .await
+}
+
+/// `PATCH /connect/triggers/{id}` : `{ interval_seconds }` → abonnement d'interrogation à
+/// l'intervalle modifié (prochaine passe recalculée depuis la dernière passe réussie).
+async fn trigger_update(
+    State(context): State<AppContext>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+    bytes: Bytes,
+) -> Response {
+    handle(context, headers, |host, _, user| async move {
+        let object = body(&bytes)?;
+        let interval_seconds = object
+            .get("interval_seconds")
+            .and_then(Value::as_i64)
+            .ok_or_else(|| invalid("interval_seconds : entier attendu"))?;
+        let updated = host
+            .triggers
+            .update(
+                &user,
+                &record_of("connect_poll_state", &id),
+                interval_seconds,
+            )
+            .await?;
+        ok(StatusCode::OK, updated.into_value().into_json_value())
     })
     .await
 }

@@ -114,7 +114,7 @@ pub use webhook::{
     Incoming, Opened, RateLimits, Reply, WebhookCounts, WebhookReceiver, WebhookStats, WEBHOOK_PATH,
 };
 pub use webhooks::{
-    PreviousCounts, WebhookCreatedOutcome, WebhookRequest, WebhookRotateOutcome,
+    CleanupCounts, PreviousCounts, WebhookCreatedOutcome, WebhookRequest, WebhookRotateOutcome,
     WebhookRotateRequest, WebhookUrlRevealed, Webhooks,
 };
 

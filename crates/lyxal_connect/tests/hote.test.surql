@@ -103,7 +103,7 @@ RETURN fn::connect_connection_remote_revoke_record({ connection: (SELECT VALUE i
     RETURN $h.ok AND $h.data = {
         connections_active: 0, refresh_exhausted: 0, reauth_required: 0, in_error: 0,
         refresh_overdue: 0, published_versions: 0, inbox_pending: 0, webhooks_overdue: 0,
-        polls_active: 0, polls_overdue: 0, polls_failing: 0
+        polls_active: 0, polls_overdue: 0, polls_failing: 0, remote_cleanups_pending: 0, remote_cleanups_overdue: 0
     } AND fn::connect_health({ autre: 1 }).error.code = "CONNECT_INVALID_PARAMETERS";
 };
 

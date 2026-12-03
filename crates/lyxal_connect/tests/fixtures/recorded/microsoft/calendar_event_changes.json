@@ -1,0 +1,79 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "Calendars.Read"
+  ],
+  "input": {
+    "page_size": 20
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/me/events/delta",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "prefer": "odata.maxpagesize=20"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "value": [
+        {
+          "id": "ev1",
+          "changeKey": "ck1",
+          "subject": "Réunion de chantier",
+          "start": {
+            "dateTime": "2026-12-02T09:00:00.0000000",
+            "timeZone": "UTC"
+          },
+          "end": {
+            "dateTime": "2026-12-02T10:00:00.0000000",
+            "timeZone": "UTC"
+          },
+          "isCancelled": true,
+          "type": "singleInstance",
+          "organizer": {
+            "emailAddress": {
+              "address": "marie@dupont.test"
+            }
+          },
+          "lastModifiedDateTime": "2026-12-01T08:00:00Z",
+          "webLink": "https://outlook.office365.com/owa/?itemid=ev1"
+        }
+      ],
+      "@odata.deltaLink": "https://graph.microsoft.com/v1.0/me/events/delta?$deltatoken=e2"
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "calendar:3f1e19bfa6557254516c2f6edfb9602639cf0dbe48a12d86c5ed299e776cacbf",
+        "at": "2026-12-01T08:00:00Z",
+        "type": "cancelled",
+        "data": {
+          "id": "ev1",
+          "removed": false,
+          "subject": "Réunion de chantier",
+          "start": {
+            "dateTime": "2026-12-02T09:00:00.0000000",
+            "timeZone": "UTC"
+          },
+          "end": {
+            "dateTime": "2026-12-02T10:00:00.0000000",
+            "timeZone": "UTC"
+          },
+          "cancelled": true,
+          "event_type": "singleInstance",
+          "organizer": "marie@dupont.test",
+          "modified_at": "2026-12-01T08:00:00Z",
+          "web_link": "https://outlook.office365.com/owa/?itemid=ev1"
+        }
+      }
+    ],
+    "cursor": "https://graph.microsoft.com/v1.0/me/events/delta?$deltatoken=e2"
+  }
+}

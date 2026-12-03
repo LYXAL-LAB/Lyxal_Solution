@@ -29,11 +29,13 @@ use crate::models::{
     PublishBegun, PublishFailParams, PublishFailed, PurgeParams, PurgeResult, RefreshClaim,
     RefreshClaimParams, RefreshCompleteParams, RefreshCompleted, RefreshDueList, RefreshDueParams,
     RefreshExtendParams, RefreshExtended, RefreshFailParams, RefreshFailed, RefreshReleaseParams,
-    RefreshReleased, RenewDueList, RenewDueParams, RenewedParams, SettingsGetParams,
-    SettingsResult, SettingsSetParams, SourceGetParams, SourceResult, UsableListParams,
-    UsableListResult, UsageTouchParams, UsageTouched, WebhookCallPrepared, WebhookCreateParams,
-    WebhookCreated, WebhookLifecycleParams, WebhookListParams, WebhookListResult, WebhookRefParams,
-    WebhookResolveParams, WebhookResolved, WebhookSystemParams, WebhookView,
+    RefreshReleased, RemoteCleanupDue, RemoteCleanupDueParams, RemoteCleanupRecordParams,
+    RemoteCleanupRecorded, RenewDueList, RenewDueParams, RenewedParams, SettingsGetParams,
+    SettingsResult, SettingsSetParams, SourceGetParams, SourceResult, TriggerUpdateParams,
+    UsableListParams, UsableListResult, UsageTouchParams, UsageTouched, WebhookCallPrepared,
+    WebhookCreateParams, WebhookCreated, WebhookLifecycleParams, WebhookListParams,
+    WebhookListResult, WebhookRefParams, WebhookResolveParams, WebhookResolved,
+    WebhookSystemParams, WebhookView,
 };
 use crate::models::{
     DefinitionAuth, DefinitionAuthParams, HealthParams, HealthSummary, PollClaim, PollClaimParams,
@@ -280,6 +282,15 @@ impl ConnectStore {
         params: ConnectionRefParams,
     ) -> Call<ConnectionView> {
         self.call("connect_connection_secret_destroy", params).await
+    }
+
+    /// `fn::connect_connection_cleanup_hold` : jeton d'une connexion supprimée gardé tant que des
+    /// suppressions chez le fournisseur restent à reprendre (session système).
+    pub async fn connection_cleanup_hold(
+        &self,
+        params: ConnectionRefParams,
+    ) -> Call<ConnectionView> {
+        self.call("connect_connection_cleanup_hold", params).await
     }
 
     /// `fn::connect_connection_test_record` : résultat d'une opération d'essai.
@@ -569,6 +580,11 @@ impl ConnectStore {
         self.call("connect_trigger_unsubscribe", params).await
     }
 
+    /// `fn::connect_trigger_update` : intervalle d'un abonnement d'interrogation modifié.
+    pub async fn trigger_update(&self, params: TriggerUpdateParams) -> Call<PollView> {
+        self.call("connect_trigger_update", params).await
+    }
+
     /// `fn::connect_trigger_list` : abonnements d'interrogation d'une organisation.
     pub async fn trigger_list(&self, params: TriggerListParams) -> Call<TriggerListResult> {
         self.call("connect_trigger_list", params).await
@@ -595,6 +611,23 @@ impl ConnectStore {
     /// `fn::connect_audit_verify` : chaîne du journal vérifiée.
     pub async fn audit_verify(&self, params: AuditVerifyParams) -> Call<AuditVerifyResult> {
         self.call("connect_audit_verify", params).await
+    }
+
+    /// `fn::connect_remote_cleanup_due` : reprises des suppressions chez le fournisseur dues,
+    /// réservées sous bail à génération, et connexions au jeton gardé à finir (session système).
+    pub async fn remote_cleanup_due(
+        &self,
+        params: RemoteCleanupDueParams,
+    ) -> Call<RemoteCleanupDue> {
+        self.call("connect_remote_cleanup_due", params).await
+    }
+
+    /// `fn::connect_remote_cleanup_record` : issue d'une reprise notée (session système).
+    pub async fn remote_cleanup_record(
+        &self,
+        params: RemoteCleanupRecordParams,
+    ) -> Call<RemoteCleanupRecorded> {
+        self.call("connect_remote_cleanup_record", params).await
     }
 
     /// `fn::connect_purge_due` : sessions, jetons et messages échus purgés.

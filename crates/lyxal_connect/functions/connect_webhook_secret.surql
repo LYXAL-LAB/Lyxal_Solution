@@ -312,7 +312,6 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_previous_removed($params: object) 
         webhook: { checks: [|$v: any| fn::validation_record($v, "connect_webhook")], required: true },
         outcome: { checks: [|$v: any| fn::validation_enum($v, ["removed", "failed", "expired"], true)], required: true },
         code: { checks: [|$v: any| fn::validation_optional_string($v, 1, 128)] },
-        last_attempt: { checks: [|$v: any| fn::validation_boolean($v)], default: false },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
@@ -323,15 +322,22 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_previous_removed($params: object) 
     IF $row == NONE { RETURN fn::error_result("CONNECT_WEBHOOK_NOT_FOUND", $p.language, {}); };
     IF $row.previous_subscription IS NONE { RETURN fn::result_ok(object::extend(fn::connect_webhook_view($row), { outcome: NONE })); };
     LET $attempts = $row.previous_subscription.attempts + (IF $p.outcome = "failed" { 1 } ELSE { 0 });
-    -- Trois essais en échec (trois purges), ou dernier essai possible (connexion supprimée) : abandon
-    LET $abandon = $p.outcome = "failed" AND ($p.last_attempt OR $attempts >= 3);
-    LET $kept = $p.outcome = "failed" AND !$abandon;
+    -- Point retiré, expiré, ou connexion supprimée : l'échec est confié aux reprises de
+    -- connect_remote_cleanup (recul exponentiel, 7 jours), ouvertes avant la destruction des secrets
+    LET $cleanup = IF $p.outcome = "failed" AND $row.state != "active" {
+        fn::connect_remote_cleanup_open($row, $row.previous_subscription.subscription_id, $row.previous_subscription.resource, true, $p.code)
+    } ELSE { NONE };
+    -- Point actif (fin du chevauchement) : trois essais en échec (trois purges), puis abandon ;
+    -- point inactif sans reprise possible (ni connexion ni schéma d'abonnement) : abandon
+    LET $deferred = $cleanup IS NOT NONE;
+    LET $abandon = $p.outcome = "failed" AND !$deferred AND ($row.state != "active" OR $attempts >= 3);
+    LET $kept = $p.outcome = "failed" AND !$abandon AND !$deferred;
     LET $updated = (UPDATE ONLY $row.id SET
         previous_subscription = IF $kept { object::extend($row.previous_subscription, { attempts: $attempts, failed_at: time::now() }) } ELSE { NONE },
         previous_subscriptions_abandoned = ($row.previous_subscriptions_abandoned ?? 0) + (IF $abandon { 1 } ELSE { 0 })
         RETURN AFTER);
     IF $updated == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_webhook" }); };
-    LET $outcome = IF $abandon { "abandoned" } ELSE { $p.outcome };
+    LET $outcome = IF $abandon { "abandoned" } ELSE IF $deferred { "deferred" } ELSE { $p.outcome };
     fn::connect_audit_write({
         tenant: $row.tenant,
         action: "webhook.remote_delete",
@@ -344,11 +350,12 @@ DEFINE FUNCTION OVERWRITE fn::connect_webhook_previous_removed($params: object) 
             previous: true,
             outcome: $outcome,
             attempts: $attempts,
-            code: $p.code
+            code: $p.code,
+            cleanup: IF $cleanup IS NONE { NONE } ELSE { <string> $cleanup }
         }
     });
-    RETURN fn::result_ok(object::extend(fn::connect_webhook_view($updated), { outcome: $outcome }));
-} COMMENT "Session système : note l'issue de la suppression au mieux, chez le fournisseur, de l'ancien abonnement recréé par une rotation ({ webhook, outcome : removed (supprimé ou déjà absent), failed ou expired (échéance passée, rien à supprimer) ; code (code d'erreur sans détail sensible) ; last_attempt : aucun essai ne pourra suivre (connexion supprimée) }) : supprimé ou échu, l'ancien abonnement est oublié (l'ancien secret peut alors être détruit) ; en échec, l'essai est compté (attempts, failed_at) et repris à la purge suivante, abandonné au troisième échec ou au dernier essai possible (ancien abonnement oublié, compté : previous_subscriptions_abandoned). Journal : webhook.remote_delete (previous, outcome removed, failed, expired ou abandoned, attempts, code ; jamais d'adresse ni de secret). Rend le point d'arrivée et outcome (NONE : aucun ancien abonnement gardé)";
+    RETURN fn::result_ok(object::extend(fn::connect_webhook_view($updated), { outcome: $outcome, cleanup: $cleanup }));
+} COMMENT "Session système : note l'issue de la suppression au mieux, chez le fournisseur, de l'ancien abonnement recréé par une rotation ({ webhook, outcome : removed (supprimé ou déjà absent), failed ou expired (échéance passée, rien à supprimer) ; code (code d'erreur sans détail sensible) }) : supprimé ou échu, l'ancien abonnement est oublié (l'ancien secret peut alors être détruit) ; en échec sur un point actif (fin du chevauchement), l'essai est compté (attempts, failed_at) et repris à la purge suivante, abandonné au troisième échec (compté : previous_subscriptions_abandoned) ; en échec sur un point retiré ou expiré (retrait, suppression de la connexion), l'ancien abonnement est confié aux reprises de connect_remote_cleanup (deferred : recul exponentiel, 7 jours, jeton gardé), abandonné s'il ne peut pas l'être. Journal : webhook.remote_delete (previous, outcome removed, failed, expired, deferred ou abandoned, attempts, code, reprise ; jamais d'adresse ni de secret). Rend le point d'arrivée, outcome (NONE : aucun ancien abonnement gardé) et cleanup (reprise ouverte)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_webhook_secret_learn

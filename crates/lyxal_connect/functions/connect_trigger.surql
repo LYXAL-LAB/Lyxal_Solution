@@ -147,6 +147,34 @@ DEFINE FUNCTION OVERWRITE fn::connect_trigger_unsubscribe($params: object) {
 } COMMENT "Désabonne ({ poll }) : l'abonnement d'interrogation est supprimé (une passe en cours ne peut plus rien écrire : CONNECT_POLL_NOT_FOUND) ; les éléments déjà rangés restent dans la boîte d'arrivée jusqu'à leur purge. Droit connect.webhook.manage ; rend l'abonnement tel qu'il était";
 
 -- ----------------------------------------------------------------------------
+-- fn::connect_trigger_update
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_trigger_update($params: object) {
+    LET $report = fn::validation_object_execute($params, {
+        fields: {
+            poll: { pipeline: [{ rule: "record", options: { expected_table: "connect_poll_state" } }], required: true },
+            interval_seconds: { pipeline: [{ rule: "integer", options: { min_value: 60, max_value: 86400 } }], required: true },
+            language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
+        },
+        unknown_keys: "reject"
+    }, 10);
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    LET $row = (SELECT * FROM ONLY $p.poll);
+    IF $row == NONE { RETURN fn::error_result("CONNECT_POLL_NOT_FOUND", $p.language, {}); };
+    IF !fn::connect_can({ action: "webhook_manage", tenant: $row.tenant }) { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    -- Prochaine passe recalculée depuis la dernière passe réussie ; inchangée pendant un premier
+    -- passage, une passe inachevée (page gardée) ou après des échecs (recul en cours)
+    LET $now = time::now();
+    LET $planned = IF $row.last_success_at IS NONE { NONE } ELSE { $row.last_success_at + duration::from_secs($p.interval_seconds) };
+    LET $next = IF $planned IS NONE OR $row.failures > 0 OR $row.page IS NOT NONE { $row.next_run_at } ELSE IF $planned < $now { $now } ELSE { $planned };
+    LET $updated = (UPDATE ONLY $row.id SET interval_seconds = $p.interval_seconds, next_run_at = $next RETURN AFTER);
+    IF $updated == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_poll_state" }); };
+    RETURN fn::result_ok(fn::connect_poll_view($updated));
+} COMMENT "Modifie l'intervalle d'un abonnement d'interrogation existant ({ poll, interval_seconds (60 à 86 400) }) : prochaine passe recalculée depuis la dernière passe réussie (tout de suite si elle est déjà due), inchangée avant le premier passage, pendant une passe inachevée ou après des échecs (recul en cours). Droit connect.webhook.manage de l'organisation de l'abonnement ; journal trigger.update. Rend l'abonnement";
+
+-- ----------------------------------------------------------------------------
 -- fn::connect_trigger_list
 -- ----------------------------------------------------------------------------
 
@@ -375,7 +403,18 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_commit($params: object) {
 -- fn::connect_poll_write_allowed (interne, garde de la table)
 -- ----------------------------------------------------------------------------
 
-DEFINE FUNCTION OVERWRITE fn::connect_poll_write_allowed($new_row: object) -> bool {
+DEFINE FUNCTION OVERWRITE fn::connect_poll_write_allowed($old_row: option<object>, $new_row: object) -> bool {
+    -- Modification de l'intervalle (fn::connect_trigger_update) : intervalle et prochaine passe
+    -- seulement, prochaine passe inchangée ou recalculée depuis la dernière passe réussie
+    IF $old_row IS NOT NONE {
+        LET $changed = fn::connect_changed_fields($old_row, $new_row);
+        LET $planned = IF $old_row.last_success_at IS NONE { NONE } ELSE { $old_row.last_success_at + duration::from_secs($new_row.interval_seconds) };
+        RETURN array::len(array::complement($changed, ["interval_seconds", "next_run_at"])) = 0
+            AND ($new_row.next_run_at = $old_row.next_run_at OR (
+                $planned IS NOT NONE AND $old_row.failures = 0 AND $old_row.page IS NONE
+                AND $new_row.next_run_at >= $planned - 1s AND $new_row.next_run_at <= (IF $planned > time::now() { $planned } ELSE { time::now() }) + 1s
+            ));
+    };
     LET $connection = (SELECT tenant FROM ONLY $new_row.connection);
     RETURN $connection != NONE AND $connection.tenant == $new_row.tenant
         AND $new_row.created_by = fn::connect_caller().actor
@@ -385,4 +424,4 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_write_allowed($new_row: object) -> bo
         AND $new_row.failures = 0 AND $new_row.items_total = 0 AND $new_row.batch IS NONE AND $new_row.batch_seq = 0
         AND $new_row.cursor_resets = 0 AND $new_row.last_run_at IS NONE AND $new_row.last_success_at IS NONE
         AND $new_row.next_run_at <= time::now() + 1m;
-} COMMENT "Interne (garde de connect_poll_state, hors session système et connect.worker) : vrai si la création directe suit fn::connect_trigger_subscribe : connexion de la même organisation, auteur = appelant, sans curseur, page, fenêtre, réservation, compteur ni lot, première passe due tout de suite";
+} COMMENT "Interne (garde de connect_poll_state, hors session système et connect.worker) : vrai si l'écriture directe ($old_row NONE : création) suit les fonctions publiques : création par fn::connect_trigger_subscribe (connexion de la même organisation, auteur = appelant, sans curseur, page, fenêtre, réservation, compteur ni lot, première passe due tout de suite) ; modification par fn::connect_trigger_update (intervalle et prochaine passe seulement, prochaine passe inchangée ou recalculée depuis la dernière passe réussie)";

@@ -210,14 +210,14 @@ THEN {
 };
 
 -- ----------------------------------------------------------------------------
--- Abonnements d'interrogation : abonnement et désabonnement journalisés ;
+-- Abonnements d'interrogation : abonnement, intervalle modifié et désabonnement journalisés ;
 -- connect.trigger.items (nouveautés d'une passe, en un lot) ; connect.trigger.cursor_reset
 -- (curseur refusé par le fournisseur, repris neuf : des changements peuvent manquer)
 -- ----------------------------------------------------------------------------
 
 DEFINE EVENT OVERWRITE connect_poll_state_event ON TABLE connect_poll_state
 WHEN $event IN ["CREATE", "DELETE"]
-    OR ($event = "UPDATE" AND ($after.batch_seq != $before.batch_seq OR $after.cursor_resets != $before.cursor_resets))
+    OR ($event = "UPDATE" AND ($after.batch_seq != $before.batch_seq OR $after.cursor_resets != $before.cursor_resets OR $after.interval_seconds != $before.interval_seconds))
 THEN {
     LET $row = IF $event = "DELETE" { $before } ELSE { $after };
     LET $payload = {
@@ -236,6 +236,14 @@ THEN {
             details: { connector: $row.connector, trigger: $row.trigger, connection: <string> $row.connection, interval_seconds: $row.interval_seconds }
         });
     };
+    IF $event = "UPDATE" AND $after.interval_seconds != $before.interval_seconds {
+        fn::connect_audit_write({
+            tenant: $row.tenant,
+            action: "trigger.update",
+            target: <string> $row.id,
+            details: { connector: $row.connector, trigger: $row.trigger, connection: <string> $row.connection, interval_seconds: $after.interval_seconds, previous_interval_seconds: $before.interval_seconds }
+        });
+    };
     IF $event = "UPDATE" AND $after.batch_seq != $before.batch_seq {
         fn::connect_emit("connect.trigger.items", $after.id, object::extend($payload, {
             batch: $after.batch.seq,
@@ -246,4 +254,40 @@ THEN {
     IF $event = "UPDATE" AND $after.cursor_resets != $before.cursor_resets {
         fn::connect_emit("connect.trigger.cursor_reset", $after.id, object::extend($payload, { code: "CONNECT_POLL_CURSOR_INVALID" }));
     };
+};
+
+-- ----------------------------------------------------------------------------
+-- connect.webhook.remote_cleanup_failed (suppression chez le fournisseur abandonnée après les
+-- reprises, plan §5.5) ; abandon journalisé
+-- ----------------------------------------------------------------------------
+
+DEFINE EVENT OVERWRITE connect_remote_cleanup_event ON TABLE connect_remote_cleanup
+WHEN $event = "UPDATE" AND $before.state = "pending" AND $after.state = "abandoned"
+THEN {
+    fn::connect_audit_write({
+        tenant: $after.tenant,
+        action: "webhook.remote_cleanup_abandon",
+        outcome: "failure",
+        target: <string> $after.webhook,
+        details: {
+            connector: $after.connector,
+            trigger: $after.trigger,
+            connection: <string> $after.connection,
+            previous: $after.previous,
+            attempts: $after.attempts,
+            code: "CONNECT_CLEANUP_EXHAUSTED",
+            last_code: $after.last_code
+        }
+    });
+    fn::connect_emit("connect.webhook.remote_cleanup_failed", $after.id, {
+        cleanup: <string> $after.id,
+        webhook: <string> $after.webhook,
+        tenant: <string> $after.tenant,
+        connection: <string> $after.connection,
+        connector: $after.connector,
+        trigger: $after.trigger,
+        attempts: $after.attempts,
+        code: "CONNECT_CLEANUP_EXHAUSTED",
+        last_code: $after.last_code
+    });
 };

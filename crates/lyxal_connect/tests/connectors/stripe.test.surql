@@ -12,7 +12,7 @@
     LET $pkg = fn::test_connector_stripe();
     LET $data = object::extend($pkg.header, { operations: $pkg.operations });
     RETURN $data.id = "stripe" AND $data.version = "0.1.0"
-        AND $data.operations.id == ["account_get", "customer_list", "payment_intent_list", "customer_create", "invoice_create"]
+        AND $data.operations.id == ["account_get", "customer_list", "payment_intent_list", "customer_create", "event_changes", "invoice_create"]
         AND array::filter($data.operations, |$o| $o.effect = "write").idempotency_header == ["idempotency-key", "idempotency-key"]
         AND $data.test.operation = "account_get" AND $data.whoami.operation = "account_get"
         AND $data.auth == [{ kind: "bearer", apply: "bearer" }] AND $data.hosts.exact == ["api.stripe.com"];
@@ -91,3 +91,37 @@ RETURN fn::connect_op_stripe_v0_invoice_create_request({ input: { customer: "cus
 RETURN fn::connect_op_stripe_v0_metadata(NONE) == {}
     AND fn::connect_op_stripe_v0_metadata({ a: true }) == { "metadata[a]": "true" }
     AND fn::connect_op_stripe_v0_error({ response: { status: 503, headers: {}, body: "" }, language: "fr" }).error.code == "CONNECT_REMOTE_UNAVAILABLE";
+
+-- test: déclencheur events_polled : interrogation des événements, déduplication par clé, types filtrés
+-- en tant que: runner
+{
+    LET $trigger = array::find(fn::test_connector_stripe().header.triggers, |$t| $t.id = "events_polled");
+    RETURN $trigger.kind = "polling" AND $trigger.operation = "event_changes" AND $trigger.dedup = "key" AND object::keys($trigger.config.fields) == ["types"];
+};
+
+-- test: event_changes : premier passage (une page), passe depuis le curseur, types, page suivante
+-- en tant que: runner
+RETURN fn::connect_op_stripe_v0_event_changes_request({ input: { page_size: 100 }, config: {}, account: {}, language: "fr" })
+        == { method: "GET", path: ["events"], query: { limit: "100" }, auth: "default" }
+    AND fn::connect_op_stripe_v0_event_changes_request({ input: { page_size: 50, cursor: "1764583200", types: ["invoice.paid"] }, config: {}, account: {}, language: "fr" })
+        == { method: "GET", path: ["events"], query: { limit: "50", "types[]": ["invoice.paid"], "created[gte]": "1764583200" }, auth: "default" }
+    AND fn::connect_op_stripe_v0_event_changes_request({ input: { page_size: 50, cursor: "1764583200" }, page: { starting_after: "evt_9", top: 1764583300 }, config: {}, account: {}, language: "fr" }).query
+        == { limit: "50", "created[gte]": "1764583200", starting_after: "evt_9" };
+
+-- test: event_changes : premier passage (curseur = plus récent, « 0 » sans événement), plus grand created porté de page en page, résumé borné, réponse hors contrat, clé refusée
+-- en tant que: runner
+{
+    LET $call = |$body: any, $cursor: any, $page: any| fn::connect_op_stripe_v0_event_changes_response({ response: { status: 200, headers: {}, body: $body }, input: { cursor: $cursor }, page: $page, language: "fr" });
+    LET $evt = |$id: string, $created: int| { id: $id, type: "invoice.paid", created: $created, data: { object: { id: "in_1", object: "invoice", lines: { data: [] } } } };
+    LET $first = $call({ data: [$evt("evt_3", 300), $evt("evt_2", 200)], has_more: true }, NONE, NONE);
+    LET $page1 = $call({ data: [$evt("evt_5", 500), $evt("evt_4", 400)], has_more: true }, "300", NONE);
+    LET $page2 = $call({ data: [$evt("evt_3", 300)], has_more: false }, "300", $page1.data.next);
+    RETURN $first.data.output.cursor = "300" AND $first.data.next IS NONE AND $first.data.output.items.key == ["evt_3", "evt_2"]
+        AND ($call({ data: [], has_more: false }, NONE, NONE)).data.output == { items: [], cursor: "0" }
+        AND $page1.data.next == { starting_after: "evt_4", top: 500 } AND $page1.data.output == { items: $page1.data.output.items }
+        AND $page2.data.output.cursor = "500" AND $page2.data.next IS NONE
+        AND $page1.data.output.items[0] == { key: "evt_5", type: "invoice.paid", data: { id: "evt_5", type: "invoice.paid", created: 500, livemode: false, api_version: NONE, object_id: "in_1", object_type: "invoice", request_id: NONE } }
+        AND ($call({ data: [{ id: "evt_1" }] }, "1", NONE)).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call({ object: "list" }, "1", NONE)).error.code = "CONNECT_RESPONSE_INVALID"
+        AND fn::connect_op_stripe_v0_event_changes_response({ response: { status: 401, headers: {}, body: { error: { type: "invalid_request_error" } } }, input: {}, language: "fr" }).error.code = "CONNECT_REMOTE_AUTH_FAILED";
+};

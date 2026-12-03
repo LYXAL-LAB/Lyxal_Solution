@@ -72,9 +72,10 @@ use crate::error::{
     ConnectError, ConnectResult, DEFINITION_INVALID, SECRET_UNAVAILABLE, URL_UNAVAILABLE,
 };
 use crate::models::{
-    PreviousDueParams, PreviousOutcome, PreviousRemovedParams, RemoteDeleteOutcome,
-    RemoteDeleteParams, RenewDueItem, RenewedParams, Subscriber, TeardownListParams,
-    WebhookCallPrepared, WebhookCreateParams, WebhookCreated, WebhookRefParams,
+    PreviousDueParams, PreviousOutcome, PreviousRemovedParams, RemoteCleanupDueParams,
+    RemoteCleanupItem, RemoteCleanupRecordParams, RemoteDeleteOutcome, RemoteDeleteParams,
+    RenewDueItem, RenewedParams, Subscriber, TeardownListParams, WebhookCallPrepared,
+    WebhookCallTarget, WebhookCreateParams, WebhookCreated, WebhookRefParams,
     WebhookRotateAbortParams, WebhookRotateBeginParams, WebhookRotateBegun,
     WebhookRotateCommitParams, WebhookSystemParams, WebhookTeardownParams, WebhookView,
 };
@@ -233,6 +234,42 @@ struct RemoteRef {
     resource: Option<String>,
 }
 
+/// Reprises des suppressions chez le fournisseur traitées par une passe de la purge
+/// ([`Webhooks::retry_remote_cleanups`]).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct CleanupCounts {
+    /// Supprimés chez le fournisseur (ou déjà absents) : reprise finie.
+    pub removed: u32,
+    /// En échec, reprises plus tard (recul exponentiel).
+    pub failed: u32,
+    /// Abandonnés (échéance de 7 jours) : événement `connect.webhook.remote_cleanup_failed`.
+    pub abandoned: u32,
+    /// Réservation perdue pendant l'essai : issue laissée au nœud qui la tient.
+    pub fenced: u32,
+    /// Connexions supprimées au jeton gardé dont les reprises sont finies : à révoquer puis
+    /// détruire.
+    pub released: Vec<String>,
+}
+
+/// Cible d'une reprise, vue comme le point d'arrivée d'un abonnement (données gardées du
+/// déclencheur, configuration, identifiant chez le fournisseur).
+struct RemoteCleanupTarget;
+
+impl RemoteCleanupTarget {
+    fn of(item: &RemoteCleanupItem) -> WebhookCallTarget {
+        WebhookCallTarget {
+            id: item.webhook.clone(),
+            state: crate::models::WebhookState::Deleted,
+            trigger: item.trigger.clone(),
+            config: item.config.clone(),
+            subscription_id: Some(item.subscription_id.clone()),
+            subscription_resource: item.subscription_resource.clone(),
+            expires_at: None,
+            secret_path: String::new(),
+        }
+    }
+}
+
 /// Anciens abonnements des rotations traités par une passe de la purge
 /// ([`Webhooks::remove_previous_subscriptions`]).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -243,8 +280,10 @@ pub struct PreviousCounts {
     pub expired: u32,
     /// En échec, repris à la purge suivante.
     pub failed: u32,
-    /// En échec pour la troisième fois (ou connexion supprimée) : abandonnés, comptés.
+    /// En échec pour la troisième fois : abandonnés, comptés.
     pub abandoned: u32,
+    /// En échec sur un point retiré ou expiré : confiés aux reprises de `connect_remote_cleanup`.
+    pub deferred: u32,
 }
 
 /// Points d'arrivée côté hôte, sur la session système.
@@ -599,21 +638,25 @@ impl Webhooks {
     }
 
     /// Abonnement d'un point d'arrivée supprimé au mieux chez le fournisseur (`target` : un autre
-    /// abonnement que celui noté sur le point, recréé ou remplacé).
+    /// abonnement que celui noté sur le point, recréé ou remplacé), sans reprise.
     async fn remove_remote(&self, webhook: &str, target: Option<RemoteRef>) -> bool {
-        self.remove_remote_with(webhook, target, false).await
+        self.remove_remote_with(webhook, target, false, false).await
     }
 
     /// Abonnement supprimé au mieux chez le fournisseur, avec le contexte de l'auteur (point
     /// d'arrivée retiré, connexion active) ou celui de la suppression d'une connexion
-    /// (`teardown`) ; issue notée au journal et comptée, jamais rendue en erreur. Vrai si
-    /// l'abonnement est supprimé (ou déjà absent chez le fournisseur).
+    /// (`teardown`) ; issue notée au journal et comptée, jamais rendue en erreur. `retry` (retrait
+    /// d'un point, suppression d'une connexion) : un échec ouvre une reprise par la tâche
+    /// `connect.purge` (plan §5.5), notée avant la destruction des secrets. Vrai si l'abonnement
+    /// est supprimé (ou déjà absent chez le fournisseur).
     async fn remove_remote_with(
         &self,
         webhook: &str,
         other: Option<RemoteRef>,
         teardown: bool,
+        retry: bool,
     ) -> bool {
+        let designated = other.clone();
         let result = self.remote_delete(webhook, other, teardown).await;
         let (outcome, code) = match &result {
             Ok(()) => (RemoteDeleteOutcome::Removed, None),
@@ -631,6 +674,9 @@ impl Webhooks {
                 webhook: webhook.to_string(),
                 outcome,
                 code,
+                retry,
+                subscription_id: designated.as_ref().and_then(|remote| remote.id.clone()),
+                subscription_resource: designated.and_then(|remote| remote.resource),
             })
             .await
         {
@@ -641,9 +687,10 @@ impl Webhooks {
 
     /// Ancien abonnement recréé par une rotation supprimé au mieux chez le fournisseur (fin du
     /// chevauchement, retrait du point, suppression de la connexion : `teardown`), sauf s'il est
-    /// déjà échu (`expired`) ; issue notée par `fn::connect_webhook_previous_removed` (oublié,
-    /// essai compté, ou abandon au troisième échec, aussitôt si `teardown` : aucun essai ne pourra
-    /// suivre) et comptée, jamais rendue en erreur. Rend l'issue notée (`None` : non notée).
+    /// déjà échu (`expired`) ; issue notée par `fn::connect_webhook_previous_removed` (oublié ;
+    /// en échec sur un point actif, essai compté, abandon au troisième ; sur un point retiré,
+    /// confié aux reprises de `connect_remote_cleanup`) et comptée, jamais rendue en erreur. Rend
+    /// l'issue notée (`None` : non notée).
     async fn remove_previous(
         &self,
         webhook: &str,
@@ -672,7 +719,6 @@ impl Webhooks {
                 webhook: webhook.to_string(),
                 outcome,
                 code,
-                last_attempt: teardown,
             })
             .await
         {
@@ -718,6 +764,7 @@ impl Webhooks {
                 Some("removed") => counts.removed += 1,
                 Some("expired") => counts.expired += 1,
                 Some("abandoned") => counts.abandoned += 1,
+                Some("deferred") => counts.deferred += 1,
                 _ => counts.failed += 1,
             }
         }
@@ -762,9 +809,10 @@ impl Webhooks {
     /// Suppression d'une connexion (décision du CTO) : abonnements de ses points d'arrivée
     /// supprimés chez le fournisseur, au mieux, **avant** la révocation du jeton et la
     /// destruction des secrets (connexion déjà supprimée en base, secrets encore en place).
-    /// L'ancien abonnement d'une rotation encore gardé (chevauchement) est supprimé aussi, sans
-    /// nouvel essai (le jeton va être révoqué). Rend le nombre d'abonnements supprimés et en
-    /// échec ; un échec est journalisé et compté, jamais bloquant.
+    /// L'ancien abonnement d'une rotation encore gardé (chevauchement) est supprimé aussi. Un
+    /// échec est journalisé, compté et confié aux reprises de `connect_remote_cleanup` (plan
+    /// §5.5) : le jeton est alors gardé ([`crate::Connections`]). Rend le nombre d'abonnements
+    /// supprimés et en échec ; jamais bloquant.
     pub async fn teardown_connection(&self, connection: &str) -> (u32, u32) {
         let listed = match self
             .system
@@ -782,7 +830,7 @@ impl Webhooks {
         let (mut removed, mut failed) = (0, 0);
         for item in &listed.items {
             let webhook = item.webhook.to_sql();
-            if self.remove_remote_with(&webhook, None, true).await {
+            if self.remove_remote_with(&webhook, None, true, true).await {
                 removed += 1;
             } else {
                 failed += 1;
@@ -803,6 +851,91 @@ impl Webhooks {
             }
         }
         (removed, failed)
+    }
+
+    /// Reprise des suppressions chez le fournisseur restées en échec (tâche `connect.purge`, plan
+    /// §5.5) : reprises dues réservées sous bail à génération (`fn::connect_remote_cleanup_due`),
+    /// une à une supprimées chez le fournisseur avec le jeton de leur connexion
+    /// ([`subscriptions::delete`] ; déjà absent : réussi), issue notée par
+    /// `fn::connect_remote_cleanup_record` (recul exponentiel, abandon à l'échéance de 7 jours) et
+    /// comptée. Rend les compteurs et les connexions supprimées au jeton gardé dont les reprises
+    /// sont finies (à révoquer puis détruire par [`crate::Connections::finish_held`]).
+    pub async fn retry_remote_cleanups(
+        &self,
+        node: &str,
+        limit: Option<i64>,
+    ) -> ConnectResult<CleanupCounts> {
+        let due = self
+            .system
+            .remote_cleanup_due(RemoteCleanupDueParams {
+                node: node.to_string(),
+                limit,
+                lease: None,
+                language: None,
+            })
+            .await?;
+        let mut counts = CleanupCounts {
+            abandoned: u32::try_from(due.abandoned.max(0)).unwrap_or(u32::MAX),
+            released: due.released.iter().map(ToSql::to_sql).collect(),
+            ..CleanupCounts::default()
+        };
+        for item in &due.items {
+            // Connexion ou version introuvable, destination refusée : essai compté sans appel
+            let result = match (&item.call, &item.code) {
+                (Some(call), None) => match self.client() {
+                    Ok(client) => {
+                        subscriptions::delete(client, call, &RemoteCleanupTarget::of(item))
+                            .await
+                            .map_err(|error| error.code())
+                    }
+                    Err(error) => Err(error.code()),
+                },
+                (_, code) => Err(code
+                    .clone()
+                    .unwrap_or_else(|| DEFINITION_INVALID.to_string())),
+            };
+            if let Some(receiver) = &self.receiver {
+                receiver.stats().record_remote_delete(result.is_ok());
+            }
+            let (outcome, code) = match result {
+                Ok(()) => (RemoteDeleteOutcome::Removed, None),
+                Err(code) => {
+                    tracing::warn!(code = %code, connector = %item.connector, "reprise d'une suppression chez le fournisseur en échec");
+                    (RemoteDeleteOutcome::Failed, Some(code))
+                }
+            };
+            match self
+                .system
+                .remote_cleanup_record(RemoteCleanupRecordParams {
+                    cleanup: item.cleanup.to_sql(),
+                    generation: item.generation,
+                    outcome,
+                    code,
+                    language: None,
+                })
+                .await
+            {
+                Ok(recorded) => {
+                    match recorded.outcome.as_str() {
+                        "removed" => counts.removed += 1,
+                        "abandoned" => counts.abandoned += 1,
+                        _ => counts.failed += 1,
+                    }
+                    if recorded.released {
+                        counts.released.push(recorded.connection.to_sql());
+                    }
+                }
+                // Réservation perdue (échue ou reprise) : l'issue appartient à l'autre nœud
+                Err(error) => {
+                    let error = ConnectError::from(error);
+                    tracing::warn!(code = %error.code(), "issue d'une reprise de suppression non notée");
+                    counts.fenced += 1;
+                }
+            }
+        }
+        counts.released.sort();
+        counts.released.dedup();
+        Ok(counts)
     }
 
     /// Point d'arrivée en échec retiré par la session système, secret détruit.
@@ -842,7 +975,8 @@ impl Webhooks {
 
     /// Retire un point d'arrivée au nom de l'appelant : abonnement supprimé au mieux chez le
     /// fournisseur (et l'ancien abonnement d'une rotation encore gardé pendant le chevauchement ;
-    /// en échec, repris par `connect.purge`), secret de signature détruit aussitôt. Un refus du coffre-fort est rendu (le
+    /// en échec, reprise ouverte et reprise par `connect.purge`, plan §5.5), secret de signature
+    /// détruit aussitôt. Un refus du coffre-fort est rendu (le
     /// point est retiré, `connect.purge` reprend la destruction).
     pub async fn delete(&self, caller: &ConnectStore, webhook: &str) -> ConnectResult<WebhookView> {
         let deleted = caller
@@ -853,7 +987,8 @@ impl Webhooks {
             .await?;
         let id = deleted.id.to_sql();
         if deleted.subscription_id.is_some() {
-            self.remove_remote(&id, None).await;
+            // En échec : reprise par la tâche connect.purge, ouverte avant la destruction du secret
+            self.remove_remote_with(&id, None, false, true).await;
         }
         if let Some(previous) = &deleted.previous_subscription_id {
             let previous = RemoteRef {

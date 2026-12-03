@@ -98,6 +98,9 @@ pub struct ConnectionView {
     pub revoked_at: Option<ConnectDatetime>,
     /// Suppression.
     pub deleted_at: Option<ConnectDatetime>,
+    /// Connexion supprimée dont des suppressions chez le fournisseur restent à reprendre : jeton
+    /// gardé (ni révoqué ni détruit) jusqu'à la fin des reprises, au plus jusqu'à cette date.
+    pub cleanup_until: Option<ConnectDatetime>,
     /// Destruction du secret d'une connexion supprimée (absente : nettoyage restant).
     pub secret_destroyed_at: Option<ConnectDatetime>,
 }

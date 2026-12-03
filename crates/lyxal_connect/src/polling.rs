@@ -1,4 +1,4 @@
-//! Déclencheurs par interrogation (décision L21) : [`Triggers`] (abonnement,
+//! Déclencheurs par interrogation (décision L21) : [`Triggers`] (abonnement, intervalle modifié,
 //! désabonnement, liste, passe lancée tout de suite) et [`PollHandler`] (tâche `connect.poll`).
 //!
 //! Une passe d'un abonnement :
@@ -39,7 +39,7 @@ use crate::client::{ConnectClient, ExecuteRequest};
 use crate::error::{ConnectError, ConnectResult, CANCELLED};
 use crate::models::{
     PollClaimItem, PollClaimParams, PollCommitParams, PollCommitted, PollItem, PollRefParams,
-    PollView, TriggerListParams, TriggerListResult, TriggerSubscribeParams,
+    PollView, TriggerListParams, TriggerListResult, TriggerSubscribeParams, TriggerUpdateParams,
 };
 use crate::store::ConnectStore;
 
@@ -109,6 +109,23 @@ impl Triggers {
         Ok(caller
             .trigger_unsubscribe(PollRefParams {
                 poll: poll.to_string(),
+                language: None,
+            })
+            .await?)
+    }
+
+    /// Modifie l'intervalle d'un abonnement au nom de l'appelant (`fn::connect_trigger_update` :
+    /// prochaine passe recalculée depuis la dernière passe réussie).
+    pub async fn update(
+        &self,
+        caller: &ConnectStore,
+        poll: &str,
+        interval_seconds: i64,
+    ) -> ConnectResult<PollView> {
+        Ok(caller
+            .trigger_update(TriggerUpdateParams {
+                poll: poll.to_string(),
+                interval_seconds,
                 language: None,
             })
             .await?)

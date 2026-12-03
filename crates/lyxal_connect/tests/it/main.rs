@@ -1,6 +1,7 @@
 //! Essais d'intégration de `lyxal_connect` sur une base embarquée (`mem://`).
 
 mod addresses;
+mod cleanup;
 mod execute;
 mod installer;
 mod measure;

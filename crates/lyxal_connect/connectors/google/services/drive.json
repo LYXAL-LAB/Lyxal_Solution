@@ -153,6 +153,49 @@
         "request": true,
         "response": true
       }
+    },
+    {
+      "id": "drive_changes_list",
+      "effect": "read",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.metadata.readonly"
+      ],
+      "labels": {
+        "fr": "Lister les changements de Drive",
+        "en": "List Drive changes"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9_~.:-]{1,1024}$"
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 1000,
+                  "min_value": 1
+                }
+              }
+            ],
+            "default": 100
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "max_pages": 20,
+      "functions": {
+        "request": true,
+        "response": true
+      }
     }
   ]
 }

@@ -17,7 +17,8 @@
 //!   répété (5 passes de suite au moins, connexion active) → « dégradé » ; une connexion à
 //!   réautoriser suspend ses abonnements sans les compter (elle est comptée à part) ;
 //! * abonnements chez le fournisseur dont la suppression a échoué sur ce nœud (retrait d'un
-//!   point d'arrivée, suppression d'une connexion) : information ;
+//!   point d'arrivée, suppression d'une connexion) et suppressions à reprendre : information ;
+//!   reprises dues depuis plus de 2 heures (la tâche `connect.purge` ne tourne plus) → « dégradé » ;
 //! * versions en service publiées à chaud (absentes du binaire) : information.
 
 use async_trait::async_trait;
@@ -49,6 +50,7 @@ pub const CONNECT_TABLES: &[&str] = &[
     "connect_audit_head",
     "connect_package",
     "connect_operation",
+    "connect_remote_cleanup",
 ];
 
 /// Tables de [`CONNECT_TABLES`] absentes de la base (aucun champ défini : toutes sont
@@ -167,6 +169,12 @@ impl ModuleHealthCheck for ConnectHealthCheck {
                 summary.polls_failing
             ));
         }
+        if summary.remote_cleanups_overdue > 0 {
+            problems.push(format!(
+                "{} suppression(s) chez le fournisseur en retard de reprise de plus de 2 heures",
+                summary.remote_cleanups_overdue
+            ));
+        }
         let mut remote_delete_failed = 0;
         if let Some(stats) = &self.webhooks {
             let counts = stats.counts();
@@ -197,6 +205,12 @@ impl ModuleHealthCheck for ConnectHealthCheck {
         if remote_delete_failed > 0 {
             information.push_str(&format!(
                 ", {remote_delete_failed} abonnement(s) non supprimé(s) chez le fournisseur"
+            ));
+        }
+        if summary.remote_cleanups_pending > 0 {
+            information.push_str(&format!(
+                ", {} suppression(s) chez le fournisseur à reprendre",
+                summary.remote_cleanups_pending
             ));
         }
         Ok(if problems.is_empty() {

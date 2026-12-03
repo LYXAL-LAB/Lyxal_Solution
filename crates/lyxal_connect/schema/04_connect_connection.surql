@@ -157,6 +157,9 @@ DEFINE FIELD OVERWRITE deleted_at ON TABLE connect_connection TYPE option<dateti
 DEFINE FIELD OVERWRITE secret_destroyed_at ON TABLE connect_connection
     TYPE option<datetime>
     COMMENT "Destruction du secret d'une connexion supprimée (fn::connect_connection_secret_destroy) ; absente sur une connexion supprimée : nettoyage restant, repris par la tâche connect.purge";
+DEFINE FIELD OVERWRITE cleanup_until ON TABLE connect_connection
+    TYPE option<datetime>
+    COMMENT "Connexion supprimée dont des suppressions chez le fournisseur restent à reprendre (connect_remote_cleanup) : jeton gardé, ni révoqué ni détruit, jusqu'à la fin des reprises et au plus jusqu'à cette date (suppression + 7 jours) ; posé par fn::connect_connection_cleanup_hold, seule la session système l'écrit";
 
 DEFINE INDEX OVERWRITE connect_connection_account ON TABLE connect_connection FIELDS account_key UNIQUE;
 DEFINE INDEX OVERWRITE connect_connection_tenant ON TABLE connect_connection FIELDS tenant, connector;

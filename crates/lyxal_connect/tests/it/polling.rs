@@ -13,7 +13,7 @@ use lyxal_connect::models::{
 };
 use lyxal_connect::{
     ConnectStore, PollHandler, RateLimits, StaticCredentials, Triggers, WebhookReceiver,
-    WebhookRequest, WebhookStats, Webhooks, GOOGLE, TEST_ECHO,
+    WebhookRequest, WebhookStats, Webhooks, GOOGLE, MICROSOFT, STRIPE, TEST_ECHO,
 };
 use lyxal_crypto::SecretString;
 use lyxal_outbound::CancellationToken;
@@ -627,29 +627,23 @@ async fn deleting_a_connection_removes_its_provider_subscriptions_first() {
     )
     .await;
 
-    // Le fournisseur refuse d'abord l'arrêt : échec journalisé et compté, jamais bloquant
+    // Le fournisseur refuse d'abord l'arrêt : échec journalisé, compté et confié aux reprises,
+    // jamais bloquant ; le jeton est gardé pour la reprise (plan §5.5)
     world.provider.reply(
         "/v1/channels/stop",
         Reply::json(500, json!({ "error": "indisponible" })),
     );
-    world
-        .provider
-        .reply("/v1/channels/stop", Reply::json(500, json!({})));
-    world
-        .provider
-        .reply("/v1/channels/stop", Reply::json(500, json!({})));
-    let deleted = world
-        .connections()
-        .with_webhooks(webhooks.clone())
+    let connections = world.connections().with_webhooks(webhooks.clone());
+    let deleted = connections
         .delete(&user, &connection)
         .await
         .expect("suppression");
     assert!(
-        deleted.secret_destroyed_at.is_some(),
-        "secrets détruits ensuite"
+        deleted.secret_destroyed_at.is_none() && deleted.cleanup_until.is_some(),
+        "jeton gardé tant que la suppression chez le fournisseur reste à reprendre"
     );
     let stops = world.provider.received("/v1/channels/stop");
-    assert!(!stops.is_empty(), "abonnement supprimé chez le fournisseur");
+    assert_eq!(stops.len(), 1, "abonnement supprimé chez le fournisseur");
     // L'arrêt est parti avec le jeton encore en place : avant la destruction des secrets
     assert_eq!(stops[0].header("authorization"), Some("Bearer jeton-echo"));
     assert_eq!(stops[0].json()["id"], "canal-1");
@@ -669,6 +663,36 @@ async fn deleting_a_connection_removes_its_provider_subscriptions_first() {
     )
     .await;
     assert_eq!(journal, vec!["failure".to_string()]);
+
+    // Reprise par la purge avec le jeton gardé : canal arrêté, puis connexion finie (secrets
+    // détruits)
+    run(
+        &world.bench.client,
+        "UPDATE connect_remote_cleanup SET next_attempt_at = time::now() - 1s;",
+    )
+    .await;
+    let counts = webhooks
+        .retry_remote_cleanups("nœud-a", None)
+        .await
+        .expect("reprise");
+    assert_eq!(counts.removed, 1);
+    assert_eq!(counts.released, vec![connection.clone()]);
+    let retried = world.provider.received("/v1/channels/stop");
+    assert_eq!(retried.len(), 2);
+    assert_eq!(
+        retried[1].header("authorization"),
+        Some("Bearer jeton-echo")
+    );
+    assert_eq!(retried[1].json()["id"], "canal-1");
+    assert_eq!(retried[1].json()["resourceId"], "ressource-1");
+    let finished = connections
+        .finish_held(&connection)
+        .await
+        .expect("fin de la connexion");
+    assert!(
+        finished.secret_destroyed_at.is_some(),
+        "secrets détruits ensuite"
+    );
 }
 
 #[tokio::test]
@@ -900,4 +924,367 @@ async fn an_unsubscription_concurrent_with_a_claim_never_fails_on_a_conflict() {
         let removed = removed.unwrap_or_else(|error| panic!("tour {round} : {error}"));
         assert_eq!(removed.id.to_sql(), poll);
     }
+}
+
+const GRAPH: &str = "https://graph.microsoft.com/v1.0";
+const MAIL_DELTA: &str = "/v1.0/me/mailFolders/inbox/messages/delta";
+
+/// Curseur d'un abonnement d'interrogation.
+async fn cursor_of(world: &World, poll: &str) -> Option<String> {
+    value(
+        &world.bench.client,
+        &format!("RETURN (SELECT VALUE cursor FROM ONLY {poll});"),
+    )
+    .await
+}
+
+fn query_of(received: &crate::provider::Received) -> Vec<(String, String)> {
+    let mut query = received.query.clone();
+    query.sort();
+    query
+}
+
+#[tokio::test]
+async fn graph_mail_changes_follow_the_delta_link_and_restart_when_it_expires() {
+    let world = world(&[MICROSOFT]).await;
+    let user = paul(&world).await;
+    let connection = world
+        .oauth_connection("graphe", "microsoft", &["Mail.Read"], "jeton-graph")
+        .await;
+    let poll = subscribe(&user, &connection, "mail_changes", json!({})).await;
+    let stop = CancellationToken::new();
+    // Premier passage : synchronisation du dossier sur deux pages, rien de signalé
+    world.provider.reply(
+        MAIL_DELTA,
+        Reply::json(
+            200,
+            json!({ "value": [{ "id": "m1", "changeKey": "k1" }], "@odata.nextLink": format!("{GRAPH}/me/mailFolders/inbox/messages/delta?$skiptoken=s1") }),
+        ),
+    );
+    world.provider.reply(
+        MAIL_DELTA,
+        Reply::json(
+            200,
+            json!({ "value": [{ "id": "m2", "changeKey": "k2" }], "@odata.deltaLink": format!("{GRAPH}/me/mailFolders/inbox/messages/delta?$deltatoken=d1") }),
+        ),
+    );
+    let first = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("premier passage");
+    assert_eq!((first.done, first.emitted), (1, 0));
+    let requests = world.provider.received(MAIL_DELTA);
+    assert_eq!(requests.len(), 2);
+    assert_eq!(
+        requests[0].header("authorization"),
+        Some("Bearer jeton-graph")
+    );
+    assert_eq!(requests[0].header("prefer"), Some("odata.maxpagesize=50"));
+    assert!(requests[0].query.iter().any(|(name, _)| name == "$select"));
+    assert_eq!(
+        query_of(&requests[1]),
+        vec![("$skiptoken".to_string(), "s1".to_string())]
+    );
+    assert_eq!(
+        cursor_of(&world, &poll).await.as_deref(),
+        Some(format!("{GRAPH}/me/mailFolders/inbox/messages/delta?$deltatoken=d1").as_str())
+    );
+
+    // Passe suivante : le lien delta appelé tel quel ; message changé et message retiré signalés
+    due(&world).await;
+    world.provider.reply(
+        MAIL_DELTA,
+        Reply::json(
+            200,
+            json!({
+                "value": [{ "id": "m3", "changeKey": "k3", "subject": "Devis" }, { "id": "m1", "@removed": { "reason": "deleted" } }],
+                "@odata.deltaLink": format!("{GRAPH}/me/mailFolders/inbox/messages/delta?$deltatoken=d2")
+            }),
+        ),
+    );
+    let second = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!(second.emitted, 2);
+    let requests = world.provider.received(MAIL_DELTA);
+    assert_eq!(
+        query_of(&requests[2]),
+        vec![("$deltatoken".to_string(), "d1".to_string())]
+    );
+    assert_eq!(inbox_keys(&world, &poll).await.len(), 2);
+
+    // Jeton d'état périmé (410) : synchronisation refaite sans rien signaler
+    due(&world).await;
+    world.provider.reply(
+        MAIL_DELTA,
+        Reply::json(410, json!({ "error": { "code": "SyncStateNotFound" } })),
+    );
+    world.provider.reply(
+        MAIL_DELTA,
+        Reply::json(
+            200,
+            json!({ "value": [{ "id": "m9", "changeKey": "k9" }], "@odata.deltaLink": format!("{GRAPH}/me/mailFolders/inbox/messages/delta?$deltatoken=d3") }),
+        ),
+    );
+    let third = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!((third.resets, third.emitted), (1, 0));
+    assert_eq!(
+        cursor_of(&world, &poll).await.as_deref(),
+        Some(format!("{GRAPH}/me/mailFolders/inbox/messages/delta?$deltatoken=d3").as_str())
+    );
+    assert_eq!(events(&world, "connect.trigger.cursor_reset").await, 1);
+}
+
+#[tokio::test]
+async fn onedrive_changes_start_from_the_latest_token() {
+    let world = world(&[MICROSOFT]).await;
+    let user = paul(&world).await;
+    let connection = world
+        .oauth_connection("lecteur", "microsoft", &["Files.Read"], "jeton-graph")
+        .await;
+    let poll = subscribe(&user, &connection, "drive_changes", json!({})).await;
+    let stop = CancellationToken::new();
+    let path = "/v1.0/me/drive/root/delta";
+    world.provider.reply(
+        path,
+        Reply::json(
+            200,
+            json!({ "value": [], "@odata.deltaLink": format!("{GRAPH}/me/drive/root/delta?token=t1") }),
+        ),
+    );
+    handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("premier passage");
+    assert_eq!(
+        query_of(&world.provider.received(path)[0]),
+        vec![("token".to_string(), "latest".to_string())]
+    );
+    due(&world).await;
+    world.provider.reply(
+        path,
+        Reply::json(
+            200,
+            json!({
+                "value": [{ "id": "f1", "name": "plan.pdf", "eTag": "e1", "file": { "mimeType": "application/pdf" } }, { "id": "f2", "deleted": { "state": "deleted" } }],
+                "@odata.deltaLink": format!("{GRAPH}/me/drive/root/delta?token=t2")
+            }),
+        ),
+    );
+    let second = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!(second.emitted, 2);
+    assert_eq!(
+        query_of(&world.provider.received(path)[1]),
+        vec![("token".to_string(), "t1".to_string())]
+    );
+    assert_eq!(
+        cursor_of(&world, &poll).await.as_deref(),
+        Some(format!("{GRAPH}/me/drive/root/delta?token=t2").as_str())
+    );
+}
+
+/// Événement Stripe (`created` en secondes Unix).
+fn stripe_event(id: &str, created: i64) -> Value {
+    json!({ "id": id, "object": "event", "type": "invoice.paid", "created": created, "data": { "object": { "id": "in_1", "object": "invoice" } } })
+}
+
+#[tokio::test]
+async fn stripe_events_are_polled_from_the_newest_created_seen() {
+    let world = world(&[STRIPE]).await;
+    let user = paul(&world).await;
+    let connection = world
+        .static_connection(
+            &user,
+            "stripe",
+            "bearer",
+            StaticCredentials::Bearer(SecretString::new("cle-essai".into()).expect("secret")),
+            json!({}),
+        )
+        .await;
+    let poll = subscribe(
+        &user,
+        &connection,
+        "events_polled",
+        json!({ "types": ["invoice.paid"] }),
+    )
+    .await;
+    let stop = CancellationToken::new();
+    // Premier passage : une page, curseur = événement le plus récent
+    world.provider.reply(
+        "/v1/events",
+        Reply::json(
+            200,
+            json!({ "data": [stripe_event("evt_2", 200), stripe_event("evt_1", 100)], "has_more": true }),
+        ),
+    );
+    let first = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("premier passage");
+    assert_eq!((first.done, first.emitted), (1, 0));
+    assert_eq!(cursor_of(&world, &poll).await.as_deref(), Some("200"));
+    assert_eq!(world.provider.received("/v1/events").len(), 1);
+
+    // Passe suivante : depuis le curseur, deux pages des plus récents aux plus anciens ;
+    // l'événement de la même seconde déjà vu est écarté par sa clé
+    due(&world).await;
+    world.provider.reply(
+        "/v1/events",
+        Reply::json(
+            200,
+            json!({ "data": [stripe_event("evt_4", 400), stripe_event("evt_3", 300)], "has_more": true }),
+        ),
+    );
+    world.provider.reply(
+        "/v1/events",
+        Reply::json(
+            200,
+            json!({ "data": [stripe_event("evt_2", 200)], "has_more": false }),
+        ),
+    );
+    let second = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!(second.emitted, 2);
+    assert_eq!(inbox_keys(&world, &poll).await, vec!["evt_3", "evt_4"]);
+    assert_eq!(cursor_of(&world, &poll).await.as_deref(), Some("400"));
+    let requests = world.provider.received("/v1/events");
+    assert_eq!(
+        query_of(&requests[1]),
+        vec![
+            ("created[gte]".to_string(), "200".to_string()),
+            ("limit".to_string(), "100".to_string()),
+            ("types[]".to_string(), "invoice.paid".to_string()),
+        ]
+    );
+    assert!(requests[2]
+        .query
+        .contains(&("starting_after".to_string(), "evt_3".to_string())));
+    assert_eq!(
+        requests[2].header("authorization"),
+        Some("Bearer cle-essai")
+    );
+}
+
+#[tokio::test]
+async fn drive_changes_are_polled_from_the_start_page_token() {
+    let world = world(&[GOOGLE]).await;
+    let user = paul(&world).await;
+    let connection = world
+        .oauth_connection(
+            "drive",
+            "google",
+            &["https://www.googleapis.com/auth/drive.metadata.readonly"],
+            "jeton-drive",
+        )
+        .await;
+    let poll = subscribe(&user, &connection, "drive_changes", json!({})).await;
+    let stop = CancellationToken::new();
+    world.provider.reply(
+        "/drive/v3/changes/startPageToken",
+        Reply::json(200, json!({ "startPageToken": "100" })),
+    );
+    handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("premier passage");
+    assert_eq!(cursor_of(&world, &poll).await.as_deref(), Some("100"));
+
+    due(&world).await;
+    world.provider.reply(
+        "/drive/v3/changes",
+        Reply::json(
+            200,
+            json!({ "changes": [{ "changeType": "file", "fileId": "f1", "time": "2026-12-01T10:00:00.000Z", "removed": false }], "nextPageToken": "101" }),
+        ),
+    );
+    world.provider.reply(
+        "/drive/v3/changes",
+        Reply::json(
+            200,
+            json!({ "changes": [{ "changeType": "file", "fileId": "f2", "time": "2026-12-01T10:01:00.000Z", "removed": true }], "newStartPageToken": "102" }),
+        ),
+    );
+    let second = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!(second.emitted, 2);
+    assert_eq!(cursor_of(&world, &poll).await.as_deref(), Some("102"));
+    let tokens: Vec<String> = world
+        .provider
+        .received("/drive/v3/changes")
+        .iter()
+        .filter_map(|seen| {
+            seen.query
+                .iter()
+                .find(|(name, _)| name == "pageToken")
+                .map(|(_, token)| token.clone())
+        })
+        .collect();
+    assert_eq!(tokens, vec!["100", "101"]);
+
+    // Jeton refusé (404) : jeton de départ repris, rien de signalé
+    due(&world).await;
+    world.provider.reply(
+        "/drive/v3/changes",
+        Reply::json(404, json!({ "error": { "code": 404 } })),
+    );
+    world.provider.reply(
+        "/drive/v3/changes/startPageToken",
+        Reply::json(200, json!({ "startPageToken": "500" })),
+    );
+    let third = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!((third.resets, third.emitted), (1, 0));
+    assert_eq!(cursor_of(&world, &poll).await.as_deref(), Some("500"));
+}
+
+#[tokio::test]
+async fn the_interval_of_a_subscription_can_be_changed() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = paul(&world).await;
+    let connection = echo_connection(&world, &user).await;
+    let poll = subscribe(
+        &user,
+        &connection,
+        "changes",
+        json!({ "list": "commandes" }),
+    )
+    .await;
+    let triggers = Triggers::new(None);
+    let updated = triggers
+        .update(&user, &poll, 3600)
+        .await
+        .expect("intervalle");
+    assert_eq!(updated.interval_seconds, 3600);
+    let refused = triggers
+        .update(&user, &poll, 10)
+        .await
+        .expect_err("intervalle hors bornes");
+    assert_eq!(refused.code(), "CONNECT_INVALID_PARAMETERS");
+    // Une passe réussie suit le nouvel intervalle
+    world
+        .provider
+        .reply(CHANGES, changes(&[], Some("c1"), None));
+    handler(&world, "nœud-a")
+        .poll(None, &CancellationToken::new())
+        .await
+        .expect("passe");
+    let later: bool = value(
+        &world.bench.client,
+        &format!("RETURN (SELECT VALUE next_run_at FROM ONLY {poll}) > time::now() + 50m;"),
+    )
+    .await;
+    assert!(later, "prochaine passe dans une heure");
 }

@@ -184,6 +184,59 @@ RETURN fn::connect_poll_claim({ node: "n1" }).error.code == "CONNECT_PERMISSION_
         AND $listed.data.total = 2 AND fn::connect_inbox_ack({ inbox: <string> $inbox[0] }).data.state = "dispatched";
 };
 
+-- test: intervalle modifié (fn::connect_trigger_update) : prochaine passe recalculée depuis la dernière passe réussie, journal
+-- en tant que: admin
+{
+    LET $poll = (SELECT VALUE changes FROM ONLY passe:p);
+    LET $initial = (SELECT last_success_at, next_run_at FROM ONLY <record> $poll);
+    LET $longer = fn::connect_trigger_update({ poll: $poll, interval_seconds: 3600 });
+    LET $shorter = fn::connect_trigger_update({ poll: $poll, interval_seconds: 60 });
+    RETURN $longer.ok AND $longer.data.interval_seconds = 3600 AND $longer.data.next_run_at = $initial.last_success_at + 1h
+        AND $shorter.ok AND $shorter.data.interval_seconds = 60
+        AND $shorter.data.next_run_at >= $initial.last_success_at + 1m AND $shorter.data.next_run_at <= time::now() + 1m;
+};
+
+-- test: intervalle modifié : journalisé (trigger.update, ancien et nouvel intervalle)
+{
+    LET $poll = (SELECT VALUE changes FROM ONLY passe:p);
+    LET $entries = (SELECT VALUE event.details FROM connect_audit WHERE event.action = "trigger.update" AND event.target = $poll ORDER BY seq ASC);
+    RETURN $entries.interval_seconds == [3600, 60] AND $entries.previous_interval_seconds == [300, 3600]
+        AND $entries[0].connector = "test_echo" AND $entries[0].trigger = "changes";
+};
+
+-- test: intervalle modifié avant le premier passage : prochaine passe inchangée ; refus (intervalle hors bornes, clé inconnue, abonnement absent)
+-- en tant que: admin
+{
+    LET $recent = (SELECT VALUE recent FROM ONLY passe:p);
+    LET $next = (SELECT VALUE next_run_at FROM ONLY <record> $recent);
+    LET $updated = fn::connect_trigger_update({ poll: $recent, interval_seconds: 900 });
+    RETURN $updated.ok AND $updated.data.interval_seconds = 900 AND $updated.data.next_run_at = $next
+        AND fn::connect_trigger_update({ poll: $recent, interval_seconds: 30 }).error.code = "CONNECT_INVALID_PARAMETERS"
+        AND fn::connect_trigger_update({ poll: $recent, interval_seconds: 90000 }).error.code = "CONNECT_INVALID_PARAMETERS"
+        AND fn::connect_trigger_update({ poll: $recent }).error.code = "CONNECT_INVALID_PARAMETERS"
+        AND fn::connect_trigger_update({ poll: $recent, interval_seconds: 120, inconnu: 1 }).error.code = "CONNECT_INVALID_PARAMETERS"
+        AND fn::connect_trigger_update({ poll: "connect_poll_state:absent", interval_seconds: 120 }).error.code = "CONNECT_POLL_NOT_FOUND";
+};
+
+-- test: intervalle modifié sans connect.webhook.manage, ou par une autre organisation : abonnement introuvable
+-- en tant que: membre
+RETURN fn::connect_trigger_update({ poll: (SELECT VALUE changes FROM ONLY passe:p), interval_seconds: 120 }).error.code == "CONNECT_POLL_NOT_FOUND";
+
+-- test: intervalle modifié par une autre organisation : abonnement introuvable
+-- en tant que: autre
+RETURN fn::connect_trigger_update({ poll: (SELECT VALUE changes FROM ONLY passe:p), interval_seconds: 120 }).error.code == "CONNECT_POLL_NOT_FOUND";
+
+-- test: intervalle modifié par une personne qui gère les déclencheurs sans droit d'usage de la connexion : permis (l'auteur reste celui de l'abonnement)
+-- en tant que: gerant
+{
+    LET $updated = fn::connect_trigger_update({ poll: (SELECT VALUE changes FROM ONLY passe:p), interval_seconds: 300 });
+    RETURN $updated.ok AND $updated.data.interval_seconds = 300 AND $updated.data.created_by = "auth_identity:admin";
+};
+
+-- test: intervalle remis : prochaine passe recalculée
+RETURN (SELECT VALUE interval_seconds FROM ONLY <record> (SELECT VALUE changes FROM ONLY passe:p)) = 300
+    AND fn::connect_trigger_update({ poll: (SELECT VALUE recent FROM ONLY passe:p), interval_seconds: 120 }).data.interval_seconds = 120;
+
 -- test: page suivante gardée (passe inachevée), reprise au même curseur, curseur gardé à la fin seulement
 {
     LET $poll = (SELECT VALUE changes FROM ONLY passe:p);
@@ -367,16 +420,22 @@ CREATE connect_poll_state CONTENT {
     next_run_at: time::now(), created_by: "auth_identity:admin"
 };
 
--- test: abonnement modifié directement (curseur) : sans effet
+-- test: abonnement modifié directement (curseur, réservation) : refusé par la garde des champs
 -- en tant que: admin
-{
-    UPDATE <record> (SELECT VALUE changes FROM ONLY passe:p) SET cursor = "falsifié", claim_generation = 99;
-    RETURN (SELECT VALUE [cursor, claim_generation > 90] FROM ONLY <record> (SELECT VALUE changes FROM ONLY passe:p)) == ["neuf", false];
-};
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+UPDATE <record> (SELECT VALUE changes FROM ONLY passe:p) SET cursor = "falsifié", claim_generation = 99;
+
+-- test: abonnement modifié directement (prochaine passe avancée sans changer l'intervalle) : refusé
+-- en tant que: admin
+-- attendu-erreur: CONNECT_WRITE_FORBIDDEN
+UPDATE <record> (SELECT VALUE changes FROM ONLY passe:p) SET next_run_at = time::now() - 1h;
+
+-- test: abonnement modifié directement : rien n'a changé
+RETURN (SELECT VALUE [cursor, claim_generation > 90] FROM ONLY <record> (SELECT VALUE changes FROM ONLY passe:p)) == ["neuf", false];
 
 -- test: garde interne de création, vue et déclencheur polling
-RETURN fn::connect_poll_write_allowed({ tenant: auth_organization:alpha, connection: connect_connection:echo, created_by: "system", seen: [], claim_generation: 0, failures: 0, items_total: 0, batch_seq: 0, cursor_resets: 0, next_run_at: time::now() })
-    AND !fn::connect_poll_write_allowed({ tenant: auth_organization:beta, connection: connect_connection:echo, created_by: "system", seen: [], claim_generation: 0, failures: 0, items_total: 0, batch_seq: 0, cursor_resets: 0, next_run_at: time::now() })
+RETURN fn::connect_poll_write_allowed(NONE, { tenant: auth_organization:alpha, connection: connect_connection:echo, created_by: "system", seen: [], claim_generation: 0, failures: 0, items_total: 0, batch_seq: 0, cursor_resets: 0, next_run_at: time::now() })
+    AND !fn::connect_poll_write_allowed(NONE, { tenant: auth_organization:beta, connection: connect_connection:echo, created_by: "system", seen: [], claim_generation: 0, failures: 0, items_total: 0, batch_seq: 0, cursor_resets: 0, next_run_at: time::now() })
     AND fn::connect_poll_view({ id: connect_poll_state:x, cursor: "secret", seen: ["a"], primed_at: time::now() }).primed
     AND fn::connect_poll_view({ id: connect_poll_state:x, cursor: "secret" }).cursor IS NONE
     AND fn::connect_poll_trigger(fn::connect_definition_current("test_echo", 0), "changes").reference = "test_echo@0/changes_list"
@@ -473,4 +532,5 @@ RETURN fn::connect_webhook_teardown_list({ connection: "connect_connection:quitt
 -- test: écritures refusées par la table, erreur explicite
 -- en tant que: admin
 RETURN fn::connect_trigger_subscribe({ tenant: "auth_organization:alpha", connection: "connect_connection:echo", trigger: "changes", config: { list: "nouvelle" } }).error.code == "CONNECT_WRITE_FORBIDDEN"
+    AND fn::connect_trigger_update({ poll: (SELECT VALUE changes FROM ONLY passe:p), interval_seconds: 600 }).error.code == "CONNECT_WRITE_FORBIDDEN"
     AND fn::connect_trigger_unsubscribe({ poll: (SELECT VALUE changes FROM ONLY passe:p) }).error.code == "CONNECT_WRITE_FORBIDDEN";

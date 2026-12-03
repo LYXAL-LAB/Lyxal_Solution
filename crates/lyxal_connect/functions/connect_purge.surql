@@ -27,7 +27,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_purge_due($params: object) {
     DELETE $messages;
     -- Secrets des connexions supprimées non détruits (destruction en échec chez l'hôte), après
     -- 15 minutes (une suppression en cours révoque d'abord chez le fournisseur avec le secret)
+    -- (jeton gardé pour des reprises de suppression chez le fournisseur : attendu jusqu'à la fin de
+    -- la garde ; avant, la tâche connect.purge révoque puis détruit en Rust à la fin des reprises)
     LET $leftovers = (SELECT * FROM connect_connection WHERE state = "deleted" AND secret_destroyed_at IS NONE AND deleted_at < $now - 15m
+            AND (cleanup_until IS NONE OR cleanup_until <= $now)
         ORDER BY deleted_at ASC, id ASC LIMIT $p.limit);
     -- Secrets de signature des points d'arrivée retirés ou expirés non détruits (suppression de
     -- l'abonnement chez le fournisseur en cours ou en échec), après 15 minutes
@@ -43,6 +46,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_purge_due($params: object) {
         array::map($orphans, |$app| fn::connect_app_cleanup($app))
     );
     LET $destroyed = array::len(array::filter($cleanups, |$c| $c.done));
+    LET $held = array::len(array::filter($cleanups, |$c| $c.held ?? false));
     -- Rotations des points d'arrivée actifs : ancien secret détruit à la fin du chevauchement,
     -- sauf bascule à issue inconnue ou ancien abonnement recréé pas encore supprimé chez le
     -- fournisseur (supprimé d'abord par la tâche connect.purge : fn::connect_webhook_previous_due) ; rotation restée en attente plus de 15 minutes abandonnée, ou
@@ -57,8 +61,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_purge_due($params: object) {
         publications: array::len($tickets),
         inbox: array::len($messages),
         secrets_destroyed: $destroyed,
-        secrets_failed: array::len($cleanups) - $destroyed,
+        secrets_held: $held,
+        secrets_failed: array::len($cleanups) - $destroyed - $held,
         rotations_finished: $finished,
         rotations_failed: array::len($rotations) - $finished
     });
-} COMMENT "Purge ({ limit par sorte, 5 000 au plus }) : sessions d'autorisation et jetons de publication échus depuis plus d'une heure, messages de la boîte d'arrivée au-delà de la conservation de leur organisation (inbox_retention_days, 7 jours par défaut), secrets des connexions supprimées et des points d'arrivée retirés ou expirés depuis plus de 15 minutes et pas encore détruits (fn::connect_connection_secret_cleanup, fn::connect_webhook_secret_cleanup), applications propres à une connexion jamais servies depuis plus d'un jour (fn::connect_app_cleanup : secret client et ligne), rotations des points d'arrivée (ancien secret détruit à la fin du chevauchement sauf bascule à issue inconnue ou ancien abonnement recréé pas encore supprimé chez le fournisseur — la tâche connect.purge le supprime d'abord en Rust, fn::connect_webhook_previous_due et _previous_removed —, rotation en attente depuis plus de 15 minutes abandonnée, ou basculée à issue inconnue si son nouveau secret a été envoyé à un abonnement modifié en place : fn::connect_webhook_rotation_cleanup) ; session système seulement, refus comptés dans secrets_failed et rotations_failed. { oauth_sessions, publications, inbox, secrets_destroyed, secrets_failed, rotations_finished, rotations_failed }. Session système ou connect.worker";
+} COMMENT "Purge ({ limit par sorte, 5 000 au plus }) : sessions d'autorisation et jetons de publication échus depuis plus d'une heure, messages de la boîte d'arrivée au-delà de la conservation de leur organisation (inbox_retention_days, 7 jours par défaut), secrets des connexions supprimées et des points d'arrivée retirés ou expirés depuis plus de 15 minutes et pas encore détruits (fn::connect_connection_secret_cleanup, fn::connect_webhook_secret_cleanup), connexion supprimée dont des suppressions chez le fournisseur restent à reprendre : jeton gardé, rien de détruit (secrets_held ; fin de garde : reprises restantes abandonnées puis destruction sans révocation), applications propres à une connexion jamais servies depuis plus d'un jour (fn::connect_app_cleanup : secret client et ligne), rotations des points d'arrivée (ancien secret détruit à la fin du chevauchement sauf bascule à issue inconnue ou ancien abonnement recréé pas encore supprimé chez le fournisseur — la tâche connect.purge le supprime d'abord en Rust, fn::connect_webhook_previous_due et _previous_removed —, rotation en attente depuis plus de 15 minutes abandonnée, ou basculée à issue inconnue si son nouveau secret a été envoyé à un abonnement modifié en place : fn::connect_webhook_rotation_cleanup) ; session système seulement, refus comptés dans secrets_failed et rotations_failed. { oauth_sessions, publications, inbox, secrets_destroyed, secrets_held, secrets_failed, rotations_finished, rotations_failed }. Session système ou connect.worker";

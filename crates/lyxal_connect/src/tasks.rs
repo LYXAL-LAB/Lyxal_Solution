@@ -14,9 +14,11 @@
 //!   décision L36) ;
 //! * `connect.purge` (handler, toutes les heures) : anciens abonnements recréés par une rotation
 //!   supprimés au mieux chez le fournisseur à la fin du chevauchement (décision du CTO du
-//!   2026-12-02, [`Webhooks::remove_previous_subscriptions`]), puis `fn::connect_purge_due`
-//!   (sessions, jetons, boîte d'arrivée, secrets restés à détruire, anciens secrets des
-//!   rotations) ([`PurgeHandler`]).
+//!   2026-12-02, [`Webhooks::remove_previous_subscriptions`]), reprises des suppressions chez le
+//!   fournisseur restées en échec ([`Webhooks::retry_remote_cleanups`], plan §5.5) et fin des
+//!   connexions supprimées au jeton gardé ([`Connections::finish_held`] : révocation puis
+//!   destruction), puis `fn::connect_purge_due` (sessions, jetons, boîte d'arrivée, secrets
+//!   restés à détruire, anciens secrets des rotations) ([`PurgeHandler`]).
 //!
 //! Les planifications sont créées par le hook d'installation de [`crate::ConnectModule`]
 //! ([`ensure_schedules`], rejouable). Aucun `tokio::spawn` : le travail de fond passe par le
@@ -33,6 +35,7 @@ use lyxal_surreal::ToSql;
 use std::time::Duration;
 use surrealdb::types::{Object, SurrealValue};
 
+use crate::connections::Connections;
 use crate::installer::DefinitionInstaller;
 use crate::models::{PurgeParams, RefreshDueParams, RenewDueParams};
 use crate::store::ConnectStore;
@@ -254,18 +257,35 @@ impl TaskHandler for WebhookRenewHandler {
 /// Handler de `connect.purge` : anciens abonnements recréés par une rotation dont le
 /// chevauchement est passé supprimés un à un au mieux chez le fournisseur
 /// ([`Webhooks::remove_previous_subscriptions`] : échec journalisé, compté, repris à la purge
-/// suivante et abandonné au troisième), **puis** `fn::connect_purge_due`, qui détruit les anciens
+/// suivante et abandonné au troisième ; point retiré : confié aux reprises), puis reprises des
+/// suppressions chez le fournisseur restées en échec ([`Webhooks::retry_remote_cleanups`] :
+/// réservation sous bail à génération, recul exponentiel, abandon à 7 jours) et fin des
+/// connexions supprimées dont le jeton était gardé pour elles ([`Connections::finish_held`] :
+/// révocation au mieux puis destruction), **puis** `fn::connect_purge_due`, qui détruit les anciens
 /// secrets dont l'abonnement n'est plus gardé (décision du CTO du 2026-12-02). Argument
 /// facultatif `limit` (lignes au plus par sorte).
 pub struct PurgeHandler {
     webhooks: Webhooks,
+    connections: Connections,
     system: ConnectStore,
+    node: String,
 }
 
 impl PurgeHandler {
-    /// Handler sur les points d'arrivée du nœud et la session système.
-    pub fn new(webhooks: Webhooks, system: ConnectStore) -> Self {
-        Self { webhooks, system }
+    /// Handler sur les points d'arrivée et les connexions du nœud, la session système et
+    /// l'identifiant du nœud (réservations des reprises).
+    pub fn new(
+        webhooks: Webhooks,
+        connections: Connections,
+        system: ConnectStore,
+        node: impl Into<String>,
+    ) -> Self {
+        Self {
+            webhooks,
+            connections,
+            system,
+            node: node.into(),
+        }
     }
 }
 
@@ -300,6 +320,23 @@ impl TaskHandler for PurgeHandler {
             .remove_previous_subscriptions(limit)
             .await
             .map_err(task_failure)?;
+        let cleanups = self
+            .webhooks
+            .retry_remote_cleanups(&self.node, limit.map(|limit| limit.clamp(1, 100)))
+            .await
+            .map_err(task_failure)?;
+        // Connexions au jeton gardé dont les reprises sont finies : révoquées puis détruites
+        let (mut finished, mut unfinished) = (0u64, 0u64);
+        for connection in &cleanups.released {
+            if ctx.cancellation.is_cancelled() {
+                break;
+            }
+            match self.connections.finish_held(connection).await {
+                Ok(_) => finished += 1,
+                // Refus du coffre-fort journalisé par la destruction ; repris à la purge suivante
+                Err(_) => unfinished += 1,
+            }
+        }
         let purged = self
             .system
             .purge_due(PurgeParams {
@@ -313,11 +350,19 @@ impl TaskHandler for PurgeHandler {
         object.insert("previous_expired", number(u64::from(previous.expired)));
         object.insert("previous_failed", number(u64::from(previous.failed)));
         object.insert("previous_abandoned", number(u64::from(previous.abandoned)));
+        object.insert("previous_deferred", number(u64::from(previous.deferred)));
+        object.insert("cleanups_removed", number(u64::from(cleanups.removed)));
+        object.insert("cleanups_failed", number(u64::from(cleanups.failed)));
+        object.insert("cleanups_abandoned", number(u64::from(cleanups.abandoned)));
+        object.insert("cleanups_fenced", number(u64::from(cleanups.fenced)));
+        object.insert("connections_finished", number(finished));
+        object.insert("connections_unfinished", number(unfinished));
         for (name, value) in [
             ("oauth_sessions", purged.oauth_sessions),
             ("publications", purged.publications),
             ("inbox", purged.inbox),
             ("secrets_destroyed", purged.secrets_destroyed),
+            ("secrets_held", purged.secrets_held),
             ("secrets_failed", purged.secrets_failed),
             ("rotations_finished", purged.rotations_finished),
             ("rotations_failed", purged.rotations_failed),

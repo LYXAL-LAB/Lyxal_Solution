@@ -169,6 +169,56 @@
         "request": true,
         "response": true
       }
+    },
+    {
+      "id": "calendar_event_changes",
+      "effect": "read",
+      "scopes": [
+        "Calendars.Read"
+      ],
+      "labels": {
+        "fr": "Lister les changements de l'agenda (requête delta)",
+        "en": "List calendar changes (delta query)"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "optional_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/\\S+$"
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 200,
+                  "min_value": 1
+                }
+              }
+            ],
+            "default": 50
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "max_pages": 20,
+      "functions": {
+        "request": true,
+        "response": true
+      }
     }
   ]
 }

@@ -475,6 +475,13 @@ pub struct RemoteDeleteParams {
     pub outcome: RemoteDeleteOutcome,
     /// Code de l'échec, sans détail sensible.
     pub code: Option<String>,
+    /// Retrait du point ou suppression de la connexion : un échec ouvre une reprise par la tâche
+    /// `connect.purge` (`connect_remote_cleanup`), avant la destruction des secrets.
+    pub retry: bool,
+    /// Abonnement supprimé, s'il n'est pas celui noté sur le point.
+    pub subscription_id: Option<String>,
+    /// Ressource de cet abonnement.
+    pub subscription_resource: Option<String>,
 }
 
 /// Résultat de `fn::connect_webhook_remote_delete_record`.
@@ -484,6 +491,8 @@ pub struct RemoteDeleteRecorded {
     pub webhook: ConnectRecordId,
     /// Numéro de l'entrée du journal.
     pub seq: i64,
+    /// Reprise ouverte (échec à reprendre par la tâche `connect.purge`).
+    pub cleanup: Option<ConnectRecordId>,
 }
 
 /// Point d'arrivée vu par le cycle de vie de son abonnement.
@@ -731,7 +740,8 @@ pub struct PreviousDueList {
 pub enum PreviousOutcome {
     /// Supprimé (ou déjà absent chez le fournisseur).
     Removed,
-    /// En échec : repris à la purge suivante, abandonné au troisième échec.
+    /// En échec : sur un point actif, repris à la purge suivante, abandonné au troisième échec ;
+    /// sur un point retiré ou expiré, confié aux reprises de `connect_remote_cleanup`.
     Failed,
     /// Échéance passée : rien à supprimer.
     Expired,
@@ -746,8 +756,6 @@ pub struct PreviousRemovedParams {
     pub outcome: PreviousOutcome,
     /// Code de l'échec, sans détail sensible.
     pub code: Option<String>,
-    /// Aucun essai ne pourra suivre (connexion supprimée) : un échec abandonne aussitôt.
-    pub last_attempt: bool,
 }
 
 /// Résultat de `fn::connect_webhook_previous_removed`.
@@ -755,8 +763,11 @@ pub struct PreviousRemovedParams {
 pub struct PreviousRemoved {
     /// Point d'arrivée.
     pub id: ConnectRecordId,
-    /// Issue notée : `removed`, `failed`, `expired`, `abandoned` (`None` : rien de gardé).
+    /// Issue notée : `removed`, `failed`, `expired`, `deferred` (confié aux reprises de
+    /// `connect_remote_cleanup`), `abandoned` (`None` : rien de gardé).
     pub outcome: Option<String>,
+    /// Reprise ouverte (`deferred`).
+    pub cleanup: Option<ConnectRecordId>,
     /// Ancien abonnement encore gardé (échec repris à la purge suivante).
     pub previous_subscription_id: Option<String>,
 }
@@ -781,6 +792,9 @@ pub struct PurgeResult {
     pub inbox: i64,
     /// Secrets de connexions supprimées détruits (nettoyage resté en échec chez l'hôte).
     pub secrets_destroyed: i64,
+    /// Connexions supprimées dont le jeton est gardé pour des reprises de suppression chez le
+    /// fournisseur (rien de détruit).
+    pub secrets_held: i64,
     /// Secrets de connexions supprimées toujours à détruire (refus du coffre-fort, ou purge
     /// hors session système).
     pub secrets_failed: i64,
