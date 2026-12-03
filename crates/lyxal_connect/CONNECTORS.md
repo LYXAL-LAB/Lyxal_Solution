@@ -509,7 +509,9 @@ connexion, signature `v1`, créé par l'API si la clé le permet) ; `google` →
 vie). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
 curseur `historyId`), `calendar_changes` (Agenda, curseur `syncToken`) et `drive_changes` (Drive,
 curseur `pageToken` de `changes.getStartPageToken` puis `newStartPageToken`) ; `microsoft` →
-`mail_changes`, `calendar_changes` et `drive_changes` (requêtes delta, curseur `@odata.deltaLink`) ;
+`mail_changes`, `calendar_changes` et `drive_changes` (requêtes delta, curseur `@odata.deltaLink` ;
+agenda par `calendarView/delta` dans une fenêtre `past_days` / `future_days`, curseur précédé du
+début de la fenêtre, fenêtre glissée par un curseur repris neuf) ;
 `stripe` → `events_polled` (liste des événements, curseur = plus grand `created` vu).
 
 La complétion de ces connecteurs (services complets) et les nouveaux connecteurs viennent des

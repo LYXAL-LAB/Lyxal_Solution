@@ -368,3 +368,111 @@ async fn a_retry_past_its_deadline_is_abandoned_with_an_event() {
         "sans identifiant chez le fournisseur"
     );
 }
+
+/// Régression (remarque de revue de la PR A5) : les reprises d'une passe étaient toutes réservées
+/// d'avance avec la même échéance puis essayées en séquence ; un appel lent faisait échoir la
+/// réservation des suivantes, dont l'issue était ensuite refusée (`CONNECT_CLEANUP_FENCED`) :
+/// suppression réussie restée en attente, recul non avancé. Chaque reprise est désormais
+/// réservée juste avant son appel. L'écoulement du bail est simulé pendant le premier appel
+/// (lent) : toute réservation autre que la sienne est rendue échue.
+#[tokio::test]
+async fn a_slow_call_does_not_expire_the_reservation_of_the_next_retries() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = wanda(&world).await;
+    let hooks = hooks(&world, RateLimits::default());
+    let connection = world
+        .static_connection(
+            &user,
+            "test_echo",
+            "bearer",
+            StaticCredentials::Bearer(SecretString::new("jeton-echo".into()).expect("secret")),
+            json!({}),
+        )
+        .await;
+    let mut webhooks = Vec::new();
+    for (list, channel) in [("commandes", "canal-1"), ("factures", "canal-2")] {
+        world.provider.reply(
+            &format!("/v1/lists/{list}/watch"),
+            Reply::json(
+                200,
+                json!({ "id": channel, "resourceId": format!("ressource-{channel}"), "expiration": "4102444800000" }),
+            ),
+        );
+        let created = hooks
+            .webhooks
+            .create(
+                &user,
+                WebhookRequest {
+                    tenant: Some(TENANT.into()),
+                    connection: Some(connection.clone()),
+                    trigger: "watch".into(),
+                    config: Some(json!({ "list": list })),
+                    ..Default::default()
+                },
+            )
+            .await
+            .expect("canal");
+        webhooks.push(created.webhook.id.to_sql());
+    }
+    for webhook in &webhooks {
+        world
+            .provider
+            .reply("/v1/channels/stop", Reply::json(500, json!({})));
+        hooks
+            .webhooks
+            .delete(&user, webhook)
+            .await
+            .expect("retrait");
+    }
+    assert_eq!(
+        count(&world, "SELECT id FROM connect_remote_cleanup").await,
+        2
+    );
+    // canal-1 d'abord (le plus ancien dû), arrêté lentement ; canal-2 ensuite
+    run(
+        &world.bench.client,
+        "UPDATE connect_remote_cleanup SET next_attempt_at = time::now() - 2s WHERE subscription_id = 'canal-1';
+         UPDATE connect_remote_cleanup SET next_attempt_at = time::now() - 1s WHERE subscription_id = 'canal-2';",
+    )
+    .await;
+    world.provider.reply(
+        "/v1/channels/stop",
+        Reply::json(200, json!({})).after(std::time::Duration::from_millis(600)),
+    );
+    world
+        .provider
+        .reply("/v1/channels/stop", Reply::json(200, json!({})));
+    let age = async {
+        tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+        let waiting: i64 = value(
+            &world.bench.client,
+            "RETURN count(SELECT id FROM connect_remote_cleanup WHERE subscription_id = 'canal-2' AND claim_until IS NOT NONE);",
+        )
+        .await;
+        run(
+            &world.bench.client,
+            "UPDATE connect_remote_cleanup SET claim_until = time::now() - 1s WHERE subscription_id != 'canal-1' AND claim_until IS NOT NONE;",
+        )
+        .await;
+        waiting
+    };
+    let (counts, waiting) = tokio::join!(hooks.webhooks.retry_remote_cleanups("nœud-a", None), age);
+    let counts = counts.expect("reprise");
+    assert_eq!(
+        waiting, 0,
+        "reprise suivante non réservée pendant l'appel lent"
+    );
+    assert_eq!(
+        (counts.removed, counts.failed, counts.fenced),
+        (2, 0, 0),
+        "les deux suppressions notées"
+    );
+    let stops = world.provider.received("/v1/channels/stop");
+    assert_eq!(stops.len(), 4);
+    assert_eq!(stops[2].json()["id"], "canal-1");
+    assert_eq!(stops[3].json()["id"], "canal-2");
+    assert_eq!(
+        count(&world, "SELECT id FROM connect_remote_cleanup").await,
+        0
+    );
+}

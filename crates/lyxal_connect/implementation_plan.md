@@ -863,7 +863,8 @@ d'une connexion et abonnements chez le fournisseur », « Reprise des suppressio
 fournisseur (PR A5) ») et le guide `CONNECTORS.md` (§13, §15). En résumé :
 
 * **Déclencheurs `polling`** : `microsoft` → `mail_changes` (`/me/mailFolders/{dossier}/messages/delta`),
-  `calendar_changes` (`/me/events/delta`), `drive_changes` (`/me/drive/root/delta` ou
+  `calendar_changes` (`/me/calendarView/delta` dans une fenêtre `past_days` / `future_days` qui
+  glisse ; `/me/events/delta` n'existe qu'en beta), `drive_changes` (`/me/drive/root/delta` ou
   `/drives/{id}/root/delta`, premier passage `token=latest`) : curseur = `@odata.deltaLink` appelé
   tel quel, pages `@odata.nextLink` en `{ url }`, `410` → `CONNECT_POLL_CURSOR_INVALID` ;
   `stripe` → `events_polled` (`/v1/events`, `created[gte]`, `starting_after`, clé = identifiant) ;
@@ -875,7 +876,7 @@ fournisseur (PR A5) ») et le guide `CONNECTORS.md` (§13, §15). En résumé :
 * **Reprise des suppressions** : table `connect_remote_cleanup`, ouverte par
   `fn::connect_webhook_remote_delete_record` (`retry`) et `fn::connect_webhook_previous_removed`
   (point retiré : `deferred`) avant la destruction des secrets ; `fn::connect_remote_cleanup_due`
-  et `_record` (session système, réservation à génération, `CONNECT_CLEANUP_FENCED`), recul
+  (abandons, connexions à finir), `_claim` (une reprise réservée juste avant son appel) et `_record` (session système, réservation à génération, `CONNECT_CLEANUP_FENCED`), recul
   exponentiel, abandon à 7 jours (`connect.webhook.remote_cleanup_failed`,
   `CONNECT_CLEANUP_EXHAUSTED`) ; jeton d'une connexion supprimée gardé
   (`fn::connect_connection_cleanup_hold`, `connect_connection.cleanup_until`, point 4 du §15),
@@ -1328,7 +1329,7 @@ Publiques (`$params: object`, `fn::result_ok` / `fn::error_result`, `COMMENT`, �
 
 Session système ou `connect.worker` : `fn::connect_package_register`,
 `fn::connect_operation_register`, `fn::connect_webhook_rotate_finish`,
-`fn::connect_remote_cleanup_due`, `fn::connect_remote_cleanup_record`, `fn::connect_usage_flush`.
+`fn::connect_remote_cleanup_due`, `fn::connect_remote_cleanup_claim`, `fn::connect_remote_cleanup_record`, `fn::connect_usage_flush`.
 
 Pures, sous l'accès `lyxal_connect_runner` : `fn::connect_declared_request`,
 `fn::connect_declared_response` (et leurs aides internes par style).

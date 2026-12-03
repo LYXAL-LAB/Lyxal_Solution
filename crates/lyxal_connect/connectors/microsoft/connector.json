@@ -198,6 +198,35 @@
       "scopes": [
         "Calendars.Read"
       ],
+      "config": {
+        "fields": {
+          "past_days": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 365,
+                  "min_value": 0
+                }
+              }
+            ],
+            "default": 30
+          },
+          "future_days": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 730,
+                  "min_value": 1
+                }
+              }
+            ],
+            "default": 365
+          }
+        },
+        "unknown_keys": "reject"
+      },
       "operation": "calendar_event_changes",
       "dedup": "key",
       "interval_seconds": 300,

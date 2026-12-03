@@ -7,10 +7,11 @@
 -- (connect_remote_cleanup, fn::connect_remote_cleanup_open, appelée par
 -- fn::connect_webhook_remote_delete_record et fn::connect_webhook_previous_removed) avant la
 -- destruction des secrets. La tâche connect.purge (handler Rust) réserve les reprises dues sous
--- bail à génération (fn::connect_remote_cleanup_due), supprime l'abonnement en Rust avec le jeton
--- de la connexion, puis note l'issue (fn::connect_remote_cleanup_record) : réussite, ligne
--- supprimée ; échec, recul exponentiel (5 minutes doublées, 24 heures au plus) ; échéance de
--- 7 jours dépassée, abandon (événement connect.webhook.remote_cleanup_failed). Le jeton d'une
+-- bail à génération, une à la fois juste avant son appel (fn::connect_remote_cleanup_claim),
+-- supprime l'abonnement en Rust avec le jeton de la connexion, puis note l'issue
+-- (fn::connect_remote_cleanup_record) : réussite, ligne supprimée ; échec, recul exponentiel
+-- (5 minutes doublées, 24 heures au plus) ; échéance de 7 jours dépassée, abandon (événement
+-- connect.webhook.remote_cleanup_failed, fn::connect_remote_cleanup_due). Le jeton d'une
 -- connexion supprimée qui a des reprises est gardé (fn::connect_connection_cleanup_hold :
 -- cleanup_until, 7 jours au plus après la suppression), puis la connexion est rendue à l'hôte
 -- (released de fn::connect_remote_cleanup_due) qui révoque le jeton et détruit les secrets.
@@ -111,7 +112,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_remote_cleanup_item($cleanup: object) -> o
             })
         }
     };
-} COMMENT "Interne (fn::connect_remote_cleanup_due) : reprise réservée remise à l'hôte : { cleanup, generation, webhook, connection, connector, trigger (données gardées du déclencheur), config, subscription_id, subscription_resource, previous, attempts, code (connexion ou version introuvable, destination refusée ; NONE sinon), call (contexte de l'appel avec la connexion, même forme que fn::connect_webhook_call_prepare ; NONE si code) }";
+} COMMENT "Interne (fn::connect_remote_cleanup_claim) : reprise réservée remise à l'hôte : { cleanup, generation, webhook, connection, connector, trigger (données gardées du déclencheur), config, subscription_id, subscription_resource, previous, attempts, code (connexion ou version introuvable, destination refusée ; NONE sinon), call (contexte de l'appel avec la connexion, même forme que fn::connect_webhook_call_prepare ; NONE si code) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_remote_cleanup_due
@@ -119,9 +120,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_remote_cleanup_item($cleanup: object) -> o
 
 DEFINE FUNCTION OVERWRITE fn::connect_remote_cleanup_due($params: object) {
     LET $report = fn::validation_fields_execute($params, {
-        node: { checks: [|$v: any| fn::validation_required_string($v, 1, 128)], required: true },
         limit: { checks: [|$v: any| fn::validation_integer($v, 1, 100)], default: 20 },
-        lease: { checks: [|$v: any| fn::validation_duration($v, 30s, 30m)], default: 5m },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
@@ -133,20 +132,6 @@ DEFINE FUNCTION OVERWRITE fn::connect_remote_cleanup_due($params: object) {
         WHERE deadline <= $now AND state = "pending" AND (claim_until IS NONE OR claim_until <= $now)
         ORDER BY deadline ASC, id ASC LIMIT $p.limit);
     LET $abandoned = array::len(array::filter(array::map($expired, |$c| fn::connect_remote_cleanup_abandon($c, $c.last_code, NONE)), |$done| $done));
-    -- Tant que le jeton existe : connexion active, en erreur de renouvellement (jeton encore
-    -- utilisable), ou supprimée dont le jeton est gardé ; à réautoriser ou révoquée : attente
-    -- jusqu'à l'échéance
-    LET $candidates = (SELECT * FROM connect_remote_cleanup
-        WHERE next_attempt_at <= $now AND deadline > $now AND state = "pending" AND (claim_until IS NONE OR claim_until <= $now)
-            AND connection.secret_destroyed_at IS NONE AND connection.state IN ["active", "error", "deleted"]
-        ORDER BY next_attempt_at ASC, id ASC LIMIT $p.limit);
-    -- Réservation à génération croissante, gardée par l'échéance de la précédente
-    LET $claimed = array::filter(array::map($candidates, |$c| (UPDATE ONLY $c.id SET
-            claim_generation = claim_generation + 1,
-            claim_node = $p.node,
-            claim_until = $now + $p.lease
-        WHERE state = "pending" AND (claim_until IS NONE OR claim_until <= $now)
-        RETURN AFTER)), |$r| $r IS NOT NONE);
     -- Connexions supprimées dont le jeton était gardé : reprises finies, ou garde échue
     LET $held = (SELECT id, cleanup_until FROM connect_connection
         WHERE state = "deleted" AND secret_destroyed_at IS NONE AND cleanup_until IS NOT NONE
@@ -154,13 +139,41 @@ DEFINE FUNCTION OVERWRITE fn::connect_remote_cleanup_due($params: object) {
     LET $released = array::filter(array::map($held, |$h|
         IF $h.cleanup_until <= $now OR array::len((SELECT VALUE id FROM connect_remote_cleanup WHERE connection = $h.id LIMIT 1)) = 0 { $h.id } ELSE { NONE }
     ), |$id| $id IS NOT NONE);
-    RETURN fn::result_ok({
-        at: $now,
-        items: array::map($claimed, |$c| fn::connect_remote_cleanup_item($c)),
-        released: $released,
-        abandoned: $abandoned
-    });
-} COMMENT "Session système (tâche connect.purge) : reprises des suppressions chez le fournisseur ({ node, limit (20 par défaut, 100 au plus), lease (5 min par défaut, de 30 s à 30 min) }). Abandonne d'abord les reprises dont l'échéance (7 jours) est passée (événement connect.webhook.remote_cleanup_failed) ; réserve sous bail à génération les reprises dues dont la connexion a encore son jeton (active, en erreur de renouvellement, ou supprimée au jeton gardé ; à réautoriser ou révoquée : attente jusqu'à l'échéance), les plus anciennes d'abord ; rend les connexions supprimées au jeton gardé dont les reprises sont finies ou la garde échue, à révoquer puis détruire par l'hôte. { at, items (fn::connect_remote_cleanup_item), released (connexions), abandoned (nombre) }";
+    RETURN fn::result_ok({ at: $now, released: $released, abandoned: $abandoned });
+} COMMENT "Session système (tâche connect.purge), avant les essais ({ limit (20 par défaut, 100 au plus) }) : abandonne les reprises dont l'échéance (7 jours) est passée (événement connect.webhook.remote_cleanup_failed) ; rend les connexions supprimées au jeton gardé dont les reprises sont finies ou la garde échue, à révoquer puis détruire par l'hôte. Les reprises dues sont réservées une à une par fn::connect_remote_cleanup_claim. { at, released (connexions), abandoned (nombre) }";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_remote_cleanup_claim
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_remote_cleanup_claim($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        node: { checks: [|$v: any| fn::validation_required_string($v, 1, 128)], required: true },
+        lease: { checks: [|$v: any| fn::validation_duration($v, 30s, 30m)], default: 5m },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
+    LET $p = $report.value;
+    IF !fn::connect_caller().system { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
+    LET $now = time::now();
+    -- Tant que le jeton existe : connexion active, en erreur de renouvellement (jeton encore
+    -- utilisable), ou supprimée dont le jeton est gardé ; à réautoriser ou révoquée : attente
+    -- jusqu'à l'échéance
+    LET $candidate = (SELECT * FROM connect_remote_cleanup
+        WHERE next_attempt_at <= $now AND deadline > $now AND state = "pending" AND (claim_until IS NONE OR claim_until <= $now)
+            AND connection.secret_destroyed_at IS NONE AND connection.state IN ["active", "error", "deleted"]
+        ORDER BY next_attempt_at ASC, id ASC LIMIT 1)[0];
+    IF $candidate IS NONE { RETURN fn::result_ok({ at: $now, item: NONE }); };
+    -- Réservation à génération croissante, gardée par l'échéance de la précédente (prise par un
+    -- autre nœud entre la lecture et l'écriture : NONE, l'autre nœud la traite)
+    LET $claimed = (UPDATE ONLY $candidate.id SET
+            claim_generation = claim_generation + 1,
+            claim_node = $p.node,
+            claim_until = $now + $p.lease
+        WHERE state = "pending" AND (claim_until IS NONE OR claim_until <= $now)
+        RETURN AFTER);
+    RETURN fn::result_ok({ at: $now, item: IF $claimed == NONE { NONE } ELSE { fn::connect_remote_cleanup_item($claimed) } });
+} COMMENT "Session système (tâche connect.purge) : réserve sous bail à génération ({ node, lease (5 min par défaut, de 30 s à 30 min) }) une seule reprise, la due la plus ancienne dont la connexion a encore son jeton (active, en erreur de renouvellement, ou supprimée au jeton gardé ; à réautoriser ou révoquée : attente jusqu'à l'échéance). La tâche réserve une reprise à la fois, juste avant son appel chez le fournisseur : aucune réservation n'échoit en attendant son tour. { at, item (fn::connect_remote_cleanup_item ; NONE : rien de dû, ou reprise prise par un autre nœud entre la lecture et l'écriture) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_remote_cleanup_record

@@ -8,7 +8,7 @@
 -- Stripe créé par l'API, abonnements du lot B ; ancien abonnement d'une rotation), une ligne est
 -- écrite ici AVANT la destruction des secrets (fn::connect_webhook_remote_delete_record,
 -- fn::connect_webhook_previous_removed). La tâche connect.purge la reprend
--- (fn::connect_remote_cleanup_due, réservation sous bail à génération ; issue notée par
+-- (fn::connect_remote_cleanup_claim, réservation sous bail à génération, une à la fois ; issue notée par
 -- fn::connect_remote_cleanup_record) avec un recul exponentiel (5 minutes, doublé à chaque échec,
 -- 24 heures au plus), tant que le jeton de la connexion existe, jusqu'à l'échéance (7 jours après
 -- le premier échec) : au-delà, la suppression est abandonnée (événement

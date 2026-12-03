@@ -165,7 +165,7 @@ RETURN fn::connect_op_microsoft_v0_next(NONE) IS NONE
     LET $drive = array::find($triggers, |$t| $t.id = "drive_changes");
     RETURN $mail.kind = "polling" AND $mail.operation = "mail_message_changes" AND $mail.dedup = "key" AND $mail.scopes == ["Mail.Read"]
         AND object::keys($mail.config.fields) == ["folder"]
-        AND $calendar.operation = "calendar_event_changes" AND $calendar.config IS NONE AND $calendar.scopes == ["Calendars.Read"]
+        AND $calendar.operation = "calendar_event_changes" AND object::keys($calendar.config.fields) == ["future_days", "past_days"] AND $calendar.scopes == ["Calendars.Read"]
         AND $drive.operation = "drive_item_changes" AND object::keys($drive.config.fields) == ["drive_id"] AND $drive.scopes == ["Files.Read"];
 };
 
@@ -195,22 +195,58 @@ RETURN fn::connect_op_microsoft_v0_mail_message_changes_request({ input: { folde
         AND ($call(429, { error: { code: "TooManyRequests" } }, NONE)).error.details.retry_after = "7";
 };
 
--- test: calendar_event_changes : requête (synchronisation, curseur) ; événements changés, annulés, retirés
+-- test: calendar_event_changes : fenêtre de dates (calendarView/delta, minuit UTC d'il y a past_days jours, past_days + future_days jours), curseur « <début>|<deltaLink> », page suivante avec sa fenêtre ; événements changés, annulés, retirés
 -- en tant que: runner
 {
-    LET $first = fn::connect_op_microsoft_v0_calendar_event_changes_request({ input: { page_size: 20 }, config: {}, account: {}, language: "fr" });
-    LET $next = fn::connect_op_microsoft_v0_calendar_event_changes_request({ input: { page_size: 20, cursor: "https://graph.microsoft.com/v1.0/me/events/delta?$deltatoken=e1" }, config: {}, account: {}, language: "fr" });
+    LET $start = time::format(time::floor(time::now(), 1d) - 30d, "%Y-%m-%dT%H:%M:%SZ");
+    LET $end = time::format(time::floor(time::now(), 1d) + 365d, "%Y-%m-%dT%H:%M:%SZ");
+    LET $base = { page_size: 20, past_days: 30, future_days: 365 };
+    LET $first = fn::connect_op_microsoft_v0_calendar_event_changes_request({ input: $base, config: {}, account: {}, language: "fr" });
+    LET $cursor = $start + "|https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e1";
+    LET $next = fn::connect_op_microsoft_v0_calendar_event_changes_request({ input: object::extend($base, { cursor: $cursor }), config: {}, account: {}, language: "fr" });
+    LET $page = fn::connect_op_microsoft_v0_calendar_event_changes_request({ input: object::extend($base, { cursor: $cursor }), config: {}, account: {}, page: { url: "https://graph.microsoft.com/v1.0/me/calendarView/delta?$skiptoken=s1", window: $start }, language: "fr" });
     LET $read = fn::connect_op_microsoft_v0_calendar_event_changes_response({ response: { status: 200, headers: {}, body: { value: [
-        { id: "e1", changeKey: "c1", subject: "Chantier", isCancelled: false, lastModifiedDateTime: "2026-12-01T08:00:00Z", organizer: { emailAddress: { address: "m@d.fr" } } },
+        { id: "e1", changeKey: "c1", subject: "Chantier", isCancelled: false, type: "occurrence", seriesMasterId: "s1", lastModifiedDateTime: "2026-12-01T08:00:00Z", organizer: { emailAddress: { address: "m@d.fr" } } },
         { id: "e2", changeKey: "c2", isCancelled: true },
         { id: "e3", "@removed": { reason: "deleted" } }
-    ], "@odata.deltaLink": "https://graph.microsoft.com/v1.0/me/events/delta?$deltatoken=e2" } }, input: {}, language: "fr" });
-    RETURN $first == { method: "GET", path: ["me", "events", "delta"], query: {}, headers: { prefer: "odata.maxpagesize=20" }, auth: "default" }
-        AND $next.url = "https://graph.microsoft.com/v1.0/me/events/delta?$deltatoken=e1"
+    ], "@odata.deltaLink": "https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e2" } }, input: object::extend($base, { cursor: $cursor }), language: "fr" });
+    -- Première page d'une synchronisation : fenêtre du jour, gardée dans la page suivante puis dans le curseur
+    LET $sync = fn::connect_op_microsoft_v0_calendar_event_changes_response({ response: { status: 200, headers: {}, body: { value: [{ id: "e9", changeKey: "c9" }],
+        "@odata.nextLink": "https://graph.microsoft.com/v1.0/me/calendarView/delta?$skiptoken=s1" } }, input: $base, language: "fr" });
+    LET $last = fn::connect_op_microsoft_v0_calendar_event_changes_response({ response: { status: 200, headers: {}, body: { value: [],
+        "@odata.deltaLink": "https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e3" } }, input: $base, page: { url: "https://graph.microsoft.com/v1.0/me/calendarView/delta?$skiptoken=s1", window: "2026-11-01T00:00:00Z" }, language: "fr" });
+    RETURN $first == { method: "GET", path: ["me", "calendarView", "delta"], query: { startDateTime: $start, endDateTime: $end }, headers: { prefer: "odata.maxpagesize=20" }, auth: "default" }
+        AND $next == { method: "GET", url: "https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e1", headers: { prefer: "odata.maxpagesize=20" }, auth: "default" }
+        AND $page.url = "https://graph.microsoft.com/v1.0/me/calendarView/delta?$skiptoken=s1"
         AND $read.data.output.items.type == ["changed", "cancelled", "removed"]
         AND $read.data.output.items[0].key = fn::utils_cache_key("calendar", ["e1", "c1"])
-        AND $read.data.output.items[0].data == { id: "e1", removed: false, subject: "Chantier", cancelled: false, organizer: "m@d.fr", modified_at: "2026-12-01T08:00:00Z" }
-        AND $read.data.output.cursor = "https://graph.microsoft.com/v1.0/me/events/delta?$deltatoken=e2";
+        AND $read.data.output.items[0].data == { id: "e1", removed: false, subject: "Chantier", cancelled: false, event_type: "occurrence", series_id: "s1", organizer: "m@d.fr", modified_at: "2026-12-01T08:00:00Z" }
+        AND $read.data.output.cursor = $start + "|https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e2"
+        AND $sync.data.next == { url: "https://graph.microsoft.com/v1.0/me/calendarView/delta?$skiptoken=s1", window: $start } AND $sync.data.output.cursor IS NONE
+        AND $last.data.output.cursor = "2026-11-01T00:00:00Z|https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e3" AND $last.data.next IS NONE;
+};
+
+-- test: calendar_event_changes : glissement de la fenêtre au premier appel d'une passe (1 jour de retard sans changement, ou 7 jours de retard : curseur à reprendre) ; sinon changements lus ; pages d'une passe jamais refusées ; 410 et 429
+-- en tant que: runner
+{
+    LET $base = { page_size: 20, past_days: 30, future_days: 365 };
+    LET $day = |$n: int| time::format(time::floor(time::now(), 1d) - duration::from_days($n), "%Y-%m-%dT%H:%M:%SZ");
+    LET $link = "|https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e1";
+    LET $quiet = { status: 200, headers: {}, body: { value: [], "@odata.deltaLink": "https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e2" } };
+    LET $busy = { status: 200, headers: {}, body: { value: [{ id: "e1", changeKey: "c1" }], "@odata.deltaLink": "https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e2" } };
+    LET $call = |$response: object, $cursor: string, $page: any| fn::connect_op_microsoft_v0_calendar_event_changes_response({ response: $response, input: object::extend($base, { cursor: $cursor }), page: $page, language: "fr" });
+    RETURN ($call($quiet, $day(30) + $link, NONE)).data.output.cursor = $day(30) + "|https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e2"
+        AND ($call($quiet, $day(31) + $link, NONE)).error.code = "CONNECT_POLL_CURSOR_INVALID"
+        AND ($call($quiet, $day(31) + $link, NONE)).error.details == { status: 200, provider_code: "window_moved" }
+        AND ($call($busy, $day(31) + $link, NONE)).data.output.items.len() = 1
+        AND ($call($busy, $day(36) + $link, NONE)).data.output.cursor = $day(36) + "|https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e2"
+        AND ($call($busy, $day(37) + $link, NONE)).error.code = "CONNECT_POLL_CURSOR_INVALID"
+        AND ($call($quiet, $day(40) + $link, { url: "https://graph.microsoft.com/v1.0/me/calendarView/delta?$skiptoken=s1", window: $day(40) })).data.output.cursor = $day(40) + "|https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e2"
+        AND ($call($quiet, $day(29) + $link, NONE)).ok
+        AND ($call({ status: 410, headers: {}, body: { error: { code: "SyncStateNotFound" } } }, $day(30) + $link, NONE)).error.code = "CONNECT_POLL_CURSOR_INVALID"
+        AND ($call({ status: 429, headers: { "retry-after": "3" }, body: {} }, $day(30) + $link, NONE)).error.code = "CONNECT_REMOTE_RATE_LIMITED"
+        AND fn::connect_op_microsoft_v0_calendar_cursor_window(NONE) IS NONE
+        AND fn::connect_op_microsoft_v0_calendar_window(30) = $day(30) AND fn::connect_op_microsoft_v0_calendar_window(0) = $day(0);
 };
 
 -- test: drive_item_changes : premier passage par token=latest (lecteur de la personne ou désigné), curseur ; fichiers, dossiers, suppressions

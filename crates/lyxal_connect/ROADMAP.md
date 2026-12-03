@@ -78,8 +78,8 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 * Décisions prises en PR A5, absentes du plan (README, « Décisions prises en PR A5 ») : courrier
   Microsoft par dossier (`/me/messages/delta` absent de Graph v1.0), agenda Microsoft par
-  `/me/events/delta` comme le dit le plan (forme à confirmer aux essais réels : la v1.0 documente
-  `calendarView/delta` à fenêtre de dates), OneDrive par `token=latest`, clés bornées par version,
+  `calendarView/delta` dans une fenêtre déclarée qui glisse (`/me/events/delta` du plan n'existe
+  qu'en beta), OneDrive par `token=latest`, clés bornées par version,
   résumés bornés rangés, curseur de Stripe (plus grand `created`, « 0 » sans événement), jeton de
   Drive refusé (`404`, `400` sur `pageToken`), paramètres `{ poll, interval_seconds }` et prochaine
   passe recalculée, garde de génération et code `CONNECT_CLEANUP_FENCED`, fonction

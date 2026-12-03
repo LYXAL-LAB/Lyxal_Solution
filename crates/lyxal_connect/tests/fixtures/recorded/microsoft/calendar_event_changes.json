@@ -8,8 +8,11 @@
   },
   "request": {
     "method": "GET",
-    "path": "/v1.0/me/events/delta",
-    "query": {},
+    "path": "/v1.0/me/calendarView/delta",
+    "query": {
+      "startDateTime": "{window_start}",
+      "endDateTime": "{window_end}"
+    },
     "headers": {
       "authorization": "Bearer jeton-essai",
       "prefer": "odata.maxpagesize=20"
@@ -45,7 +48,7 @@
           "webLink": "https://outlook.office365.com/owa/?itemid=ev1"
         }
       ],
-      "@odata.deltaLink": "https://graph.microsoft.com/v1.0/me/events/delta?$deltatoken=e2"
+      "@odata.deltaLink": "https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e2"
     }
   },
   "output": {
@@ -74,6 +77,6 @@
         }
       }
     ],
-    "cursor": "https://graph.microsoft.com/v1.0/me/events/delta?$deltatoken=e2"
+    "cursor": "{window_start}|https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e2"
   }
 }

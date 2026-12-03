@@ -177,11 +177,35 @@
         "Calendars.Read"
       ],
       "labels": {
-        "fr": "Lister les changements de l'agenda (requête delta)",
-        "en": "List calendar changes (delta query)"
+        "fr": "Lister les changements de l'agenda dans une fenêtre de dates (requête delta)",
+        "en": "List calendar changes within a date window (delta query)"
       },
       "input": {
         "fields": {
+          "past_days": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 365,
+                  "min_value": 0
+                }
+              }
+            ],
+            "default": 30
+          },
+          "future_days": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 730,
+                  "min_value": 1
+                }
+              }
+            ],
+            "default": 365
+          },
           "cursor": {
             "pipeline": [
               {
@@ -194,7 +218,7 @@
               {
                 "rule": "regex",
                 "options": {
-                  "pattern": "^https://graph\\.microsoft\\.com/\\S+$"
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T00:00:00Z\\|https://graph\\.microsoft\\.com/\\S+$"
                 }
               }
             ]

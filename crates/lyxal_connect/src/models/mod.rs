@@ -26,8 +26,8 @@ pub use audit::{
     AuditItem, AuditListParams, AuditListResult, AuditVerifyParams, AuditVerifyResult,
 };
 pub use cleanup::{
-    RemoteCleanupDue, RemoteCleanupDueParams, RemoteCleanupItem, RemoteCleanupRecordParams,
-    RemoteCleanupRecorded,
+    RemoteCleanupClaimParams, RemoteCleanupClaimed, RemoteCleanupDue, RemoteCleanupDueParams,
+    RemoteCleanupItem, RemoteCleanupRecordParams, RemoteCleanupRecorded,
 };
 pub use connection::{
     ConnectionActivateParams, ConnectionCreateParams, ConnectionListParams, ConnectionListResult,

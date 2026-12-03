@@ -113,32 +113,41 @@ RETURN array::len(CREATE connect_remote_cleanup CONTENT {
 
 -- test: reprises réservées à la session système (même pour connect.worker)
 -- en tant que: robot
-RETURN fn::connect_remote_cleanup_due({ node: "n1" }).error.code == "CONNECT_PERMISSION_DENIED"
+RETURN fn::connect_remote_cleanup_due({}).error.code == "CONNECT_PERMISSION_DENIED"
+    AND fn::connect_remote_cleanup_claim({ node: "n1" }).error.code == "CONNECT_PERMISSION_DENIED"
     AND fn::connect_remote_cleanup_record({ cleanup: (SELECT VALUE retire FROM ONLY passe:p), generation: 1, outcome: "removed" }).error.code == "CONNECT_PERMISSION_DENIED"
     AND fn::connect_connection_cleanup_hold({ connection: "connect_connection:vive" }).error.code == "CONNECT_PERMISSION_DENIED"
     AND fn::connect_webhook_remote_delete_record({ webhook: "connect_webhook:retire", outcome: "failed", retry: true }).error.code == "CONNECT_PERMISSION_DENIED";
 
 -- test: rien de dû avant le recul ; paramètres refusés
-RETURN fn::connect_remote_cleanup_due({ node: "n1" }).data.items == []
-    AND fn::connect_remote_cleanup_due({}).error.code == "CONNECT_INVALID_PARAMETERS"
-    AND fn::connect_remote_cleanup_due({ node: "n1", limit: 1000 }).error.code == "CONNECT_INVALID_PARAMETERS"
+RETURN fn::connect_remote_cleanup_claim({ node: "n1" }).data.item IS NONE
+    AND fn::connect_remote_cleanup_claim({}).error.code == "CONNECT_INVALID_PARAMETERS"
+    AND fn::connect_remote_cleanup_due({ limit: 1000 }).error.code == "CONNECT_INVALID_PARAMETERS"
+    AND fn::connect_remote_cleanup_claim({ node: "n1", lease: 1s }).error.code == "CONNECT_INVALID_PARAMETERS"
     AND fn::connect_remote_cleanup_record({ cleanup: (SELECT VALUE retire FROM ONLY passe:p), generation: 1, outcome: "gone" }).error.code == "CONNECT_INVALID_PARAMETERS";
 
--- test: reprise due réservée sous bail à génération, avec le contexte de l'appel ; réservée deux fois : non ; issue à une autre génération : refusée
+-- test: reprises dues réservées une à la fois sous bail à génération (la plus ancienne d'abord, la suivante non réservée en attendant son tour), avec le contexte de l'appel ; réservée deux fois : non ; issue à une autre génération : refusée
 {
-    UPDATE <record> (SELECT VALUE retire FROM ONLY passe:p) SET next_attempt_at = time::now() - 1s;
-    LET $due = fn::connect_remote_cleanup_due({ node: "n1" });
-    LET $twice = fn::connect_remote_cleanup_due({ node: "n2" });
-    LET $item = $due.data.items[0];
+    UPDATE <record> (SELECT VALUE retire FROM ONLY passe:p) SET next_attempt_at = time::now() - 2s;
+    UPDATE <record> (SELECT VALUE autre FROM ONLY passe:p) SET next_attempt_at = time::now() - 1s;
+    LET $sweep = fn::connect_remote_cleanup_due({});
+    LET $due = fn::connect_remote_cleanup_claim({ node: "n1" });
+    LET $waiting = (SELECT claim_until, claim_generation FROM ONLY <record> (SELECT VALUE autre FROM ONLY passe:p));
+    LET $twice = fn::connect_remote_cleanup_claim({ node: "n2" });
+    LET $again = fn::connect_remote_cleanup_claim({ node: "n2" });
+    -- L'autre reprise rendue à son attente (réservation de n2 levée)
+    UPDATE <record> (SELECT VALUE autre FROM ONLY passe:p) SET claim_node = NONE, claim_until = NONE, next_attempt_at = time::now() + 1h;
+    LET $item = $due.data.item;
     LET $fenced = fn::connect_remote_cleanup_record({ cleanup: <string> $item.cleanup, generation: $item.generation + 1, outcome: "removed" });
     UPSERT passe:p SET generation = $item.generation;
-    RETURN array::len($due.data.items) = 1 AND $item.cleanup = <record> (SELECT VALUE retire FROM ONLY passe:p) AND $item.generation = 1
+    RETURN $item.cleanup = <record> (SELECT VALUE retire FROM ONLY passe:p) AND $item.generation = 1
         AND $item.code IS NONE AND $item.call.connection = connect_connection:vive AND $item.call.base_url = "https://echo.lyxal.test/v1"
         AND $item.call.auth_mode = "bearer" AND $item.call.effect = "write" AND $item.call.operation = "subscription.watch"
         AND $item.trigger.subscription = "google_watch" AND $item.config == { list: "commandes" }
         AND $item.subscription_id = "canal-1" AND $item.subscription_resource = "ressource-1" AND !$item.previous AND $item.attempts = 1
-        AND $due.data.released == [] AND $due.data.abandoned = 0
-        AND $twice.data.items == [] AND $fenced.error.code = "CONNECT_CLEANUP_FENCED";
+        AND $sweep.data.released == [] AND $sweep.data.abandoned = 0
+        AND $waiting.claim_until IS NONE AND $waiting.claim_generation = 0
+        AND $twice.data.item.cleanup = <record> (SELECT VALUE autre FROM ONLY passe:p) AND $again.data.item IS NONE AND $fenced.error.code = "CONNECT_CLEANUP_FENCED";
 };
 
 -- test: essai en échec : compté, prochain essai après un recul doublé, réservation libérée
@@ -158,10 +167,10 @@ RETURN fn::connect_remote_cleanup_due({ node: "n1" }).data.items == []
 {
     LET $cleanup = (SELECT VALUE retire FROM ONLY passe:p);
     UPDATE <record> $cleanup SET next_attempt_at = time::now() - 1s;
-    LET $due = fn::connect_remote_cleanup_due({ node: "n1" });
-    LET $item = array::find($due.data.items, |$i| $i.cleanup = <record> $cleanup);
+    LET $due = fn::connect_remote_cleanup_claim({ node: "n1" });
+    LET $item = $due.data.item;
     LET $removed = fn::connect_remote_cleanup_record({ cleanup: $cleanup, generation: $item.generation, outcome: "removed" });
-    RETURN $item.generation = 2 AND $removed.ok AND $removed.data.outcome = "removed" AND !$removed.data.released
+    RETURN $item.cleanup = <record> $cleanup AND $item.generation = 2 AND $removed.ok AND $removed.data.outcome = "removed" AND !$removed.data.released
         AND !record::exists(<record> $cleanup)
         AND count(SELECT id FROM connect_audit WHERE event.action = "webhook.remote_delete" AND event.details.retry = true AND event.details.outcome = "removed") = 1;
 };
@@ -180,8 +189,8 @@ RETURN fn::connect_remote_cleanup_due({ node: "n1" }).data.items == []
 {
     LET $cleanup = (SELECT VALUE autre FROM ONLY passe:p);
     UPDATE <record> $cleanup SET next_attempt_at = time::now() - 1s, attempts = 12;
-    LET $due = fn::connect_remote_cleanup_due({ node: "n1" });
-    LET $item = array::find($due.data.items, |$i| $i.cleanup = <record> $cleanup);
+    LET $due = fn::connect_remote_cleanup_claim({ node: "n1" });
+    LET $item = $due.data.item;
     -- Échéance ramenée sous le recul suivant : la ligne est recréée telle quelle (deadline en lecture seule)
     LET $row = (SELECT * FROM ONLY <record> $cleanup);
     DELETE <record> $cleanup;
@@ -204,7 +213,7 @@ RETURN fn::connect_remote_cleanup_due({ node: "n1" }).data.items == []
         trigger: "watch", subscription: "google_watch", trigger_data: { id: "watch", subscription: "google_watch", subscription_options: {} },
         subscription_id: "canal-9", attempts: 3, next_attempt_at: time::now() + 1d, deadline: time::now() - 1s
     };
-    LET $due = fn::connect_remote_cleanup_due({ node: "n1" });
+    LET $due = fn::connect_remote_cleanup_due({});
     RETURN $due.data.abandoned = 1 AND !record::exists(connect_remote_cleanup:echue)
         AND count(SELECT id FROM event_outbox WHERE event_type = "connect.webhook.remote_cleanup_failed") = 2;
 };
@@ -224,7 +233,7 @@ RETURN fn::connect_remote_cleanup_due({ node: "n1" }).data.items == []
     LET $destroy = fn::connect_connection_secret_destroy({ connection: "connect_connection:partie" });
     UPDATE connect_connection:partie SET deleted_at = time::now() - 1h;
     LET $purged = fn::connect_purge_due({});
-    LET $due = fn::connect_remote_cleanup_due({ node: "n1" });
+    LET $due = fn::connect_remote_cleanup_due({});
     LET $hook = (SELECT * FROM ONLY connect_webhook:abonne);
     RETURN $held.ok AND $held.data.cleanup_until > time::now() + 6d AND $held.data.secret_destroyed_at IS NONE
         AND $replayed.data.cleanup_until = $held.data.cleanup_until
@@ -247,15 +256,15 @@ RETURN fn::connect_remote_cleanup_due({ node: "n1" }).data.items == []
 {
     LET $cleanup = (SELECT VALUE abonne FROM ONLY passe:p);
     UPDATE <record> $cleanup SET next_attempt_at = time::now() - 1s;
-    LET $due = fn::connect_remote_cleanup_due({ node: "n1" });
-    LET $item = array::find($due.data.items, |$i| $i.cleanup = <record> $cleanup);
+    LET $due = fn::connect_remote_cleanup_claim({ node: "n1" });
+    LET $item = $due.data.item;
     LET $removed = fn::connect_remote_cleanup_record({ cleanup: $cleanup, generation: $item.generation, outcome: "removed" });
-    LET $released = fn::connect_remote_cleanup_due({ node: "n1" });
+    LET $released = fn::connect_remote_cleanup_due({});
     LET $destroyed = fn::connect_connection_secret_destroy({ connection: "connect_connection:partie" });
     RETURN $item.call.state = "deleted" AND $item.call.auth_mode = "oauth2_code"
         AND $removed.data.released AND $released.data.released == [connect_connection:partie]
         AND $destroyed.ok AND $destroyed.data.secret_destroyed_at IS NOT NONE AND $destroyed.data.cleanup_until IS NONE
-        AND fn::connect_remote_cleanup_due({ node: "n1" }).data.released == []
+        AND fn::connect_remote_cleanup_due({}).data.released == []
         AND fn::connect_refresh_claim({ connection: "connect_connection:partie", node: "n1" }).error.code = "CONNECT_CONNECTION_STATE_INVALID";
 };
 

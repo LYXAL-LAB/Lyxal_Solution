@@ -12,7 +12,8 @@
 -- @odata.nextLink, dont les paramètres sont remis tels quels (même chemin). Déclencheurs
 -- mail_messages et calendar_events : abonnements Graph (schéma ms_graph_subscription) ;
 -- mail_changes, calendar_changes et drive_changes : interrogation par requête delta (curseur =
--- @odata.deltaLink, pages par @odata.nextLink en adresse complète, 410 : curseur repris neuf).
+-- @odata.deltaLink, précédé du début de la fenêtre pour l'agenda (calendarView/delta), pages par
+-- @odata.nextLink en adresse complète, 410 : curseur repris neuf).
 -- Connexion d'application (client_credentials, droits d'application de Graph, portée .default) :
 -- point de jeton du locataire de l'application (étiquette d'adresse tenant, réglage de
 -- l'application OAuth), sans compte humain ; essai et « qui suis-je » par GET /organization
@@ -314,13 +315,54 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_mail_message_changes_respo
 -- ----------------------------------------------------------------------------
 -- calendar_event_changes : changements de l'agenda (déclencheur calendar_changes)
 -- ----------------------------------------------------------------------------
+-- Graph v1.0 ne suit les changements d'un agenda que dans une vue bornée
+-- (/me/calendarView/delta?startDateTime=…&endDateTime=…, fenêtre fixée par la première requête
+-- et gardée dans le deltaLink ; /me/events/delta sans fenêtre n'existe qu'en beta). Fenêtre :
+-- début = jour (UTC) d'il y a past_days jours, fin = début + past_days + future_days jours.
+-- Curseur = « <début de la fenêtre>|<@odata.deltaLink> » (le début, absent du deltaLink opaque,
+-- sert à faire glisser la fenêtre) ; page suivante = { url (@odata.nextLink), window (début) }.
+-- Glissement : au premier appel d'une passe, si la fenêtre a pris 1 jour de retard sur celle du
+-- jour et que la réponse n'apporte aucun changement, ou si elle a pris 7 jours de retard,
+-- CONNECT_POLL_CURSOR_INVALID : curseur repris neuf (connect.trigger.cursor_reset), premier
+-- passage sur la nouvelle fenêtre sans rien signaler.
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_calendar_window($past_days: int) -> string {
+    RETURN time::format(time::floor(time::now(), 1d) - duration::from_days($past_days), "%Y-%m-%dT%H:%M:%SZ");
+} COMMENT "Microsoft Graph, agenda : début de la fenêtre suivie aujourd'hui (minuit UTC d'il y a $past_days jours, AAAA-MM-JJT00:00:00Z)" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_calendar_cursor_window($cursor: option<string>) -> option<string> {
+    IF $cursor IS NONE { RETURN NONE; };
+    RETURN string::split($cursor, "|")[0];
+} COMMENT "Microsoft Graph, agenda : début de la fenêtre porté par le curseur (« <début>|<deltaLink> ») ; NONE sans curseur" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_calendar_event_changes_request($p: object) -> object {
-    RETURN fn::connect_op_microsoft_v0_delta_request($p, ["me", "events", "delta"], {}, { prefer: "odata.maxpagesize=" + <string> $p.input.page_size });
-} COMMENT "Microsoft Graph GET /me/events/delta : construit la requête ({ input : cursor (@odata.deltaLink ; absent : synchronisation de l'agenda), page_size (Prefer: odata.maxpagesize) ; page : { url } })" PERMISSIONS FULL;
+    LET $headers = { prefer: "odata.maxpagesize=" + <string> $p.input.page_size };
+    -- Page suivante d'une passe, puis lien delta d'une passe précédente : adresses complètes
+    -- rendues par Graph (hôte contrôlé par Rust), fenêtre gardée par Graph
+    IF type::is_string($p.page.url) { RETURN { method: "GET", url: $p.page.url, headers: $headers, auth: "default" }; };
+    IF $p.input.cursor IS NOT NONE {
+        LET $window = fn::connect_op_microsoft_v0_calendar_cursor_window($p.input.cursor);
+        RETURN { method: "GET", url: string::slice($p.input.cursor, string::len($window) + 1), headers: $headers, auth: "default" };
+    };
+    LET $start = fn::connect_op_microsoft_v0_calendar_window($p.input.past_days);
+    LET $end = time::format(<datetime> $start + duration::from_days($p.input.past_days + $p.input.future_days), "%Y-%m-%dT%H:%M:%SZ");
+    RETURN { method: "GET", path: ["me", "calendarView", "delta"], query: { startDateTime: $start, endDateTime: $end }, headers: $headers, auth: "default" };
+} COMMENT "Microsoft Graph GET /me/calendarView/delta : construit la requête ({ input : past_days, future_days (fenêtre : minuit UTC d'il y a past_days jours, sur past_days + future_days jours), cursor (« <début>|<@odata.deltaLink> » ; absent : synchronisation de la fenêtre du jour), page_size (Prefer: odata.maxpagesize) ; page : { url, window } })" PERMISSIONS FULL;
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_calendar_event_changes_response($p: object) -> object {
-    LET $items = array::map($p.response.body.value ?? [], |$e| {
+    LET $body = $p.response.body;
+    LET $window = $p.page.window ?? fn::connect_op_microsoft_v0_calendar_cursor_window($p.input.cursor) ?? fn::connect_op_microsoft_v0_calendar_window($p.input.past_days);
+    -- Glissement de la fenêtre, au premier appel d'une passe : 1 jour de retard et rien de changé
+    -- (aucun changement perdu), ou 7 jours de retard
+    IF $p.response.status = 200 AND $p.page IS NONE AND $p.input.cursor IS NOT NONE {
+        LET $today = <datetime> fn::connect_op_microsoft_v0_calendar_window($p.input.past_days);
+        LET $lag = IF $today > <datetime> $window { $today - <datetime> $window } ELSE { 0s };
+        LET $quiet = array::len($body.value ?? []) = 0 AND type::is_string($body["@odata.deltaLink"]) AND !type::is_string($body["@odata.nextLink"]);
+        IF $lag >= 7d OR ($lag >= 1d AND $quiet) {
+            RETURN fn::error_result("CONNECT_POLL_CURSOR_INVALID", $p.language ?? "fr", { status: 200, provider_code: "window_moved" });
+        };
+    };
+    LET $items = array::map($body.value ?? [], |$e| {
         LET $removed = $e["@removed"] IS NOT NONE;
         RETURN {
             key: fn::utils_cache_key("calendar", [$e.id, IF $removed { "removed" } ELSE { $e.changeKey ?? $e.lastModifiedDateTime ?? "" }]),
@@ -334,14 +376,18 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_calendar_event_changes_res
                 end: $e.end,
                 cancelled: $e.isCancelled,
                 event_type: $e.type,
+                series_id: $e.seriesMasterId,
                 organizer: $e.organizer.emailAddress.address,
                 modified_at: $e.lastModifiedDateTime,
                 web_link: $e.webLink
             })
         };
     });
-    RETURN fn::connect_op_microsoft_v0_delta_response($p, $items);
-} COMMENT "Microsoft Graph GET /me/events/delta : lit la réponse (événements créés, modifiés, annulés ou retirés : clé = « calendar: » et empreinte de l'identifiant et de changeKey, type changed, cancelled ou removed, résumé sans corps ni participants ; curseur = @odata.deltaLink ; page suivante = @odata.nextLink ; 410 : CONNECT_POLL_CURSOR_INVALID)" PERMISSIONS FULL;
+    LET $read = fn::connect_op_microsoft_v0_delta_response($p, $items);
+    IF !$read.ok { RETURN $read; };
+    LET $output = IF $read.data.output.cursor IS NONE { $read.data.output } ELSE { object::extend($read.data.output, { cursor: $window + "|" + $read.data.output.cursor }) };
+    RETURN fn::result_ok(IF $read.data.next IS NONE { { output: $output } } ELSE { { output: $output, next: { url: $read.data.next.url, window: $window } } });
+} COMMENT "Microsoft Graph GET /me/calendarView/delta : lit la réponse (événements et occurrences de la fenêtre créés, modifiés, annulés ou retirés : clé = « calendar: » et empreinte de l'identifiant et de changeKey, type changed, cancelled ou removed, résumé sans corps ni participants ; curseur = « <début de la fenêtre>|<@odata.deltaLink> » ; page suivante = { url (@odata.nextLink), window } ; 410 ou fenêtre à faire glisser (1 jour de retard sans changement, 7 jours de retard) : CONNECT_POLL_CURSOR_INVALID)" PERMISSIONS FULL;
 
 -- ----------------------------------------------------------------------------
 -- drive_item_changes : changements de OneDrive (déclencheur drive_changes)

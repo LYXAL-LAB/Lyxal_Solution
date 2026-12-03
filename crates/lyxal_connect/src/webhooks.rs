@@ -72,10 +72,10 @@ use crate::error::{
     ConnectError, ConnectResult, DEFINITION_INVALID, SECRET_UNAVAILABLE, URL_UNAVAILABLE,
 };
 use crate::models::{
-    PreviousDueParams, PreviousOutcome, PreviousRemovedParams, RemoteCleanupDueParams,
-    RemoteCleanupItem, RemoteCleanupRecordParams, RemoteDeleteOutcome, RemoteDeleteParams,
-    RenewDueItem, RenewedParams, Subscriber, TeardownListParams, WebhookCallPrepared,
-    WebhookCallTarget, WebhookCreateParams, WebhookCreated, WebhookRefParams,
+    PreviousDueParams, PreviousOutcome, PreviousRemovedParams, RemoteCleanupClaimParams,
+    RemoteCleanupDueParams, RemoteCleanupItem, RemoteCleanupRecordParams, RemoteDeleteOutcome,
+    RemoteDeleteParams, RenewDueItem, RenewedParams, Subscriber, TeardownListParams,
+    WebhookCallPrepared, WebhookCallTarget, WebhookCreateParams, WebhookCreated, WebhookRefParams,
     WebhookRotateAbortParams, WebhookRotateBeginParams, WebhookRotateBegun,
     WebhookRotateCommitParams, WebhookSystemParams, WebhookTeardownParams, WebhookView,
 };
@@ -269,6 +269,9 @@ impl RemoteCleanupTarget {
         }
     }
 }
+
+/// Reprises essayées au plus par passe de la purge, par défaut.
+const CLEANUPS_PER_RUN: i64 = 20;
 
 /// Anciens abonnements des rotations traités par une passe de la purge
 /// ([`Webhooks::remove_previous_subscriptions`]).
@@ -854,8 +857,10 @@ impl Webhooks {
     }
 
     /// Reprise des suppressions chez le fournisseur restées en échec (tâche `connect.purge`, plan
-    /// §5.5) : reprises dues réservées sous bail à génération (`fn::connect_remote_cleanup_due`),
-    /// une à une supprimées chez le fournisseur avec le jeton de leur connexion
+    /// §5.5) : reprises échues abandonnées (`fn::connect_remote_cleanup_due`), puis reprises dues
+    /// (`limit` au plus, 20 par défaut, 100 au plus) réservées sous bail à génération une à la
+    /// fois, juste avant leur appel (`fn::connect_remote_cleanup_claim` : aucune réservation
+    /// n'échoit en attendant son tour), supprimées chez le fournisseur avec le jeton de leur connexion
     /// ([`subscriptions::delete`] ; déjà absent : réussi), issue notée par
     /// `fn::connect_remote_cleanup_record` (recul exponentiel, abandon à l'échéance de 7 jours) et
     /// comptée. Rend les compteurs et les connexions supprimées au jeton gardé dont les reprises
@@ -868,9 +873,7 @@ impl Webhooks {
         let due = self
             .system
             .remote_cleanup_due(RemoteCleanupDueParams {
-                node: node.to_string(),
                 limit,
-                lease: None,
                 language: None,
             })
             .await?;
@@ -879,7 +882,17 @@ impl Webhooks {
             released: due.released.iter().map(ToSql::to_sql).collect(),
             ..CleanupCounts::default()
         };
-        for item in &due.items {
+        for _ in 0..limit.unwrap_or(CLEANUPS_PER_RUN).clamp(1, 100) {
+            let claimed = self
+                .system
+                .remote_cleanup_claim(RemoteCleanupClaimParams {
+                    node: node.to_string(),
+                    lease: None,
+                    language: None,
+                })
+                .await?;
+            let Some(item) = claimed.item else { break };
+            let item = &item;
             // Connexion ou version introuvable, destination refusée : essai compté sans appel
             let result = match (&item.call, &item.code) {
                 (Some(call), None) => match self.client() {

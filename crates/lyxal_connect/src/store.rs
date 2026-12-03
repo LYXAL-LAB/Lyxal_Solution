@@ -29,13 +29,13 @@ use crate::models::{
     PublishBegun, PublishFailParams, PublishFailed, PurgeParams, PurgeResult, RefreshClaim,
     RefreshClaimParams, RefreshCompleteParams, RefreshCompleted, RefreshDueList, RefreshDueParams,
     RefreshExtendParams, RefreshExtended, RefreshFailParams, RefreshFailed, RefreshReleaseParams,
-    RefreshReleased, RemoteCleanupDue, RemoteCleanupDueParams, RemoteCleanupRecordParams,
-    RemoteCleanupRecorded, RenewDueList, RenewDueParams, RenewedParams, SettingsGetParams,
-    SettingsResult, SettingsSetParams, SourceGetParams, SourceResult, TriggerUpdateParams,
-    UsableListParams, UsableListResult, UsageTouchParams, UsageTouched, WebhookCallPrepared,
-    WebhookCreateParams, WebhookCreated, WebhookLifecycleParams, WebhookListParams,
-    WebhookListResult, WebhookRefParams, WebhookResolveParams, WebhookResolved,
-    WebhookSystemParams, WebhookView,
+    RefreshReleased, RemoteCleanupClaimParams, RemoteCleanupClaimed, RemoteCleanupDue,
+    RemoteCleanupDueParams, RemoteCleanupRecordParams, RemoteCleanupRecorded, RenewDueList,
+    RenewDueParams, RenewedParams, SettingsGetParams, SettingsResult, SettingsSetParams,
+    SourceGetParams, SourceResult, TriggerUpdateParams, UsableListParams, UsableListResult,
+    UsageTouchParams, UsageTouched, WebhookCallPrepared, WebhookCreateParams, WebhookCreated,
+    WebhookLifecycleParams, WebhookListParams, WebhookListResult, WebhookRefParams,
+    WebhookResolveParams, WebhookResolved, WebhookSystemParams, WebhookView,
 };
 use crate::models::{
     DefinitionAuth, DefinitionAuthParams, HealthParams, HealthSummary, PollClaim, PollClaimParams,
@@ -613,13 +613,22 @@ impl ConnectStore {
         self.call("connect_audit_verify", params).await
     }
 
-    /// `fn::connect_remote_cleanup_due` : reprises des suppressions chez le fournisseur dues,
-    /// réservées sous bail à génération, et connexions au jeton gardé à finir (session système).
+    /// `fn::connect_remote_cleanup_due` : reprises échues abandonnées et connexions au jeton
+    /// gardé à finir (session système).
     pub async fn remote_cleanup_due(
         &self,
         params: RemoteCleanupDueParams,
     ) -> Call<RemoteCleanupDue> {
         self.call("connect_remote_cleanup_due", params).await
+    }
+
+    /// `fn::connect_remote_cleanup_claim` : une reprise due réservée sous bail à génération,
+    /// juste avant son appel (session système).
+    pub async fn remote_cleanup_claim(
+        &self,
+        params: RemoteCleanupClaimParams,
+    ) -> Call<RemoteCleanupClaimed> {
+        self.call("connect_remote_cleanup_claim", params).await
     }
 
     /// `fn::connect_remote_cleanup_record` : issue d'une reprise notée (session système).

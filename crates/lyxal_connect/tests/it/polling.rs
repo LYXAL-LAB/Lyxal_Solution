@@ -1288,3 +1288,152 @@ async fn the_interval_of_a_subscription_can_be_changed() {
     .await;
     assert!(later, "prochaine passe dans une heure");
 }
+
+/// Minuit UTC d'il y a `days` jours, au format des fenêtres de l'agenda Microsoft.
+fn day(days: i64) -> String {
+    (chrono::Utc::now()
+        .date_naive()
+        .and_hms_opt(0, 0, 0)
+        .expect("minuit")
+        .and_utc()
+        - chrono::Duration::days(days))
+    .format("%Y-%m-%dT%H:%M:%SZ")
+    .to_string()
+}
+
+#[tokio::test]
+async fn graph_calendar_changes_follow_a_date_window_that_slides() {
+    let world = world(&[MICROSOFT]).await;
+    let user = paul(&world).await;
+    let connection = world
+        .oauth_connection("agenda", "microsoft", &["Calendars.Read"], "jeton-graph")
+        .await;
+    let poll = subscribe(
+        &user,
+        &connection,
+        "calendar_changes",
+        json!({ "past_days": 7, "future_days": 90 }),
+    )
+    .await;
+    let stop = CancellationToken::new();
+    let path = "/v1.0/me/calendarView/delta";
+    // Premier passage : synchronisation de la fenêtre (il y a 7 jours, sur 97 jours), rien de
+    // signalé ; curseur = début de la fenêtre et lien delta
+    world.provider.reply(
+        path,
+        Reply::json(
+            200,
+            json!({ "value": [{ "id": "e1", "changeKey": "k1" }], "@odata.deltaLink": format!("{GRAPH}/me/calendarView/delta?$deltatoken=d1") }),
+        ),
+    );
+    let first = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("premier passage");
+    assert_eq!((first.done, first.emitted), (1, 0));
+    let requests = world.provider.received(path);
+    assert_eq!(
+        query_of(&requests[0]),
+        vec![
+            ("endDateTime".to_string(), day(-90)),
+            ("startDateTime".to_string(), day(7)),
+        ]
+    );
+    assert_eq!(
+        cursor_of(&world, &poll).await,
+        Some(format!(
+            "{}|{GRAPH}/me/calendarView/delta?$deltatoken=d1",
+            day(7)
+        ))
+    );
+
+    // Passe suivante : lien delta appelé tel quel ; événement changé signalé
+    due(&world).await;
+    world.provider.reply(
+        path,
+        Reply::json(
+            200,
+            json!({ "value": [{ "id": "e2", "changeKey": "k2", "subject": "Chantier" }], "@odata.deltaLink": format!("{GRAPH}/me/calendarView/delta?$deltatoken=d2") }),
+        ),
+    );
+    let second = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!(second.emitted, 1);
+    assert_eq!(
+        query_of(&world.provider.received(path)[1]),
+        vec![("$deltatoken".to_string(), "d1".to_string())]
+    );
+
+    // Fenêtre en retard de 2 jours : une passe qui apporte un changement le signale et garde la
+    // fenêtre ; la passe calme suivante la fait glisser (curseur repris neuf, rien de signalé)
+    run(
+        &world.bench.client,
+        &format!(
+            "UPDATE {poll} SET cursor = '{}|{GRAPH}/me/calendarView/delta?$deltatoken=d2';",
+            day(9)
+        ),
+    )
+    .await;
+    due(&world).await;
+    world.provider.reply(
+        path,
+        Reply::json(
+            200,
+            json!({ "value": [{ "id": "e3", "changeKey": "k3" }], "@odata.deltaLink": format!("{GRAPH}/me/calendarView/delta?$deltatoken=d3") }),
+        ),
+    );
+    let busy = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!((busy.resets, busy.emitted), (0, 1));
+    assert_eq!(
+        cursor_of(&world, &poll).await,
+        Some(format!(
+            "{}|{GRAPH}/me/calendarView/delta?$deltatoken=d3",
+            day(9)
+        ))
+    );
+    due(&world).await;
+    world.provider.reply(
+        path,
+        Reply::json(
+            200,
+            json!({ "value": [], "@odata.deltaLink": format!("{GRAPH}/me/calendarView/delta?$deltatoken=d4") }),
+        ),
+    );
+    world.provider.reply(
+        path,
+        Reply::json(
+            200,
+            json!({ "value": [{ "id": "e1", "changeKey": "k1" }, { "id": "e4", "changeKey": "k4" }], "@odata.deltaLink": format!("{GRAPH}/me/calendarView/delta?$deltatoken=d5") }),
+        ),
+    );
+    let slid = handler(&world, "nœud-a")
+        .poll(None, &stop)
+        .await
+        .expect("passe");
+    assert_eq!((slid.resets, slid.emitted), (1, 0));
+    let requests = world.provider.received(path);
+    assert_eq!(
+        query_of(&requests[3]),
+        vec![("$deltatoken".to_string(), "d3".to_string())]
+    );
+    assert_eq!(
+        query_of(&requests[4]),
+        vec![
+            ("endDateTime".to_string(), day(-90)),
+            ("startDateTime".to_string(), day(7)),
+        ]
+    );
+    assert_eq!(
+        cursor_of(&world, &poll).await,
+        Some(format!(
+            "{}|{GRAPH}/me/calendarView/delta?$deltatoken=d5",
+            day(7)
+        ))
+    );
+    assert_eq!(events(&world, "connect.trigger.cursor_reset").await, 1);
+}
