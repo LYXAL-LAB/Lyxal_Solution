@@ -732,6 +732,19 @@ des scripts en base (Q5) ; **V11** ManageSieve sur le port 4190 en STARTTLS, dro
 **V12** événements `mail.sieve.activated` et `.deactivated` sans donnée personnelle (§7) ;
 **V13** source Pigeonhole pour les essais (Q11).
 
+### 15.1. Décisions prises en cours d'exécution (validées par le CTO le 2026-12-03)
+
+* **10b — liste de l'administrateur (Q2)** : une adresse de redirection peut être calculée à la
+  réception ; la liste montre donc tous les comptes dont le script actif redirige (indication
+  `redirect_dynamic`), compte et date seulement, sans texte ni adresse.
+* **10b — script cassé** : non rendu par la résolution, le message est remis sans filtre.
+* **10b — `sieve_redirect_external`** : réglé par l'organisation, sans plafond de l'installation.
+* **10e — extensions DSN et `deliverby`** : leur lecture est retirée du compilateur si aucune
+  n'entre au profil.
+* **10e — suite Pigeonhole** : tous les échecs triés ; ceux des extensions retenues corrigés.
+* **10e — `test_error :count`** : le compilateur s'arrête à la première erreur ; écart écrit dans
+  le `README.md`.
+
 ---
 
 ## 16. Checklist (§13 des standards)

@@ -61,7 +61,8 @@ pub mod submission;
 
 pub use content::{MailContent, OpenedContent};
 pub use delivery::{
-    delivery_key, AccountQueue, DeliveryOutcome, DeliveryPipeline, QueueStats, MAX_BATCH,
+    delivery_key, AccountQueue, DeliveredMessage, DeliveryOutcome, DeliveryPipeline, QueueStats,
+    MAX_BATCH,
 };
 pub use error::{MailError, MailResult};
 pub use grant::MailboxGrant;

@@ -11,7 +11,8 @@
 -- temporaire renvoie les mêmes octets : le compte déjà servi est reconnu (fn::mail_delivery_begin)
 -- et ne reçoit pas de doublon. Conservée 7 jours, puis purgée par la maintenance
 -- (fn::mail_delivery_purge). Ni adresse, ni sujet : l'empreinte ne se renverse pas. La fiche
--- survit à l'effacement du message par son titulaire (un nouvel essai ne le remet pas).
+-- survit à l'effacement du message par son titulaire (un nouvel essai ne le remet pas), et un
+-- message écarté par un filtre Sieve garde la sienne, sans fiche (lot 10).
 
 DEFINE TABLE OVERWRITE mail_delivery
     TYPE NORMAL
@@ -32,10 +33,11 @@ DEFINE FIELD OVERWRITE account ON TABLE mail_delivery
     READONLY
     COMMENT "Compte servi";
 
-DEFINE FIELD OVERWRITE message ON TABLE mail_delivery
-    TYPE record<mail_message>
+DEFINE FIELD OVERWRITE messages ON TABLE mail_delivery
+    TYPE array<record<mail_message>>
+    ASSERT array::len($value) <= 8
     READONLY
-    COMMENT "Fiche inscrite par la remise (peut avoir été effacée ou déplacée depuis)";
+    COMMENT "Fiches inscrites par la remise, une par dossier (filtres Sieve, lot 10 ; [] : message écarté par un filtre) ; peuvent avoir été effacées ou déplacées depuis";
 
 DEFINE FIELD OVERWRITE expires_at ON TABLE mail_delivery
     TYPE datetime

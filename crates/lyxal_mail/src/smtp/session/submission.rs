@@ -590,6 +590,7 @@ impl SmtpSession {
             prefix: None,
             forward: None,
             tenant: None,
+            account: None,
             idempotency_key: None,
         };
         let started = Instant::now();

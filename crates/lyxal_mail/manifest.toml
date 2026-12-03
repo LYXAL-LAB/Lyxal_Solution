@@ -7,6 +7,8 @@
 # lyxal_infra : publication DNS des domaines (MX, SPF, DMARC, DKIM) par son contrat public. Lot 8b :
 # abonnements IMAP, mots-clés et messages \Deleted des dossiers, désignation par UID, recherche. Lot 9a :
 # socle SurrealQL de l'index plein texte (documents mail_search_doc à jetons opaques, clés de recherche).
+# Lot 10b : socle SurrealQL des filtres Sieve (scripts, identifiants déjà vus, réglages, inscription
+# multi-dossiers, origines d'envoi redirect et vacation).
 manifest_version = 1
 id = "lyxal_mail"
 name = "Lyxal Mail"
@@ -64,7 +66,9 @@ schemas = [
     "schema/17_mail_send_counter.surql",
     "schema/18_mail_domain_dns.surql",
     "schema/19_mail_subscription.surql",
-    "schema/20_mail_search_doc.surql"
+    "schema/20_mail_search_doc.surql",
+    "schema/21_mail_sieve_script.surql",
+    "schema/22_mail_sieve_seen.surql"
 ]
 functions = [
     "functions/mail_access.surql",
@@ -77,6 +81,7 @@ functions = [
     "functions/mail_search.surql",
     "functions/mail_search_index.surql",
     "functions/mail_content.surql",
+    "functions/mail_sieve.surql",
     "functions/mail_delivery.surql",
     "functions/mail_block.surql",
     "functions/mail_submission.surql",
@@ -100,7 +105,8 @@ error_definitions = [
     "error/envoi/error_envoi.surql",
     "error/file/error_file.surql",
     "error/dkim/error_dkim.surql",
-    "error/dns/error_dns.surql"
+    "error/dns/error_dns.surql",
+    "error/filtres/error_filtres.surql"
 ]
 events = ["events/mail_guards.surql", "events/mail_events.surql"]
 seeds = ["seeds/mail_auth.surql"]

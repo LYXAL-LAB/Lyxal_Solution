@@ -159,12 +159,12 @@ RETURN fn::mail_submission_begin({ from: "jean@alpha.test", header_from: ["jean@
 -- en tant que: jean
 {
     LET $base = { from: "jean@alpha.test", header_from: ["jean@alpha.test"], recipients: [{ address: "x@ailleurs.test" }], size: 10 };
-    RETURN fn::mail_submission_begin(object::extend($base, { return_token: "0123456789abcdefghjkmnpqrs" })).error.details == { fields: { return_token: ["forward_or_dsn_only"] } }
-        AND fn::mail_submission_begin(object::extend($base, { prefix: "DKIM-Signature: a\r\n" })).error.details == { fields: { prefix: ["forward_or_dsn_only"] } }
+    RETURN fn::mail_submission_begin(object::extend($base, { return_token: "0123456789abcdefghjkmnpqrs" })).error.details == { fields: { return_token: ["worker_only"] } }
+        AND fn::mail_submission_begin(object::extend($base, { prefix: "DKIM-Signature: a\r\n" })).error.details == { fields: { prefix: ["worker_only"] } }
         AND fn::mail_submission_begin(object::extend($base, { client_reference: "job-1" })).error.code == "MAIL_INVALID_PARAMETERS"
         AND fn::mail_submission_begin(object::extend($base, { forward: { spf: "pass", envelope_dkim: true } })).error.code == "MAIL_INVALID_PARAMETERS"
         AND fn::mail_submission_begin(object::extend($base, { origin: "forward", forward: { spf: "pass", envelope_dkim: true }, return_token: "0123456789abcdefghjkmnpqrs", idempotency_key: string::repeat("0", 64) })).error.code == "MAIL_PERMISSION_DENIED"
-        AND fn::mail_submission_begin(object::extend($base, { idempotency_key: string::repeat("0", 64) })).error.details == { fields: { idempotency_key: ["forward_or_dsn_only"] } }
+        AND fn::mail_submission_begin(object::extend($base, { idempotency_key: string::repeat("0", 64) })).error.details == { fields: { idempotency_key: ["worker_only"] } }
         AND [
             object::remove($base, "from"), object::extend($base, { recipients: [] }), object::extend($base, { recipients: [{ address: "pas une adresse" }] }),
             object::extend($base, { recipients: [{ address: "x@ailleurs.test", notify: ["jamais"] }] }), object::extend($base, { recipients: [{ address: "x@ailleurs.test", autre: 1 }] }),

@@ -229,7 +229,7 @@ RETURN fn::mail_submission_get({ submission: fn::essai_id("j") }).data.recipient
 RETURN fn::mail_submission_begin({ origin: "forward", from: "equipe@alpha.test", header_from: ["origine@ailleurs.test"], recipients: [{ address: "externe@ailleurs.test" }],
     size: 200, return_token: "9123456789abcdefghjkmnpqrs", forward: { spf: "pass", envelope_dkim: false }, idempotency_key: string::repeat("5", 64) }).error.code == "MAIL_PERMISSION_DENIED";
 
--- test: clé d'idempotence exigée d'un transfert ou d'un avis, refusée ailleurs
+-- test: clé d'idempotence exigée d'un envoi du compte de service (transfert, avis, redirection, réponse d'absence), refusée ailleurs
 -- en tant que: worker
 {
     LET $base = { origin: "forward", from: "equipe@alpha.test", header_from: ["origine@ailleurs.test"], recipients: [{ address: "externe@ailleurs.test" }],
@@ -238,7 +238,7 @@ RETURN fn::mail_submission_begin({ origin: "forward", from: "equipe@alpha.test",
     LET $malformed = fn::mail_submission_begin(object::extend($base, { idempotency_key: "ABC" }));
     LET $module = fn::mail_submission_begin({ origin: "module", from: "noreply@alpha.test", header_from: ["noreply@alpha.test"], recipients: [{ address: "x@ailleurs.test" }], size: 100, idempotency_key: string::repeat("6", 64) });
     RETURN $missing.error.details.fields.idempotency_key == ["required"] AND $malformed.error.code == "MAIL_INVALID_PARAMETERS"
-        AND $module.error.details.fields.idempotency_key == ["forward_or_dsn_only"];
+        AND $module.error.details.fields.idempotency_key == ["worker_only"];
 };
 
 -- préparation: clôture du transfert par la session système

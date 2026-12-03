@@ -93,3 +93,19 @@ THEN {
     IF $refusal IS NOT NONE { THROW $refusal; };
     fn::mail_queue_recipient_apply($before, $after);
 };
+
+-- Filtres Sieve (lot 10) : titulaire recopié, version, limites de l'organisation (une écriture
+-- directe ne les contourne pas), un actif au plus (index unique), actif jamais supprimé seul
+DEFINE EVENT OVERWRITE mail_sieve_script_guard ON TABLE mail_sieve_script
+WHEN $event IN ["CREATE", "UPDATE", "DELETE"]
+THEN {
+    LET $refusal = fn::mail_sieve_script_refusal($before, $after);
+    IF $refusal IS NOT NONE { THROW $refusal; };
+};
+
+DEFINE EVENT OVERWRITE mail_sieve_seen_guard ON TABLE mail_sieve_seen
+WHEN $event IN ["CREATE", "UPDATE"]
+THEN {
+    LET $refusal = fn::mail_sieve_seen_refusal($before, $after);
+    IF $refusal IS NOT NONE { THROW $refusal; };
+};

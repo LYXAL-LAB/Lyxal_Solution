@@ -95,7 +95,7 @@
 -- en tant que: worker
 {
     LET $jean = type::record(fn::essai_id("jean"));
-    LET $expected = { kind: "mailbox", address: "jean@alpha.test", domain: "alpha.test", tenant: auth_organization:alpha, max_message_bytes: 52428800, accounts: [{ account: $jean, quota_full: false }], forward_to: [], backscatter_protection: true };
+    LET $expected = { kind: "mailbox", address: "jean@alpha.test", domain: "alpha.test", tenant: auth_organization:alpha, max_message_bytes: 52428800, accounts: [{ account: $jean, quota_full: false, sieve: NONE }], forward_to: [], backscatter_protection: true };
     RETURN fn::mail_recipient_resolve({ address: "Jean@ALPHA.test" }).data == $expected
         AND fn::mail_recipient_resolve({ address: "jean+devis@alpha.test" }).data == $expected;
 };
@@ -103,7 +103,7 @@
 -- test: résolution : alias développé, comptes triés
 -- en tant que: worker
 RETURN fn::mail_recipient_resolve({ address: "equipe@alpha.test" }).data.{ address, accounts }
-    == { address: "equipe@alpha.test", accounts: array::sort::asc([type::record(fn::essai_id("jean")), type::record(fn::essai_id("marie"))]).map(|$a| { account: $a, quota_full: false }) };
+    == { address: "equipe@alpha.test", accounts: array::sort::asc([type::record(fn::essai_id("jean")), type::record(fn::essai_id("marie"))]).map(|$a| { account: $a, quota_full: false, sieve: NONE }) };
 
 -- test: aucun relais : domaine étranger, adresse littérale, route par pourcentage vers l'extérieur
 -- en tant que: worker
@@ -129,7 +129,7 @@ RETURN [{}, { address: string::concat(string::repeat("a", 250), "@alpha.test") }
 
 -- test: postmaster@domaine résolu vers ce compte, sous-adresse comprise ; les autres adresses restent inconnues
 -- en tant que: worker
-RETURN fn::mail_recipient_resolve({ address: "Postmaster@alpha.test" }).data.{ address, accounts } == { address: "postmaster@alpha.test", accounts: [{ account: type::record(fn::essai_id("marie")), quota_full: false }] }
+RETURN fn::mail_recipient_resolve({ address: "Postmaster@alpha.test" }).data.{ address, accounts } == { address: "postmaster@alpha.test", accounts: [{ account: type::record(fn::essai_id("marie")), quota_full: false, sieve: NONE }] }
     AND fn::mail_recipient_resolve({ address: "postmaster+abus@alpha.test" }).data.accounts.account == [type::record(fn::essai_id("marie"))]
     AND fn::mail_recipient_resolve({ address: "inconnu@alpha.test" }).error.code == "MAIL_RECIPIENT_UNKNOWN"
     AND fn::mail_recipient_resolve({ address: "postmaster@beta.test" }).error.code == "MAIL_RECIPIENT_UNKNOWN";
@@ -143,7 +143,7 @@ RETURN fn::mail_domain_update({ domain: fn::essai_id("domain"), catch_all: fn::e
 
 -- test: attrape-tout : une adresse inconnue du domaine arrive au compte désigné, sous l'adresse demandée ; postmaster garde son compte
 -- en tant que: worker
-RETURN fn::mail_recipient_resolve({ address: "Inconnu@alpha.test" }).data.{ address, accounts } == { address: "inconnu@alpha.test", accounts: [{ account: type::record(fn::essai_id("paul")), quota_full: false }] }
+RETURN fn::mail_recipient_resolve({ address: "Inconnu@alpha.test" }).data.{ address, accounts } == { address: "inconnu@alpha.test", accounts: [{ account: type::record(fn::essai_id("paul")), quota_full: false, sieve: NONE }] }
     AND fn::mail_recipient_resolve({ address: "postmaster@alpha.test" }).data.accounts.account == [type::record(fn::essai_id("marie"))]
     AND fn::mail_recipient_resolve({ address: "inconnu@beta.test" }).error.code == "MAIL_RECIPIENT_UNKNOWN";
 
@@ -183,7 +183,7 @@ RETURN fn::mail_settings_set({ tenant: "auth_organization:alpha", postmaster: "j
 
 -- test: <postmaster> sans domaine résolu vers l'adresse du réglage
 -- en tant que: worker
-RETURN fn::mail_recipient_resolve({ address: "POSTMASTER" }).data.{ address, domain, accounts } == { address: "postmaster@alpha.test", domain: "alpha.test", accounts: [{ account: type::record(fn::essai_id("jean")), quota_full: false }] };
+RETURN fn::mail_recipient_resolve({ address: "POSTMASTER" }).data.{ address, domain, accounts } == { address: "postmaster@alpha.test", domain: "alpha.test", accounts: [{ account: type::record(fn::essai_id("jean")), quota_full: false, sieve: NONE }] };
 
 -- test: réglage effacé : <postmaster> sans domaine redevient inconnu
 {
@@ -200,7 +200,7 @@ RETURN fn::mail_recipient_resolve({ address: "POSTMASTER" }).data.{ address, dom
 
 -- test: quota plein signalé par compte (alias compris) ; taille de l'organisation ; compte désactivé
 -- en tant que: worker
-RETURN fn::mail_recipient_resolve({ address: "marie@alpha.test" }).data.accounts == [{ account: type::record(fn::essai_id("marie")), quota_full: true }]
+RETURN fn::mail_recipient_resolve({ address: "marie@alpha.test" }).data.accounts == [{ account: type::record(fn::essai_id("marie")), quota_full: true, sieve: NONE }]
     AND array::sort::asc(fn::mail_recipient_resolve({ address: "equipe@alpha.test" }).data.accounts.quota_full) == [false, true]
     AND fn::mail_recipient_resolve({ address: "autre@beta.test" }).data.max_message_bytes == 2048
     AND fn::mail_recipient_resolve({ address: "paul@alpha.test" }).error.{ code, details } == { code: "MAIL_RECIPIENT_DISABLED", details: {} }
@@ -221,7 +221,7 @@ RETURN fn::mail_domain_update({ domain: fn::essai_id("domain"), postmaster: fn::
 };
 
 -- test: comptes d'une adresse (interne) : état et quota par compte, comptes absents ignorés
-RETURN fn::mail_recipient_accounts([type::record(fn::essai_id("marie")), mail_account:absent], NONE) == [{ account: type::record(fn::essai_id("marie")), state: "active", quota_full: true }]
+RETURN fn::mail_recipient_accounts([type::record(fn::essai_id("marie")), mail_account:absent], NONE) == [{ account: type::record(fn::essai_id("marie")), state: "active", quota_full: true, sieve: NONE }]
     AND fn::mail_recipient_accounts([type::record(fn::essai_id("jean"))], 0)[0].quota_full == true;
 
 -- préparation: quota de marie retiré
@@ -257,17 +257,17 @@ RETURN (SELECT VALUE payload FROM event_outbox WHERE event_type = "mail.quota.ex
     LET $item = fn::essai_element(fn::essai_id("jean"), 1, { size: 120, has_attachment: true, in_reply_to: ["parent@ailleurs.test"] });
     LET $done = fn::mail_delivery_commit({ account: fn::essai_id("jean"), items: [$item] });
     LET $row = $done.data.items[0];
-    LET $message = (SELECT * FROM ONLY $row.message);
+    LET $message = (SELECT * FROM ONLY $row.messages[0].message);
     LET $kept = (SELECT * FROM ONLY fn::mail_delivery_key(type::record(fn::essai_id("jean")), fn::essai_cle(1)));
-    CREATE passe:m1 CONTENT { message: <string> $row.message, content: $item.content };
-    RETURN $done.ok AND $row.keys().sort() == ["duplicate", "mailbox", "message", "uid"]
-        AND $row.{ uid, mailbox, duplicate } == { uid: 1, mailbox: type::record(fn::essai_id("jean_inbox")), duplicate: false }
+    CREATE passe:m1 CONTENT { message: <string> $row.messages[0].message, content: $item.content };
+    RETURN $done.ok AND $row.keys().sort() == ["discarded", "duplicate", "messages"]
+        AND $row == { messages: [{ message: $message.id, uid: 1, mailbox: type::record(fn::essai_id("jean_inbox")) }], duplicate: false, discarded: false }
         AND $message.{ origin, uid, size, seen, has_attachment, protection, thread_orphan, message_id, owner }
             == { origin: "delivery", uid: 1, size: 120, seen: false, has_attachment: true, protection: "platform", thread_orphan: true, message_id: "m1@ailleurs.test", owner: auth_identity:jean }
         AND $message.reception == { spf: "pass", dkim: "pass", dmarc: "pass", iprev: "pass", antivirus: "not_scanned", spam: "none", tls: true }
         AND $message.modseq == $message.create_modseq AND $message.envelope.subject == "Devis confidentiel"
         AND (SELECT VALUE [state, refs, object] FROM ONLY type::record($item.content)) == ["stored", 1, type::record($item.object)]
-        AND $kept.{ tenant, account, message } == { tenant: auth_organization:alpha, account: type::record(fn::essai_id("jean")), message: $row.message }
+        AND $kept.{ tenant, account, messages } == { tenant: auth_organization:alpha, account: type::record(fn::essai_id("jean")), messages: [$message.id] }
         AND $kept.expires_at > time::now() + 6d AND $kept.expires_at <= time::now() + 7d
         AND fn::essai_coherent(fn::essai_id("jean"));
 };
@@ -292,7 +292,7 @@ RETURN (SELECT VALUE payload FROM event_outbox WHERE event_type = "mail.quota.ex
 {
     LET $contents = array::len(SELECT VALUE id FROM mail_content);
     LET $again = fn::mail_delivery_begin({ account: fn::essai_id("jean"), size: 120, delivery_key: fn::essai_cle(1) });
-    RETURN $again.data == { duplicate: true, message: type::record((SELECT VALUE message FROM ONLY passe:m1)) }
+    RETURN $again.data == { duplicate: true, messages: [type::record((SELECT VALUE message FROM ONLY passe:m1))] }
         AND array::len(SELECT VALUE id FROM mail_content) == $contents
         AND fn::mail_delivery_begin({ account: fn::essai_id("marie"), size: 120, delivery_key: fn::essai_cle(1) }).data.duplicate == false;
 };
@@ -305,8 +305,8 @@ RETURN (SELECT VALUE payload FROM event_outbox WHERE event_type = "mail.quota.ex
     LET $second = fn::essai_element($account, 2, {});
     LET $done = fn::mail_delivery_commit({ account: $account, items: [$first, $second] }).data.items;
     LET $later = fn::mail_delivery_commit({ account: $account, items: [$second] }).data.items;
-    RETURN $done[0].{ uid, duplicate } == { uid: 2, duplicate: false }
-        AND $done[1] == { message: $done[0].message, uid: 2, mailbox: type::record(fn::essai_id("jean_inbox")), duplicate: true }
+    RETURN $done[0].messages.uid == [2] AND $done[0].duplicate == false
+        AND $done[1] == { messages: [{ message: $done[0].messages[0].message, uid: 2, mailbox: type::record(fn::essai_id("jean_inbox")) }], duplicate: true, discarded: false }
         AND $later == [$done[1]]
         AND (SELECT VALUE state FROM ONLY type::record($second.content)) == "pending"
         AND array::len(SELECT VALUE id FROM mail_message WHERE account = type::record($account)) == 2
@@ -321,9 +321,9 @@ RETURN (SELECT VALUE payload FROM event_outbox WHERE event_type = "mail.quota.ex
     LET $items = (<array> (0..32)).map(|$i| fn::essai_element($account, 100 + $i, { size: 50 + $i }));
     LET $done = fn::mail_delivery_commit({ account: $account, items: $items });
     LET $end = (SELECT modseq, message_count, used_bytes FROM ONLY type::record($account));
-    LET $rows = (SELECT uid, modseq, size FROM $done.data.items.message);
-    RETURN array::len($done.data.items) == 32 AND $done.data.items.all(|$i| $i.error IS NONE AND !$i.duplicate)
-        AND $done.data.items.uid == (<array> (3..35))
+    LET $rows = (SELECT uid, modseq, size FROM array::flatten($done.data.items.messages).message);
+    RETURN array::len($done.data.items) == 32 AND $done.data.items.all(|$i| $i.error IS NONE AND !$i.duplicate AND array::len($i.messages) == 1)
+        AND $done.data.items.map(|$i| $i.messages[0].uid) == (<array> (3..35))
         AND array::sort::asc($rows.modseq) == array::map(<array> (1..33), |$i| $start.modseq + $i)
         AND $end.{ modseq, message_count } == { modseq: $start.modseq + 32, message_count: $start.message_count + 32 }
         AND $end.used_bytes == $start.used_bytes + math::sum($items.map(|$i| $i.structure.size))
@@ -340,7 +340,10 @@ RETURN (SELECT VALUE payload FROM event_outbox WHERE event_type = "mail.quota.ex
     LET $refused = fn::mail_delivery_commit({ account: $account, items: (<array> (0..33)).map(|$i| $item) });
     RETURN $refused.error.{ code, details } == { code: "MAIL_DELIVERY_BATCH_TOO_LARGE", details: { max_items: 32 } }
         AND array::len(SELECT VALUE id FROM mail_message WHERE account = type::record($account)) == $count
-        AND [[], [object::remove($item, "reception")], [object::extend($item, { reception: object::extend($item.reception, { spf: "certain" }) })], [object::extend($item, { role: "trash" })],
+        AND [[], [object::remove($item, "reception")], [object::extend($item, { reception: object::extend($item.reception, { spf: "certain" }) })], [object::extend($item, { targets: [{ special_use: "corbeille" }] })],
+             [object::extend($item, { targets: (<array> (0..9)).map(|$i| { special_use: "inbox" }) })], [object::extend($item, { targets: [{ path: "A", autre: 1 }] })],
+             [object::extend($item, { targets: [{ path: "A", keywords: ["(mauvais)"] }] })], [object::extend($item, { sieve: { seen: [{ hash: "xyz", expires_at: time::now() + 1d }] } })],
+             [object::extend($item, { sieve: { seen: [{ hash: string::repeat("a", 32), expires_at: time::now() + 40d }] } })], [object::extend($item, { role: "junk" })],
              [object::extend($item, { delivery_key: "x" })], [object::extend($item, { envelope: "texte" })], [object::extend($item, { autre: 1 })], [object::remove($item, "structure")]]
             .all(|$items| fn::mail_delivery_commit({ account: $account, items: $items }).error.code == "MAIL_INVALID_PARAMETERS")
         AND fn::mail_delivery_commit({ account: "mail_account:absent", items: [$item] }).error.code == "MAIL_ACCOUNT_NOT_FOUND";
@@ -357,7 +360,7 @@ RETURN (SELECT VALUE payload FROM event_outbox WHERE event_type = "mail.quota.ex
     LET $used = object::extend(fn::essai_element($account, 303, {}), { content: (SELECT VALUE content FROM ONLY passe:m1) });
     LET $last = fn::essai_element($account, 304, {});
     LET $done = fn::mail_delivery_commit({ account: $account, items: [$good, $foreign, $short, $used, $last] }).data.items;
-    RETURN $done[0].{ uid, duplicate } == { uid: 35, duplicate: false } AND $done[4].{ uid, duplicate } == { uid: 36, duplicate: false }
+    RETURN $done[0].messages.uid == [35] AND !$done[0].duplicate AND $done[4].messages.uid == [36] AND !$done[4].duplicate
         AND [$done[1], $done[2], $done[3]].all(|$i| $i.keys() == ["error"])
         AND [$done[1], $done[2], $done[3]].error.code == ["MAIL_CONTENT_NOT_FOUND", "MAIL_CONTENT_STATE_INVALID", "MAIL_CONTENT_STATE_INVALID"]
         AND $done[1].error.label == "Contenu introuvable"
@@ -372,20 +375,20 @@ RETURN (SELECT VALUE payload FROM event_outbox WHERE event_type = "mail.quota.ex
     LET $account = fn::essai_id("marie");
     LET $items = (<array> (0..3)).map(|$i| fn::essai_element($account, 400 + $i, { size: 400 }));
     LET $done = fn::mail_delivery_commit({ account: $account, items: $items }).data.items;
-    RETURN $done[0].uid == 1 AND $done[1].uid == 2 AND $done[2].error.code == "MAIL_QUOTA_EXCEEDED" AND $done[2].error.details == { quota_bytes: 1000, used_bytes: 800 }
+    RETURN $done[0].messages[0].uid == 1 AND $done[1].messages[0].uid == 2 AND $done[2].error.code == "MAIL_QUOTA_EXCEEDED" AND $done[2].error.details == { quota_bytes: 1000, used_bytes: 800 }
         AND (SELECT VALUE used_bytes FROM ONLY type::record($account)) == 800
         AND fn::essai_coherent($account);
 };
 
--- test: dossier Junk (quarantaine DMARC) ; dossier Junk supprimé par son titulaire : boîte de réception
+-- test: dossier Junk (quarantaine DMARC, cible par rôle) ; dossier Junk supprimé par son titulaire : boîte de réception
 -- en tant que: worker
 {
     LET $account = fn::essai_id("autre");
-    LET $junk = fn::mail_delivery_commit({ account: $account, items: [fn::essai_element($account, 500, { role: "junk", reception: { spf: "fail", dkim: "none", dmarc: "fail", iprev: "fail", antivirus: "clean", spam: "none", tls: false } })] }).data.items[0];
+    LET $junk = fn::mail_delivery_commit({ account: $account, items: [fn::essai_element($account, 500, { targets: [{ special_use: "junk" }], reception: { spf: "fail", dkim: "none", dmarc: "fail", iprev: "fail", antivirus: "clean", spam: "none", tls: false } })] }).data.items[0].messages[0];
     LET $box = (SELECT role FROM ONLY $junk.mailbox);
     DELETE $junk.message;
     DELETE $junk.mailbox;
-    LET $inbox = fn::mail_delivery_commit({ account: $account, items: [fn::essai_element($account, 501, { role: "junk" })] }).data.items[0];
+    LET $inbox = fn::mail_delivery_commit({ account: $account, items: [fn::essai_element($account, 501, { targets: [{ special_use: "junk" }] })] }).data.items[0].messages[0];
     RETURN $box.role == "junk" AND (SELECT VALUE role FROM ONLY $inbox.mailbox) == "inbox" AND $inbox.uid == 1
         AND (SELECT VALUE origin FROM ONLY $inbox.message) == "delivery";
 };
@@ -458,7 +461,7 @@ RETURN (SELECT VALUE [origin, reception] FROM ONLY passe:append) == ["append", N
     LET $reports = [$full, NONE, object::remove($full, "tls"), object::extend($full, { iprev: "neutral" }), object::extend($full, { domaine: "alpha.test" })]
         .map(|$reception| fn::mail_delivery_item_check(object::extend($item, { reception: $reception })));
     RETURN $reports.valid == [true, false, false, false, false]
-        AND $reports[0].value == object::extend($item, { content: mail_content:essai, object: storage_object:essai, reception: $full, role: "inbox", in_reply_to: [], references: [], is_report: false, subject_reply: false, has_attachment: false })
+        AND $reports[0].value == object::extend($item, { content: mail_content:essai, object: storage_object:essai, reception: $full, targets: [{ special_use: "inbox", create: false, seen: false, answered: false, flagged: false, deleted: false, draft: false, keywords: [] }], in_reply_to: [], references: [], is_report: false, subject_reply: false, has_attachment: false })
         AND $reports[1].by_field == { reception: ["CORE_VALIDATION_REQUIRED"] }
         AND $reports[2].by_field == { "reception.tls": ["CORE_VALIDATION_REQUIRED"] }
         AND $reports[3].by_field.keys() == ["reception.iprev"]
@@ -469,7 +472,7 @@ RETURN (SELECT VALUE [origin, reception] FROM ONLY passe:append) == ["append", N
 {
     LET $account = type::record(fn::essai_id("jean"));
     LET $settings = fn::mail_settings_effective({ tenant: auth_organization:alpha });
-    LET $item = object::extend({ role: "inbox", in_reply_to: [], references: [], is_report: false, has_attachment: false }, fn::essai_element(fn::essai_id("jean"), 600, {}));
+    LET $item = object::extend({ targets: [{ special_use: "inbox", create: false, seen: false, answered: false, flagged: false, deleted: false, draft: false, keywords: [] }], in_reply_to: [], references: [], is_report: false, has_attachment: false }, fn::essai_element(fn::essai_id("jean"), 600, {}));
     LET $typed = object::extend($item, { content: type::record($item.content), object: type::record($item.object) });
     LET $small = fn::mail_delivery_item($account, $typed, object::extend($settings, { max_message_bytes: 10 }), "en");
     LET $done = fn::mail_delivery_item($account, $typed, $settings, "fr");
@@ -479,9 +482,9 @@ RETURN (SELECT VALUE [origin, reception] FROM ONLY passe:append) == ["append", N
 
 -- préparation: fiches d'idempotence échues (écrites par la session système)
 {
-    CREATE fn::mail_delivery_key(type::record(fn::essai_id("jean")), fn::essai_cle(700)) CONTENT { tenant: auth_organization:alpha, account: type::record(fn::essai_id("jean")), message: mail_message:ancien, expires_at: time::now() - 1h };
-    CREATE fn::mail_delivery_key(type::record(fn::essai_id("jean")), fn::essai_cle(701)) CONTENT { tenant: auth_organization:alpha, account: type::record(fn::essai_id("jean")), message: mail_message:ancien, expires_at: time::now() - 2h };
-    CREATE fn::mail_delivery_key(type::record(fn::essai_id("jean")), fn::essai_cle(702)) CONTENT { tenant: auth_organization:alpha, account: type::record(fn::essai_id("jean")), message: mail_message:ancien, expires_at: time::now() - 3h };
+    CREATE fn::mail_delivery_key(type::record(fn::essai_id("jean")), fn::essai_cle(700)) CONTENT { tenant: auth_organization:alpha, account: type::record(fn::essai_id("jean")), messages: [mail_message:ancien], expires_at: time::now() - 1h };
+    CREATE fn::mail_delivery_key(type::record(fn::essai_id("jean")), fn::essai_cle(701)) CONTENT { tenant: auth_organization:alpha, account: type::record(fn::essai_id("jean")), messages: [mail_message:ancien], expires_at: time::now() - 2h };
+    CREATE fn::mail_delivery_key(type::record(fn::essai_id("jean")), fn::essai_cle(702)) CONTENT { tenant: auth_organization:alpha, account: type::record(fn::essai_id("jean")), messages: [mail_message:ancien], expires_at: time::now() - 3h };
 };
 
 -- test: une fiche échue n'est plus un doublon : le message est remis à nouveau
@@ -490,7 +493,7 @@ RETURN (SELECT VALUE [origin, reception] FROM ONLY passe:append) == ["append", N
     LET $begun = fn::mail_delivery_begin({ account: fn::essai_id("jean"), size: 100, delivery_key: fn::essai_cle(700) });
     LET $done = fn::mail_delivery_commit({ account: fn::essai_id("jean"), items: [fn::essai_element(fn::essai_id("jean"), 700, {})] }).data.items[0];
     RETURN $begun.data.duplicate == false AND $done.duplicate == false
-        AND (SELECT VALUE message FROM ONLY fn::mail_delivery_key(type::record(fn::essai_id("jean")), fn::essai_cle(700))) == $done.message;
+        AND (SELECT VALUE messages FROM ONLY fn::mail_delivery_key(type::record(fn::essai_id("jean")), fn::essai_cle(700))) == $done.messages.message;
 };
 
 -- test: purge des fiches d'idempotence échues, par lots ; les fiches en cours restent
@@ -500,7 +503,7 @@ RETURN (SELECT VALUE [origin, reception] FROM ONLY passe:append) == ["append", N
     LET $first = fn::mail_delivery_purge({ limit: 1 }).data;
     LET $second = fn::mail_delivery_purge({}).data;
     LET $third = fn::mail_delivery_purge({}).data;
-    RETURN $first == { removed: 1 } AND $second == { removed: 1 } AND $third == { removed: 0 }
+    RETURN $first == { removed: 1, seen_removed: 0 } AND $second == { removed: 1, seen_removed: 0 } AND $third == { removed: 0, seen_removed: 0 }
         AND !record::exists(fn::mail_delivery_key(type::record(fn::essai_id("jean")), fn::essai_cle(702)))
         AND array::len(SELECT VALUE id FROM mail_delivery) == $kept AND $kept > 30
         AND fn::mail_delivery_purge({ limit: 0 }).error.code == "MAIL_INVALID_PARAMETERS";

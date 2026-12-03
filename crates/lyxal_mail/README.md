@@ -12,7 +12,9 @@ adresses de retour, transfert d'alias), IMAP (lot 8, réalisé : IMAP4rev2 et re
 socle SurrealQL de l'index, jetons et indexation, texte des pièces jointes, § « État actuel :
 index plein texte » ; `SORT`, `THREAD`, `ESORT` et date de `Date` dans son fuseau, § « Tri et
 fils » ; serveur POP3 des ports 110 et 995, § « État actuel : `lyxal_mail::pop3` » ; conformité
-`imaptest` et clients POP3, mesures de bout en bout, § « Lot 9 : décisions du CTO et bilan »).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
+`imaptest` et clients POP3, mesures de bout en bout, § « Lot 9 : décisions du CTO et bilan ») ;
+filtres Sieve (lot 10, en cours : socle SurrealQL du sous-lot 10b, § « État actuel : filtres
+Sieve »).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
 permissions (`manifest.toml`, `[resources]`) ; son service Rust reçoit le courrier d'Internet
 sur le port 25 (session SMTP, refus dès `RCPT TO`, contrôles d'authenticité, politique DMARC,
 antivirus), dépose un message brut (lecture MIME, écriture **chiffrée au repos** par
@@ -49,7 +51,7 @@ CASCADE`) : une organisation supprimée emporte tout son courrier. Seule la list
 
 | Table | Contenu |
 | :--- | :--- |
-| `mail_settings` | Réglages de l'installation et des organisations : taille d'un message (50 Mio par défaut), quota par défaut (aucun), conservation des effacements (30 jours, 7 à 365), dossiers par compte (1 000), adresses par compte (100), mots-clés par message (50), mots-clés en usage par dossier (1 000, de 50 à 10 000 ; celui d'une organisation plafonné par celui de l'installation) ; installation seulement : `postmaster`, adresse inscrite qui reçoit le destinataire `postmaster` écrit sans domaine (RFC 5321 §4.5.1, S17) |
+| `mail_settings` | Réglages de l'installation et des organisations : taille d'un message (50 Mio par défaut), quota par défaut (aucun), conservation des effacements (30 jours, 7 à 365), dossiers par compte (1 000), adresses par compte (100), mots-clés par message (50), mots-clés en usage par dossier (1 000, de 50 à 10 000 ; celui d'une organisation plafonné par celui de l'installation) ; installation seulement : `postmaster`, adresse inscrite qui reçoit le destinataire `postmaster` écrit sans domaine (RFC 5321 §4.5.1, S17) ; limites d'envoi (lot 6) et des filtres Sieve (lot 10) |
 | `mail_domain` | Domaine de courrier repris d'un domaine **vérifié** de `lyxal_auth` (M9), forme ASCII seulement (M10), état, séparateur de sous-adresse (`+` ou aucun), nombre d'adresses ; `catch_all` (compte attrape-tout, **aucun par défaut**, S17) et `postmaster` (compte qui reçoit `postmaster@<domaine>` sans adresse inscrite), comptes actifs de la même organisation, effacés quand le compte part en suppression ; le retrait du domaine dans `lyxal_auth` est refusé tant qu'il sert au courrier (`MAIL_DOMAIN_EXISTS`), sauf avec l'organisation |
 | `mail_account` | Compte d'un membre (une identité par organisation), état (`active`, `disabled`, `deleting`), adresse principale, quota, compteurs du compte : messages, volume, **numéro de modification du compte** (M6), prochaine UIDVALIDITY, plancher des changements, dossiers, adresses ; index plein texte (lot 9) : clé de recherche scellée (`search_key`) |
 | `mail_address` | Adresse d'un compte ou alias vers 1 à 50 comptes de l'organisation ; partie locale ASCII en minuscules, préfixe `rp=` réservé (`MAIL_ADDRESS_RESERVED`) ; alias : `senders` (comptes qui peuvent écrire sous l'alias, aucun par défaut), `forward_to` (0 à 10 adresses extérieures, transférées à la réception) |
@@ -57,13 +59,14 @@ CASCADE`) : une organisation supprimée emporte tout son courrier. Seule la list
 | `mail_subscription` | Abonnement IMAP d'un compte (lot 8, décision I10) : `mail_subscription:⟨<clé du compte>_<empreinte BLAKE3 du chemin>⟩`, chemin (existant ou non : `\NonExistent`), titulaire recopié ; survit à la suppression du dossier, suit son renommage ; un dossier créé est abonné ; 2 000 par compte pour un abonnement demandé (`MAIL_SUBSCRIPTION_LIMIT`) ; jamais modifié (un renommage en inscrit un autre) |
 | `mail_content` | Contenu d'un message (fichier `.eml` de `lyxal_storage`) : clé `<compte>/<UUID v7>.eml`, fiche de stockage, état `pending` → `stored` → `released`, taille, `protection` (`platform` ; `openpgp`, `client` réservés, M15), lecteurs (`refs`) |
 | `mail_message` | Message d'un dossier (un seul, M5), d'identifiant ordonné `mail_message:⟨<clé du dossier>_<10^10 + UID>⟩` (décision P1) : UID, identifiant JMAP (`email_id`, gardé par un déplacement), numéros de modification, fil immuable (M7), dates (et décalage horaire de `Date` en minutes, `sent_offset`, sous-lot 9d), drapeaux système en booléens, mots-clés en minuscules triés, `Message-ID`, sujet de base et marque de réponse ou de transfert (`subject_reply`), clés de tri (`sort_from`, `sort_to`, `sort_cc`, `sort_display_from`, `sort_display_to`, 64 caractères, sous-lot 9d), enveloppe typée et structure MIME facultatives (M8) ; `origin` (immuable : `delivery`, `append`, `copy`, `move`, `import`) et, pour un message reçu seulement, `reception` : résultats `spf`, `dkim`, `dmarc`, `iprev` (mots de la RFC 8601), `antivirus`, `spam`, `tls`, sans domaine ni adresse |
-| `mail_delivery` | Idempotence d'une remise SMTP (S8) : `mail_delivery:⟨<clé du compte>_<empreinte>⟩`, message inscrit, fin de conservation (7 jours) ; lue et écrite par la session système et le compte de service seulement ; purgée par la maintenance |
+| `mail_delivery` | Idempotence d'une remise SMTP (S8) : `mail_delivery:⟨<clé du compte>_<empreinte>⟩`, messages inscrits (un par dossier, aucun pour un message écarté), fin de conservation (7 jours) ; lue et écrite par la session système et le compte de service seulement ; purgée par la maintenance |
 | `mail_network_block` | Liste de blocage de l'installation (S18) : réseau (plage CIDR, unique), motif (`manual`, `errors`, `harvest`, `smuggling`), récidives (`strikes`), fin (`expires_at` ; absente : entrée manuelle sans fin), auteur d'une entrée manuelle |
 | `mail_tombstone` | Effacements (message effacé ou déplacé hors d'un dossier, dossier supprimé) avec leur numéro de modification, pour `QRESYNC` et `Email/changes` |
 | `mail_message_date` | Vue des messages d'un dossier par date interne, d'identifiant ordonné `⟨<clé du dossier>_<10^16 + µs>_<10^10 + UID>⟩`, tenue par les événements des messages, fermée à l'écriture directe (pages par date) |
 | `mail_submission`, `mail_queue_recipient`, `mail_queue_due`, `mail_queue_destination`, `mail_dkim_key`, `mail_send_counter` | Envoi (lot 6) : voir « État actuel : envoi » |
 | `mail_domain_dns` | Publication DNS d'un domaine par `lyxal_infra` : voir « État actuel : publication DNS » |
 | `mail_search_doc` | Index plein texte (lot 9) : voir « État actuel : index plein texte » |
+| `mail_sieve_script`, `mail_sieve_seen` | Filtres Sieve (lot 10) : voir « État actuel : filtres Sieve » |
 
 ### Droits (`fn::mail_can`, seed `seeds/mail_auth.surql`)
 
@@ -128,7 +131,8 @@ compte actif de son organisation. Le domaine de `lyxal_auth` est lu par son cont
 | :--- | :--- |
 | Réglages, domaines | `mail_settings_get`, `mail_settings_set` (dont `postmaster`, installation seulement), `mail_domain_create`, `_get`, `_list`, `_update` (dont `catch_all`, `postmaster`, `clear`), `_delete` |
 | Comptes, adresses | `mail_account_create` (compte, adresse principale, six dossiers), `_get`, `_list`, `_update`, `_delete` ; `mail_quota_get` ; `mail_address_create`, `_update`, `_delete`, `_list` |
-| Réception (session système, `mail.worker`) | `mail_recipient_resolve` (remplace `mail_address_resolve` : domaine actif sinon `MAIL_RELAY_DENIED` ; adresse exacte, sans sous-adresse, `postmaster`, attrape-tout ; comptes actifs et `quota_full` par compte ; taille maximale de l'organisation) ; `mail_delivery_begin` (compte, taille, quota, idempotence : contenu réservé, ou `duplicate`) ; `mail_delivery_commit` (1 à 32 messages d'un compte en une transaction ; une erreur d'élément n'annule pas les autres ; 33 : `MAIL_DELIVERY_BATCH_TOO_LARGE`) ; `mail_delivery_purge` |
+| Réception (session système, `mail.worker`) | `mail_recipient_resolve` (remplace `mail_address_resolve` : domaine actif sinon `MAIL_RELAY_DENIED` ; adresse exacte, sans sous-adresse, `postmaster`, attrape-tout ; comptes actifs, `quota_full` et script Sieve actif par compte ; taille maximale de l'organisation) ; `mail_delivery_begin` (compte, taille, quota, idempotence : contenu réservé, ou `duplicate` et ses messages) ; `mail_delivery_commit` (1 à 32 messages d'un compte en une transaction, chacun vers 0 à 8 dossiers ; une erreur d'élément n'annule pas les autres ; 33 : `MAIL_DELIVERY_BATCH_TOO_LARGE`) ; `mail_delivery_purge` |
+| Filtres Sieve | `mail_sieve_script_list`, `_get`, `_put`, `_space`, `_activate`, `_rename`, `_delete`, `mail_sieve_prepare`, `mail_sieve_seen_check`, `mail_sieve_script_broken`, `mail_sieve_redirect_list` (§ « État actuel : filtres Sieve ») |
 | Liste de blocage | `mail_block_create` (entrée manuelle : `mail.installation.manage` ; bannissement automatique : `mail.worker`, 1 h doublée à chaque récidive, 24 h au plus), `_list` (curseur : réseau), `_delete`, `_active` (réseaux en vigueur, lus par chaque nœud) |
 | Dossiers | `mail_mailbox_create` (par nom et parent, ou par chemin complet : parents manquants créés dans la transaction, 16 niveaux, rôle sur le dernier ; `CREATE` d'IMAP), `_get`, `_list` (`deleted_count`, `keywords`, `keywords_full`), `_update` (renommage, déplacement, par chemin complet avec parents créés ; sous-dossiers réécrits et abonnements déplacés ; `INBOX` jamais renommée), `_delete` (abonnement gardé) |
 | Abonnements | `mail_subscription_list` (`{ items: [{ path, exists }], next }`, page par chemin : `after`, `limit` de 1 000, 2 000 au plus ; les abonnements des dossiers créés dépassent la limite des abonnements demandés, rien n'est tronqué), `mail_subscription_set` (idempotente, nom existant ou non) |
@@ -180,9 +184,10 @@ le lot ; le service de remise reprend alors le lot élément par élément, et l
 
 ### Erreurs et événements
 
-65 codes `MAIL_*` en master data (`error/<thème>/`, traduits en français et en anglais ;
-`MAIL_CONTENT_UNAVAILABLE`, `MAIL_SCANNER_UNAVAILABLE`, `MAIL_QUEUE_CLAIM_LOST`, `MAIL_SEARCH_INDEX_BUSY` et
-`MAIL_SEND_LIMIT_EXCEEDED` à réessayer), dont 11 pour l'envoi (« État actuel : envoi »), 1 pour la publication DNS (`MAIL_DNS_REFUSED`, thème `dns`) et 8 pour la réception :
+75 codes `MAIL_*` en master data (`error/<thème>/`, traduits en français et en anglais ;
+`MAIL_CONTENT_UNAVAILABLE`, `MAIL_SCANNER_UNAVAILABLE`, `MAIL_QUEUE_CLAIM_LOST`, `MAIL_SEARCH_INDEX_BUSY`,
+`MAIL_SEND_LIMIT_EXCEEDED` et `MAIL_SIEVE_VERSION_CONFLICT` à réessayer), dont 10 pour les filtres
+Sieve (thème `sieve`, § « État actuel : filtres Sieve »), 11 pour l'envoi (« État actuel : envoi »), 1 pour la publication DNS (`MAIL_DNS_REFUSED`, thème `dns`) et 8 pour la réception :
 `MAIL_RELAY_DENIED`, `MAIL_RECIPIENT_DISABLED` (thème `adresses`), `MAIL_DELIVERY_REJECTED`,
 `MAIL_MESSAGE_INFECTED`, `MAIL_SCANNER_UNAVAILABLE`, `MAIL_DELIVERY_BATCH_TOO_LARGE` (`reception`),
 `MAIL_BLOCK_EXISTS`, `MAIL_BLOCK_NOT_FOUND` (`blocage`) ; ils ne sont jamais rendus à un serveur
@@ -219,7 +224,8 @@ filtrées), `recherche` (lot 9a : index plein texte, § « État actuel : index 
 `fn::mail_message_keys`), `pop3` (sous-lots 9e et 9f : projection `size` de
 `fn::mail_message_keys`, pages, bornes, droits ;
 `\Seen` de `RETR` ; effacements de `QUIT` par UID, message effacé ailleurs ignoré, message non
-marqué jamais effacé) —
+marqué jamais effacé), `filtres` (lot 10b : scripts Sieve, remise vers plusieurs dossiers,
+redirection et réponse d'absence, § « État actuel : filtres Sieve ») —
 chaque fonction appelée ; sessions système, compte de service, administrateur, titulaire, autre
 membre, autre organisation ; écritures filtrées (`MAIL_WRITE_FORBIDDEN`) ; écritures directes
 refusées par les gardes ; compteurs égaux au contenu réel ; suppression d'une organisation ;
@@ -227,6 +233,116 @@ refusées par les gardes ; compteurs égaux au contenu réel ; suppression d'une
 travers des dates éloignées et des égalités, aucune fiche d'un autre compte lue par une plage
 d'identifiants (autre membre, autre organisation, administrateur), vue par date fermée à
 l'écriture directe, identifiant et UID gardés.
+
+## État actuel : filtres Sieve, socle SurrealQL (sous-lot 10b du lot 10)
+
+Le lot 10 (Sieve, ManageSieve, réponse d'absence) est en cours : son plan,
+[`implementation_plan.md`](implementation_plan.md), a été validé par le CTO le 2026-12-03. Le
+sous-lot 10b pose les données et les règles en SurrealQL ; l'interprète (`lyxal_mail_proto`,
+10a), l'exécution à la remise (10c) et ManageSieve (10d) suivent.
+
+**Tables.** `mail_sieve_script` (`schema/21`) : script d'un compte, d'identifiant
+`mail_sieve_script:s<UUID v7>`, titulaire recopié du compte (`owner`), nom (1 à 128 caractères,
+clé `name_key` sans la casse, unique par compte), texte (`content`) et taille en octets, version
+(1, puis + 1 à chaque réécriture), résumé de la compilation par Rust (`summary` : `requires`,
+`redirect`, `redirect_dynamic`, `vacation`, `reject`, `editheader`, `include`), actif (un seul
+par compte : index unique sur `active_account`), date d'activation, script qui ne compile plus
+(`broken { version, at }`). Lecture : titulaire avec `mail.mailbox.access` et compte de service
+(règle de lecture par fiche) ; l'administrateur du courrier (`mail.domain.manage`) ne lit que les
+scripts **actifs qui redirigent** de son organisation, et jamais leur nom ni leur texte (droits
+par champ ; décision M11, question Q2). Écriture : titulaire (`fn::mail_can`, action `sieve`) ;
+le compte de service ne note que `broken`, et supprime les scripts d'un compte en cours de purge
+(`deleting`, `fn::mail_account_purge_step`). `mail_sieve_seen` (`schema/22`) : identifiant déjà vu
+par un script (`duplicate`, réponse d'absence), `mail_sieve_seen:⟨<clé du compte>_<empreinte>⟩`,
+échéance à 31 jours au plus, compte de service seulement. `mail_delivery` garde désormais les
+messages inscrits par une remise (`messages`, 0 à 8 : un par dossier ; aucun : message écarté).
+
+**Réglages** (`mail_settings`, valeurs par défaut) : `sieve_max_scripts` (32 par compte, 1 à
+256), `sieve_max_script_bytes` (64 Kio, 1 Kio à 1 Mio), `sieve_max_total_bytes` (1 Mio, 64 Kio à
+16 Mio), `sieve_max_redirects` (3 par message, 0 à 10), `sieve_redirect_external` (redirection
+hors des domaines de l'installation, **fermée** par défaut, ouverte par organisation, décision
+V7), `sieve_vacation_min_seconds` (1 jour, plancher de l'installation à 1 h),
+`sieve_duplicate_max_seconds` (7 jours). Les limites d'une organisation sont plafonnées par
+celles de l'installation.
+
+**Gardes** (`events/mail_guards.surql`, `fn::mail_sieve_script_refusal`,
+`fn::mail_sieve_seen_refusal`) : organisation du compte, titulaire recopié, création inactive en
+version 1, version qui ne fait qu'avancer (texte et résumé changés avec elle), script cassé noté
+pour sa version, jamais activé (`MAIL_SIEVE_SCRIPT_INVALID`), script actif supprimé seulement avec
+son compte (`MAIL_SIEVE_SCRIPT_ACTIVE`), écritures du titulaire sur un compte actif, et limites
+de l'organisation (taille, nombre, volume) appliquées aussi à une écriture directe.
+
+**Fonctions publiques** (`functions/mail_sieve.surql`) :
+
+| Fonction | Rôle | Droit |
+| :--- | :--- | :--- |
+| `mail_sieve_script_list` | Scripts d'un compte sans leur texte, par nom | titulaire |
+| `mail_sieve_script_get` | Script avec son texte (par identifiant, ou par nom sans la casse) | titulaire, compte de service |
+| `mail_sieve_script_put` | Écrit un script compilé par Rust : créé inactif, ou texte du script de même nom remplacé (version + 1, `broken` effacé) ; version attendue (`MAIL_SIEVE_VERSION_CONFLICT`) ; limites | titulaire |
+| `mail_sieve_script_space` | Place pour un script (`HAVESPACE`) | titulaire |
+| `mail_sieve_script_activate` | Script actif remplacé (l'ancien désactivé d'abord), ou désactivé | titulaire |
+| `mail_sieve_script_rename` | Renommage (`MAIL_SIEVE_SCRIPT_EXISTS`) | titulaire |
+| `mail_sieve_script_delete` | Suppression d'un script inactif | titulaire |
+| `mail_sieve_prepare` | Texte (omis si le nœud a la version), adresses du compte puis alias qui le désignent, séparateur de sous-adresse, dossiers | compte de service |
+| `mail_sieve_seen_check` | Identifiants déjà vus (1 à 16 empreintes) | compte de service |
+| `mail_sieve_script_broken` | Script qui ne compile plus, noté pour sa version | compte de service |
+| `mail_sieve_redirect_list` | Comptes de l'organisation dont le script actif redirige (compte, script, activation, cible dynamique), sans nom, texte ni adresse | `mail.domain.manage`, session système |
+
+**Remise vers plusieurs dossiers** (décision V5). `fn::mail_recipient_resolve` rend, pour chaque
+compte, son script actif et sa version (`sieve`, absent pour un script cassé).
+`fn::mail_delivery_commit` reçoit pour chaque élément ses dossiers (`targets`, 0 à 8 : identifiant,
+rôle SPECIAL-USE ou chemin, `create`, drapeaux, mots-clés ; `[{ special_use: inbox }]` par défaut)
+et les identifiants déjà vus du script (`sieve.seen`) : un message par dossier (même contenu, même
+`email_id`, même fil ; quota compté par inscription), dossier absent créé (`create`, parents
+compris ; limite de dossiers atteinte : boîte de réception, repli résolu avant le quota) ou boîte
+de réception, dossier nommé deux fois (ou repli sur un dossier déjà visé) inscrit une fois (drapeaux et mots-clés réunis), mots-clés au-delà des limites écartés ;
+aucun dossier : contenu et fichier libérés, fiche d'idempotence vide, `discarded`. Résultat d'un
+élément : `{ messages: [{ message, uid, mailbox }], duplicate, discarded }` ;
+`fn::mail_delivery_begin` rend `{ duplicate, messages }` pour un message déjà remis.
+`mail.message.received` est publié pour chaque message inscrit. `fn::mail_delivery_purge` retire
+aussi les identifiants déjà vus échus (`seen_removed`) ; la purge d'un compte retire ses
+identifiants vus puis ses scripts.
+
+**Redirection et réponse d'absence** (contrat de dépôt, compte de service seulement) : origines
+`redirect` (un destinataire, expéditeur d'enveloppe permis pour le compte du script, réception
+d'origine et jeton de retour exigés, avis de non-remise à l'expéditeur d'origine comme un
+transfert ; hors des domaines de l'installation sans `sieve_redirect_external` :
+`MAIL_SIEVE_REDIRECT_FORBIDDEN` ; comptée dans les transferts de l'organisation seulement vers
+l'extérieur) et `vacation` (un destinataire, expéditeur vide, `From` permis pour le compte,
+comptée dans les messages du compte) ; paramètre `account` (compte du script). Ni l'une ni l'autre
+ne publie d'événement `mail.submission.*` d'état.
+
+**Événements** (sans nom ni texte de script, ni adresse) : `mail.sieve.activated` (activation, ou
+texte réécrit d'un script actif : `tenant`, `account`, `script`, `redirect`, `redirect_dynamic`,
+`vacation`, `reject`, `at`) et `mail.sieve.deactivated` (`tenant`, `account`, `script`, `at`).
+
+**Erreurs** (`error/filtres/`, thème `sieve`) : `MAIL_SIEVE_SCRIPT_NOT_FOUND`,
+`MAIL_SIEVE_SCRIPT_EXISTS`, `MAIL_SIEVE_SCRIPT_ACTIVE`, `MAIL_SIEVE_SCRIPT_LIMIT`,
+`MAIL_SIEVE_SCRIPT_TOO_LARGE`, `MAIL_SIEVE_SPACE_EXCEEDED`, `MAIL_SIEVE_NAME_INVALID`,
+`MAIL_SIEVE_SCRIPT_INVALID`, `MAIL_SIEVE_VERSION_CONFLICT` (à réessayer),
+`MAIL_SIEVE_REDIRECT_FORBIDDEN`.
+
+**Rust.** Modèles `models/sieve.rs` et wrappers d'une ligne de `MailStore`
+(`sieve_script_list`, `_get`, `_put`, `_space`, `_activate`, `_rename`, `_delete`,
+`sieve_prepare`, `sieve_seen_check`, `sieve_script_broken`, `sieve_redirect_list`) ; remise :
+`DeliveryTarget`, `SpecialUse`, `DeliverySieve`, `RecipientAccount::sieve`
+(`ActiveSieve`), `DeliveryOutcome::{Delivered { messages }, Discarded, Duplicate { messages }}` ;
+la chaîne de remise remet encore dans un seul dossier (boîte de réception, ou « Junk » pour une
+quarantaine DMARC) jusqu'à l'exécution des scripts (10c).
+
+**Banc** : `tests/filtres.test.surql` (toutes les fonctions publiques et internes du sous-lot,
+sous la session système, le compte de service, le titulaire, un autre membre, un membre sans
+`mail.mailbox.access`, l'administrateur et l'administrateur d'une autre organisation ; limites
+par les fonctions et par les gardes ; écritures directes refusées ; événements ; remise vers
+plusieurs dossiers, doublon, message écarté ; redirection et réponse d'absence ; purge, suppression
+du compte et de l'organisation).
+
+**Mesures** (banc SurrealQL, serveur `surreal` 3.3.4 en mémoire, machine de développement
+partagée, trois passages) : résolution d'un alias vers deux comptes 7 à 12 ms par appel sans script
+actif, 8 à 10 ms avec (lecture du script actif par l'index `active_account` : écart dans le bruit) ;
+inscription par lots de 32 : 19 à 22 ms par élément vers un dossier, 60 à 68 ms vers quatre
+dossiers (dont un créé) avec un identifiant vu, 27 à 37 ms pour un message écarté (libération du
+contenu et du fichier par `lyxal_storage`).
 
 ## État actuel : index plein texte (sous-lots 9a, 9b et 9c du lot 9)
 

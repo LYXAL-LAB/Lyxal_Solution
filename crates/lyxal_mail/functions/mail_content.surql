@@ -235,7 +235,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_account_purge_step($params: object) {
     LET $account = (SELECT id, tenant FROM ONLY mail_account WHERE state = "deleting" ORDER BY id LIMIT 1);
     IF $account == NONE { RETURN fn::result_ok({ accounts: 0, messages: 0, done: true }); };
     -- Messages par lots (ni pierre tombale ni numéro de modification pour un compte en purge),
-    -- puis contenus et fichiers, puis le compte (dossiers et pierres tombales en cascade)
+    -- puis contenus et fichiers, puis identifiants vus et scripts Sieve, puis le compte (dossiers et
+    -- pierres tombales en cascade)
     LET $messages = (SELECT VALUE id FROM mail_message WHERE account = $account.id LIMIT $p.limit);
     IF array::len($messages) > 0 {
         DELETE $messages;
@@ -246,7 +247,15 @@ DEFINE FUNCTION OVERWRITE fn::mail_account_purge_step($params: object) {
         FOR $content IN $contents { fn::mail_content_remove($content); };
         RETURN fn::result_ok({ accounts: 0, messages: 0, done: false });
     };
+    -- Filtres Sieve (lot 10) : identifiants déjà vus par lots, puis scripts (256 au plus par compte)
+    LET $seen = (SELECT VALUE id FROM mail_sieve_seen WHERE account = $account.id LIMIT $p.limit);
+    IF array::len($seen) > 0 {
+        IF array::len(DELETE $seen RETURN BEFORE) = 0 { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_sieve_seen" }); };
+        RETURN fn::result_ok({ accounts: 0, messages: 0, done: false });
+    };
+    LET $scripts = (SELECT VALUE id FROM mail_sieve_script WHERE account = $account.id);
+    IF array::len($scripts) > 0 AND array::len(DELETE $scripts RETURN BEFORE) = 0 { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_sieve_script" }); };
     LET $deleted = (DELETE ONLY $account.id RETURN BEFORE);
     IF $deleted == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_account" }); };
     RETURN fn::result_ok({ accounts: 1, messages: 0, done: array::len(SELECT VALUE id FROM mail_account WHERE state = "deleting" LIMIT 1) = 0 });
-} COMMENT "Maintenance ({ limit : 500 }) : purge par étapes d'un compte en suppression (deleting) : ses messages par lots, puis ses contenus avec leurs fichiers (même transaction), puis le compte, ses dossiers et ses pierres tombales ; publie mail.account.deleted ; { accounts (comptes purgés), messages (messages retirés), done (plus aucun compte à purger) }, à rappeler jusqu'à done. Droit : session système, ou compte de service qui gère aussi les fichiers (storage.worker)";
+} COMMENT "Maintenance ({ limit : 500 }) : purge par étapes d'un compte en suppression (deleting) : ses messages par lots, puis ses contenus avec leurs fichiers (même transaction), puis les identifiants déjà vus de ses scripts Sieve par lots, puis ses scripts et le compte, ses dossiers et ses pierres tombales ; publie mail.account.deleted ; { accounts (comptes purgés), messages (messages retirés), done (plus aucun compte à purger) }, à rappeler jusqu'à done. Droit : session système, ou compte de service qui gère aussi les fichiers (storage.worker)";

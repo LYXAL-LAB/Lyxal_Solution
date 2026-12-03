@@ -52,8 +52,9 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_next_attempt($attempts: int, $settings:
 DEFINE FUNCTION OVERWRITE fn::mail_queue_dsn_wanted($submission: object, $recipient: object, $action: string) -> bool {
     -- Jamais pour un module (événements seulement), un avis, un expéditeur vide
     IF $submission.origin IN ["module", "dsn"] OR $submission.sender IS NONE { RETURN false; };
-    -- Transfert : seulement vers une adresse d'enveloppe d'origine authentifiée (SPF ou DKIM de son domaine)
-    IF $submission.origin = "forward" AND ($submission.forward.envelope_from IS NONE OR !($submission.forward.spf = "pass" OR $submission.forward.envelope_dkim)) { RETURN false; };
+    -- Transfert, redirection d'un script Sieve : seulement vers une adresse d'enveloppe d'origine
+    -- authentifiée (SPF ou DKIM de son domaine)
+    IF $submission.origin IN ["forward", "redirect"] AND ($submission.forward.envelope_from IS NONE OR !($submission.forward.spf = "pass" OR $submission.forward.envelope_dkim)) { RETURN false; };
     LET $notify = $recipient.notify ?? ["failure", "delay"];
     IF $notify CONTAINS "never" { RETURN false; };
     RETURN IF $action = "failed" { $notify CONTAINS "failure" AND !$recipient.dsn_sent }
@@ -61,7 +62,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_dsn_wanted($submission: object, $recipi
         ELSE IF $action = "delivered" { $notify CONTAINS "success" AND $recipient.local AND !$recipient.dsn_sent }
         ELSE IF $action = "relayed" { $notify CONTAINS "success" AND !$recipient.dsn_sent }
         ELSE { false };
-} COMMENT "Interne : vrai si un avis $action (failed, delayed, delivered, relayed) est dû pour ce destinataire (§10.1, §10.2) : NOTIFY (défaut failure, delay ; never : jamais), jamais pour un module, un avis ou un expéditeur vide ; transfert : seulement si l'adresse d'enveloppe d'origine est authentifiée (SPF pass, ou DKIM de son domaine) ; delivered : route locale seulement (un serveur qui annonce DSN s'en charge) ; jamais deux fois";
+} COMMENT "Interne : vrai si un avis $action (failed, delayed, delivered, relayed) est dû pour ce destinataire (§10.1, §10.2) : NOTIFY (défaut failure, delay ; never : jamais), jamais pour un module, un avis ou un expéditeur vide (réponse d'absence comprise) ; transfert et redirection d'un script Sieve : seulement si l'adresse d'enveloppe d'origine est authentifiée (SPF pass, ou DKIM de son domaine) ; delivered : route locale seulement (un serveur qui annonce DSN s'en charge) ; jamais deux fois";
 
 DEFINE FUNCTION OVERWRITE fn::mail_queue_dsn_groups($due: array) -> array {
     LET $keys = array::distinct(array::map($due, |$d| { submission: $d.submission, action: $d.action }));

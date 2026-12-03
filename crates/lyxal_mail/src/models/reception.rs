@@ -18,6 +18,16 @@ pub struct RecipientResolveParams {
     pub address: String,
 }
 
+/// Script Sieve actif d'un compte destinataire (lot 10) : la remise l'exécute, après avoir lu
+/// son texte par `fn::mail_sieve_prepare` quand le cache du nœud n'a pas cette version.
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct ActiveSieve {
+    /// Script actif (`mail_sieve_script:<clé>`).
+    pub script: MailRecordId,
+    /// Version du texte.
+    pub version: i64,
+}
+
 /// Compte qui reçoit un destinataire résolu.
 #[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
 pub struct RecipientAccount {
@@ -25,6 +35,8 @@ pub struct RecipientAccount {
     pub account: MailRecordId,
     /// Quota du compte atteint : une remise serait refusée.
     pub quota_full: bool,
+    /// Script Sieve actif du compte, sauf s'il ne compile plus ; absent : aucun filtre.
+    pub sieve: Option<ActiveSieve>,
 }
 
 /// Sorte d'un destinataire résolu.
@@ -134,21 +146,85 @@ pub enum DeliveryReservation {
     },
     /// Message déjà remis à ce compte dans les 7 jours : rien à écrire.
     Duplicate {
-        /// Fiche inscrite par la première remise.
-        message: MailRecordId,
+        /// Messages inscrits par la première remise, un par dossier (vide : message écarté par
+        /// un filtre).
+        messages: Vec<MailRecordId>,
     },
 }
 
-/// Dossier de remise d'un message reçu.
+/// Rôle SPECIAL-USE d'un dossier de remise (RFC 6154).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, SurrealValue)]
 #[surreal(untagged, rename_all = "snake_case")]
-pub enum DeliveryRole {
+pub enum SpecialUse {
     /// Boîte de réception.
     #[default]
     Inbox,
-    /// Dossier « Junk » (quarantaine demandée par la politique DMARC de l'expéditeur) ; absent
-    /// du compte : boîte de réception.
+    /// Brouillons.
+    Drafts,
+    /// Envoyés.
+    Sent,
+    /// Indésirables (« Junk »).
     Junk,
+    /// Corbeille.
+    Trash,
+    /// Archives.
+    Archive,
+}
+
+/// Dossier de remise d'un message reçu (lot 10 : 1 à 8 par message ; aucun : message écarté).
+/// Le dossier est désigné par son identifiant, son rôle ou son chemin ; absent du compte : créé
+/// si `create` (chemin seulement), sinon boîte de réception (RFC 5228 §4.1). Un dossier nommé
+/// deux fois reçoit une seule inscription (drapeaux et mots-clés réunis).
+#[derive(Debug, Clone, PartialEq, Eq, Default, SurrealValue)]
+pub struct DeliveryTarget {
+    /// Dossier du compte (`mail_mailbox:<clé>`).
+    pub mailbox: Option<String>,
+    /// Rôle SPECIAL-USE (`:specialuse` de la RFC 8579).
+    pub special_use: Option<SpecialUse>,
+    /// Chemin (séparateur `/`, `fileinto` de la RFC 5228).
+    pub path: Option<String>,
+    /// Dossier absent créé (`:create` de la RFC 5490), parents compris.
+    pub create: bool,
+    /// `\Seen`.
+    pub seen: bool,
+    /// `\Answered`.
+    pub answered: bool,
+    /// `\Flagged`.
+    pub flagged: bool,
+    /// `\Deleted`.
+    pub deleted: bool,
+    /// `\Draft`.
+    pub draft: bool,
+    /// Mots-clés IMAP (`:flags` de la RFC 5232) ; au-delà des limites du message ou du dossier :
+    /// écartés, le message est remis.
+    pub keywords: Vec<String>,
+}
+
+impl DeliveryTarget {
+    /// Dossier désigné par son rôle, sans drapeau.
+    pub fn special_use(role: SpecialUse) -> Self {
+        Self {
+            special_use: Some(role),
+            ..Self::default()
+        }
+    }
+}
+
+/// Identifiant déjà vu par un script Sieve (`duplicate` de la RFC 7352, réponse d'absence de la
+/// RFC 5230) : empreinte calculée en Rust, sans donnée personnelle.
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct SieveSeen {
+    /// Empreinte (32 chiffres hexadécimaux).
+    pub hash: String,
+    /// Échéance (31 jours au plus).
+    pub expires_at: MailDatetime,
+}
+
+/// Écritures d'un script Sieve jointes à la remise d'un message.
+#[derive(Debug, Clone, PartialEq, Eq, Default, SurrealValue)]
+pub struct DeliverySieve {
+    /// Identifiants déjà vus à noter (16 au plus).
+    pub seen: Vec<SieveSeen>,
 }
 
 /// Un message d'un lot de `fn::mail_delivery_commit`.
@@ -156,10 +232,13 @@ pub enum DeliveryRole {
 pub struct DeliveryItem {
     /// Contenu réservé par `fn::mail_delivery_begin` (`mail_content:<clé>`).
     pub content: String,
-    /// Fichier écrit par `lyxal_storage` (`storage_object:<clé>`).
-    pub object: String,
-    /// Dossier de remise.
-    pub role: DeliveryRole,
+    /// Fichier écrit par `lyxal_storage` (`storage_object:<clé>`) ; exigé dès qu'il y a une
+    /// cible, libéré avec le contenu pour un message écarté.
+    pub object: Option<String>,
+    /// Dossiers de remise (0 à 8 ; aucun : message écarté par un filtre).
+    pub targets: Vec<DeliveryTarget>,
+    /// Écritures du script Sieve (identifiants déjà vus).
+    pub sieve: Option<DeliverySieve>,
     /// Date interne.
     pub received_at: MailDatetime,
     /// Empreinte d'idempotence de la remise.
@@ -209,19 +288,30 @@ pub struct DeliveryItemError {
     pub retryable: bool,
 }
 
-/// Résultat d'un élément de `fn::mail_delivery_commit` : message inscrit (ou déjà remis), ou
-/// erreur de cet élément seulement.
+/// Message inscrit dans un dossier par un élément de `fn::mail_delivery_commit`.
 #[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
-pub struct DeliveryItemResult {
-    /// Message inscrit, ou déjà remis.
-    pub message: Option<MailRecordId>,
+pub struct DeliveryItemMessage {
+    /// Message inscrit.
+    pub message: MailRecordId,
     /// UID dans le dossier (absent si le message déjà remis n'existe plus).
     pub uid: Option<i64>,
     /// Dossier (absent si le message déjà remis n'existe plus).
     pub mailbox: Option<MailRecordId>,
+}
+
+/// Résultat d'un élément de `fn::mail_delivery_commit` : messages inscrits (ou déjà remis), un
+/// par dossier, message écarté, ou erreur de cet élément seulement.
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct DeliveryItemResult {
+    /// Messages inscrits, ou déjà remis, un par dossier.
+    #[surreal(default)]
+    pub messages: Vec<DeliveryItemMessage>,
     /// Message déjà remis : rien n'a été inscrit.
     #[surreal(default)]
     pub duplicate: bool,
+    /// Message écarté par un filtre (aucun dossier) : rien n'a été inscrit.
+    #[surreal(default)]
+    pub discarded: bool,
     /// Erreur de l'élément ; les autres éléments du lot ne sont pas annulés.
     pub error: Option<DeliveryItemError>,
 }
@@ -238,4 +328,6 @@ pub struct DeliveryCommitResult {
 pub struct DeliveriesPurged {
     /// Fiches d'idempotence échues retirées.
     pub removed: i64,
+    /// Identifiants déjà vus des scripts Sieve échus retirés.
+    pub seen_removed: i64,
 }

@@ -19,7 +19,8 @@ use bytes::Bytes;
 use lyxal_crypto::{SecretContext, StreamKey};
 use lyxal_mail::models::{
     AccountCreateParams, DeliveryBeginParams, DeliveryCommitParams, DeliveryItem,
-    DeliveryReservation, DeliveryRole, EnvelopeAddress, MailDatetime, MessageEnvelope, Reception,
+    DeliveryReservation, DeliveryTarget, EnvelopeAddress, MailDatetime, MessageEnvelope, Reception,
+    SpecialUse,
 };
 use lyxal_mail::{delivery_key, DeliveryOutcome, MailIngest, QueueStats, ReceivedDelivery};
 use lyxal_storage::models::UsageVerifyParams;
@@ -191,6 +192,9 @@ async fn load(
                 let begun = Instant::now();
                 match deliver(&ingest, account, organization, &format!("m{index}")).await {
                     Ok(DeliveryOutcome::Delivered { .. }) => latencies.push(begun.elapsed()),
+                    Ok(DeliveryOutcome::Discarded) => {
+                        *refused.entry("écarté".to_string()).or_default() += 1
+                    }
                     Ok(DeliveryOutcome::Duplicate { .. }) => {
                         *refused.entry("doublon".to_string()).or_default() += 1
                     }
@@ -257,7 +261,7 @@ async fn deliver(
         .receive(ReceivedDelivery {
             account: account.to_string(),
             tenant: RecordId::new("auth_organization", organization),
-            role: DeliveryRole::Inbox,
+            targets: vec![DeliveryTarget::special_use(SpecialUse::Inbox)],
             raw,
             received_at: None,
             delivery_key: key,
@@ -383,8 +387,9 @@ async fn measures_steps_and_file_keys() {
         };
         let item = DeliveryItem {
             content: content.to_sql(),
-            object: object.id.to_sql(),
-            role: DeliveryRole::Inbox,
+            object: Some(object.id.to_sql()),
+            targets: vec![DeliveryTarget::special_use(SpecialUse::Inbox)],
+            sieve: None,
             received_at: MailDatetime::now(),
             delivery_key: key,
             message_id: Some(format!("etape-{round}@ailleurs.test")),

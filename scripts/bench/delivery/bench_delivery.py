@@ -143,7 +143,7 @@ def item(begin: str, opened: str, key: str, tag: str, to: list[tuple[str, str]],
     def people(rows: list[tuple[str, str]]) -> str:
         return "[" + ", ".join(f"{{ name: '{name}', address: '{address}' }}" for name, address in rows) + "]"
     return f"""{{
-    content: <string> {begin}.data.content, object: <string> {opened}.data.id, role: 'inbox', received_at: time::now(), delivery_key: '{key}',
+    content: <string> {begin}.data.content, object: <string> {opened}.data.id, targets: [{{ special_use: 'inbox' }}], received_at: time::now(), delivery_key: '{key}',
     message_id: 'm{tag}@ailleurs.test', in_reply_to: [], references: [], base_subject: 'compte rendu de chantier', is_report: false,
     envelope: {{ date: time::now(), subject: 'Compte rendu de chantier {tag}', message_id: 'm{tag}@ailleurs.test',
         from: [{{ name: 'Paul', address: 'paul@ailleurs.test' }}],

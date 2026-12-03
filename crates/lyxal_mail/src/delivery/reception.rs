@@ -244,6 +244,7 @@ impl Reception {
             prefix: None,
             forward: Some(inbound.origin.clone()),
             tenant: None,
+            account: None,
             idempotency_key: Some(delivery_key(
                 &forward.alias,
                 &message.sender,

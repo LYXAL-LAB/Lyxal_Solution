@@ -36,6 +36,11 @@ pub enum SubmissionOrigin {
     Forward,
     /// Avis de non-remise envoyé à l'extérieur.
     Dsn,
+    /// Redirection d'un script Sieve (lot 10) : un destinataire, sous une adresse du compte ;
+    /// hors des domaines de l'installation, permise par le réglage de l'organisation.
+    Redirect,
+    /// Réponse d'absence d'un script Sieve (lot 10) : expéditeur vide, un destinataire.
+    Vacation,
 }
 
 /// Mot de `NOTIFY` (RFC 3461 §4.1).
@@ -128,10 +133,12 @@ pub struct SubmissionBeginParams {
     pub return_token: Option<String>,
     /// Transfert ou avis : en-têtes ajoutés devant le fichier (compte de service).
     pub prefix: Option<String>,
-    /// Transfert : réception d'origine.
+    /// Transfert ou redirection : réception d'origine.
     pub forward: Option<ForwardReception>,
     /// Avis : organisation (`auth_organization:<clé>`).
     pub tenant: Option<String>,
+    /// Redirection ou réponse d'absence (exigé) : compte du script (`mail_account:<clé>`).
+    pub account: Option<String>,
     /// Transfert ou avis (exigée) : clé d'idempotence (64 chiffres hexadécimaux), empreinte de
     /// l'alias ou du destinataire, de l'expéditeur et des octets ; un envoi déjà mis en file sous
     /// cette clé est rendu tel quel (`queued`).
@@ -343,7 +350,8 @@ pub struct Submission {
     pub eight_bit: bool,
     /// Demande d'avis.
     pub dsn: DsnSettings,
-    /// Transfert : réception d'origine (avis à son expéditeur, §10.2).
+    /// Transfert, et redirection d'un script Sieve : réception d'origine (avis à son expéditeur,
+    /// §10.2).
     pub forward: Option<ForwardReception>,
     /// État.
     pub state: SubmissionState,

@@ -7,7 +7,8 @@
 //!    fichier (`fn::mail_content_expire`) ;
 //! 2. pierres tombales plus anciennes que la conservation de leur organisation
 //!    (`fn::mail_tombstone_purge`) ;
-//! 3. fiches d'idempotence des remises échues (`fn::mail_delivery_purge`) ;
+//! 3. fiches d'idempotence des remises et identifiants déjà vus des scripts Sieve échus
+//!    (`fn::mail_delivery_purge`) ;
 //! 4. comptes en suppression purgés par étapes (`fn::mail_account_purge_step`) ;
 //! 5. file d'envoi (`fn::mail_queue_purge`) : fichiers des envois finis, envois finis depuis
 //!    14 jours, dépôts abandonnés, jetons de retour et compteurs d'envoi échus, secondes vides de
@@ -38,6 +39,8 @@ pub struct MaintenanceReport {
     pub tombstones: u64,
     /// Fiches d'idempotence des remises échues retirées.
     pub deliveries: u64,
+    /// Identifiants déjà vus des scripts Sieve échus retirés.
+    pub sieve_seen: u64,
     /// Comptes purgés.
     pub accounts: u64,
     /// Messages retirés des comptes purgés.
@@ -110,7 +113,8 @@ impl MailMaintenance {
                 .run(|| self.store.delivery_purge(params))
                 .await?;
             report.deliveries += count(done.removed);
-            if done.removed < self.batch {
+            report.sieve_seen += count(done.seen_removed);
+            if done.removed < self.batch && done.seen_removed < self.batch {
                 break;
             }
         }

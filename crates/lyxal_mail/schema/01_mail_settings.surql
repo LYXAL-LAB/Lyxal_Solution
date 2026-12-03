@@ -120,6 +120,44 @@ DEFINE FIELD OVERWRITE expire_hours ON TABLE mail_settings
     ASSERT $value IS NONE OR ($this.tenant IS NONE AND $value >= 1 AND $value <= 720)
     COMMENT "Installation seulement : durée de vie d'un envoi en file, en heures (1 à 720) ; au-delà, ses destinataires expirent";
 
+-- Filtres Sieve (lot 10, §6, questions Q1 et Q9) : limites d'une organisation, plafonnées par
+-- celles de l'installation (fn::mail_settings_effective) ; redirection vers l'extérieur fermée
+-- par défaut, ouverte organisation par organisation (V7).
+
+DEFINE FIELD OVERWRITE sieve_max_scripts ON TABLE mail_settings
+    TYPE option<int>
+    ASSERT $value IS NONE OR ($value >= 1 AND $value <= 256)
+    COMMENT "Scripts Sieve d'un compte, au plus (1 à 256)";
+
+DEFINE FIELD OVERWRITE sieve_max_script_bytes ON TABLE mail_settings
+    TYPE option<int>
+    ASSERT $value IS NONE OR ($value >= 1024 AND $value <= 1048576)
+    COMMENT "Taille d'un script Sieve en octets, au plus (1 Kio à 1 Mio)";
+
+DEFINE FIELD OVERWRITE sieve_max_total_bytes ON TABLE mail_settings
+    TYPE option<int>
+    ASSERT $value IS NONE OR ($value >= 65536 AND $value <= 16777216)
+    COMMENT "Volume des scripts Sieve d'un compte en octets, au plus (64 Kio à 16 Mio)";
+
+DEFINE FIELD OVERWRITE sieve_max_redirects ON TABLE mail_settings
+    TYPE option<int>
+    ASSERT $value IS NONE OR ($value >= 0 AND $value <= 10)
+    COMMENT "Redirections d'un message par un script, au plus (0 à 10 ; 0 : aucune)";
+
+DEFINE FIELD OVERWRITE sieve_redirect_external ON TABLE mail_settings
+    TYPE option<bool>
+    COMMENT "Redirection par un script vers une adresse hors des domaines de l'installation permise (faux par défaut, question Q1) ; les redirections entre comptes de l'installation le sont toujours";
+
+DEFINE FIELD OVERWRITE sieve_vacation_min_seconds ON TABLE mail_settings
+    TYPE option<int>
+    ASSERT $value IS NONE OR ($value >= 3600 AND $value <= 2592000)
+    COMMENT "Période la plus courte entre deux réponses d'absence à un même correspondant, en secondes (1 heure à 30 jours ; celle de l'installation est un plancher)";
+
+DEFINE FIELD OVERWRITE sieve_duplicate_max_seconds ON TABLE mail_settings
+    TYPE option<int>
+    ASSERT $value IS NONE OR ($value >= 3600 AND $value <= 2592000)
+    COMMENT "Durée la plus longue pendant laquelle un identifiant du test duplicate reste vu, en secondes (1 heure à 30 jours)";
+
 DEFINE FIELD OVERWRITE created_at ON TABLE mail_settings
     TYPE datetime
     DEFAULT time::now()

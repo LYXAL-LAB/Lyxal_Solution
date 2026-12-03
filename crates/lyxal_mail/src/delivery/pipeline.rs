@@ -32,7 +32,7 @@ use std::sync::Arc;
 use crate::delivery::{delivery_key, DeliveryOutcome};
 use crate::error::MailError;
 use crate::ingest::{MailIngest, ReceivedDelivery};
-use crate::models::{DeliveryRole, MailDatetime, MailRecordId, Reception};
+use crate::models::{DeliveryTarget, MailDatetime, MailRecordId, Reception, SpecialUse};
 use crate::search::SearchTerms;
 
 /// Taille des morceaux transmis à l'antivirus.
@@ -89,11 +89,12 @@ pub enum Screening {
     },
 }
 
-/// Message admis par la chaîne : dossier choisi et résultat de l'antivirus.
+/// Message admis par la chaîne : quarantaine et résultat de l'antivirus.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Screened {
-    /// Dossier de remise.
-    pub role: DeliveryRole,
+    /// Quarantaine demandée par la politique DMARC de l'expéditeur : dossier « Junk » (absent
+    /// du compte : boîte de réception).
+    pub junk: bool,
     /// Analysé par l'antivirus (sain) ; faux : aucun antivirus configuré.
     pub scanned: bool,
 }
@@ -198,13 +199,19 @@ impl SpamStage {
 pub struct FilterStage;
 
 impl FilterStage {
-    fn mailbox(&self, message: &ReceivedMessage) -> DeliveryRole {
-        if message.quarantine {
-            DeliveryRole::Junk
-        } else {
-            DeliveryRole::Inbox
-        }
+    fn junk(&self, message: &ReceivedMessage) -> bool {
+        message.quarantine
     }
+}
+
+/// Dossier de remise d'un message admis : « Junk » pour une quarantaine, sinon boîte de
+/// réception.
+fn default_target(junk: bool) -> DeliveryTarget {
+    DeliveryTarget::special_use(if junk {
+        SpecialUse::Junk
+    } else {
+        SpecialUse::Inbox
+    })
 }
 
 /// Étape 4 : index plein texte (lot 9) : termes du message calculés une fois, pour tous les
@@ -284,8 +291,8 @@ impl DeliveryPipeline {
             ScanOutcome::Clean => true,
             ScanOutcome::NotScanned => false,
         };
-        let role = self.filters.mailbox(message);
-        Screening::Passed(Screened { role, scanned })
+        let junk = self.filters.junk(message);
+        Screening::Passed(Screened { junk, scanned })
     }
 
     /// Passe le message dans la chaîne puis le remet à chaque compte (en parallèle).
@@ -300,7 +307,7 @@ impl DeliveryPipeline {
     /// Remet à chaque compte (en parallèle) un message déjà passé par [`Self::screen`] : aucune
     /// seconde analyse.
     pub async fn deposit(&self, message: &ReceivedMessage, screened: &Screened) -> PipelineResult {
-        let (role, scanned) = (screened.role, screened.scanned);
+        let (junk, scanned) = (screened.junk, screened.scanned);
         let [spf, dkim, dmarc, iprev] = &message.authentication;
         let reception = Reception {
             spf: spf.clone(),
@@ -335,7 +342,7 @@ impl DeliveryPipeline {
                     ReceivedDelivery {
                         account: account_key,
                         tenant: recipient.tenant.clone(),
-                        role,
+                        targets: vec![default_target(junk)],
                         raw: message.stored.clone(),
                         received_at: Some(message.received_at),
                         delivery_key: delivery_key(

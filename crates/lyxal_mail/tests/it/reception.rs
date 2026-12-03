@@ -13,12 +13,13 @@ use lyxal_mail::auth::{DkimResult, DmarcResult, IprevResult, SpfResult};
 use lyxal_mail::models::{
     AccountUpdateParams, AddressCreateParams, BlockActiveParams, BlockCreateParams,
     BlockDeleteParams, BlockListParams, BlockReason, DeliveryBeginParams, DeliveryItem,
-    DeliveryReservation, DeliveryRole, DomainUpdateParams, MailDatetime, MailboxRefParams,
+    DeliveryReservation, DeliveryTarget, DomainUpdateParams, MailDatetime, MailboxRefParams,
     MessageEnvelope, MessageRefParams, Reception, RecipientResolveParams, SettingsSetParams,
-    SortKeyFields,
+    SortKeyFields, SpecialUse,
 };
 use lyxal_mail::{
-    delivery_key, AccountQueue, DeliveryOutcome, MailError, ReceivedDelivery, MAX_BATCH,
+    delivery_key, AccountQueue, DeliveredMessage, DeliveryOutcome, MailError, ReceivedDelivery,
+    MAX_BATCH,
 };
 use lyxal_runtime::worker::CancellationToken;
 use lyxal_storage::models::{ObjectUsageParams, UsageVerifyParams};
@@ -56,11 +57,19 @@ fn reception() -> Reception {
 }
 
 /// Remise d'un message à un compte du banc, dans l'organisation `tenant`.
+/// UID du premier message inscrit d'une remise.
+fn first_uid(outcome: &DeliveryOutcome) -> Option<i64> {
+    match outcome {
+        DeliveryOutcome::Delivered { messages } => messages.first().map(|m| m.uid),
+        _ => None,
+    }
+}
+
 fn received(account: &str, tenant: &str, message: Bytes, key: String) -> ReceivedDelivery {
     ReceivedDelivery {
         account: account.to_string(),
         tenant: lyxal_surreal::RecordId::new("auth_organization", tenant),
-        role: DeliveryRole::Inbox,
+        targets: vec![DeliveryTarget::special_use(SpecialUse::Inbox)],
         raw: message,
         received_at: None,
         delivery_key: key,
@@ -137,14 +146,18 @@ async fn a_received_message_is_resolved_delivered_once_and_published() {
         ))
         .await
         .expect("remise");
-    let DeliveryOutcome::Delivered {
+    let DeliveryOutcome::Delivered { messages } = outcome else {
+        panic!("message inscrit attendu");
+    };
+    let [DeliveredMessage {
         message: id,
         mailbox,
         uid,
-    } = outcome
+    }] = &messages[..]
     else {
-        panic!("message inscrit attendu");
+        panic!("un message inscrit attendu");
     };
+    let (id, mailbox, uid) = (id.clone(), mailbox.clone(), *uid);
     assert_eq!((mailbox.to_sql(), uid), (jean.inbox.clone(), 1));
 
     // Lu par son titulaire : origine, résultats de réception, contenu déchiffré
@@ -175,7 +188,7 @@ async fn a_received_message_is_resolved_delivered_once_and_published() {
         .receive(received(&jean.account, "alpha", message.clone(), key))
         .await
         .expect("nouvel essai");
-    assert_eq!(again, DeliveryOutcome::Duplicate { message: id });
+    assert_eq!(again, DeliveryOutcome::Duplicate { messages: vec![id] });
     assert_eq!(
         count(&bench, "(SELECT VALUE id FROM storage_object)").await,
         files
@@ -250,9 +263,9 @@ async fn an_alias_delivers_to_each_account_and_junk_is_honoured() {
             message.clone(),
             key.clone(),
         );
-        delivery.role = DeliveryRole::Junk;
+        delivery.targets = vec![DeliveryTarget::special_use(SpecialUse::Junk)];
         let outcome = bench.ingest.receive(delivery).await.expect("remise");
-        assert!(matches!(outcome, DeliveryOutcome::Delivered { uid: 1, .. }));
+        assert_eq!(first_uid(&outcome), Some(1));
     }
     // Un contenu et un événement par compte (décisions M14, S15), dans le dossier « Junk »
     assert_eq!(
@@ -317,10 +330,7 @@ async fn a_refused_item_leaves_no_file_and_does_not_cancel_its_neighbour() {
         (Ok(done), Err(error)) | (Err(error), Ok(done)) => (done, error),
         other => panic!("une remise inscrite et une refusée attendues : {other:?}"),
     };
-    assert!(matches!(
-        delivered,
-        DeliveryOutcome::Delivered { uid: 1, .. }
-    ));
+    assert_eq!(first_uid(&delivered), Some(1));
     assert_eq!(refused.code(), "MAIL_QUOTA_EXCEEDED");
     assert!(refused.is_business());
     assert!(!refused.is_retryable());
@@ -383,7 +393,9 @@ async fn concurrent_deliveries_into_one_account_are_ordered_and_grouped() {
                     .receive(received(&account, "alpha", message, key))
                     .await
                 {
-                    Ok(DeliveryOutcome::Delivered { uid, .. }) => uids.push(uid),
+                    Ok(outcome) if first_uid(&outcome).is_some() => {
+                        uids.extend(first_uid(&outcome))
+                    }
                     other => panic!("remise refusée : {other:?}"),
                 }
             }
@@ -536,8 +548,9 @@ async fn prepared_item(bench: &Bench, person: &Person, id: &str, subject: String
         .expect("fichier");
     DeliveryItem {
         content: content.to_sql(),
-        object: object.id.to_sql(),
-        role: DeliveryRole::Inbox,
+        object: Some(object.id.to_sql()),
+        targets: vec![DeliveryTarget::special_use(SpecialUse::Inbox)],
+        sieve: None,
         received_at: MailDatetime::now(),
         delivery_key: key,
         message_id: Some(format!("{id}@ailleurs.test")),
@@ -587,11 +600,8 @@ async fn an_item_outside_the_schema_fails_alone_when_its_batch_is_replayed() {
         queue.commit(&jean.account, outside),
         queue.commit(&jean.account, other),
     );
-    assert!(matches!(one, Ok(DeliveryOutcome::Delivered { uid: 2, .. })));
-    assert!(matches!(
-        three,
-        Ok(DeliveryOutcome::Delivered { uid: 3, .. })
-    ));
+    assert_eq!(one.as_ref().ok().and_then(first_uid), Some(2));
+    assert_eq!(three.as_ref().ok().and_then(first_uid), Some(3));
     let refused = two.expect_err("élément hors schéma refusé");
     // Refus de la base à l'écriture, pas un code MAIL_* : rien n'est inscrit pour cet élément
     assert!(!refused.is_business());
@@ -627,7 +637,7 @@ async fn maintenance_purges_expired_delivery_records() {
         .expect("remise");
     bench
         .run(&format!(
-            "CREATE mail_delivery:ancien CONTENT {{ tenant: auth_organization:alpha, account: {}, message: mail_message:ancien, expires_at: time::now() - 1h }};",
+            "CREATE mail_delivery:ancien CONTENT {{ tenant: auth_organization:alpha, account: {}, messages: [mail_message:ancien], expires_at: time::now() - 1h }};",
             jean.account
         ))
         .await;

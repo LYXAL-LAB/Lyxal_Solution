@@ -57,7 +57,7 @@ use crate::error::{MailError, MailResult};
 use crate::mime::{delivery_item, message_params, DeliveryFlags};
 use crate::models::{
     ContentAttachParams, ContentBeginParams, DeliveryBeginParams, DeliveryReservation,
-    DeliveryRole, MailDatetime, MailRecordId, Message, Reception,
+    DeliveryTarget, MailDatetime, MailRecordId, Message, Reception,
 };
 use crate::net::{MemoryBudget, MemoryClass, MemoryReservation};
 use crate::search::{SearchIndex, SearchTerms};
@@ -99,8 +99,8 @@ pub struct ReceivedDelivery {
     pub account: String,
     /// Organisation du compte (rendue par `fn::mail_recipient_resolve`).
     pub tenant: MailRecordId,
-    /// Dossier de remise.
-    pub role: DeliveryRole,
+    /// Dossiers de remise (1 à 8 ; aucun : message écarté, rien n'est inscrit).
+    pub targets: Vec<DeliveryTarget>,
     /// Message brut à ranger (RFC 5322, nos en-têtes de réception compris).
     pub raw: Bytes,
     /// Date interne (absente : maintenant).
@@ -268,8 +268,8 @@ impl MailIngest {
             .run(|| self.system.delivery_begin(begin.clone()))
             .await?
         {
-            DeliveryReservation::Duplicate { message } => {
-                return Ok(DeliveryOutcome::Duplicate { message })
+            DeliveryReservation::Duplicate { messages } => {
+                return Ok(DeliveryOutcome::Duplicate { messages })
             }
             DeliveryReservation::Reserved {
                 content,
@@ -288,12 +288,12 @@ impl MailIngest {
         let mut item = delivery_item(
             parsed,
             delivery.received_at.unwrap_or_else(MailDatetime::now),
-            delivery.role,
+            delivery.targets,
             delivery.delivery_key,
             delivery.reception,
         );
         item.content = content.to_sql();
-        item.object = object_id.clone();
+        item.object = Some(object_id.clone());
         match self.queue.commit(&delivery.account, item).await {
             Ok(outcome) => {
                 if let (Some(search), DeliveryOutcome::Delivered { .. }) = (&self.search, &outcome)
