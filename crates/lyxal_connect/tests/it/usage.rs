@@ -5,7 +5,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use lyxal_connect::models::UsageListParams;
+use lyxal_connect::models::{ConnectUuid, UsageFlushItem, UsageFlushParams, UsageListParams};
 use lyxal_connect::{
     CallOutcome, ConnectMetrics, ConnectStore, StaticCredentials, UsageWorker, TEST_ECHO,
 };
@@ -13,6 +13,8 @@ use lyxal_crypto::SecretString;
 use lyxal_runtime::worker::{LyxalWorker, WorkerContext};
 use lyxal_runtime::{CancellationToken, ModuleContext};
 use serde_json::json;
+use surrealdb::engine::any::Any;
+use surrealdb::Surreal;
 
 use crate::execute::{marie, world, TENANT};
 use crate::provider::Reply;
@@ -208,20 +210,7 @@ async fn the_worker_writes_the_ledger_on_shutdown() {
     world
         .provider
         .reply("/v1/ping", Reply::json(200, json!({ "account": "a-1" })));
-    world
-        .client
-        .execute(
-            &user,
-            lyxal_connect::ExecuteRequest {
-                tenant: TENANT.into(),
-                connection: id,
-                operation: "test_echo@0/ping".into(),
-                input: json!({}),
-                ..Default::default()
-            },
-        )
-        .await
-        .expect("appel");
+    world.client.execute(&user, ping(&id)).await.expect("appel");
     assert_eq!(metrics.ledger().pending(), 1);
 
     // Arrêt : dernière écriture avant la fin du worker
@@ -235,4 +224,116 @@ async fn the_worker_writes_the_ledger_on_shutdown() {
         .await
         .expect("lecture");
     assert_eq!(usage.totals.succeeded, 1, "{usage:?}");
+
+    // Requête encore servie pendant le drainage HTTP, après l'arrêt des modules : comptée, puis
+    // écrite par la dernière écriture de l'hôte (après le drainage)
+    world
+        .provider
+        .reply("/v1/ping", Reply::json(200, json!({ "account": "a-1" })));
+    world.client.execute(&user, ping(&id)).await.expect("appel");
+    assert_eq!(metrics.ledger().pending(), 1);
+    metrics
+        .ledger()
+        .flush(&world.bench.store)
+        .await
+        .expect("dernière écriture");
+    assert_eq!(metrics.ledger().pending(), 0);
+    let usage = world
+        .bench
+        .store
+        .usage_list(list(TENANT))
+        .await
+        .expect("lecture");
+    assert_eq!(usage.totals.succeeded, 2, "{usage:?}");
+}
+
+fn ping(connection: &str) -> lyxal_connect::ExecuteRequest {
+    lyxal_connect::ExecuteRequest {
+        tenant: TENANT.into(),
+        connection: connection.into(),
+        operation: "test_echo@0/ping".into(),
+        input: json!({}),
+        ..Default::default()
+    }
+}
+
+#[tokio::test]
+async fn a_batch_kept_after_a_transport_failure_is_written_once() {
+    let world = world(&[TEST_ECHO]).await;
+    let user = marie(&world).await;
+    let id = world
+        .static_connection(
+            &user,
+            "test_echo",
+            "bearer",
+            StaticCredentials::Bearer(SecretString::new("jeton".to_string()).expect("secret")),
+            json!({}),
+        )
+        .await;
+    for _ in 0..3 {
+        world
+            .provider
+            .reply("/v1/ping", Reply::json(200, json!({ "account": "a-1" })));
+        world.client.execute(&user, ping(&id)).await.expect("appel");
+    }
+    let ledger = world.client.metrics().ledger();
+
+    // Panne de transport (client jamais connecté) : le lot est gardé tel quel, rien n'est perdu
+    let unreachable = ConnectStore::new(Surreal::<Any>::init());
+    assert!(ledger.flush(&unreachable).await.is_err());
+    let metrics = ledger.metrics();
+    assert_eq!(metrics.failures, 1);
+    assert_eq!(metrics.unconfirmed_batches, 1);
+    assert_eq!(ledger.pending(), 1);
+
+    // Un appel de plus pendant la panne : cumulé à part, le lot gardé ne change pas
+    world
+        .provider
+        .reply("/v1/ping", Reply::json(200, json!({ "account": "a-1" })));
+    world.client.execute(&user, ping(&id)).await.expect("appel");
+
+    // Base revenue : le lot gardé puis le nouveau, chacun ajouté une fois
+    let report = ledger.flush(&world.bench.store).await.expect("écriture");
+    assert_eq!(report.batches, 2);
+    assert_eq!(report.replayed, 0);
+    assert_eq!(ledger.pending(), 0);
+    assert_eq!(ledger.metrics().unconfirmed_batches, 0);
+    let usage = world
+        .bench
+        .store
+        .usage_list(list(TENANT))
+        .await
+        .expect("lecture");
+    assert_eq!(usage.totals.succeeded, 4, "{usage:?}");
+
+    // Réponse perdue : le même lot renvoyé n'ajoute rien (identifiant inscrit par la base)
+    let params = UsageFlushParams {
+        batch: ConnectUuid::new_v7(),
+        items: vec![UsageFlushItem {
+            tenant: TENANT.into(),
+            connection: id.clone(),
+            service: Some("echo".into()),
+            day: usage.to,
+            succeeded: 5,
+            ..Default::default()
+        }],
+        language: None,
+    };
+    let first = world
+        .bench
+        .store
+        .usage_flush(params.clone())
+        .await
+        .expect("lot");
+    let again = world.bench.store.usage_flush(params).await.expect("lot");
+    assert!(!first.replayed);
+    assert!(again.replayed);
+    assert_eq!(again.written, 0);
+    let usage = world
+        .bench
+        .store
+        .usage_list(list(TENANT))
+        .await
+        .expect("lecture");
+    assert_eq!(usage.totals.succeeded, 9, "{usage:?}");
 }

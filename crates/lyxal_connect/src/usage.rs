@@ -11,13 +11,18 @@
 //!   organisation, connexion, service : appels réussis, refusés, en échec, octets envoyés et
 //!   reçus), écrits une fois par minute dans `connect_usage` par [`UsageWorker`]
 //!   (`fn::connect_usage_flush`, session système, lots de 500 ; jamais une écriture par appel) ;
-//!   à l'arrêt propre, le cumul est vidé une dernière fois. Un lot refusé par la base pour une
-//!   panne (transport, délai) est remis au cumul et réécrit à la minute suivante ; un lot refusé
-//!   pour son contenu est écarté et compté (jamais réécrit en boucle). Le cumul est borné
-//!   ([`MAX_LEDGER_ENTRIES`]) : au-delà, les nouvelles clés sont comptées comme perdues.
+//!   à l'arrêt du worker, puis par l'hôte après le drainage des requêtes HTTP, le cumul est
+//!   vidé une dernière fois. Chaque lot porte un identifiant tiré par le nœud et gardé, avec son
+//!   contenu, jusqu'à la confirmation : après une panne (transport, délai : la base a pu ajouter
+//!   le lot sans que la réponse arrive), le lot est renvoyé tel quel à la minute suivante et la
+//!   base, qui inscrit l'identifiant dans la même transaction que les ajouts
+//!   (`connect_usage_batch`), n'ajoute rien une seconde fois. Un lot refusé pour son contenu est
+//!   écarté et compté (jamais réécrit en boucle). Le cumul est borné ([`MAX_LEDGER_ENTRIES`],
+//!   lots pas encore confirmés compris) : au-delà, les nouvelles clés sont comptées comme
+//!   perdues.
 
 use serde::Serialize;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
@@ -32,7 +37,7 @@ use lyxal_surreal::{LyxalCallError, LyxalSurrealError};
 
 use crate::client::CallTimings;
 use crate::error::ConnectError;
-use crate::models::{UsageFlushItem, UsageFlushParams};
+use crate::models::{ConnectUuid, UsageFlushItem, UsageFlushParams};
 use crate::store::ConnectStore;
 use crate::tokens::{datetime_from_unix, now_unix};
 use crate::webhook::{WebhookCounts, WebhookStats};
@@ -324,7 +329,7 @@ impl From<WebhookCounts> for WebhookMetrics {
 /// Cumul en mémoire et ses écritures.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
 pub struct LedgerMetrics {
-    /// Clés en attente d'écriture.
+    /// Cumuls en attente d'écriture (cumul et lots pas encore confirmés).
     pub pending: u64,
     /// Lots écrits.
     pub batches: u64,
@@ -332,8 +337,12 @@ pub struct LedgerMetrics {
     pub written: u64,
     /// Cumuls écartés par la base (connexion inconnue ou d'une autre organisation).
     pub skipped: u64,
-    /// Écritures en panne (lot remis au cumul).
+    /// Écritures en panne (lot gardé et renvoyé tel quel).
     pub failures: u64,
+    /// Lots tirés du cumul et pas encore confirmés par la base.
+    pub unconfirmed_batches: u64,
+    /// Lots renvoyés que la base avait déjà ajoutés (réponse perdue) : rien d'ajouté.
+    pub replayed: u64,
     /// Cumuls refusés pour leur contenu (écartés, jamais réécrits).
     pub discarded: u64,
     /// Cumuls perdus : cumul plein.
@@ -595,15 +604,25 @@ impl UsageCounts {
     }
 }
 
+/// Lot tiré du cumul et pas encore confirmé par la base : son identifiant et son contenu ne
+/// changent plus, il est renvoyé tel quel jusqu'à la confirmation (écriture rejouable).
+#[derive(Debug, Clone)]
+struct Batch {
+    id: ConnectUuid,
+    items: Vec<UsageFlushItem>,
+}
+
 #[derive(Default)]
 struct Ledger {
     entries: HashMap<UsageKey, UsageCounts>,
+    unconfirmed: VecDeque<Batch>,
+    unconfirmed_items: usize,
     stats: LedgerMetrics,
 }
 
 impl Ledger {
     fn merge(&mut self, key: UsageKey, counts: UsageCounts) {
-        let full = self.entries.len() >= MAX_LEDGER_ENTRIES;
+        let full = self.entries.len() + self.unconfirmed_items >= MAX_LEDGER_ENTRIES;
         match self.entries.get_mut(&key) {
             Some(existing) => existing.merge(counts),
             None if full => self.stats.dropped += 1,
@@ -612,12 +631,62 @@ impl Ledger {
             }
         }
     }
+
+    /// Cumul découpé en lots de [`FLUSH_BATCH`], chacun avec un identifiant neuf, placés après
+    /// les lots pas encore confirmés.
+    fn seal(&mut self) {
+        let entries: Vec<(UsageKey, UsageCounts)> = self.entries.drain().collect();
+        for chunk in entries.chunks(FLUSH_BATCH) {
+            let items: Vec<UsageFlushItem> = chunk
+                .iter()
+                .filter_map(|(key, counts)| {
+                    Some(UsageFlushItem {
+                        tenant: key.tenant.clone(),
+                        connection: key.connection.clone(),
+                        service: key.service.clone(),
+                        day: datetime_from_unix(key.day)?,
+                        succeeded: signed(counts.succeeded),
+                        refused: signed(counts.refused),
+                        failed: signed(counts.failed),
+                        bytes_sent: signed(counts.bytes_sent),
+                        bytes_received: signed(counts.bytes_received),
+                    })
+                })
+                .collect();
+            if items.is_empty() {
+                continue;
+            }
+            self.unconfirmed_items += items.len();
+            self.unconfirmed.push_back(Batch {
+                id: ConnectUuid::new_v7(),
+                items,
+            });
+        }
+    }
+
+    /// Premier lot confirmé (écrit, déjà écrit ou écarté) : retiré.
+    fn confirm(&mut self) {
+        if let Some(batch) = self.unconfirmed.pop_front() {
+            self.unconfirmed_items -= batch.items.len();
+        }
+    }
+
+    fn add(&mut self, report: &FlushReport) {
+        self.stats.batches += report.batches;
+        self.stats.written += report.written;
+        self.stats.skipped += report.skipped;
+        self.stats.discarded += report.discarded;
+        self.stats.replayed += report.replayed;
+    }
 }
 
 /// Cumul des compteurs par organisation du nœud. Une copie partage le cumul de l'original.
 #[derive(Clone, Default)]
 pub struct UsageLedger {
     inner: Arc<Mutex<Ledger>>,
+    /// Une écriture à la fois (worker, dernière écriture de l'hôte) : un lot n'est jamais envoyé
+    /// deux fois en même temps.
+    flushing: Arc<tokio::sync::Mutex<()>>,
 }
 
 impl std::fmt::Debug for UsageLedger {
@@ -639,6 +708,8 @@ pub struct FlushReport {
     pub skipped: u64,
     /// Cumuls refusés pour leur contenu.
     pub discarded: u64,
+    /// Lots déjà ajoutés par un envoi précédent dont la réponse s'était perdue (rien d'ajouté).
+    pub replayed: u64,
 }
 
 fn signed(value: u64) -> i64 {
@@ -676,52 +747,46 @@ impl UsageLedger {
         };
         self.lock().merge(key, counts);
     }
-
-    /// Clés en attente d'écriture.
+    /// Cumuls en attente d'écriture (clés du cumul et cumuls des lots pas encore confirmés).
     pub fn pending(&self) -> usize {
-        self.lock().entries.len()
+        let ledger = self.lock();
+        ledger.entries.len() + ledger.unconfirmed_items
     }
 
     /// Mesures du cumul.
     pub fn metrics(&self) -> LedgerMetrics {
         let ledger = self.lock();
         LedgerMetrics {
-            pending: ledger.entries.len() as u64,
+            pending: (ledger.entries.len() + ledger.unconfirmed_items) as u64,
+            unconfirmed_batches: ledger.unconfirmed.len() as u64,
             ..ledger.stats
         }
     }
 
     /// Écrit tout le cumul par lots de [`FLUSH_BATCH`] (`fn::connect_usage_flush`, session
-    /// système `store`). Un lot refusé pour son contenu est écarté et compté ; une panne remet
-    /// le lot en cours et les suivants au cumul et rend l'erreur.
+    /// système `store`) : d'abord les lots pas encore confirmés, renvoyés avec le même
+    /// identifiant (la base reconnaît un lot déjà ajouté et n'ajoute rien), puis le cumul
+    /// découpé en lots neufs. Un lot refusé pour son contenu est écarté et compté ; une panne
+    /// (transport, délai : issue inconnue) garde le lot en cours et les suivants, tels quels,
+    /// et rend l'erreur.
     pub async fn flush(&self, store: &ConnectStore) -> Result<FlushReport, ConnectError> {
-        let entries: Vec<(UsageKey, UsageCounts)> = self.lock().entries.drain().collect();
+        let _turn = self.flushing.lock().await;
+        self.lock().seal();
         let mut report = FlushReport::default();
-        let mut chunks = entries.chunks(FLUSH_BATCH);
-        while let Some(chunk) = chunks.next() {
-            let items = chunk
-                .iter()
-                .filter_map(|(key, counts)| {
-                    Some(UsageFlushItem {
-                        tenant: key.tenant.clone(),
-                        connection: key.connection.clone(),
-                        service: key.service.clone(),
-                        day: datetime_from_unix(key.day)?,
-                        succeeded: signed(counts.succeeded),
-                        refused: signed(counts.refused),
-                        failed: signed(counts.failed),
-                        bytes_sent: signed(counts.bytes_sent),
-                        bytes_received: signed(counts.bytes_received),
-                    })
-                })
-                .collect();
+        loop {
+            let Some(batch) = self.lock().unconfirmed.front().cloned() else {
+                break;
+            };
+            let size = batch.items.len() as u64;
             match store
                 .usage_flush(UsageFlushParams {
-                    items,
+                    batch: batch.id,
+                    items: batch.items,
                     language: None,
                 })
                 .await
             {
+                Ok(flushed) if flushed.replayed => report.replayed += 1,
                 Ok(flushed) => {
                     report.batches += 1;
                     report.written += unsigned(flushed.written);
@@ -730,28 +795,19 @@ impl UsageLedger {
                 // Refus pour le contenu du lot (paramètres, droits, écriture) : réécrit, il
                 // serait refusé de nouveau ; écarté et compté
                 Err(LyxalSurrealError::Call(LyxalCallError::Business(business))) => {
-                    tracing::warn!(code = %business.code, items = chunk.len(), "compteurs d'utilisation refusés : lot écarté");
-                    report.discarded += chunk.len() as u64;
+                    tracing::warn!(code = %business.code, items = size, "compteurs d'utilisation refusés : lot écarté");
+                    report.discarded += size;
                 }
                 Err(error) => {
                     let mut ledger = self.lock();
-                    for (key, counts) in chunk.iter().chain(chunks.by_ref().flatten()) {
-                        ledger.merge(key.clone(), *counts);
-                    }
                     ledger.stats.failures += 1;
-                    ledger.stats.batches += report.batches;
-                    ledger.stats.written += report.written;
-                    ledger.stats.skipped += report.skipped;
-                    ledger.stats.discarded += report.discarded;
+                    ledger.add(&report);
                     return Err(error.into());
                 }
             }
+            self.lock().confirm();
         }
-        let mut ledger = self.lock();
-        ledger.stats.batches += report.batches;
-        ledger.stats.written += report.written;
-        ledger.stats.skipped += report.skipped;
-        ledger.stats.discarded += report.discarded;
+        self.lock().add(&report);
         Ok(report)
     }
 }
@@ -944,5 +1000,50 @@ mod tests {
         let metrics = ledger.metrics();
         assert_eq!(metrics.pending, MAX_LEDGER_ENTRIES as u64);
         assert_eq!(metrics.dropped, 1);
+    }
+
+    #[test]
+    fn unconfirmed_batches_keep_their_id_and_content() {
+        let ledger = UsageLedger::new();
+        let owner = CallOwner {
+            tenant: "auth_organization:a",
+            connection: "connect_connection:c1",
+            service: Some("echo"),
+        };
+        ledger.record(&owner, UsageClass::Succeeded, CallBytes::default());
+        ledger.lock().seal();
+        let first = ledger.lock().unconfirmed.front().cloned().expect("lot");
+        assert_eq!(first.items.len(), 1);
+        assert_eq!(first.items[0].succeeded, 1);
+
+        // Nouveaux appels pendant que le lot attend sa confirmation : cumul à part, lot inchangé
+        ledger.record(&owner, UsageClass::Succeeded, CallBytes::default());
+        ledger.lock().seal();
+        {
+            let inner = ledger.lock();
+            assert_eq!(inner.unconfirmed.len(), 2);
+            assert_eq!(inner.unconfirmed[0].id, first.id);
+            assert_eq!(inner.unconfirmed[0].items[0].succeeded, 1);
+            assert_ne!(inner.unconfirmed[1].id, first.id);
+        }
+        assert_eq!(ledger.pending(), 2);
+        assert_eq!(ledger.metrics().unconfirmed_batches, 2);
+
+        // Confirmation : le premier lot sort de la file
+        ledger.lock().confirm();
+        assert_eq!(ledger.pending(), 1);
+        assert_ne!(ledger.lock().unconfirmed[0].id, first.id);
+
+        // Les lots pas encore confirmés comptent dans la borne du cumul
+        {
+            let mut inner = ledger.lock();
+            inner.unconfirmed_items = MAX_LEDGER_ENTRIES;
+        }
+        let other = CallOwner {
+            connection: "connect_connection:c2",
+            ..owner
+        };
+        ledger.record(&other, UsageClass::Refused, CallBytes::default());
+        assert_eq!(ledger.metrics().dropped, 1);
     }
 }

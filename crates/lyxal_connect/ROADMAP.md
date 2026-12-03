@@ -80,7 +80,8 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   préparation, classes (refusé : aucune requête partie ; en échec : une requête partie), octets des
   corps seulement (`Body::len` ajouté à `lyxal_outbound`), essais de connexion comptés, worker par
   nœud plutôt qu'une tâche du planificateur, lot refusé écarté et lot en échec de transport gardé
-  en mémoire, bornes de la mémoire, réglage `usage_retention_days` de l'installation seulement,
+  tel quel puis renvoyé sans double compte (identifiant de lot, table `connect_usage_batch` gardée
+  7 jours), dernière écriture par l'hôte après le drainage HTTP, bornes de la mémoire, réglage `usage_retention_days` de l'installation seulement,
   lecture par organisation seulement (une lecture de toute l'installation est-elle voulue ?) et
   période de 400 jours au plus (`CONNECT_USAGE_RANGE_INVALID`), mesures des webhooks partagées avec
   la sonde.

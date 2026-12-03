@@ -6,6 +6,8 @@ use lyxal_surreal::SurrealValue;
 pub type ConnectRecordId = lyxal_surreal::RecordId;
 /// Horodatage SurrealDB.
 pub type ConnectDatetime = lyxal_surreal::Datetime;
+/// UUID SurrealDB (identifiant d'un lot de compteurs).
+pub type ConnectUuid = surrealdb::types::Uuid;
 /// Valeur SurrealDB libre (données d'un connecteur, configuration, corps reçu).
 pub type ConnectValue = lyxal_surreal::Value;
 

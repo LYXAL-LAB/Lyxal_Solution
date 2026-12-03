@@ -2,7 +2,7 @@
 
 use lyxal_surreal::SurrealValue;
 
-use super::types::{ConnectDatetime, ConnectRecordId};
+use super::types::{ConnectDatetime, ConnectRecordId, ConnectUuid};
 
 /// Cumul d'un nœud pour un jour, une organisation, une connexion et un service.
 #[derive(Debug, Clone, Default, SurrealValue)]
@@ -30,6 +30,9 @@ pub struct UsageFlushItem {
 /// Paramètres de `fn::connect_usage_flush` (session système).
 #[derive(Debug, Clone, Default, SurrealValue)]
 pub struct UsageFlushParams {
+    /// Identifiant du lot, tiré par le nœud et gardé jusqu'à la confirmation : un lot renvoyé
+    /// après une réponse perdue n'est pas ajouté deux fois.
+    pub batch: ConnectUuid,
     /// Cumuls (1 à 500).
     pub items: Vec<UsageFlushItem>,
     /// Langue des messages d'erreur.
@@ -43,6 +46,8 @@ pub struct UsageFlushed {
     pub written: i64,
     /// Cumuls écartés (connexion inconnue ou d'une autre organisation).
     pub skipped: i64,
+    /// Lot déjà ajouté (renvoyé après une réponse perdue) : rien n'a été ajouté.
+    pub replayed: bool,
 }
 
 /// Paramètres de `fn::connect_usage_list`.

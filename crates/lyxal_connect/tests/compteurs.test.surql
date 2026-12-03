@@ -32,18 +32,18 @@
 -- test: cumuls écrits par lots : une ligne par jour, organisation, connexion et service, ajoutés par UPSERT ; connecteur lu sur la connexion
 {
     LET $today = time::floor(time::now(), 1d);
-    LET $first = fn::connect_usage_flush({ items: [
+    LET $first = fn::connect_usage_flush({ batch: rand::uuid::v7(), items: [
         { tenant: "auth_organization:alpha", connection: "connect_connection:c1", service: "calendar", day: $today, succeeded: 3, failed: 1, bytes_sent: 120, bytes_received: 4000 },
         { tenant: "auth_organization:alpha", connection: "connect_connection:c1", service: "drive", day: $today, succeeded: 2, bytes_received: 900 },
         { tenant: "auth_organization:alpha", connection: "connect_connection:c2", day: $today, refused: 4 },
         { tenant: "auth_organization:beta", connection: "connect_connection:b1", service: "payments", day: $today - 2d, succeeded: 7 }
     ] });
-    LET $second = fn::connect_usage_flush({ items: [
+    LET $second = fn::connect_usage_flush({ batch: rand::uuid::v7(), items: [
         { tenant: "auth_organization:alpha", connection: "connect_connection:c1", service: "calendar", day: $today + 3h, succeeded: 2, refused: 1, bytes_sent: 30 }
     ] });
     LET $row = (SELECT * FROM ONLY type::record("connect_usage", [auth_organization:alpha, $today, connect_connection:c1, "calendar"]));
     LET $refusals = (SELECT * FROM ONLY type::record("connect_usage", [auth_organization:alpha, $today, connect_connection:c2, ""]));
-    RETURN $first.ok AND $first.data == { written: 4, skipped: 0 } AND $second.data == { written: 1, skipped: 0 }
+    RETURN $first.ok AND $first.data == { written: 4, skipped: 0, replayed: false } AND $second.data == { written: 1, skipped: 0, replayed: false }
         AND $row.connector = "google" AND $row.service = "calendar" AND $row.day = $today AND $row.tenant = auth_organization:alpha
         AND $row.succeeded = 5 AND $row.refused = 1 AND $row.failed = 1 AND $row.bytes_sent = 150 AND $row.bytes_received = 4000
         AND $refusals.connector = "slack" AND $refusals.service = "" AND $refusals.refused = 4 AND $refusals.succeeded = 0
@@ -52,22 +52,22 @@
 
 -- test: cumul mal adressé (connexion inconnue, ou d'une autre organisation) écarté sans rien écrire
 {
-    LET $flushed = fn::connect_usage_flush({ items: [
+    LET $flushed = fn::connect_usage_flush({ batch: rand::uuid::v7(), items: [
         { tenant: "auth_organization:beta", connection: "connect_connection:c1", service: "calendar", day: time::now(), succeeded: 1 },
         { tenant: "auth_organization:alpha", connection: "connect_connection:absente", day: time::now(), refused: 1 }
     ] });
-    RETURN $flushed.data == { written: 0, skipped: 2 } AND count(SELECT id FROM connect_usage) = 4;
+    RETURN $flushed.data == { written: 0, skipped: 2, replayed: false } AND count(SELECT id FROM connect_usage) = 4;
 };
 
 -- test: cumuls contrôlés par lyxal_core : lot vide ou trop grand, champ inconnu, jour hors de la conservation, nombre négatif
 {
-    LET $empty = fn::connect_usage_flush({ items: [] });
-    LET $big = fn::connect_usage_flush({ items: array::map(array::range(0, 501), |$n| { tenant: "auth_organization:alpha", connection: "connect_connection:c1", day: time::now(), succeeded: 1 }) });
-    LET $bad = fn::connect_usage_flush({ items: [
+    LET $empty = fn::connect_usage_flush({ batch: rand::uuid::v7(), items: [] });
+    LET $big = fn::connect_usage_flush({ batch: rand::uuid::v7(), items: array::map(array::range(0, 501), |$n| { tenant: "auth_organization:alpha", connection: "connect_connection:c1", day: time::now(), succeeded: 1 }) });
+    LET $bad = fn::connect_usage_flush({ batch: rand::uuid::v7(), items: [
         { tenant: "auth_organization:alpha", connection: "connect_connection:c1", day: time::now(), succeeded: 1 },
         { tenant: "auth_organization:alpha", connection: "connect_connection:c1", day: time::now() - 500d, succeeded: -1, acteur: "auth_identity:admin" }
     ] });
-    LET $future = fn::connect_usage_flush({ items: [{ tenant: "auth_organization:alpha", connection: "connect_connection:c1", day: time::now() + 3d }] });
+    LET $future = fn::connect_usage_flush({ batch: rand::uuid::v7(), items: [{ tenant: "auth_organization:alpha", connection: "connect_connection:c1", day: time::now() + 3d }] });
     RETURN $empty.error.code = "CONNECT_INVALID_PARAMETERS" AND $big.error.code = "CONNECT_INVALID_PARAMETERS"
         AND $bad.error.code = "CONNECT_INVALID_PARAMETERS" AND array::len($bad.error.details.fields.items) = 1 AND $bad.error.details.fields.items[0].index = 1
         AND $future.error.code = "CONNECT_INVALID_PARAMETERS"
@@ -114,7 +114,7 @@ RETURN count(SELECT id FROM connect_usage) = 0
 
 -- test: écriture des cumuls réservée à la session système (même pour connect.worker)
 -- en tant que: robot
-RETURN fn::connect_usage_flush({ items: [{ tenant: "auth_organization:alpha", connection: "connect_connection:c1", day: time::now(), succeeded: 1 }] }).error.code = "CONNECT_PERMISSION_DENIED"
+RETURN fn::connect_usage_flush({ batch: rand::uuid::v7(), items: [{ tenant: "auth_organization:alpha", connection: "connect_connection:c1", day: time::now(), succeeded: 1 }] }).error.code = "CONNECT_PERMISSION_DENIED"
     AND math::sum((SELECT VALUE succeeded FROM connect_usage)) = 7;
 
 -- test: compteurs créés, modifiés ou supprimés directement par une personne : refusés par la table
@@ -148,3 +148,35 @@ RETURN fn::connect_usage_flush({ items: [{ tenant: "auth_organization:alpha", co
         AND count(SELECT id FROM connect_usage WHERE day < time::now() - 31d) = 0;
 };
 
+-- test: lot renvoyé après une réponse perdue (même identifiant) : reconnu, rien n'est ajouté une seconde fois ; identifiant contrôlé par lyxal_core
+{
+    LET $batch = rand::uuid::v7();
+    LET $today = time::floor(time::now(), 1d);
+    LET $lot = [{ tenant: "auth_organization:alpha", connection: "connect_connection:c2", service: "chat", day: $today, succeeded: 2, bytes_sent: 10 }];
+    LET $sent = fn::connect_usage_flush({ batch: $batch, items: $lot });
+    LET $again = fn::connect_usage_flush({ batch: $batch, items: $lot });
+    LET $row = (SELECT * FROM ONLY type::record("connect_usage", [auth_organization:alpha, $today, connect_connection:c2, "chat"]));
+    LET $text = fn::connect_usage_flush({ batch: <string> rand::uuid::v7(), items: $lot });
+    LET $missing = fn::connect_usage_flush({ items: $lot });
+    RETURN $sent.data == { written: 1, skipped: 0, replayed: false } AND $again.data == { written: 0, skipped: 0, replayed: true }
+        AND $row.succeeded = 2 AND $row.bytes_sent = 10
+        AND record::exists(type::record("connect_usage_batch", $batch))
+        AND (SELECT VALUE items FROM ONLY type::record("connect_usage_batch", $batch)) = 1
+        AND $text.error.code = "CONNECT_INVALID_PARAMETERS" AND $missing.error.code = "CONNECT_INVALID_PARAMETERS";
+};
+
+-- test: lots inscrits purgés après 7 jours par connect.purge (lots récents gardés)
+{
+    CREATE connect_usage_batch:vieux CONTENT { at: time::now() - 8d, items: 3 };
+    LET $lots = count(SELECT id FROM connect_usage_batch);
+    LET $purged = fn::connect_purge_due({});
+    RETURN $purged.ok AND $purged.data.usage_batches = 1 AND !record::exists(connect_usage_batch:vieux)
+        AND count(SELECT id FROM connect_usage_batch) = $lots - 1 AND $lots > 1;
+};
+
+-- test: lots inscrits invisibles et intouchables par une personne, même connect.worker et connect.audit.read
+-- en tant que: robot
+{
+    LET $created = (CREATE connect_usage_batch CONTENT { at: time::now(), items: 1 } RETURN id);
+    RETURN count(SELECT id FROM connect_usage_batch) = 0 AND array::len($created) = 0;
+};

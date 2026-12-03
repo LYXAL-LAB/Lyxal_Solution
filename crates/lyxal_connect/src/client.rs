@@ -1531,13 +1531,11 @@ struct PreparedTrace {
     labels: CallLabels,
 }
 
-/// Vrai si l'envoi en échec est parti vers le service (sinon refusé avant : destination,
-/// requête, identifiants, arrêt).
+/// Vrai si l'envoi en échec a pu partir vers le service : faux quand rien n'est parti
+/// (destination refusée, requête invalide, identifiants, nom introuvable, connexion
+/// impossible, arrêt avant l'envoi), selon `OutboundError::is_unsent` de `lyxal_outbound`.
 fn departed(error: &OutboundError) -> bool {
-    !matches!(
-        error.failure,
-        Failure::Forbidden | Failure::Invalid | Failure::Credentials | Failure::Cancelled
-    )
+    !error.is_unsent()
 }
 
 /// Options d'un appel.
@@ -1817,6 +1815,35 @@ fn account_of(output: &Value) -> Option<Account> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unreachable_services_are_not_counted_as_sent() {
+        // Nom introuvable ou connexion impossible : rien n'est parti (refusé, aucun octet)
+        for failure in [
+            Failure::Resolve,
+            Failure::Connect,
+            Failure::Forbidden,
+            Failure::Invalid,
+            Failure::Credentials,
+            Failure::Cancelled,
+        ] {
+            assert!(
+                !departed(&OutboundError::new(failure, "essai")),
+                "{failure:?}"
+            );
+        }
+        // Délai dépassé ou réponse interrompue : la requête est partie
+        for failure in [Failure::Timeout, Failure::Interrupted, Failure::TooLarge] {
+            assert!(
+                departed(&OutboundError::new(failure, "essai")),
+                "{failure:?}"
+            );
+        }
+        // Arrêt pendant l'envoi : issue inconnue, la requête a pu partir
+        let mut cancelled = OutboundError::cancelled();
+        cancelled.outcome_unknown = true;
+        assert!(departed(&cancelled));
+    }
 
     #[test]
     fn retry_after_and_accounts_are_read() {

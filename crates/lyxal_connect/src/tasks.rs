@@ -362,6 +362,7 @@ impl TaskHandler for PurgeHandler {
             ("publications", purged.publications),
             ("inbox", purged.inbox),
             ("usage", purged.usage),
+            ("usage_batches", purged.usage_batches),
             ("secrets_destroyed", purged.secrets_destroyed),
             ("secrets_held", purged.secrets_held),
             ("secrets_failed", purged.secrets_failed),

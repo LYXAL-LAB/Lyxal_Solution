@@ -938,7 +938,11 @@ vérifiées sur `surreal` 3.3.4) :
   (`connect.audit.read`, période de 400 jours au plus, totaux) dans
   `functions/connect_usage.surql` ; `UsageLedger` (totaux en mémoire, bornés) et `UsageWorker`
   (`lyxal_connect:connect.usage_flush`, une écriture par minute, dernière à l'arrêt propre),
-  inscrit par `lyxal-server` ; réglage `usage_retention_days` (installation, 400 jours par défaut) ;
+  inscrit par `lyxal-server`, qui écrit encore le reste après le drainage des requêtes HTTP
+  (`UsageFinalFlush`) ; écriture rejouable : identifiant de lot (UUID v7) tiré par le nœud et
+  gardé avec le contenu jusqu'à la confirmation, inscrit dans `connect_usage_batch`
+  (`schema/13_connect_usage_batch.surql`) dans la même transaction que les ajouts (lot renvoyé
+  après une réponse perdue : `replayed`, rien d'ajouté ; lignes purgées après 7 jours) ; réglage `usage_retention_days` (installation, 400 jours par défaut) ;
   purge par `fn::connect_purge_due`.
 * **Code** : `CONNECT_USAGE_RANGE_INVALID` (thème paramètres, `fr` et `en`).
 * Fonctions de `lyxal_core` réutilisées : `fn::validation_object_execute` (règles `record`,
@@ -956,6 +960,7 @@ vérifiées sur `surreal` 3.3.4) :
 
 | Possibilité | Décision |
 | :--- | :--- |
+| Transaction d'une fonction | **Utilisée** : inscription du lot (`CREATE` de `connect_usage_batch:<uuid>`) et ajouts aux compteurs dans la même transaction de `fn::connect_usage_flush` ; deux envois simultanés du même lot : le second échoue sur la clé, rejoué il trouve le lot inscrit (`replayed`) |
 | Identifiant composé et `UPSERT … +=` | **Utilisé** : `connect_usage:[organisation, jour, connexion, service]`, un total ajouté sans lecture préalable ; deux nœuds qui ajoutent au même jour se rejouent sur conflit (`call_fn_replayed`) |
 | Plage de clés (`connect_usage:[o, a]..[o, b]`) | **Utilisée** : lecture d'une organisation sur une période ; vérifié par `EXPLAIN` : `RecordIdScan`, sans index |
 | Index | **Utilisé** : `connect_usage_day` pour la purge (`EXPLAIN` : `IndexScan` sur `day < …`) ; aucun index composé (la clé le remplace) |
