@@ -15,7 +15,8 @@
 #   scripts/sources/fetch_sources.sh [--from <dossier>] [nom ...]
 #     --from <dossier>  clone depuis des dépôts locaux `<dossier>/<nom>` (miroir hors ligne)
 #                       au lieu de GitHub ; le commit est vérifié de la même façon.
-#     nom               limite aux sources citées (stalwart, mox, rustical, sabre_dav, kumomta).
+#     nom               limite aux sources citées (stalwart, mox, rustical, sabre_dav, kumomta,
+#                       pigeonhole).
 #
 # Changer un commit figé est un changement comme un autre (décision P14) : plan, `SOURCES.md`
 # mis à jour, validation du CTO.
@@ -32,6 +33,7 @@ SOURCES=(
     "rustical|https://github.com/lennart-k/rustical|0698bb6b89b51207652eb60973a86364c3446ecb|AGPL-3.0-or-later"
     "sabre_dav|https://github.com/sabre-io/dav|be1d58d6bce7ca33313b02909f9088c93c35db02|BSD-3-Clause"
     "kumomta|https://github.com/KumoCorp/kumomta|81f191dff64876f84ca949b7e1d7771ba335800b|Apache-2.0"
+    "pigeonhole|https://github.com/dovecot/pigeonhole|1a57373a68439e323dcadc142d358515fe833e9e|LGPL-2.1"
 )
 
 FROM=""
@@ -41,7 +43,7 @@ while [ "$#" -gt 0 ]; do
         --from)
             [ "$#" -ge 2 ] || { echo "--from demande un dossier" >&2; exit 2; }
             FROM="$(cd "$2" && pwd)"; shift 2 ;;
-        -h|--help) sed -n '2,24p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,25p' "$0"; exit 0 ;;
         -*) echo "option inconnue : $1" >&2; exit 2 ;;
         *) WANTED+=("$1"); shift ;;
     esac

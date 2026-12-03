@@ -43,6 +43,24 @@ whatlang = "0.18"
 miniz_oxide = "0.9"
 hashify = "0.3"
 encoding_rs = "0.8"
+# Interprète Sieve (sous-lot 10a, portage de Stalwart `sieve`) : arène de l'exécution bornée par
+# sa limite d'allocation (MIT OR Apache-2.0), tables et petits vecteurs du compilateur et de
+# l'exécution (MIT OR Apache-2.0), tous déjà dans l'arbre ; expressions régulières de
+# l'extension `regex` à temps linéaire, sans références arrière (décision V9 ; MIT OR
+# Apache-2.0, déjà dans l'arbre) ; message de la réponse d'absence, date et identifiant de
+# message (Apache-2.0 OR MIT, premier usage prévu par le programme, `SOURCES.md` §1).
+bumpalo = { version = "3.20", features = ["collections"] }
+ahash = "0.8.12"
+smallvec = "1.15"
+hashbrown = { version = "0.17", default-features = false }
+regex = { version = "1.12", default-features = false, features = ["std", "perf", "unicode"] }
+mail-builder = { version = "2.0.1", default-features = false }
+
+[features]
+# Extension d'essai `vnd.dovecot.testsuite` de l'interprète Sieve (commandes `test*` lues par le
+# banc d'essai interne) : compilée pour les seuls essais de conformité (suite Pigeonhole), jamais
+# par un hôte.
+sieve-testsuite = []
 
 [dev-dependencies]
 proptest = "1.5"

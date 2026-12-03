@@ -1,16 +1,16 @@
 # `lyxal_mail_proto` — syntaxes du courrier
 
-**État : lot 9 du programme courrier en cours (sous-lots 9b, 9c, 9d et 9e réalisés : termes de
-l'index plein texte, texte des pièces jointes ; syntaxe de `SORT`, `THREAD` et `ESORT`, clés de
-tri, algorithmes de fil ; syntaxe POP3).** Crate Rust membre
-du workspace, sous licence `AGPL-3.0-only`. Il contient huit modules : `mime`, la lecture d'un
+**État : lot 10 du programme courrier en cours (sous-lot 10a réalisé : interprète Sieve ; lot 9
+réalisé).** Crate Rust membre du workspace, sous licence `AGPL-3.0-only`. Il contient neuf
+modules : `mime`, la lecture d'un
 message (lot 4) ; `smtp`, la syntaxe SMTP côté serveur (lot 5, `AUTH` au lot 6) et côté client
 (lot 6) ; `dsn`, l'écriture et la lecture des avis de non-remise (lot 6) ; `imap`, la syntaxe
 IMAP4rev2 et IMAP4rev1 côté serveur, portée de Stalwart `imap-proto` (lot 8) ; `sasl`, la
 lecture SASL commune à `AUTH` de SMTP et à `AUTHENTICATE` d'IMAP (lot 8) ; `text`, les termes de
 l'index plein texte (sous-lot 9b, pièces jointes au 9c) ; `extract`, le texte des pièces jointes
 (PDF, Office Open XML, OpenDocument, EPUB, RTF), porté de Stalwart `text-extract` (sous-lot 9c) ;
-`pop3`, la syntaxe POP3 côté serveur, portée de Stalwart `pop3` (sous-lot 9e). Les sessions qui
+`pop3`, la syntaxe POP3 côté serveur, portée de Stalwart `pop3` (sous-lot 9e) ; `sieve`,
+l'interprète Sieve, porté de Stalwart `sieve` sans `unsafe` (sous-lot 10a). Les sessions qui
 s'en servent sont `lyxal_mail::imap` et `lyxal_mail::pop3`. Les syntaxes des autres protocoles
 arrivent avec les lots qui les servent (voir [`ROADMAP.md`](ROADMAP.md)).
 
@@ -399,6 +399,113 @@ RFC 1939, 2449, 2595 §4, 3206, 5034, 6856.
   `TopFilter` (`TOP msg n`) : en-têtes, ligne vide (`CRLF` ou LF seul), `n` lignes du corps,
   puis `is_done` (le reste n'est pas lu) ; ligne vide ajoutée à un message sans corps.
 
+## Interprète Sieve (`lyxal_mail_proto::sieve`, sous-lot 10a)
+
+Porté de Stalwart `sieve` (provenance, parties non portées et écarts : `SOURCES.md` §10) ; plan
+du lot 10 dans `crates/lyxal_mail/implementation_plan.md` (§3 à §6, §11, §12). Aucun `unsafe`,
+aucun arrêt du processus ; aucune entrée-sortie : le crate compile et exécute, l'appelant
+(`lyxal_mail`, sous-lot 10c) lit les scripts, répond aux demandes et applique les actions.
+
+* **Compilation** (`Compiler::new(&Profile, CompileLimits)`, `compile`) : erreur `CompileError`
+  avec ligne et colonne (0 quand l'erreur ne désigne aucun endroit, par ex. script trop long) et
+  texte anglais stable ; code compilé toujours vérifié. `CompiledScript` (partagé par `Arc`) :
+  `summary()` lit dans le code ce que le script peut faire (`requires`, `redirect` et cible
+  calculée, `vacation`, `reject`, `editheader`, `include`), `compiled_bytes()` sa taille.
+* **Profil** (`Profile::lyxal`, plan §5.1) : comparateurs `i;octet`, `i;ascii-casemap`,
+  `i;ascii-numeric`, `fileinto`, `envelope`, `encoded-character`, `relational`, `subaddress`,
+  `copy`, `body`, `imap4flags`, `variables`, `vacation`, `vacation-seconds`, `date`, `index`,
+  `mailbox`, `special-use`, `mailboxid`, `duplicate`, `include`, `reject`, `ereject`,
+  `editheader`, `mime`, `foreverypart`, `extracttext`, `replace`, `enclose`, `environment`,
+  `ihave`, `regex`, `spamtest`, `spamtestplus`, `virustest`, `fcc` ; `extensions()` les rend dans
+  l'ordre de la capacité `SIEVE` de ManageSieve, `remove` en retire une (réglage d'une
+  organisation). Toute autre extension (`enotify`, `extlists`, `envelope-dsn`, `redirect-dsn`,
+  `envelope-deliverby`, `redirect-deliverby`, `convert`, `mboxmetadata`, `servermetadata`,
+  `imapsieve`, `vnd.*`) et `include :global` sont refusés **à la compilation**.
+* **Bornes** (plan §6) : compilation (`CompileLimits` : script 64 Kio, chaîne 4 096 octets, nom
+  de variable 32, en-tête ajouté 1 024, 15 blocs et 15 tests imbriqués, 3 `foreverypart`, 30
+  variables de correspondance, 128 variables locales, 6 `include`) ; exécution (`RunLimits` :
+  10 000 instructions, 2 Mio d'arène, **échéance de 200 ms**, 1 Mio de texte lu par `body` et
+  `extracttext` par partie, variable de 4 096 octets, 3 inclusions imbriquées, 3 messages
+  produits, 3 redirections, 30 `Received` au plus pour une redirection ou une réponse
+  d'absence). L'échéance, qui compte l'attente des réponses de l'appelant, est contrôlée
+  toutes les 256 instructions, après chaque lecture du message (test `body`, `header`…), à
+  chaque reprise et avant de rendre un résultat ; le volume lu est en outre compté (192 Mio au
+  plus) et le texte décodé gardé pour `body` et `extracttext` est imputé aux 2 Mio de l'arène.
+  Un `keep` explicite est gardé après `redirect`, `fileinto` ou `discard`, qui n'annulent que
+  la garde implicite (RFC 5228, §4.4) ; l'entité de `replace :mime` n'apporte que ses en-têtes
+  `Content-*` non protégés, toujours séparés du corps par une ligne vide.
+* **Exécution pas à pas** (`Execution::new(&Runtime, &CompiledScript, &Message,
+  &mut Arena, ExecutionParams)`, `step`, `resume`) : `Step::Pending(Request)` quand le script a
+  besoin de l'appelant — `Include` (script personnel, répondre `Input::Script`),
+  `MailboxExists` (dossiers par chemin ou identifiant, rôles), `Seen` (`duplicate` ou
+  `vacation` : identifiant **en clair**, durée, `:last` ; l'appelant le range sous son empreinte
+  calculée par `lyxal_crypto`) ; puis `Step::Finished(Outcome)` : actions possédées dans l'ordre
+  (`Keep`, `FileInto` avec dossier, identifiant, rôle, `:create` et drapeaux, `Discard`,
+  `Reject`, `Redirect`, `Vacation`), messages produits (`editheader`, `replace`, `enclose`,
+  réponse d'absence) désignés par `MessageRef`, nombre d'instructions. **Une erreur d'exécution
+  (borne, échéance, inclusion manquante) rend la seule garde implicite** et l'erreur
+  (`RunError`), jamais une partie des actions décidées avant elle (RFC 5228 §2.10.6).
+* **Arène** (`Arena`) : mémoire de l'exécution réutilisable d'un message à l'autre, vidée à
+  chaque début, bornée par `max_memory_bytes`.
+* **Réponse d'absence** : contrôles de la RFC 5230 §4.5 et de la RFC 3834 portés de Stalwart —
+  aucune réponse à `<>`, à `MAILER-DAEMON`, `owner-*`, `*-request`, à un message
+  `Auto-Submitted` autre que `no`, `Precedence: bulk`, `list` ou `junk`, `List-*`, ni à un
+  message dont aucune adresse du compte n'est destinataire ; sujet `Auto: <sujet>` par défaut ;
+  une réponse par expéditeur et par période (demande `Seen` de sorte `Vacation`).
+* **En-têtes protégés** : `editheader`, `replace` et `enclose` ne retirent ni n'ajoutent
+  `Received`, `Authentication-Results`, `DKIM-Signature`, `Return-Path`, `Auto-Submitted` ni
+  aucun `ARC-*` (sans égard à la casse).
+* **Expressions régulières** (`regex`, décision V9) : moteur à temps linéaire ; référence
+  arrière ou assertion de contexte refusée à la compilation (`Invalid regular expression`).
+* **Sous-adressage** coupé (`ExecutionParams::subaddress = false`, domaine sans `+`) :
+  `:detail` ne trouve rien et `:user` rend toute la partie locale.
+
+### Suite Pigeonhole (banc `vnd.dovecot.testsuite`)
+
+`cargo test -p lyxal_mail_proto --features sieve-testsuite --lib pigeonhole -- --nocapture`
+lit les 148 fichiers `.svtest` de Pigeonhole (commit figé, `SOURCES.md` §1) dans
+`.sources/pigeonhole` (`scripts/sources/fetch_sources.sh pigeonhole`) ou dans `PIGEONHOLE_DIR` ;
+absents, l'essai le dit et ne vérifie rien. Chaque fichier est compilé sous le profil Lyxal plus
+l'extension d'essai ; commandes interprétées : `test`, `test_fail`, `test_set` (message,
+enveloppe), `test_message` (`:smtp`, `:folder`), `test_result_action`, `test_result_execute`,
+`test_result_reset`, `test_script_compile`, `test_script_run`, `test_error`,
+`test_mailbox_create` ; `test_config_*`, `test_binary_*`, `test_imap_metadata_set` et
+`test_result_print` acceptées sans effet. Relevé du sous-lot 10a : **26 fichiers refusés par le
+profil** (`enotify`, `extlists`, `mboxmetadata`, `vnd.dovecot.*`, programmes extérieurs, trois
+fichiers qui emploient un nom d'en-tête invalide ou l'enveloppe `auth` en clair), 122 exécutés
+sans arrêt : **349 tests réussis**, 228 en échec, 3 non pris en charge (`test_multiscript`,
+`test_imap_metadata_set` dans un test). Réussis en entier : `date`, `encoded-character`, `ihave`,
+`control-*`, `test-*`, `lexer` ; presque : `variables` 54/60, `match-types` 37/38, `relational`
+22/24, `mime` 35/45, `imap4flags` 22/31, `body` 19/25. Les échecs restants viennent surtout du
+banc (une seule erreur de compilation rendue là où Pigeonhole en compte plusieurs : `compile`,
+`test_error :count` ; réglages `test_config_set` sans effet : `spamvirustest`, une partie de
+`vacation` et d'`editheader` ; scripts d'essai qui demandent une extension refusée : `enotify`,
+`extlists`, `metadata`) ; leur tri un par un et la liste des écarts restants sont faits au
+sous-lot 10e (plan §11.3), avec l'oracle `sieve-test`. Le nombre de tests réussis est gardé comme
+plancher par l'essai (`PASSED_FLOOR`).
+
+### Mesures (sous-lot 10a)
+
+Essais `#[ignore]` de `tests/sieve_measures.rs`, profil optimisé, machine virtuelle de 4 cœurs
+partagée (`cargo test -p lyxal_mail_proto --release --test sieve_measures -- --ignored
+--nocapture --test-threads 1`) ; comparaison avec Stalwart `sieve` d'origine (même commit, mêmes
+scripts et message, banc hors dépôt, même machine, lancés à la suite) :
+
+| Mesure | Objectif (plan §12) | Lyxal | Stalwart d'origine |
+| :--- | :--- | :--- | :--- |
+| Compilation, script de 5 Kio (100 règles ; code de 8 048 octets) | p95 ≤ 2 ms | p50 97 µs, p95 134 µs | p50 83 µs, p95 112 µs |
+| Compilation, script de 64 Kio | ≤ 50 ms | p50 1,16 ms, p95 1,34 ms | p50 1,06 ms, p95 1,51 ms |
+| Exécution, 100 règles `header` / `address` / `fileinto`, message de 10 Kio | p99 ≤ 1 ms | p50 16,8 µs, p99 34 µs (279 instructions) | p50 15,7 µs, p99 34 µs |
+| Pire cas : borne de 10 000 instructions atteinte | ≤ 200 ms | 28 µs (au plus 59 µs) | — |
+| Pire cas : 600 tests `body :contains` sur 1 Mio | ≤ 200 ms | arrêt par le compte du volume lu, 179 ms en médiane, 202 ms au pire | — |
+| Pire cas : 100 tests `body :regex` sur 1 Mio | ≤ 200 ms | 3,5 ms en médiane, 5,2 ms au pire | — |
+
+Écart au code d'origine (objectif ≤ 20 %) : compilation + 17 % en médiane (dont environ 5 points
+pour la vérification du code compilé, que Stalwart ne fait qu'au chargement), + 10 % pour 64 Kio ;
+exécution + 7 % en médiane, identique au 99e centile. L'échéance est dépassée au plus de la durée
+d'une lecture du message (≈ 1 ms sur 1 Mio) : elle est contrôlée après chacune. Mesures de bout en
+bout (remise, cache, ManageSieve, mémoire de 10 000 scripts) : sous-lots 10c et 10e.
+
 ## SASL commun (`lyxal_mail_proto::sasl`, lot 8)
 
 `decode_element` (Base64, `=` réponse vide, `*` annulation, 1 024 octets encodés au plus),
@@ -495,7 +602,10 @@ session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
   serveur) et `dsn_parse` (avis, échanges `AUTH`) (lot 6), `imap_receiver` (même résultat quel
   que soit le découpage, littéraux acceptés ou refusés), `imap_command`, `imap_sequence_set`,
   `imap_search` (profondeur et nœuds bornés) et `imap_utf7` (lot 8), `pop3_request` (sous-lot
-  9e : récepteur et bourrage indépendants du découpage), paquet hors du workspace ;
+  9e : récepteur et bourrage indépendants du découpage), `sieve_compile` (aucun arrêt, même
+  résultat à la seconde compilation) et `sieve_run` (script et message tirés des octets,
+  réponses aux demandes tirées des octets, exécution toujours terminée, garde implicite seule
+  après une erreur) (sous-lot 10a), paquet hors du workspace ;
   cibles lancées 60 s chacune à leur création, longuement au lot 21
   (`cargo +nightly-2026-10-20 fuzz run <cible>`). Au lot 8, `imap_receiver` a trouvé une
   dépendance du point d'arrêt d'une borne au découpage de l'entrée (corrigée, couverte par un
@@ -503,7 +613,18 @@ session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
   Sous-lot 9c (60 s par cible, contrôles de dépassement actifs) : aucun arrêt — `extract_pdf`
   182 092 exécutions, `extract_rtf` 865 177, `extract_zip` 530 458, `extract_ooxml` 292 321,
   `extract_odf` 529 843, `extract_epub` 416 248. Sous-lot 9e : `pop3_request`, 436 163
-  exécutions, aucun arrêt.
+  exécutions, aucun arrêt. Sous-lot 10a (120 s par cible) : `sieve_compile` 1 578 154
+  exécutions, `sieve_run` 692 540 exécutions, aucun arrêt.
+* `tests/sieve.rs` (sous-lot 10a) : exemples des RFC 5228, 5229, 5230, 5231, 5232, 3894, 5173,
+  5233, 5235, 5293, 5429, 5490, 6609 et 7352 ; extensions refusées et `include :global` ;
+  position des erreurs ; borne de la taille du script ; bornes d'instructions, de mémoire,
+  d'échéance, d'inclusions et de redirections (garde implicite seule, aucun arrêt) ; résumé ;
+  contrôles de la réponse d'absence (`List-*`, `Precedence`, `Auto-Submitted`, `<>`,
+  `MAILER-DAEMON`, destinataire absent) ; en-têtes protégés d'`editheader` ; référence arrière
+  refusée ; sous-adressage coupé ; demandes `Include`, `MailboxExists`, `Seen` ; octets
+  quelconques compilés sans arrêt ;
+* suite Pigeonhole (fonctionnalité `sieve-testsuite`) et mesures de l'interprète : section
+  « Interprète Sieve » ci-dessus.
 * mesures du texte des pièces jointes (sous-lot 9c, essai `#[ignore]`
   `measure_a_five_mebibyte_pdf_and_docx`, profil optimisé, machine de 4 cœurs partagée) : PDF de
   4 Mio (1 200 pages, 3,4 Mio de texte) lu en 160 ms en médiane, 181 ms au pire (objectif ≤ 1 s
@@ -548,12 +669,15 @@ par `imaptest` (scripts `sort`, `thread`, `esort` et voisins, passage du sous-lo
 
 `license = "AGPL-3.0-only"` dans son propre `Cargo.toml` (décision P2), et non la licence
 `MIT OR Apache-2.0` du workspace : le crate reçoit le code écrit sur le modèle des crates de
-Stalwart (`smtp-proto` au lot 5 ; `imap-proto`, `sieve`, `smtp-report`, `jmap-proto` ensuite,
+Stalwart (`smtp-proto` au lot 5 ; `imap-proto`, `text-extract`, `pop3`, `sieve` (sous-lot 10a)
+ensuite, `smtp-report`, `jmap-proto` à venir,
 publiés sous `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue) et de Mox (MIT). Les
 parties de Stalwart sous `LicenseRef-SEL` seule ne sont jamais utilisées (décision F5). La
 syntaxe SMTP ne recopie aucune ligne de Stalwart (`SOURCES.md` §4) ; la syntaxe IMAP est portée
 de `imap-proto`, chaque fichier gardant la mention de droit d'auteur de Stalwart et l'option
-`AGPL-3.0-only` (`SOURCES.md` §6) ; le corpus d'essai repris de
+`AGPL-3.0-only` (`SOURCES.md` §6), comme `text-extract` (§8), `pop3` (§9) et `sieve` (§10) ;
+la suite Pigeonhole (LGPL-2.1) n'est jamais copiée : le banc la lit dans `.sources/` ; le corpus
+d'essai repris de
 `mail-parser` reste sous MIT (`LICENSES/MIT-mail-parser.txt`), les cas d'essai transposés de Mox
 aussi (`LICENSES/MIT-Mox.txt`). Exception nommée dans `deny.toml` ; aucun paquet sous licence
 permissive ne dépend de ce crate (`scripts/ci/check_agpl_isolation.py`).
@@ -566,7 +690,10 @@ permissive ne dépend de ce crate (`scripts/ci/check_agpl_isolation.py`).
 passe lus), `encodify` 1.0.2 (`Apache-2.0 OR MIT`, UTF-7 modifié des noms de dossiers IMAP ;
 déjà dans l'arbre par `mail-parser`), `unicode-segmentation`, `unicode-normalization`,
 `rust-stemmers` (déjà dans l'arbre) et `whatlang` 0.18 (MIT, index plein texte, lot 9b), `time`,
-`thiserror` ; en essai, `proptest`. Aucun crate Lyxal, aucune crate
+`thiserror` ; pour l'interprète Sieve (sous-lot 10a) : `bumpalo` (arène bornée), `ahash`,
+`smallvec`, `hashbrown`, `regex` (sans références arrière) et `mail-builder` 2.0.1 (réponse
+d'absence, `Message-ID`), tous `MIT OR Apache-2.0` ou `Apache-2.0 OR MIT` ; en essai,
+`proptest`. Aucun crate Lyxal, aucune crate
 cryptographique (`mail-auth` n'est jamais une dépendance).
 
 Consommateurs : `lyxal_mail` (dépôt d'un message, lot 4 ; session SMTP, lot 5 ; envoi, dépôt

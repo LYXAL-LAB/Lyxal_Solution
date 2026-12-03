@@ -16,6 +16,7 @@ autre : plan, registre mis à jour, validation du CTO (décision P14).
 | Stalwart 1.1.1 | <https://github.com/stalwartlabs/stalwart> | `3adead91f3c87e7415b58c9ed8e6ec05a5dda521` | `AGPL-3.0-only OR LicenseRef-SEL` (option AGPL retenue) | Source principale : `crates/smtp-proto`, `imap-proto`, `text-extract`, `sieve`, `smtp-report`, `jmap-proto` |
 | Mox | <https://github.com/mjl-/mox> | `b32f0def9763b2644ad7bd1e8b3894786e80858b` | MIT | Complément : comportements, cas de test |
 | `mail-parser` | <https://crates.io/crates/mail-parser> | version 1.0.1 (dépendance ; commit du paquet `a56d5f1dc0050a9de123df926081e436334ba9e5`) ; corpus d'essai copié de la version 0.11.9 (commit `918cc0c891f5e2a0009ccab4e935e91f68c673be`) | Apache-2.0 OR MIT | Lecture des messages (lot 4) ; corpus d'essai (§3) |
+| Pigeonhole (Dovecot) | <https://github.com/dovecot/pigeonhole> | `1a57373a68439e323dcadc142d358515fe833e9e` (13 nov. 2026) | LGPL-2.1 | Suite de conformité de Sieve : 148 fichiers `.svtest` lus dans `.sources/pigeonhole` par le banc d'essai (§10), **jamais copiés** dans le dépôt (sous-lot 10a, question Q11) |
 
 ## 2. Code propriétaire de Stalwart : jamais utilisé (décisions F5 et C3)
 
@@ -80,7 +81,8 @@ La lecture MIME (lot 4) est écrite pour Lyxal OS autour de la dépendance `mail
 syntaxe SMTP (lots 5 et 6) et les avis de non-remise (lot 6) sont écrits pour Lyxal OS sur le
 **modèle** de Stalwart `smtp-proto` et de Mox : aucune ligne de code n'est recopiée (voir §4 et
 §5). La syntaxe IMAP (lot 8) est au contraire **portée** de Stalwart `imap-proto` (décision I1,
-voir §6), comme la syntaxe POP3 (sous-lot 9e) de Stalwart `pop3` (voir §9). Chaque lot ajoute
+voir §6), comme la syntaxe POP3 (sous-lot 9e) de Stalwart `pop3` (voir §9) et l'interprète Sieve
+(sous-lot 10a) de Stalwart `sieve` (voir §10). Chaque lot ajoute
 ses lignes. Les corrections du sous-lot 9f (clés de tri tirées de la première entrée d'un champ,
 enveloppes `[fwd: …]` imbriquées, commentaire seul dans un groupe, route source dans le champ
 `adl` d'`ENVELOPE`) sont écrites pour Lyxal sur les RFC 5256, 5322 et 9051, d'après les écarts
@@ -134,6 +136,9 @@ relevés par `imaptest` (§7) : aucun code repris.
 | `src/pop3/response.rs` (réponses, `Capabilities`, `ResponseCode`) | Stalwart `pop3` | `3adead9` | idem | `crates/pop3/src/protocol/response.rs` | porté (§9) | 9e |
 | `src/pop3/dot_stuffer.rs` (`DotStuffer`, `MessageEnd`) | Stalwart `pop3` | `3adead9` | idem | `crates/pop3/src/protocol/dot_stuffer.rs`, `MessageEnd` de `src/protocol/response.rs` | porté (§9 : morceaux reçus un à un) | 9e |
 | `TopFilter` de `src/pop3/dot_stuffer.rs`, essais de `src/pop3/` et cible `fuzz/fuzz_targets/pop3_request.rs` | — | — | — | RFC 1939 §7 (`TOP`) | écrit pour Lyxal (Stalwart coupait le message entier en mémoire par la position de ses en-têtes ; ses essais sont dans un dépôt séparé, non publié) | 9e |
+| `src/sieve/engine/` (compilateur, code compilé et sa vérification, exécution, 87 fichiers) | Stalwart `sieve` | `3adead9` | `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue | `crates/sieve/src/` (`lib.rs` devenu `engine/mod.rs`) | porté (§10 : sans `unsafe`, profil, bornes, échéance) | 10a |
+| `src/sieve/mod.rs` (façade : `Profile`, `Compiler`, `CompiledScript`, `ScriptSummary`, `Runtime`, `Execution`, `Request`, `Action`, `Outcome`), `src/sieve/engine/runtime/arena.rs` (chaînes de l'arène) | — | — | — | plan du lot 10, §4 à §6 | écrit pour Lyxal (`arena.rs` garde la mention de Stalwart : l'interface de l'arène d'origine est reprise) | 10a |
+| `src/sieve/testsuite.rs` (banc de la suite Pigeonhole, extension `vnd.dovecot.testsuite`), `tests/sieve.rs`, `tests/sieve_measures.rs`, cibles `fuzz/fuzz_targets/sieve_compile.rs` et `sieve_run.rs` | — | — | — | commandes d'essai décrites par Pigeonhole (`doc/`, `tests/`), exemples des RFC 5228, 5229, 5230, 5232, 5233, 5235, 5293, 5429, 5490, 6609, 7352 | écrit pour Lyxal ; aucun fichier de Pigeonhole copié | 10a |
 
 « Porté » : code repris et adapté. « Modèle » : fonctionnement repris, code réécrit. « Copié » :
 fichier repris tel quel. Les mentions de droit d'auteur et de licence des fichiers portés sont
@@ -369,3 +374,67 @@ Sûreté de la source, relevée avant le portage : aucun `unsafe` ; un `unwrap` 
 d'`AUTH`) et un `unreachable!` de session non repris ; indexation directe seulement dans le
 tampon de quatre octets du nom de commande.
 
+## 10. Interprète Sieve : portage de Stalwart `sieve` (sous-lot 10a)
+
+Source : `crates/sieve/` de Stalwart au commit figé `3adead9` (paquet `sieve-rs` 1.1.1), 100
+fichiers `.rs` (24 113 lignes) sous `AGPL-3.0-only OR LicenseRef-SEL`, **sans aucune partie
+propriétaire** (100 mentions de double licence, aucun bloc `SPDX-Snippet`, aucun fichier retiré
+par `strip_sel.py`). 87 fichiers sont portés dans `src/sieve/engine/` (18 151 lignes) ; chaque
+fichier garde la mention `SPDX-FileCopyrightText: 2020 Stalwart Labs LLC`, déclare
+`SPDX-License-Identifier: AGPL-3.0-only` et porte une ligne « Modifié pour Lyxal OS ». La
+façade publique (`src/sieve/mod.rs`) et le banc d'essai (`src/sieve/testsuite.rs`) sont écrits
+pour Lyxal. Les essais de Stalwart n'étaient pas dans le paquet (le dépôt `sieve-rs`, consulté au
+commit `f213a84`, n'en a pas non plus de publiés) : tous les essais sont écrits pour Lyxal.
+
+**Non portés** (13 fichiers et les parties correspondantes des autres) : expressions et fonctions
+propres à Stalwart (`compiler/grammar/expr/`, `runtime/expression.rs`, `FunctionMap`, `eval`,
+`let`, `vnd.stalwart.*`), `enotify` (`action_notify.rs`, `test_notify.rs`), `extlists`
+(`test_extlists.rs`), `convert` (`action_convert.rs`), `mboxmetadata` et `servermetadata`
+(`test_metadata.rs`), `include :global` (refusé à la compilation : `Global scripts (include
+:global) are not supported`), changement de l'enveloppe par le script (`set :envelope`),
+lecture et écriture du code compilé en octets (`Sieve::from_bytes`, `to_bytes`, `LoadError`,
+`ScriptArena`, `serde`) : les scripts compilés vivent seulement en mémoire. La lecture des
+paramètres DSN et `deliverby` (`envelope-dsn`, `redirect-dsn`, `envelope-deliverby`,
+`redirect-deliverby`) reste dans le compilateur, mais ces extensions sont refusées par le profil ;
+leur effet à l'exécution n'est pas porté.
+
+Écarts voulus à la source :
+
+* **Aucun `unsafe`** (17 occurrences dans 5 fichiers de la source ; `#![forbid(unsafe_code)]` du
+  crate) : arène réécrite (`runtime/arena.rs`) — textes possédés, messages produits et scripts
+  inclus rangés dans des chaînes de cellules `OnceCell` qui ne rendent que des références
+  partagées liées à l'arène, vidée seulement par `&mut self` ; allocations par `try_alloc_*` de
+  `bumpalo` sous la limite de mémoire ; contexte qui **emprunte** l'arène (`&'x Arena`) au lieu
+  d'allonger des durées de vie (`extend` et ses trois appels retirés) ; message vide statique ;
+  script inclus remis en `Arc` et gardé par l'arène ; code compilé **toujours vérifié**
+  (`bytecode/verify.rs`) après la compilation.
+* **Aucun arrêt du processus** : `unwrap`, `unreachable!`, `panic!` et `debug_assert!` de la
+  source remplacés par des erreurs de compilation (`InvalidArguments`, `UnterminatedBlock`) ou
+  par la valeur que l'appelant garantit ; noms et nombres de jetons non UTF-8 lus sans arrêt.
+* **Profil d'extensions** (plan §5, décision V2) : liste permise (`Profile::lyxal`), toute autre
+  extension refusée à la compilation (`Capability '…' is not supported`) et par `ihave`.
+* **Bornes** (plan §6, décision V3) : réglages fixés par la façade (`CompileLimits`,
+  `RunLimits`) au lieu des méthodes `with_*` ; **échéance** de temps ajoutée (`Deadline`),
+  contrôlée toutes les 256 instructions, après chaque lecture du message, à chaque reprise et
+  avant de rendre un résultat ; texte lu par `body` et `extracttext` plafonné (`max_body_bytes`)
+  et texte décodé imputé à la limite de mémoire ; en-têtes protégés (`Received`,
+  `Authentication-Results`, `DKIM-Signature`, `Return-Path`, `Auto-Submitted`, `ARC-*`), aussi
+  dans l'entité de `replace :mime`, réduite à ses en-têtes `Content-*`.
+* **`keep` explicite** rangé à part de la garde implicite : `redirect`, `fileinto` et `discard`
+  ne l'annulent plus (RFC 5228, §2.10.2 et §4.4 ; la source le perdait).
+* **Expressions régulières** (décision V9) : `regex` (temps linéaire) au lieu de `fancy-regex` ;
+  référence arrière ou assertion de contexte refusée à la compilation (motif constant) ou sans
+  correspondance (motif calculé).
+* **Sous-adressage** coupé par domaine (`ExecutionParams::subaddress`) : `:detail` ne trouve
+  rien et `:user` rend toute la partie locale.
+* **Identifiants vus** (`duplicate`, `vacation`) rendus en clair à l'appelant, qui les range sous
+  leur empreinte (`lyxal_crypto`) : le crate ne dépend d'aucune primitive cryptographique.
+* **Extension d'essai** `vnd.dovecot.testsuite` (fonctionnalité `sieve-testsuite`, jamais
+  compilée par un hôte) : commandes `test*` du compilateur de Stalwart gardées (listes de chaînes
+  acceptées, arrêt sur un argument inconnu remplacé par une erreur), interprétées par le banc
+  écrit pour Lyxal.
+
+Dépendances de la source non reprises : `fancy-regex` (remplacé par `regex`) et `serde`.
+Reprises : `bumpalo`, `ahash`, `smallvec`, `hashbrown` et `mail-builder` (message de la réponse
+d'absence, `Message-ID`), nouvelles pour le crate ; `memchr`, `encodify` et `hashify`, déjà ses
+dépendances.

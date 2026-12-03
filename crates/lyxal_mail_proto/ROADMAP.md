@@ -3,7 +3,7 @@
 Évolutions à venir du crate. Son état (lecture MIME, lot 4 ; syntaxe SMTP, lot 5 ; client SMTP,
 `AUTH` et avis de non-remise, lot 6 ; syntaxe IMAP, SASL commun, texte pour la recherche et
 oracle `imap-codec`, lot 8 ; termes de l'index, texte des pièces jointes, tri et fils, syntaxe
-POP3, conformité, lot 9) est décrit par
+POP3, conformité, lot 9 ; interprète Sieve, sous-lot 10a) est décrit par
 le [`README.md`](README.md), la provenance
 de ses sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par
 `implementation_plan.md` à la racine du dépôt ; chaque lot a son propre plan, validé par le CTO
@@ -14,7 +14,7 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 | Lot | Contenu pour ce crate | Source | Prérequis |
 | :- | :--- | :--- | :--- |
 | 7 — Transport sûr et rapports | Formats des rapports DMARC et TLS-RPT ; paramètre `REQUIRETLS` de `MAIL FROM` lu (refusé au lot 6, décision E26) | Stalwart `smtp-report` | lot 6 |
-| 10 — Sieve | Interprète Sieve et extensions, syntaxe ManageSieve | Stalwart `sieve`, `managesieve` | lots 5, 8 |
+| 10 — Sieve (10a réalisé) | Syntaxe ManageSieve (sous-lot 10d) ; conformité de l'interprète et mesures de bout en bout (sous-lot 10e) | Stalwart `managesieve` ; Pigeonhole | sous-lot 10a, lot 8 |
 | 12 — JMAP courrier | Types JMAP (cœur, courrier) | Stalwart `jmap-proto` | lots 6, 8 |
 | 21 — Durcissement et conformité | Fuzzing des analyseurs, corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Audit `lyxal-audit`, `README.md` et `SOURCES.md` définitifs | — | lot 21, moyens P11 |
@@ -143,6 +143,22 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
   avec `poplib` et `fetchmail` (décision du CTO après le 9e), à revoir aux essais réels avec
   d'autres logiciels (Outlook, Thunderbird, clients mobiles).
 * **Fuzzing** : cible `pop3_request` lancée brièvement à sa création, longuement au lot 21.
+
+## Interprète Sieve : points ouverts (sous-lot 10a)
+
+* **Suite Pigeonhole** (sous-lot 10e, plan du lot 10 §11.3) : trier un par un les 228 tests en
+  échec du relevé du 10a (README, « Suite Pigeonhole ») — corriger l'interprète ou le banc,
+  écrire chaque écart restant dans le `README.md` ; plusieurs erreurs de compilation rendues par
+  script pour `test_error :count` (le compilateur s'arrête à la première) ou écart noté ;
+  `test_config_set` des réglages qui ont un équivalent (`sieve_vacation_*`, en-têtes de
+  `spamtest` et `virustest`, tailles) ; oracle différentiel `sieve-test` de Pigeonhole.
+* **Lecture des paramètres DSN et `deliverby`** gardée dans le compilateur alors que les
+  extensions sont refusées par le profil : à retirer au 10e si aucune n'entre au profil.
+* **Compilation** : + 17 % en médiane sur le code d'origine (vérification du code compilé
+  comprise) ; à remesurer sur la machine de référence du CTO avec les mesures de bout en bout
+  (sous-lots 10c et 10e).
+* **Fuzzing** : cibles `sieve_compile` et `sieve_run` lancées 120 s à leur création, longuement
+  au lot 21.
 
 ## Chiffrement des boîtes (décision C7)
 
