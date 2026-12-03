@@ -386,8 +386,14 @@ impl ManageSieveSession {
             let flow = match self.next().await {
                 Next::End(flow) => return flow,
                 Next::Item(Ok(Received::Request(request))) => {
-                    self.errors = 0;
-                    self.command(request).await
+                    // Compteur remis à zéro par une commande acceptée seulement : une commande
+                    // reconnue aux arguments refusés (`invalid_arguments`) compte comme une erreur.
+                    let errors = self.errors;
+                    let flow = self.command(request).await;
+                    if self.errors == errors {
+                        self.errors = 0;
+                    }
+                    flow
                 }
                 Next::Item(Ok(Received::SaslResponse(_))) => {
                     // Aucune réponse SASL n'est attendue hors d'un échange (récepteur cohérent)

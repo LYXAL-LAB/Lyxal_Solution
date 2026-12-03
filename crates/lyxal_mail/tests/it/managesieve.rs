@@ -729,3 +729,47 @@ async fn measures_managesieve() {
         percentile(&activate, 95),
     );
 }
+
+#[tokio::test]
+async fn invalid_arguments_count_toward_the_error_limit() {
+    let (_bench, _jean, server, _) = setup(ManageSieveConfig::default()).await;
+
+    // Avant l'authentification : trois commandes reconnues aux arguments refusés ferment la
+    // connexion (le compteur n'est pas remis à zéro par une commande refusée).
+    let (mut client, _) = Client::connect_tls(&server).await;
+    assert_eq!(
+        client.command("CAPABILITY \"x\"").await,
+        "NO \"Invalid arguments.\""
+    );
+    assert_eq!(
+        client.command("CAPABILITY \"x\"").await,
+        "NO \"Invalid arguments.\""
+    );
+    client.send(b"CAPABILITY \"x\"\r\n").await;
+    let (status, _) = client.response().await;
+    assert_eq!(status, "NO \"Invalid arguments.\"");
+    let (status, _) = client.response().await;
+    assert!(status.starts_with("BYE"), "{status}");
+    assert!(client.closed().await);
+
+    // Une commande acceptée remet le compteur à zéro.
+    let (mut client, _) = Client::connect_tls(&server).await;
+    assert_eq!(
+        client.command("CAPABILITY \"x\"").await,
+        "NO \"Invalid arguments.\""
+    );
+    assert_eq!(
+        client.command("CAPABILITY \"x\"").await,
+        "NO \"Invalid arguments.\""
+    );
+    assert_eq!(client.command("NOOP").await, "OK \"Done\"");
+    assert_eq!(
+        client.command("CAPABILITY \"x\"").await,
+        "NO \"Invalid arguments.\""
+    );
+    assert_eq!(
+        client.command("CAPABILITY \"x\"").await,
+        "NO \"Invalid arguments.\""
+    );
+    assert_eq!(client.command("NOOP").await, "OK \"Done\"");
+}
