@@ -113,7 +113,12 @@ pub(crate) struct Context<'x> {
 
     pub(crate) flags: Vec<&'x str>,
     pub(crate) actions: Vec<Action<'x>>,
+    /// Garde implicite (`Keep`) ou `Discard` : annulés par `keep`, `fileinto`, `redirect`,
+    /// `discard` et `reject`.
     pub(crate) final_action: Option<Action<'x>>,
+    /// Dernier `keep` explicite, rangé à part : `redirect`, `fileinto` et `discard` n'annulent
+    /// que la garde implicite (RFC 5228, §2.10.2 et §4.4).
+    pub(crate) explicit_keep: Option<Action<'x>>,
     pub(crate) last_message_id: usize,
     pub(crate) main_message_id: usize,
 

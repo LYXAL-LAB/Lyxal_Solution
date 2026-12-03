@@ -96,7 +96,8 @@ impl<'x> Context<'x> {
                     .body_text(part, transform)
                     .map(|text| self.clip_body(text))
                 else {
-                    return false;
+                    // Mémoire épuisée : lecture arrêtée, l'erreur est rendue par `settle_scan`.
+                    return self.oom.get();
                 };
 
                 if !meter.charge(text.len()) {

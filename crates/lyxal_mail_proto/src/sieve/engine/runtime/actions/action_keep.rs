@@ -22,7 +22,10 @@ impl<'x> Context<'x> {
     ) -> Result<(), RuntimeError> {
         let created = self.build_message_id();
         let flags = self.get_local_or_global_flags(script, keep.flags)?;
-        self.final_action = Some(Action::Keep {
+        // `keep` annule la garde implicite ; il est rangé à part pour qu'un `redirect`,
+        // `fileinto` ou `discard` suivant ne l'annule pas (RFC 5228, §2.10.2 et §4.4).
+        self.final_action = None;
+        self.explicit_keep = Some(Action::Keep {
             flags,
             message_id: self.main_message_id,
         });

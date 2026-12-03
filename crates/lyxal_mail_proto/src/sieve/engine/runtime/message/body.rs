@@ -68,19 +68,19 @@ impl<'x> Context<'x> {
 
     fn decode_text(&self, part: MessagePart<'x>, form: TextForm) -> Option<&'x str> {
         match form {
-            TextForm::Source => part.text().map(|text| self.keep_text(text)),
+            TextForm::Source => part.text().and_then(|text| self.keep_text(text)),
             TextForm::Plain => match part.kind() {
                 PartKind::Text => self.part_text(part, TextForm::Source),
                 PartKind::Html => self
                     .part_text(part, TextForm::Source)
-                    .map(|html| self.keep_text(html_to_text(html).into())),
+                    .and_then(|html| self.keep_text(html_to_text(html).into())),
                 _ => None,
             },
-            TextForm::Decoded => Some(self.keep_bytes(part.decoded())),
-            TextForm::Raw => Some(self.keep_bytes(Cow::Borrowed(part.raw_body()))),
+            TextForm::Decoded => self.keep_bytes(part.decoded()),
+            TextForm::Raw => self.keep_bytes(Cow::Borrowed(part.raw_body())),
             TextForm::Markup => self
                 .part_text(part, TextForm::Decoded)
-                .map(|markup| self.keep_text(html_to_text(markup).into())),
+                .and_then(|markup| self.keep_text(html_to_text(markup).into())),
         }
     }
 
@@ -91,18 +91,28 @@ impl<'x> Context<'x> {
         }
     }
 
+    /// Texte gardé pour l'exécution, imputé à la limite de mémoire ; `None` et mémoire notée
+    /// épuisée (l'exécution s'arrête avant l'instruction suivante) si la limite est atteinte.
     #[inline]
-    pub(crate) fn keep_text(&self, text: Cow<'x, str>) -> &'x str {
+    pub(crate) fn keep_text(&self, text: Cow<'x, str>) -> Option<&'x str> {
         match text {
-            Cow::Borrowed(text) => text,
-            Cow::Owned(text) => self.arena.keep_text(text),
+            Cow::Borrowed(text) => Some(text),
+            Cow::Owned(text) => self.keep_owned(text),
         }
     }
 
-    fn keep_bytes(&self, bytes: Cow<'x, [u8]>) -> &'x str {
+    fn keep_owned(&self, text: String) -> Option<&'x str> {
+        let kept = self.arena.keep_text(text);
+        if kept.is_none() {
+            self.note_oom();
+        }
+        kept
+    }
+
+    fn keep_bytes(&self, bytes: Cow<'x, [u8]>) -> Option<&'x str> {
         match bytes {
             Cow::Borrowed(bytes) => self.keep_text(String::from_utf8_lossy(bytes)),
-            Cow::Owned(bytes) => self.arena.keep_text(
+            Cow::Owned(bytes) => self.keep_owned(
                 String::from_utf8(bytes)
                     .unwrap_or_else(|err| String::from_utf8_lossy(err.as_bytes()).into_owned()),
             ),

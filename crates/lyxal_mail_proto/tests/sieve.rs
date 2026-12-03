@@ -586,3 +586,125 @@ fn arbitrary_bytes_never_stop_the_compiler() {
         let _ = compiler.compile(&bytes);
     }
 }
+
+/// Texte décodé d'une grande partie encodée imputé à la limite de mémoire (relecture de la
+/// PR 281, point 1) : la lecture s'arrête et la garde implicite reste.
+#[test]
+fn decoded_body_text_is_charged_to_the_memory_limit() {
+    let line = "QUFB".repeat(19);
+    let mut raw = String::from(
+        "From: alice@example.org\r\nTo: user@example.com\r\nSubject: big\r\n\
+         MIME-Version: 1.0\r\nContent-Type: text/plain; charset=us-ascii\r\n\
+         Content-Transfer-Encoding: base64\r\n\r\n",
+    );
+    for _ in 0..2300 {
+        raw.push_str(&line);
+        raw.push_str("\r\n");
+    }
+    let script =
+        compile(r#"require "body"; if body :contains "zzz" { discard; }"#).expect("script compilé");
+    let limits = RunLimits {
+        max_memory_bytes: 64 * 1024,
+        ..RunLimits::default()
+    };
+    let (outcome, _) = run_with(&script, &raw, limits, params(), |_| Input::Bool(false));
+    assert_eq!(outcome.error, Some(RunError::Memory));
+    assert_eq!(outcome.actions, vec![keep()]);
+
+    // Sous la limite, le même test lit tout le texte.
+    let (outcome, _) = run_with(&script, &raw, RunLimits::default(), params(), |_| {
+        Input::Bool(false)
+    });
+    assert!(outcome.error.is_none());
+    assert_eq!(outcome.actions, vec![keep()]);
+}
+
+/// `keep` explicite gardé après `redirect` et `discard`, qui n'annulent que la garde implicite
+/// (RFC 5228, §2.10.2 et §4.4 ; relecture de la PR 281, point 2).
+#[test]
+fn rfc5228_explicit_keep_survives_redirect_and_discard() {
+    let redirect = Action::Redirect {
+        address: "x@example.net".to_string(),
+        message: MessageRef::Original,
+    };
+    assert_eq!(
+        run(r#"keep; redirect "x@example.net";"#, MESSAGE).actions,
+        vec![redirect.clone(), keep()]
+    );
+    assert_eq!(run("keep; discard;", MESSAGE).actions, vec![keep()]);
+    assert_eq!(run("discard; keep;", MESSAGE).actions, vec![keep()]);
+    assert_eq!(
+        run(r#"require "fileinto"; keep; fileinto "A";"#, MESSAGE).actions,
+        vec![
+            Action::FileInto {
+                mailbox: "A".to_string(),
+                mailbox_id: None,
+                special_use: None,
+                create: false,
+                flags: Vec::new(),
+                message: MessageRef::Original,
+            },
+            keep(),
+        ]
+    );
+    // Sans `keep` explicite, `redirect` annule la garde implicite.
+    assert_eq!(
+        run(r#"redirect "x@example.net";"#, MESSAGE).actions,
+        vec![redirect]
+    );
+}
+
+/// `replace :mime` : seuls les en-têtes `Content-*` de l'entité rejoignent les en-têtes du
+/// message, et une ligne vide les sépare toujours du corps (relecture de la PR 281, point 3).
+#[test]
+fn rfc5703_replace_mime_keeps_only_content_headers() {
+    let outcome = run(
+        "require [\"mime\", \"replace\"];\n\
+         replace :mime \"Content-Type: text/plain; charset=utf-8\\r\\n\
+         Authentication-Results: mx.example.com; dkim=pass\\r\\n\
+         Received: from forged\\r\\nAuto-Submitted: no\\r\\nX-Other: 1\\r\\n\\r\\nhello\";",
+        MESSAGE,
+    );
+    assert_eq!(outcome.error, None);
+    let produced = String::from_utf8_lossy(&outcome.messages[0]).into_owned();
+    let (headers, body) = produced.split_once("\r\n\r\n").expect("séparation");
+    assert!(headers.contains("Content-Type: text/plain; charset=utf-8"));
+    for name in [
+        "Authentication-Results",
+        "Received",
+        "Auto-Submitted",
+        "X-Other",
+    ] {
+        assert!(!headers.contains(name), "{name} écrit dans les en-têtes");
+    }
+    assert_eq!(body, "hello");
+
+    // Entité sans ligne vide : ses lignes ne deviennent pas des en-têtes.
+    let outcome = run(
+        "require [\"mime\", \"replace\"];\n\
+         replace :mime \"Authentication-Results: mx.example.com; dkim=pass\";",
+        MESSAGE,
+    );
+    let produced = String::from_utf8_lossy(&outcome.messages[0]).into_owned();
+    let (headers, _) = produced.split_once("\r\n\r\n").expect("séparation");
+    assert!(!headers.contains("Authentication-Results"));
+}
+
+/// L'échéance compte l'attente des réponses de l'appelant : contrôlée à la reprise et avant
+/// de rendre un succès (relecture de la PR 281, point 4).
+#[test]
+fn deadline_counts_the_wait_for_the_caller() {
+    let script =
+        compile(r#"require "mailbox"; if mailboxexists "A" { discard; }"#).expect("script compilé");
+    let limits = RunLimits {
+        deadline: Duration::from_millis(30),
+        ..RunLimits::default()
+    };
+    let (outcome, requests) = run_with(&script, MESSAGE, limits, params(), |_| {
+        std::thread::sleep(Duration::from_millis(60));
+        Input::Bool(true)
+    });
+    assert_eq!(requests.len(), 1);
+    assert_eq!(outcome.error, Some(RunError::Deadline));
+    assert_eq!(outcome.actions, vec![keep()]);
+}

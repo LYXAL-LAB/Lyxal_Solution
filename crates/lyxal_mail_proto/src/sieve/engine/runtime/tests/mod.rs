@@ -85,7 +85,10 @@ impl<'x> Context<'x> {
 
     pub(crate) fn settle_scan(&mut self, meter: ScanMeter) -> Result<(), RuntimeError> {
         self.num_scanned_bytes = self.num_scanned_bytes.saturating_add(meter.spent);
-        if meter.spent > meter.budget {
+        if self.oom.get() {
+            // Texte décodé refusé par la limite de mémoire pendant la lecture.
+            Err(RuntimeError::MemoryLimitReached)
+        } else if meter.spent > meter.budget {
             Err(RuntimeError::CPULimitReached)
         } else if meter.spent > 0
             && self

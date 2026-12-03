@@ -427,8 +427,13 @@ aucun arrêt du processus ; aucune entrée-sortie : le crate compile et exécute
   10 000 instructions, 2 Mio d'arène, **échéance de 200 ms**, 1 Mio de texte lu par `body` et
   `extracttext` par partie, variable de 4 096 octets, 3 inclusions imbriquées, 3 messages
   produits, 3 redirections, 30 `Received` au plus pour une redirection ou une réponse
-  d'absence). L'échéance est contrôlée toutes les 256 instructions et après chaque lecture du
-  message (test `body`, `header`…), dont le volume lu est en outre compté (192 Mio au plus).
+  d'absence). L'échéance, qui compte l'attente des réponses de l'appelant, est contrôlée
+  toutes les 256 instructions, après chaque lecture du message (test `body`, `header`…), à
+  chaque reprise et avant de rendre un résultat ; le volume lu est en outre compté (192 Mio au
+  plus) et le texte décodé gardé pour `body` et `extracttext` est imputé aux 2 Mio de l'arène.
+  Un `keep` explicite est gardé après `redirect`, `fileinto` ou `discard`, qui n'annulent que
+  la garde implicite (RFC 5228, §4.4) ; l'entité de `replace :mime` n'apporte que ses en-têtes
+  `Content-*` non protégés, toujours séparés du corps par une ligne vide.
 * **Exécution pas à pas** (`Execution::new(&Runtime, &CompiledScript, &Message,
   &mut Arena, ExecutionParams)`, `step`, `resume`) : `Step::Pending(Request)` quand le script a
   besoin de l'appelant — `Include` (script personnel, répondre `Input::Script`),

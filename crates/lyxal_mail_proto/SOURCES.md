@@ -415,9 +415,13 @@ leur effet à l'exécution n'est pas porté.
   extension refusée à la compilation (`Capability '…' is not supported`) et par `ihave`.
 * **Bornes** (plan §6, décision V3) : réglages fixés par la façade (`CompileLimits`,
   `RunLimits`) au lieu des méthodes `with_*` ; **échéance** de temps ajoutée (`Deadline`),
-  contrôlée toutes les 256 instructions et après chaque lecture du message ; texte lu par `body`
-  et `extracttext` plafonné (`max_body_bytes`) ; en-têtes protégés (`Received`,
-  `Authentication-Results`, `DKIM-Signature`, `Return-Path`, `Auto-Submitted`, `ARC-*`).
+  contrôlée toutes les 256 instructions, après chaque lecture du message, à chaque reprise et
+  avant de rendre un résultat ; texte lu par `body` et `extracttext` plafonné (`max_body_bytes`)
+  et texte décodé imputé à la limite de mémoire ; en-têtes protégés (`Received`,
+  `Authentication-Results`, `DKIM-Signature`, `Return-Path`, `Auto-Submitted`, `ARC-*`), aussi
+  dans l'entité de `replace :mime`, réduite à ses en-têtes `Content-*`.
+* **`keep` explicite** rangé à part de la garde implicite : `redirect`, `fileinto` et `discard`
+  ne l'annulent plus (RFC 5228, §2.10.2 et §4.4 ; la source le perdait).
 * **Expressions régulières** (décision V9) : `regex` (temps linéaire) au lieu de `fancy-regex` ;
   référence arrière ou assertion de contexte refusée à la compilation (motif constant) ou sans
   correspondance (motif calculé).

@@ -25,9 +25,7 @@ impl<'x> Context<'x> {
             self.actions.push(created);
         }
 
-        if !fileinto.copy
-            && !matches!(&self.final_action, Some(Action::Keep { flags, .. }) if !flags.is_empty())
-        {
+        if !fileinto.copy {
             self.final_action = None;
         }
 

@@ -130,9 +130,14 @@ impl Arena {
         true
     }
 
-    pub(crate) fn keep_text(&self, text: String) -> &str {
+    /// Garde un texte décodé jusqu'à la fin de l'exécution, imputé à la limite de mémoire ;
+    /// `None` si la limite est atteinte (l'appelant note l'épuisement de la mémoire).
+    pub(crate) fn keep_text(&self, text: String) -> Option<&str> {
+        if !self.charge(text.len()) {
+            return None;
+        }
         self.text_bytes.set(self.text_bytes.get() + text.len());
-        self.texts.push(text).as_str()
+        Some(self.texts.push(text).as_str())
     }
 
     pub(crate) fn keep_message(&self, message: Message<'static>) -> &Message<'static> {
@@ -155,7 +160,7 @@ mod tests {
         let arena = Arena::new();
         let mut kept = Vec::new();
         for i in 0..(CHUNK * 3 + 5) {
-            kept.push(arena.keep_text(format!("t{i}")));
+            kept.push(arena.keep_text(format!("t{i}")).unwrap_or_default());
         }
         for (i, text) in kept.iter().enumerate() {
             assert_eq!(*text, format!("t{i}"));
@@ -169,5 +174,14 @@ mod tests {
         arena.prepare(1024);
         assert!(arena.charge(512));
         assert!(!arena.charge(1024));
+    }
+
+    #[test]
+    fn kept_text_is_charged_to_the_limit() {
+        let mut arena = Arena::new();
+        arena.prepare(1024);
+        assert!(arena.keep_text("a".repeat(600)).is_some());
+        assert!(arena.keep_text("b".repeat(600)).is_none());
+        assert!(!arena.charge(512));
     }
 }

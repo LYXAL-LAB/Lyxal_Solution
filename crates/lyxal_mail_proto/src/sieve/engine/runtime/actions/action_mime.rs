@@ -46,7 +46,11 @@ impl<'x> Context<'x> {
         self.has_changes = true;
 
         let body = self.eval_value(script, replace.replacement)?.into_string();
-        let body = self.intern_cow(body);
+        let mut body = self.intern_cow(body);
+        if replace.mime {
+            let entity = self.mime_entity(body);
+            body = self.intern_cow(entity);
+        }
         let has_subject = replace.subject.tag != tag::NONE;
         let has_from = replace.from.tag != tag::NONE;
 
@@ -158,6 +162,36 @@ impl<'x> Context<'x> {
         );
 
         Ok(())
+    }
+
+    /// Entité de `replace :mime` (RFC 5703, §5) réduite à ses en-têtes `Content-*` non
+    /// protégés, suivis d'une ligne vide puis du corps : ses en-têtes rejoignent ceux de la
+    /// partie remplacée (en-têtes de tête pour la racine), donc aucun autre en-tête
+    /// (`Received`, `Authentication-Results`, `Auto-Submitted`…) n'y entre, et la séparation
+    /// entre en-têtes et corps est toujours écrite. Une entité sans en-têtes lisibles devient
+    /// un corps sans en-tête.
+    fn mime_entity(&self, entity: &'x str) -> Cow<'x, str> {
+        let Some(message) = MessageParser::new().parse_headers(entity) else {
+            return Cow::Owned(format!("\r\n{entity}"));
+        };
+        let part = message.root_part();
+        let body_start = (part.offset_body() as usize).min(entity.len());
+        let mut out = String::with_capacity(entity.len() + 2);
+        for header in part.headers() {
+            let name = header.name();
+            if name.is_content_header() && !self.is_protected_header(&name) {
+                let raw = entity
+                    .get(header.offset_field() as usize..header.offset_end() as usize)
+                    .unwrap_or_default();
+                out.push_str(raw);
+                if !raw.ends_with('\n') {
+                    out.push_str("\r\n");
+                }
+            }
+        }
+        out.push_str("\r\n");
+        out.push_str(entity.get(body_start..).unwrap_or_default());
+        Cow::Owned(out)
     }
 
     pub(crate) fn exec_enclose(

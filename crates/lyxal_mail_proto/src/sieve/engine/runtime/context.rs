@@ -105,6 +105,7 @@ impl<'x> Context<'x> {
                 flags: &[],
                 message_id: 0,
             }),
+            explicit_keep: None,
             flags: Vec::new(),
             actions: Vec::new(),
             has_changes: false,
@@ -230,6 +231,12 @@ impl<'x> Context<'x> {
             _ => return Err(RuntimeError::AwaitingInput),
         }
 
+        // Échéance contrôlée à chaque reprise : elle compte l'attente des réponses de
+        // l'appelant, pas seulement les instructions.
+        if self.deadline_passed() {
+            return Err(self.abort(RuntimeError::Deadline));
+        }
+
         match self.flush_actions(handler) {
             Ok(true) => (),
             Ok(false) => return Ok(Status::Pending),
@@ -255,9 +262,7 @@ impl<'x> Context<'x> {
                     return Err(self.abort(RuntimeError::CPULimitReached));
                 }
                 if self.num_instructions.is_multiple_of(DEADLINE_CHECK_PERIOD)
-                    && self
-                        .deadline
-                        .is_some_and(|deadline| Instant::now() >= deadline)
+                    && self.deadline_passed()
                 {
                     return Err(self.abort(RuntimeError::Deadline));
                 }
@@ -535,6 +540,7 @@ impl<'x> Context<'x> {
                 self.pos = cur.pos;
                 let reason = self.eval_value(script, reject.reason)?.into_string();
                 self.final_action = None;
+                self.explicit_keep = None;
                 self.rejected = true;
                 let reason = self.intern_cow(reason);
                 self.actions.push(Action::Reject {
@@ -726,9 +732,22 @@ impl<'x> Context<'x> {
         Ok(true)
     }
 
+    fn deadline_passed(&self) -> bool {
+        self.deadline
+            .is_some_and(|deadline| Instant::now() >= deadline)
+    }
+
     fn finish<H: Handler<'x>>(&mut self, handler: &mut H) -> Result<Status, RuntimeError> {
+        // Aucun succès rendu après l'échéance ; une exécution arrêtée rend sa garde implicite.
+        if self.pending != Pending::Aborted && self.deadline_passed() {
+            return Err(self.abort(RuntimeError::Deadline));
+        }
         self.frames.clear();
-        if let Some(action) = self.final_action.take() {
+        // Un `keep` explicite l'emporte sur la garde implicite et sur `discard`, qui
+        // n'annule que la garde implicite (RFC 5228, §4.4).
+        let explicit_keep = self.explicit_keep.take();
+        let final_action = explicit_keep.or_else(|| self.final_action.take());
+        if let Some(action) = final_action {
             match action {
                 Action::Keep { flags, message_id } => {
                     let create_message = if self.has_changes {
@@ -772,6 +791,7 @@ impl<'x> Context<'x> {
     fn abort(&mut self, err: RuntimeError) -> RuntimeError {
         self.frames.clear();
         self.actions.clear();
+        self.explicit_keep = None;
         if self.pending != Pending::Aborted && !self.rejected {
             self.final_action = Some(Action::Keep {
                 flags: &[],
