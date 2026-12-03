@@ -44,6 +44,9 @@
 //!   par page, nouveautés rangées dans la boîte d'arrivée et signalées) ;
 //! * [`tasks`] : tâches `connect.refresh`, `connect.webhook_renew` et
 //!   `connect.catalog_install` (handlers) et planifications ;
+//! * [`ConnectMetrics`] : mesures du nœud (appels, durées, renouvellements, webhooks, passes)
+//!   exportées par l'hôte, et [`UsageLedger`] / [`UsageWorker`] : compteurs par organisation
+//!   cumulés en mémoire et écrits une fois par minute dans `connect_usage` ;
 //! * [`ConnectHealthCheck`] : sonde (résumé, mode strict de la base, sans `INFO FOR DB`) ;
 //! * [`ConnectModule`] : le module pour `lyxal_runtime`.
 //!
@@ -78,6 +81,7 @@ pub mod store;
 pub mod subscriptions;
 pub mod tasks;
 pub mod tokens;
+pub mod usage;
 pub mod webhook;
 pub mod webhooks;
 
@@ -110,6 +114,10 @@ pub use schemes::Schemes;
 pub use store::ConnectStore;
 pub use tasks::{CatalogInstallHandler, PurgeHandler, RefreshHandler, WebhookRenewHandler};
 pub use tokens::{AccessToken, RefreshOutcome, TokenSettings, TokenSource};
+pub use usage::{
+    CallOutcome, CallSeries, ConnectMetrics, ConnectMetricsSnapshot, FlushReport, LedgerMetrics,
+    PollMetrics, RefreshMetrics, UsageLedger, UsageWorker, WebhookMetrics,
+};
 pub use webhook::{
     Incoming, Opened, RateLimits, Reply, WebhookCounts, WebhookReceiver, WebhookStats, WEBHOOK_PATH,
 };

@@ -128,7 +128,7 @@ RETURN fn::connect_visible({ owner: auth_identity:admin, visibility: "roles", ro
 -- test: réglages effectifs par défaut ; règle d'hôtes ; connecteur permis
 RETURN fn::connect_settings_effective({}) == {
         allowed_connectors: NONE, disabled_connectors: [], http_allowed_hosts: { exact: [], suffixes: [] }, http_denied_hosts: { exact: [], suffixes: [] },
-        webhook_max_bytes: 262144, inbox_retention_days: 7, refresh_margin_seconds: 300, refresh_failure_days: 4, connection_creation: "members"
+        webhook_max_bytes: 262144, inbox_retention_days: 7, refresh_margin_seconds: 300, refresh_failure_days: 4, connection_creation: "members", usage_retention_days: 400
     }
     AND fn::validation_object_execute({ h: { exact: ["api.example.com"] } }, { fields: { h: fn::connect_hosts_rule() }, unknown_keys: "reject" }, 20).value.h == { exact: ["api.example.com"], suffixes: [] }
     AND !fn::validation_object_execute({ h: { exact: ["exa mple"] } }, { fields: { h: fn::connect_hosts_rule() }, unknown_keys: "reject" }, 20).valid

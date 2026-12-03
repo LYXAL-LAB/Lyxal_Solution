@@ -33,9 +33,10 @@ use crate::models::{
     RemoteCleanupDueParams, RemoteCleanupRecordParams, RemoteCleanupRecorded, RenewDueList,
     RenewDueParams, RenewedParams, SettingsGetParams, SettingsResult, SettingsSetParams,
     SourceGetParams, SourceResult, TriggerUpdateParams, UsableListParams, UsableListResult,
-    UsageTouchParams, UsageTouched, WebhookCallPrepared, WebhookCreateParams, WebhookCreated,
-    WebhookLifecycleParams, WebhookListParams, WebhookListResult, WebhookRefParams,
-    WebhookResolveParams, WebhookResolved, WebhookSystemParams, WebhookView,
+    UsageFlushParams, UsageFlushed, UsageListParams, UsageListResult, UsageTouchParams,
+    UsageTouched, WebhookCallPrepared, WebhookCreateParams, WebhookCreated, WebhookLifecycleParams,
+    WebhookListParams, WebhookListResult, WebhookRefParams, WebhookResolveParams, WebhookResolved,
+    WebhookSystemParams, WebhookView,
 };
 use crate::models::{
     DefinitionAuth, DefinitionAuthParams, HealthParams, HealthSummary, PollClaim, PollClaimParams,
@@ -349,6 +350,16 @@ impl ConnectStore {
     /// `fn::connect_usage_touch` : dernier usage noté.
     pub async fn usage_touch(&self, params: UsageTouchParams) -> Call<UsageTouched> {
         self.call("connect_usage_touch", params).await
+    }
+
+    /// `fn::connect_usage_flush` : cumuls d'un nœud ajoutés aux compteurs (session système).
+    pub async fn usage_flush(&self, params: UsageFlushParams) -> Call<UsageFlushed> {
+        self.call("connect_usage_flush", params).await
+    }
+
+    /// `fn::connect_usage_list` : compteurs d'utilisation d'une organisation sur une période.
+    pub async fn usage_list(&self, params: UsageListParams) -> Call<UsageListResult> {
+        self.call("connect_usage_list", params).await
     }
 
     // ------------------------------------------------------------------ renouvellement

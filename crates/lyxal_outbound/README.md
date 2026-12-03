@@ -59,7 +59,7 @@ HTTP/1.1), `Auto` (`h2`, `http/1.1`), `Http2Only` (`h2` et connaissance préalab
 ## Requête, réponse, reprises (décisions L6, L7)
 
 `OutboundRequest::new(opération, méthode, destination)` puis `.auth(…)`, `.body(Body::json | form
-| bytes)`, `.header(…)`, `.effect(…)`, `.read(BodyRead::Strict | Lenient)`, `.classifier(fn)`,
+| bytes)` (taille lue par `Body::len`, pour les mesures d'un module), `.header(…)`, `.effect(…)`, `.read(BodyRead::Strict | Lenient)`, `.classifier(fn)`,
 `.limiter(&RateLimiter)`, `.cancellation(&CancellationToken)` ; `OutboundClient::send` rend la
 réponse du dernier essai, **quel que soit son statut**, ou l'échec du dernier essai.
 

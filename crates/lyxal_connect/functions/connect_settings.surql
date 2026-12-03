@@ -41,9 +41,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_settings_effective($params: object) -> obj
         inbox_retention_days: $own.inbox_retention_days ?? $base.inbox_retention_days ?? 7,
         refresh_margin_seconds: $base.refresh_margin_seconds ?? 300,
         refresh_failure_days: $own.refresh_failure_days ?? $base.refresh_failure_days ?? 4,
+        usage_retention_days: $base.usage_retention_days ?? 400,
         connection_creation: $own.connection_creation ?? $base.connection_creation ?? "members"
     };
-} COMMENT "Interne : réglages effectifs ({ tenant }) : organisation, sinon installation, sinon valeurs par défaut (tous connecteurs permis, aucun hôte HTTP générique permis, webhook de 256 Kio, boîte d'arrivée 7 jours, marge de renouvellement 300 s, abandon après 4 jours d'échecs, connexions créées par les membres). Les connecteurs et hôtes refusés de l'organisation s'ajoutent à ceux de l'installation";
+} COMMENT "Interne : réglages effectifs ({ tenant }) : organisation, sinon installation, sinon valeurs par défaut (tous connecteurs permis, aucun hôte HTTP générique permis, webhook de 256 Kio, boîte d'arrivée 7 jours, marge de renouvellement 300 s, abandon après 4 jours d'échecs, compteurs d'utilisation gardés 400 jours, connexions créées par les membres). Les connecteurs et hôtes refusés de l'organisation s'ajoutent à ceux de l'installation";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_enabled (interne)
@@ -90,6 +91,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_settings_set($params: object) {
             inbox_retention_days: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 30 } }] },
             refresh_margin_seconds: { pipeline: [{ rule: "integer", options: { min_value: 30, max_value: 3600 } }] },
             refresh_failure_days: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 30 } }] },
+            usage_retention_days: { pipeline: [{ rule: "integer", options: { min_value: 30, max_value: 3650 } }] },
             connection_creation: { pipeline: [{ rule: "enum", options: { allowed: ["members", "admins"], case_sensitive: true } }] },
             language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
         },
@@ -98,7 +100,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_settings_set($params: object) {
     IF !$report.valid { RETURN fn::connect_invalid($params, $report.by_field); };
     LET $p = $report.value;
     -- Réglages propres à l'installation : refusés pour une organisation
-    LET $installation_only = array::filter(["allowed_connectors", "http_allowed_hosts", "refresh_margin_seconds"], |$k| $p.tenant IS NOT NONE AND $p[$k] IS NOT NONE);
+    LET $installation_only = array::filter(["allowed_connectors", "http_allowed_hosts", "refresh_margin_seconds", "usage_retention_days"], |$k| $p.tenant IS NOT NONE AND $p[$k] IS NOT NONE);
     IF array::len($installation_only) > 0 {
         RETURN fn::connect_invalid($params, object::from_entries(array::map($installation_only, |$k| [$k, ["CONNECT_INSTALLATION_ONLY"]])));
     };
@@ -108,4 +110,4 @@ DEFINE FUNCTION OVERWRITE fn::connect_settings_set($params: object) {
     LET $saved = (UPSERT ONLY type::record("connect_settings", $key) MERGE object::extend($changes, { tenant: $p.tenant }));
     IF $saved == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_settings" }); };
     RETURN fn::result_ok({ effective: fn::connect_settings_effective({ tenant: $p.tenant }), own: object::remove(object::remove($saved, "id"), "tenant") });
-} COMMENT "Modifie les réglages d'une portée ({ tenant (NONE : installation), allowed_connectors, http_allowed_hosts, refresh_margin_seconds (installation seulement), http_denied_hosts ({ exact, suffixes }), webhook_max_bytes (1 024 à 1 048 576), inbox_retention_days (1 à 30), refresh_failure_days (1 à 30), connection_creation (members, admins) }) ; un champ absent est conservé. Droit connect.settings.manage ; installation : connect.installation.manage";
+} COMMENT "Modifie les réglages d'une portée ({ tenant (NONE : installation), allowed_connectors, http_allowed_hosts, refresh_margin_seconds et usage_retention_days (30 à 3 650 jours) : installation seulement, http_denied_hosts ({ exact, suffixes }), webhook_max_bytes (1 024 à 1 048 576), inbox_retention_days (1 à 30), refresh_failure_days (1 à 30), connection_creation (members, admins) }) ; un champ absent est conservé. Droit connect.settings.manage ; installation : connect.installation.manage";

@@ -119,6 +119,16 @@ impl Body {
             bytes: Zeroizing::new(bytes),
         }
     }
+
+    /// Taille du corps en octets (mesures d'un module : jamais le contenu).
+    pub fn len(&self) -> usize {
+        self.bytes.len()
+    }
+
+    /// Vrai si le corps est vide.
+    pub fn is_empty(&self) -> bool {
+        self.bytes.is_empty()
+    }
 }
 
 /// Classement d'une réponse hors `2xx` propre à un service (type d'erreur lu dans le corps).

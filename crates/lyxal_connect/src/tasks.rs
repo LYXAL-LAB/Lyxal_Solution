@@ -361,6 +361,7 @@ impl TaskHandler for PurgeHandler {
             ("oauth_sessions", purged.oauth_sessions),
             ("publications", purged.publications),
             ("inbox", purged.inbox),
+            ("usage", purged.usage),
             ("secrets_destroyed", purged.secrets_destroyed),
             ("secrets_held", purged.secrets_held),
             ("secrets_failed", purged.secrets_failed),

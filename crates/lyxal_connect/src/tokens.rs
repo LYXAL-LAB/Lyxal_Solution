@@ -42,6 +42,7 @@ use crate::models::{
     RefreshFailParams, RefreshHealth, RefreshReleaseParams,
 };
 use crate::store::ConnectStore;
+use crate::usage::{ConnectMetrics, RefreshMetric};
 
 /// Renouvellement réservé par un autre nœud.
 pub const REFRESH_IN_PROGRESS: &str = "CONNECT_REFRESH_IN_PROGRESS";
@@ -157,6 +158,7 @@ pub struct TokenSource {
     node: String,
     settings: TokenSettings,
     cache: Arc<Mutex<HashMap<String, Cached>>>,
+    metrics: ConnectMetrics,
 }
 
 impl fmt::Debug for TokenSource {
@@ -185,7 +187,14 @@ impl TokenSource {
             node: node.into(),
             settings,
             cache: Arc::new(Mutex::new(HashMap::new())),
+            metrics: ConnectMetrics::new(),
         }
+    }
+
+    /// Source qui compte ses renouvellements dans les mesures `metrics` du nœud.
+    pub fn with_metrics(mut self, metrics: ConnectMetrics) -> Self {
+        self.metrics = metrics;
+        self
     }
 
     /// Store de la session système.
@@ -416,9 +425,13 @@ impl TokenSource {
         let connection = claim.connection.to_sql();
         self.forget(&connection);
         match self.refresh_claimed(claim).await {
-            Ok(()) => Ok(()),
+            Ok(()) => {
+                self.metrics.refresh(RefreshMetric::Refreshed);
+                Ok(())
+            }
             // Réservation perdue : l'issue appartient au nœud qui la tient (rien à enregistrer)
             Err(failure) if failure.fenced => {
+                self.metrics.refresh(RefreshMetric::Fenced);
                 tracing::warn!(code = %failure.error.code(), "réservation de renouvellement perdue");
                 Err(failure.error)
             }
@@ -426,6 +439,7 @@ impl TokenSource {
             // SECRETS_VERSION_CONFLICT) : ni succès ni échec du renouvellement ; la réservation
             // est libérée sans rien compter et la valeur en place sera relue
             Err(failure) if failure.superseded => {
+                self.metrics.refresh(RefreshMetric::Superseded);
                 let released = self
                     .system
                     .refresh_release(RefreshReleaseParams {
@@ -445,6 +459,7 @@ impl TokenSource {
                 Ok(())
             }
             Err(failure) => {
+                self.metrics.refresh(RefreshMetric::Failed);
                 let code = failure.error.code();
                 let recorded = self
                     .system

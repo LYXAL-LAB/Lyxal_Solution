@@ -42,6 +42,7 @@ use crate::models::{
     PollView, TriggerListParams, TriggerListResult, TriggerSubscribeParams, TriggerUpdateParams,
 };
 use crate::store::ConnectStore;
+use crate::usage::PollMetric;
 
 /// Tâche de l'interrogation.
 pub const POLL_TASK: &str = "connect.poll";
@@ -246,10 +247,21 @@ impl PollHandler {
                 break;
             };
             counts.claimed += 1;
-            match self.pass(&item, cancellation, &mut counts).await {
-                Pass::Done(emitted) => {
+            let resets = counts.resets;
+            let pass = self.pass(&item, cancellation, &mut counts).await;
+            let (metric, emitted) = match pass {
+                Pass::Done(emitted) => (PollMetric::Done, u64::try_from(emitted).unwrap_or(0)),
+                Pass::Failed => (PollMetric::Failed, 0),
+                Pass::Fenced => (PollMetric::Fenced, 0),
+                Pass::Stopped => (PollMetric::Stopped, 0),
+            };
+            self.client
+                .metrics()
+                .poll(metric, emitted, counts.resets - resets);
+            match pass {
+                Pass::Done(_) => {
                     counts.done += 1;
-                    counts.emitted += u64::try_from(emitted).unwrap_or(0);
+                    counts.emitted += emitted;
                 }
                 Pass::Failed => counts.failed += 1,
                 Pass::Fenced => counts.fenced += 1,

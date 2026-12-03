@@ -58,6 +58,8 @@ pub struct OperationPrepared {
     pub fingerprint: String,
     /// Opération.
     pub operation: String,
+    /// Service du paquet (`services/<service>.json`).
+    pub service: Option<String>,
     /// Effet : `read` ou `write`.
     pub effect: String,
     /// Portées exigées.

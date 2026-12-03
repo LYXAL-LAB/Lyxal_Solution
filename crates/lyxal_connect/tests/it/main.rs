@@ -13,5 +13,6 @@ mod scale;
 mod service_account;
 mod store;
 mod support;
+mod usage;
 mod webhook;
 mod webhook_secret;
