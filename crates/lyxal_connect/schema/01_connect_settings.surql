@@ -66,6 +66,11 @@ DEFINE FIELD OVERWRITE refresh_failure_days ON TABLE connect_settings
     ASSERT $value IS NONE OR ($value >= 1 AND $value <= 30)
     COMMENT "Jours d'échecs continus de renouvellement avant abandon (défaut 4)";
 
+DEFINE FIELD OVERWRITE usage_retention_days ON TABLE connect_settings
+    TYPE option<int>
+    ASSERT $value IS NONE OR ($value >= 30 AND $value <= 3650)
+    COMMENT "Installation seulement : conservation des compteurs d'utilisation (connect_usage), en jours (défaut 400, de 30 à 3 650)";
+
 DEFINE FIELD OVERWRITE connection_creation ON TABLE connect_settings
     TYPE option<string>
     ASSERT $value IS NONE OR $value IN ["members", "admins"]

@@ -923,6 +923,55 @@ vérifiées sur `surreal` 3.3.4) :
   `connect.audit.read`) ; conservation 400 jours (réglable). Sert aux quotas et à la facturation
   éventuels des connecteurs payants (WhatsApp), décision séparée.
 
+### 5.6 bis. Exécution de la PR A6 (faite)
+
+* **Mesures** : `ConnectMetrics` (`src/usage.rs`), partagées par `ConnectClient` (appels : séries
+  par connecteur, service, opération, version et classe d'issue, somme et maximum des durées de
+  chaque étape, octets ; refus avant la préparation par code), `TokenSource` (renouvellements),
+  `PollHandler` (passes) et `WebhookReceiver` (compteurs de la sonde) ; exportées par
+  `lyxal-server` dans `GET /metrics` (section `connect`). Aucune organisation, connexion, adresse
+  ni secret dans les mesures.
+* **Compteurs** : table `connect_usage` (`schema/12_connect_usage.surql`, clé
+  `[organisation, jour, connexion, service]`, cascade à la suppression de l'organisation) ;
+  `fn::connect_usage_flush` (session système, 500 totaux au plus par appel, `UPSERT … +=`, totaux
+  d'une connexion inconnue ou d'une autre organisation écartés) et `fn::connect_usage_list`
+  (`connect.audit.read`, période de 400 jours au plus, totaux) dans
+  `functions/connect_usage.surql` ; `UsageLedger` (totaux en mémoire, bornés) et `UsageWorker`
+  (`lyxal_connect:connect.usage_flush`, une écriture par minute, dernière à l'arrêt propre),
+  inscrit par `lyxal-server`, qui écrit encore le reste après le drainage des requêtes HTTP
+  (`UsageFinalFlush`) ; écriture rejouable : identifiant de lot (UUID v7) tiré par le nœud et
+  gardé avec le contenu jusqu'à la confirmation, inscrit dans `connect_usage_batch`
+  (`schema/13_connect_usage_batch.surql`) dans la même transaction que les ajouts (lot renvoyé
+  après une réponse perdue : `replayed`, rien d'ajouté ; lignes purgées après 7 jours) ; réglage `usage_retention_days` (installation, 400 jours par défaut) ;
+  purge par `fn::connect_purge_due`.
+* **Code** : `CONNECT_USAGE_RANGE_INVALID` (thème paramètres, `fr` et `en`).
+* Fonctions de `lyxal_core` réutilisées : `fn::validation_object_execute` (règles `record`,
+  `datetime`, `snake_case_name`, `integer`, `language_code`), `fn::validation_fields_execute`
+  (`fn::validation_record`, `fn::validation_datetime`, `fn::validation_integer`,
+  `fn::validation_optional_string`), `fn::validation_array_objects`,
+  `fn::validation_array_length`. Primitive ajoutée hors de `lyxal_core` : `Body::len` et
+  `Body::is_empty` de `lyxal_outbound` (taille du corps d'une requête, sans changement de
+  comportement). Aucune primitive nouvelle de `lyxal_core`, `lyxal_crypto` ni `lyxal_secrets`.
+
+**Décisions hors plan** : README, « Décisions prises en PR A6 ».
+
+**Possibilités SurrealDB évaluées** (A6 ; `.agents/rules/lyxal_standards_and_checklist.md` §13 ;
+vérifiées sur `surreal` 3.3.4) :
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Transaction d'une fonction | **Utilisée** : inscription du lot (`CREATE` de `connect_usage_batch:<uuid>`) et ajouts aux compteurs dans la même transaction de `fn::connect_usage_flush` ; deux envois simultanés du même lot : le second échoue sur la clé, rejoué il trouve le lot inscrit (`replayed`) |
+| Identifiant composé et `UPSERT … +=` | **Utilisé** : `connect_usage:[organisation, jour, connexion, service]`, un total ajouté sans lecture préalable ; deux nœuds qui ajoutent au même jour se rejouent sur conflit (`call_fn_replayed`) |
+| Plage de clés (`connect_usage:[o, a]..[o, b]`) | **Utilisée** : lecture d'une organisation sur une période ; vérifié par `EXPLAIN` : `RecordIdScan`, sans index |
+| Index | **Utilisé** : `connect_usage_day` pour la purge (`EXPLAIN` : `IndexScan` sur `day < …`) ; aucun index composé (la clé le remplace) |
+| Vue calculée (`DEFINE TABLE … AS SELECT … GROUP BY`) | **Non retenue** : totaux par période variable (une vue fixe un regroupement) ; `math::sum` d'une vue rendait un nombre décimal (`11f`) pour des entiers ; coût d'écriture à chaque ajout. Totaux calculés à la lecture sur 400 lignes par connexion au plus |
+| Index `COUNT` | **Non retenu** : les compteurs sont des sommes, pas des nombres de lignes |
+| `READONLY`, `ASSERT` | **Utilisés** : organisation, jour (minuit UTC exigé), connexion, connecteur et service fixés ; compteurs positifs |
+| Permissions par table, `REFERENCE ON DELETE CASCADE` | **Utilisées** : lecture par `connect.audit.read` de l'organisation, aucune écriture d'un utilisateur ; lignes retirées avec l'organisation |
+| `LIVE SELECT`, `CHANGEFEED` | **Non retenus** : aucun lecteur en direct ; les compteurs sont eux-mêmes un cumul, sans historique à suivre |
+| Séquences, tables de relation, recherche plein texte, `HNSW`, `DEFINE ACCESS`, `FLEXIBLE` | Sans objet pour A6 : aucun numéro à tirer, lien lu dans un seul sens, rien à chercher, aucun accès nouveau, forme fixe |
+| Événements (`DEFINE EVENT`) | **Non retenu** : aucun événement par écriture des compteurs (une écriture par minute, sans consommateur) |
+
 ### 5.7. PR A7 — schémas d'authentification du catalogue
 
 Nécessaires aux lots B et C, à ajouter à `lyxal_outbound` et à la liste fermée :

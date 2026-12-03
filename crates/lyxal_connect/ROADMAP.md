@@ -16,12 +16,11 @@ pertinence), A2 (adresses paramétrées, GraphQL, connexion d'application Micros
 la clé et OAuth 2.0 du connecteur HTTP générique), A3 (compte de service Google, délégation à
 l'échelle du domaine), A4 (adresse réaffichée, rotation sans coupure du secret, vérification
 HMAC paramétrée et signatures asymétriques, poignées de main `GET` et `POST`, abonnements du lot B)
-et A5 (interrogation de Microsoft Graph par requête delta, de Stripe et de Drive ; intervalle
-modifiable ; reprise des suppressions chez le fournisseur avec le jeton gardé) sont faits : voir le
-`README.md` et le plan (§5.1 bis, §5.2 bis, §5.3 bis, §5.4 bis, §5.5 bis).
+A5 (interrogation de Microsoft Graph par requête delta, de Stripe et de Drive ; intervalle
+modifiable ; reprise des suppressions chez le fournisseur avec le jeton gardé) et A6 (mesures de
+l'hôte, compteurs d'utilisation par organisation et par jour écrits par lots) sont faits : voir le
+`README.md` et le plan (§5.1 bis, §5.2 bis, §5.3 bis, §5.4 bis, §5.5 bis, §5.6 bis).
 
-* **A6** : compteurs d'utilisation (mesures de l'hôte ; cumuls par organisation et par jour en base,
-  écrits par lots).
 * **A7** : authentifications du catalogue (application GitHub, clé composée, AWS SigV4).
 
 ## Chaîne de génération
@@ -76,6 +75,16 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 ## Points soumis au CTO
 
+* Décisions prises en PR A6, absentes du plan (README, « Décisions prises en PR A6 ») : clé
+  `[organisation, jour, connexion, service]` et service `""` des appels refusés avant la
+  préparation, classes (refusé : aucune requête partie ; en échec : une requête partie), octets des
+  corps seulement (`Body::len` ajouté à `lyxal_outbound`), essais de connexion comptés, worker par
+  nœud plutôt qu'une tâche du planificateur, lot refusé écarté et lot en échec de transport gardé
+  tel quel puis renvoyé sans double compte (identifiant de lot, table `connect_usage_batch` gardée
+  7 jours), dernière écriture par l'hôte après le drainage HTTP, bornes de la mémoire, réglage `usage_retention_days` de l'installation seulement,
+  lecture par organisation seulement (une lecture de toute l'installation est-elle voulue ?) et
+  période de 400 jours au plus (`CONNECT_USAGE_RANGE_INVALID`), mesures des webhooks partagées avec
+  la sonde.
 * Décisions prises en PR A5, absentes du plan (README, « Décisions prises en PR A5 ») : courrier
   Microsoft par dossier (`/me/messages/delta` absent de Graph v1.0), agenda Microsoft par
   `calendarView/delta` dans une fenêtre déclarée qui glisse (`/me/events/delta` du plan n'existe

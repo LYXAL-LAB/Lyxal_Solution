@@ -43,6 +43,8 @@ pub struct SettingsSetParams {
     pub refresh_margin_seconds: Option<i64>,
     /// Jours d'échecs continus avant abandon (1 à 30).
     pub refresh_failure_days: Option<i64>,
+    /// Installation seulement : conservation des compteurs d'utilisation, en jours (30 à 3 650).
+    pub usage_retention_days: Option<i64>,
     /// Qui crée une connexion : `members` ou `admins`.
     pub connection_creation: Option<String>,
     /// Langue des messages d'erreur.
@@ -68,6 +70,8 @@ pub struct SettingsEffective {
     pub refresh_margin_seconds: i64,
     /// Jours d'échecs continus avant abandon.
     pub refresh_failure_days: i64,
+    /// Conservation des compteurs d'utilisation, en jours.
+    pub usage_retention_days: i64,
     /// Qui crée une connexion.
     pub connection_creation: String,
 }

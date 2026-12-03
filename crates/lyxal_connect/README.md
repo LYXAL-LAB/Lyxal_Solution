@@ -26,9 +26,9 @@ intervalle modifiable ; reprise des suppressions chez le fournisseur) ; la suite
 
 | Partie | Contenu |
 | :--- | :--- |
-| SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 71 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
+| SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 72 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
 | Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail, de l'agenda et des changements de Drive), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda ; interrogation du courrier, de l'agenda et de OneDrive par requête delta ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (`web_api`, Events API), `stripe` (`core`, `billing` ; événements reçus par webhook et interrogés) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées ; un déclencheur par vérification, poignée de main et abonnement du lot B) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) |
-| Rust (`src/`) | `address` (gabarits d'adresses), `ConnectStore`, `ConnectorPackage`, `ConnectorChecker`, `PackageRegistry`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `Triggers`, `PollHandler`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
+| Rust (`src/`) | `address` (gabarits d'adresses), `ConnectStore`, `ConnectorPackage`, `ConnectorChecker`, `PackageRegistry`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `Triggers`, `PollHandler`, `ConnectMetrics`, `UsageLedger`, `UsageWorker`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
 | Outils | `scripts/connect/openapi_draft.py` : paquet brouillon (opérations déclarées) depuis une description OpenAPI 3 (hors exécution, à relire) |
 | CI | `scripts/ci/check_connectors.py` (paquets de connecteurs, fichiers SurrealQL refusés, brouillon OpenAPI d'essai, liste blanche du Core) ; banc SurrealQL `tests/**/*.test.surql` ; essais Rust `tests/it/` |
 
@@ -39,7 +39,9 @@ d'une connexion, installation d'un connecteur à sa première connexion, publica
 connecteur (paquet en JSON), révocation, suppression, points d'arrivée
 des webhooks (`/api/v1/connect/endpoints`, adresse réaffichée `…/{id}/url`, rotation du secret
 `…/{id}/rotate`) et réception (`POST` et `GET /api/v1/connect/webhooks/<clé>`, sans session), abonnements d'interrogation (`/api/v1/connect/triggers`), tâches `connect.refresh`,
-`connect.webhook_renew`, `connect.poll`, `connect.purge` et `connect.catalog_install`, sonde ; exécution
+`connect.webhook_renew`, `connect.poll`, `connect.purge` et `connect.catalog_install`, sonde,
+mesures du nœud dans `GET /metrics` (section `connect`) et worker `lyxal_connect:connect.usage_flush`
+(compteurs par organisation) ; exécution
 des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 `ConnectClient::execute`).
 
@@ -47,7 +49,7 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 
 | Table | Rôle |
 | :--- | :--- |
-| `connect_settings` | Réglages de l'installation (`connect_settings:installation`), surchargés par organisation : connecteurs permis et désactivés, hôtes du connecteur HTTP générique, taille d'un webhook, conservation de la boîte d'arrivée, marge et abandon du renouvellement, qui crée une connexion |
+| `connect_settings` | Réglages de l'installation (`connect_settings:installation`), surchargés par organisation : connecteurs permis et désactivés, hôtes du connecteur HTTP générique, taille d'un webhook, conservation de la boîte d'arrivée, marge et abandon du renouvellement, qui crée une connexion, conservation des compteurs d'utilisation (`usage_retention_days`, installation seulement, 30 à 3 650 jours, 400 par défaut) |
 | `connect_package` | Catalogue publié : une ligne `[connecteur, version]` par paquet connu (release embarquée ou publication à chaud) : empreinte, liasse compressée en Base64 (`bundle`, lisible par `connect.installation.manage` seulement), en-tête, résumé des services, nombre d'opérations, origine, auteur ; rien d'installé |
 | `connect_operation` | Opérations d'un paquet, une ligne `[connecteur, version, opération]` : service, effet, portées, libellés `fr` et `en`, schéma d'entrée ; déclaration complète (`declaration`, écrite à l'installation) ; `listed` (version la plus récente de la majeure : cherchable) ; texte de recherche `search` (français et anglais réunis, un index plein texte BM25, analyseur `connect_search` : racines `snowball(french)` puis `snowball(english)`) ; lignes d'un paquet écrites par une instruction `INSERT` |
 | `connect_definition` | Versions installées, une ligne `[connecteur, version]` : empreinte du paquet, liasse (lisible par `connect.installation.manage` seulement), fonctions propres définies, en-tête, services, nombre d'opérations, portées connues, origine (`release`, `publication`), auteur, état (`in_service`, `superseded`) ; une seule version en service par majeure (`service_key` unique) ; texte de recherche `search` (même analyseur) |
@@ -58,6 +60,8 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | `connect_webhook` | Points d'arrivée : empreinte de la clé de l'adresse (illisible), connexion, application ou seule organisation (connecteur de réception seule), schéma de vérification, chemin du secret de signature, configuration du déclencheur (`config`), abonnement chez le fournisseur (`subscription_id`, `subscription_resource`, échéance, renouvellement, demande du fournisseur `renew_requested_at`), destruction du secret (`secret_destroyed_at`), rotation (chemin de l'ancien secret `previous_secret_path` accepté jusqu'à `previous_valid_until`, rotation en attente `rotation` : chemin du nouveau secret, chevauchement, auteur, demande ; rang `rotations`), bascule à issue inconnue chez le fournisseur (`rotation_unsettled_at`, compteur `rotations_unsettled`), réaffichages de l'adresse (`url_reveals`, `url_revealed_at`), secret reçu à la poignée de main (`secret_learned_at`, posé après le rangement) et réservation de son rangement (`secret_learning` : jeton et échéance), abonné |
 | `connect_poll_state` | Abonnements d'interrogation : connexion, déclencheur `polling`, configuration (et son empreinte : un abonnement par connexion, déclencheur et configuration), déduplication déclarée, intervalle, curseur du fournisseur, page suivante d'une passe inachevée, premier passage fait (`primed_at`), fenêtre des 500 dernières clés vues, repère d'horodatage des passes terminées (`high_water`) et plus grand horodatage de la passe en cours (`pass_high_water`), prochaine passe, échecs de suite, dernier lot signalé (source de `connect.trigger.items`), curseurs repris, réservation à génération (`claim_*`), abonné, auteur ; écrit par la session système seulement après sa création |
 | `connect_remote_cleanup` | Suppressions chez le fournisseur restées en échec au retrait d'un point d'arrivée ou à la suppression d'une connexion (PR A5) : connexion dont le jeton sert, point retiré, schéma d'abonnement et données gardées du déclencheur (sans secret), configuration du point, identifiant et ressource de l'abonnement chez le fournisseur, ancien abonnement d'une rotation, essais, prochain essai (recul exponentiel), échéance (7 jours), dernier code, réservation à génération ; une ligne n'existe que tant que la suppression reste à faire ; écrite par la session système seulement, lisible par `connect.webhook.manage` |
+| `connect_usage_batch` | Lots de compteurs déjà ajoutés (PR A6) : identifiant du lot tiré par le nœud, instant, nombre de cumuls ; inscrit par `fn::connect_usage_flush` dans la même transaction que les ajouts (lot renvoyé après une réponse perdue : rien d'ajouté), gardé 7 jours ; aucun accès d'un utilisateur |
+| `connect_usage` | Compteurs d'utilisation par jour (UTC), organisation, connexion et service (PR A6) : clé `[organisation, jour, connexion, service]` (`""` : appel refusé avant la préparation), connecteur, appels réussis, refusés et en échec, octets envoyés et reçus ; écrite par la session système seulement (`fn::connect_usage_flush`), lisible par `connect.audit.read`, gardée 400 jours (réglable) ; aucune donnée personnelle |
 | `connect_inbox` | Messages reçus et vérifiés, et éléments trouvés par interrogation, une fois chacun (`[source, identifiant chez le fournisseur]` unique ; source : le point d'arrivée `webhook` ou l'abonnement d'interrogation `poll`), corps (un élément d'un lot, ou les données de l'élément) et en-têtes déclarés par le déclencheur (`headers`), gardés 7 jours |
 | `connect_audit`, `connect_audit_head` | Journal chaîné par portée (`fn::security_audit_entry`) |
 
@@ -76,7 +80,8 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | Webhooks | `connect_webhook_create` (connexion, application, ou connecteur de réception seule ; configuration validée par le schéma du déclencheur ; portées), `_get`, `_list`, `_delete`, `_resolve`, `_call_prepare` (contexte du cycle de vie d'un abonnement, au nom de l'auteur ; `teardown` : suppression chez le fournisseur pendant la suppression d'une connexion ; session système), `_lifecycle` (renouvellement demandé par le fournisseur ; session système), `_renew_due`, `_renewed`, `_secret_destroy` (destruction aussitôt du secret de signature ; session système), `_teardown_list` (abonnements chez le fournisseur d'une connexion supprimée ; session système), `_remote_delete_record` (issue d'une suppression chez le fournisseur au journal ; session système), `_url_reveal` (adresse réaffichée : réaffichage compté et journalisé ; droit `connect.webhook.manage`), `_rotate_begin` (rotation du secret demandée ; même droit), `_rotate_remote_mark` (envoi du nouveau secret à un abonnement modifié en place marqué), `_rotate_commit` (dont bascule à issue inconnue), `_rotate_abort`, `_rotate_finish` (bascule, abandon, fin du chevauchement ; session système), `_rotate_settled` (issue confirmée ; session système ou `connect.worker`), `_previous_due` et `_previous_removed` (ancien abonnement recréé par une rotation, supprimé chez le fournisseur à la fin du chevauchement : liste due, issue notée, essais comptés et abandon ; session système), `_secret_learn` (secret reçu à la poignée de main : réservation à échéance, confirmation, levée ; session système), `_remote_delete_record` (avec `retry` : un échec au retrait d'un point ou à la suppression d'une connexion ouvre une reprise) ; `connect_inbox_record` (routage d'un webhook d'application par `route_key`, en-têtes gardés), `_list` (dont `poll`), `_get`, `_ack` |
 | Interrogation | `connect_trigger_subscribe` (droit `connect.webhook.manage`, au nom d'une personne qui peut utiliser la connexion), `_update` (intervalle modifié, prochaine passe recalculée ; même droit), `_unsubscribe`, `_list` ; `connect_poll_claim` (réservation à génération, un abonnement à la fois par la tâche, `since` : abonnements déjà réservés pendant l'exécution écartés ; session système), `connect_poll_commit` (page d'une passe : déduplication, boîte d'arrivée, lot signalé, curseur, garde de génération ; session système) |
 | Reprise des suppressions | `connect_remote_cleanup_due` (abandon à l'échéance, connexions au jeton gardé à finir), `_claim` (une reprise due réservée sous bail à génération juste avant son appel, avec le contexte de l'appel), `_record` (issue d'un essai : finie, recul, abandon ; garde de génération `CONNECT_CLEANUP_FENCED`), `connect_connection_cleanup_hold` (jeton d'une connexion supprimée gardé tant que des reprises restent) ; session système |
-| Journal, maintenance | `connect_audit_list`, `_verify` ; `connect_purge_due` |
+| Compteurs | `connect_usage_flush` (totaux d'un nœud ajoutés par lots de 500 au plus, identifiant de lot : lot déjà ajouté rendu `replayed` ; session système), `connect_usage_list` (jours d'une période de 400 jours au plus, filtres, totaux ; droit `connect.audit.read`) |
+| Journal, maintenance | `connect_audit_list`, `_verify` ; `connect_purge_due` (dont les compteurs plus anciens que la conservation) |
 | Appui de l'hôte | `connect_definition_auth` (moyen d'authentification de la version en service : adresses d'autorisation, de jeton et de révocation, PKCE, séparateur des portées, authentification du client, champs du compte ; adresse de base et opération « qui suis-je » ; session système ou `connect.worker`), `connect_connection_remote_revoke_record` (issue d'une révocation chez le fournisseur au journal ; session système), `connect_health` (résumé de la sonde, des nombres seulement ; session système ou `connect.worker`) |
 
 Toutes : `$params: object` unique, entrées contrôlées par le moteur de `lyxal_core`
@@ -809,6 +814,75 @@ déclaré `https://oauth2.googleapis.com/token`, portées par défaut `openid` e
 * **Révocation, suppression** : aucune révocation chez le fournisseur (aucun jeton rangé ; la clé
   se retire dans la console Google) ; la suppression détruit aussitôt la clé dans le coffre-fort.
 
+## Compteurs d'utilisation et mesures (PR A6)
+
+**Mesures du nœud** (`ConnectMetrics`, en mémoire, remises à zéro au démarrage) : exportées par
+`lyxal-server` dans `GET /metrics` (section `connect`, même mécanisme que `infra`). Elles
+comptent :
+
+* les appels par connecteur, service, opération, version et classe d'issue (`succeeded`,
+  `refused`, `rate_limited`, `unavailable`, `auth_failed`, `outcome_unknown`, `failed`), avec la
+  somme et le maximum des durées de chaque étape (préparation, identifiants, requête, réponse,
+  HTTP) et les octets envoyés et reçus ; 10 000 séries au plus (au-delà : `calls_series_dropped`) ;
+* les appels refusés avant la préparation, par code (`calls_unprepared`, 200 codes au plus) ;
+* les renouvellements de jeton (`refreshed`, `fenced`, `superseded`, `failed`) ;
+* les webhooks reçus et refusés (compteurs partagés avec la sonde) ;
+* les passes d'interrogation (`done`, `fenced`, `failed`, éléments signalés, curseurs repris) ;
+* l'état des compteurs en attente d'écriture (`usage`).
+
+Aucune donnée personnelle ni aucun secret : ni organisation, ni connexion, ni adresse, ni compte
+extérieur dans les mesures.
+
+**Compteurs par organisation** (`connect_usage`) : chaque appel de `ConnectClient::execute` et
+chaque essai d'une connexion est ajouté en mémoire au total du nœud (`UsageLedger`, clé jour UTC,
+organisation, connexion, service). Le worker `lyxal_connect:connect.usage_flush` (`UsageWorker`,
+un par nœud, supervisé par `lyxal_runtime`, criticité facultative) écrit ces totaux une fois par
+minute par `fn::connect_usage_flush` (session système, lots de 500, `UPSERT` qui ajoute aux
+compteurs du jour : jamais une écriture par appel) et une dernière fois à l'arrêt du worker ;
+`lyxal-server` écrit encore le reste une fois les requêtes HTTP drainées (`stop_all`, donc l'arrêt
+du worker, a lieu dès le signal, avant la fin des requêtes en cours). **Écriture rejouable sans
+double compte** : chaque lot porte un identifiant (UUID v7) tiré par le nœud et gardé, avec son
+contenu, tant que la base ne l'a pas confirmé ; `fn::connect_usage_flush` l'inscrit dans
+`connect_usage_batch` dans la même transaction que les ajouts. Après une panne de transport ou un
+délai (issue inconnue : la base a pu ajouter le lot sans que la réponse arrive), le lot est
+renvoyé tel quel à la minute suivante ; déjà inscrit, il n'ajoute rien (`replayed`). Un lot
+refusé par la fonction (code métier) est écarté et compté (`discarded`), pour ne pas bloquer les
+suivants. Une écriture à la fois par nœud. 100 000 totaux au plus en attente, lots non confirmés
+compris (au-delà : `dropped`). Lots inscrits gardés 7 jours (purge par `fn::connect_purge_due`,
+`usage_batches`).
+
+Classes des compteurs : **réussi** ; **refusé** — aucune requête n'est partie chez le
+fournisseur (droits, état, portées, entrées, identifiants, destination refusée, fonction du
+connecteur, nom introuvable ou connexion impossible : `OutboundError::is_unsent`) ; **en échec** — une requête est partie (réponse d'erreur, débit, panne, issue
+inconnue). Un appel refusé avant la préparation n'est compté pour l'organisation que si le code
+n'est ni `CONNECT_INVALID_PARAMETERS` ni `CONNECT_CONNECTION_NOT_FOUND`, sous le service `""` ;
+la fonction écarte de toute façon un total dont la connexion n'appartient pas à l'organisation
+(`skipped`).
+
+Lecture : `fn::connect_usage_list({ tenant, from, to, connection, connector, limit, start })`,
+droit `connect.audit.read` ; période en jours UTC (30 derniers jours par défaut, 400 au plus :
+`CONNECT_USAGE_RANGE_INVALID`), lue par plage de clés de l'organisation ; rend les lignes du plus
+récent au plus ancien, leur nombre et les totaux de la période. Conservation :
+`usage_retention_days` (installation, 400 jours par défaut), purge par `fn::connect_purge_due`
+(tâche `connect.purge`).
+
+## Décisions prises en PR A6, absentes du plan (choix prudents, soumis au CTO)
+
+| Point | Décision |
+| :--- | :--- |
+| Clé des compteurs | `connect_usage:[organisation, jour, connexion, service]` : lecture d'une organisation par plage de clés, ajout par `UPSERT … +=` ; un appel refusé avant la préparation (service inconnu) est rangé sous le service `""` |
+| Classes | Refusé = aucune requête partie chez le fournisseur (`OutboundError::is_unsent` de `lyxal_outbound` : nom introuvable et connexion impossible compris, aucun octet compté) ; en échec = une requête est partie (y compris débit et issue inconnue) ; les reprises internes d'un appel ne sont pas comptées à part |
+| Octets | Corps de chaque requête partie et de chaque réponse lue, pages comprises ; en-têtes non comptés ; `Body::len` ajouté à `lyxal_outbound` pour cela |
+| Essais de connexion | Comptés comme des appels (opération d'essai, « qui suis-je ») |
+| Écriture périodique | Worker par nœud (`LyxalWorker`) plutôt qu'une tâche du planificateur : chaque nœud a ses totaux en mémoire, une tâche n'en viderait qu'un ; dernière écriture à l'arrêt propre |
+| Lot refusé | Un code métier rendu par `fn::connect_usage_flush` écarte le lot (compté) ; après une erreur de transport, le lot est gardé tel quel (même identifiant, même contenu) et renvoyé |
+| Écriture rejouable | Identifiant de lot (UUID v7) tiré par le nœud ; table `connect_usage_batch` inscrite dans la même transaction que les ajouts, lot déjà inscrit rendu `replayed` sans rien ajouter ; lignes gardées 7 jours. Retenu plutôt qu'une écriture de valeurs absolues par nœud (une ligne par nœud et par clé : lecture à sommer, nœuds disparus à garder) ou qu'un journal d'appels (une écriture par appel, exclue par le plan) |
+| Dernière écriture | Par le worker à son arrêt, puis par `lyxal-server` après le drainage des requêtes HTTP (`UsageFinalFlush`, `bootstrap.rs`) ; aucun changement de `lyxal_host` ni de l'ordre d'arrêt des modules |
+| Bornes de la mémoire | 100 000 totaux en attente, 10 000 séries de mesures, 200 codes de refus avant la préparation |
+| Conservation | Réglage `usage_retention_days` de l'installation seulement (30 à 3 650 jours, 400 par défaut) ; jours plus anciens refusés à l'écriture |
+| Lecture | Organisation exigée (pas de lecture de toute l'installation) ; période de 400 jours au plus, code `CONNECT_USAGE_RANGE_INVALID` ajouté (thème paramètres) |
+| Mesures des webhooks | Section `connect` de `/metrics` : mêmes compteurs que la sonde (`WebhookStats` partagé) |
+
 ## Décisions prises en PR A5, absentes du plan (validées par le CTO le 2026-12-03)
 
 | Point | Décision |
@@ -1125,6 +1199,8 @@ publiques de l'appelant est refusée (`CONNECT_WRITE_FORBIDDEN`) :
 | `WebhookReceiver` | `open(clé, ip, taille annoncée)` → `Opened` (débit, résolution, `404`, `413`) ou `Reply` ; `handle(&Opened, Incoming { method, url, headers, query, body })` → `Reply { status, content_type, headers, body }` (poignées de main `GET` et `POST`, secret reçu à la poignée de main, secrets acceptés pendant une rotation, vérification, rangement) ; `too_large`, `forget`, `stats` ; `RateLimits` (plafonds par minute), `WebhookStats` (compteurs de la sonde) ; `webhook::verify` (schémas de vérification, `Verification`, `Message`), `webhook::form` (corps de formulaire), `WEBHOOK_PATH` |
 | `Webhooks` | `create(&appelant, WebhookRequest)` → `WebhookCreatedOutcome { webhook, url, signing_secret, verify_token }` (adresse, secret et jeton de vérification rendus une fois, `Debug` masqué), `reveal_url(&appelant, point)` → `WebhookUrlRevealed { webhook, url, verify_token, verification_token }`, `rotate(&appelant, WebhookRotateRequest)` → `WebhookRotateOutcome { webhook, signing_secret }`, `delete(&appelant, point)` (échec chez le fournisseur : reprise ouverte), `renew(&RenewDueItem)`, `teardown_connection(connexion)` (abonnements d'une connexion supprimée, au mieux ; échecs confiés aux reprises), `retry_remote_cleanups(nœud, limite)` → `CleanupCounts { removed, failed, abandoned, fenced, released }`, `addressable` |
 | `subscriptions` | Cycle de vie des abonnements chez le fournisseur (`google_watch`, `ms_graph_subscription`, `stripe_webhook_endpoint`, `github_hook`, `shopify_webhook_subscription`, `brevo_webhook`, `qonto_webhook_subscription`, `pennylane_webhook_subscription`) par `ConnectClient::call_scheme` ; `rotate` (abonnement recréé ou modifié avec le nouveau secret) |
+| `ConnectMetrics` | Mesures du nœud : `call`, `unprepared`, `refresh`, `poll`, `snapshot` → `ConnectMetricsSnapshot` (`CallSeries`, `RefreshMetrics`, `PollMetrics`, `WebhookMetrics`, `LedgerMetrics`) ; `webhook_stats`, `ledger` ; remises à `ConnectClient::with_metrics` et `TokenSource::with_metrics` ; `CallOutcome` (classe d'issue) |
+| `UsageLedger`, `UsageWorker` | Totaux par organisation en mémoire (`record`, `pending`, `flush(&ConnectStore)` → `FlushReport`) ; worker `lyxal_connect:connect.usage_flush` (une écriture par minute, dernière à l'arrêt) |
 | `ConnectHealthCheck` | sonde : mode strict de la base, tables du module présentes (`CONNECT_TABLES`, `missing_tables`, sans `INFO FOR DB`, décision L41), résumé `fn::connect_health` ; `with_webhook_stats` (compteurs des webhooks reçus et des suppressions d'abonnements chez le fournisseur) |
 
 Identifiants internes au crate (`credentials.rs`) : sans `Serialize`, `Debug` masqué, valeur
@@ -1139,7 +1215,7 @@ de X par `sign_external_hmac_sha256` ; PKCE et assertions par `lyxal_outbound`).
 
 ## Essais
 
-* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 22 fichiers (dont
+* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 23 fichiers (dont `tests/compteurs.test.surql` (PR A6) : ajout par lots, cumul, totaux écartés, entrées refusées par le Core, lecture (totaux, ordre, filtres, pages), isolation des organisations, période bornée, droits (session système seulement pour l'écriture, `connect.audit.read` pour la lecture, écritures directes refusées), réglage de conservation, purge, lot renvoyé reconnu sans double compte (`replayed`), lots inscrits purgés après 7 jours et inaccessibles à une personne ;
   `tests/reprises.test.surql` (PR A5) : reprise ouverte par l'échec d'une suppression (une par
   abonnement), recul, réservation sous bail à génération et contexte de l'appel, essai en échec
   compté, réussite (ligne supprimée), abandon au dernier essai et à l'échéance (événement sans
@@ -1196,7 +1272,7 @@ de X par `sign_external_hmac_sha256` ; PKCE et assertions par `lyxal_outbound`).
   l'activation, installation rejouable, publication plus récente, release plus ancienne gardée,
   publication refusée qui laisse les fonctions en place et n'entre pas au catalogue, fonctions
   retirées, opérations déclarées de bout en bout (en-tête `Link`, suite par une autre opération,
-  en-tête JSON, formulaire en plusieurs parties, sortie binaire), exécutant sans droits, contrats typés de bout en bout ; contre un faux serveur
+  en-tête JSON, formulaire en plusieurs parties, sortie binaire), exécutant sans droits, contrats typés de bout en bout ; mesures et compteurs (`tests/it/usage.rs`, PR A6 : appels classés réussis, refusés et en échec, refus d'une connexion invisible mesuré mais non compté, mesures sans organisation ni connexion, cumul écrit en un lot puis ajouté, dernière écriture du worker à l'arrêt puis de l'hôte après le drainage, lot gardé après une panne de transport et écrit une seule fois, lot renvoyé reconnu (`replayed`) ; service injoignable (nom introuvable, connexion impossible) compté refusé, sans octet ; essais unitaires des séries, des classes et des bornes du cumul dans `src/usage.rs`) ; contre un faux serveur
   d'autorisation (`tests/it/oauth.rs`) : parcours complet avec PKCE et jetons en
   `managed_token`, témoin absent, `state` rejoué, refus de l'utilisateur, autre compte à la
   réautorisation (secret inchangé), deux renouvellements simultanés (un seul appel au

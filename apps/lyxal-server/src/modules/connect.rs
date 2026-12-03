@@ -10,7 +10,10 @@
 //! d'un paquet (`/api/v1/connect/definitions`), handler de `connect.catalog_install`,
 //! déclencheurs par interrogation (`/api/v1/connect/triggers*`,
 //! handler de la tâche `connect.poll` inscrit au planificateur, première passe lancée tout de
-//! suite), sonde de santé.
+//! suite), sonde de santé, mesures du nœud (section `connect` du document `/metrics`) et worker
+//! `lyxal_connect:connect.usage_flush` (compteurs par organisation écrits chaque minute, et à
+//! l'arrêt) ; dernière écriture du cumul par l'hôte après le drainage des requêtes HTTP
+//! ([`UsageFinalFlush`]).
 //!
 //! Les jetons et secrets des connexions sont lus et écrits dans `lyxal_secrets` par la session
 //! système, `lyxal_connect` annoncé comme consommateur : sans clé maîtresse du coffre-fort, aucun
@@ -25,10 +28,11 @@ use crate::error::ServerError;
 use crate::modules::scheduler::SchedulerHost;
 use crate::modules::secrets::SecretsHost;
 use lyxal_connect::{
-    CatalogInstallHandler, ClientParts, ConnectClient, ConnectHealthCheck, ConnectModule,
-    ConnectStore, Connections, ConnectorRunner, DefinitionInstaller, Endpoints, OAuthFlow,
-    PollHandler, PurgeHandler, RateLimits, RefreshHandler, RunnerKey, TokenSettings, TokenSource,
-    Triggers, WebhookReceiver, WebhookRenewHandler, WebhookStats, Webhooks, SECRETS_CONSUMER,
+    CatalogInstallHandler, ClientParts, ConnectClient, ConnectHealthCheck, ConnectMetrics,
+    ConnectModule, ConnectStore, Connections, ConnectorRunner, DefinitionInstaller, Endpoints,
+    OAuthFlow, PollHandler, PurgeHandler, RateLimits, RefreshHandler, RunnerKey, TokenSettings,
+    TokenSource, Triggers, UsageLedger, UsageWorker, WebhookReceiver, WebhookRenewHandler,
+    Webhooks, SECRETS_CONSUMER,
 };
 use lyxal_host::database::Database;
 use lyxal_outbound::{HttpSettings, OutboundClient};
@@ -72,8 +76,51 @@ pub struct ConnectHost {
     pub receiver: Arc<WebhookReceiver>,
     /// Abonnements d'interrogation (première passe lancée tout de suite par le planificateur).
     pub triggers: Triggers,
+    /// Mesures du nœud (document `/metrics`) et cumul des compteurs par organisation.
+    pub metrics: ConnectMetrics,
     /// Clé de l'accès des fonctions de connecteurs, définie au démarrage.
     runner_key: Option<Arc<RunnerKey>>,
+}
+
+/// Dernière écriture des compteurs d'utilisation du nœud, faite par l'hôte une fois les
+/// requêtes HTTP drainées : `stop_all` (donc la dernière écriture du worker) a lieu dès le
+/// signal d'arrêt, avant la fin des requêtes en cours, qui peuvent encore appeler des
+/// opérations.
+pub struct UsageFinalFlush {
+    ledger: UsageLedger,
+    store: ConnectStore,
+}
+
+impl ConnectHost {
+    /// Dernière écriture du cumul, sur la session système `database` (à prendre avant que le
+    /// contexte HTTP ne garde l'hôte).
+    pub fn usage_final_flush(&self, database: &Database) -> UsageFinalFlush {
+        UsageFinalFlush {
+            ledger: self.metrics.ledger().clone(),
+            store: ConnectStore::new(database.clone()),
+        }
+    }
+}
+
+impl UsageFinalFlush {
+    /// Écrit ce qui reste du cumul ; un échec est journalisé (le processus s'arrête).
+    pub async fn run(self) {
+        if self.ledger.pending() == 0 {
+            return;
+        }
+        match self.ledger.flush(&self.store).await {
+            Ok(report) => tracing::info!(
+                batches = report.batches,
+                written = report.written,
+                "compteurs d'utilisation écrits après le drainage"
+            ),
+            Err(error) => tracing::error!(
+                code = %error.code(),
+                pending = self.ledger.pending(),
+                "compteurs d'utilisation perdus à l'arrêt"
+            ),
+        }
+    }
 }
 
 fn configuration_error(message: impl std::fmt::Display) -> ServerError {
@@ -170,6 +217,11 @@ pub fn register_services_with(
                 message: format!("tâche connect.poll : {}", error.code()),
             })?;
     }
+    // Compteurs par organisation : cumul du nœud écrit chaque minute, et à l'arrêt propre
+    runtime.register_worker(Arc::new(UsageWorker::new(
+        ConnectStore::new(database.clone()),
+        &host.metrics,
+    )?))?;
     runtime.health_registry().register_check(Arc::new(
         ConnectHealthCheck::new(
             ConnectStore::new(database.clone()),
@@ -193,6 +245,7 @@ pub fn host_with(
 ) -> Result<ConnectHost, ServerError> {
     let system = ConnectStore::new(database.clone());
     let vault = secrets.client(SECRETS_CONSUMER);
+    let metrics = ConnectMetrics::new();
     if !secrets.has_master_key() {
         tracing::warn!(
             "connecteurs : clé maîtresse du coffre-fort absente (LYXAL__SECRETS__MASTER_KEY), aucun jeton ni secret de connexion n'est lu ni écrit"
@@ -205,7 +258,8 @@ pub fn host_with(
         endpoints.clone(),
         node,
         TokenSettings::default(),
-    );
+    )
+    .with_metrics(metrics.clone());
     let runner_key = match &config.connect.runner_key {
         Some(key) => Some(Arc::new(RunnerKey::from_secret(key.to_secret()?).map_err(
             |_| configuration_error("runner_key : 32 caractères A-Z a-z 0-9 _ -"),
@@ -219,19 +273,22 @@ pub fn host_with(
     };
     // Exécutant ouvert au premier appel : l'accès est défini après l'installation des modules
     let client = match &runner_key {
-        Some(key) => Some(Arc::new(ConnectClient::lazy(
-            ClientParts {
-                system: system.clone(),
-                system_client: database.fixed().clone(),
-                tokens: tokens.clone(),
-                secrets: vault.clone(),
-                http: http.clone(),
-                endpoints: endpoints.clone(),
-            },
-            key.duplicate()
-                .map_err(|_| configuration_error("runner_key illisible"))?,
-            lyxal_connect::runner::DEFAULT_TIMEOUT,
-        ))),
+        Some(key) => Some(Arc::new(
+            ConnectClient::lazy(
+                ClientParts {
+                    system: system.clone(),
+                    system_client: database.fixed().clone(),
+                    tokens: tokens.clone(),
+                    secrets: vault.clone(),
+                    http: http.clone(),
+                    endpoints: endpoints.clone(),
+                },
+                key.duplicate()
+                    .map_err(|_| configuration_error("runner_key illisible"))?,
+                lyxal_connect::runner::DEFAULT_TIMEOUT,
+            )
+            .with_metrics(metrics.clone()),
+        )),
         None => None,
     };
     let oauth = match &config.connect.public_base_url {
@@ -262,7 +319,7 @@ pub fn host_with(
             per_ip: config.connect.webhook_rate_per_ip,
             per_address: config.connect.webhook_rate_per_address,
         },
-        Arc::new(WebhookStats::new()),
+        metrics.webhook_stats().clone(),
     ));
     let webhooks = Webhooks::new(
         system.clone(),
@@ -297,6 +354,7 @@ pub fn host_with(
         webhooks,
         receiver,
         triggers,
+        metrics,
         runner_key,
     })
 }

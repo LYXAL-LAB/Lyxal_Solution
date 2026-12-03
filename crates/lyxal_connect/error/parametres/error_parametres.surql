@@ -56,3 +56,30 @@ IF !record::exists(error_definition:CONNECT_INPUT_INVALID) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:CONNECT_USAGE_RANGE_INVALID) THEN (
+    CREATE error_definition:CONNECT_USAGE_RANGE_INVALID CONTENT {
+        code: "CONNECT_USAGE_RANGE_INVALID",
+        module: "connect",
+        domain: "parametres",
+        category: "validation",
+        severity: "error",
+        message: "Usage period invalid",
+        default_language: "fr",
+        http_status: 400,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Période des compteurs invalide",
+                description: "La période demandée commence après sa fin ou dépasse 400 jours (max_days).",
+                resolution: "Demandez une période de 400 jours au plus, dont le début précède la fin."
+            },
+            en: {
+                label: "Usage period invalid",
+                description: "The requested period starts after its end or exceeds 400 days (max_days).",
+                resolution: "Request a period of 400 days at most, whose start precedes its end."
+            }
+        }
+    }
+) END;

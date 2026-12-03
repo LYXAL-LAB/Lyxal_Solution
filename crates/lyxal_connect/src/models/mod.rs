@@ -16,6 +16,7 @@ mod publish;
 mod settings;
 mod trigger;
 mod types;
+mod usage;
 mod webhook;
 
 pub use app::{
@@ -73,8 +74,12 @@ pub use trigger::{
     TriggerUpdateParams,
 };
 pub use types::{
-    ConnectDatetime, ConnectRecordId, ConnectValue, ConnectionState, InboxState, Visibility,
-    WebhookState,
+    ConnectDatetime, ConnectRecordId, ConnectUuid, ConnectValue, ConnectionState, InboxState,
+    Visibility, WebhookState,
+};
+pub use usage::{
+    UsageFlushItem, UsageFlushParams, UsageFlushed, UsageListParams, UsageListResult, UsageRow,
+    UsageTotals,
 };
 pub use webhook::{
     InboxAckParams, InboxGetParams, InboxListParams, InboxListResult, InboxRecordParams,

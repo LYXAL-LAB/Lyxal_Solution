@@ -29,7 +29,8 @@
 //! Chaque sortie et chaque erreur portent la version et les empreintes du code qui les a
 //! produites ([`DefinitionRef`]). Le dernier usage d'une connexion est noté au plus une fois par
 //! minute et par nœud (`fn::connect_usage_touch`). Les durées des allers-retours vers la base et
-//! de l'appel HTTP sont rendues ([`CallTimings`]).
+//! de l'appel HTTP sont rendues ([`CallTimings`]) ; chaque appel est compté dans les mesures du
+//! nœud et dans le cumul de son organisation ([`ConnectMetrics`], PR A6).
 //!
 //! [`ConnectClient::test`] mène l'opération d'essai d'une connexion (et « qui suis-je ») et
 //! active une connexion par clé ; [`ConnectClient::whoami_with_token`] lit le compte extérieur
@@ -79,6 +80,7 @@ use crate::request::{RequestBody, RequestDescription, RequestRules, RESERVED_HEA
 use crate::runner::{ConnectorRunner, ResponseOutcome, RunnerKey};
 use crate::store::ConnectStore;
 use crate::tokens::{now_unix, TokenSource};
+use crate::usage::{CallBytes, CallLabels, CallOutcome, CallOwner, ConnectMetrics};
 use crate::MODULE_ID;
 
 /// Plafond absolu de pages d'un appel.
@@ -305,6 +307,7 @@ pub struct ConnectClient {
     limiters: Mutex<HashMap<String, Arc<RateLimiter>>>,
     nodes: Mutex<(u32, Option<Instant>)>,
     touched: Mutex<HashMap<String, Instant>>,
+    metrics: ConnectMetrics,
 }
 
 impl fmt::Debug for ConnectClient {
@@ -364,7 +367,20 @@ impl ConnectClient {
             limiters: Mutex::new(HashMap::new()),
             nodes: Mutex::new((1, None)),
             touched: Mutex::new(HashMap::new()),
+            metrics: ConnectMetrics::new(),
         }
+    }
+
+    /// Client qui compte ses appels dans les mesures `metrics` du nœud (et leur cumul par
+    /// organisation) ; sans elles, il les compte dans des mesures propres.
+    pub fn with_metrics(mut self, metrics: ConnectMetrics) -> Self {
+        self.metrics = metrics;
+        self
+    }
+
+    /// Mesures du client.
+    pub fn metrics(&self) -> &ConnectMetrics {
+        &self.metrics
     }
 
     /// Catalogue (profils, liste et recherche).
@@ -602,6 +618,7 @@ impl ConnectClient {
                 },
                 None,
                 None,
+                &mut 0,
             )
             .await
             .map_err(|error| ConnectError::refused(outbound_code(&error), error.detail))?;
@@ -628,14 +645,77 @@ impl ConnectClient {
         }
     }
 
-    /// Préparation, identifiants, pages ; rend aussi le résultat de la préparation.
+    /// Préparation, identifiants, pages ; rend aussi le résultat de la préparation. L'appel est
+    /// compté dans les mesures du nœud et dans le cumul de l'organisation (PR A6).
     async fn run(
         &self,
         caller: &ConnectStore,
         prepare: OperationPrepareParams,
         options: RunOptions,
     ) -> Result<(ExecuteOutput, OperationPrepared), ExecuteError> {
-        let mut timings = CallTimings::default();
+        let tenant = prepare.tenant.clone();
+        let connection = prepare.connection.clone();
+        let mut trace = Trace::default();
+        let result = self.run_traced(caller, prepare, options, &mut trace).await;
+        self.observe(&tenant, &connection, trace, &result);
+        result
+    }
+
+    /// Mesures et cumul d'un appel terminé.
+    fn observe(
+        &self,
+        tenant: &str,
+        connection: &str,
+        trace: Trace,
+        result: &Result<(ExecuteOutput, OperationPrepared), ExecuteError>,
+    ) {
+        let Some(prepared) = trace.prepared else {
+            let Err(error) = result else { return };
+            // Identifiants lus par la préparation : refus d'une connexion existante (droits,
+            // état, portées, entrées), compté pour l'organisation ; paramètres illisibles ou
+            // connexion introuvable : mesures seulement
+            let read = matches!(
+                &error.error,
+                ConnectError::Surreal(LyxalSurrealError::Call(LyxalCallError::Business(business)))
+                    if business.code != "CONNECT_INVALID_PARAMETERS"
+                        && business.code != "CONNECT_CONNECTION_NOT_FOUND"
+            );
+            let owner = CallOwner {
+                tenant,
+                connection,
+                service: None,
+            };
+            self.metrics
+                .unprepared(&error.code(), read.then_some(&owner));
+            return;
+        };
+        let outcome = match result {
+            Ok(_) => CallOutcome::Succeeded,
+            Err(error) => CallOutcome::of_failure(&error.code(), trace.sent, error.outcome_unknown),
+        };
+        let owner = CallOwner {
+            tenant: &prepared.tenant,
+            connection: &prepared.connection,
+            service: Some(&prepared.labels.service),
+        };
+        self.metrics.call(
+            &owner,
+            prepared.labels.clone(),
+            outcome,
+            &trace.timings,
+            trace.bytes,
+        );
+    }
+
+    /// Corps de [`Self::run`], qui note dans `trace` ce que les mesures comptent.
+    async fn run_traced(
+        &self,
+        caller: &ConnectStore,
+        prepare: OperationPrepareParams,
+        options: RunOptions,
+        trace: &mut Trace,
+    ) -> Result<(ExecuteOutput, OperationPrepared), ExecuteError> {
+        let timings = &mut trace.timings;
         let started = Instant::now();
         let prepared = caller
             .operation_prepare(prepare)
@@ -643,6 +723,16 @@ impl ConnectClient {
             .map_err(|error| ExecuteError::local(error.into()))?;
         timings.prepare = started.elapsed();
         timings.round_trips += 1;
+        trace.prepared = Some(PreparedTrace {
+            tenant: prepared.tenant.to_sql(),
+            connection: prepared.connection.to_sql(),
+            labels: CallLabels {
+                connector: prepared.connector.clone(),
+                service: prepared.service.clone().unwrap_or_default(),
+                operation: prepared.operation.clone(),
+                version: prepared.version.clone(),
+            },
+        });
         let mut definition = DefinitionRef {
             id: prepared.connector.clone(),
             version: prepared.version.clone(),
@@ -773,9 +863,15 @@ impl ConnectClient {
                         },
                         limiter.as_deref(),
                         options.cancellation.as_ref(),
+                        &mut trace.bytes.sent,
                     )
                     .await;
                 timings.http += started.elapsed();
+                trace.sent |= sent.as_ref().map_or_else(departed, |_| true);
+                if let Ok(response) = &sent {
+                    trace.bytes.received +=
+                        u64::try_from(response.body_bytes().len()).unwrap_or(u64::MAX);
+                }
                 let response = sent.map_err(|error| {
                     let mut failure = remote(
                         ConnectError::refused(outbound_code(&error), error.detail),
@@ -880,7 +976,7 @@ impl ConnectClient {
                 pages,
                 next: next_page,
                 definition,
-                timings,
+                timings: *timings,
             },
             prepared,
         ))
@@ -930,6 +1026,7 @@ impl ConnectClient {
                     },
                     limiter.as_deref(),
                     None,
+                    &mut 0,
                 )
                 .await
                 .map_err(|error| ConnectError::refused(outbound_code(&error), error.detail))?;
@@ -1219,7 +1316,10 @@ impl ConnectClient {
         Ok((CallCredentials::Token(token.access_token), 1))
     }
 
-    /// Envoie une requête décrite par `lyxal_outbound`.
+    /// Envoie une requête décrite par `lyxal_outbound` ; ajoute à `bytes` la taille du corps
+    /// s'il est parti (mesures).
+    // Aide privée : `bytes` est le seul retour secondaire, gardé à part du résultat de l'envoi
+    #[allow(clippy::too_many_arguments)]
     async fn send(
         &self,
         target: &Target<'_>,
@@ -1228,6 +1328,7 @@ impl ConnectClient {
         sending: Sending,
         limiter: Option<&RateLimiter>,
         cancellation: Option<&CancellationToken>,
+        bytes: &mut u64,
     ) -> Result<OutboundResponse, OutboundError> {
         let mut url = match &description.url {
             // Adresse complète d'une page suivante : hôte contrôlé ci-dessous comme celui de
@@ -1298,6 +1399,7 @@ impl ConnectClient {
                 request = request.auth(auth);
             }
         }
+        let mut length = 0;
         if let Some(body) = &description.body {
             // Type de contenu déclaré par la fonction de requête (charset) pour un corps JSON
             let declared = description
@@ -1305,7 +1407,9 @@ impl ConnectClient {
                 .iter()
                 .find(|(name, _)| name == "content-type")
                 .map(|(_, value)| value.as_str());
-            request = request.body(body_of(body, declared)?);
+            let body = body_of(body, declared)?;
+            length = u64::try_from(body.len()).unwrap_or(u64::MAX);
+            request = request.body(body);
         }
         if let Some(limiter) = limiter {
             request = request.limiter(limiter);
@@ -1313,7 +1417,12 @@ impl ConnectClient {
         if let Some(cancellation) = cancellation {
             request = request.cancellation(cancellation);
         }
-        self.http.send(request).await
+        let sent = self.http.send(request).await;
+        // Octets du corps comptés s'il est parti (mesures)
+        if sent.as_ref().map_or_else(departed, |_| true) {
+            *bytes += length;
+        }
+        sent
     }
 
     /// Seau de débit de l'appel (débit déclaré divisé par le nombre de nœuds vivants qui
@@ -1400,6 +1509,33 @@ impl ConnectClient {
         }
         1
     }
+}
+
+/// Ce qu'un appel a fait, pour les mesures (PR A6).
+#[derive(Default)]
+struct Trace {
+    /// Appel préparé : organisation, connexion et noms du catalogue.
+    prepared: Option<PreparedTrace>,
+    /// Une requête au moins est partie.
+    sent: bool,
+    /// Octets des corps envoyés et reçus.
+    bytes: CallBytes,
+    /// Durées.
+    timings: CallTimings,
+}
+
+/// Appel préparé (mesures).
+struct PreparedTrace {
+    tenant: String,
+    connection: String,
+    labels: CallLabels,
+}
+
+/// Vrai si l'envoi en échec a pu partir vers le service : faux quand rien n'est parti
+/// (destination refusée, requête invalide, identifiants, nom introuvable, connexion
+/// impossible, arrêt avant l'envoi), selon `OutboundError::is_unsent` de `lyxal_outbound`.
+fn departed(error: &OutboundError) -> bool {
+    !error.is_unsent()
 }
 
 /// Options d'un appel.
@@ -1679,6 +1815,35 @@ fn account_of(output: &Value) -> Option<Account> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unreachable_services_are_not_counted_as_sent() {
+        // Nom introuvable ou connexion impossible : rien n'est parti (refusé, aucun octet)
+        for failure in [
+            Failure::Resolve,
+            Failure::Connect,
+            Failure::Forbidden,
+            Failure::Invalid,
+            Failure::Credentials,
+            Failure::Cancelled,
+        ] {
+            assert!(
+                !departed(&OutboundError::new(failure, "essai")),
+                "{failure:?}"
+            );
+        }
+        // Délai dépassé ou réponse interrompue : la requête est partie
+        for failure in [Failure::Timeout, Failure::Interrupted, Failure::TooLarge] {
+            assert!(
+                departed(&OutboundError::new(failure, "essai")),
+                "{failure:?}"
+            );
+        }
+        // Arrêt pendant l'envoi : issue inconnue, la requête a pu partir
+        let mut cancelled = OutboundError::cancelled();
+        cancelled.outcome_unknown = true;
+        assert!(departed(&cancelled));
+    }
 
     #[test]
     fn retry_after_and_accounts_are_read() {

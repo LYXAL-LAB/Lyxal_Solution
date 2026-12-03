@@ -51,6 +51,8 @@ pub const CONNECT_TABLES: &[&str] = &[
     "connect_package",
     "connect_operation",
     "connect_remote_cleanup",
+    "connect_usage",
+    "connect_usage_batch",
 ];
 
 /// Tables de [`CONNECT_TABLES`] absentes de la base (aucun champ défini : toutes sont

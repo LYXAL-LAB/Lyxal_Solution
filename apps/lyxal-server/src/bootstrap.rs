@@ -50,6 +50,9 @@ async fn run_inner() -> Result<(), ServerError> {
     let started = runtime::start(&config, &database).await?;
     let runtime = started.runtime.clone();
 
+    // Dernière écriture des compteurs de lyxal_connect, après le drainage des requêtes HTTP
+    let usage_final_flush = started.connect.usage_final_flush(&database);
+
     let context = AppContext::new(
         config.clone(),
         database,
@@ -95,6 +98,8 @@ async fn run_inner() -> Result<(), ServerError> {
         },
     )
     .await;
+    // Requêtes drainées : appels comptés après l'arrêt des modules (worker compris) écrits
+    usage_final_flush.run().await;
 
     tracing::info!(
         graceful_shutdown_seconds = graceful_seconds,

@@ -790,6 +790,10 @@ pub struct PurgeResult {
     pub publications: i64,
     /// Messages de la boîte d'arrivée purgés.
     pub inbox: i64,
+    /// Lignes de compteurs d'utilisation purgées (au-delà de la conservation).
+    pub usage: i64,
+    /// Lots de compteurs inscrits depuis plus de 7 jours purgés (`connect_usage_batch`).
+    pub usage_batches: i64,
     /// Secrets de connexions supprimées détruits (nettoyage resté en échec chez l'hôte).
     pub secrets_destroyed: i64,
     /// Connexions supprimées dont le jeton est gardé pour des reprises de suppression chez le
