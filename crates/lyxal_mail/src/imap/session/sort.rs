@@ -11,12 +11,12 @@
 //!    effacés entre-temps manquent aux projections et sont écartés) ;
 //! 2. **Bornes** : au-delà de `imap.sort_max_messages` (`SORT`) ou `imap.thread_max_messages`
 //!    (`THREAD`) messages trouvés, `NO [LIMIT]` sans rien lire ;
-//! 3. **Clés** : projections `sort` et `thread` de `fn::mail_message_list`, au nom de
-//!    l'utilisateur, 1 000 messages trouvés par appel : par plage d'UID quand ils sont denses
-//!    (la moitié au moins des messages de la plage ; une lecture par plage coûte environ deux
-//!    fois moins qu'une lecture par identifiants, banc du sous-lot 9d), par liste d'UID sinon ;
-//!    seules les clés utiles sont gardées, en mémoire réservée sur le budget du nœud
-//!    (`NO [LIMIT]` si elle manque) ;
+//! 3. **Clés** : projections `sort` et `thread` de `fn::mail_message_keys` (lecture propre,
+//!    décision du CTO après le sous-lot 9d), au nom de l'utilisateur, 5 000 messages au plus par
+//!    appel : par plage d'UID quand les trouvés sont denses (le quart au moins des messages
+//!    connus de la plage ; une fiche lue par plage coûte environ quatre fois moins qu'une fiche
+//!    lue par identifiant, banc du sous-lot 9f), par liste d'UID sinon ; seules les clés utiles
+//!    sont gardées, en mémoire réservée sur le budget du nœud (`NO [LIMIT]` si elle manque) ;
 //! 4. **Calcul** hors de la boucle asynchrone (`spawn_blocking`) : tri stable en Rust, égalité
 //!    départagée par le numéro de séquence (RFC 5256 §3) ; fils par
 //!    `lyxal_mail_proto::imap::thread`.
@@ -42,12 +42,17 @@ use roaring::RoaringBitmap;
 use super::search::{Budget, Refusal};
 use super::{Flow, ImapSession};
 use crate::error::MailError;
-use crate::models::{MailDatetime, MessageListParams, MessageSortRow, MessageThreadRow};
+use crate::models::{MailDatetime, MessageKeysParams, MessageSortRow, MessageThreadRow};
 use crate::net::{MemoryClass, MemoryReservation};
 use crate::store::MailStore;
 
-/// UID au plus par appel de `fn::mail_message_list` (projections `sort` et `thread`).
-const LIST_UIDS: usize = 1_000;
+/// Messages au plus par appel de `fn::mail_message_keys` (projections `sort` et `thread`) :
+/// UID d'une liste, ou messages connus d'une plage.
+const KEYS_PER_CALL: usize = 5_000;
+
+/// Une plage est lue quand les trouvés font au moins `1 / RANGE_DENSITY` des messages connus
+/// qu'elle couvre (fiche lue par plage environ quatre fois moins chère que par identifiant).
+const RANGE_DENSITY: u64 = 4;
 
 /// Octets comptés par message trié, en plus de ses textes (numéros, clés, vecteurs).
 const SORT_ROW_BYTES: u64 = 64;
@@ -58,48 +63,73 @@ const TOO_LONG: &str = "Search took too long, narrow it down.";
 /// Lecture des clés d'un lot de messages trouvés.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Read {
-    /// Plage d'UID (`uid_min`, `uid_max`) et messages connus qu'elle contient.
-    Range(u32, u32, u64),
+    /// Plage d'UID (`uid_min`, `uid_max`).
+    Range(u32, u32),
     /// Liste d'UID.
     List(Vec<u32>),
 }
 
 /// Lectures des clés des messages trouvés (`found`, parmi les connus `known`) : lots de
-/// [`LIST_UIDS`] trouvés, chacun lu par sa plage quand la moitié au moins des messages connus de
-/// la plage sont trouvés, par sa liste sinon.
+/// [`KEYS_PER_CALL`] trouvés ; un lot dense (le quart au moins des messages connus qu'il couvre)
+/// est lu par plages d'au plus [`KEYS_PER_CALL`] messages connus, un lot épars par sa liste.
 fn plan_reads(found: &RoaringBitmap, known: &RoaringBitmap) -> Vec<Read> {
     let uids: Vec<u32> = found.iter().collect();
-    uids.chunks(LIST_UIDS)
-        .filter_map(|chunk| {
-            let (first, last) = (*chunk.first()?, *chunk.last()?);
-            let span = known.range_cardinality(first..=last);
-            let count = u64::try_from(chunk.len()).unwrap_or(u64::MAX);
-            Some(if count.saturating_mul(2) >= span {
-                Read::Range(first, last, span)
-            } else {
-                Read::List(chunk.to_vec())
-            })
-        })
-        .collect()
+    let mut reads = Vec::new();
+    for chunk in uids.chunks(KEYS_PER_CALL) {
+        let (Some(&first), Some(&last)) = (chunk.first(), chunk.last()) else {
+            continue;
+        };
+        let count = u64::try_from(chunk.len()).unwrap_or(u64::MAX);
+        if count.saturating_mul(RANGE_DENSITY) < known.range_cardinality(first..=last) {
+            reads.push(Read::List(chunk.to_vec()));
+            continue;
+        }
+        // Plages successives d'au plus KEYS_PER_CALL messages connus
+        let limit = u64::try_from(KEYS_PER_CALL).unwrap_or(u64::MAX);
+        let mut start = first;
+        let mut end = first;
+        for &uid in chunk {
+            if known.range_cardinality(start..=uid) > limit {
+                reads.push(Read::Range(start, end));
+                start = uid;
+            }
+            end = uid;
+        }
+        reads.push(Read::Range(start, end));
+    }
+    reads
 }
 
-/// Paramètres de `fn::mail_message_list` d'une lecture, en projection `fields`.
-fn read_params(mailbox: &str, read: &Read, fields: &str) -> MessageListParams {
+/// Messages au plus d'une lecture par plage (`limit` de `fn::mail_message_keys`).
+const KEYS_LIMIT: i64 = 5_000;
+
+/// Suite d'une lecture par plage qui n'a pas tout rendu (`next`) : la plage n'a pas plus de
+/// [`KEYS_PER_CALL`] messages connus, mais des messages arrivés depuis la photographie de la vue
+/// sont lus jusqu'au bout plutôt que perdus.
+fn next_read(
+    mut current: MessageKeysParams,
+    next: Option<&crate::models::MessagePageNext>,
+) -> Option<MessageKeysParams> {
+    let uid_min = next?.uid_min?;
+    current.uid_max?;
+    current.uid_min = Some(uid_min);
+    Some(current)
+}
+
+/// Paramètres de `fn::mail_message_keys` d'une lecture (projection posée par le wrapper).
+fn read_params(mailbox: &str, read: &Read) -> MessageKeysParams {
     match read {
-        Read::Range(first, last, span) => MessageListParams {
+        Read::Range(first, last) => MessageKeysParams {
             mailbox: mailbox.to_string(),
             uid_min: Some(i64::from(*first)),
             uid_max: Some(i64::from(*last)),
-            limit: Some(i64::try_from(*span).unwrap_or(i64::MAX).max(1)),
-            fields: Some(fields.to_string()),
-            ..MessageListParams::default()
+            limit: Some(KEYS_LIMIT),
+            ..MessageKeysParams::default()
         },
-        Read::List(uids) => MessageListParams {
+        Read::List(uids) => MessageKeysParams {
             mailbox: mailbox.to_string(),
             uids: Some(uids.iter().map(|uid| i64::from(*uid)).collect()),
-            limit: Some(i64::try_from(uids.len()).unwrap_or(i64::MAX)),
-            fields: Some(fields.to_string()),
-            ..MessageListParams::default()
+            ..MessageKeysParams::default()
         },
     }
 }
@@ -127,18 +157,21 @@ fn nanos(date: &MailDatetime) -> i128 {
     i128::from(date.timestamp()) * 1_000_000_000 + i128::from(date.timestamp_subsec_nanos())
 }
 
-/// Clé d'un texte : absent ou vide, la chaîne vide (RFC 5256 §3).
+/// Clé d'un texte : absent ou vide, la chaîne vide (RFC 5256 §3). `ascii` : comparaison
+/// `i;ascii-casemap` (RFC 4790 §9.2 : lettres ASCII ramenées en **majuscules**, donc rangées avant
+/// `[`, `_` et les autres signes entre `Z` et `a` ; script `sort-subject` d'`imaptest`, sous-lot
+/// 9f).
 fn text_key(value: Option<&str>, ascii: bool) -> Key {
     let text = value.unwrap_or_default();
     Key::Text(if ascii {
-        text.to_ascii_lowercase().into_boxed_str()
+        text.to_ascii_uppercase().into_boxed_str()
     } else {
         text.into()
     })
 }
 
-/// Clé d'un message pour un critère (sujet de base comparé en `i;ascii-casemap` ; adresses
-/// déjà rangées en minuscules).
+/// Clé d'un message pour un critère (sujet de base et parties locales comparés en
+/// `i;ascii-casemap` ; noms affichés rangés en minuscules Unicode simples).
 fn key_of(row: &MessageSortRow, criterion: SortCriterion) -> Key {
     let keys = &row.keys;
     match criterion {
@@ -146,9 +179,9 @@ fn key_of(row: &MessageSortRow, criterion: SortCriterion) -> Key {
         SortCriterion::Date => Key::Number(nanos(row.sent_at.as_ref().unwrap_or(&row.received_at))),
         SortCriterion::Size => Key::Number(i128::from(row.size)),
         SortCriterion::Subject => text_key(row.base_subject.as_deref(), true),
-        SortCriterion::From => text_key(keys.sort_from.as_deref(), false),
-        SortCriterion::To => text_key(keys.sort_to.as_deref(), false),
-        SortCriterion::Cc => text_key(keys.sort_cc.as_deref(), false),
+        SortCriterion::From => text_key(keys.sort_from.as_deref(), true),
+        SortCriterion::To => text_key(keys.sort_to.as_deref(), true),
+        SortCriterion::Cc => text_key(keys.sort_cc.as_deref(), true),
         SortCriterion::DisplayFrom => text_key(keys.sort_display_from.as_deref(), false),
         SortCriterion::DisplayTo => text_key(keys.sort_display_to.as_deref(), false),
     }
@@ -278,14 +311,18 @@ impl ImapSession {
             u64::try_from(count).unwrap_or(u64::MAX) * SORT_ROW_BYTES,
         )?;
         let mut entries: Vec<SortEntry> = Vec::with_capacity(count);
-        for read in plan_reads(&found, &known) {
+        let mut reads = plan_reads(&found, &known).into_iter();
+        let mut params = reads.next().map(|read| read_params(&mailbox, &read));
+        while let Some(current) = params.take() {
             if budget.started.elapsed() > self.shared.config.search_timeout {
                 return Err(Refusal::Limit(TOO_LONG));
             }
             let page = store
-                .message_list_sort(read_params(&mailbox, &read, "sort"))
+                .message_keys_sort(current.clone())
                 .await
                 .map_err(MailError::from)?;
+            params = next_read(current, page.next.as_ref())
+                .or_else(|| reads.next().map(|read| read_params(&mailbox, &read)));
             for row in page.items {
                 // Message effacé entre la recherche et la lecture : absent de la page ; message
                 // de la plage qui n'est pas trouvé : écarté
@@ -465,14 +502,18 @@ impl ImapSession {
             .reservation(MemoryClass::Read, self.shared.budget.limit());
         let mut used = 0_u64;
         let mut threader = Threader::new(arguments.algorithm);
-        for read in plan_reads(&found, &known) {
+        let mut reads = plan_reads(&found, &known).into_iter();
+        let mut params = reads.next().map(|read| read_params(&mailbox, &read));
+        while let Some(current) = params.take() {
             if budget.started.elapsed() > self.shared.config.search_timeout {
                 return Err(Refusal::Limit(TOO_LONG));
             }
             let page = store
-                .message_list_thread(read_params(&mailbox, &read, "thread"))
+                .message_keys_thread(current.clone())
                 .await
                 .map_err(MailError::from)?;
+            params = next_read(current, page.next.as_ref())
+                .or_else(|| reads.next().map(|read| read_params(&mailbox, &read)));
             let Some(view) = self.selected.as_ref() else {
                 return Err(Refusal::Limit("Mailbox closed."));
             };
@@ -575,21 +616,58 @@ mod tests {
 
     #[test]
     fn dense_results_are_read_by_ranges_and_sparse_ones_by_lists() {
-        let known: RoaringBitmap = (1..=5_000).collect();
-        // Tout le dossier : cinq plages de 1 000
+        let known: RoaringBitmap = (1..=12_000).collect();
+        // Tout le dossier : plages de 5 000
         let reads = plan_reads(&known, &known);
-        assert_eq!(reads.len(), 5);
-        assert_eq!(reads[0], Read::Range(1, 1_000, 1_000));
-        // Un message sur deux : plages ; un sur trois : listes
-        let half: RoaringBitmap = (1..=5_000).filter(|uid| uid % 2 == 0).collect();
-        assert_eq!(plan_reads(&half, &known)[0], Read::Range(2, 2_000, 1_999));
-        let third: RoaringBitmap = (1..=3_000).filter(|uid| uid % 3 == 0).collect();
-        assert!(matches!(&plan_reads(&third, &known)[0], Read::List(list) if list.len() == 1_000));
-        assert!(plan_reads(&RoaringBitmap::new(), &known).is_empty());
-        let params = read_params("mail_mailbox:b", &Read::Range(2, 2_000, 1_999), "sort");
         assert_eq!(
-            (params.uid_min, params.uid_max, params.limit, params.uids),
-            (Some(2), Some(2_000), Some(1_999), None)
+            reads,
+            [
+                Read::Range(1, 5_000),
+                Read::Range(5_001, 10_000),
+                Read::Range(10_001, 12_000)
+            ]
+        );
+        // Un message sur quatre : plages d'au plus 5 000 connus ; un sur cinq : listes
+        let quarter: RoaringBitmap = (1..=12_000).filter(|uid| uid % 4 == 0).collect();
+        let reads = plan_reads(&quarter, &known);
+        assert_eq!(reads[0], Read::Range(4, 5_000));
+        assert_eq!(reads[1], Read::Range(5_004, 10_000));
+        assert!(reads.iter().all(|read| match read {
+            Read::Range(first, last) => known.range_cardinality(*first..=*last) <= 5_000,
+            Read::List(_) => false,
+        }));
+        let fifth: RoaringBitmap = (1..=12_000).filter(|uid| uid % 5 == 0).collect();
+        assert!(matches!(&plan_reads(&fifth, &known)[0], Read::List(list) if list.len() == 2_400));
+        // Trous du dossier : seuls les messages connus comptent
+        let sparse_known: RoaringBitmap = (1..=4_000).map(|uid| uid * 10).collect();
+        assert_eq!(
+            plan_reads(&sparse_known, &sparse_known),
+            [Read::Range(10, 40_000)]
+        );
+        assert!(plan_reads(&RoaringBitmap::new(), &known).is_empty());
+        let params = read_params("mail_mailbox:b", &Read::Range(4, 5_000));
+        assert_eq!(
+            (
+                params.uid_min,
+                params.uid_max,
+                params.limit,
+                params.uids.clone()
+            ),
+            (Some(4), Some(5_000), Some(5_000), None)
+        );
+        let next = crate::models::MessagePageNext {
+            before: None,
+            uid_min: Some(4_000),
+        };
+        assert_eq!(
+            next_read(params.clone(), Some(&next)).and_then(|read| read.uid_min),
+            Some(4_000)
+        );
+        assert!(next_read(params, None).is_none());
+        let params = read_params("mail_mailbox:b", &Read::List(vec![3, 9]));
+        assert_eq!(
+            (params.uid_min, params.limit, params.uids),
+            (None, None, Some(vec![3, 9]))
         );
     }
 

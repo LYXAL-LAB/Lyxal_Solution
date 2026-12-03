@@ -420,6 +420,24 @@ World\r\n";
         "BODY (\"text\" \"plain\" (\"charset\" \"US-ASCII\") NIL NIL \"7bit\" 14 2)"
     );
 
+    // Route source obsolète dans le champ adl (script fetch-envelope d'imaptest, sous-lot 9f)
+    let routed = mime::parse(
+        b"Date: Thu, 15 Feb 2007 01:02:03 +0200\r\nFrom: <@route:user@domain>\r\n\r\nbody\r\n",
+        &MimeLimits::default(),
+    )
+    .expect("message");
+    let mut buf = Vec::new();
+    DataItem::Envelope {
+        envelope: &routed.envelope,
+        is_utf8: false,
+    }
+    .serialize(&mut buf);
+    assert!(
+        text(&buf).contains("((NIL \"@route\" \"user\" \"domain\"))"),
+        "{}",
+        text(&buf)
+    );
+
     let multipart = b"From: a@example.org\r\n\
 Subject: =?utf-8?q?D=C3=A9j=C3=A0?=\r\n\
 Content-Type: multipart/mixed; boundary=\"b\"\r\n\

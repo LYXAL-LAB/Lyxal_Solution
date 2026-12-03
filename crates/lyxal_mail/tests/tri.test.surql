@@ -3,8 +3,8 @@
 -- décalage horaire de Date rangés à l'inscription (dépôt du titulaire et remise du service),
 -- contrôlés par lyxal_core (64 caractères, décalage de −1 439 à 1 439), gardés avec la date seulement,
 -- recopiés par la copie et le déplacement, immuables (READONLY) ; projections sort et thread de
--- fn::mail_message_list (sujet coupé à 256 caractères, 50 dernières références, premier
--- In-Reply-To, 1 000 au plus, par UID seulement) ; SENTBEFORE, SENTON et SENTSINCE au jour du fuseau de
+-- fn::mail_message_keys (sous-lot 9f : sujet coupé à 256 caractères, 50 dernières références,
+-- premier In-Reply-To, 5 000 au plus, plage d'UID ou liste d'UID) ; SENTBEFORE, SENTON et SENTSINCE au jour du fuseau de
 -- l'en-tête (fn::mail_message_search) ; droits : titulaire, autre membre, administrateur, autre
 -- organisation, compte de service, niveau d'assurance.
 --
@@ -208,62 +208,67 @@
 -- test: projection sort : clés de SORT par UID croissant, sujet coupé à 256 caractères
 -- en tant que: jean
 {
-    LET $rows = fn::mail_message_list({ mailbox: fn::essai_id("tri"), uids: [4, 1, 3, 2, 99], fields: "sort" }).data;
+    LET $rows = fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uids: [4, 1, 3, 2, 99], fields: "sort" }).data;
     RETURN $rows.next == NONE AND $rows.items.uid == [1, 2, 3, 4]
         AND $rows.items[0] == { uid: 1, received_at: $rows.items[0].received_at, sent_at: d"2026-11-02T23:30:00Z", size: 100, base_subject: "Devis",
             sort_from: "anne", sort_to: "jean", sort_cc: "paul", sort_display_from: "anne martin", sort_display_to: "jean dupont" }
         AND string::len($rows.items[2].base_subject) == 256 AND $rows.items[2].size == 300
         AND $rows.items[3].sort_from == "zoe" AND $rows.items[3].received_at == d"2026-10-01T00:00:00Z"
-        AND fn::mail_message_list({ mailbox: fn::essai_id("tri"), uid_min: 2, limit: 2, fields: "sort" }).data.{ uids: items.uid, next } == { uids: [2, 3], next: { uid_min: 4 } };
+        AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uid_min: 2, limit: 2, fields: "sort" }).data.{ uids: items.uid, next } == { uids: [2, 3], next: { uid_min: 4 } }
+        AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uid_min: 2, uid_max: 3, fields: "sort" }).data == { items: [$rows.items[1], $rows.items[2]], next: NONE };
 };
 
 -- test: projection thread : Message-ID, premier In-Reply-To, 50 dernières références, sujet coupé, marque de réponse
 -- en tant que: jean
 {
-    LET $rows = fn::mail_message_list({ mailbox: fn::essai_id("tri"), uids: [1, 2, 3, 4], fields: "thread" }).data.items;
+    LET $rows = fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uids: [1, 2, 3, 4], fields: "thread" }).data.items;
     RETURN $rows.uid == [1, 2, 3, 4]
         AND $rows[0].{ message_id, in_reply_to, references, base_subject, subject_reply } == { message_id: "racine@ailleurs.test", in_reply_to: NONE, references: [], base_subject: "Devis", subject_reply: true }
         AND array::len($rows[2].references) == 50 AND $rows[2].references[0] == "r11@x" AND array::last($rows[2].references) == "r60@x"
         AND $rows[2].in_reply_to == "r60@x" AND string::len($rows[2].base_subject) == 256
         AND $rows[3].{ message_id, in_reply_to, subject_reply } == { message_id: "reponse@x", in_reply_to: "racine@ailleurs.test", subject_reply: true }
-        AND object::keys($rows[3]) == ["base_subject", "in_reply_to", "message_id", "received_at", "references", "sent_at", "subject_reply", "uid"];
+        AND object::keys($rows[3]) == ["base_subject", "in_reply_to", "message_id", "received_at", "references", "sent_at", "subject_reply", "uid"]
+        AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uid_min: 1, fields: "thread" }).data.items == $rows;
 };
 
--- test: projections sort et thread : par UID seulement, 5 000 au plus
+-- test: projections sort et thread : 5 000 au plus, une sélection ; fn::mail_message_list ne les offre plus
 -- en tant que: jean
 {
     LET $box = fn::essai_id("tri");
-    LET $fields = |$params| fn::mail_message_list(object::extend({ mailbox: $box }, $params)).error.details.fields;
-    LET $cursor = { received_at: time::now(), id: fn::essai_id("m1") };
+    LET $fields = |$params| fn::mail_message_keys(object::extend({ mailbox: $box }, $params)).error.details.fields;
+    LET $many = (<array> (1..5002));
     LET $refused = [
         $fields({ fields: "sort", limit: 5001 }), $fields({ fields: "thread", limit: 5001 }),
-        $fields({ fields: "sort", before: $cursor }), $fields({ fields: "thread", before: $cursor }), $fields({ fields: "tri" })
+        $fields({ fields: "sort", uids: $many }), $fields({ fields: "thread", uids: [1], uid_max: 4 }), $fields({ fields: "tri" }),
+        fn::mail_message_list({ mailbox: $box, fields: "sort" }).error.details.fields, fn::mail_message_list({ mailbox: $box, fields: "thread" }).error.details.fields
     ];
     RETURN $refused[0].limit == ["too_large_for_fields"] AND $refused[1].limit == ["too_large_for_fields"]
-        AND $refused[2].before == ["uid_order_only"] AND $refused[3].before == ["uid_order_only"] AND $refused[4].fields != NONE
-        AND fn::mail_message_list({ mailbox: $box, fields: "thread", limit: 5000 }).data.items.uid == [1, 2, 3, 4];
+        AND $refused[2].uids != NONE AND $refused[3].uids == ["uids_or_uid_range"] AND $refused[4].fields != NONE
+        AND $refused[5].fields != NONE AND $refused[6].fields != NONE
+        AND fn::mail_message_keys({ mailbox: $box, fields: "thread", limit: 5000 }).data.items.uid == [1, 2, 3, 4];
 };
 
 -- test: projections lisibles par le compte de service (mail.worker)
 -- en tant que: worker
-RETURN fn::mail_message_list({ mailbox: fn::essai_id("tri"), uids: [1], fields: "sort" }).data.items.uid == [1]
-    AND fn::mail_message_list({ mailbox: fn::essai_id("tri"), uids: [1], fields: "thread" }).data.items.uid == [1];
+RETURN fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uids: [1], fields: "sort" }).data.items.uid == [1]
+    AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uids: [1], fields: "thread" }).data.items.uid == [1];
 
 -- test: un autre membre ne lit pas les clés de la boîte de jean
 -- en tant que: marie
-RETURN fn::mail_message_list({ mailbox: fn::essai_id("tri"), uids: [1], fields: "sort" }).error.code == "MAIL_MAILBOX_NOT_FOUND"
-    AND fn::mail_message_list({ mailbox: fn::essai_id("tri"), uid_min: 1, fields: "thread" }).error.code == "MAIL_MAILBOX_NOT_FOUND"
-    AND fn::mail_message_rows([fn::mail_message_key(type::record(fn::essai_id("tri")), 1)], type::record(fn::essai_id("tri")), "sort") == [];
+RETURN fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uids: [1], fields: "sort" }).error.code == "MAIL_MAILBOX_NOT_FOUND"
+    AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uid_min: 1, fields: "thread" }).error.code == "MAIL_MAILBOX_NOT_FOUND"
+    AND fn::mail_message_key_rows(type::record(fn::essai_id("tri")), 1, 4, NONE, "sort", 10) == []
+    AND fn::mail_message_key_rows(type::record(fn::essai_id("tri")), 0, 0, [1], "thread", 10) == [];
 
 -- test: l'administrateur de l'organisation ne lit pas les clés de la boîte de jean
 -- en tant que: admin
-RETURN fn::mail_message_list({ mailbox: fn::essai_id("tri"), uids: [1], fields: "sort" }).error.code == "MAIL_MAILBOX_NOT_FOUND"
-    AND fn::mail_message_list({ mailbox: fn::essai_id("tri"), uids: [1], fields: "thread" }).error.code == "MAIL_MAILBOX_NOT_FOUND";
+RETURN fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uids: [1], fields: "sort" }).error.code == "MAIL_MAILBOX_NOT_FOUND"
+    AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uid_min: 1, fields: "thread" }).error.code == "MAIL_MAILBOX_NOT_FOUND";
 
 -- test: une autre organisation ne lit pas les clés de la boîte de jean
 -- en tant que: autre
-RETURN fn::mail_message_list({ mailbox: fn::essai_id("tri"), uids: [1], fields: "sort" }).error.code == "MAIL_MAILBOX_NOT_FOUND"
-    AND fn::mail_message_list({ mailbox: fn::essai_id("tri"), uids: [1], fields: "thread" }).error.code == "MAIL_MAILBOX_NOT_FOUND";
+RETURN fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uids: [1], fields: "sort" }).error.code == "MAIL_MAILBOX_NOT_FOUND"
+    AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uid_min: 1, fields: "thread" }).error.code == "MAIL_MAILBOX_NOT_FOUND";
 
 -- ============================================================================
 -- SENTBEFORE, SENTON, SENTSINCE au jour du fuseau de l'en-tête (question Q6)

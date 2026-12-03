@@ -203,7 +203,7 @@ async fn imap_search_is_served_by_the_index_and_unindexed_contents_are_verified(
     }
     let reads = index.snapshot()["search_index_reads"];
     assert!(reads >= 20, "{reads}");
-    // Tri et fils (sous-lot 9d) : même recherche par l'index (contrôle du titulaire, contenus
+    // Tri et fils : même recherche par l'index (contrôle du titulaire, contenus
     // pas encore indexés vérifiés), puis clés lues au nom de l'utilisateur
     let sorted = client
         .command(

@@ -14,7 +14,9 @@
 #   scripts/conformance/imaptest.sh build     construit Dovecot (bibliothèques) et imaptest
 #   scripts/conformance/imaptest.sh scripts   scripts de conformité (`test=`) d'imaptest
 #   scripts/conformance/imaptest.sh stress    charge : 10 clients pendant 5 minutes
-#   scripts/conformance/imaptest.sh all       les trois, dans l'ordre (défaut)
+#   scripts/conformance/imaptest.sh stress-sort  charge avec SEARCH, SORT et THREAD mêlés
+#                                             (plan du lot 9, §9.3 ; sous-lot 9f)
+#   scripts/conformance/imaptest.sh all       scripts, stress et stress-sort, dans l'ordre (défaut)
 #
 # Pour `scripts` et `stress`, le serveur est l'essai `imaptest_server` de lyxal-groupware
 # (`apps/lyxal-groupware/tests/it/imaptest.rs`) : hôte complet sur une base embarquée neuve,
@@ -28,7 +30,8 @@
 # Dépendances de construction (Debian ou Ubuntu) : build-essential autoconf automake libtool
 # pkg-config bison flex gettext libssl-dev zlib1g-dev git curl.
 #
-# Résultats : `<travail>/scripts.log`, `<travail>/stress.log` ; à reporter dans
+# Résultats : `<travail>/scripts.log`, `<travail>/stress.log`, `<travail>/stress-sort.log` ; à
+# reporter dans
 # crates/lyxal_mail/README.md (« Conformité : imaptest »).
 set -euo pipefail
 
@@ -172,11 +175,23 @@ run_stress() {
     stop_server
 }
 
+# Charge du lot 9 : en plus des commandes par défaut d'imaptest, SEARCH, SORT et THREAD tirés au
+# sort (poids relatifs des états d'imaptest ; SORT et THREAD sont à 0 par défaut)
+run_stress_sort() {
+    start_server "${WORK}/server-stress-sort.log"
+    "${IMAPTEST_BIN}" host="${HOST}" port="${SERVER_PORT}" user="${USER_NAME}" pass="${PASS}" \
+        ssl=any-cert mbox="${WORK}/dovecot-crlf" clients="${CLIENTS}" secs="${SECS}" \
+        search=20 sort=20 thread=10 \
+        2>&1 | tee "${WORK}/stress-sort.log" || true
+    stop_server
+}
+
 MODE="${1:-all}"
 case "${MODE}" in
     build) build ;;
     scripts) build; run_scripts ;;
     stress) build; run_stress ;;
-    all) build; run_scripts; run_stress ;;
-    *) echo "usage : $0 [build|scripts|stress|all]" >&2; exit 2 ;;
+    stress-sort) build; run_stress_sort ;;
+    all) build; run_scripts; run_stress; run_stress_sort ;;
+    *) echo "usage : $0 [build|scripts|stress|stress-sort|all]" >&2; exit 2 ;;
 esac

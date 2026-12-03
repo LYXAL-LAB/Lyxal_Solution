@@ -10,8 +10,11 @@
 //! * chaque clé coupée à [`MAX_SORT_KEY_BYTES`] octets, à une limite de caractère : deux clés
 //!   égales sur leurs 64 premiers octets sont égales pour le tri (départagées par le numéro de
 //!   séquence, RFC 5256 §3) ;
-//! * première adresse : la première qui porte une adresse (membres des groupes compris, groupes
-//!   vides passés) ; aucune : clé absente, triée comme la chaîne vide.
+//! * première adresse : la première entrée du champ, comme la première adresse de l'`ENVELOPE`
+//!   d'IMAP (RFC 3501 §7.4.2, RFC 9051 §7.5.2) : une boîte, ou le début d'un groupe, dont le nom
+//!   tient lieu de partie locale et de nom affiché (comme Dovecot, scripts `sort-addresses` et
+//!   `sort-display-from` d'`imaptest`, sous-lot 9f) ; une boîte sans adresse n'a que son nom
+//!   affiché ; aucune entrée : clé absente, triée comme la chaîne vide.
 //!
 //! Écrit pour Lyxal OS, sans code repris.
 
@@ -38,58 +41,65 @@ pub struct SortKeys {
 impl SortKeys {
     /// Clés d'une enveloppe.
     pub fn from_envelope(envelope: &Envelope) -> Self {
-        let from = first_address(&envelope.from);
-        let to = first_address(&envelope.to);
+        let from = envelope.from.first();
+        let to = envelope.to.first();
         Self {
             from: from.and_then(mailbox_key),
             to: to.and_then(mailbox_key),
-            cc: first_address(&envelope.cc).and_then(mailbox_key),
+            cc: envelope.cc.first().and_then(mailbox_key),
             display_from: from.and_then(display_key),
             display_to: to.and_then(display_key),
         }
     }
 }
 
-/// Première adresse d'un champ qui porte une adresse.
-fn first_address(entries: &[AddressEntry]) -> Option<&MailAddress> {
-    entries
-        .iter()
-        .flat_map(|entry| match entry {
-            AddressEntry::Mailbox(mailbox) => std::slice::from_ref(mailbox),
-            AddressEntry::Group { members, .. } => members.as_slice(),
-        })
-        .find(|address| {
-            address
-                .address
-                .as_deref()
-                .is_some_and(|text| !text.trim().is_empty())
-        })
-}
-
-/// `addr-mailbox` : texte avant le dernier `@` (l'adresse entière sans `@`), minuscules ASCII.
-fn mailbox_key(address: &MailAddress) -> Option<String> {
-    let text = address.address.as_deref()?.trim();
-    let local = text.rsplit_once('@').map_or(text, |(local, _)| local);
-    let key = cut(local, MAX_SORT_KEY_BYTES).to_ascii_lowercase();
+/// `addr-mailbox` d'une entrée : texte avant le dernier `@` de l'adresse (l'adresse entière sans
+/// `@`), ou nom du groupe ; minuscules ASCII.
+fn mailbox_key(entry: &AddressEntry) -> Option<String> {
+    let text = match entry {
+        AddressEntry::Mailbox(mailbox) => {
+            let text = without_route(mailbox.address.as_deref()?.trim());
+            text.rsplit_once('@').map_or(text, |(local, _)| local)
+        }
+        AddressEntry::Group { name, .. } => name.trim(),
+    };
+    let key = cut(text, MAX_SORT_KEY_BYTES).to_ascii_lowercase();
     (!key.is_empty()).then_some(key)
 }
 
-/// Nom affiché (blancs ramenés à une espace), sinon l'adresse ; minuscules Unicode.
-fn display_key(address: &MailAddress) -> Option<String> {
+/// Nom affiché d'une entrée (blancs ramenés à une espace), sinon son adresse ; nom d'un groupe ;
+/// minuscules Unicode.
+fn display_key(entry: &AddressEntry) -> Option<String> {
+    let text = match entry {
+        AddressEntry::Mailbox(mailbox) => display_text(mailbox)?,
+        AddressEntry::Group { name, .. } => name.split_whitespace().collect::<Vec<_>>().join(" "),
+    };
+    // Minuscules d'abord (un caractère peut s'allonger), coupe ensuite
+    let key = cut(&text.to_lowercase(), MAX_SORT_KEY_BYTES).to_string();
+    (!key.is_empty()).then_some(key)
+}
+
+/// Nom affiché d'une boîte (blancs ramenés à une espace), sinon son adresse.
+fn display_text(address: &MailAddress) -> Option<String> {
     let name = address
         .name
         .as_deref()
         .map(|name| name.split_whitespace().collect::<Vec<_>>().join(" "))
         .filter(|name| !name.is_empty());
-    let text = name.or_else(|| {
+    name.or_else(|| {
         address
             .address
             .as_deref()
-            .map(|text| text.trim().to_string())
-    })?;
-    // Minuscules d'abord (un caractère peut s'allonger), coupe ensuite
-    let key = cut(&text.to_lowercase(), MAX_SORT_KEY_BYTES).to_string();
-    (!key.is_empty()).then_some(key)
+            .map(|text| without_route(text.trim()).to_string())
+    })
+}
+
+/// Adresse sans sa route source obsolète (`@route:boîte@hôte`, RFC 5322 §4.4 : ignorée).
+fn without_route(text: &str) -> &str {
+    match text.split_once(':') {
+        Some((_, rest)) if text.starts_with('@') => rest,
+        _ => text,
+    }
 }
 
 /// `text` coupé à `max` octets au plus, à une limite de caractère.
@@ -139,9 +149,34 @@ mod tests {
         let keys = SortKeys::from_envelope(&envelope);
         assert_eq!(keys.from.as_deref(), Some("elodie.martin"));
         assert_eq!(keys.display_from.as_deref(), Some("élodie martin"));
+        // Premier groupe, même vide : son nom
+        assert_eq!(keys.to.as_deref(), Some("vide"));
+        assert_eq!(keys.display_to.as_deref(), Some("vide"));
+        // Boîte sans adresse : aucune partie locale
+        assert_eq!(keys.cc, None);
+        let members = Envelope {
+            to: vec![
+                AddressEntry::Mailbox(mailbox(None, Some("PAUL@alpha.test"))),
+                AddressEntry::Group {
+                    name: "Equipe".into(),
+                    members: vec![mailbox(None, Some("anne@alpha.test"))],
+                },
+            ],
+            from: vec![AddressEntry::Mailbox(mailbox(Some("d"), None))],
+            ..Envelope::default()
+        };
+        let keys = SortKeys::from_envelope(&members);
+        let routed = Envelope {
+            cc: vec![AddressEntry::Mailbox(mailbox(
+                None,
+                Some("@route:Anne@alpha.test"),
+            ))],
+            ..Envelope::default()
+        };
+        assert_eq!(SortKeys::from_envelope(&routed).cc.as_deref(), Some("anne"));
         assert_eq!(keys.to.as_deref(), Some("paul"));
         assert_eq!(keys.display_to.as_deref(), Some("paul@alpha.test"));
-        assert_eq!(keys.cc, None);
+        assert_eq!((keys.from, keys.display_from.as_deref()), (None, Some("d")));
         assert_eq!(
             SortKeys::from_envelope(&Envelope::default()),
             SortKeys::default()

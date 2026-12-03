@@ -9,7 +9,7 @@
 //!   permission `mail.mailbox.access`, protocole `pop3` du journal de `lyxal_auth`), trois
 //!   échecs puis fermeture ; `APOP` non offert (décision R8) ;
 //! * boîte = dossier `INBOX` du compte, photographiée à l'ouverture (UID et tailles par la
-//!   projection `uid_size` de `fn::mail_message_list`, pages de 50 000 ; `pop3.max_messages`
+//!   projection `size` de `fn::mail_message_keys`, pages de 50 000 ; `pop3.max_messages`
 //!   au plus, les plus anciens) ; `UIDL` en `<UIDVALIDITY>.<UID>`, stable d'une session à
 //!   l'autre ;
 //! * `RETR` et `TOP` : contenu chiffré lu en flux, points bourrés à la volée, mémoire bornée ;

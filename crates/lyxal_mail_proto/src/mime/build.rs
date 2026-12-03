@@ -66,10 +66,13 @@ pub(super) fn parse(raw: &[u8], limits: &MimeLimits) -> Result<ParsedMessage, Mi
         envelope,
         structure,
         thread,
-        base_subject: root.thread_name().and_then(normalize_subject),
-        reply: root
-            .subject()
-            .is_some_and(|subject| is_reply_or_forward(subject, root.thread_name())),
+        base_subject: root
+            .thread_name()
+            .map(unwrap_forwards)
+            .and_then(normalize_subject),
+        reply: root.subject().is_some_and(|subject| {
+            is_reply_or_forward(subject, root.thread_name().map(unwrap_forwards))
+        }),
         sent_at: root.date().as_ref().and_then(to_offset_date_time),
         has_attachment: context.has_attachment,
         is_report,
@@ -357,6 +360,17 @@ impl Context {
                 Address::Group(group) => {
                     let mut members = Vec::with_capacity(group.len());
                     for mailbox in group.mailboxes() {
+                        // Commentaire seul dans un groupe nommé (`groupe: (texte) ;`) :
+                        // `mail-parser` en fait une boîte sans adresse, que la grammaire d'un
+                        // groupe n'admet pas (RFC 5322 §3.4) ; écartée, le groupe reste vide
+                        // (script `fetch-envelope` d'`imaptest`, sous-lot 9f)
+                        if group.name().is_some()
+                            && mailbox
+                                .address()
+                                .is_none_or(|address| address.trim().is_empty())
+                        {
+                            continue;
+                        }
                         members.push(self.address(mailbox.name(), mailbox.address())?);
                     }
                     match group.name() {
@@ -466,6 +480,25 @@ fn normalize_subject(subject: &str) -> Option<String> {
     (!normalized.is_empty()).then_some(normalized)
 }
 
+/// RFC 5256 §2.1, étape 6, répétée : un sujet de base encore enveloppé de `[fwd: …]`
+/// (transferts imbriqués, que `mail-parser` n'ouvre qu'une fois) est ouvert et repris depuis
+/// l'étape 2 par `mail_parser::thread_name` (script `sort-subject` d'`imaptest`, sous-lot 9f).
+/// Chaque tour raccourcit le texte : la boucle s'arrête.
+fn unwrap_forwards(mut base: &str) -> &str {
+    loop {
+        let trimmed = base.trim();
+        let inner = trimmed
+            .get(..5)
+            .filter(|head| head.eq_ignore_ascii_case("[fwd:"))
+            .and_then(|_| trimmed.strip_suffix(']'))
+            .and_then(|text| text.get(5..));
+        match inner {
+            Some(inner) => base = mail_parser::thread_name(inner),
+            None => return base,
+        }
+    }
+}
+
 /// Vrai si le sujet porte une marque de réponse ou de transfert (RFC 5256 §2.1 : préfixe
 /// `Re:` / `Fwd:`, suffixe `(fwd)`, enveloppe `[fwd: …]`), c'est-à-dire si le sujet de base
 /// diffère du sujet privé de ses seuls blocs `[…]` de tête ; un sujet fait du seul bloc garde
@@ -507,7 +540,7 @@ mod tests {
 
     /// Sujet de base et marque de réponse d'un sujet, comme les range `parse`.
     fn base(subject: &str) -> (Option<String>, bool) {
-        let name = mail_parser::thread_name(subject);
+        let name = unwrap_forwards(mail_parser::thread_name(subject));
         (
             normalize_subject(name),
             is_reply_or_forward(subject, Some(name)),
@@ -530,6 +563,8 @@ mod tests {
             ("Devis (fwd) (FWD)", "Devis", true),
             ("[fwd: Devis]", "Devis", true),
             ("Re: [fwd: Re: Devis (fwd)]", "Devis", true),
+            ("re: [fwd: [fwd: re: [fwd: babylon]]]", "babylon", true),
+            ("[FWD: [fwd: Devis]]", "Devis", true),
             ("[liste]", "[liste]", false),
             ("Devis   du\tchantier", "Devis du chantier", false),
         ];

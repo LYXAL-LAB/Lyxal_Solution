@@ -81,7 +81,10 @@ syntaxe SMTP (lots 5 et 6) et les avis de non-remise (lot 6) sont écrits pour L
 **modèle** de Stalwart `smtp-proto` et de Mox : aucune ligne de code n'est recopiée (voir §4 et
 §5). La syntaxe IMAP (lot 8) est au contraire **portée** de Stalwart `imap-proto` (décision I1,
 voir §6), comme la syntaxe POP3 (sous-lot 9e) de Stalwart `pop3` (voir §9). Chaque lot ajoute
-ses lignes.
+ses lignes. Les corrections du sous-lot 9f (clés de tri tirées de la première entrée d'un champ,
+enveloppes `[fwd: …]` imbriquées, commentaire seul dans un groupe, route source dans le champ
+`adl` d'`ENVELOPE`) sont écrites pour Lyxal sur les RFC 5256, 5322 et 9051, d'après les écarts
+relevés par `imaptest` (§7) : aucun code repris.
 
 | Élément de Lyxal (fichier ou dossier) | Projet | Commit | Licence | Chemin d'origine | Nature (porté / modèle / copié) | Lot |
 | :--- | :--- | :--- | :--- | :--- | :--- | :- |
@@ -260,7 +263,9 @@ Les cas d'essai de Mox transposés (`*_test.go`, `utf7_test.go`) relèvent de l'
 | Outil | Version | Licence | Usage |
 | :--- | :--- | :--- | :--- |
 | `imap-codec` (crates.io) | `=1.0.0` (`tools/imap_oracle/Cargo.lock`) | `MIT OR Apache-2.0` (crates.io, vérifié le 30 novembre 2026) | Oracle différentiel hors du workspace : relit les réponses de `imap::response` ; jamais une dépendance d'un paquet du workspace, aucun code repris |
-| `imaptest` (Dovecot) | commit `f0fbd425be10348a5fc95abdd440fc65d1aaedea` de `dovecot/imaptest`, avec les bibliothèques de `dovecot/core` au commit `bf4b1eadd502e25e63d94ddacc882e180dce81a3` | MIT (`COPYING`, `COPYING.MIT`) ; bibliothèques de Dovecot MIT ou LGPL-2.1 (même `COPYING`) | Banc de conformité extérieur (`scripts/conformance/imaptest.sh`), construit hors du dépôt suivi et lancé contre l'hôte ; jamais lié ni distribué, aucun code repris |
+| `imaptest` (Dovecot) | commit `f0fbd425be10348a5fc95abdd440fc65d1aaedea` de `dovecot/imaptest`, avec les bibliothèques de `dovecot/core` au commit `bf4b1eadd502e25e63d94ddacc882e180dce81a3` | MIT (`COPYING`, `COPYING.MIT`) ; bibliothèques de Dovecot MIT ou LGPL-2.1 (même `COPYING`) | Banc de conformité extérieur (`scripts/conformance/imaptest.sh`, modes `scripts`, `stress` et `stress-sort` du sous-lot 9f), construit hors du dépôt suivi et lancé contre l'hôte ; jamais lié ni distribué, aucun code repris |
+| `poplib` (bibliothèque standard de Python) | celle de l'interpréteur du système (Python 3.13 au passage du sous-lot 9f) | PSF-2.0 | Client POP3 indépendant (`scripts/conformance/pop3_poplib.py`, lancé par `scripts/conformance/pop3.sh`, sous-lot 9f) ; aucun code repris |
+| `fetchmail` | paquet du système (6.4.38 d'Ubuntu au passage du sous-lot 9f) | GPL-2.0-or-later | Client POP3 indépendant lancé comme programme par `scripts/conformance/pop3.sh` (hors CI, sous-lot 9f) ; jamais lié ni distribué, aucun code repris |
 
 `mime::search` (texte pour la recherche) est écrit pour Lyxal, sans code repris.
 

@@ -39,7 +39,7 @@ use crate::models::{
     SubmissionRefParams, SubmissionReleased, SubmissionReservation,
 };
 use crate::models::{
-    MessageFlagsPage, MessageSearchPage, MessageSearchParams, MessageUidPage,
+    MessageFlagsPage, MessageKeysParams, MessageSearchPage, MessageSearchParams, MessageUidPage,
     SubscriptionListParams, SubscriptionPage, SubscriptionSetParams, SubscriptionState,
 };
 use crate::models::{
@@ -65,6 +65,14 @@ impl LyxalSurrealCall for MailStore {
 }
 
 type Call<T> = Result<T, LyxalSurrealError>;
+
+/// Paramètres de `fn::mail_message_keys` dans la projection `fields` de leur wrapper.
+fn keys_params(params: MessageKeysParams, fields: &str) -> MessageKeysParams {
+    MessageKeysParams {
+        fields: Some(fields.to_string()),
+        ..params
+    }
+}
 
 impl MailStore {
     /// Store sur un client déjà connecté (espace de noms et base choisis), ou sur un pool de
@@ -249,25 +257,28 @@ impl MailStore {
         self.call_fn("mail_message_list", params).await
     }
 
-    /// `fn::mail_message_list` en projection `uid_size` (`fields: "uid_size"`) : UID et tailles
-    /// (photographie de la boîte de POP3).
-    pub async fn message_list_sizes(&self, params: MessageListParams) -> Call<MessageSizePage> {
-        self.call_fn("mail_message_list", params).await
-    }
-
     /// `fn::mail_message_list` en projection `flags` (`fields: "flags"`) : drapeaux et mots-clés.
     pub async fn message_list_flags(&self, params: MessageListParams) -> Call<MessageFlagsPage> {
         self.call_fn("mail_message_list", params).await
     }
 
-    /// `fn::mail_message_list` en projection `sort` (`fields: "sort"`) : clés de `SORT`.
-    pub async fn message_list_sort(&self, params: MessageListParams) -> Call<MessageSortPage> {
-        self.call_fn("mail_message_list", params).await
+    /// `fn::mail_message_keys` en projection `size` : UID et tailles (photographie de la boîte de
+    /// POP3).
+    pub async fn message_keys_sizes(&self, params: MessageKeysParams) -> Call<MessageSizePage> {
+        self.call_fn("mail_message_keys", keys_params(params, "size"))
+            .await
     }
 
-    /// `fn::mail_message_list` en projection `thread` (`fields: "thread"`) : clés de `THREAD`.
-    pub async fn message_list_thread(&self, params: MessageListParams) -> Call<MessageThreadPage> {
-        self.call_fn("mail_message_list", params).await
+    /// `fn::mail_message_keys` en projection `sort` : clés de `SORT`.
+    pub async fn message_keys_sort(&self, params: MessageKeysParams) -> Call<MessageSortPage> {
+        self.call_fn("mail_message_keys", keys_params(params, "sort"))
+            .await
+    }
+
+    /// `fn::mail_message_keys` en projection `thread` : clés de `THREAD`.
+    pub async fn message_keys_thread(&self, params: MessageKeysParams) -> Call<MessageThreadPage> {
+        self.call_fn("mail_message_keys", keys_params(params, "thread"))
+            .await
     }
 
     /// `fn::mail_message_search` : UID d'une fenêtre du dossier qui satisfont les critères.

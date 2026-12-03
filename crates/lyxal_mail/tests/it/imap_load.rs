@@ -36,8 +36,8 @@ use crate::support::{measure_bench, token, Bench};
 
 /// Authentificateur de la mesure : un client SurrealDB au nom de l'utilisateur ouvert à chaque
 /// connexion (clone de la connexion fixe, jeton), comme celui de l'hôte.
-struct OpeningAuthenticator {
-    client: Surreal<Any>,
+pub(crate) struct OpeningAuthenticator {
+    pub(crate) client: Surreal<Any>,
 }
 
 struct OpenedUser {
@@ -67,7 +67,7 @@ impl MailUser for OpenedUser {
     }
 }
 
-fn env_count(name: &str, default: usize) -> usize {
+pub(crate) fn env_count(name: &str, default: usize) -> usize {
     std::env::var(name)
         .ok()
         .and_then(|value| value.parse().ok())
@@ -75,7 +75,7 @@ fn env_count(name: &str, default: usize) -> usize {
 }
 
 /// Durée d'une commande, réponse étiquetée `OK` exigée.
-async fn timed(client: &mut Client, tag: &str, command: &str) -> (Duration, String) {
+pub(crate) async fn timed(client: &mut Client, tag: &str, command: &str) -> (Duration, String) {
     let started = Instant::now();
     let response = client.command(tag, command).await;
     let elapsed = started.elapsed();
@@ -87,7 +87,7 @@ async fn timed(client: &mut Client, tag: &str, command: &str) -> (Duration, Stri
     (elapsed, response)
 }
 
-fn report(name: &str, durations: &mut [Duration], objective: &str) {
+pub(crate) fn report(name: &str, durations: &mut [Duration], objective: &str) {
     durations.sort();
     println!(
         "{name} : {} mesures, p50 {:.1} ms, p95 {:.1} ms, max {:.1} ms (objectif {objective})",
@@ -98,7 +98,7 @@ fn report(name: &str, durations: &mut [Duration], objective: &str) {
     );
 }
 
-fn once(name: &str, duration: Duration, objective: &str) {
+pub(crate) fn once(name: &str, duration: Duration, objective: &str) {
     println!(
         "{name} : {:.1} ms (objectif {objective})",
         duration.as_secs_f64() * 1_000.0
@@ -165,7 +165,7 @@ async fn fast_load(bench: &Bench, account: &str, inbox: &str, total: usize) {
         .await;
 }
 
-async fn deposit(
+pub(crate) async fn deposit(
     bench: &Bench,
     store: &MailStore,
     account: &str,
@@ -188,7 +188,7 @@ async fn deposit(
     .uid
 }
 
-fn sized_message(id: &str, body_bytes: usize) -> Vec<u8> {
+pub(crate) fn sized_message(id: &str, body_bytes: usize) -> Vec<u8> {
     let mut raw = format!(
         "From: Paul <paul@ailleurs.test>\r\nTo: jean@alpha.test\r\nSubject: Charge {id}\r\nMessage-ID: <{id}@ailleurs.test>\r\n\r\n"
     )

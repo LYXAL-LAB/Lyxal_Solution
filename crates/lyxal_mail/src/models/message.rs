@@ -63,7 +63,7 @@ pub struct SortKeyFields {
     pub sort_display_to: Option<String>,
 }
 
-/// Clés de `SORT` d'un message (projection `sort` de `fn::mail_message_list`).
+/// Clés de `SORT` d'un message (projection `sort` de `fn::mail_message_keys`).
 #[derive(Debug, Clone, PartialEq, SurrealValue)]
 pub struct MessageSortRow {
     /// UID.
@@ -81,7 +81,7 @@ pub struct MessageSortRow {
     pub keys: SortKeyFields,
 }
 
-/// Résultat de `fn::mail_message_list` en projection `sort`.
+/// Résultat de `fn::mail_message_keys` en projection `sort`.
 #[derive(Debug, Clone, PartialEq, SurrealValue)]
 pub struct MessageSortPage {
     /// Clés des messages, par UID croissant.
@@ -90,7 +90,7 @@ pub struct MessageSortPage {
     pub next: Option<MessagePageNext>,
 }
 
-/// Clés de `THREAD` d'un message (projection `thread` de `fn::mail_message_list`).
+/// Clés de `THREAD` d'un message (projection `thread` de `fn::mail_message_keys`).
 #[derive(Debug, Clone, PartialEq, SurrealValue)]
 pub struct MessageThreadRow {
     /// UID.
@@ -111,7 +111,7 @@ pub struct MessageThreadRow {
     pub subject_reply: bool,
 }
 
-/// Résultat de `fn::mail_message_list` en projection `thread`.
+/// Résultat de `fn::mail_message_keys` en projection `thread`.
 #[derive(Debug, Clone, PartialEq, SurrealValue)]
 pub struct MessageThreadPage {
     /// Clés des messages, par UID croissant.
@@ -272,15 +272,34 @@ pub struct MessageListParams {
     pub uid_max: Option<i64>,
     /// UID épars (1 à 1 000) : ceux qui existent, par UID croissant, absents ignorés.
     pub uids: Option<Vec<i64>>,
-    /// Messages au plus (50 par défaut ; 50 000 pour `uid` et `uid_size`, 5 000 pour `flags`,
-    /// `sort` et `thread`, 1 000 sinon).
+    /// Messages au plus (50 par défaut ; 50 000 pour `uid`, 5 000 pour `flags`, 1 000 sinon).
     pub limit: Option<i64>,
     /// Projection : `uid` ([`MailStore::message_list_uids`](crate::MailStore::message_list_uids)),
-    /// `uid_size` ([`MailStore::message_list_sizes`](crate::MailStore::message_list_sizes)),
     /// `flags` ([`MailStore::message_list_flags`](crate::MailStore::message_list_flags)),
-    /// `sort` ([`MailStore::message_list_sort`](crate::MailStore::message_list_sort)), `thread`
-    /// ([`MailStore::message_list_thread`](crate::MailStore::message_list_thread)),
     /// `summary` (sans enveloppe ni structure, par défaut) ou `full`.
+    pub fields: Option<String>,
+}
+
+/// Paramètres de `fn::mail_message_keys` : clés de `SORT`, de `THREAD` ou tailles de POP3, par
+/// plage d'UID (`uid_min`, `uid_max`, `limit`) ou par liste d'UID (`uids`) ; une sélection au
+/// plus.
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct MessageKeysParams {
+    /// Dossier (`mail_mailbox:<clé>`).
+    pub mailbox: String,
+    /// Premier UID de la plage (1 par défaut).
+    pub uid_min: Option<i64>,
+    /// Dernier UID de la plage (le dernier du dossier par défaut).
+    pub uid_max: Option<i64>,
+    /// UID épars (1 à 5 000) : ceux qui existent, par UID croissant, absents ignorés.
+    pub uids: Option<Vec<i64>>,
+    /// Messages au plus d'une plage (50 000 pour `size`, 5 000 pour `sort` et `thread`, ce
+    /// maximum par défaut).
+    pub limit: Option<i64>,
+    /// Projection : `size` ([`MailStore::message_keys_sizes`](crate::MailStore::message_keys_sizes)),
+    /// `sort` ([`MailStore::message_keys_sort`](crate::MailStore::message_keys_sort)) ou `thread`
+    /// ([`MailStore::message_keys_thread`](crate::MailStore::message_keys_thread)) ; posée par
+    /// ces wrappers.
     pub fields: Option<String>,
 }
 
@@ -312,7 +331,7 @@ pub struct MessageUidPage {
     pub next: Option<MessagePageNext>,
 }
 
-/// UID et taille d'un message (projection `uid_size` de `fn::mail_message_list`).
+/// UID et taille d'un message (projection `size` de `fn::mail_message_keys`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
 pub struct MessageSizeRow {
     /// UID.
@@ -321,7 +340,7 @@ pub struct MessageSizeRow {
     pub size: i64,
 }
 
-/// Résultat de `fn::mail_message_list` en projection `uid_size` : UID et tailles, par UID
+/// Résultat de `fn::mail_message_keys` en projection `size` : UID et tailles, par UID
 /// croissant (photographie de la boîte de POP3).
 #[derive(Debug, Clone, PartialEq, SurrealValue)]
 pub struct MessageSizePage {

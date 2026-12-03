@@ -598,3 +598,36 @@ fn un_multipart_joint_explicitement_est_une_piece_jointe() {
     assert!(children(&parts[1]).iter().all(|part| !part.is_attachment));
     assert!(message.has_attachment);
 }
+
+/// Scripts `fetch-envelope`, `sort-addresses` et `sort-display-from` d'`imaptest` (sous-lot 9f) :
+/// commentaire seul dans un groupe écarté ; clés de tri tirées de la première entrée du champ
+/// (début de groupe compris), comme la première adresse de l'`ENVELOPE` d'IMAP.
+#[test]
+fn groupes_et_cles_de_tri_comme_l_enveloppe_d_imap() {
+    let message = read(&crlf(
+        "From: d\n\
+         To: group: g1@d1.org, g2@d2.org;, group2: g3@d3.org;\n\
+         Cc: group:;, group2: (foo) ;\n\
+         \n\
+         corps\n",
+    ));
+    let groups: Vec<(&str, usize)> = message
+        .envelope
+        .cc
+        .iter()
+        .map(|entry| match entry {
+            AddressEntry::Group { name, members } => (name.as_str(), members.len()),
+            other => panic!("groupe attendu : {other:?}"),
+        })
+        .collect();
+    assert_eq!(groups, [("group", 0), ("group2", 0)]);
+    assert_eq!(message.sort.to.as_deref(), Some("group"));
+    assert_eq!(message.sort.cc.as_deref(), Some("group"));
+    assert_eq!(message.sort.display_to.as_deref(), Some("group"));
+    assert_eq!(message.sort.from, None);
+    assert_eq!(message.sort.display_from.as_deref(), Some("d"));
+    let message = read(&crlf(
+        "From: user2@domain1.org\nCc: user2: blah@domain1.org;\n\n2\n",
+    ));
+    assert_eq!(message.sort.cc.as_deref(), Some("user2"));
+}

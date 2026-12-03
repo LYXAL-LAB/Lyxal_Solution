@@ -137,7 +137,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_list($params: object) {
         uid_max: { checks: [|$v: any| fn::validation_integer($v, 1, 4294967295)] },
         uids: { checks: [|$v: any| fn::validation_array_length($v, 1, 1000), |$v: any| fn::validation_array_integers($v, 1, 4294967295), |$v: any| fn::validation_array_unique($v)] },
         limit: { checks: [|$v: any| fn::validation_integer($v, 1, 50000)], default: 50 },
-        fields: { checks: [|$v: any| fn::validation_enum($v, ["uid", "uid_size", "flags", "sort", "thread", "summary", "full"], true)], default: "summary" },
+        fields: { checks: [|$v: any| fn::validation_enum($v, ["uid", "flags", "summary", "full"], true)], default: "summary" },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid {
@@ -145,17 +145,17 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_list($params: object) {
     };
     LET $p = $report.value;
     LET $by_range = $p.uid_min IS NOT NONE OR $p.uid_max IS NOT NONE;
-    -- Une seule sélection : curseur de date, plage d'UID ou liste d'UID ; projections uid, uid_size, flags, sort et thread par UID seulement
+    -- Une seule sélection : curseur de date, plage d'UID ou liste d'UID ; projections uid et flags par UID seulement
     LET $refusal = IF array::len(array::filter([$p.before IS NOT NONE, $by_range, $p.uids IS NOT NONE], |$mode| $mode)) > 1 { { before: ["before_or_uid_range"] } }
-        ELSE IF $p.before IS NOT NONE AND $p.fields IN ["uid", "uid_size", "flags", "sort", "thread"] { { before: ["uid_order_only"] } }
-        ELSE IF $p.limit > { uid: 50000, uid_size: 50000, flags: 5000, sort: 5000, thread: 5000, summary: 1000, full: 1000 }[$p.fields] { { limit: ["too_large_for_fields"] } }
+        ELSE IF $p.before IS NOT NONE AND $p.fields IN ["uid", "flags"] { { before: ["uid_order_only"] } }
+        ELSE IF $p.limit > { uid: 50000, flags: 5000, summary: 1000, full: 1000 }[$p.fields] { { limit: ["too_large_for_fields"] } }
         ELSE { NONE };
     IF $refusal IS NOT NONE { RETURN fn::error_result("MAIL_INVALID_PARAMETERS", $p.language, { fields: $refusal }); };
     LET $mailbox = (SELECT id, tenant, account, uid_next, total, received_min, received_max FROM ONLY $p.mailbox);
     IF $mailbox == NONE { RETURN fn::error_result("MAIL_MAILBOX_NOT_FOUND", $p.language, { mailbox: <string> $p.mailbox }); };
     -- Contrôle complet une fois par appel (min_aal compris) : la lecture du dossier n'a passé que la règle allégée
     IF !fn::mail_can({ action: "mailbox", tenant: $mailbox.tenant, account: $mailbox.account }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
-    LET $by_uid = $by_range OR $p.fields IN ["uid", "uid_size", "flags", "sort", "thread"];
+    LET $by_uid = $by_range OR $p.fields IN ["uid", "flags"];
     -- Lectures par identifiants (décision P1) : seules les fiches lues sont parcourues
     LET $rows = IF $p.uids IS NOT NONE {
         fn::mail_message_rows(fn::mail_message_uids_resolve($mailbox.id, $p.uids), $mailbox.id, $p.fields)
@@ -172,7 +172,88 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_list($params: object) {
         ELSE IF $by_uid { { uid_min: (IF $p.fields = "uid" { $last } ELSE { $last.uid }) + 1 } }
         ELSE { { before: { received_at: $last.received_at, id: <string> $last.id } } };
     RETURN fn::result_ok({ items: $items, next: $next });
-} COMMENT "Messages d'un dossier ({ mailbox ; une sélection : before ({ received_at, id } : curseur par date décroissante), uid_min / uid_max (plage d'UID croissants), ou uids (1 à 1 000 UID : ceux qui existent, par UID croissant, UID absents ignorés) ; sans sélection : par date, ou par UID pour les projections uid et flags ; limit (50 ; au plus 50 000 pour uid et uid_size, 5 000 pour flags, sort et thread, 1 000 sinon) ; fields : uid (UID seuls, SELECT d'IMAP), uid_size (UID et taille rangée, photographie de la boîte de POP3), flags (id, uid, modseq, drapeaux, mots-clés), sort (clés de SORT : uid, dates, taille, sujet de base coupé à 256 caractères, clés de tri ; 5 000 au plus), thread (clés de THREAD : uid, dates, Message-ID, premier In-Reply-To, 50 dernières References, sujet de base coupé à 256 caractères, marque de réponse ; 5 000 au plus), summary (sans enveloppe ni structure), full }) : jamais par décalage ; lectures par plages d'identifiants bornées (seules les fiches rendues sont parcourues) ; { items (entiers pour uid), next (curseur suivant, NONE à la fin) }, protection du contenu comprise (summary, full). Droit : titulaire du compte";
+} COMMENT "Messages d'un dossier ({ mailbox ; une sélection : before ({ received_at, id } : curseur par date décroissante), uid_min / uid_max (plage d'UID croissants), ou uids (1 à 1 000 UID : ceux qui existent, par UID croissant, UID absents ignorés) ; sans sélection : par date, ou par UID pour les projections uid et flags ; limit (50 ; au plus 50 000 pour uid, 5 000 pour flags, 1 000 sinon) ; fields : uid (UID seuls, SELECT d'IMAP), flags (id, uid, modseq, drapeaux, mots-clés), summary (sans enveloppe ni structure), full }) : jamais par décalage ; lectures par plages d'identifiants bornées (seules les fiches rendues sont parcourues) ; { items (entiers pour uid), next (curseur suivant, NONE à la fin) }, protection du contenu comprise (summary, full). Clés de SORT et de THREAD, tailles de POP3 : fn::mail_message_keys. Droit : titulaire du compte";
+
+-- ----------------------------------------------------------------------------
+-- fn::mail_message_keys
+-- ----------------------------------------------------------------------------
+
+-- Lecture propre des clés de tri, des clés de fil et des tailles (décision du CTO après le
+-- sous-lot 9d, appliquée au 9f) : une seule lecture bornée par appel, sans fenêtres ni tri par
+-- SurrealDB. L'ordre des clés d'identifiant est celui des UID (fn::mail_message_key_text : clé
+-- posée à l'inscription et vérifiée par la garde ; une clé de dossier n'a pas de « _ ») : une
+-- plage rend les fiches du seul dossier, par UID croissant, et LIMIT arrête son parcours (vérifié
+-- sur SurrealDB 3.3.4 : 1 000 fiches d'une plage de 20 000 lues en 22 ms). Une liste
+-- d'identifiants rend les fiches dans l'ordre de la liste. Seules les fiches lues sont
+-- parcourues, règle de lecture allégée de chaque fiche comprise (fn::mail_can une fois par appel).
+
+DEFINE FUNCTION OVERWRITE fn::mail_message_keys($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        mailbox: { checks: [|$v: any| fn::validation_record($v, "mail_mailbox")], required: true },
+        uid_min: { checks: [|$v: any| fn::validation_integer($v, 1, 4294967295)] },
+        uid_max: { checks: [|$v: any| fn::validation_integer($v, 1, 4294967295)] },
+        uids: { checks: [|$v: any| fn::validation_array_length($v, 1, 5000), |$v: any| fn::validation_array_integers($v, 1, 4294967295), |$v: any| fn::validation_array_unique($v)] },
+        limit: { checks: [|$v: any| fn::validation_integer($v, 1, 50000)] },
+        fields: { checks: [|$v: any| fn::validation_enum($v, ["size", "sort", "thread"], true)], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid {
+        RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
+    };
+    LET $p = $report.value;
+    LET $max = { size: 50000, sort: 5000, thread: 5000 }[$p.fields];
+    -- Une seule sélection : plage d'UID (avec limit) ou liste d'UID
+    LET $refusal = IF $p.uids IS NOT NONE AND ($p.uid_min IS NOT NONE OR $p.uid_max IS NOT NONE OR $p.limit IS NOT NONE) { { uids: ["uids_or_uid_range"] } }
+        ELSE IF ($p.limit ?? 0) > $max { { limit: ["too_large_for_fields"] } }
+        ELSE IF array::len($p.uids ?? []) > $max { { uids: ["too_large_for_fields"] } }
+        ELSE { NONE };
+    IF $refusal IS NOT NONE { RETURN fn::error_result("MAIL_INVALID_PARAMETERS", $p.language, { fields: $refusal }); };
+    LET $mailbox = (SELECT id, tenant, account, uid_next FROM ONLY $p.mailbox);
+    IF $mailbox == NONE { RETURN fn::error_result("MAIL_MAILBOX_NOT_FOUND", $p.language, { mailbox: <string> $p.mailbox }); };
+    -- Contrôle complet une fois par appel (min_aal compris) : chaque fiche lue ne passe que la règle allégée
+    IF !fn::mail_can({ action: "mailbox", tenant: $mailbox.tenant, account: $mailbox.account }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
+    IF $p.uids IS NOT NONE {
+        RETURN fn::result_ok({ items: fn::mail_message_key_rows($mailbox.id, 0, 0, array::sort($p.uids), $p.fields, $max), next: NONE });
+    };
+    LET $from = $p.uid_min ?? 1;
+    LET $to = math::min([$p.uid_max ?? 4294967295, $mailbox.uid_next - 1]);
+    IF $from > $to { RETURN fn::result_ok({ items: [], next: NONE }); };
+    LET $limit = $p.limit ?? $max;
+    -- Une fiche de plus que la page : il en reste après
+    LET $rows = fn::mail_message_key_rows($mailbox.id, $from, $to, NONE, $p.fields, $limit + 1);
+    IF array::len($rows) <= $limit { RETURN fn::result_ok({ items: $rows, next: NONE }); };
+    LET $page = array::slice($rows, 0, $limit);
+    RETURN fn::result_ok({ items: $page, next: { uid_min: array::last($page).uid + 1 } });
+} COMMENT "Clés des messages d'un dossier ({ mailbox ; une sélection : uid_min / uid_max (plage d'UID, avec limit) ou uids (1 à 5 000 UID : ceux qui existent, UID absents ignorés) ; limit (plage seulement : au plus 50 000 pour size, 5 000 pour sort et thread, ce maximum par défaut) ; fields : size (UID et taille rangée, photographie de la boîte de POP3), sort (clés de SORT : uid, dates, taille, sujet de base coupé à 256 caractères, clés de tri), thread (clés de THREAD : uid, dates, Message-ID, premier In-Reply-To, 50 dernières References, sujet de base coupé à 256 caractères, marque de réponse) }) : une lecture bornée par appel, sans fenêtres ; { items (par UID croissant), next ({ uid_min } de la page suivante d'une plage, NONE à la fin) }. Droit : titulaire du compte";
+
+DEFINE FUNCTION OVERWRITE fn::mail_message_key_rows($mailbox: record<mail_mailbox>, $from: int, $to: int, $uids: option<array<int>>, $fields: string, $limit: int) -> array {
+    -- LIMIT n'arrête le parcours d'une plage que si elle est écrite dans FROM (une plage passée
+    -- dans une variable est lue en entier, SurrealDB 3.3.4) : chaque projection a donc sa lecture
+    -- par plage et sa lecture par identifiants
+    LET $low = fn::mail_message_key_text($mailbox, $from);
+    LET $high = fn::mail_message_key_text($mailbox, $to + 1);
+    LET $ids = IF $uids IS NONE { [] } ELSE { fn::mail_message_uids_resolve($mailbox, $uids) };
+    RETURN IF $fields = "size" {
+        IF $uids IS NONE { (SELECT uid, size FROM type::record("mail_message", $low..$high) LIMIT $limit) }
+        ELSE { (SELECT uid, size FROM $ids) }
+    } ELSE IF $fields = "sort" {
+        IF $uids IS NONE {
+            (SELECT uid, received_at, sent_at, size, IF base_subject IS NONE { NONE } ELSE { string::slice(base_subject, 0, 256) } AS base_subject,
+                sort_from, sort_to, sort_cc, sort_display_from, sort_display_to FROM type::record("mail_message", $low..$high) LIMIT $limit)
+        } ELSE {
+            (SELECT uid, received_at, sent_at, size, IF base_subject IS NONE { NONE } ELSE { string::slice(base_subject, 0, 256) } AS base_subject,
+                sort_from, sort_to, sort_cc, sort_display_from, sort_display_to FROM $ids)
+        }
+    } ELSE {
+        IF $uids IS NONE {
+            (SELECT uid, received_at, sent_at, message_id, (envelope.in_reply_to ?? [])[0] AS in_reply_to, array::slice(envelope.references ?? [], -50) AS references,
+                IF base_subject IS NONE { NONE } ELSE { string::slice(base_subject, 0, 256) } AS base_subject, subject_reply FROM type::record("mail_message", $low..$high) LIMIT $limit)
+        } ELSE {
+            (SELECT uid, received_at, sent_at, message_id, (envelope.in_reply_to ?? [])[0] AS in_reply_to, array::slice(envelope.references ?? [], -50) AS references,
+                IF base_subject IS NONE { NONE } ELSE { string::slice(base_subject, 0, 256) } AS base_subject, subject_reply FROM $ids)
+        }
+    };
+} COMMENT "Interne : messages du dossier $mailbox d'UID $uids (liste croissante : seules les fiches qui existent et sont lisibles sont rendues), ou, sans liste, au plus $limit messages d'UID compris entre $from et $to, par UID croissant (ordre des clés d'identifiant), selon la projection $fields : size (UID et taille), sort (clés de SORT), thread (clés de THREAD) ; LIMIT arrête le parcours de la plage";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_message_changes
@@ -581,24 +662,16 @@ DEFINE FUNCTION OVERWRITE fn::mail_flags_apply($message: object, $add: array<str
 DEFINE FUNCTION OVERWRITE fn::mail_message_rows($source: any, $mailbox: record<mail_mailbox>, $fields: string) -> array {
     RETURN IF $fields = "uid" {
         (SELECT VALUE uid FROM $source WHERE mailbox = $mailbox ORDER BY uid)
-    } ELSE IF $fields = "uid_size" {
-        (SELECT uid, size FROM $source WHERE mailbox = $mailbox ORDER BY uid)
     } ELSE IF $fields = "flags" {
         (SELECT id, uid, modseq, seen, answered, flagged, deleted, draft, keywords FROM $source WHERE mailbox = $mailbox ORDER BY uid)
     } ELSE IF $fields = "search" {
         (SELECT id, uid, modseq, seen, answered, flagged, deleted, draft, keywords, size, received_at, sent_at, sent_offset, email_id, thread, message_id, envelope FROM $source WHERE mailbox = $mailbox ORDER BY uid)
-    } ELSE IF $fields = "sort" {
-        (SELECT uid, received_at, sent_at, size, IF base_subject IS NONE { NONE } ELSE { string::slice(base_subject, 0, 256) } AS base_subject,
-            sort_from, sort_to, sort_cc, sort_display_from, sort_display_to FROM $source WHERE mailbox = $mailbox ORDER BY uid)
-    } ELSE IF $fields = "thread" {
-        (SELECT uid, received_at, sent_at, message_id, (envelope.in_reply_to ?? [])[0] AS in_reply_to, array::slice(envelope.references ?? [], -50) AS references,
-            IF base_subject IS NONE { NONE } ELSE { string::slice(base_subject, 0, 256) } AS base_subject, subject_reply FROM $source WHERE mailbox = $mailbox ORDER BY uid)
     } ELSE IF $fields = "summary" {
         (SELECT * OMIT envelope, structure FROM $source WHERE mailbox = $mailbox ORDER BY uid)
     } ELSE {
         (SELECT * FROM $source WHERE mailbox = $mailbox ORDER BY uid)
     };
-} COMMENT "Interne : messages du dossier $mailbox lus dans $source (plage d'identifiants bornée, ou liste d'identifiants : seules les fiches qui existent et sont lisibles sont rendues), par UID croissant, selon la projection $fields : uid (UID seuls), uid_size (UID et taille), flags (id, uid, modseq, drapeaux, mots-clés), search (champs des critères de recherche), sort (clés de SORT), thread (clés de THREAD), summary (sans enveloppe ni structure), full";
+} COMMENT "Interne : messages du dossier $mailbox lus dans $source (plage d'identifiants bornée, ou liste d'identifiants : seules les fiches qui existent et sont lisibles sont rendues), par UID croissant, selon la projection $fields : uid (UID seuls), flags (id, uid, modseq, drapeaux, mots-clés), search (champs des critères de recherche), summary (sans enveloppe ni structure), full";
 
 DEFINE FUNCTION OVERWRITE fn::mail_message_uid_page($mailbox: record<mail_mailbox>, $from: int, $to: int, $want: int, $fields: string) -> array {
     IF $from > $to OR $want < 1 { RETURN []; };
