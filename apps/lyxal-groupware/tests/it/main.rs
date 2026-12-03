@@ -16,6 +16,7 @@ mod listeners;
 mod mail_service;
 mod outbound;
 mod pop3;
+mod pop3test;
 mod proxy;
 mod reload;
 mod shutdown;

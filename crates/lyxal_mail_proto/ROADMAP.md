@@ -3,7 +3,7 @@
 Évolutions à venir du crate. Son état (lecture MIME, lot 4 ; syntaxe SMTP, lot 5 ; client SMTP,
 `AUTH` et avis de non-remise, lot 6 ; syntaxe IMAP, SASL commun, texte pour la recherche et
 oracle `imap-codec`, lot 8 ; termes de l'index, texte des pièces jointes, tri et fils, syntaxe
-POP3, sous-lots 9b à 9e) est décrit par
+POP3, conformité, lot 9) est décrit par
 le [`README.md`](README.md), la provenance
 de ses sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par
 `implementation_plan.md` à la racine du dépôt ; chaque lot a son propre plan, validé par le CTO
@@ -14,7 +14,6 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 | Lot | Contenu pour ce crate | Source | Prérequis |
 | :- | :--- | :--- | :--- |
 | 7 — Transport sûr et rapports | Formats des rapports DMARC et TLS-RPT ; paramètre `REQUIRETLS` de `MAIL FROM` lu (refusé au lot 6, décision E26) | Stalwart `smtp-report` | lot 6 |
-| 9 — Recherche et POP3 (en cours) | Conformité et mesures (sous-lot 9f) ; termes de l'index (`text`, sous-lot 9b), texte des pièces jointes (`extract`, sous-lot 9c), syntaxe de `SORT`, `THREAD`, `ESORT` avec les algorithmes de fil (sous-lot 9d) et syntaxe POP3 (`pop3`, sous-lot 9e) réalisés | — | lot 8 |
 | 10 — Sieve | Interprète Sieve et extensions, syntaxe ManageSieve | Stalwart `sieve`, `managesieve` | lots 5, 8 |
 | 12 — JMAP courrier | Types JMAP (cœur, courrier) | Stalwart `jmap-proto` | lots 6, 8 |
 | 21 — Durcissement et conformité | Fuzzing des analyseurs, corrections | Bancs de Mox transposés | lots 12, 20 |
@@ -32,7 +31,8 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
   de la section `[search]` de l'hôte (`fr`, `en` par défaut). Un message dans une autre langue
   n'est trouvé par une forme fléchie que si sa langue est réglée.
 * **Chinois et japonais** : bigrammes sans dictionnaire (un mot de trois caractères est cherché
-  par ses deux bigrammes, dans n'importe quel ordre) ; à revoir avec de vrais messages (9f).
+  par ses deux bigrammes, dans n'importe quel ordre) ; à revoir avec de vrais messages (essais
+  réels du lot 22 : aucun corpus réel chinois ou japonais au lot 9).
 * **Fuzzing** : cible `text_terms` à créer au lot 21.
 
 ## Tri et fils : points ouverts (sous-lot 9d)
@@ -42,14 +42,18 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
   `i;unicode-casemap` complète de la RFC 5051 (titres, décomposition) ; clés coupées à 64
   octets et sujet de base à 256 caractères (au-delà, égalité départagée par la séquence). À
   confronter aux logiciels réels (essais réels).
-* **Sujet de base** : celui de `mail-parser`, qui retire aussi les préfixes de réponse d'autres
-  langues (`AW:`, `SV:`, `Réf.`…) que la RFC 5256 §2.1 ne connaît pas : des fils de
-  `REFERENCES` peuvent être réunis par sujet là où un serveur strict les garderait à part.
+* **Sujet de base** : règle de la RFC 5256 §2.1 seule (décision du CTO du 2026-12-03) ; les
+  préfixes de réponse d'autres langues (`AW:`, `SV:`) ne sont pas retirés, des réponses ainsi
+  marquées ne sont réunies par sujet que si leurs `References` les relient. À confronter aux
+  logiciels réels (essais réels).
+* **Message sans en-tête ni ligne vide de tête** (`bonjour`) : refusé même au dépôt
+  (`parse_deposit`) ; à revoir seulement si un logiciel réel en dépose.
 * **`ORDEREDSUBJECT`** : les messages sans sujet forment un seul fil (sujet de base vide égal
-  pour tous, lecture littérale de la RFC 5256 §2.1) ; Dovecot fait de même, à vérifier par
-  `imaptest` en 9f.
+  pour tous, lecture littérale de la RFC 5256 §2.1), comme Dovecot (`thread-orderedsubject`
+  d'`imaptest`).
 * **Oracle** : `imap-codec` 1.0.0 ne lit ni `* SORT` ni `* THREAD` ; réponses vérifiées sur les
-  exemples de la RFC 5256 §4 seulement, en attendant `imaptest` (9f) ou `imap-codec` 2.0.
+  exemples de la RFC 5256 §4 et par `imaptest` (sous-lot 9f) ; `imap-codec` 2.0 à essayer
+  quand il sera stable.
 * **Fuzzing** : `SORT` et `THREAD` passent par la cible `imap_command` ; cible propre du calcul
   des fils (`imap_thread` : entrées quelconques, budget de pas, aucune récursion) à créer au
   lot 21.
@@ -61,8 +65,9 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
   déchiffrement PDF (RC4, AES-128/256-CBC, MD5, SHA-2 ; déchiffrement seulement), au moins pour
   le mot de passe utilisateur vide.
 * **Corpus réel** : les essais lisent des documents construits en mémoire ; à confronter à de
-  vrais documents (PDF de logiciels variés, Office, LibreOffice) reçus en essais réels (9f), et
-  mesurer l'extraction d'un PDF de 5 Mio (objectif ≤ 1 s, plan §9.4).
+  vrais documents (PDF de logiciels variés, Office, LibreOffice) reçus en essais réels (lot 22 :
+  aucun corpus réel au lot 9) ; extraction d'un PDF de 5 Mio mesurée au 9c sur un document
+  construit (160 ms en médiane, objectif ≤ 1 s tenu), à refaire sur de vrais documents.
 * **Formats non lus** : anciens formats binaires d'Office (`.doc`, `.xls`, `.ppt`), archives
   (`.zip` hors paquets bureautiques), images (aucune reconnaissance de caractères) : non prévus
   au lot 9.
@@ -130,10 +135,13 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 
 ## Syntaxe POP3 : points ouverts (sous-lot 9e)
 
-* **Aucun oracle** : pas d'analyseur POP3 indépendant comparable à `imap-codec` ; les réponses
-  seront relues par `poplib` de Python et `fetchmail` au sous-lot 9f (`scripts/conformance/pop3.sh`).
-* **Lignes** : `CRLF` exigé (LF seul refusé, plus strict que Stalwart), 512 octets ; à confronter
-  aux logiciels réels (essais réels).
+* **Clients indépendants** : pas d'analyseur POP3 comparable à `imap-codec` ; les réponses sont
+  relues par `poplib` de Python et `fetchmail` (`scripts/conformance/pop3.sh`, hors CI ; passage
+  du sous-lot 9f sans écart, README de `lyxal_mail`, « Conformité : clients POP3 »). Entrée en CI
+  au lot 21 avec une image préparée.
+* **Lignes** : `CRLF` exigé (LF seul refusé, plus strict que Stalwart), 512 octets ; confirmé
+  avec `poplib` et `fetchmail` (décision du CTO après le 9e), à revoir aux essais réels avec
+  d'autres logiciels (Outlook, Thunderbird, clients mobiles).
 * **Fuzzing** : cible `pop3_request` lancée brièvement à sa création, longuement au lot 21.
 
 ## Chiffrement des boîtes (décision C7)

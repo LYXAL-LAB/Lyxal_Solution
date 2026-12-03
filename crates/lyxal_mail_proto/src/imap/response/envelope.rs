@@ -89,13 +89,23 @@ fn write_addresses(buf: &mut Vec<u8>, entries: &[AddressEntry], is_utf8: bool) {
     buf.push(b')');
 }
 
-/// `(nom NIL boîte hôte)` ; l'hôte est une chaîne vide plutôt que `NIL` (`NIL` marque un
-/// groupe).
+/// `(nom route boîte hôte)` ; l'hôte est une chaîne vide plutôt que `NIL` (`NIL` marque un
+/// groupe) ; route source obsolète (`<@route:boîte@hôte>`, RFC 5322 §4.4) rendue dans le champ
+/// `adl` (RFC 9051 §7.5.2 ; script `fetch-envelope` d'`imaptest`, sous-lot 9f), `NIL` sinon.
 fn write_address(buf: &mut Vec<u8>, address: &MailAddress, is_utf8: bool) {
     buf.push(b'(');
     quoted_or_literal_encoded_string_or_nil(buf, address.name.as_deref(), is_utf8);
-    buf.extend_from_slice(b" NIL ");
-    let (mailbox, host) = match address.address.as_deref() {
+    buf.push(b' ');
+    let (route, address) = match address.address.as_deref() {
+        Some(text) if text.starts_with('@') => match text.split_once(':') {
+            Some((route, rest)) => (Some(route), Some(rest)),
+            None => (None, Some(text)),
+        },
+        other => (None, other),
+    };
+    quoted_or_literal_string_or_nil(buf, route);
+    buf.push(b' ');
+    let (mailbox, host) = match address {
         Some(address) => match address.rsplit_once('@') {
             Some((local, domain)) => (Some(local), domain),
             None => (Some(address), ""),

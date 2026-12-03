@@ -20,12 +20,12 @@ use crate::models::{
     DeliveryCommitResult, DeliveryReservation, Domain, DomainCreateParams, DomainList,
     DomainListParams, DomainRefParams, DomainUpdateParams, ExpungeParams, ExpungeResult,
     FlagsSetParams, FlagsSetResult, Mailbox, MailboxCreateParams, MailboxDeleteParams,
-    MailboxDeleted, MailboxListParams, MailboxRefParams, MailboxUpdateParams, MaintenanceParams,
-    Message, MessageChanges, MessageChangesParams, MessageCreateParams, MessageListParams,
-    MessagePage, MessageRefParams, MessageSizePage, MessageSortPage, MessageThreadPage, MoveResult,
-    NetworkBlock, Quota, RecipientResolveParams, ResolvedRecipient, SettingsGetParams,
-    SettingsSetParams, SettingsView, StoredSettings, ThreadGetParams, ThreadMessages,
-    TombstonesPurged, TransferParams,
+    MailboxDeleted, MailboxListParams, MailboxRefParams, MailboxScope, MailboxScopeParams,
+    MailboxUpdateParams, MaintenanceParams, Message, MessageChanges, MessageChangesParams,
+    MessageCreateParams, MessageListParams, MessagePage, MessageRefParams, MessageSizePage,
+    MessageSortPage, MessageThreadPage, MoveResult, NetworkBlock, Quota, RecipientResolveParams,
+    ResolvedRecipient, SettingsGetParams, SettingsSetParams, SettingsView, StoredSettings,
+    ThreadGetParams, ThreadMessages, TombstonesPurged, TransferParams,
 };
 use crate::models::{
     DkimKey, DkimKeyActivateParams, DkimKeyCreateParams, DkimKeyListParams, DkimKeyPage,
@@ -39,14 +39,13 @@ use crate::models::{
     SubmissionRefParams, SubmissionReleased, SubmissionReservation,
 };
 use crate::models::{
-    MessageFlagsPage, MessageSearchPage, MessageSearchParams, MessageUidPage,
+    MessageFlagsPage, MessageKeysParams, MessageSearchPage, MessageSearchParams, MessageUidPage,
     SubscriptionListParams, SubscriptionPage, SubscriptionSetParams, SubscriptionState,
 };
 use crate::models::{
     SearchFailedParams, SearchFailedResult, SearchIndexWriteParams, SearchIndexWritten,
     SearchKeyGetParams, SearchKeyRecord, SearchKeySetParams, SearchPending, SearchPendingParams,
-    SearchReindexParams, SearchReindexResult, SearchScope, SearchScopeParams,
-    SearchTextResolveParams, SearchTexts,
+    SearchReindexParams, SearchReindexResult, SearchTextResolveParams, SearchTexts,
 };
 
 /// Store de `lyxal_mail` sur un client SurrealDB (`Surreal<Any>`), ou sur le pool de
@@ -65,6 +64,14 @@ impl LyxalSurrealCall for MailStore {
 }
 
 type Call<T> = Result<T, LyxalSurrealError>;
+
+/// Paramètres de `fn::mail_message_keys` dans la projection `fields` de leur wrapper.
+fn keys_params(params: MessageKeysParams, fields: &str) -> MessageKeysParams {
+    MessageKeysParams {
+        fields: Some(fields.to_string()),
+        ..params
+    }
+}
 
 impl MailStore {
     /// Store sur un client déjà connecté (espace de noms et base choisis), ou sur un pool de
@@ -249,25 +256,29 @@ impl MailStore {
         self.call_fn("mail_message_list", params).await
     }
 
-    /// `fn::mail_message_list` en projection `uid_size` (`fields: "uid_size"`) : UID et tailles
-    /// (photographie de la boîte de POP3).
-    pub async fn message_list_sizes(&self, params: MessageListParams) -> Call<MessageSizePage> {
-        self.call_fn("mail_message_list", params).await
-    }
-
     /// `fn::mail_message_list` en projection `flags` (`fields: "flags"`) : drapeaux et mots-clés.
     pub async fn message_list_flags(&self, params: MessageListParams) -> Call<MessageFlagsPage> {
         self.call_fn("mail_message_list", params).await
     }
 
-    /// `fn::mail_message_list` en projection `sort` (`fields: "sort"`) : clés de `SORT`.
-    pub async fn message_list_sort(&self, params: MessageListParams) -> Call<MessageSortPage> {
-        self.call_fn("mail_message_list", params).await
+    /// `fn::mail_message_keys` en projection `size` : UID et tailles (photographie de la boîte de
+    /// POP3). Ces trois lectures se font sous la session système de l'hôte, avec les paramètres
+    /// d'un dossier contrôlé ([`crate::MailboxGrant::keys`]).
+    pub async fn message_keys_sizes(&self, params: MessageKeysParams) -> Call<MessageSizePage> {
+        self.call_fn("mail_message_keys", keys_params(params, "size"))
+            .await
     }
 
-    /// `fn::mail_message_list` en projection `thread` (`fields: "thread"`) : clés de `THREAD`.
-    pub async fn message_list_thread(&self, params: MessageListParams) -> Call<MessageThreadPage> {
-        self.call_fn("mail_message_list", params).await
+    /// `fn::mail_message_keys` en projection `sort` : clés de `SORT`.
+    pub async fn message_keys_sort(&self, params: MessageKeysParams) -> Call<MessageSortPage> {
+        self.call_fn("mail_message_keys", keys_params(params, "sort"))
+            .await
+    }
+
+    /// `fn::mail_message_keys` en projection `thread` : clés de `THREAD`.
+    pub async fn message_keys_thread(&self, params: MessageKeysParams) -> Call<MessageThreadPage> {
+        self.call_fn("mail_message_keys", keys_params(params, "thread"))
+            .await
     }
 
     /// `fn::mail_message_search` : UID d'une fenêtre du dossier qui satisfont les critères.
@@ -275,10 +286,10 @@ impl MailStore {
         self.call_fn("mail_message_search", params).await
     }
 
-    /// `fn::mail_search_scope` : contrôle du titulaire sur un dossier avant une recherche dans
-    /// l'index plein texte (au nom de l'utilisateur).
-    pub async fn search_scope(&self, params: SearchScopeParams) -> Call<SearchScope> {
-        self.call_fn("mail_search_scope", params).await
+    /// `fn::mail_mailbox_scope` : contrôle du titulaire sur un dossier avant une lecture sous la
+    /// session système (index plein texte, clés des messages ; au nom de l'utilisateur).
+    pub async fn mailbox_scope(&self, params: MailboxScopeParams) -> Call<MailboxScope> {
+        self.call_fn("mail_mailbox_scope", params).await
     }
 
     /// `fn::mail_search_text_resolve` : ensembles d'UID lus dans l'index (session système).

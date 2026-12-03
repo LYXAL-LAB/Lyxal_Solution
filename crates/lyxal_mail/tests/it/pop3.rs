@@ -78,15 +78,15 @@ impl TlsUpgrade for EchoUpgrade {
 }
 
 /// Compte connu de l'authentificateur d'essai.
-struct Known {
-    store: MailStore,
-    permitted: bool,
-    revoked: Arc<AtomicBool>,
+pub(crate) struct Known {
+    pub(crate) store: MailStore,
+    pub(crate) permitted: bool,
+    pub(crate) revoked: Arc<AtomicBool>,
 }
 
 #[derive(Default)]
-struct FakeAuthenticator {
-    users: HashMap<String, Known>,
+pub(crate) struct FakeAuthenticator {
+    pub(crate) users: HashMap<String, Known>,
 }
 
 struct FakeUser {
@@ -125,7 +125,7 @@ impl MailUser for FakeUser {
     }
 }
 
-struct Server {
+pub(crate) struct Server {
     address: SocketAddr,
     handler: Pop3Handler,
     budget: MemoryBudget,
@@ -139,7 +139,7 @@ impl Drop for Server {
 }
 
 /// Écoute d'essai : `starttls` (port 110) ou TLS implicite (port 995).
-async fn serve(
+pub(crate) async fn serve(
     bench: &Bench,
     authenticator: FakeAuthenticator,
     config: Pop3Config,
@@ -151,6 +151,7 @@ async fn serve(
         Pop3Services {
             content: bench.content.clone(),
             authenticator: Arc::new(authenticator),
+            system: bench.system.clone(),
         },
     )
     .expect("réglages");
@@ -210,13 +211,13 @@ async fn serve(
 }
 
 /// Client POP3 scripté.
-struct Client {
+pub(crate) struct Client {
     reader: BufReader<OwnedReadHalf>,
     writer: OwnedWriteHalf,
 }
 
 impl Client {
-    async fn connect(server: &Server) -> (Self, String) {
+    pub(crate) async fn connect(server: &Server) -> (Self, String) {
         let stream = TcpStream::connect(server.address).await.expect("connexion");
         stream.set_nodelay(true).expect("TCP_NODELAY");
         let (read, write) = stream.into_split();
@@ -254,14 +255,14 @@ impl Client {
     }
 
     /// Réponse d'une ligne.
-    async fn command(&mut self, command: &str) -> String {
+    pub(crate) async fn command(&mut self, command: &str) -> String {
         self.send(&format!("{command}\r\n")).await;
         self.line().await.unwrap_or_else(|| "fermée".to_string())
     }
 
     /// Réponse sur plusieurs lignes : première ligne, puis lignes jusqu'au `.` (points de
     /// bourrage retirés) ; `-ERR` : la ligne seule.
-    async fn multi(&mut self, command: &str) -> (String, Vec<String>) {
+    pub(crate) async fn multi(&mut self, command: &str) -> (String, Vec<String>) {
         let status = self.command(command).await;
         let mut lines = Vec::new();
         if !status.starts_with("+OK") {

@@ -38,7 +38,7 @@ marie (partition par compte). Mesures : vérification qu'une mise à jour de la 
 documents indexés, contre des documents vides et contre une réécriture des jetons) ; écriture des
 jetons (`fn::mail_search_index_write`, lots de 32 au chargement, un message à la fois ensuite) ;
 recherches comme la session IMAP du sous-lot 9b (décisions du CTO après 9a : contrôle du
-titulaire par `fn::mail_search_scope` au nom du membre, ensembles lus une fois sous la session
+titulaire par `fn::mail_mailbox_scope` au nom du membre, ensembles lus une fois sous la session
 système par `fn::mail_search_text_resolve`, puis fenêtres de `fn::mail_message_search` au nom du
 membre avec la part des ensembles de chaque fenêtre) : mot fréquent, moyen, rare, deux mots, mot
 et drapeau, mot sans drapeau, négation, petit compte, contenus pas encore indexés ; réservation par le worker sur un arriéré
@@ -46,13 +46,16 @@ et drapeau, mot sans drapeau, négation, petit compte, contenus pas encore index
 `--engine rocksdb` (après le chargement, puis après un redémarrage et `--settle` secondes de
 repos : SurrealDB 3.3.4 n'offre pas de compactage à la demande).
 
-Avec `--sort-thread` (sous-lot 9d, plan du lot 9, §5.3 et §9.4 côté base ; à lancer avec une
-grande boîte) : boîte chargée par écriture directe avec des clés de tri et des fils variés (sujets
-de base, adresses, dates d'envoi et décalages, une réponse sur deux rattachée à un message
-précédent par `References`), puis, au nom du membre comme la session IMAP : lecture des
-projections `sort` et `thread` de `fn::mail_message_list` de tout le dossier (`SORT … ALL`,
-`THREAD … ALL` : messages connus de la vue, sans recherche) par plages de 1 000 UID, et d'un
-message sur trois par listes de 1 000 UID (trouvés épars) ; recherche d'un critère vrai pour
+Avec `--sort-thread` (sous-lots 9d et 9f, plan du lot 9, §5.3 et §9.4 côté base ; à lancer avec
+une grande boîte) : boîte chargée par écriture directe avec des clés de tri et des fils variés
+(sujets de base, adresses, dates d'envoi et décalages, une réponse sur deux rattachée à un message
+précédent par `References`), puis comme la session IMAP (contrôle du titulaire une fois par
+`fn::mail_mailbox_scope` au nom du membre, clés lues sous la session système, décision du CTO du
+2026-12-03) : lecture des
+projections `sort` et `thread` de `fn::mail_message_keys` (lecture propre du sous-lot 9f) de tout
+le dossier (`SORT … ALL`, `THREAD … ALL` : messages connus de la vue, sans recherche) par plages
+de 5 000 UID, et d'un message sur cinq par listes de 5 000 UID (trouvés épars, sous le seuil de
+densité d'une plage de la session) ; recherche d'un critère vrai pour
 tout le dossier (`UNFLAGGED`, fenêtres de 50 000 de `fn::mail_message_search`), première étape
 d'un `SORT` qui n'est pas `ALL` ; pour comparaison, tri fait par SurrealDB (`ORDER BY sent_at`
 sur tout le dossier, sans puis avec un index `(mailbox, sent_at)` d'essai).
@@ -362,16 +365,28 @@ SORT_LOAD = """FOR $c IN {ids} {{
 }};"""
 
 
-def walk_keys(client, inbox, field, total, step=1, chunk=1000):
-    """Projection `field` des UID `1, 1 + step, …` du dossier (UID 1 à `total`), 1 000 par appel,
-    comme la session IMAP : plages d'UID pour tout le dossier (`step` 1), listes d'UID sinon.
-    Durée totale, appels, éléments."""
+def scope(user, inbox):
+    """Contrôle du titulaire (`fn::mail_mailbox_scope`, au nom du membre) : compte du dossier et
+    durée."""
+    result, elapsed = user.one(f'RETURN fn::mail_mailbox_scope({{ mailbox: "{inbox}" }});')
+    if not result["ok"]:
+        raise RuntimeError(result["error"]["code"])
+    return result["data"]["account"], elapsed
+
+
+def walk_keys(user, system, inbox, field, total, step=1, chunk=5000):
+    """Projection `field` de `fn::mail_message_keys` des UID `1, 1 + step, …` du dossier (UID 1 à
+    `total`), 5 000 par appel, comme la session IMAP : contrôle du titulaire une fois au nom du
+    membre, puis plages d'UID pour tout le dossier (`step` 1), listes d'UID sinon, sous la session
+    système. Durée totale (contrôle compris), appels, éléments."""
     uids = list(range(1, total + 1, step))
-    total_ms, calls, items = 0.0, 0, 0
+    account, total_ms = scope(user, inbox)
+    calls, items = 1, 0
     for start in range(0, len(uids), chunk):
         part = uids[start:start + chunk]
         selection = (f"uid_min: {part[0]}, uid_max: {part[-1]}" if step == 1 else f"uids: {json.dumps(part)}")
-        result, elapsed = client.one(f'RETURN fn::mail_message_list({{ mailbox: "{inbox}", {selection}, limit: {len(part)}, fields: "{field}" }});')
+        limit = f", limit: {len(part)}" if step == 1 else ""
+        result, elapsed = system.one(f'RETURN fn::mail_message_keys({{ mailbox: "{inbox}", account: "{account}", {selection}{limit}, fields: "{field}" }});')
         if not result["ok"]:
             raise RuntimeError(result["error"]["code"])
         total_ms += elapsed
@@ -397,14 +412,15 @@ def sort_thread(root, jean, account, inbox, total, repetitions):
             "sort_projection_sparse": [], "thread_projection_sparse": []}
     for _ in range(repetitions):
         runs["search_unflagged"].append(walk(jean, lambda cursor: f'RETURN fn::mail_message_search({{ mailbox: "{inbox}", criteria: [{{ op: "flag", name: "flagged" }}, {{ op: "not" }}], limit: 50000, uid_min: {cursor or 1} }});', "next_uid"))
-        runs["sort_projection"].append(walk_keys(jean, inbox, "sort", total))
-        runs["thread_projection"].append(walk_keys(jean, inbox, "thread", total))
-        runs["sort_projection_sparse"].append(walk_keys(jean, inbox, "sort", total, step=3))
-        runs["thread_projection_sparse"].append(walk_keys(jean, inbox, "thread", total, step=3))
+        runs["sort_projection"].append(walk_keys(jean, root, inbox, "sort", total))
+        runs["thread_projection"].append(walk_keys(jean, root, inbox, "thread", total))
+        runs["sort_projection_sparse"].append(walk_keys(jean, root, inbox, "sort", total, step=5))
+        runs["thread_projection_sparse"].append(walk_keys(jean, root, inbox, "thread", total, step=5))
     for name, values in runs.items():
         measured = stats([run["total_ms"] for run in values])
         measured.update(calls=values[0]["calls"], items=values[0]["items"])
-        measures[f"{name}_member"] = measured
+        # Recherche au nom du membre ; clés : contrôle au nom du membre, lecture système
+        measures[f"{name}_member" if name == "search_unflagged" else f"{name}_scoped"] = measured
     # Tri fait par SurrealDB, pour comparaison : tout le dossier, sans puis avec un index d'essai
     order = f"RETURN array::len(SELECT uid, sent_at FROM mail_message WHERE mailbox = {inbox} ORDER BY sent_at);"
     measures["surreal_order_by_sent_at_member"] = repeat(jean, order, repetitions)
@@ -416,15 +432,16 @@ def sort_thread(root, jean, account, inbox, total, repetitions):
     root.one("REMOVE INDEX banc_tri_sent_at ON TABLE mail_message;")
     # Objectifs du plan (§9.4) : SORT (DATE) UTF-8 ALL ≤ 3 s, THREAD=REFERENCES UTF-8 ALL ≤ 5 s de
     # bout en bout ; part de la base ici (ALL : aucune recherche), tri et fils en Rust à ajouter
-    measures["sort_all_database_part_p50_ms"] = measures["sort_projection_member"]["p50_ms"]
-    measures["thread_all_database_part_p50_ms"] = measures["thread_projection_member"]["p50_ms"]
+    measures["sort_all_database_part_p50_ms"] = measures["sort_projection_scoped"]["p50_ms"]
+    measures["thread_all_database_part_p50_ms"] = measures["thread_projection_scoped"]["p50_ms"]
     return measures
 
 
 def pop3(root, jean, account, inbox, total, repetitions):
-    """Mesures du sous-lot 9e côté base (plan du lot 9, §6.2, §9.4) : photographie de la boîte de
-    POP3 (projection `uid_size`, pages de 50 000, au nom du membre) comparée à la liste des UID de
-    `SELECT` d'IMAP (projection `uid`) ; fiche d'un message relue par `RETR` (projection `flags`
+    """Mesures des sous-lots 9e et 9f côté base (plan du lot 9, §6.2, §9.4) : photographie de la
+    boîte de POP3 (contrôle du titulaire au nom du membre, puis projection `size` de
+    `fn::mail_message_keys` en pages de 50 000 sous la session système)
+    comparée à la liste des UID de `SELECT` d'IMAP (projection `uid` de `fn::mail_message_list`) ; fiche d'un message relue par `RETR` (projection `flags`
     d'un UID) ; `\\Seen` posé par `RETR`."""
     measures = {}
     done, start = 0, time.perf_counter()
@@ -437,20 +454,24 @@ def pop3(root, jean, account, inbox, total, repetitions):
         done += batch
         print(f"  chargement : {done}/{total}", file=sys.stderr)
     measures["load_per_second_root"] = round(total / (time.perf_counter() - start), 1)
-    page = lambda field: (lambda cursor: f'RETURN fn::mail_message_list({{ mailbox: "{inbox}", fields: "{field}", limit: 50000, uid_min: {cursor or 1} }});')
-    runs = {"snapshot_uid_size": [], "select_uid": []}
+    sizes = lambda account: lambda cursor: f'RETURN fn::mail_message_keys({{ mailbox: "{inbox}", account: "{account}", fields: "size", limit: 50000, uid_min: {cursor or 1} }});'
+    uids = lambda cursor: f'RETURN fn::mail_message_list({{ mailbox: "{inbox}", fields: "uid", limit: 50000, uid_min: {cursor or 1} }});'
+    runs = {"snapshot_size": [], "select_uid": []}
     for _ in range(repetitions):
-        runs["snapshot_uid_size"].append(walk(jean, page("uid_size"), "uid_min"))
-        runs["select_uid"].append(walk(jean, page("uid"), "uid_min"))
+        owner, scope_ms = scope(jean, inbox)
+        snapshot = walk(root, sizes(owner), "uid_min")
+        snapshot.update(total_ms=round(snapshot["total_ms"] + scope_ms, 1), calls=snapshot["calls"] + 1)
+        runs["snapshot_size"].append(snapshot)
+        runs["select_uid"].append(walk(jean, uids, "uid_min"))
     for name, values in runs.items():
         measured = stats([run["total_ms"] for run in values])
         measured.update(calls=values[0]["calls"], items=values[0]["items"])
-        measures[f"{name}_member"] = measured
+        measures[f"{name}_scoped" if name == "snapshot_size" else f"{name}_member"] = measured
     middle = max(1, total // 2)
     measures["retr_row_member"] = repeat_fn(jean, lambda i: f'RETURN fn::mail_message_list({{ mailbox: "{inbox}", uids: [{1 + (i * 7919) % total}], limit: 1, fields: "flags" }});', repetitions)
     measures["retr_seen_member"] = repeat_fn(jean, lambda i: f'RETURN fn::mail_message_flags_set({{ mailbox: "{inbox}", uids: [{1 + (i * 104729 + middle) % total}], add: ["$seen"] }});', repetitions)
     # Objectif du plan (§9.4) : STAT d'une boîte de 50 000 messages ≤ 2 s de bout en bout
-    measures["stat_database_part_p50_ms"] = measures["snapshot_uid_size_member"]["p50_ms"]
+    measures["stat_database_part_p50_ms"] = measures["snapshot_size_scoped"]["p50_ms"]
     return measures
 
 
@@ -591,7 +612,7 @@ FT_WINDOW = 50000
 
 def ft_search(user, system, inbox, account, groups, program, repetitions):
     """Recherche de tout le dossier comme la session IMAP du sous-lot 9b (décisions du CTO après
-    9a) : contrôle du titulaire une fois (`fn::mail_search_scope`, au nom de l'utilisateur),
+    9a) : contrôle du titulaire une fois (`fn::mail_mailbox_scope`, au nom de l'utilisateur),
     ensembles lus une fois dans l'index sous la session système (`fn::mail_search_text_resolve`)
     et gardés ; puis, sauf pour des feuilles text seules en conjonction (`program` absent :
     résultat calculé par la session), fenêtres de 50 000 UID de `fn::mail_message_search` (au nom
@@ -602,9 +623,7 @@ def ft_search(user, system, inbox, account, groups, program, repetitions):
     leaves = json.dumps({"mailbox": inbox, "account": account, "leaves": [{"terms": terms} for terms in groups], "text_version": 1})
     for _ in range(repetitions):
         start = time.perf_counter()
-        scope, scope_ms = user.one(f'RETURN fn::mail_search_scope({{ mailbox: "{inbox}" }});')
-        if not scope["ok"]:
-            raise RuntimeError(scope["error"]["code"])
+        _, scope_ms = scope(user, inbox)
         resolved, resolve_ms = system.one(f"RETURN fn::mail_search_text_resolve({leaves});")
         if not resolved["ok"]:
             raise RuntimeError(resolved["error"]["code"])

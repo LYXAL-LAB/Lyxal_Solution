@@ -1,10 +1,11 @@
 -- lyxal-test: assertions
--- Sous-lot 9e (POP3 ; plan du lot 9, §6, décision R8) : projection uid_size de
--- fn::mail_message_list (UID et taille rangée, photographie de la boîte de POP3 ; par UID
--- seulement, 50 000 au plus, pages par uid_min), effacements de QUIT (\Deleted posé par UID
+-- POP3 (sous-lots 9e et 9f) : projection size de fn::mail_message_keys (UID et taille rangée,
+-- photographie de la boîte de POP3 ; plage d'UID avec limit, 50 000 au plus, pages par uid_min,
+-- LIMIT qui arrête le parcours, ou liste d'UID), effacements de QUIT (\Deleted posé par UID
 -- puis fn::mail_message_expunge par UID : message effacé ailleurs ignoré, message non marqué
 -- jamais effacé), \Seen posé par RETR ; droits : titulaire, compte de service, autre membre,
--- administrateur, autre organisation.
+-- administrateur, autre organisation ; photographie lue par la seule session système de l'hôte
+-- après le contrôle du titulaire (fn::mail_mailbox_scope, décision du CTO du 2026-12-03).
 --
 -- identité admin: { "id": "auth_session:admin", "pv": 1, "permissions": ["mail.domain.manage", "mail.mailbox.access", "auth.member.read", "auth.organization.settings.manage"] }
 -- identité jean: { "id": "auth_session:jean", "pv": 1, "permissions": ["mail.mailbox.access"] }
@@ -88,52 +89,69 @@
 };
 
 -- ============================================================================
--- Projection uid_size (photographie de POP3)
+-- Projection size de fn::mail_message_keys (photographie de POP3)
 -- ============================================================================
 
--- test: projection uid_size : UID et taille rangée par UID croissant, pages par uid_min, rien d'autre
--- en tant que: jean
+-- test: projection size (session système) : UID et taille rangée par UID croissant, pages par uid_min, liste d'UID, rien d'autre
 {
     LET $inbox = fn::essai_id("jean_inbox");
-    LET $all = fn::mail_message_list({ mailbox: $inbox, fields: "uid_size", limit: 50000 }).data;
-    LET $first = fn::mail_message_list({ mailbox: $inbox, fields: "uid_size", limit: 2 }).data;
-    LET $second = fn::mail_message_list({ mailbox: $inbox, fields: "uid_size", uid_min: 3, limit: 2 }).data;
-    LET $listed = fn::mail_message_list({ mailbox: $inbox, fields: "uid_size", uids: [3, 1, 99] }).data;
+    LET $jean = fn::essai_id("jean");
+    LET $all = fn::mail_message_keys({ mailbox: $inbox, account: $jean, fields: "size" }).data;
+    LET $first = fn::mail_message_keys({ mailbox: $inbox, account: $jean, fields: "size", limit: 2 }).data;
+    LET $second = fn::mail_message_keys({ mailbox: $inbox, account: $jean, fields: "size", uid_min: 3, limit: 2 }).data;
+    LET $listed = fn::mail_message_keys({ mailbox: $inbox, account: $jean, fields: "size", uids: [3, 1, 99] }).data;
     RETURN $all == { items: [{ uid: 1, size: 100 }, { uid: 2, size: 300 }, { uid: 3, size: 200 }], next: NONE }
         AND $first == { items: [{ uid: 1, size: 100 }, { uid: 2, size: 300 }], next: { uid_min: 3 } }
         AND $second == { items: [{ uid: 3, size: 200 }], next: NONE }
-        AND $listed.items == [{ uid: 1, size: 100 }, { uid: 3, size: 200 }]
-        AND fn::mail_message_list({ mailbox: fn::essai_id("jean_archive"), fields: "uid_size" }).data.items == [{ uid: 1, size: 150 }];
+        AND $listed == { items: [{ uid: 1, size: 100 }, { uid: 3, size: 200 }], next: NONE }
+        AND fn::mail_message_keys({ mailbox: fn::essai_id("jean_archive"), account: $jean, fields: "size" }).data.items == [{ uid: 1, size: 150 }]
+        AND fn::mail_message_keys({ mailbox: $inbox, account: fn::essai_id("marie"), fields: "size" }).error.code == "MAIL_MAILBOX_NOT_FOUND";
 };
 
--- test: projection uid_size : par UID seulement, 50 000 au plus
--- en tant que: jean
+-- test: projection size (session système) : bornes (50 000 au plus, une sélection, projection et compte exigés), plage vide, plage d'un UID
 {
     LET $inbox = fn::essai_id("jean_inbox");
-    LET $fields = |$params| fn::mail_message_list(object::extend({ mailbox: $inbox }, $params)).error.details.fields;
-    RETURN ($fields({ fields: "uid_size", limit: 50001 })).limit == ["CORE_VALIDATION_TOO_LARGE"]
-        AND fn::mail_message_list({ mailbox: $inbox, fields: "uid_size", limit: 50000 }).data.items.uid == [1, 2, 3]
-        AND ($fields({ fields: "uid_size", before: { received_at: time::now(), id: "mail_message:x" } })).before == ["uid_order_only"]
-        AND fn::mail_message_list({ mailbox: $inbox, fields: "uid_size", uid_min: 2, uid_max: 2 }).data.items == [{ uid: 2, size: 300 }];
+    LET $jean = fn::essai_id("jean");
+    LET $fields = |$params| fn::mail_message_keys(object::extend({ mailbox: $inbox, account: $jean }, $params)).error.details.fields;
+    RETURN ($fields({ fields: "size", limit: 50001 })).limit == ["CORE_VALIDATION_TOO_LARGE"]
+        AND ($fields({ fields: "size", uids: [1], limit: 1 })).uids == ["uids_or_uid_range"]
+        AND ($fields({ fields: "size", uids: [1], uid_min: 1 })).uids == ["uids_or_uid_range"]
+        AND ($fields({ fields: "uid" })).fields != NONE AND ($fields({})).fields != NONE
+        AND ($fields({ fields: "size", uids: [] })).uids != NONE
+        AND fn::mail_message_keys({ mailbox: $inbox, fields: "size" }).error.details.fields.account == ["CORE_VALIDATION_REQUIRED"]
+        AND fn::mail_message_keys({ mailbox: $inbox, account: $jean, fields: "size", limit: 50000 }).data.items.uid == [1, 2, 3]
+        AND fn::mail_message_keys({ mailbox: $inbox, account: $jean, fields: "size", uid_min: 2, uid_max: 2 }).data.items == [{ uid: 2, size: 300 }]
+        AND fn::mail_message_keys({ mailbox: $inbox, account: $jean, fields: "size", uid_min: 4 }).data == { items: [], next: NONE }
+        AND fn::mail_message_keys({ mailbox: $inbox, account: $jean, fields: "size", uid_min: 3, uid_max: 2 }).data == { items: [], next: NONE }
+        AND fn::mail_message_keys({ mailbox: "mail_mailbox:absent", account: $jean, fields: "size" }).error.code == "MAIL_MAILBOX_NOT_FOUND";
 };
 
--- test: projection uid_size lisible par le compte de service (mail.worker)
--- en tant que: worker
-RETURN fn::mail_message_list({ mailbox: fn::essai_id("jean_inbox"), fields: "uid_size" }).data.items.uid == [1, 2, 3];
+-- test: le titulaire passe le contrôle mais ne photographie pas la boîte lui-même
+-- en tant que: jean
+RETURN fn::mail_mailbox_scope({ mailbox: fn::essai_id("jean_inbox") }).data.account == type::record(fn::essai_id("jean"))
+    AND fn::mail_message_keys({ mailbox: fn::essai_id("jean_inbox"), account: fn::essai_id("jean"), fields: "size" }).error.code == "MAIL_PERMISSION_DENIED";
 
--- test: un autre membre ne photographie pas la boîte de jean
+-- test: le compte de service (mail.worker) ne photographie pas la boîte par ici
+-- en tant que: worker
+RETURN fn::mail_message_keys({ mailbox: fn::essai_id("jean_inbox"), account: fn::essai_id("jean"), fields: "size" }).error.code == "MAIL_PERMISSION_DENIED";
+
+-- test: un autre membre ne passe pas le contrôle et ne photographie pas la boîte de jean
 -- en tant que: marie
-RETURN fn::mail_message_list({ mailbox: fn::essai_id("jean_inbox"), fields: "uid_size" }).error.code == "MAIL_MAILBOX_NOT_FOUND"
-    AND fn::mail_message_rows([fn::mail_message_key(type::record(fn::essai_id("jean_inbox")), 1)], type::record(fn::essai_id("jean_inbox")), "uid_size") == []
-    AND fn::mail_message_uid_page(type::record(fn::essai_id("jean_inbox")), 1, 3, 3, "uid_size") == [];
+RETURN fn::mail_mailbox_scope({ mailbox: fn::essai_id("jean_inbox") }).error.code == "MAIL_MAILBOX_NOT_FOUND"
+    AND fn::mail_message_keys({ mailbox: fn::essai_id("jean_inbox"), account: fn::essai_id("jean"), fields: "size" }).error.code == "MAIL_PERMISSION_DENIED"
+    AND fn::mail_message_keys({ mailbox: fn::essai_id("jean_inbox"), account: fn::essai_id("jean"), fields: "size", uids: [1] }).error.code == "MAIL_PERMISSION_DENIED"
+    AND fn::mail_message_key_rows(type::record(fn::essai_id("jean_inbox")), 1, 3, NONE, "size", 10) == []
+    AND fn::mail_message_key_rows(type::record(fn::essai_id("jean_inbox")), 0, 0, [1, 2], "size", 10) == [];
 
 -- test: l'administrateur de l'organisation ne photographie pas la boîte de jean
 -- en tant que: admin
-RETURN fn::mail_message_list({ mailbox: fn::essai_id("jean_inbox"), fields: "uid_size" }).error.code == "MAIL_MAILBOX_NOT_FOUND";
+RETURN fn::mail_message_keys({ mailbox: fn::essai_id("jean_inbox"), account: fn::essai_id("jean"), fields: "size" }).error.code == "MAIL_PERMISSION_DENIED"
+    AND fn::mail_message_key_rows(type::record(fn::essai_id("jean_inbox")), 1, 3, NONE, "size", 10) == [];
 
 -- test: une autre organisation ne photographie pas la boîte de jean
 -- en tant que: autre
-RETURN fn::mail_message_list({ mailbox: fn::essai_id("jean_inbox"), fields: "uid_size" }).error.code == "MAIL_MAILBOX_NOT_FOUND";
+RETURN fn::mail_mailbox_scope({ mailbox: fn::essai_id("jean_inbox") }).error.code IN ["MAIL_MAILBOX_NOT_FOUND", "MAIL_PERMISSION_DENIED"]
+    AND fn::mail_message_keys({ mailbox: fn::essai_id("jean_inbox"), account: fn::essai_id("jean"), fields: "size" }).error.code == "MAIL_PERMISSION_DENIED";
 
 -- ============================================================================
 -- RETR et QUIT : écritures de la session, au nom du titulaire
@@ -170,7 +188,9 @@ RETURN fn::mail_message_list({ mailbox: fn::essai_id("jean_inbox"), fields: "uid
     LET $expunged = fn::mail_message_expunge({ mailbox: $inbox, uids: [1, 3] }).data;
     RETURN $unmarked == [] AND $flagged.updated.uid == [1]
         AND $expunged.expunged.uid == [1] AND $expunged.more == false
-        AND fn::mail_message_list({ mailbox: $inbox, fields: "uid_size" }).data.items == [{ uid: 2, size: 300 }]
-        AND fn::mail_mailbox_get({ mailbox: $inbox }).data.{ total, deleted_count } == { total: 1, deleted_count: 0 }
-        AND fn::mail_message_list({ mailbox: fn::essai_id("jean_archive"), fields: "uid_size" }).data.items.uid == [1];
+        AND fn::mail_mailbox_get({ mailbox: $inbox }).data.{ total, deleted_count } == { total: 1, deleted_count: 0 };
 };
+
+-- test: après QUIT, la photographie suivante (session système) ne voit que le message gardé ; l'autre dossier n'est pas touché
+RETURN fn::mail_message_keys({ mailbox: fn::essai_id("jean_inbox"), account: fn::essai_id("jean"), fields: "size" }).data.items == [{ uid: 2, size: 300 }]
+    AND fn::mail_message_keys({ mailbox: fn::essai_id("jean_archive"), account: fn::essai_id("jean"), fields: "size" }).data.items.uid == [1];

@@ -1,8 +1,8 @@
 # Feuille de route — `lyxal_mail`
 
 Évolutions à venir du crate (contrat réseau réalisé au lot 3, socle courrier au lot 4,
-réception SMTP au lot 5, envoi au lot 6, IMAP au lot 8, index plein texte aux sous-lots 9a, 9b et 9c,
-tri et fils au sous-lot 9d, POP3 au sous-lot 9e). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
+réception SMTP au lot 5, envoi au lot 6, IMAP au lot 8, recherche plein texte, tri, fils et POP3
+au lot 9). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
 études et les mesures par [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md), la provenance des
 sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par `implementation_plan.md` à la
 racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute ligne de code
@@ -13,7 +13,6 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
 | 7 — Transport sûr et rapports | MTA-STS, DANE, TLS-RPT, rapports DMARC reçus et émis, ARC | Stalwart `smtp/reporting`, `outbound/{dane,mta_sts}` ; Mox | lot 6 |
-| 9 — Recherche et POP3 (en cours, plan validé) | Conformité et mesures (sous-lots 9a à 9e réalisés : index, jetons, recherche d'IMAP par l'index, texte des pièces jointes, `SORT`, `THREAD`, `ESORT`, POP3) | — | lot 8 |
 | 10 — Sieve | Filtres à la réception, ManageSieve, réponse d'absence | Stalwart `managesieve`, `email/sieve` | lots 5, 8 |
 | 11 — Anti-spam | Règles, listes DNS, classement bayésien et apprentissage, réputation, quarantaine (sans la partie IA de Stalwart, propriétaire) | Stalwart `spam-filter`, `nlp` ; Mox `junk` | lot 5 |
 | 12 — JMAP courrier | Cœur JMAP, courrier, dépôt, identités, fils, push, WebSocket, blobs, quotas, Sieve | Stalwart `jmap` | lots 6, 8 |
@@ -21,85 +20,75 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
 
-## Lot 9 : sous-lots restants (plan du lot 9, `implementation_plan.md` de ce crate)
+## Lot 9 (réalisé) : points ouverts
 
-Les sous-lots 9a (socle SurrealQL de l'index), 9b (jetons, indexation, recherche d'IMAP par
-l'index), 9c (texte des pièces jointes), 9d (tri et fils) et 9e (POP3) sont faits (README « État
-actuel : index plein texte », « Tri et fils (sous-lot 9d) », « État actuel : `lyxal_mail::pop3`
-(sous-lot 9e) »). Reste, dans l'ordre du plan (§7) :
+Le lot 9 (recherche plein texte, texte des pièces jointes, `SORT`, `THREAD`, `ESORT`, POP3,
+conformité et mesures) est fait ; son plan est supprimé (README, « Lot 9 : décisions du CTO et
+bilan »). Restent, pour les lots suivants ou pour le CTO :
 
-* **9f — Conformité, mesures de bout en bout, documents définitifs** ; pour POP3 : dialogues avec
-  `poplib` de Python et `fetchmail` (`scripts/conformance/pop3.sh`, hors CI), mesures du plan
-  §9.4 (`STAT` d'une boîte de 50 000 messages ≤ 2 s, `RETR` de 10 Kio p95 ≤ 60 ms) ; photographie
-  de POP3 lue par la même requête plus légère que les clés du tri (réponse du CTO), `CRLF` strict
-  confirmé avec ces logiciels.
-
-Points relevés au sous-lot 9a :
-
-* **Coût d'une écriture de document.** Une mise à jour d'une fiche `mail_search_doc` coûte 3 à
-  8 ms côté serveur sur RocksDB même sans recalcul de l'index (garde, fiche de 4 Kio de jetons) ;
-  écriture des jetons 4,7 ms par message en lots de 32, réservation de 32 documents 0,1 s,
-  réindexation 1,9 ms par document : à mesurer de nouveau en 9b avec le débit de rattrapage visé
-  (≥ 100 messages par seconde et par nœud).
-* **Mot fréquent dans un gros dossier (objectif 2 s non tenu, repris au 9b).** Après le
-  contrôle unique et la lecture sous la session système (décisions du CTO après 9a) : 4,3 s en
-  médiane (1,8 à 1,9 s à chaud, 7 s à froid) pour un mot présent dans 50 000 messages ; combiné à
-  `\Seen`, 10,2 s (17,9 s au 9a), dont 8,3 s de parcours par fenêtres. Pistes à mesurer en 9f :
-  ensembles rendus en identifiants de messages convertis en Rust (sans `fn::mail_search_uids`),
-  drapeaux lus par les index `(dossier, seen)` pour les seuls trouvés au lieu du parcours par
-  fenêtres, ou plafond de résultat annoncé au client.
+* **Mot fréquent dans un gros dossier (objectif 2 s non tenu au 9b).** Au 9b, 4,3 s en médiane pour un mot présent dans 50 000 messages
+  (10,2 s combiné à `\Seen`) ; en fin de lot 9, sur un corpus réel de 3 240 messages (`index_load`),
+  un mot présent dans 2 617 messages en 243 ms au 95e centile : l'objectif n'est en jeu que dans
+  un gros dossier, non remesuré en fin de lot 9 (corpus réel de cette taille non disponible). Pistes, à
+  décider par le CTO : ensembles rendus en identifiants de messages convertis en Rust (sans
+  `fn::mail_search_uids`), drapeaux lus par les index `(dossier, seen)` pour les seuls trouvés au
+  lieu du parcours par fenêtres, ou plafond de résultat annoncé au client.
+* **Tri, fils et photographie POP3 d'un gros dossier.** Requête propre `fn::mail_message_keys` (décision du CTO après le 9d) :
+  part de la base ramenée de 6,3 à 3,9 s (tri) et de 6,5 à 4,0 s (fils) pour 100 000 messages,
+  photographie POP3 de 50 000 messages de 2,1 à 1,3 s. De bout en bout (`keys_load`, base
+  embarquée dans le processus, machine virtuelle de 4 cœurs) : `SORT (DATE) UTF-8 ALL` 4,6 s
+  (objectif 3 s), `THREAD=REFERENCES UTF-8 ALL` 5,7 s (objectif 5 s), `PASS` puis `STAT` 1,9 s en
+  médiane et 2,09 s au 95e centile (objectif 2 s), `RETR` de 10 Kio 89 ms au 95e centile
+  (objectif 60 ms) : **non tenus** dans cette configuration. Depuis, clés et photographie sont
+  lues sous la session système après le contrôle unique du titulaire (décision du CTO du
+  2026-12-03 ; deux fois moins cher au banc), non remesuré de bout en bout. **Décision du CTO du
+  2026-12-03 (question Q4)** : remesurer d'abord avec un serveur SurrealDB séparé sur une machine
+  proche de la production, puis choisir une piste ; rien d'autre à coder avant. Pistes alors à
+  trancher : clés de tri gardées en mémoire par dossier et tenues à jour par les changements
+  (comme les numéros de séquence), lectures de plages en parallèle ; pour `RETR`, détail du temps
+  de lecture du contenu chiffré par `lyxal_storage`. La même remesure vaut pour le débit du
+  rattrapage de l'index (ci-dessous).
 * **État d'un compte compté à la demande** (`fn::mail_search_status`) : 4,7 s pour 100 000
   documents ; à n'appeler que pour l'exploitation (pas de sonde périodique par compte).
-* **Place sur disque.** 674 Mio après arrêt pour 110 000 messages de 250 mots (4,6 Gio de
-  journaux RocksDB pendant le chargement) ; SurrealDB 3.3.4 n'offre pas de compactage à la
-  demande. Objectif à fixer par le CTO sur cette mesure (plan §9.4), à refaire avec de vrais
-  messages (9f).
-
-Points relevés au sous-lot 9b :
-
-* **Clés de recherche et rotation de la clé « fichiers ».** Une clé de recherche est scellée par
-  la clé « fichiers » de l'organisation, comme les clés des fichiers ; mais le nettoyage de
-  `lyxal_storage` (hôte `lyxal-server`) détruit une clé « fichiers » retirée dès que plus aucun
-  **fichier** ne l'emploie, sans savoir qu'une clé de recherche en dépend : après une rotation, la
-  clé de recherche d'un compte deviendrait illisible (jetons sans clé, recherche en échec, worker
-  en échec `key`). Aucun rescellement des clés de recherche n'est fait. À trancher par le CTO
-  avant la première rotation (rapport du 9b) : rescellement par la maintenance de `lyxal_mail` et
-  avis « clé encore utilisée » de chaque module qui scelle par `FileKeys`, ou nouvelle clé et
-  réindexation du compte quand sa clé est perdue.
-* **Débit du rattrapage** (objectif ≥ 100 messages de 10 Kio par seconde et par nœud) : non
-  mesuré sur de vrais messages ; écriture des jetons 5,3 ms par message en lots de 32 au banc,
-  découpage en Rust non mesuré à part (9f).
+* **Place sur disque de l'index (objectif à fixer par le CTO).** 674 Mio après arrêt pour 110 000 messages de 250 mots au 9a (4,6 Gio
+  de journaux RocksDB pendant le chargement ; SurrealDB 3.3.4 n'offre pas de compactage à la
+  demande). En fin de lot 9, sur un corpus réel (`index_load`) : 1 017 jetons et 16,9 Kio de jetons par
+  message (5,3 fois le texte brut) ; place sur disque non mesurée (aucun serveur RocksDB à part
+  dans le conteneur) : à mesurer avec `LYXAL_SURREAL_DATA_DIR` sur la machine de référence, puis
+  objectif à fixer par le CTO.
+* **Débit du rattrapage et indexation à la remise.** Objectif ≥ 100 messages de 10 Kio par seconde et par nœud. En fin de lot 9, sur
+  un corpus réel (`index_load`, base embarquée dans le processus) : **19 messages par seconde**,
+  non tenu ; indexation à la remise tenue (écart p95 de 14 ms, objectif 15 ms). À remesurer avec
+  un serveur SurrealDB à part ; un rattrapage de 100 000 messages durerait environ 1 h 30 à ce
+  débit, pendant lequel la recherche lit les contenus pas encore indexés (`NO [LIMIT]` au-delà de
+  2 000). Pistes si c'est trop long :
+  garder les jetons de l'ancienne version comme réponse approchée pendant une réindexation, ou
+  réindexer d'abord les messages récents.
+* **Clés de recherche et rotation de la clé « fichiers » (question au CTO, sous-lot 9b).** Une
+  clé de recherche est scellée par la clé « fichiers » de l'organisation, comme les clés des
+  fichiers ; mais le nettoyage de `lyxal_storage` (hôte `lyxal-server`) détruit une clé
+  « fichiers » retirée dès que plus aucun **fichier** ne l'emploie, sans savoir qu'une clé de
+  recherche en dépend : après une rotation, la clé de recherche d'un compte deviendrait
+  illisible (jetons sans clé, recherche en échec, worker en échec `key`). Aucun rescellement des
+  clés de recherche n'est fait. À trancher avant la première rotation : rescellement par la
+  maintenance de `lyxal_mail` et avis « clé encore utilisée » de chaque module qui scelle par
+  `FileKeys`, ou nouvelle clé et réindexation du compte quand sa clé est perdue.
 * **Lecture des contenus pas encore indexés** : bornée par `imap.search_content_max_messages`
-  (2 000) ; au-delà, `NO [LIMIT]` pendant un rattrapage.
-
-Points relevés au sous-lot 9c :
-
+  (2 000) ; au-delà, `NO [LIMIT]` pendant un rattrapage ; pendant une réindexation vers une
+  version plus haute du découpage, `NO [LIMIT]` « Index under construction » pour un compte de
+  plus de 50 000 contenus (accepté par le CTO après le 9c).
 * **PDF chiffrés non lus** (question Q5) : seul leur nom est indexé ; comptés par nœud
   (`search_pdf_encrypted`). À trancher par le CTO après les essais réels : rester ainsi, ou
   ajouter à `lyxal_crypto` un déchiffrement PDF (RC4, AES-128/256-CBC, MD5, SHA-2 ;
   déchiffrement seulement), au moins pour le mot de passe utilisateur vide (droits d'impression).
-* **Réindexation après une version plus haute du découpage** (`TEXT_VERSION` 2 au 9c) : tous les
-  contenus rangés en version 1 sont tenus pour pas encore indexés jusqu'à leur nouvelle écriture
-  par le worker ; un compte de plus de 50 000 contenus reçoit `NO [LIMIT]` « Index under
-  construction » à une recherche de texte pendant ce rattrapage (débit visé : ≥ 100 messages par
-  seconde et par nœud, à mesurer sur de vrais messages en 9f). Pistes si c'est trop long :
-  garder les jetons de l'ancienne version comme réponse approchée pendant le rattrapage, ou
-  réindexer d'abord les messages récents.
-* **Extraction d'un PDF de 5 Mio** (objectif ≤ 1 s, plan §9.4) et place de l'index avec les
-  pièces jointes : à mesurer sur de vrais documents (9f).
-
-Points relevés au sous-lot 9d :
-
-* **Tri et fils d'un gros dossier (objectifs non tenus).** `SORT (DATE) UTF-8 ALL` et
-  `THREAD=REFERENCES UTF-8 ALL` de 100 000 messages : environ 6,3 et 6,5 s de lecture des clés au
-  banc (objectifs 3 et 5 s), le tri et les fils en Rust moins de 0,2 s ; une recherche qui
-  parcourt tout le dossier ajoute environ 9 s. Retenu (réponse du CTO) : lecture des clés par
-  une requête propre plus légère que `fn::mail_message_list` (deux fois moins chère au banc),
-  faite en 9f, puis remesurée sur la machine de référence.
-* **`DISPLAYFROM` et `DISPLAYTO`** : comparés en minuscules Unicode simples jusqu'aux essais réels
-  (réponse du CTO) ; comparaison `i;unicode-casemap` de la RFC 5051 à revoir après eux.
-* **Conformité** : scripts `sort`, `thread`, `esort`, `search-date` et `fetch-envelope`
-  d'`imaptest` à lancer en 9f (les deux derniers étaient en échec au lot 8, corrigés au 9d).
+* **Extraction sur de vrais documents** : PDF de 5 Mio en 160 ms au 9c (document construit,
+  objectif ≤ 1 s tenu) ; à refaire sur des documents réels de logiciels variés (lot 22).
+* **`DISPLAYFROM` et `DISPLAYTO`** : comparés en minuscules Unicode simples jusqu'aux essais
+  réels (décision du CTO) ; comparaison `i;unicode-casemap` de la RFC 5051 à revoir après eux.
+* **Conformité en CI** : `imaptest` et les clients POP3 (`poplib`, `fetchmail`) restent hors CI
+  (téléchargements, outils extérieurs) ; entrée en CI au lot 21 avec une image préparée.
+  `imaptest` s'arrête sur une chaîne de recherche qui exige un littéral sans `LITERAL+`
+  (décision I4) : la charge mêlée (`stress-sort`) ne dure que quelques minutes.
 
 ## Publication DNS par `lyxal_infra` (après son lot 2)
 

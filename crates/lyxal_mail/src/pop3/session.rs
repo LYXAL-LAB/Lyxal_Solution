@@ -28,11 +28,12 @@ use super::errors::response_for;
 use super::metrics::Pop3Metrics;
 use super::Shared;
 use crate::error::MailError;
+use crate::grant::MailboxGrant;
 use crate::imap::AccountGuard;
 use crate::login::{LoginAttempt, LoginRefusal, MailUser};
 use crate::models::{
-    AccountGetParams, ExpungeParams, FlagsSetParams, MailboxListParams, MessageListParams,
-    MessageTarget,
+    AccountGetParams, ExpungeParams, FlagsSetParams, MailboxListParams, MessageKeysParams,
+    MessageListParams, MessageTarget,
 };
 use crate::net::{MailProtocol, NetError, Session, SessionEnd};
 use crate::smtp::Network;
@@ -46,7 +47,7 @@ const FLUSH_THRESHOLD: usize = 64 * 1024;
 /// Mémoire réservée pendant l'envoi d'un message : réponses en attente, morceau déchiffré et
 /// sa copie bourrée (au plus le double).
 const MESSAGE_BUFFER: u64 = 4 * FLUSH_THRESHOLD as u64;
-/// UID et tailles lus par appel de `fn::mail_message_list` (projection `uid_size`).
+/// UID et tailles lus par appel de `fn::mail_message_keys` (projection `size`).
 const UID_PAGE: u32 = 50_000;
 /// Octets comptés par message de la photographie : UID (4), taille (8), marque de `DELE`
 /// (un bit, compté un octet).
@@ -687,6 +688,8 @@ impl Pop3Session {
             Err("Mailbox unavailable.")
         })?;
         let mailbox = inbox.id.to_sql();
+        // Un seul contrôle du titulaire, puis tailles lues sous la session système de l'hôte
+        let grant = MailboxGrant::check(store, &mailbox).await.map_err(Ok)?;
         let max = self.shared.config.max_messages;
         let mut uids: Vec<u32> = Vec::new();
         let mut sizes: Vec<u64> = Vec::new();
@@ -703,13 +706,13 @@ impl Pop3Session {
                 );
                 break;
             }
-            let page = store
-                .message_list_sizes(MessageListParams {
-                    mailbox: mailbox.clone(),
+            let page = self
+                .shared
+                .system
+                .message_keys_sizes(MessageKeysParams {
                     uid_min: Some(uid_min),
                     limit: Some(i64::from(wanted)),
-                    fields: Some("uid_size".to_string()),
-                    ..MessageListParams::default()
+                    ..grant.keys()
                 })
                 .await
                 .map_err(|error| Ok(MailError::from(error)))?;

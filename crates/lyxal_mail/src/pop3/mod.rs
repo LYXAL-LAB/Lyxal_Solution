@@ -9,7 +9,7 @@
 //!   permission `mail.mailbox.access`, protocole `pop3` du journal de `lyxal_auth`), trois
 //!   échecs puis fermeture ; `APOP` non offert (décision R8) ;
 //! * boîte = dossier `INBOX` du compte, photographiée à l'ouverture (UID et tailles par la
-//!   projection `uid_size` de `fn::mail_message_list`, pages de 50 000 ; `pop3.max_messages`
+//!   projection `size` de `fn::mail_message_keys`, pages de 50 000 ; `pop3.max_messages`
 //!   au plus, les plus anciens) ; `UIDL` en `<UIDVALIDITY>.<UID>`, stable d'une session à
 //!   l'autre ;
 //! * `RETR` et `TOP` : contenu chiffré lu en flux, points bourrés à la volée, mémoire bornée ;
@@ -45,6 +45,7 @@ use crate::content::MailContent;
 use crate::imap::AccountLimits;
 use crate::login::MailAuthenticator;
 use crate::net::{MailProtocol, Session, SessionEnd, SessionHandler};
+use crate::store::MailStore;
 use session::Pop3Session;
 
 /// Services remis par l'hôte à POP3.
@@ -54,6 +55,9 @@ pub struct Pop3Services {
     /// Vérification des mots de passe d'application (celle du nœud, partagée avec le dépôt et
     /// IMAP).
     pub authenticator: Arc<dyn MailAuthenticator>,
+    /// Session système de l'hôte : photographie de la boîte lue après le contrôle du titulaire
+    /// ([`crate::MailboxGrant`], décision du CTO du 2026-12-03).
+    pub system: MailStore,
 }
 
 /// Ce que partagent les sessions POP3 d'un nœud.
@@ -61,6 +65,7 @@ pub(crate) struct Shared {
     pub(crate) config: Pop3Config,
     pub(crate) content: MailContent,
     pub(crate) authenticator: Arc<dyn MailAuthenticator>,
+    pub(crate) system: MailStore,
     pub(crate) accounts: Arc<AccountLimits>,
     pub(crate) metrics: Arc<Pop3Metrics>,
 }
@@ -86,6 +91,7 @@ impl Pop3Handler {
                 config,
                 content: services.content,
                 authenticator: services.authenticator,
+                system: services.system,
                 metrics: Arc::new(Pop3Metrics::default()),
             }),
         })

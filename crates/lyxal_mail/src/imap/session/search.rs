@@ -19,7 +19,7 @@
 //!   `HEADER` d'un autre champ et, pour un texte de mots de trois caractères au moins,
 //!   `SUBJECT`, `FROM`, `TO`, `CC`, `BCC` deviennent des critères de termes
 //!   (`lyxal_mail_proto::text`). La session contrôle une fois les droits du titulaire sur le
-//!   dossier (`fn::mail_search_scope`), puis lit l'index sous la session système de l'hôte
+//!   dossier (`fn::mail_mailbox_scope`, [`crate::MailboxGrant`]), puis lit l'index sous la session système de l'hôte
 //!   (`fn::mail_search_text_resolve`) : un ensemble d'UID par critère et l'ensemble des contenus
 //!   pas encore indexés, calculés une fois et gardés d'une fenêtre à l'autre (décisions du CTO
 //!   après 9a). Critères de texte seuls en conjonction : résultat calculé ici ; sinon parcours
@@ -49,6 +49,7 @@ use time::{Date, Duration as TimeDuration, OffsetDateTime, Time};
 
 use super::{ErrorContext, Flow, ImapSession};
 use crate::error::MailError;
+use crate::grant::MailboxGrant;
 use crate::imap::selected::bitmap_ranges;
 use crate::models::{
     MailDatetime, MessageListParams, MessageSearchParams, SearchHeader, SearchNode, SearchTexts,
@@ -827,7 +828,7 @@ impl ImapSession {
         budget: &mut Budget,
     ) -> Result<RoaringBitmap, Refusal> {
         // Seul contrôle des droits, au nom de l'utilisateur, avant toute lecture de l'index
-        let grant = index.grant(store, mailbox).await?;
+        let grant = MailboxGrant::check(store, mailbox).await?;
         let texts = index.resolve(&grant, criteria, known.max()).await?;
         let sets = TextSets::new(texts, known);
         let (result, maybe) = match tree.text_conjunction() {

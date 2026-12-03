@@ -81,7 +81,10 @@ syntaxe SMTP (lots 5 et 6) et les avis de non-remise (lot 6) sont écrits pour L
 **modèle** de Stalwart `smtp-proto` et de Mox : aucune ligne de code n'est recopiée (voir §4 et
 §5). La syntaxe IMAP (lot 8) est au contraire **portée** de Stalwart `imap-proto` (décision I1,
 voir §6), comme la syntaxe POP3 (sous-lot 9e) de Stalwart `pop3` (voir §9). Chaque lot ajoute
-ses lignes.
+ses lignes. Les corrections du sous-lot 9f (clés de tri tirées de la première entrée d'un champ,
+enveloppes `[fwd: …]` imbriquées, commentaire seul dans un groupe, route source dans le champ
+`adl` d'`ENVELOPE`) sont écrites pour Lyxal sur les RFC 5256, 5322 et 9051, d'après les écarts
+relevés par `imaptest` (§7) : aucun code repris.
 
 | Élément de Lyxal (fichier ou dossier) | Projet | Commit | Licence | Chemin d'origine | Nature (porté / modèle / copié) | Lot |
 | :--- | :--- | :--- | :--- | :--- | :--- | :- |
@@ -124,7 +127,7 @@ ses lignes.
 | `tests/extract.rs`, `tests/text_attachments.rs`, `tests/extract_support/`, cibles `fuzz/fuzz_targets/extract_*` | — | — | — | — | écrit pour Lyxal : documents d'essai construits en mémoire (aucun fichier d'essai de Stalwart, absent de son dépôt au commit figé) | 9c |
 | `src/imap/parser/sort.rs`, `src/imap/parser/thread.rs`, `src/imap/response/sort.rs` (`SortCriterion`, `Comparator`, `Arguments`, `Response`) | Stalwart `imap-proto` | `3adead9` | `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue | `crates/imap-proto/src/parser/{sort,thread}.rs`, `src/protocol/{search,thread}.rs` (`Sort`, `Comparator`, `Algorithm`) | modèle (écrit pour Lyxal sur l'analyseur de `SEARCH` porté au lot 8, dont il reprend `RETURN`, le jeu de caractères et les critères ; le plan prévoyait un portage : les ~190 lignes de la source n'apportaient rien de plus que la grammaire de la RFC 5256, et leurs erreurs recopiaient l'entrée) | 9d |
 | `src/imap/response/thread.rs` (réponse `* THREAD` en arbre), `src/imap/thread.rs` (`ORDEREDSUBJECT`, `REFERENCES`, `Threader`, `ThreadTree`) | — | — | — | RFC 5256 §2.1, §2.2 et §4 | écrit pour Lyxal (Stalwart n'écrit que des suites plates et ne calcule pas ces arbres) | 9d |
-| `src/mime/sort.rs` (`SortKeys`), `is_reply_or_forward` de `src/mime/build.rs` | — | — | — | RFC 5256 §2.1 et §3, RFC 5957 | écrit pour Lyxal ; sujet de base laissé à `mail-parser` (`thread_name`), vérifié contre la RFC 5256 §2.1 | 9d |
+| `src/mime/sort.rs` (`SortKeys`), `src/mime/subject.rs` (sujet de base et marque de réponse) | — | — | — | RFC 5256 §2.1 et §3, RFC 5957 | écrit pour Lyxal ; `subject.rs` remplace `thread_name` de `mail-parser` (décision du CTO du 2026-12-03) | 9d, 9f |
 | `tests/imap_commands.rs` (`sort_thread_and_esort`), essais de `src/imap/thread.rs` et `src/imap/response/thread.rs` (exemples) | RFC 5256 (§4), 5267 (§3.3), 5957 | — | IETF Trust (extraits courts cités) | exemples des RFC | copié (commandes et arbres de réponse transcrits ; messages d'essai qui les produisent écrits pour Lyxal) | 9d |
 | `src/pop3/mod.rs` (`Command`, `Mechanism`) | Stalwart `pop3` | `3adead9` | `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue | `crates/pop3/src/protocol/mod.rs` | porté (§9) | 9e |
 | `src/pop3/request.rs` (`Receiver`, `RequestError`) | Stalwart `pop3` | `3adead9` | idem | `crates/pop3/src/protocol/request.rs` | porté (§9 : lecture par lignes entières) | 9e |
@@ -260,7 +263,9 @@ Les cas d'essai de Mox transposés (`*_test.go`, `utf7_test.go`) relèvent de l'
 | Outil | Version | Licence | Usage |
 | :--- | :--- | :--- | :--- |
 | `imap-codec` (crates.io) | `=1.0.0` (`tools/imap_oracle/Cargo.lock`) | `MIT OR Apache-2.0` (crates.io, vérifié le 30 novembre 2026) | Oracle différentiel hors du workspace : relit les réponses de `imap::response` ; jamais une dépendance d'un paquet du workspace, aucun code repris |
-| `imaptest` (Dovecot) | commit `f0fbd425be10348a5fc95abdd440fc65d1aaedea` de `dovecot/imaptest`, avec les bibliothèques de `dovecot/core` au commit `bf4b1eadd502e25e63d94ddacc882e180dce81a3` | MIT (`COPYING`, `COPYING.MIT`) ; bibliothèques de Dovecot MIT ou LGPL-2.1 (même `COPYING`) | Banc de conformité extérieur (`scripts/conformance/imaptest.sh`), construit hors du dépôt suivi et lancé contre l'hôte ; jamais lié ni distribué, aucun code repris |
+| `imaptest` (Dovecot) | commit `f0fbd425be10348a5fc95abdd440fc65d1aaedea` de `dovecot/imaptest`, avec les bibliothèques de `dovecot/core` au commit `bf4b1eadd502e25e63d94ddacc882e180dce81a3` | MIT (`COPYING`, `COPYING.MIT`) ; bibliothèques de Dovecot MIT ou LGPL-2.1 (même `COPYING`) | Banc de conformité extérieur (`scripts/conformance/imaptest.sh`, modes `scripts`, `stress` et `stress-sort` du sous-lot 9f), construit hors du dépôt suivi et lancé contre l'hôte ; jamais lié ni distribué, aucun code repris |
+| `poplib` (bibliothèque standard de Python) | celle de l'interpréteur du système (Python 3.13 au passage du sous-lot 9f) | PSF-2.0 | Client POP3 indépendant (`scripts/conformance/pop3_poplib.py`, lancé par `scripts/conformance/pop3.sh`, sous-lot 9f) ; aucun code repris |
+| `fetchmail` | paquet du système (6.4.38 d'Ubuntu au passage du sous-lot 9f) | GPL-2.0-or-later | Client POP3 indépendant lancé comme programme par `scripts/conformance/pop3.sh` (hors CI, sous-lot 9f) ; jamais lié ni distribué, aucun code repris |
 
 `mime::search` (texte pour la recherche) est écrit pour Lyxal, sans code repris.
 

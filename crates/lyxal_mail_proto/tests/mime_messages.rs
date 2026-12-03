@@ -6,7 +6,8 @@
 mod support;
 
 use lyxal_mail_proto::mime::{
-    parse, AddressEntry, BodyPart, MailAddress, MimeError, MimeLimits, ParsedMessage, PartBody,
+    parse, parse_deposit, AddressEntry, BodyPart, MailAddress, MimeError, MimeLimits,
+    ParsedMessage, PartBody,
 };
 use support::{body, check_structure, children};
 use time::{OffsetDateTime, UtcOffset};
@@ -420,6 +421,51 @@ fn refuse_un_message_vide_ou_sans_en_tete() {
     );
 }
 
+/// Dépôt par le titulaire (`APPEND`, question Q1 du lot 9) : un message sans aucun champ
+/// d'en-tête est lu avec une enveloppe vide et une partie `text/plain` ; un message vide reste
+/// refusé, un message ordinaire est lu comme par `parse`.
+#[test]
+fn le_depot_du_titulaire_accepte_un_message_sans_en_tete() {
+    let limits = MimeLimits::default();
+    assert_eq!(parse_deposit(b"", &limits), Err(MimeError::Empty));
+    let ordinary = b"Subject: Devis\r\n\r\ncorps\r\n";
+    assert_eq!(parse_deposit(ordinary, &limits), parse(ordinary, &limits));
+    for (raw, expected) in [
+        (&b"\r\n1\r\n"[..], &b"1\r\n"[..]),
+        (b"\n33\n", b"33\n"),
+        (b"\r\n\r\n", b"\r\n"),
+    ] {
+        assert_eq!(parse(raw, &limits), Err(MimeError::NoHeader));
+        let message = parse_deposit(raw, &limits).expect("dépôt");
+        check_structure(&message.structure, raw.len() as u64);
+        assert_eq!(body(raw, &message.structure), expected, "{raw:?}");
+        assert_eq!(
+            (
+                message.structure.media_type.as_str(),
+                message.structure.media_subtype.as_str()
+            ),
+            ("text", "plain")
+        );
+        assert_eq!(message.structure.size, expected.len() as u64);
+        assert_eq!(message.envelope, Default::default());
+        assert_eq!(message.base_subject, None);
+        assert!(!message.reply && message.sent_at.is_none() && !message.has_attachment);
+        // Index plein texte et recherche dans le texte : le message reste lisible.
+        assert!(
+            lyxal_mail_proto::text::MessageTerms::from_raw(raw, &Default::default()).is_some(),
+            "{raw:?}"
+        );
+        assert!(
+            lyxal_mail_proto::mime::search::SearchableMessage::parse(raw).is_some(),
+            "{raw:?}"
+        );
+    }
+    // Ni champ ni ligne vide de tête : illisible, refusé aussi au dépôt.
+    for raw in [&b"bonjour"[..], b"bonjour sans en-tete\r\nsuite\r\n"] {
+        assert_eq!(parse_deposit(raw, &limits), Err(MimeError::NoHeader));
+    }
+}
+
 /// `multipart` imbriqués sur `levels` niveaux.
 fn nested_multiparts(levels: usize) -> Vec<u8> {
     let mut raw = String::new();
@@ -597,4 +643,37 @@ fn un_multipart_joint_explicitement_est_une_piece_jointe() {
     assert!(parts[1].is_attachment, "multipart joint : {:?}", parts[1]);
     assert!(children(&parts[1]).iter().all(|part| !part.is_attachment));
     assert!(message.has_attachment);
+}
+
+/// Scripts `fetch-envelope`, `sort-addresses` et `sort-display-from` d'`imaptest` (sous-lot 9f) :
+/// commentaire seul dans un groupe écarté ; clés de tri tirées de la première entrée du champ
+/// (début de groupe compris), comme la première adresse de l'`ENVELOPE` d'IMAP.
+#[test]
+fn groupes_et_cles_de_tri_comme_l_enveloppe_d_imap() {
+    let message = read(&crlf(
+        "From: d\n\
+         To: group: g1@d1.org, g2@d2.org;, group2: g3@d3.org;\n\
+         Cc: group:;, group2: (foo) ;\n\
+         \n\
+         corps\n",
+    ));
+    let groups: Vec<(&str, usize)> = message
+        .envelope
+        .cc
+        .iter()
+        .map(|entry| match entry {
+            AddressEntry::Group { name, members } => (name.as_str(), members.len()),
+            other => panic!("groupe attendu : {other:?}"),
+        })
+        .collect();
+    assert_eq!(groups, [("group", 0), ("group2", 0)]);
+    assert_eq!(message.sort.to.as_deref(), Some("group"));
+    assert_eq!(message.sort.cc.as_deref(), Some("group"));
+    assert_eq!(message.sort.display_to.as_deref(), Some("group"));
+    assert_eq!(message.sort.from, None);
+    assert_eq!(message.sort.display_from.as_deref(), Some("d"));
+    let message = read(&crlf(
+        "From: user2@domain1.org\nCc: user2: blah@domain1.org;\n\n2\n",
+    ));
+    assert_eq!(message.sort.cc.as_deref(), Some("user2"));
 }

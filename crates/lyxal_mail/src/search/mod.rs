@@ -25,10 +25,10 @@
 //!   (lues, non lues, illisibles) sont rangés avec les jetons (`extracted`), les PDF chiffrés
 //!   comptés dans les mesures (`search_pdf_encrypted`, question Q5 du plan).
 //! * **Recherche** (décisions du CTO après 9a) : la session contrôle d'abord les droits du
-//!   titulaire sur le dossier, une fois ([`SearchIndex::grant`] → `fn::mail_search_scope`, au nom
-//!   de l'utilisateur) ; la lecture de l'index ([`SearchIndex::resolve`] →
+//!   titulaire sur le dossier, une fois ([`MailboxGrant::check`] → `fn::mail_mailbox_scope`, au
+//!   nom de l'utilisateur) ; la lecture de l'index ([`SearchIndex::resolve`] →
 //!   `fn::mail_search_text_resolve`, session système) n'est possible qu'avec la preuve de ce
-//!   contrôle ([`SearchGrant`], que seul `grant` construit). Les ensembles trouvés sont gardés
+//!   contrôle ([`MailboxGrant`], que seul `check` construit). Les ensembles trouvés sont gardés
 //!   par la session d'une fenêtre à l'autre.
 //!
 //! Aucun texte de message, aucun texte cherché, aucune clé n'est journalisé : les journaux et les
@@ -54,11 +54,12 @@ use std::time::{Duration, Instant};
 use surrealdb::types::RecordIdKey;
 
 use crate::error::{MailError, MailResult};
+use crate::grant::MailboxGrant;
 use crate::models::{
     MailRecordId, PendingSearchContent, SearchExtracted, SearchFailedParams, SearchFailure,
     SearchIndexItem, SearchIndexWriteParams, SearchKeyGetParams, SearchKeySetParams, SearchLeaf,
-    SearchPendingParams, SearchReindexParams, SearchReindexResult, SearchScopeParams,
-    SearchTextResolveParams, SearchTexts,
+    SearchPendingParams, SearchReindexParams, SearchReindexResult, SearchTextResolveParams,
+    SearchTexts,
 };
 use crate::store::MailStore;
 use crate::MODULE_ID;
@@ -321,28 +322,6 @@ impl SearchKeys {
     }
 }
 
-/// Preuve du contrôle des droits du titulaire sur un dossier (`fn::mail_search_scope`, au nom
-/// de l'utilisateur) : la lecture de l'index sous la session système n'est offerte qu'avec elle,
-/// et seul [`SearchIndex::grant`] la construit.
-#[derive(Debug, Clone)]
-pub struct SearchGrant {
-    mailbox: MailRecordId,
-    account: MailRecordId,
-    tenant: MailRecordId,
-}
-
-impl SearchGrant {
-    /// Dossier contrôlé.
-    pub fn mailbox(&self) -> &MailRecordId {
-        &self.mailbox
-    }
-
-    /// Compte du dossier.
-    pub fn account(&self) -> &MailRecordId {
-        &self.account
-    }
-}
-
 /// Termes calculés d'un message, prêts à devenir les jetons de chaque compte servi (calculés une
 /// fois par l'étape « index » de la chaîne de remise). `Debug` sans aucun texte.
 #[derive(Clone)]
@@ -439,30 +418,15 @@ impl SearchIndex {
         Criterion::new(kind, text, &self.inner.settings.languages)
     }
 
-    /// Contrôle des droits du titulaire sur le dossier, au nom de l'utilisateur (`user`) : le
-    /// seul contrôle `fn::mail_can` d'une recherche, fait avant toute lecture de l'index.
-    pub async fn grant(&self, user: &MailStore, mailbox: &str) -> MailResult<SearchGrant> {
-        let scope = user
-            .search_scope(SearchScopeParams {
-                mailbox: mailbox.to_string(),
-            })
-            .await?;
-        Ok(SearchGrant {
-            mailbox: scope.mailbox,
-            account: scope.account,
-            tenant: scope.tenant,
-        })
-    }
-
     /// Ensembles d'UID du dossier contrôlé pour chaque critère (UID jusqu'à `uid_max`), lus
     /// dans l'index sous la session système de l'hôte.
     pub async fn resolve(
         &self,
-        grant: &SearchGrant,
+        grant: &MailboxGrant,
         criteria: &[Criterion],
         uid_max: Option<u32>,
     ) -> MailResult<SearchTexts> {
-        let (key, created) = self.inner.keys.key(&grant.tenant, &grant.account).await?;
+        let (key, created) = self.inner.keys.key(grant.tenant(), grant.account()).await?;
         if created {
             self.inner
                 .metrics
@@ -489,8 +453,8 @@ impl SearchIndex {
             .inner
             .system
             .search_text_resolve(SearchTextResolveParams {
-                mailbox: grant.mailbox.to_sql(),
-                account: grant.account.to_sql(),
+                mailbox: grant.mailbox().to_sql(),
+                account: grant.account().to_sql(),
                 leaves,
                 text_version: i64::from(TEXT_VERSION),
                 uid_min: None,

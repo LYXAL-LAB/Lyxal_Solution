@@ -69,11 +69,14 @@ compte de service et la session système : remise, contention, pages, synchronis
 IMAP côté base (`--imap`, lot 8b) et index plein texte (`--fulltext-body` ou `--fulltext-only`,
 sous-lot 9a : jetons opaques par compte, corpus de Zipf de `--words` mots par message, recherches,
 écriture des jetons, réservation, réindexation, vérification qu'une mise à jour de la liste
-`messages` d'un document ne recalcule pas l'index), tri et fils (`--sort-thread`, sous-lot 9d :
-projections `sort` et `thread` par plages et par listes de 1 000 UID, recherche de tout le
-dossier, `ORDER BY` de SurrealDB pour comparaison), POP3 (`--pop3`, sous-lot 9e : photographie de
-la boîte par la projection `uid_size` en pages de 50 000, comparée à la projection `uid` de
-`SELECT` ; fiche relue et `\Seen` posé par `RETR`). Moteur en mémoire, ou RocksDB
+`messages` d'un document ne recalcule pas l'index), tri et fils (`--sort-thread`, sous-lots 9d
+et 9f : contrôle du titulaire par `fn::mail_mailbox_scope` au nom du membre, puis projections
+`sort` et `thread` de `fn::mail_message_keys` sous la session système par plages et par listes de
+5 000 UID, recherche de tout le dossier, `ORDER BY` de SurrealDB pour comparaison), POP3
+(`--pop3`, sous-lots 9e et 9f : photographie de la boîte par le même contrôle puis la projection
+`size` de `fn::mail_message_keys` en pages de 50 000 sous la session système, comparée à la projection `uid` de `SELECT` ; fiche
+relue et `\Seen` posé par `RETR`). Mesures de bout en bout (sessions IMAP et POP3 réelles) :
+essai `#[ignore]` `sort_pop3_load` de `lyxal_mail`. Moteur en mémoire, ou RocksDB
 (`--engine rocksdb --data-dir <dossier vide>`, place sur disque après le chargement, après l'arrêt
 et après un redémarrage suivi de `--settle` secondes ; le dossier est laissé en place). Résultats :
 `crates/lyxal_mail/README.md`.

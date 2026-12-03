@@ -7,7 +7,7 @@
 -- text de fn::mail_message_search et ensembles de fn::mail_search_text_resolve (jeton présent,
 -- absent, porté par un autre compte, conjonction, disjonction, avec drapeaux et plages d'UID, not,
 -- contenus pas encore indexés rendus dans unindexed, autre version, ensembles ramenés à la
--- fenêtre) ; contrôle du titulaire avant toute lecture de l'index (fn::mail_search_scope :
+-- fenêtre) ; contrôle du titulaire avant toute lecture de l'index (fn::mail_mailbox_scope :
 -- titulaire, autre membre, administrateur, autre organisation, compte de service) et lecture de
 -- l'index réservée à la session système (décision du CTO après 9a) ; copie et déplacement sans document nouveau ; document illisible par
 -- un autre membre et par l'administrateur ; écritures directes refusées par les gardes ; droits
@@ -465,28 +465,28 @@ RETURN count(SELECT id FROM mail_search_doc WHERE content IS NONE) == 0
 -- en tant que: jean
 {
     LET $box = fn::essai_id("recherche");
-    LET $scope = fn::mail_search_scope({ mailbox: $box });
+    LET $scope = fn::mail_mailbox_scope({ mailbox: $box });
     RETURN $scope.ok AND $scope.data.{ mailbox, account, tenant } == { mailbox: type::record($box), account: type::record(fn::essai_id("jean")), tenant: auth_organization:alpha }
         AND fn::mail_search_text_resolve({ mailbox: $box, account: fn::essai_id("jean"), leaves: [{ terms: [[fn::essai_jeton(fn::essai_id("jean"), "facture")]] }], text_version: 1 }).error.code == "MAIL_PERMISSION_DENIED";
 };
 
 -- test: contrôle du titulaire : un autre membre de l'organisation est refusé (dossier invisible), même par un dossier qu'il nomme
 -- en tant que: marie
-RETURN fn::mail_search_scope({ mailbox: fn::essai_id("recherche") }).error.code == "MAIL_MAILBOX_NOT_FOUND"
-    AND fn::mail_search_scope({ mailbox: fn::essai_id("marie_inbox") }).ok
+RETURN fn::mail_mailbox_scope({ mailbox: fn::essai_id("recherche") }).error.code == "MAIL_MAILBOX_NOT_FOUND"
+    AND fn::mail_mailbox_scope({ mailbox: fn::essai_id("marie_inbox") }).ok
     AND fn::mail_search_text_resolve({ mailbox: fn::essai_id("recherche"), account: fn::essai_id("jean"), leaves: [{ terms: [["abcdefghijklmnop"]] }], text_version: 1 }).error.code == "MAIL_PERMISSION_DENIED";
 
 -- test: contrôle du titulaire : l'administrateur de l'organisation et une autre organisation sont refusés
 -- en tant que: admin
-RETURN fn::mail_search_scope({ mailbox: fn::essai_id("recherche") }).error.code IN ["MAIL_MAILBOX_NOT_FOUND", "MAIL_PERMISSION_DENIED"];
+RETURN fn::mail_mailbox_scope({ mailbox: fn::essai_id("recherche") }).error.code IN ["MAIL_MAILBOX_NOT_FOUND", "MAIL_PERMISSION_DENIED"];
 
 -- test: contrôle du titulaire : autre organisation refusée
 -- en tant que: autre
-RETURN fn::mail_search_scope({ mailbox: fn::essai_id("recherche") }).error.code IN ["MAIL_MAILBOX_NOT_FOUND", "MAIL_PERMISSION_DENIED"];
+RETURN fn::mail_mailbox_scope({ mailbox: fn::essai_id("recherche") }).error.code IN ["MAIL_MAILBOX_NOT_FOUND", "MAIL_PERMISSION_DENIED"];
 
 -- test: compte de service : contrôle accepté, lecture de l'index réservée à la session système
 -- en tant que: worker
-RETURN fn::mail_search_scope({ mailbox: fn::essai_id("recherche") }).ok
+RETURN fn::mail_mailbox_scope({ mailbox: fn::essai_id("recherche") }).ok
     AND fn::mail_search_text_resolve({ mailbox: fn::essai_id("recherche"), account: fn::essai_id("jean"), leaves: [{ terms: [["abcdefghijklmnop"]] }], text_version: 1 }).error.code == "MAIL_PERMISSION_DENIED";
 
 -- test: copie et déplacement : aucun document nouveau ; messages du document tenus

@@ -321,6 +321,14 @@ le `README.md` (« Mesure de la réservation »).
 | `src/pop3/{config,errors,metrics}.rs` | écrit pour Lyxal | sur le modèle de `src/imap/{config,errors,metrics}.rs` |
 | `tests/it/pop3.rs` | écrit pour Lyxal | dialogues sur les exemples de la RFC 1939 (§7 à §9) et de la RFC 2449 |
 
+### 3.8. Sous-lot 9f : lecture des clés, conformité et mesures
+
+| Fichier Lyxal | Nature | Source |
+| :--- | :--- | :--- |
+| `functions/mail_message.surql` (`fn::mail_message_keys`, `fn::mail_message_key_rows`), `src/imap/session/sort.rs` (lectures par plages de 5 000 et seuil de densité, `i;ascii-casemap` en majuscules) | écrit pour Lyxal | décision du CTO après le sous-lot 9d (requête propre plus légère) ; RFC 4790 §9.2 |
+| `tests/it/keys_load.rs` (mesures de bout en bout de `SORT`, `THREAD`, `STAT`, `RETR`) | écrit pour Lyxal | sur le modèle de `tests/it/imap_load.rs` (lot 8) |
+| `apps/lyxal-groupware/tests/it/pop3test.rs`, `scripts/conformance/pop3.sh`, `scripts/conformance/pop3_poplib.py`, mode `stress-sort` de `scripts/conformance/imaptest.sh` | écrit pour Lyxal | clients extérieurs `poplib` et `fetchmail`, `imaptest` (`lyxal_mail_proto/SOURCES.md` §7) |
+
 Chaque fichier porté garde son en-tête `SPDX-FileCopyrightText` d'origine, déclare sa licence
 retenue (`AGPL-3.0-only` pour Stalwart, `MIT` pour Mox) et décrit ses modifications pour Lyxal
 OS. Textes des licences : `LICENSES/AGPL-3.0-only.txt` (copie de `LICENSES/AGPL-3.0-only.txt` de

@@ -48,17 +48,17 @@ pub use domain::{
 };
 pub use mailbox::{
     Mailbox, MailboxCreateParams, MailboxDeleteParams, MailboxDeleted, MailboxListParams,
-    MailboxRefParams, MailboxUpdateParams,
+    MailboxRefParams, MailboxScope, MailboxScopeParams, MailboxUpdateParams,
 };
 pub use message::{
     ChangedMessage, CopiedMessage, CopyResult, EnvelopeAddress, ExpungeParams, ExpungeResult,
     FlagsSetParams, FlagsSetResult, Message, MessageChanges, MessageChangesParams,
     MessageCreateParams, MessageCursor, MessageEnvelope, MessageFlagsPage, MessageFlagsRow,
-    MessageListParams, MessagePage, MessagePageNext, MessageRefParams, MessageSearchPage,
-    MessageSearchParams, MessageSizePage, MessageSizeRow, MessageSortPage, MessageSortRow,
-    MessageTarget, MessageThreadPage, MessageThreadRow, MessageUidPage, MessageVersion, MoveResult,
-    MovedMessage, RemovedEntry, SearchHeader, SearchNode, SortKeyFields, SystemFlag,
-    ThreadGetParams, ThreadMessages, TransferParams, UidRange,
+    MessageKeysParams, MessageListParams, MessagePage, MessagePageNext, MessageRefParams,
+    MessageSearchPage, MessageSearchParams, MessageSizePage, MessageSizeRow, MessageSortPage,
+    MessageSortRow, MessageTarget, MessageThreadPage, MessageThreadRow, MessageUidPage,
+    MessageVersion, MoveResult, MovedMessage, RemovedEntry, SearchHeader, SearchNode,
+    SortKeyFields, SystemFlag, ThreadGetParams, ThreadMessages, TransferParams, UidRange,
 };
 pub use queue::{
     ClaimedRecipient, DeliveredItem, DestinationFailure, DsnAction, DsnDoneParams, DsnDue,
@@ -77,8 +77,7 @@ pub use search::{
     PendingSearchContent, SearchExtracted, SearchFailedParams, SearchFailedResult, SearchFailure,
     SearchIndexItem, SearchIndexWriteParams, SearchIndexWritten, SearchKeyGetParams,
     SearchKeyRecord, SearchKeySetParams, SearchLeaf, SearchPending, SearchPendingParams,
-    SearchReindexParams, SearchReindexResult, SearchScope, SearchScopeParams, SearchSkipped,
-    SearchTextResolveParams, SearchTexts,
+    SearchReindexParams, SearchReindexResult, SearchSkipped, SearchTextResolveParams, SearchTexts,
 };
 pub use settings::{
     EffectiveSettings, SettingsGetParams, SettingsSetParams, SettingsView, StoredSettings,

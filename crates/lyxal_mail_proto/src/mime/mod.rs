@@ -20,6 +20,7 @@
 mod build;
 pub mod search;
 mod sort;
+mod subject;
 
 pub(crate) use build::to_offset_date_time;
 pub use sort::{SortKeys, MAX_SORT_KEY_BYTES};
@@ -288,4 +289,20 @@ pub struct PartPosition {
 /// [`MimeError`] pour un message vide, sans en-tête lisible, ou au-delà des limites.
 pub fn parse(raw: &[u8], limits: &MimeLimits) -> Result<ParsedMessage, MimeError> {
     build::parse(raw, limits)
+}
+
+/// Lit un message déposé par le titulaire de la boîte (`APPEND` d'IMAP), sous les limites
+/// données : comme [`parse`], mais un message sans aucun champ d'en-tête est accepté (décision du
+/// CTO du 2026-12-03, question Q1 du lot 9) et lu avec une enveloppe vide et une seule partie
+/// `text/plain`, dont le corps suit la ligne vide de tête (`\r\n1\r\n` : corps `1\r\n`). Un
+/// texte qui ne commence pas par une ligne vide et n'a aucun champ (`bonjour`) reste refusé : ses
+/// lignes ne sont ni un en-tête ni un corps séparé, et l'index ne saurait pas le lire. La
+/// réception SMTP et le dépôt authentifié (587, 465) gardent [`parse`] et son refus
+/// [`MimeError::NoHeader`].
+///
+/// # Errors
+///
+/// [`MimeError`] pour un message vide, illisible ou au-delà des limites.
+pub fn parse_deposit(raw: &[u8], limits: &MimeLimits) -> Result<ParsedMessage, MimeError> {
+    build::parse_deposit(raw, limits)
 }

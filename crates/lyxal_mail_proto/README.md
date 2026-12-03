@@ -46,17 +46,31 @@ aperçu, décision M8) :
 | `envelope` | Valeur brute de `Date`, sujet décodé, adresses de `From`, `Sender`, `Reply-To`, `To`, `Cc`, `Bcc` (groupes compris), `Message-ID`, `In-Reply-To`, `References` (sans `<>`) |
 | `structure` | Arbre des parties : type et sous-type en minuscules, paramètres, disposition, nom de fichier (RFC 2231 décodé), `Content-ID`, description, langues, emplacement, encodage de transfert, positions dans le message brut (`header_offset`, `body_offset`, `end_offset`), taille et nombre de lignes du corps transmis, pièce jointe ou non, réparation signalée (`malformed`) ; messages joints lus avec leur enveloppe |
 | `thread` | `Message-ID` et ancêtres sans doublon, du plus proche au plus lointain (`In-Reply-To`, puis `References` de la fin vers le début) |
-| `base_subject` | Sujet de base (RFC 5256 §2.1) : préfixes de réponse et de transfert retirés par `mail-parser` (`thread_name` : `Re:`, `Fwd:`, `[…]` de tête, `(fwd)` final, `[fwd: …]`, et les préfixes de réponse d'autres langues), blancs ramenés à une espace ; conformité à la RFC 5256 §2.1 vérifiée au sous-lot 9d (essai `base_subject_follows_rfc_5256_section_2_1`) |
-| `reply` | Le sujet porte une marque de réponse ou de transfert (sujet de base différent du sujet privé de ses seuls blocs `[…]` de tête ; RFC 5256 §2.1) : réunion des fils par le sujet de `THREAD=REFERENCES` (sous-lot 9d) |
+| `base_subject` | Sujet de base selon la seule règle de la RFC 5256 §2.1 (`mime::subject`, décision du CTO du 2026-12-03) : `Re:`, `Fw:`, `Fwd:` en casse indifférente, blocs `[…]` de tête, `(fwd)` final, enveloppes `[fwd: …]`, blancs ramenés à une espace ; essai `base_subject_follows_rfc_5256_section_2_1` |
+| `reply` | Le sujet porte une marque de réponse ou de transfert : l'extraction a retiré un `(fwd)` final, un préfixe `Re:` / `Fw:` / `Fwd:` ou une enveloppe `[fwd: …]` (un bloc `[…]` retiré seul n'en est pas une ; RFC 5256 §2.1 et §4) : réunion des fils par le sujet de `THREAD=REFERENCES` (sous-lot 9d) |
 | `sent_at` | Date de `Date` (`time::OffsetDateTime`), `None` si absente ou illisible ; `sent_offset()` : son décalage en minutes (de −1 439 à 1 439, `None` au-delà), gardé par `lyxal_mail` pour `SENTON` et `ENVELOPE` (sous-lot 9d) |
-| `sort` | Clés de tri (`SortKeys`, sous-lot 9d) : partie locale en minuscules ASCII de la première adresse de `From`, `To`, `Cc` (RFC 5256 §3) ; nom affiché, sinon adresse, en minuscules, de la première adresse de `From` et `To` (`SORT=DISPLAY`, RFC 5957) ; 64 octets au plus, coupés à une limite de caractère ; première adresse : la première qui porte une adresse, membres des groupes compris |
+| `sort` | Clés de tri (`SortKeys`, sous-lot 9d) : partie locale en minuscules ASCII de la première adresse de `From`, `To`, `Cc` (RFC 5256 §3) ; nom affiché, sinon adresse, en minuscules, de la première adresse de `From` et `To` (`SORT=DISPLAY`, RFC 5957) ; 64 octets au plus, coupés à une limite de caractère ; première adresse : la première entrée du champ, comme la première adresse de l'`ENVELOPE` d'IMAP (début d'un groupe compris : son nom tient lieu de partie locale et de nom affiché ; boîte sans adresse : nom affiché seul ; route source obsolète ignorée ; sous-lot 9f, scripts `sort-addresses` et `sort-display-from` d'`imaptest`, comme Dovecot) |
 | `has_attachment` | Au moins une pièce jointe : disposition `attachment`, message joint, ou nom de fichier sans disposition `inline` ; un `multipart` par sa seule disposition `attachment` (parties des messages joints exclues) |
 | `is_report` | Partie racine `multipart/report` (avis de non-remise : pas de rapprochement de fil par le sujet) |
+
+Sujet de base : écrit pour Lyxal dans `mime::subject` d'après la RFC 5256 §2.1 seule (décision
+du CTO du 2026-12-03, question Q2 du lot 9), au lieu de `thread_name` de `mail-parser`, qui
+retirait tout mot de quatre lettres au plus suivi de `:` (`Ad: x` → `x`) ; aucun préfixe d'une
+autre langue (`AW:`, `SV:`) n'est retiré ; enveloppes `[fwd: …]` imbriquées ouvertes une à une
+(étape 6 répétée). Groupes : un commentaire
+seul dans un groupe nommé (`groupe: (texte) ;`), que `mail-parser` lit comme une boîte sans
+adresse, est écarté (RFC 5322 §3.4 ; sous-lot 9f).
 
 `parse` ne rejette presque rien : un message reçu se garde même mal formé (frontière absente,
 partie coupée, type incomplet, date illisible). `MimeError` seulement pour un message vide, sans
 aucun champ d'en-tête lisible, ou au-delà des limites ; `lyxal_mail` la traduit en
 `MAIL_MESSAGE_MALFORMED`. Les erreurs ne contiennent aucune donnée du message.
+
+`parse_deposit` (dépôt `APPEND` du titulaire, décision du CTO du 2026-12-03, question Q1 du
+lot 9) accepte en plus un message sans aucun champ d'en-tête qui commence par une ligne vide :
+enveloppe vide, une partie `text/plain` dont le corps suit cette ligne. Un texte sans ligne vide
+de tête (`bonjour`) reste refusé (`MimeError::NoHeader`) : `mail-parser` ne le lit pas, et
+l'index ne le pourrait pas. La réception SMTP et le dépôt des ports 587 et 465 gardent `parse`.
 
 ### Texte pour la recherche (`mime::search`, lot 8)
 
@@ -486,6 +500,17 @@ session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
   (`cargo +nightly-2026-10-20 fuzz run <cible>`). Au lot 8, `imap_receiver` a trouvé une
   dépendance du point d'arrêt d'une borne au découpage de l'entrée (corrigée, couverte par un
   essai), puis a tourné 120 s sans incident ; les quatre autres cibles IMAP, 60 s sans incident.
+  Sous-lot 9c (60 s par cible, contrôles de dépassement actifs) : aucun arrêt — `extract_pdf`
+  182 092 exécutions, `extract_rtf` 865 177, `extract_zip` 530 458, `extract_ooxml` 292 321,
+  `extract_odf` 529 843, `extract_epub` 416 248. Sous-lot 9e : `pop3_request`, 436 163
+  exécutions, aucun arrêt.
+* mesures du texte des pièces jointes (sous-lot 9c, essai `#[ignore]`
+  `measure_a_five_mebibyte_pdf_and_docx`, profil optimisé, machine de 4 cœurs partagée) : PDF de
+  4 Mio (1 200 pages, 3,4 Mio de texte) lu en 160 ms en médiane, 181 ms au pire (objectif ≤ 1 s
+  pour 5 Mio : tenu) ; DOCX du même texte en 8 ms ; en profil de développement, bombe XML de
+  32 Mio dans un DOCX de moins de 1 Mio et 64 Mio de zéros d'un flux PDF arrêtés au budget de
+  2 Mio, 200 000 niveaux d'imbrication XML et RTF lus sans débordement de pile, échéance passée :
+  lecture arrêtée.
 
 ### Oracle différentiel `imap-codec` (`tools/imap_oracle/`, décision I27)
 
@@ -515,8 +540,9 @@ n'a aucune extension de tri ni de fil (réponses `* SORT`, `* SORT … (MODSEQ n
 `ESORT`, `* THREAD` en arbre, et commandes `SORT`, `UID SORT`, `SORT RETURN`, `THREAD`,
 `UID THREAD`, non comparées) ; les deux commandes fautives (`SORT DATE …` sans parenthèses,
 `THREAD` sans algorithme) sont refusées par les deux. Le tri et les fils n'ont donc pas d'oracle
-indépendant : leurs réponses sont vérifiées sur les exemples de la RFC 5256 §4 par les essais, et
-par `imaptest` en 9f.
+`imap-codec` : leurs réponses sont vérifiées sur les exemples de la RFC 5256 §4 par les essais, et
+par `imaptest` (scripts `sort`, `thread`, `esort` et voisins, passage du sous-lot 9f : README de
+`lyxal_mail`, « Conformité : `imaptest` »).
 
 ## Licence
 

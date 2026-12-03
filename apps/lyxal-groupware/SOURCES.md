@@ -31,6 +31,10 @@ sont écrits pour Lyxal OS, sans code repris ; la session est dans `lyxal_mail`
 (`crates/lyxal_mail/SOURCES.md` §3.7), la syntaxe portée de Stalwart `pop3` dans
 `lyxal_mail_proto` (`crates/lyxal_mail_proto/SOURCES.md` §9).
 
+Sous-lot 9f (lot 9) : le serveur d'essai des clients POP3 indépendants (`tests/it/pop3test.rs`,
+lancé par `scripts/conformance/pop3.sh`) est écrit pour Lyxal OS, sans code repris
+(`crates/lyxal_mail/SOURCES.md` §3.8 ; outils extérieurs : `crates/lyxal_mail_proto/SOURCES.md` §7).
+
 Chaque fichier porté garde son en-tête `SPDX-FileCopyrightText` d'origine, déclare
 `SPDX-License-Identifier: AGPL-3.0-only` et décrit ses modifications pour Lyxal OS. Les autres
 fichiers sont écrits pour Lyxal OS. Le code commun aux hôtes vient de `crates/lyxal_host`, qui ne

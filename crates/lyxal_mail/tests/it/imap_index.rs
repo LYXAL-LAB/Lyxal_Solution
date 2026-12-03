@@ -14,7 +14,7 @@ use lyxal_mail::models::{
     SearchExtracted, SearchIndexItem, SearchIndexWriteParams, SearchLeaf, SearchTextResolveParams,
 };
 use lyxal_mail::net::MemoryBudget;
-use lyxal_mail::{Delivery, DeliveryFlags, MailIngest, SearchIndex, SearchSettings};
+use lyxal_mail::{Delivery, DeliveryFlags, MailIngest, MailboxGrant, SearchIndex, SearchSettings};
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
@@ -203,7 +203,7 @@ async fn imap_search_is_served_by_the_index_and_unindexed_contents_are_verified(
     }
     let reads = index.snapshot()["search_index_reads"];
     assert!(reads >= 20, "{reads}");
-    // Tri et fils (sous-lot 9d) : même recherche par l'index (contrôle du titulaire, contenus
+    // Tri et fils : même recherche par l'index (contrôle du titulaire, contenus
     // pas encore indexés vérifiés), puis clés lues au nom de l'utilisateur
     let sorted = client
         .command(
@@ -264,7 +264,7 @@ async fn a_non_holder_is_refused_before_any_reading_of_the_index() {
     let reads = || index.snapshot()["search_index_reads"];
 
     // Un autre membre de l'organisation : refusé par le contrôle du titulaire, rien n'est lu
-    let refused = index.grant(&marie.store, &jean.inbox).await;
+    let refused = MailboxGrant::check(&marie.store, &jean.inbox).await;
     assert!(["MAIL_MAILBOX_NOT_FOUND", "MAIL_PERMISSION_DENIED"].contains(&code(refused).as_str()));
     assert_eq!(reads(), 0);
 
@@ -289,8 +289,7 @@ async fn a_non_holder_is_refused_before_any_reading_of_the_index() {
     }
 
     // Le titulaire passe le contrôle ; l'index trouve son message
-    let grant = index
-        .grant(&jean.store, &jean.inbox)
+    let grant = MailboxGrant::check(&jean.store, &jean.inbox)
         .await
         .expect("contrôle");
     let criterion = index
@@ -302,6 +301,36 @@ async fn a_non_holder_is_refused_before_any_reading_of_the_index() {
         .expect("ensembles");
     assert_eq!((texts.found, texts.unindexed), (vec![vec![1]], vec![]));
     assert_eq!(reads(), 1);
+
+    // Clés des messages (SORT, THREAD, POP3 ; décision du CTO du 2026-12-03) : même contrôle,
+    // lecture sous la session système seulement ; ni le titulaire ni un autre membre ne la font
+    // eux-mêmes, et un dossier d'un autre compte que celui contrôlé n'est pas lu
+    for store in [&jean.store, &marie.store] {
+        let refused = store
+            .message_keys_sizes(grant.keys())
+            .await
+            .map_err(lyxal_mail::MailError::from);
+        assert_eq!(code(refused), "MAIL_PERMISSION_DENIED");
+    }
+    let sizes = bench
+        .system
+        .message_keys_sizes(grant.keys())
+        .await
+        .expect("tailles");
+    assert_eq!(
+        sizes.items.iter().map(|row| row.uid).collect::<Vec<_>>(),
+        [1]
+    );
+    let other = lyxal_mail::models::MessageKeysParams {
+        account: marie.account.clone(),
+        ..grant.keys()
+    };
+    let refused = bench
+        .system
+        .message_keys_sort(other)
+        .await
+        .map_err(lyxal_mail::MailError::from);
+    assert_eq!(code(refused), "MAIL_MAILBOX_NOT_FOUND");
 }
 
 #[tokio::test]
@@ -338,8 +367,7 @@ async fn two_nodes_index_a_backlog_without_sharing_a_content() {
     let created =
         first.snapshot()["search_keys_created"] + second.snapshot()["search_keys_created"];
     assert_eq!(created, 1);
-    let grant = first
-        .grant(&jean.store, &jean.inbox)
+    let grant = MailboxGrant::check(&jean.store, &jean.inbox)
         .await
         .expect("contrôle");
     let criterion = first

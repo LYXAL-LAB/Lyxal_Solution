@@ -268,3 +268,22 @@ DEFINE FUNCTION OVERWRITE fn::mail_mailbox_delete($params: object) {
     IF $deleted == NONE OR $expunged != $mailbox.total { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_mailbox" }); };
     RETURN fn::result_ok({ deleted: true, expunged: $expunged });
 } COMMENT "Supprime un dossier ({ mailbox, remove_messages (faux par défaut) }) : refus pour la boîte de réception (MAIL_MAILBOX_PROTECTED), un dossier parent (MAIL_MAILBOX_HAS_CHILDREN), un dossier non vide sans remove_messages (MAIL_MAILBOX_NOT_EMPTY) ou de plus de 5 000 messages (MAIL_MAILBOX_TOO_LARGE : vider d'abord par lots, fn::mail_message_expunge en mode all) ; pierres tombales des messages et du dossier ; les abonnements au chemin restent (RFC 9051 §6.3.7 : \\NonExistent) ; { deleted, expunged }. Droit : titulaire du compte";
+
+-- ----------------------------------------------------------------------------
+-- fn::mail_mailbox_scope
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::mail_mailbox_scope($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        mailbox: { checks: [|$v: any| fn::validation_record($v, "mail_mailbox")], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid {
+        RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
+    };
+    LET $p = $report.value;
+    LET $mailbox = (SELECT id, tenant, account, uid_next FROM ONLY $p.mailbox);
+    IF $mailbox == NONE { RETURN fn::error_result("MAIL_MAILBOX_NOT_FOUND", $p.language, { mailbox: <string> $p.mailbox }); };
+    IF !fn::mail_can({ action: "mailbox", tenant: $mailbox.tenant, account: $mailbox.account }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
+    RETURN fn::result_ok({ mailbox: $mailbox.id, account: $mailbox.account, tenant: $mailbox.tenant, uid_next: $mailbox.uid_next });
+} COMMENT "Contrôle des droits du titulaire sur un dossier avant une lecture sous la session système de l'hôte ({ mailbox }) : le seul contrôle fn::mail_can d'une recherche dans l'index plein texte (fn::mail_search_text_resolve) ou d'une lecture des clés des messages (fn::mail_message_keys : SORT, THREAD, photographie de POP3), fait au nom de l'utilisateur ; { mailbox, account, tenant, uid_next } ; dossier invisible : MAIL_MAILBOX_NOT_FOUND ; autre identité : MAIL_PERMISSION_DENIED. La session de l'hôte ne lit l'index ou les clés qu'après ce contrôle (décisions du CTO après le sous-lot 9a et du 2026-12-03). Droit : titulaire du compte, compte de service";

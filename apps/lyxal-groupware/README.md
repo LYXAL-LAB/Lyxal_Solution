@@ -15,8 +15,8 @@ seul binaire de Lyxal OS qui lie des crates AGPL (`lyxal_mail`) et porte du code
 du programme courrier réalisés : réception du port 25 avec avis reçus sur les adresses de
 retour, règle contre la rétrodiffusion et transfert des alias vers l'extérieur (§4 bis), dépôt
 authentifié des ports 587 et 465 (§4 ter), envoi vers Internet (§4 quater) ; lot 8 (IMAP des
-ports 143 et 993, §4 quinquies) ; lot 9 en cours (index plein texte, tri et fils, POP3 des ports
-110 et 995, §4 sexies).** L'hôte porte les services du courrier (réception SMTP, dépôt d'un message
+ports 143 et 993, §4 quinquies) ; lot 9 (index plein texte, tri et fils, POP3 des ports 110 et
+995, §4 sexies ; conformité `imaptest` et clients POP3 indépendants).** L'hôte porte les services du courrier (réception SMTP, dépôt d'un message
 chiffré au repos, lecture, maintenance exécutée par `lyxal_scheduler`) et les modules dont ils ont
 besoin (coffre-fort, stockage, planificateur, §2). Les écoutes `smtp` sont servies par la
 réception SMTP de `lyxal_mail` (§4 bis), les écoutes `submission` par son dépôt authentifié
@@ -288,7 +288,7 @@ ou flux PDF), `attachment_max_decompressed_bytes` (256 Mio, 1 Mio à 1 Gio pour 
 `attachment_seconds` (3, au moins 1 et moins que `timeout_seconds` : un document trop lent est
 coupé, le corps reste indexé).
 
-Tri et fils (lot 9, sous-lot 9d ; README de `lyxal_mail`, « Tri et fils (sous-lot 9d) ») : IMAP
+Tri et fils (lot 9, sous-lots 9d et 9f ; README de `lyxal_mail`, « Tri et fils ») : IMAP
 annonce `SORT`, `SORT=DISPLAY`, `ESORT`, `THREAD=ORDEREDSUBJECT` et `THREAD=REFERENCES` ; la
 recherche est celle de `SEARCH` (par l'index quand l'hôte le fournit), le tri et les fils sont
 calculés dans le nœud, en mémoire réservée sur son budget. Réglages de `[imap]` :
@@ -300,8 +300,8 @@ lire. Aucun worker ni aucune section nouvelle.
 
 Les écoutes `protocol = "pop3"` (110 en `starttls`, 995 en `implicit` ; `none` refusé, §5.1 ;
 ALPN `pop3` ; délai d'inactivité 600 s) sont servies par `lyxal_mail::pop3::Pop3Handler`
-(comportement complet : README de `lyxal_mail`, « État actuel : `lyxal_mail::pop3` (sous-lot
-9e) »), avec les réglages de `[pop3]`. L'hôte lui remet l'authentificateur commun (mots de passe
+(comportement complet : README de `lyxal_mail`, « État actuel : `lyxal_mail::pop3` »), avec
+les réglages de `[pop3]`. L'hôte lui remet l'authentificateur commun (mots de passe
 d'application, permission `mail.mailbox.access`, protocole `pop3` du journal de `lyxal_auth`,
 client SurrealDB au nom de l'utilisateur) et la lecture des messages (stockage chiffré de
 l'hôte) ; la mémoire vient de la réservation de chaque connexion sur le budget du nœud. Boîte =
@@ -311,7 +311,10 @@ plus anciens seuls), `mark_seen` (`true` : `RETR` pose `\Seen`), `max_connection
 (10, 1 à 1 000, par nœud) ; contrôlés au démarrage, réglage fautif nommé. Aucun worker ni aucune
 table nouvelle. `/metrics` ajoute, sous `mail.pop3`, les mesures de POP3 (sessions,
 authentifications par issue, commandes par nom et par issue, octets, messages lus et effacés,
-boîtes coupées, conflits ; aucune adresse, aucun compte).
+boîtes coupées, conflits ; aucune adresse, aucun compte). Essais avec des clients indépendants
+(sous-lot 9f, hors CI) : `scripts/conformance/pop3.sh` lance l'essai `pop3test_server`
+(`tests/it/pop3test.rs` : hôte complet, écoutes `pop3` et `pop3s`, six messages remis) puis
+`poplib` de Python et `fetchmail` (README de `lyxal_mail`, « Conformité : clients POP3 »).
 
 ## 4 quater. Envoi (lot 6, sous-lot 6d)
 

@@ -90,7 +90,7 @@ impl Client {
 
 /// Configuration : support disque, clé maîtresse, clé applicative si `with_application_key`,
 /// écoutes `pop3` (110 en STLS) et `pop3s` (995 en TLS implicite).
-fn config(
+pub(crate) fn config(
     database: &str,
     root: &std::path::Path,
     certificates: &TestCertificates,

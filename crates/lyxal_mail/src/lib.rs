@@ -43,6 +43,7 @@ pub mod dkim;
 pub mod dns;
 pub mod dsn;
 pub mod error;
+pub mod grant;
 pub mod imap;
 pub mod ingest;
 pub mod login;
@@ -63,11 +64,10 @@ pub use delivery::{
     delivery_key, AccountQueue, DeliveryOutcome, DeliveryPipeline, QueueStats, MAX_BATCH,
 };
 pub use error::{MailError, MailResult};
+pub use grant::MailboxGrant;
 pub use ingest::{Delivery, MailIngest, ReceivedDelivery, MAIL_BUCKET};
 pub use maintenance::{MailMaintenance, MaintenanceReport};
 pub use mime::DeliveryFlags;
 pub use module::{MailHealthCheck, MailModule, RequiredHost, REQUIRED_HOST_ABSENCE_LIMIT};
-pub use search::{
-    SearchGrant, SearchIndex, SearchIndexWorker, SearchKeys, SearchSettings, SearchTerms,
-};
+pub use search::{SearchIndex, SearchIndexWorker, SearchKeys, SearchSettings, SearchTerms};
 pub use store::MailStore;
