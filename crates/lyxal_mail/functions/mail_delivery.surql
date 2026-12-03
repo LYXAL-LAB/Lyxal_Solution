@@ -292,7 +292,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_merge($rows: array<object>) -> array
     });
 } COMMENT "Interne : cibles résolues réunies par dossier ($rows : [{ key, mailbox, segments, seen, answered, flagged, deleted, draft, keywords }]) : un dossier nommé plusieurs fois reçoit une seule inscription, drapeaux réunis (ou), mots-clés réunis sans doublon";
 
-DEFINE FUNCTION OVERWRITE fn::mail_delivery_targets($account: record<mail_account>, $inbox: record<mail_mailbox>, $targets: array<object>) -> array<object> {
+DEFINE FUNCTION OVERWRITE fn::mail_delivery_targets($account: record<mail_account>, $inbox: record<mail_mailbox>, $targets: array<object>, $max_mailboxes: int) -> array<object> {
     LET $rows = array::map($targets, |$t| {
         LET $flags = fn::mail_flags_apply({ seen: $t.seen, answered: $t.answered, flagged: $t.flagged, deleted: $t.deleted, draft: $t.draft, keywords: [] }, $t.keywords ?? [], [], NONE);
         LET $parsed = IF $t.mailbox IS NONE AND $t.special_use IS NONE AND $t.path IS NOT NONE { fn::mail_mailbox_path_parse($t.path) } ELSE { { valid: false } };
@@ -311,8 +311,24 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_targets($account: record<mail_accoun
             mailbox: $box, segments: IF $create { $parsed.segments } ELSE { NONE }
         });
     });
-    RETURN fn::mail_delivery_merge($rows);
-} COMMENT "Interne : cibles d'un élément ($targets, contrôlées) d'un compte ($account, boîte de réception $inbox) vers ses dossiers, sans écriture : dossier par identifiant (du compte), par rôle SPECIAL-USE ou par chemin (fn::mail_mailbox_path_parse) ; dossier absent : à créer (chemin et create : segments rendus), sinon boîte de réception ; drapeaux et mots-clés mis en forme (fn::mail_flags_apply) ; réunies par dossier (fn::mail_delivery_merge) : [{ key, mailbox (NONE : à créer), segments, seen, answered, flagged, deleted, draft, keywords }]";
+    -- Limite de dossiers résolue avant le quota, dans l'ordre des cibles et comme
+    -- fn::mail_mailbox_ensure la comptera à l'écriture : un chemin qui ne tient plus retombe sur la
+    -- boîte de réception, et y est réuni avec elle
+    LET $prefixes = |$segments: array| array::map(<array> (0..array::len($segments)), |$rank| array::join(array::slice($segments, 0, $rank + 1), "/"));
+    LET $wanted = array::distinct(array::flatten(array::map(array::filter($rows, |$r| $r.mailbox IS NONE), |$r| $prefixes($r.segments))));
+    LET $existing = IF array::len($wanted) = 0 { [] } ELSE { (SELECT VALUE path FROM mail_mailbox WHERE account = $account AND path IN $wanted) };
+    LET $count = (SELECT VALUE mailbox_count FROM ONLY $account);
+    LET $plan = array::fold($rows, { rows: [], made: [] }, |$acc, $r| {
+        IF $r.mailbox IS NOT NONE { RETURN { rows: array::append($acc.rows, $r), made: $acc.made }; };
+        LET $new = array::filter($prefixes($r.segments), |$path| !($path IN $existing) AND !($path IN $acc.made));
+        RETURN IF $count + array::len($acc.made) + array::len($new) > $max_mailboxes {
+            { rows: array::append($acc.rows, object::extend($r, { key: <string> $inbox, mailbox: $inbox, segments: NONE })), made: $acc.made }
+        } ELSE {
+            { rows: array::append($acc.rows, $r), made: array::concat($acc.made, $new) }
+        };
+    });
+    RETURN fn::mail_delivery_merge($plan.rows);
+} COMMENT "Interne : cibles d'un élément ($targets, contrôlées) d'un compte ($account, boîte de réception $inbox, $max_mailboxes : limite de dossiers de l'organisation) vers ses dossiers, sans écriture : dossier par identifiant (du compte), par rôle SPECIAL-USE ou par chemin (fn::mail_mailbox_path_parse) ; dossier absent : à créer (chemin et create : segments rendus) si ses dossiers manquants tiennent sous la limite, comptés dans l'ordre des cibles avec ceux des chemins précédents, sinon boîte de réception ; drapeaux et mots-clés mis en forme (fn::mail_flags_apply) ; réunies par dossier (fn::mail_delivery_merge) : [{ key, mailbox (NONE : à créer), segments, seen, answered, flagged, deleted, draft, keywords }], une inscription par entrée";
 
 DEFINE FUNCTION OVERWRITE fn::mail_delivery_seen_write($account: record<mail_account>, $tenant: record<auth_organization>, $seen: array<object>) -> none {
     FOR $entry IN $seen {
@@ -359,7 +375,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_item($account: record<mail_account>,
     };
     LET $inbox = (SELECT VALUE id FROM ONLY mail_mailbox WHERE account = $account AND role = "inbox" LIMIT 1);
     IF $inbox == NONE { RETURN $fail("MAIL_MAILBOX_NOT_FOUND", {}); };
-    LET $targets = fn::mail_delivery_targets($account, $inbox, $item.targets);
+    LET $targets = fn::mail_delivery_targets($account, $inbox, $item.targets, $settings.max_mailboxes_per_account);
     -- Tous les contrôles précèdent les écritures : taille, quota (une inscription par dossier), UID
     IF $content.size > $settings.max_message_bytes { RETURN $fail("MAIL_MESSAGE_TOO_LARGE", { size: $content.size, max_message_bytes: $settings.max_message_bytes }); };
     LET $quota = $owner.quota_bytes ?? $settings.default_quota_bytes;
@@ -371,14 +387,14 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_item($account: record<mail_account>,
     IF array::any((SELECT VALUE uid_next FROM $known_boxes), |$n| $n > 4294967295) { RETURN $fail("MAIL_MAILBOX_UID_EXHAUSTED", {}); };
     LET $stored = (UPDATE ONLY $content.id SET state = "stored", object = $object.data.id);
     IF $stored == NONE { RETURN $fail("MAIL_WRITE_FORBIDDEN", { table: "mail_content" }); };
-    -- Dossiers à créer (chemin et create), parents compris ; limite de dossiers atteinte : boîte de réception
-    LET $placed = fn::mail_delivery_merge(array::map($targets, |$t| {
+    -- Dossiers à créer (chemin et create), parents compris, tous sous la limite (replis déjà résolus
+    -- par fn::mail_delivery_targets) : un refus annule le lot
+    LET $placed = array::map($targets, |$t| {
         IF $t.mailbox IS NOT NONE { RETURN $t; };
         LET $made = fn::mail_mailbox_ensure({ id: $account, tenant: $owner.tenant, identity: $owner.identity }, $t.segments, 0);
-        IF $made.code = "MAIL_WRITE_FORBIDDEN" { THROW "MAIL_WRITE_FORBIDDEN"; };
-        LET $box = IF $made.code IS NONE { $made.parent } ELSE { $inbox };
-        RETURN object::extend($t, { key: <string> $box, mailbox: $box });
-    }));
+        IF $made.code IS NOT NONE { THROW $made.code; };
+        RETURN object::extend($t, { key: <string> $made.parent, mailbox: $made.parent });
+    });
     -- Mots-clés au-delà des limites du message ou du dossier : écartés, le message est remis
     LET $thread = fn::mail_thread_assign({ account: $account, message_id: $item.message_id, in_reply_to: $item.in_reply_to, references: $item.references, base_subject: $item.base_subject, is_report: $item.is_report });
     LET $email_id = <string> rand::uuid::v7();

@@ -251,7 +251,8 @@ par compte : index unique sur `active_account`), date d'activation, script qui n
 (règle de lecture par fiche) ; l'administrateur du courrier (`mail.domain.manage`) ne lit que les
 scripts **actifs qui redirigent** de son organisation, et jamais leur nom ni leur texte (droits
 par champ ; décision M11, question Q2). Écriture : titulaire (`fn::mail_can`, action `sieve`) ;
-le compte de service ne note que `broken`. `mail_sieve_seen` (`schema/22`) : identifiant déjà vu
+le compte de service ne note que `broken`, et supprime les scripts d'un compte en cours de purge
+(`deleting`, `fn::mail_account_purge_step`). `mail_sieve_seen` (`schema/22`) : identifiant déjà vu
 par un script (`duplicate`, réponse d'absence), `mail_sieve_seen:⟨<clé du compte>_<empreinte>⟩`,
 échéance à 31 jours au plus, compte de service seulement. `mail_delivery` garde désormais les
 messages inscrits par une remise (`messages`, 0 à 8 : un par dossier ; aucun : message écarté).
@@ -293,8 +294,8 @@ compte, son script actif et sa version (`sieve`, absent pour un script cassé).
 rôle SPECIAL-USE ou chemin, `create`, drapeaux, mots-clés ; `[{ special_use: inbox }]` par défaut)
 et les identifiants déjà vus du script (`sieve.seen`) : un message par dossier (même contenu, même
 `email_id`, même fil ; quota compté par inscription), dossier absent créé (`create`, parents
-compris ; limite de dossiers atteinte : boîte de réception) ou boîte de réception, dossier nommé
-deux fois inscrit une fois (drapeaux et mots-clés réunis), mots-clés au-delà des limites écartés ;
+compris ; limite de dossiers atteinte : boîte de réception, repli résolu avant le quota) ou boîte
+de réception, dossier nommé deux fois (ou repli sur un dossier déjà visé) inscrit une fois (drapeaux et mots-clés réunis), mots-clés au-delà des limites écartés ;
 aucun dossier : contenu et fichier libérés, fiche d'idempotence vide, `discarded`. Résultat d'un
 élément : `{ messages: [{ message, uid, mailbox }], duplicate, discarded }` ;
 `fn::mail_delivery_begin` rend `{ duplicate, messages }` pour un message déjà remis.

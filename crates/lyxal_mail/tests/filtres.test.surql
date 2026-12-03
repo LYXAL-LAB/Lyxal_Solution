@@ -354,7 +354,19 @@ RETURN fn::mail_sieve_prepare({ account: fn::essai_id("jean"), script: fn::essai
         { path: "Absent", create: false, seen: false, answered: false, flagged: true, deleted: false, draft: false, keywords: ["$b", "$a"] },
         { path: "Factures/2026", create: true, seen: false, answered: false, flagged: false, deleted: false, draft: false, keywords: [] },
         { special_use: "archive", seen: false, answered: false, flagged: false, deleted: false, draft: false, keywords: [] }
-    ]);
+    ], 1000);
+    -- Limite atteinte : le chemin à créer retombe sur la boîte de réception, réuni avec elle
+    LET $full = fn::mail_delivery_targets($jean, $inbox, [
+        { special_use: "inbox", seen: false, answered: false, flagged: false, deleted: false, draft: false, keywords: [] },
+        { path: "Factures/2026", create: true, seen: false, answered: false, flagged: true, deleted: false, draft: false, keywords: [] }
+    ], 6);
+    -- Place pour un dossier : le premier chemin est créé, le second (deux dossiers) retombe ; un
+    -- chemin sous un dossier prévu n'en compte qu'un
+    LET $room = fn::mail_delivery_targets($jean, $inbox, [
+        { path: "A", create: true, seen: false, answered: false, flagged: false, deleted: false, draft: false, keywords: [] },
+        { path: "B/C", create: true, seen: false, answered: false, flagged: false, deleted: false, draft: false, keywords: [] },
+        { path: "A/D", create: true, seen: false, answered: false, flagged: false, deleted: false, draft: false, keywords: [] }
+    ], 8);
     LET $merged = fn::mail_delivery_merge([{ key: "a", mailbox: NONE, segments: NONE, seen: false, answered: true, flagged: false, deleted: false, draft: false, keywords: ["$x"] },
         { key: "a", mailbox: NONE, segments: NONE, seen: true, answered: false, flagged: false, deleted: false, draft: false, keywords: ["$x", "$w"] }]);
     RETURN fn::mail_delivery_target_check({ path: "A", keywords: ["$devis"] }).value == { path: "A", create: false, seen: false, answered: false, flagged: false, deleted: false, draft: false, keywords: ["$devis"] }
@@ -367,6 +379,8 @@ RETURN fn::mail_sieve_prepare({ account: fn::essai_id("jean"), script: fn::essai
         AND $targets.find(|$t| $t.mailbox = $inbox).{ seen, flagged, keywords } == { seen: true, flagged: true, keywords: ["$a", "$b"] }
         AND $targets.find(|$t| $t.mailbox IS NONE).{ key, segments } == { key: "path:Factures/2026", segments: ["Factures", "2026"] }
         AND $targets.find(|$t| $t.mailbox = type::record(fn::essai_id("jean_archive"))) IS NOT NONE
+        AND $full.map(|$t| $t.{ mailbox, segments, flagged }) == [{ mailbox: $inbox, segments: NONE, flagged: true }]
+        AND $room.map(|$t| $t.key) == ["path:A", <string> $inbox, "path:A/D"]
         AND $merged == [{ key: "a", mailbox: NONE, segments: NONE, seen: true, answered: true, flagged: false, deleted: false, draft: false, keywords: ["$w", "$x"] }];
 };
 
@@ -487,6 +501,10 @@ CREATE fn::mail_sieve_seen_key(type::record(fn::essai_id("jean")), "loin") CONTE
         AND fn::mail_send_counters(object::extend($row, { origin: "vacation" }), $settings).kind == ["account_messages"];
 };
 
+-- test: lecture d'une redirection par le compte de service : réception d'origine rendue, pour l'avis à son expéditeur d'origine
+-- en tant que: worker
+RETURN fn::mail_submission_get({ submission: fn::essai_garde("redirection") }).data.forward == { envelope_from: "origine@ailleurs.test", spf: "pass", envelope_dkim: true };
+
 -- test: redirection extérieure ouverte par l'organisation
 -- en tant que: admin
 RETURN fn::mail_settings_set({ tenant: "auth_organization:alpha", sieve_redirect_external: true }).ok;
@@ -545,15 +563,65 @@ RETURN fn::mail_sieve_script_put({ name: "Autre", content: "keep;", summary: fn:
     AND fn::mail_sieve_script_activate({}).error.code == "MAIL_ACCOUNT_DISABLED"
     AND fn::mail_sieve_script_list({}).data.items.name == ["Renvoi"];
 
--- test: suppression du compte : purge de ses scripts (l'actif compris) et de ses identifiants vus
+-- test: le compte de service ne supprime pas les scripts d'un compte actif
+-- en tant que: worker
+{
+    LET $jean = type::record(fn::essai_id("jean"));
+    RETURN array::len(DELETE mail_sieve_script WHERE account = $jean RETURN BEFORE) == 0
+        AND array::len(SELECT * FROM mail_sieve_script WHERE account = $jean) == 2;
+};
+
+-- préparation: marie : un identifiant vu, puis compte supprimé (deleting)
 {
     LET $marie = type::record(fn::essai_id("marie"));
     fn::mail_delivery_seen_write($marie, auth_organization:alpha, [{ hash: string::repeat("12", 16), expires_at: time::now() + 1d }]);
     fn::mail_account_delete({ account: <string> $marie });
-    FOR $i IN 0..6 { fn::mail_account_purge_step({}); };
+};
+
+-- test: suppression du compte : purge par le compte de service de ses scripts (l'actif compris) et de ses identifiants vus
+-- en tant que: worker
+{
+    LET $marie = type::record(fn::essai_id("marie"));
+    LET $steps = array::map(<array> (0..6), |$i| fn::mail_account_purge_step({}));
+    IF array::any($steps, |$s| !$s.ok) { RETURN $steps; };
     RETURN !record::exists($marie) AND array::len(SELECT * FROM mail_sieve_script WHERE account = $marie) == 0
         AND array::len(SELECT * FROM mail_sieve_seen WHERE account = $marie) == 0
         AND array::len(SELECT * FROM mail_sieve_script WHERE account = type::record(fn::essai_id("jean"))) == 2;
+};
+
+-- test: autre (beta) : limite de dossiers atteinte (six dossiers) et quota de 250 octets
+-- en tant que: autre
+RETURN fn::mail_settings_set({ tenant: "auth_organization:beta", max_mailboxes_per_account: 6 }).ok
+    AND fn::mail_account_update({ account: fn::essai_id("autre"), quota_bytes: 250 }).ok;
+
+-- test: limite de dossiers atteinte : INBOX et un chemin à créer font une seule copie, remise dans le quota
+-- en tant que: worker
+{
+    LET $autre = fn::essai_id("autre");
+    LET $inbox = (SELECT VALUE id FROM ONLY mail_mailbox WHERE account = type::record($autre) AND role = "inbox" LIMIT 1);
+    LET $item = fn::essai_element($autre, 40, { size: 150, targets: [{ special_use: "inbox" }, { path: "Projets", create: true, flagged: true }] });
+    LET $done = fn::mail_delivery_commit({ account: $autre, items: [$item] }).data.items[0];
+    RETURN $done.error IS NONE AND array::len($done.messages) == 1 AND $done.messages[0].mailbox == $inbox
+        AND (SELECT VALUE flagged FROM ONLY $done.messages[0].message) == true
+        AND array::len(SELECT * FROM mail_mailbox WHERE account = type::record($autre) AND path = "Projets") == 0
+        AND (SELECT VALUE used_bytes FROM ONLY type::record($autre)) == 150 AND fn::essai_coherent($autre);
+};
+
+-- test: limite relevée à sept dossiers
+-- en tant que: autre
+RETURN fn::mail_settings_set({ tenant: "auth_organization:beta", max_mailboxes_per_account: 7 }).ok;
+
+-- test: quota insuffisant pour deux copies : MAIL_QUOTA_EXCEEDED sans rien écrire (ni dossier, ni message)
+-- en tant que: worker
+{
+    LET $autre = fn::essai_id("autre");
+    LET $count = array::len(SELECT * FROM mail_message WHERE account = type::record($autre));
+    LET $item = fn::essai_element($autre, 41, { size: 60, targets: [{ special_use: "inbox" }, { path: "Projets", create: true }] });
+    LET $done = fn::mail_delivery_commit({ account: $autre, items: [$item] }).data.items[0];
+    RETURN $done.error.code == "MAIL_QUOTA_EXCEEDED"
+        AND array::len(SELECT * FROM mail_mailbox WHERE account = type::record($autre) AND path = "Projets") == 0
+        AND array::len(SELECT * FROM mail_message WHERE account = type::record($autre)) == $count
+        AND (SELECT VALUE state FROM ONLY type::record($item.content)) == "pending" AND fn::essai_coherent($autre);
 };
 
 -- préparation: autre (beta) : un script actif et un identifiant vu

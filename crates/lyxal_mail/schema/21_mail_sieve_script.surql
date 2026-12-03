@@ -21,7 +21,8 @@
 -- de l'organisation (mail.domain.manage) voit en plus les scripts actifs qui redirigent (question
 -- Q2, fn::mail_sieve_redirect_list), sans leur nom ni leur texte (permissions des champs name, name_key et content :
 -- titulaire et compte de service seulement). Création et
--- suppression par le titulaire (fn::mail_can, action sieve) ; mise à jour par le titulaire ou le
+-- suppression par le titulaire (fn::mail_can, action sieve) ; suppression aussi par le compte de
+-- service pour un compte en cours de purge (deleting, fn::mail_account_purge_step) ; mise à jour par le titulaire ou le
 -- compte de service (script cassé noté par la remise). Garde (fn::mail_sieve_script_refusal) :
 -- organisation, compte et titulaire immuables, version qui ne fait qu'avancer, texte et résumé
 -- changés ensemble, nombre et volume des scripts du compte sous les limites de l'organisation
@@ -37,7 +38,8 @@ DEFINE TABLE OVERWRITE mail_sieve_script
             AND ($auth.identity ?? $auth.application).state = "active"
             AND (($auth.identity ?? $auth.application).not_before IS NONE OR $auth.created_at >= ($auth.identity ?? $auth.application).not_before)
             AND type::is_int($token.pv) AND $token.pv >= ($auth.identity ?? $auth.application).permissions_version
-        FOR create, delete WHERE fn::mail_can({ action: "sieve", tenant: tenant, account: account })
+        FOR create WHERE fn::mail_can({ action: "sieve", tenant: tenant, account: account })
+        FOR delete WHERE fn::mail_can({ action: "sieve", tenant: tenant, account: account }) OR (fn::mail_can({ action: "worker" }) AND account.state = "deleting")
         FOR update WHERE fn::mail_can({ action: "sieve", tenant: tenant, account: account }) OR fn::mail_can({ action: "worker" })
     COMMENT "Scripts Sieve d'un compte (filtres à la réception) : texte, version, résumé, un actif au plus";
 
