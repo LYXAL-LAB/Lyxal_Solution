@@ -50,8 +50,12 @@ pub(crate) fn base_subject(subject: &str) -> (Option<String>, bool) {
                     }
                 }
             }
-            // Étape 4 : un bloc de tête, s'il reste un sujet après lui.
-            if let Some(rest) = blob(text).filter(|rest| !rest.is_empty()) {
+            // Étape 4, répétée avec l'étape 3 : un bloc de tête, s'il reste un sujet après lui.
+            // Retirer un bloc de tête ne change pas la fin de la suite de blocs que l'étape 3
+            // vient d'examiner : sans `Re:` ni `Fwd:` après elle, l'étape 3 échouerait encore
+            // après chaque bloc retiré. Les blocs sont donc retirés d'une traite, sans relire
+            // la suite à chaque bloc (temps linéaire, sujet fait de milliers de blocs).
+            while let Some(rest) = blob(text).filter(|rest| !rest.is_empty()) {
                 text = rest;
             }
             if text.len() == before {
@@ -171,5 +175,19 @@ mod tests {
                 "{subject:?}"
             );
         }
+    }
+
+    #[test]
+    fn many_leading_blobs_are_removed_in_linear_time() {
+        // 40 000 blocs (120 Kio) sans `Re:` après eux : l'ancienne boucle relisait toute la
+        // suite après chaque bloc retiré (temps quadratique, plusieurs secondes).
+        let started = std::time::Instant::now();
+        let subject = format!("{}Devis", "[a]".repeat(40_000));
+        assert_eq!(base_subject(&subject), (Some("Devis".to_owned()), false));
+        let replied = format!("{}Re: Devis", "[a]".repeat(40_000));
+        assert_eq!(base_subject(&replied), (Some("Devis".to_owned()), true));
+        let only_blobs = "[a]".repeat(40_000);
+        assert_eq!(base_subject(&only_blobs), (Some("[a]".to_owned()), false));
+        assert!(started.elapsed() < std::time::Duration::from_secs(2));
     }
 }
