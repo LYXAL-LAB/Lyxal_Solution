@@ -302,3 +302,57 @@ IF !record::exists(error_definition:CONNECT_HANDSHAKE_INVALID) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:CONNECT_CLEANUP_EXHAUSTED) THEN (
+    CREATE error_definition:CONNECT_CLEANUP_EXHAUSTED CONTENT {
+        code: "CONNECT_CLEANUP_EXHAUSTED",
+        module: "connect",
+        domain: "webhooks",
+        category: "dependency",
+        severity: "error",
+        message: "Provider-side deletion abandoned",
+        default_language: "fr",
+        http_status: 502,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Suppression chez le fournisseur abandonnée",
+                description: "L'abonnement d'un point d'arrivée retiré n'a pas pu être supprimé chez le fournisseur après les reprises (7 jours au plus) : il peut encore y exister jusqu'à son échéance ; ses messages sont refusés par Lyxal.",
+                resolution: "Supprimez l'abonnement à la main dans la console du fournisseur (point d'arrivée et connecteur au journal du module, action webhook.remote_cleanup_abandon)."
+            },
+            en: {
+                label: "Provider-side deletion abandoned",
+                description: "The subscription of a removed endpoint could not be deleted at the provider after the retries (7 days at most): it may still exist there until it expires; its messages are refused by Lyxal.",
+                resolution: "Delete the subscription by hand in the provider console (endpoint and connector in the module journal, action webhook.remote_cleanup_abandon)."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:CONNECT_CLEANUP_FENCED) THEN (
+    CREATE error_definition:CONNECT_CLEANUP_FENCED CONTENT {
+        code: "CONNECT_CLEANUP_FENCED",
+        module: "connect",
+        domain: "webhooks",
+        category: "conflict",
+        severity: "warning",
+        message: "Deletion retry reservation lost",
+        default_language: "fr",
+        http_status: 409,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Réservation de la reprise perdue",
+                description: "La reprise d'une suppression chez le fournisseur est finie, abandonnée, ou sa réservation a échu ou a été reprise par un autre nœud (génération dépassée) : rien n'a été écrit.",
+                resolution: "Aucune action : la reprise est notée par le nœud qui tient la réservation, ou reprise à la prochaine exécution de la tâche connect.purge."
+            },
+            en: {
+                label: "Deletion retry reservation lost",
+                description: "The retry of a provider-side deletion is finished, abandoned, or its reservation expired or was taken over by another node (stale generation): nothing was written.",
+                resolution: "No action: the retry is recorded by the node holding the reservation, or resumed at the next run of the connect.purge task."
+            }
+        }
+    }
+) END;

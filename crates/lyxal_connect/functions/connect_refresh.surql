@@ -44,7 +44,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_refresh_claim($params: object) {
     IF !fn::connect_can({ action: "worker" }) { RETURN fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}); };
     LET $row = (SELECT * FROM ONLY $p.connection);
     IF $row == NONE { RETURN fn::error_result("CONNECT_CONNECTION_NOT_FOUND", $p.language, {}); };
-    IF $row.state NOT IN ["active", "error"] OR !string::starts_with($row.auth_mode, "oauth2_") {
+    -- Connexion supprimée au jeton gardé (reprises de suppression chez le fournisseur, plan §5.5) :
+    -- jeton renouvelable jusqu'à la fin de la garde
+    LET $held = $row.state = "deleted" AND $row.secret_destroyed_at IS NONE AND $row.cleanup_until IS NOT NONE AND $row.cleanup_until > time::now();
+    IF ($row.state NOT IN ["active", "error"] AND !$held) OR !string::starts_with($row.auth_mode, "oauth2_") {
         RETURN fn::error_result("CONNECT_CONNECTION_STATE_INVALID", $p.language, { state: $row.state });
     };
     IF $row.refresh_exhausted { RETURN fn::error_result("CONNECT_REFRESH_EXHAUSTED", $p.language, {}); };
@@ -68,7 +71,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_refresh_claim($params: object) {
         secret_path: $claimed.secret_path,
         token_expires_at: $claimed.token_expires_at
     });
-} COMMENT "Réserve le renouvellement du jeton d'une connexion OAuth active ou en erreur ({ connection, node, seconds (1 à 300, 30 par défaut) }) pour seconds secondes, à génération croissante : { connection, generation, until, tenant, connector, major, app, secret_path, token_expires_at }. Réservation tenue par un autre : CONNECT_REFRESH_IN_PROGRESS (attendre puis relire le secret) ; connexion abandonnée : CONNECT_REFRESH_EXHAUSTED. Session système ou connect.worker";
+} COMMENT "Réserve le renouvellement du jeton d'une connexion OAuth active ou en erreur, ou supprimée dont le jeton est gardé pour les reprises de suppression chez le fournisseur (cleanup_until à venir) ({ connection, node, seconds (1 à 300, 30 par défaut) }) pour seconds secondes, à génération croissante : { connection, generation, until, tenant, connector, major, app, secret_path, token_expires_at }. Réservation tenue par un autre : CONNECT_REFRESH_IN_PROGRESS (attendre puis relire le secret) ; connexion abandonnée : CONNECT_REFRESH_EXHAUSTED. Session système ou connect.worker";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_refresh_held (interne)
@@ -172,8 +175,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_refresh_fail($params: object) {
     };
     LET $since = $row.refresh_failing_since ?? $now;
     LET $days = fn::connect_settings_effective({ tenant: $row.tenant }).refresh_failure_days;
-    LET $exhausted = !$p.reauth AND $now - $since >= duration::from_days($days);
-    LET $state = IF $p.reauth { "reauth_required" } ELSE IF $exhausted { "error" } ELSE { $row.state };
+    -- Connexion supprimée au jeton gardé : l'état reste deleted (jamais réautorisée ni abandonnée)
+    LET $deleted = $row.state = "deleted";
+    LET $exhausted = !$deleted AND !$p.reauth AND $now - $since >= duration::from_days($days);
+    LET $state = IF $deleted { "deleted" } ELSE IF $p.reauth { "reauth_required" } ELSE IF $exhausted { "error" } ELSE { $row.state };
     LET $updated = (UPDATE ONLY $row.id SET
         state = $state,
         last_refresh_failure = $now,
@@ -187,7 +192,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_refresh_fail($params: object) {
         RETURN AFTER);
     IF $updated == NONE { RETURN fn::error_result("CONNECT_REFRESH_FENCED", $p.language, {}); };
     RETURN fn::result_ok({ connection: $updated.id, state: $updated.state, attempts: $updated.refresh_attempts, exhausted: $updated.refresh_exhausted });
-} COMMENT "Enregistre un renouvellement en échec ({ connection, node, generation, code, reauth (jeton refusé : invalid_grant, 401 répété) }) : reauth → état reauth_required ; sinon un échec de plus, et après refresh_failure_days jours d'échecs continus (4 par défaut) connexion abandonnée (refresh_exhausted, état error, événement connect.connection.refresh_failed). Réservation libérée ; génération dépassée : CONNECT_REFRESH_FENCED. Session système ou connect.worker";
+} COMMENT "Enregistre un renouvellement en échec ({ connection, node, generation, code, reauth (jeton refusé : invalid_grant, 401 répété) }) : connexion supprimée au jeton gardé, état inchangé ; reauth → état reauth_required ; sinon un échec de plus, et après refresh_failure_days jours d'échecs continus (4 par défaut) connexion abandonnée (refresh_exhausted, état error, événement connect.connection.refresh_failed). Réservation libérée ; génération dépassée : CONNECT_REFRESH_FENCED. Session système ou connect.worker";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_refresh_due

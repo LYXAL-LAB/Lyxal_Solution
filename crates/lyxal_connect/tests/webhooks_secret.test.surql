@@ -519,7 +519,7 @@ RETURN fn::connect_webhook_previous_due({}).error.code == "CONNECT_PERMISSION_DE
 -- en tant que: admin
 RETURN fn::connect_webhook_rotate_begin({ webhook: (SELECT VALUE watch FROM ONLY passe:p) }).ok;
 
--- test: point retiré pendant le chevauchement : ancien abonnement dû aussitôt, listé avec la connexion supprimée, abandonné au dernier essai possible
+-- test: point retiré pendant le chevauchement : ancien abonnement dû aussitôt, listé avec la connexion supprimée, confié aux reprises (plan §5.5) au lieu d'être abandonné ; jeton de la connexion gardé
 {
     LET $watch = (SELECT VALUE watch FROM ONLY passe:p);
     LET $committed = fn::connect_webhook_rotate_commit({ webhook: $watch, subscription_id: "canal-3", subscription_resource: "ressource-3", expires_at: time::now() + 7d });
@@ -527,11 +527,21 @@ RETURN fn::connect_webhook_rotate_begin({ webhook: (SELECT VALUE watch FROM ONLY
     LET $teardown = fn::connect_webhook_teardown_list({ connection: "connect_connection:echo" });
     UPDATE <record> $watch SET state = "deleted";
     LET $due = fn::connect_webhook_previous_due({});
-    LET $last = fn::connect_webhook_previous_removed({ webhook: $watch, outcome: "failed", last_attempt: true });
+    LET $deferred = fn::connect_webhook_previous_removed({ webhook: $watch, outcome: "failed", code: "CONNECT_REMOTE_UNAVAILABLE" });
     LET $item = array::find($teardown.data.items, |$i| $i.webhook = <record> $watch);
+    LET $cleanup = (SELECT * FROM ONLY $deferred.data.cleanup);
+    LET $held = fn::connect_connection_cleanup_hold({ connection: "connect_connection:echo" });
+    LET $entry = (SELECT VALUE event FROM connect_audit WHERE event.action = "webhook.remote_delete" AND event.target = $watch ORDER BY seq DESC LIMIT 1)[0];
     RETURN $committed.data.previous_subscription_id = "canal-2" AND $item.previous_subscription_id = "canal-2"
         AND $item.previous_subscription_resource = "ressource-2"
-        AND $due.data.items.webhook == [<record> $watch] AND $last.data.outcome = "abandoned"
-        AND (SELECT VALUE previous_subscriptions_abandoned FROM ONLY <record> $watch) = 1;
+        AND $due.data.items.webhook == [<record> $watch] AND $deferred.data.outcome = "deferred"
+        AND $deferred.data.previous_subscription_id IS NONE
+        AND (SELECT VALUE previous_subscriptions_abandoned FROM ONLY <record> $watch) = 0
+        AND $cleanup.previous AND $cleanup.subscription_id = "canal-2" AND $cleanup.subscription_resource = "ressource-2"
+        AND $cleanup.subscription = "google_watch" AND $cleanup.trigger_data.subscription_options.stop_path IS NOT NONE
+        AND $cleanup.attempts = 1 AND $cleanup.last_code = "CONNECT_REMOTE_UNAVAILABLE" AND $cleanup.state = "pending"
+        AND $cleanup.next_attempt_at > time::now() + 4m AND $cleanup.deadline > time::now() + 6d
+        AND $entry.details.outcome = "deferred" AND $entry.details.cleanup = <string> $cleanup.id
+        AND $held.ok AND $held.data.cleanup_until > time::now() + 6d AND $held.data.secret_destroyed_at IS NONE;
 };
 

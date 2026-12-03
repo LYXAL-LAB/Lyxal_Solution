@@ -14,7 +14,7 @@
     LET $pkg = fn::test_connector_microsoft();
     LET $data = object::extend($pkg.header, { operations: $pkg.operations });
     RETURN $data.id = "microsoft" AND $data.version = "0.1.0"
-        AND $data.operations.id == ["me", "organization_get", "mail_send", "mail_message_list", "calendar_event_create", "calendar_event_list", "drive_item_list", "drive_file_upload"]
+        AND $data.operations.id == ["me", "organization_get", "mail_send", "mail_message_list", "mail_message_changes", "calendar_event_create", "calendar_event_list", "calendar_event_changes", "drive_item_list", "drive_file_upload", "drive_item_changes"]
         AND $data.test.operation = "me" AND $data.whoami.operation = "me"
         AND $data.auth[0].keep_alive_days = 30 AND $data.auth[0].default_scopes == ["offline_access", "User.Read"]
         AND $data.auth[1].kind = "oauth2_client_credentials" AND $data.auth[1].token_url = "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token"
@@ -155,3 +155,122 @@ RETURN fn::connect_op_microsoft_v0_next(NONE) IS NONE
     AND fn::connect_op_microsoft_v0_query({ page: NONE }, { a: "1" }) == { a: "1" }
     AND fn::connect_op_microsoft_v0_recipients(NONE) == []
     AND fn::connect_op_microsoft_v0_error({ response: { status: 400, headers: {}, body: { error: { code: "BadRequest" } } }, language: "fr" }).error.details == { status: 400, provider_code: "BadRequest" };
+
+-- test: déclencheurs par interrogation (requêtes delta) : opérations de liste, déduplication par clé, configuration
+-- en tant que: runner
+{
+    LET $triggers = fn::test_connector_microsoft().header.triggers;
+    LET $mail = array::find($triggers, |$t| $t.id = "mail_changes");
+    LET $calendar = array::find($triggers, |$t| $t.id = "calendar_changes");
+    LET $drive = array::find($triggers, |$t| $t.id = "drive_changes");
+    RETURN $mail.kind = "polling" AND $mail.operation = "mail_message_changes" AND $mail.dedup = "key" AND $mail.scopes == ["Mail.Read"]
+        AND object::keys($mail.config.fields) == ["folder"]
+        AND $calendar.operation = "calendar_event_changes" AND object::keys($calendar.config.fields) == ["future_days", "past_days"] AND $calendar.scopes == ["Calendars.Read"]
+        AND $drive.operation = "drive_item_changes" AND object::keys($drive.config.fields) == ["drive_id"] AND $drive.scopes == ["Files.Read"];
+};
+
+-- test: mail_message_changes : début de la synchronisation d'un dossier, curseur (adresse complète), page suivante
+-- en tant que: runner
+RETURN fn::connect_op_microsoft_v0_mail_message_changes_request({ input: { folder: "inbox", page_size: 50 }, config: {}, account: {}, language: "fr" })
+        == { method: "GET", path: ["me", "mailFolders", "inbox", "messages", "delta"], query: { "$select": "id,changeKey,subject,from,receivedDateTime,lastModifiedDateTime,isRead,conversationId,parentFolderId,hasAttachments,bodyPreview" }, headers: { prefer: "odata.maxpagesize=50" }, auth: "default" }
+    AND fn::connect_op_microsoft_v0_mail_message_changes_request({ input: { folder: "inbox", page_size: 50, cursor: "https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages/delta?$deltatoken=d1" }, config: {}, account: {}, language: "fr" })
+        == { method: "GET", url: "https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages/delta?$deltatoken=d1", headers: { prefer: "odata.maxpagesize=50" }, auth: "default" }
+    AND fn::connect_op_microsoft_v0_mail_message_changes_request({ input: { folder: "inbox", page_size: 10, cursor: "https://graph.microsoft.com/v1.0/x?$deltatoken=d1" }, page: { url: "https://graph.microsoft.com/v1.0/x?$skiptoken=s2" }, config: {}, account: {}, language: "fr" }).url
+        == "https://graph.microsoft.com/v1.0/x?$skiptoken=s2";
+
+-- test: mail_message_changes : versions signalées une fois (clé bornée de l'identifiant et de changeKey), retrait, curseur de la dernière page, page suivante ; jeton périmé (410), réponse sans lien, débit
+-- en tant que: runner
+{
+    LET $call = |$status: int, $body: any, $cursor: any| fn::connect_op_microsoft_v0_mail_message_changes_response({ response: { status: $status, headers: { "retry-after": "7" }, body: $body }, input: { cursor: $cursor }, language: "fr" });
+    LET $last = $call(200, { value: [{ id: "m1", changeKey: "k1", subject: "Devis", from: { emailAddress: { address: "a@b.fr" } }, lastModifiedDateTime: "2026-12-01T09:00:00Z", isRead: true }, { id: "m2", "@removed": { reason: "deleted" } }], "@odata.deltaLink": "https://graph.microsoft.com/v1.0/d?$deltatoken=d2" }, "https://graph.microsoft.com/v1.0/d?$deltatoken=d1");
+    LET $middle = $call(200, { value: [], "@odata.nextLink": "https://graph.microsoft.com/v1.0/d?$skiptoken=s2" }, NONE);
+    RETURN $last.data.output.cursor = "https://graph.microsoft.com/v1.0/d?$deltatoken=d2" AND $last.data.next IS NONE
+        AND $last.data.output.items[0] == { key: fn::utils_cache_key("mail", ["m1", "k1"]), at: "2026-12-01T09:00:00Z", type: "changed", data: { id: "m1", removed: false, subject: "Devis", from: "a@b.fr", modified_at: "2026-12-01T09:00:00Z", is_read: true } }
+        AND $last.data.output.items[1].key = fn::utils_cache_key("mail", ["m2", "removed"]) AND $last.data.output.items[1].type = "removed"
+        AND $last.data.output.items[1].data == { id: "m2", removed: true }
+        AND string::len($last.data.output.items[0].key) = 69
+        AND $middle.data == { output: { items: [] }, next: { url: "https://graph.microsoft.com/v1.0/d?$skiptoken=s2" } }
+        AND ($call(410, { error: { code: "SyncStateNotFound" } }, "https://graph.microsoft.com/v1.0/d?$deltatoken=d1")).error.code = "CONNECT_POLL_CURSOR_INVALID"
+        AND ($call(200, { value: [] }, NONE)).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(429, { error: { code: "TooManyRequests" } }, NONE)).error.details.retry_after = "7";
+};
+
+-- test: calendar_event_changes : fenêtre de dates (calendarView/delta, minuit UTC d'il y a past_days jours, past_days + future_days jours), curseur « <début>|<deltaLink> », page suivante avec sa fenêtre ; événements changés, annulés, retirés
+-- en tant que: runner
+{
+    LET $start = time::format(time::floor(time::now(), 1d) - 30d, "%Y-%m-%dT%H:%M:%SZ");
+    LET $end = time::format(time::floor(time::now(), 1d) + 365d, "%Y-%m-%dT%H:%M:%SZ");
+    LET $base = { page_size: 20, past_days: 30, future_days: 365 };
+    LET $first = fn::connect_op_microsoft_v0_calendar_event_changes_request({ input: $base, config: {}, account: {}, language: "fr" });
+    LET $cursor = $start + "|https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e1";
+    LET $next = fn::connect_op_microsoft_v0_calendar_event_changes_request({ input: object::extend($base, { cursor: $cursor }), config: {}, account: {}, language: "fr" });
+    LET $page = fn::connect_op_microsoft_v0_calendar_event_changes_request({ input: object::extend($base, { cursor: $cursor }), config: {}, account: {}, page: { url: "https://graph.microsoft.com/v1.0/me/calendarView/delta?$skiptoken=s1", window: $start }, language: "fr" });
+    LET $read = fn::connect_op_microsoft_v0_calendar_event_changes_response({ response: { status: 200, headers: {}, body: { value: [
+        { id: "e1", changeKey: "c1", subject: "Chantier", isCancelled: false, type: "occurrence", seriesMasterId: "s1", lastModifiedDateTime: "2026-12-01T08:00:00Z", organizer: { emailAddress: { address: "m@d.fr" } } },
+        { id: "e2", changeKey: "c2", isCancelled: true },
+        { id: "e3", "@removed": { reason: "deleted" } }
+    ], "@odata.deltaLink": "https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e2" } }, input: object::extend($base, { cursor: $cursor }), language: "fr" });
+    -- Première page d'une synchronisation : fenêtre du jour, gardée dans la page suivante puis dans le curseur
+    LET $sync = fn::connect_op_microsoft_v0_calendar_event_changes_response({ response: { status: 200, headers: {}, body: { value: [{ id: "e9", changeKey: "c9" }],
+        "@odata.nextLink": "https://graph.microsoft.com/v1.0/me/calendarView/delta?$skiptoken=s1" } }, input: $base, language: "fr" });
+    LET $last = fn::connect_op_microsoft_v0_calendar_event_changes_response({ response: { status: 200, headers: {}, body: { value: [],
+        "@odata.deltaLink": "https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e3" } }, input: $base, page: { url: "https://graph.microsoft.com/v1.0/me/calendarView/delta?$skiptoken=s1", window: "2026-11-01T00:00:00Z" }, language: "fr" });
+    RETURN $first == { method: "GET", path: ["me", "calendarView", "delta"], query: { startDateTime: $start, endDateTime: $end }, headers: { prefer: "odata.maxpagesize=20" }, auth: "default" }
+        AND $next == { method: "GET", url: "https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e1", headers: { prefer: "odata.maxpagesize=20" }, auth: "default" }
+        AND $page.url = "https://graph.microsoft.com/v1.0/me/calendarView/delta?$skiptoken=s1"
+        AND $read.data.output.items.type == ["changed", "cancelled", "removed"]
+        AND $read.data.output.items[0].key = fn::utils_cache_key("calendar", ["e1", "c1"])
+        AND $read.data.output.items[0].data == { id: "e1", removed: false, subject: "Chantier", cancelled: false, event_type: "occurrence", series_id: "s1", organizer: "m@d.fr", modified_at: "2026-12-01T08:00:00Z" }
+        AND $read.data.output.cursor = $start + "|https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e2"
+        AND $sync.data.next == { url: "https://graph.microsoft.com/v1.0/me/calendarView/delta?$skiptoken=s1", window: $start } AND $sync.data.output.cursor IS NONE
+        AND $last.data.output.cursor = "2026-11-01T00:00:00Z|https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e3" AND $last.data.next IS NONE;
+};
+
+-- test: calendar_event_changes : glissement de la fenêtre au premier appel d'une passe (1 jour de retard sans changement, ou 7 jours de retard : curseur à reprendre) ; sinon changements lus ; pages d'une passe jamais refusées ; 410 et 429
+-- en tant que: runner
+{
+    LET $base = { page_size: 20, past_days: 30, future_days: 365 };
+    LET $day = |$n: int| time::format(time::floor(time::now(), 1d) - duration::from_days($n), "%Y-%m-%dT%H:%M:%SZ");
+    LET $link = "|https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e1";
+    LET $quiet = { status: 200, headers: {}, body: { value: [], "@odata.deltaLink": "https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e2" } };
+    LET $busy = { status: 200, headers: {}, body: { value: [{ id: "e1", changeKey: "c1" }], "@odata.deltaLink": "https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e2" } };
+    LET $call = |$response: object, $cursor: string, $page: any| fn::connect_op_microsoft_v0_calendar_event_changes_response({ response: $response, input: object::extend($base, { cursor: $cursor }), page: $page, language: "fr" });
+    RETURN ($call($quiet, $day(30) + $link, NONE)).data.output.cursor = $day(30) + "|https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e2"
+        AND ($call($quiet, $day(31) + $link, NONE)).error.code = "CONNECT_POLL_CURSOR_INVALID"
+        AND ($call($quiet, $day(31) + $link, NONE)).error.details == { status: 200, provider_code: "window_moved" }
+        AND ($call($busy, $day(31) + $link, NONE)).data.output.items.len() = 1
+        AND ($call($busy, $day(36) + $link, NONE)).data.output.cursor = $day(36) + "|https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e2"
+        AND ($call($busy, $day(37) + $link, NONE)).error.code = "CONNECT_POLL_CURSOR_INVALID"
+        AND ($call($quiet, $day(40) + $link, { url: "https://graph.microsoft.com/v1.0/me/calendarView/delta?$skiptoken=s1", window: $day(40) })).data.output.cursor = $day(40) + "|https://graph.microsoft.com/v1.0/me/calendarView/delta?$deltatoken=e2"
+        AND ($call($quiet, $day(29) + $link, NONE)).ok
+        AND ($call({ status: 410, headers: {}, body: { error: { code: "SyncStateNotFound" } } }, $day(30) + $link, NONE)).error.code = "CONNECT_POLL_CURSOR_INVALID"
+        AND ($call({ status: 429, headers: { "retry-after": "3" }, body: {} }, $day(30) + $link, NONE)).error.code = "CONNECT_REMOTE_RATE_LIMITED"
+        AND fn::connect_op_microsoft_v0_calendar_cursor_window(NONE) IS NONE
+        AND fn::connect_op_microsoft_v0_calendar_window(30) = $day(30) AND fn::connect_op_microsoft_v0_calendar_window(0) = $day(0);
+};
+
+-- test: drive_item_changes : premier passage par token=latest (lecteur de la personne ou désigné), curseur ; fichiers, dossiers, suppressions
+-- en tant que: runner
+{
+    LET $mine = fn::connect_op_microsoft_v0_drive_item_changes_request({ input: {}, config: {}, account: {}, language: "fr" });
+    LET $other = fn::connect_op_microsoft_v0_drive_item_changes_request({ input: { drive_id: "b!x" }, config: {}, account: {}, language: "fr" });
+    LET $read = fn::connect_op_microsoft_v0_drive_item_changes_response({ response: { status: 200, headers: {}, body: { value: [
+        { id: "i1", name: "plan.pdf", eTag: "t1", size: 10, file: { mimeType: "application/pdf" }, parentReference: { id: "p", driveId: "d" }, lastModifiedDateTime: "2026-12-01T10:00:00Z" },
+        { id: "i2", name: "Dossier", eTag: "t2", folder: { childCount: 1 } },
+        { id: "i3", deleted: { state: "deleted" } }
+    ], "@odata.deltaLink": "https://graph.microsoft.com/v1.0/me/drive/root/delta?token=t3" } }, input: {}, language: "fr" });
+    RETURN $mine == { method: "GET", path: ["me", "drive", "root", "delta"], query: { token: "latest" }, headers: {}, auth: "default" }
+        AND $other.path == ["drives", "b!x", "root", "delta"]
+        AND $read.data.output.items.type == ["file", "folder", "deleted"]
+        AND $read.data.output.items[0].key = fn::utils_cache_key("drive", ["i1", "t1"])
+        AND $read.data.output.items[2].key = fn::utils_cache_key("drive", ["i3", "deleted"])
+        AND $read.data.output.items[0].data == { id: "i1", deleted: false, name: "plan.pdf", folder: false, size: 10, mime_type: "application/pdf", parent_id: "p", drive_id: "d", modified_at: "2026-12-01T10:00:00Z" }
+        AND $read.data.output.cursor = "https://graph.microsoft.com/v1.0/me/drive/root/delta?token=t3";
+};
+
+-- test: aides des requêtes delta : requête, réponse, objet compact
+-- en tant que: runner
+RETURN fn::connect_op_microsoft_v0_delta_request({ input: {}, page: NONE }, ["a"], { b: "1" }, {}) == { method: "GET", path: ["a"], query: { b: "1" }, headers: {}, auth: "default" }
+    AND fn::connect_op_microsoft_v0_delta_response({ response: { status: 200, headers: {}, body: { "@odata.deltaLink": "https://graph.microsoft.com/v1.0/a" } }, language: "fr" }, []).data == { output: { items: [], cursor: "https://graph.microsoft.com/v1.0/a" } }
+    AND fn::connect_op_microsoft_v0_delta_response({ response: { status: 401, headers: {}, body: {} }, language: "fr" }, []).error.code == "CONNECT_REMOTE_AUTH_FAILED"
+    AND fn::connect_op_microsoft_v0_compact({ a: 1, b: NONE, c: NULL }) == { a: 1 };

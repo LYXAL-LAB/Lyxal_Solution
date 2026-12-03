@@ -1,0 +1,107 @@
+{
+  "auth_mode": "bearer",
+  "input": {
+    "cursor": "1764583200",
+    "types": [
+      "invoice.paid",
+      "customer.created"
+    ],
+    "page_size": 100
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/events",
+    "query": {
+      "limit": "100",
+      "types[]": [
+        "invoice.paid",
+        "customer.created"
+      ],
+      "created[gte]": "1764583200"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "object": "list",
+      "data": [
+        {
+          "id": "evt_2",
+          "object": "event",
+          "type": "invoice.paid",
+          "created": 1764583260,
+          "livemode": false,
+          "api_version": "2025-11-17.clover",
+          "data": {
+            "object": {
+              "id": "in_1",
+              "object": "invoice",
+              "amount_paid": 1200
+            }
+          },
+          "request": {
+            "id": "req_1",
+            "idempotency_key": null
+          }
+        },
+        {
+          "id": "evt_1",
+          "object": "event",
+          "type": "customer.created",
+          "created": 1764583200,
+          "livemode": false,
+          "api_version": "2025-11-17.clover",
+          "data": {
+            "object": {
+              "id": "cus_1",
+              "object": "customer"
+            }
+          },
+          "request": {
+            "id": null
+          }
+        }
+      ],
+      "has_more": false
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "evt_2",
+        "type": "invoice.paid",
+        "data": {
+          "id": "evt_2",
+          "type": "invoice.paid",
+          "created": 1764583260,
+          "livemode": false,
+          "api_version": "2025-11-17.clover",
+          "object_id": "in_1",
+          "object_type": "invoice",
+          "request_id": "req_1"
+        }
+      },
+      {
+        "key": "evt_1",
+        "type": "customer.created",
+        "data": {
+          "id": "evt_1",
+          "type": "customer.created",
+          "created": 1764583200,
+          "livemode": false,
+          "api_version": "2025-11-17.clover",
+          "object_id": "cus_1",
+          "object_type": "customer",
+          "request_id": null
+        }
+      }
+    ],
+    "cursor": "1764583260"
+  }
+}

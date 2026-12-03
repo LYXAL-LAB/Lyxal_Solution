@@ -15,17 +15,19 @@ services : [`CATALOGUE_INVENTAIRE.md`](CATALOGUE_INVENTAIRE.md)). Les renvois «
 document et du code désignent ce plan. Ce document décrit ce qui existe après la **PR A1**
 (format à grande échelle), la **PR A1 bis** (catalogue par lots, recherche sur un seul
 index), la **PR A2** (adresses paramétrées, GraphQL, connexion d'application Microsoft, OAuth
-2.0 du connecteur HTTP générique), la **PR A3** (compte de service Google) et la **PR A4**
+2.0 du connecteur HTTP générique), la **PR A3** (compte de service Google), la **PR A4**
 (points d'arrivée : adresse réaffichée, rotation du secret, vérification paramétrée, poignées de
-main, abonnements du lot B) ; la suite est dans [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
+main, abonnements du lot B) et la **PR A5** (interrogation de Microsoft Graph, Stripe et Drive ;
+intervalle modifiable ; reprise des suppressions chez le fournisseur) ; la suite est dans
+[`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
 ## Ce qui existe
 
 | Partie | Contenu |
 | :--- | :--- |
-| SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 69 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
-| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail et de l'agenda), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (`web_api`, Events API), `stripe` (`core`, `billing` ; événements) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées ; un déclencheur par vérification, poignée de main et abonnement du lot B) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) |
+| SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 71 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
+| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail, de l'agenda et des changements de Drive), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda ; interrogation du courrier, de l'agenda et de OneDrive par requête delta ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (`web_api`, Events API), `stripe` (`core`, `billing` ; événements reçus par webhook et interrogés) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées ; un déclencheur par vérification, poignée de main et abonnement du lot B) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) |
 | Rust (`src/`) | `address` (gabarits d'adresses), `ConnectStore`, `ConnectorPackage`, `ConnectorChecker`, `PackageRegistry`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `Triggers`, `PollHandler`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
 | Outils | `scripts/connect/openapi_draft.py` : paquet brouillon (opérations déclarées) depuis une description OpenAPI 3 (hors exécution, à relire) |
 | CI | `scripts/ci/check_connectors.py` (paquets de connecteurs, fichiers SurrealQL refusés, brouillon OpenAPI d'essai, liste blanche du Core) ; banc SurrealQL `tests/**/*.test.surql` ; essais Rust `tests/it/` |
@@ -51,10 +53,11 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | `connect_definition` | Versions installées, une ligne `[connecteur, version]` : empreinte du paquet, liasse (lisible par `connect.installation.manage` seulement), fonctions propres définies, en-tête, services, nombre d'opérations, portées connues, origine (`release`, `publication`), auteur, état (`in_service`, `superseded`) ; une seule version en service par majeure (`service_key` unique) ; texte de recherche `search` (même analyseur) |
 | `connect_publication` | Jeton d'une installation (60 s, usage unique) |
 | `connect_app` | Applications OAuth de l'installation ou d'une organisation : identifiant du client, chemin du secret client ; application propre à une connexion du connecteur HTTP générique (`dedicated` : adresses saisies dans `settings`, fixées à la création, une seule connexion, supprimée avec elle) |
-| `connect_connection` | Connexions : organisation, connecteur et majeure, moyen d'authentification, application, propriétaire, visibilité (`private`, `organization`, `roles`), compte extérieur (unique par organisation et connecteur), configuration, valeurs des étiquettes d'adresse (`address` : `config` et `token`, fixées à la création), compte de service (`service_account` : adresse, identifiant de la clé, utilisateur incarné, fixé à la création ; jamais la clé), portées, chemin du secret, état, santé et réservation du renouvellement |
+| `connect_connection` | Connexions : organisation, connecteur et majeure, moyen d'authentification, application, propriétaire, visibilité (`private`, `organization`, `roles`), compte extérieur (unique par organisation et connecteur), configuration, valeurs des étiquettes d'adresse (`address` : `config` et `token`, fixées à la création), compte de service (`service_account` : adresse, identifiant de la clé, utilisateur incarné, fixé à la création ; jamais la clé), portées, chemin du secret, état, santé et réservation du renouvellement, garde du jeton d'une connexion supprimée qui a des suppressions chez le fournisseur à reprendre (`cleanup_until`, 7 jours au plus) |
 | `connect_oauth_session` | Parcours d'autorisation (10 min, usage unique) ; valeurs des étiquettes d'adresse `config` saisies au début (`address`) et configuration non secrète d'une nouvelle connexion (`config`) ; empreinte du `state`, vérificateur PKCE et empreinte du témoin de navigateur illisibles (`FOR select NONE`) |
 | `connect_webhook` | Points d'arrivée : empreinte de la clé de l'adresse (illisible), connexion, application ou seule organisation (connecteur de réception seule), schéma de vérification, chemin du secret de signature, configuration du déclencheur (`config`), abonnement chez le fournisseur (`subscription_id`, `subscription_resource`, échéance, renouvellement, demande du fournisseur `renew_requested_at`), destruction du secret (`secret_destroyed_at`), rotation (chemin de l'ancien secret `previous_secret_path` accepté jusqu'à `previous_valid_until`, rotation en attente `rotation` : chemin du nouveau secret, chevauchement, auteur, demande ; rang `rotations`), bascule à issue inconnue chez le fournisseur (`rotation_unsettled_at`, compteur `rotations_unsettled`), réaffichages de l'adresse (`url_reveals`, `url_revealed_at`), secret reçu à la poignée de main (`secret_learned_at`, posé après le rangement) et réservation de son rangement (`secret_learning` : jeton et échéance), abonné |
 | `connect_poll_state` | Abonnements d'interrogation : connexion, déclencheur `polling`, configuration (et son empreinte : un abonnement par connexion, déclencheur et configuration), déduplication déclarée, intervalle, curseur du fournisseur, page suivante d'une passe inachevée, premier passage fait (`primed_at`), fenêtre des 500 dernières clés vues, repère d'horodatage des passes terminées (`high_water`) et plus grand horodatage de la passe en cours (`pass_high_water`), prochaine passe, échecs de suite, dernier lot signalé (source de `connect.trigger.items`), curseurs repris, réservation à génération (`claim_*`), abonné, auteur ; écrit par la session système seulement après sa création |
+| `connect_remote_cleanup` | Suppressions chez le fournisseur restées en échec au retrait d'un point d'arrivée ou à la suppression d'une connexion (PR A5) : connexion dont le jeton sert, point retiré, schéma d'abonnement et données gardées du déclencheur (sans secret), configuration du point, identifiant et ressource de l'abonnement chez le fournisseur, ancien abonnement d'une rotation, essais, prochain essai (recul exponentiel), échéance (7 jours), dernier code, réservation à génération ; une ligne n'existe que tant que la suppression reste à faire ; écrite par la session système seulement, lisible par `connect.webhook.manage` |
 | `connect_inbox` | Messages reçus et vérifiés, et éléments trouvés par interrogation, une fois chacun (`[source, identifiant chez le fournisseur]` unique ; source : le point d'arrivée `webhook` ou l'abonnement d'interrogation `poll`), corps (un élément d'un lot, ou les données de l'élément) et en-têtes déclarés par le déclencheur (`headers`), gardés 7 jours |
 | `connect_audit`, `connect_audit_head` | Journal chaîné par portée (`fn::security_audit_entry`) |
 
@@ -70,8 +73,9 @@ des opérations pour les autres modules (`ConnectHost::client`, contrat Rust
 | Autorisation | `connect_oauth_begin`, `_consume`, `_complete`, `_fail` |
 | Exécution | `connect_operation_prepare` (dont l'essai d'une connexion : `test`, et la clé d'idempotence de l'appelant), `connect_usage_touch` |
 | Renouvellement | `connect_refresh_claim`, `_extend`, `_complete` (écrit le nouveau jeton ; session système), `_fail`, `_release` (réservation libérée sans issue : jeton remplacé entre-temps), `_due` |
-| Webhooks | `connect_webhook_create` (connexion, application, ou connecteur de réception seule ; configuration validée par le schéma du déclencheur ; portées), `_get`, `_list`, `_delete`, `_resolve`, `_call_prepare` (contexte du cycle de vie d'un abonnement, au nom de l'auteur ; `teardown` : suppression chez le fournisseur pendant la suppression d'une connexion ; session système), `_lifecycle` (renouvellement demandé par le fournisseur ; session système), `_renew_due`, `_renewed`, `_secret_destroy` (destruction aussitôt du secret de signature ; session système), `_teardown_list` (abonnements chez le fournisseur d'une connexion supprimée ; session système), `_remote_delete_record` (issue d'une suppression chez le fournisseur au journal ; session système), `_url_reveal` (adresse réaffichée : réaffichage compté et journalisé ; droit `connect.webhook.manage`), `_rotate_begin` (rotation du secret demandée ; même droit), `_rotate_remote_mark` (envoi du nouveau secret à un abonnement modifié en place marqué), `_rotate_commit` (dont bascule à issue inconnue), `_rotate_abort`, `_rotate_finish` (bascule, abandon, fin du chevauchement ; session système), `_rotate_settled` (issue confirmée ; session système ou `connect.worker`), `_previous_due` et `_previous_removed` (ancien abonnement recréé par une rotation, supprimé chez le fournisseur à la fin du chevauchement : liste due, issue notée, essais comptés et abandon ; session système), `_secret_learn` (secret reçu à la poignée de main : réservation à échéance, confirmation, levée ; session système) ; `connect_inbox_record` (routage d'un webhook d'application par `route_key`, en-têtes gardés), `_list` (dont `poll`), `_get`, `_ack` |
-| Interrogation | `connect_trigger_subscribe` (droit `connect.webhook.manage`, au nom d'une personne qui peut utiliser la connexion), `_unsubscribe`, `_list` ; `connect_poll_claim` (réservation à génération, un abonnement à la fois par la tâche, `since` : abonnements déjà réservés pendant l'exécution écartés ; session système), `connect_poll_commit` (page d'une passe : déduplication, boîte d'arrivée, lot signalé, curseur, garde de génération ; session système) |
+| Webhooks | `connect_webhook_create` (connexion, application, ou connecteur de réception seule ; configuration validée par le schéma du déclencheur ; portées), `_get`, `_list`, `_delete`, `_resolve`, `_call_prepare` (contexte du cycle de vie d'un abonnement, au nom de l'auteur ; `teardown` : suppression chez le fournisseur pendant la suppression d'une connexion ; session système), `_lifecycle` (renouvellement demandé par le fournisseur ; session système), `_renew_due`, `_renewed`, `_secret_destroy` (destruction aussitôt du secret de signature ; session système), `_teardown_list` (abonnements chez le fournisseur d'une connexion supprimée ; session système), `_remote_delete_record` (issue d'une suppression chez le fournisseur au journal ; session système), `_url_reveal` (adresse réaffichée : réaffichage compté et journalisé ; droit `connect.webhook.manage`), `_rotate_begin` (rotation du secret demandée ; même droit), `_rotate_remote_mark` (envoi du nouveau secret à un abonnement modifié en place marqué), `_rotate_commit` (dont bascule à issue inconnue), `_rotate_abort`, `_rotate_finish` (bascule, abandon, fin du chevauchement ; session système), `_rotate_settled` (issue confirmée ; session système ou `connect.worker`), `_previous_due` et `_previous_removed` (ancien abonnement recréé par une rotation, supprimé chez le fournisseur à la fin du chevauchement : liste due, issue notée, essais comptés et abandon ; session système), `_secret_learn` (secret reçu à la poignée de main : réservation à échéance, confirmation, levée ; session système), `_remote_delete_record` (avec `retry` : un échec au retrait d'un point ou à la suppression d'une connexion ouvre une reprise) ; `connect_inbox_record` (routage d'un webhook d'application par `route_key`, en-têtes gardés), `_list` (dont `poll`), `_get`, `_ack` |
+| Interrogation | `connect_trigger_subscribe` (droit `connect.webhook.manage`, au nom d'une personne qui peut utiliser la connexion), `_update` (intervalle modifié, prochaine passe recalculée ; même droit), `_unsubscribe`, `_list` ; `connect_poll_claim` (réservation à génération, un abonnement à la fois par la tâche, `since` : abonnements déjà réservés pendant l'exécution écartés ; session système), `connect_poll_commit` (page d'une passe : déduplication, boîte d'arrivée, lot signalé, curseur, garde de génération ; session système) |
+| Reprise des suppressions | `connect_remote_cleanup_due` (abandon à l'échéance, connexions au jeton gardé à finir), `_claim` (une reprise due réservée sous bail à génération juste avant son appel, avec le contexte de l'appel), `_record` (issue d'un essai : finie, recul, abandon ; garde de génération `CONNECT_CLEANUP_FENCED`), `connect_connection_cleanup_hold` (jeton d'une connexion supprimée gardé tant que des reprises restent) ; session système |
 | Journal, maintenance | `connect_audit_list`, `_verify` ; `connect_purge_due` |
 | Appui de l'hôte | `connect_definition_auth` (moyen d'authentification de la version en service : adresses d'autorisation, de jeton et de révocation, PKCE, séparateur des portées, authentification du client, champs du compte ; adresse de base et opération « qui suis-je » ; session système ou `connect.worker`), `connect_connection_remote_revoke_record` (issue d'une révocation chez le fournisseur au journal ; session système), `connect_health` (résumé de la sonde, des nombres seulement ; session système ou `connect.worker`) |
 
@@ -106,11 +110,16 @@ pour une connexion partagée avec des rôles) : aucune lecture de ses tables ni 
 `.received` (charge : message, point d'arrivée, connexion, connecteur, déclencheur, type chez le
 fournisseur, module abonné) ; `connect.trigger.items` (nouveautés d'une passe d'interrogation, en
 un lot : abonnement, connexion, connecteur, déclencheur, module abonné, numéro du lot, nombre et
-identifiants des messages de la boîte d'arrivée) et `connect.trigger.cursor_reset` (curseur refusé
-par le fournisseur, repris neuf : des changements peuvent manquer). Abonnement et désabonnement
-d'interrogation, issue de chaque suppression d'un abonnement chez le fournisseur, réaffichage d'une
+identifiants des messages de la boîte d'arrivée), `connect.trigger.cursor_reset` (curseur refusé
+par le fournisseur, repris neuf : des changements peuvent manquer) et
+`connect.webhook.remote_cleanup_failed` (suppression chez le fournisseur abandonnée après les
+reprises : reprise, point d'arrivée, organisation, connexion, connecteur, déclencheur, essais, code
+`CONNECT_CLEANUP_EXHAUSTED` et dernier code ; jamais l'identifiant chez le fournisseur). Abonnement, intervalle modifié et
+désabonnement d'interrogation, issue de chaque suppression d'un abonnement chez le fournisseur
+(reprises comprises) et abandon d'une reprise, réaffichage d'une
 adresse, étapes d'une rotation et secret reçu à la poignée de main sont notés au journal
-(`trigger.subscribe`, `trigger.unsubscribe`, `webhook.remote_delete`, `webhook.url_reveal`,
+(`trigger.subscribe`, `trigger.update`, `trigger.unsubscribe`, `webhook.remote_delete`,
+`webhook.remote_cleanup_abandon`, `webhook.url_reveal`,
 `webhook.rotate_begin`, `webhook.rotate`, `webhook.rotate_abort`, `webhook.rotate_finish`,
 `webhook.rotate_unsettled`, `webhook.rotate_settled`, `webhook.secret_learned`, `webhook.secret_learn_undo`). Charges : identifiants, connecteur, état et codes ; jamais de jeton, de corps, de
 compte extérieur ni de libellé. Le corps d'un message reçu se lit par `fn::connect_inbox_get`, avec
@@ -564,6 +573,15 @@ Le consommateur réagit à `connect.trigger.items`, lit chaque élément par `fn
 est supprimé (une passe en cours ne peut plus rien écrire) ; les éléments déjà rangés restent
 jusqu'à leur purge.
 
+**Intervalle modifié** (PR A5, `Triggers::update`, route `PATCH /api/v1/connect/triggers/{id}`,
+corps `{ interval_seconds }`, au nom de l'appelant, droit `connect.webhook.manage`) :
+`fn::connect_trigger_update` change l'intervalle (60 s à 24 h) et recalcule la prochaine passe
+depuis la dernière passe réussie (tout de suite si elle est déjà due) ; avant le premier passage,
+pendant une passe inachevée ou après des échecs (recul en cours), la prochaine passe est inchangée.
+L'auteur de l'abonnement reste celui de la création. Journal : `trigger.update` (ancien et nouvel
+intervalle). La garde de `connect_poll_state` n'admet de l'appelant que ce changement (intervalle
+et prochaine passe ainsi recalculée).
+
 **Connecteurs** : `google` → `gmail_messages` (historique Gmail : premier passage par
 `users.getProfile`, puis `users.history.list` depuis l'`historyId`, messages ajoutés au libellé
 suivi, `INBOX` par défaut ; historique trop ancien `404` → curseur repris) et `calendar_changes`
@@ -571,6 +589,24 @@ suivi, `INBOX` par défaut ; historique trop ancien `404` → curseur repris) et
 événement signalée une fois, suppressions comprises, clé `calendar:` + empreinte SHA-256 de
 l'identifiant et de la date de modification (`fn::utils_cache_key`, 73 caractères quelle que soit
 la longueur de l'identifiant, jusqu'à 1 024 chez Google) ; jeton périmé `410` → curseur repris) ;
+`google` → `drive_changes` (PR A5 : premier passage par `changes.getStartPageToken`, puis
+`changes.list` depuis le jeton, pages par `nextPageToken`, curseur = `newStartPageToken` de la
+dernière page, retraits et mises à la corbeille compris, clé `drive:` + empreinte du fichier et de
+l'instant du changement ; jeton refusé `404`, ou `400` sur `pageToken` → curseur repris) ;
+`microsoft` → `mail_changes` (courriels d'un dossier, `inbox` par défaut), `calendar_changes`
+(agenda, dans une fenêtre de dates : voir ci-dessous) et `drive_changes` (OneDrive de la personne, ou lecteur désigné `drive_id`) par **requête
+delta** (PR A5 : premier passage = synchronisation complète silencieuse, OneDrive par
+`token=latest` sans rien énumérer ; pages par `@odata.nextLink` remis comme adresse complète
+`{ url }` ; curseur = `@odata.deltaLink`, adresse complète appelée telle quelle à la passe suivante,
+hôte contrôlé par Rust ; chaque version d'un élément signalée une fois, retraits compris, clé
+`mail:`, `calendar:` ou `drive:` + empreinte de l'identifiant et de la version — `changeKey`,
+`eTag` ; résumé sans corps ni participants ; `Prefer: odata.maxpagesize` pour le courrier et
+l'agenda ; jeton d'état périmé `410` → curseur repris) ; `stripe` → `events_polled` (PR A5, en
+complément du webhook `events` : liste des événements filtrable par types ; premier passage = une
+page des plus récents, curseur = leur plus grand `created` (« 0 » s'il n'y en a aucun) ; passe
+suivante `created[gte]` = curseur, des plus récents aux plus anciens par `starting_after`, plus
+grand `created` porté de page en page (`top`) et gardé à la fin ; clé = identifiant de
+l'événement, un événement de la même seconde relu puis écarté ; résumé borné sans l'objet) ;
 `test_echo` → `changes` (clé) et `recent` (horodatage), pour les essais.
 
 ## Suppression d'une connexion et abonnements chez le fournisseur (décision du CTO, PR 5)
@@ -588,14 +624,61 @@ la longueur de l'identifiant, jusqu'à 1 024 chez Google) ; jeton périmé `410`
    mieux** : chaque issue est notée au journal (`webhook.remote_delete`) et comptée
    (`WebhookStats` : `remote_deleted`, `remote_delete_failed`, information de la sonde), un échec
    n'empêche jamais la suite ;
-3. puis révocation du jeton au mieux chez le fournisseur ;
-4. puis destruction aussitôt des secrets (connexion et points d'arrivée), comme avant.
+3. un échec est confié aux **reprises** (PR A5, plan §5.5) : `fn::connect_connection_cleanup_hold`
+   garde alors le jeton (`cleanup_until`, 7 jours au plus après la suppression : ni révocation ni
+   destruction ; secrets de signature des points détruits aussitôt) et la connexion est rendue
+   ainsi ; la tâche `connect.purge` reprend les suppressions puis, à leur fin (ou à l'échéance de
+   la garde), révoque le jeton au mieux et détruit les secrets (« Reprise des suppressions chez le
+   fournisseur (PR A5) ») ;
+4. sinon révocation du jeton au mieux chez le fournisseur, puis destruction aussitôt des secrets
+   (connexion et points d'arrivée), comme avant.
 
-La suppression reste rejouable tant que les secrets ne sont pas détruits (abonnements, révocation
-et destruction retentés). Le retrait d'un seul point d'arrivée (`DELETE
-/api/v1/connect/endpoints/{id}`) note aussi son issue au journal et la compte. La tâche
-`connect.purge`, qui reprend la destruction des secrets restés en place, ne rappelle pas le
-fournisseur.
+La suppression reste rejouable tant que les secrets ne sont pas détruits (abonnements, garde,
+révocation et destruction retentés ; pendant la garde, rien de plus). Le retrait d'un seul point
+d'arrivée (`DELETE /api/v1/connect/endpoints/{id}`) note aussi son issue au journal, la compte et,
+en échec, ouvre une reprise. La destruction des secrets restés en place par
+`fn::connect_purge_due` (après une suppression interrompue) ne rappelle pas le fournisseur ; elle
+attend la fin de la garde d'un jeton gardé.
+
+## Reprise des suppressions chez le fournisseur (PR A5)
+
+Plan §5.5 et §15 point 4 (jeton gardé jusqu'à la fin des reprises, 7 jours au plus : validé par le
+CTO le 2026-12-01).
+
+1. **Ouverture** : quand la suppression d'un abonnement chez le fournisseur échoue au retrait d'un
+   point d'arrivée ou à la suppression d'une connexion (abonnement en service par
+   `fn::connect_webhook_remote_delete_record` avec `retry` ; ancien abonnement d'une rotation par
+   `fn::connect_webhook_previous_removed` sur un point retiré ou expiré, issue `deferred` au lieu
+   de l'abandon), une ligne `connect_remote_cleanup` est écrite dans la même transaction que le
+   journal, **avant** la destruction des secrets : schéma et options d'abonnement du déclencheur
+   (gardés : un déclencheur retiré d'une version suivante se supprime encore), configuration du
+   point, identifiant et ressource chez le fournisseur, premier essai compté, prochain dans
+   5 minutes, échéance dans 7 jours ; une seule par point et par abonnement ;
+2. **Reprise** (tâche `connect.purge`, toutes les heures, `Webhooks::retry_remote_cleanups`) :
+   `fn::connect_remote_cleanup_due` abandonne d'abord les reprises échues et rend les connexions à
+   finir ; puis `fn::connect_remote_cleanup_claim` réserve sous bail à génération (5 minutes)
+   **une** reprise due, juste avant son appel (20 par passe au plus ; aucune réservation n'échoit en
+   attendant son tour derrière un appel lent), dont la connexion a encore son jeton (active, en erreur de renouvellement, ou supprimée au jeton
+   gardé ; à réautoriser ou révoquée : attente jusqu'à l'échéance), avec le contexte de l'appel
+   (même forme qu'à la suppression d'une connexion, sans nouveau contrôle des droits de l'auteur :
+   la suppression a été autorisée au retrait) ; l'abonnement est supprimé en Rust par son schéma
+   (`subscriptions::delete`, déjà absent chez le fournisseur : réussi), puis
+   `fn::connect_remote_cleanup_record` note l'issue sous la garde de génération
+   (`CONNECT_CLEANUP_FENCED` : rien d'écrit) : réussite, ligne supprimée ; échec, essai compté,
+   prochain après un recul exponentiel (5 minutes doublées, 24 heures au plus) ; essai suivant
+   au-delà de l'échéance, ou échéance passée sans essai possible : **abandon** (journal
+   `webhook.remote_cleanup_abandon`, événement `connect.webhook.remote_cleanup_failed`, code
+   `CONNECT_CLEANUP_EXHAUSTED`, ligne supprimée). Chaque essai est journalisé
+   (`webhook.remote_delete`, `retry`, essais, code ; jamais d'adresse ni de secret) et compté ;
+3. **Jeton gardé** : le jeton d'une connexion supprimée qui a des reprises n'est ni révoqué ni
+   détruit ; il reste renouvelable (`fn::connect_refresh_claim` l'accepte pendant la garde ; un
+   renouvellement en échec laisse la connexion supprimée) ; `fn::connect_connection_secret_destroy`
+   et `fn::connect_purge_due` n'y touchent pas (`secrets_held`) ;
+4. **Fin** : dès que la dernière reprise d'une connexion gardée est finie ou abandonnée, ou à
+   l'échéance de la garde, la connexion est rendue (`released`) et la même purge la révoque au
+   mieux chez le fournisseur puis détruit ses secrets (`Connections::finish_held`) ; les reprises
+   restantes à l'échéance sont abandonnées. Sonde : reprises à faire (information) et en retard de
+   plus de 2 heures (« dégradé » : la tâche ne tourne plus).
 
 ## Adresses paramétrées et GraphQL (PR A2)
 
@@ -725,6 +808,30 @@ déclaré `https://oauth2.googleapis.com/token`, portées par défaut `openid` e
   l'utilisateur incarné, ou le compte de service lui-même sans délégation.
 * **Révocation, suppression** : aucune révocation chez le fournisseur (aucun jeton rangé ; la clé
   se retire dans la console Google) ; la suppression détruit aussitôt la clé dans le coffre-fort.
+
+## Décisions prises en PR A5, absentes du plan (choix prudents, soumis au CTO)
+
+| Point | Décision |
+| :--- | :--- |
+| Courrier Microsoft | Requête delta par dossier (`/me/mailFolders/{dossier}/messages/delta`, `inbox` par défaut, dossiers connus seulement) : Graph v1.0 n'offre pas de `/me/messages/delta` (le plan le nommait) ; à confirmer aux essais réels |
+| Agenda Microsoft | Graph v1.0 ne suit les changements d'un agenda que dans une vue bornée (`/me/calendarView/delta?startDateTime=…&endDateTime=…`, fenêtre fixée par la première requête et gardée dans le `deltaLink` ; `/me/events/delta` du plan n'existe qu'en beta). Fenêtre déclarée par le déclencheur : `past_days` (0 à 365, 30 par défaut) et `future_days` (1 à 730, 365 par défaut), bornes vérifiées par `lyxal_core` ; début = minuit UTC d'il y a `past_days` jours. Curseur = « début de la fenêtre `|` `deltaLink` » (le `deltaLink` est opaque). **Glissement** : au premier appel d'une passe, si la fenêtre a 1 jour de retard sur celle du jour et que la réponse n'apporte aucun changement, ou si elle a 7 jours de retard, `CONNECT_POLL_CURSOR_INVALID` → curseur repris neuf (`connect.trigger.cursor_reset`) et premier passage sur la nouvelle fenêtre **sans rien signaler** : signaler toute la fenêtre chaque jour noierait les abonnés, et attendre une passe calme évite de perdre les changements apportés par la réponse (au plus 7 jours de retard sur un agenda jamais calme, où les changements de la passe qui fait glisser sont perdus) |
+| OneDrive | Lecteur de la personne (`/me/drive/root/delta`) par défaut, `/drives/{id}/root/delta` avec `drive_id` ; premier passage par `token=latest` (curseur seul, l'existant n'est pas énuméré) |
+| Clés des éléments Graph et Drive | Empreinte bornée (`fn::utils_cache_key`) de l'identifiant et de la version (`changeKey`, `eTag`, instant du changement de Drive) : chaque version signalée une fois, retraits compris (comme l'agenda Google) |
+| Données rangées | Résumés bornés (sans corps de message, participants, ni objet Stripe) : un élément de plus de 64 Kio ferait échouer toute la passe, sans fin |
+| Curseur de Stripe | Plus grand `created` vu (secondes) porté de page en page dans la page suivante (`top`) ; premier passage sur une page, curseur « 0 » sans événement (tout ce qui arrive ensuite est nouveau) ; types filtrés sans joker (`types[]`) |
+| Jeton refusé par Drive | `404`, ou `400` dont l'erreur porte sur `pageToken` → `CONNECT_POLL_CURSOR_INVALID` ; tout autre `400` reste un refus compté |
+| Paramètres de `fn::connect_trigger_update` | `{ poll, interval_seconds }` (identifiant `poll` des autres fonctions) plutôt que `{ tenant, subscription }` du plan §12 ; rend l'abonnement entier |
+| Prochaine passe après un changement d'intervalle | Recalculée depuis la dernière passe réussie ; inchangée avant le premier passage, pendant une passe inachevée et pendant un recul après des échecs ; garde de la table limitée à ce changement |
+| Fonctions des reprises | `fn::connect_remote_cleanup_record` à paramètres `{ cleanup, generation, outcome, code }` (garde de génération en plus du plan) ; ouverture par les fonctions qui journalisent déjà l'échec (`_remote_delete_record` avec `retry`, `_previous_removed`) dans la même transaction ; garde du jeton par `fn::connect_connection_cleanup_hold` (ajoutée) ; connexions à finir rendues par `_due` (`released`) |
+| Réservation des reprises | Sous bail à génération (5 minutes), une reprise à la fois juste avant son appel (`fn::connect_remote_cleanup_claim`, comme `fn::connect_poll_claim`), 20 par passe ; code `CONNECT_CLEANUP_FENCED` ajouté (thème webhooks). Correction de revue : une réservation de tout le lot d'avance faisait échoir les suivantes derrière un appel lent, et leur issue était refusée |
+| Recul | 5 minutes, doublé à chaque échec, 24 heures au plus ; abandon quand l'essai suivant dépasserait l'échéance de 7 jours |
+| Tant que le jeton existe | Reprises faites pour une connexion active, en erreur de renouvellement ou supprimée au jeton gardé ; à réautoriser ou révoquée : attente jusqu'à l'échéance, puis abandon |
+| Renouvellement pendant la garde | `fn::connect_refresh_claim` accepte une connexion supprimée au jeton gardé (Microsoft : jeton d'une heure) ; un échec laisse l'état `deleted` (jamais réautorisée ni abandonnée) |
+| Ancien abonnement d'une rotation | Sur un point retiré ou expiré, confié aux reprises (`deferred`) au lieu de l'abandon au dernier essai ; sur un point actif (fin du chevauchement), trois essais puis abandon, inchangé ; paramètre `last_attempt` retiré |
+| Secrets de signature pendant la garde | Détruits aussitôt (inutiles à la suppression chez le fournisseur) ; seul le jeton est gardé |
+| Abonnement neuf orphelin | Échec de la suppression d'un abonnement créé pendant une création ou une rotation abandonnée : journalisé et compté, sans reprise (hors du plan) |
+| Révocation à la fin de la garde | Par la tâche `connect.purge` (Rust) aussitôt les reprises finies ; une destruction faite par la purge SurrealQL après la garde (tâche arrêtée) ne révoque pas, comme avant |
+| Sonde | Reprises à faire en information ; en retard de plus de 2 heures (tâche arrêtée) : « dégradé » |
 
 ## Décisions prises en PR A4, absentes du plan (validées par le CTO le 2026-12-02)
 
@@ -1011,12 +1118,12 @@ publiques de l'appelant est refusée (`CONNECT_WRITE_FORBIDDEN`) :
 
 | `OAuthFlow` | `start(&session de l'appelant, StartRequest)` → `Started { authorize_url, browser_token, session, expires_at }` ; `callback(CallbackRequest)` → `CallbackOutcome { return_to, result }` ; `CALLBACK_PATH` |
 | `TokenSource` | `access_token(connexion)` → `AccessToken` (`Debug` masqué), `refresh` (avec attente d'un autre nœud), `refresh_once` (sans attente), `forget` ; réglages `TokenSettings` (marge, attente, durée et prolongation de la réservation) |
-| `Connections` | `create_with_credentials(&session, ConnectionCreateParams, StaticCredentials)`, `create_service_account(&session, ServiceAccountConnectionParams)` (clé JSON lue et rangée, `Debug` masqué), `revoke`, `delete` (abonnements chez le fournisseur supprimés d'abord avec `with_webhooks`) |
+| `Connections` | `create_with_credentials(&session, ConnectionCreateParams, StaticCredentials)`, `create_service_account(&session, ServiceAccountConnectionParams)` (clé JSON lue et rangée, `Debug` masqué), `revoke`, `delete` (abonnements chez le fournisseur supprimés d'abord avec `with_webhooks` ; jeton gardé s'il reste des reprises), `finish_held` (connexion au jeton gardé : révocation au mieux puis destruction) |
 | `Endpoints` | adresses OAuth déclarées → `FixedUrl` de `lyxal_outbound` (production : HTTPS ; essais : faux service local) |
-| `tasks` | `RefreshHandler` (`connect.refresh`), `WebhookRenewHandler` (`connect.webhook_renew`), `CatalogInstallHandler` (`connect.catalog_install`), `enqueue_catalog_install`, `ensure_schedules` (dont `connect.poll` chaque minute et `connect.catalog_install` chaque nuit) |
-| `Triggers`, `PollHandler` | `Triggers::subscribe(&appelant, TriggerSubscribeParams)` (première passe lancée tout de suite), `unsubscribe`, `list` ; `PollHandler` (`connect.poll`) : `poll(abonnement, annulation)` → `PollCounts { claimed, done, emitted, failed, fenced, resets }` ; `PAGES_PER_PASS` |
+| `tasks` | `RefreshHandler` (`connect.refresh`), `WebhookRenewHandler` (`connect.webhook_renew`), `PurgeHandler` (`connect.purge` : anciens abonnements des rotations, reprises des suppressions, fin des connexions au jeton gardé, puis `fn::connect_purge_due` ; `PurgeHandler::new(webhooks, connexions, session système, nœud)`), `CatalogInstallHandler` (`connect.catalog_install`), `enqueue_catalog_install`, `ensure_schedules` (dont `connect.poll` chaque minute et `connect.catalog_install` chaque nuit) |
+| `Triggers`, `PollHandler` | `Triggers::subscribe(&appelant, TriggerSubscribeParams)` (première passe lancée tout de suite), `update(&appelant, abonnement, intervalle)`, `unsubscribe`, `list` ; `PollHandler` (`connect.poll`) : `poll(abonnement, annulation)` → `PollCounts { claimed, done, emitted, failed, fenced, resets }` ; `PAGES_PER_PASS` |
 | `WebhookReceiver` | `open(clé, ip, taille annoncée)` → `Opened` (débit, résolution, `404`, `413`) ou `Reply` ; `handle(&Opened, Incoming { method, url, headers, query, body })` → `Reply { status, content_type, headers, body }` (poignées de main `GET` et `POST`, secret reçu à la poignée de main, secrets acceptés pendant une rotation, vérification, rangement) ; `too_large`, `forget`, `stats` ; `RateLimits` (plafonds par minute), `WebhookStats` (compteurs de la sonde) ; `webhook::verify` (schémas de vérification, `Verification`, `Message`), `webhook::form` (corps de formulaire), `WEBHOOK_PATH` |
-| `Webhooks` | `create(&appelant, WebhookRequest)` → `WebhookCreatedOutcome { webhook, url, signing_secret, verify_token }` (adresse, secret et jeton de vérification rendus une fois, `Debug` masqué), `reveal_url(&appelant, point)` → `WebhookUrlRevealed { webhook, url, verify_token, verification_token }`, `rotate(&appelant, WebhookRotateRequest)` → `WebhookRotateOutcome { webhook, signing_secret }`, `delete(&appelant, point)`, `renew(&RenewDueItem)`, `teardown_connection(connexion)` (abonnements d'une connexion supprimée, au mieux), `addressable` |
+| `Webhooks` | `create(&appelant, WebhookRequest)` → `WebhookCreatedOutcome { webhook, url, signing_secret, verify_token }` (adresse, secret et jeton de vérification rendus une fois, `Debug` masqué), `reveal_url(&appelant, point)` → `WebhookUrlRevealed { webhook, url, verify_token, verification_token }`, `rotate(&appelant, WebhookRotateRequest)` → `WebhookRotateOutcome { webhook, signing_secret }`, `delete(&appelant, point)` (échec chez le fournisseur : reprise ouverte), `renew(&RenewDueItem)`, `teardown_connection(connexion)` (abonnements d'une connexion supprimée, au mieux ; échecs confiés aux reprises), `retry_remote_cleanups(nœud, limite)` → `CleanupCounts { removed, failed, abandoned, fenced, released }`, `addressable` |
 | `subscriptions` | Cycle de vie des abonnements chez le fournisseur (`google_watch`, `ms_graph_subscription`, `stripe_webhook_endpoint`, `github_hook`, `shopify_webhook_subscription`, `brevo_webhook`, `qonto_webhook_subscription`, `pennylane_webhook_subscription`) par `ConnectClient::call_scheme` ; `rotate` (abonnement recréé ou modifié avec le nouveau secret) |
 | `ConnectHealthCheck` | sonde : mode strict de la base, tables du module présentes (`CONNECT_TABLES`, `missing_tables`, sans `INFO FOR DB`, décision L41), résumé `fn::connect_health` ; `with_webhook_stats` (compteurs des webhooks reçus et des suppressions d'abonnements chez le fournisseur) |
 
@@ -1032,7 +1139,14 @@ de X par `sign_external_hmac_sha256` ; PKCE et assertions par `lyxal_outbound`).
 
 ## Essais
 
-* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 21 fichiers (dont
+* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 22 fichiers (dont
+  `tests/reprises.test.surql` (PR A5) : reprise ouverte par l'échec d'une suppression (une par
+  abonnement), recul, réservation sous bail à génération et contexte de l'appel, essai en échec
+  compté, réussite (ligne supprimée), abandon au dernier essai et à l'échéance (événement sans
+  identifiant chez le fournisseur), jeton d'une connexion supprimée gardé (destruction et purge
+  sans effet, renouvellement permis, état inchangé), connexion rendue à la fin des reprises puis
+  détruite, garde échue (reprises abandonnées, destruction), sonde, droits (session système
+  seulement, lecture par `connect.webhook.manage`, écritures directes refusées) ;
   `tests/webhooks_secret.test.surql` : origines du secret, adresse réaffichée (droit, compte,
   journal, écriture directe refusée), rotation (chevauchement borné, une à la fois, nouveau secret
   accepté en attente, bascule, abandon et fin réservés à la session système, ancien secret
@@ -1057,7 +1171,9 @@ de X par `sign_external_hmac_sha256` ; PKCE et assertions par `lyxal_outbound`).
   enregistrement des paquets, rejeu, empreinte différente refusée, publication gardée, recherche
   des opérations, installation exigée, opérations et déclarations refusées ;
   `tests/declencheurs.test.surql` : abonnements d'interrogation (droits, état, portées,
-  configuration, unicité, désactivation), réservation à génération, premier passage silencieux,
+  configuration, unicité, désactivation), intervalle modifié (prochaine passe recalculée,
+  inchangée avant le premier passage, droits, autre organisation, journal, garde de la table),
+  réservation à génération, premier passage silencieux,
   nouveautés rangées une fois et lot signalé sans corps, page suivante reprise, réservation au fur
   et à mesure (`since`), déduplication par horodatage (dont pages des plus récents aux plus anciens
   reprises à une autre exécution), éléments hors contrat, échecs repoussés, curseur repris, connexion inutilisable,
@@ -1136,9 +1252,17 @@ de X par `sign_external_hmac_sha256` ; PKCE et assertions par `lyxal_outbound`).
   réponse hors contrat comptées, deux nœuds en même temps (une seule passe), génération dépassée
   refusée, déduplication par horodatage de pages des plus récents aux plus anciens au-delà du
   plafond de pages (repère fixe, maximum promu à la fin), réservation de chaque abonnement juste
-  avant sa passe, historique Gmail (`historyId`, `404` repris), suppression d'une connexion qui arrête
-  d'abord le canal Google (jeton encore en place, échec journalisé et compté) et supprime
-  l'abonnement Microsoft ; compte de service (`tests/it/service_account.rs`) : clé rangée dans le
+  avant sa passe, historique Gmail (`historyId`, `404` repris), courrier Microsoft par requête
+  delta (pages par `@odata.nextLink`, lien delta appelé tel quel, retrait signalé, `410` repris),
+  OneDrive depuis `token=latest`, événements Stripe depuis le plus grand `created` (deux pages,
+  même seconde écartée), changements de Drive depuis le jeton de départ (`404` repris), intervalle
+  modifié suivi par la passe, suppression d'une connexion qui arrête
+  d'abord le canal Google (jeton encore en place, échec journalisé, compté et repris par la purge
+  avec le jeton gardé, puis connexion finie) et supprime l'abonnement Microsoft ; reprises
+  (`tests/it/cleanup.rs`) : connexion supprimée au jeton gardé (aucune révocation, secret de
+  signature détruit, suppression rejouée sans effet, purge en échec puis réussie, révocation et
+  destruction dans la même purge), point retiré repris avec le jeton de la connexion, deux purges
+  en même temps (un seul essai), abandon à l'échéance (événement) ; compte de service (`tests/it/service_account.rs`) : clé rangée dans le
   coffre-fort seulement, assertion RS256 vérifiée par le faux point de jeton (émetteur, `kid`,
   utilisateur incarné, portées, audience déclarée, une heure ; jamais le `token_uri` du fichier),
   activation par « qui suis-je », jeton gardé puis redemandé après un `401`, portée manquante
@@ -1153,6 +1277,6 @@ de X par `sign_external_hmac_sha256` ; PKCE et assertions par `lyxal_outbound`).
   et expirée, taille dépassée, adresse inconnue et retirée, défi de Slack, abonnement Microsoft et
   sa poignée de main, adresse réaffichée (session exigée), rotation par la route (deux secrets
   acceptés, seconde rotation `409`), `GET` sans poignée de main (`404`) ; déclencheurs par interrogation : abonnement, première passe lancée,
-  doublon `409`, déclencheur inconnu, liste, désabonnement, abonnements supprimés avec leur
-  connexion).
+  doublon `409`, déclencheur inconnu, liste, intervalle modifié par `PATCH`, désabonnement,
+  abonnements supprimés avec leur connexion).
 * CI : `python3 -I scripts/ci/check_connectors.py`.

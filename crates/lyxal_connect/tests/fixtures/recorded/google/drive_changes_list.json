@@ -1,0 +1,96 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "https://www.googleapis.com/auth/drive.metadata.readonly"
+  ],
+  "input": {
+    "cursor": "120",
+    "page_size": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/drive/v3/changes",
+    "query": {
+      "pageToken": "120",
+      "pageSize": "50",
+      "includeRemoved": "true",
+      "includeItemsFromAllDrives": "true",
+      "supportsAllDrives": "true",
+      "fields": "nextPageToken, newStartPageToken, changes(changeType, removed, fileId, time, file(id, name, mimeType, modifiedTime, trashed, parents, webViewLink))"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "changes": [
+        {
+          "changeType": "file",
+          "removed": false,
+          "fileId": "f1",
+          "time": "2026-12-01T10:00:00.000Z",
+          "file": {
+            "id": "f1",
+            "name": "plan.pdf",
+            "mimeType": "application/pdf",
+            "modifiedTime": "2026-12-01T09:59:00.000Z",
+            "trashed": false,
+            "parents": [
+              "d1"
+            ],
+            "webViewLink": "https://drive.google.com/file/d/f1/view"
+          }
+        },
+        {
+          "changeType": "file",
+          "removed": true,
+          "fileId": "f2",
+          "time": "2026-12-01T10:01:00.000Z"
+        }
+      ],
+      "nextPageToken": "121"
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "drive:951a6f79ed40b647f37bfbb9055b81e3ec8ba07da84676c1c75157c8adda6e2f",
+        "at": "2026-12-01T10:00:00.000Z",
+        "type": "changed",
+        "data": {
+          "file_id": "f1",
+          "change_type": "file",
+          "removed": false,
+          "time": "2026-12-01T10:00:00.000Z",
+          "name": "plan.pdf",
+          "mime_type": "application/pdf",
+          "modified_time": "2026-12-01T09:59:00.000Z",
+          "trashed": false,
+          "parents": [
+            "d1"
+          ],
+          "web_view_link": "https://drive.google.com/file/d/f1/view"
+        }
+      },
+      {
+        "key": "drive:6a59cd9fffd5a652c931a21c82833031c1d87b4867a0d93d68c70514fe4e4efe",
+        "at": "2026-12-01T10:01:00.000Z",
+        "type": "removed",
+        "data": {
+          "file_id": "f2",
+          "change_type": "file",
+          "removed": true,
+          "time": "2026-12-01T10:01:00.000Z"
+        }
+      }
+    ]
+  },
+  "next": {
+    "page_token": "121"
+  }
+}

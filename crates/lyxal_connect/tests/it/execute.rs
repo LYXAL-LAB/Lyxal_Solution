@@ -1157,6 +1157,24 @@ async fn an_oauth_authorization_reads_the_account_by_whoami() {
 
 /// Cas enregistré d'une opération : connexion, entrées, requête attendue, réponse servie,
 /// sortie ou erreur attendue.
+/// Fenêtre de l'agenda Microsoft du jour dans un cas enregistré : `{window_start}` (minuit UTC
+/// d'il y a 30 jours) et `{window_end}` (365 jours après aujourd'hui), réglages par défaut du
+/// déclencheur `calendar_changes`.
+fn with_window(text: &str) -> String {
+    let today = chrono::Utc::now()
+        .date_naive()
+        .and_hms_opt(0, 0, 0)
+        .expect("minuit")
+        .and_utc();
+    let format =
+        |date: chrono::DateTime<chrono::Utc>| date.format("%Y-%m-%dT%H:%M:%SZ").to_string();
+    text.replace(
+        "{window_start}",
+        &format(today - chrono::Duration::days(30)),
+    )
+    .replace("{window_end}", &format(today + chrono::Duration::days(365)))
+}
+
 fn check_recorded(world_name: &str, case: &Value, seen: &crate::provider::Received) {
     let expected = &case["request"];
     assert_eq!(seen.method, expected["method"], "{world_name} : méthode");
@@ -1266,7 +1284,7 @@ async fn recorded_cases_of_every_v1_operation_are_replayed() {
                     file.display()
                 );
             }
-            let case: Value = serde_json::from_str(&text).expect("JSON");
+            let case: Value = serde_json::from_str(&with_window(&text)).expect("JSON");
             let operation = file.file_stem().expect("nom").to_string_lossy().to_string();
             let name = format!("{connector}/{operation}");
             let key = format!("k{played}");

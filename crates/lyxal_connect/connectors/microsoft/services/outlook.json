@@ -169,6 +169,73 @@
         "request": true,
         "response": true
       }
+    },
+    {
+      "id": "mail_message_changes",
+      "effect": "read",
+      "scopes": [
+        "Mail.Read"
+      ],
+      "labels": {
+        "fr": "Lister les changements des courriels (requête delta)",
+        "en": "List email changes (delta query)"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "optional_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^https://graph\\.microsoft\\.com/\\S+$"
+                }
+              }
+            ]
+          },
+          "folder": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inbox",
+                    "sentitems",
+                    "drafts",
+                    "archive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "inbox"
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 200,
+                  "min_value": 1
+                }
+              }
+            ],
+            "default": 50
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "max_pages": 20,
+      "functions": {
+        "request": true,
+        "response": true
+      }
     }
   ]
 }

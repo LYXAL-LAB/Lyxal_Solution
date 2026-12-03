@@ -14,13 +14,12 @@ possibles**.
 A1 (format à grande échelle), A1 bis (catalogue par lots, recherche sur un seul index trié par
 pertinence), A2 (adresses paramétrées, GraphQL, connexion d'application Microsoft, en-tête de
 la clé et OAuth 2.0 du connecteur HTTP générique), A3 (compte de service Google, délégation à
-l'échelle du domaine) et A4 (adresse réaffichée, rotation sans coupure du secret, vérification
+l'échelle du domaine), A4 (adresse réaffichée, rotation sans coupure du secret, vérification
 HMAC paramétrée et signatures asymétriques, poignées de main `GET` et `POST`, abonnements du lot B)
-sont faits : voir le `README.md` et le plan (§5.1 bis, §5.2 bis, §5.3 bis, §5.4 bis).
+et A5 (interrogation de Microsoft Graph par requête delta, de Stripe et de Drive ; intervalle
+modifiable ; reprise des suppressions chez le fournisseur avec le jeton gardé) sont faits : voir le
+`README.md` et le plan (§5.1 bis, §5.2 bis, §5.3 bis, §5.4 bis, §5.5 bis).
 
-* **A5** : interrogation de Microsoft Graph (requête delta), de Stripe (événements) et de Drive
-  (`changes`) ; intervalle modifiable d'un abonnement ; reprise par `connect.purge` des
-  suppressions chez le fournisseur restées en échec.
 * **A6** : compteurs d'utilisation (mesures de l'hôte ; cumuls par organisation et par jour en base,
   écrits par lots).
 * **A7** : authentifications du catalogue (application GitHub, clé composée, AWS SigV4).
@@ -76,6 +75,18 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   2026-12-02) ; aujourd'hui une nouvelle connexion.
 
 ## Points soumis au CTO
+
+* Décisions prises en PR A5, absentes du plan (README, « Décisions prises en PR A5 ») : courrier
+  Microsoft par dossier (`/me/messages/delta` absent de Graph v1.0), agenda Microsoft par
+  `calendarView/delta` dans une fenêtre déclarée qui glisse (`/me/events/delta` du plan n'existe
+  qu'en beta), OneDrive par `token=latest`, clés bornées par version,
+  résumés bornés rangés, curseur de Stripe (plus grand `created`, « 0 » sans événement), jeton de
+  Drive refusé (`404`, `400` sur `pageToken`), paramètres `{ poll, interval_seconds }` et prochaine
+  passe recalculée, garde de génération et code `CONNECT_CLEANUP_FENCED`, fonction
+  `fn::connect_connection_cleanup_hold`, recul (5 minutes doublées, 24 heures au plus), reprises
+  suspendues pour une connexion à réautoriser ou révoquée, renouvellement permis pendant la garde,
+  ancien abonnement d'un point retiré confié aux reprises, secrets de signature détruits aussitôt,
+  abonnement neuf orphelin sans reprise, sonde.
 
 * Décisions prises en PR A4, absentes du plan (README, « Décisions prises en PR A4 ») : nouveau
   secret d'une rotation dans une nouvelle fiche, paramètres `{ webhook, overlap_seconds }`,

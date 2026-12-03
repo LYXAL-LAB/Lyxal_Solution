@@ -156,6 +156,111 @@
       "labels": {
         "name": "connect.microsoft.calendar_events"
       }
+    },
+    {
+      "id": "mail_changes",
+      "kind": "polling",
+      "scopes": [
+        "Mail.Read"
+      ],
+      "config": {
+        "fields": {
+          "folder": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inbox",
+                    "sentitems",
+                    "drafts",
+                    "archive"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "inbox"
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "operation": "mail_message_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "labels": {
+        "name": "connect.microsoft.mail_changes"
+      }
+    },
+    {
+      "id": "calendar_changes",
+      "kind": "polling",
+      "scopes": [
+        "Calendars.Read"
+      ],
+      "config": {
+        "fields": {
+          "past_days": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 365,
+                  "min_value": 0
+                }
+              }
+            ],
+            "default": 30
+          },
+          "future_days": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "max_value": 730,
+                  "min_value": 1
+                }
+              }
+            ],
+            "default": 365
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "operation": "calendar_event_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "labels": {
+        "name": "connect.microsoft.calendar_changes"
+      }
+    },
+    {
+      "id": "drive_changes",
+      "kind": "polling",
+      "scopes": [
+        "Files.Read"
+      ],
+      "config": {
+        "fields": {
+          "drive_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9!_.-]{1,256}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "operation": "drive_item_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "labels": {
+        "name": "connect.microsoft.drive_changes"
+      }
     }
   ]
 }

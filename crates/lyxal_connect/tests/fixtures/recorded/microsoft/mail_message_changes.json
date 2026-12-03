@@ -1,0 +1,89 @@
+{
+  "connection": "oauth",
+  "scopes": [
+    "Mail.Read"
+  ],
+  "input": {
+    "cursor": "https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages/delta?$deltatoken=d1",
+    "page_size": 50
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1.0/me/mailFolders/inbox/messages/delta",
+    "query": {
+      "$deltatoken": "d1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "prefer": "odata.maxpagesize=50"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "value": [
+        {
+          "id": "AAMk1",
+          "changeKey": "CQAAAA1",
+          "subject": "Devis chantier",
+          "from": {
+            "emailAddress": {
+              "address": "paul@exemple.fr"
+            }
+          },
+          "receivedDateTime": "2026-12-01T09:00:00Z",
+          "lastModifiedDateTime": "2026-12-01T09:00:01Z",
+          "isRead": false,
+          "conversationId": "conv-1",
+          "parentFolderId": "dossier-1",
+          "hasAttachments": true,
+          "bodyPreview": "Bonjour"
+        },
+        {
+          "id": "AAMk2",
+          "@removed": {
+            "reason": "deleted"
+          }
+        }
+      ],
+      "@odata.nextLink": "https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages/delta?$skiptoken=s2"
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "mail:d9e84ef9c65e7752c3a2b4b28c43591d4be329495fd1399b1feedab1bc2c20e3",
+        "at": "2026-12-01T09:00:01Z",
+        "type": "changed",
+        "data": {
+          "id": "AAMk1",
+          "removed": false,
+          "subject": "Devis chantier",
+          "from": "paul@exemple.fr",
+          "received_at": "2026-12-01T09:00:00Z",
+          "modified_at": "2026-12-01T09:00:01Z",
+          "is_read": false,
+          "conversation_id": "conv-1",
+          "folder_id": "dossier-1",
+          "has_attachments": true,
+          "preview": "Bonjour"
+        }
+      },
+      {
+        "key": "mail:2e5fe33dfc8bac5c192470d310fbe8c9949f9142ef3f19bb96d5d7937d82bb5f",
+        "at": null,
+        "type": "removed",
+        "data": {
+          "id": "AAMk2",
+          "removed": true
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://graph.microsoft.com/v1.0/me/mailFolders/inbox/messages/delta?$skiptoken=s2"
+  }
+}

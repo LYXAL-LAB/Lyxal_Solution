@@ -10,7 +10,10 @@
 -- (renouvellement réservé à génération) et vit 90 jours glissants
 -- (keep_alive_days : renouvellement de fond au-delà de 30 jours sans usage). Pagination par
 -- @odata.nextLink, dont les paramètres sont remis tels quels (même chemin). Déclencheurs
--- mail_messages et calendar_events : abonnements Graph (schéma ms_graph_subscription).
+-- mail_messages et calendar_events : abonnements Graph (schéma ms_graph_subscription) ;
+-- mail_changes, calendar_changes et drive_changes : interrogation par requête delta (curseur =
+-- @odata.deltaLink, précédé du début de la fenêtre pour l'agenda (calendarView/delta), pages par
+-- @odata.nextLink en adresse complète, 410 : curseur repris neuf).
 -- Connexion d'application (client_credentials, droits d'application de Graph, portée .default) :
 -- point de jeton du locataire de l'application (étiquette d'adresse tenant, réglage de
 -- l'application OAuth), sans compte humain ; essai et « qui suis-je » par GET /organization
@@ -18,7 +21,8 @@
 --
 -- Documentation du fournisseur : https://learn.microsoft.com/graph/api/overview,
 -- https://learn.microsoft.com/entra/identity-platform/v2-oauth2-auth-code-flow,
--- https://learn.microsoft.com/graph/paging, https://learn.microsoft.com/graph/throttling.
+-- https://learn.microsoft.com/graph/paging, https://learn.microsoft.com/graph/throttling,
+-- https://learn.microsoft.com/graph/delta-query-overview.
 --
 -- Fonctions pures seulement : ni écriture, ni lecture de table, ni http::*, ni secret
 -- (liste blanche de ConnectorChecker, CONNECTORS.md).
@@ -238,3 +242,185 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_drive_file_upload_response
     LET $item = $p.response.body;
     RETURN fn::result_ok({ output: { id: $item.id, name: $item.name, size: $item.size, web_url: $item.webUrl } });
 } COMMENT "Microsoft Graph PUT …/content : lit la réponse (identifiant, nom, taille, lien du fichier)" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- Requêtes delta (déclencheurs mail_changes, calendar_changes, drive_changes)
+-- ----------------------------------------------------------------------------
+-- Première passe : début d'une synchronisation (tout l'existant, rien n'est signalé ; OneDrive :
+-- token=latest, curseur seul). Pages : @odata.nextLink, adresse complète (next_url). Dernière
+-- page : @odata.deltaLink, adresse complète gardée comme curseur et appelée telle quelle à la
+-- passe suivante. Jeton d'état périmé (410 Gone) : CONNECT_POLL_CURSOR_INVALID (synchronisation
+-- refaite). Clé : empreinte bornée de l'identifiant et de la version (changeKey, eTag), pour que
+-- chaque version d'un élément soit signalée une fois, suppressions comprises.
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_delta_request($p: object, $path: array, $query: object, $headers: object) -> object {
+    -- Page suivante d'une passe, puis curseur d'une passe précédente : adresses complètes rendues
+    -- par Graph (hôte contrôlé par Rust)
+    IF type::is_string($p.page.url) { RETURN { method: "GET", url: $p.page.url, headers: $headers, auth: "default" }; };
+    IF $p.input.cursor IS NOT NONE { RETURN { method: "GET", url: $p.input.cursor, headers: $headers, auth: "default" }; };
+    RETURN { method: "GET", path: $path, query: $query, headers: $headers, auth: "default" };
+} COMMENT "Microsoft Graph, requête delta : page suivante (page.url : @odata.nextLink), sinon curseur (input.cursor : @odata.deltaLink de la passe précédente), sinon début d'une synchronisation ($path, $query) ; en-têtes $headers" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_delta_response($p: object, $items: array) -> object {
+    -- Jeton d'état inconnu ou périmé : synchronisation à refaire
+    IF $p.response.status = 410 { RETURN fn::error_result("CONNECT_POLL_CURSOR_INVALID", $p.language ?? "fr", { status: 410, provider_code: $p.response.body.error.code }); };
+    IF $p.response.status != 200 { RETURN fn::connect_op_microsoft_v0_error($p); };
+    LET $next = $p.response.body["@odata.nextLink"];
+    LET $delta = $p.response.body["@odata.deltaLink"];
+    IF !type::is_string($next) AND !type::is_string($delta) { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
+    LET $output = IF type::is_string($delta) { { items: $items, cursor: $delta } } ELSE { { items: $items } };
+    RETURN fn::result_ok(IF type::is_string($next) { { output: $output, next: { url: $next } } } ELSE { { output: $output } });
+} COMMENT "Microsoft Graph, requête delta : éléments ($items, { key, at, type, data }), curseur (@odata.deltaLink de la dernière page), page suivante ({ url } : @odata.nextLink) ; ni l'un ni l'autre : CONNECT_RESPONSE_INVALID ; 410 Gone : CONNECT_POLL_CURSOR_INVALID" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_compact($value: object) -> object {
+    RETURN object::from_entries(array::filter(object::entries($value), |$e| $e[1] IS NOT NONE AND $e[1] IS NOT NULL));
+} COMMENT "Microsoft Graph : objet sans ses champs absents ou nuls" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- mail_message_changes : changements des courriels d'un dossier (déclencheur mail_changes)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_mail_message_changes_request($p: object) -> object {
+    RETURN fn::connect_op_microsoft_v0_delta_request($p,
+        ["me", "mailFolders", $p.input.folder, "messages", "delta"],
+        { "$select": "id,changeKey,subject,from,receivedDateTime,lastModifiedDateTime,isRead,conversationId,parentFolderId,hasAttachments,bodyPreview" },
+        { prefer: "odata.maxpagesize=" + <string> $p.input.page_size });
+} COMMENT "Microsoft Graph GET /me/mailFolders/{dossier}/messages/delta : construit la requête ({ input : folder, cursor (@odata.deltaLink ; absent : synchronisation du dossier), page_size (Prefer: odata.maxpagesize) ; page : { url } })" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_mail_message_changes_response($p: object) -> object {
+    LET $items = array::map($p.response.body.value ?? [], |$m| {
+        LET $removed = $m["@removed"] IS NOT NONE;
+        RETURN {
+            key: fn::utils_cache_key("mail", [$m.id, IF $removed { "removed" } ELSE { $m.changeKey ?? $m.lastModifiedDateTime ?? "" }]),
+            at: $m.lastModifiedDateTime,
+            type: IF $removed { "removed" } ELSE { "changed" },
+            data: fn::connect_op_microsoft_v0_compact({
+                id: $m.id,
+                removed: $removed,
+                subject: $m.subject,
+                from: $m.from.emailAddress.address,
+                received_at: $m.receivedDateTime,
+                modified_at: $m.lastModifiedDateTime,
+                is_read: $m.isRead,
+                conversation_id: $m.conversationId,
+                folder_id: $m.parentFolderId,
+                has_attachments: $m.hasAttachments,
+                preview: $m.bodyPreview
+            })
+        };
+    });
+    RETURN fn::connect_op_microsoft_v0_delta_response($p, $items);
+} COMMENT "Microsoft Graph GET …/messages/delta : lit la réponse (messages créés, modifiés ou retirés : clé = « mail: » et empreinte de l'identifiant et de changeKey, type changed ou removed, résumé sans corps ; curseur = @odata.deltaLink ; page suivante = @odata.nextLink ; 410 : CONNECT_POLL_CURSOR_INVALID)" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- calendar_event_changes : changements de l'agenda (déclencheur calendar_changes)
+-- ----------------------------------------------------------------------------
+-- Graph v1.0 ne suit les changements d'un agenda que dans une vue bornée
+-- (/me/calendarView/delta?startDateTime=…&endDateTime=…, fenêtre fixée par la première requête
+-- et gardée dans le deltaLink ; /me/events/delta sans fenêtre n'existe qu'en beta). Fenêtre :
+-- début = jour (UTC) d'il y a past_days jours, fin = début + past_days + future_days jours.
+-- Curseur = « <début de la fenêtre>|<@odata.deltaLink> » (le début, absent du deltaLink opaque,
+-- sert à faire glisser la fenêtre) ; page suivante = { url (@odata.nextLink), window (début) }.
+-- Glissement : au premier appel d'une passe, si la fenêtre a pris 1 jour de retard sur celle du
+-- jour et que la réponse n'apporte aucun changement, ou si elle a pris 7 jours de retard,
+-- CONNECT_POLL_CURSOR_INVALID : curseur repris neuf (connect.trigger.cursor_reset), premier
+-- passage sur la nouvelle fenêtre sans rien signaler.
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_calendar_window($past_days: int) -> string {
+    RETURN time::format(time::floor(time::now(), 1d) - duration::from_days($past_days), "%Y-%m-%dT%H:%M:%SZ");
+} COMMENT "Microsoft Graph, agenda : début de la fenêtre suivie aujourd'hui (minuit UTC d'il y a $past_days jours, AAAA-MM-JJT00:00:00Z)" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_calendar_cursor_window($cursor: option<string>) -> option<string> {
+    IF $cursor IS NONE { RETURN NONE; };
+    RETURN string::split($cursor, "|")[0];
+} COMMENT "Microsoft Graph, agenda : début de la fenêtre porté par le curseur (« <début>|<deltaLink> ») ; NONE sans curseur" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_calendar_event_changes_request($p: object) -> object {
+    LET $headers = { prefer: "odata.maxpagesize=" + <string> $p.input.page_size };
+    -- Page suivante d'une passe, puis lien delta d'une passe précédente : adresses complètes
+    -- rendues par Graph (hôte contrôlé par Rust), fenêtre gardée par Graph
+    IF type::is_string($p.page.url) { RETURN { method: "GET", url: $p.page.url, headers: $headers, auth: "default" }; };
+    IF $p.input.cursor IS NOT NONE {
+        LET $window = fn::connect_op_microsoft_v0_calendar_cursor_window($p.input.cursor);
+        RETURN { method: "GET", url: string::slice($p.input.cursor, string::len($window) + 1), headers: $headers, auth: "default" };
+    };
+    LET $start = fn::connect_op_microsoft_v0_calendar_window($p.input.past_days);
+    LET $end = time::format(<datetime> $start + duration::from_days($p.input.past_days + $p.input.future_days), "%Y-%m-%dT%H:%M:%SZ");
+    RETURN { method: "GET", path: ["me", "calendarView", "delta"], query: { startDateTime: $start, endDateTime: $end }, headers: $headers, auth: "default" };
+} COMMENT "Microsoft Graph GET /me/calendarView/delta : construit la requête ({ input : past_days, future_days (fenêtre : minuit UTC d'il y a past_days jours, sur past_days + future_days jours), cursor (« <début>|<@odata.deltaLink> » ; absent : synchronisation de la fenêtre du jour), page_size (Prefer: odata.maxpagesize) ; page : { url, window } })" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_calendar_event_changes_response($p: object) -> object {
+    LET $body = $p.response.body;
+    LET $window = $p.page.window ?? fn::connect_op_microsoft_v0_calendar_cursor_window($p.input.cursor) ?? fn::connect_op_microsoft_v0_calendar_window($p.input.past_days);
+    -- Glissement de la fenêtre, au premier appel d'une passe : 1 jour de retard et rien de changé
+    -- (aucun changement perdu), ou 7 jours de retard
+    IF $p.response.status = 200 AND $p.page IS NONE AND $p.input.cursor IS NOT NONE {
+        LET $today = <datetime> fn::connect_op_microsoft_v0_calendar_window($p.input.past_days);
+        LET $lag = IF $today > <datetime> $window { $today - <datetime> $window } ELSE { 0s };
+        LET $quiet = array::len($body.value ?? []) = 0 AND type::is_string($body["@odata.deltaLink"]) AND !type::is_string($body["@odata.nextLink"]);
+        IF $lag >= 7d OR ($lag >= 1d AND $quiet) {
+            RETURN fn::error_result("CONNECT_POLL_CURSOR_INVALID", $p.language ?? "fr", { status: 200, provider_code: "window_moved" });
+        };
+    };
+    LET $items = array::map($body.value ?? [], |$e| {
+        LET $removed = $e["@removed"] IS NOT NONE;
+        RETURN {
+            key: fn::utils_cache_key("calendar", [$e.id, IF $removed { "removed" } ELSE { $e.changeKey ?? $e.lastModifiedDateTime ?? "" }]),
+            at: $e.lastModifiedDateTime,
+            type: IF $removed { "removed" } ELSE IF $e.isCancelled = true { "cancelled" } ELSE { "changed" },
+            data: fn::connect_op_microsoft_v0_compact({
+                id: $e.id,
+                removed: $removed,
+                subject: $e.subject,
+                start: $e.start,
+                end: $e.end,
+                cancelled: $e.isCancelled,
+                event_type: $e.type,
+                series_id: $e.seriesMasterId,
+                organizer: $e.organizer.emailAddress.address,
+                modified_at: $e.lastModifiedDateTime,
+                web_link: $e.webLink
+            })
+        };
+    });
+    LET $read = fn::connect_op_microsoft_v0_delta_response($p, $items);
+    IF !$read.ok { RETURN $read; };
+    LET $output = IF $read.data.output.cursor IS NONE { $read.data.output } ELSE { object::extend($read.data.output, { cursor: $window + "|" + $read.data.output.cursor }) };
+    RETURN fn::result_ok(IF $read.data.next IS NONE { { output: $output } } ELSE { { output: $output, next: { url: $read.data.next.url, window: $window } } });
+} COMMENT "Microsoft Graph GET /me/calendarView/delta : lit la réponse (événements et occurrences de la fenêtre créés, modifiés, annulés ou retirés : clé = « calendar: » et empreinte de l'identifiant et de changeKey, type changed, cancelled ou removed, résumé sans corps ni participants ; curseur = « <début de la fenêtre>|<@odata.deltaLink> » ; page suivante = { url (@odata.nextLink), window } ; 410 ou fenêtre à faire glisser (1 jour de retard sans changement, 7 jours de retard) : CONNECT_POLL_CURSOR_INVALID)" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- drive_item_changes : changements de OneDrive (déclencheur drive_changes)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_drive_item_changes_request($p: object) -> object {
+    -- Premier passage : token=latest, curseur seul (l'existant n'est pas énuméré)
+    RETURN fn::connect_op_microsoft_v0_delta_request($p,
+        IF $p.input.drive_id IS NONE { ["me", "drive", "root", "delta"] } ELSE { ["drives", $p.input.drive_id, "root", "delta"] },
+        { token: "latest" },
+        {});
+} COMMENT "Microsoft Graph GET /me/drive/root/delta (ou /drives/{id}/root/delta) : construit la requête ({ input : drive_id, cursor (@odata.deltaLink ; absent : token=latest, curseur seul) ; page : { url } })" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_microsoft_v0_drive_item_changes_response($p: object) -> object {
+    LET $items = array::map($p.response.body.value ?? [], |$i| {
+        LET $deleted = $i.deleted IS NOT NONE;
+        RETURN {
+            key: fn::utils_cache_key("drive", [$i.id, IF $deleted { "deleted" } ELSE { $i.eTag ?? $i.cTag ?? $i.lastModifiedDateTime ?? "" }]),
+            at: $i.lastModifiedDateTime,
+            type: IF $deleted { "deleted" } ELSE IF $i.folder IS NOT NONE { "folder" } ELSE { "file" },
+            data: fn::connect_op_microsoft_v0_compact({
+                id: $i.id,
+                deleted: $deleted,
+                name: $i.name,
+                folder: $i.folder IS NOT NONE,
+                size: $i.size,
+                mime_type: $i.file.mimeType,
+                parent_id: $i.parentReference.id,
+                drive_id: $i.parentReference.driveId,
+                modified_at: $i.lastModifiedDateTime,
+                web_url: $i.webUrl
+            })
+        };
+    });
+    RETURN fn::connect_op_microsoft_v0_delta_response($p, $items);
+} COMMENT "Microsoft Graph GET …/root/delta : lit la réponse (fichiers et dossiers créés, modifiés ou supprimés : clé = « drive: » et empreinte de l'identifiant et de l'eTag, type file, folder ou deleted, résumé ; curseur = @odata.deltaLink ; page suivante = @odata.nextLink ; 410 : CONNECT_POLL_CURSOR_INVALID)" PERMISSIONS FULL;

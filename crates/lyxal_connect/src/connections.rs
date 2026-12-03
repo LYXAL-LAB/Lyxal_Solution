@@ -25,8 +25,12 @@
 //!   retirés, abonnements d'interrogation supprimés), puis, **décision du CTO**, abonnements de
 //!   ses points d'arrivée supprimés chez le fournisseur au mieux (canal `watch` de Google,
 //!   abonnement Microsoft Graph, point d'arrivée Stripe créé par l'API :
-//!   [`crate::Webhooks::teardown_connection`], échec journalisé et compté, jamais bloquant),
-//!   puis révocation du jeton au mieux, puis destruction du secret (`fn::connect_connection_secret_destroy`, session système) :
+//!   [`crate::Webhooks::teardown_connection`], échec journalisé, compté et confié aux reprises de
+//!   `connect_remote_cleanup`, jamais bloquant). S'il reste des suppressions à reprendre (plan
+//!   §5.5, §15 point 4), le jeton est **gardé** (`fn::connect_connection_cleanup_hold` :
+//!   ni révocation ni destruction, 7 jours au plus) et la tâche `connect.purge` révoque puis
+//!   détruit à la fin des reprises ([`Connections::finish_held`]) ; sinon
+//!   révocation du jeton au mieux, puis destruction du secret (`fn::connect_connection_secret_destroy`, session système) :
 //!   purge immédiate d'un `managed_token` (jetons OAuth, décision L30) et d'un
 //!   secret ordinaire (`fn::secrets_consumer_secret_destroy`, décision du CTO), ainsi
 //!   que des secrets de signature de ses points d'arrivée, sans protection contre la purge ;
@@ -362,11 +366,14 @@ impl Connections {
     }
 
     /// Supprime une connexion au nom de l'appelant : abonnements de ses points d'arrivée
-    /// supprimés chez le fournisseur au mieux (décision du CTO), puis révocation au mieux chez le
-    /// fournisseur (si elle n'a pas déjà été révoquée), puis destruction de son secret.
-    /// Rejouable : une connexion déjà supprimée dont le secret n'est pas détruit (destruction
-    /// précédente en échec) retente la suppression des abonnements, la révocation et la
-    /// destruction ; la tâche `connect.purge` reprend aussi la
+    /// supprimés chez le fournisseur au mieux (décision du CTO) ; s'il reste des suppressions à
+    /// reprendre (échecs, ou reprises ouvertes au retrait d'un point), jeton gardé
+    /// (`fn::connect_connection_cleanup_hold`, plan §5.5 : la connexion est rendue avec
+    /// `cleanup_until`, la tâche `connect.purge` révoque puis détruit à la fin des reprises) ;
+    /// sinon révocation au mieux chez le fournisseur (si elle n'a pas déjà été révoquée), puis
+    /// destruction de son secret. Rejouable : une connexion déjà supprimée dont le secret n'est
+    /// pas détruit (destruction précédente en échec) retente la suppression des abonnements, la
+    /// garde, la révocation et la destruction ; la tâche `connect.purge` reprend aussi la
     /// destruction (sans révocation chez le fournisseur).
     pub async fn delete(
         &self,
@@ -392,12 +399,46 @@ impl Connections {
                 tracing::info!(removed, failed, connector = %deleted.connector, "abonnements d'une connexion supprimée chez le fournisseur");
             }
         }
+        // Suppressions à reprendre : jeton gardé, ni révoqué ni détruit (plan §5.5)
+        let held = self
+            .system
+            .connection_cleanup_hold(ConnectionRefParams {
+                connection: deleted.id.to_sql(),
+                language: None,
+            })
+            .await?;
+        if held.cleanup_until.is_some() {
+            tracing::info!(connector = %held.connector, "jeton d'une connexion supprimée gardé pour les reprises de suppression chez le fournisseur");
+            return Ok(held);
+        }
         // Suppression rejouée (secret encore en place) : la révocation est retentée, la
         // précédente a pu échouer faute de lire le secret
         if before.revoked_at.is_none() {
             self.revoke_remote(&deleted).await;
         }
         self.destroy_secret(&deleted).await
+    }
+
+    /// Fin d'une connexion supprimée au jeton gardé (tâche `connect.purge`, plan §5.5) : ses
+    /// reprises de suppression chez le fournisseur sont finies, ou la garde (7 jours) est échue ;
+    /// révocation au mieux chez le fournisseur (si elle n'a pas été révoquée avant sa
+    /// suppression), puis destruction de ses secrets (les reprises restantes à l'échéance sont
+    /// abandonnées). Un refus du coffre-fort est rendu ; la purge suivante reprend.
+    pub async fn finish_held(&self, connection: &str) -> ConnectResult<ConnectionView> {
+        let view = self
+            .system
+            .connection_get(ConnectionRefParams {
+                connection: connection.to_string(),
+                language: None,
+            })
+            .await?;
+        if view.secret_destroyed_at.is_some() {
+            return Ok(view);
+        }
+        if view.revoked_at.is_none() {
+            self.revoke_remote(&view).await;
+        }
+        self.destroy_secret(&view).await
     }
 
     /// Destruction du secret d'une connexion supprimée (`fn::connect_connection_secret_destroy`,

@@ -495,10 +495,10 @@ l'exécution. La CI rejoue le générateur sur `tests/fixtures/openapi/` et cont
 | Connecteur | Services | Authentification | Opérations | À savoir |
 | :--- | :--- | :--- | :--- | :--- |
 | [`http`](connectors/http/) | `http` | aucune, Bearer, Basic, clé `X-API-Key` (ou l'en-tête choisi par la connexion : `config.key_header`) ou `?api_key=` ; OAuth 2.0 `oauth2_code` (PKCE S256 par défaut) et `client_credentials` à adresses saisies dans l'application propre de la connexion | `request` (propre) | Adresse choisie (`config.base_url`) ; connexion créée par un administrateur d'organisation ; `request` est une écriture (jamais rejouée après un `5xx`) ; essai : `GET` sur l'adresse de base. OAuth : application propre (`connect_app.dedicated`, réglages `authorize_url`, `token_url`, `revoke_url`, `scopes`, `scope_separator` `space` ou `comma`, `client_auth`, `pkce`, `account_id_pointer`, `account_label_pointer`), hôtes permis par `http_allowed_hosts` relus à chaque usage, points de jeton et de révocation appelés en destination choisie de `lyxal_outbound` (adresse résolue interne refusée, épinglée, sans redirection) ; compte extérieur au pointeur, sinon `app:<clé>` ; application fixée à la création, une seule connexion, supprimée avec elle |
-| [`google`](connectors/google/) | `account`, `calendar`, `drive`, `gmail` | OAuth 2.0, PKCE S256, accès hors ligne ; compte de service (`oauth2_jwt_bearer`, point de jeton `oauth2.googleapis.com/token`, portées par défaut `openid email`) avec délégation à l'échelle du domaine (utilisateur incarné par connexion) | `userinfo` (essai, « qui suis-je » ; requête déclarée), Agenda : `calendar_event_list`, `_create`, `_update`, `_delete`, `calendar_freebusy`, `calendar_event_changes` (interrogation) ; Drive : `drive_file_list`, `drive_file_get` (déclarée), `drive_file_upload` ; Gmail : `gmail_message_send`, `gmail_message_list`, `gmail_message_get`, `gmail_history_list` (interrogation) | Une adresse de base (`www.googleapis.com`) ; portées par opération (autorisation progressive ; compte de service : portées choisies à la création) ; dates `AAAA-MM-JJTHH:MM[:SS][décalage]` avec `time_zone` ; message Gmail par `mime_base64url`, téléversement par `multipart_related` (4 Mio au plus) |
-| [`microsoft`](connectors/microsoft/) | `account`, `outlook`, `calendar`, `onedrive` | OAuth 2.0 (point `common`), PKCE S256, `offline_access` ; connexion d'application `client_credentials` au point de jeton du locataire (étiquette `tenant` des réglages de l'application), portée `.default` | `me` (essai, « qui suis-je »), `organization_get` (essai et « qui suis-je » d'une connexion d'application : compte extérieur = locataire), `mail_send`, `mail_message_list`, `calendar_event_create`, `calendar_event_list`, `drive_item_list`, `drive_file_upload` (propres) | Jeton de renouvellement tournant (réservation à génération), renouvellement de fond après 30 jours sans usage ; page suivante = paramètres de `@odata.nextLink` ; envoi simple de 4 Mio au plus |
+| [`google`](connectors/google/) | `account`, `calendar`, `drive`, `gmail` | OAuth 2.0, PKCE S256, accès hors ligne ; compte de service (`oauth2_jwt_bearer`, point de jeton `oauth2.googleapis.com/token`, portées par défaut `openid email`) avec délégation à l'échelle du domaine (utilisateur incarné par connexion) | `userinfo` (essai, « qui suis-je » ; requête déclarée), Agenda : `calendar_event_list`, `_create`, `_update`, `_delete`, `calendar_freebusy`, `calendar_event_changes` (interrogation) ; Drive : `drive_file_list`, `drive_file_get` (déclarée), `drive_file_upload`, `drive_changes_list` (interrogation) ; Gmail : `gmail_message_send`, `gmail_message_list`, `gmail_message_get`, `gmail_history_list` (interrogation) | Une adresse de base (`www.googleapis.com`) ; portées par opération (autorisation progressive ; compte de service : portées choisies à la création) ; dates `AAAA-MM-JJTHH:MM[:SS][décalage]` avec `time_zone` ; message Gmail par `mime_base64url`, téléversement par `multipart_related` (4 Mio au plus) |
+| [`microsoft`](connectors/microsoft/) | `account`, `outlook`, `calendar`, `onedrive` | OAuth 2.0 (point `common`), PKCE S256, `offline_access` ; connexion d'application `client_credentials` au point de jeton du locataire (étiquette `tenant` des réglages de l'application), portée `.default` | `me` (essai, « qui suis-je »), `organization_get` (essai et « qui suis-je » d'une connexion d'application : compte extérieur = locataire), `mail_send`, `mail_message_list`, `mail_message_changes`, `calendar_event_create`, `calendar_event_list`, `calendar_event_changes`, `drive_item_list`, `drive_file_upload`, `drive_item_changes` (propres ; `*_changes` : requêtes delta, interrogation) | Jeton de renouvellement tournant (réservation à génération), renouvellement de fond après 30 jours sans usage ; page suivante = paramètres de `@odata.nextLink` ; envoi simple de 4 Mio au plus |
 | [`slack`](connectors/slack/) | `web_api` | OAuth 2.0 v2 (portées à virgules, sans PKCE) ou jeton de robot | `auth_test` (essai, « qui suis-je »), `conversations_list` (requêtes déclarées, réponses propres), `chat_post_message` (propre) | Erreurs en `200 { ok: false, error }` lues par l'aide `_error` ; compte extérieur = espace de travail (`team`) |
-| [`stripe`](connectors/stripe/) | `core`, `billing` | Bearer (clé restreinte recommandée) | `customer_list`, `payment_intent_list` (déclarées : `cursor_param` sur `starting_after`, erreurs `stripe`), `account_get` (essai, « qui suis-je »), `customer_create`, `invoice_create` (propres) | Écritures en formulaire avec `Idempotency-Key` (reprises sans double effet) ; facture toujours brouillon (`auto_advance` faux) |
+| [`stripe`](connectors/stripe/) | `core`, `billing` | Bearer (clé restreinte recommandée) | `customer_list`, `payment_intent_list` (déclarées : `cursor_param` sur `starting_after`, erreurs `stripe`), `account_get` (essai, « qui suis-je »), `customer_create`, `invoice_create`, `event_changes` (interrogation) (propres) | Écritures en formulaire avec `Idempotency-Key` (reprises sans double effet) ; facture toujours brouillon (`auto_advance` faux) |
 | [`webhook`](connectors/webhook/) | aucun | aucune (réception seule) | aucune | Webhook entrant générique : déclencheurs `received` (HMAC-SHA256 horodaté) et `received_token` (jeton partagé) ; point d'arrivée de l'organisation, sans connexion |
 
 Déclencheurs de webhooks (§14) : `slack` → `events` (webhook d'application, signature `v0`,
@@ -507,7 +507,12 @@ connexion, signature `v1`, créé par l'API si la clé le permet) ; `google` →
 (canal `watch` d'un agenda, jeton de canal, message `sync`) ; `microsoft` → `mail_messages` et
 `calendar_events` (abonnements Graph, `clientState`, poignée de main `validationToken`, cycle de
 vie). Déclencheurs par interrogation (§15) : `google` → `gmail_messages` (historique Gmail,
-curseur `historyId`) et `calendar_changes` (Agenda, curseur `syncToken`).
+curseur `historyId`), `calendar_changes` (Agenda, curseur `syncToken`) et `drive_changes` (Drive,
+curseur `pageToken` de `changes.getStartPageToken` puis `newStartPageToken`) ; `microsoft` →
+`mail_changes`, `calendar_changes` et `drive_changes` (requêtes delta, curseur `@odata.deltaLink` ;
+agenda par `calendarView/delta` dans une fenêtre `past_days` / `future_days`, curseur précédé du
+début de la fenêtre, fenêtre glissée par un curseur repris neuf) ;
+`stripe` → `events_polled` (liste des événements, curseur = plus grand `created` vu).
 
 La complétion de ces connecteurs (services complets) et les nouveaux connecteurs viennent des
 lots suivants (`ROADMAP.md`).
@@ -632,9 +637,24 @@ l'`historyId`), sinon la liste complète (Agenda : synchronisation complète jus
   page** d'une passe (sans page suivante) ; absent : le curseur précédent est gardé.
 
 Ces opérations remodèlent la réponse : ce sont des fonctions de réponse propres (le curseur
-refusé se rend par `CONNECT_POLL_CURSOR_INVALID`, `410 Gone` de l'Agenda, `404` de l'historique
-Gmail). `lyxal_connect` remet alors le curseur à zéro, refait le premier passage sans rien
-signaler et publie `connect.trigger.cursor_reset`. Les autres codes comptent la passe en échec.
+refusé se rend par `CONNECT_POLL_CURSOR_INVALID`, `410 Gone` de l'Agenda et des requêtes delta de
+Microsoft Graph, `404` de l'historique Gmail et de Drive). `lyxal_connect` remet alors le curseur à
+zéro, refait le premier passage sans rien signaler et publie `connect.trigger.cursor_reset`. Les
+autres codes comptent la passe en échec.
+
+**Formes de curseur** (PR A5) : un jeton du fournisseur (`historyId`, `syncToken`, `pageToken`),
+un repère calculé par la fonction de réponse (plus grand `created` des événements Stripe, porté
+de page en page dans la page suivante rendue, `{ starting_after, top }`), ou une **adresse
+complète** rendue par le fournisseur (`@odata.deltaLink` de Microsoft Graph) : la fonction de
+requête l'appelle telle quelle (`url`, à la place de `path` et `query`, hôte contrôlé par Rust comme
+celui de l'adresse de base), comme une page suivante `next_url` (`{ url }` : `@odata.nextLink`) ;
+l'entrée `cursor` la contrôle par le Core (`optional_string` de 4 096 caractères au plus, puis
+`regex` de l'hôte). Une adresse ou une page de plus de 4 096 caractères fait échouer la passe
+(contrat de `fn::connect_poll_commit`). Les données rangées sont des **résumés bornés** (sans
+corps de message ni objet complet) : un élément de plus de 64 Kio ferait échouer toute la page.
+
+Un abonnement peut changer d'intervalle (`fn::connect_trigger_update`, route `PATCH
+/api/v1/connect/triggers/{id}`) ; rien à déclarer pour cela.
 
 Exemple (connecteur d'essai) :
 

@@ -142,7 +142,9 @@ pub fn register_services_with(
     registry
         .register(Arc::new(PurgeHandler::new(
             host.webhooks.clone(),
+            host.connections.clone(),
             ConnectStore::new(database.clone()),
+            runtime.node_id().as_ref(),
         )))
         .map_err(|error| ServerError::ModuleInstall {
             module: MODULE_ID.to_string(),

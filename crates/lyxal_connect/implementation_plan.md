@@ -856,6 +856,61 @@ vérifiées sur `surreal` 3.3.4) :
   CTO (§15 point 4). Fonctions : `fn::connect_remote_cleanup_due`, `_record` (session système).
   Événement `connect.webhook.remote_cleanup_failed` après abandon.
 
+#### 5.5 bis. Exécution de la PR A5 (faite)
+
+L'état est décrit par le `README.md` (« Déclencheurs par interrogation (PR 5) », « Suppression
+d'une connexion et abonnements chez le fournisseur », « Reprise des suppressions chez le
+fournisseur (PR A5) ») et le guide `CONNECTORS.md` (§13, §15). En résumé :
+
+* **Déclencheurs `polling`** : `microsoft` → `mail_changes` (`/me/mailFolders/{dossier}/messages/delta`),
+  `calendar_changes` (`/me/calendarView/delta` dans une fenêtre `past_days` / `future_days` qui
+  glisse ; `/me/events/delta` n'existe qu'en beta), `drive_changes` (`/me/drive/root/delta` ou
+  `/drives/{id}/root/delta`, premier passage `token=latest`) : curseur = `@odata.deltaLink` appelé
+  tel quel, pages `@odata.nextLink` en `{ url }`, `410` → `CONNECT_POLL_CURSOR_INVALID` ;
+  `stripe` → `events_polled` (`/v1/events`, `created[gte]`, `starting_after`, clé = identifiant) ;
+  `google` → `drive_changes` (`changes.getStartPageToken`, `changes.list`, `newStartPageToken`) ;
+  fonctions propres des connecteurs, cas enregistrés, essais au faux fournisseur.
+* **Intervalle modifiable** : `fn::connect_trigger_update` (`{ poll, interval_seconds }`, droit
+  `connect.webhook.manage`, garde de la table, journal `trigger.update`), `Triggers::update`,
+  route `PATCH /api/v1/connect/triggers/{id}`.
+* **Reprise des suppressions** : table `connect_remote_cleanup`, ouverte par
+  `fn::connect_webhook_remote_delete_record` (`retry`) et `fn::connect_webhook_previous_removed`
+  (point retiré : `deferred`) avant la destruction des secrets ; `fn::connect_remote_cleanup_due`
+  (abandons, connexions à finir), `_claim` (une reprise réservée juste avant son appel) et `_record` (session système, réservation à génération, `CONNECT_CLEANUP_FENCED`), recul
+  exponentiel, abandon à 7 jours (`connect.webhook.remote_cleanup_failed`,
+  `CONNECT_CLEANUP_EXHAUSTED`) ; jeton d'une connexion supprimée gardé
+  (`fn::connect_connection_cleanup_hold`, `connect_connection.cleanup_until`, point 4 du §15),
+  renouvelable, puis révoqué et détruit par `connect.purge` (`Webhooks::retry_remote_cleanups`,
+  `Connections::finish_held`, `PurgeHandler`) ; sonde (reprises à faire, en retard).
+* **Codes** : `CONNECT_CLEANUP_EXHAUSTED`, `CONNECT_CLEANUP_FENCED` (thème webhooks, `fr` et `en`).
+* Fonctions de `lyxal_core` réutilisées : `fn::validation_object_execute` (règles `record`,
+  `integer`, `language_code`), `fn::validation_fields_execute` (`fn::validation_record`,
+  `fn::validation_integer`, `fn::validation_enum`, `fn::validation_optional_string`,
+  `fn::validation_required_string`, `fn::validation_duration`, `fn::validation_boolean`,
+  `fn::validation_language_code`), `fn::utils_cache_key` (clés des éléments), règles
+  `optional_string`, `regex`, `enum`, `integer`, `array_of_strings`, `array_length`, `each` des
+  entrées des opérations. Aucune primitive nouvelle de `lyxal_core`, `lyxal_crypto`,
+  `lyxal_outbound` ni `lyxal_secrets`.
+
+**Décisions hors plan** : README, « Décisions prises en PR A5 ».
+
+**Possibilités SurrealDB évaluées** (A5 ; `.agents/rules/lyxal_standards_and_checklist.md` §13 ;
+vérifiées sur `surreal` 3.3.4) :
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Index (`next_attempt_at`, `deadline`, `connection`) | **Utilisés** : `connect_remote_cleanup_due`, `_deadline`, `_connection` ; vérifié par `EXPLAIN` : `IndexScan` sur `next_attempt_at <= now` (conditions sur l'état, l'échéance et `connection.state` en filtre), sur `deadline <= now` et sur `connection = …` ; index unique `[webhook, subscription_id]` (une reprise par abonnement) |
+| `READONLY` | **Utilisé** : échéance, abonnement et données gardées du déclencheur d'une reprise ; vérifié sur le binaire : modification refusée même par la session système (« field is readonly ») |
+| Écriture conditionnelle (`DELETE ONLY … WHERE … RETURN BEFORE`, `UPDATE ONLY … WHERE`) | **Utilisée** : garde de génération des reprises ; vérifié : `NONE` quand la condition échoue, rien n'est écrit |
+| Événements (`DEFINE EVENT`) | **Utilisés** : abandon d'une reprise (journal et `connect.webhook.remote_cleanup_failed` dans la transaction) ; intervalle modifié journalisé ; garde des champs de `connect_poll_state` étendue à la modification de l'intervalle |
+| Permissions par table | **Utilisées** : `connect_remote_cleanup` lisible par `connect.webhook.manage` de l'organisation, écrite par la session système ; `connect_poll_state` modifiable par `connect.webhook.manage` (garde des champs) |
+| `LIVE SELECT` pour réveiller la purge | **Non retenu** : reprises au plus toutes les 5 minutes, tâche horaire suffisante ; aucune attente d'un humain |
+| `CHANGEFEED` pour l'historique des reprises | **Non retenu** : le journal chaîné trace chaque essai ; une ligne n'existe que tant que la reprise reste à faire |
+| Séquence ou compteur pour la génération | **Non retenu** : génération par ligne incrémentée dans l'écriture conditionnelle (motif des passes et du renouvellement) |
+| Table de relation connexion → reprise | **Non retenu** : lien `record<connect_connection>` indexé, lu dans un seul sens |
+| Objet souple (`FLEXIBLE`) | **Utilisé** : données gardées du déclencheur et configuration du point (formes propres à chaque schéma d'abonnement, jamais cherchées) |
+| Recherche plein texte, `HNSW`, vues calculées, `DEFINE ACCESS`, champs calculés | Sans objet pour A5 : aucune donnée à chercher, agréger ni d'accès nouveau ; recul calculé par une fonction (dépend du nombre d'essais au moment de l'échec) |
+
 ### 5.6. PR A6 — compteurs d'utilisation
 
 * **Mesures de l'hôte** (`ConnectMetrics`) : appels par connecteur, service, opération, version,
@@ -1274,7 +1329,7 @@ Publiques (`$params: object`, `fn::result_ok` / `fn::error_result`, `COMMENT`, �
 
 Session système ou `connect.worker` : `fn::connect_package_register`,
 `fn::connect_operation_register`, `fn::connect_webhook_rotate_finish`,
-`fn::connect_remote_cleanup_due`, `fn::connect_remote_cleanup_record`, `fn::connect_usage_flush`.
+`fn::connect_remote_cleanup_due`, `fn::connect_remote_cleanup_claim`, `fn::connect_remote_cleanup_record`, `fn::connect_usage_flush`.
 
 Pures, sous l'accès `lyxal_connect_runner` : `fn::connect_declared_request`,
 `fn::connect_declared_response` (et leurs aides internes par style).

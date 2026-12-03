@@ -14,7 +14,7 @@
     LET $pkg = fn::test_connector_google();
     LET $data = object::extend($pkg.header, { operations: $pkg.operations });
     RETURN $data.id = "google" AND $data.version = "0.1.0"
-        AND array::len($data.operations) = 14
+        AND array::len($data.operations) = 15
         AND $data.test.operation = "userinfo" AND $data.whoami.operation = "userinfo"
         AND $data.auth[0].pkce = "S256" AND $data.auth[0].authorize_params.access_type = "offline"
         AND $data.auth[0].default_scopes == ["openid", "email"]
@@ -229,7 +229,10 @@ RETURN fn::connect_op_google_v0_gmail_message_list_request({ input: { query: "is
     LET $data = object::extend($pkg.header, { operations: $pkg.operations });
     LET $gmail = array::find($data.triggers, |$t| $t.id = "gmail_messages");
     LET $calendar = array::find($data.triggers, |$t| $t.id = "calendar_changes");
-    RETURN $gmail.kind = "polling" AND $gmail.operation = "gmail_history_list" AND $gmail.dedup = "key" AND $gmail.interval_seconds = 300
+    LET $drive = array::find($data.triggers, |$t| $t.id = "drive_changes");
+    RETURN $drive.kind = "polling" AND $drive.operation = "drive_changes_list" AND $drive.dedup = "key" AND $drive.config IS NONE
+        AND $drive.scopes == ["https://www.googleapis.com/auth/drive.metadata.readonly"]
+        AND $gmail.kind = "polling" AND $gmail.operation = "gmail_history_list" AND $gmail.dedup = "key" AND $gmail.interval_seconds = 300
         AND $gmail.scopes == ["https://www.googleapis.com/auth/gmail.readonly"] AND object::keys($gmail.config.fields) == ["label_id"]
         AND $calendar.kind = "polling" AND $calendar.operation = "calendar_event_changes" AND $calendar.dedup = "key"
         AND object::keys($calendar.config.fields) == ["calendar_id"];
@@ -245,3 +248,35 @@ RETURN fn::connect_op_google_v0_paged({ response: { body: {} } }, { a: 1 }).data
     AND fn::connect_op_google_v0_event({ summary: "x" }) == { summary: "x" }
     AND fn::connect_op_google_v0_event_output({ response: { status: 401, headers: {}, body: {} }, language: "fr" }).error.code == "CONNECT_REMOTE_AUTH_FAILED"
     AND fn::connect_op_google_v0_error({ response: { status: 400, headers: {}, body: { error: { status: "INVALID_ARGUMENT" } } }, language: "fr" }).error.details == { status: 400, provider_code: "INVALID_ARGUMENT" };
+
+-- test: drive_changes_list : premier passage (jeton de départ), passe au curseur, page suivante
+-- en tant que: runner
+{
+    LET $fields = "nextPageToken, newStartPageToken, changes(changeType, removed, fileId, time, file(id, name, mimeType, modifiedTime, trashed, parents, webViewLink))";
+    RETURN fn::connect_op_google_v0_drive_changes_list_request({ input: { page_size: 100 }, config: {}, account: {}, language: "fr" })
+            == { method: "GET", path: ["drive", "v3", "changes", "startPageToken"], query: { supportsAllDrives: "true" }, auth: "default" }
+        AND fn::connect_op_google_v0_drive_changes_list_request({ input: { page_size: 100, cursor: "120" }, config: {}, account: {}, language: "fr" })
+            == { method: "GET", path: ["drive", "v3", "changes"], query: { pageToken: "120", pageSize: "100", includeRemoved: "true", includeItemsFromAllDrives: "true", supportsAllDrives: "true", fields: $fields }, auth: "default" }
+        AND fn::connect_op_google_v0_drive_changes_list_request({ input: { page_size: 100, cursor: "120" }, page: { page_token: "121" }, config: {}, account: {}, language: "fr" }).query.pageToken = "121";
+};
+
+-- test: drive_changes_list : jeton de départ, changements (retirés, mis à la corbeille), dernier jeton ; jeton refusé (404, 400 sur pageToken), autre 400, réponse hors contrat
+-- en tant que: runner
+{
+    LET $call = |$status: int, $body: any, $cursor: any| fn::connect_op_google_v0_drive_changes_list_response({ response: { status: $status, headers: {}, body: $body }, input: { cursor: $cursor }, language: "fr" });
+    LET $read = $call(200, { changes: [
+        { changeType: "file", fileId: "f1", time: "2026-12-01T10:00:00.000Z", removed: false, file: { name: "a", trashed: true } },
+        { changeType: "file", fileId: "f2", time: "2026-12-01T10:01:00.000Z", removed: true }
+    ], newStartPageToken: "130" }, "120");
+    RETURN ($call(200, { startPageToken: "120" }, NONE)).data == { output: { items: [], cursor: "120" } }
+        AND ($call(200, {}, NONE)).error.code = "CONNECT_RESPONSE_INVALID"
+        AND $read.data.output.items.type == ["trashed", "removed"] AND $read.data.output.cursor = "130" AND $read.data.next IS NONE
+        AND $read.data.output.items[0].key = fn::utils_cache_key("drive", ["f1", "2026-12-01T10:00:00.000Z"])
+        AND $read.data.output.items[1].data == { file_id: "f2", change_type: "file", removed: true, time: "2026-12-01T10:01:00.000Z" }
+        AND ($call(200, { changes: [], nextPageToken: "121" }, "120")).data == { output: { items: [] }, next: { page_token: "121" } }
+        AND ($call(200, { changes: [] }, "120")).error.code = "CONNECT_RESPONSE_INVALID"
+        AND ($call(404, { error: { code: 404 } }, "120")).error.code = "CONNECT_POLL_CURSOR_INVALID"
+        AND ($call(400, { error: { errors: [{ reason: "invalid", location: "pageToken" }] } }, "120")).error.code = "CONNECT_POLL_CURSOR_INVALID"
+        AND ($call(400, { error: { errors: [{ reason: "invalid", location: "pageSize" }] } }, "120")).error.code = "CONNECT_REMOTE_REJECTED"
+        AND ($call(404, { error: { code: 404 } }, NONE)).error.code = "CONNECT_REMOTE_REJECTED";
+};

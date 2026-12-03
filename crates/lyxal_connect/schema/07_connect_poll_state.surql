@@ -11,8 +11,8 @@
 -- d'arrivée, garde le curseur du fournisseur et fixe la prochaine passe. Premier passage : le
 -- curseur courant est pris sans signaler l'existant (primed_at). Aucun secret, aucun corps : le
 -- curseur est une valeur du fournisseur (historyId de Gmail, syncToken de l'agenda), les clés
--- vues des identifiants. Écrite par la session système seulement après sa création ; supprimée
--- au désabonnement et avec sa connexion.
+-- vues des identifiants. Écrite par la session système après sa création, sauf l'intervalle
+-- (fn::connect_trigger_update, garde des champs) ; supprimée au désabonnement et avec sa connexion.
 
 DEFINE TABLE OVERWRITE connect_poll_state
     TYPE NORMAL
@@ -20,7 +20,7 @@ DEFINE TABLE OVERWRITE connect_poll_state
     PERMISSIONS
         FOR select WHERE fn::connect_can({ action: "worker" }) OR fn::connect_can({ action: "webhook_manage", tenant: tenant })
         FOR create WHERE fn::connect_can({ action: "webhook_manage", tenant: tenant })
-        FOR update WHERE fn::connect_can({ action: "worker" })
+        FOR update WHERE fn::connect_can({ action: "worker" }) OR fn::connect_can({ action: "webhook_manage", tenant: tenant })
         FOR delete WHERE fn::connect_can({ action: "worker" }) OR fn::connect_can({ action: "webhook_manage", tenant: tenant })
     COMMENT "Abonnements d'interrogation des déclencheurs polling (sans secret)";
 
@@ -68,12 +68,12 @@ DEFINE FIELD OVERWRITE created_by ON TABLE connect_poll_state TYPE string READON
 DEFINE FIELD OVERWRITE created_at ON TABLE connect_poll_state TYPE datetime DEFAULT time::now() READONLY COMMENT "Création";
 DEFINE FIELD OVERWRITE updated_at ON TABLE connect_poll_state TYPE datetime VALUE time::now() COMMENT "Dernière modification";
 
--- Garde des champs : hors session système et connect.worker, création conforme seulement
--- (fn::connect_poll_write_allowed) ; les mises à jour sont réservées par les permissions
+-- Garde des champs : hors session système et connect.worker, création conforme et modification
+-- de l'intervalle seulement (fn::connect_poll_write_allowed)
 DEFINE EVENT OVERWRITE connect_poll_state_fields_guard ON TABLE connect_poll_state
-WHEN $event = "CREATE" AND !fn::connect_can({ action: "worker" })
+WHEN $event IN ["CREATE", "UPDATE"] AND !fn::connect_can({ action: "worker" })
 THEN {
-    IF !fn::connect_poll_write_allowed($after) {
+    IF !fn::connect_poll_write_allowed(IF $event = "CREATE" { NONE } ELSE { $before }, $after) {
         THROW "CONNECT_WRITE_FORBIDDEN";
     };
 };

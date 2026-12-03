@@ -48,6 +48,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_view($row: object) -> object {
         updated_at: $row.updated_at,
         revoked_at: $row.revoked_at,
         deleted_at: $row.deleted_at,
+        cleanup_until: $row.cleanup_until,
         secret_destroyed_at: $row.secret_destroyed_at
     };
 } COMMENT "Interne : vue d'une connexion (sans secret ; chemin du secret pour l'hôte)";
@@ -369,34 +370,40 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_delete($params: object) {
 -- passerait pour absente (destruction notée à tort).
 
 DEFINE FUNCTION OVERWRITE fn::connect_connection_secret_cleanup($row: object) -> object {
-    IF $row.secret_destroyed_at IS NOT NONE { RETURN { done: true, code: NONE, row: $row }; };
-    IF $row.state != "deleted" { RETURN { done: false, code: "CONNECT_CONNECTION_STATE_INVALID", row: $row }; };
-    IF !fn::connect_caller().system { RETURN { done: false, code: "CONNECT_PERMISSION_DENIED", row: $row }; };
+    IF $row.secret_destroyed_at IS NOT NONE { RETURN { done: true, held: false, code: NONE, row: $row }; };
+    IF $row.state != "deleted" { RETURN { done: false, held: false, code: "CONNECT_CONNECTION_STATE_INVALID", row: $row }; };
+    IF !fn::connect_caller().system { RETURN { done: false, held: false, code: "CONNECT_PERMISSION_DENIED", row: $row }; };
+    -- Suppressions chez le fournisseur à reprendre (plan §5.5) : jeton gardé jusqu'à leur fin,
+    -- 7 jours au plus ; au-delà, les reprises restantes sont abandonnées puis tout est détruit
+    LET $hold = fn::connect_connection_hold_set($row);
+    IF $hold.held OR $hold.code IS NOT NONE { RETURN { done: false, held: $hold.held, code: $hold.code ?? "CONNECT_CONNECTION_STATE_INVALID", row: $hold.row }; };
+    LET $leftover = (SELECT * FROM connect_remote_cleanup WHERE connection = $row.id AND state = "pending");
+    LET $abandoned = array::map($leftover, |$c| fn::connect_remote_cleanup_abandon($c, $c.last_code, NONE));
     -- Points d'arrivée de la connexion : retirés avec elle, secrets de signature détruits d'abord ;
     -- abonnements d'interrogation supprimés
     UPDATE connect_webhook SET state = "deleted" WHERE connection = $row.id AND state = "active";
     DELETE connect_poll_state WHERE connection = $row.id;
     LET $hooks = (SELECT * FROM connect_webhook WHERE connection = $row.id AND secret_destroyed_at IS NONE);
     LET $left = array::filter(array::map($hooks, |$h| fn::connect_webhook_secret_cleanup($h)), |$c| !$c.done);
-    IF array::len($left) > 0 { RETURN { done: false, code: $left[0].code, row: $row }; };
+    IF array::len($left) > 0 { RETURN { done: false, held: false, code: $left[0].code, row: $row }; };
     -- Contrats publics de lyxal_secrets ; fiche absente : rien à détruire
     LET $fiche = fn::secrets_secret_get({ tenant: <string> $row.tenant, path: $row.secret_path });
-    IF !$fiche.ok AND $fiche.error.code != "SECRETS_SECRET_NOT_FOUND" { RETURN { done: false, code: $fiche.error.code, row: $row }; };
+    IF !$fiche.ok AND $fiche.error.code != "SECRETS_SECRET_NOT_FOUND" { RETURN { done: false, held: false, code: $fiche.error.code, row: $row }; };
     -- Destruction immédiate (décision du CTO) : managed_token (jetons OAuth) et secret
     -- ordinaire (clé d'API, mot de passe) purgés aussitôt, sans protection contre la purge
     LET $destroyed = IF !$fiche.ok { { ok: true } }
         ELSE IF $fiche.data.kind = "managed_token" { fn::secrets_managed_token_delete({ secret: <string> $fiche.data.id, consumer: "lyxal_connect" }) }
         ELSE { fn::secrets_consumer_secret_destroy({ secret: <string> $fiche.data.id, consumer: "lyxal_connect" }) };
-    IF !$destroyed.ok { RETURN { done: false, code: $destroyed.error.code, row: $row }; };
+    IF !$destroyed.ok { RETURN { done: false, held: false, code: $destroyed.error.code, row: $row }; };
     -- Application propre à la connexion (connecteur à adresse choisie) : supprimée avec elle,
     -- secret client détruit
     LET $app = IF $row.app IS NONE { NONE } ELSE { (SELECT * FROM ONLY $row.app) };
     LET $app_cleanup = IF $app == NONE OR !$app.dedicated { { done: true, code: NONE } } ELSE { fn::connect_app_cleanup($app) };
-    IF !$app_cleanup.done { RETURN { done: false, code: $app_cleanup.code, row: $row }; };
-    LET $marked = (UPDATE ONLY $row.id SET secret_destroyed_at = time::now() RETURN AFTER);
-    IF $marked == NONE { RETURN { done: false, code: "CONNECT_WRITE_FORBIDDEN", row: $row }; };
-    RETURN { done: true, code: NONE, row: $marked };
-} COMMENT "Interne : détruit aussitôt les secrets d'une connexion supprimée ($row) par les contrats publics de lyxal_secrets (décision du CTO) : supprime ses abonnements d'interrogation, puis détruit d'abord les secrets de signature de ses points d'arrivée (retirés avec elle), puis son propre secret (managed_token et secret ordinaire purgés sans protection contre la purge ; fiche absente : rien à faire), puis son application propre (connecteur à adresse choisie : secret client détruit, ligne supprimée), puis note secret_destroyed_at ; déjà détruit : rien. Session système seulement. { done, code (refus, code de lyxal_secrets ou CONNECT_*), row }";
+    IF !$app_cleanup.done { RETURN { done: false, held: false, code: $app_cleanup.code, row: $row }; };
+    LET $marked = (UPDATE ONLY $row.id SET secret_destroyed_at = time::now(), cleanup_until = NONE RETURN AFTER);
+    IF $marked == NONE { RETURN { done: false, held: false, code: "CONNECT_WRITE_FORBIDDEN", row: $row }; };
+    RETURN { done: true, held: false, code: NONE, row: $marked };
+} COMMENT "Interne : détruit aussitôt les secrets d'une connexion supprimée ($row) par les contrats publics de lyxal_secrets (décision du CTO), sauf si des suppressions chez le fournisseur restent à reprendre (connect_remote_cleanup, plan §5.5) : jeton gardé (fn::connect_connection_hold_set, cleanup_until : suppression + 7 jours), rien de détruit, held vrai ; garde échue : reprises restantes abandonnées. Sinon supprime ses abonnements d'interrogation, puis détruit d'abord les secrets de signature de ses points d'arrivée (retirés avec elle), puis son propre secret (managed_token et secret ordinaire purgés sans protection contre la purge ; fiche absente : rien à faire), puis son application propre (connecteur à adresse choisie : secret client détruit, ligne supprimée), puis note secret_destroyed_at ; déjà détruit : rien. Session système seulement. { done, held (jeton gardé pour les reprises), code (refus, code de lyxal_secrets ou CONNECT_*), row }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_secret_destroy
@@ -408,9 +415,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_secret_destroy($params: object)
     IF $loaded.row.state != "deleted" { RETURN fn::error_result("CONNECT_CONNECTION_STATE_INVALID", $loaded.language, { state: $loaded.row.state }); };
     LET $cleanup = fn::connect_connection_secret_cleanup($loaded.row);
     IF $cleanup.code = "CONNECT_WRITE_FORBIDDEN" { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $loaded.language, { table: "connect_connection" }); };
+    -- Jeton gardé pour les reprises de suppression chez le fournisseur : rien de détruit
+    IF $cleanup.held { RETURN fn::result_ok(fn::connect_connection_view($cleanup.row)); };
     IF !$cleanup.done { RETURN fn::error_result("CONNECT_SECRET_UNAVAILABLE", $loaded.language, { cause: $cleanup.code }); };
     RETURN fn::result_ok(fn::connect_connection_view($cleanup.row));
-} COMMENT "Session système : détruit aussitôt les secrets d'une connexion supprimée ({ connection }) après la révocation au mieux chez le fournisseur : secrets de signature de ses points d'arrivée, puis le sien, managed_token (point 5) ou secret ordinaire (décision du CTO), sans protection contre la purge ; fiche absente : rien à faire ; puis secret_destroyed_at noté. Rejouable (déjà détruit : connexion rendue telle quelle). Refus du coffre-fort : CONNECT_SECRET_UNAVAILABLE (details.cause), connexion laissée à nettoyer : la tâche connect.purge reprend. Connexion non supprimée : CONNECT_CONNECTION_STATE_INVALID";
+} COMMENT "Session système : détruit aussitôt les secrets d'une connexion supprimée ({ connection }) après la révocation au mieux chez le fournisseur (jeton gardé tant que des suppressions chez le fournisseur restent à reprendre, 7 jours au plus : rien de détruit, connexion rendue avec cleanup_until) : secrets de signature de ses points d'arrivée, puis le sien, managed_token (point 5) ou secret ordinaire (décision du CTO), sans protection contre la purge ; fiche absente : rien à faire ; puis secret_destroyed_at noté. Rejouable (déjà détruit : connexion rendue telle quelle). Refus du coffre-fort : CONNECT_SECRET_UNAVAILABLE (details.cause), connexion laissée à nettoyer : la tâche connect.purge reprend. Connexion non supprimée : CONNECT_CONNECTION_STATE_INVALID";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_test_record
@@ -505,7 +514,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_write_allowed($old_row: option<
             token_expires_at: NONE, last_refresh_success: NONE, last_refresh_failure: NONE, refresh_failing_since: NONE,
             refresh_attempts: 0, refresh_exhausted: false, last_error_code: NONE,
             claim_node: NONE, claim_until: NONE, claim_generation: 0,
-            last_test_at: NONE, last_test_ok: NONE, last_used_at: NONE, revoked_at: NONE, deleted_at: NONE, secret_destroyed_at: NONE
+            last_test_at: NONE, last_test_ok: NONE, last_used_at: NONE, revoked_at: NONE, deleted_at: NONE, cleanup_until: NONE, secret_destroyed_at: NONE
         };
         RETURN array::all(object::keys($fresh), |$k| $new_row[$k] == $fresh[$k])
             AND (IF $service { array::len($new_row.scopes) <= 120 } ELSE { array::len($new_row.scopes) = 0 })

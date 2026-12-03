@@ -336,3 +336,49 @@ IF !record::exists(i18n_translation:["connect.google.calendar_changes", "fr", "i
 IF !record::exists(i18n_translation:["connect.google.calendar_changes", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.google.calendar_changes", "en", "installation"] CONTENT { key: i18n_key:⟨connect.google.calendar_changes⟩, locale: i18n_locale:⟨en⟩, text: "Change in a Google calendar (polling)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Changement dans un agenda Google (interrogation)"), created_at: time::now(), updated_at: time::now() }
 ) END;
+
+IF !record::exists(i18n_key:⟨connect.google.drive_changes⟩) THEN (
+    CREATE i18n_key:⟨connect.google.drive_changes⟩ CONTENT { namespace: i18n_namespace:connect, name: "google.drive_changes", full_key: "connect.google.drive_changes", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.drive_changes", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.drive_changes", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.google.drive_changes⟩, locale: i18n_locale:⟨fr⟩, text: "Changement dans Google Drive (interrogation)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Changement dans Google Drive (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.google.drive_changes", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.google.drive_changes", "en", "installation"] CONTENT { key: i18n_key:⟨connect.google.drive_changes⟩, locale: i18n_locale:⟨en⟩, text: "Change in Google Drive (polling)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Changement dans Google Drive (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_key:⟨connect.microsoft.mail_changes⟩) THEN (
+    CREATE i18n_key:⟨connect.microsoft.mail_changes⟩ CONTENT { namespace: i18n_namespace:connect, name: "microsoft.mail_changes", full_key: "connect.microsoft.mail_changes", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.mail_changes", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.mail_changes", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.mail_changes⟩, locale: i18n_locale:⟨fr⟩, text: "Changement d'un courriel Outlook (interrogation)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Changement d'un courriel Outlook (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.mail_changes", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.mail_changes", "en", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.mail_changes⟩, locale: i18n_locale:⟨en⟩, text: "Outlook email change (polling)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Changement d'un courriel Outlook (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_key:⟨connect.microsoft.calendar_changes⟩) THEN (
+    CREATE i18n_key:⟨connect.microsoft.calendar_changes⟩ CONTENT { namespace: i18n_namespace:connect, name: "microsoft.calendar_changes", full_key: "connect.microsoft.calendar_changes", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.calendar_changes", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.calendar_changes", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.calendar_changes⟩, locale: i18n_locale:⟨fr⟩, text: "Changement dans l'agenda Outlook (interrogation)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Changement dans l'agenda Outlook (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.calendar_changes", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.calendar_changes", "en", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.calendar_changes⟩, locale: i18n_locale:⟨en⟩, text: "Outlook calendar change (polling)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Changement dans l'agenda Outlook (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_key:⟨connect.microsoft.drive_changes⟩) THEN (
+    CREATE i18n_key:⟨connect.microsoft.drive_changes⟩ CONTENT { namespace: i18n_namespace:connect, name: "microsoft.drive_changes", full_key: "connect.microsoft.drive_changes", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.drive_changes", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.drive_changes", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.drive_changes⟩, locale: i18n_locale:⟨fr⟩, text: "Changement dans OneDrive (interrogation)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Changement dans OneDrive (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.microsoft.drive_changes", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.microsoft.drive_changes", "en", "installation"] CONTENT { key: i18n_key:⟨connect.microsoft.drive_changes⟩, locale: i18n_locale:⟨en⟩, text: "OneDrive change (polling)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Changement dans OneDrive (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_key:⟨connect.stripe.events_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.stripe.events_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "stripe.events_polled", full_key: "connect.stripe.events_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stripe.events_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stripe.events_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.stripe.events_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Nouvel événement Stripe (interrogation)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Nouvel événement Stripe (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.stripe.events_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.stripe.events_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.stripe.events_polled⟩, locale: i18n_locale:⟨en⟩, text: "New Stripe event (polling)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Nouvel événement Stripe (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;

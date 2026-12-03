@@ -13,8 +13,10 @@
 -- (multipart/related) par l'encodeur multipart_related. Déclencheurs : calendar_events, canal
 -- watch de l'Agenda (schéma google_watch) ; gmail_messages, interrogation de l'historique Gmail
 -- (curseur historyId, premier passage par users.getProfile) ; calendar_changes, interrogation
--- de l'Agenda (curseur syncToken, premier passage par une synchronisation complète). Curseur
--- refusé (historique Gmail : 404 ; Agenda : 410 Gone) : CONNECT_POLL_CURSOR_INVALID. Compte de
+-- de l'Agenda (curseur syncToken, premier passage par une synchronisation complète) ;
+-- drive_changes, interrogation de Drive (curseur pageToken, premier passage par
+-- changes.getStartPageToken, dernier jeton newStartPageToken). Curseur refusé (historique Gmail :
+-- 404 ; Agenda : 410 Gone ; Drive : 404, ou 400 sur pageToken) : CONNECT_POLL_CURSOR_INVALID. Compte de
 -- service : moyen oauth2_jwt_bearer (assertion RS256 signée par Rust, délégation à l'échelle du
 -- domaine par l'utilisateur incarné de la connexion), mêmes opérations.
 --
@@ -396,3 +398,65 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_calendar_event_changes_respon
     LET $output = IF type::is_string($body.nextSyncToken) { { items: $items, cursor: $body.nextSyncToken } } ELSE { { items: $items } };
     RETURN fn::connect_op_google_v0_paged($p, $output);
 } COMMENT "Google Agenda events.list par syncToken : lit la réponse (événements changés, supprimés compris : clé = « calendar: » et empreinte SHA-256 du couple identifiant / date de modification (73 caractères, quelle que soit la longueur de l'identifiant), type = état ; curseur = nextSyncToken de la dernière page ; page suivante) ; jeton périmé (410) : CONNECT_POLL_CURSOR_INVALID" PERMISSIONS FULL;
+
+-- ----------------------------------------------------------------------------
+-- drive_changes_list : changements de Drive (déclencheur drive_changes)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_drive_changes_list_request($p: object) -> object {
+    -- Premier passage : jeton de départ courant, sans rien lister
+    IF $p.input.cursor IS NONE AND $p.page.page_token IS NONE {
+        RETURN { method: "GET", path: ["drive", "v3", "changes", "startPageToken"], query: { supportsAllDrives: "true" }, auth: "default" };
+    };
+    RETURN {
+        method: "GET",
+        path: ["drive", "v3", "changes"],
+        query: {
+            -- Le curseur est le pageToken de la première page d'une passe ; les suivantes
+            -- prennent le nextPageToken de la précédente
+            pageToken: $p.page.page_token ?? $p.input.cursor,
+            pageSize: <string> $p.input.page_size,
+            includeRemoved: "true",
+            includeItemsFromAllDrives: "true",
+            supportsAllDrives: "true",
+            fields: "nextPageToken, newStartPageToken, changes(changeType, removed, fileId, time, file(id, name, mimeType, modifiedTime, trashed, parents, webViewLink))"
+        },
+        auth: "default"
+    };
+} COMMENT "Google Drive changes.list (changes.getStartPageToken sans curseur) : construit la requête ({ input : cursor (pageToken de départ), page_size ; page : { page_token } })" PERMISSIONS FULL;
+
+DEFINE FUNCTION OVERWRITE fn::connect_op_google_v0_drive_changes_list_response($p: object) -> object {
+    LET $error = $p.response.body.error;
+    -- Jeton de page inconnu ou périmé : curseur à reprendre neuf
+    IF ($p.input.cursor IS NOT NONE OR $p.page.page_token IS NOT NONE) AND ($p.response.status = 404 OR ($p.response.status = 400 AND $error.errors[0].location = "pageToken")) {
+        RETURN fn::error_result("CONNECT_POLL_CURSOR_INVALID", $p.language ?? "fr", { status: $p.response.status });
+    };
+    IF $p.response.status != 200 { RETURN fn::connect_op_google_v0_error($p); };
+    LET $body = $p.response.body;
+    -- Premier passage : jeton de départ seul
+    IF $p.input.cursor IS NONE AND $p.page.page_token IS NONE {
+        IF !type::is_string($body.startPageToken) { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
+        RETURN fn::result_ok({ output: { items: [], cursor: $body.startPageToken } });
+    };
+    IF !type::is_string($body.nextPageToken) AND !type::is_string($body.newStartPageToken) { RETURN fn::error_result("CONNECT_RESPONSE_INVALID", $p.language ?? "fr", { status: 200 }); };
+    -- Clé : empreinte bornée du fichier et de l'instant du changement
+    LET $items = array::map($body.changes ?? [], |$c| {
+        key: fn::utils_cache_key("drive", [$c.fileId ?? $c.driveId ?? "", $c.time ?? ""]),
+        at: $c.time,
+        type: IF $c.removed = true { "removed" } ELSE IF $c.file.trashed = true { "trashed" } ELSE { "changed" },
+        data: fn::connect_op_google_v0_compact({
+            file_id: $c.fileId,
+            change_type: $c.changeType,
+            removed: $c.removed ?? false,
+            time: $c.time,
+            name: $c.file.name,
+            mime_type: $c.file.mimeType,
+            modified_time: $c.file.modifiedTime,
+            trashed: $c.file.trashed,
+            parents: $c.file.parents,
+            web_view_link: $c.file.webViewLink
+        })
+    });
+    LET $output = IF type::is_string($body.newStartPageToken) { { items: $items, cursor: $body.newStartPageToken } } ELSE { { items: $items } };
+    RETURN fn::connect_op_google_v0_paged($p, $output);
+} COMMENT "Google Drive changes.list : lit la réponse (changements, retraits compris : clé = « drive: » et empreinte du fichier et de l'instant du changement, type changed, trashed ou removed ; curseur = newStartPageToken de la dernière page ; page suivante = nextPageToken) ; sans curseur, le jeton de départ seul (startPageToken) ; jeton refusé (404, ou 400 sur pageToken) : CONNECT_POLL_CURSOR_INVALID" PERMISSIONS FULL;
