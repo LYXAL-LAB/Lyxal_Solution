@@ -19,6 +19,7 @@ use lyxal_mail::auth::EmbeddedSuffixList;
 use lyxal_mail::dkim::{DkimKeyCache, DkimProvisioner, ProvisionReport};
 use lyxal_mail::dns::{HickoryResolver, MailResolver};
 use lyxal_mail::imap::{ChangeHub, ImapChangesWorker, ImapHandler, ImapServices};
+use lyxal_mail::managesieve::{ManageSieveHandler, ManageSieveServices};
 use lyxal_mail::net::MemoryBudget;
 use lyxal_mail::outbound::{OutboundDispatcher, OutboundMetrics, OutboundServices};
 use lyxal_mail::pop3::{Pop3Handler, Pop3Services};
@@ -89,6 +90,8 @@ pub struct MailHost {
     pub imap: Option<ImapHandler>,
     /// POP3 du nœud (écoutes `pop3`), si une écoute `pop3` est déclarée.
     pub pop3: Option<Pop3Handler>,
+    /// ManageSieve du nœud (écoutes `managesieve`), si une écoute `managesieve` est déclarée.
+    pub managesieve: Option<ManageSieveHandler>,
     /// Liste de blocage du nœud, relue toutes les 30 s ; appliquée à l'acceptation de toutes
     /// les écoutes.
     pub blocks: BlockList,
@@ -306,6 +309,24 @@ pub fn register_services(
         }
         _ => None,
     };
+    // ManageSieve (sous-lot 10d) : session des écoutes managesieve, scripts lus et écrits au
+    // nom de l'utilisateur
+    let managesieve = match &authenticator {
+        Some(authenticator) if config.has_managesieve_listener() => {
+            let handler = ManageSieveHandler::new(
+                config.managesieve.managesieve_config(),
+                ManageSieveServices {
+                    authenticator: authenticator.clone(),
+                },
+            )
+            .map_err(|error| GroupwareError::Configuration {
+                message: error.to_string(),
+            })?;
+            tracing::info!("ManageSieve actif (permission mail.mailbox.access)");
+            Some(handler)
+        }
+        _ => None,
+    };
     // Envoi (lot 6) : worker du nœud, TLS côté client de l'hôte, sonde
     let outbound = match (&config.smtp.hostname, &resolver) {
         (Some(hostname), Some(resolver)) if config.outbound.enabled => {
@@ -344,6 +365,7 @@ pub fn register_services(
         storage,
         imap,
         pop3,
+        managesieve,
         maintenance: MailMaintenance::new(system.clone(), MAINTENANCE_BATCH),
         system: system.clone(),
         smtp,

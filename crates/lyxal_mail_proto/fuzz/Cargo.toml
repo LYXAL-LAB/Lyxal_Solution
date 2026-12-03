@@ -2,7 +2,7 @@
 # smtp_data (lot 5), smtp_reply et dsn_parse (lot 6), imap_receiver, imap_command,
 # imap_sequence_set, imap_search et imap_utf7 (lot 8), extract_pdf, extract_rtf, extract_zip,
 # extract_ooxml, extract_odf et extract_epub (sous-lot 9c), pop3_request (sous-lot 9e), sieve_compile
-# et sieve_run (sous-lot 10a) ; lancées
+# et sieve_run (sous-lot 10a), managesieve_request (sous-lot 10d) ; lancées
 # brièvement à leur création, longuement au lot 21 :
 #   cargo +nightly-2026-10-20 fuzz run <cible>      (depuis crates/lyxal_mail_proto)
 # Paquet hors du workspace (son propre `[workspace]`) : ni la CI ni `cargo build --workspace` ne
@@ -151,6 +151,13 @@ bench = false
 [[bin]]
 name = "sieve_run"
 path = "fuzz_targets/sieve_run.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "managesieve_request"
+path = "fuzz_targets/managesieve_request.rs"
 test = false
 doc = false
 bench = false

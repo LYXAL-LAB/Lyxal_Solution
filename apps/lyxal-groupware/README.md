@@ -16,14 +16,14 @@ du programme courrier réalisés : réception du port 25 avec avis reçus sur le
 retour, règle contre la rétrodiffusion et transfert des alias vers l'extérieur (§4 bis), dépôt
 authentifié des ports 587 et 465 (§4 ter), envoi vers Internet (§4 quater) ; lot 8 (IMAP des
 ports 143 et 993, §4 quinquies) ; lot 9 (index plein texte, tri et fils, POP3 des ports 110 et
-995, §4 sexies ; conformité `imaptest` et clients POP3 indépendants).** L'hôte porte les services du courrier (réception SMTP, dépôt d'un message
+995, §4 sexies ; conformité `imaptest` et clients POP3 indépendants) ; sous-lot 10d (ManageSieve
+du port 4190, §4 septies).** L'hôte porte les services du courrier (réception SMTP, dépôt d'un message
 chiffré au repos, lecture, maintenance exécutée par `lyxal_scheduler`) et les modules dont ils ont
 besoin (coffre-fort, stockage, planificateur, §2). Les écoutes `smtp` sont servies par la
 réception SMTP de `lyxal_mail` (§4 bis), les écoutes `submission` par son dépôt authentifié
-(§4 ter), les écoutes `imap` et `pop3` par ses sessions IMAP et POP3 (§4 quinquies, §4 sexies) ;
-ManageSieve n'existe pas encore : ses
-ports répondent par un **refus poli et standard** (« service indisponible, réessayez plus
-tard ») puis ferment, en clair ou après la poignée de main TLS selon l'écoute. L'hôte offre aux
+(§4 ter), les écoutes `imap` et `pop3` par ses sessions IMAP et POP3 (§4 quinquies, §4 sexies), les
+écoutes `managesieve` par sa session ManageSieve (§4 septies). Une écoute dont le service n'est
+pas construit sur le nœud arrête le démarrage (erreur de configuration). L'hôte offre aux
 protocoles le TLS implicite, la mise à niveau STARTTLS, le PROXY protocol, des certificats
 rechargés à chaud, les limites, le budget mémoire et la liste de blocage de l'installation. Feuille de
 route : [`ROADMAP.md`](ROADMAP.md).
@@ -149,7 +149,7 @@ arrête le démarrage (`GROUPWARE_DNS_UNAVAILABLE`).
 4190), avec un certificat de développement **à fournir** (commande `openssl` en tête du
 fichier), et `smtp.hostname = "localhost"`. `production.toml` : aucune écoute active ; exemples
 commentés (`[tls]`, `[smtp]`, `[dns]`, `[crypto]`, ports 25, 587 et 465, 993 derrière un
-répartiteur au lot 8, 995 et `[pop3]` au sous-lot 9e). Les écoutes `submission` de `development.toml` demandent la clé
+répartiteur au lot 8, 995 et `[pop3]` au sous-lot 9e, 4190 et `[managesieve]` au sous-lot 10d). Les écoutes `submission` de `development.toml` demandent la clé
 applicative de développement de `lyxal-server` dans l'environnement.
 
 ## 4. Écoutes et acceptation
@@ -251,7 +251,7 @@ servies par `lyxal_mail::imap::ImapHandler` (comportement complet : README de `l
 l'authentificateur commun (mots de passe d'application, permission `mail.mailbox.access`,
 protocole `imap` du journal de `lyxal_auth`, nom du logiciel donné par `ID`, client SurrealDB
 au nom de l'utilisateur), la lecture et le dépôt des messages (stockage chiffré de l'hôte) et le
-budget mémoire du nœud. Le refus poli « service indisponible » reste pour `managesieve`. `/metrics` ajoute, sous `mail.imap`, les mesures d'IMAP (sessions par état,
+budget mémoire du nœud. `/metrics` ajoute, sous `mail.imap`, les mesures d'IMAP (sessions par état,
 authentifications par issue, commandes par nom et par issue, octets, messages lus, déposés,
 copiés, déplacés, effacés, conflits, veilles, relectures, et celles du hub des notifications
 `changes.*` ; aucune adresse, aucun compte, aucun dossier).
@@ -315,6 +315,24 @@ boîtes coupées, conflits ; aucune adresse, aucun compte). Essais avec des clie
 (sous-lot 9f, hors CI) : `scripts/conformance/pop3.sh` lance l'essai `pop3test_server`
 (`tests/it/pop3test.rs` : hôte complet, écoutes `pop3` et `pop3s`, six messages remis) puis
 `poplib` de Python et `fetchmail` (README de `lyxal_mail`, « Conformité : clients POP3 »).
+
+## 4 septies. ManageSieve (lot 10, sous-lot 10d)
+
+Les écoutes `protocol = "managesieve"` (4190 en `starttls` ; `none` refusé, §5.1 ; ALPN
+`managesieve` ; délai d'inactivité 300 s) sont servies par
+`lyxal_mail::managesieve::ManageSieveHandler` (comportement complet : README de `lyxal_mail`,
+« État actuel : `lyxal_mail::managesieve` »), avec les réglages de `[managesieve]`. L'hôte lui
+remet l'authentificateur commun (mots de passe d'application, permission `mail.mailbox.access`,
+protocole `managesieve` du journal de `lyxal_auth`, client SurrealDB au nom de l'utilisateur) ;
+les scripts sont rangés, compilés et activés par les fonctions `fn::mail_sieve_*` au nom de
+l'utilisateur, la mémoire des littéraux vient de la réservation de chaque connexion sur le budget
+du nœud. Une écoute `managesieve` exige la clé applicative (`GROUPWARE_APPLICATION_KEY_MISSING`).
+Réglages de `[managesieve]` : `max_connections_per_account` (5, 1 à 1 000, par nœud),
+`commands_per_minute_per_account` (120, 10 à 100 000 ; au-delà, commandes retardées) ;
+contrôlés au démarrage, réglage fautif nommé. Aucun worker ni aucune table nouvelle. `/metrics`
+ajoute, sous `mail.managesieve`, les mesures de ManageSieve (sessions, authentifications par
+issue, commandes par nom et par issue, octets, scripts rangés, vérifiés, refusés, activés et
+supprimés, littéraux refusés ; aucune adresse, aucun compte, aucun nom de script).
 
 ## 4 quater. Envoi (lot 6, sous-lot 6d)
 
@@ -570,7 +588,11 @@ applicative) ; POP3 (`pop3` : ports 110 en `STLS` et 995 en TLS implicite par le
 `lyxal_crypto`, `USER` refusé avant TLS, mot de passe sans `mail.mailbox.access` refusé,
 `USER` / `PASS` et `AUTH PLAIN`, message remis par le service puis relu par `RETR` (bourrage),
 `UIDL` stable entre deux sessions, `DELE` et `QUIT` effaçant le message, mesures ; démarrage
-refusé sans clé applicative ; réglages de `[pop3]` bornés) ; **deux hôtes** avec le vrai `lyxal-server`
+refusé sans clé applicative ; réglages de `[pop3]` bornés) ; ManageSieve (`managesieve` : port
+4190 en `STARTTLS` par le client TLS de `lyxal_crypto`, authentification refusée avant TLS, mot
+de passe sans `mail.mailbox.access` refusé, script rangé par un littéral `{n+}`, activé, listé,
+relu, script invalide refusé par sa ligne, suppression du script actif refusée, mesures ;
+démarrage refusé sans clé applicative ; réglages de `[managesieve]` bornés) ; **deux hôtes** avec le vrai `lyxal-server`
 (décision G16) sur base embarquée et sur `ws://` ; bout en bout du binaire (démarrage, routes
 HTTP, accueil SMTP et relais refusé, arrêt par SIGTERM). Les essais n'interrogent jamais le vrai
 DNS : un serveur DNS d'essai (réponse « n'existe pas » à toute question) est désigné par `[dns]`.

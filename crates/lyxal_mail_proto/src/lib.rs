@@ -6,8 +6,8 @@
 //! et rend des types Lyxal, rien d'autre. Il n'écoute aucun port, n'ouvre aucune session, ne
 //! touche pas à SurrealDB et ne décide d'aucune règle : tout cela appartient à `lyxal_mail`.
 //!
-//! **État : sous-lot 10a du programme courrier (interprète Sieve) ; lot 9 réalisé.** Neuf
-//! modules :
+//! **État : sous-lots 10a (interprète Sieve) et 10d (syntaxe ManageSieve) du programme
+//! courrier ; lot 9 réalisé.** Dix modules :
 //!
 //! * [`mime`] (lot 4) : lecture d'un message par la bibliothèque `mail-parser` et projection en
 //!   types Lyxal (enveloppe, structure MIME avec positions, clés de fil, sujet de base), sous des
@@ -32,10 +32,12 @@
 //!   des lignes bornées, réponses, bourrage des points en flux, filtre de `TOP`) ;
 //! * [`sieve`] (sous-lot 10a) : interprète Sieve porté de Stalwart `sieve` sans `unsafe`
 //!   (compilation sous un profil d'extensions et des bornes, exécution pas à pas sous une
-//!   échéance, demandes à l'appelant, actions possédées).
+//!   échéance, demandes à l'appelant, actions possédées) ;
+//! * [`managesieve`] (sous-lot 10d) : syntaxe ManageSieve côté serveur, portée de Stalwart
+//!   `managesieve` (récepteur des commandes borné, chaînes et littéraux `{n+}`, réponse SASL,
+//!   écriture des réponses, codes et capacités).
 //!
-//! La syntaxe ManageSieve, les rapports DMARC et TLS et les types JMAP arrivent aux lots 10
-//! (sous-lot 10d), 7 et 12.
+//! Les rapports DMARC et TLS et les types JMAP arrivent aux lots 7 et 12.
 //!
 //! Le crate ne chiffre rien et ne lit aucune clé ; ses types ne supposent jamais que le contenu
 //! d'un message est lisible par le serveur au-delà de ce que l'appelant lui remet.
@@ -49,6 +51,7 @@
 pub mod dsn;
 pub mod extract;
 pub mod imap;
+pub mod managesieve;
 pub mod mime;
 pub mod pop3;
 pub mod sasl;

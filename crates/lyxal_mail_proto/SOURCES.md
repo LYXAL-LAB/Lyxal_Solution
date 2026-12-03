@@ -13,7 +13,7 @@ autre : plan, registre mis à jour, validation du CTO (décision P14).
 
 | Source | Adresse | Commit figé | Licence | Usage pour ce crate |
 | :--- | :--- | :--- | :--- | :--- |
-| Stalwart 1.1.1 | <https://github.com/stalwartlabs/stalwart> | `3adead91f3c87e7415b58c9ed8e6ec05a5dda521` | `AGPL-3.0-only OR LicenseRef-SEL` (option AGPL retenue) | Source principale : `crates/smtp-proto`, `imap-proto`, `text-extract`, `sieve`, `smtp-report`, `jmap-proto` |
+| Stalwart 1.1.1 | <https://github.com/stalwartlabs/stalwart> | `3adead91f3c87e7415b58c9ed8e6ec05a5dda521` | `AGPL-3.0-only OR LicenseRef-SEL` (option AGPL retenue) | Source principale : `crates/smtp-proto`, `imap-proto`, `text-extract`, `pop3`, `sieve`, `managesieve`, `smtp-report`, `jmap-proto` |
 | Mox | <https://github.com/mjl-/mox> | `b32f0def9763b2644ad7bd1e8b3894786e80858b` | MIT | Complément : comportements, cas de test |
 | `mail-parser` | <https://crates.io/crates/mail-parser> | version 1.0.1 (dépendance ; commit du paquet `a56d5f1dc0050a9de123df926081e436334ba9e5`) ; corpus d'essai copié de la version 0.11.9 (commit `918cc0c891f5e2a0009ccab4e935e91f68c673be`) | Apache-2.0 OR MIT | Lecture des messages (lot 4) ; corpus d'essai (§3) |
 | Pigeonhole (Dovecot) | <https://github.com/dovecot/pigeonhole> | `1a57373a68439e323dcadc142d358515fe833e9e` (13 nov. 2026) | LGPL-2.1 | Suite de conformité de Sieve : 148 fichiers `.svtest` lus dans `.sources/pigeonhole` par le banc d'essai (§10), **jamais copiés** dans le dépôt (sous-lot 10a, question Q11) |
@@ -30,6 +30,7 @@ tri pour les crates de Stalwart qui alimentent ce crate (commit figé ; rapport 
 | `imap-proto` | 51 | 8 771 | 0 | 0 |
 | `text-extract` | 117 (et 4 tables `.bin`) | 22 762 | 0 | 0 |
 | `sieve` | 100 | 24 113 | 0 | 0 |
+| `managesieve` | 17 | 1 999 | 0 | 1 (`src/op/putscript.rs`, 9 lignes : quota de l'organisation, jamais utilisé) |
 | `smtp-report` | 14 | 3 891 | 0 | 0 |
 | `jmap-proto` | 60 | 18 023 | 0 | 1 (`src/error/request.rs`, 12 lignes) |
 
@@ -438,3 +439,45 @@ Dépendances de la source non reprises : `fancy-regex` (remplacé par `regex`) e
 Reprises : `bumpalo`, `ahash`, `smallvec`, `hashbrown` et `mail-builder` (message de la réponse
 d'absence, `Message-ID`), nouvelles pour le crate ; `memchr`, `encodify` et `hashify`, déjà ses
 dépendances.
+
+## 11. Syntaxe ManageSieve : portage de Stalwart `managesieve` (sous-lot 10d)
+
+Source : `crates/managesieve/` de Stalwart au commit figé `3adead9`, 17 fichiers `.rs` (2 008
+lignes, 1 999 après le tri) sous `AGPL-3.0-only OR LicenseRef-SEL` ; **une partie propriétaire**
+retirée par le tri (`src/op/putscript.rs`, extrait `SPDX-Snippet` de 9 lignes sous
+`LicenseRef-SEL` seule : quota de scripts par organisation) et jamais lue pour le portage
+(rapport du tri : `crates/lyxal_mail/SOURCES.md` §2.1 et §2.3). Sont portés, dans
+`src/managesieve/` : la liste des commandes et leurs noms (`src/core/mod.rs` → `mod.rs`), les
+codes de réponse et l'écriture d'une réponse (`ResponseCode`, `StatusResponse::serialize` →
+`response.rs`), les lignes des capacités (`src/op/capability.rs`), les lignes de `LISTSCRIPTS`
+et le littéral de `GETSCRIPT` (`src/op/{listscripts,getscript}.rs`). Chaque fichier porté garde
+la mention `SPDX-FileCopyrightText: 2020 Stalwart Labs LLC`, déclare
+`SPDX-License-Identifier: AGPL-3.0-only` et porte une ligne « Modifié pour Lyxal OS ».
+`src/core/{client,session}.rs` et les autres fichiers de `src/op/` (session, authentification,
+opérations sur le magasin de Stalwart) ont servi de **modèle** à `lyxal_mail::managesieve`, sans
+ligne reprise (voir `crates/lyxal_mail/SOURCES.md` §3.9).
+
+Écarts voulus à la source :
+
+* **Récepteur propre au protocole** (`receiver.rs`, écrit pour Lyxal) : Stalwart réemployait le
+  récepteur d'IMAP (`imap_proto::receiver`, avec étiquettes désactivées). Bornes du plan
+  (§4.6) : ligne de 8 Kio hors littéraux, commande entière de 4 Kio avant l'authentification,
+  4 arguments ; littéral annoncé à la session après l'authentification (gardé après réservation
+  de sa mémoire, ou lu sans être gardé : `NO (QUOTA/MAXSIZE)`) ; **littéral synchronisant `{n}`
+  refusé** (`BYE` ; la RFC 5804 §4 n'en permet pas au client, Stalwart répondait « OK Ready for
+  literal ») ; arguments dans des tampons effacés, `Debug` masqué ; même résultat quel que soit
+  le découpage (essais, cible de fuzzing `managesieve_request`).
+* **Réponses** : chaîne du serveur écrite en littéral `{n}` dès qu'elle ne peut pas être entre
+  guillemets (Stalwart l'écrivait toujours entre guillemets, même avec CR ou LF) ; codes
+  `REFERRAL`, `SASL` et `TRANSITION-NEEDED` non portés ; code `TAG` avec sa chaîne ; capacités
+  sans `NOTIFY` (question Q6), sans mécanisme à jeton (`OAUTHBEARER`, `XOAUTH2` de Stalwart), sans
+  numéro de version dans `IMPLEMENTATION`, `SASL ""` avant TLS, `OWNER` après
+  l'authentification seulement.
+* **`AUTHENTICATE`** réservé à `PLAIN` par la session (`lyxal_mail::managesieve`).
+
+Crates internes de Stalwart remplacés : `imap_proto::receiver` (par `receiver.rs`), `trc` (réponse
+d'erreur tirée du journal) par `ReceiveFailure` à texte fixe et la traduction des erreurs du
+courrier dans `lyxal_mail::managesieve`. Aucune dépendance nouvelle.
+
+Sûreté de la source, relevée avant le portage : aucun `unsafe` ; aucun `unwrap` dans les parties
+portées.

@@ -14,7 +14,8 @@ index plein texte » ; `SORT`, `THREAD`, `ESORT` et date de `Date` dans son fuse
 fils » ; serveur POP3 des ports 110 et 995, § « État actuel : `lyxal_mail::pop3` » ; conformité
 `imaptest` et clients POP3, mesures de bout en bout, § « Lot 9 : décisions du CTO et bilan ») ;
 filtres Sieve (lot 10, en cours : socle SurrealQL du sous-lot 10b, § « État actuel : filtres
-Sieve »).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
+Sieve » ; serveur ManageSieve du port 4190, sous-lot 10d, § « État actuel :
+`lyxal_mail::managesieve` »).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
 permissions (`manifest.toml`, `[resources]`) ; son service Rust reçoit le courrier d'Internet
 sur le port 25 (session SMTP, refus dès `RCPT TO`, contrôles d'authenticité, politique DMARC,
 antivirus), dépose un message brut (lecture MIME, écriture **chiffrée au repos** par
@@ -239,7 +240,8 @@ l'écriture directe, identifiant et UID gardés.
 Le lot 10 (Sieve, ManageSieve, réponse d'absence) est en cours : son plan,
 [`implementation_plan.md`](implementation_plan.md), a été validé par le CTO le 2026-12-03. Le
 sous-lot 10b pose les données et les règles en SurrealQL ; l'interprète (`lyxal_mail_proto`,
-10a), l'exécution à la remise (10c) et ManageSieve (10d) suivent.
+10a) et ManageSieve (10d, § « État actuel : `lyxal_mail::managesieve` ») sont faits ;
+l'exécution à la remise (10c) suit.
 
 **Tables.** `mail_sieve_script` (`schema/21`) : script d'un compte, d'identifiant
 `mail_sieve_script:s<UUID v7>`, titulaire recopié du compte (`owner`), nom (1 à 128 caractères,
@@ -1342,8 +1344,8 @@ mots de passe d'application de `lyxal_auth`), `MailUser` (store SurrealDB **au n
 l'utilisateur**, jeton renouvelé), `LoginAttempt` (identifiants, adresse réelle, protocole, nom
 du logiciel donné par `ID`), `LoginRefusal` (`invalid`, `forbidden`, `locked`, `unavailable`) ;
 permission exigée par protocole (`required_permission` : `mail.send` pour le dépôt,
-`mail.mailbox.access` pour IMAP et POP3). Un authentificateur par hôte, partagé par les écoutes
-`submission`, `imap` et `pop3`.
+`mail.mailbox.access` pour IMAP, POP3 et ManageSieve). Un authentificateur par hôte, partagé par
+les écoutes `submission`, `imap`, `pop3` et `managesieve`.
 
 **Session IMAP** (`ImapHandler`, écoutes `protocol = "imap"`, réglages `ImapConfig` de la section
 `[imap]` de l'hôte) : IMAP4rev2 et IMAP4rev1 ; après authentification : `LITERAL-`, `ID`,
@@ -1807,6 +1809,69 @@ photographie de 50 000 messages 2 055 / 2 138 ms au 9e (projection `uid_size` de
 Mesures de bout en bout (`STAT` ≤ 2 s, `RETR` de 10 Kio p95 ≤ 60 ms) : « Mesures de bout en bout
 du tri, des fils et de POP3 ».
 
+## État actuel : `lyxal_mail::managesieve` (sous-lot 10d du lot 10)
+
+Plan du lot 10 (§4.6, décision V11, question Q7 ; validé par le CTO le 2026-12-03). Session des
+écoutes `protocol = "managesieve"` de `lyxal-groupware` (`ManageSieveHandler`, services
+`ManageSieveServices` : authentificateur commun ; réglages `ManageSieveConfig` de la section
+`[managesieve]` de l'hôte), sur la syntaxe portée de Stalwart `managesieve`
+(`lyxal_mail_proto::managesieve`). RFC 5804. Port 4190, `STARTTLS` seulement (pas de TLS
+implicite). Toutes les opérations passent par les appels typés `fn::mail_sieve_*` du sous-lot 10b,
+au nom de l'utilisateur.
+
+| Commandes | Règles | Réponses notables |
+| :--- | :--- | :--- |
+| Accueil, `CAPABILITY` | `IMPLEMENTATION "Lyxal"`, `SIEVE` (extensions du profil `Profile::lyxal()`), `NOTIFY`, `VERSION "1.0"` ; `SASL "PLAIN"` sous TLS seulement ; `STARTTLS` avant TLS ; après l'authentification : `MAXREDIRECTS` (réglage de l'organisation) et `OWNER` | `OK "Lyxal ManageSieve ready."` |
+| `STARTTLS` | capacités renvoyées après la poignée de main ; entrée lue d'avance : fermeture | `OK "Begin TLS negotiation now."`, `NO "STARTTLS not available."` |
+| `AUTHENTICATE "PLAIN"` (réponse initiale ou continuation, `"*"` annule) | TLS exigé ; mot de passe d'application (`MailAuthenticator`, protocole `managesieve` du journal de `lyxal_auth`, permission `mail.mailbox.access`, `required_permission`) ; compte actif ; réglages de l'organisation lus (`fn::mail_settings_get`) ; `managesieve.max_connections_per_account` (5) par compte et par nœud ; autres mécanismes non offerts | `OK "Authenticated."` ; `NO (ENCRYPT-NEEDED)` ; `NO "Authentication failed."` (fermeture au troisième) ; `BYE (TRYLATER)` (adresse bloquée, plafond du compte) ; `NO (TRYLATER)` (base indisponible) |
+| `LISTSCRIPTS` | `fn::mail_sieve_script_list` (256 au plus, borne de `sieve_max_scripts`) ; script actif marqué `ACTIVE` | |
+| `HAVESPACE`, `PUTSCRIPT`, `CHECKSCRIPT` | `fn::mail_sieve_script_space` ; texte UTF-8 exigé, compilé hors de la boucle asynchrone par l'interprète du sous-lot 10a (taille de l'organisation) ; erreur de compilation rendue par sa ligne ; `PUTSCRIPT` range le résumé du compilateur (`fn::mail_sieve_script_put`) ; redirection présente et redirections extérieures interdites par l'organisation : `OK (WARNINGS)` | `NO (QUOTA/MAXSIZE)`, `NO (QUOTA/MAXSCRIPTS)`, `NO (QUOTA)`, `NO "line N: …"` |
+| `GETSCRIPT`, `SETACTIVE` (`""` désactive), `RENAMESCRIPT`, `DELETESCRIPT` | nom résolu par `fn::mail_sieve_script_get`, puis `_activate`, `_rename`, `_delete` ; noms sans la casse, `vacation` réservé (10b) | `NO (NONEXISTENT)`, `NO (ALREADYEXISTS)`, `NO (ACTIVE)`, `NO (TRYLATER)` (conflit de version) |
+| `NOOP [tag]`, `UNAUTHENTICATE`, `LOGOUT` | | `OK (TAG "t") "Done"`, `OK "Logout complete."` |
+
+Lignes : 8 Kio au plus hors littéraux (4 Kio par commande avant l'authentification), 4 arguments.
+Littéraux `{n+}` seulement : acceptés si `n` tient dans `sieve_max_script_bytes` de l'organisation
+et si la mémoire est réservée sur le budget du nœud (rendue après la commande), sinon lus et jetés
+puis `NO` (`TRYLATER` pour la mémoire) ; un littéral synchrone `{n}` ferme la session (`BYE`).
+Commande refusée : `NO` à texte fixe, trois d'affilée avant l'authentification (dix après)
+ferment la session. Délai d'inactivité de l'écoute : `BYE`. Arrêt du nœud :
+`BYE (TRYLATER) "Server shutting down."`. Session révoquée : `BYE` à la commande suivante.
+Rythme : `managesieve.commands_per_minute_per_account` (120) par compte, au-delà les commandes
+sont retardées (`AccountLimits`), jamais refusées.
+
+Erreurs traduites code par code (`managesieve::errors`) : `MAIL_SIEVE_SCRIPT_NOT_FOUND` →
+`NONEXISTENT` ; `MAIL_SIEVE_SCRIPT_EXISTS` → `ALREADYEXISTS` ; `MAIL_SIEVE_SCRIPT_ACTIVE` →
+`ACTIVE` ; `MAIL_SIEVE_SCRIPT_LIMIT` → `QUOTA/MAXSCRIPTS` ; `MAIL_SIEVE_SCRIPT_TOO_LARGE` →
+`QUOTA/MAXSIZE` ; `MAIL_SIEVE_SPACE_EXCEEDED` → `QUOTA` ; `MAIL_SIEVE_NAME_INVALID`,
+`MAIL_SIEVE_SCRIPT_INVALID`, `MAIL_PERMISSION_DENIED`, `MAIL_WRITE_FORBIDDEN`,
+`MAIL_ACCOUNT_DISABLED`, `MAIL_ACCOUNT_DELETING` → `NO` ; `MAIL_SIEVE_VERSION_CONFLICT`,
+`MAIL_ACCOUNT_NOT_FOUND` et toute panne passagère → `TRYLATER` ; code inattendu →
+`NO (TRYLATER) "Internal server error."`, compté (`unexpected_codes`) et journalisé par son code.
+Aucun code d'erreur ni aucun événement propre.
+
+Journal : fin de session (session, réseau masqué, durée, commandes, octets, issue),
+authentification (issue, échecs), commande lente (plus de 5 s) ; jamais d'adresse, d'identifiant,
+de nom ni de texte de script. Mesures (`ManageSieveHandler::snapshot`, `/metrics` de l'hôte) :
+sessions ouvertes et authentifiées, authentifications par issue, plafond du compte, commandes
+retardées, commandes par nom (`ok`, `no`, durée), octets, scripts rangés, vérifiés, refusés,
+activés, supprimés, littéraux refusés, codes inattendus.
+
+Essais : unitaires (`managesieve::{config,errors,metrics,session}`) ; `tests/it/managesieve.rs`
+(dialogues sur une vraie socket : capacités avant et après `STARTTLS`, authentification refusée
+sans TLS, `PLAIN` à réponse initiale et en continuation, annulation, trois échecs ; chaque
+commande et ses codes de réponse ; littéraux bornés par la taille de l'organisation, `{n}`
+refusé ; plafond du compte et session révoquée) ; hôte (`lyxal-groupware`, écoute `managesieve`
+en vrai `STARTTLS`). Client indépendant (`sieve-connect`, `sievelib`) : pas encore passé,
+conformité du sous-lot 10e.
+
+Mesures de bout en bout (`cargo test -p lyxal_mail --release --test it -- --ignored --nocapture
+measures_managesieve` ; moteur en mémoire, 50 appels sous TLS ; médiane / 95e centile, passage
+du 3 décembre 2026) : `PUTSCRIPT` d'un script de 64 Kio (977 règles, compilation comprise)
+22 / 31 ms (cible du plan : 150 ms au 95e centile) ; `LISTSCRIPTS` de 32 scripts 8,5 / 8,9 ms
+(cible : 20 ms) ; `SETACTIVE` 37 / 39 ms (cible : 30 ms, **non tenue** : deux appels, le nom
+résolu par `fn::mail_sieve_script_get`, qui lit aussi le texte, puis l'activation, qui écrit deux
+fiches et publie deux événements).
+
 ## Lot 9 : décisions du CTO et bilan
 
 Plan du lot 9 (recherche plein texte, `SORT`, `THREAD`, POP3) validé par le CTO le 1er décembre
@@ -2000,7 +2065,7 @@ retiré de la copie transférée).
 | `ConnectionLimiter`, `InFlight` | Plafond de connexions simultanées d'une écoute ; place rendue à la libération (porté de Stalwart) |
 | `IpRateLimiter`, `WindowLimit` | Limites par réseau à fenêtres fixes, trois niveaux (IPv4 `/32`, `/26`, `/21` ; IPv6 `/64`, `/48`, `/32`) ; fenêtre sans fin pour les connexions ouvertes ; nombre de réseaux suivis borné (transposé de Mox) |
 | `MemoryBudget`, `MemoryReservation`, `MemoryClass` | Budget mémoire du processus en deux classes (messages reçus : réception SMTP, dépôt, `APPEND` ; lecture), plancher d'un quart par classe, réservations par pas de 64 Kio rendues à la libération, portée annulable ; la somme réservée ne dépasse jamais le budget (porté de Stalwart) |
-| `refusal_line`, `RefusalReason`, `UnavailableHandler` | Ligne de refus poli par protocole (`421` SMTP, `* BYE` IMAP, `-ERR` POP3, `BYE` ManageSieve), sans donnée du client ; handler « service indisponible » du protocole pas encore écrit (ManageSieve ; retiré au lot 10) |
+| `refusal_line`, `RefusalReason` | Ligne de refus poli par protocole (`421` SMTP, `* BYE` IMAP, `-ERR` POP3, `BYE` ManageSieve), sans donnée du client |
 
 Dépendances du module `net` : `tokio`, `tokio-util`, `async-trait`, `thiserror` ; aucun crate
 Lyxal, aucune crate cryptographique.

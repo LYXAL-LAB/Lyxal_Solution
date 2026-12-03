@@ -15,7 +15,7 @@ use crate::net::certificates::Certificates;
 use crate::net::MailNet;
 use crate::services::{self, MailHost};
 use lyxal_host::database::Database;
-use lyxal_mail::net::{MailProtocol, MemoryBudget, SessionHandler, UnavailableHandler};
+use lyxal_mail::net::{MailProtocol, MemoryBudget, SessionHandler};
 use lyxal_runtime::lock::SurrealInstallationLeaseManager;
 use lyxal_runtime::{
     EventEngineConfig, LyxalRuntime, ModuleId, RuntimeConfig, SurrealRuntimeStore,
@@ -31,34 +31,32 @@ pub struct Started {
     pub services: MailHost,
 }
 
-/// Session d'un protocole qui n'existe pas encore (`managesieve`) : refus poli
-/// « service indisponible » (décision G3).
-pub fn unavailable(protocol: MailProtocol) -> Arc<dyn SessionHandler> {
-    Arc::new(UnavailableHandler::new(protocol))
-}
-
 /// Session de chaque protocole : réception SMTP (lot 5) pour `smtp`, dépôt authentifié (lot 6)
-/// pour `submission`, IMAP (lot 8) pour `imap`, POP3 (sous-lot 9e) pour `pop3`, refus poli
-/// pour `managesieve`.
-fn hosted(services: &MailHost, protocol: MailProtocol) -> Arc<dyn SessionHandler> {
+/// pour `submission`, IMAP (lot 8) pour `imap`, POP3 (sous-lot 9e) pour `pop3`, ManageSieve
+/// (sous-lot 10d) pour `managesieve` ; `None` si le service n'est pas construit sur ce nœud
+/// (erreur de configuration de l'écoute).
+fn hosted(services: &MailHost, protocol: MailProtocol) -> Option<Arc<dyn SessionHandler>> {
     match protocol {
-        MailProtocol::Smtp => match &services.smtp {
-            Some(smtp) => Arc::new(smtp.clone()),
-            None => unavailable(protocol),
-        },
-        MailProtocol::Submission => match &services.submission {
-            Some(submission) => Arc::new(submission.clone()),
-            None => unavailable(protocol),
-        },
-        MailProtocol::Imap => match &services.imap {
-            Some(imap) => Arc::new(imap.clone()),
-            None => unavailable(protocol),
-        },
-        MailProtocol::Pop3 => match &services.pop3 {
-            Some(pop3) => Arc::new(pop3.clone()),
-            None => unavailable(protocol),
-        },
-        MailProtocol::ManageSieve => unavailable(protocol),
+        MailProtocol::Smtp => services
+            .smtp
+            .clone()
+            .map(|smtp| Arc::new(smtp) as Arc<dyn SessionHandler>),
+        MailProtocol::Submission => services
+            .submission
+            .clone()
+            .map(|submission| Arc::new(submission) as Arc<dyn SessionHandler>),
+        MailProtocol::Imap => services
+            .imap
+            .clone()
+            .map(|imap| Arc::new(imap) as Arc<dyn SessionHandler>),
+        MailProtocol::Pop3 => services
+            .pop3
+            .clone()
+            .map(|pop3| Arc::new(pop3) as Arc<dyn SessionHandler>),
+        MailProtocol::ManageSieve => services
+            .managesieve
+            .clone()
+            .map(|managesieve| Arc::new(managesieve) as Arc<dyn SessionHandler>),
     }
 }
 
@@ -81,7 +79,7 @@ pub async fn start_with(
     database: &Database,
     listeners: Vec<BoundListener>,
     certificates: Option<Arc<Certificates>>,
-    handler_for: &dyn Fn(MailProtocol) -> Arc<dyn SessionHandler>,
+    handler_for: &dyn Fn(MailProtocol) -> Option<Arc<dyn SessionHandler>>,
 ) -> Result<Started, GroupwareError> {
     start_inner(config, database, listeners, certificates, Some(handler_for)).await
 }
@@ -91,7 +89,7 @@ async fn start_inner(
     database: &Database,
     listeners: Vec<BoundListener>,
     certificates: Option<Arc<Certificates>>,
-    handler_for: Option<&dyn Fn(MailProtocol) -> Arc<dyn SessionHandler>>,
+    handler_for: Option<&dyn Fn(MailProtocol) -> Option<Arc<dyn SessionHandler>>>,
 ) -> Result<Started, GroupwareError> {
     // Runtime, baux, moteur d'événements et installation : connexion fixe de la session système
     let client = database.fixed();
@@ -149,6 +147,7 @@ async fn start_inner(
     .with_submission_metrics(services.mail.submission.clone())
     .with_imap_metrics(services.mail.imap.clone())
     .with_pop3_metrics(services.mail.pop3.clone())
+    .with_managesieve_metrics(services.mail.managesieve.clone())
     .with_outbound_metrics(services.mail.outbound.clone());
     for worker in mail.workers()? {
         runtime.register_worker(worker)?;

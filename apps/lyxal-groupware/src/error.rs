@@ -48,9 +48,9 @@ pub enum GroupwareError {
     #[error("un bucket chiffré existe : la clé maîtresse du coffre-fort est obligatoire (LYXAL_GROUPWARE__SECRETS__MASTER_KEY et secrets.master_key_id, même clé que lyxal-server)")]
     MasterKeyMissing,
 
-    /// Écoute `submission`, `imap` ou `pop3` déclarée sans la clé applicative partagée avec
-    /// `lyxal-server` (mots de passe d'application, décisions E30 et I6).
-    #[error("une écoute submission, imap ou pop3 est déclarée : la clé applicative est obligatoire (LYXAL_GROUPWARE__CRYPTO__APPLICATION_KEY et crypto.application_key_id, même clé que lyxal-server)")]
+    /// Écoute `submission`, `imap`, `pop3` ou `managesieve` déclarée sans la clé applicative
+    /// partagée avec `lyxal-server` (mots de passe d'application, décisions E30 et I6).
+    #[error("une écoute submission, imap, pop3 ou managesieve est déclarée : la clé applicative est obligatoire (LYXAL_GROUPWARE__CRYPTO__APPLICATION_KEY et crypto.application_key_id, même clé que lyxal-server)")]
     ApplicationKeyMissing,
 
     /// Résolveur DNS impossible à construire alors qu'une écoute `smtp` existe (configuration

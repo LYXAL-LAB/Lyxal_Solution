@@ -4,9 +4,8 @@
 //! §5.2 ; décisions E14, E30, I6, I7) : l'hôte construit **un** service des mots de passe
 //! d'application de `lyxal_auth` (`AppPasswordService`, sur sa session système et la **clé
 //! applicative** partagée avec `lyxal-server`, lue de `LYXAL_GROUPWARE__CRYPTO__APPLICATION_KEY`
-//! seulement), remis au dépôt authentifié (`submission`), à IMAP (`imap`) et à POP3 (`pop3`) par
-//! le contrat
-//! commun `lyxal_mail::login`.
+//! seulement), remis au dépôt authentifié (`submission`), à IMAP (`imap`), à POP3 (`pop3`) et à
+//! ManageSieve (`managesieve`) par le contrat commun `lyxal_mail::login`.
 //!
 //! Une connexion réussie ouvre un client SurrealDB **au nom de l'utilisateur** : clone de la
 //! connexion fixe de la session système, authentifié par le jeton d'accès rendu (accès
@@ -41,9 +40,8 @@ const RENEW_MARGIN: Duration = Duration::from_secs(60);
 
 type Service = AppPasswordService<StaticKeyResolver>;
 
-/// Authentificateur du nœud si une écoute `submission`, `imap` ou `pop3` est déclarée ; démarrage
-/// refusé
-/// sans la clé applicative (`GROUPWARE_APPLICATION_KEY_MISSING`, décisions E30 et I6).
+/// Authentificateur du nœud si une écoute `submission`, `imap`, `pop3` ou `managesieve` est
+/// déclarée ; démarrage refusé sans la clé applicative (`GROUPWARE_APPLICATION_KEY_MISSING`, décisions E30 et I6).
 pub fn authenticator(
     config: &GroupwareConfig,
     database: &Database,
@@ -51,6 +49,7 @@ pub fn authenticator(
     if !config.has_submission_listener()
         && !config.has_imap_listener()
         && !config.has_pop3_listener()
+        && !config.has_managesieve_listener()
     {
         return Ok(None);
     }
@@ -64,7 +63,9 @@ pub fn authenticator(
         config.database.namespace.clone(),
         config.database.database.clone(),
     ));
-    tracing::info!("mots de passe d'application vérifiés par lyxal_auth (dépôt, IMAP, POP3)");
+    tracing::info!(
+        "mots de passe d'application vérifiés par lyxal_auth (dépôt, IMAP, POP3, ManageSieve)"
+    );
     Ok(Some(Arc::new(GroupwareAuthenticator {
         service,
         connection: database.fixed().clone(),

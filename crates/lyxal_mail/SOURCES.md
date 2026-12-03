@@ -330,6 +330,14 @@ le `README.md` (« Mesure de la réservation »).
 | `tests/it/keys_load.rs` (mesures de bout en bout de `SORT`, `THREAD`, `STAT`, `RETR`) | écrit pour Lyxal | sur le modèle de `tests/it/imap_load.rs` (lot 8) |
 | `apps/lyxal-groupware/tests/it/pop3test.rs`, `scripts/conformance/pop3.sh`, `scripts/conformance/pop3_poplib.py`, mode `stress-sort` de `scripts/conformance/imaptest.sh` | écrit pour Lyxal | clients extérieurs `poplib` et `fetchmail`, `imaptest` (`lyxal_mail_proto/SOURCES.md` §7) |
 
+### 3.9. Sous-lot 10d : session ManageSieve (`src/managesieve/`)
+
+| Fichier Lyxal | Nature | Source |
+| :--- | :--- | :--- |
+| `src/managesieve/session.rs`, `src/managesieve/mod.rs` | modèle | Stalwart `managesieve/src/core/{client,session}.rs`, `op/{authenticate,checkscript,deletescript,getscript,havespace,listscripts,logout,noop,putscript,renamescript,setactive}.rs` (`3adead9`, copie triée : l'extrait propriétaire de `op/putscript.rs`, §2.3, jamais lu ; lus pour leur organisation : capacités à l'accueil et après `STARTTLS`, défi SASL vide, `SETACTIVE ""` qui désactive, `RENAMESCRIPT` vers un nom pris refusé, `NOOP` avec étiquette, `UNAUTHENTICATE`) ; session POP3 du sous-lot 9e (boucle, délais, budget mémoire, authentification commune). Écarts : opérations par les fonctions `fn::mail_sieve_*` au nom de l'utilisateur (Stalwart écrivait dans son magasin) ; script compilé hors de la boucle asynchrone avant toute écriture ; littéraux réservés sur le budget mémoire avant lecture et bornés par `sieve_max_script_bytes` de l'organisation ; `OK (WARNINGS)` quand l'organisation refuse les redirections hors de l'installation ; nom mis en forme NFC |
+| `src/managesieve/{config,errors,metrics}.rs` | écrit pour Lyxal | sur le modèle de `src/pop3/{config,errors,metrics}.rs` ; traduction des codes du plan du lot 10, §9.4 |
+| `tests/it/managesieve.rs` | écrit pour Lyxal | dialogues sur les exemples de la RFC 5804 (§2.1 à §2.14) |
+
 Chaque fichier porté garde son en-tête `SPDX-FileCopyrightText` d'origine, déclare sa licence
 retenue (`AGPL-3.0-only` pour Stalwart, `MIT` pour Mox) et décrit ses modifications pour Lyxal
 OS. Textes des licences : `LICENSES/AGPL-3.0-only.txt` (copie de `LICENSES/AGPL-3.0-only.txt` de

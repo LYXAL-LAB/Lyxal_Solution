@@ -14,6 +14,7 @@ mod imaptest;
 mod limits;
 mod listeners;
 mod mail_service;
+mod managesieve;
 mod outbound;
 mod pop3;
 mod pop3test;

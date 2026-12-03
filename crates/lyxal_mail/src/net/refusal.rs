@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 //! Refus poli et standard, par protocole : la ligne écrite avant de fermer une connexion
-//! refusée (limites, blocage, arrêt) ou servie par un protocole qui n'existe pas encore.
+//! refusée (limites, blocage, arrêt).
 //!
 //! Les lignes sont fixes : elles ne reprennent ni l'adresse du client ni le détail interne de la
 //! raison. SMTP : code `421` (RFC 5321 §3.8 et §4.2.3) avec code étendu (RFC 3463) : `4.3.2`
@@ -9,10 +9,8 @@
 //! le code `[UNAVAILABLE]` (RFC 9051, RFC 5530). POP3 : `-ERR` avec `[SYS/TEMP]` (RFC 2449,
 //! RFC 3206). ManageSieve : `BYE` avec `(TRYLATER)` (RFC 5804).
 
-use crate::net::session::{MailProtocol, Session, SessionEnd, SessionHandler};
-use async_trait::async_trait;
+use crate::net::session::MailProtocol;
 use std::time::Duration;
-use tokio::io::AsyncWriteExt;
 
 /// Délai d'écriture d'une ligne de refus.
 pub const REFUSAL_WRITE_TIMEOUT: Duration = Duration::from_secs(5);
@@ -30,8 +28,6 @@ pub enum RefusalReason {
     MemoryBudget,
     /// Nœud en cours d'arrêt.
     ShuttingDown,
-    /// Service pas encore disponible sur ce port.
-    Unavailable,
 }
 
 impl RefusalReason {
@@ -43,7 +39,6 @@ impl RefusalReason {
             Self::Blocked => "blocked",
             Self::MemoryBudget => "memory_budget",
             Self::ShuttingDown => "shutting_down",
-            Self::Unavailable => "unavailable",
         }
     }
 }
@@ -62,7 +57,6 @@ pub fn refusal_line(protocol: MailProtocol, reason: RefusalReason) -> &'static [
             R::Blocked => b"421 4.7.0 Connection refused by policy\r\n",
             R::MemoryBudget => b"421 4.3.2 Server busy, try again later\r\n",
             R::ShuttingDown => b"421 4.3.2 Service shutting down, try again later\r\n",
-            R::Unavailable => b"421 4.3.2 Service not available, try again later\r\n",
         },
         MailProtocol::Imap => match reason {
             R::TooManyConnections => {
@@ -74,7 +68,6 @@ pub fn refusal_line(protocol: MailProtocol, reason: RefusalReason) -> &'static [
             R::Blocked => b"* BYE Connection refused by policy\r\n",
             R::MemoryBudget => b"* BYE [UNAVAILABLE] Server busy, try again later\r\n",
             R::ShuttingDown => b"* BYE [UNAVAILABLE] Service shutting down, try again later\r\n",
-            R::Unavailable => b"* BYE [UNAVAILABLE] Service not available, try again later\r\n",
         },
         MailProtocol::Pop3 => match reason {
             R::TooManyConnections => {
@@ -86,7 +79,6 @@ pub fn refusal_line(protocol: MailProtocol, reason: RefusalReason) -> &'static [
             R::Blocked => b"-ERR Connection refused by policy\r\n",
             R::MemoryBudget => b"-ERR [SYS/TEMP] Server busy, try again later\r\n",
             R::ShuttingDown => b"-ERR [SYS/TEMP] Service shutting down, try again later\r\n",
-            R::Unavailable => b"-ERR [SYS/TEMP] Service not available, try again later\r\n",
         },
         MailProtocol::ManageSieve => match reason {
             R::TooManyConnections => {
@@ -98,44 +90,7 @@ pub fn refusal_line(protocol: MailProtocol, reason: RefusalReason) -> &'static [
             R::Blocked => b"BYE \"Connection refused by policy\"\r\n",
             R::MemoryBudget => b"BYE (TRYLATER) \"Server busy, try again later\"\r\n",
             R::ShuttingDown => b"BYE (TRYLATER) \"Service shutting down, try again later\"\r\n",
-            R::Unavailable => b"BYE (TRYLATER) \"Service not available, try again later\"\r\n",
         },
-    }
-}
-
-/// Handler d'un protocole qui n'a pas encore de session : refus `Unavailable` puis fermeture.
-/// Retiré quand le dernier protocole aura sa session (lot 10).
-#[derive(Clone, Copy, Debug)]
-pub struct UnavailableHandler {
-    protocol: MailProtocol,
-}
-
-impl UnavailableHandler {
-    /// Handler du protocole `protocol`.
-    pub fn new(protocol: MailProtocol) -> Self {
-        Self { protocol }
-    }
-}
-
-#[async_trait]
-impl SessionHandler for UnavailableHandler {
-    fn protocol(&self) -> MailProtocol {
-        self.protocol
-    }
-
-    async fn handle(&self, mut session: Session) -> SessionEnd {
-        let line = refusal_line(self.protocol, RefusalReason::Unavailable);
-        let write = async {
-            let stream = session.stream();
-            stream.write_all(line).await?;
-            stream.flush().await?;
-            stream.shutdown().await
-        };
-        match tokio::time::timeout(REFUSAL_WRITE_TIMEOUT, write).await {
-            Ok(Ok(())) => SessionEnd::Closed,
-            Ok(Err(error)) => SessionEnd::Failed(error.into()),
-            Err(_) => SessionEnd::Failed(crate::net::session::NetError::Timeout),
-        }
     }
 }
 
@@ -151,13 +106,12 @@ mod tests {
         MailProtocol::Pop3,
         MailProtocol::ManageSieve,
     ];
-    const REASONS: [RefusalReason; 6] = [
+    const REASONS: [RefusalReason; 5] = [
         RefusalReason::TooManyConnections,
         RefusalReason::RateLimited,
         RefusalReason::Blocked,
         RefusalReason::MemoryBudget,
         RefusalReason::ShuttingDown,
-        RefusalReason::Unavailable,
     ];
 
     #[test]
@@ -197,44 +151,8 @@ mod tests {
             assert!(quoted.ends_with(b"\"") && quoted.iter().filter(|b| **b == b'"').count() == 2);
         }
         assert_eq!(
-            refusal_line(MailProtocol::Smtp, RefusalReason::Unavailable),
-            b"421 4.3.2 Service not available, try again later\r\n"
+            refusal_line(MailProtocol::ManageSieve, RefusalReason::ShuttingDown),
+            b"BYE (TRYLATER) \"Service shutting down, try again later\"\r\n"
         );
-    }
-
-    #[tokio::test]
-    async fn unavailable_handler_writes_its_line_and_closes() {
-        use crate::net::memory::{MemoryBudget, MemoryClass};
-        use crate::net::session::{ConnectionInfo, SessionLimits, TlsState};
-        use tokio::io::AsyncReadExt;
-
-        for protocol in PROTOCOLS {
-            let (server, mut client) = tokio::io::duplex(1024);
-            let session = Session::new(
-                ConnectionInfo {
-                    listener_id: "essai".into(),
-                    protocol,
-                    session_id: 1,
-                    local: "127.0.0.1:1".parse().unwrap(),
-                    remote: "127.0.0.1:2".parse().unwrap(),
-                    via_proxy: false,
-                    tls: TlsState::Plain,
-                },
-                SessionLimits {
-                    idle: Duration::from_secs(1),
-                    write_stall: Duration::from_secs(1),
-                },
-                tokio_util::sync::CancellationToken::new(),
-                MemoryBudget::new(1 << 20).reservation(MemoryClass::Read, 1 << 20),
-                Box::new(server),
-                None,
-            );
-            let handler = UnavailableHandler::new(protocol);
-            assert_eq!(handler.protocol(), protocol);
-            assert!(matches!(handler.handle(session).await, SessionEnd::Closed));
-            let mut received = Vec::new();
-            client.read_to_end(&mut received).await.unwrap();
-            assert_eq!(received, refusal_line(protocol, RefusalReason::Unavailable));
-        }
     }
 }
