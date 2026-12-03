@@ -19,6 +19,7 @@ validation du CTO (décision P14).
 | `rustical` | RustiCal | <https://github.com/lennart-k/rustical> | `0698bb6b89b51207652eb60973a86364c3446ecb` | 0.19.1 | `AGPL-3.0-or-later` |
 | `sabre_dav` | sabre/dav | <https://github.com/sabre-io/dav> | `be1d58d6bce7ca33313b02909f9088c93c35db02` | après 4.7.1 (1er nov. 2026) | BSD-3-Clause |
 | `kumomta` | KumoMTA | <https://github.com/KumoCorp/kumomta> | `81f191dff64876f84ca949b7e1d7771ba335800b` | 11 nov. 2026 (ajouté au lot 6, modèle de l'envoi) | Apache-2.0 |
+| `pigeonhole` | Pigeonhole (Dovecot) | <https://github.com/dovecot/pigeonhole> | `1a57373a68439e323dcadc142d358515fe833e9e` | 13 nov. 2026 (ajouté au sous-lot 10a, question Q11 : fichiers `.svtest` de la suite de conformité, jamais copiés) | LGPL-2.1 |
 
 Bibliothèques prises en **dépendances** (crates.io, non copiées) : `mail-parser` 1.0.1,
 `mail-builder` 2.0.1, `mail-send` 0.7.0 — toutes `Apache-2.0 OR MIT`. Elles entrent dans
