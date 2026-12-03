@@ -71,22 +71,31 @@ fn compartment_of(key: &str) -> usize {
     usize::try_from(hasher.finish() % COMPARTMENTS as u64).unwrap_or(0)
 }
 
+/// Message inscrit dans un dossier d'un compte.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DeliveredMessage {
+    /// Fiche inscrite.
+    pub message: MailRecordId,
+    /// Dossier de remise.
+    pub mailbox: MailRecordId,
+    /// UID dans le dossier.
+    pub uid: i64,
+}
+
 /// Issue de la remise d'un message à un compte.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DeliveryOutcome {
-    /// Message inscrit.
+    /// Message inscrit, une fois par dossier de remise (même `email_id`).
     Delivered {
-        /// Fiche inscrite.
-        message: MailRecordId,
-        /// Dossier de remise.
-        mailbox: MailRecordId,
-        /// UID dans le dossier.
-        uid: i64,
+        /// Messages inscrits.
+        messages: Vec<DeliveredMessage>,
     },
+    /// Message écarté par un filtre (aucun dossier) : contenu libéré, rien n'est inscrit.
+    Discarded,
     /// Message déjà remis à ce compte (nouvel essai de l'expéditeur) : rien n'a été inscrit.
     Duplicate {
-        /// Fiche inscrite par la première remise.
-        message: MailRecordId,
+        /// Fiches inscrites par la première remise (vide : message écarté).
+        messages: Vec<MailRecordId>,
     },
 }
 
@@ -331,14 +340,32 @@ fn outcome(result: DeliveryItemResult) -> MailResult<DeliveryOutcome> {
             retryable: error.retryable,
         });
     }
-    match (result.message, result.mailbox, result.uid, result.duplicate) {
-        (Some(message), _, _, true) => Ok(DeliveryOutcome::Duplicate { message }),
-        (Some(message), Some(mailbox), Some(uid), false) => Ok(DeliveryOutcome::Delivered {
-            message,
-            mailbox,
-            uid,
-        }),
-        _ => Err(incomplete()),
+    if result.duplicate {
+        return Ok(DeliveryOutcome::Duplicate {
+            messages: result.messages.into_iter().map(|m| m.message).collect(),
+        });
+    }
+    if result.discarded {
+        return match result.messages.is_empty() {
+            true => Ok(DeliveryOutcome::Discarded),
+            false => Err(incomplete()),
+        };
+    }
+    let messages = result
+        .messages
+        .into_iter()
+        .map(|m| match (m.mailbox, m.uid) {
+            (Some(mailbox), Some(uid)) => Ok(DeliveredMessage {
+                message: m.message,
+                mailbox,
+                uid,
+            }),
+            _ => Err(incomplete()),
+        })
+        .collect::<MailResult<Vec<_>>>()?;
+    match messages.is_empty() {
+        true => Err(incomplete()),
+        false => Ok(DeliveryOutcome::Delivered { messages }),
     }
 }
 
@@ -364,6 +391,7 @@ fn interrupted() -> MailError {
 #[allow(clippy::expect_used)]
 mod tests {
     use super::*;
+    use crate::models::DeliveryItemMessage;
 
     #[test]
     fn the_delivery_key_separates_recipient_sender_and_bytes() {
@@ -398,7 +426,9 @@ mod tests {
         crate::mime::delivery_item(
             &parsed,
             crate::models::MailDatetime::now(),
-            crate::models::DeliveryRole::Inbox,
+            vec![crate::models::DeliveryTarget::special_use(
+                crate::models::SpecialUse::Inbox,
+            )],
             key.to_string(),
             crate::models::Reception {
                 spf: "none".to_string(),
@@ -440,30 +470,47 @@ mod tests {
     fn an_item_result_becomes_an_outcome_or_its_own_error() {
         let message = MailRecordId::new("mail_message", "m");
         let mailbox = MailRecordId::new("mail_mailbox", "b");
+        let inscribed = |uid: Option<i64>, mailbox: Option<MailRecordId>| DeliveryItemMessage {
+            message: message.clone(),
+            uid,
+            mailbox,
+        };
         let delivered = outcome(DeliveryItemResult {
-            message: Some(message.clone()),
-            uid: Some(7),
-            mailbox: Some(mailbox.clone()),
+            messages: vec![inscribed(Some(7), Some(mailbox.clone()))],
             duplicate: false,
+            discarded: false,
             error: None,
         });
-        assert!(matches!(
-            delivered,
-            Ok(DeliveryOutcome::Delivered { uid: 7, .. })
-        ));
+        assert!(
+            matches!(delivered, Ok(DeliveryOutcome::Delivered { messages }) if messages.len() == 1 && messages[0].uid == 7)
+        );
         let duplicate = outcome(DeliveryItemResult {
-            message: Some(message.clone()),
-            uid: None,
-            mailbox: None,
+            messages: vec![inscribed(None, None)],
             duplicate: true,
+            discarded: false,
             error: None,
         });
-        assert!(matches!(duplicate, Ok(DeliveryOutcome::Duplicate { .. })));
-        let refused = outcome(DeliveryItemResult {
-            message: None,
-            uid: None,
-            mailbox: None,
+        assert!(
+            matches!(duplicate, Ok(DeliveryOutcome::Duplicate { messages }) if messages == vec![message.clone()])
+        );
+        let discarded = outcome(DeliveryItemResult {
+            messages: Vec::new(),
             duplicate: false,
+            discarded: true,
+            error: None,
+        });
+        assert_eq!(discarded.ok(), Some(DeliveryOutcome::Discarded));
+        let lost = outcome(DeliveryItemResult {
+            messages: vec![inscribed(None, Some(mailbox.clone()))],
+            duplicate: false,
+            discarded: false,
+            error: None,
+        });
+        assert!(matches!(lost, Err(error) if error.is_retryable()));
+        let refused = outcome(DeliveryItemResult {
+            messages: Vec::new(),
+            duplicate: false,
+            discarded: false,
             error: Some(crate::models::DeliveryItemError {
                 code: "MAIL_QUOTA_EXCEEDED".to_string(),
                 retryable: false,
@@ -473,10 +520,9 @@ mod tests {
             matches!(refused, Err(error) if error.code() == "MAIL_QUOTA_EXCEEDED" && error.is_business() && !error.is_retryable())
         );
         let empty = outcome(DeliveryItemResult {
-            message: None,
-            uid: None,
-            mailbox: None,
+            messages: Vec::new(),
             duplicate: false,
+            discarded: false,
             error: None,
         });
         assert!(matches!(empty, Err(error) if error.is_retryable()));

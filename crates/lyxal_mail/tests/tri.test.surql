@@ -153,7 +153,7 @@
 {
     LET $items = (SELECT * FROM ONLY passe:remise);
     LET $done = fn::mail_delivery_commit({ account: fn::essai_id("jean"), items: [$items.with, $items.without] }).data.items;
-    LET $rows = (SELECT uid, sent_at, sent_offset, subject_reply, sort_from, sort_display_from FROM $done.message ORDER BY uid);
+    LET $rows = (SELECT uid, sent_at, sent_offset, subject_reply, sort_from, sort_display_from FROM array::flatten($done.messages).message ORDER BY uid);
     RETURN $rows == [
         { uid: 1, sent_at: d"2026-11-03T09:00:00Z", sent_offset: -330, subject_reply: true, sort_from: "anne", sort_display_from: "anne" },
         { uid: 2, sent_at: NONE, sent_offset: NONE, subject_reply: false, sort_from: NONE, sort_display_from: NONE }

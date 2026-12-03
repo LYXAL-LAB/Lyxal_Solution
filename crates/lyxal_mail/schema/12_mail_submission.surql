@@ -6,7 +6,8 @@
 -- ============================================================================
 -- mail_submission:s<UUID v7 en hexadécimal, sans tirets> (clé ordonnée par le temps). Origines : submission (dépôt authentifié d'un compte), module
 -- (contrat public de dépôt des autres modules, §12), forward (transfert d'un alias vers
--- l'extérieur, §13), dsn (avis de non-remise envoyé à l'extérieur, §10.2). États : pending
+-- l'extérieur, §13), dsn (avis de non-remise envoyé à l'extérieur, §10.2), redirect et vacation
+-- (redirection et réponse d'absence d'un script Sieve, lot 10). États : pending
 -- (réservé par fn::mail_submission_begin, fichier en écriture) → queued (fn::mail_submission_commit :
 -- destinataires en file) → done (tous ses destinataires dans un état final, tenu par les
 -- événements de mail_queue_recipient). Contenu : fichier chiffré du bucket lyxal-mail de
@@ -36,13 +37,13 @@ DEFINE FIELD OVERWRITE tenant ON TABLE mail_submission
 DEFINE FIELD OVERWRITE origin ON TABLE mail_submission
     TYPE string
     READONLY
-    ASSERT $value IN ["submission", "module", "forward", "dsn"]
-    COMMENT "Origine : submission (dépôt authentifié), module (contrat public de dépôt), forward (transfert d'alias), dsn (avis de non-remise vers l'extérieur)";
+    ASSERT $value IN ["submission", "module", "forward", "dsn", "redirect", "vacation"]
+    COMMENT "Origine : submission (dépôt authentifié), module (contrat public de dépôt), forward (transfert d'alias), dsn (avis de non-remise vers l'extérieur), redirect et vacation (redirection et réponse d'absence d'un script Sieve, lot 10)";
 
 DEFINE FIELD OVERWRITE account ON TABLE mail_submission
     TYPE option<record<mail_account>>
     READONLY
-    COMMENT "Compte expéditeur d'un dépôt authentifié (NONE pour les autres origines)";
+    COMMENT "Compte expéditeur d'un dépôt authentifié, ou compte dont le script Sieve redirige ou répond (redirect, vacation) ; NONE pour les autres origines";
 
 DEFINE FIELD OVERWRITE owner ON TABLE mail_submission
     TYPE option<record<auth_identity>>
@@ -123,7 +124,7 @@ DEFINE FIELD OVERWRITE require_tls ON TABLE mail_submission
 DEFINE FIELD OVERWRITE forward ON TABLE mail_submission
     TYPE option<object>
     READONLY
-    COMMENT "Transfert seulement : réception d'origine, pour l'avis à son expéditeur (§10.2)";
+    COMMENT "Transfert, et redirection d'un script Sieve : réception d'origine, pour l'avis à son expéditeur (§10.2)";
 DEFINE FIELD OVERWRITE forward.envelope_from ON TABLE mail_submission TYPE option<string> ASSERT $value IS NONE OR string::len($value) <= 254 COMMENT "Adresse d'enveloppe d'origine (NONE : expéditeur vide)";
 DEFINE FIELD OVERWRITE forward.spf ON TABLE mail_submission TYPE option<string> ASSERT $value IS NONE OR $value IN ["none", "neutral", "pass", "fail", "softfail", "temperror", "permerror"] COMMENT "SPF de la réception d'origine (identité MAIL FROM)";
 DEFINE FIELD OVERWRITE forward.envelope_dkim ON TABLE mail_submission TYPE option<bool> COMMENT "Vrai si une signature DKIM valide porte le domaine de l'adresse d'enveloppe d'origine ou son domaine d'organisation, ou si l'adresse d'enveloppe est une adresse de retour de notre installation (route locale : expéditeur authentifié par l'installation)";

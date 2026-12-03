@@ -57,6 +57,21 @@ pub struct StoredSettings {
     pub delay_notice_hours: Option<i64>,
     /// Installation seulement : durée de vie d'un envoi en file, en heures (1 à 720).
     pub expire_hours: Option<i64>,
+    /// Filtres Sieve : scripts par compte (1 à 256).
+    pub sieve_max_scripts: Option<i64>,
+    /// Filtres Sieve : taille d'un script, en octets (1 Kio à 1 Mio).
+    pub sieve_max_script_bytes: Option<i64>,
+    /// Filtres Sieve : volume des scripts d'un compte, en octets (64 Kio à 16 Mio).
+    pub sieve_max_total_bytes: Option<i64>,
+    /// Filtres Sieve : redirections par message (0 à 10).
+    pub sieve_max_redirects: Option<i64>,
+    /// Filtres Sieve : redirection hors des domaines de l'installation permise (organisation).
+    pub sieve_redirect_external: Option<bool>,
+    /// Filtres Sieve : délai minimal entre deux réponses d'absence à un même expéditeur, en
+    /// secondes (1 h à 30 jours).
+    pub sieve_vacation_min_seconds: Option<i64>,
+    /// Filtres Sieve : durée maximale d'un identifiant déjà vu, en secondes (1 h à 30 jours).
+    pub sieve_duplicate_max_seconds: Option<i64>,
     /// Création.
     pub created_at: MailDatetime,
     /// Dernière modification.
@@ -98,6 +113,23 @@ pub struct EffectiveSettings {
     pub delay_notice_hours: i64,
     /// Durée de vie d'un envoi en file, en heures (installation).
     pub expire_hours: i64,
+    /// Filtres Sieve : scripts par compte (plafonné par l'installation).
+    pub sieve_max_scripts: i64,
+    /// Filtres Sieve : taille d'un script, en octets (plafonnée par l'installation).
+    pub sieve_max_script_bytes: i64,
+    /// Filtres Sieve : volume des scripts d'un compte, en octets (plafonné par l'installation).
+    pub sieve_max_total_bytes: i64,
+    /// Filtres Sieve : redirections par message (plafonnées par l'installation).
+    pub sieve_max_redirects: i64,
+    /// Filtres Sieve : redirection hors des domaines de l'installation permise (fermée par
+    /// défaut, ouverte par organisation).
+    pub sieve_redirect_external: bool,
+    /// Filtres Sieve : délai minimal entre deux réponses d'absence à un même expéditeur, en
+    /// secondes (plancher de l'installation).
+    pub sieve_vacation_min_seconds: i64,
+    /// Filtres Sieve : durée maximale d'un identifiant déjà vu, en secondes (plafonnée par
+    /// l'installation).
+    pub sieve_duplicate_max_seconds: i64,
 }
 
 /// Résultat de `fn::mail_settings_get`.
@@ -151,6 +183,21 @@ pub struct SettingsSetParams {
     pub delay_notice_hours: Option<i64>,
     /// Installation seulement : durée de vie d'un envoi en file, en heures (1 à 720).
     pub expire_hours: Option<i64>,
+    /// Filtres Sieve : scripts par compte (1 à 256).
+    pub sieve_max_scripts: Option<i64>,
+    /// Filtres Sieve : taille d'un script, en octets (1 Kio à 1 Mio).
+    pub sieve_max_script_bytes: Option<i64>,
+    /// Filtres Sieve : volume des scripts d'un compte, en octets (64 Kio à 16 Mio).
+    pub sieve_max_total_bytes: Option<i64>,
+    /// Filtres Sieve : redirections par message (0 à 10).
+    pub sieve_max_redirects: Option<i64>,
+    /// Filtres Sieve : redirection hors des domaines de l'installation permise (organisation).
+    pub sieve_redirect_external: Option<bool>,
+    /// Filtres Sieve : délai minimal entre deux réponses d'absence à un même expéditeur, en
+    /// secondes (1 h à 30 jours).
+    pub sieve_vacation_min_seconds: Option<i64>,
+    /// Filtres Sieve : durée maximale d'un identifiant déjà vu, en secondes (1 h à 30 jours).
+    pub sieve_duplicate_max_seconds: Option<i64>,
     /// Champs à effacer.
     pub clear: Vec<String>,
 }

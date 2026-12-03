@@ -2,7 +2,7 @@
 -- ============================================================================
 -- EVENTS : lyxal_mail — publications
 -- MODULE : lyxal_mail
--- RÔLE   : mail.domain.*, mail.account.*, mail.address.*, mail.message.received, mail.quota.exceeded, mail.submission.*
+-- RÔLE   : mail.domain.*, mail.account.*, mail.address.*, mail.message.received, mail.quota.exceeded, mail.submission.*, mail.sieve.*
 -- ============================================================================
 -- Publiés par fn::event_publish dans la transaction de la mutation (.agents/AGENTS.md §5.6.1) ;
 -- une publication refusée annule la mutation. Charges utiles sans donnée personnelle :
@@ -150,12 +150,13 @@ THEN {
 };
 
 -- Envoi (lot 6, décision E27) : un événement par destinataire, à l'entrée dans un état final ou au
--- premier retard, jamais pour un avis (origine dsn) ni à la mise en file. Charge sans adresse,
+-- premier retard, jamais pour un avis (origine dsn), une redirection ou une réponse d'absence d'un
+-- script Sieve (redirect, vacation : exécuter un script ne publie rien, I29) ni à la mise en file. Charge sans adresse,
 -- domaine, sujet ni texte distant (fn::mail_submission_event_payload) ; client_reference relie
 -- l'issue au travail du module appelant. Une publication refusée annule l'écriture du résultat :
 -- le worker la refait.
 DEFINE EVENT OVERWRITE mail_submission_delivered_event ON TABLE mail_queue_recipient
-WHEN $event = "UPDATE" AND $after.origin != "dsn" AND $before.state NOTINSIDE ["delivered", "relayed"] AND $after.state IN ["delivered", "relayed"]
+WHEN $event = "UPDATE" AND $after.origin NOTINSIDE ["dsn", "redirect", "vacation"] AND $before.state NOTINSIDE ["delivered", "relayed"] AND $after.state IN ["delivered", "relayed"]
 THEN {
     LET $published = fn::event_publish({
         event_id: rand::uuid::v7(),
@@ -169,7 +170,7 @@ THEN {
 };
 
 DEFINE EVENT OVERWRITE mail_submission_delayed_event ON TABLE mail_queue_recipient
-WHEN $event = "UPDATE" AND $after.origin != "dsn" AND $before.delayed_at IS NONE AND $after.delayed_at IS NOT NONE
+WHEN $event = "UPDATE" AND $after.origin NOTINSIDE ["dsn", "redirect", "vacation"] AND $before.delayed_at IS NONE AND $after.delayed_at IS NOT NONE
 THEN {
     LET $published = fn::event_publish({
         event_id: rand::uuid::v7(),
@@ -183,7 +184,7 @@ THEN {
 };
 
 DEFINE EVENT OVERWRITE mail_submission_failed_event ON TABLE mail_queue_recipient
-WHEN $event = "UPDATE" AND $after.origin != "dsn" AND $before.state NOTINSIDE ["failed", "expired"] AND $after.state IN ["failed", "expired"]
+WHEN $event = "UPDATE" AND $after.origin NOTINSIDE ["dsn", "redirect", "vacation"] AND $before.state NOTINSIDE ["failed", "expired"] AND $after.state IN ["failed", "expired"]
 THEN {
     LET $published = fn::event_publish({
         event_id: rand::uuid::v7(),
@@ -197,7 +198,7 @@ THEN {
 };
 
 DEFINE EVENT OVERWRITE mail_submission_bounced_event ON TABLE mail_queue_recipient
-WHEN $event = "UPDATE" AND $after.origin != "dsn" AND $before.state != "bounced" AND $after.state = "bounced"
+WHEN $event = "UPDATE" AND $after.origin NOTINSIDE ["dsn", "redirect", "vacation"] AND $before.state != "bounced" AND $after.state = "bounced"
 THEN {
     LET $published = fn::event_publish({
         event_id: rand::uuid::v7(),
@@ -205,6 +206,48 @@ THEN {
         producer: "lyxal_mail",
         source: $after.id,
         payload: fn::mail_submission_event_payload($after),
+        metadata: {}
+    });
+    IF !$published.ok { THROW $published.error.code; };
+};
+
+-- Filtres Sieve (lot 10, décision V12) : script activé, ou texte du script actif changé ; script
+-- désactivé. Sans nom de script, sans texte, sans adresse : usage attendu, avertir le titulaire
+-- qu'une règle de redirection vient d'être posée (signe classique d'un compte volé), par le module
+-- qui s'y abonne (§5.6.1). Exécuter un script ne publie rien (I29) ; le script actif retiré avec
+-- son compte ne publie pas (mail.account.deleted le dit).
+DEFINE EVENT OVERWRITE mail_sieve_activated_event ON TABLE mail_sieve_script
+WHEN $event = "UPDATE" AND $after.active AND (!$before.active OR $before.version != $after.version)
+THEN {
+    LET $published = fn::event_publish({
+        event_id: rand::uuid::v7(),
+        event_type: "mail.sieve.activated",
+        producer: "lyxal_mail",
+        source: $after.id,
+        payload: {
+            tenant: <string> $after.tenant,
+            account: <string> $after.account,
+            script: <string> $after.id,
+            redirect: $after.summary.redirect,
+            redirect_dynamic: $after.summary.redirect_dynamic,
+            vacation: $after.summary.vacation,
+            reject: $after.summary.reject,
+            at: <string> $after.updated_at
+        },
+        metadata: {}
+    });
+    IF !$published.ok { THROW $published.error.code; };
+};
+
+DEFINE EVENT OVERWRITE mail_sieve_deactivated_event ON TABLE mail_sieve_script
+WHEN $event = "UPDATE" AND $before.active AND !$after.active
+THEN {
+    LET $published = fn::event_publish({
+        event_id: rand::uuid::v7(),
+        event_type: "mail.sieve.deactivated",
+        producer: "lyxal_mail",
+        source: $after.id,
+        payload: { tenant: <string> $after.tenant, account: <string> $after.account, script: <string> $after.id, at: <string> $after.updated_at },
         metadata: {}
     });
     IF !$published.ok { THROW $published.error.code; };

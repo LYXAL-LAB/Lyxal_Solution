@@ -69,7 +69,9 @@ RETURN fn::mail_settings_effective({}) == {
         max_message_bytes: 52428800, default_quota_bytes: NONE, tombstone_retention_days: 30,
         max_mailboxes_per_account: 1000, max_addresses_per_account: 100, max_keywords_per_message: 50, max_keywords_per_mailbox: 1000,
         send_recipients_per_message: 100, send_messages_per_day: 1000, send_recipients_per_day: 2000, module_messages_per_hour: 10000, forward_messages_per_day: 10000,
-        retry_intervals: [5, 10, 20, 40, 80, 120], retry_jitter_percent: 10, delay_notice_hours: 4, expire_hours: 120
+        retry_intervals: [5, 10, 20, 40, 80, 120], retry_jitter_percent: 10, delay_notice_hours: 4, expire_hours: 120,
+        sieve_max_scripts: 32, sieve_max_script_bytes: 65536, sieve_max_total_bytes: 1048576, sieve_max_redirects: 3,
+        sieve_redirect_external: false, sieve_vacation_min_seconds: 86400, sieve_duplicate_max_seconds: 604800
     }
     AND fn::mail_settings_get({}).data == { own: NONE, effective: fn::mail_settings_effective({}) };
 
@@ -97,7 +99,9 @@ RETURN fn::mail_settings_set({ max_message_bytes: 4096 }).error.code == "MAIL_PE
             max_message_bytes: 1048576, default_quota_bytes: 1000, tombstone_retention_days: 10,
             max_mailboxes_per_account: 1000, max_addresses_per_account: 100, max_keywords_per_message: 5, max_keywords_per_mailbox: 1000,
             send_recipients_per_message: 100, send_messages_per_day: 1000, send_recipients_per_day: 2000, module_messages_per_hour: 10000, forward_messages_per_day: 10000,
-            retry_intervals: [5, 10, 20, 40, 80, 120], retry_jitter_percent: 10, delay_notice_hours: 4, expire_hours: 120
+            retry_intervals: [5, 10, 20, 40, 80, 120], retry_jitter_percent: 10, delay_notice_hours: 4, expire_hours: 120,
+            sieve_max_scripts: 32, sieve_max_script_bytes: 65536, sieve_max_total_bytes: 1048576, sieve_max_redirects: 3,
+            sieve_redirect_external: false, sieve_vacation_min_seconds: 86400, sieve_duplicate_max_seconds: 604800
         };
 };
 
@@ -112,6 +116,23 @@ RETURN fn::mail_settings_set({ max_message_bytes: 4096 }).error.code == "MAIL_PE
     RETURN $higher == 5000 AND $capped == 1000 AND $lower == 200 AND $cleared IS NONE
         AND fn::mail_settings_set({ tenant: "auth_organization:alpha", max_keywords_per_mailbox: 49 }).error.code == "MAIL_INVALID_PARAMETERS"
         AND fn::mail_settings_set({ tenant: "auth_organization:alpha", max_keywords_per_mailbox: 10001 }).error.code == "MAIL_INVALID_PARAMETERS";
+};
+
+-- test: filtres Sieve : limites de l'organisation plafonnées par l'installation, redirection extérieure ouverte par organisation, plancher des réponses d'absence ; bornes
+-- en tant que: admin
+{
+    LET $set = fn::mail_settings_set({ tenant: "auth_organization:alpha", sieve_max_scripts: 100, sieve_max_script_bytes: 2048, sieve_redirect_external: true, sieve_vacation_min_seconds: 3600, sieve_duplicate_max_seconds: 2592000 });
+    LET $effective = fn::mail_settings_effective({ tenant: auth_organization:alpha });
+    LET $cleared = fn::mail_settings_set({ tenant: "auth_organization:alpha", clear: ["sieve_max_scripts", "sieve_max_script_bytes", "sieve_redirect_external", "sieve_vacation_min_seconds", "sieve_duplicate_max_seconds"] }).data;
+    RETURN $set.ok AND $effective.sieve_max_scripts == 32 AND $effective.sieve_max_script_bytes == 2048 AND $effective.sieve_redirect_external == true
+        AND $effective.sieve_vacation_min_seconds == 3600 AND $effective.sieve_duplicate_max_seconds == 604800
+        AND $cleared.sieve_max_scripts IS NONE AND $cleared.sieve_redirect_external IS NONE
+        AND fn::mail_settings_effective({ tenant: auth_organization:alpha }).sieve_redirect_external == false
+        AND fn::mail_settings_set({ tenant: "auth_organization:alpha", sieve_max_scripts: 0 }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_settings_set({ tenant: "auth_organization:alpha", sieve_max_script_bytes: 1023 }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_settings_set({ tenant: "auth_organization:alpha", sieve_max_redirects: 11 }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_settings_set({ tenant: "auth_organization:alpha", sieve_vacation_min_seconds: 60 }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_settings_set({ tenant: "auth_organization:alpha", sieve_redirect_external: "oui" }).error.code == "MAIL_INVALID_PARAMETERS";
 };
 
 -- test: un champ fourni remplace, clear efface, les autres restent

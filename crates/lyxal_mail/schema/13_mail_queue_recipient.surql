@@ -29,7 +29,7 @@ DEFINE TABLE OVERWRITE mail_queue_recipient
 DEFINE FIELD OVERWRITE tenant ON TABLE mail_queue_recipient TYPE record<auth_organization> REFERENCE ON DELETE CASCADE READONLY COMMENT "Organisation de l'envoi";
 DEFINE FIELD OVERWRITE submission ON TABLE mail_queue_recipient TYPE record<mail_submission> REFERENCE ON DELETE CASCADE READONLY COMMENT "Envoi";
 DEFINE FIELD OVERWRITE owner ON TABLE mail_queue_recipient TYPE option<record<auth_identity>> READONLY COMMENT "Titulaire de l'envoi, recopié (garde)";
-DEFINE FIELD OVERWRITE origin ON TABLE mail_queue_recipient TYPE string READONLY ASSERT $value IN ["submission", "module", "forward", "dsn"] COMMENT "Origine de l'envoi, recopiée (garde)";
+DEFINE FIELD OVERWRITE origin ON TABLE mail_queue_recipient TYPE string READONLY ASSERT $value IN ["submission", "module", "forward", "dsn", "redirect", "vacation"] COMMENT "Origine de l'envoi, recopiée (garde)";
 DEFINE FIELD OVERWRITE rank ON TABLE mail_queue_recipient TYPE int READONLY ASSERT $value >= 0 AND $value <= 999 COMMENT "Rang du destinataire dans l'envoi";
 DEFINE FIELD OVERWRITE address ON TABLE mail_queue_recipient TYPE string READONLY ASSERT string::len($value) >= 3 AND string::len($value) <= 254 COMMENT "Adresse (domaine en minuscules)";
 DEFINE FIELD OVERWRITE domain ON TABLE mail_queue_recipient TYPE string READONLY ASSERT string::len($value) <= 253 AND $value == string::lowercase($value) COMMENT "Domaine de routage (forme ASCII, minuscules)";

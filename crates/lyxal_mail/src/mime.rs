@@ -16,7 +16,7 @@ use lyxal_mail_proto::mime::{
 use surrealdb::types::{Object, SurrealValue, Value};
 
 use crate::models::{
-    DeliveryItem, DeliveryRole, EnvelopeAddress, MailDatetime, MessageCreateParams,
+    DeliveryItem, DeliveryTarget, EnvelopeAddress, MailDatetime, MessageCreateParams,
     MessageEnvelope, Reception, SortKeyFields,
 };
 
@@ -281,7 +281,7 @@ pub(crate) fn message_params(
 pub(crate) fn delivery_item(
     parsed: &ParsedMessage,
     received_at: MailDatetime,
-    role: DeliveryRole,
+    targets: Vec<DeliveryTarget>,
     delivery_key: String,
     reception: Reception,
 ) -> DeliveryItem {
@@ -291,8 +291,9 @@ pub(crate) fn delivery_item(
     let envelope = envelope(&parsed.envelope, sent_at);
     DeliveryItem {
         content: String::new(),
-        object: String::new(),
-        role,
+        object: None,
+        targets,
+        sieve: None,
         received_at,
         delivery_key,
         message_id: envelope.message_id.clone(),

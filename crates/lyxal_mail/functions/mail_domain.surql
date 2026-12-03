@@ -53,7 +53,14 @@ DEFINE FUNCTION OVERWRITE fn::mail_settings_set($params: object) {
             retry_jitter_percent: { pipeline: [{ rule: "integer", options: { min_value: 0, max_value: 50 } }] },
             delay_notice_hours: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 72 } }] },
             expire_hours: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 720 } }] },
-            clear: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "each", options: { pipeline: [{ rule: "enum", options: { allowed: ["max_message_bytes", "default_quota_bytes", "tombstone_retention_days", "max_mailboxes_per_account", "max_addresses_per_account", "max_keywords_per_message", "max_keywords_per_mailbox", "postmaster", "send_recipients_per_message", "send_messages_per_day", "send_recipients_per_day", "module_messages_per_hour", "forward_messages_per_day", "retry_intervals", "retry_jitter_percent", "delay_notice_hours", "expire_hours"], case_sensitive: true } }] } }], default: [] },
+            sieve_max_scripts: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 256 } }] },
+            sieve_max_script_bytes: { pipeline: [{ rule: "integer", options: { min_value: 1024, max_value: 1048576 } }] },
+            sieve_max_total_bytes: { pipeline: [{ rule: "integer", options: { min_value: 65536, max_value: 16777216 } }] },
+            sieve_max_redirects: { pipeline: [{ rule: "integer", options: { min_value: 0, max_value: 10 } }] },
+            sieve_redirect_external: { pipeline: [{ rule: "boolean" }] },
+            sieve_vacation_min_seconds: { pipeline: [{ rule: "integer", options: { min_value: 3600, max_value: 2592000 } }] },
+            sieve_duplicate_max_seconds: { pipeline: [{ rule: "integer", options: { min_value: 3600, max_value: 2592000 } }] },
+            clear: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "each", options: { pipeline: [{ rule: "enum", options: { allowed: ["max_message_bytes", "default_quota_bytes", "tombstone_retention_days", "max_mailboxes_per_account", "max_addresses_per_account", "max_keywords_per_message", "max_keywords_per_mailbox", "postmaster", "send_recipients_per_message", "send_messages_per_day", "send_recipients_per_day", "module_messages_per_hour", "forward_messages_per_day", "retry_intervals", "retry_jitter_percent", "delay_notice_hours", "expire_hours", "sieve_max_scripts", "sieve_max_script_bytes", "sieve_max_total_bytes", "sieve_max_redirects", "sieve_redirect_external", "sieve_vacation_min_seconds", "sieve_duplicate_max_seconds"], case_sensitive: true } }] } }], default: [] },
             language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
         },
         unknown_keys: "reject"
@@ -69,7 +76,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_settings_set($params: object) {
     LET $scope = IF $p.tenant IS NONE { "installation" } ELSE { <string> record::id($p.tenant) };
     LET $fields = ["max_message_bytes", "default_quota_bytes", "tombstone_retention_days", "max_mailboxes_per_account", "max_addresses_per_account", "max_keywords_per_message", "max_keywords_per_mailbox", "postmaster",
         "send_recipients_per_message", "send_messages_per_day", "send_recipients_per_day", "module_messages_per_hour", "forward_messages_per_day",
-        "retry_intervals", "retry_jitter_percent", "delay_notice_hours", "expire_hours"];
+        "retry_intervals", "retry_jitter_percent", "delay_notice_hours", "expire_hours",
+        "sieve_max_scripts", "sieve_max_script_bytes", "sieve_max_total_bytes", "sieve_max_redirects", "sieve_redirect_external", "sieve_vacation_min_seconds", "sieve_duplicate_max_seconds"];
     -- Champ fourni : remplacé ; champ dans clear : effacé ; sinon conservé
     LET $changes = object::from_entries(array::filter(
         array::map($fields, |$f| [$f, IF $f IN $p.clear { NONE } ELSE { $p[$f] }]),
@@ -83,7 +91,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_settings_set($params: object) {
     };
     IF $saved == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_settings" }); };
     RETURN fn::result_ok($saved);
-} COMMENT "Enregistre les réglages d'une portée ({ tenant, max_message_bytes, default_quota_bytes, tombstone_retention_days, max_mailboxes_per_account, max_addresses_per_account, max_keywords_per_message, max_keywords_per_mailbox (plafonné par celui de l'installation), postmaster (installation seulement : adresse inscrite qui reçoit le destinataire postmaster écrit sans domaine, rangée en minuscules), limites d'envoi (send_recipients_per_message, send_messages_per_day, send_recipients_per_day, module_messages_per_hour, forward_messages_per_day : celles d'une organisation sont plafonnées par celles de l'installation), file d'envoi (installation seulement : retry_intervals, retry_jitter_percent, delay_notice_hours, expire_hours), clear }) : un champ fourni est remplacé, un champ nommé dans clear est effacé, les autres sont conservés. Droit : gestion (mail.domain.manage ; mail.installation.manage sans tenant)";
+} COMMENT "Enregistre les réglages d'une portée ({ tenant, max_message_bytes, default_quota_bytes, tombstone_retention_days, max_mailboxes_per_account, max_addresses_per_account, max_keywords_per_message, max_keywords_per_mailbox (plafonné par celui de l'installation), postmaster (installation seulement : adresse inscrite qui reçoit le destinataire postmaster écrit sans domaine, rangée en minuscules), limites d'envoi (send_recipients_per_message, send_messages_per_day, send_recipients_per_day, module_messages_per_hour, forward_messages_per_day : celles d'une organisation sont plafonnées par celles de l'installation), file d'envoi (installation seulement : retry_intervals, retry_jitter_percent, delay_notice_hours, expire_hours), filtres Sieve (lot 10 : sieve_max_scripts, sieve_max_script_bytes, sieve_max_total_bytes, sieve_max_redirects, sieve_duplicate_max_seconds plafonnés par l'installation ; sieve_redirect_external, redirection vers l'extérieur, fermée par défaut ; sieve_vacation_min_seconds, plancher de l'installation), clear }) : un champ fourni est remplacé, un champ nommé dans clear est effacé, les autres sont conservés. Droit : gestion (mail.domain.manage ; mail.installation.manage sans tenant)";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_domain_create

@@ -54,8 +54,15 @@ DEFINE FUNCTION OVERWRITE fn::mail_can($params: object) -> bool {
         IF $params.origin = "module" AND fn::auth_has_permission({ permission: "mail.relay" }) { RETURN true; };
         RETURN fn::auth_has_permission({ permission: "mail.worker" });
     };
+    IF $params.action = "sieve" {
+        -- Scripts Sieve (lot 10, §7) : titulaire du compte seulement, jamais l'administrateur
+        -- (décision M11) ni le compte de service (qui lit les scripts actifs pour la remise)
+        LET $holder = IF $params.account IS NONE { $params.identity } ELSE { (SELECT VALUE identity FROM ONLY $params.account) };
+        RETURN $params.tenant IS NOT NONE AND $holder IS NOT NONE AND $auth IS NOT NONE AND $holder = $auth.identity
+            AND fn::auth_has_permission({ permission: "mail.mailbox.access", tenant: $params.tenant });
+    };
     IF $params.action = "mailbox" {
-        -- Titulaire : l'identité du compte est celle de la session (lue sur le compte, sauf si
+        -- Titulaire :l'identité du compte est celle de la session (lue sur le compte, sauf si
         -- l'appelant la fournit : permissions de mail_account elle-même) ; sinon compte de service
         LET $owner = IF $params.account IS NONE { $params.identity } ELSE { (SELECT VALUE identity FROM ONLY $params.account) };
         IF $params.tenant IS NOT NONE AND $owner IS NOT NONE AND $auth IS NOT NONE AND $owner = $auth.identity {
@@ -64,7 +71,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_can($params: object) -> bool {
         RETURN fn::auth_has_permission({ permission: "mail.worker" });
     };
     RETURN false;
-} COMMENT "Interne : vrai si l'appelant peut effectuer l'action ({ action, tenant, account, identity }) : session système → toujours ; worker → mail.worker ; manage → mail.domain.manage dans l'organisation (mail.installation.manage sans tenant), jamais le contenu des boîtes (décision M11) ; settings → lecture des limites (installation : tous ; organisation : ses membres qui ont une boîte, ses administrateurs, le compte de service) ; mailbox → mail.mailbox.access dans l'organisation et identité du compte (account, ou identity) égale à celle de la session, ou mail.worker ; send → mail.send dans l'organisation ; sender → titulaire du compte (account, ou identity) avec mail.send ; relay → mail.relay ; submit (création d'un envoi, { tenant, origin }) → mail.send (submission), mail.relay (module), mail.worker (forward, dsn) ; submission (lecture et écriture d'un envoi, { tenant, owner, origin }) → titulaire d'un dépôt authentifié avec mail.send, mail.relay pour un envoi de module, ou mail.worker. Jamais d'erreur";
+} COMMENT "Interne : vrai si l'appelant peut effectuer l'action ({ action, tenant, account, identity }) : session système → toujours ; worker → mail.worker ; manage → mail.domain.manage dans l'organisation (mail.installation.manage sans tenant), jamais le contenu des boîtes (décision M11) ; settings → lecture des limites (installation : tous ; organisation : ses membres qui ont une boîte, ses administrateurs, le compte de service) ; mailbox → mail.mailbox.access dans l'organisation et identité du compte (account, ou identity) égale à celle de la session, ou mail.worker ; send → mail.send dans l'organisation ; sender → titulaire du compte (account, ou identity) avec mail.send ; relay → mail.relay ; submit (création d'un envoi, { tenant, origin }) → mail.send (submission), mail.relay (module), mail.worker (forward, dsn) ; submission (lecture et écriture d'un envoi, { tenant, owner, origin }) → titulaire d'un dépôt authentifié avec mail.send, mail.relay pour un envoi de module, ou mail.worker ; sieve (scripts Sieve, lot 10) → titulaire du compte (account, ou identity) avec mail.mailbox.access, jamais le compte de service ni l'administrateur. Jamais d'erreur";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_settings_effective (interne)
@@ -94,9 +101,18 @@ DEFINE FUNCTION OVERWRITE fn::mail_settings_effective($params: object) -> object
         retry_intervals: $base.retry_intervals ?? [5, 10, 20, 40, 80, 120],
         retry_jitter_percent: $base.retry_jitter_percent ?? 10,
         delay_notice_hours: $base.delay_notice_hours ?? 4,
-        expire_hours: $base.expire_hours ?? 120
+        expire_hours: $base.expire_hours ?? 120,
+        -- Filtres Sieve (lot 10, §6) : limites de l'organisation plafonnées par celles de
+        -- l'installation ; la période des réponses d'absence de l'installation est un plancher
+        sieve_max_scripts: math::min([$own.sieve_max_scripts ?? 256, $base.sieve_max_scripts ?? 32]),
+        sieve_max_script_bytes: math::min([$own.sieve_max_script_bytes ?? 1048576, $base.sieve_max_script_bytes ?? 65536]),
+        sieve_max_total_bytes: math::min([$own.sieve_max_total_bytes ?? 16777216, $base.sieve_max_total_bytes ?? 1048576]),
+        sieve_max_redirects: math::min([$own.sieve_max_redirects ?? 10, $base.sieve_max_redirects ?? 3]),
+        sieve_redirect_external: $own.sieve_redirect_external ?? $base.sieve_redirect_external ?? false,
+        sieve_vacation_min_seconds: math::max([$own.sieve_vacation_min_seconds ?? $base.sieve_vacation_min_seconds ?? 86400, $base.sieve_vacation_min_seconds ?? 3600]),
+        sieve_duplicate_max_seconds: math::min([$own.sieve_duplicate_max_seconds ?? 2592000, $base.sieve_duplicate_max_seconds ?? 604800])
     };
-} COMMENT "Interne : réglages effectifs ({ tenant }) : organisation, sinon installation, sinon valeurs par défaut (décision M18 : message de 50 Mio au plus, aucun quota par défaut ; 30 jours de conservation des effacements, M17 ; 1 000 dossiers, 100 adresses par compte, 50 mots-clés par message ; 1 000 mots-clés en usage par dossier, celui de l'organisation plafonné par celui de l'installation). Envoi (lot 6) : limites de l'organisation plafonnées par celles de l'installation (100 destinataires par message, 1 000 messages et 2 000 destinataires par compte et par jour, 10 000 messages des modules par heure, 10 000 transferts par jour) ; file réglée par l'installation (essais après 5, 10, 20, 40, 80 puis 120 min, ± 10 %, avis de retard à 4 h, expiration à 120 h)";
+} COMMENT "Interne : réglages effectifs ({ tenant }) : organisation, sinon installation, sinon valeurs par défaut (décision M18 : message de 50 Mio au plus, aucun quota par défaut ; 30 jours de conservation des effacements, M17 ; 1 000 dossiers, 100 adresses par compte, 50 mots-clés par message ; 1 000 mots-clés en usage par dossier, celui de l'organisation plafonné par celui de l'installation). Envoi (lot 6) : limites de l'organisation plafonnées par celles de l'installation (100 destinataires par message, 1 000 messages et 2 000 destinataires par compte et par jour, 10 000 messages des modules par heure, 10 000 transferts par jour) ; file réglée par l'installation (essais après 5, 10, 20, 40, 80 puis 120 min, ± 10 %, avis de retard à 4 h, expiration à 120 h). Filtres Sieve (lot 10) : limites de l'organisation plafonnées par celles de l'installation (32 scripts par compte, 64 Kio par script, 1 Mio par compte, 3 redirections par message, 7 jours pour duplicate), redirection extérieure fermée sauf réglage de l'organisation (sinon de l'installation), période des réponses d'absence d'un jour par défaut (l'organisation descend jusqu'au plancher de l'installation : une heure sans réglage)";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_session_account (interne)

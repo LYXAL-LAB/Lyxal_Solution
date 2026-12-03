@@ -47,6 +47,13 @@ use crate::models::{
     SearchKeyGetParams, SearchKeyRecord, SearchKeySetParams, SearchPending, SearchPendingParams,
     SearchReindexParams, SearchReindexResult, SearchTextResolveParams, SearchTexts,
 };
+use crate::models::{
+    SieveActivateParams, SieveActivated, SieveBrokenMarked, SieveBrokenParams, SievePrepareParams,
+    SievePrepared, SieveRedirectListParams, SieveRedirectPage, SieveRenameParams, SieveRenamed,
+    SieveScript, SieveScriptDeleted, SieveScriptGetParams, SieveScriptListParams, SieveScriptPage,
+    SieveScriptPutParams, SieveScriptRefParams, SieveScriptWritten, SieveSeenCheckParams,
+    SieveSeenFound, SieveSpace, SieveSpaceParams,
+};
 
 /// Store de `lyxal_mail` sur un client SurrealDB (`Surreal<Any>`), ou sur le pool de
 /// connexions de la session système de l'hôte (`SurrealPool`) : chaque appel prend alors le
@@ -186,9 +193,72 @@ impl MailStore {
         self.call_fn("mail_delivery_commit", params).await
     }
 
-    /// `fn::mail_delivery_purge` : fiches d'idempotence échues retirées.
+    /// `fn::mail_delivery_purge` : fiches d'idempotence et identifiants déjà vus des scripts
+    /// Sieve échus retirés.
     pub async fn delivery_purge(&self, params: MaintenanceParams) -> Call<DeliveriesPurged> {
         self.call_fn("mail_delivery_purge", params).await
+    }
+
+    /// `fn::mail_sieve_script_list` : scripts Sieve d'un compte, sans leur texte.
+    pub async fn sieve_script_list(&self, params: SieveScriptListParams) -> Call<SieveScriptPage> {
+        self.call_fn("mail_sieve_script_list", params).await
+    }
+
+    /// `fn::mail_sieve_script_get` : script Sieve avec son texte.
+    pub async fn sieve_script_get(&self, params: SieveScriptGetParams) -> Call<SieveScript> {
+        self.call_fn("mail_sieve_script_get", params).await
+    }
+
+    /// `fn::mail_sieve_script_put` : script Sieve compilé écrit (créé ou texte remplacé).
+    pub async fn sieve_script_put(&self, params: SieveScriptPutParams) -> Call<SieveScriptWritten> {
+        self.call_fn("mail_sieve_script_put", params).await
+    }
+
+    /// `fn::mail_sieve_script_space` : place pour un script (`HAVESPACE`).
+    pub async fn sieve_script_space(&self, params: SieveSpaceParams) -> Call<SieveSpace> {
+        self.call_fn("mail_sieve_script_space", params).await
+    }
+
+    /// `fn::mail_sieve_script_activate` : script actif du compte remplacé, ou désactivé.
+    pub async fn sieve_script_activate(&self, params: SieveActivateParams) -> Call<SieveActivated> {
+        self.call_fn("mail_sieve_script_activate", params).await
+    }
+
+    /// `fn::mail_sieve_script_rename` : script Sieve renommé.
+    pub async fn sieve_script_rename(&self, params: SieveRenameParams) -> Call<SieveRenamed> {
+        self.call_fn("mail_sieve_script_rename", params).await
+    }
+
+    /// `fn::mail_sieve_script_delete` : script Sieve inactif supprimé.
+    pub async fn sieve_script_delete(
+        &self,
+        params: SieveScriptRefParams,
+    ) -> Call<SieveScriptDeleted> {
+        self.call_fn("mail_sieve_script_delete", params).await
+    }
+
+    /// `fn::mail_sieve_prepare` : texte, adresses et dossiers pour exécuter le script actif d'un
+    /// compte (remise).
+    pub async fn sieve_prepare(&self, params: SievePrepareParams) -> Call<SievePrepared> {
+        self.call_fn("mail_sieve_prepare", params).await
+    }
+
+    /// `fn::mail_sieve_seen_check` : identifiants déjà vus d'un compte.
+    pub async fn sieve_seen_check(&self, params: SieveSeenCheckParams) -> Call<SieveSeenFound> {
+        self.call_fn("mail_sieve_seen_check", params).await
+    }
+
+    /// `fn::mail_sieve_script_broken` : script qui ne compile plus noté pour sa version.
+    pub async fn sieve_script_broken(&self, params: SieveBrokenParams) -> Call<SieveBrokenMarked> {
+        self.call_fn("mail_sieve_script_broken", params).await
+    }
+
+    /// `fn::mail_sieve_redirect_list` : comptes de l'organisation dont le script actif redirige.
+    pub async fn sieve_redirect_list(
+        &self,
+        params: SieveRedirectListParams,
+    ) -> Call<SieveRedirectPage> {
+        self.call_fn("mail_sieve_redirect_list", params).await
     }
 
     /// `fn::mail_block_create` : réseau bloqué (entrée manuelle ou bannissement automatique).

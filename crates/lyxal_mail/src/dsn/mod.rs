@@ -124,7 +124,8 @@ impl DsnComposer {
                     false => DsnOutcome::Suppressed,
                 }
             }
-            (SubmissionOrigin::Forward, _, Some(_)) => {
+            // Transfert ou redirection : avis à l'expéditeur d'origine authentifié
+            (SubmissionOrigin::Forward | SubmissionOrigin::Redirect, _, Some(_)) => {
                 match submission
                     .forward
                     .as_ref()
@@ -331,6 +332,7 @@ impl DsnComposer {
             prefix: None,
             forward: None,
             tenant: Some(submission.tenant.to_sql()),
+            account: None,
             idempotency_key: Some(idempotency_key),
         };
         match ingest

@@ -16,6 +16,7 @@ mod queue;
 mod reception;
 mod search;
 mod settings;
+mod sieve;
 mod submission;
 mod subscription;
 mod types;
@@ -69,9 +70,10 @@ pub use queue::{
     QueueStatsParams, QueuedContent, ReturnAction, ReturnItem, ReturnRecordParams, ReturnRecorded,
 };
 pub use reception::{
-    DeliveriesPurged, DeliveryBeginParams, DeliveryCommitParams, DeliveryCommitResult,
-    DeliveryItem, DeliveryItemError, DeliveryItemResult, DeliveryReservation, DeliveryRole,
-    Reception, RecipientAccount, RecipientKind, RecipientResolveParams, ResolvedRecipient,
+    ActiveSieve, DeliveriesPurged, DeliveryBeginParams, DeliveryCommitParams, DeliveryCommitResult,
+    DeliveryItem, DeliveryItemError, DeliveryItemMessage, DeliveryItemResult, DeliveryReservation,
+    DeliverySieve, DeliveryTarget, Reception, RecipientAccount, RecipientKind,
+    RecipientResolveParams, ResolvedRecipient, SieveSeen, SpecialUse,
 };
 pub use search::{
     PendingSearchContent, SearchExtracted, SearchFailedParams, SearchFailedResult, SearchFailure,
@@ -81,6 +83,14 @@ pub use search::{
 };
 pub use settings::{
     EffectiveSettings, SettingsGetParams, SettingsSetParams, SettingsView, StoredSettings,
+};
+pub use sieve::{
+    SieveActivateParams, SieveActivated, SieveBrokenMarked, SieveBrokenParams, SieveMailbox,
+    SievePrepareParams, SievePrepared, SieveRedirect, SieveRedirectListParams, SieveRedirectPage,
+    SieveRenameParams, SieveRenamed, SieveScript, SieveScriptDeleted, SieveScriptGetParams,
+    SieveScriptItem, SieveScriptListParams, SieveScriptPage, SieveScriptPutParams,
+    SieveScriptRefParams, SieveScriptWritten, SieveSeenCheckParams, SieveSeenFound, SieveSpace,
+    SieveSpaceParams, SieveSummary,
 };
 pub use submission::{
     AttemptResult, AttemptStage, DsnNotify, DsnRequest, DsnReturn, DsnSettings, ForwardReception,
