@@ -46,16 +46,18 @@ aperçu, décision M8) :
 | `envelope` | Valeur brute de `Date`, sujet décodé, adresses de `From`, `Sender`, `Reply-To`, `To`, `Cc`, `Bcc` (groupes compris), `Message-ID`, `In-Reply-To`, `References` (sans `<>`) |
 | `structure` | Arbre des parties : type et sous-type en minuscules, paramètres, disposition, nom de fichier (RFC 2231 décodé), `Content-ID`, description, langues, emplacement, encodage de transfert, positions dans le message brut (`header_offset`, `body_offset`, `end_offset`), taille et nombre de lignes du corps transmis, pièce jointe ou non, réparation signalée (`malformed`) ; messages joints lus avec leur enveloppe |
 | `thread` | `Message-ID` et ancêtres sans doublon, du plus proche au plus lointain (`In-Reply-To`, puis `References` de la fin vers le début) |
-| `base_subject` | Sujet de base (RFC 5256 §2.1) : préfixes de réponse et de transfert retirés par `mail-parser` (`thread_name` : `Re:`, `Fwd:`, `[…]` de tête, `(fwd)` final, `[fwd: …]`, et les préfixes de réponse d'autres langues), blancs ramenés à une espace ; conformité à la RFC 5256 §2.1 vérifiée au sous-lot 9d (essai `base_subject_follows_rfc_5256_section_2_1`) |
-| `reply` | Le sujet porte une marque de réponse ou de transfert (sujet de base différent du sujet privé de ses seuls blocs `[…]` de tête ; RFC 5256 §2.1) : réunion des fils par le sujet de `THREAD=REFERENCES` (sous-lot 9d) |
+| `base_subject` | Sujet de base selon la seule règle de la RFC 5256 §2.1 (`mime::subject`, décision du CTO du 2026-12-03) : `Re:`, `Fw:`, `Fwd:` en casse indifférente, blocs `[…]` de tête, `(fwd)` final, enveloppes `[fwd: …]`, blancs ramenés à une espace ; essai `base_subject_follows_rfc_5256_section_2_1` |
+| `reply` | Le sujet porte une marque de réponse ou de transfert : l'extraction a retiré un `(fwd)` final, un préfixe `Re:` / `Fw:` / `Fwd:` ou une enveloppe `[fwd: …]` (un bloc `[…]` retiré seul n'en est pas une ; RFC 5256 §2.1 et §4) : réunion des fils par le sujet de `THREAD=REFERENCES` (sous-lot 9d) |
 | `sent_at` | Date de `Date` (`time::OffsetDateTime`), `None` si absente ou illisible ; `sent_offset()` : son décalage en minutes (de −1 439 à 1 439, `None` au-delà), gardé par `lyxal_mail` pour `SENTON` et `ENVELOPE` (sous-lot 9d) |
 | `sort` | Clés de tri (`SortKeys`, sous-lot 9d) : partie locale en minuscules ASCII de la première adresse de `From`, `To`, `Cc` (RFC 5256 §3) ; nom affiché, sinon adresse, en minuscules, de la première adresse de `From` et `To` (`SORT=DISPLAY`, RFC 5957) ; 64 octets au plus, coupés à une limite de caractère ; première adresse : la première entrée du champ, comme la première adresse de l'`ENVELOPE` d'IMAP (début d'un groupe compris : son nom tient lieu de partie locale et de nom affiché ; boîte sans adresse : nom affiché seul ; route source obsolète ignorée ; sous-lot 9f, scripts `sort-addresses` et `sort-display-from` d'`imaptest`, comme Dovecot) |
 | `has_attachment` | Au moins une pièce jointe : disposition `attachment`, message joint, ou nom de fichier sans disposition `inline` ; un `multipart` par sa seule disposition `attachment` (parties des messages joints exclues) |
 | `is_report` | Partie racine `multipart/report` (avis de non-remise : pas de rapprochement de fil par le sujet) |
 
-Sujet de base : `thread_name` de `mail-parser` (RFC 5256 §2.1, préfixes de réponse d'autres
-langues compris, décision du sous-lot 9d), puis enveloppes `[fwd: …]` imbriquées ouvertes une à
-une (étape 6 répétée, sous-lot 9f : `mail-parser` n'en ouvrait qu'une). Groupes : un commentaire
+Sujet de base : écrit pour Lyxal dans `mime::subject` d'après la RFC 5256 §2.1 seule (décision
+du CTO du 2026-12-03, question Q2 du lot 9), au lieu de `thread_name` de `mail-parser`, qui
+retirait tout mot de quatre lettres au plus suivi de `:` (`Ad: x` → `x`) ; aucun préfixe d'une
+autre langue (`AW:`, `SV:`) n'est retiré ; enveloppes `[fwd: …]` imbriquées ouvertes une à une
+(étape 6 répétée). Groupes : un commentaire
 seul dans un groupe nommé (`groupe: (texte) ;`), que `mail-parser` lit comme une boîte sans
 adresse, est écarté (RFC 5322 §3.4 ; sous-lot 9f).
 
@@ -63,6 +65,12 @@ adresse, est écarté (RFC 5322 §3.4 ; sous-lot 9f).
 partie coupée, type incomplet, date illisible). `MimeError` seulement pour un message vide, sans
 aucun champ d'en-tête lisible, ou au-delà des limites ; `lyxal_mail` la traduit en
 `MAIL_MESSAGE_MALFORMED`. Les erreurs ne contiennent aucune donnée du message.
+
+`parse_deposit` (dépôt `APPEND` du titulaire, décision du CTO du 2026-12-03, question Q1 du
+lot 9) accepte en plus un message sans aucun champ d'en-tête qui commence par une ligne vide :
+enveloppe vide, une partie `text/plain` dont le corps suit cette ligne. Un texte sans ligne vide
+de tête (`bonjour`) reste refusé (`MimeError::NoHeader`) : `mail-parser` ne le lit pas, et
+l'index ne le pourrait pas. La réception SMTP et le dépôt des ports 587 et 465 gardent `parse`.
 
 ### Texte pour la recherche (`mime::search`, lot 8)
 

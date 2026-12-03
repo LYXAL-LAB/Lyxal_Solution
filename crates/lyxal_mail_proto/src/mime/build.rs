@@ -29,6 +29,21 @@ const MAX_ENCODED_NESTING: usize = 3;
 
 /// Lecture d'un message (voir [`super::parse`]).
 pub(super) fn parse(raw: &[u8], limits: &MimeLimits) -> Result<ParsedMessage, MimeError> {
+    read(raw, limits, false)
+}
+
+/// Lecture d'un message déposé par son titulaire (voir [`super::parse_deposit`]).
+pub(super) fn parse_deposit(raw: &[u8], limits: &MimeLimits) -> Result<ParsedMessage, MimeError> {
+    read(raw, limits, true)
+}
+
+/// Lecture d'un message ; `headerless_allowed` : un message lisible par `mail-parser` mais sans aucun
+/// champ d'en-tête est accepté ([`headerless`]).
+fn read(
+    raw: &[u8],
+    limits: &MimeLimits,
+    headerless_allowed: bool,
+) -> Result<ParsedMessage, MimeError> {
     if raw.is_empty() {
         return Err(MimeError::Empty);
     }
@@ -47,7 +62,11 @@ pub(super) fn parse(raw: &[u8], limits: &MimeLimits) -> Result<ParsedMessage, Mi
     let message = parser.parse(raw).ok_or(MimeError::NoHeader)?;
     let root = message.root();
     if !has_field(root) {
-        return Err(MimeError::NoHeader);
+        return if headerless_allowed {
+            Ok(headerless(raw, root.root_part()))
+        } else {
+            Err(MimeError::NoHeader)
+        };
     }
     let mut context = Context {
         limits: *limits,
@@ -61,22 +80,61 @@ pub(super) fn parse(raw: &[u8], limits: &MimeLimits) -> Result<ParsedMessage, Mi
     let thread = thread_keys(&envelope);
     let is_report = structure.media_type == "multipart" && structure.media_subtype == "report";
     let sort = super::SortKeys::from_envelope(&envelope);
+    let (base_subject, reply) = root
+        .subject()
+        .map_or((None, false), super::subject::base_subject);
     Ok(ParsedMessage {
         sort,
         envelope,
         structure,
         thread,
-        base_subject: root
-            .thread_name()
-            .map(unwrap_forwards)
-            .and_then(normalize_subject),
-        reply: root.subject().is_some_and(|subject| {
-            is_reply_or_forward(subject, root.thread_name().map(unwrap_forwards))
-        }),
+        base_subject,
+        reply,
         sent_at: root.date().as_ref().and_then(to_offset_date_time),
         has_attachment: context.has_attachment,
         is_report,
     })
+}
+
+/// Message sans aucun champ d'en-tête : enveloppe vide, une partie `text/plain` dont le corps
+/// est celui que `mail-parser` a lu (après la ligne vide de tête).
+fn headerless(raw: &[u8], root: MessagePart<'_>) -> ParsedMessage {
+    let body_start = (root.offset_body() as usize).min(raw.len());
+    let body = &raw[body_start..];
+    let envelope = Envelope::default();
+    ParsedMessage {
+        sort: super::SortKeys::from_envelope(&envelope),
+        thread: thread_keys(&envelope),
+        envelope,
+        structure: BodyPart {
+            media_type: "text".to_owned(),
+            media_subtype: "plain".to_owned(),
+            parameters: Vec::new(),
+            disposition: None,
+            disposition_parameters: Vec::new(),
+            file_name: None,
+            content_id: None,
+            description: None,
+            languages: Vec::new(),
+            location: None,
+            transfer_encoding: None,
+            position: Some(PartPosition {
+                header_offset: 0,
+                body_offset: body_start as u64,
+                end_offset: raw.len() as u64,
+            }),
+            size: body.len() as u64,
+            lines: Some(count_lines(body)),
+            is_attachment: false,
+            malformed: false,
+            body: PartBody::Single,
+        },
+        base_subject: None,
+        reply: false,
+        sent_at: None,
+        has_attachment: false,
+        is_report: false,
+    }
 }
 
 /// Vrai si la partie racine porte au moins un champ d'en-tête (nom suivi de `:`) ; `mail-parser`
@@ -474,54 +532,6 @@ fn thread_keys(envelope: &Envelope) -> ThreadKeys {
     }
 }
 
-/// Sujet de base : suites de blancs ramenées à une espace (RFC 5256 §2.1, étape 1).
-fn normalize_subject(subject: &str) -> Option<String> {
-    let normalized = subject.split_whitespace().collect::<Vec<_>>().join(" ");
-    (!normalized.is_empty()).then_some(normalized)
-}
-
-/// RFC 5256 §2.1, étape 6, répétée : un sujet de base encore enveloppé de `[fwd: …]`
-/// (transferts imbriqués, que `mail-parser` n'ouvre qu'une fois) est ouvert et repris depuis
-/// l'étape 2 par `mail_parser::thread_name` (script `sort-subject` d'`imaptest`, sous-lot 9f).
-/// Chaque tour raccourcit le texte : la boucle s'arrête.
-fn unwrap_forwards(mut base: &str) -> &str {
-    loop {
-        let trimmed = base.trim();
-        let inner = trimmed
-            .get(..5)
-            .filter(|head| head.eq_ignore_ascii_case("[fwd:"))
-            .and_then(|_| trimmed.strip_suffix(']'))
-            .and_then(|text| text.get(5..));
-        match inner {
-            Some(inner) => base = mail_parser::thread_name(inner),
-            None => return base,
-        }
-    }
-}
-
-/// Vrai si le sujet porte une marque de réponse ou de transfert (RFC 5256 §2.1 : préfixe
-/// `Re:` / `Fwd:`, suffixe `(fwd)`, enveloppe `[fwd: …]`), c'est-à-dire si le sujet de base
-/// diffère du sujet privé de ses seuls blocs `[…]` de tête ; un sujet fait du seul bloc garde
-/// celui-ci (RFC 5256 §2.1, étape 4).
-fn is_reply_or_forward(subject: &str, thread_name: Option<&str>) -> bool {
-    let Some(subject) = normalize_subject(subject) else {
-        return false;
-    };
-    let base = thread_name.and_then(normalize_subject).unwrap_or_default();
-    let mut rest = subject.as_str();
-    while let Some(inner) = rest.strip_prefix('[') {
-        let Some(end) = inner.find(']') else {
-            break;
-        };
-        let after = inner[end + 1..].trim_start();
-        if after.is_empty() {
-            break;
-        }
-        rest = after;
-    }
-    rest != base
-}
-
 /// Date de `mail-parser` en [`OffsetDateTime`] ; `None` si elle n'existe pas au calendrier.
 pub(crate) fn to_offset_date_time(date: &DateTime) -> Option<OffsetDateTime> {
     let month = Month::try_from(date.month).ok()?;
@@ -537,45 +547,6 @@ pub(crate) fn to_offset_date_time(date: &DateTime) -> Option<OffsetDateTime> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// Sujet de base et marque de réponse d'un sujet, comme les range `parse`.
-    fn base(subject: &str) -> (Option<String>, bool) {
-        let name = unwrap_forwards(mail_parser::thread_name(subject));
-        (
-            normalize_subject(name),
-            is_reply_or_forward(subject, Some(name)),
-        )
-    }
-
-    #[test]
-    fn base_subject_follows_rfc_5256_section_2_1() {
-        let cases = [
-            ("Devis", "Devis", false),
-            ("Re: Devis", "Devis", true),
-            ("RE:Devis", "Devis", true),
-            ("Re: Re: Fwd: Devis", "Devis", true),
-            ("Re [2]: Devis", "Devis", true),
-            ("[liste] Devis", "Devis", false),
-            ("[liste][autre]   Devis", "Devis", false),
-            ("Re: [liste] Re: Devis", "Devis", true),
-            ("[liste] Re: Devis", "Devis", true),
-            ("Devis (fwd)", "Devis", true),
-            ("Devis (fwd) (FWD)", "Devis", true),
-            ("[fwd: Devis]", "Devis", true),
-            ("Re: [fwd: Re: Devis (fwd)]", "Devis", true),
-            ("re: [fwd: [fwd: re: [fwd: babylon]]]", "babylon", true),
-            ("[FWD: [fwd: Devis]]", "Devis", true),
-            ("[liste]", "[liste]", false),
-            ("Devis   du\tchantier", "Devis du chantier", false),
-        ];
-        for (subject, expected, reply) in cases {
-            assert_eq!(
-                base(subject),
-                (Some(expected.to_string()), reply),
-                "{subject:?}"
-            );
-        }
-    }
 
     #[test]
     fn compte_les_lignes() {

@@ -121,3 +121,24 @@ pub struct MailboxDeleted {
     /// Messages effacés avec lui.
     pub expunged: i64,
 }
+
+/// Paramètres de `fn::mail_mailbox_scope`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct MailboxScopeParams {
+    /// Dossier (`mail_mailbox:<clé>`).
+    pub mailbox: String,
+}
+
+/// Résultat de `fn::mail_mailbox_scope` : dossier contrôlé au nom du titulaire
+/// ([`crate::MailboxGrant`]).
+#[derive(Debug, Clone, SurrealValue)]
+pub struct MailboxScope {
+    /// Dossier.
+    pub mailbox: MailRecordId,
+    /// Compte du dossier.
+    pub account: MailRecordId,
+    /// Organisation.
+    pub tenant: MailRecordId,
+    /// Prochain UID.
+    pub uid_next: i64,
+}

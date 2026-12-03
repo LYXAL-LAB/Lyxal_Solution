@@ -6,7 +6,8 @@
 mod support;
 
 use lyxal_mail_proto::mime::{
-    parse, AddressEntry, BodyPart, MailAddress, MimeError, MimeLimits, ParsedMessage, PartBody,
+    parse, parse_deposit, AddressEntry, BodyPart, MailAddress, MimeError, MimeLimits,
+    ParsedMessage, PartBody,
 };
 use support::{body, check_structure, children};
 use time::{OffsetDateTime, UtcOffset};
@@ -418,6 +419,51 @@ fn refuse_un_message_vide_ou_sans_en_tete() {
         parse(b"bonjour sans en-tete", &limits),
         Err(MimeError::NoHeader)
     );
+}
+
+/// Dépôt par le titulaire (`APPEND`, question Q1 du lot 9) : un message sans aucun champ
+/// d'en-tête est lu avec une enveloppe vide et une partie `text/plain` ; un message vide reste
+/// refusé, un message ordinaire est lu comme par `parse`.
+#[test]
+fn le_depot_du_titulaire_accepte_un_message_sans_en_tete() {
+    let limits = MimeLimits::default();
+    assert_eq!(parse_deposit(b"", &limits), Err(MimeError::Empty));
+    let ordinary = b"Subject: Devis\r\n\r\ncorps\r\n";
+    assert_eq!(parse_deposit(ordinary, &limits), parse(ordinary, &limits));
+    for (raw, expected) in [
+        (&b"\r\n1\r\n"[..], &b"1\r\n"[..]),
+        (b"\n33\n", b"33\n"),
+        (b"\r\n\r\n", b"\r\n"),
+    ] {
+        assert_eq!(parse(raw, &limits), Err(MimeError::NoHeader));
+        let message = parse_deposit(raw, &limits).expect("dépôt");
+        check_structure(&message.structure, raw.len() as u64);
+        assert_eq!(body(raw, &message.structure), expected, "{raw:?}");
+        assert_eq!(
+            (
+                message.structure.media_type.as_str(),
+                message.structure.media_subtype.as_str()
+            ),
+            ("text", "plain")
+        );
+        assert_eq!(message.structure.size, expected.len() as u64);
+        assert_eq!(message.envelope, Default::default());
+        assert_eq!(message.base_subject, None);
+        assert!(!message.reply && message.sent_at.is_none() && !message.has_attachment);
+        // Index plein texte et recherche dans le texte : le message reste lisible.
+        assert!(
+            lyxal_mail_proto::text::MessageTerms::from_raw(raw, &Default::default()).is_some(),
+            "{raw:?}"
+        );
+        assert!(
+            lyxal_mail_proto::mime::search::SearchableMessage::parse(raw).is_some(),
+            "{raw:?}"
+        );
+    }
+    // Ni champ ni ligne vide de tête : illisible, refusé aussi au dépôt.
+    for raw in [&b"bonjour"[..], b"bonjour sans en-tete\r\nsuite\r\n"] {
+        assert_eq!(parse_deposit(raw, &limits), Err(MimeError::NoHeader));
+    }
 }
 
 /// `multipart` imbriqués sur `levels` niveaux.

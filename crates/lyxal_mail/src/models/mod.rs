@@ -48,7 +48,7 @@ pub use domain::{
 };
 pub use mailbox::{
     Mailbox, MailboxCreateParams, MailboxDeleteParams, MailboxDeleted, MailboxListParams,
-    MailboxRefParams, MailboxUpdateParams,
+    MailboxRefParams, MailboxScope, MailboxScopeParams, MailboxUpdateParams,
 };
 pub use message::{
     ChangedMessage, CopiedMessage, CopyResult, EnvelopeAddress, ExpungeParams, ExpungeResult,
@@ -77,8 +77,7 @@ pub use search::{
     PendingSearchContent, SearchExtracted, SearchFailedParams, SearchFailedResult, SearchFailure,
     SearchIndexItem, SearchIndexWriteParams, SearchIndexWritten, SearchKeyGetParams,
     SearchKeyRecord, SearchKeySetParams, SearchLeaf, SearchPending, SearchPendingParams,
-    SearchReindexParams, SearchReindexResult, SearchScope, SearchScopeParams, SearchSkipped,
-    SearchTextResolveParams, SearchTexts,
+    SearchReindexParams, SearchReindexResult, SearchSkipped, SearchTextResolveParams, SearchTexts,
 };
 pub use settings::{
     EffectiveSettings, SettingsGetParams, SettingsSetParams, SettingsView, StoredSettings,

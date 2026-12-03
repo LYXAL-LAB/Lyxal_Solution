@@ -180,16 +180,18 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_list($params: object) {
 
 -- Lecture propre des clés de tri, des clés de fil et des tailles (décision du CTO après le
 -- sous-lot 9d, appliquée au 9f) : une seule lecture bornée par appel, sans fenêtres ni tri par
--- SurrealDB. L'ordre des clés d'identifiant est celui des UID (fn::mail_message_key_text : clé
+-- SurrealDB, sous la session système de l'hôte après le seul contrôle du titulaire par
+-- fn::mail_mailbox_scope (décision du CTO du 2026-12-03, comme fn::mail_search_text_resolve). L'ordre des clés d'identifiant est celui des UID (fn::mail_message_key_text : clé
 -- posée à l'inscription et vérifiée par la garde ; une clé de dossier n'a pas de « _ ») : une
 -- plage rend les fiches du seul dossier, par UID croissant, et LIMIT arrête son parcours (vérifié
 -- sur SurrealDB 3.3.4 : 1 000 fiches d'une plage de 20 000 lues en 22 ms). Une liste
 -- d'identifiants rend les fiches dans l'ordre de la liste. Seules les fiches lues sont
--- parcourues, règle de lecture allégée de chaque fiche comprise (fn::mail_can une fois par appel).
+-- parcourues, sans règle de lecture par fiche (session système).
 
 DEFINE FUNCTION OVERWRITE fn::mail_message_keys($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         mailbox: { checks: [|$v: any| fn::validation_record($v, "mail_mailbox")], required: true },
+        account: { checks: [|$v: any| fn::validation_record($v, "mail_account")], required: true },
         uid_min: { checks: [|$v: any| fn::validation_integer($v, 1, 4294967295)] },
         uid_max: { checks: [|$v: any| fn::validation_integer($v, 1, 4294967295)] },
         uids: { checks: [|$v: any| fn::validation_array_length($v, 1, 5000), |$v: any| fn::validation_array_integers($v, 1, 4294967295), |$v: any| fn::validation_array_unique($v)] },
@@ -208,10 +210,11 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_keys($params: object) {
         ELSE IF array::len($p.uids ?? []) > $max { { uids: ["too_large_for_fields"] } }
         ELSE { NONE };
     IF $refusal IS NOT NONE { RETURN fn::error_result("MAIL_INVALID_PARAMETERS", $p.language, { fields: $refusal }); };
-    LET $mailbox = (SELECT id, tenant, account, uid_next FROM ONLY $p.mailbox);
-    IF $mailbox == NONE { RETURN fn::error_result("MAIL_MAILBOX_NOT_FOUND", $p.language, { mailbox: <string> $p.mailbox }); };
-    -- Contrôle complet une fois par appel (min_aal compris) : chaque fiche lue ne passe que la règle allégée
-    IF !fn::mail_can({ action: "mailbox", tenant: $mailbox.tenant, account: $mailbox.account }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
+    -- Session système de l'hôte seulement : la session a déjà contrôlé le titulaire
+    -- (fn::mail_mailbox_scope) ; aucune autre identité ne lit les clés par ici
+    IF !fn::auth_session_valid({}).system { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
+    LET $mailbox = (SELECT id, account, uid_next FROM ONLY $p.mailbox);
+    IF $mailbox == NONE OR $mailbox.account != $p.account { RETURN fn::error_result("MAIL_MAILBOX_NOT_FOUND", $p.language, { mailbox: <string> $p.mailbox }); };
     IF $p.uids IS NOT NONE {
         RETURN fn::result_ok({ items: fn::mail_message_key_rows($mailbox.id, 0, 0, array::sort($p.uids), $p.fields, $max), next: NONE });
     };
@@ -224,7 +227,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_message_keys($params: object) {
     IF array::len($rows) <= $limit { RETURN fn::result_ok({ items: $rows, next: NONE }); };
     LET $page = array::slice($rows, 0, $limit);
     RETURN fn::result_ok({ items: $page, next: { uid_min: array::last($page).uid + 1 } });
-} COMMENT "Clés des messages d'un dossier ({ mailbox ; une sélection : uid_min / uid_max (plage d'UID, avec limit) ou uids (1 à 5 000 UID : ceux qui existent, UID absents ignorés) ; limit (plage seulement : au plus 50 000 pour size, 5 000 pour sort et thread, ce maximum par défaut) ; fields : size (UID et taille rangée, photographie de la boîte de POP3), sort (clés de SORT : uid, dates, taille, sujet de base coupé à 256 caractères, clés de tri), thread (clés de THREAD : uid, dates, Message-ID, premier In-Reply-To, 50 dernières References, sujet de base coupé à 256 caractères, marque de réponse) }) : une lecture bornée par appel, sans fenêtres ; { items (par UID croissant), next ({ uid_min } de la page suivante d'une plage, NONE à la fin) }. Droit : titulaire du compte";
+} COMMENT "Clés des messages d'un dossier ({ mailbox, account (compte du dossier, rendu par fn::mail_mailbox_scope) ; une sélection : uid_min / uid_max (plage d'UID, avec limit) ou uids (1 à 5 000 UID : ceux qui existent, UID absents ignorés) ; limit (plage seulement : au plus 50 000 pour size, 5 000 pour sort et thread, ce maximum par défaut) ; fields : size (UID et taille rangée, photographie de la boîte de POP3), sort (clés de SORT : uid, dates, taille, sujet de base coupé à 256 caractères, clés de tri), thread (clés de THREAD : uid, dates, Message-ID, premier In-Reply-To, 50 dernières References, sujet de base coupé à 256 caractères, marque de réponse) }) : une lecture bornée par appel, sans fenêtres ; { items (par UID croissant), next ({ uid_min } de la page suivante d'une plage, NONE à la fin) } ; dossier absent ou d'un autre compte : MAIL_MAILBOX_NOT_FOUND. Droit : session système de l'hôte seulement, après le contrôle du titulaire par fn::mail_mailbox_scope (décision du CTO du 2026-12-03)";
 
 DEFINE FUNCTION OVERWRITE fn::mail_message_key_rows($mailbox: record<mail_mailbox>, $from: int, $to: int, $uids: option<array<int>>, $fields: string, $limit: int) -> array {
     -- LIMIT n'arrête le parcours d'une plage que si elle est écrite dans FROM (une plage passée

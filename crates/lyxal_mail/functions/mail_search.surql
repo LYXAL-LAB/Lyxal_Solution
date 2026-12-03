@@ -13,7 +13,7 @@
 -- Lot 9 (plan du lot 9, §3.6.5, décisions R1 et R4 ; décisions du CTO après 9a) : feuille text,
 -- un ensemble d'UID calculé une fois par recherche et gardé par la session d'une fenêtre à
 -- l'autre. La session contrôle d'abord les droits du titulaire sur le dossier, une fois
--- (fn::mail_search_scope, fn::mail_can) ; puis, sous la session système de l'hôte, elle lit
+-- (fn::mail_mailbox_scope, fn::mail_can) ; puis, sous la session système de l'hôte, elle lit
 -- l'index plein texte des contenus du compte (fn::mail_search_text_resolve : jetons opaques
 -- calculés en Rust avec la clé de recherche du compte, à une version du découpage) ; un document
 -- trouvé devient des UID du dossier par sa liste de messages. Elle passe à chaque fenêtre la part
@@ -277,7 +277,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_match($program: array, $rows: array, $
 -- ----------------------------------------------------------------------------
 -- Lectures faites sous la session système de l'hôte (décision du CTO après 9a : la règle de
 -- lecture de mail_search_doc évaluée sur 50 000 fiches coûtait 4,8 s), après le seul contrôle des
--- droits du titulaire (fn::mail_search_scope), hors de toute fermeture quand c'est possible. Un
+-- droits du titulaire (fn::mail_mailbox_scope), hors de toute fermeture quand c'est possible. Un
 -- jeton est propre au compte (clé de recherche) ; le filtre account garde la recherche dans le
 -- compte du dossier contrôlé. Les messages trouvés sont ramenés au dossier par une plage de
 -- leurs identifiants (<clé du dossier>_<10^10 + UID>), sans IN (qui parcourt toute la table).
@@ -371,25 +371,6 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_texts_check($texts: any) -> object {
 } COMMENT "Interne : contrôle des ensembles des feuilles text ($texts : { found : 1 à 32 ensembles, unindexed }, chacun de 0 à 50 000 UID) par les primitives de lyxal_core, pour fn::validation_fields_execute ; résultat d'un validateur (code format)";
 
 -- ----------------------------------------------------------------------------
--- fn::mail_search_scope
--- ----------------------------------------------------------------------------
-
-DEFINE FUNCTION OVERWRITE fn::mail_search_scope($params: object) {
-    LET $report = fn::validation_fields_execute($params, {
-        mailbox: { checks: [|$v: any| fn::validation_record($v, "mail_mailbox")], required: true },
-        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
-    }, "reject");
-    IF !$report.valid {
-        RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
-    };
-    LET $p = $report.value;
-    LET $mailbox = (SELECT id, tenant, account, uid_next FROM ONLY $p.mailbox);
-    IF $mailbox == NONE { RETURN fn::error_result("MAIL_MAILBOX_NOT_FOUND", $p.language, { mailbox: <string> $p.mailbox }); };
-    IF !fn::mail_can({ action: "mailbox", tenant: $mailbox.tenant, account: $mailbox.account }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
-    RETURN fn::result_ok({ mailbox: $mailbox.id, account: $mailbox.account, tenant: $mailbox.tenant, uid_next: $mailbox.uid_next });
-} COMMENT "Contrôle des droits du titulaire sur un dossier avant une recherche dans l'index plein texte ({ mailbox }) : le seul contrôle fn::mail_can de la recherche, fait au nom de l'utilisateur ; { mailbox, account, tenant, uid_next } ; dossier invisible : MAIL_MAILBOX_NOT_FOUND ; autre identité : MAIL_PERMISSION_DENIED. La session de l'hôte ne lit l'index (fn::mail_search_text_resolve) qu'après ce contrôle. Droit : titulaire du compte, compte de service";
-
--- ----------------------------------------------------------------------------
 -- fn::mail_search_text_resolve
 -- ----------------------------------------------------------------------------
 
@@ -408,7 +389,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_text_resolve($params: object) {
     };
     LET $p = $report.value;
     -- Session système de l'hôte seulement : la session a déjà contrôlé le titulaire
-    -- (fn::mail_search_scope) ; aucune autre identité ne lit l'index par ici
+    -- (fn::mail_mailbox_scope) ; aucune autre identité ne lit l'index par ici
     IF !fn::auth_session_valid({}).system { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $mailbox = (SELECT id, account, uid_next FROM ONLY $p.mailbox);
     IF $mailbox == NONE OR $mailbox.account != $p.account { RETURN fn::error_result("MAIL_MAILBOX_NOT_FOUND", $p.language, { mailbox: <string> $p.mailbox }); };
@@ -420,7 +401,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_search_text_resolve($params: object) {
         RETURN fn::error_result("MAIL_SEARCH_LIMIT", $p.language, { max_documents: 500000, max_unindexed_documents: 50000 });
     };
     RETURN fn::result_ok({ found: array::map($sets.found, |$set| array::sort::asc($set)), unindexed: array::sort::asc($sets.unindexed) });
-} COMMENT "Ensembles d'UID d'un dossier pour des critères de texte, lus dans l'index plein texte de son compte ({ mailbox, account (compte du dossier, rendu par fn::mail_search_scope), leaves : 1 à 32 × { terms : 1 à 32 groupes de 1 à 16 jetons opaques (16 caractères base32 en minuscules) }, text_version (version du découpage des jetons), uid_min, uid_max }) : { found : UID croissants trouvés par chaque feuille (contenus indexés à cette version qui portent un jeton de chaque groupe), unindexed : UID dont le contenu n'est pas indexé à cette version (pending, failed, autre version) } ; MAIL_SEARCH_LIMIT au-delà de 500 000 documents trouvés par un groupe ou de 50 000 documents du compte pas encore indexés ; dossier absent ou d'un autre compte : MAIL_MAILBOX_NOT_FOUND. Droit : session système de l'hôte seulement, après le contrôle du titulaire par fn::mail_search_scope (décision du CTO après le sous-lot 9a)";
+} COMMENT "Ensembles d'UID d'un dossier pour des critères de texte, lus dans l'index plein texte de son compte ({ mailbox, account (compte du dossier, rendu par fn::mail_mailbox_scope), leaves : 1 à 32 × { terms : 1 à 32 groupes de 1 à 16 jetons opaques (16 caractères base32 en minuscules) }, text_version (version du découpage des jetons), uid_min, uid_max }) : { found : UID croissants trouvés par chaque feuille (contenus indexés à cette version qui portent un jeton de chaque groupe), unindexed : UID dont le contenu n'est pas indexé à cette version (pending, failed, autre version) } ; MAIL_SEARCH_LIMIT au-delà de 500 000 documents trouvés par un groupe ou de 50 000 documents du compte pas encore indexés ; dossier absent ou d'un autre compte : MAIL_MAILBOX_NOT_FOUND. Droit : session système de l'hôte seulement, après le contrôle du titulaire par fn::mail_mailbox_scope (décision du CTO après le sous-lot 9a)";
 
 DEFINE FUNCTION OVERWRITE fn::mail_search_leaves_check($leaves: any) -> object {
     LET $valid = array::all($leaves, |$leaf| type::is_object($leaf) AND object::keys($leaf) == ["terms"]

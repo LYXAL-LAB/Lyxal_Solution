@@ -208,26 +208,6 @@ pub struct SearchReindexResult {
     pub next: bool,
 }
 
-/// Paramètres de `fn::mail_search_scope`.
-#[derive(Debug, Clone, SurrealValue)]
-pub struct SearchScopeParams {
-    /// Dossier (`mail_mailbox:<clé>`).
-    pub mailbox: String,
-}
-
-/// Résultat de `fn::mail_search_scope` : dossier contrôlé au nom du titulaire.
-#[derive(Debug, Clone, SurrealValue)]
-pub struct SearchScope {
-    /// Dossier.
-    pub mailbox: MailRecordId,
-    /// Compte du dossier.
-    pub account: MailRecordId,
-    /// Organisation.
-    pub tenant: MailRecordId,
-    /// Prochain UID.
-    pub uid_next: i64,
-}
-
 /// Feuille de texte de `fn::mail_search_text_resolve` : conjonction de groupes de jetons.
 #[derive(Clone, SurrealValue)]
 pub struct SearchLeaf {
@@ -246,7 +226,7 @@ impl std::fmt::Debug for SearchLeaf {
 /// Paramètres de `fn::mail_search_text_resolve` (session système de l'hôte).
 #[derive(Debug, Clone, SurrealValue)]
 pub struct SearchTextResolveParams {
-    /// Dossier contrôlé par `fn::mail_search_scope`.
+    /// Dossier contrôlé par `fn::mail_mailbox_scope` ([`crate::MailboxGrant`]).
     pub mailbox: String,
     /// Compte du dossier.
     pub account: String,

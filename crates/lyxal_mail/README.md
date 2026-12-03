@@ -132,7 +132,7 @@ compte actif de son organisation. Le domaine de `lyxal_auth` est lu par son cont
 | Liste de blocage | `mail_block_create` (entrée manuelle : `mail.installation.manage` ; bannissement automatique : `mail.worker`, 1 h doublée à chaque récidive, 24 h au plus), `_list` (curseur : réseau), `_delete`, `_active` (réseaux en vigueur, lus par chaque nœud) |
 | Dossiers | `mail_mailbox_create` (par nom et parent, ou par chemin complet : parents manquants créés dans la transaction, 16 niveaux, rôle sur le dernier ; `CREATE` d'IMAP), `_get`, `_list` (`deleted_count`, `keywords`, `keywords_full`), `_update` (renommage, déplacement, par chemin complet avec parents créés ; sous-dossiers réécrits et abonnements déplacés ; `INBOX` jamais renommée), `_delete` (abonnement gardé) |
 | Abonnements | `mail_subscription_list` (`{ items: [{ path, exists }], next }`, page par chemin : `after`, `limit` de 1 000, 2 000 au plus ; les abonnements des dossiers créés dépassent la limite des abonnements demandés, rien n'est tronqué), `mail_subscription_set` (idempotente, nom existant ou non) |
-| Messages | `mail_message_create`, `_get`, `_list` (curseur de date, plage d'UID ou liste d'UID épars ; projections `uid` (50 000 par page), `flags` (5 000), `summary`, `full`), `_keys` (lecture propre des clés, sous-lot 9f : projections `size` (UID et taille, photographie de POP3, 50 000 par appel), `sort` et `thread` (clés de `SORT` et de `THREAD`, 5 000 par appel) ; plage d'UID avec `limit`, ou liste de 5 000 UID ; une lecture bornée par appel, § « Tri et fils »), `_changes` (depuis un numéro de modification, effacements compris), `_flags_set` (`CONDSTORE` ; état après l'appel rendu), `_move` (nouvelle fiche dans le dossier cible, ancienne retirée, même `email_id` ; un message déjà dans le dossier cible reste inchangé), `_copy` (`_move` et `_copy` : `uid_validity` de la cible pour `COPYUID`), `_expunge` (messages nommés, UID `\Deleted`, ou tous les messages du dossier par lots de 500) ; messages désignés par identifiants (`messages`) ou par UID d'un dossier (`mailbox` et `uids`, décision I32, UID absents ignorés) ; `mail_thread_get` |
+| Messages | `mail_message_create`, `_get`, `_list` (curseur de date, plage d'UID ou liste d'UID épars ; projections `uid` (50 000 par page), `flags` (5 000), `summary`, `full`), `_keys` (lecture propre des clés, sous-lot 9f : projections `size` (UID et taille, photographie de POP3, 50 000 par appel), `sort` et `thread` (clés de `SORT` et de `THREAD`, 5 000 par appel) ; plage d'UID avec `limit`, ou liste de 5 000 UID ; une lecture bornée par appel ; session système de l'hôte seulement, après le contrôle du titulaire par `mail_mailbox_scope` ; § « Lot 9 : décisions du CTO et bilan »), `_changes` (depuis un numéro de modification, effacements compris), `_flags_set` (`CONDSTORE` ; état après l'appel rendu), `_move` (nouvelle fiche dans le dossier cible, ancienne retirée, même `email_id` ; un message déjà dans le dossier cible reste inchangé), `_copy` (`_move` et `_copy` : `uid_validity` de la cible pour `COPYUID`), `_expunge` (messages nommés, UID `\Deleted`, ou tous les messages du dossier par lots de 500) ; messages désignés par identifiants (`messages`) ou par UID d'un dossier (`mailbox` et `uids`, décision I32, UID absents ignorés) ; `mail_thread_get` |
 | Recherche | `mail_message_search` : critères de `SEARCH` sur les métadonnées (drapeaux, mots-clés, tailles, dates, `MODSEQ`, `EMAILID`, `THREADID`, enveloppe) et feuille `text` de l'index plein texte (lot 9, § « État actuel : index plein texte »), programme en notation postfixe évalué par une pile (SurrealDB 3.3.4 refuse une fonction récursive au-delà d'une dizaine de niveaux), une fenêtre de 1 000 à 50 000 messages par appel (`next_uid`), aucun fichier lu ; `{ uids, scanned, next_uid, unindexed }` ; `MAIL_SEARCH_LIMIT` au-delà de 5 000 000 évaluations par appel |
 | Index plein texte | `mail_search_key_get`, `_key_set`, `_index_write`, `_pending`, `_failed`, `_reindex`, `_status` (§ « État actuel : index plein texte ») |
 | Contenus, maintenance | `mail_content_begin`, `_attach`, `_open`, `_expire` ; `mail_tombstone_purge` ; `mail_account_purge_step` |
@@ -325,7 +325,7 @@ compilations) :
 | Deux mots (moyen et rare) | 183 / 204 ms | 120 / 153 ms |
 | Petit compte : mot fréquent (4 980) ; mot rare | 416 / 543 ms ; 21 / 23 ms | 247 / 428 ms ; 50 / 54 ms |
 | Mot rare avec 1 000 contenus pas encore indexés | 93 / 94 ms | 85 / 128 ms (1 000 rendus à vérifier par la session) |
-| Contrôle du titulaire (`fn::mail_search_scope`) | — | 9 à 27 ms |
+| Contrôle du titulaire (`fn::mail_mailbox_scope`) | — | 9 à 27 ms |
 | Écriture des jetons au chargement (lots de 32) ; d'un message (compte de service) | 4,7 ms par message ; 17,6 / 23,6 ms | 5,3 ms par message ; 24,6 / 75 ms (machine chargée) |
 | Réservation de 32 ; de 500 (arriéré de 100 209) | 107 / 116 ms ; 878 / 949 ms | 99 / 117 ms ; 895 / 938 ms |
 | Place sur disque après redémarrage et 60 s de repos | 674 Mio | 673 Mio |
@@ -351,14 +351,14 @@ retirée ni remplacée par une autre (garde : `MAIL_SEARCH_KEY_EXISTS`) ; seul u
 | `mail_search_failed` | compte de service | `{ items : [{ content, reason }], claim }` → `{ marked, skipped }` : repris après 5 minutes par essai, `failed` au troisième |
 | `mail_search_reindex` | compte de service, session système | `{ below_version, account, limit (1 000) }` → `{ marked, next }` : documents indexés ou en échec d'une version plus basse remis à `pending` (jetons gardés jusqu'à la nouvelle écriture) |
 | `mail_search_status` | titulaire, compte de service | `{ account }` → `{ indexed, pending, failed, skipped }`, comptés à la demande par l'index `(account, state, version)` |
-| `mail_search_scope` | titulaire, compte de service | `{ mailbox }` → `{ mailbox, account, tenant, uid_next }` : le **seul** contrôle `fn::mail_can` d'une recherche dans l'index, au nom de l'utilisateur, fait avant toute lecture de l'index (dossier invisible : `MAIL_MAILBOX_NOT_FOUND` ; autre identité : `MAIL_PERMISSION_DENIED`) |
-| `mail_search_text_resolve` | session système de l'hôte seulement | `{ mailbox, account (rendu par mail_search_scope), leaves : 1 à 32 × { terms : 1 à 32 groupes de 1 à 16 jetons }, text_version, uid_min, uid_max }` → `{ found : UID croissants trouvés par chaque feuille, unindexed : UID dont le contenu n'est pas indexé à cette version }` ; dossier d'un autre compte : `MAIL_MAILBOX_NOT_FOUND` ; `MAIL_SEARCH_LIMIT` au-delà de 500 000 documents trouvés par un groupe ou de 50 000 documents du compte pas encore indexés ; toute autre identité (titulaire et compte de service compris) : `MAIL_PERMISSION_DENIED` |
+| `mail_mailbox_scope` (`functions/mail_mailbox.surql`) | titulaire, compte de service | `{ mailbox }` → `{ mailbox, account, tenant, uid_next }` : le **seul** contrôle `fn::mail_can` d'une recherche dans l'index ou d'une lecture des clés (`fn::mail_message_keys`), au nom de l'utilisateur, fait avant toute lecture sous la session système (dossier invisible : `MAIL_MAILBOX_NOT_FOUND` ; autre identité : `MAIL_PERMISSION_DENIED`) |
+| `mail_search_text_resolve` | session système de l'hôte seulement | `{ mailbox, account (rendu par mail_mailbox_scope), leaves : 1 à 32 × { terms : 1 à 32 groupes de 1 à 16 jetons }, text_version, uid_min, uid_max }` → `{ found : UID croissants trouvés par chaque feuille, unindexed : UID dont le contenu n'est pas indexé à cette version }` ; dossier d'un autre compte : `MAIL_MAILBOX_NOT_FOUND` ; `MAIL_SEARCH_LIMIT` au-delà de 500 000 documents trouvés par un groupe ou de 50 000 documents du compte pas encore indexés ; toute autre identité (titulaire et compte de service compris) : `MAIL_PERMISSION_DENIED` |
 
 **Feuille `text` de `fn::mail_message_search`** (réécrite en place au sous-lot 9b, décisions du
 CTO après 9a) : `{ op: "text", set }`, l'ensemble de rang `set` (0 à 31) du paramètre `texts`
 (`{ found : un ensemble d'UID par feuille, unindexed : UID dont le contenu n'est pas indexé }`,
 50 000 UID au plus par ensemble), exigé avec une feuille `text`. La session calcule ces ensembles
-**une fois** par recherche — contrôle du titulaire par `fn::mail_search_scope`, puis lecture de
+**une fois** par recherche — contrôle du titulaire par `fn::mail_mailbox_scope`, puis lecture de
 l'index sous la session système par `fn::mail_search_text_resolve` (index plein texte seul dans
 la requête, compte, état et version filtrés sur les trouvés, un groupe après l'autre ; listes
 `messages` ramenées aux UID du dossier par une plage d'identifiants) — et passe à chaque fenêtre
@@ -485,9 +485,9 @@ réservation interrompue expire et est reprise). Deux nœuds ne prennent jamais 
 `SUBJECT`, `FROM`, `TO`, `CC`, `BCC` (et `HEADER` de ces champs) deviennent des critères de
 termes ; un texte plus court reste cherché par sous-chaîne dans l'enveloppe en base ; un texte sans
 aucun mot (`BODY "..."`) est contenu partout. La session contrôle **une fois** les droits du
-titulaire sur le dossier (`fn::mail_search_scope`, au nom de l'utilisateur) ; la lecture de
+titulaire sur le dossier (`fn::mail_mailbox_scope`, au nom de l'utilisateur) ; la lecture de
 l'index (`SearchIndex::resolve` → `fn::mail_search_text_resolve`, session système) n'est offerte
-qu'avec la preuve de ce contrôle (`SearchGrant`, que seul `SearchIndex::grant` construit) ; les
+qu'avec la preuve de ce contrôle (`MailboxGrant`, que seul `MailboxGrant::check` construit) ; les
 ensembles trouvés sont gardés pour toutes les fenêtres (décisions du CTO après 9a). Critères de
 texte seuls en conjonction : résultat calculé par la session, sans appel de plus ; sinon
 parcours par fenêtres (`window` UID connus par appel, avec la part des ensembles). Les messages
@@ -516,9 +516,10 @@ compté et non lu ; réindexation d'un contenu rangé par une version plus basse
 Choix faits au sous-lot 9b, hors du texte du plan :
 
 * **Lecture de l'index et contrôle unique** (décision du CTO après 9a) : deux fonctions
-  publiques nouvelles, `fn::mail_search_scope` (contrôle au nom de l'utilisateur) et
+  publiques nouvelles, le contrôle au nom de l'utilisateur (aujourd'hui `fn::mail_mailbox_scope`,
+  commun à l'index et aux clés depuis la décision du CTO du 2026-12-03) et
   `fn::mail_search_text_resolve` (session système seulement) ; le contrôle précède la lecture par
-  construction (type `SearchGrant`), et la fonction de lecture refuse toute autre identité.
+  construction (type `MailboxGrant`), et la fonction de lecture refuse toute autre identité.
   `fn::mail_message_search` reçoit les ensembles (`texts`) au lieu des jetons et de
   `text_version` (rupture coordonnée, essais réécrits).
 * **Champ `h`** : `nom:mot` (mot lié au nom de son en-tête) au lieu du seul mot, pour que
@@ -1031,7 +1032,7 @@ sessions ouvertes et lentes (mémoire), résolveur DNS réel, antivirus réel.
 | Élément | Rôle |
 | :--- | :--- |
 | `MailStore`, `models` | Un appel typé d'une ligne par fonction publique `fn::mail_*` (45 fonctions, `LyxalSurrealCall::call_fn`), paramètres `XxxParams` et résultats nommés (`SurrealValue`) ; la session du client détermine l'appelant ; réception : `models::{RecipientResolveParams, ResolvedRecipient, RecipientAccount, DeliveryBeginParams, DeliveryReservation, DeliveryCommitParams, DeliveryItem, DeliveryCommitResult, DeliveryItemResult, Reception}` ; liste de blocage : `BlockCreateParams`, `NetworkBlock`, `BlockReason`, `BlockListParams`, `BlockPage`, `BlockDeleteParams`, `BlockActiveParams`, `ActiveBlocks` |
-| `MailIngest`, `Delivery`, `DeliveryFlags` | Dépôt d'un message brut par son titulaire (`APPEND` au lot 8) : mémoire réservée sur le budget des connexions (`MemoryBudget`, facultatif), lecture MIME par `lyxal_mail_proto`, `fn::mail_content_begin` sous la session de l'appelant, écriture chiffrée par `lyxal_storage` sous la session système de l'hôte dans le bucket chiffré `lyxal-mail` de l'organisation (créé à la première écriture, sur le support réglé par l'hôte, puis gardé en mémoire du nœud), `fn::mail_content_attach` (session système), `fn::mail_message_create` (appelant) ; écritures rejouées trois fois au plus sur conflit de transaction |
+| `MailIngest`, `Delivery`, `DeliveryFlags` | Dépôt d'un message brut par son titulaire (`APPEND` au lot 8) : mémoire réservée sur le budget des connexions (`MemoryBudget`, facultatif), lecture MIME par `lyxal_mail_proto` (`parse_deposit` : message sans aucun champ d'en-tête accepté s'il commence par une ligne vide, décision du CTO du 2026-12-03), `fn::mail_content_begin` sous la session de l'appelant, écriture chiffrée par `lyxal_storage` sous la session système de l'hôte dans le bucket chiffré `lyxal-mail` de l'organisation (créé à la première écriture, sur le support réglé par l'hôte, puis gardé en mémoire du nœud), `fn::mail_content_attach` (session système), `fn::mail_message_create` (appelant) ; écritures rejouées trois fois au plus sur conflit de transaction |
 | `MailIngest::receive`, `ReceivedDelivery`, `DeliveryOutcome`, `delivery_key` | Remise d'un message reçu par SMTP à un compte, sous la session système, en quatre allers-retours au lieu de six : `fn::mail_delivery_begin` (un message déjà remis s'arrête là : `DeliveryOutcome::Duplicate`), écriture chiffrée du fichier, `fn::mail_delivery_commit` à son tour dans l'ordre du compte ; `delivery_key` : empreinte d'idempotence BLAKE3 (`lyxal_crypto`) de l'adresse inscrite, de l'expéditeur de l'enveloppe et des octets reçus (S8) ; l'élément refusé d'un lot (`MailError::Refused`) laisse son fichier supprimé |
 | `AccountQueue`, `QueueStats`, `MAX_BATCH` | Ordre des inscriptions par compte dans le nœud (S11) : 1 024 compartiments, un tour d'écriture chacun ; les inscriptions d'un compte qui attendent déjà sont inscrites ensemble, 32 au plus par appel, sans délai ajouté ; lot refusé en entier (hors conflit rejoué) : repris élément par élément ; relevé des lots, conflits rejoués et lots repris |
 | `MailContent`, `OpenedContent` | Lecture d'un message, entière ou par plage d'octets du message brut (une partie MIME par ses positions) : `fn::mail_content_open` contrôle les droits de l'appelant, `lyxal_storage` ne déchiffre que les segments de la plage ; un segment altéré met fin au flux par une erreur, jamais par une fin normale |
@@ -1040,7 +1041,8 @@ sessions ouvertes et lentes (mémoire), résolveur DNS réel, antivirus réel.
 | `smtp::SmtpInboundHandler`, `SmtpConfig`, `SmtpServices` | Réception SMTP (`SessionHandler` de l'écoute `smtp`), décrite ci-dessous (« `lyxal_mail::smtp` ») |
 | `smtp::BlockList`, `BlockRefreshWorker`, `Network`, `Offence` | Liste de blocage du nœud (S18) : réseaux de `mail_network_block` relus toutes les 30 s par le worker `lyxal_mail:mail.block_refresh` (criticité `Optional` ; un échec garde la dernière liste, compté), appliqués par l'hôte à l'acceptation ; bannissement d'une adresse (`/32`, `/64`) après 3 sessions fautives en 10 minutes (trop d'erreurs, recherche d'adresses, contrebande), écrit en base par `fn::mail_block_create` (durée calculée par la base) et appliqué aussitôt sur le nœud |
 | `MailModule`, `MailHealthCheck`, `RequiredHost` | `LyxalModule` du module (descripteur égal au manifeste) ; sonde : réglages lisibles (sinon « malade »), support de stockage et service de clés des fichiers présents (sinon « dégradé »), antivirus de la chaîne joignable (`with_scanner`), DNS qui répond sur le nom témoin `smtp.hostname` (`with_dns_probe`, une requête par minute au plus ; une absence est une réponse, seule une panne dégrade), et, avec `with_required_host`, un nœud vivant de l'hôte requis (`RequiredHost` : `lyxal_server`, lu dans `runtime_node` par `PresenceStore`) vu depuis moins de `REQUIRED_HOST_ABSENCE_LIMIT` (10 minutes ; sinon « dégradé », « aucun nœud lyxal_server vivant… ») ; l'hôte la compose avec celle des écoutes (une sonde par module) |
-| `SearchIndex`, `SearchKeys`, `SearchGrant`, `SearchTerms`, `SearchSettings`, `SearchIndexWorker`, `search::message_terms` | Index plein texte (sous-lots 9b et 9c) : clés de recherche, jetons, texte des pièces jointes, indexation à la remise et au dépôt, worker `lyxal_mail:mail.search_index` (rattrapage et réindexation), contrôle du titulaire puis lecture de l'index pour IMAP (« État actuel : index plein texte ») |
+| `MailboxGrant` | Preuve du contrôle du titulaire sur un dossier (`MailboxGrant::check` → `fn::mail_mailbox_scope`, au nom de l'utilisateur) : seule entrée des lectures faites ensuite sous la session système de l'hôte (index plein texte, `fn::mail_message_keys` par `MailboxGrant::keys`) |
+| `SearchIndex`, `SearchKeys`, `SearchTerms`, `SearchSettings`, `SearchIndexWorker`, `search::message_terms` | Index plein texte (sous-lots 9b et 9c) : clés de recherche, jetons, texte des pièces jointes, indexation à la remise et au dépôt, worker `lyxal_mail:mail.search_index` (rattrapage et réindexation), contrôle du titulaire puis lecture de l'index pour IMAP (« État actuel : index plein texte ») |
 | `MailError` | Code `MAIL_*` (dont `MAIL_MESSAGE_MALFORMED`, `MAIL_CONTENT_UNAVAILABLE` à réessayer, et `Refused` : code de l'élément refusé d'un lot de remise) ou `STORAGE_*` propagé ; `is_retryable()`, `is_business()` ; aucune adresse, aucun sujet, aucun contenu |
 
 **Chiffrement obligatoire (décision M1).** Sans support de stockage ou sans clé maîtresse du
@@ -1342,17 +1344,19 @@ crate).
   décalage horaire de `Date` (`sent_offset`, de −1 439 à 1 439 minutes ; gardé avec la date
   seulement) ; contrôlés par `lyxal_core` (64 caractères, entier borné ; rapport des primitives
   appelées directement pour la remise, décision P4), `READONLY` dans le schéma, recopiés par la
-  copie et le déplacement. Sujet de base : celui de `mail-parser` (`thread_name`), conforme à la
-  RFC 5256 §2.1 (`Re:`, `Fwd:`, `[…]` de tête, `(fwd)` final, `[fwd: …]` imbriqués ouverts un à
-  un au sous-lot 9f, vérifié par l'essai `base_subject_follows_rfc_5256_section_2_1`) et qui
-  retire aussi les préfixes de réponse d'autres langues (`AW:`, `SV:`, `Réf.`…, et tout mot de
-  quatre lettres au plus suivi de `:` : écart relevé par `imaptest`, gardé).
+  copie et le déplacement. Sujet de base : la **seule règle de la RFC 5256 §2.1** (décision du
+  CTO du 2026-12-03, question Q2), écrite dans `lyxal_mail_proto` : `Re:`, `Fw:`, `Fwd:` en
+  casse indifférente, blocs `[…]` de tête, `(fwd)` final, enveloppes `[fwd: …]` imbriquées
+  ouvertes une à une, blancs ; aucun autre préfixe n'est retiré (`AW:`, `SV:`, `Ad:` restent :
+  `Ad: x` garde ce sujet, essai `base_subject_follows_rfc_5256_section_2_1`).
 * **Recherche** : celle de `SEARCH` (`ImapSession::matching`), index plein texte compris, avec le
   seul contrôle `fn::mail_can` du titulaire avant toute lecture de l'index et les lectures de
   l'index par le seul chemin de la recherche (décisions du CTO après 9a) ; `ALL` seul : les
   messages connus de la vue, sans parcours. Au-delà de `imap.sort_max_messages` (200 000) ou
   `imap.thread_max_messages` (100 000) messages trouvés : `NO [LIMIT]` sans rien lire.
-* **Clés lues** au nom de l'utilisateur par les projections `sort` et `thread` de
+* **Clés lues** sous la session système de l'hôte, après un seul contrôle du titulaire par
+  commande (`MailboxGrant::check` → `fn::mail_mailbox_scope` au nom de l'utilisateur ; décision
+  du CTO du 2026-12-03, question Q3), par les projections `sort` et `thread` de
   `fn::mail_message_keys` (lecture propre, décision du CTO après le 9d, faite au 9f : sujet
   coupé à 256 caractères, premier `In-Reply-To`, 50 dernières `References`), 5 000 messages par
   appel : par plages d'au plus 5 000 messages connus quand les trouvés en font le quart au moins
@@ -1470,14 +1474,15 @@ commits figés) :
   * sens « mots » de l'index (décision R3) : `SEARCH` d'un fragment pris au milieu d'un mot
     (`ser-fro`, `ealfro`, `eautiful worl`, `sdfghjk`…) : `search-addresses` (5), `search-body`
     (6), `search-header` (2) ;
-  * **message sans aucun champ d'en-tête refusé au dépôt** (`NO [PARSE]`, `MimeError::NoHeader`
-    du lot 4) : la préparation de `sort-arrival`, `sort-subject` et `thread-orderedsubject`, qui
-    déposent de tels messages, échoue (3). Relancés à la main avec un en-tête neutre
-    (`X-Essai: n`) ajouté à ces seuls messages : `sort-arrival` et `thread-orderedsubject` sans
-    échec ; `sort-subject` : un message mal placé par commande (3 sur 4), `Ad: Re: Ad: Re: Ad: x`
-    dont le sujet de base est `x` pour `mail-parser` (tout mot de quatre lettres au plus suivi de
-    `:` est pris pour un préfixe de réponse, décision du 9d sur les préfixes d'autres langues) et
-    `AD: RE: AD: RE: AD: X` pour Dovecot. Question au CTO (`ROADMAP.md`).
+  * message sans aucun champ d'en-tête refusé au dépôt (`NO [PARSE]`) : préparation de
+    `sort-arrival`, `sort-subject` et `thread-orderedsubject` en échec (3) ; **levé après le
+    passage** (décisions du CTO du 2026-12-03 : un tel message est accepté au dépôt `APPEND` du
+    titulaire, question Q1 ; sujet de base selon la seule RFC 5256, question Q2, qui fait de
+    `Ad: Re: Ad: Re: Ad: x` le sujet `AD: RE: AD: RE: AD: X` comme Dovecot) ; scripts rejoués
+    le même jour après ces deux changements : `sort-arrival`, `sort-subject` et
+    `thread-orderedsubject` **sans échec**, sans en-tête ajouté ; passage complet : **51 lancés,
+    42 sans échec, 537 commandes réussies sur 569**, les 32 échecs restants étant ceux des
+    points ci-dessus.
 * **Corrigés pendant le passage** (sous-lot 9f) : clés de `FROM`, `TO`, `CC`, `DISPLAYFROM`,
   `DISPLAYTO` tirées de la **première entrée** du champ comme dans l'`ENVELOPE` d'IMAP (début de
   groupe : son nom ; boîte sans adresse : son nom affiché) au lieu de la première entrée qui
@@ -1604,7 +1609,7 @@ section `[pop3]` de l'hôte), sur la syntaxe portée de Stalwart `pop3`
 | :--- | :--- | :--- |
 | Avant TLS (port 110) | `CAPA` (`STLS`, `TOP`, `UIDL`, `RESP-CODES`, `AUTH-RESP-CODE`, `PIPELINING`, `UTF8` ; ni `USER` ni `SASL`), `STLS`, `UTF8`, `QUIT` ; entrée lue d'avance après `STLS` : fermeture | `USER`, `PASS`, `AUTH` : `-ERR [SYS/PERM] Authentication requires TLS.` |
 | `USER` / `PASS`, `AUTH PLAIN` (réponse initiale ou continuation `+ `, `*` annule) | mot de passe d'application (`MailAuthenticator`, protocole `pop3` du journal de `lyxal_auth`, permission `mail.mailbox.access`) ; compte actif ; 10 connexions par compte et par nœud ; `USER` jamais recopié dans la réponse ; `PASS` : tout le reste de la ligne ; `APOP` et les autres mécanismes non offerts | `+OK Mailbox ready, n messages (s octets).` ; `-ERR [AUTH]` (faux, révoqué, sans permission, échange illisible ; fermeture au troisième) ; `-ERR [SYS/TEMP]` (adresse bloquée par `lyxal_auth` : puis fermeture ; base indisponible ; mémoire) ; `-ERR [SYS/PERM]` (compte désactivé) ; `-ERR [IN-USE]` puis fermeture (plafond du compte) |
-| Photographie à l'authentification | dossier `INBOX` du compte ; UID et tailles par la projection `size` de `fn::mail_message_keys` (lecture propre du sous-lot 9f) au nom de l'utilisateur, pages de 50 000 ; `pop3.max_messages` (100 000) au plus, les plus anciens (plus petits UID) au-delà, compté (`mailboxes_truncated`) ; 13 octets par message réservés sur le budget du nœud (total tenu à part de la réservation arrondie à 64 Kio) ; UID hors bornes ou désordonné, taille négative, `UIDVALIDITY` hors bornes : refus net, jamais une photographie partielle | `-ERR [SYS/TEMP] Server memory exhausted, try again later.` |
+| Photographie à l'authentification | dossier `INBOX` du compte ; un seul contrôle du titulaire (`MailboxGrant::check` → `fn::mail_mailbox_scope`, au nom de l'utilisateur), puis UID et tailles par la projection `size` de `fn::mail_message_keys` (lecture propre du sous-lot 9f) sous la session système de l'hôte (`Pop3Services::system` ; décision du CTO du 2026-12-03), pages de 50 000 ; `pop3.max_messages` (100 000) au plus, les plus anciens (plus petits UID) au-delà, compté (`mailboxes_truncated`) ; 13 octets par message réservés sur le budget du nœud (total tenu à part de la réservation arrondie à 64 Kio) ; UID hors bornes ou désordonné, taille négative, `UIDVALIDITY` hors bornes : refus net, jamais une photographie partielle | `-ERR [SYS/TEMP] Server memory exhausted, try again later.` |
 | `STAT`, `LIST [n]`, `UIDL [n]` | messages non marqués par `DELE` ; listes écrites par morceaux de 64 Kio ; `UIDL` : `<UIDVALIDITY>.<UID>`, stable d'une session à l'autre et unique (RFC 1939 §7) ; `LIST` : taille rangée (`CRLF`, avant bourrage) | `-ERR No such message.`, `-ERR Message is marked as deleted.` |
 | `RETR n`, `TOP n l` | fiche relue au nom de l'utilisateur (identifiant, `\Seen`) : effacée ailleurs, `-ERR Message no longer exists.` ; contenu ouvert (`fn::mail_content_open`, droits du titulaire) **avant** `\Seen` ; `RETR` pose `\Seen` (`pop3.mark_seen`, vrai par défaut ; écriture rejouée sur conflit) ; contenu chiffré lu **en flux**, points bourrés et LF isolés changés en CRLF à la volée, 256 Kio réservés le temps de l'envoi ; `TOP` : en-têtes, ligne vide, `l` lignes du corps, le reste jamais lu, jamais `\Seen` ; segment altéré, flux trop court ou trop long : connexion fermée au milieu de la réponse (jamais terminée par `.`) | `+OK <taille> octets` |
 | `DELE n`, `RSET`, `NOOP` | marques en mémoire seulement | |
@@ -1618,7 +1623,8 @@ Commandes enchaînées (`PIPELINING`) lues une à une. Aucun verrou exclusif de 
 la photographie et l'effacement par UID suffisent. `UTF8` (RFC 6856) : état d'autorisation
 seulement ; les messages sont servis tels qu'ils sont rangés, avec ou sans `UTF8` (aucune
 conversion vers ASCII). Toutes les lectures et écritures au nom de l'utilisateur (règle de
-lecture par fiche, `fn::mail_can`).
+lecture par fiche, `fn::mail_can`), sauf la photographie, lue sous la session système après le
+contrôle du titulaire.
 
 Erreurs traduites code par code (`pop3::errors`) : `MAIL_MESSAGE_NOT_FOUND` → `-ERR` ;
 `MAIL_PERMISSION_DENIED`, `MAIL_WRITE_FORBIDDEN`, `MAIL_ACCOUNT_DISABLED`,
@@ -1677,7 +1683,8 @@ son nom (`sslcommonname`). Autres logiciels (Thunderbird, Outlook, clients mobil
 réels du lot 22.
 
 Mesures côté base (`bench_mail_module.py --pop3 --messages 50000 --repeat 3`, moteur en mémoire,
-machine de 4 cœurs chargée par une compilation, au nom du membre ; médiane / 95e centile) :
+machine de 4 cœurs chargée par une compilation, au nom du membre, avant la lecture sous la
+session système ; médiane / 95e centile) :
 photographie de 50 000 messages 2 055 / 2 138 ms au 9e (projection `uid_size` de
 `fn::mail_message_list`), **1 318 / 1 395 ms** au 9f (projection `size` de
 `fn::mail_message_keys`) ; fiche relue par `RETR` 9 / 12 ms, `\Seen` posé 17 / 17 ms (9f).
@@ -1710,7 +1717,7 @@ par « Mesures » et « Mesures de bout en bout », les points ouverts par la [`
 **Décisions du CTO prises en cours de lot** :
 
 * **Après 9a** : documents de l'index lus sous la session système de l'hôte après un **seul**
-  contrôle `fn::mail_can` du titulaire (`fn::mail_search_scope` puis
+  contrôle `fn::mail_can` du titulaire (`fn::mail_mailbox_scope` puis
   `fn::mail_search_text_resolve`), ensembles trouvés gardés d'une fenêtre à l'autre ; état de
   l'index compté à la demande, sans compteur sur `mail_account` ; `fn::mail_search_reindex`
   réservée au compte de service et à la session système ; objectif de place sur disque fixé
@@ -1742,12 +1749,38 @@ par « Mesures » et « Mesures de bout en bout », les points ouverts par la [`
   bout en bout de `SORT`, `THREAD`, `STAT` et `RETR` (essai `keys_load`) et côté base ;
 * README, ROADMAP et SOURCES mis à l'état définitif du lot ; plan supprimé.
 
+**Après 9f : décisions hors plan 1 à 13 du sous-lot validées par le CTO le 2026-12-03** :
+`fn::mail_message_keys` fonction publique nouvelle qui remplace trois projections de
+`fn::mail_message_list` (1) ; 5 000 clés par appel, plage dès qu'un quart des messages sont
+trouvés, suite d'une plage par `next` (2) ; clés de tri tirées de la première entrée de
+l'enveloppe (3) ; `i;ascii-casemap` en majuscules, étendu à `FROM`, `TO` et `CC` (4) ;
+enveloppes `[fwd: …]` imbriquées ouvertes (5) ; membre de groupe réduit à un commentaire écarté
+(6) ; route source obsolète rendue dans `adl` d'`ENVELOPE` et ignorée par les clés (7) ; lecture
+des clés au nom de l'utilisateur (8, remplacée par la réponse à Q3 ci-dessous) ; mode
+`stress-sort` d'`imaptest.sh` (9) ; serveur d'essai `pop3test_server`, `sslcommonname` imposé à
+`fetchmail` (10) ; essai `index_load` sur un corpus téléchargé non versé (11) ; mentions « plan
+du lot 9, §… » gardées dans les commentaires du code (12) ; `.agents/AGENTS.md` §6 non mis à jour
+au 9f (13, remplacée par la réponse à Q8). **Réponses aux questions du 9f** :
+
+| Question | Réponse du CTO (2026-12-03) |
+| :-: | :--- |
+| Q1 | Un message sans aucun champ d'en-tête est **accepté au dépôt `APPEND` du titulaire** (`lyxal_mail_proto::mime::parse_deposit` : enveloppe vide, une partie `text/plain` dont le corps suit la ligne vide de tête ; un texte sans ligne vide de tête, que `mail-parser` ne sait pas séparer, reste refusé `NO [PARSE]`) ; refus gardé à la réception SMTP et au dépôt des ports 587 et 465 (`parse`, `MimeError::NoHeader`) |
+| Q2 | Sujet de base selon la **seule règle de la RFC 5256 §2.1**, écrite dans `lyxal_mail_proto` (`mime::subject`) au lieu de `thread_name` de `mail-parser` (non modifié) ; `Ad: x` reste `Ad: x` (essai de régression) |
+| Q3 | Décision du 9a **étendue à `fn::mail_message_keys`** : un seul `fn::mail_can` du titulaire (`fn::mail_mailbox_scope`, ex-`fn::mail_search_scope`, commune à l'index et aux clés), puis lecture sous la session système de l'hôte avec le compte rendu par le contrôle ; toute autre identité refusée (`MAIL_PERMISSION_DENIED`), dossier d'un autre compte invisible (`MAIL_MAILBOX_NOT_FOUND`) |
+| Q4 | Objectifs non tenus : **remesurer d'abord** avec un serveur SurrealDB séparé sur une machine proche de la production, puis choisir une piste (`ROADMAP.md`) ; rien d'autre à coder |
+| Q5 à Q7 | Ouvertes (rotation de la clé « fichiers » et clés de recherche, objectif de place sur disque de l'index, PDF chiffrés) : `ROADMAP.md` |
+| Q8 | `.agents/AGENTS.md` §6 mis à jour pour le 9f (lignes `lyxal_mail_proto`, `lyxal_mail`, `lyxal-groupware`) |
+
 **`fn::mail_message_keys`** (sous-lot 9f, décision du CTO après le 9d : requête propre plus
-légère que `fn::mail_message_list`) : `{ mailbox ; uid_min / uid_max avec limit, ou uids (1 à
-5 000) ; fields : size | sort | thread }` → `{ items (par UID croissant), next ({ uid_min } d'une
-plage qui n'a pas tout rendu) }`. Entrées par `fn::validation_fields_execute` (`lyxal_core`) ;
-un seul contrôle `fn::mail_can` du titulaire par appel (titulaire, compte de service), règle de
-lecture allégée par fiche ; une seule lecture bornée par appel, sans fenêtres : plage
+légère que `fn::mail_message_list`) : `{ mailbox ; account (compte du dossier, rendu par
+fn::mail_mailbox_scope) ; uid_min / uid_max avec limit, ou uids (1 à 5 000) ; fields : size |
+sort | thread }` → `{ items (par UID croissant), next ({ uid_min } d'une plage qui n'a pas tout
+rendu) }`. Entrées par `fn::validation_fields_execute` (`lyxal_core`) ; **session système de
+l'hôte seulement** (décision du CTO du 2026-12-03, Q3), après un seul contrôle `fn::mail_can` du
+titulaire par commande ou par photographie (`fn::mail_mailbox_scope`, au nom de l'utilisateur ;
+côté Rust, paramètres construits par `MailboxGrant::keys`) ; toute autre identité :
+`MAIL_PERMISSION_DENIED` ; dossier absent ou d'un autre compte : `MAIL_MAILBOX_NOT_FOUND` ; une
+seule lecture bornée par appel, sans fenêtres : plage
 d'identifiants écrite dans `FROM` (son `LIMIT` arrête le parcours) ou liste d'identifiants ; ni
 `ORDER BY` ni filtre de dossier (ordre et dossier tenus par la clé d'identifiant, posée à
 l'inscription et vérifiée par la garde). Projections : `size` (`uid`, `size` ; 50 000 par
@@ -1769,10 +1802,10 @@ de 5 répétitions, machine de 4 cœurs) :
 | `ORDER BY uid`, `WHERE mailbox = …` sur la plage | **non retenus** : l'ordre des clés d'identifiant est celui des UID et une clé de dossier n'a pas de `_` (la plage ne sort pas du dossier) ; 5 000 clés de tri : 157 ms sans, 208 ms avec |
 | Lecture par liste d'identifiants (`SELECT … FROM $ids`) | **utilisée** pour les trouvés épars : 60 à 160 µs par fiche, contre 20 à 45 µs par fiche lue par plage ; d'où le seuil d'un quart de trouvés pour lire une plage |
 | Forme `SELECT VALUE [uid, size]` (tableaux) pour la photographie | **non retenue** : 678 ms contre 574 ms pour des objets `{ uid, size }` (20 000 messages) |
-| Lecture sous la session système après le contrôle unique du titulaire | **non retenue** (aucune décision du CTO pour le tri ni POP3) : deux fois moins chère (tailles de 20 000 messages : 238 ms contre 494 ms au nom du membre), règle de lecture de chaque fiche évitée ; question au CTO (`ROADMAP.md`) |
+| Lecture sous la session système après le contrôle unique du titulaire | **utilisée** (décision du CTO du 2026-12-03, Q3) : deux fois moins chère (tailles de 20 000 messages : 238 ms contre 494 ms au nom du membre), règle de lecture de chaque fiche évitée ; `fn::auth_session_valid({}).system` exigé, compte du dossier comparé à celui du contrôle |
 | Table étroite ou vue (`DEFINE TABLE … AS SELECT`) des clés | **non retenue** (9d) : une écriture de plus par remise, copie, déplacement, effacement, pour un gain mesuré faible |
 | Index composés, `ORDER BY` par SurrealDB | **non retenus** (9d) : tri en Rust sur les clés lues |
-| Permissions par table, `fn::mail_can` | **utilisées** sans changement : un contrôle complet par appel, règle allégée par fiche ; refus d'un autre membre, de l'administrateur, d'une autre organisation (`tri.test.surql`, `pop3.test.surql`) |
+| Permissions par table, `fn::mail_can` | **utilisées** sans changement pour le contrôle (`fn::mail_mailbox_scope`) ; refus d'un autre membre, de l'administrateur, d'une autre organisation, et lecture des clés refusée au titulaire et au compte de service eux-mêmes (`tri.test.surql`, `pop3.test.surql`) |
 | Champs calculés, séquences, `LIVE SELECT`, `CHANGEFEED`, `HNSW`, plein texte, tables de relation, événements, transactions nouvelles | **non retenus** : une lecture seule, rien à calculer, suivre, chercher, relier ni publier de plus |
 
 ## État actuel : retours, rétrodiffusion et transfert (sous-lot 6f du lot 6)

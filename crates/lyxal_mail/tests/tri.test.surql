@@ -6,7 +6,8 @@
 -- fn::mail_message_keys (sous-lot 9f : sujet coupé à 256 caractères, 50 dernières références,
 -- premier In-Reply-To, 5 000 au plus, plage d'UID ou liste d'UID) ; SENTBEFORE, SENTON et SENTSINCE au jour du fuseau de
 -- l'en-tête (fn::mail_message_search) ; droits : titulaire, autre membre, administrateur, autre
--- organisation, compte de service, niveau d'assurance.
+-- organisation, compte de service, niveau d'assurance ; clés lues par la seule session système de
+-- l'hôte après le contrôle du titulaire (fn::mail_mailbox_scope, décision du CTO du 2026-12-03).
 --
 -- identité admin: { "id": "auth_session:admin", "pv": 1, "permissions": ["mail.domain.manage", "mail.mailbox.access", "auth.member.read", "auth.organization.settings.manage"] }
 -- identité jean: { "id": "auth_session:jean", "pv": 1, "permissions": ["mail.mailbox.access"] }
@@ -205,37 +206,34 @@
         envelope: { subject: "Re: Devis", in_reply_to: ["racine@ailleurs.test"] }, sort_from: "zoe", received_at: d"2026-10-01T00:00:00Z" });
 };
 
--- test: projection sort : clés de SORT par UID croissant, sujet coupé à 256 caractères
--- en tant que: jean
+-- test: projection sort (session système) : clés de SORT par UID croissant, sujet coupé à 256 caractères
 {
-    LET $rows = fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uids: [4, 1, 3, 2, 99], fields: "sort" }).data;
+    LET $rows = fn::mail_message_keys({ mailbox: fn::essai_id("tri"), account: fn::essai_id("jean"), uids: [4, 1, 3, 2, 99], fields: "sort" }).data;
     RETURN $rows.next == NONE AND $rows.items.uid == [1, 2, 3, 4]
         AND $rows.items[0] == { uid: 1, received_at: $rows.items[0].received_at, sent_at: d"2026-11-02T23:30:00Z", size: 100, base_subject: "Devis",
             sort_from: "anne", sort_to: "jean", sort_cc: "paul", sort_display_from: "anne martin", sort_display_to: "jean dupont" }
         AND string::len($rows.items[2].base_subject) == 256 AND $rows.items[2].size == 300
         AND $rows.items[3].sort_from == "zoe" AND $rows.items[3].received_at == d"2026-10-01T00:00:00Z"
-        AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uid_min: 2, limit: 2, fields: "sort" }).data.{ uids: items.uid, next } == { uids: [2, 3], next: { uid_min: 4 } }
-        AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uid_min: 2, uid_max: 3, fields: "sort" }).data == { items: [$rows.items[1], $rows.items[2]], next: NONE };
+        AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), account: fn::essai_id("jean"), uid_min: 2, limit: 2, fields: "sort" }).data.{ uids: items.uid, next } == { uids: [2, 3], next: { uid_min: 4 } }
+        AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), account: fn::essai_id("jean"), uid_min: 2, uid_max: 3, fields: "sort" }).data == { items: [$rows.items[1], $rows.items[2]], next: NONE };
 };
 
--- test: projection thread : Message-ID, premier In-Reply-To, 50 dernières références, sujet coupé, marque de réponse
--- en tant que: jean
+-- test: projection thread (session système) : Message-ID, premier In-Reply-To, 50 dernières références, sujet coupé, marque de réponse
 {
-    LET $rows = fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uids: [1, 2, 3, 4], fields: "thread" }).data.items;
+    LET $rows = fn::mail_message_keys({ mailbox: fn::essai_id("tri"), account: fn::essai_id("jean"), uids: [1, 2, 3, 4], fields: "thread" }).data.items;
     RETURN $rows.uid == [1, 2, 3, 4]
         AND $rows[0].{ message_id, in_reply_to, references, base_subject, subject_reply } == { message_id: "racine@ailleurs.test", in_reply_to: NONE, references: [], base_subject: "Devis", subject_reply: true }
         AND array::len($rows[2].references) == 50 AND $rows[2].references[0] == "r11@x" AND array::last($rows[2].references) == "r60@x"
         AND $rows[2].in_reply_to == "r60@x" AND string::len($rows[2].base_subject) == 256
         AND $rows[3].{ message_id, in_reply_to, subject_reply } == { message_id: "reponse@x", in_reply_to: "racine@ailleurs.test", subject_reply: true }
         AND object::keys($rows[3]) == ["base_subject", "in_reply_to", "message_id", "received_at", "references", "sent_at", "subject_reply", "uid"]
-        AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uid_min: 1, fields: "thread" }).data.items == $rows;
+        AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), account: fn::essai_id("jean"), uid_min: 1, fields: "thread" }).data.items == $rows;
 };
 
--- test: projections sort et thread : 5 000 au plus, une sélection ; fn::mail_message_list ne les offre plus
--- en tant que: jean
+-- test: projections sort et thread (session système) : 5 000 au plus, une sélection, compte exigé ; fn::mail_message_list ne les offre plus
 {
     LET $box = fn::essai_id("tri");
-    LET $fields = |$params| fn::mail_message_keys(object::extend({ mailbox: $box }, $params)).error.details.fields;
+    LET $fields = |$params| fn::mail_message_keys(object::extend({ mailbox: $box, account: fn::essai_id("jean") }, $params)).error.details.fields;
     LET $many = (<array> (1..5002));
     LET $refused = [
         $fields({ fields: "sort", limit: 5001 }), $fields({ fields: "thread", limit: 5001 }),
@@ -245,30 +243,45 @@
     RETURN $refused[0].limit == ["too_large_for_fields"] AND $refused[1].limit == ["too_large_for_fields"]
         AND $refused[2].uids != NONE AND $refused[3].uids == ["uids_or_uid_range"] AND $refused[4].fields != NONE
         AND $refused[5].fields != NONE AND $refused[6].fields != NONE
-        AND fn::mail_message_keys({ mailbox: $box, fields: "thread", limit: 5000 }).data.items.uid == [1, 2, 3, 4];
+        AND fn::mail_message_keys({ mailbox: $box, fields: "sort" }).error.details.fields.account == ["CORE_VALIDATION_REQUIRED"]
+        AND fn::mail_message_keys({ mailbox: $box, account: fn::essai_id("jean"), fields: "thread", limit: 5000 }).data.items.uid == [1, 2, 3, 4];
 };
 
--- test: projections lisibles par le compte de service (mail.worker)
--- en tant que: worker
-RETURN fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uids: [1], fields: "sort" }).data.items.uid == [1]
-    AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uids: [1], fields: "thread" }).data.items.uid == [1];
+-- test: session système : un dossier d'un autre compte que celui contrôlé est refusé (dossier invisible)
+RETURN fn::mail_message_keys({ mailbox: fn::essai_id("tri"), account: fn::essai_id("marie"), uids: [1], fields: "sort" }).error.code == "MAIL_MAILBOX_NOT_FOUND"
+    AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), account: fn::essai_id("marie"), uid_min: 1, fields: "thread" }).error.code == "MAIL_MAILBOX_NOT_FOUND"
+    AND fn::mail_message_keys({ mailbox: "mail_mailbox:absent", account: fn::essai_id("jean"), uid_min: 1, fields: "sort" }).error.code == "MAIL_MAILBOX_NOT_FOUND";
 
--- test: un autre membre ne lit pas les clés de la boîte de jean
+-- test: le titulaire passe le contrôle (compte du dossier rendu) mais ne lit pas les clés lui-même
+-- en tant que: jean
+RETURN fn::mail_mailbox_scope({ mailbox: fn::essai_id("tri") }).data.account == type::record(fn::essai_id("jean"))
+    AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), account: fn::essai_id("jean"), uids: [1], fields: "sort" }).error.code == "MAIL_PERMISSION_DENIED"
+    AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), account: fn::essai_id("jean"), uid_min: 1, fields: "thread" }).error.code == "MAIL_PERMISSION_DENIED";
+
+-- test: le compte de service (mail.worker) ne lit pas les clés par ici
+-- en tant que: worker
+RETURN fn::mail_message_keys({ mailbox: fn::essai_id("tri"), account: fn::essai_id("jean"), uids: [1], fields: "sort" }).error.code == "MAIL_PERMISSION_DENIED"
+    AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), account: fn::essai_id("jean"), uids: [1], fields: "thread" }).error.code == "MAIL_PERMISSION_DENIED";
+
+-- test: un autre membre ne passe pas le contrôle et ne lit pas les clés de la boîte de jean
 -- en tant que: marie
-RETURN fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uids: [1], fields: "sort" }).error.code == "MAIL_MAILBOX_NOT_FOUND"
-    AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uid_min: 1, fields: "thread" }).error.code == "MAIL_MAILBOX_NOT_FOUND"
+RETURN fn::mail_mailbox_scope({ mailbox: fn::essai_id("tri") }).error.code == "MAIL_MAILBOX_NOT_FOUND"
+    AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), account: fn::essai_id("jean"), uids: [1], fields: "sort" }).error.code == "MAIL_PERMISSION_DENIED"
+    AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), account: fn::essai_id("jean"), uid_min: 1, fields: "thread" }).error.code == "MAIL_PERMISSION_DENIED"
     AND fn::mail_message_key_rows(type::record(fn::essai_id("tri")), 1, 4, NONE, "sort", 10) == []
     AND fn::mail_message_key_rows(type::record(fn::essai_id("tri")), 0, 0, [1], "thread", 10) == [];
 
 -- test: l'administrateur de l'organisation ne lit pas les clés de la boîte de jean
 -- en tant que: admin
-RETURN fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uids: [1], fields: "sort" }).error.code == "MAIL_MAILBOX_NOT_FOUND"
-    AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uid_min: 1, fields: "thread" }).error.code == "MAIL_MAILBOX_NOT_FOUND";
+RETURN fn::mail_mailbox_scope({ mailbox: fn::essai_id("tri") }).error.code IN ["MAIL_MAILBOX_NOT_FOUND", "MAIL_PERMISSION_DENIED"]
+    AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), account: fn::essai_id("jean"), uids: [1], fields: "sort" }).error.code == "MAIL_PERMISSION_DENIED"
+    AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), account: fn::essai_id("jean"), uid_min: 1, fields: "thread" }).error.code == "MAIL_PERMISSION_DENIED";
 
 -- test: une autre organisation ne lit pas les clés de la boîte de jean
 -- en tant que: autre
-RETURN fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uids: [1], fields: "sort" }).error.code == "MAIL_MAILBOX_NOT_FOUND"
-    AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), uid_min: 1, fields: "thread" }).error.code == "MAIL_MAILBOX_NOT_FOUND";
+RETURN fn::mail_mailbox_scope({ mailbox: fn::essai_id("tri") }).error.code IN ["MAIL_MAILBOX_NOT_FOUND", "MAIL_PERMISSION_DENIED"]
+    AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), account: fn::essai_id("jean"), uids: [1], fields: "sort" }).error.code == "MAIL_PERMISSION_DENIED"
+    AND fn::mail_message_keys({ mailbox: fn::essai_id("tri"), account: fn::essai_id("jean"), uid_min: 1, fields: "thread" }).error.code == "MAIL_PERMISSION_DENIED";
 
 -- ============================================================================
 -- SENTBEFORE, SENTON, SENTSINCE au jour du fuseau de l'en-tête (question Q6)

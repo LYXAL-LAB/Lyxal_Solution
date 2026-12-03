@@ -286,7 +286,8 @@ pub fn register_services(
         }
         _ => None,
     };
-    // POP3 (sous-lot 9e) : session des écoutes pop3, au nom de l'utilisateur
+    // POP3 (sous-lot 9e) : session des écoutes pop3, au nom de l'utilisateur ; photographie
+    // lue sous la session système après le contrôle du titulaire
     let pop3 = match &authenticator {
         Some(authenticator) if config.has_pop3_listener() => {
             let handler = Pop3Handler::new(
@@ -294,6 +295,7 @@ pub fn register_services(
                 Pop3Services {
                     content: content.clone(),
                     authenticator: authenticator.clone(),
+                    system: system.clone(),
                 },
             )
             .map_err(|error| GroupwareError::Configuration {

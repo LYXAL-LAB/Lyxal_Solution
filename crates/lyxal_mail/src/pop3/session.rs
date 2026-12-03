@@ -28,6 +28,7 @@ use super::errors::response_for;
 use super::metrics::Pop3Metrics;
 use super::Shared;
 use crate::error::MailError;
+use crate::grant::MailboxGrant;
 use crate::imap::AccountGuard;
 use crate::login::{LoginAttempt, LoginRefusal, MailUser};
 use crate::models::{
@@ -687,6 +688,8 @@ impl Pop3Session {
             Err("Mailbox unavailable.")
         })?;
         let mailbox = inbox.id.to_sql();
+        // Un seul contrôle du titulaire, puis tailles lues sous la session système de l'hôte
+        let grant = MailboxGrant::check(store, &mailbox).await.map_err(Ok)?;
         let max = self.shared.config.max_messages;
         let mut uids: Vec<u32> = Vec::new();
         let mut sizes: Vec<u64> = Vec::new();
@@ -703,12 +706,13 @@ impl Pop3Session {
                 );
                 break;
             }
-            let page = store
+            let page = self
+                .shared
+                .system
                 .message_keys_sizes(MessageKeysParams {
-                    mailbox: mailbox.clone(),
                     uid_min: Some(uid_min),
                     limit: Some(i64::from(wanted)),
-                    ..MessageKeysParams::default()
+                    ..grant.keys()
                 })
                 .await
                 .map_err(|error| Ok(MailError::from(error)))?;

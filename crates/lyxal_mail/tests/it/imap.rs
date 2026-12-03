@@ -992,6 +992,26 @@ async fn writes_store_copy_move_expunge_append() {
     client.send("abc\r\n").await;
     let malformed = client.until("p").await;
     assert!(last(&malformed).starts_with("p NO"), "{malformed}");
+    // Message sans aucun champ d'en-tête (ligne vide de tête) : accepté au dépôt du titulaire
+    // (question Q1 du lot 9), enveloppe vide, une partie text/plain
+    client.send("p2 APPEND INBOX {5}\r\n").await;
+    client.line().await;
+    client.send("\r\n1\r\n\r\n").await;
+    let headerless = client.until("p2").await;
+    assert!(headerless.contains("* 3 EXISTS"), "{headerless}");
+    assert!(
+        last(&headerless).starts_with("p2 OK [APPENDUID "),
+        "{headerless}"
+    );
+    let fetched = client
+        .command("p3", "FETCH 3 (ENVELOPE BODYSTRUCTURE BODY.PEEK[TEXT])")
+        .await;
+    assert!(
+        fetched.contains("ENVELOPE (NIL NIL NIL NIL NIL NIL NIL NIL NIL NIL)"),
+        "{fetched}"
+    );
+    assert!(fetched.contains("(\"text\" \"plain\""), "{fetched}");
+    assert!(fetched.contains("BODY[TEXT] {3}\r\n1\r\n"), "{fetched}");
     // EXAMINE : écritures refusées
     client.command("q", "EXAMINE INBOX").await;
     let read_only = client.command("r", "STORE 1 +FLAGS (\\Seen)").await;

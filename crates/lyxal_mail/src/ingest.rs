@@ -4,7 +4,10 @@
 //!
 //! **Dépôt par un titulaire** ([`MailIngest::deliver`], plan du lot 4, §3 ; `APPEND`, lot 8) :
 //!
-//! 1. lecture MIME (`lyxal_mail_proto`), en mémoire réservée sur le budget des dépôts ;
+//! 1. lecture MIME (`lyxal_mail_proto::mime::parse_deposit`), en mémoire réservée sur le budget
+//!    des dépôts ; un message sans aucun champ d'en-tête est accepté au seul dépôt du titulaire
+//!    (enveloppe vide, une partie `text/plain` ; décision du CTO du 2026-12-03, question Q1 du
+//!    lot 9), refusé à la réception SMTP et au dépôt authentifié (587, 465) ;
 //! 2. `fn::mail_content_begin` sous la session de l'appelant (droits, taille, quota) ;
 //! 3. écriture chiffrée du fichier par `lyxal_storage` sous la session système de l'hôte, dans
 //!    le bucket chiffré `lyxal-mail` de l'organisation (créé à la première écriture) ;
@@ -41,7 +44,7 @@
 //! conflit de transaction est rejouée, trois fois au plus.
 
 use bytes::Bytes;
-use lyxal_mail_proto::mime::{parse, MimeLimits, ParsedMessage};
+use lyxal_mail_proto::mime::{parse, parse_deposit, MimeLimits, ParsedMessage};
 use lyxal_storage::models::{Bucket, BucketCreateParams, BucketListParams};
 use lyxal_storage::{PutRequest, StorageService};
 use lyxal_surreal::{ConflictReplay, LyxalSurrealError, RecordId, ToSql};
@@ -185,7 +188,7 @@ impl MailIngest {
     /// et rend le message inscrit.
     pub async fn deliver(&self, caller: &MailStore, delivery: Delivery) -> MailResult<Message> {
         let (size, declared, _reservation) = self.admit(&delivery.raw)?;
-        let parsed = parse(&delivery.raw, &self.limits)?;
+        let parsed = parse_deposit(&delivery.raw, &self.limits)?;
         let begin = ContentBeginParams {
             account: delivery.account.clone(),
             size: declared,

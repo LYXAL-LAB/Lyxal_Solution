@@ -151,6 +151,7 @@ pub(crate) async fn serve(
         Pop3Services {
             content: bench.content.clone(),
             authenticator: Arc::new(authenticator),
+            system: bench.system.clone(),
         },
     )
     .expect("réglages");

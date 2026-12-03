@@ -42,6 +42,7 @@ use roaring::RoaringBitmap;
 use super::search::{Budget, Refusal};
 use super::{Flow, ImapSession};
 use crate::error::MailError;
+use crate::grant::MailboxGrant;
 use crate::models::{MailDatetime, MessageKeysParams, MessageSortRow, MessageThreadRow};
 use crate::net::{MemoryClass, MemoryReservation};
 use crate::store::MailStore;
@@ -117,19 +118,17 @@ fn next_read(
 }
 
 /// Paramètres de `fn::mail_message_keys` d'une lecture (projection posée par le wrapper).
-fn read_params(mailbox: &str, read: &Read) -> MessageKeysParams {
+fn read_params(base: &MessageKeysParams, read: &Read) -> MessageKeysParams {
     match read {
         Read::Range(first, last) => MessageKeysParams {
-            mailbox: mailbox.to_string(),
             uid_min: Some(i64::from(*first)),
             uid_max: Some(i64::from(*last)),
             limit: Some(KEYS_LIMIT),
-            ..MessageKeysParams::default()
+            ..base.clone()
         },
         Read::List(uids) => MessageKeysParams {
-            mailbox: mailbox.to_string(),
             uids: Some(uids.iter().map(|uid| i64::from(*uid)).collect()),
-            ..MessageKeysParams::default()
+            ..base.clone()
         },
     }
 }
@@ -312,17 +311,20 @@ impl ImapSession {
         )?;
         let mut entries: Vec<SortEntry> = Vec::with_capacity(count);
         let mut reads = plan_reads(&found, &known).into_iter();
-        let mut params = reads.next().map(|read| read_params(&mailbox, &read));
+        // Un seul contrôle du titulaire, puis clés lues sous la session système de l'hôte
+        let base = MailboxGrant::check(&store, &mailbox).await?.keys();
+        let system = self.shared.ingest.system();
+        let mut params = reads.next().map(|read| read_params(&base, &read));
         while let Some(current) = params.take() {
             if budget.started.elapsed() > self.shared.config.search_timeout {
                 return Err(Refusal::Limit(TOO_LONG));
             }
-            let page = store
+            let page = system
                 .message_keys_sort(current.clone())
                 .await
                 .map_err(MailError::from)?;
             params = next_read(current, page.next.as_ref())
-                .or_else(|| reads.next().map(|read| read_params(&mailbox, &read)));
+                .or_else(|| reads.next().map(|read| read_params(&base, &read)));
             for row in page.items {
                 // Message effacé entre la recherche et la lecture : absent de la page ; message
                 // de la plage qui n'est pas trouvé : écarté
@@ -503,17 +505,20 @@ impl ImapSession {
         let mut used = 0_u64;
         let mut threader = Threader::new(arguments.algorithm);
         let mut reads = plan_reads(&found, &known).into_iter();
-        let mut params = reads.next().map(|read| read_params(&mailbox, &read));
+        // Un seul contrôle du titulaire, puis clés lues sous la session système de l'hôte
+        let base = MailboxGrant::check(&store, &mailbox).await?.keys();
+        let system = self.shared.ingest.system();
+        let mut params = reads.next().map(|read| read_params(&base, &read));
         while let Some(current) = params.take() {
             if budget.started.elapsed() > self.shared.config.search_timeout {
                 return Err(Refusal::Limit(TOO_LONG));
             }
-            let page = store
+            let page = system
                 .message_keys_thread(current.clone())
                 .await
                 .map_err(MailError::from)?;
             params = next_read(current, page.next.as_ref())
-                .or_else(|| reads.next().map(|read| read_params(&mailbox, &read)));
+                .or_else(|| reads.next().map(|read| read_params(&base, &read)));
             let Some(view) = self.selected.as_ref() else {
                 return Err(Refusal::Limit("Mailbox closed."));
             };
@@ -645,7 +650,16 @@ mod tests {
             [Read::Range(10, 40_000)]
         );
         assert!(plan_reads(&RoaringBitmap::new(), &known).is_empty());
-        let params = read_params("mail_mailbox:b", &Read::Range(4, 5_000));
+        let base = MessageKeysParams {
+            mailbox: "mail_mailbox:b".into(),
+            account: "mail_account:a".into(),
+            ..MessageKeysParams::default()
+        };
+        let params = read_params(&base, &Read::Range(4, 5_000));
+        assert_eq!(
+            (params.mailbox.as_str(), params.account.as_str()),
+            ("mail_mailbox:b", "mail_account:a")
+        );
         assert_eq!(
             (
                 params.uid_min,
@@ -664,7 +678,7 @@ mod tests {
             Some(4_000)
         );
         assert!(next_read(params, None).is_none());
-        let params = read_params("mail_mailbox:b", &Read::List(vec![3, 9]));
+        let params = read_params(&base, &Read::List(vec![3, 9]));
         assert_eq!(
             (params.uid_min, params.limit, params.uids),
             (None, None, Some(vec![3, 9]))

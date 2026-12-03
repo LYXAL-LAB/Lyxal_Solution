@@ -285,8 +285,10 @@ pub struct MessageListParams {
 /// plus.
 #[derive(Debug, Clone, Default, SurrealValue)]
 pub struct MessageKeysParams {
-    /// Dossier (`mail_mailbox:<clé>`).
+    /// Dossier (`mail_mailbox:<clé>`), contrôlé au nom du titulaire ([`crate::MailboxGrant`]).
     pub mailbox: String,
+    /// Compte du dossier (`mail_account:<clé>`, rendu par le contrôle).
+    pub account: String,
     /// Premier UID de la plage (1 par défaut).
     pub uid_min: Option<i64>,
     /// Dernier UID de la plage (le dernier du dossier par défaut).

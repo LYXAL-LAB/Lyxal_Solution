@@ -26,17 +26,6 @@ Le lot 9 (recherche plein texte, texte des pièces jointes, `SORT`, `THREAD`, `E
 conformité et mesures) est fait ; son plan est supprimé (README, « Lot 9 : décisions du CTO et
 bilan »). Restent, pour les lots suivants ou pour le CTO :
 
-* **Messages sans aucun en-tête au dépôt `APPEND` (question au CTO, fin du lot 9).**
-  `lyxal_mail_proto::mime::parse` refuse un message sans aucun champ d'en-tête
-  (`MimeError::NoHeader`, lot 4) ; `APPEND` répond `NO [PARSE]`. Trois scripts d'`imaptest`
-  (`sort-arrival`, `sort-subject`, `thread-orderedsubject`) déposent de tels messages et échouent
-  à leur préparation. Recommandation : accepter un tel message au seul dépôt du titulaire
-  (enveloppe vide, structure `text/plain`), garder le refus à la réception SMTP ; à décider.
-* **Préfixes de réponse « génériques » de `mail-parser` (question au CTO, fin du lot 9).** Tout
-  mot de quatre lettres au plus suivi de `:` est retiré du sujet de base (`Ad: x` → `x`), au-delà
-  des préfixes d'autres langues retenus au 9d ; `imaptest` (`sort-subject`) le relève. Option
-  prudente gardée (comportement du 9d inchangé) ; à revoir avec les essais réels : liste fermée
-  des préfixes connus, ou règle de la RFC 5256 seule.
 * **Mot fréquent dans un gros dossier (objectif 2 s non tenu au 9b).** Au 9b, 4,3 s en médiane pour un mot présent dans 50 000 messages
   (10,2 s combiné à `\Seen`) ; en fin de lot 9, sur un corpus réel de 3 240 messages (`index_load`),
   un mot présent dans 2 617 messages en 243 ms au 95e centile : l'objectif n'est en jeu que dans
@@ -50,13 +39,15 @@ bilan »). Restent, pour les lots suivants ou pour le CTO :
   embarquée dans le processus, machine virtuelle de 4 cœurs) : `SORT (DATE) UTF-8 ALL` 4,6 s
   (objectif 3 s), `THREAD=REFERENCES UTF-8 ALL` 5,7 s (objectif 5 s), `PASS` puis `STAT` 1,9 s en
   médiane et 2,09 s au 95e centile (objectif 2 s), `RETR` de 10 Kio 89 ms au 95e centile
-  (objectif 60 ms) : **non tenus** dans cette configuration ; à remesurer avec un serveur
-  SurrealDB à part sur la machine de référence (lot 21). Pistes, à décider par le CTO : lecture
-  des clés et de la photographie sous la session système après le contrôle unique (point
-  suivant ; deux fois moins chère au banc), clés de tri gardées en mémoire par dossier et
-  tenues à jour par les changements (comme les numéros de séquence), lectures de plages en
-  parallèle ; pour `RETR`, détail du temps de lecture du contenu chiffré par `lyxal_storage` à
-  mesurer.
+  (objectif 60 ms) : **non tenus** dans cette configuration. Depuis, clés et photographie sont
+  lues sous la session système après le contrôle unique du titulaire (décision du CTO du
+  2026-12-03 ; deux fois moins cher au banc), non remesuré de bout en bout. **Décision du CTO du
+  2026-12-03 (question Q4)** : remesurer d'abord avec un serveur SurrealDB séparé sur une machine
+  proche de la production, puis choisir une piste ; rien d'autre à coder avant. Pistes alors à
+  trancher : clés de tri gardées en mémoire par dossier et tenues à jour par les changements
+  (comme les numéros de séquence), lectures de plages en parallèle ; pour `RETR`, détail du temps
+  de lecture du contenu chiffré par `lyxal_storage`. La même remesure vaut pour le débit du
+  rattrapage de l'index (ci-dessous).
 * **État d'un compte compté à la demande** (`fn::mail_search_status`) : 4,7 s pour 100 000
   documents ; à n'appeler que pour l'exploitation (pas de sonde périodique par compte).
 * **Place sur disque de l'index (objectif à fixer par le CTO).** 674 Mio après arrêt pour 110 000 messages de 250 mots au 9a (4,6 Gio
@@ -98,12 +89,6 @@ bilan »). Restent, pour les lots suivants ou pour le CTO :
   (téléchargements, outils extérieurs) ; entrée en CI au lot 21 avec une image préparée.
   `imaptest` s'arrête sur une chaîne de recherche qui exige un littéral sans `LITERAL+`
   (décision I4) : la charge mêlée (`stress-sort`) ne dure que quelques minutes.
-* **Session système pour la lecture des clés (question au CTO, fin du lot 9).** Les clés du tri, des fils et la photographie POP3 sont lues au nom
-  de l'utilisateur (règle de lecture de chaque fiche), après un seul contrôle `fn::mail_can` :
-  aucune décision du CTO ne permet ici la session système (accordée pour les documents de l'index
-  après le 9a). Mesuré en fin de lot 9 : tailles de 20 000 messages en 238 ms sous la session système
-  contre 494 ms au nom du membre. À trancher : étendre la décision du 9a à `fn::mail_message_keys`
-  (lecture sous la session de l'hôte après `fn::mail_can`), ou garder la session de l'utilisateur.
 
 ## Publication DNS par `lyxal_infra` (après son lot 2)
 

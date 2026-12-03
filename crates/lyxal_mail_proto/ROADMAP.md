@@ -42,19 +42,15 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
   `i;unicode-casemap` complète de la RFC 5051 (titres, décomposition) ; clés coupées à 64
   octets et sujet de base à 256 caractères (au-delà, égalité départagée par la séquence). À
   confronter aux logiciels réels (essais réels).
-* **Sujet de base** : celui de `mail-parser`, qui retire aussi les préfixes de réponse d'autres
-  langues (`AW:`, `SV:`, `Réf.`…) que la RFC 5256 §2.1 ne connaît pas : des fils de
-  `REFERENCES` peuvent être réunis par sujet là où un serveur strict les garderait à part.
-  `imaptest` (sous-lot 9f) le relève : `Ad: Re: Ad: Re: Ad: x` a pour sujet de base `x` (`AD: …`
-  chez Dovecot) ; un écart par commande du script `sort-subject`, gardé (décision du 9d).
-* **Messages sans aucun en-tête** : refusés par `parse` (`MimeError::NoHeader`, lot 4) ; les
-  scripts `sort-arrival`, `sort-subject` et `thread-orderedsubject` d'`imaptest` en déposent et
-  échouent à leur préparation (`NO [PARSE]`) ; avec un en-tête neutre ajouté, `sort-arrival` et
-  `thread-orderedsubject` passent (sous-lot 9f). Accepter un tel message au dépôt `APPEND` est
-  une question au CTO (README de `lyxal_mail`, « Conformité : `imaptest` »).
+* **Sujet de base** : règle de la RFC 5256 §2.1 seule (décision du CTO du 2026-12-03) ; les
+  préfixes de réponse d'autres langues (`AW:`, `SV:`) ne sont pas retirés, des réponses ainsi
+  marquées ne sont réunies par sujet que si leurs `References` les relient. À confronter aux
+  logiciels réels (essais réels).
+* **Message sans en-tête ni ligne vide de tête** (`bonjour`) : refusé même au dépôt
+  (`parse_deposit`) ; à revoir seulement si un logiciel réel en dépose.
 * **`ORDEREDSUBJECT`** : les messages sans sujet forment un seul fil (sujet de base vide égal
   pour tous, lecture littérale de la RFC 5256 §2.1), comme Dovecot (`thread-orderedsubject`
-  d'`imaptest` passé avec un en-tête neutre, sous-lot 9f).
+  d'`imaptest`).
 * **Oracle** : `imap-codec` 1.0.0 ne lit ni `* SORT` ni `* THREAD` ; réponses vérifiées sur les
   exemples de la RFC 5256 §4 et par `imaptest` (sous-lot 9f) ; `imap-codec` 2.0 à essayer
   quand il sera stable.
