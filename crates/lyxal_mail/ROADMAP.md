@@ -13,7 +13,7 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
 | 7 — Transport sûr et rapports | MTA-STS, DANE, TLS-RPT, rapports DMARC reçus et émis, ARC | Stalwart `smtp/reporting`, `outbound/{dane,mta_sts}` ; Mox | lot 6 |
-| 10 — Sieve | Filtres à la réception, ManageSieve, réponse d'absence | Stalwart `managesieve`, `email/sieve` | lots 5, 8 |
+| 10 — Sieve | Filtres à la réception, ManageSieve, réponse d'absence (plan détaillé : [`implementation_plan.md`](implementation_plan.md), à valider par le CTO) | Stalwart `sieve`, `managesieve`, `email/sieve` | lots 5, 8 |
 | 11 — Anti-spam | Règles, listes DNS, classement bayésien et apprentissage, réputation, quarantaine (sans la partie IA de Stalwart, propriétaire) | Stalwart `spam-filter`, `nlp` ; Mox `junk` | lot 5 |
 | 12 — JMAP courrier | Cœur JMAP, courrier, dépôt, identités, fils, push, WebSocket, blobs, quotas, Sieve | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
