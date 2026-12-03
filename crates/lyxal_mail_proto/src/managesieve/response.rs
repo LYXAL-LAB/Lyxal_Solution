@@ -131,10 +131,15 @@ pub fn string(out: &mut Vec<u8>, bytes: &[u8]) {
 
 /// Littéral du serveur `{n}` CRLF puis les octets (`literal-s2c`, RFC 5804 §4).
 pub fn literal(out: &mut Vec<u8>, bytes: &[u8]) {
-    out.push(b'{');
-    out.extend_from_slice(bytes.len().to_string().as_bytes());
-    out.extend_from_slice(b"}\r\n");
+    literal_start(out, bytes.len());
     out.extend_from_slice(bytes);
+}
+
+/// Annonce d'un littéral de `size` octets (`{size}` puis CRLF), son contenu restant à écrire.
+fn literal_start(out: &mut Vec<u8>, size: usize) {
+    out.push(b'{');
+    out.extend_from_slice(size.to_string().as_bytes());
+    out.extend_from_slice(b"}\r\n");
 }
 
 /// Réponse `OK`, `NO` ou `BYE`, avec son code et son texte (absent si vide).
@@ -162,9 +167,15 @@ pub fn script_entry(out: &mut Vec<u8>, name: &str, active: bool) {
     out.extend_from_slice(b"\r\n");
 }
 
-/// Texte d'un script de `GETSCRIPT` (RFC 5804 §2.9) : littéral puis CRLF.
-pub fn script(out: &mut Vec<u8>, content: &[u8]) {
-    literal(out, content);
+/// Début du texte d'un script de `GETSCRIPT` (RFC 5804 §2.9) : annonce du littéral de `size`
+/// octets ; le texte est écrit ensuite tel quel (sans passer par le tampon des réponses), puis
+/// [`script_end`].
+pub fn script_start(out: &mut Vec<u8>, size: usize) {
+    literal_start(out, size);
+}
+
+/// Fin du texte d'un script de `GETSCRIPT` : CRLF après le littéral.
+pub fn script_end(out: &mut Vec<u8>) {
     out.extend_from_slice(b"\r\n");
 }
 
@@ -268,7 +279,14 @@ mod tests {
             "\"été\" ACTIVE\r\n"
         );
         assert_eq!(written(|o| script_entry(o, "b", false)), "\"b\"\r\n");
-        assert_eq!(written(|o| script(o, b"keep;\r\n")), "{7}\r\nkeep;\r\n\r\n");
+        assert_eq!(
+            written(|o| {
+                script_start(o, 7);
+                o.extend_from_slice(b"keep;\r\n");
+                script_end(o);
+            }),
+            "{7}\r\nkeep;\r\n\r\n"
+        );
         assert_eq!(written(|o| sasl_challenge(o, b"")), "\"\"\r\n");
         // UTF-8 invalide : littéral
         assert_eq!(written(|o| string(o, &[0xff])), "{1}\r\n\u{fffd}");

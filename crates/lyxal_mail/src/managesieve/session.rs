@@ -3,7 +3,9 @@
 //! Session ManageSieve (plan du lot 10, §4.6 ; RFC 5804) : états non authentifié et
 //! authentifié, une commande à la fois (les commandes enchaînées attendent dans le tampon
 //! d'entrée), délai d'inactivité de l'écoute, budget mémoire (littéraux réservés avant d'être
-//! lus), authentification par mot de passe d'application sous TLS, scripts compilés avant leur
+//! lus, texte d'un script de `GETSCRIPT` réservé avant d'être lu et écrit sans passer par le
+//! tampon des réponses, réponses envoyées entre les commandes au-delà d'un seuil),
+//! authentification par mot de passe d'application sous TLS, scripts compilés avant leur
 //! écriture, opérations au nom de l'utilisateur par les fonctions `fn::mail_sieve_*`.
 //!
 //! Écrit pour Lyxal OS sur le modèle de Stalwart (`managesieve/src/{core,op}`) et de la session
@@ -39,6 +41,10 @@ use crate::store::MailStore;
 
 /// Octets lus au plus par lecture sur la connexion.
 const READ_CHUNK: usize = 16 * 1024;
+/// Réponses accumulées au-delà desquelles elles sont envoyées, entre deux commandes enchaînées
+/// comme pendant `LISTSCRIPTS` (comme IMAP et POP3) ; capacité du tampon gardée au plus après
+/// un envoi.
+const FLUSH_THRESHOLD: usize = 64 * 1024;
 /// Scripts lus par `LISTSCRIPTS` (borne haute de `sieve_max_scripts`, plan §6).
 const LIST_LIMIT: i64 = 256;
 /// Lignes refusées d'affilée avant l'authentification, puis après.
@@ -110,7 +116,8 @@ pub(crate) struct ManageSieveSession {
     commands: u64,
     /// Mémoire de la connexion réservée à l'acceptation.
     memory_base: u64,
-    /// Octets des littéraux gardés de la commande en cours (réservés au-delà de la base).
+    /// Octets des littéraux gardés de la commande en cours (réservés au-delà de la base ; un
+    /// texte de `GETSCRIPT` est réservé au-delà d'eux).
     literal_bytes: u64,
     /// Littéral de la commande en cours refusé faute de mémoire (et non pour sa taille).
     literal_memory_refused: bool,
@@ -254,6 +261,24 @@ impl ManageSieveSession {
         stream.flush().await?;
         self.sent += self.out.len() as u64;
         self.out.clear();
+        self.out.shrink_to(FLUSH_THRESHOLD);
+        Ok(())
+    }
+
+    /// Envoie les réponses accumulées si elles dépassent le seuil.
+    async fn flush_if_large(&mut self) -> Result<(), NetError> {
+        if self.out.len() >= FLUSH_THRESHOLD {
+            self.flush().await?;
+        }
+        Ok(())
+    }
+
+    /// Écrit des octets tels quels (texte d'un script), après les réponses en attente.
+    async fn write_raw(&mut self, bytes: &[u8]) -> Result<(), NetError> {
+        self.flush().await?;
+        let stream = self.session.stream();
+        stream.write_all(bytes).await?;
+        self.sent += bytes.len() as u64;
         Ok(())
     }
 
@@ -305,12 +330,22 @@ impl ManageSieveSession {
         }
     }
 
-    /// Mémoire des littéraux de la commande rendue.
-    fn release_literals(&mut self) {
-        if self.literal_bytes > 0 {
-            self.session.memory.shrink_to(self.memory_base);
-            self.literal_bytes = 0;
-        }
+    /// Réserve `extra` octets au-delà des littéraux de la commande en cours.
+    fn reserve_response(&mut self, extra: u64) -> bool {
+        self.session
+            .memory
+            .try_reserve_within_limit(
+                self.memory_base
+                    .saturating_add(self.literal_bytes)
+                    .saturating_add(extra),
+            )
+            .is_ok()
+    }
+
+    /// Mémoire de la commande rendue (littéraux, texte d'un script).
+    fn release_command_memory(&mut self) {
+        self.session.memory.shrink_to(self.memory_base);
+        self.literal_bytes = 0;
         self.literal_memory_refused = false;
     }
 
@@ -370,7 +405,7 @@ impl ManageSieveSession {
             outcome,
             "session ManageSieve terminée"
         );
-        self.release_literals();
+        self.release_command_memory();
         self.shared.metrics.bytes(self.received, self.sent);
         self.shared.metrics.session_closed(self.user.is_some());
         match (flow, flushed) {
@@ -406,12 +441,17 @@ impl ManageSieveSession {
                 }
                 Next::Item(Err(error)) => self.refused(error),
             };
-            self.release_literals();
+            self.release_command_memory();
             if !matches!(flow, Flow::Continue) {
                 return flow;
             }
             if self.session.shutdown.is_cancelled() {
                 return self.bye(Some(ResponseCode::TryLater), "Server shutting down.");
+            }
+            // Commandes enchaînées : les réponses partent avant la suivante au-delà du seuil
+            // (une lecture de 16 Kio ne fait jamais attendre toutes leurs réponses en mémoire)
+            if let Err(error) = self.flush_if_large().await {
+                return Flow::Fail(error);
             }
         }
     }
@@ -425,10 +465,7 @@ impl ManageSieveSession {
             // Script trop grand pour l'organisation, ou mémoire du nœud épuisée : refus
             // ordinaire, pas une erreur du protocole
             if self.literal_memory_refused {
-                self.reply_no(
-                    Some(ResponseCode::TryLater),
-                    "Server memory exhausted, try again later.",
-                );
+                self.memory_exhausted();
             } else {
                 self.reply_no(error.reason.code(), error.reason.text());
             }
@@ -908,6 +945,9 @@ impl ManageSieveSession {
         }
         for item in &page.items {
             response::script_entry(&mut self.out, &item.name, item.active);
+            if let Err(error) = self.flush_if_large().await {
+                return Flow::Fail(error);
+            }
         }
         self.reply_ok("");
         Flow::Continue
@@ -949,20 +989,19 @@ impl ManageSieveSession {
     }
 
     /// Compile un script (UTF-8 exigé) hors de la boucle asynchrone, sous la taille d'un script
-    /// de l'organisation ; rend le résumé, ou la réponse `NO` déjà écrite (erreur de
-    /// compilation avec sa ligne).
-    async fn compile(&mut self, script: &[u8]) -> Option<ScriptSummary> {
+    /// de l'organisation ; rend le texte (le littéral reçu, sans copie) et son résumé, ou la
+    /// réponse `NO` déjà écrite (erreur de compilation avec sa ligne).
+    async fn compile(&mut self, script: Vec<u8>) -> Option<(String, ScriptSummary)> {
         let limit = self
             .user
             .as_ref()
             .map_or(0, |user| user.max_script_bytes as usize);
-        if std::str::from_utf8(script).is_err() {
+        let Ok(text) = String::from_utf8(script) else {
             self.shared.metrics.invalid();
             self.reply_no(None, "Script is not valid UTF-8.");
             return None;
-        }
+        };
         let profile = self.shared.profile.clone();
-        let bytes = script.to_vec();
         let compiled = tokio::task::spawn_blocking(move || {
             let compiler = Compiler::new(
                 &profile,
@@ -971,11 +1010,14 @@ impl ManageSieveSession {
                     ..CompileLimits::default()
                 },
             );
-            compiler.compile(&bytes).map(|compiled| compiled.summary())
+            let summary = compiler
+                .compile(text.as_bytes())
+                .map(|compiled| compiled.summary());
+            summary.map(|summary| (text, summary))
         })
         .await;
         match compiled {
-            Ok(Ok(summary)) => Some(summary),
+            Ok(Ok(compiled)) => Some(compiled),
             Ok(Err(error)) => {
                 self.shared.metrics.invalid();
                 self.compile_failed(&error);
@@ -1019,7 +1061,7 @@ impl ManageSieveSession {
 
     /// `CHECKSCRIPT script` (RFC 5804 §2.12) : compilé, rien n'est écrit.
     async fn check_script(&mut self, script: Vec<u8>) {
-        if let Some(summary) = self.compile(&script).await {
+        if let Some((_, summary)) = self.compile(script).await {
             self.shared.metrics.checked();
             self.accepted(&summary, "");
         }
@@ -1028,12 +1070,7 @@ impl ManageSieveSession {
     /// `PUTSCRIPT name script` (RFC 5804 §2.6) : compilé, puis écrit avec son résumé (créé, ou
     /// texte du script de même nom remplacé ; un script actif le reste).
     async fn put_script(&mut self, name: String, script: Vec<u8>) -> Flow {
-        let Some(summary) = self.compile(&script).await else {
-            return Flow::Continue;
-        };
-        let Ok(content) = String::from_utf8(script) else {
-            // Contrôlé par `compile`
-            self.reply_no(None, "Script is not valid UTF-8.");
+        let Some((content, summary)) = self.compile(script).await else {
             return Flow::Continue;
         };
         let store = match self.user_store().await {
@@ -1089,13 +1126,24 @@ impl ManageSieveSession {
         Flow::Continue
     }
 
-    /// `GETSCRIPT name` (RFC 5804 §2.9) : texte en littéral.
+    /// `GETSCRIPT name` (RFC 5804 §2.9) : texte en littéral. La mémoire du texte (taille d'un
+    /// script de l'organisation) est réservée avant sa lecture ; le texte est écrit sur la
+    /// connexion sans être recopié dans le tampon des réponses. Mémoire épuisée :
+    /// `NO (TRYLATER)`.
     async fn get_script(&mut self, name: String) -> Flow {
         let store = match self.user_store().await {
             Ok(store) => store,
             Err(flow) => return flow,
         };
-        match store
+        let limit = self
+            .user
+            .as_ref()
+            .map_or(0, |user| u64::from(user.max_script_bytes));
+        if !self.reserve_response(limit) {
+            self.memory_exhausted();
+            return Flow::Continue;
+        }
+        let content = match store
             .sieve_script_get(SieveScriptGetParams {
                 script: None,
                 account: None,
@@ -1103,13 +1151,33 @@ impl ManageSieveSession {
             })
             .await
         {
-            Ok(script) => {
-                response::script(&mut self.out, script.content.as_bytes());
-                self.reply_ok("");
+            Ok(script) => script.content,
+            Err(error) => {
+                self.reply_error(&MailError::from(error));
+                return Flow::Continue;
             }
-            Err(error) => self.reply_error(&MailError::from(error)),
+        };
+        // Script écrit sous une taille d'organisation plus grande, abaissée depuis
+        if content.len() as u64 > limit && !self.reserve_response(content.len() as u64) {
+            self.memory_exhausted();
+            return Flow::Continue;
         }
+        response::script_start(&mut self.out, content.len());
+        if let Err(error) = self.write_raw(content.as_bytes()).await {
+            return Flow::Fail(error);
+        }
+        drop(content);
+        response::script_end(&mut self.out);
+        self.reply_ok("");
         Flow::Continue
+    }
+
+    /// Mémoire du nœud épuisée pour la réponse : `NO (TRYLATER)`.
+    fn memory_exhausted(&mut self) {
+        self.reply_no(
+            Some(ResponseCode::TryLater),
+            "Server memory exhausted, try again later.",
+        );
     }
 
     /// `DELETESCRIPT name` (RFC 5804 §2.10) : le script actif ne se supprime pas (`ACTIVE`).

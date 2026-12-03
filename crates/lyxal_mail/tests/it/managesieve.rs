@@ -639,6 +639,70 @@ async fn literals_are_bounded_by_the_organization() {
     assert!(client.closed().await);
 }
 
+/// `GETSCRIPT` enchaînés d'un script de 64 Kio, sans que le client lise : les réponses partent
+/// au fil des commandes, le serveur s'arrête quand la connexion n'avance plus au lieu d'accumuler
+/// toutes les réponses du tampon d'entrée (une lecture de 16 Kio, plus de 800 commandes, plus de
+/// 50 Mio de réponses en attente) ; toutes arrivent ensuite, entières et dans l'ordre.
+#[tokio::test]
+async fn pipelined_getscript_is_written_as_it_goes() {
+    const COMMANDS: usize = 1000;
+    let (_bench, _jean, server, _) = setup(ManageSieveConfig {
+        commands_per_minute_per_account: 100_000,
+        ..ManageSieveConfig::default()
+    })
+    .await;
+    let (mut client, _) = Client::connect_tls(&server).await;
+    assert_eq!(
+        client.login("jean@alpha.test").await,
+        "OK \"Authenticated.\""
+    );
+    let mut large = String::from("# ");
+    while large.len() < 64 * 1024 - 7 {
+        large.push_str("commentaire de remplissage\r\n# ");
+    }
+    large.truncate(64 * 1024 - 7);
+    large.push_str("\r\nkeep;");
+    assert_eq!(client.put("grand", &large).await, "OK");
+
+    client
+        .send("GETSCRIPT \"grand\"\r\n".repeat(COMMANDS).as_bytes())
+        .await;
+    // Le client ne lit rien : le serveur s'arrête, tampons de la connexion pleins
+    let served = || {
+        server
+            .handler
+            .snapshot()
+            .get("commands.getscript.ok")
+            .copied()
+            .unwrap_or(0)
+    };
+    let deadline = Instant::now() + Duration::from_secs(60);
+    let mut last = u64::MAX;
+    loop {
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        let now = served();
+        if now == last || Instant::now() > deadline {
+            break;
+        }
+        last = now;
+    }
+    let stalled = served();
+    // Tampons de la connexion (quelques Mio) : bien moins que les commandes du tampon d'entrée
+    assert!(
+        stalled < 400,
+        "{stalled} GETSCRIPT servis sans que le client lise : réponses accumulées en mémoire"
+    );
+
+    for index in 0..COMMANDS {
+        let (status, content) = client.response().await;
+        assert_eq!(status, "OK", "réponse {index}");
+        assert_eq!(content.len(), 1, "réponse {index}");
+        assert!(content[0] == large, "texte de la réponse {index}");
+    }
+    assert_eq!(client.command("NOOP").await, "OK \"Done\"");
+    assert_eq!(served(), COMMANDS as u64);
+}
+
 #[tokio::test]
 async fn account_limits_and_revocation() {
     let (_bench, _jean, server, revoked) = setup(ManageSieveConfig {
