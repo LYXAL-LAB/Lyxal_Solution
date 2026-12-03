@@ -57,7 +57,7 @@ use crate::error::{MailError, MailResult};
 use crate::mime::{delivery_item, message_params, DeliveryFlags};
 use crate::models::{
     ContentAttachParams, ContentBeginParams, DeliveryBeginParams, DeliveryReservation,
-    DeliveryTarget, MailDatetime, MailRecordId, Message, Reception,
+    DeliverySieve, DeliveryTarget, MailDatetime, MailRecordId, Message, Reception,
 };
 use crate::net::{MemoryBudget, MemoryClass, MemoryReservation};
 use crate::search::{SearchIndex, SearchTerms};
@@ -112,6 +112,26 @@ pub struct ReceivedDelivery {
     /// Termes de l'index plein texte, calculés une fois par l'étape « index » de la chaîne de
     /// remise pour tous les comptes servis ; absents : calculés au dépôt, si l'index est actif.
     pub terms: Option<SearchTerms>,
+}
+
+/// Remise réservée par [`MailIngest::reserve`], à finir par [`MailIngest::complete`].
+pub(crate) struct Reserved {
+    content: MailRecordId,
+    storage_key: String,
+    parsed: ParsedMessage,
+    size: u64,
+    _memory: Option<MemoryReservation>,
+}
+
+/// Issue de [`MailIngest::reserve`].
+pub(crate) enum Reservation {
+    /// Contenu réservé : remise à finir.
+    Reserved(Box<Reserved>),
+    /// Message déjà remis à ce compte : rien à faire.
+    Duplicate {
+        /// Fiches inscrites par la première remise (vide : message écarté).
+        messages: Vec<MailRecordId>,
+    },
 }
 
 /// Service de dépôt des messages.
@@ -247,53 +267,85 @@ impl MailIngest {
     /// dans l'ordre du compte, avec les remises du même compte qui attendent. Un message déjà
     /// remis à ce compte (même empreinte) n'est ni écrit ni inscrit à nouveau.
     pub async fn receive(&self, delivery: ReceivedDelivery) -> MailResult<DeliveryOutcome> {
-        let (size, declared, _reservation) = self.admit(&delivery.raw)?;
-        let parsed = parse(&delivery.raw, &self.limits)?;
-        self.receive_parsed(&parsed, size, declared, delivery).await
+        match self
+            .reserve(&delivery.account, &delivery.raw, &delivery.delivery_key)
+            .await?
+        {
+            Reservation::Duplicate { messages } => Ok(DeliveryOutcome::Duplicate { messages }),
+            Reservation::Reserved(reserved) => self.complete(reserved, delivery, None).await,
+        }
     }
 
-    async fn receive_parsed(
+    /// Première moitié d'une remise : contrôles, lecture MIME et `fn::mail_delivery_begin`
+    /// (contenu réservé, ou message déjà remis à ce compte). La chaîne de remise exécute le
+    /// script Sieve du compte entre les deux moitiés : un message déjà remis ne rejoue aucun
+    /// script (plan du lot 10, §4.4, point 2).
+    pub(crate) async fn reserve(
         &self,
-        parsed: &ParsedMessage,
-        size: u64,
-        declared: i64,
-        delivery: ReceivedDelivery,
-    ) -> MailResult<DeliveryOutcome> {
+        account: &str,
+        raw: &Bytes,
+        delivery_key: &str,
+    ) -> MailResult<Reservation> {
+        let (size, declared, memory) = self.admit(raw)?;
+        let parsed = parse(raw, &self.limits)?;
         let begin = DeliveryBeginParams {
-            account: delivery.account.clone(),
+            account: account.to_string(),
             size: declared,
-            delivery_key: delivery.delivery_key.clone(),
+            delivery_key: delivery_key.to_string(),
         };
-        let (content, storage_key) = match CONFLICT_REPLAY
+        match CONFLICT_REPLAY
             .run(|| self.system.delivery_begin(begin.clone()))
             .await?
         {
-            DeliveryReservation::Duplicate { messages } => {
-                return Ok(DeliveryOutcome::Duplicate { messages })
-            }
+            DeliveryReservation::Duplicate { messages } => Ok(Reservation::Duplicate { messages }),
             DeliveryReservation::Reserved {
                 content,
                 storage_key,
-            } => (content, storage_key),
-        };
-        let object_id = self
-            .write_file(
-                &delivery.tenant,
-                MAIL_BUCKET,
-                &storage_key,
-                delivery.raw.clone(),
+            } => Ok(Reservation::Reserved(Box::new(Reserved {
+                content,
+                storage_key,
+                parsed,
                 size,
+                _memory: memory,
+            }))),
+        }
+    }
+
+    /// Seconde moitié d'une remise : fichier chiffré écrit (seulement s'il y a un dossier de
+    /// remise ; message écarté : rien n'est écrit, le contenu réservé est libéré par
+    /// l'inscription), puis `fn::mail_delivery_commit` à son tour dans l'ordre du compte, avec
+    /// les identifiants déjà vus du script (`sieve`) ; jetons de l'index écrits après une
+    /// inscription.
+    pub(crate) async fn complete(
+        &self,
+        reserved: Box<Reserved>,
+        delivery: ReceivedDelivery,
+        sieve: Option<DeliverySieve>,
+    ) -> MailResult<DeliveryOutcome> {
+        let object_id = if delivery.targets.is_empty() {
+            None
+        } else {
+            Some(
+                self.write_file(
+                    &delivery.tenant,
+                    MAIL_BUCKET,
+                    &reserved.storage_key,
+                    delivery.raw.clone(),
+                    reserved.size,
+                )
+                .await?,
             )
-            .await?;
+        };
         let mut item = delivery_item(
-            parsed,
+            &reserved.parsed,
             delivery.received_at.unwrap_or_else(MailDatetime::now),
             delivery.targets,
             delivery.delivery_key,
             delivery.reception,
         );
-        item.content = content.to_sql();
-        item.object = Some(object_id.clone());
+        item.content = reserved.content.to_sql();
+        item.object = object_id.clone();
+        item.sieve = sieve;
         match self.queue.commit(&delivery.account, item).await {
             Ok(outcome) => {
                 if let (Some(search), DeliveryOutcome::Delivered { .. }) = (&self.search, &outcome)
@@ -303,7 +355,7 @@ impl MailIngest {
                             .index_new(
                                 &delivery.tenant,
                                 &account,
-                                &content,
+                                &reserved.content,
                                 delivery.terms,
                                 delivery.raw,
                             )
@@ -312,7 +364,10 @@ impl MailIngest {
                 }
                 Ok(outcome)
             }
-            Err(error) => Err(self.abandon(&object_id, error).await),
+            Err(error) => match object_id {
+                Some(object) => Err(self.abandon(&object, error).await),
+                None => Err(error),
+            },
         }
     }
 

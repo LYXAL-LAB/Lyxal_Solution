@@ -39,13 +39,21 @@ use engine::{
     },
     Context, Envelope as EngineEnvelope, Sieve, SpamStatus, VirusStatus,
 };
-use mail_parser::{HeaderName, Message};
+use mail_parser::HeaderName;
+pub use mail_parser::Message;
 use std::{
     borrow::Cow,
     fmt::{Display, Formatter},
     sync::Arc,
     time::{Duration, Instant},
 };
+
+/// Lecture d'un message pour l'interprète (`mail-parser`, réglages par défaut, comme la suite
+/// d'essai) : une lecture par message, partagée par les exécutions de tous ses destinataires.
+/// `None` : octets illisibles comme message (l'appelant remet alors sans filtre).
+pub fn parse_message(raw: &[u8]) -> Option<Message<'_>> {
+    mail_parser::MessageParser::default().parse(raw)
+}
 
 /// Extensions du profil Lyxal (plan du lot 10, §5.1), dans l'ordre de leur annonce.
 const LYXAL_EXTENSIONS: &[Capability] = &[

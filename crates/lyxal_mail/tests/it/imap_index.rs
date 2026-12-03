@@ -382,7 +382,7 @@ async fn two_nodes_index_a_backlog_without_sharing_a_content() {
 
 #[tokio::test]
 async fn the_index_stage_computes_terms_once_for_every_account_served() {
-    use lyxal_mail::delivery::{PipelineResult, ReceivedMessage, RecipientTarget};
+    use lyxal_mail::delivery::{PipelineResult, ReceivedMessage, RecipientTarget, TargetAccount};
     use lyxal_mail::models::MailDatetime;
     use lyxal_mail::DeliveryPipeline;
 
@@ -396,8 +396,11 @@ async fn the_index_stage_computes_terms_once_for_every_account_served() {
     let tenant = lyxal_surreal::RecordId::new("auth_organization", "alpha");
     let target = |person: &Person, address: &str| RecipientTarget {
         address: address.to_string(),
+        rcpt: address.to_string(),
         tenant: tenant.clone(),
-        accounts: vec![lyxal_surreal::RecordId::parse_simple(&person.account).expect("compte")],
+        accounts: vec![TargetAccount::plain(
+            lyxal_surreal::RecordId::parse_simple(&person.account).expect("compte"),
+        )],
     };
     let message = ReceivedMessage {
         received: raw.clone(),
@@ -411,6 +414,8 @@ async fn the_index_stage_computes_terms_once_for_every_account_served() {
         quarantine: false,
         tls: true,
         received_at: MailDatetime::now(),
+        origin: None,
+        smtputf8: false,
     };
     let result = pipeline.deliver(&message).await;
     assert!(

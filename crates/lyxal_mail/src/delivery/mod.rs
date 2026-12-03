@@ -19,6 +19,7 @@
 //! est dans [`DeliveryPipeline`] ; le chemin de réception commun au port 25 et à la route locale
 //! (une analyse, remise aux comptes, avis reçus, transferts d'alias) dans [`Reception`].
 
+mod filters;
 mod pipeline;
 mod reception;
 
@@ -26,8 +27,11 @@ pub(crate) use pipeline::ScanOutcome;
 pub use pipeline::{
     AccountOutcome, AntivirusStage, DeliveryPipeline, EncryptionStage, FilterStage, IndexStage,
     PipelineResult, ReceivedMessage, RecipientTarget, RejectReason, Screened, Screening, SpamStage,
+    TargetAccount,
 };
-pub use reception::{ForwardResult, ForwardTarget, InboundMessage, Reception, ReceptionResult};
+pub use reception::{
+    ForwardResult, ForwardTarget, InboundMessage, Reception, ReceptionResult, RejectPolicy,
+};
 
 use lyxal_crypto::Blake3Hasher;
 use std::collections::hash_map::DefaultHasher;
@@ -92,6 +96,12 @@ pub enum DeliveryOutcome {
     },
     /// Message écarté par un filtre (aucun dossier) : contenu libéré, rien n'est inscrit.
     Discarded,
+    /// Message refusé par le filtre Sieve du compte (`reject`, `ereject`) : rien n'est inscrit ;
+    /// la réception décide de la réponse à l'expéditeur (question Q3).
+    Rejected {
+        /// Raison du script, assainie (ASCII imprimable, 200 caractères).
+        reason: String,
+    },
     /// Message déjà remis à ce compte (nouvel essai de l'expéditeur) : rien n'a été inscrit.
     Duplicate {
         /// Fiches inscrites par la première remise (vide : message écarté).

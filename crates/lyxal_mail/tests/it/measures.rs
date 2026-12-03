@@ -195,6 +195,9 @@ async fn load(
                     Ok(DeliveryOutcome::Discarded) => {
                         *refused.entry("écarté".to_string()).or_default() += 1
                     }
+                    Ok(DeliveryOutcome::Rejected { .. }) => {
+                        *refused.entry("refusé".to_string()).or_default() += 1
+                    }
                     Ok(DeliveryOutcome::Duplicate { .. }) => {
                         *refused.entry("doublon".to_string()).or_default() += 1
                     }

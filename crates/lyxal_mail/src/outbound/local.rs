@@ -40,13 +40,14 @@ use crate::auth::{
     MessageHeaders, OrganizationalDomain, SpfIdentity, SpfOutput, SpfResult,
 };
 use crate::delivery::{
-    DeliveryPipeline, ForwardTarget, InboundMessage, ReceivedMessage, Reception, ReceptionResult,
-    RecipientTarget,
+    DeliveryOutcome, DeliveryPipeline, ForwardTarget, InboundMessage, ReceivedMessage, Reception,
+    ReceptionResult, RecipientTarget, RejectPolicy, TargetAccount,
 };
 use crate::dns::{Answer, DnsResult, MailResolver, MxRecord};
 use crate::dsn::ReturnTarget;
 use crate::models::{
-    AttemptStage, ForwardReception, MailDatetime, RecipientKind, RecipientResolveParams,
+    AttemptStage, ForwardReception, MailDatetime, MailRecordId, RecipientKind,
+    RecipientResolveParams,
 };
 use crate::outbound::OutboundMetrics;
 use crate::smtp::{dkim_summary, dmarc_summary, rfc5322_date};
@@ -223,8 +224,16 @@ impl LocalRoute {
                         index,
                         RecipientTarget {
                             address: resolved.address,
+                            rcpt: address.clone(),
                             tenant: resolved.tenant,
-                            accounts: resolved.accounts.into_iter().map(|a| a.account).collect(),
+                            accounts: resolved
+                                .accounts
+                                .into_iter()
+                                .map(|a| TargetAccount {
+                                    account: a.account,
+                                    sieve: a.sieve,
+                                })
+                                .collect(),
                         },
                     ));
                     None
@@ -242,7 +251,7 @@ impl LocalRoute {
         }
         if !targets.is_empty() || !returns.is_empty() {
             let returned: Vec<ReturnTarget> = returns.iter().map(|(_, r)| r.clone()).collect();
-            let verdict = self
+            let (verdict, rejected) = self
                 .remit(
                     &message,
                     targets.iter().map(|(_, t)| t.clone()).collect(),
@@ -250,11 +259,22 @@ impl LocalRoute {
                     &forwards,
                 )
                 .await;
-            for index in targets
-                .iter()
-                .map(|(i, _)| i)
-                .chain(returns.iter().map(|(i, _)| i))
-            {
+            for (index, target) in &targets {
+                // Tous les comptes de l'adresse refusent par leur filtre : échec définitif
+                // (l'avis suit la règle des envois de l'installation, question Q3)
+                let refused = verdict == LocalOutcome::Delivered
+                    && !target.accounts.is_empty()
+                    && target
+                        .accounts
+                        .iter()
+                        .all(|account| rejected.contains(&account.account));
+                outcomes[*index] = Some(if refused {
+                    LocalOutcome::failed(true, 550, "5.7.1")
+                } else {
+                    verdict.clone()
+                });
+            }
+            for (index, _) in &returns {
                 outcomes[*index] = Some(verdict.clone());
             }
         }
@@ -270,15 +290,15 @@ impl LocalRoute {
         targets: Vec<RecipientTarget>,
         returns: &[ReturnTarget],
         forwards: &[ForwardTarget],
-    ) -> LocalOutcome {
+    ) -> (LocalOutcome, Vec<MailRecordId>) {
         let Ok(headers) = MessageHeaders::parse(&message.bytes) else {
-            return LocalOutcome::failed(true, 554, "5.6.0");
+            return (LocalOutcome::failed(true, 554, "5.6.0"), Vec::new());
         };
         let Ok(parsed) = lyxal_mail_proto::mime::parse(
             &message.bytes,
             &lyxal_mail_proto::mime::MimeLimits::default(),
         ) else {
-            return LocalOutcome::failed(true, 554, "5.6.0");
+            return (LocalOutcome::failed(true, 554, "5.6.0"), Vec::new());
         };
         let resolver = KnownKeys {
             records: message.dkim_records.clone(),
@@ -299,7 +319,7 @@ impl LocalRoute {
         let disposition =
             DmarcOutput::combined_disposition(&dmarc, true, crate::auth::sample_roll());
         if disposition == DmarcDisposition::Reject {
-            return LocalOutcome::failed(true, 550, "5.7.1");
+            return (LocalOutcome::failed(true, 550, "5.7.1"), Vec::new());
         }
         let mut results = AuthenticationResults::new(&self.hostname);
         results.spf(&spf).dkim(&dkim).dmarc(&dmarc);
@@ -315,6 +335,13 @@ impl LocalRoute {
         let mut stored = Vec::with_capacity(header.len() + message.bytes.len());
         stored.extend_from_slice(header.as_bytes());
         stored.extend_from_slice(&message.bytes);
+        // Expéditeur de notre installation (adresse de retour de l'envoi) : authentifié
+        let authenticated = !message.envelope_from.is_empty();
+        let origin = ForwardReception {
+            envelope_from: authenticated.then(|| message.envelope_from.to_string()),
+            spf: SpfResult::None.as_str().to_string(),
+            envelope_dkim: authenticated,
+        };
         let received = ReceivedMessage {
             received: message.bytes.clone(),
             stored: Bytes::from(stored),
@@ -329,13 +356,8 @@ impl LocalRoute {
             quarantine: disposition == DmarcDisposition::Quarantine,
             tls: true,
             received_at: MailDatetime::now(),
-        };
-        // Expéditeur de notre installation (adresse de retour de l'envoi) : authentifié
-        let authenticated = !message.envelope_from.is_empty();
-        let origin = ForwardReception {
-            envelope_from: authenticated.then(|| message.envelope_from.to_string()),
-            spf: SpfResult::None.as_str().to_string(),
-            envelope_dkim: authenticated,
+            origin: Some(origin),
+            smtputf8: message.smtputf8,
         };
         let result = self
             .reception
@@ -344,13 +366,14 @@ impl LocalRoute {
                 parsed: &parsed,
                 returns,
                 forwards,
-                origin,
-                smtputf8: message.smtputf8,
+                reject: RejectPolicy::Local,
             })
             .await;
-        match result {
+        let verdict = match result {
             ReceptionResult::Accepted {
-                returns, forwards, ..
+                outcomes,
+                returns,
+                forwards,
             } => {
                 for _ in &returns {
                     self.metrics.returned();
@@ -358,9 +381,16 @@ impl LocalRoute {
                 for forward in forwards {
                     self.metrics.forwarded(forward);
                 }
-                LocalOutcome::Delivered
+                let rejected = outcomes
+                    .into_iter()
+                    .filter(|served| matches!(served.outcome, DeliveryOutcome::Rejected { .. }))
+                    .map(|served| served.account)
+                    .collect();
+                return (LocalOutcome::Delivered, rejected);
             }
             ReceptionResult::Rejected { .. } => LocalOutcome::failed(true, 554, "5.7.1"),
+            // Jamais rendu sur la route locale (refus traités par destinataire)
+            ReceptionResult::Refused { .. } => LocalOutcome::failed(true, 550, "5.7.1"),
             ReceptionResult::TempFail { code, .. } if code == "MAIL_MESSAGE_TOO_LARGE" => {
                 LocalOutcome::failed(true, 552, "5.3.4")
             }
@@ -368,6 +398,7 @@ impl LocalRoute {
                 tracing::info!(code = %code, served, "route locale : remise incomplète, nouvel essai");
                 LocalOutcome::failed(false, 451, "4.3.0")
             }
-        }
+        };
+        (verdict, Vec::new())
     }
 }

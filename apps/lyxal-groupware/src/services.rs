@@ -25,6 +25,7 @@ use lyxal_mail::outbound::{OutboundDispatcher, OutboundMetrics, OutboundServices
 use lyxal_mail::pop3::{Pop3Handler, Pop3Services};
 use lyxal_mail::smtp::{BlockList, BlockRefreshWorker, SmtpInboundHandler, SmtpServices};
 use lyxal_mail::submission::SubmissionHandler;
+use lyxal_mail::SieveEngine;
 use lyxal_mail::{
     DeliveryPipeline, MailContent, MailError, MailHealthCheck, MailIngest, MailMaintenance,
     MailStore, MaintenanceReport, RequiredHost, SearchIndex, SearchIndexWorker,
@@ -215,6 +216,21 @@ pub fn register_services(
     let mut pipeline = DeliveryPipeline::new(ingest.clone());
     if let Some(scanner) = &scanner {
         pipeline = pipeline.with_scanner(scanner.clone());
+    }
+    // Filtres Sieve à la réception (lot 10, sous-lot 10c) : port 25 et route locale
+    match (config.sieve.enabled, &config.smtp.hostname) {
+        (true, Some(hostname)) => {
+            let engine = SieveEngine::new(system.clone(), config.sieve.settings()?, hostname)
+                .map_err(|error| GroupwareError::Configuration {
+                    message: error.to_string(),
+                })?
+                .with_memory(budget.clone());
+            pipeline = pipeline.with_sieve(engine);
+            tracing::info!("filtres Sieve à la réception actifs");
+        }
+        _ => tracing::info!(
+            "filtres Sieve à la réception coupés (sieve.enabled, ou smtp.hostname absent)"
+        ),
     }
     let smtp = match (config.smtp.smtp_config(), &resolver) {
         (Some(smtp_config), Some(resolver)) if config.has_smtp_listener() => {

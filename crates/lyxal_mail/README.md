@@ -14,7 +14,8 @@ index plein texte » ; `SORT`, `THREAD`, `ESORT` et date de `Date` dans son fuse
 fils » ; serveur POP3 des ports 110 et 995, § « État actuel : `lyxal_mail::pop3` » ; conformité
 `imaptest` et clients POP3, mesures de bout en bout, § « Lot 9 : décisions du CTO et bilan ») ;
 filtres Sieve (lot 10, en cours : socle SurrealQL du sous-lot 10b, § « État actuel : filtres
-Sieve » ; serveur ManageSieve du port 4190, sous-lot 10d, § « État actuel :
+Sieve » ; exécution des scripts à la réception du sous-lot 10c, § « État actuel : filtres Sieve à
+la réception » ; serveur ManageSieve du port 4190, sous-lot 10d, § « État actuel :
 `lyxal_mail::managesieve` »).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
 permissions (`manifest.toml`, `[resources]`) ; son service Rust reçoit le courrier d'Internet
 sur le port 25 (session SMTP, refus dès `RCPT TO`, contrôles d'authenticité, politique DMARC,
@@ -240,8 +241,8 @@ l'écriture directe, identifiant et UID gardés.
 Le lot 10 (Sieve, ManageSieve, réponse d'absence) est en cours : son plan,
 [`implementation_plan.md`](implementation_plan.md), a été validé par le CTO le 2026-12-03. Le
 sous-lot 10b pose les données et les règles en SurrealQL ; l'interprète (`lyxal_mail_proto`,
-10a) et ManageSieve (10d, § « État actuel : `lyxal_mail::managesieve` ») sont faits ;
-l'exécution à la remise (10c) suit.
+10a), l'exécution à la remise (10c, section suivante) et ManageSieve (10d, § « État actuel :
+`lyxal_mail::managesieve` ») sont faits.
 
 **Tables.** `mail_sieve_script` (`schema/21`) : script d'un compte, d'identifiant
 `mail_sieve_script:s<UUID v7>`, titulaire recopié du compte (`owner`), nom (1 à 128 caractères,
@@ -328,9 +329,8 @@ texte réécrit d'un script actif : `tenant`, `account`, `script`, `redirect`, `
 (`sieve_script_list`, `_get`, `_put`, `_space`, `_activate`, `_rename`, `_delete`,
 `sieve_prepare`, `sieve_seen_check`, `sieve_script_broken`, `sieve_redirect_list`) ; remise :
 `DeliveryTarget`, `SpecialUse`, `DeliverySieve`, `RecipientAccount::sieve`
-(`ActiveSieve`), `DeliveryOutcome::{Delivered { messages }, Discarded, Duplicate { messages }}` ;
-la chaîne de remise remet encore dans un seul dossier (boîte de réception, ou « Junk » pour une
-quarantaine DMARC) jusqu'à l'exécution des scripts (10c).
+(`ActiveSieve`), `DeliveryOutcome::{Delivered { messages }, Discarded, Rejected { reason },
+Duplicate { messages }}` (exécution des scripts : section suivante).
 
 **Banc** : `tests/filtres.test.surql` (toutes les fonctions publiques et internes du sous-lot,
 sous la session système, le compte de service, le titulaire, un autre membre, un membre sans
@@ -345,6 +345,105 @@ actif, 8 à 10 ms avec (lecture du script actif par l'index `active_account` : �
 inscription par lots de 32 : 19 à 22 ms par élément vers un dossier, 60 à 68 ms vers quatre
 dossiers (dont un créé) avec un identifiant vu, 27 à 37 ms pour un message écarté (libération du
 contenu et du fichier par `lyxal_storage`).
+
+## État actuel : filtres Sieve à la réception (sous-lot 10c du lot 10)
+
+Module `lyxal_mail::sieve` (moteur) et étape « filtres » de la chaîne de remise
+(`delivery/filters.rs`), plan du lot 10 §4.4 et §4.5, décisions V3, V4, V6, V7 et V8.
+
+**Quand.** Seulement sur le courrier **reçu** (question Q12) : port 25 et route locale entre
+organisations, pour chaque compte dont la résolution rend un script actif qui compile
+(`RecipientAccount::sieve`). Jamais sur un avis déposé par le serveur dans la boîte d'un
+expéditeur, ni sur un message rangé par l'utilisateur. Les avis reçus sur une adresse de retour
+`rp=` ne sont pas filtrés : leur résolution ne rend pas de script (écart, voir « Écarts »).
+
+**Moteur** (`SieveEngine`, un par nœud, session système de l'hôte, nom du nœud `smtp.hostname`) :
+compilateur et interprète du profil Lyxal (`lyxal_mail_proto::sieve`), bornes de la section
+`[sieve]` de l'hôte (`SieveSettings` : 10 000 instructions, 2 Mio d'arène réservés sur le budget
+mémoire du nœud, échéance de 200 ms, 1 Mio de texte lu, variables de 4 096 octets, 3 messages
+produits ; au-delà : garde implicite, comptée par motif), cache des scripts compilés par
+`(script, version)` (10 000 au plus, le plus ancien retiré ; adresses du compte relues après une
+minute), cache des scripts inclus, réglages des organisations gardés une minute. Un texte qui ne
+compile plus est noté cassé (`fn::mail_sieve_script_broken`) et le message remis sans filtre.
+
+**Exécution.** Le message est lu une fois pour tous ses comptes ; un message illisible par
+l'interprète est remis sans filtre (compté). Pour chaque compte : réservation
+(`fn::mail_delivery_begin` ; un message déjà remis ne rejoue pas le script), exécution sur le fil
+de la tâche (10a : p99 de 34 µs pour 100 règles), réponses aux demandes de l'interprète lues dans
+la base (`include` : `fn::mail_sieve_script_get` ; dossiers : `fn::mail_sieve_prepare` ;
+identifiants vus : `fn::mail_sieve_seen_check`). L'interprète emprunte le message et son arène :
+il ne traverse jamais une attente, l'exécution est **rejouée depuis le début** avec les réponses
+déjà connues (16 demandes au plus, au-delà garde implicite). Actions traduites en dossiers de
+remise (0 à 8 ; identifiant `:mailboxid`, puis rôle `:specialuse`, puis chemin en NFC ; valeur
+illisible : boîte de réception), drapeaux et mots-clés (atomes IMAP, 100 au plus).
+
+**Envois** (redirection, réponse d'absence), mis en file **avant l'inscription** (V4) par le
+contrat de dépôt, sous une clé d'idempotence (BLAKE3 de l'empreinte de remise et du rang de
+l'action) : un nouvel essai de l'expéditeur retrouve l'envoi déjà en file.
+
+* `redirect` : origine `redirect`, expéditeur d'enveloppe = adresse du compte, `From` d'origine
+  gardé, jeton de retour, réception d'origine (avis d'échec à l'expéditeur d'origine
+  authentifié) ; vers l'extérieur seulement si l'organisation l'a ouvert
+  (`sieve_redirect_external`, V7) ; `sieve_max_redirects` par message (Q9). Non faite (compté
+  par motif) : message « Junk », message déjà passé 3 fois par ce nœud, adresse du compte
+  lui-même, limite, refus de la file ; la garde implicite est alors rétablie.
+* `vacation` : origine `vacation`, expéditeur vide, une réponse par correspondant et par période
+  (`:days` relevé au minimum de l'organisation, `sieve_vacation_min_seconds`) ; `From` du script
+  refusé pour le compte : remplacé une fois par l'adresse du compte. Non faite pour un message
+  « Junk », une limite ou un refus de la file : sa copie `:fcc` et son identifiant vu sont retirés.
+* Identifiants vus (`duplicate`, `vacation`) rangés sous une empreinte BLAKE3 de 32 chiffres
+  (`lyxal_crypto`), jamais en clair, écrits dans la transaction de l'inscription (16 au plus ;
+  `duplicate` plafonné à `sieve_duplicate_max_seconds`).
+
+**Messages produits** (en-têtes modifiés par `editheader`, copie `:fcc`) : inscrits comme des
+remises à part (empreinte dérivée), avant celle du message reçu ; leurs termes d'index sont
+calculés à nouveau depuis le message produit, à son inscription (le worker reprend un échec).
+
+**Refus** (`reject`, `ereject` ; question Q3, décision V8). Port 25 : **tous** les comptes de la
+transaction refusent, sans adresse de retour ni transfert → `550 5.7.1 <raison>` (ASCII
+imprimable, 200 caractères), rien d'inscrit. Sinon la transaction est acceptée et, pour chaque
+compte qui refuse, un avis de non-remise (`5.7.1`, en-têtes du message joints, origine `dsn`) est
+mis en file vers l'expéditeur **seulement s'il est authentifié** (SPF `pass` sur `MAIL FROM`, ou
+DKIM de son domaine), rien sinon (rétrodiffusion évitée, compté). **Écart assumé à la RFC 5429**
+(qui demande un MDN) : avis au format des autres avis du serveur, et silence pour un expéditeur
+non authentifié. Route locale entre organisations : échec définitif `550 5.7.1` du destinataire
+dont tous les comptes refusent ; l'avis suit alors la règle des envois de l'installation.
+
+**Mesures** (`sieve_*`, aucune adresse ni nom de script ; exportées avec la réception SMTP de
+l'hôte, `mail.smtp.sieve_*` de `/metrics`) : exécutions, instructions, durée cumulée et plus
+longue (demandes à la base comprises), erreurs par motif (`instructions`, `memory`, `deadline`,
+`include`, `script`, `other`), scripts cassés, messages illisibles, cache (succès, échecs,
+scripts gardés), demandes servies, identifiants vus non notés, redirections et réponses
+d'absence faites ou sautées par motif (`limit`, `forbidden`, `junk`, `period`, `loop`), copies
+`:fcc`, messages modifiés, abandons, refus par issue (`smtp`, `local`, `notice`, `suppressed`) ;
+refus de transaction `messages_refused.sieve`.
+
+Envois des scripts (réponse d'absence, redirection, avis de refus) : mise en file rejouée en
+entier jusqu'à 6 fois après un conflit de transaction qui dure (remises simultanées au même compte,
+compteurs d'envoi partagés) ; la clé d'idempotence rend le rejeu sûr.
+
+Mesures du 3 décembre 2026 (`tests/it/sieve.rs`, `measures_delivery_with_and_without_a_script`,
+`--release --ignored`), base embarquée `mem://`, machine de développement à 4 cœurs ; chaîne de
+remise entière (sans antivirus ni anti-spam) vers un compte, 200 remises successives puis 200
+autres 8 à la fois sur le même compte :
+
+| Cas | p50 | p95 | p99 | Débit (8 à la fois) |
+| :--- | ---: | ---: | ---: | ---: |
+| Sans script | 78,4 ms | 95,0 ms | 99,9 ms | 15 remises/s |
+| Script de 20 règles (`fileinto`, `imap4flags`) | 77,0 ms | 97,0 ms | 105,2 ms | 17 remises/s |
+| Réponse d'absence (un correspondant neuf par message) | 148,5 ms | 177,0 ms | 186,6 ms | 6 remises/s |
+
+Exécution d'un script : 2,6 ms en moyenne (demandes à la base comprises), 55 ms au plus
+(premier passage, cache vide). Le script de 20 règles ne coûte rien de mesurable devant
+l'inscription ; une réponse d'absence double la remise (mise en file d'un envoi : trois
+allers-retours et un fichier chiffré) et, 8 à la fois sur le même compte, les conflits des
+compteurs d'envoi sont rejoués.
+
+**Essais** : `tests/it/sieve.rs` (session SMTP réelle : rangement et drapeaux, abandon, garde,
+nouvel essai sans nouvelle exécution ; refus `550`, avis à l'expéditeur authentifié seulement ;
+redirection intérieure, extérieure fermée et vers soi-même ; réponse d'absence une fois par
+période et identifiant vu sous empreinte ; en-tête ajouté ; script cassé), essais unitaires du
+moteur, du plan de remise, des avis et des boucles.
 
 ## État actuel : index plein texte (sous-lots 9a, 9b et 9c du lot 9)
 

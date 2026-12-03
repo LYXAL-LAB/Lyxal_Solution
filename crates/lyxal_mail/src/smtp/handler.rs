@@ -160,7 +160,8 @@ impl SmtpInboundHandler {
     }
 
     /// Mesures de la réception (aucune adresse) : compteurs de la session, de l'ordre des
-    /// inscriptions (lots, conflits rejoués) et de la liste de blocage.
+    /// inscriptions (lots, conflits rejoués), de la liste de blocage et des filtres Sieve
+    /// (`sieve_*`).
     pub fn snapshot(&self) -> BTreeMap<String, u64> {
         let mut values = self.shared.metrics.snapshot();
         let queue = self.pipeline.ingest().delivery_stats();
@@ -178,6 +179,10 @@ impl SmtpInboundHandler {
             ),
         ] {
             values.insert(name.to_string(), value);
+        }
+        // Filtres Sieve de la chaîne de remise (sous-lot 10c), s'ils sont actifs
+        if let Some(engine) = self.pipeline.sieve() {
+            values.extend(engine.counters().snapshot());
         }
         values
     }

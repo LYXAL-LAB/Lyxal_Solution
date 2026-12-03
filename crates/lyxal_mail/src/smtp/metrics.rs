@@ -39,11 +39,13 @@ pub enum RefusedReason {
     Temporary,
     /// Rétrodiffusion : rapport de non-remise à expéditeur vide vers une adresse ordinaire.
     Backscatter,
+    /// Refusé par le filtre Sieve de tous les comptes destinataires (`reject`, `ereject`).
+    Sieve,
 }
 
 impl RefusedReason {
     /// Tous les motifs, dans l'ordre des mesures.
-    pub const ALL: [Self; 13] = [
+    pub const ALL: [Self; 14] = [
         Self::Relay,
         Self::Unknown,
         Self::Disabled,
@@ -57,6 +59,7 @@ impl RefusedReason {
         Self::Policy,
         Self::Temporary,
         Self::Backscatter,
+        Self::Sieve,
     ];
 
     /// Nom du motif.
@@ -75,6 +78,7 @@ impl RefusedReason {
             Self::Policy => "policy",
             Self::Temporary => "temporary",
             Self::Backscatter => "backscatter",
+            Self::Sieve => "sieve",
         }
     }
 
@@ -108,9 +112,9 @@ const DMARC: [&str; 5] = ["none", "pass", "fail", "temperror", "permerror"];
 pub struct SmtpMetrics {
     sessions: AtomicU64,
     messages_accepted: AtomicU64,
-    messages_refused: [AtomicU64; 13],
+    messages_refused: [AtomicU64; 14],
     recipients_accepted: AtomicU64,
-    recipients_refused: [AtomicU64; 13],
+    recipients_refused: [AtomicU64; 14],
     spf: [AtomicU64; 7],
     dkim: [AtomicU64; 7],
     dmarc: [AtomicU64; 5],

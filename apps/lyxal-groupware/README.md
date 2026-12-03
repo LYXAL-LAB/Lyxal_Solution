@@ -215,7 +215,20 @@ l'heure faute de place dans la limite `forward_messages_per_day` de son organisa
 `/metrics` ajoute, sous `mail.smtp`, les mesures de la réception (messages acceptés et refusés
 par motif, rétrodiffusion comprise, destinataires, résultats SPF / DKIM / DMARC, remises
 dupliquées évitées, durée des remises, ordre des inscriptions, DNS, bannissements, avis reçus,
-transferts), sans aucune adresse.
+transferts, filtres Sieve `sieve_*`), sans aucune adresse.
+
+**Filtres Sieve à la réception** (lot 10, sous-lot 10c ; comportement : README de `lyxal_mail`,
+« État actuel : filtres Sieve à la réception »). Quand `[sieve] enabled = true` (par défaut) et
+que `smtp.hostname` est posé, l'hôte construit un `lyxal_mail::SieveEngine` sur la session
+système (arène de chaque exécution réservée sur le budget mémoire du nœud) et le remet à la chaîne
+de remise : il sert le port 25 et la route locale du worker d'envoi. Un refus par le filtre de
+tous les destinataires répond `550 5.7.1` (`messages_refused.sieve`). Réglages de `[sieve]`
+(bornes contrôlées au démarrage, réglage fautif nommé) : `max_instructions` (10 000, 1 000 à
+1 000 000), `max_memory_bytes` (2 Mio, 256 Kio à 32 Mio), `deadline_ms` (200, 10 à 5 000),
+`max_body_bytes` (1 Mio, 64 Kio à 16 Mio), `max_variable_bytes` (4 096, 256 à 65 536),
+`max_out_messages` (3, 0 à 10), `cache_scripts` (10 000, 0 à 1 000 000). Ces réglages protègent
+le nœud ; ce qu'un script peut faire (redirection vers l'extérieur, nombre de redirections,
+période des réponses d'absence) se règle par organisation dans `mail_settings`.
 
 ## 4 ter. Dépôt authentifié (lot 6, sous-lot 6e)
 
