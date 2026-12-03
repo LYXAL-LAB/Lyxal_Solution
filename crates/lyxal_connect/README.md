@@ -726,7 +726,7 @@ déclaré `https://oauth2.googleapis.com/token`, portées par défaut `openid` e
 * **Révocation, suppression** : aucune révocation chez le fournisseur (aucun jeton rangé ; la clé
   se retire dans la console Google) ; la suppression détruit aussitôt la clé dans le coffre-fort.
 
-## Décisions prises en PR A4, absentes du plan (choix prudents, soumis au CTO)
+## Décisions prises en PR A4, absentes du plan (validées par le CTO le 2026-12-02)
 
 | Point | Décision |
 | :--- | :--- |
