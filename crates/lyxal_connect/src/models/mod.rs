@@ -72,10 +72,14 @@ pub use types::{
 };
 pub use webhook::{
     InboxAckParams, InboxGetParams, InboxListParams, InboxListResult, InboxRecordParams,
-    InboxRecorded, InboxView, LifecycleEvent, PurgeParams, PurgeResult, RemoteDeleteOutcome,
-    RemoteDeleteParams, RemoteDeleteRecorded, RenewDueItem, RenewDueList, RenewDueParams,
-    RenewedParams, Subscriber, TeardownItem, TeardownList, TeardownListParams, WebhookCallPrepared,
-    WebhookCallTarget, WebhookCreateParams, WebhookCreated, WebhookLifecycleParams,
+    InboxRecorded, InboxView, LifecycleEvent, PreviousDueItem, PreviousDueList, PreviousDueParams,
+    PreviousOutcome, PreviousRemoved, PreviousRemovedParams, PurgeParams, PurgeResult,
+    RemoteDeleteOutcome, RemoteDeleteParams, RemoteDeleteRecorded, RenewDueItem, RenewDueList,
+    RenewDueParams, RenewedParams, Subscriber, TeardownItem, TeardownList, TeardownListParams,
+    WebhookCallPrepared, WebhookCallTarget, WebhookCreateParams, WebhookCreated,
+    WebhookLearnParams, WebhookLearnStep, WebhookLearned, WebhookLifecycleParams,
     WebhookListParams, WebhookListResult, WebhookRefParams, WebhookResolveParams, WebhookResolved,
-    WebhookSystemParams, WebhookTeardownParams, WebhookView,
+    WebhookRevealed, WebhookRotateAbortParams, WebhookRotateBeginParams, WebhookRotateBegun,
+    WebhookRotateCommitParams, WebhookRotateFinished, WebhookSystemParams, WebhookTeardownParams,
+    WebhookView,
 };

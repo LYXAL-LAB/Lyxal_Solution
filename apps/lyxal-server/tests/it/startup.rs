@@ -623,6 +623,7 @@ async fn the_scheduler_runs_with_its_workers_and_probe() {
         vec![
             "auth.purge",
             "connect.catalog_install",
+            "connect.purge",
             "connect.refresh",
             "connect.webhook_renew",
             "infra.inventory",

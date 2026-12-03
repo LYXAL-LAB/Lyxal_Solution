@@ -52,6 +52,36 @@ pub struct WebhookView {
     pub renew_requested_at: Option<ConnectDatetime>,
     /// Destruction du secret de signature.
     pub secret_destroyed_at: Option<ConnectDatetime>,
+    /// Rotation : chemin de l'ancien secret, encore accepté jusqu'à `previous_valid_until`.
+    pub previous_secret_path: Option<String>,
+    /// Rotation : fin du chevauchement.
+    pub previous_valid_until: Option<ConnectDatetime>,
+    /// Rotation qui a recréé l'abonnement : ancien abonnement chez le fournisseur, gardé jusqu'à
+    /// la fin du chevauchement puis supprimé au mieux par la tâche `connect.purge`.
+    pub previous_subscription_id: Option<String>,
+    /// Ressource de l'ancien abonnement (canal Google).
+    pub previous_subscription_resource: Option<String>,
+    /// Échéance de l'ancien abonnement chez le fournisseur.
+    pub previous_subscription_expires_at: Option<ConnectDatetime>,
+    /// Essais de suppression de l'ancien abonnement en échec.
+    pub previous_subscription_attempts: Option<i64>,
+    /// Anciens abonnements dont la suppression a été abandonnée (trois échecs).
+    pub previous_subscriptions_abandoned: i64,
+    /// Rotation en attente : date de la demande.
+    pub rotation_requested_at: Option<ConnectDatetime>,
+    /// Rotations commencées.
+    pub rotations: i64,
+    /// Bascule dont l'écriture en place chez le fournisseur n'est pas confirmée : ancien et
+    /// nouveau secrets acceptés jusqu'à la confirmation.
+    pub rotation_unsettled_at: Option<ConnectDatetime>,
+    /// Bascules à issue inconnue chez le fournisseur.
+    pub rotations_unsettled: i64,
+    /// Dernier réaffichage de l'adresse.
+    pub url_revealed_at: Option<ConnectDatetime>,
+    /// Secret de signature reçu à la poignée de main (rangé et confirmé).
+    pub secret_learned_at: Option<ConnectDatetime>,
+    /// Rangement en cours du secret reçu à la poignée de main : échéance de la réservation.
+    pub secret_learning_until: Option<ConnectDatetime>,
     /// Abonné.
     pub subscriber: Option<Subscriber>,
     /// État.
@@ -112,6 +142,10 @@ pub struct WebhookCreated {
     pub secret: String,
     /// Cycle de vie de l'abonnement chez le fournisseur (schéma spécial), s'il y en a un.
     pub subscription: Option<String>,
+    /// Poignée de main (schéma spécial), s'il y en a une.
+    pub handshake: Option<String>,
+    /// Schéma de vérification.
+    pub verification: String,
 }
 
 /// Paramètres de `fn::connect_webhook_get` et `_delete`.
@@ -179,8 +213,17 @@ pub struct WebhookResolved {
     pub trigger: ConnectValue,
     /// Schéma de vérification.
     pub verification: String,
-    /// Chemin du secret de signature.
+    /// Chemin du secret de signature en service.
     pub secret_path: String,
+    /// Rotation : ancien secret, encore accepté (fin du chevauchement pas atteinte).
+    pub previous_secret_path: Option<String>,
+    /// Rotation en attente : nouveau secret, accepté dès son rangement.
+    pub pending_secret_path: Option<String>,
+    /// Ancien abonnement recréé, gardé jusqu'à la fin du chevauchement : ses messages sont
+    /// reçus, ses notifications de cycle de vie ignorées.
+    pub previous_subscription_id: Option<String>,
+    /// Secret attendu de la poignée de main (Asana, Notion), pas encore reçu.
+    pub awaiting_secret: bool,
     /// Configuration du déclencheur.
     pub config: ConnectValue,
     /// Abonnement chez le fournisseur.
@@ -189,6 +232,157 @@ pub struct WebhookResolved {
     pub subscription_resource: Option<String>,
     /// Taille maximale du corps, en octets.
     pub max_bytes: i64,
+}
+
+/// Point d'arrivée réaffiché (`fn::connect_webhook_url_reveal`) : la clé de l'adresse est lue
+/// par l'hôte dans `lyxal_secrets`, au chemin du secret en service.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct WebhookRevealed {
+    /// Point d'arrivée.
+    pub id: ConnectRecordId,
+    /// Organisation.
+    pub tenant: Option<ConnectRecordId>,
+    /// Chemin du secret en service (fiche `{ secret, key, verify_token }`).
+    pub secret_path: String,
+    /// Poignée de main du déclencheur.
+    pub handshake: Option<String>,
+    /// Origine du secret.
+    pub secret: String,
+    /// Dernier réaffichage.
+    pub url_revealed_at: Option<ConnectDatetime>,
+}
+
+/// Paramètres de `fn::connect_webhook_rotate_begin`.
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct WebhookRotateBeginParams {
+    /// Point d'arrivée.
+    pub webhook: String,
+    /// Chevauchement, en secondes (1 h à 7 jours, 24 h par défaut).
+    pub overlap_seconds: Option<i64>,
+    /// Langue des messages d'erreur.
+    pub language: Option<String>,
+}
+
+/// Rotation commencée (`fn::connect_webhook_rotate_begin`).
+#[derive(Debug, Clone, SurrealValue)]
+pub struct WebhookRotateBegun {
+    /// Point d'arrivée.
+    pub id: ConnectRecordId,
+    /// Organisation.
+    pub tenant: Option<ConnectRecordId>,
+    /// Connecteur.
+    pub connector: String,
+    /// Déclencheur.
+    pub trigger: String,
+    /// Schéma de vérification.
+    pub verification: String,
+    /// Chemin du secret en service (clé de l'adresse lue ici).
+    pub secret_path: String,
+    /// Chemin réservé du nouveau secret.
+    pub pending_secret_path: String,
+    /// Chevauchement, en secondes.
+    pub overlap_seconds: i64,
+    /// Origine du secret : `generated`, `supplied`, `provider`.
+    pub secret: String,
+    /// Cycle de vie de l'abonnement chez le fournisseur.
+    pub subscription: Option<String>,
+}
+
+/// Paramètres de `fn::connect_webhook_rotate_commit` (session système).
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct WebhookRotateCommitParams {
+    /// Point d'arrivée.
+    pub webhook: String,
+    /// Échéance de l'abonnement recréé.
+    pub expires_at: Option<ConnectDatetime>,
+    /// Identifiant de l'abonnement recréé (sans : abonnement inchangé).
+    pub subscription_id: Option<String>,
+    /// Ressource de l'abonnement recréé.
+    pub subscription_resource: Option<String>,
+    /// Faux si l'écriture du nouveau secret chez le fournisseur (abonnement modifié en place)
+    /// n'est pas confirmée : ancien et nouveau secrets restent acceptés (défaut : vrai).
+    pub settled: Option<bool>,
+    /// Langue des messages d'erreur.
+    pub language: Option<String>,
+}
+
+/// Paramètres de `fn::connect_webhook_rotate_abort` (session système).
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct WebhookRotateAbortParams {
+    /// Point d'arrivée.
+    pub webhook: String,
+    /// Vrai si le fournisseur garde à coup sûr l'ancien secret (nouveau jamais envoyé, refusé,
+    /// ou ancien rendu et confirmé) : exigé pour détruire un nouveau secret déjà envoyé.
+    pub provider_unchanged: bool,
+    /// Langue des messages d'erreur.
+    pub language: Option<String>,
+}
+
+/// Résultat de `fn::connect_webhook_rotate_finish`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct WebhookRotateFinished {
+    /// Point d'arrivée.
+    pub id: ConnectRecordId,
+    /// Vrai si l'ancien secret a été détruit (ou une rotation abandonnée).
+    pub finished: bool,
+    /// Ancien secret encore accepté (rien de dû).
+    pub previous_secret_path: Option<String>,
+}
+
+/// Temps de `fn::connect_webhook_secret_learn`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WebhookLearnStep {
+    /// Rangement réservé (5 minutes), jeton rendu.
+    Reserve,
+    /// Secret rangé : marqué reçu.
+    Confirm,
+    /// Rangement en échec avant l'envoi au coffre-fort : réservation levée.
+    Release,
+}
+
+impl WebhookLearnStep {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Reserve => "reserve",
+            Self::Confirm => "confirm",
+            Self::Release => "release",
+        }
+    }
+}
+
+/// Paramètres de `fn::connect_webhook_secret_learn` (session système).
+#[derive(Debug, Clone, SurrealValue)]
+pub struct WebhookLearnParams {
+    /// Point d'arrivée.
+    pub webhook: String,
+    /// `reserve`, `confirm` ou `release`.
+    pub step: String,
+    /// Jeton de la réservation (`confirm`, `release`).
+    pub token: Option<String>,
+}
+
+impl WebhookLearnParams {
+    /// Paramètres d'un temps du rangement.
+    pub fn new(webhook: impl Into<String>, step: WebhookLearnStep, token: Option<String>) -> Self {
+        Self {
+            webhook: webhook.into(),
+            step: step.as_str().to_string(),
+            token,
+        }
+    }
+}
+
+/// Résultat de `fn::connect_webhook_secret_learn`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct WebhookLearned {
+    /// Point d'arrivée.
+    pub id: ConnectRecordId,
+    /// Jeton de la réservation (`reserve` seulement).
+    pub token: Option<String>,
+    /// Secret reçu et confirmé.
+    pub secret_learned_at: Option<ConnectDatetime>,
+    /// Échéance de la réservation en cours.
+    pub secret_learning_until: Option<ConnectDatetime>,
 }
 
 /// Paramètres de `fn::connect_inbox_record` (session système).
@@ -249,6 +443,10 @@ pub struct TeardownItem {
     pub connector: String,
     /// Déclencheur.
     pub trigger: String,
+    /// Ancien abonnement d'une rotation encore gardé (chevauchement), à supprimer aussi.
+    pub previous_subscription_id: Option<String>,
+    /// Ressource de l'ancien abonnement.
+    pub previous_subscription_resource: Option<String>,
 }
 
 /// Résultat de `fn::connect_webhook_teardown_list`.
@@ -462,6 +660,8 @@ pub struct RenewDueItem {
     pub expires_at: Option<ConnectDatetime>,
     /// Renouvellement demandé par le fournisseur.
     pub renew_requested_at: Option<ConnectDatetime>,
+    /// Bascule à issue inconnue chez le fournisseur : nouveau secret à réécrire.
+    pub unsettled: bool,
 }
 
 /// Résultat de `fn::connect_webhook_renew_due`.
@@ -488,6 +688,79 @@ pub struct RenewedParams {
     pub language: Option<String>,
 }
 
+/// Paramètres de `fn::connect_webhook_previous_due` (session système).
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct PreviousDueParams {
+    /// Taille du lot (1 000 par défaut, 5 000 au plus).
+    pub limit: Option<i64>,
+    /// Langue des messages d'erreur.
+    pub language: Option<String>,
+}
+
+/// Ancien abonnement recréé par une rotation, à supprimer chez le fournisseur.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct PreviousDueItem {
+    /// Point d'arrivée.
+    pub webhook: ConnectRecordId,
+    /// Organisation.
+    pub tenant: Option<ConnectRecordId>,
+    /// Connecteur.
+    pub connector: String,
+    /// Déclencheur.
+    pub trigger: String,
+    /// Identifiant de l'ancien abonnement.
+    pub subscription_id: String,
+    /// Ressource de l'ancien abonnement (canal Google).
+    pub subscription_resource: Option<String>,
+    /// Échéance passée : rien à supprimer chez le fournisseur.
+    pub expired: bool,
+    /// Essais en échec.
+    pub attempts: i64,
+}
+
+/// Résultat de `fn::connect_webhook_previous_due`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct PreviousDueList {
+    /// Anciens abonnements dus.
+    pub items: Vec<PreviousDueItem>,
+}
+
+/// Issue de la suppression d'un ancien abonnement chez le fournisseur.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
+#[surreal(untagged, rename_all = "snake_case")]
+pub enum PreviousOutcome {
+    /// Supprimé (ou déjà absent chez le fournisseur).
+    Removed,
+    /// En échec : repris à la purge suivante, abandonné au troisième échec.
+    Failed,
+    /// Échéance passée : rien à supprimer.
+    Expired,
+}
+
+/// Paramètres de `fn::connect_webhook_previous_removed` (session système).
+#[derive(Debug, Clone, SurrealValue)]
+pub struct PreviousRemovedParams {
+    /// Point d'arrivée.
+    pub webhook: String,
+    /// Issue.
+    pub outcome: PreviousOutcome,
+    /// Code de l'échec, sans détail sensible.
+    pub code: Option<String>,
+    /// Aucun essai ne pourra suivre (connexion supprimée) : un échec abandonne aussitôt.
+    pub last_attempt: bool,
+}
+
+/// Résultat de `fn::connect_webhook_previous_removed`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct PreviousRemoved {
+    /// Point d'arrivée.
+    pub id: ConnectRecordId,
+    /// Issue notée : `removed`, `failed`, `expired`, `abandoned` (`None` : rien de gardé).
+    pub outcome: Option<String>,
+    /// Ancien abonnement encore gardé (échec repris à la purge suivante).
+    pub previous_subscription_id: Option<String>,
+}
+
 /// Paramètres de `fn::connect_purge_due`.
 #[derive(Debug, Clone, Default, SurrealValue)]
 pub struct PurgeParams {
@@ -511,4 +784,8 @@ pub struct PurgeResult {
     /// Secrets de connexions supprimées toujours à détruire (refus du coffre-fort, ou purge
     /// hors session système).
     pub secrets_failed: i64,
+    /// Rotations terminées (ancien secret détruit) ou abandonnées (en attente depuis 15 minutes).
+    pub rotations_finished: i64,
+    /// Rotations dont la fin a échoué (refus du coffre-fort, ou purge hors session système).
+    pub rotations_failed: i64,
 }

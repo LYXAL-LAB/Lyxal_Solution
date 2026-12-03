@@ -115,21 +115,44 @@ DEFINE FUNCTION OVERWRITE fn::connect_host_declared($url: any, $hosts: object) -
 DEFINE FUNCTION OVERWRITE fn::connect_trigger_problems($t: object) -> array {
     LET $field = "triggers." + $t.id;
     LET $kept = $t.keep_headers ?? [];
+    LET $sig = $t.signature ?? {};
+    LET $content = $sig.content ?? "body";
+    -- Contenus signés qui portent un horodatage : lu dans un en-tête ou dans la liste de l'en-tête
+    LET $timed = $content IN ["timestamp.body", "timestamp+body", "v0:timestamp:body", "method+url+body+timestamp"];
+    LET $has_stamp = $sig.timestamp_header IS NOT NONE OR $sig.list.timestamp IS NOT NONE;
+    -- Paramètres propres au HMAC (algorithme, liste) ; communs aux schémas signés
+    LET $hmac_only = [$sig.algorithm, $sig.list];
+    LET $signed_only = [$sig.encoding, $sig.content, $sig.timestamp_header, $sig.timestamp_unit, $sig.tolerance_seconds];
+    -- Poignées de main qui portent le secret de signature (origine handshake)
+    LET $learning = $t.handshake IN ["asana_hook_secret", "notion_verification_token"];
     RETURN array::flatten([
-        -- Signature HMAC : en-tête (et préfixe, horodatage) déclarés ; jeton partagé : en-tête ou
-        -- pointeur JSON dans chaque élément reçu (clientState de Microsoft)
-        IF $t.verification = "hmac_sha256_hex" AND $t.signature.header IS NONE { [[$field, "CONNECT_SIGNATURE_REQUIRED"]] } ELSE { [] },
-        IF $t.verification = "shared_token" AND ($t.signature.header IS NONE) = ($t.signature.pointer IS NONE) { [[$field, "CONNECT_SIGNATURE_REQUIRED"]] } ELSE { [] },
+        -- HMAC paramétré : en-tête de la signature ; horodatage déclaré pour un contenu horodaté
+        IF $t.verification = "hmac" AND $sig.header IS NONE { [[$field, "CONNECT_SIGNATURE_REQUIRED"]] } ELSE { [] },
+        IF $t.verification IN ["hmac", "ed25519", "rsa_sha256"] AND $timed AND !$has_stamp { [[$field, "CONNECT_SIGNATURE_REQUIRED"]] } ELSE { [] },
+        IF $t.verification = "hmac" AND $sig.pointer IS NOT NONE { [[$field, "CONNECT_SIGNATURE_INVALID"]] } ELSE { [] },
+        IF $sig.list IS NOT NONE AND ($sig.prefix IS NOT NONE OR $sig.timestamp_header IS NOT NONE) { [[$field, "CONNECT_SIGNATURE_INVALID"]] } ELSE { [] },
+        -- Signatures asymétriques (Discord, Wise) : en-tête, clé publique saisie, aucun paramètre du HMAC
+        IF $t.verification IN ["ed25519", "rsa_sha256"] AND $sig.header IS NONE { [[$field, "CONNECT_SIGNATURE_REQUIRED"]] } ELSE { [] },
+        IF $t.verification IN ["ed25519", "rsa_sha256"] AND (array::any($hmac_only, |$v| $v IS NOT NONE) OR $sig.pointer IS NOT NONE OR $content = "url+sorted_params") { [[$field, "CONNECT_SIGNATURE_INVALID"]] } ELSE { [] },
+        IF $t.verification IN ["ed25519", "rsa_sha256"] AND $t.secret != "supplied" { [[$field, "CONNECT_SECRET_SUPPLIED_REQUIRED"]] } ELSE { [] },
+        -- Jeton partagé : en-tête (préfixe permis : Bearer) ou pointeur JSON dans chaque élément
+        -- reçu (clientState de Microsoft) ; aucun paramètre de signature
+        IF $t.verification = "shared_token" AND ($sig.header IS NONE) = ($sig.pointer IS NONE) { [[$field, "CONNECT_SIGNATURE_REQUIRED"]] } ELSE { [] },
+        IF $t.verification = "shared_token" AND (array::any(array::concat($hmac_only, $signed_only), |$v| $v IS NOT NONE) OR ($sig.prefix IS NOT NONE AND $sig.header IS NONE)) { [[$field, "CONNECT_SIGNATURE_INVALID"]] } ELSE { [] },
         IF $t.kind = "webhook_subscription" AND $t.subscription IS NONE { [[$field, "CONNECT_SUBSCRIPTION_REQUIRED"]] } ELSE { [] },
         IF $t.kind = "webhook_app" AND $t.route_by IS NONE { [[$field, "CONNECT_ROUTE_REQUIRED"]] } ELSE { [] },
         -- Secret rendu par le fournisseur : seulement à la création d'un abonnement chez lui
         IF $t.secret = "provider" AND $t.subscription IS NONE { [[$field, "CONNECT_SUBSCRIPTION_REQUIRED"]] } ELSE { [] },
         -- Secret d'une application (webhook d'application) : saisi par l'administrateur
         IF $t.kind = "webhook_app" AND $t.secret != "supplied" { [[$field, "CONNECT_SECRET_SUPPLIED_REQUIRED"]] } ELSE { [] },
+        -- Secret reçu à la poignée de main : seulement avec une poignée de main qui le porte, et
+        -- une telle poignée de main seulement avec cette origine ; vérifié par un HMAC
+        IF ($t.secret = "handshake") != $learning { [[$field, "CONNECT_HANDSHAKE_REQUIRED"]] } ELSE { [] },
+        IF $t.secret = "handshake" AND $t.verification != "hmac" { [[$field, "CONNECT_SIGNATURE_INVALID"]] } ELSE { [] },
         -- Aucun en-tête de signature, de jeton ni de session gardé dans la boîte d'arrivée
-        IF array::len(array::intersect($kept, array::filter([$t.signature.header, "authorization", "cookie", "proxy-authorization"], |$h| $h IS NOT NONE))) > 0 { [[$field, "CONNECT_HEADER_NOT_KEPT"]] } ELSE { [] }
+        IF array::len(array::intersect($kept, array::filter([$sig.header, "authorization", "cookie", "proxy-authorization"], |$h| $h IS NOT NONE))) > 0 { [[$field, "CONNECT_HEADER_NOT_KEPT"]] } ELSE { [] }
     ]);
-} COMMENT "Interne (fn::connect_definition_check) : incohérences d'un déclencheur de webhook ($t) : en-tête de signature d'un HMAC, en-tête ou pointeur d'un jeton partagé, cycle de vie d'un abonnement, routage d'un webhook d'application, origine du secret (provider : abonnement chez le fournisseur ; webhook d'application : saisi), en-têtes gardés sans signature ni jeton. Liste de [champ, code]";
+} COMMENT "Interne (fn::connect_definition_check) : incohérences d'un déclencheur de webhook ($t) : en-tête de signature d'un HMAC paramétré ou d'une signature asymétrique, horodatage d'un contenu horodaté, paramètres propres à un schéma (CONNECT_SIGNATURE_INVALID), clé publique saisie (ed25519, rsa_sha256), en-tête ou pointeur d'un jeton partagé, cycle de vie d'un abonnement, routage d'un webhook d'application, origine du secret (provider : abonnement chez le fournisseur ; webhook d'application : saisi ; handshake : poignée de main qui le porte, sinon CONNECT_HANDSHAKE_REQUIRED), en-têtes gardés sans signature ni jeton. Liste de [champ, code]";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_poll_trigger_problems (interne)
@@ -148,7 +171,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_trigger_problems($t: object, $operati
         IF $operation IS NOT NONE AND "cursor" NOT IN $inputs { [[$field, "CONNECT_POLL_CURSOR_INPUT_REQUIRED"]] } ELSE { [] },
         IF $operation IS NOT NONE AND array::len(array::complement(object::keys($t.config.fields ?? {}), $inputs)) > 0 { [[$field, "CONNECT_POLL_CONFIG_NOT_INPUT"]] } ELSE { [] },
         -- Rien d'un webhook : ni vérification, ni abonnement, ni poignée de main, ni routage
-        IF array::any([$t.verification, $t.subscription, $t.handshake, $t.route_by, $t.signature, $t.items], |$v| $v IS NOT NONE) { [[$field, "CONNECT_POLL_WEBHOOK_FIELD"]] } ELSE { [] }
+        IF array::any([$t.verification, $t.subscription, $t.handshake, $t.route_by, $t.signature, $t.items, $t.body_format], |$v| $v IS NOT NONE) { [[$field, "CONNECT_POLL_WEBHOOK_FIELD"]] } ELSE { [] }
     ]);
 } COMMENT "Interne (fn::connect_definition_check) : incohérences d'un déclencheur polling ($t) au regard des profils des opérations ($operations : { id, effect, scopes, inputs }) : opération de liste et déduplication (key ou timestamp) déclarées, opération en lecture, entrée cursor (curseur du fournisseur) et entrées de chaque champ de la configuration du déclencheur, aucun champ propre aux webhooks. Liste de [champ, code]";
 
@@ -231,12 +254,22 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
                         header: $header,
                         prefix: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 32 } }] },
                         timestamp_header: $header,
-                        pointer: $text
+                        pointer: $text,
+                        algorithm: { pipeline: [{ rule: "enum", options: { allowed: ["sha256", "sha1"], case_sensitive: true } }] },
+                        encoding: { pipeline: [{ rule: "enum", options: { allowed: ["hex", "base64"], case_sensitive: true } }] },
+                        content: { pipeline: [{ rule: "enum", options: { allowed: ["body", "timestamp.body", "timestamp+body", "v0:timestamp:body", "url+body", "body+url", "method+url+body+timestamp", "url+sorted_params"], case_sensitive: true } }] },
+                        list: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {
+                            timestamp: { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 16 } }] },
+                            signature: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 16 } }], required: true }
+                        }, unknown_keys: "reject" } } }] },
+                        timestamp_unit: { pipeline: [{ rule: "enum", options: { allowed: ["seconds", "milliseconds"], case_sensitive: true } }] },
+                        tolerance_seconds: { pipeline: [{ rule: "integer", options: { min_value: 30, max_value: 3600 } }] }
                     }, unknown_keys: "reject" } } }] },
-                    secret: { pipeline: [{ rule: "enum", options: { allowed: ["generated", "supplied", "provider"], case_sensitive: true } }], default: "generated" },
+                    secret: { pipeline: [{ rule: "enum", options: { allowed: ["generated", "supplied", "provider", "handshake"], case_sensitive: true } }], default: "generated" },
                     scopes: $names,
                     config: { pipeline: [{ rule: "is_object" }] },
                     items: $text,
+                    body_format: { pipeline: [{ rule: "enum", options: { allowed: ["json", "form"], case_sensitive: true } }] },
                     event_id: $text,
                     event_id_headers: $headers,
                     event_type: $text,

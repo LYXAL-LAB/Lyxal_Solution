@@ -14,6 +14,28 @@
 //!   configuration ou des options), secret rendu une seule fois ; jamais renouvelé (pas
 //!   d'échéance) ; suppression par `DELETE`.
 //!
+//! Pour le lot B (plan §5.4 ; forme écrite d'après la documentation publique des fournisseurs, à
+//! confirmer à la PR B qui ajoute leurs connecteurs) :
+//!
+//! * `github_hook` : crochet d'un dépôt (`POST <path>`, `path` des options, `:owner` et `:repo`
+//!   de la configuration ; secret de signature dans `config.secret`), secret changé par `PATCH`,
+//!   supprimé par `DELETE <path>/<id>` ;
+//! * `shopify_webhook_subscription` : mutation GraphQL `webhookSubscriptionCreate` (sujet de la
+//!   configuration ou des options), suppression par `webhookSubscriptionDelete` ; le secret est
+//!   celui de l'application, jamais envoyé ;
+//! * `brevo_webhook` : `POST webhooks` (adresse, événements, sorte), jeton porteur rendu par
+//!   Brevo dans `Authorization` (`auth`), changé par `PUT`, supprimé par `DELETE` ;
+//! * `qonto_webhook_subscription`, `pennylane_webhook_subscription` : `POST <path>` (adresse,
+//!   sortes d'événements), secret de signature rendu une seule fois par le fournisseur, supprimé
+//!   par `DELETE <path>/<id>`.
+//!
+//! Rotation du secret de signature (plan §5.4, [`rotate`]) : un schéma qui porte le secret chez le
+//! fournisseur le reçoit à nouveau — canal Google et abonnement Microsoft recréés, crochet GitHub
+//! et webhook Brevo modifiés en place ; un schéma dont le fournisseur rend le secret (Stripe,
+//! Qonto, Pennylane) est recréé ; Shopify n'a rien à changer chez le fournisseur. Un abonnement
+//! recréé garde l'ancien jusqu'à la fin du chevauchement, où la tâche `connect.purge` le supprime
+//! (décision du CTO du 2026-12-02).
+//!
 //! Chaque requête part par [`ConnectClient::call_scheme`] (destination déclarée par les données
 //! du connecteur, secret de la connexion appliqué au dernier moment, `lyxal_outbound`). Un refus
 //! du fournisseur donne `CONNECT_WEBHOOK_SUBSCRIPTION_FAILED` avec le seul statut HTTP.
@@ -29,7 +51,7 @@ use rand_core::{OsRng, RngCore};
 use serde_json::{json, Value};
 
 use crate::client::ConnectClient;
-use crate::error::{ConnectError, ConnectResult, DEFINITION_INVALID};
+use crate::error::{ConnectError, ConnectResult, DEFINITION_INVALID, OUTCOME_UNKNOWN};
 use crate::models::{OperationPrepared, WebhookCallTarget};
 use crate::request::{RequestBody, RequestDescription};
 
@@ -68,6 +90,41 @@ enum Scheme {
     GoogleWatch,
     MsGraph,
     StripeEndpoint,
+    GithubHook,
+    Shopify,
+    Brevo,
+    Qonto,
+    Pennylane,
+}
+
+/// Abonnement recréé ou modifié par une rotation du secret de signature.
+pub struct Rotated {
+    /// Abonnement chez le fournisseur après la rotation.
+    pub outcome: SubscriptionOutcome,
+    /// Vrai si l'abonnement est nouveau : l'ancien est gardé jusqu'à la fin du chevauchement,
+    /// puis supprimé par la tâche `connect.purge`.
+    pub replaced: bool,
+}
+
+/// Vrai si le schéma envoie le secret de signature au fournisseur (une rotation le lui renvoie).
+pub(crate) fn carries_secret(subscription: &str) -> bool {
+    matches!(
+        subscription,
+        "google_watch" | "ms_graph_subscription" | "github_hook" | "brevo_webhook"
+    )
+}
+
+/// Vrai si une rotation modifie l'abonnement en place chez le fournisseur (crochet GitHub,
+/// webhook Brevo) : écriture idempotente du nouveau secret, rejouable, dont l'issue peut rester
+/// inconnue ([`OUTCOME_UNKNOWN`]).
+pub(crate) fn rewrites_in_place(subscription: &str) -> bool {
+    matches!(subscription, "github_hook" | "brevo_webhook")
+}
+
+/// Vrai si l'échec d'une écriture chez le fournisseur laisse son issue inconnue (délai dépassé,
+/// échange interrompu, réponse `5xx` à une écriture) : le fournisseur a pu l'appliquer.
+pub(crate) fn outcome_unknown(error: &ConnectError) -> bool {
+    error.code() == OUTCOME_UNKNOWN
 }
 
 impl Scheme {
@@ -78,6 +135,11 @@ impl Scheme {
             Some("google_watch") => Self::GoogleWatch,
             Some("ms_graph_subscription") => Self::MsGraph,
             Some("stripe_webhook_endpoint") => Self::StripeEndpoint,
+            Some("github_hook") => Self::GithubHook,
+            Some("shopify_webhook_subscription") => Self::Shopify,
+            Some("brevo_webhook") => Self::Brevo,
+            Some("qonto_webhook_subscription") => Self::Qonto,
+            Some("pennylane_webhook_subscription") => Self::Pennylane,
             _ => {
                 return Err(ConnectError::refused(
                     DEFINITION_INVALID,
@@ -98,6 +160,18 @@ fn refused(response: &OutboundResponse) -> ConnectError {
         SUBSCRIPTION_FAILED,
         format!("statut {} du fournisseur", response.status),
     )
+}
+
+/// Refus d'une écriture en place (rotation) : réponse `5xx` à une écriture, issue inconnue
+/// ([`OUTCOME_UNKNOWN`], le fournisseur a pu l'appliquer) ; sinon [`refused`].
+fn refused_in_place(response: &OutboundResponse) -> ConnectError {
+    if response.outcome_unknown {
+        return ConnectError::refused(
+            OUTCOME_UNKNOWN,
+            format!("statut {} du fournisseur, issue inconnue", response.status),
+        );
+    }
+    refused(response)
 }
 
 fn success(response: &OutboundResponse) -> bool {
@@ -206,6 +280,97 @@ pub(crate) async fn create(
             graph_create(client, prepared, &trigger, address, secret, now).await
         }
         Scheme::StripeEndpoint => stripe_create(client, prepared, &trigger, &config, address).await,
+        Scheme::GithubHook => {
+            let secret = secret.ok_or_else(|| invalid("secret du crochet absent"))?;
+            github_create(client, prepared, &trigger, &config, address, secret).await
+        }
+        Scheme::Shopify => shopify_create(client, prepared, &trigger, &config, address).await,
+        Scheme::Brevo => {
+            let secret = secret.ok_or_else(|| invalid("jeton du webhook absent"))?;
+            brevo_write(client, prepared, &trigger, &config, address, secret, None).await
+        }
+        Scheme::Qonto | Scheme::Pennylane => {
+            provider_create(client, prepared, scheme, &trigger, &config, address).await
+        }
+    }
+}
+
+/// Rotation du secret de signature chez le fournisseur ([`Rotated`]) : `secret` est le nouveau
+/// secret (aucun pour un schéma dont le fournisseur rend le secret).
+pub(crate) async fn rotate(
+    client: &ConnectClient,
+    prepared: &OperationPrepared,
+    target: &WebhookCallTarget,
+    address: &str,
+    secret: Option<&SecretString>,
+    now: i64,
+) -> ConnectResult<Rotated> {
+    let (scheme, trigger, config) = Scheme::of(target)?;
+    let same = |outcome: SubscriptionOutcome| Rotated {
+        outcome,
+        replaced: false,
+    };
+    match scheme {
+        Scheme::GithubHook => {
+            let secret = secret.ok_or_else(|| invalid("secret du crochet absent"))?;
+            let id = target
+                .subscription_id
+                .clone()
+                .ok_or_else(|| invalid("crochet absent"))?;
+            let mut hook_path = path(&trigger, "path", &config)?;
+            hook_path.push(id.clone());
+            let response = client
+                .call_scheme(
+                    prepared,
+                    &json_request(
+                        "PATCH",
+                        hook_path,
+                        Some(json!({ "config": github_config(address, secret) })),
+                    ),
+                    Effect::Write,
+                )
+                .await?;
+            if !success(&response) {
+                return Err(refused_in_place(&response));
+            }
+            Ok(same(SubscriptionOutcome {
+                subscription_id: Some(id),
+                resource: None,
+                expires_at: None,
+                provider_secret: None,
+            }))
+        }
+        Scheme::Brevo => {
+            let secret = secret.ok_or_else(|| invalid("jeton du webhook absent"))?;
+            let id = target
+                .subscription_id
+                .clone()
+                .ok_or_else(|| invalid("webhook absent"))?;
+            Ok(same(
+                brevo_write(
+                    client,
+                    prepared,
+                    &trigger,
+                    &config,
+                    address,
+                    secret,
+                    Some(id),
+                )
+                .await?,
+            ))
+        }
+        Scheme::Shopify => Ok(same(SubscriptionOutcome {
+            subscription_id: target.subscription_id.clone(),
+            resource: target.subscription_resource.clone(),
+            expires_at: None,
+            provider_secret: None,
+        })),
+        // Nouvel abonnement (nouveau secret porté, ou rendu par le fournisseur) ; l'ancien est
+        // gardé jusqu'à la fin du chevauchement, puis supprimé par connect.purge
+        _ => Ok(Rotated {
+            outcome: create(client, prepared, target, address, secret, now).await?,
+            replaced: true,
+        }),
     }
 }
 
@@ -265,9 +430,15 @@ pub(crate) async fn renew(
                 provider_secret: None,
             })
         }
-        Scheme::StripeEndpoint => Ok(SubscriptionOutcome {
+        // Sans échéance chez le fournisseur : rien à renouveler
+        Scheme::StripeEndpoint
+        | Scheme::GithubHook
+        | Scheme::Shopify
+        | Scheme::Brevo
+        | Scheme::Qonto
+        | Scheme::Pennylane => Ok(SubscriptionOutcome {
             subscription_id: target.subscription_id.clone(),
-            resource: None,
+            resource: target.subscription_resource.clone(),
             expires_at: None,
             provider_secret: None,
         }),
@@ -293,6 +464,14 @@ pub(crate) async fn delete(
         Scheme::MsGraph => json_request("DELETE", vec!["subscriptions".to_string(), id], None),
         Scheme::StripeEndpoint => {
             json_request("DELETE", vec!["webhook_endpoints".to_string(), id], None)
+        }
+        Scheme::GithubHook | Scheme::Brevo | Scheme::Qonto | Scheme::Pennylane => {
+            let mut hook_path = scheme_path(scheme, &trigger, &config)?;
+            hook_path.push(id);
+            json_request("DELETE", hook_path, None)
+        }
+        Scheme::Shopify => {
+            return shopify_delete(client, prepared, &trigger, &config, &id).await;
         }
     };
     let response = client
@@ -459,6 +638,300 @@ async fn stripe_create(
     })
 }
 
+/// Chemin des abonnements d'un schéma : `path` des options (segments `:nom` de la
+/// configuration), sinon le chemin par défaut du fournisseur.
+fn scheme_path(scheme: Scheme, trigger: &Value, config: &Value) -> ConnectResult<Vec<String>> {
+    if options(trigger).get("path").is_some() {
+        return path(trigger, "path", config);
+    }
+    let default: &[&str] = match scheme {
+        Scheme::Brevo => &["webhooks"],
+        Scheme::Qonto | Scheme::Pennylane => &["webhook_subscriptions"],
+        Scheme::Shopify => &["graphql.json"],
+        _ => return Err(invalid("chemin de l'abonnement absent des options")),
+    };
+    Ok(default.iter().map(|s| (*s).to_string()).collect())
+}
+
+/// Événements demandés : `events` de la configuration, sinon `events` des options.
+fn events(trigger: &Value, config: &Value) -> Vec<String> {
+    config
+        .get("events")
+        .or_else(|| options(trigger).get("events"))
+        .and_then(Value::as_array)
+        .map(|items| {
+            items
+                .iter()
+                .filter_map(Value::as_str)
+                .map(str::to_string)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Texte d'un identifiant rendu (texte ou nombre) au premier pointeur présent.
+fn id_at(body: &Value, pointers: &[&str]) -> Option<String> {
+    pointers
+        .iter()
+        .find_map(|pointer| match body.pointer(pointer) {
+            Some(Value::String(text)) if !text.is_empty() => Some(text.clone()),
+            Some(Value::Number(number)) => Some(number.to_string()),
+            _ => None,
+        })
+}
+
+fn github_config(address: &str, secret: &SecretString) -> Value {
+    json!({
+        "url": address,
+        "content_type": "json",
+        "secret": secret.expose_secret(),
+        "insecure_ssl": "0",
+    })
+}
+
+async fn github_create(
+    client: &ConnectClient,
+    prepared: &OperationPrepared,
+    trigger: &Value,
+    config: &Value,
+    address: &str,
+    secret: &SecretString,
+) -> ConnectResult<SubscriptionOutcome> {
+    let mut wanted = events(trigger, config);
+    if wanted.is_empty() {
+        wanted.push("push".to_string());
+    }
+    let body = json!({
+        "name": "web",
+        "active": true,
+        "events": wanted,
+        "config": github_config(address, secret),
+    });
+    let response = client
+        .call_scheme(
+            prepared,
+            &json_request(
+                "POST",
+                scheme_path(Scheme::GithubHook, trigger, config)?,
+                Some(body),
+            ),
+            Effect::Write,
+        )
+        .await?;
+    if !success(&response) {
+        return Err(refused(&response));
+    }
+    let body = json_body(&response)?;
+    Ok(SubscriptionOutcome {
+        subscription_id: id_at(&body, &["/id"]),
+        resource: None,
+        expires_at: None,
+        provider_secret: None,
+    })
+}
+
+/// Requête GraphQL d'une mutation de l'API d'administration de Shopify.
+fn shopify_request(
+    trigger: &Value,
+    config: &Value,
+    query: &str,
+    variables: Value,
+) -> ConnectResult<RequestDescription> {
+    Ok(json_request(
+        "POST",
+        scheme_path(Scheme::Shopify, trigger, config)?,
+        Some(json!({ "query": query, "variables": variables })),
+    ))
+}
+
+/// Erreurs d'une réponse GraphQL de Shopify (`errors`, ou `userErrors` de la mutation).
+fn shopify_failed(body: &Value, mutation: &str) -> bool {
+    let errors = body.get("errors").and_then(Value::as_array);
+    let user = body
+        .pointer(&format!("/data/{mutation}/userErrors"))
+        .and_then(Value::as_array);
+    errors.is_some_and(|list| !list.is_empty()) || user.is_some_and(|list| !list.is_empty())
+}
+
+async fn shopify_create(
+    client: &ConnectClient,
+    prepared: &OperationPrepared,
+    trigger: &Value,
+    config: &Value,
+    address: &str,
+) -> ConnectResult<SubscriptionOutcome> {
+    let topic = config
+        .get("topic")
+        .or_else(|| options(trigger).get("topic"))
+        .and_then(Value::as_str)
+        .ok_or_else(|| invalid("sujet de l'abonnement Shopify absent"))?;
+    let request = shopify_request(
+        trigger,
+        config,
+        "mutation lyxalWebhookCreate($topic: WebhookSubscriptionTopic!, $subscription: WebhookSubscriptionInput!) { webhookSubscriptionCreate(topic: $topic, webhookSubscription: $subscription) { webhookSubscription { id } userErrors { field message } } }",
+        json!({ "topic": topic, "subscription": { "callbackUrl": address, "format": "JSON" } }),
+    )?;
+    let response = client
+        .call_scheme(prepared, &request, Effect::Write)
+        .await?;
+    if !success(&response) {
+        return Err(refused(&response));
+    }
+    let body = json_body(&response)?;
+    if shopify_failed(&body, "webhookSubscriptionCreate") {
+        return Err(ConnectError::refused(
+            SUBSCRIPTION_FAILED,
+            "abonnement refusé par Shopify",
+        ));
+    }
+    Ok(SubscriptionOutcome {
+        subscription_id: id_at(
+            &body,
+            &["/data/webhookSubscriptionCreate/webhookSubscription/id"],
+        ),
+        resource: None,
+        expires_at: None,
+        provider_secret: None,
+    })
+}
+
+async fn shopify_delete(
+    client: &ConnectClient,
+    prepared: &OperationPrepared,
+    trigger: &Value,
+    config: &Value,
+    id: &str,
+) -> ConnectResult<()> {
+    let request = shopify_request(
+        trigger,
+        config,
+        "mutation lyxalWebhookDelete($id: ID!) { webhookSubscriptionDelete(id: $id) { deletedWebhookSubscriptionId userErrors { field message } } }",
+        json!({ "id": id }),
+    )?;
+    let response = client
+        .call_scheme(prepared, &request, Effect::Write)
+        .await?;
+    if response.status == 404 {
+        return Ok(());
+    }
+    if !success(&response) {
+        return Err(refused(&response));
+    }
+    if shopify_failed(&json_body(&response)?, "webhookSubscriptionDelete") {
+        return Err(ConnectError::refused(
+            SUBSCRIPTION_FAILED,
+            "suppression refusée par Shopify",
+        ));
+    }
+    Ok(())
+}
+
+/// Webhook Brevo créé (`id` absent) ou modifié (`PUT`, rotation du jeton).
+async fn brevo_write(
+    client: &ConnectClient,
+    prepared: &OperationPrepared,
+    trigger: &Value,
+    config: &Value,
+    address: &str,
+    secret: &SecretString,
+    id: Option<String>,
+) -> ConnectResult<SubscriptionOutcome> {
+    let wanted = events(trigger, config);
+    if wanted.is_empty() {
+        return Err(invalid("événements du webhook Brevo absents"));
+    }
+    let mut body = json!({
+        "url": address,
+        "description": "Lyxal (lyxal_connect)",
+        "events": wanted,
+        "auth": { "type": "bearer", "token": secret.expose_secret() },
+    });
+    let mut hook_path = scheme_path(Scheme::Brevo, trigger, config)?;
+    let method = match &id {
+        Some(id) => {
+            hook_path.push(id.clone());
+            "PUT"
+        }
+        None => {
+            let kind = config
+                .get("type")
+                .or_else(|| options(trigger).get("type"))
+                .and_then(Value::as_str)
+                .unwrap_or("transactional");
+            body["type"] = json!(kind);
+            "POST"
+        }
+    };
+    let response = client
+        .call_scheme(
+            prepared,
+            &json_request(method, hook_path, Some(body)),
+            Effect::Write,
+        )
+        .await?;
+    if !success(&response) {
+        return Err(if id.is_some() {
+            refused_in_place(&response)
+        } else {
+            refused(&response)
+        });
+    }
+    let subscription_id = match id {
+        Some(id) => Some(id),
+        None => id_at(&json_body(&response)?, &["/id"]),
+    };
+    Ok(SubscriptionOutcome {
+        subscription_id,
+        resource: None,
+        expires_at: None,
+        provider_secret: None,
+    })
+}
+
+/// Abonnement dont le fournisseur rend le secret de signature (Qonto, Pennylane).
+async fn provider_create(
+    client: &ConnectClient,
+    prepared: &OperationPrepared,
+    scheme: Scheme,
+    trigger: &Value,
+    config: &Value,
+    address: &str,
+) -> ConnectResult<SubscriptionOutcome> {
+    let wanted = events(trigger, config);
+    if wanted.is_empty() {
+        return Err(invalid("événements de l'abonnement absents"));
+    }
+    let body = match scheme {
+        Scheme::Qonto => json!({ "callback_url": address, "types": wanted }),
+        _ => json!({ "callback_url": address, "events": wanted }),
+    };
+    let response = client
+        .call_scheme(
+            prepared,
+            &json_request("POST", scheme_path(scheme, trigger, config)?, Some(body)),
+            Effect::Write,
+        )
+        .await?;
+    if !success(&response) {
+        return Err(refused(&response));
+    }
+    let body = json_body(&response)?;
+    let secret = id_at(
+        &body,
+        &["/secret", "/webhook_subscription/secret", "/data/secret"],
+    )
+    .ok_or_else(|| ConnectError::refused(SUBSCRIPTION_FAILED, "secret de l'abonnement absent"))?;
+    Ok(SubscriptionOutcome {
+        subscription_id: id_at(&body, &["/id", "/webhook_subscription/id", "/data/id"]),
+        resource: None,
+        expires_at: None,
+        provider_secret: Some(
+            SecretString::new(secret)
+                .map_err(|_| ConnectError::refused(SUBSCRIPTION_FAILED, "secret trop long"))?,
+        ),
+    })
+}
+
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod tests {
@@ -484,5 +957,59 @@ mod tests {
         assert!(path(&trigger, "path", &json!({})).is_err());
         assert!(path(&trigger, "stop_path", &json!({})).is_err());
         assert_eq!(channel_id().len(), 24);
+    }
+
+    #[test]
+    fn lot_b_schemes_have_default_paths_and_read_identifiers() {
+        let none = json!({});
+        assert_eq!(
+            scheme_path(Scheme::Brevo, &none, &none).expect("chemin"),
+            vec!["webhooks"]
+        );
+        assert_eq!(
+            scheme_path(Scheme::Qonto, &none, &none).expect("chemin"),
+            vec!["webhook_subscriptions"]
+        );
+        assert!(scheme_path(Scheme::GithubHook, &none, &none).is_err());
+        let github =
+            json!({ "subscription_options": { "path": ["repos", ":owner", ":repo", "hooks"] } });
+        assert_eq!(
+            scheme_path(
+                Scheme::GithubHook,
+                &github,
+                &json!({ "owner": "lyxal", "repo": "os" })
+            )
+            .expect("chemin"),
+            vec!["repos", "lyxal", "os", "hooks"]
+        );
+        assert_eq!(id_at(&json!({ "id": 42 }), &["/id"]).as_deref(), Some("42"));
+        assert_eq!(
+            id_at(
+                &json!({ "webhook_subscription": { "id": "w1" } }),
+                &["/id", "/webhook_subscription/id"]
+            )
+            .as_deref(),
+            Some("w1")
+        );
+        assert_eq!(
+            events(
+                &json!({ "subscription_options": { "events": ["a"] } }),
+                &json!({ "events": ["b"] })
+            ),
+            vec!["b"]
+        );
+        assert!(carries_secret("github_hook") && carries_secret("google_watch"));
+        assert!(
+            !carries_secret("stripe_webhook_endpoint")
+                && !carries_secret("shopify_webhook_subscription")
+        );
+        assert!(shopify_failed(
+            &json!({ "data": { "m": { "userErrors": [{ "message": "x" }] } } }),
+            "m"
+        ));
+        assert!(!shopify_failed(
+            &json!({ "data": { "m": { "userErrors": [] } } }),
+            "m"
+        ));
     }
 }

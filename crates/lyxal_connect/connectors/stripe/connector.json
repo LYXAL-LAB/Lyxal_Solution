@@ -56,7 +56,15 @@
     {
       "id": "events",
       "kind": "webhook_manual",
-      "verification": "stripe_v1",
+      "verification": "hmac",
+      "signature": {
+        "header": "stripe-signature",
+        "list": {
+          "timestamp": "t",
+          "signature": "v1"
+        },
+        "content": "timestamp.body"
+      },
       "secret": "provider",
       "subscription": "stripe_webhook_endpoint",
       "subscription_options": {

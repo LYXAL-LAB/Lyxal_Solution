@@ -33,6 +33,13 @@
 //!   **une seule fois** ;
 //! * `DELETE /endpoints/{id}` (session) : point retiré, abonnement supprimé au mieux chez le
 //!   fournisseur, secret de signature détruit aussitôt ;
+//! * `GET /endpoints/{id}/url` (session : `connect.webhook.manage`) : adresse réaffichée au nom de
+//!   l'appelant (réaffichage compté et journalisé), avec le jeton de vérification d'une poignée de
+//!   main `GET` (Meta) et le jeton reçu de Notion ;
+//! * `POST /endpoints/{id}/rotate` (session : `connect.webhook.manage`) : rotation sans coupure
+//!   du secret de signature (`{ overlap_seconds, signing_secret }`) ; l'ancien secret reste
+//!   accepté pendant le chevauchement ; nouveau secret tiré par Lyxal d'un point manuel rendu
+//!   **une seule fois** ;
 //! * `POST /triggers` (session : `connect.webhook.manage` et usage de la connexion) : abonnement
 //!   d'une connexion à un déclencheur par interrogation (déclencheur, configuration, intervalle,
 //!   abonné) ; première passe lancée tout de suite, sans rien signaler de l'existant ;
@@ -40,7 +47,9 @@
 //! * `DELETE /triggers/{id}` (session) : désabonnement ;
 //! * `POST /webhooks/{clé}` (sans session : signature) : réception d'un webhook (débit, `404`
 //!   identique, taille bornée avant lecture, poignée de main, vérification, boîte d'arrivée
-//!   dédoublonnée) ; réponses sans corps hors poignée de main.
+//!   dédoublonnée) ; réponses sans corps hors poignée de main ;
+//! * `GET /webhooks/{clé}` (sans session) : poignée de main `GET` déclarée par le déclencheur
+//!   (Meta, Dropbox, X) ; sinon `404` identique.
 //!
 //! Installation à l'activation (décision L36) : `POST /oauth/start`, `POST /connections` et
 //! `POST /endpoints` pour un connecteur de réception seule installent d'abord, par la session
@@ -58,9 +67,9 @@ use crate::context::AppContext;
 use crate::error::ServerError;
 use crate::modules::connect::ConnectHost;
 use axum::body::{Body, Bytes};
-use axum::extract::{ConnectInfo, DefaultBodyLimit, Path, Query, State};
+use axum::extract::{ConnectInfo, DefaultBodyLimit, Path, Query, RawQuery, State};
 use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE, LOCATION, SET_COOKIE};
-use axum::http::{HeaderMap, HeaderValue, StatusCode};
+use axum::http::{HeaderMap, HeaderName, HeaderValue, Method, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{delete, get, post};
 use axum::Router;
@@ -70,7 +79,7 @@ use lyxal_connect::models::{
 };
 use lyxal_connect::{
     CallbackRequest, ConnectError, ConnectStore, Incoming, Reply, ServiceAccountConnectionParams,
-    StartRequest, StaticCredentials, WebhookRequest,
+    StartRequest, StaticCredentials, WebhookRequest, WebhookRotateRequest, WEBHOOK_PATH,
 };
 use lyxal_crypto::SecretString;
 use lyxal_surreal::{SurrealValue, ToSql};
@@ -102,12 +111,16 @@ pub fn routes() -> Router<AppContext> {
         )
         .route("/endpoints", post(endpoint_create))
         .route("/endpoints/:id", delete(endpoint_delete))
+        .route("/endpoints/:id/url", get(endpoint_url))
+        .route("/endpoints/:id/rotate", post(endpoint_rotate))
         .route("/triggers", post(trigger_subscribe).get(trigger_list))
         .route("/triggers/:id", delete(trigger_unsubscribe))
         // Corps lu par la route elle-même, borné au réglage du point d'arrivée
         .route(
             "/webhooks/:key",
-            post(webhook_receive).layer(DefaultBodyLimit::disable()),
+            post(webhook_receive)
+                .get(webhook_receive)
+                .layer(DefaultBodyLimit::disable()),
         )
         .layer(axum::middleware::map_response(auth::no_store))
 }
@@ -771,6 +784,9 @@ async fn endpoint_create(
         if let Some(signing_secret) = &created.signing_secret {
             response["signing_secret"] = json!(signing_secret.expose_secret());
         }
+        if let Some(verify_token) = &created.verify_token {
+            response["verify_token"] = json!(verify_token.expose_secret());
+        }
         ok(StatusCode::CREATED, response)
     })
     .await
@@ -789,6 +805,79 @@ async fn endpoint_delete(
             .delete(&user, &record_of("connect_webhook", &id))
             .await?;
         ok(StatusCode::OK, deleted.into_value().into_json_value())
+    })
+    .await
+}
+
+/// `GET /connect/endpoints/{id}/url` : adresse du point d'arrivée réaffichée au nom de
+/// l'appelant (`connect.webhook.manage`, réaffichage compté et journalisé) → `{ webhook, url,
+/// verify_token?, verification_token? }`.
+async fn endpoint_url(
+    State(context): State<AppContext>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> Response {
+    handle(context, headers, |host, _, user| async move {
+        let revealed = host
+            .webhooks
+            .reveal_url(&user, &record_of("connect_webhook", &id))
+            .await?;
+        let mut response = json!({
+            "webhook": revealed.webhook,
+            "url": revealed.url.expose_secret(),
+        });
+        if let Some(token) = &revealed.verify_token {
+            response["verify_token"] = json!(token.expose_secret());
+        }
+        if let Some(token) = &revealed.verification_token {
+            response["verification_token"] = json!(token.expose_secret());
+        }
+        ok(StatusCode::OK, response)
+    })
+    .await
+}
+
+/// `POST /connect/endpoints/{id}/rotate` : `{ overlap_seconds, signing_secret }` → rotation
+/// sans coupure du secret de signature : `{ webhook, signing_secret? }` (nouveau secret tiré par
+/// Lyxal d'un point manuel, rendu une seule fois) ; l'ancien secret reste accepté jusqu'à
+/// `webhook.previous_valid_until`.
+async fn endpoint_rotate(
+    State(context): State<AppContext>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+    bytes: Bytes,
+) -> Response {
+    handle(context, headers, |host, _, user| async move {
+        let object = if bytes.is_empty() {
+            Map::new()
+        } else {
+            body(&bytes)?
+        };
+        let overlap_seconds = match object.get("overlap_seconds") {
+            None | Some(Value::Null) => None,
+            Some(value) => Some(
+                value
+                    .as_i64()
+                    .ok_or_else(|| invalid("overlap_seconds : entier attendu"))?,
+            ),
+        };
+        let rotated = host
+            .webhooks
+            .rotate(
+                &user,
+                WebhookRotateRequest {
+                    webhook: record_of("connect_webhook", &id),
+                    overlap_seconds,
+                    signing_secret: text(&object, "signing_secret")?.map(secret).transpose()?,
+                    language: None,
+                },
+            )
+            .await?;
+        let mut response = json!({ "webhook": rotated.webhook.into_value().into_json_value() });
+        if let Some(signing_secret) = &rotated.signing_secret {
+            response["signing_secret"] = json!(signing_secret.expose_secret());
+        }
+        ok(StatusCode::OK, response)
     })
     .await
 }
@@ -897,20 +986,31 @@ fn webhook_reply(reply: Reply) -> Response {
             .headers_mut()
             .insert(CONTENT_TYPE, HeaderValue::from_static(content_type));
     }
+    for (name, value) in reply.headers {
+        // Valeur d'un en-tête de poignée de main (défi borné, sans caractère de contrôle)
+        if let Ok(value) = HeaderValue::from_str(&value) {
+            response
+                .headers_mut()
+                .insert(HeaderName::from_static(name), value);
+        }
+    }
     response
 }
 
-/// `POST /connect/webhooks/{clé}` (sans session) : webhook reçu d'un service. Débit par adresse
-/// IP et par point d'arrivée, `404` identique pour une adresse inconnue, retirée ou expirée,
-/// corps borné à la taille réglée (`413`) avant d'être lu en entier, poignée de main,
-/// signature vérifiée (`401` sans détail), message rangé une fois (`200`, doublon compris) ;
-/// aucun traitement métier pendant la requête. Le journal ne porte que le réseau masqué de
-/// l'expéditeur.
+/// `POST` et `GET /connect/webhooks/{clé}` (sans session) : webhook reçu d'un service. Débit
+/// par adresse IP et par point d'arrivée, `404` identique pour une adresse inconnue, retirée ou
+/// expirée, corps borné à la taille réglée (`413`) avant d'être lu en entier, poignée de main
+/// (`GET` : poignée de main déclarée seulement), signature vérifiée (`401` sans détail), message
+/// rangé une fois (`200`, doublon compris) ; aucun traitement métier pendant la requête. Le
+/// journal ne porte que le réseau masqué de l'expéditeur.
+#[allow(clippy::too_many_arguments)]
 async fn webhook_receive(
     State(context): State<AppContext>,
+    method: Method,
     Path(key): Path<String>,
     address: Option<ConnectInfo<SocketAddr>>,
     Query(query): Query<Vec<(String, String)>>,
+    RawQuery(raw_query): RawQuery,
     headers: HeaderMap,
     body: Body,
 ) -> Response {
@@ -936,7 +1036,24 @@ async fn webhook_receive(
         Ok(opened) => match axum::body::to_bytes(body, opened.max_bytes).await {
             Err(_) => host.receiver.too_large(),
             Ok(bytes) => {
+                // Adresse publique telle que l'expéditeur l'a appelée (contenu signé de Twilio,
+                // HubSpot, Trello)
+                let url = context
+                    .config
+                    .connect
+                    .public_base_url
+                    .as_deref()
+                    .map(|base| {
+                        let mut url = format!("{}{WEBHOOK_PATH}{key}", base.trim_end_matches('/'));
+                        if let Some(raw) = raw_query.as_deref().filter(|raw| !raw.is_empty()) {
+                            url.push('?');
+                            url.push_str(raw);
+                        }
+                        url
+                    });
                 let incoming = Incoming {
+                    method: method.as_str().to_string(),
+                    url,
                     headers: headers
                         .iter()
                         .filter_map(|(name, value)| {

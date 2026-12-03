@@ -38,7 +38,7 @@
     LET $registered = fn::connect_definition_register({
         token: $begin.data.token, connector: $begin_pkg.connector, version: $begin_pkg.version, fingerprint: $begin_pkg.fingerprint, bundle: "liasse",
         functions: $begin_pkg.functions, data: $begin_pkg.header, operations: $begin_pkg.profiles,
-        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint"] }
+        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"] }
     });
     IF !$begin_package.ok OR !array::all($begin_operations) OR !$registered.ok { THROW "PREPARATION_REFUSEE"; };
     CREATE connect_connection:echo CONTENT { tenant: auth_organization:alpha, connector: "test_echo", major: 0, auth_mode: "bearer", owner: auth_identity:admin, label: "Écho", secret_path: "connect/connections/echo/credentials", state: "active", created_by: "system" };
@@ -414,7 +414,7 @@ RETURN fn::connect_poll_write_allowed({ tenant: auth_organization:alpha, connect
     };
     CREATE connect_webhook:manuel CONTENT {
         tenant: auth_organization:alpha, connection: connect_connection:quitte, connector: "test_echo", major: 0, trigger: "event",
-        kind: "webhook_manual", verification: "hmac_sha256_hex", key_hash: string::repeat("8", 64),
+        kind: "webhook_manual", verification: "hmac", key_hash: string::repeat("8", 64),
         secret_path: "connect/webhooks/manuel/signing_secret", state: "active", created_by: "auth_identity:admin"
     };
 };
@@ -442,11 +442,11 @@ RETURN fn::connect_webhook_teardown_list({ connection: "connect_connection:quitt
     LET $removed = fn::connect_webhook_remote_delete_record({ webhook: "connect_webhook:abonne", outcome: "removed" });
     LET $failed = fn::connect_webhook_remote_delete_record({ webhook: "connect_webhook:abonne", outcome: "failed", code: "CONNECT_REMOTE_UNAVAILABLE" });
     LET $entries = (SELECT VALUE event FROM connect_audit WHERE event.action = "webhook.remote_delete" ORDER BY seq);
-    RETURN $list.ok AND count(SELECT id FROM connect_audit WHERE event.action = "trigger.unsubscribe") = 2 AND $list.data.items == [{ webhook: connect_webhook:abonne, connector: "test_echo", trigger: "watch" }]
+    RETURN $list.ok AND count(SELECT id FROM connect_audit WHERE event.action = "trigger.unsubscribe") = 2 AND $list.data.items == [{ webhook: connect_webhook:abonne, connector: "test_echo", trigger: "watch", previous_subscription_id: NONE, previous_subscription_resource: NONE }]
         AND $prepared.ok AND $prepared.data.call.state = "deleted" AND $prepared.data.webhook.subscription_id = "canal-1"
         AND $prepared.data.call.base_url = "https://echo.lyxal.test/v1"
         AND $normal.error.code = "CONNECT_CONNECTION_STATE_INVALID"
-        AND $removed.ok AND $failed.ok AND array::len($entries) = 2
+        AND $removed.ok AND $failed.ok AND array::len($entries) = 2 AND $entries[0].details.previous = false
         AND $entries[0].outcome = "success" AND $entries[1].outcome = "failure" AND $entries[1].details.code = "CONNECT_REMOTE_UNAVAILABLE"
         AND fn::connect_webhook_remote_delete_record({ webhook: "connect_webhook:absent", outcome: "removed" }).error.code = "CONNECT_WEBHOOK_NOT_FOUND"
         AND fn::connect_webhook_remote_delete_record({ webhook: "connect_webhook:abonne", outcome: "autre" }).error.code = "CONNECT_INVALID_PARAMETERS";

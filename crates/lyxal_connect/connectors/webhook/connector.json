@@ -25,11 +25,12 @@
     {
       "id": "received",
       "kind": "webhook_manual",
-      "verification": "hmac_sha256_hex",
+      "verification": "hmac",
       "signature": {
         "header": "x-lyxal-signature",
         "prefix": "sha256=",
-        "timestamp_header": "x-lyxal-timestamp"
+        "timestamp_header": "x-lyxal-timestamp",
+        "content": "timestamp.body"
       },
       "event_id_headers": [
         "x-lyxal-event-id"

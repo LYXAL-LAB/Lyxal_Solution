@@ -156,6 +156,28 @@ pub struct Signature {
     pub timestamp_header: Option<String>,
     /// Pointeur du jeton dans chaque élément.
     pub pointer: Option<String>,
+    /// Algorithme du HMAC (`sha256`, `sha1`).
+    pub algorithm: Option<String>,
+    /// Encodage de la signature (`hex`, `base64`).
+    pub encoding: Option<String>,
+    /// Contenu signé (liste fermée).
+    pub content: Option<String>,
+    /// En-tête en liste `k=v,…` (Stripe).
+    pub list: Option<SignatureList>,
+    /// Unité de l'horodatage (`seconds`, `milliseconds`).
+    pub timestamp_unit: Option<String>,
+    /// Tolérance de l'horodatage, en secondes.
+    pub tolerance_seconds: Option<i64>,
+}
+
+/// En-tête de signature en liste `k=v,…` : clés de l'horodatage et des signatures.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SignatureList {
+    /// Clé de l'horodatage (`t`).
+    pub timestamp: Option<String>,
+    /// Clé des signatures (`v1`).
+    pub signature: String,
 }
 
 /// Déclencheur (webhook ou interrogation).
@@ -184,6 +206,8 @@ pub struct Trigger {
     pub config: Option<Value>,
     /// Pointeur d'un lot d'éléments.
     pub items: Option<String>,
+    /// Forme du corps reçu (`json` par défaut, `form` : formulaire encodé, Twilio).
+    pub body_format: Option<String>,
     /// Pointeur de l'identifiant de l'événement.
     pub event_id: Option<String>,
     /// En-têtes de l'identifiant de l'événement.

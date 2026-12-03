@@ -5,14 +5,18 @@
 //!   une par [`TokenSource::refresh`] (réservation à génération ; une connexion réservée par un
 //!   autre nœud est laissée à ce nœud) ; inscrite par l'hôte qui a ce code (`lyxal-server`) ;
 //! * `connect.webhook_renew` (handler, toutes les heures) : abonnements des webhooks renouvelés
-//!   avant leur échéance ([`WebhookRenewHandler`]) ;
+//!   avant leur échéance, et rotations basculées à issue inconnue confirmées ([`WebhookRenewHandler`]) ;
 //! * `connect.poll` (handler, chaque minute, et tout de suite pour un abonnement neuf) :
 //!   passes des abonnements d'interrogation ([`crate::polling::PollHandler`]) ;
 //! * `connect.catalog_install` (handler, chaque nuit à 03:17 UTC, et une fois après
 //!   l'enregistrement d'une release qui change un paquet installé) : connecteurs installés dont
 //!   un paquet plus récent est enregistré, réinstallés un à un ([`CatalogInstallHandler`],
 //!   décision L36) ;
-//! * `connect.purge` (fonction `fn::connect_purge_due`, toutes les heures) : aucun code Rust.
+//! * `connect.purge` (handler, toutes les heures) : anciens abonnements recréés par une rotation
+//!   supprimés au mieux chez le fournisseur à la fin du chevauchement (décision du CTO du
+//!   2026-12-02, [`Webhooks::remove_previous_subscriptions`]), puis `fn::connect_purge_due`
+//!   (sessions, jetons, boîte d'arrivée, secrets restés à détruire, anciens secrets des
+//!   rotations) ([`PurgeHandler`]).
 //!
 //! Les planifications sont créées par le hook d'installation de [`crate::ConnectModule`]
 //! ([`ensure_schedules`], rejouable). Aucun `tokio::spawn` : le travail de fond passe par le
@@ -30,14 +34,14 @@ use std::time::Duration;
 use surrealdb::types::{Object, SurrealValue};
 
 use crate::installer::DefinitionInstaller;
-use crate::models::{RefreshDueParams, RenewDueParams};
+use crate::models::{PurgeParams, RefreshDueParams, RenewDueParams};
 use crate::store::ConnectStore;
 use crate::tokens::{TokenSource, REFRESH_IN_PROGRESS};
 use crate::webhooks::Webhooks;
 
 /// Tâche du renouvellement de fond.
 pub const REFRESH_TASK: &str = "connect.refresh";
-/// Tâche de la purge (fonction `fn::connect_purge_due`).
+/// Tâche de la purge ([`PurgeHandler`]).
 pub const PURGE_TASK: &str = "connect.purge";
 /// Planification du renouvellement de fond (toutes les 15 minutes).
 pub const REFRESH_SCHEDULE: &str = "connect-refresh";
@@ -172,8 +176,9 @@ impl TaskHandler for RefreshHandler {
 /// Handler de `connect.webhook_renew` : abonnements à renouveler
 /// (`fn::connect_webhook_renew_due` : échéance dans les 24 heures, ou demande du fournisseur ;
 /// les abonnements déjà échus passent en `expired`), renouvelés un à un par
-/// [`Webhooks::renew`]. Un échec est compté et journalisé ; l'abonnement est repris au passage
-/// suivant jusqu'à son échéance.
+/// [`Webhooks::renew`] ; les bascules de rotation à issue inconnue chez le fournisseur sont
+/// confirmées par [`Webhooks::settle`] (nouveau secret réécrit en place). Un échec est compté et
+/// journalisé ; l'abonnement est repris au passage suivant jusqu'à son échéance.
 pub struct WebhookRenewHandler {
     webhooks: Webhooks,
     system: ConnectStore,
@@ -209,10 +214,21 @@ impl TaskHandler for WebhookRenewHandler {
                     retryable: error.is_retryable(),
                 }
             })?;
-        let (mut renewed, mut failed) = (0u64, 0u64);
+        let (mut renewed, mut settled, mut failed) = (0u64, 0u64, 0u64);
         for item in &due.items {
             if ctx.cancellation.is_cancelled() {
                 break;
+            }
+            // Bascule à issue inconnue : nouveau secret réécrit chez le fournisseur d'abord
+            if item.unsettled {
+                match self.webhooks.settle(item).await {
+                    Ok(_) => settled += 1,
+                    Err(error) => {
+                        tracing::warn!(code = %error.code(), connector = %item.connector, "rotation à issue inconnue non confirmée");
+                        failed += 1;
+                    }
+                }
+                continue;
             }
             match self.webhooks.renew(item).await {
                 Ok(_) => renewed += 1,
@@ -225,11 +241,89 @@ impl TaskHandler for WebhookRenewHandler {
         let mut object = Object::new();
         object.insert("due", number(due.items.len() as u64));
         object.insert("renewed", number(renewed));
+        object.insert("settled", number(settled));
         object.insert("failed", number(failed));
         object.insert(
             "expired",
             number(u64::try_from(due.expired.max(0)).unwrap_or(0)),
         );
+        Ok(TaskOutput::with_result(SchedulerValue::Object(object)))
+    }
+}
+
+/// Handler de `connect.purge` : anciens abonnements recréés par une rotation dont le
+/// chevauchement est passé supprimés un à un au mieux chez le fournisseur
+/// ([`Webhooks::remove_previous_subscriptions`] : échec journalisé, compté, repris à la purge
+/// suivante et abandonné au troisième), **puis** `fn::connect_purge_due`, qui détruit les anciens
+/// secrets dont l'abonnement n'est plus gardé (décision du CTO du 2026-12-02). Argument
+/// facultatif `limit` (lignes au plus par sorte).
+pub struct PurgeHandler {
+    webhooks: Webhooks,
+    system: ConnectStore,
+}
+
+impl PurgeHandler {
+    /// Handler sur les points d'arrivée du nœud et la session système.
+    pub fn new(webhooks: Webhooks, system: ConnectStore) -> Self {
+        Self { webhooks, system }
+    }
+}
+
+fn limit_argument(args: &SchedulerValue) -> Option<i64> {
+    match args {
+        SchedulerValue::Object(object) => match object.get("limit") {
+            Some(SchedulerValue::Number(number)) => number.to_int(),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+fn task_failure(error: crate::error::ConnectError) -> TaskFailure {
+    TaskFailure {
+        code: error.code(),
+        message: error.to_string(),
+        retryable: error.is_retryable(),
+    }
+}
+
+#[async_trait]
+impl TaskHandler for PurgeHandler {
+    fn task(&self) -> &str {
+        PURGE_TASK
+    }
+
+    async fn run(&self, ctx: RunContext) -> Result<TaskOutput, TaskFailure> {
+        let limit = limit_argument(&ctx.args);
+        let previous = self
+            .webhooks
+            .remove_previous_subscriptions(limit)
+            .await
+            .map_err(task_failure)?;
+        let purged = self
+            .system
+            .purge_due(PurgeParams {
+                limit,
+                language: None,
+            })
+            .await
+            .map_err(|error| task_failure(error.into()))?;
+        let mut object = Object::new();
+        object.insert("previous_removed", number(u64::from(previous.removed)));
+        object.insert("previous_expired", number(u64::from(previous.expired)));
+        object.insert("previous_failed", number(u64::from(previous.failed)));
+        object.insert("previous_abandoned", number(u64::from(previous.abandoned)));
+        for (name, value) in [
+            ("oauth_sessions", purged.oauth_sessions),
+            ("publications", purged.publications),
+            ("inbox", purged.inbox),
+            ("secrets_destroyed", purged.secrets_destroyed),
+            ("secrets_failed", purged.secrets_failed),
+            ("rotations_finished", purged.rotations_finished),
+            ("rotations_failed", purged.rotations_failed),
+        ] {
+            object.insert(name, value.into_value());
+        }
         Ok(TaskOutput::with_result(SchedulerValue::Object(object)))
     }
 }

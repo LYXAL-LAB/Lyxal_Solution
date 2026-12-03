@@ -762,6 +762,81 @@ Décisions du CTO déjà prises (ROADMAP) et **L43**.
   `github_hook`, `shopify_webhook_subscription`, `brevo_webhook`, `qonto_webhook_subscription`,
   `pennylane_webhook_subscription` (forme confirmée sur leur documentation à la PR B).
 
+#### 5.4 bis. Exécution de la PR A4 (faite)
+
+L'état est décrit par le `README.md` (« Points d'arrivée : adresse, rotation, vérifications,
+poignées de main (PR A4) ») et le guide `CONNECTORS.md` (§8, §14). En résumé :
+
+* **Adresse réaffichée** : `fn::connect_webhook_url_reveal` (droit, point actif, compte et journal
+  `webhook.url_reveal`), `Webhooks::reveal_url`, route `GET /api/v1/connect/endpoints/{id}/url`.
+* **Rotation** : `fn::connect_webhook_rotate_begin` (au nom de l'appelant ; chevauchement 1 h à
+  7 jours, 24 h par défaut ; `CONNECT_WEBHOOK_ROTATION_IN_PROGRESS`), `_rotate_commit`,
+  `_rotate_abort`, `_rotate_finish` (session système ; fin par `connect.purge`,
+  `fn::connect_webhook_rotation_cleanup`), `Webhooks::rotate`, route
+  `POST /api/v1/connect/endpoints/{id}/rotate` ; champs `previous_secret_path`,
+  `previous_valid_until`, `rotation`, `rotations` de `connect_webhook` ; nouveau secret dans une
+  nouvelle fiche `…/signing_secret_r<rang>` ; abonnement recréé ou modifié (`subscriptions::rotate`).
+* **Ancien abonnement recréé** (décision du CTO du 2026-12-02) : gardé chez le fournisseur
+  pendant le chevauchement (champ `previous_subscription` : identifiant, ressource, échéance,
+  essais, objet littéral écrit par la seule session système ; `previous_subscriptions_abandoned`),
+  reçu avec l'ancien secret, jamais renouvelé, ses notifications de cycle de vie Microsoft
+  acquittées sans effet ; supprimé au mieux à la fin du chevauchement par la tâche
+  `connect.purge`, devenue handler (`PurgeHandler` : `Webhooks::remove_previous_subscriptions`,
+  `fn::connect_webhook_previous_due`, `fn::connect_webhook_previous_removed`, puis
+  `fn::connect_purge_due`), **avant** la destruction de l'ancien secret
+  (`fn::connect_webhook_rotation_cleanup` attend que l'ancien abonnement soit supprimé ou
+  abandonné) ; échec journalisé (`webhook.remote_delete`, `previous: true`, sans adresse ni
+  secret) et compté, repris à la purge suivante, abandonné au troisième ; supprimé aussi au
+  retrait du point et à la suppression de la connexion (`fn::connect_webhook_teardown_list` rend
+  l'ancien abonnement, abandon sans nouvel essai) ; rien pendant une bascule à issue inconnue.
+* **Issue inconnue d'une écriture en place** (relecture de la PR A4, crochet GitHub, webhook
+  Brevo) : envoi marqué avant l'écriture (`fn::connect_webhook_rotate_remote_mark`,
+  `rotation.remote_at`), écriture idempotente réémise une fois, ancien secret rendu ; abandon
+  (`_rotate_abort` avec `provider_unchanged`) seulement sur un rendu confirmé, sinon bascule à
+  issue inconnue (`_rotate_commit` avec `settled: false`, champs `rotation_unsettled_at`,
+  `rotations_unsettled`, journal `webhook.rotate_unsettled`) : ancien secret jamais détruit
+  jusqu'à la confirmation par `connect.webhook_renew` (`Webhooks::settle`,
+  `fn::connect_webhook_rotate_settled`, journal `webhook.rotate_settled`) ; rotation marquée
+  restée en attente : basculée à issue inconnue par la purge, jamais abandonnée.
+* **Vérifications** (L43) : schéma `hmac` paramétré (remplace `slack_v0`, `stripe_v1`,
+  `hmac_sha256_hex`), `ed25519`, `rsa_sha256`, `shared_token` à préfixe ; `sha512` et
+  `ecdsa_p256` attendent `lyxal_crypto` (§10.4).
+* **Poignées de main** : `meta_hub_challenge`, `dropbox_challenge`, `twitter_crc` (`GET`),
+  `zoom_url_validation`, `asana_hook_secret`, `notion_verification_token` (`POST`) ; origine de
+  secret `handshake` (`fn::connect_webhook_secret_learn` en trois temps `reserve` / `confirm` /
+  `release` : réservation à jeton et échéance de 5 minutes `secret_learning`, reprise après un
+  arrêt du nœud, `secret_learned_at` posé après le rangement ; code `CONNECT_HANDSHAKE_INVALID`).
+* **Abonnements du lot B** : `github_hook`, `shopify_webhook_subscription`, `brevo_webhook`,
+  `qonto_webhook_subscription`, `pennylane_webhook_subscription` (forme à confirmer à la PR B).
+* **Codes** : `CONNECT_WEBHOOK_ROTATION_IN_PROGRESS`, `CONNECT_WEBHOOK_URL_UNAVAILABLE`,
+  `CONNECT_HANDSHAKE_INVALID` (thème webhooks, `fr` et `en`).
+* Fonctions de `lyxal_core` réutilisées : `fn::validation_object_execute` (règles `record`,
+  `integer`, `language_code`, `enum`, `object`, `optional_string`, `required_string`),
+  `fn::validation_fields_execute` (`fn::validation_record`, `fn::validation_datetime`,
+  `fn::validation_optional_string`, `fn::validation_boolean`, `fn::validation_enum`,
+  `fn::validation_language_code`),
+  `fn::security_audit_entry` (journal). Aucune primitive nouvelle de `lyxal_core`, `lyxal_crypto`,
+  `lyxal_outbound` ni `lyxal_secrets`.
+
+**Décisions hors plan** : README, « Décisions prises en PR A4 ».
+
+**Possibilités SurrealDB évaluées** (A4 ; `.agents/rules/lyxal_standards_and_checklist.md` §13 ;
+vérifiées sur `surreal` 3.3.4) :
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Type objet littéral (`option<{ secret_path: string, overlap: duration, … }>`) | **Utilisé** : `connect_webhook.rotation` ; vérifié sur le binaire : clé inconnue refusée (« Couldn't coerce value for field »), sous-champ modifiable (`SET rotation.requested_at = …`) |
+| Type objet littéral pour l'ancien abonnement (`previous_subscription`) | **Utilisé** : identifiant, ressource, échéance, essais et dernier échec ensemble ; sous-champs lus par la purge, objet entier remplacé ou effacé par `fn::connect_webhook_previous_removed` |
+| Index sur `previous_subscription` | **Non retenu** : la purge le lit avec la fin du chevauchement (`previous_valid_until`, indexé) ou l'état retiré, au plus un ancien abonnement par point et par rotation ; lecture bornée par `LIMIT` |
+| Index (`previous_valid_until`) | **Utilisé** : `connect_webhook_previous` ; vérifié par `EXPLAIN` : `IndexScan` pour `previous_valid_until <= time::now()` (la purge réunit cette condition et la rotation en attente par `OR` : lecture bornée par `LIMIT`) |
+| Événements (`DEFINE EVENT`) | **Utilisé** : `connect_webhook_secret_event` journalise réaffichage, étapes d'une rotation et secret reçu dans la transaction de l'écriture ; la garde de la table n'admet de l'appelant que la création, le retrait, le réaffichage compté et la demande de rotation au chemin suivant |
+| Permissions par table | Inchangées : lecture et écriture par `connect.webhook.manage` de l'organisation, bascule, abandon et fin à la session système |
+| Versions et étiquettes de `lyxal_secrets` pour les deux secrets | **Non retenu** : une version étiquetée `previous` ne se détruit pas, et la destruction immédiate par le consommateur porte sur une fiche entière ; une fiche par secret |
+| `CHANGEFEED` pour l'historique des rotations | **Non retenu** : le journal chaîné du module trace chaque étape, sans valeur |
+| `LIVE SELECT` pour le cache des secrets | **Non retenu** : cache de 60 s par nœud, oublié à la rotation par le nœud qui la fait ; l'ancien secret reste accepté pendant le chevauchement, un nœud en retard n'en refuse aucun message |
+| Table de relation, recherche plein texte, `HNSW`, séquences, vues calculées, `DEFINE ACCESS` | Sans objet pour A4 : aucune donnée à relier, chercher, compter ni d'accès nouveau |
+| Champ calculé (`VALUE`) pour le chemin du nouveau secret | **Non retenu** : chemin vérifié par la garde de la table (rang suivant), calculé par la fonction publique |
+
 ### 5.5. PR A5 — interrogation de Microsoft Graph, Stripe et Drive ; reprise des suppressions
 
 * **Déclencheurs `polling`** : Microsoft Graph par **requête delta** (`/me/messages/delta`,

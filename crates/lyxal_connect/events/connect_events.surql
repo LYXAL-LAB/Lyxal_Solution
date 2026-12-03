@@ -152,6 +152,43 @@ THEN {
 };
 
 -- ----------------------------------------------------------------------------
+-- Points d'arrivée : réaffichage de l'adresse, étapes d'une rotation du secret de signature,
+-- secret reçu à la poignée de main (journal seulement : chemins, dates et rangs, jamais de valeur)
+-- ----------------------------------------------------------------------------
+
+DEFINE EVENT OVERWRITE connect_webhook_secret_event ON TABLE connect_webhook
+WHEN $event = "UPDATE" AND (
+    $before.url_reveals != $after.url_reveals
+    OR $before.rotation != $after.rotation
+    OR $before.previous_secret_path != $after.previous_secret_path
+    OR $before.rotation_unsettled_at != $after.rotation_unsettled_at
+    OR $before.secret_learned_at != $after.secret_learned_at
+    OR $before.secret_learning != $after.secret_learning
+)
+THEN {
+    LET $base = { connector: $after.connector, trigger: $after.trigger, kind: $after.kind };
+    LET $actions = array::filter([
+        IF $before.url_reveals != $after.url_reveals { { action: "webhook.url_reveal", details: { reveals: $after.url_reveals } } } ELSE { NONE },
+        IF $before.rotation IS NONE AND $after.rotation IS NOT NONE { { action: "webhook.rotate_begin", details: { rank: $after.rotations, overlap: <string> $after.rotation.overlap } } } ELSE { NONE },
+        IF $before.rotation IS NOT NONE AND $after.rotation IS NONE AND $before.secret_path != $after.secret_path { { action: "webhook.rotate", details: { rank: $after.rotations, previous_valid_until: $after.previous_valid_until, previous_subscription_kept: $after.previous_subscription IS NOT NONE } } } ELSE { NONE },
+        IF $before.rotation IS NOT NONE AND $after.rotation IS NONE AND $before.secret_path = $after.secret_path AND $after.secret_destroyed_at IS NONE { { action: "webhook.rotate_abort", details: { rank: $before.rotations } } } ELSE { NONE },
+        IF $before.previous_secret_path IS NOT NONE AND $after.previous_secret_path IS NONE AND $after.secret_destroyed_at IS NONE { { action: "webhook.rotate_finish", details: { rank: $after.rotations } } } ELSE { NONE },
+        IF $before.rotation_unsettled_at IS NONE AND $after.rotation_unsettled_at IS NOT NONE { { action: "webhook.rotate_unsettled", details: { rank: $after.rotations, unsettled: $after.rotations_unsettled } } } ELSE { NONE },
+        IF $before.rotation_unsettled_at IS NOT NONE AND $after.rotation_unsettled_at IS NONE AND $after.secret_destroyed_at IS NONE { { action: "webhook.rotate_settled", details: { rank: $after.rotations, previous_valid_until: $after.previous_valid_until } } } ELSE { NONE },
+        IF $before.secret_learned_at IS NONE AND $after.secret_learned_at IS NOT NONE { { action: "webhook.secret_learned", details: {} } } ELSE { NONE },
+        IF $before.secret_learning IS NOT NONE AND $after.secret_learning IS NONE AND $after.secret_learned_at IS NONE { { action: "webhook.secret_learn_undo", details: {} } } ELSE { NONE }
+    ], |$a| $a IS NOT NONE);
+    FOR $a IN $actions {
+        fn::connect_audit_write({
+            tenant: $after.tenant,
+            action: $a.action,
+            target: <string> $after.id,
+            details: object::extend($base, $a.details)
+        });
+    };
+};
+
+-- ----------------------------------------------------------------------------
 -- connect.webhook.received (les éléments trouvés par interrogation sont signalés par lot :
 -- connect.trigger.items)
 -- ----------------------------------------------------------------------------

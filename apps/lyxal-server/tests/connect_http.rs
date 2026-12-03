@@ -573,6 +573,82 @@ async fn webhooks(
     assert_eq!(validation.status, StatusCode::OK);
     assert_eq!(validation.body, "Validation: jeton");
 
+    // Adresse réaffichée par la route, au nom de l'appelant (session exigée) : la même adresse
+    let shown = send(
+        router,
+        "GET",
+        &format!("/api/v1/connect/endpoints/{id}/url"),
+        Some(token),
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(shown.status, StatusCode::OK, "{}", shown.body);
+    assert_eq!(shown.header("cache-control"), "no-store");
+    assert_eq!(shown.json()["data"]["url"], url.as_str());
+    let anonymous = send(
+        router,
+        "GET",
+        &format!("/api/v1/connect/endpoints/{id}/url"),
+        None,
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(anonymous.json()["error"]["code"], "AUTH_SESSION_REQUIRED");
+
+    // Rotation par la route : nouveau secret rendu une fois ; ancien et nouveau acceptés pendant
+    // le chevauchement ; une seconde rotation attend la fin du chevauchement
+    let rotated = send(
+        router,
+        "POST",
+        &format!("/api/v1/connect/endpoints/{id}/rotate"),
+        Some(token),
+        None,
+        Some(json!({ "overlap_seconds": 3600 })),
+    )
+    .await;
+    assert_eq!(rotated.status, StatusCode::OK, "{}", rotated.body);
+    let new_secret = rotated.json()["data"]["signing_secret"]
+        .as_str()
+        .expect("nouveau secret rendu une fois")
+        .to_string();
+    assert_ne!(new_secret, secret);
+    assert!(rotated.json()["data"]["webhook"]["previous_valid_until"].is_string());
+    for (key, event) in [(&secret, "evt-r1"), (&new_secret, "evt-r2")] {
+        let (signature, at) = generic_signature(key, body, unix_now());
+        let reply = send_raw(
+            router,
+            &path,
+            &[
+                ("x-lyxal-signature", &signature),
+                ("x-lyxal-timestamp", &at),
+                ("x-lyxal-event-id", event),
+            ],
+            body,
+        )
+        .await;
+        assert_eq!(reply.status, StatusCode::OK, "{event}");
+    }
+    let busy = send(
+        router,
+        "POST",
+        &format!("/api/v1/connect/endpoints/{id}/rotate"),
+        Some(token),
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(busy.status, StatusCode::CONFLICT, "{}", busy.body);
+    assert_eq!(
+        busy.json()["error"]["code"],
+        "CONNECT_WEBHOOK_ROTATION_IN_PROGRESS"
+    );
+    // GET sur une adresse sans poignée de main GET : même 404, sans corps
+    let get = send(router, "GET", &path, None, None, None).await;
+    assert_eq!(get.status, StatusCode::NOT_FOUND);
+    assert!(get.body.is_empty());
+
     // Retrait : l'adresse répond le même 404 qu'une adresse inconnue
     let deleted = send(
         router,

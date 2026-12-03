@@ -444,7 +444,7 @@ async fn typed_contracts_round_trip() {
         })
         .await
         .expect("résolution");
-    assert_eq!(resolved.verification, "hmac_sha256_hex");
+    assert_eq!(resolved.verification, "hmac");
     let recorded = store
         .inbox_record(InboxRecordParams {
             webhook: text(&webhook.id),

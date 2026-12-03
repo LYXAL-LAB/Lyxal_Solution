@@ -66,7 +66,13 @@
     {
       "id": "events",
       "kind": "webhook_app",
-      "verification": "slack_v0",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-slack-signature",
+        "prefix": "v0=",
+        "timestamp_header": "x-slack-request-timestamp",
+        "content": "v0:timestamp:body"
+      },
       "secret": "supplied",
       "handshake": "slack_url_verification",
       "event_id": "/event_id",

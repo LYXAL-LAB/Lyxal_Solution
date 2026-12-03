@@ -23,7 +23,7 @@
     LET $registered = fn::connect_definition_register({
         token: $begin.data.token, connector: $begin_pkg.connector, version: $begin_pkg.version, fingerprint: $begin_pkg.fingerprint, bundle: "liasse",
         functions: $begin_pkg.functions, data: $begin_pkg.header, operations: $begin_pkg.profiles,
-        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["stripe_v1", "slack_v0", "hmac_sha256_hex", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint"] }
+        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"] }
     });
     IF !$begin_package.ok OR !array::all($begin_operations) OR !$registered.ok { THROW "PREPARATION_REFUSEE"; };
     DEFINE TABLE OVERWRITE passe SCHEMALESS PERMISSIONS FULL;
@@ -36,14 +36,14 @@
     UPSERT passe:c SET id_connexion = <string> $created.data.id;
 };
 
--- test: tâches du planificateur déclarées par les seeds (handler et fonction), permission connect.worker
+-- test: tâches du planificateur déclarées par les seeds (handlers de lyxal-server), permission connect.worker
 {
     LET $refresh = (SELECT * FROM ONLY scheduler_task:⟨connect.refresh⟩);
     LET $purge = (SELECT * FROM ONLY scheduler_task:⟨connect.purge⟩);
     LET $renew = (SELECT * FROM ONLY scheduler_task:⟨connect.webhook_renew⟩);
     RETURN $refresh.executor = "handler" AND $refresh.target = "connect.refresh" AND $refresh.permission = "connect.worker"
         AND $renew.executor = "handler" AND $renew.target = "connect.webhook_renew" AND $renew.permission = "connect.worker"
-        AND $purge.executor = "function" AND $purge.target = "connect_purge_due" AND $purge.permission = "connect.worker";
+        AND $purge.executor = "handler" AND $purge.target = "connect.purge" AND $purge.permission = "connect.worker";
 };
 
 -- test: moyen OAuth de la version en service, sans secret
