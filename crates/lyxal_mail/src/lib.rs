@@ -48,6 +48,7 @@ pub mod imap;
 pub mod ingest;
 pub mod login;
 pub mod maintenance;
+pub mod managesieve;
 pub mod mime;
 pub mod models;
 pub mod module;

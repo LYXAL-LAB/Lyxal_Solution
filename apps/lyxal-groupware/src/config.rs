@@ -82,6 +82,10 @@ pub struct GroupwareConfig {
     /// `RETR`, connexions par compte.
     #[serde(default)]
     pub pop3: Pop3Section,
+    /// ManageSieve (écoutes `managesieve`, sous-lot 10d du lot 10) : connexions et cadence des
+    /// commandes par compte.
+    #[serde(default)]
+    pub managesieve: ManageSieveSection,
     /// Index plein texte du courrier (lot 9, sous-lot 9b) : indexation à la remise, worker du
     /// nœud, recherche d'IMAP par l'index.
     #[serde(default)]
@@ -367,6 +371,39 @@ impl Pop3Section {
             max_messages: self.max_messages,
             mark_seen: self.mark_seen,
             max_connections_per_account: self.max_connections_per_account,
+        }
+    }
+}
+
+/// ManageSieve (plan du lot 10 de `lyxal_mail`, §4.6) : valeurs par défaut et bornes de
+/// `lyxal_mail::managesieve::ManageSieveConfig`, contrôlées au démarrage (réglage fautif
+/// nommé). La taille d'un script et les redirections sont réglées par l'organisation.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct ManageSieveSection {
+    /// Connexions par compte, sur ce nœud (1 à 1 000 ; 5 par défaut).
+    pub max_connections_per_account: u32,
+    /// Commandes par minute et par compte, sur ce nœud, au-delà desquelles chaque commande
+    /// attend (10 à 100 000 ; 120 par défaut).
+    pub commands_per_minute_per_account: u32,
+}
+
+impl Default for ManageSieveSection {
+    fn default() -> Self {
+        let d = lyxal_mail::managesieve::ManageSieveConfig::default();
+        Self {
+            max_connections_per_account: d.max_connections_per_account,
+            commands_per_minute_per_account: d.commands_per_minute_per_account,
+        }
+    }
+}
+
+impl ManageSieveSection {
+    /// Réglages de la session ManageSieve.
+    pub fn managesieve_config(&self) -> lyxal_mail::managesieve::ManageSieveConfig {
+        lyxal_mail::managesieve::ManageSieveConfig {
+            max_connections_per_account: self.max_connections_per_account,
+            commands_per_minute_per_account: self.commands_per_minute_per_account,
         }
     }
 }
@@ -1109,6 +1146,12 @@ impl GroupwareConfig {
             .map_err(|error| GroupwareError::Configuration {
                 message: error.to_string(),
             })?;
+        self.managesieve
+            .managesieve_config()
+            .validate()
+            .map_err(|error| GroupwareError::Configuration {
+                message: error.to_string(),
+            })?;
         self.validate_dns_publish()?;
         self.search.settings()?;
 
@@ -1337,6 +1380,13 @@ impl GroupwareConfig {
         self.listeners
             .iter()
             .any(|listener| listener.protocol == MailProtocol::Pop3)
+    }
+
+    /// ManageSieve sur ce nœud, s'il a une écoute `managesieve` (port 4190).
+    pub fn has_managesieve_listener(&self) -> bool {
+        self.listeners
+            .iter()
+            .any(|listener| listener.protocol == MailProtocol::ManageSieve)
     }
 
     fn validate_services(&self) -> Result<(), GroupwareError> {

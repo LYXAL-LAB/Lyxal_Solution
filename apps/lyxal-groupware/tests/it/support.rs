@@ -115,7 +115,7 @@ pub async fn database(name: &str) -> Surreal<Any> {
 /// Écoutes de `config` liées et prêtes, avec la session `handler` pour tout protocole.
 pub fn mail_net(config: &GroupwareConfig, handler: Arc<dyn SessionHandler>) -> MailNet {
     let bound = bind_listeners(config).expect("liaison");
-    MailNet::new(config, bound, None, &move |_| handler.clone()).expect("écoutes")
+    MailNet::new(config, bound, None, &move |_| Some(handler.clone())).expect("écoutes")
 }
 
 /// Workers des écoutes lancés hors runtime ; annuler le jeton les arrête.
@@ -178,6 +178,36 @@ impl SessionHandler for HoldHandler {
                     return SessionEnd::ClosedOnShutdown;
                 }
             }
+        }
+    }
+}
+
+/// Protocole d'essai qui écrit une ligne nommant son protocole (`hello <protocole>`), puis
+/// ferme la connexion.
+pub struct GreetHandler(pub MailProtocol);
+
+impl GreetHandler {
+    /// Session d'essai de chaque protocole.
+    pub fn every(protocol: MailProtocol) -> Option<Arc<dyn SessionHandler>> {
+        Some(Arc::new(Self(protocol)))
+    }
+}
+
+#[async_trait]
+impl SessionHandler for GreetHandler {
+    fn protocol(&self) -> MailProtocol {
+        self.0
+    }
+
+    async fn handle(&self, mut session: Session) -> SessionEnd {
+        let line = format!("hello {}\r\n", self.0);
+        let stream = session.stream();
+        match stream.write_all(line.as_bytes()).await {
+            Ok(()) => {
+                let _ = stream.shutdown().await;
+                SessionEnd::Closed
+            }
+            Err(error) => SessionEnd::Failed(error.into()),
         }
     }
 }
@@ -309,7 +339,7 @@ impl TestCertificates {
 pub fn tls_net(config: &GroupwareConfig, handler: Arc<dyn SessionHandler>) -> MailNet {
     let certificates = Certificates::load(&config.tls).expect("certificats");
     let bound = bind_listeners(config).expect("liaison");
-    MailNet::new(config, bound, certificates, &move |_| handler.clone()).expect("écoutes")
+    MailNet::new(config, bound, certificates, &move |_| Some(handler.clone())).expect("écoutes")
 }
 
 /// Écoute de protocole `protocol` sur un port libre de `127.0.0.1`, en mode `tls`.

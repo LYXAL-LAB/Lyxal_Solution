@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 //! Authentification commune aux protocoles du courrier (plan du lot 8, §5.2, décision I6) :
-//! dépôt authentifié (ports 587 et 465, lot 6), IMAP (ports 143 et 993, lot 8) et POP3 (ports
-//! 110 et 995, sous-lot 9e) ; ManageSieve suivra.
+//! dépôt authentifié (ports 587 et 465, lot 6), IMAP (ports 143 et 993, lot 8), POP3 (ports
+//! 110 et 995, sous-lot 9e) et ManageSieve (port 4190, sous-lot 10d).
 //!
 //! `lyxal_mail` ne dépend pas de `lyxal_auth` : l'hôte fournit la vérification des mots de passe
 //! d'application ([`MailAuthenticator`] : service de `lyxal_auth`, droits recalculés par la
@@ -22,17 +22,21 @@ use crate::store::MailStore;
 
 /// Permission qui donne le droit d'envoyer sous ses adresses (dépôt authentifié).
 pub const SEND_PERMISSION: &str = "mail.send";
-/// Permission qui donne accès à sa boîte (IMAP, POP3).
+/// Permission qui donne accès à sa boîte (IMAP, POP3) et à ses filtres Sieve (ManageSieve,
+/// question Q7 du lot 10).
 pub const MAILBOX_PERMISSION: &str = "mail.mailbox.access";
 
 /// Permission exigée d'un mot de passe d'application pour le protocole `protocol` ; `None` pour
-/// un protocole sans authentification par mot de passe d'application (réception SMTP) ou pas
-/// encore servi (ManageSieve).
+/// un protocole sans authentification par mot de passe d'application (réception SMTP). Le mot
+/// de passe est en outre limité à ses protocoles par `lyxal_auth` (protocole `managesieve` pour
+/// ManageSieve).
 pub fn required_permission(protocol: MailProtocol) -> Option<&'static str> {
     match protocol {
         MailProtocol::Submission => Some(SEND_PERMISSION),
-        MailProtocol::Imap | MailProtocol::Pop3 => Some(MAILBOX_PERMISSION),
-        MailProtocol::Smtp | MailProtocol::ManageSieve => None,
+        MailProtocol::Imap | MailProtocol::Pop3 | MailProtocol::ManageSieve => {
+            Some(MAILBOX_PERMISSION)
+        }
+        MailProtocol::Smtp => None,
     }
 }
 
@@ -111,6 +115,10 @@ mod tests {
         );
         assert_eq!(
             required_permission(MailProtocol::Pop3),
+            Some("mail.mailbox.access")
+        );
+        assert_eq!(
+            required_permission(MailProtocol::ManageSieve),
             Some("mail.mailbox.access")
         );
         assert_eq!(required_permission(MailProtocol::Smtp), None);

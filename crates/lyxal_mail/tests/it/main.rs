@@ -18,6 +18,7 @@ mod imap_sync;
 mod imap_thread;
 mod index_load;
 mod keys_load;
+mod managesieve;
 mod measures;
 mod outbound;
 mod pop3;

@@ -52,7 +52,7 @@ async fn host_starts_serves_health_and_drains_on_shutdown() {
         &client.clone().into(),
         listeners,
         None,
-        &move |_| handler.clone(),
+        &move |_| Some(handler.clone()),
     )
     .await
     .expect("démarrage");
@@ -166,7 +166,7 @@ async fn session_ignoring_shutdown_is_abandoned_at_the_drain_deadline() {
     let client = database("stubborn").await;
     let listeners = bind_listeners(&config).unwrap();
     let started = runtime::start_with(&config, &client.clone().into(), listeners, None, &|_| {
-        Arc::new(StubbornHandler) as Arc<dyn SessionHandler>
+        Some(Arc::new(StubbornHandler) as Arc<dyn SessionHandler>)
     })
     .await
     .expect("démarrage");

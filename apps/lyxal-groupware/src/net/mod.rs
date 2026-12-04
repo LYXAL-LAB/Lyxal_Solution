@@ -18,6 +18,7 @@ use bind::BoundListener;
 use certificates::{Certificates, CertificatesSnapshot};
 use lyxal_host::net::IpNetwork;
 use lyxal_mail::imap::ImapHandler;
+use lyxal_mail::managesieve::ManageSieveHandler;
 use lyxal_mail::net::{
     ConnectionLimiter, IpRateLimiter, MailProtocol, MemoryBudget, SessionHandler, TlsMode,
     WindowLimit,
@@ -177,18 +178,21 @@ pub struct MailNet {
     imap: Option<ImapHandler>,
     /// POP3 du nœud, pour ses mesures.
     pop3: Option<Pop3Handler>,
+    /// ManageSieve du nœud, pour ses mesures.
+    managesieve: Option<ManageSieveHandler>,
     outbound: Option<Arc<lyxal_mail::outbound::OutboundMetrics>>,
 }
 
 impl MailNet {
     /// Écoutes `bound` (déjà liées), servies avec les certificats `certificates` (chargés au
     /// démarrage, obligatoires pour une écoute chiffrée) ; `handler_for` donne la session de
-    /// chaque protocole.
+    /// chaque protocole. Un protocole sans session sur ce nœud est une erreur de configuration
+    /// (aucune écoute n'est servie par un refus d'attente).
     pub fn new(
         config: &GroupwareConfig,
         bound: Vec<BoundListener>,
         certificates: Option<Arc<Certificates>>,
-        handler_for: &dyn Fn(MailProtocol) -> Arc<dyn SessionHandler>,
+        handler_for: &dyn Fn(MailProtocol) -> Option<Arc<dyn SessionHandler>>,
     ) -> Result<Self, GroupwareError> {
         Self::with_shared(
             config,
@@ -208,7 +212,7 @@ impl MailNet {
         certificates: Option<Arc<Certificates>>,
         budget: MemoryBudget,
         blocks: BlockList,
-        handler_for: &dyn Fn(MailProtocol) -> Arc<dyn SessionHandler>,
+        handler_for: &dyn Fn(MailProtocol) -> Option<Arc<dyn SessionHandler>>,
     ) -> Result<Self, GroupwareError> {
         let acceptance = Arc::new(Acceptance::new(config, budget, blocks));
         let listeners = bound
@@ -256,7 +260,14 @@ impl MailNet {
                     local,
                     sockets: Mutex::new(Some(Arc::new(bound.sockets))),
                     limiter: ConnectionLimiter::new(max),
-                    handler: handler_for(bound.config.protocol),
+                    handler: handler_for(bound.config.protocol).ok_or_else(|| {
+                        GroupwareError::Configuration {
+                            message: format!(
+                                "listeners.{} : aucun service {} sur ce nœud",
+                                bound.config.id, bound.config.protocol
+                            ),
+                        }
+                    })?,
                     acceptance: acceptance.clone(),
                     metrics: ListenerMetrics::default(),
                 }))
@@ -270,6 +281,7 @@ impl MailNet {
             submission: None,
             imap: None,
             pop3: None,
+            managesieve: None,
             outbound: None,
         })
     }
@@ -295,6 +307,12 @@ impl MailNet {
     /// Mesures de POP3 ajoutées à celles des écoutes (`/metrics`).
     pub fn with_pop3_metrics(mut self, pop3: Option<Pop3Handler>) -> Self {
         self.pop3 = pop3;
+        self
+    }
+
+    /// Mesures de ManageSieve ajoutées à celles des écoutes (`/metrics`).
+    pub fn with_managesieve_metrics(mut self, managesieve: Option<ManageSieveHandler>) -> Self {
+        self.managesieve = managesieve;
         self
     }
 
@@ -378,6 +396,7 @@ impl MailNet {
             submission: self.submission.as_ref().map(SubmissionHandler::snapshot),
             imap: self.imap.as_ref().map(ImapHandler::snapshot),
             pop3: self.pop3.as_ref().map(Pop3Handler::snapshot),
+            managesieve: self.managesieve.as_ref().map(ManageSieveHandler::snapshot),
             outbound: self.outbound.as_ref().map(|metrics| metrics.snapshot()),
         }
     }
@@ -412,6 +431,11 @@ pub struct MailSnapshot {
     /// et par issue, octets, messages lus, effacés, boîtes coupées, conflits ; aucune adresse,
     /// aucun compte) ; absent sans écoute `pop3`.
     pub pop3: Option<BTreeMap<String, u64>>,
+    /// ManageSieve (sessions ouvertes et authentifiées, authentifications par issue, commandes
+    /// par nom et par issue, commandes retardées, octets, scripts écrits, vérifiés, refusés,
+    /// activés, supprimés, littéraux refusés ; aucune adresse, aucun compte, aucun script) ;
+    /// absent sans écoute `managesieve`.
+    pub managesieve: Option<BTreeMap<String, u64>>,
     /// Envoi (destinataires remis, retentés, en échec par étape, connexions, TLS, avis, clés
     /// DKIM, réservations), sans adresse ni domaine ; absent si l'envoi n'est pas actif.
     pub outbound: Option<BTreeMap<String, u64>>,

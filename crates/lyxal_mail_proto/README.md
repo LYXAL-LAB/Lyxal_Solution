@@ -1,8 +1,8 @@
 # `lyxal_mail_proto` — syntaxes du courrier
 
-**État : lot 10 du programme courrier en cours (sous-lot 10a réalisé : interprète Sieve ; lot 9
-réalisé).** Crate Rust membre du workspace, sous licence `AGPL-3.0-only`. Il contient neuf
-modules : `mime`, la lecture d'un
+**État : lot 10 du programme courrier en cours (sous-lots 10a, interprète Sieve, et 10d, syntaxe
+ManageSieve, réalisés ; lot 9 réalisé).** Crate Rust membre du workspace, sous licence
+`AGPL-3.0-only`. Il contient dix modules : `mime`, la lecture d'un
 message (lot 4) ; `smtp`, la syntaxe SMTP côté serveur (lot 5, `AUTH` au lot 6) et côté client
 (lot 6) ; `dsn`, l'écriture et la lecture des avis de non-remise (lot 6) ; `imap`, la syntaxe
 IMAP4rev2 et IMAP4rev1 côté serveur, portée de Stalwart `imap-proto` (lot 8) ; `sasl`, la
@@ -10,9 +10,11 @@ lecture SASL commune à `AUTH` de SMTP et à `AUTHENTICATE` d'IMAP (lot 8) ; `te
 l'index plein texte (sous-lot 9b, pièces jointes au 9c) ; `extract`, le texte des pièces jointes
 (PDF, Office Open XML, OpenDocument, EPUB, RTF), porté de Stalwart `text-extract` (sous-lot 9c) ;
 `pop3`, la syntaxe POP3 côté serveur, portée de Stalwart `pop3` (sous-lot 9e) ; `sieve`,
-l'interprète Sieve, porté de Stalwart `sieve` sans `unsafe` (sous-lot 10a). Les sessions qui
-s'en servent sont `lyxal_mail::imap` et `lyxal_mail::pop3`. Les syntaxes des autres protocoles
-arrivent avec les lots qui les servent (voir [`ROADMAP.md`](ROADMAP.md)).
+l'interprète Sieve, porté de Stalwart `sieve` sans `unsafe` (sous-lot 10a) ; `managesieve`, la
+syntaxe ManageSieve côté serveur, portée de Stalwart `managesieve` (sous-lot 10d). Les sessions
+qui s'en servent sont `lyxal_mail::imap`, `lyxal_mail::pop3` et `lyxal_mail::managesieve`. Les
+syntaxes des autres protocoles arrivent avec les lots qui les servent (voir
+[`ROADMAP.md`](ROADMAP.md)).
 
 Le programme courrier, agendas et contacts (architecture, 23 lots, décisions F1 à F5 et P1 à P15
 du CTO) est décrit par `implementation_plan.md` à la racine du dépôt. Utilisé par le dépôt d'un
@@ -506,6 +508,38 @@ exécution + 7 % en médiane, identique au 99e centile. L'échéance est dépass
 d'une lecture du message (≈ 1 ms sur 1 Mio) : elle est contrôlée après chacune. Mesures de bout en
 bout (remise, cache, ManageSieve, mémoire de 10 000 scripts) : sous-lots 10c et 10e.
 
+## Syntaxe ManageSieve (`lyxal_mail_proto::managesieve`, sous-lot 10d)
+
+Portée de Stalwart `managesieve` (`src/core`, `src/op` : commandes, codes, capacités ;
+provenance et écarts : `SOURCES.md` §11). RFC 5804.
+
+* **Récepteur** (`Receiver`, `Received`, `ReceiveFailure`) : propre au protocole (Stalwart
+  réemployait le récepteur d'IMAP) ; une commande à la fois, les octets qui suivent restent à
+  l'appelant ; noms de commande sans égard à la casse ; arguments atomes, chaînes entre
+  guillemets (`\"` et `\\` seuls échappements, CR, LF et octet nul refusés) et littéraux
+  `{n+}` ; ligne de 8 Kio au plus hors littéraux (`MAX_LINE_BYTES`), 4 arguments au plus.
+  **Littéraux** : avant l'authentification, gardés s'ils tiennent avec la ligne dans 4 Kio
+  (`UNAUTHENTICATED_COMMAND_BYTES`), sinon fermeture (`BYE`) ; après, annoncés à la session
+  (`Received::Literal`), qui les garde (`accept_literal`, mémoire réservée d'abord) ou les fait
+  lire sans les garder (`discard_literal`, commande refusée `NO (QUOTA/MAXSIZE)`). Littéral
+  synchronisant `{n}` (hors de la grammaire de la RFC 5804 §4, qui n'en permet pas au client)
+  et taille illisible : `BYE`. Erreur ordinaire : la suite de la ligne est sautée (littéraux
+  annoncés compris), la session reste synchronisée. Réponse d'un échange SASL lue à la demande
+  (`expect_sasl_response` : une chaîne seule). Arguments en tampons effacés à leur libération,
+  `Debug` masqué. Même résultat quel que soit le découpage de l'entrée.
+* **Commandes** (`Command`) : `AUTHENTICATE`, `STARTTLS`, `LOGOUT`, `CAPABILITY`, `HAVESPACE`,
+  `PUTSCRIPT`, `LISTSCRIPTS`, `SETACTIVE`, `GETSCRIPT`, `DELETESCRIPT`, `RENAMESCRIPT`,
+  `CHECKSCRIPT`, `NOOP`, `UNAUTHENTICATE` ; nombre et forme des arguments contrôlés par la
+  session.
+* **Réponses** (`response`) : `OK`, `NO`, `BYE` avec code (`ResponseCode` : `AUTH-TOO-WEAK`,
+  `ENCRYPT-NEEDED`, `QUOTA`, `QUOTA/MAXSCRIPTS`, `QUOTA/MAXSIZE`, `TRYLATER`, `ACTIVE`,
+  `NONEXISTENT`, `ALREADYEXISTS`, `WARNINGS`, `TAG`) et texte ; chaîne du serveur entre
+  guillemets, ou en littéral `{n}` dès qu'elle contient CR, LF, un octet nul, de l'UTF-8 invalide
+  ou plus de 1 024 octets ; lignes de `LISTSCRIPTS`, script de `GETSCRIPT`, défi SASL,
+  `Capabilities` (`IMPLEMENTATION`, `SASL`, `SIEVE`, `STARTTLS`, `MAXREDIRECTS`, `OWNER`,
+  `VERSION "1.0"`). Codes `REFERRAL`, `SASL` et `TRANSITION-NEEDED` non portés (aucun renvoi,
+  aucune donnée SASL de fin, aucune transition).
+
 ## SASL commun (`lyxal_mail_proto::sasl`, lot 8)
 
 `decode_element` (Base64, `=` réponse vide, `*` annulation, 1 024 octets encodés au plus),
@@ -605,7 +639,9 @@ session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
   9e : récepteur et bourrage indépendants du découpage), `sieve_compile` (aucun arrêt, même
   résultat à la seconde compilation) et `sieve_run` (script et message tirés des octets,
   réponses aux demandes tirées des octets, exécution toujours terminée, garde implicite seule
-  après une erreur) (sous-lot 10a), paquet hors du workspace ;
+  après une erreur) (sous-lot 10a), `managesieve_request` (sous-lot 10d : même résultat quel
+  que soit le découpage, littéraux gardés ou refusés, réponse SASL, réponses d'erreur d'une
+  seule ligne), paquet hors du workspace ;
   cibles lancées 60 s chacune à leur création, longuement au lot 21
   (`cargo +nightly-2026-10-20 fuzz run <cible>`). Au lot 8, `imap_receiver` a trouvé une
   dépendance du point d'arrêt d'une borne au découpage de l'entrée (corrigée, couverte par un
@@ -614,7 +650,9 @@ session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
   182 092 exécutions, `extract_rtf` 865 177, `extract_zip` 530 458, `extract_ooxml` 292 321,
   `extract_odf` 529 843, `extract_epub` 416 248. Sous-lot 9e : `pop3_request`, 436 163
   exécutions, aucun arrêt. Sous-lot 10a (120 s par cible) : `sieve_compile` 1 578 154
-  exécutions, `sieve_run` 692 540 exécutions, aucun arrêt.
+  exécutions, `sieve_run` 692 540 exécutions, aucun arrêt. Sous-lot 10d : `managesieve_request`,
+  587 716 exécutions en 60 s, aucun arrêt (un premier passage a trouvé une boucle de la cible
+  elle-même, qui relisait le récepteur fermé après une erreur fatale ; cible corrigée).
 * `tests/sieve.rs` (sous-lot 10a) : exemples des RFC 5228, 5229, 5230, 5231, 5232, 3894, 5173,
   5233, 5235, 5293, 5429, 5490, 6609 et 7352 ; extensions refusées et `include :global` ;
   position des erreurs ; borne de la taille du script ; bornes d'instructions, de mémoire,
@@ -669,13 +707,14 @@ par `imaptest` (scripts `sort`, `thread`, `esort` et voisins, passage du sous-lo
 
 `license = "AGPL-3.0-only"` dans son propre `Cargo.toml` (décision P2), et non la licence
 `MIT OR Apache-2.0` du workspace : le crate reçoit le code écrit sur le modèle des crates de
-Stalwart (`smtp-proto` au lot 5 ; `imap-proto`, `text-extract`, `pop3`, `sieve` (sous-lot 10a)
-ensuite, `smtp-report`, `jmap-proto` à venir,
+Stalwart (`smtp-proto` au lot 5 ; `imap-proto`, `text-extract`, `pop3`, `sieve` (sous-lot 10a),
+`managesieve` (sous-lot 10d) ensuite, `smtp-report`, `jmap-proto` à venir,
 publiés sous `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue) et de Mox (MIT). Les
 parties de Stalwart sous `LicenseRef-SEL` seule ne sont jamais utilisées (décision F5). La
 syntaxe SMTP ne recopie aucune ligne de Stalwart (`SOURCES.md` §4) ; la syntaxe IMAP est portée
 de `imap-proto`, chaque fichier gardant la mention de droit d'auteur de Stalwart et l'option
-`AGPL-3.0-only` (`SOURCES.md` §6), comme `text-extract` (§8), `pop3` (§9) et `sieve` (§10) ;
+`AGPL-3.0-only` (`SOURCES.md` §6), comme `text-extract` (§8), `pop3` (§9), `sieve` (§10) et
+`managesieve` (§11) ;
 la suite Pigeonhole (LGPL-2.1) n'est jamais copiée : le banc la lit dans `.sources/` ; le corpus
 d'essai repris de
 `mail-parser` reste sous MIT (`LICENSES/MIT-mail-parser.txt`), les cas d'essai transposés de Mox
@@ -697,7 +736,8 @@ d'absence, `Message-ID`), tous `MIT OR Apache-2.0` ou `Apache-2.0 OR MIT` ; en e
 cryptographique (`mail-auth` n'est jamais une dépendance).
 
 Consommateurs : `lyxal_mail` (dépôt d'un message, lot 4 ; session SMTP, lot 5 ; envoi, dépôt
-authentifié et avis, lot 6 ; termes de l'index plein texte, lot 9) et `apps/lyxal-groupware`. `lyxal-server`
+authentifié et avis, lot 6 ; termes de l'index plein texte, lot 9 ; session ManageSieve,
+sous-lot 10d) et `apps/lyxal-groupware`. `lyxal-server`
 ne le lie pas.
 
 ## Documents
