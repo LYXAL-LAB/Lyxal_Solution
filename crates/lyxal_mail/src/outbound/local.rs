@@ -201,6 +201,7 @@ impl LocalRoute {
                                     submission,
                                     origin,
                                     account: resolved.account,
+                                    sieve: resolved.sieve,
                                 },
                             ));
                             None

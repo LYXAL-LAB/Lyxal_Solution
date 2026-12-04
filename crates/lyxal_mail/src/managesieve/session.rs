@@ -1096,24 +1096,18 @@ impl ManageSieveSession {
         Flow::Continue
     }
 
-    /// `SETACTIVE name` (RFC 5804 §2.8) : script actif remplacé ; `""` désactive.
+    /// `SETACTIVE name` (RFC 5804 §2.8) : script actif remplacé ; `""` désactive. Un seul
+    /// appel, par le nom, sans lecture du texte.
     async fn set_active(&mut self, name: String) -> Flow {
         let store = match self.user_store().await {
             Ok(store) => store,
             Err(flow) => return flow,
         };
-        let script = if name.is_empty() {
-            None
-        } else {
-            match self.script_id(&store, name).await {
-                Some(script) => Some(script),
-                None => return Flow::Continue,
-            }
-        };
         match store
             .sieve_script_activate(SieveActivateParams {
                 account: None,
-                script,
+                script: None,
+                name: (!name.is_empty()).then_some(name),
             })
             .await
         {

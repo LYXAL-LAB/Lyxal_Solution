@@ -96,6 +96,7 @@ impl SmtpSession {
                 submission,
                 origin,
                 account: resolved.account,
+                sieve: resolved.sieve,
             });
         }
         transaction.accepted += 1;

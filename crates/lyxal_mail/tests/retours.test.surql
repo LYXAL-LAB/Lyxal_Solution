@@ -123,9 +123,25 @@ RETURN fn::mail_recipient_resolve({ address: "rp=4123456789abcdefghjkmnpqrs@alph
         AND $resolved.data == {
             kind: "return", address: "rp=4123456789abcdefghjkmnpqrs@alpha.test", domain: "alpha.test", tenant: auth_organization:alpha,
             max_message_bytes: 52428800, accounts: [], submission: type::record(fn::essai_id("j")), origin: "submission",
-            account: type::record(fn::essai_id("jean")), forward_to: [], backscatter_protection: true
+            account: type::record(fn::essai_id("jean")), sieve: NONE, forward_to: [], backscatter_protection: true
         };
 };
+
+-- test: le compte expéditeur active un script Sieve
+-- en tant que: jean
+{
+    LET $written = fn::mail_sieve_script_put({ name: "Avis", content: "keep;", summary: { requires: [], redirect: false, redirect_dynamic: false, vacation: false, reject: false, editheader: false, include: false } });
+    fn::essai_garder("script", <string> $written.data.script);
+    RETURN fn::mail_sieve_script_activate({ name: "avis" }).data.active == $written.data.script;
+};
+
+-- test: l'adresse de retour rend le script actif du compte expéditeur (avis filtrés à leur remise, question Q12)
+-- en tant que: worker
+RETURN fn::mail_recipient_resolve({ address: "rp=4123456789abcdefghjkmnpqrs@alpha.test" }).data.sieve == { script: type::record(fn::essai_id("script")), version: 1 };
+
+-- test: script désactivé : plus de filtre sur les avis
+-- en tant que: jean
+RETURN fn::mail_sieve_script_activate({}).data.previous == type::record(fn::essai_id("script"));
 
 -- test: jeton inconnu, jeton d'un autre domaine, forme invalide : adresse inconnue ; domaine étranger : aucun relais
 -- en tant que: worker

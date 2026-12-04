@@ -208,6 +208,70 @@ async fn a_report_on_a_return_address_bounces_the_recipient_and_reaches_the_send
     assert_eq!(metrics["returns_delivered"], 3);
 }
 
+/// Avis reçus sur l'adresse de retour d'un dépôt authentifié : filtrés par le script actif du
+/// compte expéditeur (question Q12, décision du 10c), comme un message reçu.
+#[tokio::test]
+async fn a_report_on_a_return_address_passes_the_sender_filters() {
+    let out = outbound().await;
+    let jean = out.bench.person("jean", "alpha", &out.domain).await;
+    let archive: String = out
+        .bench
+        .value(&format!(
+            "RETURN (SELECT VALUE path FROM ONLY {});",
+            jean.archive
+        ))
+        .await;
+    crate::sieve::install(
+        &jean,
+        "avis",
+        &format!(
+            "require \"fileinto\";\r\n\
+             if header :contains \"subject\" \"Undelivered\" {{ fileinto \"{archive}\"; stop; }}\r\n\
+             if header :contains \"subject\" \"Absent\" {{ discard; stop; }}\r\n"
+        ),
+    )
+    .await;
+    let mx = FakeMx::start(MxScript::default()).await;
+    let (submission, address) = sent_by_jean(&out, &mx, "paul@ailleurs.test").await;
+    let mut options = Options::new();
+    options.sieve = Some(
+        lyxal_mail::SieveEngine::new(
+            out.bench.system.clone(),
+            lyxal_mail::SieveSettings::default(),
+            crate::smtp::HOSTNAME,
+        )
+        .expect("moteur"),
+    );
+    let server = serve(&out.bench, options).await;
+    let (mut client, _) = Client::connect(&server).await;
+    assert!(client.cmd("EHLO mx.distant.test").await.starts_with("250"));
+    // Avis de non-remise : destinataire inscrit, avis rangé par le script dans les archives
+    let reply = client
+        .transaction(
+            "",
+            &[&address],
+            &report(&address, "paul@ailleurs.test", "failed", "5.1.1"),
+        )
+        .await;
+    assert!(reply.starts_with("250 "), "{reply}");
+    assert_eq!(out.states(&submission).await[0].1, RecipientState::Bounced);
+    assert_eq!(inbox_count(&out, &jean.inbox).await, 0);
+    assert_eq!(inbox_count(&out, &jean.archive).await, 1, "avis rangé");
+    // Réponse automatique écartée par le script
+    let reply = client
+        .transaction(
+            "auto@ailleurs.test",
+            &[&address],
+            "From: <auto@ailleurs.test>\r\nTo: <jean@alpha.test>\r\nSubject: Absent\r\nAuto-Submitted: auto-replied\r\nMessage-ID: <absent-filtre@ailleurs.test>\r\n\r\nJe suis absent.\r\n",
+        )
+        .await;
+    assert!(reply.starts_with("250 "), "{reply}");
+    assert_eq!(inbox_count(&out, &jean.inbox).await, 0);
+    let snapshot = server.handler.snapshot();
+    assert_eq!(snapshot["sieve_executions"], 2, "{snapshot:?}");
+    assert_eq!(snapshot["sieve_discarded"], 1);
+}
+
 #[tokio::test]
 async fn a_return_of_a_module_submission_is_recorded_then_discarded() {
     let out = outbound().await;

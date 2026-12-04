@@ -76,6 +76,9 @@ pub struct ResolvedRecipient {
     pub origin: Option<super::submission::SubmissionOrigin>,
     /// Adresse de retour : compte expéditeur d'un dépôt authentifié.
     pub account: Option<MailRecordId>,
+    /// Adresse de retour : script Sieve actif du compte expéditeur (avis filtrés à leur remise
+    /// dans sa boîte) ; absent : aucun filtre.
+    pub sieve: Option<ActiveSieve>,
 }
 
 /// Résultats des contrôles d'un message à sa réception, sans domaine ni adresse : mots de
