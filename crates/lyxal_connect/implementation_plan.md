@@ -987,6 +987,61 @@ Nécessaires aux lots B et C, à ajouter à `lyxal_outbound` et à la liste ferm
 * **certificat client TLS** (DSP2, EBICS, certaines API publiques) : absent de `lyxal_crypto`
   (`tls_client_config` sans certificat client, §10.4) — reporté jusqu'à décision.
 
+### 5.7 bis. Exécution de la PR A7 (faite)
+
+* **`lyxal_outbound`** : `Auth::Headers` (plusieurs en-têtes sensibles : clé composée) et
+  `Auth::AwsSigV4` (`SigV4Credentials`) ; module `auth::sigv4` (requête canonique, portée
+  `date/région/service/aws4_request`, chaîne de clés par `lyxal_crypto::ExternalHmacKey` et
+  `sign_external_hmac_sha256`, empreintes par `sha256_hex` ; en-têtes `x-amz-date`,
+  `x-amz-security-token`, `x-amz-content-sha256` pour `s3`, `authorization`), appliqué par
+  `OutboundClient` à **chaque essai** (date et signature neuves), adresse réécrite sous sa forme
+  canonique (envoyée = signée) ; vecteurs de la suite d'essais d'AWS (`get-vanilla`, ordre des
+  paramètres) ; module `auth::github_app` (`app_jwt` : JWS compact RS256 par
+  `RsaSigningKey::sign_rs256`, `iat` − 60 s, `exp` + 540 s ; `installation_token` : `POST` au
+  point de jeton, en-têtes `Accept: application/vnd.github+json` et `X-GitHub-Api-Version`,
+  réponse `{ token, expires_at }` lue en `TokenResponse`) ; horloge commune `auth::clock`
+  (horodatage compact, lecture RFC 3339).
+* **`lyxal_connect`** : moyens `github_app_installation`, `composite_key`, `aws_sigv4` dans
+  `Schemes::auth`, liste `Schemes::apply` à part (remise à la base) ; déclarations contrôlées par
+  `src/composite.rs` (`parts`, `headers`, `service`, `region`) dans `ConnectorPackage` et par
+  `fn::connect_definition_check` (point de jeton de l'application exigé, aucun point OAuth pour
+  la clé composée et AWS, application GitHub jamais à adresse choisie) ;
+  `StaticCredentials::Composite` et `::Aws`, `GithubAppKey` (PKCS#8 seulement) ;
+  `Connections::create_app_installation` ; `ConnectClient` (jeton d'installation gardé en mémoire
+  par nœud et redemandé après un `401`, en-têtes composés, signature AWS, en-têtes du moyen
+  refusés aux descriptions de requête : `RequestRules::secret_headers`) ; champ
+  `connect_connection.app_installation` (`option<{ app_id: string }>`, `READONLY`) ; paramètres
+  `app_installation` et `credential_parts` de `fn::connect_connection_create`, aide interne
+  `fn::connect_catalog_auth_check`, garde de la table, contexte d'un appel
+  (`app_installation`) ; région AWS comptée dans les étiquettes nécessaires
+  (`fn::connect_address_needed`) ; connecteur d'essai `test_auth`.
+* **Code** : `CONNECT_APP_KEY_INVALID` (thème autorisation, `fr` et `en`).
+* **`lyxal-server`** : route `POST /api/v1/connect/connections` (`credentials.app_id` et
+  `credentials.private_key` ; `credentials.parts` ; `credentials.access_key_id`,
+  `secret_access_key`, `session_token`).
+* Fonctions de `lyxal_core` réutilisées : `fn::validation_object_execute` (règles `regex`,
+  `is_object`, `max_serialized_length`, `array_of_strings`, `array_length`, `array_unique`,
+  `each`, `enum`), `fn::validation_regex` (garde de la table). Primitives de `lyxal_crypto`
+  réutilisées : `RsaSigningKey::import_pkcs8` et `sign_rs256`, `ExternalHmacKey`,
+  `sign_external_hmac_sha256`, `sha256_hex`, `SecretString`. Aucune primitive nouvelle de
+  `lyxal_core`, `lyxal_crypto` ni `lyxal_secrets`.
+* **Reportés, non faits** : OAuth 1.0a et certificat client TLS (§10.4), comme prévu.
+
+**Décisions hors plan** : README, « Décisions prises en PR A7 ».
+
+**Possibilités SurrealDB évaluées** (A7 ; `.agents/rules/lyxal_standards_and_checklist.md` §13 ;
+vérifiées sur `surreal` 3.3.4 par le banc `tests/authentifications.test.surql`) :
+
+| Possibilité | Décision |
+| :--- | :--- |
+| Objet littéral typé et `READONLY` | **Utilisé** : `app_installation` de type `option<{ app_id: string }>` (toute autre clé refusée, la clé privée ne peut pas y être glissée), fixé à la création comme `service_account` |
+| Permissions par table (garde `fn::connect_connection_write_allowed`) | **Utilisées** : application GitHub présente pour ce seul moyen, identifiant vérifié par `fn::validation_regex` ; écriture directe refusée (`CONNECT_WRITE_FORBIDDEN`, essayée) |
+| Champ souple (`FLEXIBLE`) | **Non retenu** pour l'application GitHub (forme fermée) ; l'installation et la région restent dans `address` (objet souple existant, étiquettes d'adresse) |
+| Table de l'application GitHub de l'installation (`connect_app`) | **Non retenue** pour A7 : clé par connexion ; une application partagée est un choix du lot B (README) |
+| Transactions | **Utilisée** comme avant : création de la connexion dans la transaction de `fn::connect_connection_create`, puis rangement du secret par Rust (retrait de la connexion en cas d'échec, mécanisme existant) |
+| Index, séquences, champs calculés, `DEFINE EVENT` | **Non retenus** : rien à chercher ni à numéroter par l'application ou les parties ; aucun événement nouveau (les événements `connect.connection.*` existants suffisent) |
+| Tables de relation, recherche plein texte, `HNSW`, `LIVE SELECT`, `CHANGEFEED`, `DEFINE ACCESS` | Sans objet pour A7 : aucun lien nouveau, rien à chercher, aucun lecteur en direct, aucun historique, aucun accès nouveau |
+
 ## 6. Chaîne de génération
 
 ### 6.1. Générateurs (PR G1, G2)
@@ -1409,6 +1464,7 @@ Aucun autre manque trouvé pour la conversion des schémas OpenAPI.
 | **Certificat client TLS** (mTLS) | DSP2 (QSealC), EBICS, certaines API publiques | décision du CTO avec le point EBICS (§15 point 12) |
 | Déchiffrement **RSA-OAEP** | notifications « riches » de Microsoft | reporté (inchangé) |
 | Clé PKCS#8 **chiffrée** | fichier de configuration JWT de Box | **non** : demander la clé déchiffrée à la connexion |
+| Import d'une clé RSA **PKCS#1** (`RsaSigningKey::import_pkcs1`, `aws-lc-rs` `RsaKeyPair::from_der`) | applications GitHub (la clé téléchargée est en PKCS#1) | **à ajouter avant la PR B1** (relevé en A7 ; aujourd'hui conversion demandée à la personne, `CONNECT_APP_KEY_INVALID`) |
 | **SHA-1** (empreinte) | signature v1 d'OVHcloud | **non** : OAuth 2.0 de l'API v2 d'OVHcloud |
 
 AWS SigV4 et JWT RS256 (comptes de service, applications GitHub) n'ont besoin d'aucune primitive
@@ -1464,7 +1520,7 @@ Structures internes (`pub(crate)`, jamais `Serialize`) : `DeclaredOperation`, `H
 | | A4 | Points d'arrivée : adresse, rotation, schéma `hmac`, poignées de main, abonnements du lot B | moyenne |
 | | A5 | Interrogation Graph, Stripe, Drive ; reprise des suppressions | moyenne |
 | | A6 | Compteurs d'utilisation | petite |
-| | A7 | Schémas d'authentification du catalogue (GitHub App, clé composée, SigV4) | moyenne |
+| | A7 | Schémas d'authentification du catalogue (GitHub App, clé composée, SigV4) — **faite** (§5.7 bis) ; OAuth 1.0a et certificat client TLS reportés | moyenne |
 | Chaîne | G1 | Générateur OpenAPI, cas générés, rapport, relecture outillée | grande |
 | | G2 | GraphQL, Discovery, Stone | moyenne |
 | | G3 | Suivi des spécifications, documentation | petite |

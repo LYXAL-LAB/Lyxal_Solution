@@ -14,7 +14,12 @@
 //!   (`client_credentials` : `app`, ou objet `oauth` du connecteur HTTP générique qui crée
 //!   l'application propre, retirée si la connexion est refusée), ou à un compte de service
 //!   (`oauth2_jwt_bearer` : clé JSON dans `credentials.service_account_key`, rangée dans
-//!   `lyxal_secrets`, utilisateur incarné `subject`, portées `scopes`), puis opération d'essai : la
+//!   `lyxal_secrets`, utilisateur incarné `subject`, portées `scopes`), à une installation
+//!   d'application GitHub (`github_app_installation` : `credentials.app_id` et
+//!   `credentials.private_key` en PEM PKCS#8, rangés dans `lyxal_secrets`, installation dans
+//!   `config.installation_id`), par clé composée (`composite_key` : `credentials.parts`, objet
+//!   des parties déclarées) ou par clé d'accès AWS (`aws_sigv4` : `credentials.access_key_id`,
+//!   `secret_access_key`, `session_token` facultatif), puis opération d'essai : la
 //!   connexion est rendue `active` si l'essai réussit (compte extérieur lu par « qui suis-je »),
 //!   sinon `pending` avec le code de l'échec (`last_test_ok`, `last_error_code`) ;
 //! * `POST /connections/{id}/test` (session) : opération d'essai (et « qui suis-je ») ; résultat
@@ -80,8 +85,9 @@ use lyxal_connect::models::{
     TriggerListParams, TriggerSubscribeParams, Visibility,
 };
 use lyxal_connect::{
-    CallbackRequest, ConnectError, ConnectStore, Incoming, Reply, ServiceAccountConnectionParams,
-    StartRequest, StaticCredentials, WebhookRequest, WebhookRotateRequest, WEBHOOK_PATH,
+    AppInstallationConnectionParams, CallbackRequest, ConnectError, ConnectStore, Incoming, Reply,
+    ServiceAccountConnectionParams, StartRequest, StaticCredentials, WebhookRequest,
+    WebhookRotateRequest, WEBHOOK_PATH,
 };
 use lyxal_crypto::SecretString;
 use lyxal_surreal::{SurrealValue, ToSql};
@@ -462,11 +468,44 @@ async fn oauth_callback(
     response
 }
 
-/// Identifiants saisis : `{ api_key }`, `{ username, password }` ou `{ token }`.
-fn credentials(object: &Map<String, Value>) -> Result<StaticCredentials, ApiError> {
+/// Identifiants saisis : `{ api_key }`, `{ username, password }`, `{ token }`, `{ parts }`
+/// (clé composée : une valeur par partie déclarée) ou `{ access_key_id, secret_access_key,
+/// session_token }` (clé d'accès AWS) selon le moyen `auth_mode`.
+fn credentials(
+    object: &Map<String, Value>,
+    auth_mode: &str,
+) -> Result<StaticCredentials, ApiError> {
     let Some(Value::Object(fields)) = object.get("credentials") else {
         return Err(invalid("credentials : objet attendu"));
     };
+    if auth_mode == "composite_key" {
+        let Some(Value::Object(parts)) = fields.get("parts") else {
+            return Err(invalid("credentials.parts : objet des parties attendu"));
+        };
+        let mut values = std::collections::BTreeMap::new();
+        for (name, value) in parts {
+            let Value::String(value) = value else {
+                return Err(invalid("credentials.parts : textes attendus"));
+            };
+            values.insert(name.clone(), secret(value.clone())?);
+        }
+        return Ok(StaticCredentials::Composite(values));
+    }
+    if auth_mode == "aws_sigv4" {
+        let (Some(access_key_id), Some(secret_access_key)) = (
+            text(fields, "access_key_id")?,
+            text(fields, "secret_access_key")?,
+        ) else {
+            return Err(invalid(
+                "credentials : access_key_id et secret_access_key attendus",
+            ));
+        };
+        return Ok(StaticCredentials::Aws {
+            access_key_id,
+            secret_access_key: secret(secret_access_key)?,
+            session_token: text(fields, "session_token")?.map(secret).transpose()?,
+        });
+    }
     if let Some(key) = text(fields, "api_key")? {
         return Ok(StaticCredentials::ApiKey(secret(key)?));
     }
@@ -514,7 +553,9 @@ fn service_account_key(object: &Map<String, Value>) -> Result<SecretString, ApiE
 /// et pour une connexion d'application `oauth2_client_credentials`, qui nomme son `app` ou, pour
 /// le connecteur HTTP générique, décrit son application propre dans `oauth` ; compte de service
 /// `oauth2_jwt_bearer` : `credentials.service_account_key`, utilisateur incarné `subject` et
-/// portées `scopes`) → connexion après
+/// portées `scopes` ; application GitHub `github_app_installation` : `credentials.app_id` et
+/// `credentials.private_key`, installation dans `config` ; clé composée : `credentials.parts` ;
+/// AWS : `credentials.access_key_id`, `secret_access_key`, `session_token`) → connexion après
 /// l'opération d'essai (201) : `active` si l'essai a réussi, sinon `pending` avec le code de
 /// l'échec. Sans exécutant (`connect.runner_key` absent) : `pending`, sans essai.
 async fn connection_create(
@@ -540,6 +581,8 @@ async fn connection_create(
             service_account: None,
             subject: None,
             scopes: None,
+            app_installation: None,
+            credential_parts: None,
             language: None,
         };
         activate(&host, &params.connector, params.major).await?;
@@ -561,6 +604,33 @@ async fn connection_create(
                         key_json: service_account_key(&object)?,
                         subject: text(&object, "subject")?,
                         scopes: texts(&object, "scopes")?.unwrap_or_default(),
+                        language: None,
+                    },
+                )
+                .await?
+        } else if params.auth_mode == "github_app_installation" {
+            // Application GitHub : clé lue en Rust, rangée dans lyxal_secrets, jamais en base
+            let Some(Value::Object(fields)) = object.get("credentials") else {
+                return Err(invalid("credentials : objet attendu"));
+            };
+            let (Some(app_id), Some(private_key)) =
+                (text(fields, "app_id")?, text(fields, "private_key")?)
+            else {
+                return Err(invalid("credentials : app_id et private_key attendus"));
+            };
+            host.connections
+                .create_app_installation(
+                    &user,
+                    AppInstallationConnectionParams {
+                        tenant: params.tenant,
+                        connector: params.connector,
+                        major: params.major,
+                        label: params.label,
+                        visibility: params.visibility,
+                        roles: params.roles,
+                        config: params.config,
+                        app_id,
+                        private_key: secret(private_key)?,
                         language: None,
                     },
                 )
@@ -593,8 +663,9 @@ async fn connection_create(
                 }
             }
         } else {
+            let given = credentials(&object, &params.auth_mode)?;
             host.connections
-                .create_with_credentials(&user, params, credentials(&object)?)
+                .create_with_credentials(&user, params, given)
                 .await?
         };
         let tested = match &host.client {

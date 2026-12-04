@@ -31,9 +31,10 @@ pub use cleanup::{
     RemoteCleanupItem, RemoteCleanupRecordParams, RemoteCleanupRecorded,
 };
 pub use connection::{
-    ConnectionActivateParams, ConnectionCreateParams, ConnectionListParams, ConnectionListResult,
-    ConnectionRefParams, ConnectionTestParams, ConnectionUpdateParams, ConnectionView,
-    RefreshHealth, ServiceAccountParams, ServiceAccountRef, UsableListParams, UsableListResult,
+    AppInstallationParams, AppInstallationRef, ConnectionActivateParams, ConnectionCreateParams,
+    ConnectionListParams, ConnectionListResult, ConnectionRefParams, ConnectionTestParams,
+    ConnectionUpdateParams, ConnectionView, RefreshHealth, ServiceAccountParams, ServiceAccountRef,
+    UsableListParams, UsableListResult,
 };
 pub use definition::{
     DefinitionGetParams, DefinitionListParams, DefinitionListResult, DefinitionResult,

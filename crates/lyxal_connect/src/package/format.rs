@@ -93,11 +93,29 @@ pub struct AuthEntry {
     /// Champ de la configuration d'une connexion qui choisit le nom de l'en-tête de la clé
     /// (`api_key_header` d'un connecteur à adresse choisie, plan §5.2).
     pub header_config: Option<String>,
+    /// Parties saisies d'une clé composée (`composite_key`, PR A7).
+    pub parts: Option<Vec<String>>,
+    /// En-têtes d'une clé composée : nom et gabarit qui assemble les parties.
+    pub headers: Option<Vec<ComposedHeader>>,
+    /// Service signé (`aws_sigv4`).
+    pub service: Option<String>,
+    /// Région signée (`aws_sigv4`) : littérale ou étiquette d'adresse `{nom}`.
+    pub region: Option<String>,
     /// Opération d'essai propre à ce moyen, à la place de celle de l'en-tête (une connexion
     /// d'application `client_credentials` n'a pas d'utilisateur).
     pub test: Option<OperationRef>,
     /// Opération « qui suis-je » propre à ce moyen.
     pub whoami: Option<OperationRef>,
+}
+
+/// En-tête d'une clé composée (`composite_key`) : nom en minuscules et gabarit (`{partie}`).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ComposedHeader {
+    /// Nom de l'en-tête.
+    pub name: String,
+    /// Gabarit de la valeur (`"{login}:{secret_key}"`).
+    pub template: String,
 }
 
 /// Étiquette d'adresse (décision L42, plan §4.9) : valeur remplacée dans les gabarits des

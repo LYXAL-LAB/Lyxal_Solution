@@ -1,12 +1,15 @@
 //! Identifiants d'une connexion, tels qu'ils sont rangés dans `lyxal_secrets` :
 //! jetons OAuth (`managed_token`) `{ access_token, refresh_token, token_type, expires_at, scope }`,
-//! clé d'API `{ api_key }`, Basic `{ username, password }`, jeton fixe `{ token }`, clé de compte de
-//! service `{ client_email, private_key_id, private_key }`. Interne au
+//! clé d'API `{ api_key }`, Basic `{ username, password }`, jeton fixe `{ token }`, clé composée
+//! `{ parts: { <partie>: <valeur> } }`, clé d'accès AWS `{ access_key_id, secret_access_key,
+//! session_token }`, clé de compte de service `{ client_email, private_key_id, private_key }`, clé
+//! d'application GitHub `{ app_id, private_key }`. Interne au
 //! crate : pas de `Serialize`, `Debug` masqué ; la valeur rangée est une [`SecretBytes`]
 //! (effacée à la libération) et chaque jeton lu une [`SecretString`].
 
 use lyxal_crypto::{RsaSigningKey, SecretBytes, SecretString};
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
+use std::collections::BTreeMap;
 use std::fmt;
 
 use crate::error::{ConnectError, ConnectResult};
@@ -117,6 +120,17 @@ pub enum StaticCredentials {
     },
     /// Jeton fixe (`bearer`).
     Bearer(SecretString),
+    /// Parties d'une clé composée (`composite_key`), par nom déclaré.
+    Composite(BTreeMap<String, SecretString>),
+    /// Clé d'accès AWS (`aws_sigv4`).
+    Aws {
+        /// Identifiant de la clé d'accès (non secret, rangé avec la clé secrète).
+        access_key_id: String,
+        /// Clé secrète.
+        secret_access_key: SecretString,
+        /// Jeton de session d'identifiants temporaires.
+        session_token: Option<SecretString>,
+    },
 }
 
 impl fmt::Debug for StaticCredentials {
@@ -125,6 +139,8 @@ impl fmt::Debug for StaticCredentials {
             Self::ApiKey(_) => "StaticCredentials::ApiKey([REDACTED])",
             Self::Basic { .. } => "StaticCredentials::Basic([REDACTED])",
             Self::Bearer(_) => "StaticCredentials::Bearer([REDACTED])",
+            Self::Composite(_) => "StaticCredentials::Composite([REDACTED])",
+            Self::Aws { .. } => "StaticCredentials::Aws([REDACTED])",
         })
     }
 }
@@ -137,7 +153,51 @@ impl StaticCredentials {
             (Self::ApiKey(_), "api_key_header" | "api_key_query")
                 | (Self::Basic { .. }, "basic")
                 | (Self::Bearer(_), "bearer")
+                | (Self::Composite(_), "composite_key")
+                | (Self::Aws { .. }, "aws_sigv4")
         )
+    }
+
+    /// Noms des parties d'une clé composée (remis à `fn::connect_connection_create`, qui les
+    /// compare aux parties déclarées) ; aucun pour les autres identifiants.
+    pub fn part_names(&self) -> Option<Vec<String>> {
+        match self {
+            Self::Composite(parts) => Some(parts.keys().cloned().collect()),
+            _ => None,
+        }
+    }
+
+    /// Valeurs utilisables dans un en-tête HTTP (clé composée, clé AWS) : non vides, caractères
+    /// visibles ou espace, 4 Kio au plus ; sinon `CONNECT_INVALID_PARAMETERS`, sans la valeur.
+    pub(crate) fn check_header_values(&self) -> ConnectResult<()> {
+        let usable = |text: &str| {
+            !text.is_empty()
+                && text.len() <= 4096
+                && text
+                    .bytes()
+                    .all(|b| b == b'\t' || (0x20..0x7f).contains(&b))
+        };
+        let values: Vec<&str> = match self {
+            Self::Composite(parts) => parts.values().map(SecretString::expose_secret).collect(),
+            Self::Aws {
+                access_key_id,
+                secret_access_key,
+                session_token,
+            } => {
+                let mut values = vec![access_key_id.as_str(), secret_access_key.expose_secret()];
+                values.extend(session_token.as_ref().map(SecretString::expose_secret));
+                values
+            }
+            _ => Vec::new(),
+        };
+        if values.into_iter().all(usable) {
+            Ok(())
+        } else {
+            Err(ConnectError::refused(
+                crate::connections::AUTH_MODE_MISMATCH,
+                "valeur saisie inutilisable dans un en-tête",
+            ))
+        }
     }
 
     /// Sorte de la fiche dans `lyxal_secrets` (secret saisi par une personne : journal complet).
@@ -146,13 +206,33 @@ impl StaticCredentials {
             Self::ApiKey(_) => "api_key",
             Self::Basic { .. } => "password",
             Self::Bearer(_) => "token",
+            Self::Composite(_) | Self::Aws { .. } => "api_key",
         }
     }
 
     /// Identifiants lus dans la valeur rangée (`{ api_key }`, `{ username, password }`,
-    /// `{ token }`).
+    /// `{ token }`, `{ parts }`, `{ access_key_id, secret_access_key, session_token }`).
     pub(crate) fn from_secret(bytes: &SecretBytes) -> ConnectResult<Self> {
         let value = parse(bytes)?;
+        if let Some(parts) = value.get("parts") {
+            if !parts.is_object() {
+                return Err(unavailable("parties hors format"));
+            }
+            let mut read = BTreeMap::new();
+            for name in parts.as_object().into_iter().flat_map(Map::keys) {
+                let part = secret(parts, name)?.ok_or_else(|| unavailable("partie vide"))?;
+                read.insert(name.clone(), part);
+            }
+            return Ok(Self::Composite(read));
+        }
+        if let Some(id) = value.get("access_key_id").and_then(Value::as_str) {
+            return Ok(Self::Aws {
+                access_key_id: id.to_string(),
+                secret_access_key: secret(&value, "secret_access_key")?
+                    .ok_or_else(|| unavailable("clé secrète AWS absente"))?,
+                session_token: secret(&value, "session_token")?,
+            });
+        }
         if let Some(key) = secret(&value, "api_key")? {
             return Ok(Self::ApiKey(key));
         }
@@ -179,8 +259,104 @@ impl StaticCredentials {
                 json!({ "username": username, "password": password.expose_secret() })
             }
             Self::Bearer(token) => json!({ "token": token.expose_secret() }),
+            Self::Composite(parts) => json!({
+                "parts": parts
+                    .iter()
+                    .map(|(name, part)| (name.clone(), json!(part.expose_secret())))
+                    .collect::<Map<String, Value>>()
+            }),
+            Self::Aws {
+                access_key_id,
+                secret_access_key,
+                session_token,
+            } => json!({
+                "access_key_id": access_key_id,
+                "secret_access_key": secret_access_key.expose_secret(),
+                "session_token": session_token.as_ref().map(SecretString::expose_secret),
+            }),
         })
     }
+}
+
+/// Clé privée RSA d'une application GitHub (moyen `github_app_installation`, PR A7) et
+/// identifiant de l'application (émetteur du jeton de l'application). Rangée dans
+/// `lyxal_secrets` `{ app_id, private_key }`, jamais lue par SurrealQL ; `Debug` masqué.
+pub(crate) struct GithubAppKey {
+    /// Identifiant de l'application (numéro ou identifiant client), vérifié par le Core.
+    pub app_id: String,
+    private_key: SecretString,
+}
+
+impl fmt::Debug for GithubAppKey {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("GithubAppKey")
+            .field("private_key", &"[REDACTED]")
+            .finish_non_exhaustive()
+    }
+}
+
+impl GithubAppKey {
+    /// Clé saisie (texte PEM `-----BEGIN PRIVATE KEY-----`, PKCS#8, 2048 à 4096 bits) importée
+    /// par `lyxal_crypto` pour en vérifier la forme. La clé PKCS#1 que GitHub fait télécharger
+    /// (`-----BEGIN RSA PRIVATE KEY-----`) est refusée : `lyxal_crypto` n'importe que PKCS#8 ;
+    /// elle se convertit sans perte (`openssl pkcs8 -topk8 -nocrypt`). Toute autre forme :
+    /// `CONNECT_APP_KEY_INVALID`, sans rien en dire. L'identifiant de l'application est remis tel
+    /// quel au Core (`fn::connect_connection_create`) avant tout rangement.
+    pub fn parse(app_id: String, private_key: &SecretString) -> ConnectResult<Self> {
+        let invalid =
+            |detail: &'static str| ConnectError::refused(crate::error::APP_KEY_INVALID, detail);
+        if private_key.len() > SERVICE_ACCOUNT_MAX_BYTES {
+            return Err(invalid("clé trop grande"));
+        }
+        if private_key
+            .expose_secret()
+            .contains("-----BEGIN RSA PRIVATE KEY-----")
+        {
+            return Err(invalid("clé PKCS#1 : la convertir en PKCS#8"));
+        }
+        let key = Self {
+            app_id,
+            private_key: copy(private_key).map_err(|_| invalid("clé trop longue"))?,
+        };
+        key.signing_key()
+            .map_err(|_| invalid("clé privée RSA PKCS#8 illisible"))?;
+        Ok(key)
+    }
+
+    /// Clé relue dans `lyxal_secrets` ; hors format : `CONNECT_SECRET_UNAVAILABLE`.
+    pub fn from_secret(bytes: &SecretBytes) -> ConnectResult<Self> {
+        let value = parse(bytes)?;
+        Ok(Self {
+            app_id: value
+                .get("app_id")
+                .and_then(Value::as_str)
+                .map(str::to_string)
+                .ok_or_else(|| unavailable("identifiant de l'application absent"))?,
+            private_key: secret(&value, "private_key")?
+                .ok_or_else(|| unavailable("clé privée absente"))?,
+        })
+    }
+
+    /// Valeur à ranger dans `lyxal_secrets`.
+    pub fn to_secret(&self) -> ConnectResult<SecretBytes> {
+        encode(json!({
+            "app_id": self.app_id,
+            "private_key": self.private_key.expose_secret(),
+        }))
+    }
+
+    /// Clé de signature RS256 (`lyxal_crypto`).
+    pub fn signing_key(&self) -> ConnectResult<RsaSigningKey> {
+        rsa_key(&self.private_key)
+    }
+}
+
+/// Clé RSA PKCS#8 (PEM ou DER) importée par `lyxal_crypto` ; illisible :
+/// `CONNECT_SECRET_UNAVAILABLE`.
+fn rsa_key(private_key: &SecretString) -> ConnectResult<RsaSigningKey> {
+    let bytes = SecretBytes::new(private_key.expose_secret().as_bytes().to_vec())
+        .map_err(|_| unavailable("clé privée trop longue"))?;
+    RsaSigningKey::import_pkcs8(bytes).map_err(|_| unavailable("clé privée illisible"))
 }
 
 /// Taille maximale d'un fichier de clé de compte de service (un fichier Google en fait ≈ 2,4 Kio).
@@ -271,9 +447,7 @@ impl ServiceAccountKey {
 
     /// Clé de signature RS256 (`lyxal_crypto`, PKCS#8 PEM ou DER, 2048 à 4096 bits).
     pub fn signing_key(&self) -> ConnectResult<RsaSigningKey> {
-        let bytes = SecretBytes::new(self.private_key.expose_secret().as_bytes().to_vec())
-            .map_err(|_| unavailable("clé privée trop longue"))?;
-        RsaSigningKey::import_pkcs8(bytes).map_err(|_| unavailable("clé privée illisible"))
+        rsa_key(&self.private_key)
     }
 }
 
@@ -395,6 +569,92 @@ mod tests {
                 .expose_secret(),
             "brut"
         );
+    }
+
+    #[test]
+    fn composite_and_aws_credentials_round_trip() {
+        let composite = StaticCredentials::Composite(BTreeMap::from([
+            (
+                "login".to_string(),
+                SecretString::new("org".into()).expect("partie"),
+            ),
+            (
+                "secret_key".to_string(),
+                SecretString::new("cle".into()).expect("partie"),
+            ),
+        ]));
+        assert!(composite.accepts("composite_key") && !composite.accepts("api_key_header"));
+        assert_eq!(
+            composite.part_names(),
+            Some(vec!["login".to_string(), "secret_key".to_string()])
+        );
+        assert!(composite.check_header_values().is_ok());
+        assert_eq!(composite.kind(), "api_key");
+        assert_eq!(
+            format!("{composite:?}"),
+            "StaticCredentials::Composite([REDACTED])"
+        );
+        match StaticCredentials::from_secret(&composite.to_secret().expect("valeur")) {
+            Ok(StaticCredentials::Composite(parts)) => {
+                assert_eq!(parts["secret_key"].expose_secret(), "cle");
+            }
+            other => panic!("clé composée attendue : {other:?}"),
+        }
+        let aws = StaticCredentials::Aws {
+            access_key_id: "AKIDEXAMPLE".into(),
+            secret_access_key: SecretString::new("s/k+".into()).expect("clé"),
+            session_token: None,
+        };
+        assert!(aws.accepts("aws_sigv4"));
+        match StaticCredentials::from_secret(&aws.to_secret().expect("valeur")) {
+            Ok(StaticCredentials::Aws {
+                access_key_id,
+                secret_access_key,
+                session_token,
+            }) => {
+                assert_eq!(access_key_id, "AKIDEXAMPLE");
+                assert_eq!(secret_access_key.expose_secret(), "s/k+");
+                assert!(session_token.is_none());
+            }
+            other => panic!("clé AWS attendue : {other:?}"),
+        }
+        let broken = StaticCredentials::Composite(BTreeMap::from([(
+            "login".to_string(),
+            SecretString::new("a\nb".into()).expect("partie"),
+        )]));
+        assert_eq!(
+            broken.check_header_values().expect_err("refusée").code(),
+            "CONNECT_INVALID_PARAMETERS"
+        );
+        assert!(StaticCredentials::from_secret(&bytes(r#"{"parts":"x"}"#)).is_err());
+    }
+
+    #[test]
+    fn github_app_keys_are_pkcs8_only() {
+        use base64::Engine;
+        let der = RsaSigningKey::generate(lyxal_crypto::RsaModulusBits::Rsa2048)
+            .expect("clé")
+            .export_pkcs8();
+        let pem = format!(
+            "-----BEGIN PRIVATE KEY-----\n{}\n-----END PRIVATE KEY-----\n",
+            base64::engine::general_purpose::STANDARD.encode(der.expose_secret())
+        );
+        let key = GithubAppKey::parse("123456".into(), &SecretString::new(pem).expect("clé"))
+            .expect("clé lue");
+        assert!(!format!("{key:?}").contains("PRIVATE"));
+        let again = GithubAppKey::from_secret(&key.to_secret().expect("valeur")).expect("relue");
+        assert_eq!(again.app_id, "123456");
+        assert!(again.signing_key().is_ok());
+        for refused in [
+            "-----BEGIN RSA PRIVATE KEY-----\nMIIB\n-----END RSA PRIVATE KEY-----\n".to_string(),
+            "pas une clé".to_string(),
+            "x".repeat(SERVICE_ACCOUNT_MAX_BYTES + 1),
+        ] {
+            let error =
+                GithubAppKey::parse("1".into(), &SecretString::new(refused).expect("texte"))
+                    .expect_err("refusée");
+            assert_eq!(error.code(), "CONNECT_APP_KEY_INVALID");
+        }
     }
 
     #[test]

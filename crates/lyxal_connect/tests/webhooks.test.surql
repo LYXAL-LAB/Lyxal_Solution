@@ -34,7 +34,7 @@
     LET $registered = fn::connect_definition_register({
         token: $begin.data.token, connector: $begin_pkg.connector, version: $begin_pkg.version, fingerprint: $begin_pkg.fingerprint, bundle: "liasse",
         functions: $begin_pkg.functions, data: $begin_pkg.header, operations: $begin_pkg.profiles,
-        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"] }
+        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4"], apply: ["none", "api_key_header", "api_key_query", "basic", "bearer", "composite_key", "aws_sigv4"], verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"] }
     });
     IF !$begin_package.ok OR !array::all($begin_operations) OR !$registered.ok { THROW "PREPARATION_REFUSEE"; };
     -- Paquet webhook enregistré puis installé (comme PackageRegistry et DefinitionInstaller)
@@ -45,7 +45,7 @@
     LET $generic_registered = fn::connect_definition_register({
         token: $generic.data.token, connector: $generic_pkg.connector, version: $generic_pkg.version, fingerprint: $generic_pkg.fingerprint, bundle: "liasse",
         functions: $generic_pkg.functions, data: $generic_pkg.header, operations: $generic_pkg.profiles,
-        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"] }
+        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4"], apply: ["none", "api_key_header", "api_key_query", "basic", "bearer", "composite_key", "aws_sigv4"], verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"] }
     });
     IF !$generic_package.ok OR !array::all($generic_operations) OR !$generic_registered.ok { THROW "PREPARATION_REFUSEE"; };
     CREATE connect_connection:echo CONTENT { tenant: auth_organization:alpha, connector: "test_echo", major: 0, auth_mode: "bearer", owner: auth_identity:admin, label: "Écho", secret_path: "connect/connections/echo/credentials", state: "active", created_by: "system" };
@@ -379,7 +379,7 @@ RETURN fn::connect_trigger_problems({ id: "t", kind: "webhook_manual", verificat
     ) == {
         connection: connect_connection:x, tenant: auth_organization:alpha, state: "active", connector: "test_echo", major: 0, version: "0.1.0", fingerprint: "f",
         auth_mode: "bearer", apply: "bearer", auth: { kind: "bearer", apply: "bearer" }, app: NONE, secret_path: "p", token_expires_at: NONE, config: {},
-        account: { id: NONE, label: NONE }, service_account: NONE, granted_scopes: NONE, destination: "declared", base_url: "https://echo.lyxal.test/v1", hosts: { exact: ["echo.lyxal.test"], suffixes: [] }, address: {},
+        account: { id: NONE, label: NONE }, service_account: NONE, app_installation: NONE, granted_scopes: NONE, destination: "declared", base_url: "https://echo.lyxal.test/v1", hosts: { exact: ["echo.lyxal.test"], suffixes: [] }, address: {},
         rate_limit: NONE, test_operation: NONE, whoami_operation: NONE, operation: "subscription.watch", effect: "write"
     }
     AND fn::connect_webhook_secret_cleanup({ state: "active", secret_destroyed_at: NONE }).code = "CONNECT_WEBHOOK_STATE_INVALID"
@@ -387,7 +387,7 @@ RETURN fn::connect_trigger_problems({ id: "t", kind: "webhook_manual", verificat
 
 -- test: connecteur de réception seule refusé s'il déclare un service à appeler (adresse, opération, moyen d'authentification)
 {
-    LET $check = |$data: object| fn::connect_definition_check({ data: $data, connector: "webhook", version: "0.2.0", major: 0, operations: [], schemes: { auth: ["none", "bearer"], verification: ["hmac", "shared_token"], handshake: [], encoder: [], subscription: [] } });
+    LET $check = |$data: object| fn::connect_definition_check({ data: $data, connector: "webhook", version: "0.2.0", major: 0, operations: [], schemes: { auth: ["none", "bearer"], apply: ["none", "bearer"], verification: ["hmac", "shared_token"], handshake: [], encoder: [], subscription: [] } });
     LET $base = object::extend(fn::test_connector_webhook().header, { version: "0.2.0" });
     LET $valid = $check($base);
     LET $address = $check(object::extend($base, { base_url: "https://exemple.fr", hosts: { exact: ["exemple.fr"], suffixes: [] } }));

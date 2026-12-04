@@ -1,0 +1,70 @@
+{
+  "operations": [
+    {
+      "id": "me_get",
+      "effect": "read",
+      "scopes": [],
+      "labels": {
+        "fr": "Lire le compte",
+        "en": "Read the account"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "me"
+        ],
+        "query": {
+          "view": "full",
+          "prefix": "x/y z"
+        }
+      },
+      "output": {
+        "key": "account"
+      }
+    },
+    {
+      "id": "note_create",
+      "effect": "write",
+      "scopes": [],
+      "labels": {
+        "fr": "Écrire une note",
+        "en": "Write a note"
+      },
+      "input": {
+        "fields": {
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 256
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "notes"
+        ],
+        "body": {
+          "json": {
+            "text": "input.text"
+          }
+        }
+      },
+      "output": {
+        "key": "note"
+      }
+    }
+  ]
+}

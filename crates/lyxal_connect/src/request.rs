@@ -79,9 +79,9 @@ pub enum RequestBody {
 pub struct RequestRules<'a> {
     /// Façon d'appliquer le secret de la connexion (`apply` de ses données : `bearer`…).
     pub apply: &'a str,
-    /// En-tête où le moyen d'authentification met le secret (`api_key_header`), refusé à la
-    /// fonction de requête.
-    pub secret_header: Option<&'a str>,
+    /// En-têtes où le moyen d'authentification met le secret (`api_key_header`,
+    /// `composite_key`, `aws_sigv4`), refusés à la fonction de requête.
+    pub secret_headers: &'a [&'a str],
 }
 
 /// Description de requête contrôlée.
@@ -310,8 +310,9 @@ impl RequestDescription {
             }
             if RESERVED_HEADERS.contains(&name.as_str())
                 || rules
-                    .secret_header
-                    .is_some_and(|secret| secret.eq_ignore_ascii_case(name))
+                    .secret_headers
+                    .iter()
+                    .any(|secret| secret.eq_ignore_ascii_case(name))
             {
                 return Err(invalid(format!("headers : en-tête réservé {name}")));
             }
@@ -413,7 +414,7 @@ mod tests {
 
     const RULES: RequestRules<'static> = RequestRules {
         apply: "api_key_header",
-        secret_header: Some("x-echo-key"),
+        secret_headers: &["x-echo-key"],
     };
 
     fn refused(value: Value) -> String {

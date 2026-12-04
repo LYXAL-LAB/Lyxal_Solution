@@ -30,6 +30,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_view($row: object) -> object {
         config: $row.config,
         address: $row.address,
         service_account: $row.service_account,
+        app_installation: $row.app_installation,
         scopes: $row.scopes,
         secret_path: $row.secret_path,
         state: $row.state,
@@ -89,7 +90,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_create($params: object) {
             tenant: { pipeline: [{ rule: "record", options: { expected_table: "auth_organization" } }], required: true },
             connector: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }], required: true },
             major: { pipeline: [{ rule: "integer", options: { min_value: 0, max_value: 9999 } }] },
-            auth_mode: { pipeline: [{ rule: "enum", options: { allowed: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_client_credentials", "oauth2_jwt_bearer"], case_sensitive: true } }], required: true },
+            auth_mode: { pipeline: [{ rule: "enum", options: { allowed: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4"], case_sensitive: true } }], required: true },
             label: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 120 } }], required: true },
             visibility: { pipeline: [{ rule: "enum", options: { allowed: ["private", "organization", "roles"], case_sensitive: true } }], default: "private" },
             roles: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "array_length", options: { max_length: 20 } }, { rule: "array_unique" }, { rule: "each", options: { pipeline: [{ rule: "snake_case_name", options: { min_length: 1, max_length: 64 } }] } }], default: [] },
@@ -98,6 +99,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_create($params: object) {
             service_account: { pipeline: [{ rule: "is_object" }, { rule: "max_serialized_length", options: { max_length: 1024 } }] },
             subject: { pipeline: [{ rule: "email", options: { max_length: 254 } }] },
             scopes: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "array_length", options: { max_length: 100 } }, { rule: "array_unique" }, { rule: "each", options: { pipeline: [{ rule: "regex", options: { pattern: "^[\\x21\\x23-\\x5B\\x5D-\\x7E]{1,256}$" } }] } }] },
+            app_installation: { pipeline: [{ rule: "is_object" }, { rule: "max_serialized_length", options: { max_length: 256 } }] },
+            credential_parts: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: false } }, { rule: "array_length", options: { max_length: 4 } }, { rule: "array_unique" }] },
             language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
         },
         unknown_keys: "reject"
@@ -128,6 +131,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_create($params: object) {
     -- délégation à l'échelle du domaine : administrateurs d'organisation seulement
     LET $service = fn::connect_service_account_check($p, $mode, $definition, $manage, $params);
     IF $service.error IS NOT NONE { RETURN $service.error; };
+    -- Application GitHub et clé composée (PR A7) : identifiant et parties vérifiés par le Core
+    LET $catalog = fn::connect_catalog_auth_check($p, $mode, $manage, $params);
+    IF $catalog.error IS NOT NONE { RETURN $catalog.error; };
     -- Connecteur à adresse choisie : application propre exigée, adresses saisies permises
     IF $p.app IS NOT NONE {
         LET $entry = fn::connect_oauth_entry($definition, $mode, $app);
@@ -155,6 +161,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_create($params: object) {
         config: $address.config,
         address: $address.address,
         service_account: $service.service_account,
+        app_installation: $catalog.app_installation,
         scopes: $service.scopes,
         secret_path: "connect/connections/" + $key + "/credentials",
         state: "pending",
@@ -162,7 +169,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_create($params: object) {
     });
     IF $row == NONE { RETURN fn::error_result("CONNECT_WRITE_FORBIDDEN", $p.language, { table: "connect_connection" }); };
     RETURN fn::result_ok(fn::connect_connection_view($row));
-} COMMENT "Crée une connexion par clé, Basic, Bearer, client_credentials, compte de service ou sans authentification ({ tenant, connector, major (la plus haute en service si absent), auth_mode (moyen des données du connecteur), label, visibility (private, organization, roles), roles, config (non secrète ; les valeurs des étiquettes d'adresse config y sont saisies, vérifiées par les règles du connecteur et gardées à part dans address : CONNECT_ADDRESS_LABEL_INVALID ; nom de l'en-tête de la clé quand le moyen déclare header_config), app (client_credentials ; étiquettes app de ses réglages : CONNECT_TENANT_REQUIRED ; connecteur à adresse choisie : application propre de l'organisation, ne servant aucune autre connexion, CONNECT_APP_IN_USE, adresses saisies permises, CONNECT_DESTINATION_FORBIDDEN), service_account, subject et scopes (oauth2_jwt_bearer seulement : { client_email, key_id } lus par l'hôte dans la clé du compte de service, CONNECT_SERVICE_ACCOUNT_INVALID ; subject : utilisateur incarné, adresse ; scopes : portées demandées parmi celles du connecteur, CONNECT_SCOPE_UNKNOWN, ajoutées aux portées par défaut du moyen ; droit connect.connection.manage) }) dans l'état pending ; l'hôte écrit la valeur dans lyxal_secrets (secret_path) puis l'active après l'opération d'essai. Droit connect.connection.create (ou connect.connection.manage ; seul ce dernier pour le connecteur HTTP générique ou si le réglage connection_creation vaut admins)";
+} COMMENT "Crée une connexion par clé, Basic, Bearer, client_credentials, compte de service, installation d'application GitHub, clé composée, clé d'accès AWS ou sans authentification ({ tenant, connector, major (la plus haute en service si absent), auth_mode (moyen des données du connecteur), label, visibility (private, organization, roles), roles, config (non secrète ; les valeurs des étiquettes d'adresse config y sont saisies, vérifiées par les règles du connecteur et gardées à part dans address : CONNECT_ADDRESS_LABEL_INVALID ; nom de l'en-tête de la clé quand le moyen déclare header_config), app (client_credentials ; étiquettes app de ses réglages : CONNECT_TENANT_REQUIRED ; connecteur à adresse choisie : application propre de l'organisation, ne servant aucune autre connexion, CONNECT_APP_IN_USE, adresses saisies permises, CONNECT_DESTINATION_FORBIDDEN), service_account, subject et scopes (oauth2_jwt_bearer seulement : { client_email, key_id } lus par l'hôte dans la clé du compte de service, CONNECT_SERVICE_ACCOUNT_INVALID ; subject : utilisateur incarné, adresse ; scopes : portées demandées parmi celles du connecteur, CONNECT_SCOPE_UNKNOWN, ajoutées aux portées par défaut du moyen ; droit connect.connection.manage), app_installation (github_app_installation seulement : { app_id } lu par l'hôte avec la clé de l'application, identifiant numérique ou client Iv… ; l'installation est une étiquette d'adresse config ; droit connect.connection.manage), credential_parts (composite_key seulement : noms des parties saisies, exactement celles du moyen ; valeurs gardées par l'hôte) }) dans l'état pending ; l'hôte écrit la valeur dans lyxal_secrets (secret_path) puis l'active après l'opération d'essai. Droit connect.connection.create (ou connect.connection.manage ; seul ce dernier pour le connecteur HTTP générique ou si le réglage connection_creation vaut admins)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_key_header_check (interne)
@@ -206,6 +213,39 @@ DEFINE FUNCTION OVERWRITE fn::connect_service_account_check($p: object, $mode: a
         scopes: array::union($mode.default_scopes ?? [], $requested)
     };
 } COMMENT "Interne : compte de service d'une nouvelle connexion ($p : paramètres validés de fn::connect_connection_create ; $mode : moyen des données ; $manage : droit connect.connection.manage). Moyen oauth2_jwt_bearer : droit connect.connection.manage exigé, service_account ({ client_email : adresse, key_id : identifiant de la clé }, lus par l'hôte dans la clé) vérifié par le moteur du Core (CONNECT_SERVICE_ACCOUNT_INVALID), portées demandées parmi les portées par défaut du moyen et celles des opérations du connecteur (CONNECT_SCOPE_UNKNOWN), puis réunies aux portées par défaut ; autre moyen : service_account, subject et scopes refusés. { service_account, scopes } ou { error }";
+
+-- ----------------------------------------------------------------------------
+-- fn::connect_catalog_auth_check (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::connect_catalog_auth_check($p: object, $mode: any, $manage: bool, $params: object) -> object {
+    LET $owners = { app_installation: "github_app_installation", credential_parts: "composite_key" };
+    LET $extra = array::filter(object::keys($owners), |$k| $p[$k] IS NOT NONE AND $owners[$k] != $p.auth_mode);
+    IF array::len($extra) > 0 { RETURN { error: fn::connect_invalid($params, object::from_entries(array::map($extra, |$k| [$k, ["CORE_VALIDATION_NOT_ALLOWED"]]))) }; };
+    IF $p.auth_mode = "composite_key" {
+        LET $declared = $mode.parts ?? [];
+        LET $report = fn::validation_object_execute({ credential_parts: $p.credential_parts }, {
+            fields: {
+                credential_parts: { pipeline: [{ rule: "array_length", options: { min_length: array::len($declared), max_length: array::len($declared) } }, { rule: "each", options: { pipeline: [{ rule: "enum", options: { allowed: $declared, case_sensitive: true } }] } }], required: true }
+            },
+            unknown_keys: "reject"
+        }, 10);
+        IF !$report.valid { RETURN { error: fn::connect_invalid($params, $report.by_field) }; };
+        RETURN { app_installation: NONE };
+    };
+    IF $p.auth_mode != "github_app_installation" { RETURN { app_installation: NONE }; };
+    -- La clé d'une application signe pour toutes ses installations : administrateurs seulement
+    IF !$manage { RETURN { error: fn::error_result("CONNECT_PERMISSION_DENIED", $p.language, {}) }; };
+    IF $p.app_installation IS NONE { RETURN { error: fn::connect_invalid($params, { app_installation: ["CORE_VALIDATION_REQUIRED"] }) }; };
+    LET $report = fn::validation_object_execute($p.app_installation, {
+        fields: {
+            app_id: { pipeline: [{ rule: "regex", options: { pattern: "^(?:[1-9][0-9]{0,19}|Iv[0-9A-Za-z.]{1,64})$" } }], required: true }
+        },
+        unknown_keys: "reject"
+    }, 10);
+    IF !$report.valid { RETURN { error: fn::error_result("CONNECT_APP_KEY_INVALID", $p.language, { fields: $report.by_field }) }; };
+    RETURN { app_installation: { app_id: $report.value.app_id } };
+} COMMENT "Interne : authentifications du catalogue d'une nouvelle connexion ($p : paramètres validés de fn::connect_connection_create ; $mode : moyen des données ; $manage : droit connect.connection.manage). github_app_installation : droit connect.connection.manage exigé, app_installation ({ app_id } : numéro de l'application ou identifiant client Iv…, regex du Core ; CONNECT_APP_KEY_INVALID) ; composite_key : credential_parts exactement les parties déclarées par le moyen (Core : longueur, liste fermée ; doublons refusés par array_unique) ; autre moyen : app_installation et credential_parts refusés. { app_installation } ou { error }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_connection_activate
@@ -524,6 +564,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_write_allowed($old_row: option<
                     AND fn::validation_email($new_row.service_account.client_email, 254).valid
                     AND ($new_row.service_account.subject IS NONE OR fn::validation_email($new_row.service_account.subject, 254).valid)
             } ELSE { $new_row.service_account IS NONE })
+            -- Application GitHub : présente pour ce seul moyen, identifiant vérifié par le Core
+            AND (IF $new_row.auth_mode = "github_app_installation" {
+                $new_row.app_installation IS NOT NONE
+                    AND fn::validation_regex($new_row.app_installation.app_id, "^(?:[1-9][0-9]{0,19}|Iv[0-9A-Za-z.]{1,64})$").valid
+            } ELSE { $new_row.app_installation IS NONE })
             AND $new_row.owner == $caller.identity
             AND $new_row.created_by = $caller.actor
             AND $new_row.secret_path = "connect/connections/" + <string> record::id($new_row.id) + "/credentials"
@@ -542,4 +587,4 @@ DEFINE FUNCTION OVERWRITE fn::connect_connection_write_allowed($old_row: option<
     LET $unset_app = IF $old_row.state = "deleted" AND $new_row.app IS NONE { ["app"] } ELSE { [] };
     LET $allowed = array::concat(["label", "visibility", "roles", "config"], $lifecycle, $unset_app);
     RETURN array::len(array::complement(fn::connect_changed_fields($old_row, $new_row), $allowed)) = 0;
-} COMMENT "Interne (garde de connect_connection, hors session système et connect.worker) : vrai si l'écriture directe ($old_row NONE : création) ne touche que les champs des fonctions publiques de l'appelant : création pending sans champ du runtime (portées : celles d'un compte de service seulement ; compte de service présent pour ce seul moyen, adresses vérifiées par le Core), propriétaire et auteur = appelant, chemin du secret de la connexion elle-même, app_dedicated conforme à l'application ; libellé, visibilité, rôles, configuration ; révocation ; suppression ; application retirée d'une connexion supprimée";
+} COMMENT "Interne (garde de connect_connection, hors session système et connect.worker) : vrai si l'écriture directe ($old_row NONE : création) ne touche que les champs des fonctions publiques de l'appelant : création pending sans champ du runtime (portées : celles d'un compte de service seulement ; compte de service présent pour ce seul moyen, adresses vérifiées par le Core ; application GitHub présente pour ce seul moyen, identifiant vérifié par le Core), propriétaire et auteur = appelant, chemin du secret de la connexion elle-même, app_dedicated conforme à l'application ; libellé, visibilité, rôles, configuration ; révocation ; suppression ; application retirée d'une connexion supprimée";

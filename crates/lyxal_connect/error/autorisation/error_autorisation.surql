@@ -164,3 +164,30 @@ IF !record::exists(error_definition:CONNECT_SERVICE_ACCOUNT_INVALID) THEN (
         }
     }
 ) END;
+
+IF !record::exists(error_definition:CONNECT_APP_KEY_INVALID) THEN (
+    CREATE error_definition:CONNECT_APP_KEY_INVALID CONTENT {
+        code: "CONNECT_APP_KEY_INVALID",
+        module: "connect",
+        domain: "autorisation",
+        category: "validation",
+        severity: "error",
+        message: "Application key invalid",
+        default_language: "fr",
+        http_status: 400,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Clé de l'application invalide",
+                description: "La clé privée ou l'identifiant de l'application est refusé : clé RSA illisible, trop longue ou au format PKCS#1 (BEGIN RSA PRIVATE KEY), ou identifiant d'application mal formé.",
+                resolution: "Convertissez la clé téléchargée au format PKCS#8 (openssl pkcs8 -topk8 -nocrypt), vérifiez l'identifiant de l'application et recommencez la connexion."
+            },
+            en: {
+                label: "Application key invalid",
+                description: "The private key or the application identifier is refused: unreadable RSA key, key too long or in PKCS#1 format (BEGIN RSA PRIVATE KEY), or malformed application identifier.",
+                resolution: "Convert the downloaded key to PKCS#8 (openssl pkcs8 -topk8 -nocrypt), check the application identifier and create the connection again."
+            }
+        }
+    }
+) END;

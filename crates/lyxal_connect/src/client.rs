@@ -6,9 +6,11 @@
 //!    désigné par la session système) : droits, visibilité, état, connecteur permis, portées,
 //!    entrées validées par `lyxal_core`, version en service et son empreinte ;
 //! 2. **Identifiants** : jeton d'accès OAuth par [`TokenSource`] (cache par nœud, renouvellement
-//!    réservé), jeton `client_credentials` ou de compte de service (assertion JWT RS256 signée
-//!    par `lyxal_crypto`, plan §5.3) gardé en mémoire, ou valeur saisie lue dans
-//!    `lyxal_secrets` ; jamais visibles des fonctions du connecteur ;
+//!    réservé), jeton `client_credentials`, de compte de service (assertion JWT RS256 signée
+//!    par `lyxal_crypto`, plan §5.3) ou d'installation d'une application GitHub (JWT RS256 de
+//!    l'application, PR A7) gardé en mémoire, ou valeur saisie lue dans `lyxal_secrets` (clé,
+//!    Basic, Bearer, clé composée, clé d'accès AWS signée à chaque essai par `lyxal_outbound`) ;
+//!    jamais visibles des fonctions du connecteur ;
 //! 3. **Fonction de requête** (`ConnectorRunner`, accès sans droits) : fonction déclarée du
 //!    module (`fn::connect_declared_request`, avec la déclaration de l'opération) ou fonction
 //!    propre du connecteur ; description contrôlée par [`RequestDescription`] ; adresse =
@@ -44,6 +46,7 @@ use std::time::{Duration, Instant};
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
 use lyxal_crypto::SecretString;
+use lyxal_outbound::auth::github_app::{app_jwt, installation_token};
 use lyxal_outbound::auth::oauth2::{
     client_credentials, jwt_bearer, jwt_bearer_assertion, ClientAuth, JwtClaims, OAuthClient,
     TokenCache, TokenError,
@@ -51,7 +54,7 @@ use lyxal_outbound::auth::oauth2::{
 use lyxal_outbound::header::{HeaderMap, HeaderName, HeaderValue};
 use lyxal_outbound::{
     Auth, Body, CancellationToken, Destination, Effect, Failure, HostRule, Method, OutboundClient,
-    OutboundError, OutboundRequest, OutboundResponse, RateLimiter, Url,
+    OutboundError, OutboundRequest, OutboundResponse, RateLimiter, SigV4Credentials, Url,
 };
 use lyxal_secrets::{ClientRead, SecretsClient};
 use lyxal_surreal::{LyxalCallError, LyxalSurrealError, SurrealValue, ToSql};
@@ -63,7 +66,8 @@ use tokio::sync::OnceCell;
 
 use crate::address;
 use crate::catalog::{Catalog, Profile, RateLevel};
-use crate::credentials::{client_secret, ServiceAccountKey, StaticCredentials};
+use crate::composite;
+use crate::credentials::{client_secret, GithubAppKey, ServiceAccountKey, StaticCredentials};
 use crate::encoder;
 use crate::endpoints::Endpoints;
 use crate::error::{
@@ -291,6 +295,8 @@ struct Target<'a> {
     user_chosen: bool,
     apply: &'a str,
     auth: &'a Value,
+    /// Région d'une signature AWS (`aws_sigv4`), résolue avant l'envoi.
+    region: Option<&'a str>,
 }
 
 /// Client d'exécution des opérations, sur la session système de l'hôte.
@@ -581,7 +587,7 @@ impl ConnectClient {
         params.insert("language".into(), json!("fr"));
         let rules = RequestRules {
             apply: &apply,
-            secret_header: None,
+            secret_headers: &[],
         };
         let declaration = whoami.declaration.into_json_value();
         let declared = |function: &str| {
@@ -605,6 +611,7 @@ impl ConnectClient {
             user_chosen: false,
             apply: &apply,
             auth: &auth,
+            region: None,
         };
         let response = self
             .send(
@@ -763,12 +770,12 @@ impl ConnectClient {
             .clone()
             .map(lyxal_surreal::Value::into_json_value)
             .unwrap_or(Value::Null);
-        let secret_header = (prepared.apply == "api_key_header")
-            .then(|| auth.get("header").and_then(Value::as_str))
-            .flatten();
+        // En-têtes posés par le moyen d'authentification : refusés aux fonctions de requête
+        let secret_headers = composite::secret_headers(&prepared.apply, &auth);
+        let secret_headers: Vec<&str> = secret_headers.iter().map(String::as_str).collect();
         let rules = RequestRules {
             apply: &prepared.apply,
-            secret_header,
+            secret_headers: &secret_headers,
         };
         let effect = self
             .effect(&prepared)
@@ -785,12 +792,14 @@ impl ConnectClient {
         }
         let language = options.language.clone().unwrap_or_else(|| "fr".to_string());
         let base_url = base_url_of(&prepared).map_err(|error| remote(error, &definition))?;
+        let region = region_of(&prepared, &auth).map_err(|error| remote(error, &definition))?;
         let target = Target {
             base_url: &base_url,
             hosts: &prepared.hosts,
             user_chosen: prepared.destination == "user_chosen",
             apply: &prepared.apply,
             auth: &auth,
+            region: region.as_deref(),
         };
         let max_pages = options
             .max_pages
@@ -1004,12 +1013,14 @@ impl ConnectClient {
             .map(lyxal_surreal::Value::into_json_value)
             .unwrap_or(Value::Null);
         let base_url = base_url_of(prepared)?;
+        let region = region_of(prepared, &auth)?;
         let target = Target {
             base_url: &base_url,
             hosts: &prepared.hosts,
             user_chosen: prepared.destination == "user_chosen",
             apply: &prepared.apply,
             auth: &auth,
+            region: region.as_deref(),
         };
         let limiter = self.limiter(prepared, &profile).await;
         let attempts = self.http.settings().retry.attempts.max(1);
@@ -1063,11 +1074,14 @@ impl ConnectClient {
         Ok(Effect::IdempotentWrite { key_header, key })
     }
 
-    /// Vrai si les identifiants de la connexion se renouvellent (OAuth).
+    /// Vrai si les identifiants de la connexion se renouvellent (OAuth, application GitHub).
     fn renewable(&self, prepared: &OperationPrepared) -> bool {
         matches!(
             prepared.auth_mode.as_str(),
-            "oauth2_code" | "oauth2_client_credentials" | "oauth2_jwt_bearer"
+            "oauth2_code"
+                | "oauth2_client_credentials"
+                | "oauth2_jwt_bearer"
+                | "github_app_installation"
         )
     }
 
@@ -1092,6 +1106,7 @@ impl ConnectClient {
             }
             "oauth2_client_credentials" => self.app_token(prepared).await,
             "oauth2_jwt_bearer" => self.service_account_token(prepared).await,
+            "github_app_installation" => self.installation_token(prepared).await,
             _ => {
                 let read = self
                     .secrets
@@ -1125,6 +1140,13 @@ impl ConnectClient {
             self.app_tokens.forget(&connection);
             return self
                 .service_account_token(prepared)
+                .await
+                .map(|(found, _)| found);
+        }
+        if prepared.auth_mode == "github_app_installation" {
+            self.app_tokens.forget(&connection);
+            return self
+                .installation_token(prepared)
                 .await
                 .map(|(found, _)| found);
         }
@@ -1316,6 +1338,78 @@ impl ConnectClient {
         Ok((CallCredentials::Token(token.access_token), 1))
     }
 
+    /// Jeton d'une connexion à une installation d'application GitHub (PR A7) : gardé en mémoire
+    /// par nœud jusqu'à son échéance (moins une minute), jamais rangé ; sinon jeton JWT de
+    /// l'application (`lyxal_outbound::auth::github_app::app_jwt`, signé par
+    /// `lyxal_crypto::RsaSigningKey::sign_rs256` avec la clé lue dans `lyxal_secrets` ; émetteur
+    /// = identifiant de l'application gardé avec la connexion) échangé au point de jeton déclaré
+    /// (gabarit rempli par l'installation de la connexion, hôte contrôlé). Clé d'une autre
+    /// application ou illisible : `CONNECT_SECRET_UNAVAILABLE` ; refus de GitHub :
+    /// `CONNECT_REMOTE_AUTH_FAILED` (destination refusée : `CONNECT_DESTINATION_FORBIDDEN`).
+    async fn installation_token(
+        &self,
+        prepared: &OperationPrepared,
+    ) -> ConnectResult<(CallCredentials, u32)> {
+        let connection = prepared.connection.to_sql();
+        if let Some(token) = self.kept_token(&connection)? {
+            return Ok((CallCredentials::Token(token), 0));
+        }
+        let app = prepared.app_installation.as_ref().ok_or_else(|| {
+            ConnectError::refused(SECRET_UNAVAILABLE, "application GitHub absente")
+        })?;
+        let read = self
+            .secrets
+            .read(ClientRead {
+                tenant: Some(prepared.tenant.to_sql()),
+                path: prepared.secret_path.clone(),
+                label: None,
+            })
+            .await
+            .map_err(|error| {
+                tracing::warn!(code = %error.code(), "clé d'une application GitHub illisible");
+                ConnectError::refused(SECRET_UNAVAILABLE, error.code())
+            })?;
+        let key = GithubAppKey::from_secret(&read.value)?;
+        if key.app_id != app.app_id {
+            return Err(ConnectError::refused(
+                SECRET_UNAVAILABLE,
+                "clé d'une autre application",
+            ));
+        }
+        let signing = key.signing_key()?;
+        let jwt = app_jwt(&signing, &app.app_id, now_unix()).map_err(|_| {
+            ConnectError::refused(SECRET_UNAVAILABLE, "jeton de l'application impossible")
+        })?;
+        let auth = prepared
+            .auth
+            .clone()
+            .map(lyxal_surreal::Value::into_json_value)
+            .unwrap_or(Value::Null);
+        let token_url = self.endpoints.oauth_point(
+            auth.get("token_url").and_then(Value::as_str).unwrap_or(""),
+            false,
+            &address::values_of(prepared.address.as_ref()),
+            &prepared.hosts,
+        )?;
+        let token = installation_token(&self.http, token_url.destination(), &jwt)
+            .await
+            .map_err(|error| {
+                tracing::warn!(error = %error, "jeton d'installation GitHub refusé");
+                crate::endpoints::token_failure(
+                    &error,
+                    REMOTE_AUTH_FAILED,
+                    "jeton d'installation refusé",
+                )
+            })?;
+        let until = now_unix() + token.expires_in.unwrap_or(3300) - APP_TOKEN_MARGIN;
+        self.app_tokens.insert(
+            &connection,
+            crate::credentials::copy(&token.access_token)?,
+            until,
+        );
+        Ok((CallCredentials::Token(token.access_token), 1))
+    }
+
     /// Envoie une requête décrite par `lyxal_outbound` ; ajoute à `bytes` la taille du corps
     /// s'il est parti (mesures).
     // Aide privée : `bytes` est le seul retour secondaire, gardé à part du résultat de l'envoi
@@ -1395,7 +1489,7 @@ impl ConnectClient {
             .headers(headers)
             .max_attempts(sending.attempts);
         if description.authenticated {
-            if let Some(auth) = apply(target.apply, credentials, target.auth)? {
+            if let Some(auth) = apply(target, credentials)? {
                 request = request.auth(auth);
             }
         }
@@ -1573,6 +1667,15 @@ fn service_account_refusal(error: &TokenError) -> ConnectError {
     }
 }
 
+/// Région de la signature d'un appel `aws_sigv4` (littérale, ou étiquette d'adresse de la
+/// connexion) ; aucune pour les autres moyens.
+fn region_of(prepared: &OperationPrepared, auth: &Value) -> ConnectResult<Option<String>> {
+    if prepared.apply != "aws_sigv4" {
+        return Ok(None);
+    }
+    composite::aws_region(auth, &address::values_of(prepared.address.as_ref())).map(Some)
+}
+
 fn base_url_of(prepared: &OperationPrepared) -> ConnectResult<String> {
     let base_url = prepared
         .base_url
@@ -1588,21 +1691,60 @@ fn base_url_of(prepared: &OperationPrepared) -> ConnectResult<String> {
     )
 }
 
-/// Authentification `apply` appliquée avec les identifiants de l'appel.
+/// Authentification `apply` de la cible appliquée avec les identifiants de l'appel.
 fn apply<'a>(
-    apply: &'a str,
+    target: &Target<'a>,
     credentials: &'a CallCredentials,
-    auth: &'a Value,
 ) -> Result<Option<Auth<'a>>, OutboundError> {
+    let auth = target.auth;
     let secret = match credentials {
         CallCredentials::None => return Ok(None),
         CallCredentials::Token(token) => Some(token),
         CallCredentials::Static(StaticCredentials::ApiKey(key)) => Some(key),
         CallCredentials::Static(StaticCredentials::Bearer(token)) => Some(token),
-        CallCredentials::Static(StaticCredentials::Basic { .. }) => None,
+        CallCredentials::Static(
+            StaticCredentials::Basic { .. }
+            | StaticCredentials::Composite(_)
+            | StaticCredentials::Aws { .. },
+        ) => None,
     };
     let missing = || OutboundError::credentials("identifiants sans rapport avec le moyen");
-    Ok(Some(match apply {
+    Ok(Some(match target.apply {
+        "composite_key" => match credentials {
+            CallCredentials::Static(StaticCredentials::Composite(parts)) => {
+                let composed = composite::compose_headers(auth, parts)
+                    .map_err(|_| OutboundError::credentials("clé composée incomplète"))?;
+                let mut headers = Vec::with_capacity(composed.len());
+                for (name, value) in composed {
+                    headers.push((
+                        HeaderName::from_bytes(name.as_bytes())
+                            .map_err(|_| OutboundError::invalid("en-tête de la clé"))?,
+                        value,
+                    ));
+                }
+                Auth::Headers(headers)
+            }
+            _ => return Err(missing()),
+        },
+        "aws_sigv4" => match credentials {
+            CallCredentials::Static(StaticCredentials::Aws {
+                access_key_id,
+                secret_access_key,
+                session_token,
+            }) => Auth::AwsSigV4(SigV4Credentials {
+                access_key_id,
+                secret_access_key,
+                session_token: session_token.as_ref(),
+                region: target
+                    .region
+                    .ok_or_else(|| OutboundError::invalid("région AWS absente"))?,
+                service: auth
+                    .get("service")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| OutboundError::invalid("service AWS non déclaré"))?,
+            }),
+            _ => return Err(missing()),
+        },
         "none" => return Ok(None),
         "bearer" => Auth::Bearer(secret.ok_or_else(missing)?),
         "basic" => match credentials {

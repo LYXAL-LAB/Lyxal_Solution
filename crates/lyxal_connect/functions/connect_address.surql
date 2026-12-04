@@ -46,9 +46,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_address_shape($data: object) -> object {
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::connect_address_needed($data: object, $mode: any) -> array {
-    LET $urls = array::filter([$data.base_url, $mode.authorize_url, $mode.token_url, $mode.revoke_url], |$u| type::is_string($u));
+    -- Région d'une signature AWS (aws_sigv4) : littérale ou étiquette
+    LET $urls = array::filter([$data.base_url, $mode.authorize_url, $mode.token_url, $mode.revoke_url, $mode.region], |$u| type::is_string($u));
     RETURN array::filter(object::keys($data.address_labels ?? {}), |$name| array::any($urls, |$u| string::contains($u, "{" + $name + "}")));
-} COMMENT "Interne : étiquettes d'adresse dont une connexion a besoin avec le moyen d'authentification $mode : celles de l'adresse de base et des adresses d'autorisation, de jeton et de révocation de ce moyen (une étiquette d'un autre moyen n'est pas demandée)";
+} COMMENT "Interne : étiquettes d'adresse dont une connexion a besoin avec le moyen d'authentification $mode : celles de l'adresse de base, des adresses d'autorisation, de jeton et de révocation et de la région AWS (region) de ce moyen (une étiquette d'un autre moyen n'est pas demandée)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_address_check (interne)

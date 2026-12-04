@@ -1,5 +1,5 @@
 use super::*;
-use crate::module::{RELEASE_CONNECTORS, TEST_ECHO, TEST_SHOP};
+use crate::module::{RELEASE_CONNECTORS, TEST_AUTH, TEST_ECHO, TEST_SHOP};
 
 fn echo_files() -> BTreeMap<String, String> {
     files_from_bundle(TEST_ECHO.bundle).expect("liasse de test_echo")
@@ -480,4 +480,73 @@ fn graphql_default_objects_are_not_operations() {
         vec!["query".to_string(), "fragment".to_string()]
     );
     assert_eq!(graphql_definitions("query Q($f: F = {a: 1} { x }"), None);
+}
+
+fn auth_refused(edit: impl FnOnce(&mut Value)) -> Vec<Violation> {
+    let mut files = files_from_bundle(TEST_AUTH.bundle).expect("liasse de test_auth");
+    edit_json(&mut files, "connector.json", edit);
+    ConnectorPackage::check(files, Some("test_auth")).expect_err("paquet refusé")
+}
+
+#[test]
+fn catalog_auth_modes_declare_their_parts_headers_service_and_region() {
+    let files = files_from_bundle(TEST_AUTH.bundle).expect("liasse de test_auth");
+    let package = ConnectorPackage::check(files, Some("test_auth")).expect("test_auth");
+    assert_eq!(package.operations.len(), 2);
+    let refused = |detail: &str, edit: Box<dyn FnOnce(&mut Value)>| {
+        let violations = auth_refused(edit);
+        assert!(
+            has(&violations, "declaration", detail),
+            "{detail} : {violations:?}"
+        );
+    };
+    // Application GitHub appliquée autrement qu'en bearer
+    refused(
+        "apply : bearer attendu",
+        Box::new(|h| h["auth"][0]["apply"] = json!("api_key_header")),
+    );
+    // Clé composée : partie inutilisée, partie non déclarée, en-tête réservé ou AWS, une partie
+    refused(
+        "partie inutilisée token",
+        Box::new(|h| {
+            h["auth"][1]["headers"] = json!([{ "name": "x-auth-key", "template": "{key}" }])
+        }),
+    );
+    refused(
+        "partie non déclarée autre",
+        Box::new(|h| h["auth"][1]["headers"][1]["template"] = json!("{key}{token}{autre}")),
+    );
+    refused(
+        "nom refusé ou répété cookie",
+        Box::new(|h| h["auth"][1]["headers"][1]["name"] = json!("cookie")),
+    );
+    refused(
+        "nom refusé ou répété x-amz-date",
+        Box::new(|h| h["auth"][1]["headers"][1]["name"] = json!("x-amz-date")),
+    );
+    refused(
+        "parts : 2 à 4",
+        Box::new(|h| h["auth"][1]["parts"] = json!(["key"])),
+    );
+    // AWS : service, région absente ; champs d'un autre moyen
+    refused(
+        "service : nom de service AWS attendu",
+        Box::new(|h| h["auth"][2]["service"] = json!("Execute API")),
+    );
+    refused(
+        "region : exigée",
+        Box::new(|h| {
+            if let Some(mode) = h["auth"][2].as_object_mut() {
+                mode.remove("region");
+            }
+        }),
+    );
+    refused(
+        "service et region : moyen aws_sigv4 seulement",
+        Box::new(|h| h["auth"][1]["region"] = json!("eu-west-3")),
+    );
+    refused(
+        "parts et headers : moyen composite_key seulement",
+        Box::new(|h| h["auth"][2]["parts"] = json!(["key", "token"])),
+    );
 }

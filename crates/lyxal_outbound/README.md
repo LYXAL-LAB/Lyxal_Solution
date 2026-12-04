@@ -99,6 +99,9 @@ module traduit en ses codes : `NOTIFICATION_*` (`provider/mod.rs`), `INFRA_*`
 | Mécanisme | API |
 | :--- | :--- |
 | Clé d'API en en-tête ou en paramètre, Basic, Bearer | `Auth::ApiKeyHeader`, `ApiKeyQuery`, `Basic`, `Bearer` (appliquée au dernier moment, en-tête marqué sensible) |
+| En-têtes composés (clé en plusieurs parties, PR A7 de `lyxal_connect`) | `Auth::Headers` : plusieurs en-têtes sensibles remplis par l'appelant |
+| Signature AWS Signature Version 4 (PR A7) | `Auth::AwsSigV4` (`SigV4Credentials` : clé d'accès, clé secrète, jeton de session facultatif, région, service) ; `auth::sigv4::sign` appelé à **chaque essai** par `OutboundClient` (date et signature neuves) : requête canonique (chemin encodé deux fois, une fois pour `s3` ; paramètres triés), chaîne de clés HMAC-SHA256 par `lyxal_crypto::sign_external_hmac_sha256`, empreintes par `sha256_hex` ; en-têtes `x-amz-date`, `x-amz-security-token`, `x-amz-content-sha256` (`s3`), `authorization` (sensibles) ; adresse réécrite sous sa forme canonique avant l'envoi (envoyée = signée) ; corps entier signé |
+| Application GitHub (PR A7) | `auth::github_app::app_jwt` (JWS RS256 signé par `lyxal_crypto::RsaSigningKey::sign_rs256`, `iss` = identifiant de l'application, `iat` une minute dans le passé, `exp` neuf minutes après) puis `installation_token` (`POST` au point de jeton de l'installation, réponse `{ token, expires_at }` lue en `TokenResponse`, refus en `TokenError::Refused`) |
 | `client_credentials` | `auth::oauth2::client_credentials` (`ClientAuth::Basic` ou `Post`) |
 | Assertion JWT RS256 d'un compte de service (RFC 7523) | `jwt_bearer_assertion` (signée par `lyxal_crypto::RsaSigningKey::sign_rs256`) puis `jwt_bearer` ; jeton d'accès FCM de `lyxal_notification` |
 | Code d'autorisation avec PKCE S256 (RFC 7636) | `Pkce::generate` (32 octets de `OsRng`, 43 caractères), `Pkce::challenge` (SHA-256 de `lyxal_crypto`, Base64url), `random_state` (256 bits), `authorization_url` (séparateur des portées de l'appelant : une espace, ou la virgule de Slack), `exchange_code` ; `TokenResponse::extra` rend les autres champs de la réponse (compte extérieur), jetons retirés |
@@ -117,7 +120,7 @@ suivie). `authorization_url` complète une `Url` quelconque : l'adresse d'autori
 jamais appelée par `lyxal_outbound` (le navigateur y est envoyé), son contrôle reste à l'appelant.
 
 Les secrets restent en `SecretString` ; corps et en-têtes construits sont effacés à la
-libération (`Zeroizing`) ; `Debug` de `Auth`, `TokenResponse`, `Pkce`, `OAuthClient`,
+libération (`Zeroizing`) ; `Debug` de `Auth` (`Headers` et `AwsSigV4` compris), `SigV4Credentials`, `TokenResponse`, `Pkce`, `OAuthClient`,
 `OutboundResponse` masqué ; un refus du point de jeton ne rend que le code OAuth réduit
 (`invalid_grant`), jamais sa description.
 
@@ -125,7 +128,9 @@ libération (`Zeroizing`) ; `Debug` de `Auth`, `TokenResponse`, `Pkce`, `OAuthCl
 
 `cargo test -p lyxal_outbound` : adresses interdites, règles d'hôte, contrôle des adresses dans
 l'ordre, `FixedUrl`, débit et pause, recul et `Retry-After`, en-têtes sensibles, JWS, PKCE
-(vecteur RFC 7636 annexe B), lecture des jetons ; contre un faux serveur de la boucle locale :
+(vecteur RFC 7636 annexe B), lecture des jetons, signature SigV4 (vecteurs de la suite d'essais
+d'AWS, `s3` et jeton de session, portée mal formée refusée), JWT et réponse d'une application
+GitHub, horodatages ; contre un faux serveur de la boucle locale :
 authentifications, reprises en lecture, écriture et écriture idempotente, `outcome_unknown`,
 délai, port fermé, réponses trop grandes, annulation, destinations choisies et déclarées
 (épinglage, adresses privées, liste de l'installation), clients de production construits avec la

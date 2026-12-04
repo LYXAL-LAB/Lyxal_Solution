@@ -86,7 +86,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_call_context($row: object, $definition: ob
         version: $definition.version,
         fingerprint: $definition.fingerprint,
         auth_mode: $row.auth_mode,
-        apply: $auth_entry.apply ?? IF string::starts_with($row.auth_mode, "oauth2_") { "bearer" } ELSE { $row.auth_mode },
+        apply: $auth_entry.apply ?? IF string::starts_with($row.auth_mode, "oauth2_") OR $row.auth_mode = "github_app_installation" { "bearer" } ELSE { $row.auth_mode },
         auth: $auth_entry,
         app: $row.app,
         secret_path: $row.secret_path,
@@ -94,6 +94,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_call_context($row: object, $definition: ob
         config: $row.config,
         account: { id: $row.account_id, label: $row.account_label },
         service_account: $row.service_account,
+        app_installation: $row.app_installation,
         granted_scopes: $row.scopes,
         destination: $definition.data.destination,
         base_url: $destination.base_url,
@@ -103,7 +104,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_call_context($row: object, $definition: ob
         test_operation: $declared.test.operation ?? $definition.data.test.operation,
         whoami_operation: $declared.whoami.operation ?? $definition.data.whoami.operation
     }, $call);
-} COMMENT "Interne : contexte d'un appel avec une connexion ($row) et la version en service ($definition) : connexion, organisation, version et empreinte, moyen d'authentification et sa façon de s'appliquer (en-tête de la clé choisi par la connexion quand le moyen déclare header_config), application, chemin du secret, configuration, compte extérieur, adresse de base (gabarit) et hôtes permis ($destination), valeurs des étiquettes d'adresse (address : réglages de l'application, puis valeurs gardées avec la connexion), compte de service (adresse, identifiant de la clé, utilisateur incarné ; jamais la clé) et portées de la connexion (granted_scopes : celles que demande l'assertion d'un compte de service), débit, opérations d'essai et whoami (celles du moyen, sinon celles de l'en-tête) ; complété par ce que dit l'appel ($call : opération, effet, portées, fonctions, entrées, idempotence, pages). Même forme pour une opération (fn::connect_operation_prepare) et pour le cycle de vie d'un abonnement (fn::connect_webhook_call_prepare)";
+} COMMENT "Interne : contexte d'un appel avec une connexion ($row) et la version en service ($definition) : connexion, organisation, version et empreinte, moyen d'authentification et sa façon de s'appliquer (en-tête de la clé choisi par la connexion quand le moyen déclare header_config), application, chemin du secret, configuration, compte extérieur, adresse de base (gabarit) et hôtes permis ($destination), valeurs des étiquettes d'adresse (address : réglages de l'application, puis valeurs gardées avec la connexion), compte de service (adresse, identifiant de la clé, utilisateur incarné ; jamais la clé), application GitHub (identifiant ; jamais la clé) et portées de la connexion (granted_scopes : celles que demande l'assertion d'un compte de service), débit, opérations d'essai et whoami (celles du moyen, sinon celles de l'en-tête) ; complété par ce que dit l'appel ($call : opération, effet, portées, fonctions, entrées, idempotence, pages). Même forme pour une opération (fn::connect_operation_prepare) et pour le cycle de vie d'un abonnement (fn::connect_webhook_call_prepare)";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_operation_prepare

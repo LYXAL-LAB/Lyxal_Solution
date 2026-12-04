@@ -1,12 +1,22 @@
 //! Mécanismes d'authentification sans état (§5.5 du plan) : clé d'API en en-tête ou en
-//! paramètre, Basic, Bearer ([`Auth`]), jeton compact JWS ([`jws_compact`]), OAuth 2.0
-//! ([`oauth2`] : `client_credentials`, assertion JWT RS256 d'un compte de service, code
-//! d'autorisation avec PKCE S256, renouvellement, révocation, jetons gardés en mémoire).
+//! paramètre, Basic, Bearer, en-têtes à secrets composés (clé composée, PR A7), signature AWS
+//! Signature Version 4 calculée à chaque essai ([`Auth`], [`sigv4`]), jeton compact JWS
+//! ([`jws_compact`]), OAuth 2.0 ([`oauth2`] : `client_credentials`, assertion JWT RS256 d'un
+//! compte de service, code d'autorisation avec PKCE S256, renouvellement, révocation, jetons
+//! gardés en mémoire), jeton d'installation d'une application GitHub ([`github_app`] : JWT RS256
+//! de l'application échangé contre un jeton d'une heure).
 //!
 //! Les secrets restent en [`SecretString`] jusqu'au dernier moment ; chaque en-tête qui en porte
 //! un est marqué sensible (jamais affiché par `reqwest` ni par `Debug`) ; rien n'est journalisé.
 
+mod clock;
+
+pub(crate) use clock::now_unix;
+pub mod github_app;
 pub mod oauth2;
+pub mod sigv4;
+
+pub use sigv4::SigV4Credentials;
 
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
 use base64::Engine;
@@ -44,6 +54,13 @@ pub enum Auth<'a> {
     },
     /// `Authorization: Bearer` (RFC 6750).
     Bearer(&'a SecretString),
+    /// En-têtes dont la valeur est un secret composé par l'appelant (clé composée : Qonto
+    /// `Authorization: <identifiant>:<clé>`, ou deux en-têtes à secret) ; chaque valeur est
+    /// marquée sensible.
+    Headers(Vec<(HeaderName, SecretString)>),
+    /// Signature AWS Signature Version 4 (`AWS4-HMAC-SHA256`), calculée à chaque essai sur la
+    /// méthode, l'adresse, l'heure et l'empreinte du corps ([`sigv4::sign`]).
+    AwsSigV4(SigV4Credentials<'a>),
 }
 
 impl fmt::Debug for Auth<'_> {
@@ -53,23 +70,30 @@ impl fmt::Debug for Auth<'_> {
             Self::ApiKeyQuery { .. } => "Auth::ApiKeyQuery([REDACTED])",
             Self::Basic { .. } => "Auth::Basic([REDACTED])",
             Self::Bearer(_) => "Auth::Bearer([REDACTED])",
+            Self::Headers(_) => "Auth::Headers([REDACTED])",
+            Self::AwsSigV4(_) => "Auth::AwsSigV4([REDACTED])",
         })
     }
 }
 
 impl Auth<'_> {
-    /// En-tête à ajouter (aucun pour une clé en paramètre).
-    pub(crate) fn header(&self) -> Result<Option<(HeaderName, HeaderValue)>, OutboundError> {
+    /// En-têtes fixes à ajouter (aucun pour une clé en paramètre ; la signature AWS, qui dépend
+    /// de l'essai, est calculée par le client au moment de l'envoi).
+    pub(crate) fn headers(&self) -> Result<Vec<(HeaderName, HeaderValue)>, OutboundError> {
         Ok(match self {
             Self::ApiKeyHeader { name, key } => {
-                Some((name.clone(), sensitive_header(key.expose_secret())?))
+                vec![(name.clone(), sensitive_header(key.expose_secret())?)]
             }
-            Self::ApiKeyQuery { .. } => None,
-            Self::Basic { username, password } => Some((
+            Self::ApiKeyQuery { .. } | Self::AwsSigV4(_) => Vec::new(),
+            Self::Basic { username, password } => vec![(
                 AUTHORIZATION,
                 basic_header(username, password.expose_secret())?,
-            )),
-            Self::Bearer(token) => Some((AUTHORIZATION, bearer_header(token)?)),
+            )],
+            Self::Bearer(token) => vec![(AUTHORIZATION, bearer_header(token)?)],
+            Self::Headers(headers) => headers
+                .iter()
+                .map(|(name, value)| Ok((name.clone(), sensitive_header(value.expose_secret())?)))
+                .collect::<Result<_, OutboundError>>()?,
         })
     }
 }
@@ -131,9 +155,9 @@ mod tests {
             name: HeaderName::from_static("api-key"),
             key: &key,
         }
-        .header()
+        .headers()
         .expect("en-tête")
-        .expect("présent");
+        .remove(0);
         assert_eq!(name.as_str(), "api-key");
         assert!(value.is_sensitive());
         assert!(!format!("{value:?}").contains("secrète"));
@@ -141,27 +165,41 @@ mod tests {
             username: "api",
             password: &key,
         }
-        .header()
+        .headers()
         .expect("en-tête")
-        .expect("présent");
+        .remove(0);
         assert_eq!(
             basic.to_str().expect("texte"),
             format!("Basic {}", STANDARD.encode("api:cle-tres-secrete"))
         );
         assert!(basic.is_sensitive());
-        let (_, bearer) = Auth::Bearer(&key)
-            .header()
-            .expect("en-tête")
-            .expect("présent");
+        let (_, bearer) = Auth::Bearer(&key).headers().expect("en-tête").remove(0);
         assert_eq!(bearer.to_str().expect("texte"), "Bearer cle-tres-secrete");
         assert!(format!("{:?}", Auth::Bearer(&key)).contains("[REDACTED]"));
         assert!(Auth::ApiKeyQuery {
             name: "key",
             key: &key
         }
-        .header()
+        .headers()
         .expect("rien")
-        .is_none());
+        .is_empty());
+        let composed = Auth::Headers(vec![
+            (
+                HeaderName::from_static("authorization"),
+                secret("login:cle"),
+            ),
+            (HeaderName::from_static("x-api-secret"), secret("deuxieme")),
+        ]);
+        let headers = composed.headers().expect("en-têtes");
+        assert_eq!(headers.len(), 2);
+        assert_eq!(headers[0].1.to_str().expect("texte"), "login:cle");
+        assert!(headers.iter().all(|(_, value)| value.is_sensitive()));
+        assert_eq!(format!("{composed:?}"), "Auth::Headers([REDACTED])");
+        assert!(
+            Auth::Headers(vec![(HeaderName::from_static("x-a"), secret("a\nb"))])
+                .headers()
+                .is_err()
+        );
         let error = sensitive_header("a\nb").expect_err("retour à la ligne");
         assert_eq!(error.class(), crate::ErrorClass::Auth);
     }

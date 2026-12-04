@@ -394,6 +394,11 @@ impl ConnectorPackage {
                 ));
             }
         }
+        for (index, auth) in header.auth.iter().enumerate() {
+            for detail in crate::composite::auth_problems(index, auth, &header.address_labels) {
+                violations.push(rule("declaration", "connector.json", detail));
+            }
+        }
         address_check(&header, &mut violations);
         if !violations.is_empty() {
             return Err(violations);
@@ -592,6 +597,16 @@ fn address_check(header: &Header, violations: &mut Vec<Violation>) {
         }
     }
     let mut used = BTreeSet::new();
+    // Région d'une signature AWS prise dans une étiquette (`{region}`)
+    for auth in &header.auth {
+        if let Some(name) = auth
+            .region
+            .as_deref()
+            .and_then(crate::composite::single_label)
+        {
+            used.insert(name.to_string());
+        }
+    }
     for (field, url) in addresses {
         let found = match crate::address::template_labels(url) {
             Ok(found) => found,

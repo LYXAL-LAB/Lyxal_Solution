@@ -26,9 +26,9 @@ intervalle modifiable ; reprise des suppressions chez le fournisseur) ; la suite
 
 | Partie | Contenu |
 | :--- | :--- |
-| SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 72 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
-| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail, de l'agenda et des changements de Drive), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda ; interrogation du courrier, de l'agenda et de OneDrive par requête delta ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (`web_api`, Events API), `stripe` (`core`, `billing` ; événements reçus par webhook et interrogés) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées ; un déclencheur par vérification, poignée de main et abonnement du lot B) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) |
-| Rust (`src/`) | `address` (gabarits d'adresses), `ConnectStore`, `ConnectorPackage`, `ConnectorChecker`, `PackageRegistry`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `Triggers`, `PollHandler`, `ConnectMetrics`, `UsageLedger`, `UsageWorker`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
+| SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 73 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
+| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail, de l'agenda et des changements de Drive), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda ; interrogation du courrier, de l'agenda et de OneDrive par requête delta ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (`web_api`, Events API), `stripe` (`core`, `billing` ; événements reçus par webhook et interrogés) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées ; un déclencheur par vérification, poignée de main et abonnement du lot B) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) ; `test_auth` : connecteur d'essai des authentifications du catalogue (installation d'application GitHub, clé composée, signature AWS SigV4 ; hôte `api.auth.lyxal.test`, installé par les essais seulement) |
+| Rust (`src/`) | `address` (gabarits d'adresses), `composite` (clé composée et région AWS), `ConnectStore`, `ConnectorPackage`, `ConnectorChecker`, `PackageRegistry`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `Triggers`, `PollHandler`, `ConnectMetrics`, `UsageLedger`, `UsageWorker`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
 | Outils | `scripts/connect/openapi_draft.py` : paquet brouillon (opérations déclarées) depuis une description OpenAPI 3 (hors exécution, à relire) |
 | CI | `scripts/ci/check_connectors.py` (paquets de connecteurs, fichiers SurrealQL refusés, brouillon OpenAPI d'essai, liste blanche du Core) ; banc SurrealQL `tests/**/*.test.surql` ; essais Rust `tests/it/` |
 
@@ -865,6 +865,75 @@ droit `connect.audit.read` ; période en jours UTC (30 derniers jours par défau
 récent au plus ancien, leur nombre et les totaux de la période. Conservation :
 `usage_retention_days` (installation, 400 jours par défaut), purge par `fn::connect_purge_due`
 (tâche `connect.purge`).
+
+## Authentifications du catalogue (PR A7)
+
+Plan §5.7 et §5.7 bis. Trois moyens ajoutés à la liste fermée (`Schemes::auth`) et deux façons
+de les appliquer (`Schemes::apply`, remise à `fn::connect_definition_check` avec les moyens) ;
+leur déclaration est contrôlée par `ConnectorPackage` (`src/composite.rs`) et par
+`fn::connect_definition_check`.
+
+* **Installation d'application GitHub** (`github_app_installation`, `apply: "bearer"`) : le moyen
+  déclare `token_url`, gabarit dont une étiquette `config` désigne l'installation
+  (`…/app/installations/{installation_id}/access_tokens`), sans adresse d'autorisation ni de
+  révocation ni portée (`CONNECT_OAUTH_URLS_REQUIRED`, `CONNECT_OAUTH_URLS_FORBIDDEN`), jamais à
+  adresse choisie. **Création** (`Connections::create_app_installation`, route
+  `POST /api/v1/connect/connections` avec `credentials.app_id`, `credentials.private_key` en PEM
+  PKCS#8 et `config.installation_id`) : clé importée par `lyxal_crypto` (16 Kio au plus ; PKCS#1
+  `BEGIN RSA PRIVATE KEY`, illisible : `CONNECT_APP_KEY_INVALID`, rien n'est écrit) ;
+  `fn::connect_connection_create` reçoit l'identifiant de l'application (`app_installation`,
+  numéro ou identifiant client `Iv…`, règle `regex` du Core : `CONNECT_APP_KEY_INVALID`), avec le
+  droit `connect.connection.manage` (la clé d'une application signe pour toutes ses
+  installations) ; la connexion naît `pending` avec `app_installation` (`{ app_id }`, objet
+  littéral `READONLY`) et l'installation gardée à part (`address`, fixée à la création). La clé
+  est rangée dans `lyxal_secrets` (sorte `private_key`, `{ app_id, private_key }`). **Jeton**
+  (`ConnectClient`) : JWT RS256 de l'application (`lyxal_outbound::auth::github_app::app_jwt`,
+  signé par `lyxal_crypto::RsaSigningKey::sign_rs256` : `iss` = identifiant de l'application,
+  `iat` une minute dans le passé, `exp` neuf minutes après) échangé par
+  `lyxal_outbound::auth::github_app::installation_token` au point de jeton déclaré, rempli et
+  contrôlé contre les hôtes du connecteur (régime fixe) ; jeton d'installation gardé en mémoire
+  par nœud jusqu'à son échéance moins une minute, jamais écrit, redemandé une fois après un `401`.
+  Clé illisible ou d'une autre application : `CONNECT_SECRET_UNAVAILABLE` ; refus de GitHub :
+  `CONNECT_REMOTE_AUTH_FAILED`. Aucune révocation chez le fournisseur ; la suppression détruit
+  aussitôt la clé.
+* **Clé composée** (`composite_key`) : le moyen déclare `parts` (2 à 4 noms) et `headers` (1 à 4
+  `{ name, template }`, gabarits à étiquettes `{partie}` ; `authorization` permis, en-têtes
+  réservés et AWS refusés) ; exemples : `Authorization: {login}:{secret_key}` (Qonto), deux
+  en-têtes à un secret chacun. **Création** (`Connections::create_with_credentials` avec
+  `StaticCredentials::Composite`, route avec `credentials.parts`) : valeurs contrôlées en Rust
+  (aucun caractère de contrôle, 4 Kio au plus : `CONNECT_INVALID_PARAMETERS`, jamais la valeur
+  dans l'erreur), noms des parties remis à `fn::connect_connection_create`
+  (`credential_parts`), qui les compare aux parties déclarées par le moteur du Core ; parties
+  rangées ensemble (sorte `api_key`, `{ parts }`). **Appel** : en-têtes remplis par Rust et
+  appliqués en en-têtes sensibles (`lyxal_outbound::Auth::Headers`), refusés aux descriptions de
+  requête.
+* **Signature AWS SigV4** (`aws_sigv4`) : le moyen déclare `service` et `region` (littérale ou
+  `{étiquette}` de source `config` ou `app`, contrôlée par les règles du connecteur puis comme une
+  région). **Création** (`StaticCredentials::Aws`, route avec `credentials.access_key_id`,
+  `secret_access_key` et `session_token` facultatif) : rangés ensemble (sorte `api_key`).
+  **Appel** : `lyxal_outbound` signe chaque essai (`Auth::AwsSigV4`, `src/auth/sigv4.rs` :
+  requête canonique, chaîne de clés HMAC-SHA256 par `lyxal_crypto::sign_external_hmac_sha256`,
+  empreintes par `lyxal_crypto::sha256_hex`, en-têtes `x-amz-date`, `x-amz-security-token`,
+  `x-amz-content-sha256` pour `s3`, `authorization`) ; la requête part sous sa forme canonique
+  (paramètres triés et encodés comme signés) ; ces en-têtes sont refusés aux descriptions de
+  requête.
+* **Reportés** (plan §5.7, §10.4) : OAuth 1.0a (signature HMAC-SHA1 absente de `lyxal_crypto`) et
+  certificat client TLS ; attendent une décision du CTO.
+
+## Décisions prises en PR A7, absentes du plan (choix prudents, soumis au CTO)
+
+| Point | Décision |
+| :--- | :--- |
+| Clé de l'application GitHub | Une clé par connexion (comme un compte de service), saisie avec l'identifiant de l'application ; pas encore d'application GitHub de l'installation partagée par `connect_app` ni de parcours d'installation par redirection (à faire avec le connecteur `github` du lot B) |
+| Installation | Étiquette d'adresse `config` du point de jeton (`installation_id`), fixée à la création ; une connexion par installation |
+| Droit de création | `connect.connection.manage` seulement : la clé d'une application signe pour toutes ses installations |
+| Format de la clé | PKCS#8 seulement (`RsaSigningKey::import_pkcs8`) ; la clé que GitHub fait télécharger est en PKCS#1 et doit être convertie (`openssl pkcs8 -topk8 -nocrypt`). Besoin signalé (plan §10.4) : `RsaSigningKey::import_pkcs1` dans `lyxal_crypto`, recommandé avant la PR B1 |
+| Jeton d'installation | Gardé en mémoire par nœud (comme `client_credentials`), jamais rangé ; aucune révocation (`DELETE /installation/token` non appelé) ; permissions et dépôts du jeton : ceux de l'installation (aucune restriction demandée) |
+| Code | `CONNECT_APP_KEY_INVALID` (thème autorisation) pour une clé ou un identifiant d'application refusés |
+| Clé composée | Noms des parties seulement remis à SurrealQL (comparés aux parties déclarées par le Core) ; valeurs contrôlées en Rust (en-tête valide) ; toutes les parties rangées ensemble dans `lyxal_secrets` |
+| Signature AWS | Région littérale ou étiquette d'adresse (`{region}`), service déclaré par le moyen ; `s3` : empreinte du corps en en-tête et chemin encodé une fois, autres services : chemin encodé deux fois ; corps entier signé (pas de corps en morceaux `STREAMING-…`) ; requête envoyée sous sa forme canonique |
+| `apply` | Liste fermée à part dans `Schemes` (`apply`), remise à la base avec les moyens : un moyen n'est plus forcément une façon d'appliquer (`github_app_installation` s'applique en `bearer`) |
+| Contrôle des déclarations | Parties, en-têtes, service et région contrôlés par `ConnectorPackage` en Rust (format fermé), points OAuth interdits par `fn::connect_definition_check` |
 
 ## Décisions prises en PR A6, absentes du plan (choix prudents, soumis au CTO)
 

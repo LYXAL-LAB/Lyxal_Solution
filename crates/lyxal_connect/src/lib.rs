@@ -62,6 +62,7 @@ pub mod address;
 pub mod catalog;
 pub mod checker;
 pub mod client;
+pub mod composite;
 pub mod connections;
 mod credentials;
 pub mod encoder;
@@ -91,7 +92,9 @@ pub use client::{
     Account, CallTimings, ClientParts, ConnectClient, DefinitionRef, ExecuteError, ExecuteOutput,
     ExecuteRequest, TestOutcome, MAX_PAGES,
 };
-pub use connections::{Connections, ServiceAccountConnectionParams};
+pub use connections::{
+    AppInstallationConnectionParams, Connections, ServiceAccountConnectionParams,
+};
 pub use credentials::StaticCredentials;
 pub use endpoints::{Endpoints, OAuthPoint};
 pub use error::{ConnectError, ConnectResult};
@@ -101,7 +104,7 @@ pub use installer::{
 };
 pub use module::{
     ConnectModule, EmbeddedPackage, GOOGLE, HTTP, MICROSOFT, RELEASE_CONNECTORS, SLACK, STRIPE,
-    TEST_ECHO, TEST_SHOP, WEBHOOK,
+    TEST_AUTH, TEST_ECHO, TEST_SHOP, WEBHOOK,
 };
 pub use oauth::{
     CallbackOutcome, CallbackRequest, OAuthFlow, StartRequest, Started, CALLBACK_PATH,

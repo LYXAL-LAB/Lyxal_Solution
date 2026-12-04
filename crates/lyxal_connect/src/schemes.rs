@@ -10,7 +10,9 @@
 
 use lyxal_surreal::SurrealValue;
 
-/// Moyens d'authentification (`kind` et `apply` des données).
+/// Moyens d'authentification (`kind` des données) : clé, Basic, Bearer, OAuth 2.0 (code,
+/// `client_credentials`, compte de service), application GitHub, clé composée et AWS SigV4
+/// (PR A7).
 pub const AUTH: &[&str] = &[
     "none",
     "api_key_header",
@@ -20,6 +22,21 @@ pub const AUTH: &[&str] = &[
     "oauth2_code",
     "oauth2_client_credentials",
     "oauth2_jwt_bearer",
+    "github_app_installation",
+    "composite_key",
+    "aws_sigv4",
+];
+/// Façons d'appliquer les identifiants à une requête (`apply` des données ; [`crate::client`]) :
+/// les moyens qui obtiennent un jeton (`oauth2_*`, `github_app_installation`) l'appliquent en
+/// `bearer` ; `composite_key` et `aws_sigv4` ne s'appliquent qu'à leur propre moyen.
+pub const APPLY: &[&str] = &[
+    "none",
+    "api_key_header",
+    "api_key_query",
+    "basic",
+    "bearer",
+    "composite_key",
+    "aws_sigv4",
 ];
 /// Vérifications de la signature d'un webhook (`verification`, [`crate::webhook::verify`],
 /// décision L43) : HMAC paramétré par la déclaration, signatures asymétriques (Ed25519, RS256)
@@ -64,6 +81,8 @@ pub const SUBSCRIPTION: &[&str] = &[
 pub struct Schemes {
     /// Moyens d'authentification.
     pub auth: Vec<String>,
+    /// Façons d'appliquer les identifiants.
+    pub apply: Vec<String>,
     /// Vérifications de signature.
     pub verification: Vec<String>,
     /// Poignées de main.
@@ -80,6 +99,7 @@ impl Schemes {
         let own = |list: &[&str]| list.iter().map(|s| (*s).to_string()).collect();
         Self {
             auth: own(AUTH),
+            apply: own(APPLY),
             verification: own(VERIFICATION),
             handshake: own(HANDSHAKE),
             encoder: own(ENCODER),
