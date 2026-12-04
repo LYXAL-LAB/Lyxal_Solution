@@ -10,7 +10,7 @@ use bytes::Bytes;
 use lyxal_mail::delivery::{PipelineResult, ReceivedMessage, RecipientTarget, TargetAccount};
 use lyxal_mail::models::{
     ActiveSieve, ForwardReception, MailDatetime, SieveActivateParams, SieveScriptListParams,
-    SieveScriptPutParams, SieveSummary,
+    SieveScriptPutParams, SieveSeenClaimParams, SieveSummary,
 };
 use lyxal_mail::{DeliveryPipeline, SieveEngine, SieveSettings};
 use lyxal_mail_proto::sieve::{CompileLimits, Compiler, Profile};
@@ -295,6 +295,174 @@ async fn vacation_answers_once_per_period_and_edited_messages_are_stored() {
     assert_eq!(snapshot["sieve_vacations"], 1, "{snapshot:?}");
     assert_eq!(snapshot["sieve_vacations_skipped_period"], 1);
     assert_eq!(snapshot["sieve_edited"], 2);
+}
+
+#[tokio::test]
+async fn a_rejected_message_sent_again_is_refused_again_and_its_notice_taken_up() {
+    let bench = crate::support::bench().await;
+    let (_, jean, marie) = people(&bench).await;
+    install(
+        &jean,
+        "refus",
+        "require \"reject\";\r\nif header :contains \"subject\" \"offre\" { reject \"Pas de demarchage\"; }\r\n",
+    )
+    .await;
+    let server = server(&bench).await;
+    let from = "paul@ailleurs.test";
+    // Nouvel essai d'un message refusé par tous : même refus, jamais « 250 » sans remise
+    let alone = mail(from, "jean@alpha.test", "offre");
+    for _ in 0..2 {
+        let reply = send(&server, from, &["jean@alpha.test"], &alone).await;
+        assert_eq!(reply, "550 5.7.1 Pas de demarchage");
+    }
+    assert!(messages_in(&bench, &jean.inbox).await.is_empty());
+    // Destinataires mêlés : avis à l'expéditeur authentifié ; avis perdu (refus temporaire
+    // pendant sa mise en file), repris au nouvel essai, sans second envoi ni doublon
+    let mixed = mail(from, "jean@alpha.test", "offre2 offre");
+    let both = ["jean@alpha.test", "marie@alpha.test"];
+    assert!(send(&server, from, &both, &mixed).await.starts_with("250 "));
+    assert_eq!(submissions(&bench, "dsn").await, 1);
+    bench
+        .run("DELETE mail_submission WHERE origin = 'dsn';")
+        .await;
+    assert!(send(&server, from, &both, &mixed).await.starts_with("250 "));
+    assert_eq!(submissions(&bench, "dsn").await, 1);
+    assert!(send(&server, from, &both, &mixed).await.starts_with("250 "));
+    assert_eq!(submissions(&bench, "dsn").await, 1);
+    assert_eq!(messages_in(&bench, &marie.inbox).await.len(), 1);
+    assert!(messages_in(&bench, &jean.inbox).await.is_empty());
+}
+
+#[tokio::test]
+async fn simultaneous_messages_answer_once_and_detect_duplicates_once() {
+    let bench = crate::support::bench().await;
+    let (_, jean, _) = people(&bench).await;
+    install(
+        &jean,
+        "absence",
+        "require [\"vacation\", \"duplicate\"];\r\n\
+         if duplicate { discard; stop; }\r\n\
+         vacation :days 1 \"Je suis absent.\";\r\n",
+    )
+    .await;
+    let server = server(&bench).await;
+    let from = "paul@ailleurs.test";
+    // Deux messages différents, même Message-ID, remis en même temps au même compte
+    let message = |subject: &str| {
+        format!(
+            "From: {from}\r\nTo: <jean@alpha.test>\r\nSubject: {subject}\r\nDate: Tue, 3 Nov 2026 10:00:00 +0100\r\nMessage-ID: <double@ailleurs.test>\r\n\r\nBonjour.\r\n"
+        )
+    };
+    let (one, two) = (message("un"), message("deux"));
+    let (first, second) = tokio::join!(
+        send(&server, from, &["jean@alpha.test"], &one),
+        send(&server, from, &["jean@alpha.test"], &two)
+    );
+    assert!(
+        first.starts_with("250 ") && second.starts_with("250 "),
+        "{first} {second}"
+    );
+    assert_eq!(submissions(&bench, "vacation").await, 1);
+    assert_eq!(messages_in(&bench, &jean.inbox).await.len(), 1);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_seen_identifier_is_claimed_by_one_delivery_only() {
+    let bench = crate::support::bench().await;
+    let (_, jean, _) = people(&bench).await;
+    let hash = "ab".repeat(16);
+    let expires_at = MailDatetime::from_timestamp(
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |elapsed| elapsed.as_secs() as i64)
+            + 86_400,
+        0,
+    )
+    .unwrap_or_default();
+    let claim = |delivery: usize| {
+        let store = bench.system.clone();
+        let params = SieveSeenClaimParams {
+            account: jean.account.clone(),
+            delivery_key: format!("{delivery:064x}"),
+            hash: hash.clone(),
+            expires_at,
+        };
+        tokio::spawn(async move {
+            lyxal_surreal::ConflictReplay::new(10)
+                .run(|| store.sieve_seen_claim(params.clone()))
+                .await
+                .expect("réservation")
+                .seen
+        })
+    };
+    // Huit remises simultanées : une seule voit l'identifiant non vu
+    let tasks: Vec<_> = (1..=8).map(claim).collect();
+    let mut unseen = 0;
+    for task in tasks {
+        if !task.await.expect("tâche") {
+            unseen += 1;
+        }
+    }
+    assert_eq!(unseen, 1);
+    // Nouvel essai de la remise qui a réservé : toujours non vu pour elle, vu pour une autre
+    let holder: String = bench
+        .value(&format!(
+            "RETURN (SELECT VALUE delivery FROM ONLY fn::mail_sieve_seen_key({}, '{hash}'));",
+            jean.account
+        ))
+        .await;
+    let winner = usize::from_str_radix(&holder, 16).expect("empreinte");
+    assert!(!claim(winner).await.expect("tâche"));
+    assert!(claim(9).await.expect("tâche"));
+    // Réservation courte : l'échéance de la période est posée par l'inscription
+    let lease: i64 = bench
+        .value(&format!(
+            "RETURN <int> duration::secs((SELECT VALUE expires_at FROM ONLY fn::mail_sieve_seen_key({}, '{hash}')) - time::now());",
+            jean.account
+        ))
+        .await;
+    assert!(lease <= 15 * 60, "réservation courte : {lease} s");
+}
+
+#[tokio::test]
+async fn a_refused_redirect_keeps_the_message_beside_the_vacation_copy() {
+    let bench = crate::support::bench().await;
+    let (_, jean, _) = people(&bench).await;
+    let archive: String = bench
+        .value(&format!(
+            "RETURN (SELECT VALUE path FROM ONLY {});",
+            jean.archive
+        ))
+        .await;
+    install(
+        &jean,
+        "absence",
+        &format!(
+            "require [\"vacation\", \"fcc\"];\r\n\
+             vacation :fcc \"{archive}\" :days 1 \"Je suis absent.\";\r\n\
+             redirect \"ami@ailleurs.test\";\r\n"
+        ),
+    )
+    .await;
+    let server = server(&bench).await;
+    let from = "paul@ailleurs.test";
+    let reply = send(
+        &server,
+        from,
+        &["jean@alpha.test"],
+        &mail(from, "jean@alpha.test", "absent"),
+    )
+    .await;
+    assert!(reply.starts_with("250 "), "{reply}");
+    assert_eq!(submissions(&bench, "vacation").await, 1);
+    // Copie de la réponse rangée ; redirection extérieure fermée : garde implicite rétablie
+    // malgré cette copie
+    assert_eq!(messages_in(&bench, &jean.archive).await.len(), 1);
+    let inbox = messages_in(&bench, &jean.inbox).await;
+    assert_eq!(inbox.len(), 1);
+    assert!(stored(&bench, &jean, &inbox[0])
+        .await
+        .contains("Subject: absent"));
 }
 
 #[tokio::test]

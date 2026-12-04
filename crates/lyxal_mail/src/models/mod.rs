@@ -89,7 +89,7 @@ pub use sieve::{
     SievePrepareParams, SievePrepared, SieveRedirect, SieveRedirectListParams, SieveRedirectPage,
     SieveRenameParams, SieveRenamed, SieveScript, SieveScriptDeleted, SieveScriptGetParams,
     SieveScriptItem, SieveScriptListParams, SieveScriptPage, SieveScriptPutParams,
-    SieveScriptRefParams, SieveScriptWritten, SieveSeenCheckParams, SieveSeenFound, SieveSpace,
+    SieveScriptRefParams, SieveScriptWritten, SieveSeenClaim, SieveSeenClaimParams, SieveSpace,
     SieveSpaceParams, SieveSummary,
 };
 pub use submission::{

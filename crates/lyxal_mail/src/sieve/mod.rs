@@ -26,8 +26,13 @@
 //!   ([`FilterPlan`]) ; erreur d'exécution (borne, échéance, inclusion manquante) : garde
 //!   implicite seule (RFC 5228 §2.10.6), comptée par motif.
 //! * **Identifiants vus** (`duplicate`, `vacation`) : rangés sous une empreinte BLAKE3 de 32
-//!   chiffres hexadécimaux (`lyxal_crypto`), jamais en clair, écrits dans la transaction de
-//!   l'inscription ; durée d'une réponse d'absence relevée au minimum de l'organisation
+//!   chiffres hexadécimaux (`lyxal_crypto`), jamais en clair. La demande de l'interprète est
+//!   servie par une **réservation** en base (`fn::mail_sieve_seen_claim`, lecture et écriture
+//!   dans une transaction, rejouée après un conflit) : de deux remises simultanées du même
+//!   correspondant au même compte, sur un nœud ou deux, une seule voit l'identifiant non vu et
+//!   envoie la réponse d'absence ou range le message ; l'autre le voit déjà vu. Réservation de
+//!   15 minutes au plus, échéance de la période posée dans la transaction de l'inscription ;
+//!   durée d'une réponse d'absence relevée au minimum de l'organisation
 //!   (`sieve_vacation_min_seconds`), durée de `duplicate` plafonnée
 //!   (`sieve_duplicate_max_seconds`).
 //!
@@ -55,7 +60,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use crate::error::{MailError, MailResult};
 use crate::models::{
     ActiveSieve, MailDatetime, MailRecordId, SettingsGetParams, SieveBrokenParams, SieveMailbox,
-    SievePrepareParams, SieveScriptGetParams, SieveSeen, SieveSeenCheckParams,
+    SievePrepareParams, SieveScriptGetParams, SieveSeen, SieveSeenClaimParams,
 };
 use crate::net::{MemoryBudget, MemoryClass};
 use crate::store::MailStore;
@@ -64,6 +69,10 @@ use crate::store::MailStore;
 /// conflit de transaction qui dure : remises simultanées au même compte, dont les compteurs
 /// d'envoi sont partagés. La clé d'idempotence rend le rejeu sûr.
 pub(crate) const SEND_REPLAY: ConflictReplay = ConflictReplay::new(6);
+
+/// Rejeux de la réservation d'un identifiant vu (`fn::mail_sieve_seen_claim`) : la transaction
+/// perdue contre une remise simultanée relit, au rejeu, la réservation de l'autre.
+const CLAIM_REPLAY: ConflictReplay = ConflictReplay::new(6);
 
 /// Demandes servies par la base au plus par exécution.
 const MAX_REQUESTS: usize = 16;
@@ -243,6 +252,8 @@ pub struct SieveEngine {
 pub(crate) struct AccountRun<'a> {
     /// Compte destinataire.
     pub account: &'a MailRecordId,
+    /// Empreinte de la remise (réservation des identifiants vus).
+    pub delivery_key: &'a str,
     /// Organisation du compte.
     pub tenant: &'a MailRecordId,
     /// Script actif rendu par la résolution.
@@ -418,7 +429,7 @@ impl SieveEngine {
                 }
                 Drive::Pending(request) => {
                     self.inner.metrics.request();
-                    let input = self.answer(run, &request, &mut mailboxes).await?;
+                    let input = self.answer(run, &request, &limits, &mut mailboxes).await?;
                     answers.push((request, input));
                 }
             }
@@ -474,6 +485,7 @@ impl SieveEngine {
         &self,
         run: &AccountRun<'_>,
         request: &Request,
+        limits: &OrgLimits,
         mailboxes: &mut Option<Vec<SieveMailbox>>,
     ) -> MailResult<Input> {
         match request {
@@ -499,17 +511,24 @@ impl SieveEngine {
                 let known = mailboxes.as_deref().unwrap_or_default();
                 Ok(Input::Bool(mailboxes_exist(known, names, special_use)))
             }
-            Request::Seen { kind, id, .. } => {
-                let hash = seen_hash(*kind, id);
-                let found = self
-                    .inner
-                    .store
-                    .sieve_seen_check(SieveSeenCheckParams {
-                        account: run.account.to_sql(),
-                        hashes: vec![hash.clone()],
-                    })
+            Request::Seen {
+                kind,
+                id,
+                expiry_seconds,
+                ..
+            } => {
+                // Réservation pour cette remise : une remise simultanée voit l'identifiant déjà
+                // vu (décision « vu » et ses effets coordonnés entre remises et nœuds)
+                let params = SieveSeenClaimParams {
+                    account: run.account.to_sql(),
+                    delivery_key: run.delivery_key.to_string(),
+                    hash: seen_hash(*kind, id),
+                    expires_at: seen_expiry(*kind, *expiry_seconds, limits),
+                };
+                let claim = CLAIM_REPLAY
+                    .run(|| self.inner.store.sieve_seen_claim(params.clone()))
                     .await?;
-                let seen = found.seen.contains(&hash);
+                let seen = claim.seen;
                 if seen && *kind == SeenKind::Vacation {
                     self.inner.metrics.vacation(Some(SkipReason::Period));
                 }
@@ -670,11 +689,6 @@ impl SieveEngine {
             if *found && !*last {
                 continue;
             }
-            let seconds = match kind {
-                SeenKind::Vacation => (*expiry_seconds).max(limits.vacation_min_seconds),
-                SeenKind::Duplicate => (*expiry_seconds).min(limits.duplicate_max_seconds),
-            }
-            .clamp(1, MAX_SEEN_SECONDS);
             let hash = seen_hash(*kind, id);
             if seen.iter().any(|(_, known)| known.hash == hash) {
                 continue;
@@ -683,12 +697,11 @@ impl SieveEngine {
                 dropped += 1;
                 continue;
             }
-            let expires = unix_now().saturating_add(i64::try_from(seconds).unwrap_or(i64::MAX));
             seen.push((
                 *kind,
                 SieveSeen {
                     hash,
-                    expires_at: MailDatetime::from_timestamp(expires, 0).unwrap_or_default(),
+                    expires_at: seen_expiry(*kind, *expiry_seconds, limits),
                 },
             ));
         }
@@ -725,6 +738,18 @@ fn unix_now() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| i64::try_from(elapsed.as_secs()).unwrap_or(0))
+}
+
+/// Échéance d'un identifiant vu : durée demandée relevée au minimum de l'organisation pour une
+/// réponse d'absence, plafonnée pour `duplicate`, de 1 s à 31 jours.
+fn seen_expiry(kind: SeenKind, expiry_seconds: u64, limits: &OrgLimits) -> MailDatetime {
+    let seconds = match kind {
+        SeenKind::Vacation => expiry_seconds.max(limits.vacation_min_seconds),
+        SeenKind::Duplicate => expiry_seconds.min(limits.duplicate_max_seconds),
+    }
+    .clamp(1, MAX_SEEN_SECONDS);
+    let expires = unix_now().saturating_add(i64::try_from(seconds).unwrap_or(i64::MAX));
+    MailDatetime::from_timestamp(expires, 0).unwrap_or_default()
 }
 
 /// Issue d'une exécution arrêtée : garde implicite seule.

@@ -51,8 +51,8 @@ use crate::models::{
     SieveActivateParams, SieveActivated, SieveBrokenMarked, SieveBrokenParams, SievePrepareParams,
     SievePrepared, SieveRedirectListParams, SieveRedirectPage, SieveRenameParams, SieveRenamed,
     SieveScript, SieveScriptDeleted, SieveScriptGetParams, SieveScriptListParams, SieveScriptPage,
-    SieveScriptPutParams, SieveScriptRefParams, SieveScriptWritten, SieveSeenCheckParams,
-    SieveSeenFound, SieveSpace, SieveSpaceParams,
+    SieveScriptPutParams, SieveScriptRefParams, SieveScriptWritten, SieveSeenClaim,
+    SieveSeenClaimParams, SieveSpace, SieveSpaceParams,
 };
 
 /// Store de `lyxal_mail` sur un client SurrealDB (`Surreal<Any>`), ou sur le pool de
@@ -243,9 +243,10 @@ impl MailStore {
         self.call_fn("mail_sieve_prepare", params).await
     }
 
-    /// `fn::mail_sieve_seen_check` : identifiants déjà vus d'un compte.
-    pub async fn sieve_seen_check(&self, params: SieveSeenCheckParams) -> Call<SieveSeenFound> {
-        self.call_fn("mail_sieve_seen_check", params).await
+    /// `fn::mail_sieve_seen_claim` : identifiant déjà vu d'un compte, ou réservé pour la remise
+    /// (lecture et écriture dans une transaction ; un conflit est à rejouer par l'appelant).
+    pub async fn sieve_seen_claim(&self, params: SieveSeenClaimParams) -> Call<SieveSeenClaim> {
+        self.call_fn("mail_sieve_seen_claim", params).await
     }
 
     /// `fn::mail_sieve_script_broken` : script qui ne compile plus noté pour sa version.

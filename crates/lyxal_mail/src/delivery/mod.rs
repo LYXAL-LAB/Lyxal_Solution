@@ -109,6 +109,18 @@ pub enum DeliveryOutcome {
     },
 }
 
+impl DeliveryOutcome {
+    /// Issue d'un message déjà remis à ce compte : le refus d'un filtre gardé avec la fiche
+    /// d'idempotence (`rejected`) est rendu tel quel (même réponse à l'expéditeur, avis repris),
+    /// sinon message déjà remis.
+    pub(crate) fn replayed(messages: Vec<MailRecordId>, rejected: Option<String>) -> Self {
+        match rejected {
+            Some(reason) => Self::Rejected { reason },
+            None => Self::Duplicate { messages },
+        }
+    }
+}
+
 /// Relevé de l'ordre des inscriptions d'un nœud (mesures ; aucune donnée de message).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct QueueStats {
@@ -351,9 +363,10 @@ fn outcome(result: DeliveryItemResult) -> MailResult<DeliveryOutcome> {
         });
     }
     if result.duplicate {
-        return Ok(DeliveryOutcome::Duplicate {
-            messages: result.messages.into_iter().map(|m| m.message).collect(),
-        });
+        return Ok(DeliveryOutcome::replayed(
+            result.messages.into_iter().map(|m| m.message).collect(),
+            result.rejected,
+        ));
     }
     if result.discarded {
         return match result.messages.is_empty() {
@@ -489,6 +502,7 @@ mod tests {
             messages: vec![inscribed(Some(7), Some(mailbox.clone()))],
             duplicate: false,
             discarded: false,
+            rejected: None,
             error: None,
         });
         assert!(
@@ -498,15 +512,31 @@ mod tests {
             messages: vec![inscribed(None, None)],
             duplicate: true,
             discarded: false,
+            rejected: None,
             error: None,
         });
         assert!(
             matches!(duplicate, Ok(DeliveryOutcome::Duplicate { messages }) if messages == vec![message.clone()])
         );
+        // Refus d'un filtre gardé avec la fiche d'idempotence : même refus au nouvel essai
+        let refused_again = outcome(DeliveryItemResult {
+            messages: Vec::new(),
+            duplicate: true,
+            discarded: true,
+            rejected: Some("Pas de demarchage".to_string()),
+            error: None,
+        });
+        assert_eq!(
+            refused_again.ok(),
+            Some(DeliveryOutcome::Rejected {
+                reason: "Pas de demarchage".to_string()
+            })
+        );
         let discarded = outcome(DeliveryItemResult {
             messages: Vec::new(),
             duplicate: false,
             discarded: true,
+            rejected: None,
             error: None,
         });
         assert_eq!(discarded.ok(), Some(DeliveryOutcome::Discarded));
@@ -514,6 +544,7 @@ mod tests {
             messages: vec![inscribed(None, Some(mailbox.clone()))],
             duplicate: false,
             discarded: false,
+            rejected: None,
             error: None,
         });
         assert!(matches!(lost, Err(error) if error.is_retryable()));
@@ -521,6 +552,7 @@ mod tests {
             messages: Vec::new(),
             duplicate: false,
             discarded: false,
+            rejected: None,
             error: Some(crate::models::DeliveryItemError {
                 code: "MAIL_QUOTA_EXCEEDED".to_string(),
                 retryable: false,
@@ -533,6 +565,7 @@ mod tests {
             messages: Vec::new(),
             duplicate: false,
             discarded: false,
+            rejected: None,
             error: None,
         });
         assert!(matches!(empty, Err(error) if error.is_retryable()));

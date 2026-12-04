@@ -241,20 +241,26 @@ pub struct SievePrepared {
     pub mailboxes: Option<Vec<SieveMailbox>>,
 }
 
-/// Paramètres de `fn::mail_sieve_seen_check`.
+/// Paramètres de `fn::mail_sieve_seen_claim`.
 #[derive(Debug, Clone, SurrealValue)]
-pub struct SieveSeenCheckParams {
+pub struct SieveSeenClaimParams {
     /// Compte.
     pub account: String,
-    /// Empreintes (1 à 16, 32 chiffres hexadécimaux).
-    pub hashes: Vec<String>,
+    /// Empreinte de la remise (64 chiffres hexadécimaux) qui réserve l'identifiant.
+    pub delivery_key: String,
+    /// Empreinte de l'identifiant (32 chiffres hexadécimaux).
+    pub hash: String,
+    /// Échéance de la période (31 jours au plus) ; réservation de 15 minutes au plus, échéance
+    /// posée par l'inscription de la remise.
+    pub expires_at: MailDatetime,
 }
 
-/// Résultat de `fn::mail_sieve_seen_check`.
-#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
-pub struct SieveSeenFound {
-    /// Empreintes encore vues (non échues), en minuscules.
-    pub seen: Vec<String>,
+/// Résultat de `fn::mail_sieve_seen_claim`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
+pub struct SieveSeenClaim {
+    /// Identifiant déjà vu (inscrit, ou réservé par une autre remise, non échu) ; faux : réservé
+    /// pour cette remise.
+    pub seen: bool,
 }
 
 /// Paramètres de `fn::mail_sieve_script_broken`.

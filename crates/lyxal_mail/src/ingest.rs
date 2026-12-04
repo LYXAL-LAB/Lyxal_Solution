@@ -129,8 +129,10 @@ pub(crate) enum Reservation {
     Reserved(Box<Reserved>),
     /// Message déjà remis à ce compte : rien à faire.
     Duplicate {
-        /// Fiches inscrites par la première remise (vide : message écarté).
+        /// Fiches inscrites par la première remise (vide : message écarté ou refusé).
         messages: Vec<MailRecordId>,
+        /// Raison du refus du filtre Sieve à la première remise (`reject`, `ereject`).
+        rejected: Option<String>,
     },
 }
 
@@ -271,7 +273,9 @@ impl MailIngest {
             .reserve(&delivery.account, &delivery.raw, &delivery.delivery_key)
             .await?
         {
-            Reservation::Duplicate { messages } => Ok(DeliveryOutcome::Duplicate { messages }),
+            Reservation::Duplicate { messages, rejected } => {
+                Ok(DeliveryOutcome::replayed(messages, rejected))
+            }
             Reservation::Reserved(reserved) => self.complete(reserved, delivery, None).await,
         }
     }
@@ -297,7 +301,9 @@ impl MailIngest {
             .run(|| self.system.delivery_begin(begin.clone()))
             .await?
         {
-            DeliveryReservation::Duplicate { messages } => Ok(Reservation::Duplicate { messages }),
+            DeliveryReservation::Duplicate { messages, rejected } => {
+                Ok(Reservation::Duplicate { messages, rejected })
+            }
             DeliveryReservation::Reserved {
                 content,
                 storage_key,

@@ -146,17 +146,27 @@ impl FilterPlan {
             .map_or(&[], |(_, targets)| targets.as_slice())
     }
 
-    /// Vrai si au moins un message est rangé quelque part.
-    pub(crate) fn files_anything(&self) -> bool {
+    /// Vrai si `message` est la copie `:fcc` d'une réponse d'absence (message annexe, pas le
+    /// message reçu).
+    pub(crate) fn is_fcc(&self, message: MessageRef) -> bool {
+        self.sends
+            .iter()
+            .any(|send| send.message == message && matches!(send.kind, SendKind::Vacation { .. }))
+    }
+
+    /// Vrai si le message reçu (tel quel, ou modifié par `editheader`) est rangé quelque part ;
+    /// les copies `:fcc` des réponses d'absence ne comptent pas.
+    pub(crate) fn files_received(&self) -> bool {
         self.deliveries
             .iter()
-            .any(|(_, targets)| !targets.is_empty())
+            .any(|(message, targets)| !targets.is_empty() && !self.is_fcc(*message))
     }
 
     /// Garde implicite rétablie (RFC 5228 §2.10.6) après une redirection non faite qui l'avait
-    /// annulée : rien n'est rangé, ni abandon ni refus.
+    /// annulée : message reçu rangé nulle part (une copie `:fcc` ne le remplace pas), ni abandon
+    /// ni refus.
     pub(crate) fn restore_keep(&mut self, junk: bool) {
-        if !self.files_anything() && !self.discard && self.reject.is_none() {
+        if !self.files_received() && !self.discard && self.reject.is_none() {
             self.push(MessageRef::Original, default_target(junk));
         }
     }
@@ -357,7 +367,7 @@ mod tests {
             }]),
             false,
         );
-        assert!(!plan.files_anything());
+        assert!(!plan.files_received());
         plan.restore_keep(false);
         assert_eq!(
             plan.targets(MessageRef::Original)[0].special_use,
@@ -365,7 +375,60 @@ mod tests {
         );
         let mut discarded = FilterPlan::from_outcome(&outcome(vec![Action::Discard]), false);
         discarded.restore_keep(false);
-        assert!(!discarded.files_anything());
+        assert!(!discarded.files_received());
+    }
+
+    #[test]
+    fn a_vacation_copy_does_not_stand_for_the_received_message() {
+        // `vacation :fcc "Sent"` puis `redirect` extérieur refusé : la copie de la réponse est
+        // rangée, le message reçu doit retrouver la garde implicite
+        let mut plan = FilterPlan::from_outcome(
+            &outcome(vec![
+                Action::FileInto {
+                    mailbox: "Sent".into(),
+                    mailbox_id: None,
+                    special_use: None,
+                    create: false,
+                    flags: Vec::new(),
+                    message: MessageRef::Produced(0),
+                },
+                Action::Vacation {
+                    to: "paul@ailleurs.test".into(),
+                    message: MessageRef::Produced(0),
+                },
+                Action::Redirect {
+                    address: "ami@ailleurs.test".into(),
+                    message: MessageRef::Original,
+                },
+            ]),
+            false,
+        );
+        assert!(plan.is_fcc(MessageRef::Produced(0)));
+        assert!(!plan.is_fcc(MessageRef::Original));
+        assert!(!plan.files_received());
+        plan.restore_keep(false);
+        assert_eq!(
+            plan.targets(MessageRef::Original)[0].special_use,
+            Some(SpecialUse::Inbox)
+        );
+        assert_eq!(plan.targets(MessageRef::Produced(0)).len(), 1);
+        // Message modifié par `editheader` et rangé : c'est le message reçu, pas de garde en plus
+        let mut edited = FilterPlan::from_outcome(
+            &outcome(vec![
+                Action::Keep {
+                    flags: Vec::new(),
+                    message: MessageRef::Produced(0),
+                },
+                Action::Redirect {
+                    address: "ami@ailleurs.test".into(),
+                    message: MessageRef::Produced(0),
+                },
+            ]),
+            false,
+        );
+        assert!(edited.files_received());
+        edited.restore_keep(false);
+        assert!(edited.targets(MessageRef::Original).is_empty());
     }
 
     #[test]

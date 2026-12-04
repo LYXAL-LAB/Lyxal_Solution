@@ -7,8 +7,10 @@
 //! Ordre, pour qu'un nouvel essai ne fasse jamais rien deux fois :
 //!
 //! 1. **réservation** (`fn::mail_delivery_begin`) : un message déjà remis à ce compte ne rejoue
-//!    pas le script ;
-//! 2. **script** ([`SieveEngine::run`]) ;
+//!    pas le script ; refusé par `reject`, il reçoit le même refus (raison gardée avec la fiche
+//!    d'idempotence, avis repris par la réception sous sa clé d'idempotence) ;
+//! 2. **script** ([`SieveEngine::run`]) : identifiants vus réservés en base pour cette remise
+//!    (`fn::mail_sieve_seen_claim`), une seule remise simultanée les voit « non vus » ;
 //! 3. **envois** (redirections, réponse d'absence) mis en file **avant l'inscription** (V4), sous
 //!    une clé d'idempotence tirée de l'empreinte de remise et du rang de l'action : un nouvel
 //!    essai retrouve l'envoi déjà en file. Un envoi refusé (limite, redirection extérieure
@@ -17,8 +19,8 @@
 //!    identifiant vu ;
 //! 4. **messages produits** (en-têtes modifiés par `editheader`, copie `:fcc`) inscrits comme
 //!    des remises à part (empreinte dérivée), leurs termes d'index calculés à nouveau ;
-//! 5. **inscription** du message reçu (0 à 8 dossiers, identifiants vus dans la même
-//!    transaction) ; aucun dossier : message écarté ou refusé.
+//! 5. **inscription** du message reçu (0 à 8 dossiers, identifiants vus à leur échéance dans
+//!    la même transaction) ; aucun dossier : message écarté ou refusé (raison du refus gardée).
 //!
 //! Règles contre les boucles et le courrier indésirable (§4.5) : ni redirection ni réponse
 //! d'absence pour un message rangé en « Junk » par la réception, ni redirection pour un message
@@ -79,11 +81,14 @@ pub(crate) async fn deliver(
         .reserve(&delivery.account, &delivery.raw, &delivery.delivery_key)
         .await?
     {
-        Reservation::Duplicate { messages } => return Ok(DeliveryOutcome::Duplicate { messages }),
+        Reservation::Duplicate { messages, rejected } => {
+            return Ok(DeliveryOutcome::replayed(messages, rejected))
+        }
         Reservation::Reserved(reserved) => reserved,
     };
     let run = AccountRun {
         account: &account.account,
+        delivery_key: &delivery.delivery_key,
         tenant: &recipient.tenant,
         active,
         envelope_from: input.sender,
@@ -166,10 +171,7 @@ pub(crate) async fn deliver(
         if targets.is_empty() {
             continue;
         }
-        let fcc = plan
-            .sends
-            .iter()
-            .any(|send| send.message == *message && matches!(send.kind, SendKind::Vacation { .. }));
+        let fcc = plan.is_fcc(*message);
         let outcome = ingest
             .receive(ReceivedDelivery {
                 account: delivery.account.clone(),
@@ -191,8 +193,14 @@ pub(crate) async fn deliver(
             produced.extend(messages);
         }
     }
-    // Message reçu
+    // Message reçu ; refusé : la raison est gardée avec la fiche d'idempotence, un nouvel essai
+    // reçoit le même refus (et l'avis est repris par sa clé d'idempotence)
     let targets = plan.targets(MessageRef::Original).to_vec();
+    let rejected = if targets.is_empty() {
+        plan.reject.clone()
+    } else {
+        None
+    };
     let main = ingest
         .complete(
             reserved,
@@ -202,6 +210,7 @@ pub(crate) async fn deliver(
             },
             Some(DeliverySieve {
                 seen: seen.into_iter().map(|(_, entry)| entry).collect(),
+                rejected,
             }),
         )
         .await?;
@@ -220,13 +229,13 @@ fn merge(
             messages.extend(produced);
             DeliveryOutcome::Delivered { messages }
         }
-        DeliveryOutcome::Discarded if !produced.is_empty() => {
-            DeliveryOutcome::Delivered { messages: produced }
-        }
+        // Refus d'abord : une copie `:fcc` rangée ne fait pas accepter le message refusé (le
+        // nouvel essai rend le même refus, lu de la fiche d'idempotence)
         DeliveryOutcome::Discarded => match &plan.reject {
             Some(reason) => DeliveryOutcome::Rejected {
                 reason: reason.clone(),
             },
+            None if !produced.is_empty() => DeliveryOutcome::Delivered { messages: produced },
             None => {
                 metrics.discarded();
                 DeliveryOutcome::Discarded

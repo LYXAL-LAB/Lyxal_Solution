@@ -292,7 +292,7 @@ RETURN (SELECT VALUE payload FROM event_outbox WHERE event_type = "mail.quota.ex
 {
     LET $contents = array::len(SELECT VALUE id FROM mail_content);
     LET $again = fn::mail_delivery_begin({ account: fn::essai_id("jean"), size: 120, delivery_key: fn::essai_cle(1) });
-    RETURN $again.data == { duplicate: true, messages: [type::record((SELECT VALUE message FROM ONLY passe:m1))] }
+    RETURN $again.data == { duplicate: true, messages: [type::record((SELECT VALUE message FROM ONLY passe:m1))], rejected: NONE }
         AND array::len(SELECT VALUE id FROM mail_content) == $contents
         AND fn::mail_delivery_begin({ account: fn::essai_id("marie"), size: 120, delivery_key: fn::essai_cle(1) }).data.duplicate == false;
 };
@@ -306,7 +306,7 @@ RETURN (SELECT VALUE payload FROM event_outbox WHERE event_type = "mail.quota.ex
     LET $done = fn::mail_delivery_commit({ account: $account, items: [$first, $second] }).data.items;
     LET $later = fn::mail_delivery_commit({ account: $account, items: [$second] }).data.items;
     RETURN $done[0].messages.uid == [2] AND $done[0].duplicate == false
-        AND $done[1] == { messages: [{ message: $done[0].messages[0].message, uid: 2, mailbox: type::record(fn::essai_id("jean_inbox")) }], duplicate: true, discarded: false }
+        AND $done[1] == { messages: [{ message: $done[0].messages[0].message, uid: 2, mailbox: type::record(fn::essai_id("jean_inbox")) }], duplicate: true, discarded: false, rejected: NONE }
         AND $later == [$done[1]]
         AND (SELECT VALUE state FROM ONLY type::record($second.content)) == "pending"
         AND array::len(SELECT VALUE id FROM mail_message WHERE account = type::record($account)) == 2
@@ -477,7 +477,7 @@ RETURN (SELECT VALUE [origin, reception] FROM ONLY passe:append) == ["append", N
     LET $small = fn::mail_delivery_item($account, $typed, object::extend($settings, { max_message_bytes: 10 }), "en");
     LET $done = fn::mail_delivery_item($account, $typed, $settings, "fr");
     RETURN $small.error.{ code, label } == { code: "MAIL_MESSAGE_TOO_LARGE", label: "Message too large" }
-        AND $done.duplicate == false AND fn::mail_delivery_item($account, $typed, $settings, "fr") == object::extend($done, { duplicate: true });
+        AND $done.duplicate == false AND fn::mail_delivery_item($account, $typed, $settings, "fr") == object::extend($done, { duplicate: true, rejected: NONE });
 };
 
 -- préparation: fiches d'idempotence échues (écrites par la session système)

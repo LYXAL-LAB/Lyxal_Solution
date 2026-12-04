@@ -2,8 +2,9 @@
 -- Filtres Sieve (lot 10, sous-lot 10b) : scripts du titulaire (écriture, version attendue, nom,
 -- lecture, liste, place, activation, renommage, suppression), limites de l'organisation par les
 -- fonctions et par la garde (écriture directe), script cassé, préparation de la remise,
--- identifiants déjà vus ; remise vers plusieurs dossiers (rôle, chemin créé, dossier absent,
--- dossier nommé deux fois, drapeaux, mots-clés), message écarté, doublon ; résolution avec le
+-- identifiants déjà vus (réservés par une remise) ; remise vers plusieurs dossiers (rôle, chemin créé, dossier absent,
+-- dossier nommé deux fois, drapeaux, mots-clés), message écarté, message refusé (raison gardée
+-- et rendue au nouvel essai), doublon ; résolution avec le
 -- script actif ; redirection et réponse d'absence déposées par le compte de service (redirection
 -- extérieure fermée par défaut) ; événements mail.sieve.* sans donnée personnelle ; liste des
 -- comptes qui redirigent pour l'administrateur, sans nom ni texte ; purge, suppression du compte
@@ -343,7 +344,7 @@ RETURN fn::mail_sieve_script_broken({ script: fn::essai_garde("tri"), version: 1
 -- test: préparation et identifiants vus : réservés au compte de service
 -- en tant que: jean
 RETURN fn::mail_sieve_prepare({ account: fn::essai_id("jean"), script: fn::essai_garde("principal"), version: 5 }).error.code == "MAIL_PERMISSION_DENIED"
-    AND fn::mail_sieve_seen_check({ account: fn::essai_id("jean"), hashes: [string::repeat("a", 32)] }).error.code == "MAIL_PERMISSION_DENIED";
+    AND fn::mail_sieve_seen_claim({ account: fn::essai_id("jean"), delivery_key: string::repeat("a", 64), hash: string::repeat("a", 32), expires_at: time::now() + 1d }).error.code == "MAIL_PERMISSION_DENIED";
 
 -- test: internes de la remise : cible contrôlée, identifiant vu contrôlé, cibles résolues (rôle, chemin absent : à créer ou boîte de réception) et réunies par dossier
 {
@@ -401,10 +402,36 @@ RETURN fn::mail_sieve_prepare({ account: fn::essai_id("jean"), script: fn::essai
         AND $rows.find(|$r| $r.mailbox = type::record(fn::essai_id("jean_inbox"))).{ seen, flagged } == { seen: true, flagged: true }
         AND $rows.find(|$r| $r.mailbox = $factures).keywords == ["$devis"]
         AND $done.messages.map(|$m| $m.uid) == [1, 1, 1] AND fn::essai_garder("email_id", $rows[0].email_id) IS NOT NONE
-        AND fn::mail_sieve_seen_check({ account: $jean, hashes: [string::repeat("ab", 16), string::repeat("cd", 16)] }).data == { seen: [string::repeat("ab", 16)] }
-        AND fn::mail_sieve_seen_check({ account: $jean, hashes: [] }).error.code == "MAIL_INVALID_PARAMETERS"
-        AND fn::mail_sieve_seen_check({ account: $jean, hashes: ["xyz"] }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_sieve_seen_claim({ account: $jean, delivery_key: string::repeat("1", 64), hash: string::repeat("ab", 16), expires_at: time::now() + 1d }).data == { seen: true }
         AND fn::essai_coherent($jean);
+};
+
+-- test: réservation d'un identifiant vu : non vu pour la remise qui le réserve (et son nouvel essai), vu pour toute autre ; réservation courte ; paramètres contrôlés
+-- en tant que: worker
+{
+    LET $jean = fn::essai_id("jean");
+    LET $claim = |$delivery: string, $hash: string| fn::mail_sieve_seen_claim({ account: $jean, delivery_key: string::repeat($delivery, 64), hash: $hash, expires_at: time::now() + 7d });
+    LET $first = $claim("1", string::repeat("CD", 16));
+    LET $again = $claim("1", string::repeat("cd", 16));
+    LET $other = $claim("2", string::repeat("cd", 16));
+    LET $malformed = $claim("1", "xyz");
+    LET $row = (SELECT expires_at, delivery FROM ONLY fn::mail_sieve_seen_key(type::record($jean), string::repeat("cd", 16)));
+    RETURN $first.data == { seen: false } AND $again.data == { seen: false } AND $other.data == { seen: true }
+        AND $row.delivery == string::repeat("1", 64) AND $row.expires_at <= time::now() + 15m
+        AND $malformed.error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_sieve_seen_claim({ account: $jean, delivery_key: "abc", hash: string::repeat("a", 32), expires_at: time::now() + 1d }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_sieve_seen_claim({ account: $jean, delivery_key: string::repeat("1", 64), hash: string::repeat("a", 32), expires_at: time::now() + 32d }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_sieve_seen_claim({ account: "mail_account:absent", delivery_key: string::repeat("1", 64), hash: string::repeat("a", 32), expires_at: time::now() + 1d }).error.code == "MAIL_ACCOUNT_NOT_FOUND";
+};
+
+-- test: réservation échue : reprise par une autre remise
+-- en tant que: worker
+{
+    LET $jean = fn::essai_id("jean");
+    UPDATE fn::mail_sieve_seen_key(type::record($jean), string::repeat("cd", 16)) SET expires_at = time::now() - 1s;
+    LET $taken = fn::mail_sieve_seen_claim({ account: $jean, delivery_key: string::repeat("2", 64), hash: string::repeat("cd", 16), expires_at: time::now() + 1d });
+    LET $row = (SELECT expires_at, delivery FROM ONLY fn::mail_sieve_seen_key(type::record($jean), string::repeat("cd", 16)));
+    RETURN $taken.data == { seen: false } AND $row.delivery == string::repeat("2", 64) AND $row.expires_at > time::now();
 };
 
 -- test: un événement mail.message.received par message inscrit, même email_id
@@ -427,10 +454,28 @@ RETURN fn::essai_evenements("mail.message.received").filter(|$e| $e.email_id = f
     LET $count = array::len(SELECT * FROM mail_message);
     LET $done = fn::mail_delivery_commit({ account: $jean, items: [$item] }).data.items[0];
     LET $again = fn::mail_delivery_commit({ account: $jean, items: [$item] }).data.items[0];
-    RETURN $done == { messages: [], duplicate: false, discarded: true } AND $again == { messages: [], duplicate: true, discarded: true }
+    LET $begun = fn::mail_delivery_begin({ account: $jean, size: 100, delivery_key: fn::essai_cle(2) }).data;
+    RETURN $done == { messages: [], duplicate: false, discarded: true }
+        AND $again.{ messages, duplicate, discarded } == { messages: [], duplicate: true, discarded: true } AND $again.rejected IS NONE
         AND !record::exists(type::record($item.content)) AND array::len(SELECT * FROM mail_message) == $count
-        AND fn::mail_sieve_seen_check({ account: $jean, hashes: [string::repeat("EF", 16)] }).data.seen == [string::repeat("ef", 16)]
-        AND fn::mail_delivery_begin({ account: $jean, size: 100, delivery_key: fn::essai_cle(2) }).data == { duplicate: true, messages: [] };
+        AND fn::mail_sieve_seen_claim({ account: $jean, delivery_key: string::repeat("3", 64), hash: string::repeat("EF", 16), expires_at: time::now() + 1d }).data == { seen: true }
+        AND $begun.{ duplicate, messages } == { duplicate: true, messages: [] } AND $begun.rejected IS NONE;
+};
+
+-- test: message refusé par un filtre (aucune cible) : raison gardée avec la fiche d'idempotence, rendue au nouvel essai (commit et begin) ; raison trop longue refusée
+-- en tant que: worker
+{
+    LET $jean = fn::essai_id("jean");
+    LET $item = fn::essai_element($jean, 3, { targets: [], sieve: { seen: [], rejected: "Pas de demarchage" } });
+    LET $done = fn::mail_delivery_commit({ account: $jean, items: [$item] }).data.items[0];
+    LET $again = fn::mail_delivery_commit({ account: $jean, items: [$item] }).data.items[0];
+    LET $begun = fn::mail_delivery_begin({ account: $jean, size: 100, delivery_key: fn::essai_cle(3) }).data;
+    LET $long = fn::essai_element($jean, 4, { targets: [], sieve: { seen: [], rejected: string::repeat("x", 201) } });
+    RETURN $done == { messages: [], duplicate: false, discarded: true }
+        AND $again == { messages: [], duplicate: true, discarded: true, rejected: "Pas de demarchage" }
+        AND $begun == { duplicate: true, messages: [], rejected: "Pas de demarchage" }
+        AND (SELECT VALUE rejected FROM ONLY fn::mail_delivery_key(type::record($jean), fn::essai_cle(3))) == "Pas de demarchage"
+        AND fn::mail_delivery_commit({ account: $jean, items: [$long] }).error.code == "MAIL_INVALID_PARAMETERS";
 };
 
 -- test: internes : identifiants vus écrits (échéance reportée), inscription d'un message dans un dossier de plus (même email_id)
