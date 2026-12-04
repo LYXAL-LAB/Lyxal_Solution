@@ -306,3 +306,45 @@ fn managesieve_settings_are_bounded() {
         .expect_err("réglage inconnu");
     assert!(error.contains("inconnu"), "{error}");
 }
+
+/// Serveur ManageSieve de l'hôte pour un client indépendant (`sievelib` de Python ; sous-lot
+/// 10e). Hors CI : lancé par `scripts/conformance/managesieve.sh`, qui lit la ligne
+/// `MANAGESIEVETEST …`, fait dialoguer le client avec l'écoute (`STARTTLS`, certificat d'essai de
+/// `mail.example.test` vérifié par l'autorité `ca.pem` des fixtures de `lyxal_crypto`, mot de
+/// passe d'application de jean), puis arrête le processus. Durée : `LYXAL_MANAGESIEVETEST_SECONDS`
+/// secondes au plus (600 par défaut).
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "essai ManageSieve avec un client indépendant, lancé par scripts/conformance/managesieve.sh"]
+async fn managesievetest_server() {
+    let seconds: u64 = std::env::var("LYXAL_MANAGESIEVETEST_SECONDS")
+        .ok()
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(600);
+    let certificates = TestCertificates::new();
+    let root = tempfile::tempdir().expect("support");
+    let config = config(
+        "managesievetest",
+        root.path(),
+        &certificates,
+        true,
+        "max_connections_per_account = 5",
+    )
+    .expect("configuration");
+    let client = crate::support::database("managesievetest").await;
+    let started = start(&config, &client).await;
+    let passwords = people(&client, &started, &config).await;
+    let address = started.mail.local_addrs("managesieve")[0];
+    println!(
+        "MANAGESIEVETEST host={} port={} user={JEAN_LOGIN} pass={} ca={} name=mail.example.test",
+        address.ip(),
+        address.port(),
+        passwords.read_only,
+        certificates.path("ca.pem").display(),
+    );
+    let _ = std::io::Write::flush(&mut std::io::stdout());
+    tokio::time::sleep(std::time::Duration::from_secs(seconds)).await;
+    let snapshot = started.mail.snapshot();
+    println!("mesures de ManageSieve : {:?}", snapshot.managesieve);
+    started.runtime.stop_all().await.expect("arrêt");
+    started.mail.close();
+}
