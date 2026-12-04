@@ -46,7 +46,7 @@ pub use access::{
     SigningKeyRotateParams, SigningKeyRotated, SigningKeys,
 };
 pub use app_password::{
-    AppPasswordCreateParams, AppPasswordCreated, AppPasswordEligibleParams,
+    AppPasswordCreateParams, AppPasswordCreated, AppPasswordEligible, AppPasswordEligibleParams,
     AppPasswordFailureParams, AppPasswordListParams, AppPasswordRevokeParams, AppPasswordRevoked,
     AppPasswordSessionIssued, AppPasswordSessionRenewParams, AppPasswordSummary, AppPasswordUse,
     AppPasswordUsesParams, AppPasswordVerifyParams, EligiblePermission,

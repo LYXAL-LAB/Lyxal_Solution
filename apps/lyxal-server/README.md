@@ -516,12 +516,12 @@ compte de service ne gère pas le compte (`AUTH_PERMISSION_DENIED`).
 | `POST /session/reauthenticate/options` 🔒 | — | défi passkey de réauthentification |
 | `POST /session/reauthenticate` 🔒 | `method` (`password`, `totp`, `recovery_code`, `passkey`), `code` ou `flow` + `response` | nouveau jeton (AAL2 par un second facteur) |
 | `POST /identities/{identity}/mfa/reset` 🔒✱ | — | remise à zéro des seconds facteurs d'une identité par un administrateur |
-| `GET /app-passwords` 🔒 | — | ses mots de passe d'application (sans secret, état `active`, `expired` ou `revoked`, dernier usage) |
-| `GET /app-passwords/permissions` 🔒 | — | permissions qu'il peut donner à un mot de passe d'application (détenues dans l'organisation active et déclarées utilisables par leur module) |
-| `POST /app-passwords` 🔒✱ | `name`, `permissions`, `expires_at` (RFC 3339, facultatif) | `201` : `app_password`, `username` (identifiant à saisir dans le logiciel) et `password`, rendu **une seule fois** |
+| `GET /app-passwords` 🔒 | — | ses mots de passe d'application (sans secret, permissions et protocoles, état `active`, `expired` ou `revoked`, dernier usage) |
+| `GET /app-passwords/eligible` 🔒 | — | aide à la création : `permissions` qu'il peut donner à un mot de passe d'application (détenues dans l'organisation active et déclarées utilisables par leur module) et `protocols` qui peuvent être choisis (`dav`, `imap`, `jmap`, `managesieve`, `pop3`, `smtp`) |
+| `POST /app-passwords` 🔒✱ | `name`, `permissions`, `protocols` (au moins un, exigé, sans valeur par défaut), `expires_at` (RFC 3339, facultatif) | `201` : `app_password` (protocoles triés), `username` (identifiant à saisir dans le logiciel) et `password`, rendu **une seule fois** ; protocole inconnu ou en double : `400 AUTH_INVALID_PARAMETERS` |
 | `DELETE /app-passwords/{id}` 🔒 | — | révoque un de ses mots de passe d'application (`revoked`) |
 | `DELETE /app-passwords` 🔒 | — | révoque tous ses mots de passe d'application de l'organisation active |
-| `GET /app-passwords/{id}/uses?limit=` 🔒 | — | journal des connexions (protocole, adresse IP, logiciel, première et dernière connexion, nombre) |
+| `GET /app-passwords/{id}/uses?limit=` 🔒 | — | journal des connexions (protocole, adresse IP, logiciel, première et dernière tentative, `count` des connexions acceptées, `refused` et `last_refused_at` des refus parce que le protocole n'est pas permis) |
 | `GET /identities/{identity}/app-passwords` 🔒 | — | administrateur (`auth.identity.manage`, ou `auth.member.manage` pour ceux de son organisation active) : mots de passe d'une identité |
 | `DELETE /identities/{identity}/app-passwords/{id}`, `DELETE /identities/{identity}/app-passwords` 🔒✱ | — | administrateur : révocation d'un mot de passe ou de tous (`revoked`) |
 

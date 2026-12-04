@@ -15,8 +15,8 @@ pub use access::{
     ReauthProof,
 };
 pub use app_password::{
-    AppPasswordAttempt, AppPasswordIssued, AppPasswordLogin, AppPasswordService, AppPasswordTarget,
-    AppProtocol, LOGIN_CACHE_CAPACITY,
+    AppPasswordAttempt, AppPasswordIssued, AppPasswordLogin, AppPasswordRequest,
+    AppPasswordService, AppPasswordTarget, AppProtocol, LOGIN_CACHE_CAPACITY,
 };
 pub use domain::{DomainChallenge, DomainVerifier, HickoryTxtLookup, TxtLookup, CHALLENGE_PREFIX};
 pub use invitation::{

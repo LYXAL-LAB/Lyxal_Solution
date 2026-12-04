@@ -1,13 +1,14 @@
 //! Mots de passe d'application de bout en bout sur le moteur embarqué : création (format du mot
 //! de passe, une seule fois), vérification par l'hôte des protocoles (jeton accepté par l'accès
 //! SurrealDB, droits du mot de passe seulement), mémoire courte, connexion non chiffrée et
-//! saisie au mauvais format refusées, renouvellement après retrait d'un droit, révocation
-//! effective sur la même connexion et mémoire oubliée.
+//! saisie au mauvais format refusées, protocole non permis refusé sans compter (mémoire courte
+//! propre à chaque protocole), renouvellement après retrait d'un droit, révocation effective sur
+//! la même connexion et mémoire oubliée.
 
 use lyxal_auth::models::{ClientInfo, SessionCaller};
 use lyxal_auth::{
-    AccessConfig, AccessService, AppPasswordAttempt, AppPasswordTarget, AppProtocol, AuthStore,
-    SigningKeyService,
+    AccessConfig, AccessService, AppPasswordAttempt, AppPasswordRequest, AppPasswordTarget,
+    AppProtocol, AuthStore, SigningKeyService,
 };
 use lyxal_crypto::{SecretString, StaticKeyResolver};
 use lyxal_surreal::{RecordId, ToSql};
@@ -79,11 +80,25 @@ async fn member(store: &AuthStore) -> SessionCaller {
     }
 }
 
+/// Demande de création, sans expiration.
+fn request(name: &str, permissions: &[&str], protocols: &[AppProtocol]) -> AppPasswordRequest {
+    AppPasswordRequest {
+        name: name.into(),
+        permissions: permissions.iter().map(|p| p.to_string()).collect(),
+        protocols: protocols.iter().map(|p| p.as_str().to_string()).collect(),
+        expires_at: None,
+    }
+}
+
 fn attempt(password: &str, ip: &str, secure: bool) -> AppPasswordAttempt {
+    attempt_by(AppProtocol::Imap, password, ip, secure)
+}
+
+fn attempt_by(protocol: AppProtocol, password: &str, ip: &str, secure: bool) -> AppPasswordAttempt {
     AppPasswordAttempt {
         username: " Claire@Exemple.fr ".into(),
         password: SecretString::new(password.to_string()).expect("secret"),
-        protocol: AppProtocol::Imap,
+        protocol,
         client: ClientInfo {
             ip: Some(ip.into()),
             user_agent: None,
@@ -129,9 +144,11 @@ async fn app_password_opens_a_limited_session_until_revocation() {
         .app_passwords()
         .create(
             &caller,
-            "iPhone de Claire",
-            vec!["mail.mailbox.access".into()],
-            None,
+            request(
+                "iPhone de Claire",
+                &["mail.mailbox.access"],
+                &[AppProtocol::Imap],
+            ),
         )
         .await
         .expect("création");
@@ -140,6 +157,7 @@ async fn app_password_opens_a_limited_session_until_revocation() {
     assert_eq!(password.split('-').count(), 4);
     assert_eq!(issued.username, "claire@exemple.fr");
     assert_eq!(issued.summary.state, "active");
+    assert_eq!(issued.summary.protocols, vec!["imap"]);
     assert!(!format!("{issued:?}").contains(&password));
     // Seule l'empreinte est conservée
     assert_eq!(
@@ -235,7 +253,10 @@ async fn insecure_or_malformed_input_is_refused_before_any_lookup() {
     let caller = member(&store).await;
     let issued = access
         .app_passwords()
-        .create(&caller, "Portable", vec!["calendar.access".into()], None)
+        .create(
+            &caller,
+            request("Portable", &["calendar.access"], &[AppProtocol::Imap]),
+        )
         .await
         .expect("création");
     let password = issued.password.expose_secret().to_string();
@@ -298,7 +319,10 @@ async fn insecure_or_malformed_input_is_refused_before_any_lookup() {
     };
     let refused = access
         .app_passwords()
-        .create(&api_key, "X", vec!["calendar.access".into()], None)
+        .create(
+            &api_key,
+            request("X", &["calendar.access"], &[AppProtocol::Imap]),
+        )
         .await
         .expect_err("non interactive");
     assert_eq!(refused.code(), "AUTH_PERMISSION_DENIED");
@@ -313,9 +337,11 @@ async fn renewal_reflects_a_withdrawn_right_without_the_password() {
         .app_passwords()
         .create(
             &caller,
-            "Agenda",
-            vec!["calendar.access".into(), "mail.mailbox.access".into()],
-            None,
+            request(
+                "Agenda",
+                &["calendar.access", "mail.mailbox.access"],
+                &[AppProtocol::Imap, AppProtocol::Dav],
+            ),
         )
         .await
         .expect("création");
@@ -384,9 +410,11 @@ async fn a_cached_login_is_refreshed_when_its_session_is_stale_and_reports_its_r
         .app_passwords()
         .create(
             &caller,
-            "Téléphone",
-            vec!["calendar.access".into(), "mail.mailbox.access".into()],
-            None,
+            request(
+                "Téléphone",
+                &["calendar.access", "mail.mailbox.access"],
+                &[AppProtocol::Imap],
+            ),
         )
         .await
         .expect("création");
@@ -437,4 +465,128 @@ async fn a_cached_login_is_refreshed_when_its_session_is_stale_and_reports_its_r
     let connection = user_connection(&store, &refreshed.access_token).await;
     assert!(allowed(&connection, "mail.mailbox.access").await);
     assert!(!allowed(&connection, "calendar.access").await);
+}
+
+#[tokio::test]
+async fn a_protocol_outside_the_password_is_refused_without_counting() {
+    let store = installed_store().await;
+    let access = service(&store).await;
+    let caller = member(&store).await;
+    let issued = access
+        .app_passwords()
+        .create(
+            &caller,
+            request(
+                "Liseuse",
+                &["mail.mailbox.access"],
+                &[AppProtocol::Pop3, AppProtocol::Imap],
+            ),
+        )
+        .await
+        .expect("création");
+    // Protocoles triés par la base
+    assert_eq!(issued.summary.protocols, vec!["imap", "pop3"]);
+    let password = issued.password.expose_secret().to_string();
+
+    // Succès IMAP gardé en mémoire courte : il ne sert pas une tentative SMTP
+    access
+        .app_passwords()
+        .authenticate(attempt_by(
+            AppProtocol::Imap,
+            &password,
+            "203.0.113.5",
+            true,
+        ))
+        .await
+        .expect("IMAP permis");
+    assert_eq!(access.app_passwords().cached_logins().await, 1);
+    let refused = access
+        .app_passwords()
+        .authenticate(attempt_by(
+            AppProtocol::Smtp,
+            &password,
+            "203.0.113.5",
+            true,
+        ))
+        .await
+        .expect_err("SMTP non permis");
+    assert_eq!(refused.code(), "AUTH_APP_PASSWORD_PROTOCOL_NOT_ALLOWED");
+    let refused = access
+        .app_passwords()
+        .authenticate(attempt_by(
+            AppProtocol::ManageSieve,
+            &password,
+            "203.0.113.5",
+            true,
+        ))
+        .await
+        .expect_err("ManageSieve non permis");
+    assert_eq!(refused.code(), "AUTH_APP_PASSWORD_PROTOCOL_NOT_ALLOWED");
+    // Aucun échec compté, aucune session de plus, refus noté au journal
+    assert_eq!(
+        count(&store, "RETURN count(SELECT id FROM auth_login_failure)").await,
+        0
+    );
+    assert_eq!(
+        count(
+            &store,
+            "RETURN count(SELECT id FROM auth_session WHERE kind = 'app_password')"
+        )
+        .await,
+        1
+    );
+    assert_eq!(
+        count(
+            &store,
+            "RETURN math::sum(SELECT VALUE refused FROM auth_app_password_use)"
+        )
+        .await,
+        2
+    );
+    // POP3, permis, passe encore
+    access
+        .app_passwords()
+        .authenticate(attempt_by(
+            AppProtocol::Pop3,
+            &password,
+            "203.0.113.5",
+            true,
+        ))
+        .await
+        .expect("POP3 permis");
+    // Protocole inconnu ou en double à la création : refusé par le rapport du Core
+    let refused = access
+        .app_passwords()
+        .create(
+            &caller,
+            AppPasswordRequest {
+                protocols: vec!["ftp".into()],
+                ..request("X", &["mail.mailbox.access"], &[])
+            },
+        )
+        .await
+        .expect_err("protocole inconnu");
+    assert_eq!(refused.code(), "AUTH_INVALID_PARAMETERS");
+    let refused = access
+        .app_passwords()
+        .create(&caller, request("X", &["mail.mailbox.access"], &[]))
+        .await
+        .expect_err("aucun protocole");
+    assert_eq!(refused.code(), "AUTH_INVALID_PARAMETERS");
+}
+
+#[tokio::test]
+async fn rust_protocols_match_the_database_list() {
+    let store = installed_store().await;
+    let mut response = store
+        .client()
+        .query("RETURN fn::auth_app_password_protocols({})")
+        .await
+        .expect("liste");
+    let stored: Vec<String> = response.take(0).expect("noms");
+    let names: Vec<String> = AppProtocol::ALL
+        .iter()
+        .map(|protocol| protocol.as_str().to_string())
+        .collect();
+    assert_eq!(stored, names);
 }

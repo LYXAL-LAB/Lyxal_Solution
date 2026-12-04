@@ -499,8 +499,8 @@ async fn app_password_alerts_reach_the_holder_except_his_own_revocation() {
         .query(
             "CREATE auth_organization:alpha CONTENT { slug: 'alpha', name: 'Alpha' };
              CREATE auth_identity:titulaire CONTENT { schema: auth_identity_schema:default_v1, traits: { email: 'titulaire@exemple.fr', name: { first: 'Inès' } } };
-             CREATE auth_app_password:telephone CONTENT { identity: auth_identity:titulaire, organization: auth_organization:alpha, name: 'Téléphone', password_hash: string::repeat('a', 64), permissions: ['mail.mailbox.access'] };
-             CREATE auth_app_password:portable CONTENT { identity: auth_identity:titulaire, organization: auth_organization:alpha, name: 'Portable', password_hash: string::repeat('b', 64), permissions: ['mail.mailbox.access'] };
+             CREATE auth_app_password:telephone CONTENT { identity: auth_identity:titulaire, organization: auth_organization:alpha, name: 'Téléphone', password_hash: string::repeat('a', 64), permissions: ['mail.mailbox.access'], protocols: ['imap'] };
+             CREATE auth_app_password:portable CONTENT { identity: auth_identity:titulaire, organization: auth_organization:alpha, name: 'Portable', password_hash: string::repeat('b', 64), permissions: ['mail.mailbox.access'], protocols: ['imap'] };
              UPDATE auth_app_password:telephone SET revoked_at = time::now(), revoked_reason = 'admin';
              UPDATE auth_app_password:portable SET revoked_at = time::now(), revoked_reason = 'owner', revoked_by = auth_identity:titulaire;",
         )

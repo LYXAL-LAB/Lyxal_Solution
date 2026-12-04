@@ -243,7 +243,12 @@ destinataires, délais, limites de session). L'hôte lui remet :
   (`[crypto]`, environnement seulement ; sans elle et avec une écoute `submission` ou `imap`,
   démarrage refusé : `GROUPWARE_APPLICATION_KEY_MISSING`), un seul pour le dépôt et IMAP
   (`src/login.rs`, contrat `lyxal_mail::login`) ; adresse IP réelle du client (après PROXY),
-  protocole `smtp`, connexion chiffrée ; permission `mail.send` exigée ;
+  protocole `smtp` (contrôlé par `lyxal_auth` contre ceux choisis à la création du mot de
+  passe), connexion chiffrée ; permission `mail.send` exigée. Un protocole non permis
+  (`AUTH_APP_PASSWORD_PROTOCOL_NOT_ALLOWED`) et un mot de passe qui n'a plus aucun droit
+  (`AUTH_APP_PASSWORD_NO_PERMISSION`) sont traduits en `LoginRefusal::Forbidden`, comme une
+  permission absente : même réponse qu'un mauvais mot de passe pour le client, mesure
+  `forbidden` à part, pour tous les protocoles ;
 * pour chaque connexion réussie, un client SurrealDB **au nom de l'utilisateur** : clone de la
   connexion fixe, authentifié par le jeton d'accès (accès `lyxal_auth_<emplacement>` défini par
   `lyxal-server`), renouvelé par `AppPasswordService::renew` une minute avant son expiration ;
@@ -263,7 +268,7 @@ Les écoutes `protocol = "imap"` (143 en `starttls`, 993 en `implicit` ; `none` 
 servies par `lyxal_mail::imap::ImapHandler` (comportement complet : README de `lyxal_mail`,
 « `lyxal_mail::login` et `lyxal_mail::imap` »), avec les réglages de `[imap]`. L'hôte lui remet
 l'authentificateur commun (mots de passe d'application, permission `mail.mailbox.access`,
-protocole `imap` du journal de `lyxal_auth`, nom du logiciel donné par `ID`, client SurrealDB
+protocole `imap` permis au mot de passe par `lyxal_auth`, nom du logiciel donné par `ID`, client SurrealDB
 au nom de l'utilisateur), la lecture et le dépôt des messages (stockage chiffré de l'hôte) et le
 budget mémoire du nœud. `/metrics` ajoute, sous `mail.imap`, les mesures d'IMAP (sessions par état,
 authentifications par issue, commandes par nom et par issue, octets, messages lus, déposés,
@@ -316,7 +321,7 @@ Les écoutes `protocol = "pop3"` (110 en `starttls`, 995 en `implicit` ; `none` 
 ALPN `pop3` ; délai d'inactivité 600 s) sont servies par `lyxal_mail::pop3::Pop3Handler`
 (comportement complet : README de `lyxal_mail`, « État actuel : `lyxal_mail::pop3` »), avec
 les réglages de `[pop3]`. L'hôte lui remet l'authentificateur commun (mots de passe
-d'application, permission `mail.mailbox.access`, protocole `pop3` du journal de `lyxal_auth`,
+d'application, permission `mail.mailbox.access`, protocole `pop3` permis au mot de passe par `lyxal_auth`,
 client SurrealDB au nom de l'utilisateur) et la lecture des messages (stockage chiffré de
 l'hôte) ; la mémoire vient de la réservation de chaque connexion sur le budget du nœud. Boîte =
 `INBOX` seule, `APOP` non offert, effacements à `QUIT`, aucun verrou de la boîte (IMAP et POP3
@@ -337,7 +342,7 @@ Les écoutes `protocol = "managesieve"` (4190 en `starttls` ; `none` refusé, §
 `lyxal_mail::managesieve::ManageSieveHandler` (comportement complet : README de `lyxal_mail`,
 « État actuel : `lyxal_mail::managesieve` »), avec les réglages de `[managesieve]`. L'hôte lui
 remet l'authentificateur commun (mots de passe d'application, permission `mail.mailbox.access`,
-protocole `managesieve` du journal de `lyxal_auth`, client SurrealDB au nom de l'utilisateur) ;
+protocole `managesieve` permis au mot de passe par `lyxal_auth`, client SurrealDB au nom de l'utilisateur) ;
 les scripts sont rangés, compilés et activés par les fonctions `fn::mail_sieve_*` au nom de
 l'utilisateur, la mémoire des littéraux vient de la réservation de chaque connexion sur le budget
 du nœud. Une écoute `managesieve` exige la clé applicative (`GROUPWARE_APPLICATION_KEY_MISSING`).

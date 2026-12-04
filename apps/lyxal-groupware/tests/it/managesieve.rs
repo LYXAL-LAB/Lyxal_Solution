@@ -3,8 +3,8 @@
 //! ManageSieve dans l'hôte (sous-lot 10d) sur de vraies sockets : écoute `managesieve` du port
 //! 4190 en `STARTTLS`, client TLS de `lyxal_crypto` (mode opportuniste : certificat d'essai) par
 //! `tokio-rustls` ; mots de passe d'application de `lyxal_auth` émis comme par `lyxal-server`,
-//! vérifiés par l'authentificateur commun de l'hôte (permission `mail.mailbox.access`, protocole
-//! `managesieve`) ; script rangé, activé, relu et supprimé par les fonctions `fn::mail_sieve_*` ;
+//! vérifiés par l'authentificateur commun de l'hôte (protocole `managesieve` permis au mot de
+//! passe, permission `mail.mailbox.access`) ; script rangé, activé, relu et supprimé par les fonctions `fn::mail_sieve_*` ;
 //! démarrage refusé sans clé applicative avec une écoute `managesieve` ; réglages de
 //! `[managesieve]` bornés ; mesures.
 
@@ -173,11 +173,12 @@ async fn people_manage_their_filters_over_managesieve_on_port_4190() {
         "{greeting:?}"
     );
     assert_eq!(
-        last(&session.authenticate(&passwords.read_only).await),
+        last(&session.authenticate(&passwords.sieve).await),
         "NO (ENCRYPT-NEEDED) \"Authentication requires TLS.\""
     );
 
-    // Après STARTTLS : PLAIN offert ; mot de passe sans mail.mailbox.access refusé
+    // Après STARTTLS : PLAIN offert ; mots de passe qui ne permettent pas managesieve (envoi
+    // seul, liseuse IMAP et POP3) refusés comme un mauvais mot de passe
     let (mut session, capabilities) = session.start_tls().await;
     assert!(
         capabilities.contains(&"\"SASL\" \"PLAIN\"".to_string()),
@@ -193,6 +194,10 @@ async fn people_manage_their_filters_over_managesieve_on_port_4190() {
     );
     assert_eq!(
         last(&session.authenticate(&passwords.read_only).await),
+        "NO \"Authentication failed.\""
+    );
+    assert_eq!(
+        last(&session.authenticate(&passwords.sieve).await),
         "OK \"Authenticated.\""
     );
     let capabilities = session.command("CAPABILITY").await;
@@ -246,7 +251,7 @@ async fn people_manage_their_filters_over_managesieve_on_port_4190() {
     let snapshot = started.mail.snapshot();
     let managesieve = snapshot.managesieve.expect("mesures de ManageSieve");
     assert_eq!(managesieve["auth.ok"], 1, "{managesieve:?}");
-    assert_eq!(managesieve["auth.forbidden"], 1, "{managesieve:?}");
+    assert_eq!(managesieve["auth.forbidden"], 2, "{managesieve:?}");
     assert_eq!(managesieve["auth.encrypt_needed"], 1, "{managesieve:?}");
     assert_eq!(managesieve["scripts_put"], 1, "{managesieve:?}");
     assert_eq!(managesieve["scripts_invalid"], 1, "{managesieve:?}");
@@ -338,7 +343,7 @@ async fn managesievetest_server() {
         "MANAGESIEVETEST host={} port={} user={JEAN_LOGIN} pass={} ca={} name=mail.example.test",
         address.ip(),
         address.port(),
-        passwords.read_only,
+        passwords.sieve,
         certificates.path("ca.pem").display(),
     );
     let _ = std::io::Write::flush(&mut std::io::stdout());

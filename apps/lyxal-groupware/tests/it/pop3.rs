@@ -3,8 +3,8 @@
 //! POP3 dans l'hôte (sous-lot 9e) sur de vraies sockets : écoute `pop3` du port 110 (`STLS`) et
 //! `pop3s` du port 995 (TLS implicite), client TLS de `lyxal_crypto` (mode opportuniste :
 //! certificat d'essai) par `tokio-rustls` ; mots de passe d'application de `lyxal_auth` émis
-//! comme par `lyxal-server`, vérifiés par l'authentificateur commun de l'hôte (permission
-//! `mail.mailbox.access`, protocole `pop3`) ; message remis par le service, chiffré par le
+//! comme par `lyxal-server`, vérifiés par l'authentificateur commun de l'hôte (protocole `pop3`
+//! permis au mot de passe, permission `mail.mailbox.access`) ; message remis par le service, chiffré par le
 //! stockage de l'hôte, relu par `RETR` puis effacé par `QUIT` ; démarrage refusé sans clé
 //! applicative avec une écoute `pop3` ; réglages de `[pop3]` bornés ; mesures `/metrics`.
 
@@ -205,6 +205,12 @@ async fn people_retrieve_mail_over_pop3_on_ports_110_and_995() {
             .await,
         "-ERR [AUTH] Authentication failed."
     );
+    // Mot de passe des filtres Sieve seuls : pop3 non permis, même réponse
+    session.command(&format!("USER {JEAN_LOGIN}")).await;
+    assert_eq!(
+        session.command(&format!("PASS {}", passwords.sieve)).await,
+        "-ERR [AUTH] Authentication failed."
+    );
     session.command(&format!("USER {JEAN_LOGIN}")).await;
     let ok = session
         .command(&format!("PASS {}", passwords.read_only))
@@ -224,7 +230,7 @@ async fn people_retrieve_mail_over_pop3_on_ports_110_and_995() {
     let (mut session, greeting) = Client::implicit(implicit).await;
     assert!(greeting.starts_with("+OK"), "{greeting}");
     let initial = base64::engine::general_purpose::STANDARD
-        .encode(format!("\0{JEAN_LOGIN}\0{}", passwords.send));
+        .encode(format!("\0{JEAN_LOGIN}\0{}", passwords.read_only));
     let ok = session.command(&format!("AUTH PLAIN {initial}")).await;
     assert!(ok.starts_with("+OK Mailbox ready, 1 messages"), "{ok}");
     let (_, again) = session.multi("UIDL").await;
@@ -251,7 +257,7 @@ async fn people_retrieve_mail_over_pop3_on_ports_110_and_995() {
     let snapshot = started.mail.snapshot();
     let pop3 = snapshot.pop3.expect("mesures de POP3");
     assert_eq!(pop3["auth.ok"], 2, "{pop3:?}");
-    assert_eq!(pop3["auth.forbidden"], 1, "{pop3:?}");
+    assert_eq!(pop3["auth.forbidden"], 2, "{pop3:?}");
     assert_eq!(pop3["messages_read"], 1, "{pop3:?}");
     assert_eq!(pop3["messages_deleted"], 1, "{pop3:?}");
     started.runtime.stop_all().await.expect("arrêt");

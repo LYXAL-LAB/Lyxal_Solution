@@ -14,27 +14,27 @@ use surrealdb::Surreal;
 use crate::models::{
     AddressChangeConfirmParams, AddressChangeRequestParams, AddressChangeRequested, AddressChanged,
     AddressVerifyParams, ApiKeyCreateParams, ApiKeyCreated, ApiKeySessionParams,
-    AppPasswordCreateParams, AppPasswordCreated, AppPasswordEligibleParams,
+    AppPasswordCreateParams, AppPasswordCreated, AppPasswordEligible, AppPasswordEligibleParams,
     AppPasswordFailureParams, AppPasswordListParams, AppPasswordRevokeParams, AppPasswordRevoked,
     AppPasswordSessionIssued, AppPasswordSessionRenewParams, AppPasswordSummary, AppPasswordUse,
     AppPasswordUsesParams, AppPasswordVerifyParams, ApplicationSecretAddParams,
     ApplicationSecretAdded, AssuranceCheckParams, AssuranceState, AuthContext, AuthPurgeParams,
     AuthPurgeResult, AuthValue, CodeIssueParams, CodeIssued, CodeVerified, CodeVerifyParams,
     ContextParams, CredentialUsed, DomainAddParams, DomainGetParams, DomainVerifyParams,
-    EligiblePermission, FactorRemoveParams, FactorRemoved, Flow, FlowGetParams, FlowStartParams,
-    FlowStateSaveParams, FlowStateTakeParams, FlowStateTaken, FlowSubmitParams, Identity,
-    IdentityCreateParams, IdentityGetParams, IdentityPermissions, IdentityPermissionsParams,
-    Invitation, InvitationAcceptParams, InvitationAccepted, InvitationCreateParams,
-    InvitationRevokeParams, LoginFailureParams, LoginFailureResetParams, LoginFailureStatus,
-    LoginRequirements, LoginRequirementsParams, MemberAddParams, MemberAdded, MemberCheck,
-    MemberCheckParams, MemberRemoveParams, MemberRemoved, MemberRoles, MemberRolesParams,
-    MfaFactorListParams, MfaFactors, MfaFailureKeyParams, MfaFailureParams, MfaFailureStatus,
-    MfaReset, MfaResetParams, Organization, OrganizationCreateParams, OrganizationDomain,
-    OrganizationDomainCreated, OrganizationGetParams, PasskeyFindParams, PasskeyFound,
-    PasskeyListForParams, PasskeyRecord, PasskeyRenameParams, PasskeyRenamed, PasskeySaveParams,
-    PasskeySaved, PasskeyUpdateParams, PasswordCredential, PasswordCredentialParams, PasswordSet,
-    PasswordSetParams, PermissionRegisterParams, PermissionRegistered, PolicyGetParams,
-    RecoveryCodeUseParams, RecoveryCodeUsed, RecoveryCodesReplaceParams, RecoveryCodesReplaced,
+    FactorRemoveParams, FactorRemoved, Flow, FlowGetParams, FlowStartParams, FlowStateSaveParams,
+    FlowStateTakeParams, FlowStateTaken, FlowSubmitParams, Identity, IdentityCreateParams,
+    IdentityGetParams, IdentityPermissions, IdentityPermissionsParams, Invitation,
+    InvitationAcceptParams, InvitationAccepted, InvitationCreateParams, InvitationRevokeParams,
+    LoginFailureParams, LoginFailureResetParams, LoginFailureStatus, LoginRequirements,
+    LoginRequirementsParams, MemberAddParams, MemberAdded, MemberCheck, MemberCheckParams,
+    MemberRemoveParams, MemberRemoved, MemberRoles, MemberRolesParams, MfaFactorListParams,
+    MfaFactors, MfaFailureKeyParams, MfaFailureParams, MfaFailureStatus, MfaReset, MfaResetParams,
+    Organization, OrganizationCreateParams, OrganizationDomain, OrganizationDomainCreated,
+    OrganizationGetParams, PasskeyFindParams, PasskeyFound, PasskeyListForParams, PasskeyRecord,
+    PasskeyRenameParams, PasskeyRenamed, PasskeySaveParams, PasskeySaved, PasskeyUpdateParams,
+    PasswordCredential, PasswordCredentialParams, PasswordSet, PasswordSetParams,
+    PermissionRegisterParams, PermissionRegistered, PolicyGetParams, RecoveryCodeUseParams,
+    RecoveryCodeUsed, RecoveryCodesReplaceParams, RecoveryCodesReplaced,
     RegistrationCompleteParams, RegistrationCompleted, RegistrationStartParams,
     RegistrationStarted, RequiredAction, RequiredActionCompleteParams, RequiredActionListParams,
     RoleAssignParams, RoleAssigned, RoleUnassigned, ServiceSessionOpenParams, ServiceSessionParams,
@@ -742,11 +742,12 @@ impl AuthStore {
         self.call("auth_app_password_revoke", params).await
     }
 
-    /// `fn::auth_app_password_eligible` : permissions que l'appelant peut donner.
+    /// `fn::auth_app_password_eligible` : permissions que l'appelant peut donner et protocoles
+    /// qui peuvent être choisis.
     pub async fn app_password_eligible(
         &self,
         params: AppPasswordEligibleParams,
-    ) -> Result<Vec<EligiblePermission>, LyxalSurrealError> {
+    ) -> Result<AppPasswordEligible, LyxalSurrealError> {
         self.call("auth_app_password_eligible", params).await
     }
 

@@ -25,11 +25,6 @@ Le lot 10 (interprète Sieve, filtres à la réception, réponse d'absence, Mana
 et mesures) est fait ; son plan est supprimé (README, « Lot 10 : décisions du CTO et bilan »).
 Restent, pour les lots suivants ou pour le CTO :
 
-* **Mot de passe d'application limité à un protocole** (question Q7, décision du CTO au 10d) :
-  `lyxal_auth` ne restreint pas encore un mot de passe d'application à un protocole ; la
-  restriction par protocole (ManageSieve, IMAP, POP3, dépôt) fait l'objet d'un **petit lot
-  séparé de `lyxal_auth`**, sur plan propre. D'ici là, un mot de passe d'application de la
-  permission `mail.mailbox.access` ouvre IMAP, POP3 et ManageSieve.
 * **`SETACTIVE` (objectif p95 ≤ 30 ms non tenu)** : 52 à 66 ms au 95e centile au 10e sur une
   machine chargée, après l'activation par nom (environ 20 % de gagné). Le reste tient aux deux
   écritures (ancien script désactivé, nouveau activé), chacune avec sa garde et la publication de

@@ -16,6 +16,8 @@ pub struct AppPasswordCreateParams {
     pub name: String,
     /// Permissions choisies.
     pub permissions: Vec<String>,
+    /// Protocoles choisis (au moins un de `fn::auth_app_password_protocols`).
+    pub protocols: Vec<String>,
     /// Expiration (facultative ; la politique peut l'imposer).
     pub expires_at: Option<AuthDatetime>,
     /// HMAC-SHA256 de la forme normalisée du mot de passe.
@@ -23,7 +25,7 @@ pub struct AppPasswordCreateParams {
 }
 
 crate::models::redacted_debug!(AppPasswordCreateParams {
-    shown: [session, name, permissions, expires_at],
+    shown: [session, name, permissions, protocols, expires_at],
     hidden: [password_hash]
 });
 
@@ -38,6 +40,8 @@ pub struct AppPasswordSummary {
     pub organization: AuthRecordId,
     /// Permissions choisies.
     pub permissions: Vec<String>,
+    /// Protocoles où le mot de passe est accepté (triés).
+    pub protocols: Vec<String>,
     /// Expiration.
     pub expires_at: Option<AuthDatetime>,
     /// État calculé : `active`, `expired`, `revoked`.
@@ -92,12 +96,16 @@ pub struct AppPasswordUse {
     pub ip: String,
     /// Logiciel (dernier connu).
     pub client_name: Option<String>,
-    /// Première connexion.
+    /// Première tentative, acceptée ou refusée pour son protocole.
     pub first_seen_at: AuthDatetime,
-    /// Dernière connexion.
+    /// Dernière tentative, acceptée ou refusée pour son protocole.
     pub last_seen_at: AuthDatetime,
     /// Nombre de connexions vérifiées.
     pub count: i64,
+    /// Nombre de connexions refusées parce que le protocole n'est pas permis.
+    pub refused: i64,
+    /// Dernier refus de protocole.
+    pub last_refused_at: Option<AuthDatetime>,
 }
 
 /// Paramètres de `fn::auth_app_password_revoke` (session système) : un mot de passe, ou tous
@@ -126,6 +134,15 @@ pub struct AppPasswordRevoked {
 pub struct AppPasswordEligibleParams {
     /// Langue des messages d'erreur (défaut `fr`).
     pub language: Option<String>,
+}
+
+/// Résultat de `fn::auth_app_password_eligible` : aide à la création.
+#[derive(Debug, Clone, PartialEq, SurrealValue)]
+pub struct AppPasswordEligible {
+    /// Permissions que l'appelant peut donner, triées par code.
+    pub permissions: Vec<EligiblePermission>,
+    /// Protocoles qui peuvent être choisis (`fn::auth_app_password_protocols`).
+    pub protocols: Vec<String>,
 }
 
 /// Permission que l'appelant peut donner à un mot de passe d'application.

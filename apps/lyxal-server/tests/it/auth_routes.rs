@@ -533,9 +533,10 @@ async fn identity_of(
     identity.expect("identité connue")
 }
 
-/// Mots de passe d'application par HTTP : permissions proposées, création refusée sans
-/// authentification récente puis acceptée après réauthentification, mot de passe rendu une
-/// seule fois (`Cache-Control: no-store`), liste sans secret, journal, révocations par le
+/// Mots de passe d'application par HTTP : permissions et protocoles proposés, création refusée
+/// sans authentification récente puis acceptée après réauthentification, protocoles exigés et
+/// contrôlés par la base, mot de passe rendu une seule fois (`Cache-Control: no-store`), liste
+/// sans secret, journal (refus de protocole compris), révocations par le
 /// titulaire et par les administrateurs (installation, organisation ; autre organisation et
 /// simple membre refusés), jeton de clé d'API refusé.
 #[tokio::test]
@@ -660,18 +661,29 @@ async fn app_passwords_through_http() {
     )
     .await;
 
-    // Permissions proposées : celles du courrier utilisables, jamais mail.admin ni auth.*
+    // Aide à la création : permissions du courrier utilisables (jamais mail.admin ni auth.*) et
+    // protocoles qui peuvent être choisis
     let (status, eligible) = call(
         &router,
         "GET",
-        "/api/v1/auth/app-passwords/permissions",
+        "/api/v1/auth/app-passwords/eligible",
         Some(&claire_token),
         None,
     )
     .await;
     assert_eq!(status, StatusCode::OK, "{eligible}");
-    assert_eq!(eligible["data"][0]["code"], "mail.mailbox.access");
-    assert_eq!(eligible["data"].as_array().map(Vec::len), Some(1));
+    assert_eq!(
+        eligible["data"]["permissions"][0]["code"],
+        "mail.mailbox.access"
+    );
+    assert_eq!(
+        eligible["data"]["permissions"].as_array().map(Vec::len),
+        Some(1)
+    );
+    assert_eq!(
+        eligible["data"]["protocols"],
+        json!(["dav", "imap", "jmap", "managesieve", "pop3", "smtp"])
+    );
 
     // L'administrateur passe dans alpha ; son authentification vieillit : création refusée
     let (status, switched) = call(
@@ -693,7 +705,7 @@ async fn app_passwords_through_http() {
         .expect("authentification ancienne")
         .check()
         .expect("authentification vieillie");
-    let create = json!({ "name": "iPhone", "permissions": ["mail.mailbox.access"] });
+    let create = json!({ "name": "iPhone", "permissions": ["mail.mailbox.access"], "protocols": ["smtp", "imap"] });
     let (status, refused) = call(
         &router,
         "POST",
@@ -717,6 +729,26 @@ async fn app_passwords_through_http() {
         .as_str()
         .expect("jeton")
         .to_string();
+    // Protocoles exigés (corps refusé sans eux) et contrôlés par la base
+    let (status, missing) = call(
+        &router,
+        "POST",
+        "/api/v1/auth/app-passwords",
+        Some(&admin_token),
+        Some(json!({ "name": "iPhone", "permissions": ["mail.mailbox.access"] })),
+    )
+    .await;
+    assert!(status.is_client_error(), "{missing}");
+    let (status, unknown) = call(
+        &router,
+        "POST",
+        "/api/v1/auth/app-passwords",
+        Some(&admin_token),
+        Some(json!({ "name": "iPhone", "permissions": ["mail.mailbox.access"], "protocols": ["ftp"] })),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{unknown}");
+    assert_eq!(unknown["error"]["code"], "AUTH_INVALID_PARAMETERS");
     // Création : mot de passe rendu une seule fois, réponse jamais mise en cache
     let response = tower::ServiceExt::oneshot(
         router.clone(),
@@ -741,6 +773,10 @@ async fn app_passwords_through_http() {
     let password = created["data"]["password"].as_str().expect("mot de passe");
     assert_eq!(password.len(), 23);
     assert_eq!(created["data"]["username"], "admin@lyxal.test");
+    assert_eq!(
+        created["data"]["app_password"]["protocols"],
+        json!(["imap", "smtp"])
+    );
     let admin_app = created["data"]["app_password"]["id"]
         .as_str()
         .expect("identifiant")
@@ -756,6 +792,7 @@ async fn app_passwords_through_http() {
     assert_eq!(status, StatusCode::OK, "{own}");
     assert_eq!(own["data"][0]["id"], admin_app.as_str());
     assert_eq!(own["data"][0]["state"], "active");
+    assert_eq!(own["data"][0]["protocols"], json!(["imap", "smtp"]));
     assert!(!own.to_string().contains(password));
     assert!(own["data"][0].get("password").is_none());
 
@@ -767,7 +804,7 @@ async fn app_passwords_through_http() {
             "POST",
             "/api/v1/auth/app-passwords",
             Some(&claire_token),
-            Some(json!({ "name": name, "permissions": ["mail.mailbox.access"], "expires_at": "2099-01-01T00:00:00Z" })),
+            Some(json!({ "name": name, "permissions": ["mail.mailbox.access"], "protocols": ["dav"], "expires_at": "2099-01-01T00:00:00Z" })),
         )
         .await;
         assert_eq!(status, StatusCode::CREATED, "{created}");
@@ -797,6 +834,24 @@ async fn app_passwords_through_http() {
         })
         .await
         .expect("connexion d'un logiciel");
+    // Le même mot de passe présenté par IMAP : refusé, sans compter, noté au journal
+    let refused = host
+        .access
+        .app_passwords()
+        .authenticate(lyxal_auth::AppPasswordAttempt {
+            username: "claire@alpha.test".into(),
+            password: lyxal_crypto::SecretString::new(claire_apps[0].1.clone()).expect("secret"),
+            protocol: lyxal_auth::AppProtocol::Imap,
+            client: lyxal_auth::models::ClientInfo {
+                ip: Some("203.0.113.5".into()),
+                user_agent: None,
+            },
+            client_name: Some("Thunderbird".into()),
+            secure: true,
+        })
+        .await
+        .expect_err("protocole non permis");
+    assert_eq!(refused.code(), "AUTH_APP_PASSWORD_PROTOCOL_NOT_ALLOWED");
     let (status, uses) = call(
         &router,
         "GET",
@@ -809,8 +864,13 @@ async fn app_passwords_through_http() {
     )
     .await;
     assert_eq!(status, StatusCode::OK, "{uses}");
-    assert_eq!(uses["data"][0]["protocol"], "dav");
-    assert_eq!(uses["data"][0]["count"], 1);
+    assert_eq!(uses["data"][0]["protocol"], "imap");
+    assert_eq!(uses["data"][0]["count"], 0);
+    assert_eq!(uses["data"][0]["refused"], 1);
+    assert!(uses["data"][0]["last_refused_at"].is_string(), "{uses}");
+    assert_eq!(uses["data"][1]["protocol"], "dav");
+    assert_eq!(uses["data"][1]["count"], 1);
+    assert_eq!(uses["data"][1]["refused"], 0);
 
     // Administrateurs : celui d'alpha voit et révoque ; celui de beta et un simple membre non
     let claire_path = format!("/api/v1/auth/identities/{}/app-passwords", encode(&claire));
@@ -890,7 +950,7 @@ async fn app_passwords_through_http() {
         .to_string();
     for (method, uri, body) in [
         ("GET", "/api/v1/auth/app-passwords", None),
-        ("GET", "/api/v1/auth/app-passwords/permissions", None),
+        ("GET", "/api/v1/auth/app-passwords/eligible", None),
         ("POST", "/api/v1/auth/app-passwords", Some(create.clone())),
         ("DELETE", "/api/v1/auth/app-passwords", None),
     ] {
