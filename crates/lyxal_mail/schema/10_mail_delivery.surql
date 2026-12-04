@@ -12,7 +12,10 @@
 -- et ne reçoit pas de doublon. Conservée 7 jours, puis purgée par la maintenance
 -- (fn::mail_delivery_purge). Ni adresse, ni sujet : l'empreinte ne se renverse pas. La fiche
 -- survit à l'effacement du message par son titulaire (un nouvel essai ne le remet pas), et un
--- message écarté par un filtre Sieve garde la sienne, sans fiche (lot 10).
+-- message écarté par un filtre Sieve garde la sienne, sans fiche (lot 10). Un message refusé
+-- par un filtre (reject, ereject) garde aussi la raison du refus : un nouvel essai reçoit le
+-- même refus, jamais une acceptation sans remise, et la réception reprend l'avis de refus sous
+-- sa clé d'idempotence.
 
 DEFINE TABLE OVERWRITE mail_delivery
     TYPE NORMAL
@@ -38,6 +41,12 @@ DEFINE FIELD OVERWRITE messages ON TABLE mail_delivery
     ASSERT array::len($value) <= 8
     READONLY
     COMMENT "Fiches inscrites par la remise, une par dossier (filtres Sieve, lot 10 ; [] : message écarté par un filtre) ; peuvent avoir été effacées ou déplacées depuis";
+
+DEFINE FIELD OVERWRITE rejected ON TABLE mail_delivery
+    TYPE option<string>
+    ASSERT $value IS NONE OR (string::len($value) >= 1 AND string::len($value) <= 200)
+    READONLY
+    COMMENT "Raison du refus d'un filtre Sieve (reject, ereject ; ASCII imprimable, 200 caractères), message sans fiche ; NONE sinon";
 
 DEFINE FIELD OVERWRITE expires_at ON TABLE mail_delivery
     TYPE datetime

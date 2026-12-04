@@ -26,7 +26,7 @@ use lyxal_mail_proto::mime::ParsedMessage;
 use lyxal_surreal::ToSql;
 
 use crate::delivery::{
-    DeliveryPipeline, PipelineResult, ReceivedMessage, RecipientTarget, Screened,
+    DeliveryPipeline, PipelineResult, ReceivedMessage, RecipientTarget, Screened, TargetAccount,
 };
 use crate::error::{MailError, MailResult};
 use crate::models::{MailRecordId, ReturnAction, ReturnItem, ReturnRecordParams, SubmissionOrigin};
@@ -175,8 +175,9 @@ impl BounceProcessor {
         let deposit = ReceivedMessage {
             recipients: vec![RecipientTarget {
                 address: target.address.clone(),
+                rcpt: target.address.clone(),
                 tenant: target.tenant.clone(),
-                accounts: vec![account.clone()],
+                accounts: vec![TargetAccount::plain(account.clone())],
             }],
             ..message.clone()
         };

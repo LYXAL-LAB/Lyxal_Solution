@@ -42,7 +42,9 @@ use lyxal_surreal::ToSql;
 use time::OffsetDateTime;
 
 use crate::auth::MessageHeaders;
-use crate::delivery::{DeliveryPipeline, PipelineResult, ReceivedMessage, RecipientTarget};
+use crate::delivery::{
+    DeliveryPipeline, PipelineResult, ReceivedMessage, RecipientTarget, TargetAccount,
+};
 use crate::error::{MailError, MailResult};
 use crate::models::{
     DsnAction, DsnDoneParams, DsnDue, DsnReturn, MailDatetime, QueuedRecipient,
@@ -116,8 +118,9 @@ impl DsnComposer {
                     .await?;
                 let target = RecipientTarget {
                     address: sender.clone(),
+                    rcpt: sender.clone(),
                     tenant: submission.tenant.clone(),
-                    accounts: vec![account.clone()],
+                    accounts: vec![TargetAccount::plain(account.clone())],
                 };
                 match self.deposit(bytes, target).await? {
                     true => DsnOutcome::Delivered,
@@ -361,6 +364,8 @@ impl DsnComposer {
             quarantine: false,
             tls: true,
             received_at: MailDatetime::now(),
+            origin: None,
+            smtputf8: false,
         };
         match self.pipeline.deliver(&message).await {
             PipelineResult::Delivered { .. } => Ok(true),

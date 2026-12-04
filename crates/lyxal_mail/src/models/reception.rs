@@ -146,9 +146,11 @@ pub enum DeliveryReservation {
     },
     /// Message déjà remis à ce compte dans les 7 jours : rien à écrire.
     Duplicate {
-        /// Messages inscrits par la première remise, un par dossier (vide : message écarté par
-        /// un filtre).
+        /// Messages inscrits par la première remise, un par dossier (vide : message écarté ou
+        /// refusé par un filtre).
         messages: Vec<MailRecordId>,
+        /// Raison du refus du filtre Sieve à la première remise (`reject`, `ereject`).
+        rejected: Option<String>,
     },
 }
 
@@ -225,6 +227,10 @@ pub struct SieveSeen {
 pub struct DeliverySieve {
     /// Identifiants déjà vus à noter (16 au plus).
     pub seen: Vec<SieveSeen>,
+    /// Refus du script (`reject`, `ereject`) d'un message sans dossier : raison assainie (ASCII
+    /// imprimable, 200 caractères), gardée avec la fiche d'idempotence et rendue à un nouvel
+    /// essai.
+    pub rejected: Option<String>,
 }
 
 /// Un message d'un lot de `fn::mail_delivery_commit`.
@@ -312,6 +318,8 @@ pub struct DeliveryItemResult {
     /// Message écarté par un filtre (aucun dossier) : rien n'a été inscrit.
     #[surreal(default)]
     pub discarded: bool,
+    /// Message déjà remis et refusé par le filtre Sieve à la première remise : raison du refus.
+    pub rejected: Option<String>,
     /// Erreur de l'élément ; les autres éléments du lot ne sont pas annulés.
     pub error: Option<DeliveryItemError>,
 }

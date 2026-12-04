@@ -35,7 +35,8 @@ use crate::auth::{
     SpfResult, SpfVerifier, MAX_AUTHOR_DOMAINS,
 };
 use crate::delivery::{
-    ForwardTarget, InboundMessage, ReceivedMessage, ReceptionResult, RecipientTarget, RejectReason,
+    ForwardTarget, InboundMessage, ReceivedMessage, ReceptionResult, RecipientTarget, RejectPolicy,
+    RejectReason, TargetAccount,
 };
 use crate::login::MailUser;
 use crate::models::{
@@ -585,14 +586,16 @@ impl SmtpSession {
         let resolved = self
             .shared
             .store
-            .recipient_resolve(RecipientResolveParams { address })
+            .recipient_resolve(RecipientResolveParams {
+                address: address.clone(),
+            })
             .await;
         match resolved {
             // Adresse de retour d'un envoi (lot 6, §11) : avis reçus et réponses automatiques
             Ok(resolved) if resolved.kind == RecipientKind::Return => {
                 self.accept_return(resolved, declared).await
             }
-            Ok(resolved) => self.accept_recipient(resolved, declared).await,
+            Ok(resolved) => self.accept_recipient(resolved, address, declared).await,
             Err(error) => match business_code(&error) {
                 Some("MAIL_RELAY_DENIED") => self.refuse_recipient(RefusedReason::Relay).await,
                 Some("MAIL_RECIPIENT_UNKNOWN" | "MAIL_INVALID_PARAMETERS") => {
@@ -617,6 +620,7 @@ impl SmtpSession {
     async fn accept_recipient(
         &mut self,
         resolved: ResolvedRecipient,
+        rcpt: String,
         declared: Option<u64>,
     ) -> Flow {
         let max = u64::try_from(resolved.max_message_bytes).unwrap_or(0);
@@ -657,11 +661,15 @@ impl SmtpSession {
             transaction.max_bytes = transaction.max_bytes.min(max);
             transaction.recipients.push(RecipientTarget {
                 address: resolved.address,
+                rcpt,
                 tenant: resolved.tenant,
                 accounts: resolved
                     .accounts
                     .into_iter()
-                    .map(|account| account.account)
+                    .map(|account| TargetAccount {
+                        account: account.account,
+                        sieve: account.sieve,
+                    })
                     .collect(),
             });
         }
@@ -1167,6 +1175,7 @@ impl SmtpSession {
             return Flow::Continue;
         };
 
+        let origin = forward_origin(transaction, &spf, &dkim, organizational.as_ref());
         let message = ReceivedMessage {
             received,
             stored: Bytes::from(stored),
@@ -1181,17 +1190,17 @@ impl SmtpSession {
             quarantine: disposition == DmarcDisposition::Quarantine,
             tls: tls.is_tls(),
             received_at: MailDatetime::now(),
+            origin: Some(origin),
+            smtputf8: transaction.smtputf8,
         };
         let started = Instant::now();
-        let origin = forward_origin(transaction, &spf, &dkim, organizational.as_ref());
         let result = reception
             .receive(InboundMessage {
                 message: &message,
                 parsed: &parsed,
                 returns: &transaction.returns,
                 forwards: &transaction.forwards,
-                origin,
-                smtputf8: transaction.smtputf8,
+                reject: RejectPolicy::Smtp,
             })
             .await;
         self.shared
@@ -1224,6 +1233,12 @@ impl SmtpSession {
                     250,
                 );
                 self.io.reply(250, "2.0.0", &format!("Ok {id}"));
+            }
+            // Tous les comptes refusent par leur filtre (question Q3) : rien n'est inscrit
+            ReceptionResult::Refused { reason } => {
+                self.io.reply(550, "5.7.1", &reason);
+                self.shared.metrics.refused(RefusedReason::Sieve);
+                log.emit("sieve", 550);
             }
             ReceptionResult::Rejected {
                 reason: RejectReason::Infected,

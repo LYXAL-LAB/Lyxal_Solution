@@ -9,8 +9,11 @@
 //!    avant tout dépôt ; infecté → refus définitif, aucun dépôt, aucune quarantaine ; antivirus
 //!    configuré mais injoignable → refus temporaire ; sans antivirus : `not_scanned` ;
 //! 2. **anti-spam** : étape posée, vide (verdict `none`, lot 11) ;
-//! 3. **filtres** : choix du dossier, `junk` si la quarantaine DMARC est appliquée, sinon
-//!    `inbox` (Sieve au lot 10) ;
+//! 3. **filtres** : dossier par défaut `junk` si la quarantaine DMARC est appliquée, sinon
+//!    `inbox` ; pour un compte qui a un script Sieve actif et un message reçu (port 25, route
+//!    locale entre organisations ; jamais un avis déposé par le serveur, question Q12), script
+//!    exécuté par le moteur du nœud ([`crate::sieve`], sous-lot 10c) : dossiers, abandon,
+//!    refus, redirections, réponse d'absence (module `filters`) ;
 //! 4. **index** : termes de l'index plein texte calculés une fois par message (lot 9, sous-lot
 //!    9b), remis au dépôt de chaque compte ; les jetons de chaque compte sont écrits après son
 //!    inscription, hors de sa transaction (un échec laisse le contenu au worker d'indexation) ;
@@ -29,11 +32,13 @@ use lyxal_surreal::ToSql;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use crate::delivery::filters::{self, FilterInput};
 use crate::delivery::{delivery_key, DeliveryOutcome};
 use crate::error::MailError;
 use crate::ingest::{MailIngest, ReceivedDelivery};
-use crate::models::{DeliveryTarget, MailDatetime, MailRecordId, Reception, SpecialUse};
+use crate::models::{ActiveSieve, ForwardReception, MailDatetime, MailRecordId, Reception};
 use crate::search::SearchTerms;
+use crate::sieve::{default_target, SieveEngine};
 
 /// Taille des morceaux transmis à l'antivirus.
 const SCAN_CHUNK: usize = 64 * 1024;
@@ -44,10 +49,31 @@ pub struct RecipientTarget {
     /// Adresse inscrite (rendue par `fn::mail_recipient_resolve`) : entre dans l'empreinte
     /// d'idempotence.
     pub address: String,
+    /// Adresse de `RCPT TO` telle que reçue (sous-adresse comprise ; enveloppe du script).
+    pub rcpt: String,
     /// Organisation du domaine.
     pub tenant: MailRecordId,
     /// Comptes actifs de l'adresse (alias développé).
-    pub accounts: Vec<MailRecordId>,
+    pub accounts: Vec<TargetAccount>,
+}
+
+/// Compte d'un destinataire, avec son script Sieve actif.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TargetAccount {
+    /// Compte.
+    pub account: MailRecordId,
+    /// Script actif qui compile (rendu par la résolution) ; absent : aucun filtre.
+    pub sieve: Option<ActiveSieve>,
+}
+
+impl TargetAccount {
+    /// Compte sans filtre (avis déposés par le serveur, question Q12).
+    pub fn plain(account: MailRecordId) -> Self {
+        Self {
+            account,
+            sieve: None,
+        }
+    }
 }
 
 /// Message reçu à remettre : octets, enveloppe SMTP, résultats des contrôles, état TLS.
@@ -70,6 +96,12 @@ pub struct ReceivedMessage {
     pub tls: bool,
     /// Date interne.
     pub received_at: MailDatetime,
+    /// Réception d'origine d'un message reçu (port 25, route locale) : filtres Sieve appliqués,
+    /// avis d'une redirection ou d'un refus à son expéditeur authentifié ; absente pour un avis
+    /// déposé par le serveur (aucun filtre, question Q12).
+    pub origin: Option<ForwardReception>,
+    /// Le message exige `SMTPUTF8`.
+    pub smtputf8: bool,
 }
 
 /// Décision de la chaîne avant le dépôt ([`DeliveryPipeline::screen`]).
@@ -194,24 +226,17 @@ impl SpamStage {
     }
 }
 
-/// Étape 3 : filtres (choix du dossier ; aucune règle d'utilisateur au lot 5).
-#[derive(Clone, Copy, Default)]
-pub struct FilterStage;
+/// Étape 3 : filtres : dossier par défaut, puis script Sieve des comptes qui en ont un (moteur
+/// du nœud, s'il est actif).
+#[derive(Clone, Default)]
+pub struct FilterStage {
+    sieve: Option<SieveEngine>,
+}
 
 impl FilterStage {
     fn junk(&self, message: &ReceivedMessage) -> bool {
         message.quarantine
     }
-}
-
-/// Dossier de remise d'un message admis : « Junk » pour une quarantaine, sinon boîte de
-/// réception.
-fn default_target(junk: bool) -> DeliveryTarget {
-    DeliveryTarget::special_use(if junk {
-        SpecialUse::Junk
-    } else {
-        SpecialUse::Inbox
-    })
 }
 
 /// Étape 4 : index plein texte (lot 9) : termes du message calculés une fois, pour tous les
@@ -255,7 +280,7 @@ impl DeliveryPipeline {
         Self {
             antivirus: AntivirusStage::default(),
             spam: SpamStage,
-            filters: FilterStage,
+            filters: FilterStage::default(),
             index: IndexStage,
             encryption: EncryptionStage { ingest },
         }
@@ -265,6 +290,17 @@ impl DeliveryPipeline {
     pub fn with_scanner(mut self, scanner: Arc<dyn ContentScanner>) -> Self {
         self.antivirus.scanner = Some(scanner);
         self
+    }
+
+    /// Filtres Sieve à la réception (sous-lot 10c), exécutés par `engine`.
+    pub fn with_sieve(mut self, engine: SieveEngine) -> Self {
+        self.filters.sieve = Some(engine);
+        self
+    }
+
+    /// Moteur Sieve, s'il est actif (mesures, avis de refus).
+    pub fn sieve(&self) -> Option<&SieveEngine> {
+        self.filters.sieve.as_ref()
     }
 
     /// Service de dépôt (relevés de l'ordre des inscriptions).
@@ -321,11 +357,11 @@ impl DeliveryPipeline {
         // Un contenu par compte : un compte désigné par plusieurs destinataires (adresse et
         // alias) n'est servi qu'une fois, sous la plus petite des adresses qui le désignent ;
         // l'empreinte d'idempotence ne dépend donc pas de l'ordre des `RCPT TO`
-        let mut chosen: BTreeMap<String, (&RecipientTarget, &MailRecordId)> = BTreeMap::new();
+        let mut chosen: BTreeMap<String, (&RecipientTarget, &TargetAccount)> = BTreeMap::new();
         for recipient in &message.recipients {
             for account in &recipient.accounts {
                 chosen
-                    .entry(account.to_sql())
+                    .entry(account.account.to_sql())
                     .and_modify(|current| {
                         if recipient.address < current.0.address {
                             *current = (recipient, account);
@@ -338,7 +374,8 @@ impl DeliveryPipeline {
             .into_iter()
             .map(|(account_key, (recipient, account))| {
                 (
-                    account.clone(),
+                    recipient,
+                    account,
                     ReceivedDelivery {
                         account: account_key,
                         tenant: recipient.tenant.clone(),
@@ -362,18 +399,74 @@ impl DeliveryPipeline {
         } else {
             self.index.terms(ingest, message).await
         };
-        let deliveries: Vec<_> = deliveries
-            .into_iter()
-            .map(|(account, mut delivery)| {
-                delivery.terms = terms.clone();
-                (account, delivery)
+        // Filtres : message reçu, moteur actif, au moins un compte qui a un script ; message lu
+        // une fois pour tous ses comptes
+        let engine = match (&self.filters.sieve, &message.origin) {
+            (Some(engine), Some(origin))
+                if deliveries
+                    .iter()
+                    .any(|(_, account, _)| account.sieve.is_some()) =>
+            {
+                Some((engine, origin))
+            }
+            _ => None,
+        };
+        let parsed = match engine {
+            Some((engine, _)) => {
+                let parsed = lyxal_mail_proto::sieve::parse_message(&message.stored);
+                if parsed.is_none() {
+                    engine.counters().unreadable();
+                }
+                parsed
+            }
+            None => None,
+        };
+        let authors: Vec<String> = parsed
+            .as_ref()
+            .and_then(|parsed| parsed.from())
+            .map(|from| {
+                from.mailboxes()
+                    .filter_map(|mailbox| mailbox.address())
+                    .filter(|address| {
+                        address.is_ascii() && address.contains('@') && address.len() <= 254
+                    })
+                    .take(10)
+                    .map(str::to_string)
+                    .collect()
             })
-            .collect();
-        let results =
-            futures::future::join_all(deliveries.into_iter().map(
-                |(account, delivery)| async move { (account, ingest.receive(delivery).await) },
-            ))
-            .await;
+            .unwrap_or_default();
+        let input = match (engine, &parsed) {
+            (Some((engine, origin)), Some(parsed)) => Some(FilterInput {
+                engine,
+                ingest,
+                parsed,
+                stored: &message.stored,
+                sender: &message.sender,
+                origin,
+                authors: &authors,
+                smtputf8: message.smtputf8,
+                junk,
+                scanned,
+                hops: filters::own_hops(&message.stored, engine.hostname()),
+            }),
+            _ => None,
+        };
+        let input = input.as_ref();
+        let results = futures::future::join_all(deliveries.into_iter().map(
+            |(recipient, account, mut delivery)| {
+                delivery.terms = terms.clone();
+                async move {
+                    let result = match (input, &account.sieve) {
+                        (Some(input), Some(active)) => {
+                            filters::deliver(input, recipient, account, active, delivery).await
+                        }
+                        _ => ingest.receive(delivery).await,
+                    };
+                    (account.account.clone(), result)
+                }
+            },
+        ))
+        .await;
         let mut outcomes = Vec::with_capacity(results.len());
         let mut failure: Option<MailError> = None;
         for (account, result) in results {

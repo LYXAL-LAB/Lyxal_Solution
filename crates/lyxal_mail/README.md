@@ -14,7 +14,8 @@ index plein texte » ; `SORT`, `THREAD`, `ESORT` et date de `Date` dans son fuse
 fils » ; serveur POP3 des ports 110 et 995, § « État actuel : `lyxal_mail::pop3` » ; conformité
 `imaptest` et clients POP3, mesures de bout en bout, § « Lot 9 : décisions du CTO et bilan ») ;
 filtres Sieve (lot 10, en cours : socle SurrealQL du sous-lot 10b, § « État actuel : filtres
-Sieve » ; serveur ManageSieve du port 4190, sous-lot 10d, § « État actuel :
+Sieve » ; exécution des scripts à la réception du sous-lot 10c, § « État actuel : filtres Sieve à
+la réception » ; serveur ManageSieve du port 4190, sous-lot 10d, § « État actuel :
 `lyxal_mail::managesieve` »).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
 permissions (`manifest.toml`, `[resources]`) ; son service Rust reçoit le courrier d'Internet
 sur le port 25 (session SMTP, refus dès `RCPT TO`, contrôles d'authenticité, politique DMARC,
@@ -60,7 +61,7 @@ CASCADE`) : une organisation supprimée emporte tout son courrier. Seule la list
 | `mail_subscription` | Abonnement IMAP d'un compte (lot 8, décision I10) : `mail_subscription:⟨<clé du compte>_<empreinte BLAKE3 du chemin>⟩`, chemin (existant ou non : `\NonExistent`), titulaire recopié ; survit à la suppression du dossier, suit son renommage ; un dossier créé est abonné ; 2 000 par compte pour un abonnement demandé (`MAIL_SUBSCRIPTION_LIMIT`) ; jamais modifié (un renommage en inscrit un autre) |
 | `mail_content` | Contenu d'un message (fichier `.eml` de `lyxal_storage`) : clé `<compte>/<UUID v7>.eml`, fiche de stockage, état `pending` → `stored` → `released`, taille, `protection` (`platform` ; `openpgp`, `client` réservés, M15), lecteurs (`refs`) |
 | `mail_message` | Message d'un dossier (un seul, M5), d'identifiant ordonné `mail_message:⟨<clé du dossier>_<10^10 + UID>⟩` (décision P1) : UID, identifiant JMAP (`email_id`, gardé par un déplacement), numéros de modification, fil immuable (M7), dates (et décalage horaire de `Date` en minutes, `sent_offset`, sous-lot 9d), drapeaux système en booléens, mots-clés en minuscules triés, `Message-ID`, sujet de base et marque de réponse ou de transfert (`subject_reply`), clés de tri (`sort_from`, `sort_to`, `sort_cc`, `sort_display_from`, `sort_display_to`, 64 caractères, sous-lot 9d), enveloppe typée et structure MIME facultatives (M8) ; `origin` (immuable : `delivery`, `append`, `copy`, `move`, `import`) et, pour un message reçu seulement, `reception` : résultats `spf`, `dkim`, `dmarc`, `iprev` (mots de la RFC 8601), `antivirus`, `spam`, `tls`, sans domaine ni adresse |
-| `mail_delivery` | Idempotence d'une remise SMTP (S8) : `mail_delivery:⟨<clé du compte>_<empreinte>⟩`, messages inscrits (un par dossier, aucun pour un message écarté), fin de conservation (7 jours) ; lue et écrite par la session système et le compte de service seulement ; purgée par la maintenance |
+| `mail_delivery` | Idempotence d'une remise SMTP (S8) : `mail_delivery:⟨<clé du compte>_<empreinte>⟩`, messages inscrits (un par dossier, aucun pour un message écarté ou refusé), raison du refus d'un filtre Sieve (`rejected`), fin de conservation (7 jours) ; lue et écrite par la session système et le compte de service seulement ; purgée par la maintenance |
 | `mail_network_block` | Liste de blocage de l'installation (S18) : réseau (plage CIDR, unique), motif (`manual`, `errors`, `harvest`, `smuggling`), récidives (`strikes`), fin (`expires_at` ; absente : entrée manuelle sans fin), auteur d'une entrée manuelle |
 | `mail_tombstone` | Effacements (message effacé ou déplacé hors d'un dossier, dossier supprimé) avec leur numéro de modification, pour `QRESYNC` et `Email/changes` |
 | `mail_message_date` | Vue des messages d'un dossier par date interne, d'identifiant ordonné `⟨<clé du dossier>_<10^16 + µs>_<10^10 + UID>⟩`, tenue par les événements des messages, fermée à l'écriture directe (pages par date) |
@@ -133,7 +134,7 @@ compte actif de son organisation. Le domaine de `lyxal_auth` est lu par son cont
 | Réglages, domaines | `mail_settings_get`, `mail_settings_set` (dont `postmaster`, installation seulement), `mail_domain_create`, `_get`, `_list`, `_update` (dont `catch_all`, `postmaster`, `clear`), `_delete` |
 | Comptes, adresses | `mail_account_create` (compte, adresse principale, six dossiers), `_get`, `_list`, `_update`, `_delete` ; `mail_quota_get` ; `mail_address_create`, `_update`, `_delete`, `_list` |
 | Réception (session système, `mail.worker`) | `mail_recipient_resolve` (remplace `mail_address_resolve` : domaine actif sinon `MAIL_RELAY_DENIED` ; adresse exacte, sans sous-adresse, `postmaster`, attrape-tout ; comptes actifs, `quota_full` et script Sieve actif par compte ; taille maximale de l'organisation) ; `mail_delivery_begin` (compte, taille, quota, idempotence : contenu réservé, ou `duplicate` et ses messages) ; `mail_delivery_commit` (1 à 32 messages d'un compte en une transaction, chacun vers 0 à 8 dossiers ; une erreur d'élément n'annule pas les autres ; 33 : `MAIL_DELIVERY_BATCH_TOO_LARGE`) ; `mail_delivery_purge` |
-| Filtres Sieve | `mail_sieve_script_list`, `_get`, `_put`, `_space`, `_activate`, `_rename`, `_delete`, `mail_sieve_prepare`, `mail_sieve_seen_check`, `mail_sieve_script_broken`, `mail_sieve_redirect_list` (§ « État actuel : filtres Sieve ») |
+| Filtres Sieve | `mail_sieve_script_list`, `_get`, `_put`, `_space`, `_activate`, `_rename`, `_delete`, `mail_sieve_prepare`, `mail_sieve_seen_claim`, `mail_sieve_script_broken`, `mail_sieve_redirect_list` (§ « État actuel : filtres Sieve ») |
 | Liste de blocage | `mail_block_create` (entrée manuelle : `mail.installation.manage` ; bannissement automatique : `mail.worker`, 1 h doublée à chaque récidive, 24 h au plus), `_list` (curseur : réseau), `_delete`, `_active` (réseaux en vigueur, lus par chaque nœud) |
 | Dossiers | `mail_mailbox_create` (par nom et parent, ou par chemin complet : parents manquants créés dans la transaction, 16 niveaux, rôle sur le dernier ; `CREATE` d'IMAP), `_get`, `_list` (`deleted_count`, `keywords`, `keywords_full`), `_update` (renommage, déplacement, par chemin complet avec parents créés ; sous-dossiers réécrits et abonnements déplacés ; `INBOX` jamais renommée), `_delete` (abonnement gardé) |
 | Abonnements | `mail_subscription_list` (`{ items: [{ path, exists }], next }`, page par chemin : `after`, `limit` de 1 000, 2 000 au plus ; les abonnements des dossiers créés dépassent la limite des abonnements demandés, rien n'est tronqué), `mail_subscription_set` (idempotente, nom existant ou non) |
@@ -240,8 +241,8 @@ l'écriture directe, identifiant et UID gardés.
 Le lot 10 (Sieve, ManageSieve, réponse d'absence) est en cours : son plan,
 [`implementation_plan.md`](implementation_plan.md), a été validé par le CTO le 2026-12-03. Le
 sous-lot 10b pose les données et les règles en SurrealQL ; l'interprète (`lyxal_mail_proto`,
-10a) et ManageSieve (10d, § « État actuel : `lyxal_mail::managesieve` ») sont faits ;
-l'exécution à la remise (10c) suit.
+10a), l'exécution à la remise (10c, section suivante) et ManageSieve (10d, § « État actuel :
+`lyxal_mail::managesieve` ») sont faits.
 
 **Tables.** `mail_sieve_script` (`schema/21`) : script d'un compte, d'identifiant
 `mail_sieve_script:s<UUID v7>`, titulaire recopié du compte (`owner`), nom (1 à 128 caractères,
@@ -256,8 +257,9 @@ par champ ; décision M11, question Q2). Écriture : titulaire (`fn::mail_can`, 
 le compte de service ne note que `broken`, et supprime les scripts d'un compte en cours de purge
 (`deleting`, `fn::mail_account_purge_step`). `mail_sieve_seen` (`schema/22`) : identifiant déjà vu
 par un script (`duplicate`, réponse d'absence), `mail_sieve_seen:⟨<clé du compte>_<empreinte>⟩`,
-échéance à 31 jours au plus, compte de service seulement. `mail_delivery` garde désormais les
-messages inscrits par une remise (`messages`, 0 à 8 : un par dossier ; aucun : message écarté).
+remise qui l'a réservé (`delivery`), échéance à 31 jours au plus, compte de service seulement.
+`mail_delivery` garde désormais les messages inscrits par une remise (`messages`, 0 à 8 : un par
+dossier ; aucun : message écarté ou refusé) et la raison du refus d'un filtre (`rejected`).
 
 **Réglages** (`mail_settings`, valeurs par défaut) : `sieve_max_scripts` (32 par compte, 1 à
 256), `sieve_max_script_bytes` (64 Kio, 1 Kio à 1 Mio), `sieve_max_total_bytes` (1 Mio, 64 Kio à
@@ -286,7 +288,7 @@ de l'organisation (taille, nombre, volume) appliquées aussi à une écriture di
 | `mail_sieve_script_rename` | Renommage (`MAIL_SIEVE_SCRIPT_EXISTS`) | titulaire |
 | `mail_sieve_script_delete` | Suppression d'un script inactif | titulaire |
 | `mail_sieve_prepare` | Texte (omis si le nœud a la version), adresses du compte puis alias qui le désignent, séparateur de sous-adresse, dossiers | compte de service |
-| `mail_sieve_seen_check` | Identifiants déjà vus (1 à 16 empreintes) | compte de service |
+| `mail_sieve_seen_claim` | Identifiant déjà vu, ou réservé pour la remise (lecture et écriture dans une transaction ; réservation de 15 minutes au plus, échéance posée par l'inscription) | compte de service |
 | `mail_sieve_script_broken` | Script qui ne compile plus, noté pour sa version | compte de service |
 | `mail_sieve_redirect_list` | Comptes de l'organisation dont le script actif redirige (compte, script, activation, cible dynamique), sans nom, texte ni adresse | `mail.domain.manage`, session système |
 
@@ -294,13 +296,15 @@ de l'organisation (taille, nombre, volume) appliquées aussi à une écriture di
 compte, son script actif et sa version (`sieve`, absent pour un script cassé).
 `fn::mail_delivery_commit` reçoit pour chaque élément ses dossiers (`targets`, 0 à 8 : identifiant,
 rôle SPECIAL-USE ou chemin, `create`, drapeaux, mots-clés ; `[{ special_use: inbox }]` par défaut)
-et les identifiants déjà vus du script (`sieve.seen`) : un message par dossier (même contenu, même
+et les écritures du script (`sieve` : identifiants déjà vus `seen`, raison d'un refus `rejected`) : un message par dossier (même contenu, même
 `email_id`, même fil ; quota compté par inscription), dossier absent créé (`create`, parents
 compris ; limite de dossiers atteinte : boîte de réception, repli résolu avant le quota) ou boîte
 de réception, dossier nommé deux fois (ou repli sur un dossier déjà visé) inscrit une fois (drapeaux et mots-clés réunis), mots-clés au-delà des limites écartés ;
-aucun dossier : contenu et fichier libérés, fiche d'idempotence vide, `discarded`. Résultat d'un
-élément : `{ messages: [{ message, uid, mailbox }], duplicate, discarded }` ;
-`fn::mail_delivery_begin` rend `{ duplicate, messages }` pour un message déjà remis.
+aucun dossier : contenu et fichier libérés, fiche d'idempotence vide (raison du refus gardée),
+`discarded`. Résultat d'un élément : `{ messages: [{ message, uid, mailbox }], duplicate,
+discarded }`, plus `rejected` pour un message déjà remis ; `fn::mail_delivery_begin` rend
+`{ duplicate, messages, rejected }` pour un message déjà remis : un message refusé par un filtre
+reçoit le même refus à chaque nouvel essai, jamais une acceptation sans remise.
 `mail.message.received` est publié pour chaque message inscrit. `fn::mail_delivery_purge` retire
 aussi les identifiants déjà vus échus (`seen_removed`) ; la purge d'un compte retire ses
 identifiants vus puis ses scripts.
@@ -326,11 +330,10 @@ texte réécrit d'un script actif : `tenant`, `account`, `script`, `redirect`, `
 
 **Rust.** Modèles `models/sieve.rs` et wrappers d'une ligne de `MailStore`
 (`sieve_script_list`, `_get`, `_put`, `_space`, `_activate`, `_rename`, `_delete`,
-`sieve_prepare`, `sieve_seen_check`, `sieve_script_broken`, `sieve_redirect_list`) ; remise :
+`sieve_prepare`, `sieve_seen_claim`, `sieve_script_broken`, `sieve_redirect_list`) ; remise :
 `DeliveryTarget`, `SpecialUse`, `DeliverySieve`, `RecipientAccount::sieve`
-(`ActiveSieve`), `DeliveryOutcome::{Delivered { messages }, Discarded, Duplicate { messages }}` ;
-la chaîne de remise remet encore dans un seul dossier (boîte de réception, ou « Junk » pour une
-quarantaine DMARC) jusqu'à l'exécution des scripts (10c).
+(`ActiveSieve`), `DeliveryOutcome::{Delivered { messages }, Discarded, Rejected { reason },
+Duplicate { messages }}` (exécution des scripts : section suivante).
 
 **Banc** : `tests/filtres.test.surql` (toutes les fonctions publiques et internes du sous-lot,
 sous la session système, le compte de service, le titulaire, un autre membre, un membre sans
@@ -345,6 +348,124 @@ actif, 8 à 10 ms avec (lecture du script actif par l'index `active_account` : �
 inscription par lots de 32 : 19 à 22 ms par élément vers un dossier, 60 à 68 ms vers quatre
 dossiers (dont un créé) avec un identifiant vu, 27 à 37 ms pour un message écarté (libération du
 contenu et du fichier par `lyxal_storage`).
+
+## État actuel : filtres Sieve à la réception (sous-lot 10c du lot 10)
+
+Module `lyxal_mail::sieve` (moteur) et étape « filtres » de la chaîne de remise
+(`delivery/filters.rs`), plan du lot 10 §4.4 et §4.5, décisions V3, V4, V6, V7 et V8.
+
+**Quand.** Seulement sur le courrier **reçu** (question Q12) : port 25 et route locale entre
+organisations, pour chaque compte dont la résolution rend un script actif qui compile
+(`RecipientAccount::sieve`). Jamais sur un avis déposé par le serveur dans la boîte d'un
+expéditeur, ni sur un message rangé par l'utilisateur. Les avis reçus sur une adresse de retour
+`rp=` ne sont pas filtrés : leur résolution ne rend pas de script (écart, voir « Écarts »).
+
+**Moteur** (`SieveEngine`, un par nœud, session système de l'hôte, nom du nœud `smtp.hostname`) :
+compilateur et interprète du profil Lyxal (`lyxal_mail_proto::sieve`), bornes de la section
+`[sieve]` de l'hôte (`SieveSettings` : 10 000 instructions, 2 Mio d'arène réservés sur le budget
+mémoire du nœud, échéance de 200 ms, 1 Mio de texte lu, variables de 4 096 octets, 3 messages
+produits ; au-delà : garde implicite, comptée par motif), cache des scripts compilés par
+`(script, version)` (10 000 au plus, le plus ancien retiré ; adresses du compte relues après une
+minute), cache des scripts inclus, réglages des organisations gardés une minute. Un texte qui ne
+compile plus est noté cassé (`fn::mail_sieve_script_broken`) et le message remis sans filtre.
+
+**Exécution.** Le message est lu une fois pour tous ses comptes ; un message illisible par
+l'interprète est remis sans filtre (compté). Pour chaque compte : réservation
+(`fn::mail_delivery_begin` ; un message déjà remis ne rejoue pas le script, un message refusé
+reçoit le même refus), exécution sur le fil
+de la tâche (10a : p99 de 34 µs pour 100 règles), réponses aux demandes de l'interprète lues dans
+la base (`include` : `fn::mail_sieve_script_get` ; dossiers : `fn::mail_sieve_prepare` ;
+identifiants vus : `fn::mail_sieve_seen_claim`, qui les réserve pour la remise). L'interprète emprunte le message et son arène :
+il ne traverse jamais une attente, l'exécution est **rejouée depuis le début** avec les réponses
+déjà connues (16 demandes au plus, au-delà garde implicite). Actions traduites en dossiers de
+remise (0 à 8 ; identifiant `:mailboxid`, puis rôle `:specialuse`, puis chemin en NFC ; valeur
+illisible : boîte de réception), drapeaux et mots-clés (atomes IMAP, 100 au plus).
+
+**Envois** (redirection, réponse d'absence), mis en file **avant l'inscription** (V4) par le
+contrat de dépôt, sous une clé d'idempotence (BLAKE3 de l'empreinte de remise et du rang de
+l'action) : un nouvel essai de l'expéditeur retrouve l'envoi déjà en file.
+
+* `redirect` : origine `redirect`, expéditeur d'enveloppe = adresse du compte, `From` d'origine
+  gardé, jeton de retour, réception d'origine (avis d'échec à l'expéditeur d'origine
+  authentifié) ; vers l'extérieur seulement si l'organisation l'a ouvert
+  (`sieve_redirect_external`, V7) ; `sieve_max_redirects` par message (Q9). Non faite (compté
+  par motif) : message « Junk », message déjà passé 3 fois par ce nœud, adresse du compte
+  lui-même, limite, refus de la file ; la garde implicite est alors rétablie.
+* `vacation` : origine `vacation`, expéditeur vide, une réponse par correspondant et par période
+  (`:days` relevé au minimum de l'organisation, `sieve_vacation_min_seconds`) ; `From` du script
+  refusé pour le compte : remplacé une fois par l'adresse du compte. Non faite pour un message
+  « Junk », une limite ou un refus de la file : sa copie `:fcc` est retirée et son identifiant vu
+  n'est pas inscrit (sa réservation tombe au bout de 15 minutes au plus).
+* Identifiants vus (`duplicate`, `vacation`) rangés sous une empreinte BLAKE3 de 32 chiffres
+  (`lyxal_crypto`), jamais en clair. La demande de l'interprète est servie par
+  `fn::mail_sieve_seen_claim` : lecture et réservation pour la remise dans une seule
+  transaction, rejouée après un conflit ; de deux remises simultanées du même correspondant au
+  même compte (un nœud ou deux), une seule voit l'identifiant non vu (une seule réponse
+  d'absence, un seul message rangé par `duplicate`), un nouvel essai de la même remise le voit
+  toujours non vu. Réservation de 15 minutes au plus ; échéance de la période écrite dans la
+  transaction de l'inscription (16 au plus ; `duplicate` plafonné à
+  `sieve_duplicate_max_seconds`).
+* Garde implicite rétablie après une redirection non faite dès que le message reçu (tel quel ou
+  modifié par `editheader`) n'est rangé nulle part : une copie `:fcc` de réponse d'absence ne le
+  remplace pas.
+
+**Messages produits** (en-têtes modifiés par `editheader`, copie `:fcc`) : inscrits comme des
+remises à part (empreinte dérivée), avant celle du message reçu ; leurs termes d'index sont
+calculés à nouveau depuis le message produit, à son inscription (le worker reprend un échec).
+
+**Refus** (`reject`, `ereject` ; question Q3, décision V8). Port 25 : **tous** les comptes de la
+transaction refusent, sans adresse de retour ni transfert → `550 5.7.1 <raison>` (ASCII
+imprimable, 200 caractères), rien d'inscrit. Sinon la transaction est acceptée et, pour chaque
+compte qui refuse, un avis de non-remise (`5.7.1`, en-têtes du message joints, origine `dsn`) est
+mis en file vers l'expéditeur **seulement s'il est authentifié** (SPF `pass` sur `MAIL FROM`, ou
+DKIM de son domaine), rien sinon (rétrodiffusion évitée, compté). **Écart assumé à la RFC 5429**
+(qui demande un MDN) : avis au format des autres avis du serveur, et silence pour un expéditeur
+non authentifié. Route locale entre organisations : échec définitif `550 5.7.1` du destinataire
+dont tous les comptes refusent ; l'avis suit alors la règle des envois de l'installation. La
+raison du refus est gardée avec la fiche d'idempotence de la remise (`mail_delivery.rejected`,
+7 jours) : un nouvel essai de l'expéditeur reçoit le même `550` si tous refusent, et, après un
+refus temporaire de la transaction (par exemple pendant la mise en file de l'avis), l'avis est
+repris sous sa clé d'idempotence (BLAKE3 de l'empreinte de remise ; envoi gardé 14 jours) : mis
+en file s'il ne l'avait pas été, jamais deux fois.
+
+**Mesures** (`sieve_*`, aucune adresse ni nom de script ; exportées avec la réception SMTP de
+l'hôte, `mail.smtp.sieve_*` de `/metrics`) : exécutions, instructions, durée cumulée et plus
+longue (demandes à la base comprises), erreurs par motif (`instructions`, `memory`, `deadline`,
+`include`, `script`, `other`), scripts cassés, messages illisibles, cache (succès, échecs,
+scripts gardés), demandes servies, identifiants vus non notés, redirections et réponses
+d'absence faites ou sautées par motif (`limit`, `forbidden`, `junk`, `period`, `loop`), copies
+`:fcc`, messages modifiés, abandons, refus par issue (`smtp`, `local`, `notice`, `suppressed`) ;
+refus de transaction `messages_refused.sieve`.
+
+Envois des scripts (réponse d'absence, redirection, avis de refus) : mise en file rejouée en
+entier jusqu'à 6 fois après un conflit de transaction qui dure (remises simultanées au même compte,
+compteurs d'envoi partagés) ; la clé d'idempotence rend le rejeu sûr.
+
+Mesures du 3 décembre 2026 (`tests/it/sieve.rs`, `measures_delivery_with_and_without_a_script`,
+`--release --ignored`), base embarquée `mem://`, machine de développement à 4 cœurs ; chaîne de
+remise entière (sans antivirus ni anti-spam) vers un compte, 200 remises successives puis 200
+autres 8 à la fois sur le même compte :
+
+| Cas | p50 | p95 | p99 | Débit (8 à la fois) |
+| :--- | ---: | ---: | ---: | ---: |
+| Sans script | 78,4 ms | 95,0 ms | 99,9 ms | 15 remises/s |
+| Script de 20 règles (`fileinto`, `imap4flags`) | 77,0 ms | 97,0 ms | 105,2 ms | 17 remises/s |
+| Réponse d'absence (un correspondant neuf par message) | 148,5 ms | 177,0 ms | 186,6 ms | 6 remises/s |
+
+Exécution d'un script : 2,6 ms en moyenne (demandes à la base comprises), 55 ms au plus
+(premier passage, cache vide). Le script de 20 règles ne coûte rien de mesurable devant
+l'inscription ; une réponse d'absence double la remise (mise en file d'un envoi : trois
+allers-retours et un fichier chiffré) et, 8 à la fois sur le même compte, les conflits des
+compteurs d'envoi sont rejoués.
+
+**Essais** : `tests/it/sieve.rs` (session SMTP réelle : rangement et drapeaux, abandon, garde,
+nouvel essai sans nouvelle exécution ; refus `550`, avis à l'expéditeur authentifié seulement ;
+même refus au nouvel essai et avis perdu repris ; deux remises simultanées : une réponse
+d'absence et un message rangé par `duplicate` ; réservation d'un identifiant vu par une seule de
+huit remises simultanées ; garde rétablie à côté d'une copie `:fcc` ;
+redirection intérieure, extérieure fermée et vers soi-même ; réponse d'absence une fois par
+période et identifiant vu sous empreinte ; en-tête ajouté ; script cassé), essais unitaires du
+moteur, du plan de remise, des avis et des boucles.
 
 ## État actuel : index plein texte (sous-lots 9a, 9b et 9c du lot 9)
 

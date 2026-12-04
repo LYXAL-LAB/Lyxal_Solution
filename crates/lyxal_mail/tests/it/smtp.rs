@@ -135,6 +135,8 @@ pub(crate) struct Options {
     resolver: StaticResolver,
     pub(crate) config: SmtpConfig,
     pub(crate) scanner: Option<Arc<dyn ContentScanner>>,
+    /// Filtres Sieve de la chaîne de remise.
+    pub(crate) sieve: Option<lyxal_mail::SieveEngine>,
     starttls: bool,
 }
 
@@ -144,6 +146,7 @@ impl Options {
             resolver: resolver(),
             config: SmtpConfig::new(HOSTNAME),
             scanner: None,
+            sieve: None,
             starttls: false,
         }
     }
@@ -153,6 +156,9 @@ pub(crate) async fn serve(bench: &Bench, options: Options) -> Server {
     let mut pipeline = DeliveryPipeline::new(bench.ingest.clone());
     if let Some(scanner) = options.scanner {
         pipeline = pipeline.with_scanner(scanner);
+    }
+    if let Some(engine) = options.sieve {
+        pipeline = pipeline.with_sieve(engine);
     }
     let budget = MemoryBudget::new(256 << 20);
     let handler = SmtpInboundHandler::new(
@@ -308,7 +314,7 @@ impl Client {
     }
 }
 
-fn message(from: &str, subject: &str, body: &str) -> String {
+pub(crate) fn message(from: &str, subject: &str, body: &str) -> String {
     format!(
         "From: {from}\r\nTo: <jean@alpha.test>\r\nSubject: {subject}\r\nDate: Tue, 3 Nov 2026 10:00:00 +0100\r\nMessage-ID: <{subject}@ailleurs.test>\r\n\r\n{body}\r\n"
     )
@@ -347,21 +353,21 @@ fn key_record(key: &DkimSigningKey) -> String {
     )
 }
 
-async fn people(bench: &Bench) -> (String, Person, Person) {
+pub(crate) async fn people(bench: &Bench) -> (String, Person, Person) {
     let domain = bench.domain("alpha").await;
     let jean = bench.person("jean", "alpha", &domain).await;
     let marie = bench.person("marie", "alpha", &domain).await;
     (domain, jean, marie)
 }
 
-async fn count(bench: &Bench, query: &str) -> i64 {
+pub(crate) async fn count(bench: &Bench, query: &str) -> i64 {
     bench
         .value::<i64>(&format!("RETURN array::len({query});"))
         .await
 }
 
 /// Messages de la boîte de réception d'une personne (identifiants), par la session système.
-async fn messages_in(bench: &Bench, mailbox: &str) -> Vec<String> {
+pub(crate) async fn messages_in(bench: &Bench, mailbox: &str) -> Vec<String> {
     bench
         .values::<String>(&format!(
             "SELECT VALUE <string> id FROM mail_message WHERE mailbox = {mailbox} ORDER BY uid;"
@@ -369,7 +375,7 @@ async fn messages_in(bench: &Bench, mailbox: &str) -> Vec<String> {
         .await
 }
 
-async fn stored(bench: &Bench, person: &Person, message: &str) -> String {
+pub(crate) async fn stored(bench: &Bench, person: &Person, message: &str) -> String {
     let bytes = bench
         .content
         .read(&person.store, message, None)

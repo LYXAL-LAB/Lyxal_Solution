@@ -25,6 +25,7 @@ mod pop3;
 mod queue;
 mod reception;
 mod returns;
+mod sieve;
 mod smtp;
 mod smtp_load;
 mod support;

@@ -9,7 +9,12 @@
 //!    refus définitif ; antivirus configuré mais injoignable → refus temporaire (comme la
 //!    réception du lot 5) ; dans les deux cas **rien n'est inscrit ni remis**, ni aux comptes, ni
 //!    sur les adresses de retour, ni vers l'extérieur ;
-//! 2. la remise aux comptes des destinataires ordinaires (idempotence du lot 5) ;
+//! 2. la remise aux comptes des destinataires ordinaires (idempotence du lot 5), filtres Sieve
+//!    compris ; refus d'un filtre (`reject`, question Q3, décision V8) : au port 25, refus
+//!    immédiat `550 5.7.1` si **tous** les comptes refusent et qu'il n'y a ni adresse de retour
+//!    ni transfert ; sinon avis de refus mis en file vers l'expéditeur seulement s'il est
+//!    authentifié, rien sinon (compté) ; sur la route locale, échec définitif du destinataire
+//!    dont tous les comptes refusent (l'avis suit la règle des envois de l'installation) ;
 //! 3. les avis reçus sur les adresses de retour `rp=` ([`BounceProcessor`]) ;
 //! 4. les transferts des alias à cibles extérieures (`forward_to`) : un envoi d'origine `forward`
 //!    par alias, mis en file (contenu tel que rangé, sans `Return-Path`, adresse de retour à jeton
@@ -28,15 +33,15 @@
 use bytes::Bytes;
 use lyxal_mail_proto::mime::{AddressEntry, ParsedMessage};
 
+use crate::delivery::filters::without_return_path;
 use crate::delivery::{
-    delivery_key, AccountOutcome, DeliveryPipeline, PipelineResult, ReceivedMessage, RejectReason,
-    Screening,
+    delivery_key, AccountOutcome, DeliveryOutcome, DeliveryPipeline, PipelineResult,
+    ReceivedMessage, RejectReason, Screening,
 };
 use crate::dkim::ReturnToken;
 use crate::dsn::{BounceProcessor, ReturnOutcome, ReturnTarget};
-use crate::models::{
-    ForwardReception, SubmissionBeginParams, SubmissionOrigin, SubmissionRecipient,
-};
+use crate::models::{SubmissionBeginParams, SubmissionOrigin, SubmissionRecipient};
+use crate::sieve::{notify, RejectNotice, RejectOutcome};
 use crate::store::MailStore;
 
 /// Destinataire ordinaire qui transfère aussi le message vers l'extérieur.
@@ -69,10 +74,18 @@ pub struct InboundMessage<'a> {
     pub returns: &'a [ReturnTarget],
     /// Alias qui transfèrent aussi le message vers l'extérieur.
     pub forwards: &'a [ForwardTarget],
-    /// Réception d'origine, gardée sur chaque transfert pour l'avis à son expéditeur (§10.2).
-    pub origin: ForwardReception,
-    /// Le message exige `SMTPUTF8`.
-    pub smtputf8: bool,
+    /// Réponse au refus d'un filtre Sieve.
+    pub reject: RejectPolicy,
+}
+
+/// Réponse au refus d'un filtre Sieve (`reject`, `ereject` ; question Q3).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RejectPolicy {
+    /// Port 25 : refus immédiat si tous les comptes refusent, sinon avis à l'expéditeur
+    /// authentifié.
+    Smtp,
+    /// Route locale : l'appelant rend un échec définitif aux destinataires refusés.
+    Local,
 }
 
 /// Issue de la réception d'une transaction.
@@ -91,6 +104,12 @@ pub enum ReceptionResult {
     Rejected {
         /// Motif.
         reason: RejectReason,
+    },
+    /// Refus par les filtres Sieve de tous les comptes (port 25, sans adresse de retour ni
+    /// transfert) : rien n'est inscrit, réponse `550 5.7.1`.
+    Refused {
+        /// Raison du premier script, assainie (ASCII imprimable, 200 caractères).
+        reason: String,
     },
     /// Refus temporaire : l'expéditeur (ou la route locale) réessaie.
     TempFail {
@@ -125,14 +144,6 @@ fn author_addresses(parsed: &ParsedMessage) -> Vec<String> {
         .collect()
 }
 
-/// Contenu tel que rangé, sans notre `Return-Path` (posé par la remise finale).
-fn forwarded_content(stored: &Bytes) -> Bytes {
-    match stored.iter().position(|byte| *byte == b'\n') {
-        Some(end) if stored.starts_with(b"Return-Path:") => stored.slice(end + 1..),
-        _ => stored.clone(),
-    }
-}
-
 impl Reception {
     /// Chemin sur la session système de l'hôte (`store`) et la chaîne de remise du nœud.
     pub fn new(store: MailStore, pipeline: DeliveryPipeline) -> Self {
@@ -164,6 +175,9 @@ impl Reception {
                 }
             }
         };
+        if let Some(refused) = self.rejections(&inbound, &outcomes).await {
+            return refused;
+        }
         let served = outcomes.len();
         let mut returns = Vec::with_capacity(inbound.returns.len());
         for target in inbound.returns {
@@ -184,7 +198,7 @@ impl Reception {
         }
         let mut forwards = Vec::with_capacity(inbound.forwards.len());
         if !inbound.forwards.is_empty() {
-            let content = forwarded_content(&message.stored);
+            let content = without_return_path(&message.stored);
             let authors = author_addresses(inbound.parsed);
             let eight_bit = content.iter().any(|byte| *byte >= 0x80);
             for forward in inbound.forwards {
@@ -202,6 +216,76 @@ impl Reception {
             returns,
             forwards,
         }
+    }
+
+    /// Refus des filtres Sieve (question Q3) : `Some` arrête la transaction (refus immédiat de
+    /// tous, ou panne de la file des avis).
+    async fn rejections(
+        &self,
+        inbound: &InboundMessage<'_>,
+        outcomes: &[AccountOutcome],
+    ) -> Option<ReceptionResult> {
+        let message = inbound.message;
+        let rejected: Vec<(&AccountOutcome, &str)> = outcomes
+            .iter()
+            .filter_map(|served| match &served.outcome {
+                DeliveryOutcome::Rejected { reason } => Some((served, reason.as_str())),
+                _ => None,
+            })
+            .collect();
+        let (Some(engine), Some(first)) = (self.pipeline.sieve(), rejected.first()) else {
+            return None;
+        };
+        if inbound.reject == RejectPolicy::Local {
+            for _ in &rejected {
+                engine.counters().rejected(RejectOutcome::Local);
+            }
+            return None;
+        }
+        if rejected.len() == outcomes.len()
+            && inbound.returns.is_empty()
+            && inbound.forwards.is_empty()
+        {
+            for _ in &rejected {
+                engine.counters().rejected(RejectOutcome::Smtp);
+            }
+            return Some(ReceptionResult::Refused {
+                reason: first.1.to_string(),
+            });
+        }
+        let origin = message.origin.as_ref()?;
+        for (served, reason) in rejected {
+            // Adresse qui a servi pour ce compte : la plus petite qui le désigne
+            let Some(recipient) = message
+                .recipients
+                .iter()
+                .filter(|recipient| {
+                    recipient
+                        .accounts
+                        .iter()
+                        .any(|account| account.account == served.account)
+                })
+                .min_by(|a, b| a.address.cmp(&b.address))
+            else {
+                continue;
+            };
+            let notice = RejectNotice {
+                recipient: &recipient.address,
+                tenant: &recipient.tenant,
+                reason,
+                delivery_key: &delivery_key(&recipient.address, &message.sender, &message.received),
+                received: &message.received,
+                smtputf8: message.smtputf8,
+            };
+            if let Err(error) = notify(engine, self.pipeline.ingest(), origin, notice).await {
+                tracing::warn!(code = %error.code(), "avis de refus d'un filtre non mis en file : refus temporaire");
+                return Some(ReceptionResult::TempFail {
+                    code: error.code(),
+                    served: outcomes.len(),
+                });
+            }
+        }
+        None
     }
 
     /// Met en file le transfert de `forward` ; `Err(code)` : panne, refus temporaire.
@@ -236,13 +320,13 @@ impl Reception {
                 })
                 .collect(),
             size: i64::try_from(content.len()).unwrap_or(i64::MAX),
-            smtputf8: Some(inbound.smtputf8),
+            smtputf8: Some(message.smtputf8),
             eight_bit: Some(eight_bit),
             dsn: None,
             client_reference: None,
             return_token: Some(token.as_str().to_string()),
             prefix: None,
-            forward: Some(inbound.origin.clone()),
+            forward: message.origin.clone(),
             tenant: None,
             account: None,
             idempotency_key: Some(delivery_key(
@@ -271,23 +355,5 @@ impl Reception {
                 Err(error.code())
             }
         }
-    }
-}
-
-#[cfg(test)]
-#[allow(clippy::unwrap_used)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn our_return_path_is_removed_from_a_forwarded_copy() {
-        let stored =
-            Bytes::from_static(b"Return-Path: <x@a.test>\r\nReceived: by mx\r\n\r\nCorps\r\n");
-        assert_eq!(
-            forwarded_content(&stored),
-            Bytes::from_static(b"Received: by mx\r\n\r\nCorps\r\n")
-        );
-        let plain = Bytes::from_static(b"Received: by mx\r\n\r\nCorps\r\n");
-        assert_eq!(forwarded_content(&plain), plain);
     }
 }

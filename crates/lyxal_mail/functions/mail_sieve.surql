@@ -10,8 +10,9 @@
 -- (lyxal_mail_proto::sieve) avant fn::mail_sieve_script_put, qui reçoit le texte et son résumé.
 -- La remise (session système, compte de service mail.worker) lit le script actif par
 -- fn::mail_recipient_resolve (script et version), son texte par fn::mail_sieve_prepare quand son
--- cache ne l'a pas, les identifiants déjà vus par fn::mail_sieve_seen_check, et note un script qui
--- ne compile plus par fn::mail_sieve_script_broken. Entrées contrôlées par lyxal_core
+-- cache ne l'a pas, réserve les identifiants déjà vus par fn::mail_sieve_seen_claim (une seule
+-- remise simultanée les voit « non vus »), et note un script qui ne compile plus par
+-- fn::mail_sieve_script_broken. Entrées contrôlées par lyxal_core
 -- (fn::validation_fields_execute) ; les limites de l'organisation sont appliquées ici et par la
 -- garde de la table (fn::mail_sieve_script_refusal), qu'une écriture directe ne contourne pas.
 
@@ -362,13 +363,23 @@ DEFINE FUNCTION OVERWRITE fn::mail_sieve_prepare($params: object) {
 } COMMENT "Préparation de l'exécution d'un script par la remise ({ account, script, version (celle du cache du nœud), content (vrai par défaut ; faux si le nœud a le texte), mailboxes (faux par défaut) }) : { script, version (la plus récente), broken, content (texte, rendu aussi quand la version a changé), addresses (adresses actives du compte, puis alias actifs qui le désignent), separator (séparateur de sous-adresse du domaine de l'adresse principale, NONE sans), mailboxes ([{ id, path, role }] si demandés) } ; script d'un autre compte : MAIL_SIEVE_SCRIPT_NOT_FOUND. Droit : session système, compte de service";
 
 -- ----------------------------------------------------------------------------
--- fn::mail_sieve_seen_check
+-- fn::mail_sieve_seen_claim
 -- ----------------------------------------------------------------------------
+-- Lecture et réservation dans une seule transaction : deux remises simultanées (même compte,
+-- même correspondant, même nœud ou deux nœuds) écrivent la même fiche ; la transaction perdante
+-- échoue en conflit, est rejouée par l'appelant et lit alors la réservation de l'autre (« déjà
+-- vu »). Réservation courte (15 minutes au plus) : l'inscription de la remise (dans sa
+-- transaction, fn::mail_delivery_commit) pose l'échéance de la période ; une remise qui
+-- n'inscrit pas l'identifiant (réponse d'absence non envoyée, exécution arrêtée) le libère à la
+-- fin de la réservation.
 
-DEFINE FUNCTION OVERWRITE fn::mail_sieve_seen_check($params: object) {
+DEFINE FUNCTION OVERWRITE fn::mail_sieve_seen_claim($params: object) {
+    LET $now = time::now();
     LET $report = fn::validation_fields_execute($params, {
         account: { checks: [|$v: any| fn::validation_record($v, "mail_account")], required: true },
-        hashes: { checks: [|$v: any| fn::validation_array_length($v, 1, 16), |$v: any| array::map($v, |$h: any| fn::validation_hexadecimal($h, 32, 32, false))], required: true },
+        delivery_key: { checks: [|$v: any| fn::validation_hexadecimal($v, 64, 64, false)], required: true },
+        hash: { checks: [|$v: any| fn::validation_hexadecimal($v, 32, 32, false)], required: true },
+        expires_at: { checks: [|$v: any| fn::validation_datetime($v, $now, $now + 31d)], required: true },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
     IF !$report.valid {
@@ -376,10 +387,18 @@ DEFINE FUNCTION OVERWRITE fn::mail_sieve_seen_check($params: object) {
     };
     LET $p = $report.value;
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
-    LET $hashes = array::distinct(array::map($p.hashes, |$h| fn::sanitize_lowercase($h)));
-    LET $now = time::now();
-    RETURN fn::result_ok({ seen: array::filter($hashes, |$h| (SELECT VALUE expires_at FROM ONLY fn::mail_sieve_seen_key($p.account, $h)) > $now) });
-} COMMENT "Identifiants déjà vus d'un compte ({ account, hashes : 1 à 16 empreintes de 32 chiffres hexadécimaux, calculées en Rust }) : { seen : empreintes encore vues (non échues), en minuscules } ; lecture directe par identifiant, sans index. Droit : session système, compte de service";
+    LET $account = (SELECT id, tenant FROM ONLY $p.account);
+    IF $account == NONE { RETURN fn::error_result("MAIL_ACCOUNT_NOT_FOUND", $p.language, { account: <string> $p.account }); };
+    LET $key = fn::mail_sieve_seen_key($account.id, fn::sanitize_lowercase($p.hash));
+    LET $delivery = fn::sanitize_lowercase($p.delivery_key);
+    LET $known = (SELECT expires_at, delivery FROM ONLY $key);
+    -- Vu (inscrit par une remise, ou réservé par une autre remise) et non échu
+    IF $known IS NOT NONE AND $known.expires_at > $now AND $known.delivery != $delivery { RETURN fn::result_ok({ seen: true }); };
+    LET $lease = IF $p.expires_at < $now + 15m { $p.expires_at } ELSE { $now + 15m };
+    LET $claimed = (UPSERT ONLY $key SET tenant = $account.tenant, account = $account.id, expires_at = $lease, delivery = $delivery);
+    IF $claimed == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_sieve_seen" }); };
+    RETURN fn::result_ok({ seen: false });
+} COMMENT "Réserve un identifiant déjà vu d'un compte pour une remise ({ account, delivery_key (empreinte de la remise, 64 chiffres hexadécimaux), hash (empreinte de l'identifiant, 32 chiffres hexadécimaux, calculée en Rust), expires_at (échéance de la période, 31 jours au plus) }) : identifiant non échu inscrit ou réservé par une autre remise : { seen: true }, rien n'est écrit ; sinon réservé pour cette remise jusqu'à expires_at, 15 minutes au plus (l'inscription de la remise pose l'échéance de la période) : { seen: false } ; même remise rejouée : réservation renouvelée, { seen: false }. Lecture et écriture dans une transaction : de deux remises simultanées, une seule voit l'identifiant non vu (l'autre échoue en conflit, rejouée par l'appelant). Droit : session système, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_sieve_script_broken

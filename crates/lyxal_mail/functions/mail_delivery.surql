@@ -116,8 +116,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_begin($params: object) {
     LET $account = (SELECT id, tenant, state, used_bytes, quota_bytes, quota_exceeded_at FROM ONLY $p.account);
     IF $account == NONE { RETURN fn::error_result("MAIL_ACCOUNT_NOT_FOUND", $p.language, { account: <string> $p.account }); };
     -- Idempotence (décision S8) : message déjà remis à ce compte, rien à réserver
-    LET $known = (SELECT messages, expires_at FROM ONLY fn::mail_delivery_key($account.id, $p.delivery_key));
-    IF $known IS NOT NONE AND $known.expires_at > time::now() { RETURN fn::result_ok({ duplicate: true, messages: $known.messages }); };
+    LET $known = (SELECT messages, rejected, expires_at FROM ONLY fn::mail_delivery_key($account.id, $p.delivery_key));
+    IF $known IS NOT NONE AND $known.expires_at > time::now() { RETURN fn::result_ok({ duplicate: true, messages: $known.messages, rejected: $known.rejected }); };
     IF $account.state != "active" { RETURN fn::error_result(IF $account.state = "deleting" { "MAIL_ACCOUNT_DELETING" } ELSE { "MAIL_ACCOUNT_DISABLED" }, $p.language, {}); };
     LET $settings = fn::mail_settings_effective({ tenant: $account.tenant });
     IF $p.size > $settings.max_message_bytes { RETURN fn::error_result("MAIL_MESSAGE_TOO_LARGE", $p.language, { size: $p.size, max_message_bytes: $settings.max_message_bytes }); };
@@ -133,7 +133,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_begin($params: object) {
     });
     IF $created == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_content" }); };
     RETURN fn::result_ok({ duplicate: false, content: $created.id, storage_key: $created.key });
-} COMMENT "Ouvre la remise d'un message à un compte ({ account, size (octets en clair), delivery_key (empreinte BLAKE3 en hexadécimal, 64 caractères : adresse inscrite du destinataire, expéditeur de l'enveloppe, octets reçus) }) : message déjà remis à ce compte dans les 7 jours : { duplicate: true, messages (fiches inscrites par la première remise, une par dossier ; [] : message écarté par un filtre) } (rien n'est réservé) ; sinon compte actif, taille (MAIL_MESSAGE_TOO_LARGE) et quota (MAIL_QUOTA_EXCEEDED, mail.quota.exceeded au premier refus) contrôlés, contenu pending de protection platform réservé pour 1 h : { duplicate: false, content, storage_key (clé du fichier à écrire dans le bucket chiffré lyxal-mail de l'organisation) }. Droit : session système, compte de service";
+} COMMENT "Ouvre la remise d'un message à un compte ({ account, size (octets en clair), delivery_key (empreinte BLAKE3 en hexadécimal, 64 caractères : adresse inscrite du destinataire, expéditeur de l'enveloppe, octets reçus) }) : message déjà remis à ce compte dans les 7 jours : { duplicate: true, messages (fiches inscrites par la première remise, une par dossier ; [] : message écarté ou refusé par un filtre), rejected (raison du refus d'un filtre Sieve à la première remise, NONE sinon : l'appelant rend le même refus) } (rien n'est réservé) ; sinon compte actif, taille (MAIL_MESSAGE_TOO_LARGE) et quota (MAIL_QUOTA_EXCEEDED, mail.quota.exceeded au premier refus) contrôlés, contenu pending de protection platform réservé pour 1 h : { duplicate: false, content, storage_key (clé du fichier à écrire dans le bucket chiffré lyxal-mail de l'organisation) }. Droit : session système, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_delivery_commit
@@ -245,7 +245,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_item_check($item: any) -> object {
         IF "sent_offset" IN $absent { {} } ELSE { { sent_offset: fn::validation_integer($item.sent_offset, -1439, 1439) } },
         IF "object" IN $absent { {} } ELSE { { object: fn::validation_record($item.object, "storage_object") } }),
         IF "sieve" IN $absent { {} } ELSE { { sieve: fn::validation_checks_report($item.sieve, {
-            seen: IF $seen.valid { array::map($seen.value, |$h: any| fn::mail_delivery_seen_check($h)) } ELSE { $seen }
+            seen: IF $seen.valid { array::map($seen.value, |$h: any| fn::mail_delivery_seen_check($h)) } ELSE { $seen },
+            rejected: fn::validation_optional_string($item.sieve.rejected, 1, 200)
         }) } });
     RETURN fn::validation_checks_report(IF array::len($absent) = 0 { $item } ELSE { object::remove($item, $absent) }, object::extend({
         content: fn::validation_record($item.content, "mail_content"),
@@ -277,7 +278,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_item_check($item: any) -> object {
             tls: fn::validation_boolean($reception.tls)
         })
     }, $optional));
-} COMMENT "Interne : contrôle d'un élément de fn::mail_delivery_commit par appels directs des primitives de lyxal_core et fn::validation_checks_report (décision P4) : content, received_at, delivery_key, envelope, structure (objets, 256 Kio et 1 Mio sérialisés au plus) et reception ({ spf, dkim, dmarc, iprev : mots de la RFC 8601, iprev none pour une remise sans réseau ; antivirus : clean ou not_scanned ; spam : none (lot 11) ; tls }, tous exigés) exigés ; object (fichier écrit, exigé dès qu'il y a une cible), targets (0 à 8 cibles, fn::mail_delivery_target_check ; [{ special_use: inbox }] par défaut), sieve ({ seen : 16 identifiants vus au plus, fn::mail_delivery_seen_check }), message_id (2 048 caractères), in_reply_to (100) et references (1 000 identifiants de 2 048 caractères, [] par défaut), base_subject (16 384), clés de tri (64), sent_offset (entier de −1 439 à 1 439, facultatif), subject_reply, is_report et has_attachment (false par défaut) ; clés inconnues refusées. Rapport { valid, value, errors, warnings, by_field } de lyxal_core";
+} COMMENT "Interne : contrôle d'un élément de fn::mail_delivery_commit par appels directs des primitives de lyxal_core et fn::validation_checks_report (décision P4) : content, received_at, delivery_key, envelope, structure (objets, 256 Kio et 1 Mio sérialisés au plus) et reception ({ spf, dkim, dmarc, iprev : mots de la RFC 8601, iprev none pour une remise sans réseau ; antivirus : clean ou not_scanned ; spam : none (lot 11) ; tls }, tous exigés) exigés ; object (fichier écrit, exigé dès qu'il y a une cible), targets (0 à 8 cibles, fn::mail_delivery_target_check ; [{ special_use: inbox }] par défaut), sieve ({ seen : 16 identifiants vus au plus, fn::mail_delivery_seen_check ; rejected : raison du refus d'un filtre, 1 à 200 caractères, gardée pour un message sans cible }), message_id (2 048 caractères), in_reply_to (100) et references (1 000 identifiants de 2 048 caractères, [] par défaut), base_subject (16 384), clés de tri (64), sent_offset (entier de −1 439 à 1 439, facultatif), subject_reply, is_report et has_attachment (false par défaut) ; clés inconnues refusées. Rapport { valid, value, errors, warnings, by_field } de lyxal_core";
 
 DEFINE FUNCTION OVERWRITE fn::mail_delivery_merge($rows: array<object>) -> array<object> {
     LET $keys = array::distinct($rows.key);
@@ -341,12 +342,12 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_item($account: record<mail_account>,
     LET $fail = |$code, $details| { error: fn::error_result($code, $language, $details).error };
     -- Idempotence : déjà remis (nouvel essai de l'expéditeur, ou même message deux fois dans le lot)
     LET $delivery = fn::mail_delivery_key($account, $item.delivery_key);
-    LET $known = (SELECT messages, expires_at FROM ONLY $delivery);
+    LET $known = (SELECT messages, rejected, expires_at FROM ONLY $delivery);
     IF $known IS NOT NONE AND $known.expires_at > time::now() {
         LET $kept = (SELECT id, uid, mailbox FROM $known.messages);
         RETURN {
             messages: array::map($known.messages, |$m| { LET $row = array::find($kept, |$k| $k.id = $m); RETURN { message: $m, uid: $row.uid, mailbox: $row.mailbox }; }),
-            duplicate: true, discarded: array::len($known.messages) = 0
+            duplicate: true, discarded: array::len($known.messages) = 0, rejected: $known.rejected
         };
     };
     IF $known IS NOT NONE { DELETE $delivery; };
@@ -354,12 +355,13 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_item($account: record<mail_account>,
     IF $content == NONE OR $content.account != $account { RETURN $fail("MAIL_CONTENT_NOT_FOUND", { content: <string> $item.content }); };
     IF $content.state != "pending" OR $content.expires_at <= time::now() { RETURN $fail("MAIL_CONTENT_STATE_INVALID", { state: $content.state, expected: "pending" }); };
     LET $owner = (SELECT tenant, identity, used_bytes, quota_bytes, quota_exceeded_at FROM ONLY $account);
-    -- Sans cible (message écarté par un filtre) : contenu réservé et fichier libérés, fiche
-    -- d'idempotence posée (un nouvel essai est reconnu), identifiants vus écrits
+    -- Sans cible (message écarté ou refusé par un filtre) : contenu réservé et fichier libérés,
+    -- fiche d'idempotence posée avec la raison d'un refus (un nouvel essai est reconnu et reçoit
+    -- le même refus), identifiants vus écrits
     IF array::len($item.targets) = 0 {
         fn::mail_content_remove({ id: $content.id, tenant: $content.tenant, key: $content.key, object: $item.object });
         fn::mail_delivery_seen_write($account, $owner.tenant, $item.sieve.seen ?? []);
-        LET $dropped = (CREATE ONLY $delivery CONTENT { tenant: $owner.tenant, account: $account, messages: [], expires_at: time::now() + 7d });
+        LET $dropped = (CREATE ONLY $delivery CONTENT { tenant: $owner.tenant, account: $account, messages: [], rejected: $item.sieve.rejected, expires_at: time::now() + 7d });
         IF $dropped == NONE { THROW "MAIL_WRITE_FORBIDDEN"; };
         RETURN { messages: [], duplicate: false, discarded: true };
     };
@@ -408,7 +410,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_delivery_item($account: record<mail_account>,
     LET $recorded = (CREATE ONLY $delivery CONTENT { tenant: $owner.tenant, account: $account, messages: $made.message, expires_at: time::now() + 7d });
     IF $recorded == NONE { THROW "MAIL_WRITE_FORBIDDEN"; };
     RETURN { messages: $made, duplicate: false, discarded: false };
-} COMMENT "Interne : un élément de fn::mail_delivery_commit ($account : compte actif ; $item : élément validé ; $settings : réglages effectifs de l'organisation). Message déjà remis : { messages : [{ message, uid, mailbox (NONE si le message n'existe plus) }], duplicate: true, discarded (aucune cible à la première remise) } ; sans cible : contenu et fichier libérés, identifiants vus et fiche d'idempotence écrits, { messages: [], duplicate: false, discarded: true } ; sinon contrôles d'abord (contenu, fichier, taille, quota pour une inscription par dossier, UID) : une erreur d'élément est rendue ({ error }) sans rien écrire ni annuler les autres ; puis contenu lié à son fichier, dossiers à créer créés (limite atteinte : boîte de réception), un message par dossier (origine delivery, même email_id, même fil ; mots-clés au-delà des limites écartés), identifiants vus et fiche d'idempotence : { messages, duplicate: false, discarded: false }";
+} COMMENT "Interne : un élément de fn::mail_delivery_commit ($account : compte actif ; $item : élément validé ; $settings : réglages effectifs de l'organisation). Message déjà remis : { messages : [{ message, uid, mailbox (NONE si le message n'existe plus) }], duplicate: true, discarded (aucune cible à la première remise), rejected (raison du refus d'un filtre à la première remise, NONE sinon) } ; sans cible : contenu et fichier libérés, identifiants vus et fiche d'idempotence écrits (raison du refus sieve.rejected comprise), { messages: [], duplicate: false, discarded: true } ; sinon contrôles d'abord (contenu, fichier, taille, quota pour une inscription par dossier, UID) : une erreur d'élément est rendue ({ error }) sans rien écrire ni annuler les autres ; puis contenu lié à son fichier, dossiers à créer créés (limite atteinte : boîte de réception), un message par dossier (origine delivery, même email_id, même fil ; mots-clés au-delà des limites écartés), identifiants vus et fiche d'idempotence : { messages, duplicate: false, discarded: false }";
 
 DEFINE FUNCTION OVERWRITE fn::mail_delivery_inscribe($account: record<mail_account>, $owner: object, $content: object, $item: object, $target: object, $thread: object, $email_id: string) -> object {
     LET $box = (SELECT uid_next FROM ONLY $target.mailbox);

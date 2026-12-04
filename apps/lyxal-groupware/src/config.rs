@@ -90,6 +90,71 @@ pub struct GroupwareConfig {
     /// nœud, recherche d'IMAP par l'index.
     #[serde(default)]
     pub search: SearchSection,
+    /// Filtres Sieve à la réception (lot 10, sous-lot 10c) : bornes d'une exécution, cache des
+    /// scripts compilés du nœud.
+    #[serde(default)]
+    pub sieve: SieveSection,
+}
+
+/// Filtres Sieve à la réception (plan du lot 10 de `lyxal_mail`, §6) : valeurs par défaut et
+/// bornes de `lyxal_mail::SieveSettings`, contrôlées au démarrage (réglage fautif nommé). Ces
+/// réglages protègent le nœud ; ce que les scripts peuvent faire (redirections, réponses
+/// d'absence) est réglé par organisation dans `mail_settings`.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct SieveSection {
+    /// Filtres actifs (vrai par défaut) ; faux : tout message est remis sans filtre. Exigent
+    /// `smtp.hostname` (nom du nœud des réponses d'absence).
+    pub enabled: bool,
+    /// Instructions au plus par exécution (1 000 à 1 000 000).
+    pub max_instructions: usize,
+    /// Mémoire d'une exécution, réservée sur le budget du nœud (262 144 à 33 554 432 octets).
+    pub max_memory_bytes: usize,
+    /// Échéance d'une exécution, en millisecondes (10 à 5 000).
+    pub deadline_ms: u64,
+    /// Texte lu par `body` et `extracttext` (65 536 à 16 777 216 octets).
+    pub max_body_bytes: usize,
+    /// Taille d'une variable (256 à 65 536 octets).
+    pub max_variable_bytes: usize,
+    /// Messages produits au plus par exécution (0 à 10).
+    pub max_out_messages: usize,
+    /// Scripts compilés gardés par le nœud (0 à 1 000 000).
+    pub cache_scripts: usize,
+}
+
+impl Default for SieveSection {
+    fn default() -> Self {
+        let d = lyxal_mail::SieveSettings::default();
+        Self {
+            enabled: true,
+            max_instructions: d.max_instructions,
+            max_memory_bytes: d.max_memory_bytes,
+            deadline_ms: u64::try_from(d.deadline.as_millis()).unwrap_or(200),
+            max_body_bytes: d.max_body_bytes,
+            max_variable_bytes: d.max_variable_bytes,
+            max_out_messages: d.max_out_messages,
+            cache_scripts: d.cache_scripts,
+        }
+    }
+}
+
+impl SieveSection {
+    /// Réglages du moteur ; un réglage hors bornes est nommé.
+    pub fn settings(&self) -> Result<lyxal_mail::SieveSettings, GroupwareError> {
+        let settings = lyxal_mail::SieveSettings {
+            max_instructions: self.max_instructions,
+            max_memory_bytes: self.max_memory_bytes,
+            deadline: Duration::from_millis(self.deadline_ms),
+            max_body_bytes: self.max_body_bytes,
+            max_variable_bytes: self.max_variable_bytes,
+            max_out_messages: self.max_out_messages,
+            cache_scripts: self.cache_scripts,
+        };
+        settings
+            .validate()
+            .map_err(|message| GroupwareError::Configuration { message })?;
+        Ok(settings)
+    }
 }
 
 /// Index plein texte (plan du lot 9 de `lyxal_mail`, §3.6) : valeurs par défaut et bornes de
@@ -1154,6 +1219,7 @@ impl GroupwareConfig {
             })?;
         self.validate_dns_publish()?;
         self.search.settings()?;
+        self.sieve.settings()?;
 
         let mut ids = BTreeSet::new();
         let mut addresses = BTreeSet::from([self.http.bind]);

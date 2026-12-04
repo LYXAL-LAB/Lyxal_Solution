@@ -172,3 +172,13 @@ log_client_ip = "network"
 # [managesieve]
 # max_connections_per_account = 5
 # commands_per_minute_per_account = 120   # au-delà, chaque commande attend (aucun refus)
+#
+# Filtres Sieve à la réception (sous-lot 10c du lot 10), actifs par défaut quand smtp.hostname
+# est posé ; bornes de chaque exécution (ce qu'un script peut faire se règle par organisation
+# dans mail_settings) :
+# [sieve]
+# enabled = true
+# max_instructions = 10000
+# max_memory_bytes = 2097152
+# deadline_ms = 200
+# max_out_messages = 3             # redirections et réponses d'absence par message

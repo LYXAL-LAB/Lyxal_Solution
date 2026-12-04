@@ -435,8 +435,10 @@ comme Stalwart). Scripts non comptés dans le quota de courrier du compte (Q9).
 
 `mail_sieve_seen` — identifiants déjà vus de `duplicate` et `vacation` :
 `mail_sieve_seen:⟨<clé du compte>_<empreinte BLAKE3 hexadécimale de 32 caractères>⟩`, `tenant`,
-`account`, `expires_at` (index pour la purge) ; écrit par `fn::mail_delivery_commit`, lu par
-`fn::mail_sieve_seen_check`, purgé par la maintenance ; fermé à l'écriture directe.
+`account`, `expires_at` (index pour la purge), `delivery` (remise qui l'a réservé) ; lu et réservé
+pour une remise par `fn::mail_sieve_seen_claim` (une transaction, 15 minutes au plus), échéance
+de la période écrite par `fn::mail_delivery_commit`, purgé par la maintenance ; fermé à
+l'écriture directe. `mail_delivery` garde la raison d'un refus de filtre (`rejected`).
 
 `mail_settings` : réglages de §6 (organisation plafonnée par l'installation).
 
@@ -495,7 +497,7 @@ Appelants Rust à mettre à jour : `DeliveryPipeline`, `MailIngest::receive`, `R
 | `fn::mail_sieve_script_rename` | titulaire | `{ script, name }` → `{ script, name }` (`MAIL_SIEVE_SCRIPT_EXISTS`) |
 | `fn::mail_sieve_script_delete` | titulaire | `{ script }` → `{ script }` ; script actif : `MAIL_SIEVE_SCRIPT_ACTIVE` ; `DELETE … RETURN BEFORE` vérifié |
 | `fn::mail_sieve_prepare` | session système, `mail.worker` | `{ account, script, version, content (faux si le nœud l'a), mailboxes (faux) }` → `{ content?, version, addresses: [adresses du compte et alias qui le désignent], separator, mailboxes?: [{ id, path, role }] }` ; version changée entre-temps : la plus récente rendue |
-| `fn::mail_sieve_seen_check` | session système, `mail.worker` | `{ account, hashes: 1 à 16 }` → `{ seen: [hash] }` (non échus) |
+| `fn::mail_sieve_seen_claim` | session système, `mail.worker` | `{ account, delivery_key, hash, expires_at }` → `{ seen }` : vu (inscrit, ou réservé par une autre remise, non échu), sinon réservé pour cette remise (15 minutes au plus) ; lecture et écriture dans une transaction (conflit rejoué par l'appelant) |
 | `fn::mail_sieve_script_broken` | session système, `mail.worker` | `{ script, version }` → `{ marked }` (rien si la version a changé) |
 
 Fonctions internes nouvelles : `fn::mail_sieve_limits` (réglages effectifs), `fn::mail_sieve_owner_check`
@@ -510,7 +512,7 @@ Chaque fonction sous 300 lignes ; `fn::mail_delivery_commit` découpée en cons�
 `SieveScriptRecord` ; `SieveScriptPutParams` / `SieveScriptPutResult` ; `SieveSpaceParams` /
 `SieveSpaceResult` ; `SieveActivateParams` / `SieveActivateResult` ; `SieveRenameParams` /
 `SieveRenameResult` ; `SieveDeleteParams` / `SieveDeleteResult` ; `SievePrepareParams` /
-`SievePrepared` ; `SieveSeenCheckParams` / `SieveSeenCheckResult` ; `SieveBrokenParams` /
+`SievePrepared` ; `SieveSeenClaimParams` / `SieveSeenClaim` ; `SieveBrokenParams` /
 `SieveBrokenResult` ; `ScriptSummary` (miroir du résumé de `lyxal_mail_proto`). Réécrits :
 `DeliveryItem.targets: Vec<DeliveryTarget>`, `DeliveryItem.sieve: Option<DeliverySieve>`,
 `DeliveryItemResult.messages`, `RecipientAccount.sieve: Option<ActiveSieve>`,
@@ -699,7 +701,7 @@ Checklist §13 des standards ; points marqués « vérifié » essayés sur le b
 | Inscription multi-dossiers qui allonge la transaction de remise | débit (objectif C5 déjà non tenu) | 8 cibles au plus ; cas rare ; mesure en 10b |
 | Script qui ne compile plus après un changement de profil ou de version | courrier mal classé en silence | garde implicite, `broken` posé et compté, refusé à l'activation ; liste rendue par `fn::mail_sieve_script_list` (le logiciel l'affiche) |
 | Compatibilité des logiciels (Thunderbird, Roundcube, K-9/Thunderbird Android) | refus d'un script valide ailleurs | profil proche de Dovecot (extensions les plus employées), essais réels |
-| Réponse d'absence envoyée par un message reçu deux fois (deux nœuds en même temps) | double réponse | rare ; identifiants vus écrits dans la transaction de l'inscription ; accepté |
+| Réponse d'absence envoyée par un message reçu deux fois (deux nœuds en même temps) | double réponse | identifiant vu réservé en base pour la remise avant les envois (`fn::mail_sieve_seen_claim`, une transaction) : une seule remise simultanée le voit non vu ; même règle pour `duplicate` |
 | Suite Pigeonhole qui exige des comportements propres à Dovecot | écarts | écarts écrits un par un ; l'oracle tranche |
 
 ---
@@ -732,7 +734,7 @@ des scripts en base (Q5) ; **V11** ManageSieve sur le port 4190 en STARTTLS, dro
 **V12** événements `mail.sieve.activated` et `.deactivated` sans donnée personnelle (§7) ;
 **V13** source Pigeonhole pour les essais (Q11).
 
-### 15.1. Décisions prises en cours d'exécution (validées par le CTO le 2026-12-03)
+### 15.1. Décisions prises en cours d'exécution (validées par le CTO les 2026-12-03 et 2026-12-04)
 
 * **10b — liste de l'administrateur (Q2)** : une adresse de redirection peut être calculée à la
   réception ; la liste montre donc tous les comptes dont le script actif redirige (indication
@@ -744,6 +746,31 @@ des scripts en base (Q5) ; **V11** ManageSieve sur le port 4190 en STARTTLS, dro
 * **10e — suite Pigeonhole** : tous les échecs triés ; ceux des extensions retenues corrigés.
 * **10e — `test_error :count`** : le compilateur s'arrête à la première erreur ; écart écrit dans
   le `README.md`.
+
+* **10d — mot de passe limité au protocole ManageSieve (Q7)** : `lyxal_auth` ne restreint pas
+  encore un mot de passe d'application à un protocole ; restriction par protocole (ManageSieve,
+  IMAP, POP3, dépôt) dans un petit lot séparé de `lyxal_auth`, sur plan propre.
+* **10d — `SETACTIVE`** (p95 39 ms, cible 30 ms) : activation par nom sans lecture du texte,
+  au 10e.
+* **10d — écoute sans service** : arrête le démarrage de l'hôte (erreur de configuration visible).
+* **10c — avis reçus sur une adresse de retour (`rp=`)** : passés aux filtres au 10e (la
+  résolution rend le script, Q12).
+* **10c — `reject`** : avis de non-remise (DSN) au lieu d'un MDN (RFC 5429), écart écrit dans le
+  `README.md`.
+* **10c — avis de refus perdu** quand l'expéditeur réessaie après un refus temporaire : accepté
+  le 2026-12-04, **limite levée** depuis : la raison du refus est gardée avec la fiche
+  d'idempotence de la remise (`mail_delivery.rejected`) ; un nouvel essai reçoit le même refus
+  (`550` si tous refusent, jamais `250` sans remise) et l'avis est repris sous sa clé
+  d'idempotence (mis en file s'il ne l'avait pas été, jamais deux fois).
+* **10c — décision « déjà vu » de `vacation` et `duplicate` coordonnée** entre remises et nœuds
+  (correction, à confirmer par le CTO) : l'identifiant est réservé en base pour la remise
+  (`fn::mail_sieve_seen_claim`, qui remplace `fn::mail_sieve_seen_check`) avant les envois ;
+  réservation de 15 minutes au plus, échéance de la période posée par l'inscription.
+* **10c — garde implicite** (correction, à confirmer par le CTO) : une copie `:fcc` de réponse
+  d'absence ne compte pas comme un rangement du message reçu ; une redirection refusée rétablit
+  la garde à côté d'elle.
+* **10c — débit des réponses d'absence en rafale sur un même compte** (6 remises/s, compteurs
+  d'envoi par compte) : accepté, repris avec les travaux de performance.
 
 ---
 
