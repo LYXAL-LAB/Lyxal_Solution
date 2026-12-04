@@ -732,7 +732,7 @@ des scripts en base (Q5) ; **V11** ManageSieve sur le port 4190 en STARTTLS, dro
 **V12** événements `mail.sieve.activated` et `.deactivated` sans donnée personnelle (§7) ;
 **V13** source Pigeonhole pour les essais (Q11).
 
-### 15.1. Décisions prises en cours d'exécution (validées par le CTO le 2026-12-03)
+### 15.1. Décisions prises en cours d'exécution (validées par le CTO les 2026-12-03 et 2026-12-04)
 
 * **10b — liste de l'administrateur (Q2)** : une adresse de redirection peut être calculée à la
   réception ; la liste montre donc tous les comptes dont le script actif redirige (indication
@@ -744,6 +744,20 @@ des scripts en base (Q5) ; **V11** ManageSieve sur le port 4190 en STARTTLS, dro
 * **10e — suite Pigeonhole** : tous les échecs triés ; ceux des extensions retenues corrigés.
 * **10e — `test_error :count`** : le compilateur s'arrête à la première erreur ; écart écrit dans
   le `README.md`.
+
+* **10d — mot de passe limité au protocole ManageSieve (Q7)** : `lyxal_auth` ne restreint pas
+  encore un mot de passe d'application à un protocole ; restriction par protocole (ManageSieve,
+  IMAP, POP3, dépôt) dans un petit lot séparé de `lyxal_auth`, sur plan propre.
+* **10d — `SETACTIVE`** (p95 39 ms, cible 30 ms) : activation par nom sans lecture du texte,
+  au 10e.
+* **10d — écoute sans service** : arrête le démarrage de l'hôte (erreur de configuration visible).
+* **10c — avis reçus sur une adresse de retour (`rp=`)** : passés aux filtres au 10e (la
+  résolution rend le script, Q12).
+* **10c — `reject`** : avis de non-remise (DSN) au lieu d'un MDN (RFC 5429), écart écrit dans le
+  `README.md`.
+* **10c — avis de refus perdu** quand l'expéditeur réessaie après un refus temporaire : accepté.
+* **10c — débit des réponses d'absence en rafale sur un même compte** (6 remises/s, compteurs
+  d'envoi par compte) : accepté, repris avec les travaux de performance.
 
 ---
 
