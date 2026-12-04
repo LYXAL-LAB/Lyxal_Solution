@@ -965,10 +965,7 @@ impl CompilerState<'_> {
                     v.mailbox_id.map_local_vars(last_id);
                     v.special_use.map_local_vars(last_id);
                 }
-                Instruction::Redirect(v) => {
-                    v.address.map_local_vars(last_id);
-                    v.by_time.map_local_vars(last_id);
-                }
+                Instruction::Redirect(v) => v.address.map_local_vars(last_id),
                 Instruction::Replace(v) => {
                     v.subject.map_local_vars(last_id);
                     v.from.map_local_vars(last_id);

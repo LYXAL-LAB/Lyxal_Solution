@@ -7,6 +7,7 @@
 // (`src/runtime/tests/glob.rs`, commit 3adead9, option AGPL de la double licence) ; chemins du module
 // `lyxal_mail_proto::sieve`, édition 2021, sans `unsafe` ni arrêt du processus, profil
 // d'extensions et bornes du plan du lot 10.
+// Sous-lot 10e (conformité Pigeonhole) : barre oblique inverse finale gardée comme caractère littéral.
 
 use super::comparator::{
     casemap_eq, contains_ignore_ascii_case, ends_with_ignore_ascii_case,
@@ -312,6 +313,11 @@ impl GlobPattern {
                     }
                 }
             }
+        }
+        // Lyxal : une barre oblique inverse finale n'échappe rien ; elle reste un caractère
+        // (comme Pigeonhole).
+        if is_escaped {
+            chars.push(PatternChar::Char('\\'));
         }
 
         let is_ascii = chars.iter().all(|c| match c {

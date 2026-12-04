@@ -7,6 +7,8 @@
 // (`src/compiler/grammar/tests/test_envelope.rs`, commit 3adead9, option AGPL de la double licence) ; chemins du module
 // `lyxal_mail_proto::sieve`, édition 2021, sans `unsafe` ni arrêt du processus, profil
 // d'extensions et bornes du plan du lot 10.
+// Sous-lot 10e (conformité Pigeonhole) : parties d'enveloppe réduites à `from` et `to`, étiquette `:zone` retirée
+// (extensions DSN et `deliverby` hors du profil).
 
 use crate::sieve::engine::{
     compiler::{
@@ -26,7 +28,6 @@ pub(crate) struct TestEnvelope {
     pub address_part: AddressPart,
     pub match_type: MatchType,
     pub comparator: Comparator,
-    pub zone: Option<i64>,
     pub is_not: bool,
 }
 
@@ -37,7 +38,6 @@ impl CompilerState<'_> {
         let mut comparator = Comparator::AsciiCaseMap;
         let mut envelope_list = None;
         let key_list;
-        let mut zone = None;
 
         loop {
             let mut token_info = self.tokens.unwrap_next()?;
@@ -82,20 +82,9 @@ impl CompilerState<'_> {
                     self.validate_argument(3, None, token_info.line_num, token_info.line_pos)?;
                     comparator = self.parse_comparator()?;
                 }
-                Token::Tag(Word::Zone) => {
-                    self.validate_argument(
-                        4,
-                        Capability::EnvelopeDeliverBy.into(),
-                        token_info.line_num,
-                        token_info.line_pos,
-                    )?;
-                    zone = self.parse_timezone()?.into();
-                }
                 _ => {
                     if envelope_list.is_none() {
                         let mut envelopes = Vec::new();
-                        let line_num = token_info.line_num;
-                        let line_pos = token_info.line_pos;
 
                         match token_info.token {
                             Token::StringConstant(s) => {
@@ -138,35 +127,6 @@ impl CompilerState<'_> {
                             _ => return Err(token_info.expected("constant string")),
                         }
 
-                        for envelope in &envelopes {
-                            match envelope {
-                                Envelope::ByTimeAbsolute
-                                | Envelope::ByTimeRelative
-                                | Envelope::ByMode
-                                | Envelope::ByTrace => {
-                                    self.validate_argument(
-                                        0,
-                                        Capability::EnvelopeDeliverBy.into(),
-                                        line_num,
-                                        line_pos,
-                                    )?;
-                                }
-
-                                Envelope::Notify
-                                | Envelope::Orcpt
-                                | Envelope::Ret
-                                | Envelope::Envid => {
-                                    self.validate_argument(
-                                        0,
-                                        Capability::EnvelopeDsn.into(),
-                                        line_num,
-                                        line_pos,
-                                    )?;
-                                }
-                                _ => (),
-                            }
-                        }
-
                         envelope_list = envelopes.into();
                     } else {
                         key_list = self.parse_raw_strings_token(token_info)?;
@@ -183,7 +143,6 @@ impl CompilerState<'_> {
             address_part,
             match_type,
             comparator,
-            zone,
             is_not: false,
         })))
     }
@@ -218,14 +177,6 @@ fn lookup_envelope(input: &str) -> Option<Envelope> {
         input.as_bytes(), Envelope,
         "from" => Envelope::From,
         "to" => Envelope::To,
-        "bytimeabsolute" => Envelope::ByTimeAbsolute,
-        "bytimerelative" => Envelope::ByTimeRelative,
-        "bymode" => Envelope::ByMode,
-        "bytrace" => Envelope::ByTrace,
-        "notify" => Envelope::Notify,
-        "orcpt" => Envelope::Orcpt,
-        "ret" => Envelope::Ret,
-        "envid" => Envelope::Envid,
     )
     .copied()
 }

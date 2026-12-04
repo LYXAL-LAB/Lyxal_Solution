@@ -9,6 +9,8 @@
 // `sieve/mod.rs`) ; arène de l'exécution empruntée en lecture (`&'x Arena`), sans `unsafe` ;
 // échéance de temps et plafond du texte lu par `body` ajoutés ; fonctions extérieures,
 // métadonnées, listes extérieures et notifications non portées.
+// Sous-lot 10e : parties d'enveloppe réduites à `from` et `to` (DSN et `deliverby` retirés) ;
+// adresses déjà redirigées notées dans le contexte.
 
 use ahash::{AHashMap, AHashSet};
 use compiler::grammar::Capability;
@@ -126,6 +128,9 @@ pub(crate) struct Context<'x> {
     pub(crate) oom: Cell<bool>,
     pub(crate) dynamic_regexes: RefCell<AHashMap<&'x str, Option<::regex::Regex>>>,
     pub(crate) num_redirects: usize,
+    /// Adresses déjà redirigées par cette exécution : une seconde redirection vers la même
+    /// adresse n'envoie rien de plus (RFC 5228, §2.10.3).
+    pub(crate) redirect_targets: Vec<&'x str>,
     pub(crate) num_instructions: usize,
     pub(crate) num_scanned_bytes: usize,
     pub(crate) num_out_messages: usize,
@@ -138,14 +143,6 @@ pub(crate) struct Context<'x> {
 pub(crate) enum Envelope {
     From = 0,
     To = 1,
-    ByTimeAbsolute = 2,
-    ByTimeRelative = 3,
-    ByMode = 4,
-    ByTrace = 5,
-    Notify = 6,
-    Orcpt = 7,
-    Ret = 8,
-    Envid = 9,
 }
 
 impl Envelope {
@@ -153,15 +150,7 @@ impl Envelope {
     pub(crate) fn from_code(code: u8) -> Envelope {
         match code {
             0 => Envelope::From,
-            1 => Envelope::To,
-            2 => Envelope::ByTimeAbsolute,
-            3 => Envelope::ByTimeRelative,
-            4 => Envelope::ByMode,
-            5 => Envelope::ByTrace,
-            6 => Envelope::Notify,
-            7 => Envelope::Orcpt,
-            8 => Envelope::Ret,
-            _ => Envelope::Envid,
+            _ => Envelope::To,
         }
     }
 }

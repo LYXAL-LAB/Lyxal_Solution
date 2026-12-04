@@ -7,6 +7,8 @@
 // (`src/runtime/actions/action_redirect.rs`, commit 3adead9, option AGPL de la double licence) ; chemins du module
 // `lyxal_mail_proto::sieve`, édition 2021, sans `unsafe` ni arrêt du processus, profil
 // d'extensions et bornes du plan du lot 10.
+// Sous-lot 10e (conformité Pigeonhole) : une redirection vers une adresse déjà redirigée n'envoie rien de plus
+// (RFC 5228 §4.2) ; adresses redirigées notées dans le contexte.
 
 use crate::sieve::engine::{
     bytecode::ops,
@@ -28,6 +30,18 @@ impl<'x> Context<'x> {
         let Some(address) = sanitize_address(address.to_string().as_ref()) else {
             return Ok(());
         };
+        if self
+            .redirect_targets
+            .iter()
+            .any(|done| done.eq_ignore_ascii_case(&address))
+        {
+            // Redirection déjà faite vers cette adresse : la garde implicite est annulée comme
+            // par la première, sans second envoi (RFC 5228, §2.10.3).
+            if !redirect.copy && matches!(&self.final_action, Some(Action::Keep { .. })) {
+                self.final_action = None;
+            }
+            return Ok(());
+        }
         if self.num_redirects >= self.runtime.max_redirects
             || self.num_out_messages >= self.runtime.max_out_messages
             || self
@@ -53,6 +67,7 @@ impl<'x> Context<'x> {
         self.num_redirects += 1;
         self.num_out_messages += 1;
         let address = self.alloc_string(address);
+        self.redirect_targets.push(address);
         self.actions.push(Action::SendMessage {
             source: MessageSource::Redirect,
             recipient: address,

@@ -135,12 +135,7 @@ fn verify_rec(
                 Err(Corrupt)
             }
         }
-        tag::NONE
-        | tag::INT
-        | tag::FLOAT
-        | tag::ENVELOPE
-        | tag::NOTIFY_ITEM
-        | tag::VARIABLE_NONE => Ok(()),
+        tag::NONE | tag::INT | tag::FLOAT | tag::ENVELOPE | tag::VARIABLE_NONE => Ok(()),
         tag::TEXT | tag::VAR_GLOBAL | tag::VAR_ENV => sieve.str(rec.str()).map(|_| ()),
         tag::REGEX => {
             sieve.str(rec.str())?;

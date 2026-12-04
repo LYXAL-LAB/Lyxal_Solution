@@ -321,6 +321,16 @@ fn refused_extensions_fail_at_compile_time() {
         );
         assert!(!Profile::lyxal().contains(extension));
     }
+    // Paramètres DSN et délai de remise : étiquettes et parties d'enveloppe inconnues.
+    for script in [
+        "redirect :notify \"never\" \"a@example.org\";",
+        "redirect :ret \"hdrs\" \"a@example.org\";",
+        "redirect :bytimerelative 600 \"a@example.org\";",
+        "require \"envelope\";\nif envelope \"orcpt\" \"a@example.org\" { keep; }",
+        "require \"envelope\";\nif envelope :zone \"+0100\" \"from\" \"a@example.org\" { keep; }",
+    ] {
+        compile(script).expect_err(script);
+    }
     let error = compile("require \"include\";\ninclude :global \"common\";")
         .expect_err("include :global refusé");
     assert_eq!(

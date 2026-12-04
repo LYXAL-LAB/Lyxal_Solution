@@ -7,6 +7,7 @@
 // (`src/compiler/lexer/word.rs`, commit 3adead9, option AGPL de la double licence) ; chemins du module
 // `lyxal_mail_proto::sieve`, édition 2021, sans `unsafe` ni arrêt du processus, profil
 // d'extensions et bornes du plan du lot 10.
+// Sous-lot 10e (conformité Pigeonhole) : mots des extensions DSN et `deliverby` retirés.
 
 use std::fmt::Display;
 
@@ -22,10 +23,6 @@ pub(crate) enum Word {
     AnyOf,
     Body,
     Break,
-    ByMode,
-    ByTimeAbsolute,
-    ByTimeRelative,
-    ByTrace,
     Comparator,
     Contains,
     Content,
@@ -106,7 +103,6 @@ pub(crate) enum Word {
     RemoveFlag,
     Replace,
     Require,
-    Ret,
     Return,
     Seconds,
     ServerMetadata,
@@ -157,10 +153,6 @@ pub(crate) fn lookup_words(input: &str) -> Option<Word> {
         "anyof" => Word::AnyOf,
         "body" => Word::Body,
         "break" => Word::Break,
-        "bymode" => Word::ByMode,
-        "bytimeabsolute" => Word::ByTimeAbsolute,
-        "bytimerelative" => Word::ByTimeRelative,
-        "bytrace" => Word::ByTrace,
         "comparator" => Word::Comparator,
         "contains" => Word::Contains,
         "content" => Word::Content,
@@ -241,7 +233,6 @@ pub(crate) fn lookup_words(input: &str) -> Option<Word> {
         "removeflag" => Word::RemoveFlag,
         "replace" => Word::Replace,
         "require" => Word::Require,
-        "ret" => Word::Ret,
         "return" => Word::Return,
         "seconds" => Word::Seconds,
         "servermetadata" => Word::ServerMetadata,
@@ -292,10 +283,6 @@ impl Display for Word {
             Word::AnyOf => f.write_str("anyof"),
             Word::Body => f.write_str("body"),
             Word::Break => f.write_str("break"),
-            Word::ByMode => f.write_str("bymode"),
-            Word::ByTimeAbsolute => f.write_str("bytimeabsolute"),
-            Word::ByTimeRelative => f.write_str("bytimerelative"),
-            Word::ByTrace => f.write_str("bytrace"),
             Word::Comparator => f.write_str("comparator"),
             Word::Contains => f.write_str("contains"),
             Word::Content => f.write_str("content"),
@@ -376,7 +363,6 @@ impl Display for Word {
             Word::RemoveFlag => f.write_str("removeflag"),
             Word::Replace => f.write_str("replace"),
             Word::Require => f.write_str("require"),
-            Word::Ret => f.write_str("ret"),
             Word::Return => f.write_str("return"),
             Word::Seconds => f.write_str("seconds"),
             Word::ServerMetadata => f.write_str("servermetadata"),

@@ -51,7 +51,6 @@ impl<'x> Context<'x> {
                     Envelope::To => {
                         user_addresses.push(value.to_string());
                     }
-                    _ => (),
                 }
             }
         }

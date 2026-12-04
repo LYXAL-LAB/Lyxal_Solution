@@ -10,12 +10,7 @@
 
 use super::{
     grammar::{
-        actions::{
-            action_mime::MimeOpts,
-            action_redirect::{ByTime, Notify},
-            action_set::Modifier,
-            action_vacation::Period,
-        },
+        actions::{action_mime::MimeOpts, action_set::Modifier, action_vacation::Period},
         instruction::Instruction,
         test::Test,
         tests::{test_body::BodyTransform, test_date::Zone, test_duplicate::DupMatch},
@@ -320,66 +315,6 @@ impl Codegen<'_> {
         }
     }
 
-    fn by_time(&mut self, by_time: &ByTime<Value>) -> ops::ByTime {
-        match by_time {
-            ByTime::Relative {
-                rlimit,
-                mode,
-                trace,
-            } => ops::ByTime {
-                kind: 0,
-                mode: *mode as u8,
-                trace: *trace,
-                rlimit: *rlimit,
-                alimit: Rec::tagged(tag::NONE),
-            },
-            ByTime::Absolute {
-                alimit,
-                mode,
-                trace,
-            } => ops::ByTime {
-                kind: 1,
-                mode: *mode as u8,
-                trace: *trace,
-                rlimit: 0,
-                alimit: self.inline(alimit),
-            },
-            ByTime::None => ops::ByTime {
-                kind: 2,
-                mode: 2,
-                trace: false,
-                rlimit: 0,
-                alimit: Rec::tagged(tag::NONE),
-            },
-        }
-    }
-
-    fn notify(&mut self, notify: &Notify) -> ops::NotifySpec {
-        match notify {
-            Notify::Never => ops::NotifySpec {
-                kind: 0,
-                items: Range::EMPTY,
-            },
-            Notify::Items(items) => {
-                let recs: Vec<Rec> = items
-                    .iter()
-                    .map(|item| Rec {
-                        b: *item as u8,
-                        ..Rec::tagged(tag::NOTIFY_ITEM)
-                    })
-                    .collect();
-                ops::NotifySpec {
-                    kind: 1,
-                    items: self.emitter.push_recs(&recs),
-                }
-            }
-            Notify::Default => ops::NotifySpec {
-                kind: 2,
-                items: Range::EMPTY,
-            },
-        }
-    }
-
     fn emit_op<T: OpEmit>(&mut self, op: &T) {
         op.emit_into(&mut self.emitter.code);
     }
@@ -409,9 +344,6 @@ impl Codegen<'_> {
                 let op = ops::Redirect {
                     copy: redirect.copy,
                     address: self.inline(&redirect.address),
-                    notify: self.notify(&redirect.notify),
-                    ret: redirect.return_of_content as u8,
-                    by_time: self.by_time(&redirect.by_time),
                 };
                 self.emit_op(&op);
             }
@@ -585,7 +517,6 @@ impl Codegen<'_> {
                     address_part: t.address_part as u8,
                     match_type: Match::from_match_type(&t.match_type),
                     comparator: t.comparator.code(),
-                    zone: t.zone,
                     is_not: t.is_not,
                 };
                 self.emit_op(&op);

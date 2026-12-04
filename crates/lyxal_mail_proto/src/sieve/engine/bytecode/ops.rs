@@ -118,11 +118,9 @@ impl Field for Match {
 composite_field! {
     MimeOpts { kind: u8, params: Range }
     Fcc { present: bool, mailbox: Rec, mailbox_id: Rec, create: bool, flags: Range, special_use: Rec }
-    ByTime { kind: u8, mode: u8, trace: bool, rlimit: u64, alimit: Rec }
     Zone { kind: u8, time: i64 }
     Period { kind: u8, value: u64 }
     DupMatch { kind: u8, value: Rec }
-    NotifySpec { kind: u8, items: Range }
     BodyTransform { kind: u8, content_types: Range }
 }
 
@@ -174,14 +172,14 @@ ops! {
     Require = 0 => { capabilities: Range }
     Keep = 1 => { flags: Range }
     FileInto = 2 => { copy: bool, create: bool, folder: Rec, flags: Range, mailbox_id: Rec, special_use: Rec }
-    Redirect = 3 => { copy: bool, address: Rec, notify: NotifySpec, ret: u8, by_time: ByTime }
+    Redirect = 3 => { copy: bool, address: Rec }
     Discard = 4 => {}
     Stop = 5 => {}
     Invalid = 6 => { name: Str, line_num: u32, line_pos: u32 }
     TestTrue = 7 => {}
     TestFalse = 8 => {}
     TestAddress = 9 => { header_list: Range, key_list: Range, address_part: u8, match_type: Match, comparator: u8, index: Option<i32>, mime_anychild: bool, is_not: bool }
-    TestEnvelope = 10 => { envelope_list: Range, key_list: Range, address_part: u8, match_type: Match, comparator: u8, zone: Option<i64>, is_not: bool }
+    TestEnvelope = 10 => { envelope_list: Range, key_list: Range, address_part: u8, match_type: Match, comparator: u8, is_not: bool }
     TestExists = 11 => { header_names: Range, mime_anychild: bool, is_not: bool }
     TestHeader = 12 => { header_list: Range, key_list: Range, match_type: Match, comparator: u8, index: Option<i32>, mime_opts: MimeOpts, mime_anychild: bool, is_not: bool }
     TestSize = 13 => { over: bool, limit: u64, is_not: bool }
