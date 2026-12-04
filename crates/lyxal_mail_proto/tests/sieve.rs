@@ -347,14 +347,16 @@ fn extracttext_requires_variables_and_a_foreverypart_loop() {
     )
     .expect_err("sans variables");
     assert!(error.message.contains("variables"), "{}", error.message);
-    let error = compile("require [\"extracttext\", \"variables\"];\nkeep;")
-        .expect_err("sans foreverypart");
+    let error =
+        compile("require [\"extracttext\", \"variables\"];\nkeep;").expect_err("sans foreverypart");
     assert!(error.message.contains("foreverypart"), "{}", error.message);
-    let error = compile(
-        "require [\"extracttext\", \"variables\", \"foreverypart\"];\nextracttext \"t\";",
-    )
-    .expect_err("hors de la boucle");
-    assert_eq!(error.message, "Extracttext used outside of foreverypart loop");
+    let error =
+        compile("require [\"extracttext\", \"variables\", \"foreverypart\"];\nextracttext \"t\";")
+            .expect_err("hors de la boucle");
+    assert_eq!(
+        error.message,
+        "Extracttext used outside of foreverypart loop"
+    );
     compile(
         "require [\"extracttext\", \"variables\", \"foreverypart\", \"mime\"];\n\
          foreverypart { extracttext :first 10 \"t\"; }",

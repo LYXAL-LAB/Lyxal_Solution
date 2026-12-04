@@ -13,10 +13,11 @@ socle SurrealQL de l'index, jetons et indexation, texte des pièces jointes, § 
 index plein texte » ; `SORT`, `THREAD`, `ESORT` et date de `Date` dans son fuseau, § « Tri et
 fils » ; serveur POP3 des ports 110 et 995, § « État actuel : `lyxal_mail::pop3` » ; conformité
 `imaptest` et clients POP3, mesures de bout en bout, § « Lot 9 : décisions du CTO et bilan ») ;
-filtres Sieve (lot 10, en cours : socle SurrealQL du sous-lot 10b, § « État actuel : filtres
-Sieve » ; exécution des scripts à la réception du sous-lot 10c, § « État actuel : filtres Sieve à
-la réception » ; serveur ManageSieve du port 4190, sous-lot 10d, § « État actuel :
-`lyxal_mail::managesieve` »).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
+filtres Sieve, ManageSieve et réponse d'absence (lot 10, réalisé : socle SurrealQL, § « État
+actuel : filtres Sieve » ; exécution des scripts à la réception, § « État actuel : filtres Sieve à
+la réception » ; serveur ManageSieve du port 4190, § « État actuel : `lyxal_mail::managesieve` » ;
+conformité Pigeonhole et clients ManageSieve, mesures de bout en bout, § « Lot 10 : décisions du
+CTO et bilan »).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
 permissions (`manifest.toml`, `[resources]`) ; son service Rust reçoit le courrier d'Internet
 sur le port 25 (session SMTP, refus dès `RCPT TO`, contrôles d'authenticité, politique DMARC,
 antivirus), dépose un message brut (lecture MIME, écriture **chiffrée au repos** par
@@ -238,11 +239,10 @@ l'écriture directe, identifiant et UID gardés.
 
 ## État actuel : filtres Sieve, socle SurrealQL (sous-lot 10b du lot 10)
 
-Le lot 10 (Sieve, ManageSieve, réponse d'absence) est en cours : son plan,
-[`implementation_plan.md`](implementation_plan.md), a été validé par le CTO le 2026-12-03. Le
-sous-lot 10b pose les données et les règles en SurrealQL ; l'interprète (`lyxal_mail_proto`,
-10a), l'exécution à la remise (10c, section suivante) et ManageSieve (10d, § « État actuel :
-`lyxal_mail::managesieve` ») sont faits.
+Lot 10 (Sieve, ManageSieve, réponse d'absence) réalisé ; décisions et bilan : § « Lot 10 :
+décisions du CTO et bilan ». Le sous-lot 10b pose les données et les règles en SurrealQL ;
+l'interprète est dans `lyxal_mail_proto` (10a), l'exécution à la remise est décrite à la section
+suivante (10c), ManageSieve au § « État actuel : `lyxal_mail::managesieve` » (10d).
 
 **Tables.** `mail_sieve_script` (`schema/21`) : script d'un compte, d'identifiant
 `mail_sieve_script:s<UUID v7>`, titulaire recopié du compte (`owner`), nom (1 à 128 caractères,
@@ -284,7 +284,7 @@ de l'organisation (taille, nombre, volume) appliquées aussi à une écriture di
 | `mail_sieve_script_get` | Script avec son texte (par identifiant, ou par nom sans la casse) | titulaire, compte de service |
 | `mail_sieve_script_put` | Écrit un script compilé par Rust : créé inactif, ou texte du script de même nom remplacé (version + 1, `broken` effacé) ; version attendue (`MAIL_SIEVE_VERSION_CONFLICT`) ; limites | titulaire |
 | `mail_sieve_script_space` | Place pour un script (`HAVESPACE`) | titulaire |
-| `mail_sieve_script_activate` | Script actif remplacé (l'ancien désactivé d'abord), ou désactivé | titulaire |
+| `mail_sieve_script_activate` | Script actif remplacé (l'ancien désactivé d'abord), désigné par son identifiant (`script`) ou par son nom sans la casse (`name`, 1 à 128 caractères, une seule lecture sans le texte ; nom absent : `MAIL_SIEVE_SCRIPT_NOT_FOUND`) ; ni l'un ni l'autre : désactivation ; les deux : `MAIL_INVALID_PARAMETERS` | titulaire |
 | `mail_sieve_script_rename` | Renommage (`MAIL_SIEVE_SCRIPT_EXISTS`) | titulaire |
 | `mail_sieve_script_delete` | Suppression d'un script inactif | titulaire |
 | `mail_sieve_prepare` | Texte (omis si le nœud a la version), adresses du compte puis alias qui le désignent, séparateur de sous-adresse, dossiers | compte de service |
@@ -357,8 +357,12 @@ Module `lyxal_mail::sieve` (moteur) et étape « filtres » de la chaîne de rem
 **Quand.** Seulement sur le courrier **reçu** (question Q12) : port 25 et route locale entre
 organisations, pour chaque compte dont la résolution rend un script actif qui compile
 (`RecipientAccount::sieve`). Jamais sur un avis déposé par le serveur dans la boîte d'un
-expéditeur, ni sur un message rangé par l'utilisateur. Les avis reçus sur une adresse de retour
-`rp=` ne sont pas filtrés : leur résolution ne rend pas de script (écart, voir « Écarts »).
+expéditeur, ni sur un message rangé par l'utilisateur. Un avis ou une réponse automatique
+reçu sur l'adresse de retour `rp=` d'un dépôt authentifié est remis au compte expéditeur **à
+travers ses filtres** (décision du CTO, Q12, sous-lot 10e) : `fn::mail_recipient_resolve`
+(`kind: return`) rend le script actif du compte (`sieve`, absent pour un compte inactif ou un
+script cassé), comme pour une adresse ordinaire ; un avis reçu pour un envoi de module, de
+transfert ou d'avis n'a pas de boîte et n'est pas filtré.
 
 **Moteur** (`SieveEngine`, un par nœud, session système de l'hôte, nom du nœud `smtp.hostname`) :
 compilateur et interprète du profil Lyxal (`lyxal_mail_proto::sieve`), bornes de la section
@@ -1947,7 +1951,7 @@ au nom de l'utilisateur.
 | `AUTHENTICATE "PLAIN"` (réponse initiale ou continuation, `"*"` annule) | TLS exigé ; mot de passe d'application (`MailAuthenticator`, protocole `managesieve` du journal de `lyxal_auth`, permission `mail.mailbox.access`, `required_permission`) ; compte actif ; réglages de l'organisation lus (`fn::mail_settings_get`) ; `managesieve.max_connections_per_account` (5) par compte et par nœud ; autres mécanismes non offerts | `OK "Authenticated."` ; `NO (ENCRYPT-NEEDED)` ; `NO "Authentication failed."` (fermeture au troisième) ; `BYE (TRYLATER)` (adresse bloquée, plafond du compte) ; `NO (TRYLATER)` (base indisponible) |
 | `LISTSCRIPTS` | `fn::mail_sieve_script_list` (256 au plus, borne de `sieve_max_scripts`) ; script actif marqué `ACTIVE` | |
 | `HAVESPACE`, `PUTSCRIPT`, `CHECKSCRIPT` | `fn::mail_sieve_script_space` ; texte UTF-8 exigé, compilé hors de la boucle asynchrone par l'interprète du sous-lot 10a (taille de l'organisation) ; erreur de compilation rendue par sa ligne ; `PUTSCRIPT` range le résumé du compilateur (`fn::mail_sieve_script_put`) ; redirection présente et redirections extérieures interdites par l'organisation : `OK (WARNINGS)` | `NO (QUOTA/MAXSIZE)`, `NO (QUOTA/MAXSCRIPTS)`, `NO (QUOTA)`, `NO "line N: …"` |
-| `GETSCRIPT`, `SETACTIVE` (`""` désactive), `RENAMESCRIPT`, `DELETESCRIPT` | nom résolu par `fn::mail_sieve_script_get`, puis `_activate`, `_rename`, `_delete` ; noms sans la casse, `vacation` réservé (10b) | `NO (NONEXISTENT)`, `NO (ALREADYEXISTS)`, `NO (ACTIVE)`, `NO (TRYLATER)` (conflit de version) |
+| `GETSCRIPT`, `SETACTIVE` (`""` désactive), `RENAMESCRIPT`, `DELETESCRIPT` | `SETACTIVE` : un seul appel `fn::mail_sieve_script_activate` par nom, sans lecture du texte (10e) ; autres : nom résolu par `fn::mail_sieve_script_get`, puis `_rename`, `_delete` ; noms sans la casse, `vacation` réservé (10b) | `NO (NONEXISTENT)`, `NO (ALREADYEXISTS)`, `NO (ACTIVE)`, `NO (TRYLATER)` (conflit de version) |
 | `NOOP [tag]`, `UNAUTHENTICATE`, `LOGOUT` | | `OK (TAG "t") "Done"`, `OK "Logout complete."` |
 
 Lignes : 8 Kio au plus hors littéraux (4 Kio par commande avant l'authentification), 4 arguments.
@@ -1982,16 +1986,192 @@ Essais : unitaires (`managesieve::{config,errors,metrics,session}`) ; `tests/it/
 sans TLS, `PLAIN` à réponse initiale et en continuation, annulation, trois échecs ; chaque
 commande et ses codes de réponse ; littéraux bornés par la taille de l'organisation, `{n}`
 refusé ; plafond du compte et session révoquée) ; hôte (`lyxal-groupware`, écoute `managesieve`
-en vrai `STARTTLS`). Client indépendant (`sieve-connect`, `sievelib`) : pas encore passé,
-conformité du sous-lot 10e.
+en vrai `STARTTLS`). Clients indépendants : § « Conformité : clients ManageSieve » ci-dessous.
 
 Mesures de bout en bout (`cargo test -p lyxal_mail --release --test it -- --ignored --nocapture
 measures_managesieve` ; moteur en mémoire, 50 appels sous TLS ; médiane / 95e centile, passage
 du 3 décembre 2026) : `PUTSCRIPT` d'un script de 64 Kio (977 règles, compilation comprise)
 22 / 31 ms (cible du plan : 150 ms au 95e centile) ; `LISTSCRIPTS` de 32 scripts 8,5 / 8,9 ms
-(cible : 20 ms) ; `SETACTIVE` 37 / 39 ms (cible : 30 ms, **non tenue** : deux appels, le nom
-résolu par `fn::mail_sieve_script_get`, qui lit aussi le texte, puis l'activation, qui écrit deux
-fiches et publie deux événements).
+(cible : 20 ms) ; `SETACTIVE` 37 / 39 ms (cible : 30 ms, **non tenue**). Depuis le 10e,
+`SETACTIVE` est un seul appel, activation par nom sans lecture du texte : environ 20 % de moins à
+conditions égales, cible toujours non tenue (§ « Mesures de bout en bout du lot 10 »).
+
+## Lot 10 : décisions du CTO et bilan
+
+Plan du lot 10 (Sieve, ManageSieve, réponse d'absence) validé par le CTO le 3 décembre 2026,
+exécuté en cinq sous-lots (10a interprète, 10b socle SurrealQL, 10c filtres à la réception, 10d
+ManageSieve, 10e conformité, mesures et documents) ; supprimé au sous-lot 10e une fois exécuté
+(régime pré-production, `.agents/AGENTS.md` §0.3, point 4 ; son texte reste dans l'historique
+Git). Ce qui doit lui survivre est ici ; l'état de chaque partie est décrit par les sections
+« État actuel : filtres Sieve », « État actuel : filtres Sieve à la réception », « État actuel :
+`lyxal_mail::managesieve` » et, pour l'interprète, par le README de
+[`lyxal_mail_proto`](../lyxal_mail_proto/README.md) ; les points ouverts par la
+[`ROADMAP.md`](ROADMAP.md).
+
+**Réponses aux questions Q1 à Q12 (toutes recommandations retenues le 2026-12-03)** :
+
+| # | Question | Réponse |
+| :-: | :--- | :--- |
+| Q1 | Redirection vers l'extérieur | **Fermée par défaut**, ouverte organisation par organisation (`sieve_redirect_external`) ; redirections entre comptes de l'installation toujours permises |
+| Q2 | Visibilité de l'administrateur | Liste des comptes dont le script actif redirige, avec la date d'activation, sans texte, nom ni adresse (`fn::mail_sieve_redirect_list`, `mail.domain.manage`) |
+| Q3 | Refus (`reject`) | `550` quand tous les comptes de la transaction refusent ; sinon avis de refus **seulement à un expéditeur authentifié**, rien sinon (écart assumé à la RFC 5429) |
+| Q4 | Expressions régulières | moteur `regex` (temps linéaire) ; référence arrière refusée à l'enregistrement |
+| Q5 | Rangement du texte des scripts | **en base**, lisible du seul titulaire ; seul le corps des messages est chiffré |
+| Q6 | Notifications (`enotify`) | non offertes (à revoir avec le webmail et `lyxal_notification`) |
+| Q7 | Droit de gérer ses filtres | permission existante `mail.mailbox.access`, mot de passe d'application ; restriction au protocole par un lot séparé de `lyxal_auth` (ci-dessous) |
+| Q8 | Réponse d'absence « simple » | au lot 12 (JMAP `VacationResponse`), par un script `vacation` engendré ; nom réservé |
+| Q9 | Limites par défaut | 32 scripts, 64 Kio par script, 1 Mio en tout, 3 redirections par message, une réponse d'absence par correspondant et par jour (une heure au plus court) ; scripts hors quota de courrier ; réglables par l'organisation sous le plafond de l'installation |
+| Q10 | Scripts imposés par l'organisation | au lot 13 ; `include :global` refusé d'ici là |
+| Q11 | Source Pigeonhole pour les essais | figée (`SOURCES.md` §1), jamais copiée |
+| Q12 | Filtres sur les messages rangés par l'utilisateur et les avis | filtres seulement sur le courrier **reçu** : port 25, route locale entre organisations, adresses de retour |
+
+**Décisions du plan (V1 à V13)** : V1 interprète porté de Stalwart dans
+`lyxal_mail_proto::sieve`, sans `unsafe`, sans les extensions propres à Stalwart ; V2 profil
+d'extensions (`Profile::lyxal`) ; V3 bornes (instructions, mémoire, échéance de 200 ms, texte lu)
+et garde implicite au-delà ; V4 étape « filtres » par compte, messages produits mis en file avant
+l'inscription sous clé d'idempotence ; V5 inscription vers plusieurs dossiers et sans cible par
+`fn::mail_delivery_commit` réécrite ; V6 origines d'envoi `redirect` et `vacation` ; V7
+redirection extérieure fermée par défaut (Q1) ; V8 `reject` selon Q3 ; V9 moteur `regex` (Q4) ;
+V10 texte des scripts en base (Q5) ; V11 ManageSieve sur le port 4190 en `STARTTLS`, droit de
+Q7 ; V12 événements `mail.sieve.activated` et `.deactivated` sans donnée personnelle ; V13 source
+Pigeonhole pour les essais (Q11).
+
+**Décisions prises en cours d'exécution (validées par le CTO les 2026-12-03 et 2026-12-04)** :
+
+* **10b — liste de l'administrateur (Q2)** : une adresse de redirection peut être calculée à la
+  réception ; la liste montre tous les comptes dont le script actif redirige (indication
+  `redirect_dynamic`), compte et date seulement.
+* **10b — script cassé** : non rendu par la résolution, le message est remis sans filtre.
+* **10b — `sieve_redirect_external`** : réglé par l'organisation, sans plafond de l'installation.
+* **10c — `reject`** : avis de non-remise (DSN) au lieu d'un MDN (RFC 5429), écart assumé.
+* **10c — avis de refus après un refus temporaire** : la raison du refus est gardée avec la
+  fiche d'idempotence de la remise (`mail_delivery.rejected`) ; un nouvel essai reçoit le même
+  refus et l'avis est repris sous sa clé d'idempotence, jamais deux fois.
+* **10c — décision « déjà vu » de `vacation` et `duplicate` coordonnée entre remises et nœuds** :
+  identifiant réservé en base pour la remise (`fn::mail_sieve_seen_claim`) avant les envois,
+  **réservation de 15 minutes au plus**, échéance de la période posée par l'inscription —
+  **validée par le CTO le 2026-12-04**.
+* **10c — garde implicite à côté d'une copie `:fcc`** : une copie `:fcc` de réponse d'absence ne
+  compte pas comme un rangement du message reçu ; une redirection refusée rétablit la garde à
+  côté d'elle — **validée par le CTO le 2026-12-04**.
+* **10c — débit des réponses d'absence en rafale sur un même compte** (6 remises/s) : accepté,
+  repris avec les travaux de performance.
+* **10c — avis reçus sur une adresse de retour (`rp=`)** : passés aux filtres au 10e (fait,
+  ci-dessous).
+* **10d — mot de passe limité au protocole ManageSieve (Q7)** : `lyxal_auth` ne restreint pas
+  encore un mot de passe d'application à un protocole (le protocole est seulement noté à son
+  journal) ; la restriction par protocole (ManageSieve, IMAP, POP3, dépôt) fera l'objet d'un
+  **petit lot séparé de `lyxal_auth`**, sur plan propre (`ROADMAP.md`).
+* **10d — `SETACTIVE`** (39 ms au 95e centile, cible 30 ms) : activation par nom sans lecture du
+  texte, faite au 10e (ci-dessous).
+* **10d — écoute sans service** : arrête le démarrage de l'hôte (erreur de configuration
+  visible).
+* **10e — extensions DSN et `deliverby`** : leur lecture est retirée du compilateur (aucune
+  n'entre au profil).
+* **10e — suite Pigeonhole** : tous les échecs triés, ceux des extensions retenues corrigés,
+  les autres classés (README de `lyxal_mail_proto`, « Suite Pigeonhole ») ; plancher relevé à
+  404.
+* **10e — `test_error :count`** : le compilateur s'arrête à la **première** erreur et n'en rend
+  qu'une, là où Pigeonhole les compte toutes (63 tests de la suite) ; **écart accepté**. Un
+  script fautif est toujours refusé, avec la ligne et la colonne de sa première erreur.
+
+**Sous-lot 10e (conformité, mesures, documents définitifs)** :
+
+* `fn::mail_sieve_script_activate` réécrite en place (régime pré-production) : script désigné
+  par son identifiant (`script`) ou par son **nom** sans la casse (`name`), lu par l'index
+  `(account, name_key)` **sans son texte** ; les deux ensemble refusés
+  (`MAIL_INVALID_PARAMETERS`), nom absent `MAIL_SIEVE_SCRIPT_NOT_FOUND`. `SETACTIVE` de
+  ManageSieve fait un seul appel (`SieveActivateParams::name`) ; banc SurrealQL
+  (`tests/filtres.test.surql` : activation par nom, casse, nom absent, paramètres en conflit) ;
+* avis et réponses automatiques reçus sur l'adresse de retour `rp=` d'un dépôt authentifié
+  filtrés par le script actif du compte expéditeur (`fn::mail_recipient_resolve` rend `sieve`
+  pour `kind: return` ; `ReturnTarget::sieve` ; bancs `tests/retours.test.surql` et essai
+  `a_report_on_a_return_address_passes_the_sender_filters` de `tests/it/returns.rs`) ;
+* interprète : extensions DSN et `deliverby` retirées, corrections de conformité, `extracttext`
+  dans `foreverypart` seulement ; Pigeonhole de 349 à **404** tests réussis (README de
+  `lyxal_mail_proto`) ;
+* conformité ManageSieve avec deux clients indépendants (ci-dessous) ; mesures de bout en bout ;
+* README, ROADMAP et SOURCES de `lyxal_mail`, `lyxal_mail_proto` et `apps/lyxal-groupware` mis à
+  l'état définitif du lot ; `.agents/AGENTS.md` §6 mis à jour ; plan supprimé.
+
+**Oracle différentiel `sieve-test`** (prévu par le plan) : **non fait** — `sieve-test` (paquet
+`dovecot-sieve`) n'est pas installé sur la machine des essais ; ouvert dans la feuille de route
+de `lyxal_mail_proto`.
+
+### Conformité : clients ManageSieve (sous-lot 10e)
+
+`scripts/conformance/managesieve.sh` (hors CI : téléchargement de `sievelib` par pip) lance
+l'essai ignoré `managesievetest_server` de `lyxal-groupware` (hôte complet, base embarquée
+neuve, écoute `managesieve` en `STARTTLS`, certificat d'essai vérifié par les clients), puis :
+
+* **`sievelib` 1.6.0** (Python, MIT ; `scripts/conformance/managesieve_sievelib.py`) : 34
+  étapes vérifiées — `STARTTLS` et `AUTHENTICATE PLAIN`, `IMPLEMENTATION`, extensions annoncées
+  et non annoncées (`enotify`, `envelope-dsn`, `redirect-deliverby`), `LISTSCRIPTS`,
+  `HAVESPACE`, `CHECKSCRIPT` valide et invalide (erreur rendue par sa ligne), `PUTSCRIPT` par
+  littéral `{n+}`, nom `vacation` réservé, `SETACTIVE`, `GETSCRIPT` (texte identique ;
+  `NONEXISTENT`), `RENAMESCRIPT` (actif gardé ; `ALREADYEXISTS`), `DELETESCRIPT` de l'actif
+  refusé (`ACTIVE`), `SETACTIVE ""`, suppressions, mot de passe faux refusé ;
+* **`sieve-connect` 0.90** (Perl, BSD-3-Clause, paquet du système ; une session par commande,
+  certificat vérifié par `--tlscafile`) : 11 étapes — `CHECKSCRIPT` valide et invalide,
+  `PUTSCRIPT`, `SETACTIVE`, `LISTSCRIPTS`, `GETSCRIPT` (texte identique), `DELETESCRIPT` de
+  l'actif refusé, désactivation, suppression, liste vide.
+
+**Passage du 4 décembre 2026 : aucun écart** pour les deux clients. `imtest` / `sivtest` de
+Cyrus ne sont pas disponibles sur la machine des essais.
+
+### Mesures de bout en bout du lot 10
+
+Objectifs du plan (machine de mesure : machine virtuelle de 4 cœurs partagée, base embarquée
+`mem://` dans le processus ; remesure sur la machine de référence du CTO à faire avec les autres
+objectifs, `ROADMAP.md`) :
+
+Passage du 4 décembre 2026, profil optimisé, essais `#[ignore]` lancés un à un (`cargo test -p
+lyxal_mail_proto --release --test sieve_measures -- --ignored --nocapture --test-threads 1` ;
+`cargo test -p lyxal_mail --release --test it -- --ignored --nocapture
+measures_delivery_with_and_without_a_script` puis `measures_managesieve`). La machine était plus
+chargée qu'aux passages des 10a, 10c et 10d (mêmes essais 20 à 50 % plus lents) : les écarts
+comptent plus que les valeurs absolues.
+
+| Mesure | Objectif du plan | Résultat | Tenu ? |
+| :--- | :--- | :--- | :-: |
+| Compilation d'un script de 5 Kio (100 règles) ; de 64 Kio | p95 ≤ 2 ms ; ≤ 50 ms | p95 174 µs ; p95 2,1 ms | oui |
+| Exécution de 100 règles `header` / `address` / `fileinto`, message de 10 Kio | p99 ≤ 1 ms | p99 71 µs | oui |
+| Pire cas : 10 000 instructions ; `body` sur 1 Mio ; `regex` | ≤ 200 ms | 30 µs ; arrêt à l'échéance, 201 ms au plus ; 6,5 ms au plus | oui (échéance dépassée d'une lecture du message au plus) |
+| Portage comparé au code d'origine | écart ≤ 20 % | + 17 % (compilation), + 7 % (exécution) en médiane (10a, même machine) | oui |
+| Remise à un compte avec script (cache chaud), 200 remises | écart p95 ≤ 5 ms | sans script p50 95,0 / p95 121,9 ms ; script de 20 règles p50 100,8 / p95 122,7 ms | oui (écart p95 0,8 ms) |
+| Débit de remise, 100 % des comptes à script (8 à la fois) | ≥ 90 % du débit sans script | 13 remises/s contre 12 | oui |
+| Résolution de `RCPT TO` avec lecture du script actif | écart p95 ≤ 1 ms | écart dans le bruit (banc SurrealQL du 10b : 7 à 12 ms sans, 8 à 10 ms avec) | oui |
+| Réponse d'absence : identifiant vu et mise en file | p95 ≤ 30 ms, hors transaction d'inscription | remise avec réponse p50 185 / p95 233 ms contre 95 / 122 ms sans (mise en file d'un envoi : trois allers-retours et un fichier chiffré) ; 4 remises/s, 8 à la fois sur le même compte | **non** (débit en rafale accepté par le CTO au 10c ; à remesurer sur la machine de référence) |
+| ManageSieve : `PUTSCRIPT` de 64 Kio | p95 ≤ 150 ms | p50 30 / p95 37 à 46 ms (compilation comprise) | oui |
+| ManageSieve : `LISTSCRIPTS` de 32 scripts | p95 ≤ 20 ms | p50 11 à 14 / p95 11 à 17 ms | oui |
+| ManageSieve : `SETACTIVE` | p95 ≤ 30 ms | activation par nom : p50 41 à 50 / p95 52 à 66 ms (trois passages) ; ancienne forme (`fn::mail_sieve_script_get` puis activation) dans les mêmes conditions : p50 49 à 55 / p95 71 à 73 ms | **non** (gain d'environ 20 % ; reste : deux écritures, chacune avec sa garde et la publication de son événement, `mail.sieve.deactivated` puis `mail.sieve.activated`) |
+| Mémoire : script compilé de 5 Kio ; 10 000 scripts | ≤ 200 Mio par nœud | code compilé de 8 048 octets pour 5 Kio (≈ 80 Mio pour 10 000 scripts de cette taille dans le cache, borné à 10 000) | oui (estimé sur la taille du code compilé, non mesuré dans le processus) |
+
+Exécution d'un script dans la remise : 8,1 ms en moyenne, demandes à la base comprises (800
+exécutions, dont 400 réponses d'absence), 143 ms au plus (premier passage, cache vide).
+
+**Possibilités SurrealDB évaluées** (checklist §13 des standards ; vérifiées sur le binaire
+`surreal` 3.3.4, base en mémoire, sous-lots 10b et 10e) :
+
+| Fonction de SurrealDB 3.3.4 | Décision |
+| :--- | :--- |
+| Champ calculé (`VALUE`) et **index unique** pour « un script actif par compte » (`active_account`) | **utilisé** (`NONE` multiples admis, second actif refusé par l'index, bascule de l'actif dans une transaction) |
+| Index unique composé `(account, name_key)`, `name_key` calculé en minuscules | **utilisé** : noms sans la casse ; lecture de l'activation par nom (10e) |
+| Taille en octets d'une chaîne (`array::len(<array><bytes>$s)`) | **utilisé** pour `size` et les limites (`string::len` compte les caractères) |
+| Projection sans `content` et `UPDATE ONLY … RETURN id` pour l'activation | **utilisés** (10e) : le texte (64 Kio au plus) n'est plus lu ni rendu par `SETACTIVE` |
+| Table de relation compte → script | **non retenue** : un lien `record<mail_account>` suffit, aucun parcours de graphe |
+| Script actif rangé dans `mail_account` | **non retenu** : `mail_account` est écrit à chaque message ; l'index unique se lit sans toucher cette fiche (lecture du script actif à la résolution : écart dans le bruit, 10b) |
+| `LIVE SELECT` pour invalider les scripts compilés des nœuds | **non retenu** : la version rendue par la résolution sert de clé du cache |
+| `CHANGEFEED` / `SHOW CHANGES` | **non retenu** : seule la version courante sert ; changements de l'actif publiés par événements |
+| Événements (`DEFINE EVENT`) | **utilisés** : garde de `mail_sieve_script`, publication `mail.sieve.*` par `fn::event_publish` |
+| Permissions par table et par champ | **utilisées** : règle de lecture par fiche de `mail_message` pour `mail_sieve_script`, nom et texte cachés à l'administrateur ; `mail_sieve_seen` fermée hors session système et compte de service |
+| Transactions | **utilisées** : activation (deux fiches), inscription multi-dossiers et identifiants vus dans la transaction de remise, réservation `fn::mail_sieve_seen_claim` |
+| Identifiant composé (`⟨<compte>_<empreinte>⟩`) pour `mail_sieve_seen` | **utilisé** : lecture directe sans index ; index `expires_at` pour la purge |
+| Recherche plein texte, `HNSW` | **non retenus** : rien à chercher dans les scripts |
+| Séquences pour `version` | **non retenues** : compteur propre à chaque script, avancé sous la garde |
+| Vues (`DEFINE TABLE … AS SELECT`), index `COUNT` | **non retenus** : 32 scripts au plus par compte |
+| `FLEXIBLE` | **non retenu** : `summary` a une forme fermée, typée |
+| `DEFINE ACCESS` | **non retenu** : sessions existantes |
 
 ## Lot 9 : décisions du CTO et bilan
 
@@ -2281,7 +2461,7 @@ dans [`SOURCES.md`](SOURCES.md). Les conséquences de licence sont traitées par
 | 7 — Transport sûr et rapports | MTA-STS, DANE, TLS-RPT, rapports DMARC, ARC |
 | 8 — IMAP (réalisé) | Serveur IMAP4rev2 et rev1, extensions, recherche bornée, conformité `imaptest` |
 | 9 — Recherche et POP3 (réalisé) | Index plein texte, texte des pièces jointes, `SORT`, `THREAD`, `ESORT`, POP3, conformité et mesures |
-| 10 — Sieve | Filtres à la réception, ManageSieve, réponse d'absence |
+| 10 — Sieve (réalisé) | Interprète Sieve (`lyxal_mail_proto`), filtres à la réception, réponse d'absence, ManageSieve, conformité Pigeonhole et clients ManageSieve, mesures |
 | 11 — Anti-spam | Règles, listes DNS, classement bayésien, réputation, quarantaine |
 | 12 — JMAP courrier | Cœur JMAP, courrier, dépôt, push, blobs, quotas |
 | 13 — Administration du courrier | Routes HTTP, certificats automatiques, configuration automatique |

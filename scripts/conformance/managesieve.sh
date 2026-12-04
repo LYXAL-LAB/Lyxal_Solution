@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Essai ManageSieve de l'hôte lyxal-groupware avec un client indépendant (sous-lot 10e du lot 10
-# du courrier) : `sievelib` de Python (client ManageSieve, licence MPL-2.0) puis `sieve-connect`
+# du courrier) : `sievelib` de Python (client ManageSieve, licence MIT) puis `sieve-connect`
 # (client en Perl, licence BSD, paquet `sieve-connect` de Debian ou d'Ubuntu).
 #
 # Les clients sont des OUTILS EXTÉRIEURS : `sievelib` est installé par pip dans un environnement

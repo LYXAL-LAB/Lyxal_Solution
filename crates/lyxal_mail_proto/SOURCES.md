@@ -264,7 +264,7 @@ Les cas d'essai de Mox transposés (`*_test.go`, `utf7_test.go`) relèvent de l'
 « superflu » par Mox) est la forme canonique de « ☺& » pour `encodify` et la RFC 3501 §5.1.3
 (`&-` représente `&`).
 
-## 7. Outils extérieurs (lot 8, décision I27)
+## 7. Outils extérieurs (lots 8 à 10, décision I27)
 
 | Outil | Version | Licence | Usage |
 | :--- | :--- | :--- | :--- |
@@ -272,6 +272,8 @@ Les cas d'essai de Mox transposés (`*_test.go`, `utf7_test.go`) relèvent de l'
 | `imaptest` (Dovecot) | commit `f0fbd425be10348a5fc95abdd440fc65d1aaedea` de `dovecot/imaptest`, avec les bibliothèques de `dovecot/core` au commit `bf4b1eadd502e25e63d94ddacc882e180dce81a3` | MIT (`COPYING`, `COPYING.MIT`) ; bibliothèques de Dovecot MIT ou LGPL-2.1 (même `COPYING`) | Banc de conformité extérieur (`scripts/conformance/imaptest.sh`, modes `scripts`, `stress` et `stress-sort` du sous-lot 9f), construit hors du dépôt suivi et lancé contre l'hôte ; jamais lié ni distribué, aucun code repris |
 | `poplib` (bibliothèque standard de Python) | celle de l'interpréteur du système (Python 3.13 au passage du sous-lot 9f) | PSF-2.0 | Client POP3 indépendant (`scripts/conformance/pop3_poplib.py`, lancé par `scripts/conformance/pop3.sh`, sous-lot 9f) ; aucun code repris |
 | `fetchmail` | paquet du système (6.4.38 d'Ubuntu au passage du sous-lot 9f) | GPL-2.0-or-later | Client POP3 indépendant lancé comme programme par `scripts/conformance/pop3.sh` (hors CI, sous-lot 9f) ; jamais lié ni distribué, aucun code repris |
+| `sievelib` (PyPI) | `==1.6.0`, installé par pip dans un environnement virtuel du dossier de travail | MIT (`COPYING` et métadonnées du paquet, vérifiés le 4 décembre 2026) | Client ManageSieve indépendant (`scripts/conformance/managesieve_sievelib.py`, lancé par `scripts/conformance/managesieve.sh`, hors CI, sous-lot 10e) ; jamais lié ni distribué, aucun code repris |
+| `sieve-connect` | paquet du système (0.90 d'Ubuntu au passage du sous-lot 10e) | BSD-3-Clause (`copyright` du paquet Debian, vérifié le 4 décembre 2026) | Client ManageSieve indépendant lancé comme programme par `scripts/conformance/managesieve.sh` (hors CI, sous-lot 10e) ; jamais lié ni distribué, aucun code repris |
 
 `mime::search` (texte pour la recherche) est écrit pour Lyxal, sans code repris.
 
@@ -394,10 +396,11 @@ propres à Stalwart (`compiler/grammar/expr/`, `runtime/expression.rs`, `Functio
 (`test_metadata.rs`), `include :global` (refusé à la compilation : `Global scripts (include
 :global) are not supported`), changement de l'enveloppe par le script (`set :envelope`),
 lecture et écriture du code compilé en octets (`Sieve::from_bytes`, `to_bytes`, `LoadError`,
-`ScriptArena`, `serde`) : les scripts compilés vivent seulement en mémoire. La lecture des
-paramètres DSN et `deliverby` (`envelope-dsn`, `redirect-dsn`, `envelope-deliverby`,
-`redirect-deliverby`) reste dans le compilateur, mais ces extensions sont refusées par le profil ;
-leur effet à l'exécution n'est pas porté.
+`ScriptArena`, `serde`) : les scripts compilés vivent seulement en mémoire, extensions DSN et
+`deliverby` (`envelope-dsn`, `redirect-dsn`, `envelope-deliverby`, `redirect-deliverby` :
+paramètres `:notify`, `:ret`, `:by…` de `redirect`, parties `orcpt`, `envid`, `notify`, `ret`
+et `:zone` d'`envelope`), retirées du compilateur au sous-lot 10e (décision du CTO : aucune
+n'entre au profil).
 
 Écarts voulus à la source :
 
@@ -430,6 +433,16 @@ leur effet à l'exécution n'est pas porté.
   rien et `:user` rend toute la partie locale.
 * **Identifiants vus** (`duplicate`, `vacation`) rendus en clair à l'appelant, qui les range sous
   leur empreinte (`lyxal_crypto`) : le crate ne dépend d'aucune primitive cryptographique.
+* **Corrections de conformité** (sous-lot 10e, relevées par la suite Pigeonhole sur les
+  extensions du profil) : étiquette collée au mot précédent et fins de ligne `CRLF` des chaînes
+  (`lexer/tokenizer.rs`, `lexer/word.rs`), comparateur inconnu refusé et `vacation-seconds` qui
+  implique `vacation` (`action_require.rs`), redirection en double sans second envoi
+  (`runtime/actions/action_redirect.rs`), `removeflag` ordonné (`action_flags.rs`),
+  `hasflag :count` sur des drapeaux distincts (`test_hasflag.rs`), motif à barre oblique finale
+  (`runtime/tests/glob.rs`), `extracttext` seulement dans `foreverypart` et avec `variables` et
+  `foreverypart` requis (`grammar/instruction.rs`, RFC 5703 §7) ; chaque fichier modifié le note
+  dans son en-tête. Le compilateur s'arrête toujours à la première erreur (Pigeonhole les compte
+  toutes : écart accepté par le CTO).
 * **Extension d'essai** `vnd.dovecot.testsuite` (fonctionnalité `sieve-testsuite`, jamais
   compilée par un hôte) : commandes `test*` du compilateur de Stalwart gardées (listes de chaînes
   acceptées, arrêt sur un argument inconnu remplacé par une erreur), interprétées par le banc

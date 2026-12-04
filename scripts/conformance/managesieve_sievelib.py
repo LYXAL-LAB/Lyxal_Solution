@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dialogue ManageSieve (RFC 5804) de `sievelib` avec l'hôte lyxal-groupware (sous-lot 10e).
 
-`sievelib` est un OUTIL EXTÉRIEUR (client ManageSieve de Python, licence MPL-2.0), installé par
+`sievelib` est un OUTIL EXTÉRIEUR (client ManageSieve de Python, licence MIT), installé par
 `scripts/conformance/managesieve.sh` dans un environnement virtuel du dossier de travail ; il
 n'est jamais lié à notre code, ni distribué avec lui, ni ajouté au workspace.
 
