@@ -14,8 +14,9 @@
 //!   `mail.submission.bounced`) et compte les autres ; inscription rejouable (un nouvel essai de
 //!   l'expéditeur ne change rien) ;
 //! * envoi d'un dépôt authentifié : le message (avis, ou réponse automatique qui vise le
-//!   `Return-Path`, RFC 3834) est remis dans la boîte de réception du compte expéditeur par la
-//!   chaîne de remise (idempotence du lot 5) ; compte désactivé ou supprimé : écarté ;
+//!   `Return-Path`, RFC 3834) est remis au compte expéditeur par la chaîne de remise
+//!   (idempotence du lot 5), filtré par son script Sieve actif comme un message reçu (question
+//!   Q12 : la résolution rend le script) ; compte désactivé ou supprimé : écarté ;
 //! * envoi d'un module, d'un transfert ou d'un avis : accepté puis écarté (aucune boîte où
 //!   aller), compté par l'appelant.
 //!
@@ -29,7 +30,9 @@ use crate::delivery::{
     DeliveryPipeline, PipelineResult, ReceivedMessage, RecipientTarget, Screened, TargetAccount,
 };
 use crate::error::{MailError, MailResult};
-use crate::models::{MailRecordId, ReturnAction, ReturnItem, ReturnRecordParams, SubmissionOrigin};
+use crate::models::{
+    ActiveSieve, MailRecordId, ReturnAction, ReturnItem, ReturnRecordParams, SubmissionOrigin,
+};
 use crate::store::MailStore;
 
 /// Longueur maximale d'une adresse transmise à `fn::mail_return_record`.
@@ -52,6 +55,9 @@ pub struct ReturnTarget {
     pub origin: SubmissionOrigin,
     /// Compte expéditeur d'un dépôt authentifié.
     pub account: Option<MailRecordId>,
+    /// Script Sieve actif du compte expéditeur (rendu par la résolution) : l'avis remis dans sa
+    /// boîte passe ses filtres, comme un message reçu (question Q12).
+    pub sieve: Option<ActiveSieve>,
 }
 
 /// Issue du traitement d'un message reçu sur une adresse de retour.
@@ -177,7 +183,10 @@ impl BounceProcessor {
                 address: target.address.clone(),
                 rcpt: target.address.clone(),
                 tenant: target.tenant.clone(),
-                accounts: vec![TargetAccount::plain(account.clone())],
+                accounts: vec![TargetAccount {
+                    account: account.clone(),
+                    sieve: target.sieve.clone(),
+                }],
             }],
             ..message.clone()
         };

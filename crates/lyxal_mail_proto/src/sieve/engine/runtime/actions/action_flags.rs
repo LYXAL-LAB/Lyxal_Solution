@@ -7,6 +7,8 @@
 // (`src/runtime/actions/action_flags.rs`, commit 3adead9, option AGPL de la double licence) ; chemins du module
 // `lyxal_mail_proto::sieve`, édition 2021, sans `unsafe` ni arrêt du processus, profil
 // d'extensions et bornes du plan du lot 10.
+// Sous-lot 10e (conformité Pigeonhole) : `removeflag` garde l'ordre des drapeaux restants et retire toutes les
+// occurrences d'une variable (RFC 5232 §3.3).
 
 use crate::sieve::engine::{
     bytecode::{
@@ -55,11 +57,10 @@ impl<'x> Context<'x> {
                 })?;
             }
             _ => {
+                // Lyxal : retrait sans changer l'ordre des drapeaux restants (RFC 5232 §3.3).
                 self.tokenize_flags(script, edit.flags, |flag| {
                     for flag in flag.split_ascii_whitespace() {
-                        if let Some(pos) = flags.iter().position(|f| f.eq_ignore_ascii_case(flag)) {
-                            flags.swap_remove(pos);
-                        }
+                        flags.retain(|f| !f.eq_ignore_ascii_case(flag));
                     }
                     false
                 })?;
@@ -111,17 +112,25 @@ impl<'x> Context<'x> {
                     .get_variable(script, edit.name)?
                     .map(|v| v.to_string().into_owned())
                     .unwrap_or_default();
-                let mut current_flags: Vec<&str> = flags.split(' ').collect();
+                // Lyxal : chaque occurrence retirée, drapeaux restants dans leur ordre et
+                // séparés par une espace ; liste inchangée si rien n'est retiré (RFC 5232
+                // §3.3, comme Pigeonhole).
+                let mut removed: Vec<&'x str> = Vec::new();
                 self.tokenize_flags(script, edit.flags, |flag| {
-                    if let Some(pos) = current_flags
-                        .iter()
-                        .position(|lflag| lflag.eq_ignore_ascii_case(flag))
-                    {
-                        current_flags.swap_remove(pos);
-                    }
+                    removed.push(flag);
                     false
                 })?;
-                current_flags.join(" ")
+                let current: Vec<&str> = flags.split_ascii_whitespace().collect();
+                let kept: Vec<&str> = current
+                    .iter()
+                    .copied()
+                    .filter(|kept| !removed.iter().any(|flag| flag.eq_ignore_ascii_case(kept)))
+                    .collect();
+                if kept.len() == current.len() {
+                    flags
+                } else {
+                    kept.join(" ")
+                }
             }
         };
         self.set_variable(script, edit.name, value.into())

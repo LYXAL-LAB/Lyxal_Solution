@@ -7,6 +7,8 @@
 // (`src/compiler/lexer/tokenizer.rs`, commit 3adead9, option AGPL de la double licence) ; chemins du module
 // `lyxal_mail_proto::sieve`, édition 2021, sans `unsafe` ni arrêt du processus, profil
 // d'extensions et bornes du plan du lot 10.
+// Sous-lot 10e (conformité Pigeonhole) : étiquette collée au mot qui précède acceptée (`header:contains`) ; fins de ligne des
+// chaînes ramenées à CRLF quand le script n'a que des LF (RFC 5228 §2.4.2).
 
 use super::{word::lookup_words, StringConstant, Token};
 use crate::sieve::engine::{
@@ -457,9 +459,17 @@ impl Iterator for Tokenizer<'_> {
                                     continue 'outer;
                                 }
                             }
+                        } else if matches!(self.peek_byte(), Some(b) if b.is_ascii_alphabetic()) {
+                            // Lyxal : étiquette collée au mot qui précède (`header:contains`),
+                            // permise par la grammaire de la RFC 5228 (§8.1, espaces
+                            // facultatifs entre les jetons).
+                            let word = self.get_current_token();
+                            self.token_is_tag();
+                            if let Some(word) = word {
+                                return Some(Ok(word));
+                            }
                         } else {
                             return Some(Ok(self.get_token(Token::Colon)));
-                            //return Some(Err(self.invalid_character()));
                         }
                     }
                     b'"' => {
@@ -551,6 +561,10 @@ impl Iterator for Tokenizer<'_> {
                     }
                     b'\n' => {
                         self.new_line();
+                        // Lyxal : fins de ligne en CRLF, comme dans une chaîne multiligne.
+                        if last_ch != b'\r' {
+                            self.push_byte(b'\r');
+                        }
                         self.push_byte(b'\n');
                         self.skip_string_chunk();
                     }
@@ -604,6 +618,11 @@ impl Iterator for Tokenizer<'_> {
                     }
                     b'\n' => {
                         self.new_line();
+                        // Lyxal : les lignes d'une chaîne multiligne finissent par CRLF
+                        // (RFC 5228, §2.4.2), même dans un script écrit avec des LF seuls.
+                        if last_ch != b'\r' {
+                            self.push_byte(b'\r');
+                        }
                         self.push_byte(b'\n');
                     }
                     b'{' if (last_ch == b'$' || last_ch == b'%') => {

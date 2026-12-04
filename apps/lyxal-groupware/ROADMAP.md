@@ -11,6 +11,14 @@ décrit par `implementation_plan.md` à la racine du dépôt.
 | 7 | DAV (agendas, contacts) ; séparation du port public et du port interne de santé | lot 15 |
 | 8 | Durcissement, charge, essais réels (dont ceux de la réception SMTP : `crates/lyxal_mail/ROADMAP.md`) | lots 21, 22 |
 
+## Points relevés au lot 10 (Sieve, ManageSieve)
+
+* **Mot de passe d'application limité à un protocole** (ManageSieve, IMAP, POP3, dépôt) : petit
+  lot séparé de `lyxal_auth`, sur plan propre (décision du CTO au sous-lot 10d) ; l'hôte n'a
+  rien à changer, l'authentificateur commun lui passe déjà le protocole.
+* **Conformité ManageSieve en CI** : `scripts/conformance/managesieve.sh` (`sievelib` par pip,
+  `sieve-connect` du système) reste hors CI ; entrée au lot 21 avec une image préparée.
+
 ## Points relevés au lot 2 de `lyxal_infra` (publication DNS du courrier)
 
 * **`[dns.publish]` identique sur tous les nœuds** : la tâche `mail.dkim_provision` déclare les

@@ -1,7 +1,7 @@
 # `lyxal_mail_proto` — syntaxes du courrier
 
-**État : lot 10 du programme courrier en cours (sous-lots 10a, interprète Sieve, et 10d, syntaxe
-ManageSieve, réalisés ; lot 9 réalisé).** Crate Rust membre du workspace, sous licence
+**État : lot 10 du programme courrier réalisé (interprète Sieve, syntaxe ManageSieve,
+conformité Pigeonhole ; lot 9 réalisé).** Crate Rust membre du workspace, sous licence
 `AGPL-3.0-only`. Il contient dix modules : `mime`, la lecture d'un
 message (lot 4) ; `smtp`, la syntaxe SMTP côté serveur (lot 5, `AUTH` au lot 6) et côté client
 (lot 6) ; `dsn`, l'écriture et la lecture des avis de non-remise (lot 6) ; `imap`, la syntaxe
@@ -403,8 +403,9 @@ RFC 1939, 2449, 2595 §4, 3206, 5034, 6856.
 
 ## Interprète Sieve (`lyxal_mail_proto::sieve`, sous-lot 10a)
 
-Porté de Stalwart `sieve` (provenance, parties non portées et écarts : `SOURCES.md` §10) ; plan
-du lot 10 dans `crates/lyxal_mail/implementation_plan.md` (§3 à §6, §11, §12). Aucun `unsafe`,
+Porté de Stalwart `sieve` (provenance, parties non portées et écarts : `SOURCES.md` §10) ;
+décisions du lot 10 (V1 à V13, Q1 à Q12) : `crates/lyxal_mail/README.md`, § « Lot 10 : décisions
+du CTO et bilan ». Aucun `unsafe`,
 aucun arrêt du processus ; aucune entrée-sortie : le crate compile et exécute, l'appelant
 (`lyxal_mail`, sous-lot 10c) lit les scripts, répond aux demandes et applique les actions.
 
@@ -422,7 +423,12 @@ aucun arrêt du processus ; aucune entrée-sortie : le crate compile et exécute
   l'ordre de la capacité `SIEVE` de ManageSieve, `remove` en retire une (réglage d'une
   organisation). Toute autre extension (`enotify`, `extlists`, `envelope-dsn`, `redirect-dsn`,
   `envelope-deliverby`, `redirect-deliverby`, `convert`, `mboxmetadata`, `servermetadata`,
-  `imapsieve`, `vnd.*`) et `include :global` sont refusés **à la compilation**.
+  `imapsieve`, `vnd.*`) et `include :global` sont refusés **à la compilation**. Les paramètres
+  et parties d'enveloppe de ces extensions DSN et `deliverby` (`redirect :notify`, `:ret`,
+  `:by…`, `envelope "orcpt"`, `"envid"`, `"notify"`, `"ret"`, `envelope :zone`) ne sont plus lus
+  par le compilateur (sous-lot 10e, décision du CTO) : étiquette ou partie inconnue.
+* **`extracttext`** (RFC 5703 §7) : seulement dans une boucle `foreverypart`, et avec
+  `variables` et `foreverypart` dans les `require` du script (comme Pigeonhole ; sous-lot 10e).
 * **Bornes** (plan §6) : compilation (`CompileLimits` : script 64 Kio, chaîne 4 096 octets, nom
   de variable 32, en-tête ajouté 1 024, 15 blocs et 15 tests imbriqués, 3 `foreverypart`, 30
   variables de correspondance, 128 variables locales, 6 `include`) ; exécution (`RunLimits` :
@@ -472,19 +478,47 @@ l'extension d'essai ; commandes interprétées : `test`, `test_fail`, `test_set`
 enveloppe), `test_message` (`:smtp`, `:folder`), `test_result_action`, `test_result_execute`,
 `test_result_reset`, `test_script_compile`, `test_script_run`, `test_error`,
 `test_mailbox_create` ; `test_config_*`, `test_binary_*`, `test_imap_metadata_set` et
-`test_result_print` acceptées sans effet. Relevé du sous-lot 10a : **26 fichiers refusés par le
-profil** (`enotify`, `extlists`, `mboxmetadata`, `vnd.dovecot.*`, programmes extérieurs, trois
-fichiers qui emploient un nom d'en-tête invalide ou l'enveloppe `auth` en clair), 122 exécutés
-sans arrêt : **349 tests réussis**, 228 en échec, 3 non pris en charge (`test_multiscript`,
-`test_imap_metadata_set` dans un test). Réussis en entier : `date`, `encoded-character`, `ihave`,
-`control-*`, `test-*`, `lexer` ; presque : `variables` 54/60, `match-types` 37/38, `relational`
-22/24, `mime` 35/45, `imap4flags` 22/31, `body` 19/25. Les échecs restants viennent surtout du
-banc (une seule erreur de compilation rendue là où Pigeonhole en compte plusieurs : `compile`,
-`test_error :count` ; réglages `test_config_set` sans effet : `spamvirustest`, une partie de
-`vacation` et d'`editheader` ; scripts d'essai qui demandent une extension refusée : `enotify`,
-`extlists`, `metadata`) ; leur tri un par un et la liste des écarts restants sont faits au
-sous-lot 10e (plan §11.3), avec l'oracle `sieve-test`. Le nombre de tests réussis est gardé comme
-plancher par l'essai (`PASSED_FLOOR`).
+`test_result_print` acceptées sans effet. Le nombre de tests réussis est gardé comme plancher
+par l'essai (`PASSED_FLOOR`, 404).
+
+| Relevé | Fichiers refusés | Exécutés | Tests réussis | En échec | Non pris en charge |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Sous-lot 10a | 26 | 122 | 349 | 228 | 3 |
+| Sous-lot 10e (4 décembre 2026) | 27 | 121 | **404** | 168 | 3 |
+
+**Corrigé au 10e** (extensions du profil, décision du CTO : tous les échecs triés, ceux des
+extensions retenues corrigés) : étiquette collée au mot précédent et fins de ligne `CRLF` des
+chaînes (lexer), comparateur inconnu refusé, `vacation-seconds` qui implique `vacation`,
+redirection en double sans second envoi, `removeflag` ordonné, `hasflag :count` sur des
+drapeaux distincts, motif `:matches` à barre oblique finale, `extracttext` (dans
+`foreverypart`, avec `variables` et `foreverypart` requis) ; extensions DSN et `deliverby`
+retirées du compilateur (`testsuite.svtest`, qui emploie l'enveloppe `auth`, est désormais
+refusé : un fichier refusé de plus). Le banc lui-même tire l'enveloppe des en-têtes du message
+d'essai, remet tout le résultat à zéro par `test_result_reset` et range une fois un dossier
+nommé deux fois. Réussis en entier : `lexer`, `control-*`, `test-*`, `match-types`,
+`comparators` (hors `i;unicode-casemap`), `encoded-character`, `date`, `ihave`, `index`,
+`mailbox`, `special-use` et `duplicate` à l'exécution, `relational`, `regex`, `subaddress`,
+`variables`, `include`, `mime`, `imap4flags`, `editheader` et `vacation` hors des fichiers et
+tests classés ci-dessous.
+
+**Échecs restants, classés** (tous en dehors d'un défaut connu des extensions retenues) :
+
+| Classe | Tests | Raison |
+| :--- | ---: | :--- |
+| Nombre d'erreurs (`test_error :count`) | 63 | **Écart voulu** (décision du CTO) : le compilateur s'arrête à la **première** erreur, Pigeonhole les compte toutes (`compile/errors` 19, `compile/recover` 3, `errors.svtest` de `body`, `duplicate`, `editheader`, `imap4flags`, `include`, `index`, `mime`, `regex`, `relational`, `special-use`, `variables`). Le script est bien refusé, à la ligne de sa première erreur |
+| Extensions refusées par le profil (§5.2 du lot 10) | 27 fichiers refusés (avec les 3 ci-dessous), 24 tests | `enotify`, `extlists`, `mboxmetadata` / `servermetadata`, `vnd.dovecot.*`, programmes extérieurs (`vnd.dovecot.pipe`, `filter`, `execute`), `i;unicode-casemap`, plusieurs scripts à la suite (`multiscript`, `test_multiscript`) ; leurs fichiers `errors.svtest` exécutés en échec |
+| Réglages de Dovecot (`test_config_set`, sans effet) | ≈ 38 | `spamtest`, `spamtestplus`, `virustest` (verdict « non analysé » jusqu'au lot 11 du courrier), délimiteurs de sous-adresse configurés, en-têtes protégés configurés et taille d'`editheader`, longueur des variables (4 000 octets de Pigeonhole, 4 096 octets ici), sujet d'absence configuré, limite de temps de calcul (`errors-cpu-limit` : notre échéance est de 200 ms), `sieve_user_email` |
+| Redirection : enveloppe et boucle (`execute/smtp`, 12) | 12 | l'interprète rend l'action ; l'enveloppe (`rp=`, expéditeur du compte), la détection des boucles (`Received` comptés, nœud) et l'absence de `X-Sieve-Redirected-From` relèvent de `lyxal_mail` (`lyxal_mail::sieve`), pas du banc |
+| Inclusions résolues à l'exécution | 6 | `include` demande le script à l'appelant pendant l'exécution (`Request::Include`, scripts en base) : une inclusion absente ou circulaire est une erreur d'exécution (garde implicite), pas de compilation ; espaces de noms par fichier et par dictionnaire de Dovecot non offerts |
+| Conflits et limites d'actions | 9 | conflits de `reject` avec `keep`, `fileinto`, `redirect`, `vacation` acceptés (`reject` l'emporte, garde implicite annulée, règle de `lyxal_mail`) ; limites d'actions et de redirections : actions au-delà sautées sans échec (bornes du §6) ; dossier absent ou au nom invalide : remis dans la boîte de réception par `lyxal_mail` (pas d'échec d'exécution) |
+| Ordre et forme du résultat | 4 | `keep` rangé en fin d'issue (`execute/actions`) ; drapeaux rangés et mot-clé `$HasNoAttachment` propre à Dovecot (`imap4flags/flagstore`, `execute`, `fuzz1`) |
+| Réponse d'absence (`vacation/message`, `reply`) | 8 | adresses du compte remises par l'appelant (`ExecutionParams`) : pas d'« adresse configurée », pas de réponse pour le destinataire d'origine (`ORCPT`) ni pour « tout destinataire » ; `To` de la réponse = expéditeur d'enveloppe (RFC 5230 §5.7) même inconnu |
+| Autres écarts mineurs | 12 | `address-normalize` (adresse de redirection non normalisée par le banc) ; enveloppe à route source acceptée (`envelope`) ; environnement `name` = `Lyxal` ; `body` sur `message/rfc822`, type à double barre oblique, recherche imbriquée ; `mime/calendar-example` (partie mal formée lue autrement par `mail-parser`) ; variables de correspondance remises à zéro après `body` ; `editheader` : valeur avec `NUL` non refusée à la compilation, nom de champ calculé non contrôlé à l'exécution, garde après une erreur d'exécution ; `fuzz2` |
+| Plus strict que Pigeonhole | 2 fichiers | nom d'en-tête invalide refusé à la compilation (`test-header.svtest`, `mime/header.svtest` refusés en entier) |
+
+L'**oracle différentiel `sieve-test`** (plan du lot 10, §11.3) n'est pas fait : `sieve-test`
+n'est pas installé sur la machine des essais (paquet `dovecot-sieve` de Debian, installable) ;
+ouvert dans la [`ROADMAP.md`](ROADMAP.md).
 
 ### Mesures (sous-lot 10a)
 
@@ -506,7 +540,7 @@ scripts et message, banc hors dépôt, même machine, lancés à la suite) :
 pour la vérification du code compilé, que Stalwart ne fait qu'au chargement), + 10 % pour 64 Kio ;
 exécution + 7 % en médiane, identique au 99e centile. L'échéance est dépassée au plus de la durée
 d'une lecture du message (≈ 1 ms sur 1 Mio) : elle est contrôlée après chacune. Mesures de bout en
-bout (remise, cache, ManageSieve, mémoire de 10 000 scripts) : sous-lots 10c et 10e.
+bout (remise, cache, ManageSieve) : `crates/lyxal_mail/README.md`.
 
 ## Syntaxe ManageSieve (`lyxal_mail_proto::managesieve`, sous-lot 10d)
 
@@ -660,7 +694,8 @@ session POP3 pour `USER` / `PASS` et `AUTH PLAIN` (sous-lot 9e).
   contrôles de la réponse d'absence (`List-*`, `Precedence`, `Auto-Submitted`, `<>`,
   `MAILER-DAEMON`, destinataire absent) ; en-têtes protégés d'`editheader` ; référence arrière
   refusée ; sous-adressage coupé ; demandes `Include`, `MailboxExists`, `Seen` ; octets
-  quelconques compilés sans arrêt ;
+  quelconques compilés sans arrêt ; paramètres DSN et `deliverby` refusés, `extracttext` hors
+  de `foreverypart` ou sans `variables` refusé (sous-lot 10e) ;
 * suite Pigeonhole (fonctionnalité `sieve-testsuite`) et mesures de l'interprète : section
   « Interprète Sieve » ci-dessus.
 * mesures du texte des pièces jointes (sous-lot 9c, essai `#[ignore]`

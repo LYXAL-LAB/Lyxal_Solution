@@ -7,6 +7,8 @@
 // (`src/compiler/grammar/instruction.rs`, commit 3adead9, option AGPL de la double licence) ; chemins du module
 // `lyxal_mail_proto::sieve`, édition 2021, sans `unsafe` ni arrêt du processus, profil
 // d'extensions et bornes du plan du lot 10.
+// Sous-lot 10e (conformité Pigeonhole) : `extracttext` seulement dans `foreverypart`, avec
+// `variables` et `foreverypart` requis (RFC 5703 §7) ; `redirect` sans paramètres DSN.
 
 use super::tests::test_ihave::Error;
 use super::{
@@ -433,6 +435,15 @@ impl Compiler {
                                 token_info.line_num,
                                 token_info.line_pos,
                             )?;
+                            // Lyxal : seulement dans une boucle `foreverypart` (RFC 5703 §7)
+                            if !matches!(&state.block.btype, Word::ForEveryPart)
+                                && !state
+                                    .block_stack
+                                    .iter()
+                                    .any(|block| matches!(&block.btype, Word::ForEveryPart))
+                            {
+                                return Err(token_info.custom(ErrorType::ExtractTextOutsideLoop));
+                            }
                             state.parse_extracttext()?;
                         }
 
@@ -798,6 +809,21 @@ impl Compiler {
             });
         }
 
+        // Lyxal : `extracttext` exige `variables` et `foreverypart` dans les `require` du
+        // script (RFC 5703 §7, comme Pigeonhole)
+        if state.has_capability(&Capability::ExtractText) {
+            if let Some(missing) = [Capability::Variables, Capability::ForEveryPart]
+                .into_iter()
+                .find(|capability| !state.has_capability(capability))
+            {
+                return Err(CompileError {
+                    line_num: 0,
+                    line_pos: 0,
+                    error_type: ErrorType::UndeclaredCapability(missing),
+                });
+            }
+        }
+
         // Map local variables
         let mut num_vars = std::cmp::max(state.vars_num_max, state.vars_num);
         if state.vars_local > 0 {
@@ -965,10 +991,7 @@ impl CompilerState<'_> {
                     v.mailbox_id.map_local_vars(last_id);
                     v.special_use.map_local_vars(last_id);
                 }
-                Instruction::Redirect(v) => {
-                    v.address.map_local_vars(last_id);
-                    v.by_time.map_local_vars(last_id);
-                }
+                Instruction::Redirect(v) => v.address.map_local_vars(last_id),
                 Instruction::Replace(v) => {
                     v.subject.map_local_vars(last_id);
                     v.from.map_local_vars(last_id);

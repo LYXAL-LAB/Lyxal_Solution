@@ -115,6 +115,7 @@ impl<'x> Context<'x> {
             user_full_name: "".into(),
             current_time: super::platform::unix_time(),
             num_redirects: 0,
+            redirect_targets: Vec::new(),
             num_instructions: 0,
             num_scanned_bytes: 0,
             num_out_messages: 0,

@@ -2,7 +2,7 @@
 
 Évolutions à venir du crate (contrat réseau réalisé au lot 3, socle courrier au lot 4,
 réception SMTP au lot 5, envoi au lot 6, IMAP au lot 8, recherche plein texte, tri, fils et POP3
-au lot 9). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
+au lot 9, filtres Sieve, ManageSieve et réponse d'absence au lot 10). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
 études et les mesures par [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md), la provenance des
 sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par `implementation_plan.md` à la
 racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute ligne de code
@@ -13,12 +13,46 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
 | 7 — Transport sûr et rapports | MTA-STS, DANE, TLS-RPT, rapports DMARC reçus et émis, ARC | Stalwart `smtp/reporting`, `outbound/{dane,mta_sts}` ; Mox | lot 6 |
-| 10 — Sieve | Filtres à la réception, ManageSieve, réponse d'absence (plan détaillé : [`implementation_plan.md`](implementation_plan.md), validé par le CTO le 2026-12-03 ; socle SurrealQL du sous-lot 10b, exécution des scripts à la réception du sous-lot 10c et ManageSieve du sous-lot 10d faits, README « État actuel : filtres Sieve », « État actuel : filtres Sieve à la réception » et « État actuel : `lyxal_mail::managesieve` ») ; restent le filtrage des avis reçus sur une adresse de retour (résolution sans script) et la conformité (10e, dont un client ManageSieve indépendant) | Stalwart `sieve`, `managesieve`, `email/sieve` | lots 5, 8 |
 | 11 — Anti-spam | Règles, listes DNS, classement bayésien et apprentissage, réputation, quarantaine (sans la partie IA de Stalwart, propriétaire) | Stalwart `spam-filter`, `nlp` ; Mox `junk` | lot 5 |
 | 12 — JMAP courrier | Cœur JMAP, courrier, dépôt, identités, fils, push, WebSocket, blobs, quotas, Sieve | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
+
+## Lot 10 (réalisé) : points ouverts
+
+Le lot 10 (interprète Sieve, filtres à la réception, réponse d'absence, ManageSieve, conformité
+et mesures) est fait ; son plan est supprimé (README, « Lot 10 : décisions du CTO et bilan »).
+Restent, pour les lots suivants ou pour le CTO :
+
+* **Mot de passe d'application limité à un protocole** (question Q7, décision du CTO au 10d) :
+  `lyxal_auth` ne restreint pas encore un mot de passe d'application à un protocole ; la
+  restriction par protocole (ManageSieve, IMAP, POP3, dépôt) fait l'objet d'un **petit lot
+  séparé de `lyxal_auth`**, sur plan propre. D'ici là, un mot de passe d'application de la
+  permission `mail.mailbox.access` ouvre IMAP, POP3 et ManageSieve.
+* **`SETACTIVE` (objectif p95 ≤ 30 ms non tenu)** : 52 à 66 ms au 95e centile au 10e sur une
+  machine chargée, après l'activation par nom (environ 20 % de gagné). Le reste tient aux deux
+  écritures (ancien script désactivé, nouveau activé), chacune avec sa garde et la publication de
+  son événement. À remesurer sur la machine de référence ; si l'écart demeure, pistes à trancher
+  par le CTO : garde allégée pour une écriture qui ne change que `active` et `activated_at`, ou
+  un seul événement de bascule au lieu de deux.
+* **`DELETESCRIPT` et `RENAMESCRIPT`** résolvent encore le nom par `fn::mail_sieve_script_get`,
+  qui lit le texte (≤ 64 Kio) : lecture par nom sans le texte, comme `SETACTIVE`, si une mesure
+  le justifie.
+* **Réponse d'absence « simple »** sans script (`VacationResponse` de JMAP) : lot 12 (Q8), sous
+  la forme d'un script `vacation` engendré par le serveur (nom réservé au lot 10).
+* **Scripts imposés par l'organisation** (`include :global`, scripts d'administration) : lot 13
+  (Q10). **Notifications** (`enotify`) : à revoir avec le webmail et `lyxal_notification` (Q6).
+* **`spamtest`, `spamtestplus`, `virustest`** : verdict « non analysé » jusqu'à l'anti-spam (lot
+  11).
+* **Débit des réponses d'absence en rafale** sur un même compte (6 remises/s, conflits des
+  compteurs d'envoi) : accepté par le CTO, repris avec les travaux de performance (remesure sur
+  la machine de référence).
+* **Écarts de l'interprète à la suite Pigeonhole** et oracle `sieve-test` : feuille de route de
+  [`lyxal_mail_proto`](../lyxal_mail_proto/ROADMAP.md).
+* **Conformité en CI** : la suite Pigeonhole (fonctionnalité `sieve-testsuite`) et les clients
+  ManageSieve (`sievelib`, `sieve-connect`, `scripts/conformance/managesieve.sh`) restent hors
+  CI (téléchargements, outils extérieurs) ; entrée en CI au lot 21 avec une image préparée.
 
 ## Lot 9 (réalisé) : points ouverts
 

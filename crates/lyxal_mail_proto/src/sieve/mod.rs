@@ -119,7 +119,7 @@ pub struct Profile {
 
 impl Profile {
     /// Profil du plan du lot 10 (§5.1) : toutes les extensions retenues ; `enotify`, les
-    /// extensions DSN et `deliverby`, `convert`, `extlists`, `mboxmetadata`, `servermetadata`,
+    /// extensions DSN et `deliverby` (non portées), `convert`, `extlists`, `mboxmetadata`, `servermetadata`,
     /// `imapsieve`, `include :global` et les extensions propres à Stalwart sont refusés à la
     /// compilation.
     pub fn lyxal() -> Self {

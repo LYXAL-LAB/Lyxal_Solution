@@ -16,8 +16,9 @@ du programme courrier réalisés : réception du port 25 avec avis reçus sur le
 retour, règle contre la rétrodiffusion et transfert des alias vers l'extérieur (§4 bis), dépôt
 authentifié des ports 587 et 465 (§4 ter), envoi vers Internet (§4 quater) ; lot 8 (IMAP des
 ports 143 et 993, §4 quinquies) ; lot 9 (index plein texte, tri et fils, POP3 des ports 110 et
-995, §4 sexies ; conformité `imaptest` et clients POP3 indépendants) ; sous-lot 10d (ManageSieve
-du port 4190, §4 septies).** L'hôte porte les services du courrier (réception SMTP, dépôt d'un message
+995, §4 sexies ; conformité `imaptest` et clients POP3 indépendants) ; lot 10 (filtres Sieve à
+la réception, section `[sieve]` ; ManageSieve du port 4190, §4 septies ; conformité avec les
+clients ManageSieve `sievelib` et `sieve-connect`).** L'hôte porte les services du courrier (réception SMTP, dépôt d'un message
 chiffré au repos, lecture, maintenance exécutée par `lyxal_scheduler`) et les modules dont ils ont
 besoin (coffre-fort, stockage, planificateur, §2). Les écoutes `smtp` sont servies par la
 réception SMTP de `lyxal_mail` (§4 bis), les écoutes `submission` par son dépôt authentifié
@@ -329,7 +330,7 @@ boîtes coupées, conflits ; aucune adresse, aucun compte). Essais avec des clie
 (`tests/it/pop3test.rs` : hôte complet, écoutes `pop3` et `pop3s`, six messages remis) puis
 `poplib` de Python et `fetchmail` (README de `lyxal_mail`, « Conformité : clients POP3 »).
 
-## 4 septies. ManageSieve (lot 10, sous-lot 10d)
+## 4 septies. ManageSieve (lot 10)
 
 Les écoutes `protocol = "managesieve"` (4190 en `starttls` ; `none` refusé, §5.1 ; ALPN
 `managesieve` ; délai d'inactivité 300 s) sont servies par
@@ -346,6 +347,14 @@ contrôlés au démarrage, réglage fautif nommé. Aucun worker ni aucune table 
 ajoute, sous `mail.managesieve`, les mesures de ManageSieve (sessions, authentifications par
 issue, commandes par nom et par issue, octets, scripts rangés, vérifiés, refusés, activés et
 supprimés, littéraux refusés ; aucune adresse, aucun compte, aucun nom de script).
+
+Conformité (sous-lot 10e, hors CI) : `scripts/conformance/managesieve.sh` lance l'essai ignoré
+`managesievetest_server` (hôte complet sur une base embarquée neuve, écoute `managesieve` en
+`STARTTLS` sur le certificat d'essai de `mail.example.test`, mot de passe d'application de jean,
+ligne `MANAGESIEVETEST host= port= user= pass= ca= name=` écrite au démarrage, durée
+`LYXAL_MANAGESIEVETEST_SECONDS`, 600 s par défaut), puis fait dialoguer `sievelib` 1.6.0 et
+`sieve-connect` 0.90 : passage du 4 décembre 2026 sans écart (README de `lyxal_mail`,
+« Conformité : clients ManageSieve »).
 
 ## 4 quater. Envoi (lot 6, sous-lot 6d)
 

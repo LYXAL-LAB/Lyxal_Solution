@@ -7,6 +7,8 @@
 // (`src/compiler/grammar/mod.rs`, commit 3adead9, option AGPL de la double licence) ; chemins du module
 // `lyxal_mail_proto::sieve`, édition 2021, sans `unsafe` ni arrêt du processus, profil
 // d'extensions et bornes du plan du lot 10.
+// Sous-lot 10e (conformité Pigeonhole) : comparateur inconnu refusé à la compilation (RFC 5228 §2.7.3) ; capacités
+// `envelope-dsn`, `envelope-deliverby`, `redirect-dsn` et `redirect-deliverby` retirées.
 
 use mail_parser::HeaderName;
 use std::fmt::Display;
@@ -27,8 +29,6 @@ pub mod tests;
 #[repr(u8)]
 pub enum Capability {
     Envelope = 0,
-    EnvelopeDsn = 1,
-    EnvelopeDeliverBy = 2,
     FileInto = 3,
     EncodedCharacter = 4,
     Comparator(Comparator) = 5,
@@ -48,8 +48,6 @@ pub enum Capability {
     Enclose = 19,
     ExtractText = 20,
     Enotify = 21,
-    RedirectDsn = 22,
-    RedirectDeliverBy = 23,
     Environment = 24,
     Reject = 25,
     Ereject = 26,
@@ -224,10 +222,14 @@ impl CompilerState<'_> {
 
     pub(crate) fn parse_comparator(&mut self) -> Result<Comparator, CompileError> {
         let comparator = self.tokens.expect_static_string()?;
-        Ok(if let Some(comparator) = lookup_comparator(&comparator) {
-            comparator
-        } else {
-            Comparator::Other(comparator)
+        // Lyxal : un comparateur inconnu est une erreur de compilation (RFC 5228 §2.7.3), au
+        // lieu d'être pris pour `i;ascii-casemap`.
+        lookup_comparator(&comparator).ok_or_else(|| CompileError {
+            line_num: self.tokens.line_num,
+            line_pos: self.tokens.pos.wrapping_sub(self.tokens.line_start),
+            error_type: ErrorType::UnsupportedCapability(Capability::Comparator(
+                Comparator::Other(comparator),
+            )),
         })
     }
 
@@ -543,8 +545,6 @@ impl Capability {
     pub(crate) fn id(&self) -> u8 {
         match self {
             Capability::Envelope => 0,
-            Capability::EnvelopeDsn => 1,
-            Capability::EnvelopeDeliverBy => 2,
             Capability::FileInto => 3,
             Capability::EncodedCharacter => 4,
             Capability::Body => 7,
@@ -562,8 +562,6 @@ impl Capability {
             Capability::Enclose => 19,
             Capability::ExtractText => 20,
             Capability::Enotify => 21,
-            Capability::RedirectDsn => 22,
-            Capability::RedirectDeliverBy => 23,
             Capability::Environment => 24,
             Capability::Reject => 25,
             Capability::Ereject => 26,
@@ -593,8 +591,6 @@ impl Capability {
     pub(crate) fn from_id(id: u8) -> Capability {
         match id {
             0 => Capability::Envelope,
-            1 => Capability::EnvelopeDsn,
-            2 => Capability::EnvelopeDeliverBy,
             3 => Capability::FileInto,
             4 => Capability::EncodedCharacter,
             7 => Capability::Body,
@@ -612,8 +608,6 @@ impl Capability {
             19 => Capability::Enclose,
             20 => Capability::ExtractText,
             21 => Capability::Enotify,
-            22 => Capability::RedirectDsn,
-            23 => Capability::RedirectDeliverBy,
             24 => Capability::Environment,
             25 => Capability::Reject,
             26 => Capability::Ereject,
@@ -689,8 +683,6 @@ impl Display for Capability {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Capability::Envelope => f.write_str("envelope"),
-            Capability::EnvelopeDsn => f.write_str("envelope-dsn"),
-            Capability::EnvelopeDeliverBy => f.write_str("envelope-deliverby"),
             Capability::FileInto => f.write_str("fileinto"),
             Capability::EncodedCharacter => f.write_str("encoded-character"),
             Capability::Comparator(Comparator::Elbonia) => f.write_str("comparator-elbonia"),
@@ -717,8 +709,6 @@ impl Display for Capability {
             Capability::Enclose => f.write_str("enclose"),
             Capability::ExtractText => f.write_str("extracttext"),
             Capability::Enotify => f.write_str("enotify"),
-            Capability::RedirectDsn => f.write_str("redirect-dsn"),
-            Capability::RedirectDeliverBy => f.write_str("redirect-deliverby"),
             Capability::Environment => f.write_str("environment"),
             Capability::Reject => f.write_str("reject"),
             Capability::Ereject => f.write_str("ereject"),
@@ -749,8 +739,6 @@ fn lookup_capabilities(input: &str) -> Option<Capability> {
     hashify::fnc_map!(
         input.as_bytes(),
         "envelope" => Some(Capability::Envelope),
-        "envelope-dsn" => Some(Capability::EnvelopeDsn),
-        "envelope-deliverby" => Some(Capability::EnvelopeDeliverBy),
         "fileinto" => Some(Capability::FileInto),
         "encoded-character" => Some(Capability::EncodedCharacter),
         "comparator-elbonia" => Some(Capability::Comparator(Comparator::Elbonia)),
@@ -772,8 +760,6 @@ fn lookup_capabilities(input: &str) -> Option<Capability> {
         "enclose" => Some(Capability::Enclose),
         "extracttext" => Some(Capability::ExtractText),
         "enotify" => Some(Capability::Enotify),
-        "redirect-dsn" => Some(Capability::RedirectDsn),
-        "redirect-deliverby" => Some(Capability::RedirectDeliverBy),
         "environment" => Some(Capability::Environment),
         "reject" => Some(Capability::Reject),
         "ereject" => Some(Capability::Ereject),

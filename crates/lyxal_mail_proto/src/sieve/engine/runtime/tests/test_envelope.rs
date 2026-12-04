@@ -7,6 +7,7 @@
 // (`src/runtime/tests/test_envelope.rs`, commit 3adead9, option AGPL de la double licence) ; chemins du module
 // `lyxal_mail_proto::sieve`, édition 2021, sans `unsafe` ni arrêt du processus, profil
 // d'extensions et bornes du plan du lot 10.
+// Sous-lot 10e (conformité Pigeonhole) : parties d'enveloppe réduites à `from` et `to`, sans fuseau `:zone`.
 
 use super::TestResult;
 use crate::sieve::engine::{
@@ -18,7 +19,6 @@ use crate::sieve::engine::{
     runtime::RuntimeError,
     Context, Envelope, Sieve,
 };
-use mail_parser::DateTime;
 use smallvec::SmallVec;
 
 type EnvelopeList = SmallVec<[Envelope; 4]>;
@@ -40,7 +40,7 @@ impl<'x> Context<'x> {
 
         let result = match &match_type {
             MatchType::Is | MatchType::Contains | MatchType::Value(_) => {
-                self.find_envelopes(&envelope_list, address_part, test.zone, |value| {
+                self.find_envelopes(&envelope_list, address_part, |value| {
                     key_list.iter().any(|key| match &match_type {
                         MatchType::Is => comparator.is(&value, &key.value),
                         MatchType::Contains => {
@@ -58,38 +58,37 @@ impl<'x> Context<'x> {
                 let is_matches = matches!(&match_type, MatchType::Matches(_));
                 let to_lower = comparator.is_casemap();
                 let mut error = None;
-                let result =
-                    self.find_envelopes(&envelope_list, address_part, test.zone, |value| {
-                        for key in &key_list {
-                            let matched = if is_matches {
-                                self.glob_matches(
-                                    script,
-                                    to_lower,
-                                    key,
-                                    value,
-                                    *capture_positions,
-                                    &mut captured_values,
-                                )
-                            } else {
-                                self.regex_matches(
-                                    script,
-                                    key,
-                                    value,
-                                    *capture_positions,
-                                    &mut captured_values,
-                                )
-                            };
-                            match matched {
-                                Ok(true) => return true,
-                                Ok(false) => (),
-                                Err(err) => {
-                                    error = Some(err);
-                                    return true;
-                                }
+                let result = self.find_envelopes(&envelope_list, address_part, |value| {
+                    for key in &key_list {
+                        let matched = if is_matches {
+                            self.glob_matches(
+                                script,
+                                to_lower,
+                                key,
+                                value,
+                                *capture_positions,
+                                &mut captured_values,
+                            )
+                        } else {
+                            self.regex_matches(
+                                script,
+                                key,
+                                value,
+                                *capture_positions,
+                                &mut captured_values,
+                            )
+                        };
+                        match matched {
+                            Ok(true) => return true,
+                            Ok(false) => (),
+                            Err(err) => {
+                                error = Some(err);
+                                return true;
                             }
                         }
-                        false
-                    });
+                    }
+                    false
+                });
                 if let Some(err) = error {
                     return Err(err);
                 }
@@ -100,7 +99,7 @@ impl<'x> Context<'x> {
             }
             MatchType::Count(rel_match) => {
                 let mut count: i64 = 0;
-                self.find_envelopes(&envelope_list, address_part, test.zone, |value| {
+                self.find_envelopes(&envelope_list, address_part, |value| {
                     if !value.is_empty() {
                         count += 1;
                     }
@@ -120,30 +119,13 @@ impl<'x> Context<'x> {
         &self,
         envelope_list: &[Envelope],
         address_part: AddressPart,
-        zone: Option<i64>,
         mut cb: impl FnMut(&str) -> bool,
     ) -> bool {
         for (name, value) in &self.envelope {
             if envelope_list.contains(name)
-                && match (name, zone) {
-                    (Envelope::From | Envelope::To | Envelope::Orcpt, _) => {
-                        if let Some(value) =
-                            address_part.eval_string(value.to_string().as_ref(), self.subaddress)
-                        {
-                            cb(value)
-                        } else {
-                            false
-                        }
-                    }
-                    (Envelope::ByTimeAbsolute, Some(zone)) => {
-                        if let Some(dt) = DateTime::parse_rfc3339(value.to_string().as_ref()) {
-                            cb(&dt.to_timezone(zone).to_rfc3339())
-                        } else {
-                            cb("")
-                        }
-                    }
-                    _ => cb(value.to_string().as_ref()),
-                }
+                && address_part
+                    .eval_string(value.to_string().as_ref(), self.subaddress)
+                    .is_some_and(&mut cb)
             {
                 return true;
             }

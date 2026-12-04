@@ -69,7 +69,7 @@ DEFINE FIELD OVERWRITE name ON TABLE mail_sieve_script
 
 DEFINE FIELD OVERWRITE name_key ON TABLE mail_sieve_script
     TYPE string
-    VALUE string::lowercase($this.name)
+    VALUE fn::sanitize_lowercase($this.name)
     PERMISSIONS
         FOR select WHERE (owner IS NOT NONE AND $auth.identity = owner) OR $token.permissions CONTAINS "mail.worker"
     COMMENT "Nom en minuscules : unicité sans la casse dans le compte (index mail_sieve_script_name)";

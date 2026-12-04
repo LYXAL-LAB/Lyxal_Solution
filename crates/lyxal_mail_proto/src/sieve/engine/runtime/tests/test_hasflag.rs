@@ -7,6 +7,8 @@
 // (`src/runtime/tests/test_hasflag.rs`, commit 3adead9, option AGPL de la double licence) ; chemins du module
 // `lyxal_mail_proto::sieve`, édition 2021, sans `unsafe` ni arrêt du processus, profil
 // d'extensions et bornes du plan du lot 10.
+// Sous-lot 10e (conformité Pigeonhole) : `:count` sur des variables compte les drapeaux distincts sans tenir
+// compte de la casse (RFC 5232 §4).
 
 use super::{glob::CompiledGlob, TestResult};
 use crate::sieve::engine::{
@@ -45,10 +47,17 @@ impl<'x> Context<'x> {
             let flag_count = if use_global_flags {
                 self.global_flags().len()
             } else {
-                variables
-                    .iter()
-                    .map(|flags| flags.to_string().split(' ').count())
-                    .sum()
+                // Lyxal : drapeaux distincts seulement, sans les doublons ni les vides
+                // (RFC 5232 §5, comme Pigeonhole).
+                let mut distinct: Vec<String> = Vec::new();
+                for flags in &variables {
+                    for flag in flags.to_string().split_ascii_whitespace() {
+                        if !distinct.iter().any(|kept| kept.eq_ignore_ascii_case(flag)) {
+                            distinct.push(flag.to_string());
+                        }
+                    }
+                }
+                distinct.len()
             };
 
             self.eval_values(script, test.flags)?

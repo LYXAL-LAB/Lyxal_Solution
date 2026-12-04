@@ -117,6 +117,5 @@ pub(crate) mod tag {
     pub const MODIFIER: u8 = 30;
     pub const CAPABILITY: u8 = 31;
     pub const ENVELOPE: u8 = 32;
-    pub const NOTIFY_ITEM: u8 = 33;
     pub const VARIABLE_NONE: u8 = 34;
 }

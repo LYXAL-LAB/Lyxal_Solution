@@ -27,9 +27,10 @@ pub const SEND_PERMISSION: &str = "mail.send";
 pub const MAILBOX_PERMISSION: &str = "mail.mailbox.access";
 
 /// Permission exigée d'un mot de passe d'application pour le protocole `protocol` ; `None` pour
-/// un protocole sans authentification par mot de passe d'application (réception SMTP). Le mot
-/// de passe est en outre limité à ses protocoles par `lyxal_auth` (protocole `managesieve` pour
-/// ManageSieve).
+/// un protocole sans authentification par mot de passe d'application (réception SMTP). Le
+/// protocole est noté au journal de `lyxal_auth` (`managesieve` pour ManageSieve) ; la
+/// restriction d'un mot de passe à certains protocoles viendra d'un lot séparé de `lyxal_auth`
+/// (décision du CTO, lot 10).
 pub fn required_permission(protocol: MailProtocol) -> Option<&'static str> {
     match protocol {
         MailProtocol::Submission => Some(SEND_PERMISSION),

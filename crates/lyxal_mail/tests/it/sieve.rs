@@ -21,7 +21,7 @@ use crate::smtp::{count, messages_in, people, serve, stored, Client, Options, Se
 use crate::support::{Bench, Person};
 
 /// Écrit et active le script de `person` (compilé comme ManageSieve le fera).
-async fn install(person: &Person, name: &str, script: &str) {
+pub(crate) async fn install(person: &Person, name: &str, script: &str) {
     let compiled = Compiler::new(&Profile::lyxal(), CompileLimits::default())
         .compile(script.as_bytes())
         .unwrap_or_else(|error| panic!("script : {error}"));
@@ -50,6 +50,7 @@ async fn install(person: &Person, name: &str, script: &str) {
         .sieve_script_activate(SieveActivateParams {
             account: None,
             script: Some(written.script.to_sql()),
+            name: None,
         })
         .await
         .expect("script activé");

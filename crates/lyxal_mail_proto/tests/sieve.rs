@@ -321,12 +321,47 @@ fn refused_extensions_fail_at_compile_time() {
         );
         assert!(!Profile::lyxal().contains(extension));
     }
+    // Paramètres DSN et délai de remise : étiquettes et parties d'enveloppe inconnues.
+    for script in [
+        "redirect :notify \"never\" \"a@example.org\";",
+        "redirect :ret \"hdrs\" \"a@example.org\";",
+        "redirect :bytimerelative 600 \"a@example.org\";",
+        "require \"envelope\";\nif envelope \"orcpt\" \"a@example.org\" { keep; }",
+        "require \"envelope\";\nif envelope :zone \"+0100\" \"from\" \"a@example.org\" { keep; }",
+    ] {
+        compile(script).expect_err(script);
+    }
     let error = compile("require \"include\";\ninclude :global \"common\";")
         .expect_err("include :global refusé");
     assert_eq!(
         error.message,
         "Global scripts (include :global) are not supported"
     );
+}
+
+#[test]
+fn extracttext_requires_variables_and_a_foreverypart_loop() {
+    // RFC 5703 §7 : `variables` et `foreverypart` requis, appel dans une boucle seulement.
+    let error = compile(
+        "require [\"extracttext\", \"foreverypart\"];\nforeverypart { extracttext \"t\"; }",
+    )
+    .expect_err("sans variables");
+    assert!(error.message.contains("variables"), "{}", error.message);
+    let error =
+        compile("require [\"extracttext\", \"variables\"];\nkeep;").expect_err("sans foreverypart");
+    assert!(error.message.contains("foreverypart"), "{}", error.message);
+    let error =
+        compile("require [\"extracttext\", \"variables\", \"foreverypart\"];\nextracttext \"t\";")
+            .expect_err("hors de la boucle");
+    assert_eq!(
+        error.message,
+        "Extracttext used outside of foreverypart loop"
+    );
+    compile(
+        "require [\"extracttext\", \"variables\", \"foreverypart\", \"mime\"];\n\
+         foreverypart { extracttext :first 10 \"t\"; }",
+    )
+    .expect("dans la boucle");
 }
 
 #[test]

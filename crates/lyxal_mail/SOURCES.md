@@ -335,8 +335,15 @@ le `README.md` (« Mesure de la réservation »).
 | Fichier Lyxal | Nature | Source |
 | :--- | :--- | :--- |
 | `src/managesieve/session.rs`, `src/managesieve/mod.rs` | modèle | Stalwart `managesieve/src/core/{client,session}.rs`, `op/{authenticate,checkscript,deletescript,getscript,havespace,listscripts,logout,noop,putscript,renamescript,setactive}.rs` (`3adead9`, copie triée : l'extrait propriétaire de `op/putscript.rs`, §2.3, jamais lu ; lus pour leur organisation : capacités à l'accueil et après `STARTTLS`, défi SASL vide, `SETACTIVE ""` qui désactive, `RENAMESCRIPT` vers un nom pris refusé, `NOOP` avec étiquette, `UNAUTHENTICATE`) ; session POP3 du sous-lot 9e (boucle, délais, budget mémoire, authentification commune). Écarts : opérations par les fonctions `fn::mail_sieve_*` au nom de l'utilisateur (Stalwart écrivait dans son magasin) ; script compilé hors de la boucle asynchrone avant toute écriture ; littéraux réservés sur le budget mémoire avant lecture et bornés par `sieve_max_script_bytes` de l'organisation ; `OK (WARNINGS)` quand l'organisation refuse les redirections hors de l'installation ; nom mis en forme NFC |
-| `src/managesieve/{config,errors,metrics}.rs` | écrit pour Lyxal | sur le modèle de `src/pop3/{config,errors,metrics}.rs` ; traduction des codes du plan du lot 10, §9.4 |
+| `src/managesieve/{config,errors,metrics}.rs` | écrit pour Lyxal | sur le modèle de `src/pop3/{config,errors,metrics}.rs` ; traduction des codes `MAIL_SIEVE_*` du thème `error/filtres/` en codes de réponse de la RFC 5804 |
 | `tests/it/managesieve.rs` | écrit pour Lyxal | dialogues sur les exemples de la RFC 5804 (§2.1 à §2.14) |
+
+### 3.10. Sous-lot 10e : conformité, mesures
+
+| Fichier Lyxal | Nature | Source |
+| :--- | :--- | :--- |
+| `functions/mail_sieve.surql` (`fn::mail_sieve_script_activate` par nom), `functions/mail_delivery.surql` (script du compte expéditeur rendu pour une adresse de retour), `src/dsn/bounce.rs` | écrit pour Lyxal | décisions du CTO au 10d (`SETACTIVE`) et au 10c (avis reçus en `rp=`, Q12) |
+| `apps/lyxal-groupware/tests/it/managesieve.rs` (`managesievetest_server`), `scripts/conformance/managesieve.sh`, `scripts/conformance/managesieve_sievelib.py` | écrit pour Lyxal | clients extérieurs `sievelib` et `sieve-connect` (`lyxal_mail_proto/SOURCES.md` §7), sur le modèle de `scripts/conformance/pop3.sh` |
 
 Chaque fichier porté garde son en-tête `SPDX-FileCopyrightText` d'origine, déclare sa licence
 retenue (`AGPL-3.0-only` pour Stalwart, `MIT` pour Mox) et décrit ses modifications pour Lyxal

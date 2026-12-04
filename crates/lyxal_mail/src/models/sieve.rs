@@ -151,8 +151,12 @@ pub struct SieveSpace {
 pub struct SieveActivateParams {
     /// Compte (absent : celui du script, sinon de la session).
     pub account: Option<String>,
-    /// Script à activer ; absent : le script actif est désactivé.
+    /// Script à activer (exclusif de `name`) ; absents tous deux : le script actif est
+    /// désactivé.
     pub script: Option<String>,
+    /// Nom du script à activer, sans la casse, dans le compte (`SETACTIVE` de ManageSieve :
+    /// un seul appel, sans lecture du texte).
+    pub name: Option<String>,
 }
 
 /// Résultat de `fn::mail_sieve_script_activate`.

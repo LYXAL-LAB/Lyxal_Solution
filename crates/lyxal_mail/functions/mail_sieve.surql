@@ -177,7 +177,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_sieve_script_get($params: object) {
     LET $row = IF $p.script IS NOT NONE {
         (SELECT id, name, content, active, size, version, summary, broken FROM ONLY $p.script)
     } ELSE {
-        (SELECT id, name, content, active, size, version, summary, broken FROM ONLY mail_sieve_script WHERE account = $owner.account.id AND name_key = string::lowercase($p.name) LIMIT 1)
+        (SELECT id, name, content, active, size, version, summary, broken FROM ONLY mail_sieve_script WHERE account = $owner.account.id AND name_key = fn::sanitize_lowercase($p.name) LIMIT 1)
     };
     IF $row == NONE { RETURN fn::error_result("MAIL_SIEVE_SCRIPT_NOT_FOUND", $p.language, {}); };
     RETURN fn::result_ok({ script: $row.id, name: $row.name, content: $row.content, active: $row.active, size: $row.size, version: $row.version, summary: $row.summary, broken: $row.broken IS NOT NONE });
@@ -203,7 +203,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_sieve_script_put($params: object) {
     LET $owner = fn::mail_sieve_owner_check($p.account, true, false);
     IF $owner.code IS NOT NONE { RETURN fn::error_result($owner.code, $p.language, {}); };
     LET $account = $owner.account;
-    LET $existing = (SELECT id, version, size FROM ONLY mail_sieve_script WHERE account = $account.id AND name_key = string::lowercase($p.name) LIMIT 1);
+    LET $existing = (SELECT id, version, size FROM ONLY mail_sieve_script WHERE account = $account.id AND name_key = fn::sanitize_lowercase($p.name) LIMIT 1);
     -- Version attendue (écriture conditionnelle) : le texte a changé depuis sa lecture
     IF $p.version IS NOT NONE AND ($existing IS NONE OR $existing.version != $p.version) {
         RETURN fn::error_result("MAIL_SIEVE_VERSION_CONFLICT", $p.language, { version: $existing.version });
@@ -242,7 +242,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_sieve_script_space($params: object) {
     LET $p = $report.value;
     LET $owner = fn::mail_sieve_owner_check($p.account, false, false);
     IF $owner.code IS NOT NONE { RETURN fn::error_result($owner.code, $p.language, {}); };
-    LET $replaced = (SELECT VALUE size FROM ONLY mail_sieve_script WHERE account = $owner.account.id AND name_key = string::lowercase($p.name) LIMIT 1);
+    LET $replaced = (SELECT VALUE size FROM ONLY mail_sieve_script WHERE account = $owner.account.id AND name_key = fn::sanitize_lowercase($p.name) LIMIT 1);
     LET $code = fn::mail_sieve_space_code(fn::mail_sieve_limits($owner.account.tenant, $owner.account.id), $replaced, $p.size);
     RETURN fn::result_ok({ allowed: $code IS NONE, code: $code });
 } COMMENT "Place pour un script (HAVESPACE de ManageSieve : { account (absent : celui de la session), name, size (octets) }), le script de même nom remplacé compris : { allowed, code (NONE, MAIL_SIEVE_SCRIPT_LIMIT, MAIL_SIEVE_SCRIPT_TOO_LARGE, MAIL_SIEVE_SPACE_EXCEEDED) }. Droit : titulaire du compte";
@@ -255,30 +255,37 @@ DEFINE FUNCTION OVERWRITE fn::mail_sieve_script_activate($params: object) {
     LET $report = fn::validation_fields_execute($params, {
         account: { checks: [|$v: any| fn::validation_record($v, "mail_account")] },
         script: { checks: [|$v: any| fn::validation_record($v, "mail_sieve_script")] },
+        name: { checks: [|$v: any| fn::validation_required_string($v, 1, 128)] },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
     }, "reject");
-    IF !$report.valid {
-        RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
+    -- Un script, ou un nom (dans un compte), ou aucun des deux (désactivation)
+    IF !$report.valid OR ($report.value.script IS NOT NONE AND $report.value.name IS NOT NONE) {
+        RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: IF $report.valid { { script: ["script_or_name"] } } ELSE { $report.by_field } });
     };
     LET $p = $report.value;
-    LET $row = IF $p.script IS NONE { NONE } ELSE { (SELECT id, account, version, broken FROM ONLY $p.script) };
-    IF $p.script IS NOT NONE AND ($row == NONE OR ($p.account IS NOT NONE AND $p.account != $row.account)) { RETURN fn::error_result("MAIL_SIEVE_SCRIPT_NOT_FOUND", $p.language, {}); };
-    LET $owner = fn::mail_sieve_owner_check($row.account ?? $p.account, true, false);
+    -- Projections sans le texte : l'activation ne lit ni ne rend jamais content (SETACTIVE)
+    LET $found = IF $p.script IS NONE { NONE } ELSE { (SELECT id, account, version, broken FROM ONLY $p.script) };
+    IF $p.script IS NOT NONE AND ($found == NONE OR ($p.account IS NOT NONE AND $p.account != $found.account)) { RETURN fn::error_result("MAIL_SIEVE_SCRIPT_NOT_FOUND", $p.language, {}); };
+    LET $owner = fn::mail_sieve_owner_check($found.account ?? $p.account, true, false);
     IF $owner.code IS NOT NONE { RETURN fn::error_result($owner.code, $p.language, {}); };
+    LET $row = IF $p.name IS NONE { $found } ELSE {
+        (SELECT id, account, version, broken FROM ONLY mail_sieve_script WHERE account = $owner.account.id AND name_key = fn::sanitize_lowercase($p.name) LIMIT 1)
+    };
+    IF $p.name IS NOT NONE AND $row == NONE { RETURN fn::error_result("MAIL_SIEVE_SCRIPT_NOT_FOUND", $p.language, {}); };
     IF $row IS NOT NONE AND $row.broken IS NOT NONE { RETURN fn::error_result("MAIL_SIEVE_SCRIPT_INVALID", $p.language, { version: $row.version }); };
     LET $previous = (SELECT VALUE id FROM ONLY mail_sieve_script WHERE active_account = $owner.account.id LIMIT 1);
-    IF $previous = $p.script { RETURN fn::result_ok({ active: $previous, previous: $previous }); };
+    IF $previous = $row.id { RETURN fn::result_ok({ active: $previous, previous: $previous }); };
     -- Une transaction : l'ancien désactivé d'abord (un seul actif par compte, index unique)
     IF $previous IS NOT NONE {
-        LET $off = (UPDATE ONLY $previous SET active = false, activated_at = NONE);
+        LET $off = (UPDATE ONLY $previous SET active = false, activated_at = NONE RETURN id);
         IF $off == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_sieve_script" }); };
     };
     IF $row IS NOT NONE {
-        LET $on = (UPDATE ONLY $row.id SET active = true, activated_at = time::now());
+        LET $on = (UPDATE ONLY $row.id SET active = true, activated_at = time::now() RETURN id);
         IF $on == NONE { THROW "MAIL_WRITE_FORBIDDEN"; };
     };
     RETURN fn::result_ok({ active: $row.id, previous: $previous });
-} COMMENT "Active un script Sieve du compte, ou aucun ({ script (NONE : désactive le script actif), account (absent : celui du script, sinon de la session) }) dans une transaction : l'ancien script actif est désactivé (mail.sieve.deactivated), le nouveau activé (mail.sieve.activated) ; script qui ne compile plus : MAIL_SIEVE_SCRIPT_INVALID ; { active (script actif ou NONE), previous (ancien script actif ou NONE) }. Droit : titulaire du compte";
+} COMMENT "Active un script Sieve du compte, ou aucun ({ script, ou name (sans la casse, dans le compte : SETACTIVE de ManageSieve), ou ni l'un ni l'autre : désactive le script actif ; account (absent : celui du script, sinon de la session) }) dans une transaction, sans lire le texte : l'ancien script actif est désactivé (mail.sieve.deactivated), le nouveau activé (mail.sieve.activated) ; script et nom ensemble : MAIL_INVALID_PARAMETERS ; absent ou d'un autre compte : MAIL_SIEVE_SCRIPT_NOT_FOUND ; script qui ne compile plus : MAIL_SIEVE_SCRIPT_INVALID ; { active (script actif ou NONE), previous (ancien script actif ou NONE) }. Droit : titulaire du compte";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_sieve_script_rename
@@ -298,7 +305,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_sieve_script_rename($params: object) {
     IF $row == NONE { RETURN fn::error_result("MAIL_SIEVE_SCRIPT_NOT_FOUND", $p.language, {}); };
     LET $owner = fn::mail_sieve_owner_check($row.account, true, false);
     IF $owner.code IS NOT NONE { RETURN fn::error_result($owner.code, $p.language, {}); };
-    LET $taken = (SELECT VALUE id FROM ONLY mail_sieve_script WHERE account = $row.account AND name_key = string::lowercase($p.name) LIMIT 1);
+    LET $taken = (SELECT VALUE id FROM ONLY mail_sieve_script WHERE account = $row.account AND name_key = fn::sanitize_lowercase($p.name) LIMIT 1);
     IF $taken IS NOT NONE AND $taken != $row.id { RETURN fn::error_result("MAIL_SIEVE_SCRIPT_EXISTS", $p.language, {}); };
     LET $renamed = (UPDATE ONLY $row.id SET name = $p.name);
     IF $renamed == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_sieve_script" }); };

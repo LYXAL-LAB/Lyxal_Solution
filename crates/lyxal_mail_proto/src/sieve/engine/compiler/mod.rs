@@ -65,6 +65,7 @@ pub enum ErrorType {
     LabelAlreadyDefined(String),
     LabelUndefined(String),
     BreakOutsideLoop,
+    ExtractTextOutsideLoop,
     DuplicatedParameter,
     UndeclaredCapability(Capability),
     UnsupportedCapability(Capability),
@@ -301,6 +302,9 @@ impl Display for ErrorType {
             ErrorType::LabelAlreadyDefined(value) => write!(f, "Label {value:?} already defined"),
             ErrorType::LabelUndefined(value) => write!(f, "Label {value:?} does not exist"),
             ErrorType::BreakOutsideLoop => write!(f, "Break used outside of foreverypart loop"),
+            ErrorType::ExtractTextOutsideLoop => {
+                write!(f, "Extracttext used outside of foreverypart loop")
+            }
             ErrorType::DuplicatedParameter => write!(f, "Duplicated argument"),
             ErrorType::UndeclaredCapability(value) => {
                 write!(f, "Undeclared capability '{value}'")

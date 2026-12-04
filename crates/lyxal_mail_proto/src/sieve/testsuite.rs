@@ -41,8 +41,12 @@ use std::{
 const BENCH_MEMORY: usize = 256 * 1024 * 1024;
 const BENCH_DEADLINE: Duration = Duration::from_secs(30);
 
+/// Message posé avant tout `test_set "message"`, celui du banc de Pigeonhole.
+const DEFAULT_MESSAGE: &[u8] =
+    b"From: sender@example.com\r\nTo: recipient@example.org\r\nSubject: Frop!\r\n\r\nFriep!\r\n";
+
 /// Plancher de tests réussis mesuré au sous-lot 10a (garde contre une régression).
-const PASSED_FLOOR: usize = 349;
+const PASSED_FLOOR: usize = 404;
 
 #[derive(Debug, Default)]
 struct TestCase {
@@ -78,7 +82,7 @@ struct Bench<'x> {
     result: Vec<Action<'x>>,
     script_ran: bool,
     folders: AHashMap<String, Vec<Vec<u8>>>,
-    smtp: Vec<(String, Vec<u8>)>,
+    smtp: Vec<(String, String, Vec<u8>)>,
     seen: AHashSet<(SeenKind, String)>,
     pending: Option<Vec<String>>,
     nested: Vec<Action<'x>>,
@@ -142,7 +146,13 @@ impl<'x> Bench<'x> {
             "test_result_reset" => {
                 self.result.clear();
                 self.script_ran = false;
+                self.nested.clear();
+                self.smtp.clear();
                 ctx.actions.clear();
+                ctx.explicit_keep = None;
+                ctx.redirect_targets.clear();
+                ctx.num_redirects = 0;
+                ctx.num_out_messages = 0;
                 ctx.final_action = Some(Action::Keep {
                     flags: &[],
                     message_id: 0,
@@ -165,7 +175,18 @@ impl<'x> Bench<'x> {
                             .entry(done.target)
                             .or_default()
                             .push(done.message),
-                        "redirect" | "vacation" => self.smtp.push((done.target, done.message)),
+                        // Expéditeur de l'enveloppe : celui du message reçu pour une
+                        // redirection, `<>` pour une réponse d'absence (RFC 5230 §5.1).
+                        "redirect" => {
+                            let from = self
+                                .envelope
+                                .iter()
+                                .find(|(kind, _)| *kind == Envelope::From)
+                                .map(|(_, value)| value.clone())
+                                .unwrap_or_default();
+                            self.smtp.push((from, done.target, done.message))
+                        }
+                        "vacation" => self.smtp.push((String::new(), done.target, done.message)),
                         _ => (),
                     }
                 }
@@ -219,12 +240,13 @@ impl<'x> Bench<'x> {
                 };
                 self.message = message;
                 ctx.set_message(message);
+                self.envelope_from_headers(ctx);
                 return true;
             }
             "envelope.from" => Envelope::From,
             "envelope.to" => Envelope::To,
-            "envelope.orig_to" => Envelope::Orcpt,
-            "envelope.auth" => return true,
+            // Destinataire d'origine (`envelope-dsn`) : hors du profil, sans effet.
+            "envelope.orig_to" | "envelope.auth" => return true,
             _ => return false,
         };
         let value = parse_envelope_address(value)
@@ -242,7 +264,7 @@ impl<'x> Bench<'x> {
                 .get(1)
                 .and_then(|index| index.parse::<usize>().ok())
                 .and_then(|index| self.smtp.get(index))
-                .map(|(to, raw)| (Some(to.clone()), raw.clone())),
+                .map(|(from, to, raw)| (Some((from.clone(), to.clone())), raw.clone())),
             Some(":folder") => rest
                 .get(1)
                 .zip(rest.get(2).and_then(|index| index.parse::<usize>().ok()))
@@ -258,11 +280,27 @@ impl<'x> Bench<'x> {
         };
         self.message = message;
         ctx.set_message(message);
-        if let Some(to) = to {
-            self.envelope = vec![(Envelope::From, String::new()), (Envelope::To, to)];
-            self.apply_envelope(ctx);
+        match to {
+            Some((from, to)) => {
+                self.envelope = vec![(Envelope::From, from), (Envelope::To, to)];
+                self.apply_envelope(ctx);
+            }
+            None => self.envelope_from_headers(ctx),
         }
         true
+    }
+
+    /// Enveloppe tirée des en-têtes du message posé, comme le banc de Pigeonhole
+    /// (`testsuite_message_set_data`) : destinataire `Envelope-To` ou `To`, expéditeur
+    /// `Return-Path`, `Sender` ou `From`, adresses par défaut sinon.
+    fn envelope_from_headers(&mut self, ctx: &mut Context<'x>) {
+        let message = self.message;
+        let first = |names: &[&str]| names.iter().find_map(|name| header_address(message, name));
+        let to = first(&["Envelope-To", "To"]).unwrap_or_else(|| "recipient@example.com".into());
+        let from = first(&["Return-Path", "Sender", "From"])
+            .unwrap_or_else(|| "sender@example.com".into());
+        self.envelope = vec![(Envelope::From, from), (Envelope::To, to)];
+        self.apply_envelope(ctx);
     }
 
     fn test_script_run(&mut self) -> bool {
@@ -274,19 +312,37 @@ impl<'x> Bench<'x> {
         let deadline = Instant::now().checked_add(BENCH_DEADLINE);
         let mut ctx = Context::new(&self.runtime.inner, self.message, script, arena, deadline);
         self.apply_envelope(&mut ctx);
-        self.nested.clear();
+        // Les actions du script principal déjà remises restent à part pendant le sous-script.
+        let main = std::mem::take(&mut self.nested);
         let finished = matches!(ctx.run(self), Ok(Status::Finished));
-        self.result = std::mem::take(&mut self.nested);
+        self.result = std::mem::replace(&mut self.nested, main);
         self.script_ran = true;
         finished
     }
 
-    fn result_actions(&self, ctx: &Context<'x>) -> Vec<Done> {
+    fn result_actions(&mut self, ctx: &mut Context<'x>) -> Vec<Done> {
+        // Résultat du script principal en cours : actions déjà remises au banc, actions pas
+        // encore remises, puis `keep` explicite ou garde implicite, sur le message modifié
+        // par `editheader` s'il l'a été (comme `test_result_execute` de Pigeonhole).
+        if !self.script_ran && ctx.explicit_keep.is_none() && ctx.final_action.is_some() {
+            if let Some(created) = ctx.build_message_id() {
+                self.nested.push(created);
+                ctx.final_action = Some(Action::Keep {
+                    flags: &[],
+                    message_id: ctx.main_message_id,
+                });
+            }
+        }
+        let last = ctx.explicit_keep.as_ref().or(ctx.final_action.as_ref());
         let (actions, base): (Vec<&Action<'x>>, &[u8]) = if self.script_ran {
             (self.result.iter().collect(), self.message.raw())
         } else {
             (
-                ctx.actions.iter().chain(ctx.final_action.iter()).collect(),
+                self.nested
+                    .iter()
+                    .chain(ctx.actions.iter())
+                    .chain(last)
+                    .collect(),
                 ctx.message.raw(),
             )
         };
@@ -302,7 +358,7 @@ impl<'x> Bench<'x> {
                 })
                 .unwrap_or_else(|| base.to_vec())
         };
-        actions
+        let mut done = actions
             .iter()
             .filter_map(|action| {
                 Some(match action {
@@ -343,7 +399,26 @@ impl<'x> Bench<'x> {
                     Action::CreatedMessage { .. } => return None,
                 })
             })
-            .collect()
+            .collect::<Vec<Done>>();
+        // Un même dossier n'est rempli qu'une fois, et `fileinto "INBOX"` se confond avec
+        // `keep`, comme le fait l'inscription de Lyxal (`fn::mail_delivery_commit`) et le
+        // résultat de Pigeonhole.
+        let has_keep = done.iter().any(|action| action.name == "keep");
+        let mut stored: Vec<String> = Vec::new();
+        done.retain(|action| {
+            if action.name != "store" {
+                return true;
+            }
+            if has_keep && action.target.eq_ignore_ascii_case("INBOX") {
+                return false;
+            }
+            if stored.contains(&action.target) {
+                return false;
+            }
+            stored.push(action.target.clone());
+            true
+        });
+        done
     }
 }
 
@@ -370,8 +445,12 @@ impl<'x> Handler<'x> for Bench<'x> {
         &mut self,
         _ctx: &Context<'x>,
         mailboxes: &[Mailbox<'_>],
-        _special_use: &[&str],
+        special_use: &[&str],
     ) -> Reply<bool> {
+        // Aucun dossier du banc ne porte d'usage particulier (SPECIAL-USE).
+        if !special_use.is_empty() {
+            return Reply::Ready(false);
+        }
         Reply::Ready(mailboxes.iter().all(|mailbox| match mailbox {
             Mailbox::Name(name) => self.folders.contains_key(*name),
             Mailbox::Id(_) => false,
@@ -386,6 +465,11 @@ impl<'x> Handler<'x> for Bench<'x> {
         _expiry: u64,
         _last: bool,
     ) -> Reply<bool> {
+        // Pigeonhole n'a pas de base des réponses d'absence déjà faites dans sa suite
+        // (`duplicate_check` absent) : une réponse d'absence n'est jamais « déjà faite ».
+        if kind == SeenKind::Vacation {
+            return Reply::Ready(false);
+        }
         Reply::Ready(!self.seen.insert((kind, id.to_string())))
     }
 
@@ -464,6 +548,23 @@ fn compare_count(count: usize, rest: &[String]) -> bool {
     }
 }
 
+/// Première adresse d'un en-tête du message, `None` si absent ou vide.
+fn header_address(message: &Message<'_>, name: &str) -> Option<String> {
+    let value = message.headers().value(name)?;
+    if let Some(address) = value
+        .as_address()
+        .and_then(|address| address.first())
+        .and_then(|address| address.address())
+    {
+        return Some(address.to_string()).filter(|address| !address.is_empty());
+    }
+    value
+        .as_text()
+        .and_then(parse_envelope_address)
+        .map(|address| address.to_string())
+        .filter(|address| !address.is_empty())
+}
+
 fn crlf(text: &str) -> Vec<u8> {
     let mut out = Vec::with_capacity(text.len() + text.len() / 32);
     let mut last = 0u8;
@@ -526,7 +627,7 @@ fn run_file(path: &Path, compiler: &Compiler, runtime: &Runtime) -> FileReport {
     let mut arena = Arena::new();
     arena.prepare(BENCH_MEMORY);
     let arena = &arena;
-    let message = match MessageParser::default().parse(b"\r\n".as_slice()) {
+    let message = match MessageParser::default().parse(DEFAULT_MESSAGE) {
         Some(message) => arena.keep_message(message.into_owned()),
         None => {
             report.aborted = Some("message vide illisible".to_string());
@@ -554,6 +655,7 @@ fn run_file(path: &Path, compiler: &Compiler, runtime: &Runtime) -> FileReport {
     let script: &Sieve<'static> = arena.keep_script(compiled.sieve);
     let deadline = Instant::now().checked_add(BENCH_DEADLINE);
     let mut ctx = Context::new(&runtime.inner, message, script, arena, deadline);
+    bench.envelope_from_headers(&mut ctx);
     loop {
         match ctx.run(&mut bench) {
             Ok(Status::Finished) => break,
@@ -624,6 +726,11 @@ fn pigeonhole() {
     );
     let mut files = Vec::new();
     collect(&root, &mut files);
+    // `PIGEONHOLE_FILTER` : ne lance que les fichiers dont le chemin contient ce texte.
+    let filter = std::env::var("PIGEONHOLE_FILTER").ok();
+    if let Some(filter) = &filter {
+        files.retain(|path| path.display().to_string().contains(filter.as_str()));
+    }
     let (mut refused, mut aborted, mut passed, mut failed, mut unsupported) = (0, 0, 0, 0, 0);
     for path in &files {
         let report = run_file(path, &compiler, &runtime);
@@ -677,7 +784,7 @@ fn pigeonhole() {
         unsupported
     );
     assert!(
-        passed >= PASSED_FLOOR,
+        filter.is_some() || passed >= PASSED_FLOOR,
         "régression : {passed} < {PASSED_FLOOR}"
     );
 }

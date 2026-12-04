@@ -7,6 +7,7 @@
 // (`src/compiler/grammar/actions/action_require.rs`, commit 3adead9, option AGPL de la double licence) ; chemins du module
 // `lyxal_mail_proto::sieve`, édition 2021, sans `unsafe` ni arrêt du processus, profil
 // d'extensions et bornes du plan du lot 10.
+// Sous-lot 10e (conformité Pigeonhole) : `vacation-seconds` implique `vacation` (RFC 6131 §2).
 
 use crate::sieve::engine::compiler::{
     grammar::{
@@ -34,10 +35,12 @@ impl CompilerState<'_> {
             });
         }
         if !self.has_capability(&capability) {
-            let parent_capability = if matches!(&capability, Capability::SpamTestPlus) {
-                Some(Capability::SpamTest)
-            } else {
-                None
+            // `spamtestplus` comprend `spamtest` (RFC 5235 §3.2) ; Lyxal : `vacation-seconds`
+            // comprend `vacation` (RFC 6131 §2, comme Pigeonhole).
+            let parent_capability = match &capability {
+                Capability::SpamTestPlus => Some(Capability::SpamTest),
+                Capability::VacationSeconds => Some(Capability::Vacation),
+                _ => None,
             };
             capabilities.push(capability.clone());
             self.block.capabilities.insert(capability);

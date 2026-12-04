@@ -159,7 +159,9 @@
         AND fn::mail_sieve_script_space({ name: "x" }).error.code == "MAIL_INVALID_PARAMETERS"
         AND fn::mail_sieve_script_rename({ script: fn::essai_garde("tri") }).error.code == "MAIL_INVALID_PARAMETERS"
         AND fn::mail_sieve_script_delete({}).error.code == "MAIL_INVALID_PARAMETERS"
-        AND fn::mail_sieve_script_activate({ script: "mail_account:x" }).error.code == "MAIL_INVALID_PARAMETERS";
+        AND fn::mail_sieve_script_activate({ script: "mail_account:x" }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_sieve_script_activate({ script: fn::essai_garde("principal"), name: "Principal" }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_sieve_script_activate({ name: "" }).error.code == "MAIL_INVALID_PARAMETERS";
 };
 
 -- test: un autre membre ne voit ni ne change les scripts de jean (ni lecture, ni liste, ni écriture, ni activation)
@@ -171,6 +173,8 @@
         AND fn::mail_sieve_script_list({ account: fn::essai_id("jean") }).error.code IN ["MAIL_ACCOUNT_NOT_FOUND", "MAIL_PERMISSION_DENIED"]
         AND fn::mail_sieve_script_put({ account: fn::essai_id("jean"), name: "Pirate", content: "keep;", summary: fn::essai_resume(false, false) }).error.code IN ["MAIL_ACCOUNT_NOT_FOUND", "MAIL_PERMISSION_DENIED"]
         AND fn::mail_sieve_script_activate({ script: $principal }).error.code == "MAIL_SIEVE_SCRIPT_NOT_FOUND"
+        AND fn::mail_sieve_script_activate({ account: fn::essai_id("jean"), name: "Principal" }).error.code IN ["MAIL_ACCOUNT_NOT_FOUND", "MAIL_PERMISSION_DENIED"]
+        AND fn::mail_sieve_script_activate({ name: "Principal" }).error.code IN ["MAIL_ACCOUNT_NOT_FOUND", "MAIL_SIEVE_SCRIPT_NOT_FOUND"]
         AND fn::mail_sieve_script_rename({ script: $principal, name: "Autre" }).error.code == "MAIL_SIEVE_SCRIPT_NOT_FOUND"
         AND fn::mail_sieve_script_delete({ script: $principal }).error.code == "MAIL_SIEVE_SCRIPT_NOT_FOUND"
         AND array::len(SELECT * FROM mail_sieve_script) == 0
@@ -252,15 +256,18 @@ UPDATE type::record(fn::essai_garde("principal")) SET name = "Autre";
         AND $renamed.data.name == "Redirection" AND fn::mail_sieve_script_get({ name: "redirection" }).data.{ version, size } == { version: 1, size: 28 };
 };
 
--- test: activation : un seul actif, l'ancien désactivé d'abord ; même script : rien ; script actif jamais supprimé par la fonction
+-- test: activation par script ou par nom sans la casse (SETACTIVE) : un seul actif, l'ancien désactivé d'abord ; même script : rien ; nom absent ; script actif jamais supprimé par la fonction
 -- en tant que: jean
 {
     LET $principal = type::record(fn::essai_garde("principal"));
     LET $tri = type::record(fn::essai_garde("tri"));
     LET $first = fn::mail_sieve_script_activate({ script: <string> $tri }).data;
-    LET $second = fn::mail_sieve_script_activate({ script: <string> $principal }).data;
+    LET $second = fn::mail_sieve_script_activate({ name: "PRINCIPAL" }).data;
     LET $same = fn::mail_sieve_script_activate({ script: <string> $principal, account: fn::essai_id("jean") }).data;
+    LET $same_name = fn::mail_sieve_script_activate({ name: "principal", account: fn::essai_id("jean") }).data;
     RETURN $first == { active: $tri, previous: NONE } AND $second == { active: $principal, previous: $tri } AND $same == { active: $principal, previous: $principal }
+        AND $same_name == { active: $principal, previous: $principal }
+        AND fn::mail_sieve_script_activate({ name: "Absent" }).error.code == "MAIL_SIEVE_SCRIPT_NOT_FOUND"
         AND fn::mail_sieve_script_list({}).data.items.filter(|$i| $i.active).script == [$principal]
         AND fn::mail_sieve_script_delete({ script: <string> $principal }).error.code == "MAIL_SIEVE_SCRIPT_ACTIVE"
         AND fn::mail_sieve_script_activate({ script: <string> $principal, account: fn::essai_id("marie") }).error.code == "MAIL_SIEVE_SCRIPT_NOT_FOUND";
