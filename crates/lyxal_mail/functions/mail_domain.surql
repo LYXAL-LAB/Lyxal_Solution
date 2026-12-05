@@ -60,13 +60,15 @@ DEFINE FUNCTION OVERWRITE fn::mail_settings_set($params: object) {
             sieve_redirect_external: { pipeline: [{ rule: "boolean" }] },
             sieve_vacation_min_seconds: { pipeline: [{ rule: "integer", options: { min_value: 3600, max_value: 2592000 } }] },
             sieve_duplicate_max_seconds: { pipeline: [{ rule: "integer", options: { min_value: 3600, max_value: 2592000 } }] },
-            clear: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "each", options: { pipeline: [{ rule: "enum", options: { allowed: ["max_message_bytes", "default_quota_bytes", "tombstone_retention_days", "max_mailboxes_per_account", "max_addresses_per_account", "max_keywords_per_message", "max_keywords_per_mailbox", "postmaster", "send_recipients_per_message", "send_messages_per_day", "send_recipients_per_day", "module_messages_per_hour", "forward_messages_per_day", "retry_intervals", "retry_jitter_percent", "delay_notice_hours", "expire_hours", "sieve_max_scripts", "sieve_max_script_bytes", "sieve_max_total_bytes", "sieve_max_redirects", "sieve_redirect_external", "sieve_vacation_min_seconds", "sieve_duplicate_max_seconds"], case_sensitive: true } }] } }], default: [] },
+            report_retention_days: { pipeline: [{ rule: "integer", options: { min_value: 30, max_value: 400 } }] },
+            reports_per_domain_per_day: { pipeline: [{ rule: "integer", options: { min_value: 1, max_value: 100000 } }] },
+            clear: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "each", options: { pipeline: [{ rule: "enum", options: { allowed: ["max_message_bytes", "default_quota_bytes", "tombstone_retention_days", "max_mailboxes_per_account", "max_addresses_per_account", "max_keywords_per_message", "max_keywords_per_mailbox", "postmaster", "send_recipients_per_message", "send_messages_per_day", "send_recipients_per_day", "module_messages_per_hour", "forward_messages_per_day", "retry_intervals", "retry_jitter_percent", "delay_notice_hours", "expire_hours", "sieve_max_scripts", "sieve_max_script_bytes", "sieve_max_total_bytes", "sieve_max_redirects", "sieve_redirect_external", "sieve_vacation_min_seconds", "sieve_duplicate_max_seconds", "report_retention_days", "reports_per_domain_per_day"], case_sensitive: true } }] } }], default: [] },
             language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
         },
         unknown_keys: "reject"
     }, 40);
     -- Le destinataire postmaster sans domaine et les réglages de la file sont de l'installation seulement
-    LET $installation_only = ["postmaster", "retry_intervals", "retry_jitter_percent", "delay_notice_hours", "expire_hours"];
+    LET $installation_only = ["postmaster", "retry_intervals", "retry_jitter_percent", "delay_notice_hours", "expire_hours", "report_retention_days"];
     LET $misplaced = IF $report.valid AND $report.value.tenant IS NOT NONE { array::filter($installation_only, |$f| $report.value[$f] IS NOT NONE) } ELSE { [] };
     IF !$report.valid OR array::len($misplaced) > 0 {
         RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: IF $report.valid { object::from_entries(array::map($misplaced, |$f| [$f, ["installation_only"]])) } ELSE { $report.by_field } });
@@ -77,7 +79,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_settings_set($params: object) {
     LET $fields = ["max_message_bytes", "default_quota_bytes", "tombstone_retention_days", "max_mailboxes_per_account", "max_addresses_per_account", "max_keywords_per_message", "max_keywords_per_mailbox", "postmaster",
         "send_recipients_per_message", "send_messages_per_day", "send_recipients_per_day", "module_messages_per_hour", "forward_messages_per_day",
         "retry_intervals", "retry_jitter_percent", "delay_notice_hours", "expire_hours",
-        "sieve_max_scripts", "sieve_max_script_bytes", "sieve_max_total_bytes", "sieve_max_redirects", "sieve_redirect_external", "sieve_vacation_min_seconds", "sieve_duplicate_max_seconds"];
+        "sieve_max_scripts", "sieve_max_script_bytes", "sieve_max_total_bytes", "sieve_max_redirects", "sieve_redirect_external", "sieve_vacation_min_seconds", "sieve_duplicate_max_seconds",
+        "report_retention_days", "reports_per_domain_per_day"];
     -- Champ fourni : remplacé ; champ dans clear : effacé ; sinon conservé
     LET $changes = object::from_entries(array::filter(
         array::map($fields, |$f| [$f, IF $f IN $p.clear { NONE } ELSE { $p[$f] }]),
@@ -91,7 +94,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_settings_set($params: object) {
     };
     IF $saved == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_settings" }); };
     RETURN fn::result_ok($saved);
-} COMMENT "Enregistre les réglages d'une portée ({ tenant, max_message_bytes, default_quota_bytes, tombstone_retention_days, max_mailboxes_per_account, max_addresses_per_account, max_keywords_per_message, max_keywords_per_mailbox (plafonné par celui de l'installation), postmaster (installation seulement : adresse inscrite qui reçoit le destinataire postmaster écrit sans domaine, rangée en minuscules), limites d'envoi (send_recipients_per_message, send_messages_per_day, send_recipients_per_day, module_messages_per_hour, forward_messages_per_day : celles d'une organisation sont plafonnées par celles de l'installation), file d'envoi (installation seulement : retry_intervals, retry_jitter_percent, delay_notice_hours, expire_hours), filtres Sieve (lot 10 : sieve_max_scripts, sieve_max_script_bytes, sieve_max_total_bytes, sieve_max_redirects, sieve_duplicate_max_seconds plafonnés par l'installation ; sieve_redirect_external, redirection vers l'extérieur, fermée par défaut ; sieve_vacation_min_seconds, plancher de l'installation), clear }) : un champ fourni est remplacé, un champ nommé dans clear est effacé, les autres sont conservés. Droit : gestion (mail.domain.manage ; mail.installation.manage sans tenant)";
+} COMMENT "Enregistre les réglages d'une portée ({ tenant, max_message_bytes, default_quota_bytes, tombstone_retention_days, max_mailboxes_per_account, max_addresses_per_account, max_keywords_per_message, max_keywords_per_mailbox (plafonné par celui de l'installation), postmaster (installation seulement : adresse inscrite qui reçoit le destinataire postmaster écrit sans domaine, rangée en minuscules), limites d'envoi (send_recipients_per_message, send_messages_per_day, send_recipients_per_day, module_messages_per_hour, forward_messages_per_day : celles d'une organisation sont plafonnées par celles de l'installation), file d'envoi (installation seulement : retry_intervals, retry_jitter_percent, delay_notice_hours, expire_hours), filtres Sieve (lot 10 : sieve_max_scripts, sieve_max_script_bytes, sieve_max_total_bytes, sieve_max_redirects, sieve_duplicate_max_seconds plafonnés par l'installation ; sieve_redirect_external, redirection vers l'extérieur, fermée par défaut ; sieve_vacation_min_seconds, plancher de l'installation), rapports reçus (sous-lot 7a : report_retention_days, installation seulement, 30 à 400 jours ; reports_per_domain_per_day, plafonné par l'installation), clear }) : un champ fourni est remplacé, un champ nommé dans clear est effacé, les autres sont conservés. Droit : gestion (mail.domain.manage ; mail.installation.manage sans tenant)";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_domain_create
@@ -102,6 +105,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_domain_create($params: object) {
         fields: {
             auth_domain: { pipeline: [{ rule: "record", options: { expected_table: "auth_organization_domain" } }], required: true },
             subaddress_separator: { pipeline: [{ rule: "enum", options: { allowed: ["+", "none"], case_sensitive: true } }], default: "+" },
+            dmarc_report_local: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 64 } }], default: "dmarc-reports" },
+            tls_report_local: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 64 } }], default: "tls-reports" },
             language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
         },
         unknown_keys: "reject"
@@ -124,13 +129,21 @@ DEFINE FUNCTION OVERWRITE fn::mail_domain_create($params: object) {
     IF array::len(SELECT VALUE id FROM mail_domain WHERE name = $source.domain LIMIT 1) > 0 {
         RETURN fn::error_result("MAIL_DOMAIN_EXISTS", $p.language, { auth_domain: <string> $source.id });
     };
+    -- Adresses de rapport (sous-lot 7a, §6.1) : parties locales ASCII en minuscules, distinctes
+    LET $locals = array::map([$p.dmarc_report_local, $p.tls_report_local], |$l| fn::mail_address_normalize($l, $source.domain));
+    IF !array::all($locals, |$l| $l.valid) {
+        RETURN fn::error_result("MAIL_INVALID_PARAMETERS", $p.language, { fields: { report_local: ["format"] } });
+    };
+    LET $refusal = fn::mail_report_refusal(NONE, $locals.local_part, []);
+    IF $refusal IS NOT NONE { RETURN fn::error_result($refusal, $p.language, {}); };
     LET $created = (CREATE ONLY mail_domain CONTENT {
         tenant: $source.organization, auth_domain: $source.id, name: $source.domain,
-        subaddress_separator: IF $p.subaddress_separator = "none" { NONE } ELSE { $p.subaddress_separator }
+        subaddress_separator: IF $p.subaddress_separator = "none" { NONE } ELSE { $p.subaddress_separator },
+        dmarc_report_local: $locals[0].local_part, tls_report_local: $locals[1].local_part
     });
     IF $created == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_domain" }); };
     RETURN fn::result_ok($created);
-} COMMENT "Déclare un domaine de courrier ({ auth_domain, subaddress_separator (+ par défaut, ou none) }) sur un domaine vérifié de l'organisation dans lyxal_auth (décision M9), sous le même nom, en forme ASCII (décision M10) ; MAIL_DOMAIN_NOT_VERIFIED, MAIL_DOMAIN_EXISTS ; publie mail.domain.created. Droit : gestion";
+} COMMENT "Déclare un domaine de courrier ({ auth_domain, subaddress_separator (+ par défaut, ou none), dmarc_report_local (dmarc-reports par défaut) et tls_report_local (tls-reports par défaut) : parties locales distinctes qui reçoivent les rapports DMARC et TLS, sous-lot 7a ; préfixe rp= réservé, MAIL_ADDRESS_RESERVED ; égales, MAIL_REPORT_ADDRESS_CONFLICT }) sur un domaine vérifié de l'organisation dans lyxal_auth (décision M9), sous le même nom, en forme ASCII (décision M10) ; MAIL_DOMAIN_NOT_VERIFIED, MAIL_DOMAIN_EXISTS ; publie mail.domain.created. Droit : gestion";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_domain_get
@@ -194,6 +207,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_domain_update($params: object) {
             postmaster: { pipeline: [{ rule: "record", options: { expected_table: "mail_account" } }] },
             module_senders: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "array_length", options: { max_length: 20 } }, { rule: "each", options: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 64 } }] } }] },
             backscatter_protection: { pipeline: [{ rule: "boolean" }] },
+            dmarc_report_local: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 64 } }] },
+            tls_report_local: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 64 } }] },
             clear: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "each", options: { pipeline: [{ rule: "enum", options: { allowed: ["catch_all", "postmaster"], case_sensitive: true } }] } }], default: [] },
             language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
         },
@@ -203,7 +218,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_domain_update($params: object) {
         RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
     };
     LET $p = $report.value;
-    LET $domain = (SELECT id, tenant, name, subaddress_separator FROM ONLY $p.domain);
+    LET $domain = (SELECT id, tenant, name, subaddress_separator, module_senders, dmarc_report_local, tls_report_local FROM ONLY $p.domain);
     IF $domain == NONE { RETURN fn::error_result("MAIL_DOMAIN_NOT_FOUND", $p.language, { domain: <string> $p.domain }); };
     IF !fn::mail_can({ action: "manage", tenant: $domain.tenant }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     -- Expéditeurs des modules (lot 6, §12.3) : parties locales ASCII en minuscules, distinctes,
@@ -216,6 +231,14 @@ DEFINE FUNCTION OVERWRITE fn::mail_domain_update($params: object) {
     IF $senders IS NOT NONE AND array::len($senders) > 0 AND array::len(SELECT VALUE id FROM mail_address WHERE domain = $domain.id AND local_part IN $senders.local_part LIMIT 1) > 0 {
         RETURN fn::error_result("MAIL_MODULE_SENDER_CONFLICT", $p.language, {});
     };
+    -- Adresses de rapport (sous-lot 7a, §6.1) : parties locales ASCII en minuscules, distinctes,
+    -- hors du préfixe rp=, d'aucune adresse inscrite et d'aucun expéditeur des modules du domaine
+    LET $report_locals = array::map([$p.dmarc_report_local ?? $domain.dmarc_report_local, $p.tls_report_local ?? $domain.tls_report_local], |$l| fn::mail_address_normalize($l, $domain.name));
+    IF !array::all($report_locals, |$l| $l.valid) {
+        RETURN fn::error_result("MAIL_INVALID_PARAMETERS", $p.language, { fields: { report_local: ["format"] } });
+    };
+    LET $report_refusal = fn::mail_report_refusal($domain.id, $report_locals.local_part, IF $senders IS NONE { $domain.module_senders } ELSE { $senders.local_part });
+    IF $report_refusal IS NOT NONE { RETURN fn::error_result($report_refusal, $p.language, {}); };
     -- Attrape-tout et postmaster : comptes actifs de l'organisation du domaine
     LET $receivers = array::filter([$p.catch_all, $p.postmaster], |$a| $a IS NOT NONE);
     LET $known = (SELECT id, state FROM $receivers WHERE tenant = $domain.tenant);
@@ -229,10 +252,12 @@ DEFINE FUNCTION OVERWRITE fn::mail_domain_update($params: object) {
         catch_all = IF "catch_all" IN $p.clear { NONE } ELSE { $p.catch_all ?? catch_all },
         postmaster = IF "postmaster" IN $p.clear { NONE } ELSE { $p.postmaster ?? postmaster },
         module_senders = IF $senders IS NONE { module_senders } ELSE { $senders.local_part },
-        backscatter_protection = $p.backscatter_protection ?? backscatter_protection);
+        backscatter_protection = $p.backscatter_protection ?? backscatter_protection,
+        dmarc_report_local = $report_locals[0].local_part,
+        tls_report_local = $report_locals[1].local_part);
     IF $updated == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_domain" }); };
     RETURN fn::result_ok($updated);
-} COMMENT "Modifie un domaine de courrier ({ domain, state (active, disabled : aucune adresse du domaine n'est résolue), subaddress_separator (+ ou none), catch_all (compte attrape-tout : reçoit les adresses inconnues du domaine), postmaster (compte qui reçoit postmaster@<domaine> sans adresse inscrite), module_senders (0 à 20 parties locales sous lesquelles les modules envoient : jamais une adresse inscrite, MAIL_MODULE_SENDER_CONFLICT ; préfixe rp= réservé, MAIL_ADDRESS_RESERVED), backscatter_protection (refus des avis à expéditeur vide adressés à une adresse ordinaire, vrai par défaut), clear (champs à effacer : catch_all, postmaster) }) ; un champ absent est conservé ; attrape-tout et postmaster : comptes actifs de l'organisation du domaine (MAIL_ACCOUNT_NOT_FOUND, MAIL_ACCOUNT_DISABLED, MAIL_ACCOUNT_DELETING). Droit : gestion";
+} COMMENT "Modifie un domaine de courrier ({ domain, state (active, disabled : aucune adresse du domaine n'est résolue), subaddress_separator (+ ou none), catch_all (compte attrape-tout : reçoit les adresses inconnues du domaine), postmaster (compte qui reçoit postmaster@<domaine> sans adresse inscrite), module_senders (0 à 20 parties locales sous lesquelles les modules envoient : jamais une adresse inscrite, MAIL_MODULE_SENDER_CONFLICT ; préfixe rp= réservé, MAIL_ADDRESS_RESERVED), backscatter_protection (refus des avis à expéditeur vide adressés à une adresse ordinaire, vrai par défaut), dmarc_report_local et tls_report_local (parties locales des adresses de rapport, sous-lot 7a : distinctes, ni adresse inscrite ni expéditeur des modules, MAIL_REPORT_ADDRESS_CONFLICT ; préfixe rp= réservé, MAIL_ADDRESS_RESERVED), clear (champs à effacer : catch_all, postmaster) }) ; un champ absent est conservé ; attrape-tout et postmaster : comptes actifs de l'organisation du domaine (MAIL_ACCOUNT_NOT_FOUND, MAIL_ACCOUNT_DISABLED, MAIL_ACCOUNT_DELETING). Droit : gestion";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_domain_delete

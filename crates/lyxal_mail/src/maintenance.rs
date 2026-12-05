@@ -12,7 +12,9 @@
 //! 4. comptes en suppression purgés par étapes (`fn::mail_account_purge_step`) ;
 //! 5. file d'envoi (`fn::mail_queue_purge`) : fichiers des envois finis, envois finis depuis
 //!    14 jours, dépôts abandonnés, jetons de retour et compteurs d'envoi échus, secondes vides de
-//!    l'échéancier.
+//!    l'échéancier ;
+//! 6. rapports reçus (sous-lot 7a, `fn::mail_report_purge`) : clos au-delà de la conservation de
+//!    l'installation, ou restés ouverts plus d'une heure (lecture interrompue), avec leurs lignes.
 //!
 //! Chaque appel est une transaction ; l'arrêt du serveur interrompt la maintenance entre deux
 //! appels (le reste est fait au passage suivant). Un passage s'arrête aussi après un nombre
@@ -22,7 +24,7 @@ use lyxal_runtime::worker::CancellationToken;
 
 use crate::error::MailResult;
 use crate::ingest::CONFLICT_REPLAY;
-use crate::models::{MaintenanceParams, QueuePurgeParams};
+use crate::models::{MaintenanceParams, QueuePurgeParams, ReportPurgeParams};
 use crate::store::MailStore;
 
 /// Appels au plus par étape et par passage.
@@ -51,6 +53,10 @@ pub struct MaintenanceReport {
     pub queue_contents: u64,
     /// Jetons de retour effacés, compteurs d'envoi et secondes de l'échéancier retirés.
     pub queue_records: u64,
+    /// Rapports reçus retirés (échus ou abandonnés).
+    pub reports: u64,
+    /// Lignes de rapports reçus retirées.
+    pub report_rows: u64,
 }
 
 /// Maintenance du courrier.
@@ -152,6 +158,22 @@ impl MailMaintenance {
                 .max(done.seconds)
                 < self.batch
             {
+                break;
+            }
+        }
+        let reports = ReportPurgeParams {
+            limit: Some(self.batch),
+        };
+        for _ in 0..MAX_ROUNDS {
+            if cancellation.is_cancelled() {
+                return Ok(report);
+            }
+            let done = CONFLICT_REPLAY
+                .run(|| self.store.report_purge(reports))
+                .await?;
+            report.reports += count(done.reports);
+            report.report_rows += count(done.rows);
+            if done.reports == 0 && done.rows < self.batch {
                 break;
             }
         }

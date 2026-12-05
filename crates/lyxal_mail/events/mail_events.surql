@@ -2,7 +2,7 @@
 -- ============================================================================
 -- EVENTS : lyxal_mail — publications
 -- MODULE : lyxal_mail
--- RÔLE   : mail.domain.*, mail.account.*, mail.address.*, mail.message.received, mail.quota.exceeded, mail.submission.*, mail.sieve.*
+-- RÔLE   : mail.domain.*, mail.account.*, mail.address.*, mail.message.received, mail.quota.exceeded, mail.submission.*, mail.sieve.*, mail.report.received
 -- ============================================================================
 -- Publiés par fn::event_publish dans la transaction de la mutation (.agents/AGENTS.md §5.6.1) ;
 -- une publication refusée annule la mutation. Charges utiles sans donnée personnelle :
@@ -248,6 +248,25 @@ THEN {
         producer: "lyxal_mail",
         source: $after.id,
         payload: { tenant: <string> $after.tenant, account: <string> $after.account, script: <string> $after.id, at: <string> $after.updated_at },
+        metadata: {}
+    });
+    IF !$published.ok { THROW $published.error.code; };
+};
+
+-- Rapport reçu clos (sous-lot 7a, §12.3) : identifiants et compteurs seulement, ni adresse IP,
+-- ni émetteur, ni nom de domaine
+DEFINE EVENT OVERWRITE mail_report_received_event ON TABLE mail_report
+WHEN $event = "UPDATE" AND $before.state = "open" AND $after.state = "closed"
+THEN {
+    LET $published = fn::event_publish({
+        event_id: rand::uuid::v7(),
+        event_type: "mail.report.received",
+        producer: "lyxal_mail",
+        source: $after.id,
+        payload: {
+            tenant: <string> $after.tenant, domain: <string> $after.domain, report: <string> $after.id, kind: $after.kind,
+            messages: $after.messages, failures: $after.failures, authenticated: $after.authenticated, at: <string> $after.closed_at
+        },
         metadata: {}
     });
     IF !$published.ok { THROW $published.error.code; };

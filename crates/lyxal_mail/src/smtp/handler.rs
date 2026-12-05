@@ -180,6 +180,8 @@ impl SmtpInboundHandler {
         ] {
             values.insert(name.to_string(), value);
         }
+        // Rapports DMARC et TLS reçus (sous-lot 7a)
+        values.extend(self.pipeline.reports().snapshot());
         // Filtres Sieve de la chaîne de remise (sous-lot 10c), s'ils sont actifs
         if let Some(engine) = self.pipeline.sieve() {
             values.extend(engine.counters().snapshot());

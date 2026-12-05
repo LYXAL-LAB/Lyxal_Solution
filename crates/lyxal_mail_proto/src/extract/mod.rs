@@ -35,7 +35,7 @@
 
 mod epub;
 mod html;
-mod inflate;
+pub(crate) mod inflate;
 mod odf;
 mod ooxml;
 mod output;
@@ -44,7 +44,7 @@ mod pdf;
 mod rtf;
 mod utf8;
 mod xml;
-mod zip;
+pub(crate) mod zip;
 
 use output::Output;
 use package::Package;

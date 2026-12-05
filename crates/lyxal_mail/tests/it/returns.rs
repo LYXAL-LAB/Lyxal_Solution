@@ -346,6 +346,8 @@ async fn backscatter_is_refused_unless_the_domain_allows_it() {
             postmaster: None,
             module_senders: None,
             backscatter_protection: Some(false),
+            dmarc_report_local: None,
+            tls_report_local: None,
             clear: Vec::new(),
         })
         .await

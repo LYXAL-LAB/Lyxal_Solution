@@ -37,6 +37,7 @@ use crate::delivery::{delivery_key, DeliveryOutcome};
 use crate::error::MailError;
 use crate::ingest::{MailIngest, ReceivedDelivery};
 use crate::models::{ActiveSieve, ForwardReception, MailDatetime, MailRecordId, Reception};
+use crate::report::ReportIngest;
 use crate::search::SearchTerms;
 use crate::sieve::{default_target, SieveEngine};
 
@@ -263,7 +264,8 @@ pub struct EncryptionStage {
     ingest: MailIngest,
 }
 
-/// Chaîne de remise : étapes nommées, appelées dans l'ordre du type.
+/// Chaîne de remise : étapes nommées, appelées dans l'ordre du type ; rapports reçus lus et
+/// inscrits après l'analyse antivirus (sous-lot 7a).
 #[derive(Clone)]
 pub struct DeliveryPipeline {
     antivirus: AntivirusStage,
@@ -271,6 +273,7 @@ pub struct DeliveryPipeline {
     filters: FilterStage,
     index: IndexStage,
     encryption: EncryptionStage,
+    reports: ReportIngest,
 }
 
 impl DeliveryPipeline {
@@ -283,7 +286,20 @@ impl DeliveryPipeline {
             filters: FilterStage::default(),
             index: IndexStage,
             encryption: EncryptionStage { ingest },
+            reports: ReportIngest::default(),
         }
+    }
+
+    /// Lecture des rapports reçus dans d'autres bornes que celles par défaut (`[reports]` de
+    /// l'hôte).
+    pub fn with_reports(mut self, reports: ReportIngest) -> Self {
+        self.reports = reports;
+        self
+    }
+
+    /// Lecture et inscription des rapports reçus (compteurs).
+    pub fn reports(&self) -> &ReportIngest {
+        &self.reports
     }
 
     /// Antivirus de la première étape.

@@ -1,7 +1,8 @@
 -- lyxal-test: assertions
 -- Publication DNS des domaines de courrier par le contrat public de lyxal_infra (plan de
 -- lyxal_infra, §8 ; décisions I13, I14) : domaines à déclarer, déclaration complète (MX, SPF à
--- préfixe unique, DMARC p=none, une clé DKIM par sélecteur publié), déclaration identique sans
+-- préfixe unique, DMARC p=none avec rua= vers l'adresse de rapport DMARC, TXT _smtp._tls des
+-- rapports TLS (sous-lot 7a), une clé DKIM par sélecteur publié), déclaration identique sans
 -- appel, deux domaines (zone gérée, zone non rattachée : unmanaged, comme sans lyxal_infra),
 -- zone qui n'accepte pas l'organisation (refus noté), état relu (publié, conflit d'un SPF
 -- humain), rotation d'une clé DKIM (retiring encore publiée, retired retirée, hors du résumé et sans
@@ -74,16 +75,17 @@
 {
     LET $declared = fn::mail_dns_declare({ domain: fn::essai_id("alpha"), config: fn::essai_config() });
     LET $records = fn::essai_records("alpha");
-    RETURN $declared.ok AND $declared.data == { declared: true, changed: true, state: "pending", records: 5 }
+    RETURN $declared.ok AND $declared.data == { declared: true, changed: true, state: "pending", records: 6 }
         AND $records.map(|$r| [$r.fqdn, $r.type, $r.values, $r.mode, $r.singleton_prefix]) == [
-            ["_dmarc.alpha.test", "TXT", ["v=DMARC1; p=none"], "shared", "v=DMARC1"],
+            ["_dmarc.alpha.test", "TXT", ["v=DMARC1; p=none; rua=mailto:dmarc-reports@alpha.test"], "shared", "v=DMARC1"],
+            ["_smtp._tls.alpha.test", "TXT", ["v=TLSRPTv1; rua=mailto:tls-reports@alpha.test"], "exclusive", NONE],
             ["alpha.test", "MX", ["10 mx.lyxal.test"], "exclusive", NONE],
             ["alpha.test", "TXT", ["v=spf1 a:mx.lyxal.test -all"], "shared", "v=spf1"],
             ["lyx202611e._domainkey.alpha.test", "TXT", ["v=DKIM1; k=ed25519; p=MCowBQYDK2VwAyEA11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo="], "exclusive", NONE],
             ["lyx202611r._domainkey.alpha.test", "TXT", ["v=DKIM1; k=rsa; p=TUlJQklqQU5CZ2txaGtpRzl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUE="], "exclusive", NONE]
         ]
         AND $records.all(|$r| $r.state == "pending" AND $r.tenant == auth_organization:alpha AND $r.ttl == 3600)
-        AND fn::essai_dns("alpha").state == "pending" AND fn::essai_dns("alpha").records == 5 AND fn::essai_dns("alpha").declared_hash IS NOT NONE
+        AND fn::essai_dns("alpha").state == "pending" AND fn::essai_dns("alpha").records == 6 AND fn::essai_dns("alpha").declared_hash IS NOT NONE
         AND (SELECT VALUE dns_state FROM mail_dkim_key WHERE domain = type::record(fn::essai_id("alpha"))) == ["pending", "pending"];
 };
 
@@ -92,7 +94,7 @@
 {
     LET $declared_at = (SELECT VALUE declared_at FROM infra_record WHERE owner = "lyxal_mail" AND subject = fn::essai_id("alpha"));
     LET $again = fn::mail_dns_declare({ domain: fn::essai_id("alpha"), config: fn::essai_config() });
-    RETURN $again.data == { declared: false, changed: false, state: "pending", records: 5 }
+    RETURN $again.data == { declared: false, changed: false, state: "pending", records: 6 }
         AND (SELECT VALUE declared_at FROM infra_record WHERE owner = "lyxal_mail" AND subject = fn::essai_id("alpha")) == $declared_at;
 };
 
@@ -100,7 +102,7 @@
 -- en tant que: courrier
 {
     LET $declared = fn::mail_dns_declare({ domain: fn::essai_id("beta"), config: fn::essai_config() });
-    RETURN $declared.data == { declared: true, changed: true, state: "unmanaged", records: 3 }
+    RETURN $declared.data == { declared: true, changed: true, state: "unmanaged", records: 4 }
         AND fn::essai_records("beta").all(|$r| $r.state == "unmanaged" AND $r.tenant == auth_organization:beta)
         AND fn::essai_dns("beta").state == "unmanaged";
 };
@@ -173,7 +175,7 @@ UPDATE infra_record SET state = "conflict", conflict = { reason: "foreign_single
     LET $sync = fn::mail_dns_sync({ config: fn::essai_config() });
     LET $declared = fn::mail_dns_declare({ domain: fn::essai_id("alpha"), config: fn::essai_config() });
     LET $dkim = fn::essai_records("alpha").filter(|$r| string::ends_with($r.fqdn, "._domainkey.alpha.test"));
-    RETURN fn::essai_id("alpha") IN <array<string>> $sync.data.due AND $declared.data.records == 6
+    RETURN fn::essai_id("alpha") IN <array<string>> $sync.data.due AND $declared.data.records == 7
         AND $dkim.map(|$r| [$r.fqdn, $r.state]) == [["lyx202611e._domainkey.alpha.test", "published"], ["lyx202611r._domainkey.alpha.test", "published"], ["lyx202612r._domainkey.alpha.test", "pending"]]
         AND (SELECT VALUE dns_state FROM ONLY type::record(fn::essai_id("rsa_new"))) == "pending";
 };
@@ -186,7 +188,7 @@ UPDATE type::record(fn::essai_id("rsa")) SET state = "retired";
 {
     LET $declared = fn::mail_dns_declare({ domain: fn::essai_id("alpha"), config: fn::essai_config() });
     LET $old = (SELECT VALUE state FROM infra_record WHERE owner = "lyxal_mail" AND subject = fn::essai_id("alpha") AND fqdn = "lyx202611r._domainkey.alpha.test");
-    RETURN $declared.data.records == 5 AND $old == ["released"]
+    RETURN $declared.data.records == 6 AND $old == ["released"]
         AND (SELECT VALUE dns_state FROM ONLY type::record(fn::essai_id("rsa"))) IS NONE;
 };
 
@@ -257,8 +259,8 @@ fn::mail_domain_update({ domain: fn::essai_id("alpha"), state: "active" });
 {
     LET $due = <array<string>> fn::mail_dns_sync({ config: fn::essai_config() }).data.due;
     LET $declared = fn::mail_dns_declare({ domain: fn::essai_id("alpha"), config: fn::essai_config() });
-    RETURN fn::essai_id("alpha") IN $due AND $declared.data.declared AND $declared.data.records == 5
-        AND array::len(fn::essai_records("alpha").filter(|$r| $r.state != "released")) == 5;
+    RETURN fn::essai_id("alpha") IN $due AND $declared.data.declared AND $declared.data.records == 6
+        AND array::len(fn::essai_records("alpha").filter(|$r| $r.state != "released")) == 6;
 };
 
 -- test: curseurs : une page d'un domaine, puis la suivante ; parties désactivées une à une
@@ -293,13 +295,16 @@ fn::mail_domain_update({ domain: fn::essai_id("alpha"), state: "active" });
     RETURN $payloads.all(|$p| !string::contains($p, "alpha.test") AND !string::contains($p, "v=spf1") AND !string::contains($p, "DKIM1"));
 };
 
--- test: fonctions internes : valeur DKIM, contrôle des valeurs de l'hôte, enregistrements, empreinte, clés publiées, résumé
+-- test: fonctions internes : valeur DKIM, contrôle des valeurs de l'hôte, enregistrements (rapports compris), empreinte, clés publiées, résumé
 {
     LET $config = fn::mail__dns_config(fn::essai_config());
-    LET $records = fn::mail__dns_records("x.test", [{ selector: "s1", algorithm: "ed25519-sha256", public_key: "QUJD" }], $config.value);
+    LET $records = fn::mail__dns_records({ name: "x.test", dmarc_report_local: "rua", tls_report_local: "tls-rua" }, [{ selector: "s1", algorithm: "ed25519-sha256", public_key: "QUJD" }], $config.value);
+    LET $reports = fn::mail__dns_report_records({ name: "x.test", dmarc_report_local: "rua", tls_report_local: "tls-rua" }, object::extend($config.value, { dmarc: " v=DMARC1; p=reject; " }));
     RETURN fn::mail__dkim_value("rsa-sha256", "QUJD") == "v=DKIM1; k=rsa; p=QUJD" AND fn::mail__dkim_value("ed25519-sha256", "QUJD") == "v=DKIM1; k=ed25519; p=QUJD"
         AND $config.valid AND $config.value.ttl == 3600 AND !fn::mail__dns_config({ spf: "v=spf1 -all" }).valid
-        AND $records.map(|$r| [$r.fqdn, $r.type]) == [["x.test", "MX"], ["x.test", "TXT"], ["_dmarc.x.test", "TXT"], ["s1._domainkey.x.test", "TXT"]]
+        AND $records.map(|$r| [$r.fqdn, $r.type]) == [["x.test", "MX"], ["x.test", "TXT"], ["_dmarc.x.test", "TXT"], ["_smtp._tls.x.test", "TXT"], ["s1._domainkey.x.test", "TXT"]]
+        AND $records[2].values == ["v=DMARC1; p=none; rua=mailto:rua@x.test"] AND $records[3].values == ["v=TLSRPTv1; rua=mailto:tls-rua@x.test"]
+        AND $reports.map(|$r| [$r.fqdn, $r.values, $r.mode]) == [["_dmarc.x.test", ["v=DMARC1; p=reject; rua=mailto:rua@x.test"], "shared"], ["_smtp._tls.x.test", ["v=TLSRPTv1; rua=mailto:tls-rua@x.test"], "exclusive"]]
         AND $records[0].values == ["10 mx.lyxal.test"]
         AND fn::mail__dns_hash(auth_organization:alpha, $records) == fn::mail__dns_hash(auth_organization:alpha, $records)
         AND fn::mail__dns_hash(auth_organization:alpha, $records) != fn::mail__dns_hash(auth_organization:beta, $records)
@@ -314,7 +319,7 @@ fn::mail_domain_update({ domain: fn::essai_id("alpha"), state: "active" });
 
 -- test: fonctions internes : note, refus, relecture et retrait sur un domaine
 {
-    LET $gamma = (SELECT id, tenant, name, state FROM ONLY type::record(fn::essai_id("gamma")));
+    LET $gamma = (SELECT id, tenant, name, state, dmarc_report_local, tls_report_local FROM ONLY type::record(fn::essai_id("gamma")));
     LET $noted = fn::mail__dns_note($gamma, [{ type: "MX", fqdn: "gamma.test", state: "published", managed: true }], { hash: "h", records: 1 });
     LET $after_note = fn::essai_dns("gamma");
     LET $refused = fn::mail__dns_refused($gamma, { code: "INFRA_RECORD_OWNED" });

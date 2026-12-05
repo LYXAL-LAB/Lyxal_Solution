@@ -293,6 +293,8 @@ impl Bench {
             .domain_create(DomainCreateParams {
                 auth_domain: format!("auth_organization_domain:{organization}"),
                 subaddress_separator: None,
+                dmarc_report_local: None,
+                tls_report_local: None,
             })
             .await
             .expect("domaine")

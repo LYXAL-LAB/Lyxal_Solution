@@ -217,6 +217,8 @@ pub fn register_services(
     if let Some(scanner) = &scanner {
         pipeline = pipeline.with_scanner(scanner.clone());
     }
+    // Rapports DMARC et TLS reçus (sous-lot 7a) : bornes de lecture de [reports]
+    pipeline = pipeline.with_reports(lyxal_mail::ReportIngest::new(config.reports.limits()?));
     // Filtres Sieve à la réception (lot 10, sous-lot 10c) : port 25 et route locale
     match (config.sieve.enabled, &config.smtp.hostname) {
         (true, Some(hostname)) => {
@@ -559,6 +561,8 @@ impl TaskHandler for MailMaintenanceHandler {
                     submissions,
                     queue_contents,
                     queue_records,
+                    reports,
+                    report_rows,
                 } = report;
                 let mut result = Object::new();
                 for (name, value) in [
@@ -572,6 +576,8 @@ impl TaskHandler for MailMaintenanceHandler {
                     ("submissions", submissions),
                     ("queue_contents", queue_contents),
                     ("queue_records", queue_records),
+                    ("reports", reports),
+                    ("report_rows", report_rows),
                 ] {
                     result.insert(name, count(value).into_value());
                 }

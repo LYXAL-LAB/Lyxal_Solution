@@ -39,6 +39,11 @@ use crate::models::{
     SubmissionRefParams, SubmissionReleased, SubmissionReservation,
 };
 use crate::models::{
+    DmarcRowsParams, ReportCloseParams, ReportClosed, ReportDetail, ReportGetParams, ReportList,
+    ReportListParams, ReportOpenParams, ReportOpened, ReportPurgeParams, ReportRowsAdded,
+    ReportSummary, ReportSummaryParams, ReportsPurged, TlsRowsParams,
+};
+use crate::models::{
     MessageFlagsPage, MessageKeysParams, MessageSearchPage, MessageSearchParams, MessageUidPage,
     SubscriptionListParams, SubscriptionPage, SubscriptionSetParams, SubscriptionState,
 };
@@ -600,5 +605,45 @@ impl MailStore {
     /// `fn::mail_dns_sync` : domaines à déclarer, états relus, sujets disparus retirés.
     pub async fn dns_sync(&self, params: DnsSyncParams) -> Call<DnsSynced> {
         self.call_fn("mail_dns_sync", params).await
+    }
+
+    /// `fn::mail_report_open` : rapport reçu ouvert, déjà clos, ou limite du jour atteinte.
+    pub async fn report_open(&self, params: ReportOpenParams) -> Call<ReportOpened> {
+        self.call_fn("mail_report_open", params).await
+    }
+
+    /// `fn::mail_report_rows` : lot de lignes d'un rapport DMARC ouvert.
+    pub async fn report_rows_dmarc(&self, params: DmarcRowsParams) -> Call<ReportRowsAdded> {
+        self.call_fn("mail_report_rows", params).await
+    }
+
+    /// `fn::mail_report_rows` : lot de lignes d'un rapport TLS ouvert.
+    pub async fn report_rows_tls(&self, params: TlsRowsParams) -> Call<ReportRowsAdded> {
+        self.call_fn("mail_report_rows", params).await
+    }
+
+    /// `fn::mail_report_close` : rapport clos, sommes recalculées.
+    pub async fn report_close(&self, params: ReportCloseParams) -> Call<ReportClosed> {
+        self.call_fn("mail_report_close", params).await
+    }
+
+    /// `fn::mail_report_list` : rapports clos d'un domaine.
+    pub async fn report_list(&self, params: ReportListParams) -> Call<ReportList> {
+        self.call_fn("mail_report_list", params).await
+    }
+
+    /// `fn::mail_report_get` : rapport clos et ses lignes.
+    pub async fn report_get(&self, params: ReportGetParams) -> Call<ReportDetail> {
+        self.call_fn("mail_report_get", params).await
+    }
+
+    /// `fn::mail_report_summary` : résumé par jour et sources en échec.
+    pub async fn report_summary(&self, params: ReportSummaryParams) -> Call<ReportSummary> {
+        self.call_fn("mail_report_summary", params).await
+    }
+
+    /// `fn::mail_report_purge` : maintenance des rapports reçus.
+    pub async fn report_purge(&self, params: ReportPurgeParams) -> Call<ReportsPurged> {
+        self.call_fn("mail_report_purge", params).await
     }
 }

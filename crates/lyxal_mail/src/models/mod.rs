@@ -14,6 +14,7 @@ mod mailbox;
 mod message;
 mod queue;
 mod reception;
+mod report;
 mod search;
 mod settings;
 mod sieve;
@@ -73,7 +74,15 @@ pub use reception::{
     ActiveSieve, DeliveriesPurged, DeliveryBeginParams, DeliveryCommitParams, DeliveryCommitResult,
     DeliveryItem, DeliveryItemError, DeliveryItemMessage, DeliveryItemResult, DeliveryReservation,
     DeliverySieve, DeliveryTarget, Reception, RecipientAccount, RecipientKind,
-    RecipientResolveParams, ResolvedRecipient, SieveSeen, SpecialUse,
+    RecipientResolveParams, ReportKind, ResolvedRecipient, SieveSeen, SpecialUse,
+};
+pub use report::{
+    DmarcDkimAuth, DmarcReportRow, DmarcRowAuth, DmarcRowsParams, DmarcSpfAuth, FailingSource,
+    ReportCloseParams, ReportClosed, ReportDay, ReportDetail, ReportGetParams, ReportHeader,
+    ReportItem, ReportList, ReportListParams, ReportOpenParams, ReportOpenState, ReportOpened,
+    ReportPeriod, ReportPolicy, ReportPurgeParams, ReportReporter, ReportRowsAdded, ReportSummary,
+    ReportSummaryParams, ReportsPurged, StoredReportRow, TlsFailureDetail, TlsReportRow,
+    TlsRowsParams,
 };
 pub use search::{
     PendingSearchContent, SearchExtracted, SearchFailedParams, SearchFailedResult, SearchFailure,

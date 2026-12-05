@@ -71,7 +71,8 @@ RETURN fn::mail_settings_effective({}) == {
         send_recipients_per_message: 100, send_messages_per_day: 1000, send_recipients_per_day: 2000, module_messages_per_hour: 10000, forward_messages_per_day: 10000,
         retry_intervals: [5, 10, 20, 40, 80, 120], retry_jitter_percent: 10, delay_notice_hours: 4, expire_hours: 120,
         sieve_max_scripts: 32, sieve_max_script_bytes: 65536, sieve_max_total_bytes: 1048576, sieve_max_redirects: 3,
-        sieve_redirect_external: false, sieve_vacation_min_seconds: 86400, sieve_duplicate_max_seconds: 604800
+        sieve_redirect_external: false, sieve_vacation_min_seconds: 86400, sieve_duplicate_max_seconds: 604800,
+        report_retention_days: 180, reports_per_domain_per_day: 500
     }
     AND fn::mail_settings_get({}).data == { own: NONE, effective: fn::mail_settings_effective({}) };
 
@@ -101,7 +102,8 @@ RETURN fn::mail_settings_set({ max_message_bytes: 4096 }).error.code == "MAIL_PE
             send_recipients_per_message: 100, send_messages_per_day: 1000, send_recipients_per_day: 2000, module_messages_per_hour: 10000, forward_messages_per_day: 10000,
             retry_intervals: [5, 10, 20, 40, 80, 120], retry_jitter_percent: 10, delay_notice_hours: 4, expire_hours: 120,
             sieve_max_scripts: 32, sieve_max_script_bytes: 65536, sieve_max_total_bytes: 1048576, sieve_max_redirects: 3,
-            sieve_redirect_external: false, sieve_vacation_min_seconds: 86400, sieve_duplicate_max_seconds: 604800
+            sieve_redirect_external: false, sieve_vacation_min_seconds: 86400, sieve_duplicate_max_seconds: 604800,
+        report_retention_days: 180, reports_per_domain_per_day: 500
         };
 };
 
@@ -157,6 +159,33 @@ RETURN fn::mail_settings_set({ tenant: "auth_organization:alpha", tombstone_rete
 -- en tant que: admin
 RETURN fn::mail_settings_set({ tenant: "auth_organization:alpha", tombstone_retention_days: 3, language: "en" }).error.label == "Invalid parameters"
     AND fn::mail_settings_set({ tenant: "auth_organization:alpha", tombstone_retention_days: 3 }).error.label == "Paramètres invalides";
+
+-- test: rapports reçus (sous-lot 7a) : conservation réglée à l'installation seulement, nombre par domaine et par jour plafonné
+-- en tant que: admin
+{
+    LET $misplaced = fn::mail_settings_set({ tenant: "auth_organization:alpha", report_retention_days: 60 });
+    LET $higher = fn::mail_settings_set({ tenant: "auth_organization:alpha", reports_per_domain_per_day: 900 });
+    LET $capped = fn::mail_settings_effective({ tenant: auth_organization:alpha }).reports_per_domain_per_day;
+    fn::mail_settings_set({ tenant: "auth_organization:alpha", reports_per_domain_per_day: 20 });
+    LET $lower = fn::mail_settings_effective({ tenant: auth_organization:alpha }).reports_per_domain_per_day;
+    LET $cleared = fn::mail_settings_set({ tenant: "auth_organization:alpha", clear: ["reports_per_domain_per_day"] });
+    RETURN $misplaced.error.code == "MAIL_INVALID_PARAMETERS" AND $misplaced.error.details.fields.report_retention_days == ["installation_only"]
+        AND $higher.ok AND $capped == 500 AND $lower == 20 AND $cleared.data.reports_per_domain_per_day IS NONE
+        AND fn::mail_settings_effective({ tenant: auth_organization:alpha }).report_retention_days == 180
+        AND fn::mail_settings_set({ tenant: "auth_organization:alpha", reports_per_domain_per_day: 0 }).error.code == "MAIL_INVALID_PARAMETERS";
+};
+
+-- test: la plateforme règle la conservation des rapports, bornée de 30 à 400 jours
+-- en tant que: plateforme
+{
+    LET $saved = fn::mail_settings_set({ report_retention_days: 45 });
+    LET $effective = fn::mail_settings_effective({ tenant: auth_organization:alpha }).report_retention_days;
+    LET $low = fn::mail_settings_set({ report_retention_days: 29 }).error.code;
+    LET $high = fn::mail_settings_set({ report_retention_days: 401 }).error.code;
+    fn::mail_settings_set({ clear: ["report_retention_days"] });
+    RETURN $saved.ok AND $effective == 45 AND $low == "MAIL_INVALID_PARAMETERS" AND $high == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_settings_effective({}).report_retention_days == 180;
+};
 
 -- test: un membre qui a une boîte lit les limites de son organisation, ne les change pas
 -- en tant que: jean

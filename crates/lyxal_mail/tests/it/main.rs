@@ -24,6 +24,7 @@ mod outbound;
 mod pop3;
 mod queue;
 mod reception;
+mod reports;
 mod returns;
 mod sieve;
 mod smtp;

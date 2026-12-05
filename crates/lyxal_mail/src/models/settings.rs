@@ -72,6 +72,10 @@ pub struct StoredSettings {
     pub sieve_vacation_min_seconds: Option<i64>,
     /// Filtres Sieve : durée maximale d'un identifiant déjà vu, en secondes (1 h à 30 jours).
     pub sieve_duplicate_max_seconds: Option<i64>,
+    /// Installation seulement : conservation des rapports reçus, en jours (30 à 400).
+    pub report_retention_days: Option<i64>,
+    /// Rapports reçus par domaine et par jour UTC (1 à 100 000).
+    pub reports_per_domain_per_day: Option<i64>,
     /// Création.
     pub created_at: MailDatetime,
     /// Dernière modification.
@@ -130,6 +134,11 @@ pub struct EffectiveSettings {
     /// Filtres Sieve : durée maximale d'un identifiant déjà vu, en secondes (plafonnée par
     /// l'installation).
     pub sieve_duplicate_max_seconds: i64,
+    /// Conservation des rapports reçus, en jours (installation, 180 par défaut).
+    pub report_retention_days: i64,
+    /// Rapports reçus par domaine et par jour UTC (plafonnés par l'installation, 500 par
+    /// défaut) : au-delà, un rapport est accepté sans être inscrit.
+    pub reports_per_domain_per_day: i64,
 }
 
 /// Résultat de `fn::mail_settings_get`.
@@ -198,6 +207,10 @@ pub struct SettingsSetParams {
     pub sieve_vacation_min_seconds: Option<i64>,
     /// Filtres Sieve : durée maximale d'un identifiant déjà vu, en secondes (1 h à 30 jours).
     pub sieve_duplicate_max_seconds: Option<i64>,
+    /// Installation seulement : conservation des rapports reçus, en jours (30 à 400).
+    pub report_retention_days: Option<i64>,
+    /// Rapports reçus par domaine et par jour UTC (1 à 100 000).
+    pub reports_per_domain_per_day: Option<i64>,
     /// Champs à effacer.
     pub clear: Vec<String>,
 }

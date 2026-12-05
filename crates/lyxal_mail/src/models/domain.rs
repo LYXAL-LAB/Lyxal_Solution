@@ -31,6 +31,10 @@ pub struct Domain {
     pub module_senders: Vec<String>,
     /// Refus des avis à expéditeur vide adressés à une adresse ordinaire (rétrodiffusion).
     pub backscatter_protection: bool,
+    /// Partie locale de l'adresse qui reçoit les rapports DMARC (`dmarc-reports` par défaut).
+    pub dmarc_report_local: String,
+    /// Partie locale de l'adresse qui reçoit les rapports TLS (`tls-reports` par défaut).
+    pub tls_report_local: String,
     /// Création.
     pub created_at: MailDatetime,
     /// Dernière modification.
@@ -38,12 +42,16 @@ pub struct Domain {
 }
 
 /// Paramètres de `fn::mail_domain_create`.
-#[derive(Debug, Clone, SurrealValue)]
+#[derive(Debug, Clone, Default, SurrealValue)]
 pub struct DomainCreateParams {
     /// Domaine vérifié de l'organisation (`auth_organization_domain:<clé>`).
     pub auth_domain: String,
     /// Séparateur de sous-adresse : `+` (par défaut) ou `none`.
     pub subaddress_separator: Option<String>,
+    /// Partie locale de l'adresse des rapports DMARC (`dmarc-reports` par défaut).
+    pub dmarc_report_local: Option<String>,
+    /// Partie locale de l'adresse des rapports TLS (`tls-reports` par défaut).
+    pub tls_report_local: Option<String>,
 }
 
 /// Paramètres de `fn::mail_domain_get` et `fn::mail_domain_delete`.
@@ -93,6 +101,11 @@ pub struct DomainUpdateParams {
     pub module_senders: Option<Vec<String>>,
     /// Refus des avis à expéditeur vide adressés à une adresse ordinaire (vrai par défaut).
     pub backscatter_protection: Option<bool>,
+    /// Partie locale de l'adresse des rapports DMARC : ni adresse inscrite, ni expéditeur des
+    /// modules, différente de celle des rapports TLS.
+    pub dmarc_report_local: Option<String>,
+    /// Partie locale de l'adresse des rapports TLS.
+    pub tls_report_local: Option<String>,
     /// Champs à effacer : `catch_all`, `postmaster`.
     pub clear: Vec<String>,
 }

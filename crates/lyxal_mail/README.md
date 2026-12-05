@@ -17,7 +17,10 @@ filtres Sieve, ManageSieve et réponse d'absence (lot 10, réalisé : socle Surr
 actuel : filtres Sieve » ; exécution des scripts à la réception, § « État actuel : filtres Sieve à
 la réception » ; serveur ManageSieve du port 4190, § « État actuel : `lyxal_mail::managesieve` » ;
 conformité Pigeonhole et clients ManageSieve, mesures de bout en bout, § « Lot 10 : décisions du
-CTO et bilan »).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
+CTO et bilan ») ; rapports DMARC et TLS reçus (sous-lot 7a du lot 7, réalisé : adresses de
+rapport réservées par domaine, `rua=` du DMARC publié et TXT `_smtp._tls`, lecture, rangement,
+consultation et purge, § « État actuel : rapports reçus » ; la suite du lot 7 suit son
+`implementation_plan.md`).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
 permissions (`manifest.toml`, `[resources]`) ; son service Rust reçoit le courrier d'Internet
 sur le port 25 (session SMTP, refus dès `RCPT TO`, contrôles d'authenticité, politique DMARC,
 antivirus), dépose un message brut (lecture MIME, écriture **chiffrée au repos** par
@@ -70,6 +73,7 @@ CASCADE`) : une organisation supprimée emporte tout son courrier. Seule la list
 | `mail_domain_dns` | Publication DNS d'un domaine par `lyxal_infra` : voir « État actuel : publication DNS » |
 | `mail_search_doc` | Index plein texte (lot 9) : voir « État actuel : index plein texte » |
 | `mail_sieve_script`, `mail_sieve_seen` | Filtres Sieve (lot 10) : voir « État actuel : filtres Sieve » |
+| `mail_report`, `mail_report_row` | Rapports DMARC et TLS reçus (sous-lot 7a) : voir « État actuel : rapports reçus » |
 
 ### Droits (`fn::mail_can`, seed `seeds/mail_auth.surql`)
 
@@ -81,6 +85,7 @@ CASCADE`) : une organisation supprimée emporte tout son courrier. Seule la list
 | `mail.worker` | installation | non | aucun (compte de service) | résolution des destinataires, remise et dépôt dans tout compte, bannissements automatiques et lecture des réseaux bloqués, maintenance ; file d'envoi, clés DKIM, avis reçus |
 | `mail.send` | organisation | oui | membre, administrateur | envoyer sous ses propres adresses (§8.3 du plan du lot 6), lire et annuler ses envois |
 | `mail.relay` | installation | non | aucun (compte de service d'un module) | déposer par le contrat public sous les expéditeurs des modules d'un domaine, lire et annuler ces envois |
+| `mail.report.read` | organisation | non | administrateur | lire les rapports DMARC et TLS reçus des domaines de l'organisation (sous-lot 7a, décision W15) ; attribuable seul, sans `mail.domain.manage` |
 
 Une fiche invisible est « introuvable ». Les fonctions qui touchent aux fichiers (lien d'un
 contenu, maintenance) passent par les fonctions publiques de `lyxal_storage` : elles s'exécutent
@@ -187,10 +192,11 @@ le lot ; le service de remise reprend alors le lot élément par élément, et l
 
 ### Erreurs et événements
 
-75 codes `MAIL_*` en master data (`error/<thème>/`, traduits en français et en anglais ;
+79 codes `MAIL_*` en master data (`error/<thème>/`, traduits en français et en anglais ;
 `MAIL_CONTENT_UNAVAILABLE`, `MAIL_SCANNER_UNAVAILABLE`, `MAIL_QUEUE_CLAIM_LOST`, `MAIL_SEARCH_INDEX_BUSY`,
 `MAIL_SEND_LIMIT_EXCEEDED` et `MAIL_SIEVE_VERSION_CONFLICT` à réessayer), dont 10 pour les filtres
-Sieve (thème `sieve`, § « État actuel : filtres Sieve »), 11 pour l'envoi (« État actuel : envoi »), 1 pour la publication DNS (`MAIL_DNS_REFUSED`, thème `dns`) et 8 pour la réception :
+Sieve (thème `sieve`, § « État actuel : filtres Sieve »), 11 pour l'envoi (« État actuel : envoi »), 1 pour la publication DNS (`MAIL_DNS_REFUSED`, thème `dns`), 4 pour les rapports reçus (thème
+`rapports`, § « État actuel : rapports reçus ») et 8 pour la réception :
 `MAIL_RELAY_DENIED`, `MAIL_RECIPIENT_DISABLED` (thème `adresses`), `MAIL_DELIVERY_REJECTED`,
 `MAIL_MESSAGE_INFECTED`, `MAIL_SCANNER_UNAVAILABLE`, `MAIL_DELIVERY_BATCH_TOO_LARGE` (`reception`),
 `MAIL_BLOCK_EXISTS`, `MAIL_BLOCK_NOT_FOUND` (`blocage`) ; ils ne sont jamais rendus à un serveur
@@ -207,7 +213,8 @@ quota ou le dernier changement de quota), et `mail.message.received` (décision 
 compte destinataire, dans la transaction de l'inscription d'un message d'origine `delivery`
 (jamais pour une copie, un déplacement ou un dépôt du titulaire) ; charge utile : `tenant`,
 `account`, `mailbox`, `message`, `email_id`, `size`, `received_at`, `has_attachment`,
-`protection`, `reception` ; ni adresse, ni domaine, ni sujet, ni `Message-ID`.
+`protection`, `reception` ; ni adresse, ni domaine, ni sujet, ni `Message-ID` ;
+`mail.report.received` à la clôture d'un rapport reçu (sous-lot 7a).
 
 ### Banc SurrealQL
 
@@ -228,7 +235,8 @@ filtrées), `recherche` (lot 9a : index plein texte, § « État actuel : index 
 `fn::mail_message_keys`, pages, bornes, droits ;
 `\Seen` de `RETR` ; effacements de `QUIT` par UID, message effacé ailleurs ignoré, message non
 marqué jamais effacé), `filtres` (lot 10b : scripts Sieve, remise vers plusieurs dossiers,
-redirection et réponse d'absence, § « État actuel : filtres Sieve ») —
+redirection et réponse d'absence, § « État actuel : filtres Sieve »), `rapports` (sous-lot 7a,
+§ « État actuel : rapports reçus ») —
 chaque fonction appelée ; sessions système, compte de service, administrateur, titulaire, autre
 membre, autre organisation ; écritures filtrées (`MAIL_WRITE_FORBIDDEN`) ; écritures directes
 refusées par les gardes ; compteurs égaux au contenu réel ; suppression d'une organisation ;
@@ -236,6 +244,104 @@ refusées par les gardes ; compteurs égaux au contenu réel ; suppression d'une
 travers des dates éloignées et des égalités, aucune fiche d'un autre compte lue par une plage
 d'identifiants (autre membre, autre organisation, administrateur), vue par date fermée à
 l'écriture directe, identifiant et UID gardés.
+
+## État actuel : rapports reçus (sous-lot 7a du lot 7)
+
+Les grands fournisseurs envoient chaque jour à nos domaines deux sortes de rapports : DMARC
+agrégés (RFC 7489, XML : qui envoie sous notre domaine et avec quel résultat SPF, DKIM, DMARC) et
+TLS SMTP (RFC 8460, JSON : nos MX ont-ils été joints en TLS). Ils sont lus, rangés en données et
+consultables par l'administrateur, **jamais déposés en boîte** (décision W8). Rien n'est jamais
+déduit d'un rapport (aucune action automatique) ; ils préparent le durcissement de DMARC
+(`p=quarantine`, lot 13). Décisions du CTO W1 à W16 et décisions d'exécution soumises :
+`implementation_plan.md` §17 et §17.1.
+
+**Adresses de rapport.** Chaque domaine porte deux parties locales réservées,
+`dmarc_report_local` (`dmarc-reports` par défaut) et `tls_report_local` (`tls-reports`), choisies
+à la création ou changées par `fn::mail_domain_update` ; une partie locale déjà portée par une
+adresse, un alias ou un expéditeur des modules du domaine, ou les deux identiques, est refusée
+(`MAIL_REPORT_ADDRESS_CONFLICT`), comme une adresse ou un alias créés ensuite sur une partie
+réservée ; le préfixe `rp=` reste refusé (`MAIL_ADDRESS_RESERVED`). `fn::mail_recipient_resolve`
+rend `kind: report` (`report_kind` `dmarc` ou `tls`, identifiant du domaine) ; la session du port
+25 et la route locale les acceptent comme une adresse de boîte.
+
+**Publication.** La déclaration à `lyxal_infra` (`fn::mail__dns_records`, interne, appelée par
+`mail.dkim_provision`) écrit le DMARC de l'hôte suivi de `; rua=mailto:<dmarc_report_local>@<domaine>`
+et un TXT `_smtp._tls.<domaine>` exclusif `v=TLSRPTv1; rua=mailto:<tls_report_local>@<domaine>`
+(`fn::mail__dns_report_records`). Les adresses sont sur le domaine lui-même : aucune autorisation
+de destination extérieure à publier. La valeur `[dns.publish] dmarc` de l'hôte ne porte ni `rua=`
+ni `ruf=` (refus au démarrage de `lyxal-groupware`).
+
+**Traitement** (`lyxal_mail::report::ReportIngest`, branché sur `DeliveryPipeline::with_reports`,
+appelé par `Reception` après l'antivirus commun) :
+
+1. lecture par `lyxal_mail_proto::report` (XML DMARC, JSON TLS, en clair, gzip ou ZIP, quatre
+   parties essayées au plus) hors de la boucle asynchrone (`spawn_blocking`), dans les bornes de
+   `ReportLimits` (section `[reports]` de l'hôte) ;
+2. domaine de la politique (DMARC : `policy_published.domain` ; TLS : chaque `policy-domain`)
+   égal au domaine de l'adresse ou à un de ses sous-domaines, sinon écarté (`foreign_domain`) ;
+3. mise en forme : 5 résultats DKIM, 1 SPF, 32 MX par ligne au plus, noms coupés à 255
+   caractères, contact de plus de 254 caractères retiré, `pct` au-delà de 100 retiré ;
+4. inscription : `fn::mail_report_open` (clé d'idempotence BLAKE3 du domaine, de la sorte, de
+   l'émetteur et de l'identifiant du rapport), lignes par lots de 500 (`fn::mail_report_rows`,
+   identifiants déterministes par rang, `INSERT IGNORE` : une lecture interrompue reprend sans
+   doublon), `fn::mail_report_close` (toutes les lignes annoncées écrites ; totaux recalculés
+   depuis les lignes ; événement `mail.report.received`) ;
+5. `authenticated` : verdict DMARC `pass` du message porteur (visible à la consultation).
+
+Réponse SMTP : `250` après l'inscription ; rapport illisible, hors bornes, étranger, en double ou
+au-delà de la limite quotidienne du domaine (`reports_per_domain_per_day`, 500 par défaut) :
+`250` aussi (le rejeter le ferait renvoyer), compté ; seule une panne de la base rend
+`451 4.3.0` (nouvel essai sans doublon). Un message adressé à la fois à une adresse de rapport et
+à une boîte est remis à la boîte et lu comme rapport.
+
+**Fonctions** (`functions/mail_report.surql`) :
+
+| Fonction | Droit | Rôle |
+| :--- | :--- | :--- |
+| `mail_report_open` | session système, `mail.worker` | ouvre un rapport (`state` : `open`, `duplicate` ou `limited`) ; période d'une heure à sept jours, sinon `MAIL_REPORT_INVALID` |
+| `mail_report_rows` | idem | 1 à 500 lignes contrôlées par `lyxal_core` (`fn::mail_report_row_check`), à partir d'un `offset` ; rapport absent ou clos : `MAIL_REPORT_NOT_FOUND` |
+| `mail_report_close` | idem | clôt, somme `messages` et `failures` depuis les lignes, publie l'événement |
+| `mail_report_list` | `mail.report.read` | rapports clos d'un domaine par sorte et période (400 jours au plus, sinon `MAIL_REPORT_RANGE_INVALID`), page par curseur |
+| `mail_report_get` | `mail.report.read` | un rapport clos et ses lignes par rang (500 par page, 2 000 au plus) |
+| `mail_report_summary` | `mail.report.read` | par jour UTC sur 90 jours au plus : messages, DMARC réussis et en échec, sessions TLS réussies et en échec ; 20 sources en échec DMARC au plus |
+| `mail_report_purge` | session système, `mail.worker` | rapports clos au-delà de `report_retention_days` (installation, 180 jours, 30 à 400) et rapports restés ouverts plus d'une heure, avec leurs lignes ; étape 6 de `mail.maintenance` |
+
+Fonctions internes : `fn::mail_report_key`, `fn::mail_report_limits`, `fn::mail_report_refusal`,
+`fn::mail_report_row_check`, `fn::mail__dns_report_records`. Un rapport ouvert est introuvable à
+la consultation. Les lignes DMARC portent des adresses IP de serveurs d'envoi : visibles du seul
+droit `mail.report.read` (la lecture de `mail_domain` l'admet aussi), jamais dans un événement ni
+au journal.
+
+**Données.** `mail_report` (organisation, domaine, sorte, clé d'idempotence unique, émetteur,
+période et jour UTC de son début, politique DMARC publiée, `authenticated`, état `open` puis
+`closed`, lignes annoncées et écrites, totaux, dates) et `mail_report_row` (rang, `messages`,
+`failures` ; DMARC : `source_ip`, `disposition`, `dkim`, `spf`, `header_from`, `envelope_from`,
+`auth` ; TLS : `policy_type`, `policy_domain`, `mx_host`, `success`, `failure`, `details` de
+1 000 au plus), effacés avec leur domaine. Écriture réservée à la session système et au compte de
+service ; gardes de `fn::mail_write_refusal` : rapport créé ouvert seulement, jamais rouvert,
+organisation et domaine cohérents, aucune ligne ajoutée à un rapport clos ni au-delà des lignes
+annoncées.
+
+**Réglages** (`mail_settings`) : `reports_per_domain_per_day` (organisation, plafonné par
+l'installation, 500 par défaut) et `report_retention_days` (installation seulement).
+
+**Événement** `mail.report.received` : `tenant`, `domain` et `report` (identifiants), `kind`,
+`messages`, `failures`, `authenticated`, `at` ; ni adresse IP, ni émetteur, ni nom de domaine.
+
+**Erreurs** (thème `rapports`) : `MAIL_REPORT_ADDRESS_CONFLICT`, `MAIL_REPORT_INVALID`,
+`MAIL_REPORT_NOT_FOUND`, `MAIL_REPORT_RANGE_INVALID`.
+
+**Mesures** (`/metrics` de `lyxal-groupware`, avec la session SMTP) : `report_recorded_dmarc`,
+`report_recorded_tls`, `report_duplicate`, `report_limited`, `report_rows`, `report_failed`,
+`report_discarded_<motif>` (`message`, `not_found`, `parse`, `decompress`, `too_large`,
+`limits`, `timeout`, `foreign_domain`, `invalid`).
+
+**Essais.** Banc SurrealQL `tests/rapports.test.surql` (adresses et conflits, ouverture, doublon,
+reprise, lignes en trop ou manquantes, période, limite quotidienne, consultation et ses droits,
+gardes des écritures directes, purge, suppression du domaine) ; essais Rust `tests/it/reports.rs`
+(rapport DMARC et TLS rangés, doublon, domaine étranger, message sans rapport, compteurs,
+événement sans donnée personnelle, consultation, purge, port 25 avec une adresse de rapport et
+une boîte dans la même transaction).
 
 ## État actuel : filtres Sieve, socle SurrealQL (sous-lot 10b du lot 10)
 
@@ -1286,6 +1392,7 @@ sessions ouvertes et lentes (mémoire), résolveur DNS réel, antivirus réel.
 | `MailModule`, `MailHealthCheck`, `RequiredHost` | `LyxalModule` du module (descripteur égal au manifeste) ; sonde : réglages lisibles (sinon « malade »), support de stockage et service de clés des fichiers présents (sinon « dégradé »), antivirus de la chaîne joignable (`with_scanner`), DNS qui répond sur le nom témoin `smtp.hostname` (`with_dns_probe`, une requête par minute au plus ; une absence est une réponse, seule une panne dégrade), et, avec `with_required_host`, un nœud vivant de l'hôte requis (`RequiredHost` : `lyxal_server`, lu dans `runtime_node` par `PresenceStore`) vu depuis moins de `REQUIRED_HOST_ABSENCE_LIMIT` (10 minutes ; sinon « dégradé », « aucun nœud lyxal_server vivant… ») ; l'hôte la compose avec celle des écoutes (une sonde par module) |
 | `MailboxGrant` | Preuve du contrôle du titulaire sur un dossier (`MailboxGrant::check` → `fn::mail_mailbox_scope`, au nom de l'utilisateur) : seule entrée des lectures faites ensuite sous la session système de l'hôte (index plein texte, `fn::mail_message_keys` par `MailboxGrant::keys`) |
 | `SearchIndex`, `SearchKeys`, `SearchTerms`, `SearchSettings`, `SearchIndexWorker`, `search::message_terms` | Index plein texte (sous-lots 9b et 9c) : clés de recherche, jetons, texte des pièces jointes, indexation à la remise et au dépôt, worker `lyxal_mail:mail.search_index` (rattrapage et réindexation), contrôle du titulaire puis lecture de l'index pour IMAP (« État actuel : index plein texte ») |
+| `ReportIngest`, `ReportTarget`, `ReportOutcome`, `report::ReportLimits` | Rapports DMARC et TLS reçus (sous-lot 7a) : lecture, contrôle du domaine, inscription par lots, compteurs (« État actuel : rapports reçus ») ; wrappers `MailStore::report_*` et types `models::report` |
 | `MailError` | Code `MAIL_*` (dont `MAIL_MESSAGE_MALFORMED`, `MAIL_CONTENT_UNAVAILABLE` à réessayer, et `Refused` : code de l'élément refusé d'un lot de remise) ou `STORAGE_*` propagé ; `is_retryable()`, `is_business()` ; aucune adresse, aucun sujet, aucun contenu |
 
 **Chiffrement obligatoire (décision M1).** Sans support de stockage ou sans clé maîtresse du
@@ -2463,7 +2570,7 @@ dans [`SOURCES.md`](SOURCES.md). Les conséquences de licence sont traitées par
 | 4 — Socle courrier (réalisé) | Modèle de données SurrealQL : domaines, adresses, alias, boîtes, messages, quotas, droits, erreurs, événements ; service Rust de dépôt et de lecture, chiffrement au repos (niveau A) par `lyxal_storage`, maintenance par `lyxal_scheduler` |
 | 5 — Réception SMTP (réalisé) | Serveur SMTP entrant, SPF / DKIM / DMARC, antivirus, remise en boîte |
 | 6 — Envoi (réalisé) | File par destination, envoi vers les MX, relais facultatif, route locale, dépôt authentifié, signature DKIM, avis de non-remise produits et reçus, adresses de retour, rétrodiffusion, transfert d'alias |
-| 7 — Transport sûr et rapports | MTA-STS, DANE, TLS-RPT, rapports DMARC, ARC |
+| 7 — Transport sûr et rapports | Rapports DMARC et TLS reçus (7a, réalisé) ; MTA-STS, DANE, rapports émis, ARC, `REQUIRETLS` |
 | 8 — IMAP (réalisé) | Serveur IMAP4rev2 et rev1, extensions, recherche bornée, conformité `imaptest` |
 | 9 — Recherche et POP3 (réalisé) | Index plein texte, texte des pièces jointes, `SORT`, `THREAD`, `ESORT`, POP3, conformité et mesures |
 | 10 — Sieve (réalisé) | Interprète Sieve (`lyxal_mail_proto`), filtres à la réception, réponse d'absence, ManageSieve, conformité Pigeonhole et clients ManageSieve, mesures |
