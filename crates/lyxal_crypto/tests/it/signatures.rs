@@ -238,9 +238,24 @@ fn imports_of_foreign_and_weak_keys() {
         RsaSigningKey::import_pkcs8(secret(RSA1024_PEM.as_bytes())).unwrap_err(),
         CryptoError::InvalidKeyEncoding
     );
-    // PKCS#1 (« RSA PRIVATE KEY ») refusé ; clés d'un autre algorithme refusées
+    // PKCS#1 (« RSA PRIVATE KEY ») refusé par `import_pkcs8`, lu par `import_pkcs1` et gardé
+    // en PKCS#8 ; clés d'un autre algorithme refusées
     assert_eq!(
         RsaSigningKey::import_pkcs8(secret(RSA2048_PKCS1_PEM.as_bytes())).unwrap_err(),
+        CryptoError::InvalidKeyEncoding
+    );
+    let pkcs1 = RsaSigningKey::import_pkcs1(secret(RSA2048_PKCS1_PEM.as_bytes())).unwrap();
+    assert_eq!(pkcs1.modulus_bits(), 2048);
+    let pkcs8 = RsaSigningKey::import_pkcs8(pkcs1.export_pkcs8()).unwrap();
+    assert_eq!(pkcs8.public_key(), pkcs1.public_key());
+    let signature = pkcs1.sign_rs256(b"data").unwrap();
+    assert_eq!(pkcs8.sign_rs256(b"data").unwrap(), signature);
+    assert!(pkcs1
+        .public_key()
+        .verify_rs256(b"data", &signature)
+        .unwrap());
+    assert_eq!(
+        RsaSigningKey::import_pkcs1(secret(RSA1024_PEM.as_bytes())).unwrap_err(),
         CryptoError::InvalidKeyEncoding
     );
     let rsa = STANDARD.decode(RSA_PKCS8_B64.trim()).unwrap();

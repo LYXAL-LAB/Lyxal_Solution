@@ -6,7 +6,7 @@
 //!   jeton d'accès est demandé par [`crate::ConnectClient`] (assertion RS256) et gardé en mémoire.
 //! * **Application GitHub** (`github_app_installation`, PR A7) :
 //!   [`Connections::create_app_installation`] importe la clé privée de l'application par
-//!   `lyxal_crypto` (PKCS#8 : `CONNECT_APP_KEY_INVALID`), remet l'identifiant de l'application à
+//!   `lyxal_crypto` (PKCS#8 ou PKCS#1, gardée en PKCS#8 ; illisible : `CONNECT_APP_KEY_INVALID`), remet l'identifiant de l'application à
 //!   `fn::connect_connection_create` (vérifié par le Core, gardé en clair ; l'installation est une
 //!   étiquette d'adresse `config`) et range `{ app_id, private_key }` dans `lyxal_secrets` (sorte
 //!   `private_key`) ; le jeton d'installation est demandé par [`crate::ConnectClient`].
@@ -257,7 +257,8 @@ impl Connections {
 
     /// Crée une connexion à une installation d'application GitHub (moyen
     /// `github_app_installation`, PR A7) au nom de l'appelant (`caller`) : la clé privée est
-    /// importée par `lyxal_crypto` (`CONNECT_APP_KEY_INVALID`), l'identifiant de l'application
+    /// importée par `lyxal_crypto` en PKCS#8 ou PKCS#1 et gardée en PKCS#8
+    /// (`CONNECT_APP_KEY_INVALID`), l'identifiant de l'application
     /// remis à `fn::connect_connection_create` (vérifié par le Core, droit
     /// `connect.connection.manage`) avec l'installation en étiquette d'adresse (`config`), puis
     /// `{ app_id, private_key }` est rangé dans `lyxal_secrets` (sorte `private_key`), jamais en

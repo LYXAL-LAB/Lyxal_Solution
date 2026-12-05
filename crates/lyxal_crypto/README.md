@@ -7,7 +7,7 @@ fichier scellée par `enc:v2`, lecture d'une plage), configuration TLS côté se
 fournisseur `aws-lc-rs`, certificats choisis par nom et remplacés à chaud) et côté client (TLS
 opportuniste du courrier ou serveur vérifié contre les autorités de `webpki-roots`), Argon2id,
 HMAC-SHA256, HKDF-SHA256, SHA-256, BLAKE3, TOTP (RFC 6238), signatures RSA (RS256, génération
-de clés de 2048 à 4096 bits) et Ed25519, DKIM (RFC 6376, 8301, 8463 : canonicalisation, empreinte
+de clés de 2048 à 4096 bits, import PKCS#8 ou PKCS#1, garde en PKCS#8) et Ed25519, DKIM (RFC 6376, 8301, 8463 : canonicalisation, empreinte
 du corps, signature et vérification `rsa-sha256` / `ed25519-sha256`) et, pour les notifications
 push (décision K8), signatures ES256 et chiffrement Web Push (RFC 8291). Toute la cryptographie
 asymétrique passe par `aws-lc-rs` ; jamais par la crate `rsa`. API figée (ajouts seulement,

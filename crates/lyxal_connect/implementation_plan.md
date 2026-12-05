@@ -1022,7 +1022,7 @@ Nécessaires aux lots B et C, à ajouter à `lyxal_outbound` et à la liste ferm
 * Fonctions de `lyxal_core` réutilisées : `fn::validation_object_execute` (règles `regex`,
   `is_object`, `max_serialized_length`, `array_of_strings`, `array_length`, `array_unique`,
   `each`, `enum`), `fn::validation_regex` (garde de la table). Primitives de `lyxal_crypto`
-  réutilisées : `RsaSigningKey::import_pkcs8` et `sign_rs256`, `ExternalHmacKey`,
+  réutilisées : `RsaSigningKey::import_pkcs8`, `import_pkcs1` (§10.4) et `sign_rs256`, `ExternalHmacKey`,
   `sign_external_hmac_sha256`, `sha256_hex`, `SecretString`. Aucune primitive nouvelle de
   `lyxal_core`, `lyxal_crypto` ni `lyxal_secrets`.
 * **Reportés, non faits** : OAuth 1.0a et certificat client TLS (§10.4), comme prévu.
@@ -1464,7 +1464,7 @@ Aucun autre manque trouvé pour la conversion des schémas OpenAPI.
 | **Certificat client TLS** (mTLS) | DSP2 (QSealC), EBICS, certaines API publiques | décision du CTO avec le point EBICS (§15 point 12) |
 | Déchiffrement **RSA-OAEP** | notifications « riches » de Microsoft | reporté (inchangé) |
 | Clé PKCS#8 **chiffrée** | fichier de configuration JWT de Box | **non** : demander la clé déchiffrée à la connexion |
-| Import d'une clé RSA **PKCS#1** (`RsaSigningKey::import_pkcs1`, `aws-lc-rs` `RsaKeyPair::from_der`) | applications GitHub (la clé téléchargée est en PKCS#1) | **validé par le CTO le 2026-12-05, à ajouter avant la PR B1** (relevé en A7 ; aujourd'hui conversion demandée à la personne, `CONNECT_APP_KEY_INVALID`) |
+| Import d'une clé RSA **PKCS#1** (`RsaSigningKey::import_pkcs1`, `aws-lc-rs` `RsaKeyPair::from_der`) | applications GitHub (la clé téléchargée est en PKCS#1) | **réalisé** (validé par le CTO le 2026-12-05) : clé PKCS#8 ou PKCS#1 acceptée par `Connections::create_app_installation`, rangée en PKCS#8 |
 | **SHA-1** (empreinte) | signature v1 d'OVHcloud | **non** : OAuth 2.0 de l'API v2 d'OVHcloud |
 
 AWS SigV4 et JWT RS256 (comptes de service, applications GitHub) n'ont besoin d'aucune primitive

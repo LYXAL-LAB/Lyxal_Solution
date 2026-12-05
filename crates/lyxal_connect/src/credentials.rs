@@ -296,10 +296,10 @@ impl fmt::Debug for GithubAppKey {
 }
 
 impl GithubAppKey {
-    /// Clé saisie (texte PEM `-----BEGIN PRIVATE KEY-----`, PKCS#8, 2048 à 4096 bits) importée
-    /// par `lyxal_crypto` pour en vérifier la forme. La clé PKCS#1 que GitHub fait télécharger
-    /// (`-----BEGIN RSA PRIVATE KEY-----`) est refusée : `lyxal_crypto` n'importe que PKCS#8 ;
-    /// elle se convertit sans perte (`openssl pkcs8 -topk8 -nocrypt`). Toute autre forme :
+    /// Clé saisie (texte PEM, 2048 à 4096 bits) importée par `lyxal_crypto` : PKCS#8
+    /// (`-----BEGIN PRIVATE KEY-----`) ou PKCS#1 (`-----BEGIN RSA PRIVATE KEY-----`, la clé que
+    /// GitHub fait télécharger). Elle est toujours gardée, puis rangée, en PEM PKCS#8 (forme
+    /// remise par `RsaSigningKey::export_pkcs8`), jamais sous la forme saisie. Toute autre forme :
     /// `CONNECT_APP_KEY_INVALID`, sans rien en dire. L'identifiant de l'application est remis tel
     /// quel au Core (`fn::connect_connection_create`) avant tout rangement.
     pub fn parse(app_id: String, private_key: &SecretString) -> ConnectResult<Self> {
@@ -308,19 +308,19 @@ impl GithubAppKey {
         if private_key.len() > SERVICE_ACCOUNT_MAX_BYTES {
             return Err(invalid("clé trop grande"));
         }
-        if private_key
-            .expose_secret()
-            .contains("-----BEGIN RSA PRIVATE KEY-----")
-        {
-            return Err(invalid("clé PKCS#1 : la convertir en PKCS#8"));
-        }
-        let key = Self {
-            app_id,
-            private_key: copy(private_key).map_err(|_| invalid("clé trop longue"))?,
+        let input = || {
+            SecretBytes::new(private_key.expose_secret().as_bytes().to_vec())
+                .map_err(|_| invalid("clé trop longue"))
         };
-        key.signing_key()
-            .map_err(|_| invalid("clé privée RSA PKCS#8 illisible"))?;
-        Ok(key)
+        let key = match RsaSigningKey::import_pkcs8(input()?) {
+            Ok(key) => key,
+            Err(_) => RsaSigningKey::import_pkcs1(input()?)
+                .map_err(|_| invalid("clé privée RSA PKCS#8 ou PKCS#1 illisible"))?,
+        };
+        Ok(Self {
+            app_id,
+            private_key: pkcs8_pem(&key.export_pkcs8()).map_err(|_| invalid("clé trop longue"))?,
+        })
     }
 
     /// Clé relue dans `lyxal_secrets` ; hors format : `CONNECT_SECRET_UNAVAILABLE`.
@@ -349,6 +349,26 @@ impl GithubAppKey {
     pub fn signing_key(&self) -> ConnectResult<RsaSigningKey> {
         rsa_key(&self.private_key)
     }
+}
+
+/// PEM `PRIVATE KEY` (lignes de 64 caractères) d'une clé PKCS#8 DER, écrit directement dans
+/// sa place définitive (capacité réservée d'abord : aucune copie intermédiaire ni réallocation
+/// ne laisse de trace non effacée) ; la valeur est effacée avec la `SecretString`.
+fn pkcs8_pem(der: &SecretBytes) -> ConnectResult<SecretString> {
+    use base64::Engine;
+    const BEGIN: &str = "-----BEGIN PRIVATE KEY-----\n";
+    const END: &str = "-----END PRIVATE KEY-----\n";
+    // 48 octets par ligne de 64 caractères
+    let bytes = der.expose_secret();
+    let lines = bytes.len().div_ceil(48);
+    let mut pem = String::with_capacity(BEGIN.len() + END.len() + lines * 65);
+    pem.push_str(BEGIN);
+    for line in bytes.chunks(48) {
+        base64::engine::general_purpose::STANDARD.encode_string(line, &mut pem);
+        pem.push('\n');
+    }
+    pem.push_str(END);
+    SecretString::new(pem).map_err(|_| unavailable("clé trop longue"))
 }
 
 /// Clé RSA PKCS#8 (PEM ou DER) importée par `lyxal_crypto` ; illisible :
@@ -629,24 +649,83 @@ mod tests {
         assert!(StaticCredentials::from_secret(&bytes(r#"{"parts":"x"}"#)).is_err());
     }
 
-    #[test]
-    fn github_app_keys_are_pkcs8_only() {
+    /// `RSAPrivateKey` (PKCS#1) contenu dans une clé PKCS#8 : la chaîne d'octets de sa séquence
+    /// (RFC 5208).
+    fn pkcs1_of(pkcs8: &[u8]) -> Vec<u8> {
+        fn header(der: &[u8]) -> (usize, usize) {
+            let first = der[1];
+            if first < 0x80 {
+                return (2, usize::from(first));
+            }
+            let count = usize::from(first & 0x7f);
+            let len = der[2..2 + count]
+                .iter()
+                .fold(0, |len, byte| len << 8 | usize::from(*byte));
+            (2 + count, len)
+        }
+        let (outer, _) = header(pkcs8);
+        let mut rest = &pkcs8[outer..];
+        loop {
+            let (head, len) = header(rest);
+            if rest[0] == 0x04 {
+                return rest[head..head + len].to_vec();
+            }
+            rest = &rest[head + len..];
+        }
+    }
+
+    /// PEM en lignes de 64 caractères.
+    fn pem(label: &str, der: &[u8]) -> String {
         use base64::Engine;
-        let der = RsaSigningKey::generate(lyxal_crypto::RsaModulusBits::Rsa2048)
-            .expect("clé")
-            .export_pkcs8();
-        let pem = format!(
-            "-----BEGIN PRIVATE KEY-----\n{}\n-----END PRIVATE KEY-----\n",
-            base64::engine::general_purpose::STANDARD.encode(der.expose_secret())
-        );
-        let key = GithubAppKey::parse("123456".into(), &SecretString::new(pem).expect("clé"))
-            .expect("clé lue");
-        assert!(!format!("{key:?}").contains("PRIVATE"));
-        let again = GithubAppKey::from_secret(&key.to_secret().expect("valeur")).expect("relue");
-        assert_eq!(again.app_id, "123456");
-        assert!(again.signing_key().is_ok());
+        let body = base64::engine::general_purpose::STANDARD.encode(der);
+        let lines: Vec<&str> = body
+            .as_bytes()
+            .chunks(64)
+            .map(|chunk| std::str::from_utf8(chunk).expect("base64"))
+            .collect();
+        format!(
+            "-----BEGIN {label}-----\n{}\n-----END {label}-----\n",
+            lines.join("\n")
+        )
+    }
+
+    #[test]
+    fn github_app_keys_are_read_in_pkcs8_or_pkcs1_and_kept_in_pkcs8() {
+        let generated =
+            RsaSigningKey::generate(lyxal_crypto::RsaModulusBits::Rsa2048).expect("clé");
+        let der = generated.export_pkcs8();
+        let pkcs1 = pkcs1_of(der.expose_secret());
+        for given in [
+            pem("PRIVATE KEY", der.expose_secret()),
+            pem("RSA PRIVATE KEY", &pkcs1),
+        ] {
+            let key = GithubAppKey::parse("123456".into(), &SecretString::new(given).expect("clé"))
+                .expect("clé lue");
+            assert!(!format!("{key:?}").contains("PRIVATE"));
+            let stored = key.to_secret().expect("valeur");
+            let value = parse(&stored).expect("JSON");
+            // Toujours rangée en PEM PKCS#8, jamais sous la forme saisie
+            assert_eq!(
+                value["private_key"].as_str(),
+                Some(pem("PRIVATE KEY", der.expose_secret()).as_str())
+            );
+            let again = GithubAppKey::from_secret(&stored).expect("relue");
+            assert_eq!(again.app_id, "123456");
+            assert_eq!(
+                again
+                    .signing_key()
+                    .expect("clé de signature")
+                    .sign_rs256(b"lyxal")
+                    .expect("signature"),
+                generated.sign_rs256(b"lyxal").expect("signature")
+            );
+        }
+        let mut corrupted = pkcs1.clone();
+        let middle = corrupted.len() / 2;
+        corrupted[middle] ^= 0xff;
         for refused in [
             "-----BEGIN RSA PRIVATE KEY-----\nMIIB\n-----END RSA PRIVATE KEY-----\n".to_string(),
+            pem("RSA PRIVATE KEY", &corrupted),
             "pas une clé".to_string(),
             "x".repeat(SERVICE_ACCOUNT_MAX_BYTES + 1),
         ] {

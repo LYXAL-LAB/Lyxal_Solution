@@ -19,7 +19,7 @@ s'ajouter, aucune n'est retirée), sans entrée, PHC, clé, chemin ni message de
 | PasswordHash | parse(&str) valide PHC et budgets ; hash_password construit un hash | expose_phc -> &str, needs_rehash -> bool |
 | TotpSecret | generate(&TotpConfig) -> Result via OsRng (20 bytes SHA-1, 32 SHA-256) ; import(SecretBytes) exige 16..=64 bytes | expose_secret -> &[u8] (stockage chiffré), to_base32 -> SecretString |
 | EcdsaP256SigningKey | import_pkcs8(SecretBytes) : PKCS#8 P-256 en DER ou PEM `PRIVATE KEY`, clé publique incluse contrôlée (absente : recalculée depuis le scalaire) ; generate -> Result (aléa du système, AWS-LC) | public_key_uncompressed -> [u8;65], sign_es256 -> Result<[u8;64]>, export_pkcs8 -> SecretBytes (rangement d'une clé VAPID générée dans le coffre-fort seulement) |
-| RsaSigningKey | import_pkcs8(SecretBytes) : PKCS#8 RSA 2048 à 4096 bits en DER ou PEM `PRIVATE KEY` ; generate(RsaModulusBits) -> Result (aléa du système, AWS-LC) | sign_rs256 -> Result<Vec<u8>>, public_key -> RsaPublicKey, modulus_bits ; export_pkcs8 -> SecretBytes (PKCS#8 pour le coffre-fort seulement, C6) |
+| RsaSigningKey | import_pkcs8(SecretBytes) : PKCS#8 RSA 2048 à 4096 bits en DER ou PEM `PRIVATE KEY` ; import_pkcs1(SecretBytes) : PKCS#1 `RSAPrivateKey` en DER ou PEM `RSA PRIVATE KEY`, mêmes bornes, gardée en PKCS#8 ; generate(RsaModulusBits) -> Result (aléa du système, AWS-LC) | sign_rs256 -> Result<Vec<u8>>, public_key -> RsaPublicKey, modulus_bits ; export_pkcs8 -> SecretBytes (PKCS#8 pour le coffre-fort seulement, C6) |
 | Ed25519SigningKey | import_pkcs8(SecretBytes) : PKCS#8 v1 ou v2 Ed25519 en DER ou PEM `PRIVATE KEY` ; generate -> Result (aléa du système, AWS-LC) | sign -> Result<[u8;64]>, public_key -> Ed25519PublicKey ; export_pkcs8 -> SecretBytes (PKCS#8 v2 pour le coffre-fort seulement, C6) |
 | DkimSigningKey | énumération `Rsa(RsaSigningKey)` / `Ed25519(Ed25519SigningKey)` | algorithm, sign(&DkimSignedData), public_key_record_bytes ; aucun export propre |
 | StreamKey | generate -> Result via OsRng (32 bytes, une clé par fichier) ; open(&CryptoEngine,&EncryptedEnvelope,&SecretContext) exige 32 bytes | seal -> EncryptedEnvelope (`enc:v2`) seulement ; aucun export brut |
@@ -237,7 +237,13 @@ invalide = erreur, mauvaise valeur = `false`).
 - `RsaSigningKey::generate(RsaModulusBits) -> Result` : aléa du système (AWS-LC,
   `RandomUnavailable` en cas d'échec) ; une clé de 4096 bits se génère hors de la boucle
   asynchrone (`spawn_blocking`), comme Argon2id. `import_pkcs8(SecretBytes) -> Result` : 2048 à
-  4096 bits (sinon `InvalidKeyEncoding`). `sign_rs256(data) -> Result<Vec<u8>>`,
+  4096 bits (sinon `InvalidKeyEncoding`) ; une clé PKCS#1 y est refusée. `import_pkcs1(SecretBytes)
+  -> Result` (validé par le CTO le 5 décembre 2026, clés d'application GitHub) : `RSAPrivateKey`
+  (RFC 8017) en DER ou en PEM `RSA PRIVATE KEY` (forme d'`openssl genrsa -traditional`), lu par
+  `aws-lc-rs` (`RsaKeyPair::from_der`) puis gardé en PKCS#8 comme toute autre clé
+  (`export_pkcs8` rend du PKCS#8) ; mêmes bornes et mêmes erreurs qu'`import_pkcs8` (16 Kio au
+  plus `InputTooLarge` ; hors de 2048 à 4096 bits, clé PKCS#8, PEM d'une autre étiquette ou
+  chiffré (en-têtes `Proc-Type`), clé incohérente : `InvalidKeyEncoding`). `sign_rs256(data) -> Result<Vec<u8>>`,
   `public_key() -> RsaPublicKey`, `modulus_bits() -> u32`, `export_pkcs8() -> SecretBytes`
   (PKCS#8 v1, rangement dans le coffre-fort `lyxal_secrets` seulement ; la copie appartient à
   l'appelant).
@@ -259,7 +265,9 @@ invalide = erreur, mauvaise valeur = `false`).
 Tests : RFC 8032 §7.1 (TEST 1, 2, 3, 1024, SHA(abc) : clé publique dérivée et signature
 identiques), Wycheproof `ed25519_test.json` et `rsa_signature_{2048,3072,4096}_sha256_test.json`
 (tous les cas : « valid » vérifie, « invalid » jamais) ; clés générées, exportées puis importées ;
-clé PKCS#8 v1 d'OpenSSL ; refus des clés faibles, PKCS#1, d'un autre algorithme ou incohérentes.
+clé PKCS#8 v1 d'OpenSSL ; la même clé importée en PKCS#1 (DER et PEM, `tests/fixtures/`) signe
+à l'identique et s'exporte en PKCS#8 ; refus des clés faibles, d'un autre algorithme, corrompues
+ou incohérentes, de PKCS#1 par `import_pkcs8` et de PKCS#8 par `import_pkcs1`.
 
 ## DKIM (P6 c)
 

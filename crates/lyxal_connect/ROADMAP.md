@@ -35,8 +35,7 @@ restent reportés (« Plus tard »).
 ## Lot B — nouveaux connecteurs (validé par le CTO)
 
 Qonto, Pennylane, HubSpot, Brevo, Notion, GitHub, Shopify, WhatsApp Business, Dropbox : services
-complets (plan §7), en trois PR. GitHub (B1) : import des clés PKCS#1 de `lyxal_crypto` attendu
-(plan §10.4), application de l'installation partagée et parcours d'installation par redirection
+complets (plan §7), en trois PR. GitHub (B1) : application de l'installation partagée et parcours d'installation par redirection
 à décider (README, « Décisions prises en PR A7 »). Les schémas d'abonnement `github_hook`,
 `shopify_webhook_subscription`, `brevo_webhook`, `qonto_webhook_subscription` et
 `pennylane_webhook_subscription` (PR A4) y sont confirmés sur la documentation et les comptes
@@ -80,8 +79,8 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
 
 * Décisions prises en PR A7, absentes du plan (README, « Décisions prises en PR A7 ») : clé de
   l'application GitHub saisie par connexion avec son identifiant, installation en étiquette
-  d'adresse `config`, droit `connect.connection.manage`, clé PKCS#8 seulement (besoin
-  `RsaSigningKey::import_pkcs1` signalé, plan §10.4, recommandé avant B1), jeton d'installation en
+  d'adresse `config`, droit `connect.connection.manage`, clé PKCS#8 ou PKCS#1 (rangée en
+  PKCS#8), jeton d'installation en
   mémoire sans révocation, code `CONNECT_APP_KEY_INVALID`, noms des parties seuls remis à la base
   pour une clé composée, région AWS littérale ou étiquette, `s3` seul à empreinte du corps en
   en-tête et chemin encodé une fois, corps AWS signé entier (pas de `STREAMING-…`), liste
