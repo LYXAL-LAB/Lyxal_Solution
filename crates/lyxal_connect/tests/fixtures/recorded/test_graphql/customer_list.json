@@ -1,0 +1,64 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/v1/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Customers($first: Int, $after: String, $query: String) {\n  customers(first: $first, after: $after, query: $query) {\n    nodes { id name email createdAt tags }\n    pageInfo { hasNextPage endCursor hasPreviousPage startCursor }\n  }\n}",
+      "variables": {},
+      "operationName": "Customers"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customers": {
+          "nodes": [
+            {
+              "id": "id-1",
+              "name": "exemple",
+              "email": "exemple",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "tags": [
+                "exemple"
+              ]
+            }
+          ],
+          "pageInfo": {
+            "hasNextPage": true,
+            "endCursor": "exemple",
+            "hasPreviousPage": false,
+            "startCursor": "exemple"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "customers": [
+      {
+        "id": "id-1",
+        "name": "exemple",
+        "email": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "tags": [
+          "exemple"
+        ]
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

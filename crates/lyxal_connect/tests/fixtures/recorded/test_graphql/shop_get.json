@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "POST",
+    "path": "/v1/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Shop {\n  shop {\n    id\n    name\n    currency\n    owner { id name email createdAt tags }\n  }\n}",
+      "variables": {},
+      "operationName": "Shop"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "shop": {
+          "id": "id-1",
+          "name": "exemple",
+          "currency": "exemple",
+          "owner": {
+            "id": "id-1",
+            "name": "exemple",
+            "email": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "tags": [
+              "exemple"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "shop": {
+      "id": "id-1",
+      "name": "exemple",
+      "currency": "exemple",
+      "owner": {
+        "id": "id-1",
+        "name": "exemple",
+        "email": "exemple",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "tags": [
+          "exemple"
+        ]
+      }
+    }
+  }
+}

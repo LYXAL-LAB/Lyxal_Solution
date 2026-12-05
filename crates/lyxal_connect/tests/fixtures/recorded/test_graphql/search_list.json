@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "term": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Search($term: String!) {\n  search(term: $term) {\n    __typename\n  }\n}",
+      "variables": {
+        "term": "exemple"
+      },
+      "operationName": "Search"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "search": [
+          {
+            "__typename": "exemple"
+          }
+        ]
+      }
+    }
+  },
+  "output": {
+    "search": [
+      {
+        "__typename": "exemple"
+      }
+    ]
+  }
+}

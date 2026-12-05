@@ -26,12 +26,15 @@ restent reportés (« Plus tard »).
 
 ## Chaîne de génération
 
-G1 (générateur OpenAPI, cas générés, rapport, relecture outillée) est fait : voir le `README.md`
-(« Chaîne de génération ») et le plan (§6.1 bis). À venir :
+G1 (générateur OpenAPI, cas générés, rapport, relecture outillée) et G2 (entrées GraphQL,
+Google Discovery et Dropbox Stone) sont faits : voir le `README.md` (« Chaîne de génération ») et
+le plan (§6.1 bis, §6.1 ter). À venir :
 
 * Déclencheurs `polling` générés (proposés seulement par G1, à décider : README, « Décisions
   prises en PR G1 »).
-* **G2** : GraphQL, Google Discovery, Dropbox Stone.
+* Choix de G2 soumis au CTO (README, « Décisions prises en PR G2 ») : sélection des documents
+  GraphQL, noms, routes Stone exclues (téléchargement et envoi de fichiers à écrire à la main
+  avec le connecteur `dropbox` du lot B).
 * **G3** : suivi des spécifications publiées, documentation (`CONNECTORS.md`).
 
 ## Lot B — nouveaux connecteurs (validé par le CTO)

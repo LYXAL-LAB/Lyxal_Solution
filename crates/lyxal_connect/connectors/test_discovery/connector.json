@@ -1,0 +1,58 @@
+{
+  "id": "test_discovery",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.test_discovery.name",
+    "description": "connect.test_discovery.description"
+  },
+  "categories": [
+    "test"
+  ],
+  "stability": "beta",
+  "hosts": {
+    "exact": [
+      "api.agenda.lyxal.test",
+      "auth.agenda.lyxal.test"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.agenda.lyxal.test/agenda/v1",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://auth.agenda.lyxal.test/o/authorize",
+      "token_url": "https://auth.agenda.lyxal.test/o/token",
+      "pkce": "S256",
+      "scope_separator": " ",
+      "default_scopes": []
+    }
+  ],
+  "rate_limit": {
+    "per_second": 10,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "calendar_list"
+  },
+  "services": [
+    {
+      "id": "calendar",
+      "labels": {
+        "fr": "Agendas",
+        "en": "Calendars"
+      }
+    },
+    {
+      "id": "operations",
+      "labels": {
+        "fr": "Opérations longues",
+        "en": "Long-running operations"
+      }
+    }
+  ]
+}

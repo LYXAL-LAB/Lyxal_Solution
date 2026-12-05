@@ -1,0 +1,152 @@
+# Schéma GraphQL d'essai du générateur de connecteurs (PR G2) : vitrine fictive
+# `api.vitrine.lyxal.test`, écrit pour les essais de Lyxal (aucun service réel, aucune
+# description tierce recopiée). Licence : MIT OR Apache-2.0.
+
+schema {
+  query: Query
+  mutation: Mutation
+  subscription: Subscription
+}
+
+"Horodatage ISO 8601."
+scalar DateTime
+
+"Valeur libre."
+scalar Metadata
+
+"État d'une commande."
+enum OrderStatus {
+  DRAFT
+  PAID
+  CANCELLED
+  ARCHIVED @deprecated(reason: "Use CANCELLED")
+}
+
+interface Node {
+  id: ID!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+  hasPreviousPage: Boolean!
+  startCursor: String
+}
+
+type Shop implements Node {
+  id: ID!
+  name: String!
+  currency: String!
+  owner: Customer
+}
+
+type Customer implements Node {
+  id: ID!
+  name: String!
+  email: String
+  createdAt: DateTime!
+  tags: [String!]!
+  orders(first: Int, after: String): OrderConnection!
+  note(language: String!): String
+}
+
+type Order implements Node {
+  id: ID!
+  number: Int!
+  status: OrderStatus!
+  total: Float!
+  createdAt: DateTime!
+  customer: Customer!
+  lines: [OrderLine!]!
+  legacyCode: String @deprecated(reason: "Use number")
+}
+
+type OrderLine {
+  sku: String!
+  quantity: Int!
+  product: Product
+}
+
+type Product implements Node {
+  id: ID!
+  title: String!
+}
+
+type CustomerConnection {
+  nodes: [Customer!]!
+  pageInfo: PageInfo!
+}
+
+type OrderConnection {
+  nodes: [Order!]!
+  pageInfo: PageInfo!
+}
+
+union SearchResult = Customer | Order
+
+type UserError {
+  field: [String!]
+  message: String!
+  code: String
+}
+
+input CustomerInput {
+  name: String!
+  email: String
+  tags: [String!]
+}
+
+input OrderLineInput {
+  sku: String!
+  quantity: Int!
+}
+
+input OrderInput {
+  customerId: ID!
+  lines: [OrderLineInput!]!
+  note: String
+  metadata: Metadata
+}
+
+type CustomerCreatePayload {
+  customer: Customer
+  userErrors: [UserError!]!
+}
+
+type CustomerDeletePayload {
+  deletedCustomerId: ID
+  userErrors: [UserError!]!
+}
+
+type OrderCreatePayload {
+  order: Order
+  userErrors: [UserError!]!
+}
+
+type Query {
+  "Read the shop."
+  shop: Shop!
+  "Get a customer by identifier."
+  customer(id: ID!): Customer
+  "List customers. Filtered by a search query."
+  customers(first: Int = 20, after: String, query: String): CustomerConnection!
+  "List orders."
+  orders(first: Int, after: String, status: OrderStatus): OrderConnection!
+  "Search customers and orders."
+  search(term: String!): [SearchResult!]!
+  "Search customers (old form)."
+  legacySearch(term: String!): [Customer!]! @deprecated(reason: "Use customers")
+}
+
+type Mutation {
+  "Create a customer."
+  customerCreate(input: CustomerInput!): CustomerCreatePayload!
+  "Delete a customer."
+  customerDelete(id: ID!): CustomerDeletePayload!
+  "Create an order."
+  orderCreate(input: OrderInput!): OrderCreatePayload!
+}
+
+type Subscription {
+  orderPaid: Order!
+}

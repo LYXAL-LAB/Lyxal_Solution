@@ -1,0 +1,42 @@
+{
+  "operations": [
+    {
+      "id": "operation_get",
+      "effect": "read",
+      "scopes": [
+        "https://auth.agenda.lyxal.test/agenda.readonly"
+      ],
+      "labels": {
+        "fr": "Lire une opération longue",
+        "en": "Gets the latest state of a long-running operation"
+      },
+      "input": {
+        "fields": {
+          "operations_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "operations",
+          "input.operations_id"
+        ]
+      },
+      "errors": {
+        "style": "google"
+      }
+    }
+  ]
+}

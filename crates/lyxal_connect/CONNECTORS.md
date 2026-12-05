@@ -461,14 +461,35 @@ qui contient un motif de vrai jeton (`sk_live_`, `xoxb-`, `ya29.`, `eyJ`…) fai
 un connecteur généré (§11), la reproduction de la génération, les points à relire cochés, les
 libellés français écrits et un cas enregistré au moins par opération.
 
-## 11. Générateur depuis OpenAPI
+## 11. Générateur depuis OpenAPI, GraphQL, Discovery et Stone
 
 `python3 -I scripts/connect/generate.py connectors/<id> [--spec description.json] [--check]`
 écrit le paquet d'un connecteur depuis sa spécification (plan §6) ; il ne s'exécute jamais dans
 Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
 
 * **Entrées** : OpenAPI 3.0 et 3.1 en JSON, ou en YAML si le module `yaml` (PyYAML) est installé ;
-  Swagger 2.0, converti ; les réglages `connectors/<id>/generate.toml`. La spécification est
+  Swagger 2.0, converti ; GraphQL (schéma SDL `.graphql`, `.graphqls`, `.gql`, ou résultat
+  d'introspection JSON) ; Google Discovery (`discovery#restDescription`) ; Dropbox Stone (fichier
+  `.stone` ou répertoire de fichiers `.stone`) ; les réglages `connectors/<id>/generate.toml`.
+  GraphQL, Discovery et Stone sont ramenés à une description OpenAPI 3 à extensions `x-lyxal-*`
+  avant la lecture (README, « Décisions prises en PR G2 »).
+* **GraphQL** : une opération par requête et mutation racine (clé `query <champ>` ou `mutation
+  <champ>` dans `[names]` et `[exclude]` ; abonnements et champs dépréciés exclus), à l'adresse
+  `[connector] base_url` + `[graphql] path` (défaut `graphql`) ; document minimal (champs
+  scalaires et énumérations, objets du premier niveau développés, au-delà `{ id }`), à relire ;
+  une entrée par argument ; pagination `graphql_cursor` d'une connexion (`pageInfo { hasNextPage
+  endCursor }` et argument `after`, retiré des entrées) ; sortie : éléments d'une connexion, objet
+  rendu par une mutation, sinon le champ ; erreurs `graphql_errors` (`user_errors` quand le
+  résultat a `userErrors`). Noms : `<champ>_list`, `<champ>_get`, mutation en `snake_case`.
+* **Discovery** : une opération par méthode (noms tirés de l'identifiant : `calendars.events.list`
+  → `calendar_event_list`, service = première ressource) ; `{+nom}` remplacé par `flatPath` ;
+  paramètres communs de Google non repris ; erreurs `google` ; moyens OAuth écrits dans `[auth]
+  entries` (le document ne donne pas les adresses).
+* **Stone** : une opération par route (`POST /<espace>/<route>[_v<n>]` sous `[connector]
+  base_url`, exigée ; noms `<espace>_<route>[_v<n>]` ; service = espace de noms) ; effet `read`
+  pour une portée en `.read` ; routes `download` / `upload`, d'un autre hôte que `api` ou
+  `is_preview` exclues ; suite `<route>/continue` en `continue_operation` ; erreurs `json_pointer`
+  sur `/error/.tag` ; moyens OAuth écrits dans `[auth] entries`. La spécification est
   donnée par `--spec` ou par `[source] path` (chemin relatif au répertoire du connecteur ; une
   spécification tierce n'est pas recopiée dans le dépôt quand sa licence l'interdit).
 * **Sorties** : `connector.json`, `services/<service>.json` (toutes les opérations non exclues :
@@ -476,7 +497,8 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   `coverage.md`. `generate.toml` et `coverage.md` restent dans `connectors/<id>/` mais **hors du
   paquet** : ni la liasse embarquée, ni l'empreinte, ni `lyxal-connect-check` ne les lisent, et
   une publication à chaud qui les envoie est refusée (`layout`).
-* **Réglages** (`generate.toml`) : `[connector]` (`id`, `version` initiale, `stability`,
+* **Réglages** (`generate.toml`) : `[graphql]` (`path`, `title`, `version`), `[stone]` (`title`,
+  `version`), `[connector]` (`id`, `version` initiale, `stability`,
   `categories`, `documentation`, `base_url`, `host_suffixes`, `names_from`, `max_pages`),
   `[source]` (`path`, `url`, `license`), `[services]` (`map` étiquette → service, `prefix` par
   préfixe de chemin, `labels`, `default`), `[exclude]` (`"MÉTHODE /chemin" = "raison"`),
@@ -533,7 +555,10 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
 
 Preuve de bout en bout : `connectors/test_openapi/` (connecteur d'essai, hôte
 `api.atelier.lyxal.test`), généré depuis `tests/fixtures/openapi/test_openapi.json`, écrite pour
-les essais ; ses cas sont rejoués par `tests/it/execute.rs`.
+les essais ; `connectors/test_graphql/`, `test_discovery/` et `test_stone/` (hôtes
+`api.vitrine.lyxal.test`, `api.agenda.lyxal.test`, `api.coffre.lyxal.test`), générés depuis
+`tests/fixtures/graphql/`, `tests/fixtures/discovery/` et `tests/fixtures/stone/` ; leurs cas sont
+rejoués par `tests/it/execute.rs`. Essais du générateur : `scripts/connect/tests/`.
 
 ## 12. Catalogue publié, installation, publication à chaud
 

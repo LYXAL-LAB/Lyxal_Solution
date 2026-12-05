@@ -1,0 +1,560 @@
+{
+  "operations": [
+    {
+      "id": "customer_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un client",
+        "en": "Create a customer"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "name": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "tags": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CustomerCreate($input: CustomerInput!) {\n  customerCreate(input: $input) {\n    customer { id name email createdAt tags }\n    userErrors { field message code }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "CustomerCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/customerCreate/customer",
+        "key": "customer"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/customerCreate/userErrors"
+      }
+    },
+    {
+      "id": "customer_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un client",
+        "en": "Delete a customer"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation CustomerDelete($id: ID!) {\n  customerDelete(id: $id) {\n    deletedCustomerId\n    userErrors { field message code }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "CustomerDelete"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/customerDelete",
+        "key": "customer_delete"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/customerDelete/userErrors"
+      }
+    },
+    {
+      "id": "order_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une commande",
+        "en": "Create an order"
+      },
+      "input": {
+        "fields": {
+          "input": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "customerId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "lines": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "sku": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "quantity": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": -2147483648,
+                                                "max_value": 2147483647
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "note": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      },
+                      "metadata": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "mutation OrderCreate($input: OrderInput!) {\n  orderCreate(input: $input) {\n    order { id number status total createdAt customer { id } }\n    userErrors { field message code }\n  }\n}",
+            "variables": {
+              "input": "input.input"
+            },
+            "operation_name": "OrderCreate"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/orderCreate/order",
+        "key": "order"
+      },
+      "errors": {
+        "style": "graphql_errors",
+        "user_errors": "/data/orderCreate/userErrors"
+      }
+    },
+    {
+      "id": "customer_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un client",
+        "en": "Get a customer by identifier"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Customer($id: ID!) {\n  customer(id: $id) {\n    id\n    name\n    email\n    createdAt\n    tags\n    orders { nodes { id } }\n  }\n}",
+            "variables": {
+              "id": "input.id"
+            },
+            "operation_name": "Customer"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/customer",
+        "key": "customer"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "customer_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les clients",
+        "en": "List customers"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Customers($first: Int, $after: String, $query: String) {\n  customers(first: $first, after: $after, query: $query) {\n    nodes { id name email createdAt tags }\n    pageInfo { hasNextPage endCursor hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "query": "input.query"
+            },
+            "operation_name": "Customers"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/customers/pageInfo/endCursor",
+        "has_more": "/data/customers/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/customers/nodes",
+        "key": "customers"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "order_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commandes",
+        "en": "List orders"
+      },
+      "input": {
+        "fields": {
+          "first": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": -2147483648,
+                  "max_value": 2147483647
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "DRAFT",
+                    "PAID",
+                    "CANCELLED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Orders($first: Int, $after: String, $status: OrderStatus) {\n  orders(first: $first, after: $after, status: $status) {\n    nodes { id number status total createdAt customer { id } }\n    pageInfo { hasNextPage endCursor hasPreviousPage startCursor }\n  }\n}",
+            "variables": {
+              "first": "input.first",
+              "status": "input.status"
+            },
+            "operation_name": "Orders"
+          }
+        }
+      },
+      "pagination": {
+        "style": "graphql_cursor",
+        "field": "after",
+        "next": "/data/orders/pageInfo/endCursor",
+        "has_more": "/data/orders/pageInfo/hasNextPage"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data/orders/nodes",
+        "key": "orders"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "search_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des clients et des commandes",
+        "en": "Search customers and orders"
+      },
+      "input": {
+        "fields": {
+          "term": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Search($term: String!) {\n  search(term: $term) {\n    __typename\n  }\n}",
+            "variables": {
+              "term": "input.term"
+            },
+            "operation_name": "Search"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/search",
+        "key": "search"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    },
+    {
+      "id": "shop_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la boutique",
+        "en": "Read the shop"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "graphql"
+        ],
+        "body": {
+          "graphql": {
+            "query": "query Shop {\n  shop {\n    id\n    name\n    currency\n    owner { id name email createdAt tags }\n  }\n}",
+            "operation_name": "Shop"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/data/shop",
+        "key": "shop"
+      },
+      "errors": {
+        "style": "graphql_errors"
+      }
+    }
+  ]
+}

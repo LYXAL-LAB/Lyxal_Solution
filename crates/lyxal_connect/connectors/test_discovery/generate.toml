@@ -1,0 +1,65 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur d'essai test_discovery :
+# preuve de bout en bout de l'entrée Google Discovery (PR G2), depuis un document Discovery écrit
+# pour les essais (aucun service réel ; hôte api.agenda.lyxal.test). Installé par les essais
+# seulement.
+
+[connector]
+id = "test_discovery"
+version = "0.1.0"
+stability = "beta"
+categories = ["test"]
+
+[source]
+path = "../../tests/fixtures/discovery/test_discovery.json"
+url = "crates/lyxal_connect/tests/fixtures/discovery/test_discovery.json (écrit pour les essais)"
+license = "écrit pour Lyxal (essais), MIT OR Apache-2.0"
+
+[services.map]
+calendars = "calendar"
+operations = "operations"
+
+[services.labels.calendar]
+fr = "Agendas"
+en = "Calendars"
+
+[services.labels.operations]
+fr = "Opérations longues"
+en = "Long-running operations"
+
+# Discovery ne donne pas les adresses d'autorisation : moyens écrits à la main (hôtes d'essai)
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://auth.agenda.lyxal.test/o/authorize", token_url = "https://auth.agenda.lyxal.test/o/token", pkce = "S256", scope_separator = " ", default_scopes = [] },
+]
+
+[rate_limit]
+per_second = 10
+level = "connection"
+
+[test]
+operation = "calendar_list"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+calendar_list = "Lister les agendas"
+calendar_get = "Lire un agenda"
+calendar_insert = "Créer un agenda"
+calendar_event_list = "Lister les événements d'un agenda"
+calendar_event_get = "Lire un événement"
+calendar_event_insert = "Créer un événement"
+calendar_event_patch = "Modifier un événement"
+calendar_event_delete = "Supprimer un événement"
+operation_get = "Lire une opération longue"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /agenda/v1/calendars/{calendarId}/events/{eventId}" = "calendar_event_delete"
+"GET /agenda/v1/calendars" = "calendar_list"
+"GET /agenda/v1/calendars/{calendarId}" = "calendar_get"
+"GET /agenda/v1/calendars/{calendarId}/events" = "calendar_event_list"
+"GET /agenda/v1/calendars/{calendarId}/events/{eventId}" = "calendar_event_get"
+"GET /agenda/v1/operations/{operationsId}" = "operation_get"
+"PATCH /agenda/v1/calendars/{calendarId}/events/{eventId}" = "calendar_event_patch"
+"POST /agenda/v1/calendars" = "calendar_insert"
+"POST /agenda/v1/calendars/{calendarId}/events" = "calendar_event_insert"

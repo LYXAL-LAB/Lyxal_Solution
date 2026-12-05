@@ -1,0 +1,36 @@
+# Comptes du coffre de fichiers fictif (essais du générateur, PR G2). Licence :
+# MIT OR Apache-2.0.
+
+namespace users
+    "Accounts of the test vault."
+
+import common
+
+struct Name
+    given_name String
+    surname String
+    display_name String
+
+struct FullAccount
+    "Current account."
+    account_id String(min_length=40, max_length=40)
+    name Name
+    email common.EmailAddress
+    email_verified Boolean
+    locale String(min_length=2)
+
+struct GetAccountArg
+    account_id String(min_length=40, max_length=40)
+        "Account identifier."
+
+route get_current_account (Void, FullAccount, Void)
+    "Gets the current account."
+
+    attrs
+        scope = "account_info.read"
+
+route get_account (GetAccountArg, FullAccount, Void)
+    "Gets an account."
+
+    attrs
+        scope = "sharing.read"

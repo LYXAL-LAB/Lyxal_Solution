@@ -1,0 +1,61 @@
+{
+  "id": "test_stone",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.test_stone.name",
+    "description": "connect.test_stone.description"
+  },
+  "categories": [
+    "test"
+  ],
+  "stability": "beta",
+  "hosts": {
+    "exact": [
+      "api.coffre.lyxal.test",
+      "www.coffre.lyxal.test"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.coffre.lyxal.test/2",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://www.coffre.lyxal.test/oauth2/authorize",
+      "token_url": "https://api.coffre.lyxal.test/oauth2/token",
+      "pkce": "S256",
+      "scope_separator": " ",
+      "default_scopes": []
+    }
+  ],
+  "rate_limit": {
+    "per_second": 10,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "users_get_current_account"
+  },
+  "whoami": {
+    "operation": "users_get_current_account"
+  },
+  "services": [
+    {
+      "id": "files",
+      "labels": {
+        "fr": "Fichiers",
+        "en": "Files"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Comptes",
+        "en": "Accounts"
+      }
+    }
+  ]
+}

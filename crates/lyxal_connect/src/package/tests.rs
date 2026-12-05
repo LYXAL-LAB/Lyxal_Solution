@@ -1,5 +1,8 @@
 use super::*;
-use crate::module::{RELEASE_CONNECTORS, TEST_AUTH, TEST_ECHO, TEST_OPENAPI, TEST_SHOP};
+use crate::module::{
+    RELEASE_CONNECTORS, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI,
+    TEST_SHOP, TEST_STONE,
+};
 
 fn echo_files() -> BTreeMap<String, String> {
     files_from_bundle(TEST_ECHO.bundle).expect("liasse de test_echo")
@@ -27,10 +30,14 @@ fn edit_service(files: &mut BTreeMap<String, String>, edit: impl FnOnce(&mut Val
 
 #[test]
 fn embedded_packages_are_accepted() {
-    for package in RELEASE_CONNECTORS
-        .iter()
-        .chain([&TEST_ECHO, &TEST_SHOP, &TEST_OPENAPI])
-    {
+    for package in RELEASE_CONNECTORS.iter().chain([
+        &TEST_ECHO,
+        &TEST_SHOP,
+        &TEST_OPENAPI,
+        &TEST_GRAPHQL,
+        &TEST_DISCOVERY,
+        &TEST_STONE,
+    ]) {
         let checked =
             ConnectorPackage::from_bundle(package.bundle, Some(package.id)).expect(package.id);
         assert_eq!(checked.id, package.id);

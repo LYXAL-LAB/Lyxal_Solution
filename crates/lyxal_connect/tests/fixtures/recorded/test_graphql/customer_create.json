@@ -1,0 +1,60 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "name": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation CustomerCreate($input: CustomerInput!) {\n  customerCreate(input: $input) {\n    customer { id name email createdAt tags }\n    userErrors { field message code }\n  }\n}",
+      "variables": {
+        "input": {
+          "name": "exemple"
+        }
+      },
+      "operationName": "CustomerCreate"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customerCreate": {
+          "customer": {
+            "id": "id-1",
+            "name": "exemple",
+            "email": "exemple",
+            "createdAt": "2026-01-15T10:00:00Z",
+            "tags": [
+              "exemple"
+            ]
+          },
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "customer": {
+      "id": "id-1",
+      "name": "exemple",
+      "email": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "tags": [
+        "exemple"
+      ]
+    }
+  }
+}

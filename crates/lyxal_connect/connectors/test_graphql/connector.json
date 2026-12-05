@@ -1,0 +1,44 @@
+{
+  "id": "test_graphql",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.test_graphql.name",
+    "description": "connect.test_graphql.description"
+  },
+  "categories": [
+    "test"
+  ],
+  "stability": "beta",
+  "hosts": {
+    "exact": [
+      "api.vitrine.lyxal.test"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.vitrine.lyxal.test/v1",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 5,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "shop_get"
+  },
+  "whoami": {
+    "operation": "shop_get"
+  },
+  "services": [
+    {
+      "id": "shop",
+      "labels": {
+        "fr": "Vitrine",
+        "en": "Shop"
+      }
+    }
+  ]
+}

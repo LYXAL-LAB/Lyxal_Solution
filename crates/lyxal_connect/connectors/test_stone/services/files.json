@@ -1,0 +1,272 @@
+{
+  "operations": [
+    {
+      "id": "files_create_folder_v2",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Créer un dossier",
+        "en": "Creates a folder"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*)?|id:.*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "autorename": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "add",
+                    "overwrite"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "create_folder_v2"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path",
+            "autorename": "input.autorename",
+            "mode": "input.mode"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_delete_v2",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Supprimer un fichier ou un dossier",
+        "en": "Deletes a file or a folder"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*)?|id:.*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "delete_v2"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_list_folder",
+      "effect": "read",
+      "scopes": [
+        "files.metadata.read"
+      ],
+      "labels": {
+        "fr": "Lister le contenu d'un dossier",
+        "en": "Lists the contents of a folder"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*)?|id:.*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "recursive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2000
+                }
+              }
+            ]
+          },
+          "include_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "list_folder"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path",
+            "recursive": "input.recursive",
+            "limit": "input.limit",
+            "include_deleted": "input.include_deleted"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "files_list_folder_continue"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/entries",
+        "key": "entries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_list_folder_continue",
+      "effect": "read",
+      "scopes": [
+        "files.metadata.read"
+      ],
+      "labels": {
+        "fr": "Continuer la liste d'un dossier",
+        "en": "Continues listing a folder with the cursor of a previous page"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "list_folder",
+          "continue"
+        ],
+        "body": {
+          "json": {
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "files_list_folder_continue"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/entries",
+        "key": "entries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    }
+  ]
+}

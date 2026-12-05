@@ -1,0 +1,62 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur d'essai test_graphql :
+# preuve de bout en bout de l'entrée GraphQL (PR G2), depuis un schéma SDL écrit pour les essais
+# (aucun service réel ; hôte api.vitrine.lyxal.test). Installé par les essais seulement.
+
+[connector]
+id = "test_graphql"
+version = "0.1.0"
+stability = "beta"
+categories = ["test"]
+base_url = "https://api.vitrine.lyxal.test/v1"
+
+[source]
+path = "../../tests/fixtures/graphql/test_graphql.graphql"
+url = "crates/lyxal_connect/tests/fixtures/graphql/test_graphql.graphql (écrit pour les essais)"
+license = "écrit pour Lyxal (essais), MIT OR Apache-2.0"
+
+[graphql]
+path = "graphql"
+title = "Vitrine (essai)"
+version = "2026-12"
+
+[services]
+default = "shop"
+
+[services.labels.shop]
+fr = "Vitrine"
+en = "Shop"
+
+[auth]
+entries = [{ kind = "bearer", apply = "bearer" }]
+
+[rate_limit]
+per_second = 5
+level = "connection"
+
+[test]
+operation = "shop_get"
+
+[whoami]
+operation = "shop_get"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+shop_get = "Lire la boutique"
+customer_get = "Lire un client"
+customer_list = "Lister les clients"
+order_list = "Lister les commandes"
+search_list = "Rechercher des clients et des commandes"
+customer_create = "Créer un client"
+customer_delete = "Supprimer un client"
+order_create = "Créer une commande"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"mutation customerCreate" = "customer_create"
+"mutation customerDelete" = "customer_delete"
+"mutation orderCreate" = "order_create"
+"query customer" = "customer_get"
+"query customers" = "customer_list"
+"query orders" = "order_list"
+"query search" = "search_list"
+"query shop" = "shop_get"

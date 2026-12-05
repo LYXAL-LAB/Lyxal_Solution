@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation CustomerDelete($id: ID!) {\n  customerDelete(id: $id) {\n    deletedCustomerId\n    userErrors { field message code }\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "CustomerDelete"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customerDelete": {
+          "deletedCustomerId": "id-1",
+          "userErrors": []
+        }
+      }
+    }
+  },
+  "output": {
+    "customer_delete": {
+      "deletedCustomerId": "id-1",
+      "userErrors": []
+    }
+  }
+}

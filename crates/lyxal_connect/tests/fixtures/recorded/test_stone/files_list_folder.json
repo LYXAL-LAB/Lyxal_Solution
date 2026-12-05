@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "path": "/Devis",
+    "recursive": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2/files/list_folder",
+    "query": {},
+    "body_json": {
+      "path": "/Devis",
+      "recursive": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "entries": [
+        {
+          "name": "exemple",
+          "path_lower": "exemple",
+          "id": "exemple"
+        }
+      ],
+      "cursor": "exemple",
+      "has_more": true
+    }
+  },
+  "output": {
+    "entries": [
+      {
+        "name": "exemple",
+        "path_lower": "exemple",
+        "id": "exemple"
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

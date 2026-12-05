@@ -1,0 +1,67 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "exemple"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/graphql",
+    "query": {},
+    "body_json": {
+      "query": "query Customer($id: ID!) {\n  customer(id: $id) {\n    id\n    name\n    email\n    createdAt\n    tags\n    orders { nodes { id } }\n  }\n}",
+      "variables": {
+        "id": "exemple"
+      },
+      "operationName": "Customer"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": {
+        "customer": {
+          "id": "id-1",
+          "name": "exemple",
+          "email": "exemple",
+          "createdAt": "2026-01-15T10:00:00Z",
+          "tags": [
+            "exemple"
+          ],
+          "orders": {
+            "nodes": [
+              {
+                "id": "id-1"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "customer": {
+      "id": "id-1",
+      "name": "exemple",
+      "email": "exemple",
+      "createdAt": "2026-01-15T10:00:00Z",
+      "tags": [
+        "exemple"
+      ],
+      "orders": {
+        "nodes": [
+          {
+            "id": "id-1"
+          }
+        ]
+      }
+    }
+  }
+}

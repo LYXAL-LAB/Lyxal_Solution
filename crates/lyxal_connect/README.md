@@ -922,7 +922,7 @@ leur déclaration est contrôlée par `ConnectorPackage` (`src/composite.rs`) et
 * **Reportés** (plan §5.7, §10.4) : OAuth 1.0a (signature HMAC-SHA1 absente de `lyxal_crypto`) et
   certificat client TLS ; attendent une décision du CTO.
 
-## Chaîne de génération (PR G1)
+## Chaîne de génération (PR G1, PR G2)
 
 `scripts/connect/generate.py` (guide : `CONNECTORS.md` §11) écrit le paquet d'un connecteur depuis
 sa spécification OpenAPI 3.0 / 3.1 (JSON, ou YAML avec PyYAML) ou Swagger 2.0 et ses réglages
@@ -936,7 +936,50 @@ liasse embarquée, de l'empreinte et de `lyxal-connect-check`, et `tests/it/exec
 plusieurs cas par opération (`<opération>.<cas>.json`, nombre de requêtes `requests`). Preuve :
 le connecteur d'essai `test_openapi`.
 
-## Décisions prises en PR G1, absentes du plan (choix prudents, soumis au CTO)
+**PR G2** : trois entrées de plus, ramenées à la même chaîne (réglages, rapport, noms stables,
+cas rejoués, régénération avec écarts et versions, contrôle par `check_connectors.py`) :
+
+* **GraphQL** (schéma SDL `.graphql`, `.graphqls`, `.gql`, ou résultat d'introspection JSON) : une
+  opération par requête et mutation racine, document minimal (champs scalaires et identifiants des
+  objets liés, profondeur 2) à relire, corps `graphql`, pagination `graphql_cursor` des connexions,
+  erreurs `graphql_errors` (`user_errors` des mutations) ; réglages `[graphql]` (`path`, `title`,
+  `version`). Preuve : `test_graphql` (hôte `api.vitrine.lyxal.test`).
+* **Google Discovery** (`discovery#restDescription`) : ressources et méthodes, paramètres de chemin
+  et de requête, schémas, portées, pagination `page_token`, erreurs `google`. Preuve :
+  `test_discovery` (hôte `api.agenda.lyxal.test`).
+* **Dropbox Stone** (fichier `.stone` ou répertoire de fichiers `.stone`) : espaces de noms,
+  alias, structures, unions, routes RPC en `POST`, portées, suite `…/continue` en pagination
+  `continue_operation`, erreurs sur `/error/.tag` ; réglages `[stone]` (`title`, `version`).
+  Preuve : `test_stone` (hôte `api.coffre.lyxal.test`).
+
+Essais du générateur : `scripts/connect/tests/test_generate.py`, `test_graphql.py`,
+`test_discovery.py`, `test_stone.py`. Aucun SurrealQL, aucune table, aucune fonction publique n'a
+changé ; côté Rust, trois paquets d'essai (`TEST_GRAPHQL`, `TEST_DISCOVERY`, `TEST_STONE`, non
+publiés par la release) dont les cas sont rejoués par `tests/it/execute.rs`.
+
+## Décisions prises en PR G2, absentes du plan (choix prudents, soumis au CTO)
+
+| Point | Décision |
+| :--- | :--- |
+| Forme commune | Chaque entrée est ramenée à une description OpenAPI 3 portant des extensions `x-lyxal-*` (clé et chemin de l'opération, effet, corps GraphQL, pagination, style d'erreur, exclusion, origine des noms, points à relire) ; un seul générateur écrit ensuite paquet, cas et rapport, comme en G1 |
+| Clé d'une opération GraphQL | `query <champ>` ou `mutation <champ>` (toutes les opérations partagent `POST /graphql`) : clé de `[names]` et de `[exclude]`, colonne « Méthode et chemin » du rapport |
+| Adresse GraphQL | `[connector] base_url` et `[graphql] path` (défaut `graphql`) ; titre et version notés de `[graphql] title` et `version` (un schéma n'en porte pas) |
+| Noms GraphQL | Requête qui rend une liste ou une connexion : `<champ au singulier>_list` ; autre requête : `<champ>_get` ; mutation : `<champ>` en `snake_case` (`customerCreate` → `customer_create`) |
+| Document minimal | « Profondeur 2 » lue ainsi : champs scalaires et énumérations du résultat ; objets du premier niveau développés à leurs scalaires ; au-delà, `{ id }` seul quand l'objet a un `id` ; champs dépréciés et champs à argument obligatoire omis ; unions non développées (`__typename`, signalées) ; connexion : `nodes` (sinon `edges`) et `pageInfo` |
+| Entrées GraphQL | Une entrée par argument du champ racine (nom en `snake_case`, variable à son nom GraphQL) ; objets d'entrée validés par un schéma d'objet (4 niveaux, comme G1) ; `Int` borné à 32 bits ; scalaires personnalisés reconnus par leur nom (`DateTime`, `Date`, `URL`, `Email`, `UUID`…), les autres en taille sérialisée bornée (signalés) ; argument `after` d'une connexion retiré des entrées (porté par la page) ; variables absentes omises |
+| Sortie GraphQL | Connexion : ses éléments ; mutation : l'objet rendu quand il est seul hors de `userErrors`, sinon tout le résultat ; autre requête : le champ |
+| Erreurs GraphQL | `graphql_errors`, avec `user_errors` quand le résultat d'une mutation a `userErrors` ; abonnements (`subscription`) exclus automatiquement (décision L44) |
+| Cas GraphQL | Réponse d'exemple construite depuis la sélection (un élément par liste, `userErrors` vide), non par la synthèse générique bornée à 4 niveaux |
+| Noms Discovery | Tirés de l'identifiant de la méthode (ressources au singulier puis méthode : `calendars.events.list` → `calendar_event_list`) plutôt que du chemin ; service = première ressource |
+| Chemins Discovery | `{+nom}` (expansion réservée) remplacé par `flatPath` et ses paramètres de chemin (signalé), opération exclue sans `flatPath` ; paramètres communs de Google (`fields`, `alt`…) non repris ; envoi et téléchargement de fichiers (`mediaUpload`) non repris, métadonnées seulement (signalé) |
+| Types Discovery | `int64`, `uint64`, `google-duration` en texte contrôlé par `regex` ; `google-datetime` en date ISO 8601 ; bornes écrites en texte converties ; erreurs `google` par défaut ; version de la spécification = `revision` |
+| Authentification Discovery et Stone | Les documents ne donnent pas les adresses d'autorisation ni de jeton : moyens écrits dans `[auth] entries` (signalé) ; portées reprises par opération |
+| Routes Stone | `POST /<espace>/<route>[_v<n>]` sous `[connector] base_url` (exigée : Stone ne donne pas l'hôte) ; noms `<espace>_<route>[_v<n>]` ; service = espace de noms ; effet `read` pour une portée en `.read`, sinon `write` ; routes `download` / `upload` ou d'un autre hôte que `api` (en-tête `Dropbox-API-Arg`, contenu binaire) et routes `is_preview` exclues ; `auth = "noauth"` sans authentification, comptes d'équipe et d'application signalés |
+| Types Stone | Union sans valeur : énumération de textes (forme courte acceptée par le service) ; union à valeur : objet à `.tag` ; sous-types énumérés lus par les champs du type de base (signalé) ; motif ancré `^(?:…)$` ; `UInt64` sans borne haute ; exemple `default` des arguments repris par les cas ; erreurs `json_pointer` sur `/error/.tag` ; suite `<route>/continue` en pagination `continue_operation` quand le résultat a `cursor` et `has_more` |
+| Généralisations | Essai par défaut : première lecture sans entrée obligatoire (et non première `GET`) ; écritures sensibles : aussi les routes Stone et mutations nommées `delete`, `remove`, `destroy`, `purge` ; valeur d'exemple d'un texte à motif choisie conforme au motif (`/exemple`, `id:exemple`, `1`…) quand `exemple` ne l'est pas |
+| Preuve | Connecteurs d'essai `test_graphql`, `test_discovery`, `test_stone` écrits depuis des descriptions rédigées pour les essais (hôtes `*.lyxal.test`) ; aucun connecteur réel généré (Dropbox, Shopify… : lot B) |
+
+## Décisions prises en PR G1, absentes du plan (validées par le CTO le 2026-12-05)
 
 * **Versions en pré-production** : le plan (§6.1) parle de version majeure ou mineure ; en
   `0.y.z` (`AGENTS.md` §0.3), une rupture donne `0.(y+1).0` et un ajout `0.y.(z+1)`.
