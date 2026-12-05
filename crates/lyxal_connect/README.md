@@ -920,7 +920,7 @@ leur déclaration est contrôlée par `ConnectorPackage` (`src/composite.rs`) et
 * **Reportés** (plan §5.7, §10.4) : OAuth 1.0a (signature HMAC-SHA1 absente de `lyxal_crypto`) et
   certificat client TLS ; attendent une décision du CTO.
 
-## Décisions prises en PR A7, absentes du plan (choix prudents, soumis au CTO)
+## Décisions prises en PR A7, absentes du plan (validées par le CTO le 2026-12-05)
 
 | Point | Décision |
 | :--- | :--- |

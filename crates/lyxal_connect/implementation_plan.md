@@ -1464,7 +1464,7 @@ Aucun autre manque trouvé pour la conversion des schémas OpenAPI.
 | **Certificat client TLS** (mTLS) | DSP2 (QSealC), EBICS, certaines API publiques | décision du CTO avec le point EBICS (§15 point 12) |
 | Déchiffrement **RSA-OAEP** | notifications « riches » de Microsoft | reporté (inchangé) |
 | Clé PKCS#8 **chiffrée** | fichier de configuration JWT de Box | **non** : demander la clé déchiffrée à la connexion |
-| Import d'une clé RSA **PKCS#1** (`RsaSigningKey::import_pkcs1`, `aws-lc-rs` `RsaKeyPair::from_der`) | applications GitHub (la clé téléchargée est en PKCS#1) | **à ajouter avant la PR B1** (relevé en A7 ; aujourd'hui conversion demandée à la personne, `CONNECT_APP_KEY_INVALID`) |
+| Import d'une clé RSA **PKCS#1** (`RsaSigningKey::import_pkcs1`, `aws-lc-rs` `RsaKeyPair::from_der`) | applications GitHub (la clé téléchargée est en PKCS#1) | **validé par le CTO le 2026-12-05, à ajouter avant la PR B1** (relevé en A7 ; aujourd'hui conversion demandée à la personne, `CONNECT_APP_KEY_INVALID`) |
 | **SHA-1** (empreinte) | signature v1 d'OVHcloud | **non** : OAuth 2.0 de l'API v2 d'OVHcloud |
 
 AWS SigV4 et JWT RS256 (comptes de service, applications GitHub) n'ont besoin d'aucune primitive
