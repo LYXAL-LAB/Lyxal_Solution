@@ -40,8 +40,8 @@ et contacts (mots de passe d'application, §3 ter). Suite : [`ROADMAP.md`](ROADM
 | `auth_application` | document | application (`spa`, `native`, `machine`) de l'installation ou d'une organisation, `client_id`, durées des jetons |
 | `auth_application_secret` | document | secret client (empreinte), plusieurs par application (rotation sans coupure) |
 | `auth_api_key` | document | clé d'API personnelle (empreinte), permissions limitées à celles du propriétaire |
-| `auth_app_password` | document | mot de passe d'application (empreinte HMAC illisible) : titulaire, organisation, nom de l'appareil, permissions choisies, expiration, dernier usage, révocation définitive (motif, auteur) ; écriture par la session système seulement |
-| `auth_app_password_use` | document | journal regroupé des connexions : une ligne par mot de passe, protocole et adresse IP (logiciel, première et dernière connexion, nombre) |
+| `auth_app_password` | document | mot de passe d'application (empreinte HMAC illisible) : titulaire, organisation, nom de l'appareil, permissions et protocoles choisis (non modifiables), expiration, dernier usage, révocation définitive (motif, auteur) ; écriture par la session système seulement |
+| `auth_app_password_use` | document | journal regroupé des connexions : une ligne par mot de passe, protocole et adresse IP (logiciel, première et dernière tentative, connexions acceptées, refus de protocole et dernier refus) |
 | `auth_member_of` | **relation** identité → organisation | adhésion |
 | `auth_has_role` | **relation** identité, adhésion ou application → rôle | rôle d'installation (identité, application sans organisation) ou d'organisation (adhésion, supprimé avec elle ; application de l'organisation) |
 | `auth_role_includes` | **relation** rôle → rôle | rôles composites, sans cycle |
@@ -236,12 +236,21 @@ organisation, AAL 1 ; `fn::auth_permission_register` le contrôle).
 Un logiciel de courrier, d'agenda ou de contacts (Thunderbird, Apple Mail, Outlook, DAVx⁵…)
 envoie un identifiant et un mot de passe à chaque connexion et ne sait pas répondre à un second
 facteur. L'utilisateur crée donc, depuis son compte, un mot de passe propre à chaque appareil,
-limité à quelques droits d'une organisation, révocable à tout moment. Modèle (comportement
+limité à quelques droits d'une organisation et aux protocoles du logiciel qu'il configure,
+révocable à tout moment. Modèle (comportement
 seulement) : Stalwart et RustiCal ([`MODELE_SOURCES.md`](MODELE_SOURCES.md)). Ce module fournit
 la création, la gestion et la vérification ; les serveurs des protocoles (`lyxal-groupware`,
-lots 3 et suivants du programme courrier) appellent la vérification : depuis le lot 6, le dépôt
-authentifié des ports 587 et 465 (`AppProtocol::Smtp`, permission `mail.send` déclarée par
-`lyxal_mail`), sous la clé applicative partagée avec `lyxal-server`.
+lots 3 et suivants du programme courrier) appellent la vérification sous la clé applicative
+partagée avec `lyxal-server` : dépôt authentifié des ports 587 et 465 (`AppProtocol::Smtp`,
+permission `mail.send` déclarée par `lyxal_mail`), IMAP, POP3 et ManageSieve
+(`AppProtocol::Imap`, `Pop3`, `ManageSieve`, permission `mail.mailbox.access`).
+
+* **Protocoles** : liste fermée, une seule source en SurrealQL
+  (`fn::auth_app_password_protocols` : `dav` pour CalDAV et CardDAV, `imap`, `jmap`,
+  `managesieve`, `pop3`, `smtp` pour le dépôt authentifié — le port 25 n'accepte jamais de mot
+  de passe d'application), qui borne les champs et les entrées ; pendant Rust `AppProtocol`
+  (`AppProtocol::ALL`, comparé à la base par un essai). `dav` et `jmap` peuvent être choisis
+  avant d'être servis.
 
 * **Mot de passe** : 20 signes tirés par `OsRng` dans un alphabet sans ambiguïté
   (`23456789abcdefghjkmnpqrstuvwxyz`, environ 99 bits), affichés en 4 groupes de 5
@@ -257,7 +266,11 @@ authentifié des ports 587 et 465 (`AppProtocol::Smtp`, permission `mail.send` d
   (`AUTH_APP_PASSWORD_ORGANIZATION_REQUIRED`) ; permissions non vides, détenues dans cette
   organisation (droits recalculés en base) **et** déclarées utilisables par leur module
   (`auth_permission.app_password`), donc jamais `auth.*` ni une permission d'AAL 2
-  (`AUTH_APP_PASSWORD_PERMISSION_NOT_ALLOWED`, liste dans les détails) ; nombre maximal de
+  (`AUTH_APP_PASSWORD_PERMISSION_NOT_ALLOWED`, liste dans les détails) ; **protocoles**
+  choisis, au moins un, sans doublon, de la liste fermée (sinon `AUTH_INVALID_PARAMETERS`,
+  `fields.protocols`, rapport de `lyxal_core`), sans valeur par défaut ; permissions et
+  protocoles rangés triés et **non modifiables** (`READONLY` : en changer, c'est créer un autre
+  mot de passe et révoquer l'ancien) ; nombre maximal de
   mots de passe actifs par personne et par organisation (`AUTH_APP_PASSWORD_LIMIT_REACHED`) ;
   expiration facultative, au plus la durée maximale de la politique, qui s'applique si aucune
   n'est donnée (`AUTH_APP_PASSWORD_EXPIRY_TOO_LONG`). Alerte au titulaire.
@@ -265,7 +278,11 @@ authentifié des ports 587 et 465 (`AppProtocol::Smtp`, permission `mail.send` d
   (`AUTH_APP_PASSWORD_INSECURE_TRANSPORT`, avant tout calcul) ; adresse IP bloquée refusée
   (`AUTH_TOO_MANY_ATTEMPTS`) ; mot de passe inconnu ou présenté avec l'identifiant d'une autre
   identité : échec compté (`AUTH_APP_PASSWORD_INVALID`) ; mot de passe révoqué ou expiré :
-  refusé **sans** compter (un ancien appareil ne bloque pas l'adresse d'un bureau) ;
+  refusé **sans** compter (un ancien appareil ne bloque pas l'adresse d'un bureau) ; protocole
+  absent de ceux du mot de passe : `AUTH_APP_PASSWORD_PROTOCOL_NOT_ALLOWED`, refusé **sans**
+  compter (Thunderbird mal réglé qui présente en SMTP le mot de passe d'IMAP ne bloque pas
+  l'adresse), aucune session ni jeton, refus noté au journal, aucun événement ; l'hôte répond
+  au logiciel comme pour un mauvais mot de passe (rien n'est confirmé à un voleur) ;
   désactivés par la politique (`AUTH_APP_PASSWORD_DISABLED`) ; identité ou organisation
   inactive, adhésion suspendue : refus sans révocation. Droits = permissions du mot de passe ∩
   permissions déclarées utilisables ∩ permissions encore détenues ; aucune :
@@ -277,7 +294,9 @@ authentifié des ports 587 et 465 (`AppProtocol::Smtp`, permission `mail.send` d
   15 min, accepté par l'accès SurrealDB `lyxal_auth_a|b` : l'hôte ouvre une connexion
   SurrealDB au nom de l'utilisateur, le logiciel n'envoie que son mot de passe.
   **Renouvellement** sans le mot de passe pour une connexion longue (IMAP en veille), droits
-  recalculés ; session expirée : `AUTH_SESSION_EXPIRED`, le logiciel se reconnecte. Le mot de
+  recalculés, sans contrôle du protocole (la session n'a été ouverte que par un protocole
+  permis, et les protocoles ne changent jamais) ; session expirée : `AUTH_SESSION_EXPIRED`, le
+  logiciel se reconnecte. Le mot de
   passe n'ouvre ni la console, ni l'API de `lyxal-server`, ni la gestion du compte.
 * **Essais** : par adresse IP (empreinte), au-delà de `app_password.ip_max_failures` (20)
   échecs dans la fenêtre `lockout.window_seconds`, adresse bloquée `lockout.lock_seconds` pour
@@ -286,8 +305,10 @@ authentifié des ports 587 et 465 (`AppProtocol::Smtp`, permission `mail.send` d
   quelqu'un), événement `auth.app_password.failed` au seuil `identifier_alert_failures` (50), une
   fois par fenêtre. Ces compteurs sont séparés de ceux de la console.
 * **Journal** : une ligne par mot de passe, protocole et adresse IP (adresse en clair, logiciel,
-  première et dernière connexion, nombre), gardée `app_password.log_days` (90 jours) ; aucun
-  événement par connexion.
+  première et dernière tentative, connexions acceptées, refus de protocole et date du dernier),
+  créée à la première tentative acceptée ou refusée pour son protocole, gardée
+  `app_password.log_days` (90 jours) ; un refus ne change pas le dernier usage du mot de passe ;
+  aucun événement par connexion.
 * **Révocation** (définitive, garde de la base) : par le titulaire (pas une action sensible), par
   un administrateur (`auth.identity.manage`, ou `auth.member.manage` pour les mots de passe de
   son organisation active ; action sensible) ; d'office à la récupération du compte, à la remise
@@ -325,7 +346,7 @@ authentifié des ports 587 et 465 (`AppProtocol::Smtp`, permission `mail.send` d
 | Clés de signature, purge | `auth_signing_key_get_active`, `auth_signing_key_rotate`, `auth_purge` |
 | Double facteur | `auth_mfa_factor_list`, `auth_mfa_totp_begin`, `_secret_get`, `_activate`, `_step_use`, `auth_mfa_passkey_save`, `_find`, `_list_for`, `_update`, `_rename`, `_flag`, `auth_mfa_recovery_codes_replace`, `auth_mfa_recovery_code_use`, `auth_mfa_factor_remove`, `auth_mfa_reset`, `auth_mfa_failure_check`, `_record`, `_reset`, `auth_mfa_actor`, `auth_mfa_enrolled`, `auth_mfa_publish`, `auth_mfa_required`, `auth_mfa_methods` |
 | Assurance, réauthentification | `auth_login_requirements`, `auth_assurance_check`, `auth_assurance_state`, `auth_session_reauthenticate`, `auth_flow_state_save`, `auth_flow_state_take` |
-| Mots de passe d'application | `auth_app_password_create`, `_list`, `_uses`, `_revoke`, `_eligible` (permissions que l'appelant peut donner), `_verify`, `_session_renew`, `_failure_record` ; internes : `auth_app_password_allowed`, `_session_open`, `_log`, `_revoke_all`, `auth_login_failure_count` |
+| Mots de passe d'application | `auth_app_password_create`, `_list`, `_uses`, `_revoke`, `_eligible` (aide à la création : permissions que l'appelant peut donner et protocoles qui peuvent être choisis, `{ permissions, protocols }`), `_verify`, `_session_renew`, `_failure_record` ; internes : `auth_app_password_protocols` (liste fermée des protocoles), `auth_app_password_allowed`, `_session_open`, `_log`, `_revoke_all`, `auth_login_failure_count` |
 
 Les fonctions de parcours, de session, de clés, de purge et d'écriture des seconds facteurs sont
 réservées à la **session système** de l'hôte : elles reçoivent des empreintes et des résultats
@@ -349,8 +370,8 @@ une identité ou une organisation **invisible** pour l'appelant est détecté pa
 `auth.api_key.revoked`, `auth.mfa.enrolled`, `auth.mfa.removed`,
 `auth.mfa.recovery_codes_generated`, `auth.mfa.recovery_code_used`, `auth.mfa.failed`
 (empreinte de l'identité), `auth.passkey.clone_detected`, `auth.session.reauthenticated`,
-`auth.app_password.created`, `auth.app_password.revoked` (motif, auteur),
-`auth.app_password.ip_locked` (empreinte de l'adresse), `auth.app_password.failed` (empreinte
+`auth.app_password.created` (permissions et protocoles), `auth.app_password.revoked` (motif,
+auteur), `auth.app_password.ip_locked` (empreinte de l'adresse), `auth.app_password.failed` (empreinte
 de l'identifiant, au seuil) —
 publiés dans la transaction de la mutation. Aucun code, jeton, secret ni mot de passe en clair
 dans une charge utile ; les alertes de sécurité (`auth.mfa.*` sauf `failed`,
@@ -390,8 +411,9 @@ transaction : il n'est jamais enregistré.
   `AccessService` l'orchestre : connexion en deux temps (`LoginOutcome::MfaRequired`,
   `complete_login_mfa`), connexion par passkey, réauthentification (`ReauthProof`), acteurs
   (`session_actor`, `login_actor`), exigence d'action sensible (`require_fresh`).
-* `AppPasswordService` (`AccessService::app_passwords()`) : `create` (mot de passe tiré par
-  `OsRng`, rendu une fois dans `AppPasswordIssued`), `authenticate` (`AppPasswordAttempt` :
+* `AppPasswordService` (`AccessService::app_passwords()`) : `create` (`AppPasswordRequest` :
+  nom, permissions, protocoles, expiration ; mot de passe tiré par `OsRng`, rendu une fois dans
+  `AppPasswordIssued`), `authenticate` (`AppPasswordAttempt` :
   identifiant, mot de passe, `AppProtocol`, appareil, logiciel, connexion chiffrée →
   `AppPasswordLogin` : jeton d'accès, session, mot de passe), `renew`, `revoke`
   (`AppPasswordTarget`) ; mémoire courte bornée sous `tokio::sync::Mutex`, sans tâche de fond.
@@ -419,8 +441,9 @@ commandes `admin setup` et `auth rotate-signing-key` (README du serveur).
   de `webauthn-rs` (second facteur, rejeu refusé, connexion sans mot de passe),
   réauthentification ; mots de passe d'application (jeton accepté par l'accès SurrealDB et
   limité aux permissions du mot de passe, mémoire courte, connexion non chiffrée et saisie au
-  mauvais format refusées, renouvellement après retrait d'un droit, révocation effective sur la
-  même connexion).
+  mauvais format refusées, protocole non permis refusé sans compter et sans servir la mémoire
+  courte d'un autre protocole, `AppProtocol::ALL` égal à la liste de la base, renouvellement
+  après retrait d'un droit, révocation effective sur la même connexion).
 * Serveur SurrealDB 3.3.4 réel (`scripts/ci/test_all.sh`) : jeton accepté sur une connexion
   WebSocket, puis plus aucun droit sur **cette même connexion** après révocation.
 * `scripts/ci/ci_local.sh`.

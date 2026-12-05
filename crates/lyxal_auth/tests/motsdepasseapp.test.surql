@@ -1,8 +1,9 @@
 -- lyxal-test: assertions
 -- Mots de passe d'application : permissions déclarées utilisables, création (action sensible,
--- organisation, permissions, politique, nombre et durée maximaux), empreinte illisible,
+-- organisation, permissions, protocoles, politique, nombre et durée maximaux), empreinte illisible,
 -- écriture directe refusée, listes et journal (titulaire, administrateurs, isolation),
--- vérification (session app_password partagée, AAL 1, droits réduits, journal regroupé),
+-- vérification (session app_password partagée, AAL 1, droits réduits, journal regroupé, protocole
+-- non permis refusé sans compter ni session et noté au journal),
 -- échecs comptés (adresse IP bloquée, identifiant compté sans blocage, compteurs de la console
 -- intacts, ancien appareil non compté), renouvellement, révocations (titulaire, administrateur,
 -- sortie de l'organisation, récupération, remise à zéro du double facteur), politique (une
@@ -76,12 +77,13 @@ RETURN fn::auth_app_password_allowed({}) == ["calendar.access", "mail.mailbox.ac
     AND fn::auth_permission_update({ code: "auth.self.manage", app_password: true }).error.code == "AUTH_INVALID_PARAMETERS"
     AND fn::auth_permission_list({ module: "lyxal_mail" }).data.map(|$p| [$p.code, $p.app_password, $p.min_aal]) == [["mail.admin", false, 1], ["mail.mailbox.access", true, 1]];
 
--- test: création : nom nettoyé, permissions triées, identifiant de connexion, aucune expiration par défaut
+-- test: création : nom nettoyé, permissions et protocoles triés, identifiant de connexion, aucune expiration par défaut
 {
-    LET $r = fn::auth_app_password_create({ session: "auth_session:claire", name: "  iPhone de Claire ", permissions: ["mail.mailbox.access", "calendar.access"], password_hash: "1111111111111111111111111111111111111111111111111111111111111111" });
+    LET $r = fn::auth_app_password_create({ session: "auth_session:claire", name: "  iPhone de Claire ", permissions: ["mail.mailbox.access", "calendar.access"], protocols: ["pop3", "imap", "dav"], password_hash: "1111111111111111111111111111111111111111111111111111111111111111" });
     CREATE test_ref:iphone CONTENT { app: $r.data.app_password.id };
     RETURN $r.ok AND $r.data.username == "claire@exemple.fr" AND $r.data.app_password.name == "iPhone de Claire"
         AND $r.data.app_password.permissions == ["calendar.access", "mail.mailbox.access"] AND $r.data.app_password.state == "active"
+        AND $r.data.app_password.protocols == ["dav", "imap", "pop3"] AND (SELECT VALUE protocols FROM ONLY $r.data.app_password.id) == ["dav", "imap", "pop3"]
         AND $r.data.app_password.organization == auth_organization:alpha AND $r.data.app_password.expires_at IS NONE;
 };
 
@@ -90,34 +92,46 @@ RETURN fn::auth_app_password_allowed({}) == ["calendar.access", "mail.mailbox.ac
     LET $e = (SELECT VALUE payload FROM ONLY event_outbox WHERE event_type = "auth.app_password.created" LIMIT 1);
     RETURN $e.recipient_email == "claire@exemple.fr" AND $e.recipient_name == "Claire" AND $e.recipient_locale == "fr"
         AND $e.name == "iPhone de Claire" AND $e.app_password_id == <string> test_ref:iphone.app AND $e.organization_id == "auth_organization:alpha"
-        AND $e.permissions == ["calendar.access", "mail.mailbox.access"] AND $e.password_hash IS NONE;
+        AND $e.permissions == ["calendar.access", "mail.mailbox.access"] AND $e.protocols == ["dav", "imap", "pop3"] AND $e.password_hash IS NONE;
 };
 
 -- test: création refusée : authentification ancienne, AAL insuffisante, sans organisation, session non interactive, clé d'API, compte de service, paramètres
-RETURN fn::auth_app_password_create({ session: "auth_session:claire_ancienne", name: "X", permissions: ["mail.mailbox.access"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" }).error.code == "AUTH_REAUTHENTICATION_REQUIRED"
-    AND fn::auth_app_password_create({ session: "auth_session:ines", name: "X", permissions: ["mail.mailbox.access"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" }).error.code == "AUTH_AAL_INSUFFICIENT"
-    AND fn::auth_app_password_create({ session: "auth_session:claire_sans_org", name: "X", permissions: ["mail.mailbox.access"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" }).error.code == "AUTH_APP_PASSWORD_ORGANIZATION_REQUIRED"
-    AND fn::auth_app_password_create({ session: "auth_session:claire_cle", name: "X", permissions: ["mail.mailbox.access"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" }).error.code == "AUTH_SESSION_REQUIRED"
-    AND fn::auth_app_password_create({ session: "auth_session:service", name: "X", permissions: ["mail.mailbox.access"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" }).error.code == "AUTH_SESSION_REQUIRED"
-    AND fn::auth_app_password_create({ session: "auth_session:claire", name: "", permissions: ["mail.mailbox.access"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" }).error.code == "AUTH_INVALID_PARAMETERS"
-    AND fn::auth_app_password_create({ session: "auth_session:claire", name: "X", permissions: [], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" }).error.code == "AUTH_INVALID_PARAMETERS"
-    AND fn::auth_app_password_create({ session: "auth_session:claire", name: "X", permissions: ["mail.mailbox.access"], password_hash: "court" }).error.code == "AUTH_INVALID_PARAMETERS"
+RETURN fn::auth_app_password_create({ session: "auth_session:claire_ancienne", name: "X", permissions: ["mail.mailbox.access"], protocols: ["imap"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" }).error.code == "AUTH_REAUTHENTICATION_REQUIRED"
+    AND fn::auth_app_password_create({ session: "auth_session:ines", name: "X", permissions: ["mail.mailbox.access"], protocols: ["imap"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" }).error.code == "AUTH_AAL_INSUFFICIENT"
+    AND fn::auth_app_password_create({ session: "auth_session:claire_sans_org", name: "X", permissions: ["mail.mailbox.access"], protocols: ["imap"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" }).error.code == "AUTH_APP_PASSWORD_ORGANIZATION_REQUIRED"
+    AND fn::auth_app_password_create({ session: "auth_session:claire_cle", name: "X", permissions: ["mail.mailbox.access"], protocols: ["imap"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" }).error.code == "AUTH_SESSION_REQUIRED"
+    AND fn::auth_app_password_create({ session: "auth_session:service", name: "X", permissions: ["mail.mailbox.access"], protocols: ["imap"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" }).error.code == "AUTH_SESSION_REQUIRED"
+    AND fn::auth_app_password_create({ session: "auth_session:claire", name: "", permissions: ["mail.mailbox.access"], protocols: ["imap"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" }).error.code == "AUTH_INVALID_PARAMETERS"
+    AND fn::auth_app_password_create({ session: "auth_session:claire", name: "X", permissions: [], protocols: ["imap"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" }).error.code == "AUTH_INVALID_PARAMETERS"
+    AND fn::auth_app_password_create({ session: "auth_session:claire", name: "X", permissions: ["mail.mailbox.access"], protocols: ["imap"], password_hash: "court" }).error.code == "AUTH_INVALID_PARAMETERS"
     AND array::len(SELECT * FROM auth_app_password) == 1;
 
 -- test: permission non déclarée utilisable, de lyxal_auth, ou non détenue : refusée avec la liste
 {
-    LET $admin = fn::auth_app_password_create({ session: "auth_session:claire", name: "X", permissions: ["mail.admin", "mail.mailbox.access"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" });
-    LET $own_rights = fn::auth_app_password_create({ session: "auth_session:claire", name: "X", permissions: ["auth.self.manage"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" });
-    LET $marc = fn::auth_app_password_create({ session: "auth_session:marc", name: "X", permissions: ["mail.mailbox.access"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" });
+    LET $admin = fn::auth_app_password_create({ session: "auth_session:claire", name: "X", permissions: ["mail.admin", "mail.mailbox.access"], protocols: ["imap"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" });
+    LET $own_rights = fn::auth_app_password_create({ session: "auth_session:claire", name: "X", permissions: ["auth.self.manage"], protocols: ["imap"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" });
+    LET $marc = fn::auth_app_password_create({ session: "auth_session:marc", name: "X", permissions: ["mail.mailbox.access"], protocols: ["imap"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" });
     RETURN $admin.error.code == "AUTH_APP_PASSWORD_PERMISSION_NOT_ALLOWED" AND $admin.error.details.permissions == ["mail.admin"]
         AND $own_rights.error.code == "AUTH_APP_PASSWORD_PERMISSION_NOT_ALLOWED" AND $own_rights.error.details.permissions == ["auth.self.manage"]
         AND $marc.error.code == "AUTH_APP_PASSWORD_PERMISSION_NOT_ALLOWED" AND $marc.error.details.permissions == ["mail.mailbox.access"];
 };
 
+-- test: protocoles refusés à la création : absents, vides, inconnus, en majuscules, en double, trop nombreux (rapport du Core)
+{
+    LET $create = |$protocols| fn::auth_app_password_create({ session: "auth_session:claire", name: "X", permissions: ["mail.mailbox.access"], protocols: $protocols, password_hash: "9999999999999999999999999999999999999999999999999999999999999999" });
+    LET $absent = fn::auth_app_password_create({ session: "auth_session:claire", name: "X", permissions: ["mail.mailbox.access"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" });
+    LET $refused = [$absent, $create([]), $create(["ftp"]), $create(["IMAP"]), $create(["imap", "imap"]), $create(["dav", "imap", "jmap", "managesieve", "pop3", "smtp", "imap"]), $create("imap")];
+    RETURN $refused.all(|$r| $r.error.code == "AUTH_INVALID_PARAMETERS" AND array::len(object::keys($r.error.details.fields)) == 1
+            AND string::starts_with(object::keys($r.error.details.fields)[0], "protocols"))
+        AND $refused[2].error.details.fields == { "protocols[0]": ["CORE_VALIDATION_NOT_ALLOWED"] }
+        AND array::len(SELECT * FROM auth_app_password) == 1
+        AND fn::auth_app_password_protocols({}) == ["dav", "imap", "jmap", "managesieve", "pop3", "smtp"];
+};
+
 -- préparation: un second mot de passe dans alpha (expiration), un dans beta
 {
-    LET $portable = fn::auth_app_password_create({ session: "auth_session:claire", name: "Portable", permissions: ["mail.mailbox.access"], expires_at: time::now() + 30d, password_hash: "2222222222222222222222222222222222222222222222222222222222222222" }).data.app_password.id;
-    LET $tablette = fn::auth_app_password_create({ session: "auth_session:claire_beta", name: "Tablette", permissions: ["calendar.access"], password_hash: "3333333333333333333333333333333333333333333333333333333333333333" }).data.app_password.id;
+    LET $portable = fn::auth_app_password_create({ session: "auth_session:claire", name: "Portable", permissions: ["mail.mailbox.access"], protocols: ["imap"], expires_at: time::now() + 30d, password_hash: "2222222222222222222222222222222222222222222222222222222222222222" }).data.app_password.id;
+    LET $tablette = fn::auth_app_password_create({ session: "auth_session:claire_beta", name: "Tablette", permissions: ["calendar.access"], protocols: ["dav"], password_hash: "3333333333333333333333333333333333333333333333333333333333333333" }).data.app_password.id;
     CREATE test_ref:portable CONTENT { app: $portable };
     CREATE test_ref:tablette CONTENT { app: $tablette };
 };
@@ -127,6 +141,7 @@ RETURN fn::auth_app_password_create({ session: "auth_session:claire_ancienne", n
 {
     LET $list = fn::auth_app_password_list({}).data;
     RETURN $list.name == ["Tablette", "Portable", "iPhone de Claire"] AND $list.state == ["active", "active", "active"]
+        AND $list.protocols == [["dav"], ["imap"], ["dav", "imap", "pop3"]]
         AND $list.organization == [auth_organization:beta, auth_organization:alpha, auth_organization:alpha]
         AND array::len(SELECT * FROM auth_app_password) == 3
         AND array::len(array::filter((SELECT VALUE password_hash FROM auth_app_password), |$h| $h IS NOT NONE)) == 0
@@ -135,15 +150,15 @@ RETURN fn::auth_app_password_create({ session: "auth_session:claire_ancienne", n
 
 -- test: l'administrateur de l'organisation voit les mots de passe de son organisation seulement
 -- en tant que: alpha_admin
-RETURN fn::auth_app_password_list({ identity: <string> test_ref:claire.identity }).data.name == ["Portable", "iPhone de Claire"];
+RETURN fn::auth_app_password_list({ identity: <string> test_ref:claire.identity }).data.map(|$a| [$a.name, $a.protocols]) == [["Portable", ["imap"]], ["iPhone de Claire", ["dav", "imap", "pop3"]]];
 
 -- test: isolation entre organisations : l'administrateur de beta ne voit que ceux de beta
 -- en tant que: beta_admin
-RETURN fn::auth_app_password_list({ identity: <string> test_ref:claire.identity }).data.name == ["Tablette"];
+RETURN fn::auth_app_password_list({ identity: <string> test_ref:claire.identity }).data.map(|$a| [$a.name, $a.protocols]) == [["Tablette", ["dav"]]];
 
 -- test: l'administrateur de l'installation voit tout
 -- en tant que: plateforme
-RETURN array::len(fn::auth_app_password_list({ identity: <string> test_ref:claire.identity }).data) == 3;
+RETURN fn::auth_app_password_list({ identity: <string> test_ref:claire.identity }).data.protocols == [["dav"], ["imap"], ["dav", "imap", "pop3"]];
 
 -- test: un autre membre ne voit pas ceux de quelqu'un d'autre
 -- en tant que: marc
@@ -151,14 +166,15 @@ RETURN fn::auth_app_password_list({ identity: <string> test_ref:claire.identity 
     AND fn::auth_app_password_list({}).data == []
     AND array::len(SELECT * FROM auth_app_password) == 0;
 
--- test: permissions que le titulaire peut donner ; aucune pour un membre sans droit du courrier
+-- test: aide à la création : permissions que le titulaire peut donner et protocoles qui peuvent être choisis
 -- en tant que: claire
-RETURN fn::auth_app_password_eligible({}).data.code == ["calendar.access", "mail.mailbox.access"]
-    AND fn::auth_app_password_eligible({}).data[1].description.fr == "Boîtes aux lettres";
+RETURN fn::auth_app_password_eligible({}).data.permissions.code == ["calendar.access", "mail.mailbox.access"]
+    AND fn::auth_app_password_eligible({}).data.permissions[1].description.fr == "Boîtes aux lettres"
+    AND fn::auth_app_password_eligible({}).data.protocols == ["dav", "imap", "jmap", "managesieve", "pop3", "smtp"];
 
 -- test: aucune permission à donner pour marc ; session système : session requise
 -- en tant que: marc
-RETURN fn::auth_app_password_eligible({}).data == [];
+RETURN fn::auth_app_password_eligible({}).data == { permissions: [], protocols: ["dav", "imap", "jmap", "managesieve", "pop3", "smtp"] };
 
 -- test: éligibilité de la session système refusée
 RETURN fn::auth_app_password_eligible({}).error.code == "AUTH_SESSION_REQUIRED";
@@ -166,14 +182,25 @@ RETURN fn::auth_app_password_eligible({}).error.code == "AUTH_SESSION_REQUIRED";
 -- test: écriture directe refusée au titulaire (création, révocation)
 -- en tant que: claire
 {
-    CREATE auth_app_password CONTENT { identity: test_ref:claire.identity, organization: auth_organization:alpha, name: "Directe", password_hash: "4444444444444444444444444444444444444444444444444444444444444444", permissions: ["mail.mailbox.access"] };
+    CREATE auth_app_password CONTENT { identity: test_ref:claire.identity, organization: auth_organization:alpha, name: "Directe", password_hash: "4444444444444444444444444444444444444444444444444444444444444444", permissions: ["mail.mailbox.access"], protocols: ["imap"] };
     UPDATE auth_app_password SET revoked_at = time::now();
+    UPDATE auth_app_password SET protocols = ["smtp"];
     RETURN true;
 };
 
 -- test: rien n'a été écrit
 RETURN array::len(SELECT * FROM auth_app_password WHERE name = "Directe") == 0
-    AND array::len(SELECT * FROM auth_app_password WHERE revoked_at IS NOT NONE) == 0;
+    AND array::len(SELECT * FROM auth_app_password WHERE revoked_at IS NOT NONE) == 0
+    AND (SELECT VALUE protocols FROM ONLY test_ref:iphone.app) == ["dav", "imap", "pop3"];
+
+-- test: protocoles immuables même pour la session système (READONLY), bornés par la seule liste des protocoles
+{
+    LET $fields = (INFO FOR TABLE auth_app_password).fields;
+    LET $uses = (INFO FOR TABLE auth_app_password_use).fields;
+    RETURN string::contains($fields.protocols, "READONLY") AND string::contains($fields.protocols, "fn::auth_app_password_protocols")
+        AND string::contains($fields.last_used_protocol, "fn::auth_app_password_protocols")
+        AND string::contains($uses.protocol, "fn::auth_app_password_protocols");
+};
 
 -- test: vérification : session app_password, AAL 1, permissions du mot de passe, identifiant normalisé
 {
@@ -214,14 +241,39 @@ RETURN array::len(SELECT * FROM auth_app_password WHERE name = "Directe") == 0
     RETURN $v.data.session == test_ref:iphone.session AND array::len(SELECT * FROM auth_app_password_use) == 2;
 };
 
--- test: journal lu par le titulaire, dernière connexion d'abord
+-- test: protocole non permis : refusé sans compter d'échec, sans session ni événement, refus noté au journal, dernier usage inchangé
+{
+    LET $v = fn::auth_app_password_verify({ password_hash: "1111111111111111111111111111111111111111111111111111111111111111", identifier: "claire@exemple.fr", protocol: "smtp", client: { ip: "198.51.100.9" }, client_name: "Thunderbird 128", ip_hash: "a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7", identifier_hash: "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1", access_slot: "a" });
+    LET $row = (SELECT * FROM ONLY auth_app_password_use WHERE app_password = test_ref:iphone.app AND protocol = "smtp" LIMIT 1);
+    LET $app = (SELECT * FROM ONLY test_ref:iphone.app);
+    RETURN $v.error.code == "AUTH_APP_PASSWORD_PROTOCOL_NOT_ALLOWED" AND $v.data IS NONE
+        AND array::len(SELECT * FROM auth_login_failure) == 0
+        AND array::len(SELECT * FROM auth_session WHERE app_password = test_ref:iphone.app) == 1
+        AND array::len(SELECT * FROM event_outbox WHERE event_type = "auth.session.created" AND payload.kind = "app_password") == 1
+        AND $row.refused == 1 AND $row.count == 0 AND $row.last_refused_at IS NOT NONE AND $row.ip == "198.51.100.9" AND $row.client_name == "Thunderbird 128"
+        AND $app.last_used_protocol == "dav" AND $app.last_used_ip == "198.51.100.7";
+};
+
+-- test: refus de protocole répétés depuis une adresse : jamais bloquée (au-delà du seuil de 20 échecs)
+{
+    FOR $i IN <array>(0..21) {
+        fn::auth_app_password_verify({ password_hash: "1111111111111111111111111111111111111111111111111111111111111111", identifier: "claire@exemple.fr", protocol: "smtp", client: { ip: "198.51.100.9" }, ip_hash: "a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7", identifier_hash: "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1", access_slot: "a" });
+    };
+    RETURN (SELECT VALUE refused FROM ONLY auth_app_password_use WHERE app_password = test_ref:iphone.app AND protocol = "smtp" LIMIT 1) == 22
+        AND !fn::auth_login_failure_status({ ip_hash: "a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7", ip_kind: "app_password_ip" }).locked
+        AND array::len(SELECT * FROM auth_login_failure) == 0
+        AND array::len(SELECT * FROM event_outbox WHERE event_type IN ["auth.app_password.ip_locked", "auth.app_password.failed"]) == 0;
+};
+
+-- test: journal lu par le titulaire, dernière tentative d'abord, refus de protocole compris
 -- en tant que: claire
-RETURN fn::auth_app_password_uses({ app_password: <string> test_ref:iphone.app }).data.map(|$u| [$u.protocol, $u.ip, $u.count]) == [["dav", "198.51.100.7", 1], ["imap", "203.0.113.5", 2]]
-    AND fn::auth_app_password_uses({ app_password: <string> test_ref:iphone.app, limit: 1 }).data.protocol == ["dav"];
+RETURN fn::auth_app_password_uses({ app_password: <string> test_ref:iphone.app }).data.map(|$u| [$u.protocol, $u.ip, $u.count, $u.refused, $u.last_refused_at IS NOT NONE])
+        == [["smtp", "198.51.100.9", 0, 22, true], ["dav", "198.51.100.7", 1, 0, false], ["imap", "203.0.113.5", 2, 0, false]]
+    AND fn::auth_app_password_uses({ app_password: <string> test_ref:iphone.app, limit: 1 }).data.protocol == ["smtp"];
 
 -- test: journal lu par l'administrateur de l'organisation
 -- en tant que: alpha_admin
-RETURN array::len(fn::auth_app_password_uses({ app_password: <string> test_ref:iphone.app }).data) == 2;
+RETURN array::len(fn::auth_app_password_uses({ app_password: <string> test_ref:iphone.app }).data) == 3;
 
 -- test: journal invisible pour un autre membre et pour l'administrateur d'une autre organisation
 -- en tant que: marc
@@ -246,7 +298,7 @@ RETURN fn::auth_context({}).data.{ kind, aal } == { kind: "app_password", aal: 1
     AND !fn::auth_has_permission({ permission: "auth.self.manage" });
 
 -- test: une session de mot de passe d'application ne crée pas de mot de passe d'application
-RETURN fn::auth_app_password_create({ session: "auth_session:appareil", name: "X", permissions: ["mail.mailbox.access"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" }).error.code == "AUTH_SESSION_REQUIRED";
+RETURN fn::auth_app_password_create({ session: "auth_session:appareil", name: "X", permissions: ["mail.mailbox.access"], protocols: ["imap"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" }).error.code == "AUTH_SESSION_REQUIRED";
 
 -- test: renouvellement : même session, nouvel emplacement de clé ; une session interactive n'est pas renouvelée ainsi
 {
@@ -317,7 +369,7 @@ RETURN fn::auth_login_failure_count({ kind: "app_password_identifier", hash: "b4
     AND fn::auth_app_password_failure_record({ ip_hash: "a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4", identifier_hash: "b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4" }).data.locked == false
     AND fn::auth_app_password_failure_record({ ip_hash: "court", identifier_hash: "b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4" }).error.code == "AUTH_INVALID_PARAMETERS";
 
--- test: révocation par le titulaire : motif owner, événement publié, puis mot de passe refusé sans compter
+-- test: révocation par le titulaire : motif owner, événement publié, puis mot de passe refusé sans compter, même par un protocole non permis (rien au journal)
 {
     LET $r = fn::auth_app_password_revoke({ session: "auth_session:claire", app_password: <string> test_ref:portable.app });
     LET $app = (SELECT * FROM ONLY test_ref:portable.app);
@@ -325,6 +377,7 @@ RETURN fn::auth_login_failure_count({ kind: "app_password_identifier", hash: "b4
     LET $revoked_event = (SELECT VALUE payload FROM ONLY event_outbox WHERE event_type = "auth.app_password.revoked" LIMIT 1);
     RETURN $r.data.revoked == 1 AND $app.revoked_reason == "owner" AND $app.revoked_by == test_ref:claire.identity
         AND $refused.error.code == "AUTH_APP_PASSWORD_INVALID"
+        AND array::len(SELECT * FROM auth_app_password_use WHERE app_password = test_ref:portable.app) == 0
         AND array::len(SELECT * FROM auth_login_failure WHERE key_hash IN ["a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5", "b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5"]) == 0
         AND $revoked_event.reason == "owner" AND $revoked_event.name == "Portable" AND $revoked_event.recipient_email == "claire@exemple.fr"
         AND fn::auth_app_password_revoke({ session: "auth_session:claire", app_password: <string> test_ref:portable.app }).data.revoked == 0;
@@ -359,7 +412,7 @@ RETURN fn::auth_context({}).error.code == "AUTH_SESSION_REVOKED"
 -- préparation: mot de passe expiré et sa session, expirée avec lui (une session n'expire jamais après son mot de passe, décision P5)
 {
     LET $expired = time::now() - 1s;
-    CREATE auth_app_password:ancien CONTENT { identity: test_ref:claire.identity, organization: auth_organization:alpha, name: "Ancien", password_hash: "5555555555555555555555555555555555555555555555555555555555555555", permissions: ["mail.mailbox.access"], expires_at: $expired };
+    CREATE auth_app_password:ancien CONTENT { identity: test_ref:claire.identity, organization: auth_organization:alpha, name: "Ancien", password_hash: "5555555555555555555555555555555555555555555555555555555555555555", permissions: ["mail.mailbox.access"], protocols: ["imap"], expires_at: $expired };
     CREATE auth_session:ancien_appareil CONTENT { identity: test_ref:claire.identity, kind: "app_password", app_password: auth_app_password:ancien, organization: auth_organization:alpha, idle_expires_at: $expired, expires_at: $expired };
 };
 
@@ -376,7 +429,7 @@ RETURN fn::auth_session_check({ session: "auth_session:ancien_appareil", pv: 1 }
 
 -- test: fonctions de la session système refusées à une identité
 -- en tant que: claire
-RETURN fn::auth_app_password_create({ session: "auth_session:claire", name: "X", permissions: ["mail.mailbox.access"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" }).error.code == "AUTH_PERMISSION_DENIED"
+RETURN fn::auth_app_password_create({ session: "auth_session:claire", name: "X", permissions: ["mail.mailbox.access"], protocols: ["imap"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" }).error.code == "AUTH_PERMISSION_DENIED"
     AND fn::auth_app_password_verify({ password_hash: "1111111111111111111111111111111111111111111111111111111111111111", identifier: "claire@exemple.fr", protocol: "imap", client: { ip: "203.0.113.5" }, ip_hash: "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1", identifier_hash: "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1", access_slot: "a" }).error.code == "AUTH_PERMISSION_DENIED"
     AND fn::auth_app_password_revoke({ session: "auth_session:claire", app_password: <string> test_ref:tablette.app }).error.code == "AUTH_PERMISSION_DENIED"
     AND fn::auth_app_password_session_renew({ session: "auth_session:appareil", access_slot: "a" }).error.code == "AUTH_PERMISSION_DENIED"
@@ -389,12 +442,14 @@ RETURN fn::auth_app_password_create({ session: "auth_session:claire", name: "X",
 -- test: le titulaire voit toujours ses mots de passe actifs
 RETURN (SELECT VALUE revoked_at FROM ONLY test_ref:tablette.app) IS NONE;
 
--- test: journal direct par la session système : ligne créée puis mise à jour
+-- test: journal direct par la session système : ligne créée puis mise à jour, refus compté à part
 {
     LET $first = fn::auth_app_password_log({ app_password: test_ref:tablette.app, protocol: "jmap", ip: "192.0.2.50", client_name: "Client JMAP" });
     LET $second = fn::auth_app_password_log({ app_password: test_ref:tablette.app, protocol: "jmap", ip: "192.0.2.50" });
+    LET $third = fn::auth_app_password_log({ app_password: test_ref:tablette.app, protocol: "jmap", ip: "192.0.2.50", refused: true });
     LET $row = (SELECT * FROM ONLY auth_app_password_use WHERE app_password = test_ref:tablette.app LIMIT 1);
-    RETURN $first.code IS NONE AND $second.code IS NONE AND $row.count == 2 AND $row.client_name == "Client JMAP" AND $row.organization == auth_organization:beta;
+    RETURN $first.code IS NONE AND $second.code IS NONE AND $third.code IS NONE AND $row.count == 2 AND $row.refused == 1 AND $row.last_refused_at IS NOT NONE
+        AND $row.client_name == "Client JMAP" AND $row.organization == auth_organization:beta;
 };
 
 -- test: politique : une organisation ne peut que restreindre ; seuils d'essais et journal réservés à l'installation
@@ -407,7 +462,7 @@ RETURN fn::auth_policy_save({ organization: "auth_organization:alpha", app_passw
 
 -- test: nouvelle session d'un mot de passe d'alpha : durée de l'organisation
 {
-    LET $created = fn::auth_app_password_create({ session: "auth_session:claire", name: "Agenda", permissions: ["calendar.access", "mail.mailbox.access"], password_hash: "6666666666666666666666666666666666666666666666666666666666666666" }).data.app_password.id;
+    LET $created = fn::auth_app_password_create({ session: "auth_session:claire", name: "Agenda", permissions: ["calendar.access", "mail.mailbox.access"], protocols: ["dav"], password_hash: "6666666666666666666666666666666666666666666666666666666666666666" }).data.app_password.id;
     CREATE test_ref:agenda CONTENT { app: $created };
     LET $v = fn::auth_app_password_verify({ password_hash: "6666666666666666666666666666666666666666666666666666666666666666", identifier: "claire@exemple.fr", protocol: "dav", client: { ip: "203.0.113.5" }, ip_hash: "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1", identifier_hash: "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1", access_slot: "a" });
     UPDATE test_ref:agenda SET session = $v.data.session;
@@ -421,7 +476,7 @@ RETURN fn::auth_policy_save({ organization: "auth_organization:alpha", app_passw
         AND (SELECT VALUE revoked_reason FROM ONLY test_ref:agenda.session) == "app_password_disabled"
         AND (SELECT VALUE revoked_at FROM ONLY test_ref:agenda.app) IS NONE
         AND fn::auth_app_password_verify({ password_hash: "6666666666666666666666666666666666666666666666666666666666666666", identifier: "claire@exemple.fr", protocol: "dav", client: { ip: "203.0.113.5" }, ip_hash: "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1", identifier_hash: "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1", access_slot: "a" }).error.code == "AUTH_APP_PASSWORD_DISABLED"
-        AND fn::auth_app_password_create({ session: "auth_session:claire", name: "X", permissions: ["mail.mailbox.access"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" }).error.code == "AUTH_APP_PASSWORD_DISABLED"
+        AND fn::auth_app_password_create({ session: "auth_session:claire", name: "X", permissions: ["mail.mailbox.access"], protocols: ["imap"], password_hash: "9999999999999999999999999999999999999999999999999999999999999999" }).error.code == "AUTH_APP_PASSWORD_DISABLED"
         AND fn::auth_app_password_verify({ password_hash: "3333333333333333333333333333333333333333333333333333333333333333", identifier: "claire@exemple.fr", protocol: "dav", client: { ip: "203.0.113.5" }, ip_hash: "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1", identifier_hash: "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1", access_slot: "a" }).ok;
 };
 
@@ -444,9 +499,9 @@ RETURN fn::auth_app_password_eligible({}).error.code == "AUTH_APP_PASSWORD_DISAB
 -- test: nombre maximal et durée maximale de l'organisation ; expiration imposée par la politique
 {
     fn::auth_policy_save({ organization: "auth_organization:beta", app_password: { max_per_identity: 2, max_lifetime_days: 30 } });
-    LET $too_long = fn::auth_app_password_create({ session: "auth_session:claire_beta", name: "Long", permissions: ["calendar.access"], expires_at: time::now() + 40d, password_hash: "7777777777777777777777777777777777777777777777777777777777777777" });
-    LET $imposed = fn::auth_app_password_create({ session: "auth_session:claire_beta", name: "Imposé", permissions: ["calendar.access"], password_hash: "7777777777777777777777777777777777777777777777777777777777777777" });
-    LET $limit = fn::auth_app_password_create({ session: "auth_session:claire_beta", name: "Trop", permissions: ["calendar.access"], password_hash: "8888888888888888888888888888888888888888888888888888888888888888" });
+    LET $too_long = fn::auth_app_password_create({ session: "auth_session:claire_beta", name: "Long", permissions: ["calendar.access"], protocols: ["dav"], expires_at: time::now() + 40d, password_hash: "7777777777777777777777777777777777777777777777777777777777777777" });
+    LET $imposed = fn::auth_app_password_create({ session: "auth_session:claire_beta", name: "Imposé", permissions: ["calendar.access"], protocols: ["dav"], password_hash: "7777777777777777777777777777777777777777777777777777777777777777" });
+    LET $limit = fn::auth_app_password_create({ session: "auth_session:claire_beta", name: "Trop", permissions: ["calendar.access"], protocols: ["dav"], password_hash: "8888888888888888888888888888888888888888888888888888888888888888" });
     RETURN $too_long.error.code == "AUTH_APP_PASSWORD_EXPIRY_TOO_LONG" AND $too_long.error.details.max_lifetime_days == 30
         AND $imposed.data.app_password.expires_at > time::now() + 29d AND $imposed.data.app_password.expires_at < time::now() + 31d
         AND $limit.error.code == "AUTH_APP_PASSWORD_LIMIT_REACHED" AND $limit.error.details.max_per_identity == 2;
@@ -502,8 +557,8 @@ RETURN fn::auth_app_password_eligible({}).error.code == "AUTH_APP_PASSWORD_DISAB
 {
     -- La suspension d'alpha a révoqué les sessions qui y étaient ouvertes : nouvelle session
     CREATE auth_session:claire_retour CONTENT { identity: test_ref:claire.identity, organization: auth_organization:alpha, idle_expires_at: time::now() + 1h, expires_at: time::now() + 1d };
-    LET $beta = fn::auth_app_password_create({ session: "auth_session:claire_beta", name: "Beta 2", permissions: ["mail.mailbox.access"], password_hash: "8888888888888888888888888888888888888888888888888888888888888888" }).data.app_password.id;
-    LET $alpha = fn::auth_app_password_create({ session: "auth_session:claire_retour", name: "Alpha 2", permissions: ["mail.mailbox.access"], password_hash: "c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0" }).data.app_password.id;
+    LET $beta = fn::auth_app_password_create({ session: "auth_session:claire_beta", name: "Beta 2", permissions: ["mail.mailbox.access"], protocols: ["imap"], password_hash: "8888888888888888888888888888888888888888888888888888888888888888" }).data.app_password.id;
+    LET $alpha = fn::auth_app_password_create({ session: "auth_session:claire_retour", name: "Alpha 2", permissions: ["mail.mailbox.access"], protocols: ["imap"], password_hash: "c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0" }).data.app_password.id;
     DELETE auth_member_of WHERE in = test_ref:claire.identity AND out = auth_organization:beta;
     CREATE test_ref:alpha2 CONTENT { app: $alpha };
     RETURN (SELECT VALUE revoked_reason FROM ONLY $beta) == "membership_removed" AND (SELECT VALUE revoked_at FROM ONLY $alpha) IS NONE;
@@ -519,9 +574,9 @@ RETURN fn::auth_app_password_eligible({}).error.code == "AUTH_APP_PASSWORD_DISAB
 -- test: révocation de tous les mots de passe d'une identité par l'administrateur de l'installation, et révocation d'office directe
 {
     LET $marc = (SELECT VALUE identity FROM ONLY auth_credential_identifier WHERE value = "marc@exemple.fr" LIMIT 1);
-    CREATE auth_app_password CONTENT { identity: $marc, organization: auth_organization:alpha, name: "Marc 1", password_hash: "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1", permissions: ["mail.mailbox.access"] };
-    CREATE auth_app_password CONTENT { identity: $marc, organization: auth_organization:alpha, name: "Marc 2", password_hash: "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2", permissions: ["mail.mailbox.access"] };
-    CREATE auth_app_password CONTENT { identity: $marc, organization: auth_organization:beta, name: "Marc 3", password_hash: "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3", permissions: ["mail.mailbox.access"] };
+    CREATE auth_app_password CONTENT { identity: $marc, organization: auth_organization:alpha, name: "Marc 1", password_hash: "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1", permissions: ["mail.mailbox.access"], protocols: ["imap"] };
+    CREATE auth_app_password CONTENT { identity: $marc, organization: auth_organization:alpha, name: "Marc 2", password_hash: "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2", permissions: ["mail.mailbox.access"], protocols: ["imap"] };
+    CREATE auth_app_password CONTENT { identity: $marc, organization: auth_organization:beta, name: "Marc 3", password_hash: "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3", permissions: ["mail.mailbox.access"], protocols: ["imap"] };
     LET $org = fn::auth_app_password_revoke({ session: "auth_session:plateforme", identity: <string> $marc, organization: "auth_organization:beta" });
     LET $all = fn::auth_app_password_revoke({ session: "auth_session:plateforme", identity: <string> $marc });
     RETURN $org.data.revoked == 1 AND $all.data.revoked == 2
@@ -539,7 +594,7 @@ RETURN fn::auth_app_password_eligible({}).error.code == "AUTH_APP_PASSWORD_DISAB
 
 -- préparation: mot de passe révoqué il y a longtemps et ligne de journal ancienne
 {
-    CREATE auth_app_password:vieux CONTENT { identity: test_ref:claire.identity, organization: auth_organization:alpha, name: "Vieux", password_hash: "c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4", permissions: ["mail.mailbox.access"], revoked_at: time::now() - 60d, revoked_reason: "owner" };
+    CREATE auth_app_password:vieux CONTENT { identity: test_ref:claire.identity, organization: auth_organization:alpha, name: "Vieux", password_hash: "c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4", permissions: ["mail.mailbox.access"], protocols: ["imap"], revoked_at: time::now() - 60d, revoked_reason: "owner" };
     UPSERT type::record("auth_app_password_use", [test_ref:tablette.app, "imap", "192.0.2.99"]) SET app_password = test_ref:tablette.app, identity = test_ref:claire.identity, organization = auth_organization:beta, protocol = "imap", ip = "192.0.2.99", count = 1, last_seen_at = time::now() - 100d;
 };
 
@@ -553,7 +608,7 @@ RETURN fn::auth_app_password_eligible({}).error.code == "AUTH_APP_PASSWORD_DISAB
 
 -- test: session d'un mot de passe qui expire avant la durée de la politique : bornée par son expiration (décision P5)
 {
-    CREATE auth_app_password:court CONTENT { identity: test_ref:claire.identity, organization: auth_organization:alpha, name: "Court", password_hash: "c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5", permissions: ["mail.mailbox.access"], expires_at: time::now() + 20m };
+    CREATE auth_app_password:court CONTENT { identity: test_ref:claire.identity, organization: auth_organization:alpha, name: "Court", password_hash: "c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5", permissions: ["mail.mailbox.access"], protocols: ["imap"], expires_at: time::now() + 20m };
     LET $v = fn::auth_app_password_session_open({ app_password: auth_app_password:court, client: { ip: "203.0.113.7" }, access_slot: "a" });
     LET $s = (SELECT * FROM ONLY $v.session);
     LET $expires = (SELECT VALUE expires_at FROM ONLY auth_app_password:court);

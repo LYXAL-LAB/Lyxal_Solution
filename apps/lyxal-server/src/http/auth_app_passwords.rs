@@ -1,8 +1,9 @@
 //! Routes des mots de passe d'application `/auth/app-passwords` et
 //! `/auth/identities/{identity}/app-passwords` (`lyxal_auth`, lot 1 du programme courrier,
-//! agendas et contacts) : création (action sensible, mot de passe rendu une seule fois), liste,
-//! permissions utilisables, journal des connexions et révocation par le titulaire ; liste et
-//! révocation par un administrateur.
+//! agendas et contacts) : création (action sensible, mot de passe rendu une seule fois, limité
+//! aux permissions et aux protocoles choisis), liste, aide à la création (permissions et
+//! protocoles), journal des connexions et révocation par le titulaire ; liste et révocation par
+//! un administrateur.
 //!
 //! Toutes les routes exigent le jeton d'une session **interactive** (`identity_of`) : une clé
 //! d'API, un compte de service ou un mot de passe d'application n'y ont pas accès. Les lectures
@@ -22,7 +23,7 @@ use lyxal_auth::models::{
     AppPasswordEligibleParams, AppPasswordListParams, AppPasswordSummary, AppPasswordUsesParams,
     AuthDatetime,
 };
-use lyxal_auth::{AppPasswordTarget, AuthError, AuthStore};
+use lyxal_auth::{AppPasswordRequest, AppPasswordTarget, AuthError, AuthStore};
 use lyxal_surreal::ToSql;
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -34,7 +35,7 @@ pub fn routes() -> Router<AppContext> {
             "/app-passwords",
             get(list_own).post(create).delete(revoke_all_own),
         )
-        .route("/app-passwords/permissions", get(eligible))
+        .route("/app-passwords/eligible", get(eligible))
         .route(
             "/app-passwords/:app_password",
             axum::routing::delete(revoke_own),
@@ -60,6 +61,7 @@ fn summary_json(summary: &AppPasswordSummary) -> Value {
         "name": summary.name,
         "organization": summary.organization.to_sql(),
         "permissions": summary.permissions,
+        "protocols": summary.protocols,
         "expires_at": summary.expires_at.as_ref().map(ToString::to_string),
         "state": summary.state,
         "last_used_at": summary.last_used_at.as_ref().map(ToString::to_string),
@@ -110,28 +112,29 @@ async fn list_of(
     respond(&context, &headers, result).await
 }
 
-/// `GET /app-passwords/permissions` : permissions qu'il peut donner (aide de l'interface).
+/// `GET /app-passwords/eligible` : aide de l'interface à la création, permissions qu'il peut
+/// donner et protocoles qui peuvent être choisis.
 async fn eligible(State(context): State<AppContext>, headers: HeaderMap) -> Response {
     let result = async {
         let store = person(&context, &headers).await?;
-        let permissions = store
+        let eligible = store
             .app_password_eligible(AppPasswordEligibleParams::default())
             .await
             .map_err(AuthError::from)?;
+        let permissions: Vec<Value> = eligible
+            .permissions
+            .into_iter()
+            .map(|p| {
+                json!({
+                    "code": p.code,
+                    "module": p.module,
+                    "description": p.description.into_json_value(),
+                })
+            })
+            .collect();
         ok(
             StatusCode::OK,
-            Value::Array(
-                permissions
-                    .into_iter()
-                    .map(|p| {
-                        json!({
-                            "code": p.code,
-                            "module": p.module,
-                            "description": p.description.into_json_value(),
-                        })
-                    })
-                    .collect(),
-            ),
+            json!({ "permissions": permissions, "protocols": eligible.protocols }),
         )
     }
     .await;
@@ -142,10 +145,12 @@ async fn eligible(State(context): State<AppContext>, headers: HeaderMap) -> Resp
 struct CreateBody {
     name: String,
     permissions: Vec<String>,
+    protocols: Vec<String>,
     expires_at: Option<String>,
 }
 
 /// `POST /app-passwords` : action sensible ; le mot de passe n'est rendu qu'ici, une seule fois.
+/// Permissions et protocoles sont remis tels quels : la base les contrôle.
 async fn create(
     State(context): State<AppContext>,
     headers: HeaderMap,
@@ -161,7 +166,15 @@ async fn create(
         let issued = host
             .access
             .app_passwords()
-            .create(&caller, &body.name, body.permissions, expires_at)
+            .create(
+                &caller,
+                AppPasswordRequest {
+                    name: body.name,
+                    permissions: body.permissions,
+                    protocols: body.protocols,
+                    expires_at,
+                },
+            )
             .await?;
         ok(
             StatusCode::CREATED,
@@ -209,6 +222,8 @@ async fn uses(
                             "first_seen_at": u.first_seen_at.to_string(),
                             "last_seen_at": u.last_seen_at.to_string(),
                             "count": u.count,
+                            "refused": u.refused,
+                            "last_refused_at": u.last_refused_at.as_ref().map(ToString::to_string),
                         })
                     })
                     .collect(),

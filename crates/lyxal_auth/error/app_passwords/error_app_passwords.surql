@@ -165,6 +165,33 @@ IF !record::exists(error_definition:AUTH_APP_PASSWORD_NO_PERMISSION) THEN (
     }
 ) END;
 
+IF !record::exists(error_definition:AUTH_APP_PASSWORD_PROTOCOL_NOT_ALLOWED) THEN (
+    CREATE error_definition:AUTH_APP_PASSWORD_PROTOCOL_NOT_ALLOWED CONTENT {
+        code: "AUTH_APP_PASSWORD_PROTOCOL_NOT_ALLOWED",
+        module: "auth",
+        domain: "app_passwords",
+        category: "authorization",
+        severity: "error",
+        message: "Protocol not allowed for this password",
+        default_language: "fr",
+        http_status: 403,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Protocole non permis pour ce mot de passe",
+                description: "Ce mot de passe d'application n'est pas accepté par ce protocole.",
+                resolution: "Créez un mot de passe d'application pour ce protocole, ou utilisez celui prévu pour ce logiciel."
+            },
+            en: {
+                label: "Protocol not allowed for this password",
+                description: "This application password is not accepted for this protocol.",
+                resolution: "Create an application password for this protocol, or use the one meant for this app."
+            }
+        }
+    }
+) END;
+
 IF !record::exists(error_definition:AUTH_APP_PASSWORD_ORGANIZATION_REQUIRED) THEN (
     CREATE error_definition:AUTH_APP_PASSWORD_ORGANIZATION_REQUIRED CONTENT {
         code: "AUTH_APP_PASSWORD_ORGANIZATION_REQUIRED",

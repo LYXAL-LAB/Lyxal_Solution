@@ -3,8 +3,8 @@
 //! IMAP dans l'hôte (sous-lot 8c) sur de vraies sockets : écoute `imap` du port 143 (STARTTLS)
 //! et `imaps` du port 993 (TLS implicite), client TLS de `lyxal_crypto` (mode opportuniste :
 //! certificat d'essai) par `tokio-rustls` ; mots de passe d'application de `lyxal_auth` émis
-//! comme par `lyxal-server`, vérifiés par l'authentificateur commun de l'hôte (permission
-//! `mail.mailbox.access`) ; session de l'utilisateur ouverte sous son jeton ; message déposé par
+//! comme par `lyxal-server`, vérifiés par l'authentificateur commun de l'hôte (protocole `imap`
+//! permis au mot de passe, permission `mail.mailbox.access`) ; session de l'utilisateur ouverte sous son jeton ; message déposé par
 //! `APPEND`, chiffré par le stockage de l'hôte, relu par `FETCH` ; démarrage refusé sans clé
 //! applicative avec une écoute `imap` ; veille (`IDLE`, sous-lot 8d) réveillée par la requête
 //! `LIVE` du worker `lyxal_mail:mail.imap_changes` de l'hôte ; mesures `/metrics`.
@@ -164,13 +164,21 @@ async fn people_read_and_file_mail_over_imap_on_ports_143_and_993() {
         "{refused}"
     );
 
-    // Après STARTTLS : mot de passe sans mail.mailbox.access refusé, puis LOGIN accepté
+    // Après STARTTLS : mots de passe qui ne permettent pas imap (envoi seul, filtres seuls)
+    // refusés comme un mauvais mot de passe, puis LOGIN accepté
     let mut session = session.start_tls().await;
     let forbidden = session
         .command("b", &format!("LOGIN {JEAN_LOGIN} {}", passwords.send_only))
         .await;
     assert!(
         last(&forbidden).starts_with("b NO [AUTHENTICATIONFAILED]"),
+        "{forbidden}"
+    );
+    let forbidden = session
+        .command("b2", &format!("LOGIN {JEAN_LOGIN} {}", passwords.sieve))
+        .await;
+    assert!(
+        last(&forbidden).starts_with("b2 NO [AUTHENTICATIONFAILED]"),
         "{forbidden}"
     );
     let ok = session
@@ -267,7 +275,7 @@ async fn people_read_and_file_mail_over_imap_on_ports_143_and_993() {
     let snapshot = started.mail.snapshot();
     let imap = snapshot.imap.expect("mesures d'IMAP");
     assert!(imap["auth.ok"] >= 2, "{imap:?}");
-    assert_eq!(imap["auth.forbidden"], 1, "{imap:?}");
+    assert_eq!(imap["auth.forbidden"], 2, "{imap:?}");
     assert_eq!(imap["changes.live"], 1, "{imap:?}");
     assert_eq!(imap["search.done"], 2, "{imap:?}");
     // Index plein texte (lot 9b) : messages indexés au dépôt, aucun message relu pour chercher

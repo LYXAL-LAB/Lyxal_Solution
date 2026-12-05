@@ -372,6 +372,7 @@ THEN {
         organization_id: <string> $after.organization,
         name: $after.name,
         permissions: $after.permissions,
+        protocols: $after.protocols,
         expires_at: $after.expires_at
     } });
 };

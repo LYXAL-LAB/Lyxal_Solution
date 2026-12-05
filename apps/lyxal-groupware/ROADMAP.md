@@ -13,9 +13,6 @@ décrit par `implementation_plan.md` à la racine du dépôt.
 
 ## Points relevés au lot 10 (Sieve, ManageSieve)
 
-* **Mot de passe d'application limité à un protocole** (ManageSieve, IMAP, POP3, dépôt) : petit
-  lot séparé de `lyxal_auth`, sur plan propre (décision du CTO au sous-lot 10d) ; l'hôte n'a
-  rien à changer, l'authentificateur commun lui passe déjà le protocole.
 * **Conformité ManageSieve en CI** : `scripts/conformance/managesieve.sh` (`sievelib` par pip,
   `sieve-connect` du système) reste hors CI ; entrée au lot 21 avec une image préparée.
 

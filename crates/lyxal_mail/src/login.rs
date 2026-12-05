@@ -28,9 +28,9 @@ pub const MAILBOX_PERMISSION: &str = "mail.mailbox.access";
 
 /// Permission exigée d'un mot de passe d'application pour le protocole `protocol` ; `None` pour
 /// un protocole sans authentification par mot de passe d'application (réception SMTP). Le
-/// protocole est noté au journal de `lyxal_auth` (`managesieve` pour ManageSieve) ; la
-/// restriction d'un mot de passe à certains protocoles viendra d'un lot séparé de `lyxal_auth`
-/// (décision du CTO, lot 10).
+/// protocole lui-même (`smtp` pour le dépôt, `managesieve` pour ManageSieve) est contrôlé par
+/// `lyxal_auth` contre ceux choisis à la création du mot de passe, avant toute session ; l'hôte
+/// traduit ce refus en [`LoginRefusal::Forbidden`].
 pub fn required_permission(protocol: MailProtocol) -> Option<&'static str> {
     match protocol {
         MailProtocol::Submission => Some(SEND_PERMISSION),
@@ -61,8 +61,9 @@ pub struct LoginAttempt {
 pub enum LoginRefusal {
     /// Identifiant ou mot de passe faux, révoqué ou expiré.
     Invalid,
-    /// Authentification réussie, mais le mot de passe n'a pas la permission du protocole
-    /// (aucun détail rendu au client).
+    /// Mot de passe juste, mais accès refusé : protocole non permis au mot de passe, ou
+    /// permission du protocole absente (aucun détail rendu au client : même réponse
+    /// qu'[`Self::Invalid`], mesures séparées).
     Forbidden,
     /// Adresse du client bloquée par `lyxal_auth` après trop d'échecs (fermeture).
     Locked,

@@ -5,8 +5,8 @@
 //! opportuniste : certificat d'essai) par `tokio-rustls` ; mots de passe d'application de
 //! `lyxal_auth` créés comme par `lyxal-server` (même clé applicative), vérifiés par l'hôte.
 //!
-//! Cas : `AUTH` et `MAIL` refusés avant TLS, mauvais mot de passe (`535`), mot de passe sans
-//! `mail.send` (`535`), trois échecs (`421`), usurpation de `MAIL FROM` et de `From`
+//! Cas : `AUTH` et `MAIL` refusés avant TLS, mauvais mot de passe (`535`), mot de passe qui ne
+//! permet pas `smtp` (`535`), trois échecs (`421`), usurpation de `MAIL FROM` et de `From`
 //! (`550 5.7.1`), destinataire inconnu d'un domaine de l'installation (`550 5.1.1`), envoi
 //! accepté et inscrit dans la file (envoi `queued`, fichier chiffré écrit : `Bcc` retiré,
 //! `Message-ID` et `Date` ajoutés, `Received` sans adresse IP), limite de destinataires de
@@ -17,7 +17,9 @@ use crate::support::{toml, TestCertificates};
 use base64::Engine as _;
 use futures::StreamExt;
 use lyxal_auth::models::SessionCaller;
-use lyxal_auth::{AppPasswordService, AuthStore, SigningKeyService};
+use lyxal_auth::{
+    AppPasswordRequest, AppPasswordService, AppProtocol, AuthStore, SigningKeyService,
+};
 use lyxal_crypto::{tls_client_config, TlsClientOptions, TlsServerVerification};
 use lyxal_groupware::config::GroupwareConfig;
 use lyxal_groupware::runtime::Started;
@@ -215,12 +217,18 @@ async fn value<T: lyxal_surreal::SurrealValue>(client: &Surreal<Any>, query: &st
     value.expect("valeur")
 }
 
-/// Mots de passe d'application de jean : avec et sans `mail.send`, et pour l'envoi seul.
+/// Mots de passe d'application de jean, chacun limité aux protocoles d'un logiciel.
 pub(crate) struct Passwords {
+    /// « Thunderbird » : `mail.send` et `mail.mailbox.access`, protocoles `smtp` et `imap`.
     pub(crate) send: String,
+    /// « Liseuse » : `mail.mailbox.access`, protocoles `imap` et `pop3` (refusé par le dépôt et
+    /// par ManageSieve).
     pub(crate) read_only: String,
-    /// Envoi seul (`mail.send`, sans `mail.mailbox.access`) : refusé par IMAP.
+    /// « Imprimante » : `mail.send`, protocole `smtp` seul (refusé par IMAP, POP3, ManageSieve).
     pub(crate) send_only: String,
+    /// « Filtres » : `mail.mailbox.access`, protocole `managesieve` seul (refusé par IMAP et
+    /// POP3).
+    pub(crate) sieve: String,
 }
 
 /// Organisation, domaine de courrier, identités jean et paul (membres : `mail.send` par le rôle
@@ -290,12 +298,18 @@ pub(crate) async fn people(
         ),
         kind: "interactive".into(),
     };
-    let issue = |name: &'static str, permissions: Vec<String>| {
+    let issue = |name: &'static str, permissions: &[&str], protocols: &[AppProtocol]| {
         let service = &service;
         let caller = &caller;
+        let request = AppPasswordRequest {
+            name: name.to_string(),
+            permissions: permissions.iter().map(|p| p.to_string()).collect(),
+            protocols: protocols.iter().map(|p| p.as_str().to_string()).collect(),
+            expires_at: None,
+        };
         async move {
             let issued = service
-                .create(caller, name, permissions, None)
+                .create(caller, request)
                 .await
                 .expect("mot de passe d'application");
             assert_eq!(issued.username, JEAN_LOGIN);
@@ -305,11 +319,23 @@ pub(crate) async fn people(
     Passwords {
         send: issue(
             "Thunderbird",
-            vec!["mail.send".into(), "mail.mailbox.access".into()],
+            &["mail.send", "mail.mailbox.access"],
+            &[AppProtocol::Smtp, AppProtocol::Imap],
         )
         .await,
-        read_only: issue("Liseuse", vec!["mail.mailbox.access".into()]).await,
-        send_only: issue("Imprimante", vec!["mail.send".into()]).await,
+        read_only: issue(
+            "Liseuse",
+            &["mail.mailbox.access"],
+            &[AppProtocol::Imap, AppProtocol::Pop3],
+        )
+        .await,
+        send_only: issue("Imprimante", &["mail.send"], &[AppProtocol::Smtp]).await,
+        sieve: issue(
+            "Filtres",
+            &["mail.mailbox.access"],
+            &[AppProtocol::ManageSieve],
+        )
+        .await,
     }
 }
 
@@ -370,7 +396,8 @@ async fn people_submit_mail_on_ports_587_and_465() {
         .await
         .starts_with("530 5.7.0"));
 
-    // STARTTLS : AUTH annoncé ; mauvais mot de passe, puis mot de passe sans mail.send : 535
+    // STARTTLS : AUTH annoncé ; mauvais mot de passe, puis mot de passe qui ne permet pas smtp
+    // (refus de lyxal_auth, mesuré comme interdit) : 535
     let mut session = session.start_tls().await;
     let ehlo = session.command("EHLO poste.alpha.test").await;
     assert!(

@@ -257,7 +257,7 @@ RETURN (SELECT VALUE permissions_version FROM ONLY auth_identity:jean) > 1
 -- préparation: clé d'API et mot de passe d'application de marie, une session issue de chacun (décision P5)
 {
     CREATE auth_api_key:marie CONTENT { identity: auth_identity:marie, name: "Client de messagerie", key_hash: "1111111111111111111111111111111111111111111111111111111111111111", prefix: "lyx_mari", permissions: ["mail.mailbox.access"], organization: auth_organization:alpha };
-    CREATE auth_app_password:marie CONTENT { identity: auth_identity:marie, organization: auth_organization:alpha, name: "Téléphone", password_hash: "2222222222222222222222222222222222222222222222222222222222222222", permissions: ["mail.mailbox.access"] };
+    CREATE auth_app_password:marie CONTENT { identity: auth_identity:marie, organization: auth_organization:alpha, name: "Téléphone", password_hash: "2222222222222222222222222222222222222222222222222222222222222222", permissions: ["mail.mailbox.access"], protocols: ["imap"] };
     CREATE auth_session:marie_cle CONTENT { identity: auth_identity:marie, organization: auth_organization:alpha, kind: "api_key", api_key: auth_api_key:marie, amr: [{ method: "api_key", at: time::now() }], idle_expires_at: time::now() + 1h, expires_at: time::now() + 1h };
     CREATE auth_session:marie_app CONTENT { identity: auth_identity:marie, organization: auth_organization:alpha, kind: "app_password", app_password: auth_app_password:marie, amr: [{ method: "app_password", at: time::now() }], idle_expires_at: time::now() + 12h, expires_at: time::now() + 12h };
 };

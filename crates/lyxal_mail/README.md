@@ -1431,7 +1431,7 @@ session de `SmtpConfig`), dans son rôle « dépôt » :
 | :--- | :--- | :--- |
 | `EHLO` | `AUTH PLAIN LOGIN` annoncé **seulement sous TLS** ; `DSN` annoncé ; jamais `REQUIRETLS` | |
 | Avant TLS | `AUTH` et `MAIL` refusés | `530 5.7.0 Must issue a STARTTLS command first` |
-| `AUTH PLAIN` / `LOGIN` | échange de `lyxal_mail_proto` ; mot de passe d'application vérifié par l'hôte (`lyxal_mail::login::MailAuthenticator`, commun au dépôt et à IMAP : service de `lyxal_auth`, droits recalculés par la base) ; permission `mail.send` exigée | `235 2.7.0` ; faux, révoqué ou sans `mail.send` : `535 5.7.8` ; adresse bloquée par `lyxal_auth` : `421 4.7.0` ; base indisponible : `454 4.7.0` ; troisième échec : `421 4.7.0` et fermeture ; déjà authentifié : `503 5.5.1` |
+| `AUTH PLAIN` / `LOGIN` | échange de `lyxal_mail_proto` ; mot de passe d'application vérifié par l'hôte (`lyxal_mail::login::MailAuthenticator`, commun au dépôt et à IMAP : service de `lyxal_auth`, droits recalculés par la base) ; protocole `smtp` permis au mot de passe et permission `mail.send` exigés | `235 2.7.0` ; faux, révoqué, sans `smtp` ou sans `mail.send` : `535 5.7.8` ; adresse bloquée par `lyxal_auth` : `421 4.7.0` ; base indisponible : `454 4.7.0` ; troisième échec : `421 4.7.0` et fermeture ; déjà authentifié : `503 5.5.1` |
 | `MAIL FROM` | `AUTH` exigé ; `RET`, `ENVID`, `AUTH=` acceptés ; adresse contrôlée par `fn::mail_sender_check` **au nom de l'utilisateur** | `530 5.7.0 Authentication required` ; usurpation : `550 5.7.1 Sender address not allowed` |
 | `RCPT TO` | domaine extérieur : aucune vérification ; domaine de l'installation : `fn::mail_recipient_resolve` (session système) ; `NOTIFY`, `ORCPT` gardés ; adresse littérale, route source, `postmaster` seul refusés | inconnu `550 5.1.1`, désactivé `550 5.2.1`, invalide `553 5.1.3`, au-delà de `smtp.max_recipients` `452 4.5.3` |
 | Fin des données | lecture MIME ; exactement un `From`, un `Sender` au plus ; chaque adresse de `From`, `Sender`, `Resent-From`, `Resent-Sender` (10 au plus) contrôlée par `fn::mail_sender_check` ; antivirus ; `Received: from <EHLO> by <hostname> with ESMTPSA id <session>.<n>` **sans adresse IP ni compte** ; `Bcc` et `Resent-Bcc` retirés ; `Date` et `Message-ID: <UUID v7@hostname>` ajoutés s'ils manquent ; puis `MailIngest::queue_submission` | `250 2.0.0 Ok queued as <clé de l'envoi>` **après** l'inscription ; illisible `554 5.6.0` ; `From` absent, multiple ou sans adresse `550 5.6.0` ; usurpation `550 5.7.1` ; infecté `554 5.7.1` ; limite d'envoi `451 4.7.1` ; destinataires au-delà de la limite de l'organisation `550 5.5.3` ; taille `552 5.3.4` ; toute panne `451 4.3.0` |
@@ -1469,8 +1469,12 @@ mots de passe d'application de `lyxal_auth`), `MailUser` (store SurrealDB **au n
 l'utilisateur**, jeton renouvelé), `LoginAttempt` (identifiants, adresse réelle, protocole, nom
 du logiciel donné par `ID`), `LoginRefusal` (`invalid`, `forbidden`, `locked`, `unavailable`) ;
 permission exigée par protocole (`required_permission` : `mail.send` pour le dépôt,
-`mail.mailbox.access` pour IMAP, POP3 et ManageSieve). Un authentificateur par hôte, partagé par
-les écoutes `submission`, `imap`, `pop3` et `managesieve`.
+`mail.mailbox.access` pour IMAP, POP3 et ManageSieve). Le protocole de la tentative est contrôlé
+par `lyxal_auth` contre ceux choisis à la création du mot de passe d'application (`smtp` pour
+le dépôt, `imap`, `pop3`, `managesieve`) ; l'hôte traduit ce refus, comme l'absence de
+permission, en `forbidden` : même réponse qu'un mauvais mot de passe pour le client, mesures
+`auth.forbidden` à part. Un authentificateur par hôte, partagé par les écoutes `submission`,
+`imap`, `pop3` et `managesieve`.
 
 **Session IMAP** (`ImapHandler`, écoutes `protocol = "imap"`, réglages `ImapConfig` de la section
 `[imap]` de l'hôte) : IMAP4rev2 et IMAP4rev1 ; après authentification : `LITERAL-`, `ID`,
@@ -1851,7 +1855,7 @@ section `[pop3]` de l'hôte), sur la syntaxe portée de Stalwart `pop3`
 | Commandes | Règles | Réponses notables |
 | :--- | :--- | :--- |
 | Avant TLS (port 110) | `CAPA` (`STLS`, `TOP`, `UIDL`, `RESP-CODES`, `AUTH-RESP-CODE`, `PIPELINING`, `UTF8` ; ni `USER` ni `SASL`), `STLS`, `UTF8`, `QUIT` ; entrée lue d'avance après `STLS` : fermeture | `USER`, `PASS`, `AUTH` : `-ERR [SYS/PERM] Authentication requires TLS.` |
-| `USER` / `PASS`, `AUTH PLAIN` (réponse initiale ou continuation `+ `, `*` annule) | mot de passe d'application (`MailAuthenticator`, protocole `pop3` du journal de `lyxal_auth`, permission `mail.mailbox.access`) ; compte actif ; 10 connexions par compte et par nœud ; `USER` jamais recopié dans la réponse ; `PASS` : tout le reste de la ligne ; `APOP` et les autres mécanismes non offerts | `+OK Mailbox ready, n messages (s octets).` ; `-ERR [AUTH]` (faux, révoqué, sans permission, échange illisible ; fermeture au troisième) ; `-ERR [SYS/TEMP]` (adresse bloquée par `lyxal_auth` : puis fermeture ; base indisponible ; mémoire) ; `-ERR [SYS/PERM]` (compte désactivé) ; `-ERR [IN-USE]` puis fermeture (plafond du compte) |
+| `USER` / `PASS`, `AUTH PLAIN` (réponse initiale ou continuation `+ `, `*` annule) | mot de passe d'application (`MailAuthenticator`, protocole `pop3` permis au mot de passe par `lyxal_auth`, permission `mail.mailbox.access`) ; compte actif ; 10 connexions par compte et par nœud ; `USER` jamais recopié dans la réponse ; `PASS` : tout le reste de la ligne ; `APOP` et les autres mécanismes non offerts | `+OK Mailbox ready, n messages (s octets).` ; `-ERR [AUTH]` (faux, révoqué, protocole non permis, sans permission, échange illisible ; fermeture au troisième) ; `-ERR [SYS/TEMP]` (adresse bloquée par `lyxal_auth` : puis fermeture ; base indisponible ; mémoire) ; `-ERR [SYS/PERM]` (compte désactivé) ; `-ERR [IN-USE]` puis fermeture (plafond du compte) |
 | Photographie à l'authentification | dossier `INBOX` du compte ; un seul contrôle du titulaire (`MailboxGrant::check` → `fn::mail_mailbox_scope`, au nom de l'utilisateur), puis UID et tailles par la projection `size` de `fn::mail_message_keys` (lecture propre du sous-lot 9f) sous la session système de l'hôte (`Pop3Services::system` ; décision du CTO du 2026-12-03), pages de 50 000 ; `pop3.max_messages` (100 000) au plus, les plus anciens (plus petits UID) au-delà, compté (`mailboxes_truncated`) ; 13 octets par message réservés sur le budget du nœud (total tenu à part de la réservation arrondie à 64 Kio) ; UID hors bornes ou désordonné, taille négative, `UIDVALIDITY` hors bornes : refus net, jamais une photographie partielle | `-ERR [SYS/TEMP] Server memory exhausted, try again later.` |
 | `STAT`, `LIST [n]`, `UIDL [n]` | messages non marqués par `DELE` ; listes écrites par morceaux de 64 Kio ; `UIDL` : `<UIDVALIDITY>.<UID>`, stable d'une session à l'autre et unique (RFC 1939 §7) ; `LIST` : taille rangée (`CRLF`, avant bourrage) | `-ERR No such message.`, `-ERR Message is marked as deleted.` |
 | `RETR n`, `TOP n l` | fiche relue au nom de l'utilisateur (identifiant, `\Seen`) : effacée ailleurs, `-ERR Message no longer exists.` ; contenu ouvert (`fn::mail_content_open`, droits du titulaire) **avant** `\Seen` ; `RETR` pose `\Seen` (`pop3.mark_seen`, vrai par défaut ; écriture rejouée sur conflit) ; contenu chiffré lu **en flux**, points bourrés et LF isolés changés en CRLF à la volée, 256 Kio réservés le temps de l'envoi ; `TOP` : en-têtes, ligne vide, `l` lignes du corps, le reste jamais lu, jamais `\Seen` ; segment altéré, flux trop court ou trop long : connexion fermée au milieu de la réponse (jamais terminée par `.`) | `+OK <taille> octets` |
@@ -1948,7 +1952,7 @@ au nom de l'utilisateur.
 | :--- | :--- | :--- |
 | Accueil, `CAPABILITY` | `IMPLEMENTATION "Lyxal"`, `SIEVE` (extensions du profil `Profile::lyxal()`), `NOTIFY`, `VERSION "1.0"` ; `SASL "PLAIN"` sous TLS seulement ; `STARTTLS` avant TLS ; après l'authentification : `MAXREDIRECTS` (réglage de l'organisation) et `OWNER` | `OK "Lyxal ManageSieve ready."` |
 | `STARTTLS` | capacités renvoyées après la poignée de main ; entrée lue d'avance : fermeture | `OK "Begin TLS negotiation now."`, `NO "STARTTLS not available."` |
-| `AUTHENTICATE "PLAIN"` (réponse initiale ou continuation, `"*"` annule) | TLS exigé ; mot de passe d'application (`MailAuthenticator`, protocole `managesieve` du journal de `lyxal_auth`, permission `mail.mailbox.access`, `required_permission`) ; compte actif ; réglages de l'organisation lus (`fn::mail_settings_get`) ; `managesieve.max_connections_per_account` (5) par compte et par nœud ; autres mécanismes non offerts | `OK "Authenticated."` ; `NO (ENCRYPT-NEEDED)` ; `NO "Authentication failed."` (fermeture au troisième) ; `BYE (TRYLATER)` (adresse bloquée, plafond du compte) ; `NO (TRYLATER)` (base indisponible) |
+| `AUTHENTICATE "PLAIN"` (réponse initiale ou continuation, `"*"` annule) | TLS exigé ; mot de passe d'application (`MailAuthenticator`, protocole `managesieve` permis au mot de passe par `lyxal_auth`, permission `mail.mailbox.access`, `required_permission`) ; compte actif ; réglages de l'organisation lus (`fn::mail_settings_get`) ; `managesieve.max_connections_per_account` (5) par compte et par nœud ; autres mécanismes non offerts | `OK "Authenticated."` ; `NO (ENCRYPT-NEEDED)` ; `NO "Authentication failed."` (fermeture au troisième) ; `BYE (TRYLATER)` (adresse bloquée, plafond du compte) ; `NO (TRYLATER)` (base indisponible) |
 | `LISTSCRIPTS` | `fn::mail_sieve_script_list` (256 au plus, borne de `sieve_max_scripts`) ; script actif marqué `ACTIVE` | |
 | `HAVESPACE`, `PUTSCRIPT`, `CHECKSCRIPT` | `fn::mail_sieve_script_space` ; texte UTF-8 exigé, compilé hors de la boucle asynchrone par l'interprète du sous-lot 10a (taille de l'organisation) ; erreur de compilation rendue par sa ligne ; `PUTSCRIPT` range le résumé du compilateur (`fn::mail_sieve_script_put`) ; redirection présente et redirections extérieures interdites par l'organisation : `OK (WARNINGS)` | `NO (QUOTA/MAXSIZE)`, `NO (QUOTA/MAXSCRIPTS)`, `NO (QUOTA)`, `NO "line N: …"` |
 | `GETSCRIPT`, `SETACTIVE` (`""` désactive), `RENAMESCRIPT`, `DELETESCRIPT` | `SETACTIVE` : un seul appel `fn::mail_sieve_script_activate` par nom, sans lecture du texte (10e) ; autres : nom résolu par `fn::mail_sieve_script_get`, puis `_rename`, `_delete` ; noms sans la casse, `vacation` réservé (10b) | `NO (NONEXISTENT)`, `NO (ALREADYEXISTS)`, `NO (ACTIVE)`, `NO (TRYLATER)` (conflit de version) |
@@ -2018,7 +2022,7 @@ Git). Ce qui doit lui survivre est ici ; l'état de chaque partie est décrit pa
 | Q4 | Expressions régulières | moteur `regex` (temps linéaire) ; référence arrière refusée à l'enregistrement |
 | Q5 | Rangement du texte des scripts | **en base**, lisible du seul titulaire ; seul le corps des messages est chiffré |
 | Q6 | Notifications (`enotify`) | non offertes (à revoir avec le webmail et `lyxal_notification`) |
-| Q7 | Droit de gérer ses filtres | permission existante `mail.mailbox.access`, mot de passe d'application ; restriction au protocole par un lot séparé de `lyxal_auth` (ci-dessous) |
+| Q7 | Droit de gérer ses filtres | permission existante `mail.mailbox.access`, mot de passe d'application limité au protocole `managesieve` (lot séparé de `lyxal_auth`, fait : ci-dessous) |
 | Q8 | Réponse d'absence « simple » | au lot 12 (JMAP `VacationResponse`), par un script `vacation` engendré ; nom réservé |
 | Q9 | Limites par défaut | 32 scripts, 64 Kio par script, 1 Mio en tout, 3 redirections par message, une réponse d'absence par correspondant et par jour (une heure au plus court) ; scripts hors quota de courrier ; réglables par l'organisation sous le plafond de l'installation |
 | Q10 | Scripts imposés par l'organisation | au lot 13 ; `include :global` refusé d'ici là |
@@ -2058,10 +2062,11 @@ Pigeonhole pour les essais (Q11).
   repris avec les travaux de performance.
 * **10c — avis reçus sur une adresse de retour (`rp=`)** : passés aux filtres au 10e (fait,
   ci-dessous).
-* **10d — mot de passe limité au protocole ManageSieve (Q7)** : `lyxal_auth` ne restreint pas
-  encore un mot de passe d'application à un protocole (le protocole est seulement noté à son
-  journal) ; la restriction par protocole (ManageSieve, IMAP, POP3, dépôt) fera l'objet d'un
-  **petit lot séparé de `lyxal_auth`**, sur plan propre (`ROADMAP.md`).
+* **10d — mot de passe limité au protocole ManageSieve (Q7)** : fait par un lot séparé de
+  `lyxal_auth` (validé par le CTO le 2026-12-04) : chaque mot de passe d'application porte les
+  protocoles choisis à sa création (`smtp`, `imap`, `pop3`, `managesieve`, `dav`, `jmap`), et
+  `lyxal_auth` refuse tout autre protocole avant d'ouvrir une session
+  (`AUTH_APP_PASSWORD_PROTOCOL_NOT_ALLOWED`, traduit en `forbidden` par l'hôte).
 * **10d — `SETACTIVE`** (39 ms au 95e centile, cible 30 ms) : activation par nom sans lecture du
   texte, faite au 10e (ci-dessous).
 * **10d — écoute sans service** : arrête le démarrage de l'hôte (erreur de configuration

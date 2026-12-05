@@ -5,11 +5,13 @@
 -- ============================================================================
 -- Modèle (comportement seulement) : mots de passe d'application de Stalwart et jetons
 -- d'application de RustiCal. Un mot de passe tiré au hasard par l'hôte (environ 99 bits),
--- propre à un appareil, limité à quelques permissions d'une organisation, révocable. Seule son
+-- propre à un appareil, limité à quelques permissions d'une organisation et aux protocoles
+-- choisis à la création (liste fermée de fn::auth_app_password_protocols), révocable. Seule son
 -- empreinte HMAC-SHA256 (clé `code_pepper`) est conservée, illisible hors session système.
 -- Création, révocation et journal : fonctions de la session système seulement (aucune écriture
 -- directe, même par le titulaire). Le journal des connexions est regroupé : une ligne par mot
--- de passe, protocole et adresse IP (écart E1 du lot 1).
+-- de passe, protocole et adresse IP (écart E1 du lot 1), connexions acceptées et refusées
+-- parce que le protocole n'est pas permis.
 
 DEFINE TABLE OVERWRITE auth_app_password
     TYPE NORMAL
@@ -51,6 +53,14 @@ DEFINE FIELD OVERWRITE permissions ON TABLE auth_app_password
     READONLY
     COMMENT "Permissions choisies à la création (déclarées utilisables par un mot de passe d'application)";
 
+DEFINE FIELD OVERWRITE protocols ON TABLE auth_app_password
+    TYPE array<string>
+    ASSERT array::len($value) >= 1
+        AND array::len(array::distinct($value)) = array::len($value)
+        AND $value ALLINSIDE fn::auth_app_password_protocols({})
+    READONLY
+    COMMENT "Protocoles où le mot de passe est accepté (choisis à la création, non vides, sans doublon, triés ; liste fermée de fn::auth_app_password_protocols)";
+
 DEFINE FIELD OVERWRITE expires_at ON TABLE auth_app_password
     TYPE option<datetime>
     READONLY
@@ -59,7 +69,7 @@ DEFINE FIELD OVERWRITE expires_at ON TABLE auth_app_password
 DEFINE FIELD OVERWRITE last_used_at ON TABLE auth_app_password TYPE option<datetime> COMMENT "Dernière connexion vérifiée";
 DEFINE FIELD OVERWRITE last_used_protocol ON TABLE auth_app_password
     TYPE option<string>
-    ASSERT $value IS NONE OR $value IN ["smtp", "imap", "pop3", "managesieve", "dav", "jmap"]
+    ASSERT $value IS NONE OR $value IN fn::auth_app_password_protocols({})
     COMMENT "Protocole de la dernière connexion";
 DEFINE FIELD OVERWRITE last_used_ip ON TABLE auth_app_password
     TYPE option<string>
@@ -122,7 +132,7 @@ DEFINE FIELD OVERWRITE organization ON TABLE auth_app_password_use
 
 DEFINE FIELD OVERWRITE protocol ON TABLE auth_app_password_use
     TYPE string
-    ASSERT $value IN ["smtp", "imap", "pop3", "managesieve", "dav", "jmap"]
+    ASSERT $value IN fn::auth_app_password_protocols({})
     READONLY
     COMMENT "Protocole";
 
@@ -137,9 +147,11 @@ DEFINE FIELD OVERWRITE client_name ON TABLE auth_app_password_use
     ASSERT $value IS NONE OR string::len($value) <= 128
     COMMENT "Logiciel (en-tête User-Agent ou commande IMAP ID), dernier connu";
 
-DEFINE FIELD OVERWRITE first_seen_at ON TABLE auth_app_password_use TYPE datetime DEFAULT time::now() READONLY COMMENT "Première connexion";
-DEFINE FIELD OVERWRITE last_seen_at ON TABLE auth_app_password_use TYPE datetime DEFAULT time::now() COMMENT "Dernière connexion";
+DEFINE FIELD OVERWRITE first_seen_at ON TABLE auth_app_password_use TYPE datetime DEFAULT time::now() READONLY COMMENT "Première tentative, acceptée ou refusée pour son protocole";
+DEFINE FIELD OVERWRITE last_seen_at ON TABLE auth_app_password_use TYPE datetime DEFAULT time::now() COMMENT "Dernière tentative, acceptée ou refusée pour son protocole";
 DEFINE FIELD OVERWRITE count ON TABLE auth_app_password_use TYPE int DEFAULT 0 ASSERT $value >= 0 COMMENT "Nombre de connexions vérifiées";
+DEFINE FIELD OVERWRITE refused ON TABLE auth_app_password_use TYPE int DEFAULT 0 ASSERT $value >= 0 COMMENT "Nombre de connexions refusées parce que le protocole n'est pas permis au mot de passe";
+DEFINE FIELD OVERWRITE last_refused_at ON TABLE auth_app_password_use TYPE option<datetime> COMMENT "Dernier refus de protocole";
 
 DEFINE INDEX OVERWRITE auth_app_password_use_key ON TABLE auth_app_password_use FIELDS app_password, protocol, ip UNIQUE;
 DEFINE INDEX OVERWRITE auth_app_password_use_seen ON TABLE auth_app_password_use FIELDS last_seen_at;

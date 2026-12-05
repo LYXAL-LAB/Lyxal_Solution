@@ -128,7 +128,7 @@ async fn pop3test_server() {
         stls.ip(),
         stls.port(),
         implicit.port(),
-        passwords.send,
+        passwords.read_only,
         certificates.path("ca.pem").display(),
     );
     let _ = std::io::stdout().flush();

@@ -12,7 +12,11 @@
 //! `lyxal_auth_<emplacement>`), comme les routes de `lyxal-server` ; le pool reste à la session
 //! système. Les fonctions du courrier s'y exécutent sous les droits de l'utilisateur, recalculés
 //! par la base ; le jeton est renouvelé (`AppPasswordService::renew`) avant son expiration, et
-//! la permission du protocole est contrôlée de nouveau à chaque renouvellement.
+//! la permission du protocole est contrôlée de nouveau à chaque renouvellement. Le protocole de
+//! la session est contrôlé par `lyxal_auth` contre ceux choisis à la création du mot de passe
+//! (`AUTH_APP_PASSWORD_PROTOCOL_NOT_ALLOWED`) ; ce refus, comme celui d'un mot de passe qui n'a
+//! plus aucun droit (`AUTH_APP_PASSWORD_NO_PERMISSION`), devient `LoginRefusal::Forbidden` :
+//! même réponse qu'un mauvais mot de passe pour le client, mesure `auth_forbidden` à part.
 
 use crate::config::{GroupwareConfig, ENV_PREFIX};
 use crate::error::GroupwareError;
@@ -79,8 +83,8 @@ struct GroupwareAuthenticator {
     connection: Surreal<Any>,
 }
 
-/// Protocole de `lyxal_auth` d'une session (journal des connexions, mots de passe limités à
-/// certains protocoles).
+/// Protocole de `lyxal_auth` d'une session : contrôlé contre ceux du mot de passe, noté au
+/// journal des connexions.
 fn app_protocol(protocol: MailProtocol) -> Option<AppProtocol> {
     match protocol {
         MailProtocol::Submission => Some(AppProtocol::Smtp),
@@ -91,7 +95,8 @@ fn app_protocol(protocol: MailProtocol) -> Option<AppProtocol> {
     }
 }
 
-/// Refus de `lyxal_auth` traduit pour la session : verrou de l'adresse, panne (base, clés), ou
+/// Refus de `lyxal_auth` traduit pour la session : verrou de l'adresse, panne (base, clés),
+/// mot de passe juste mais accès refusé (protocole non permis, plus aucun droit), ou
 /// identifiants refusés.
 fn refusal(error: &AuthError) -> LoginRefusal {
     let business = match error {
@@ -105,6 +110,11 @@ fn refusal(error: &AuthError) -> LoginRefusal {
     match error.code().as_str() {
         "AUTH_TOO_MANY_ATTEMPTS" => LoginRefusal::Locked,
         "AUTH_SIGNING_KEY_UNAVAILABLE" => LoginRefusal::Unavailable,
+        "AUTH_APP_PASSWORD_PROTOCOL_NOT_ALLOWED" | "AUTH_APP_PASSWORD_NO_PERMISSION"
+            if business =>
+        {
+            LoginRefusal::Forbidden
+        }
         _ if business => LoginRefusal::Invalid,
         _ => LoginRefusal::Unavailable,
     }

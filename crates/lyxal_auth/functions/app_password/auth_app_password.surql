@@ -11,6 +11,16 @@
 -- session de l'utilisateur (règles des tables).
 
 -- ----------------------------------------------------------------------------
+-- fn::auth_app_password_protocols : protocoles d'un mot de passe d'application (interne)
+-- ----------------------------------------------------------------------------
+-- Seule liste des protocoles en SurrealQL : règles des champs (protocols, last_used_protocol,
+-- journal) et des entrées (création, vérification). Pendant Rust : AppProtocol::ALL.
+
+DEFINE FUNCTION OVERWRITE fn::auth_app_password_protocols($params: object) -> array {
+    RETURN ["dav", "imap", "jmap", "managesieve", "pop3", "smtp"];
+} COMMENT "Protocoles où un mot de passe d'application peut être accepté ({}) : dav (CalDAV, CardDAV), imap, jmap, managesieve, pop3, smtp (dépôt authentifié des ports 587 et 465) ; liste fermée, triée";
+
+-- ----------------------------------------------------------------------------
 -- fn::auth_app_password_allowed : permissions utilisables par un mot de passe d'application (interne)
 -- ----------------------------------------------------------------------------
 
@@ -35,6 +45,12 @@ DEFINE FUNCTION OVERWRITE fn::auth_app_password_create($params: object) {
                 { rule: "array_unique" },
                 { rule: "each", options: { pipeline: [{ rule: "lyxal_permission_name" }] } }
             ], required: true },
+            protocols: { pipeline: [
+                { rule: "array_of_strings", options: { allow_empty: false } },
+                { rule: "array_length", options: { min_length: 1, max_length: 6 } },
+                { rule: "array_unique" },
+                { rule: "each", options: { pipeline: [{ rule: "enum", options: { allowed: fn::auth_app_password_protocols({}), case_sensitive: true } }] } }
+            ], required: true },
             expires_at: { pipeline: [{ rule: "future_datetime", options: { allow_equal: false } }] },
             password_hash: { pipeline: [{ rule: "hexadecimal", options: { min_length: 64, max_length: 64, allow_prefix: false } }], required: true },
             language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
@@ -46,6 +62,8 @@ DEFINE FUNCTION OVERWRITE fn::auth_app_password_create($params: object) {
     };
     LET $p = fn::sanitize_object_execute($report.value, { fields: {
         name: { pipeline: [{ rule: "trim" }] },
+        permissions: { pipeline: [{ rule: "array_sort" }] },
+        protocols: { pipeline: [{ rule: "array_sort" }] },
         password_hash: { pipeline: [{ rule: "lowercase" }] }
     }, unknown_keys: "keep" }, 20);
     IF !fn::auth_session_valid({}).system { RETURN fn::error_result("AUTH_PERMISSION_DENIED", $p.language, {}); };
@@ -85,7 +103,8 @@ DEFINE FUNCTION OVERWRITE fn::auth_app_password_create($params: object) {
         organization: $actor.organization,
         name: $p.name,
         password_hash: $p.password_hash,
-        permissions: array::sort($p.permissions),
+        permissions: $p.permissions,
+        protocols: $p.protocols,
         expires_at: $p.expires_at ?? $latest
     });
     IF $created == NONE { RETURN fn::error_result("AUTH_WRITE_FORBIDDEN", $p.language, { table: "auth_app_password" }); };
@@ -95,6 +114,7 @@ DEFINE FUNCTION OVERWRITE fn::auth_app_password_create($params: object) {
             name: $created.name,
             organization: $created.organization,
             permissions: $created.permissions,
+            protocols: $created.protocols,
             expires_at: $created.expires_at,
             state: "active",
             last_used_at: NONE,
@@ -106,7 +126,7 @@ DEFINE FUNCTION OVERWRITE fn::auth_app_password_create($params: object) {
         },
         username: $username
     });
-} COMMENT "Crée un mot de passe d'application ({ session : session interactive de l'utilisateur, name, permissions, expires_at, password_hash : HMAC calculé par l'hôte }) : action sensible ; organisation active exigée ; permissions détenues et déclarées utilisables ; politique de l'organisation (activation, nombre maximal, durée maximale) ; événement auth.app_password.created ; { app_password, username }. Session système";
+} COMMENT "Crée un mot de passe d'application ({ session : session interactive de l'utilisateur, name, permissions, protocols : au moins un de fn::auth_app_password_protocols, expires_at, password_hash : HMAC calculé par l'hôte }) : action sensible ; organisation active exigée ; permissions détenues et déclarées utilisables ; permissions et protocoles triés, non modifiables ; politique de l'organisation (activation, nombre maximal, durée maximale) ; événement auth.app_password.created ; { app_password, username }. Session système";
 
 -- ----------------------------------------------------------------------------
 -- fn::auth_app_password_list
@@ -138,14 +158,14 @@ DEFINE FUNCTION OVERWRITE fn::auth_app_password_list($params: object) {
         RETURN fn::error_result("AUTH_PERMISSION_DENIED", $p.language, { permission: "auth.identity.manage" });
     };
     LET $now = time::now();
-    LET $rows = (SELECT id, name, organization, permissions, expires_at, last_used_at, last_used_protocol, last_used_ip, revoked_at, revoked_reason, created_at
+    LET $rows = (SELECT id, name, organization, permissions, protocols, expires_at, last_used_at, last_used_protocol, last_used_ip, revoked_at, revoked_reason, created_at
         FROM auth_app_password
         WHERE identity = $identity AND ($p.organization IS NONE OR organization = $p.organization)
         ORDER BY created_at DESC, id DESC);
     RETURN fn::result_ok(array::map($rows, |$r| object::extend($r, {
         state: IF $r.revoked_at IS NOT NONE { "revoked" } ELSE IF $r.expires_at IS NOT NONE AND $r.expires_at <= $now { "expired" } ELSE { "active" }
     })));
-} COMMENT "Mots de passe d'application d'une identité, sans empreinte ({ identity : la sienne par défaut, organization }) : état calculé (active, expired, revoked) ; ceux d'un autre avec auth.identity.manage, ou auth.member.manage pour ceux de l'organisation active ; création la plus récente d'abord, puis identifiant décroissant";
+} COMMENT "Mots de passe d'application d'une identité, sans empreinte ({ identity : la sienne par défaut, organization }) : permissions et protocoles, état calculé (active, expired, revoked) ; ceux d'un autre avec auth.identity.manage, ou auth.member.manage pour ceux de l'organisation active ; création la plus récente d'abord, puis identifiant décroissant";
 
 -- ----------------------------------------------------------------------------
 -- fn::auth_app_password_uses : journal regroupé des connexions
@@ -168,10 +188,10 @@ DEFINE FUNCTION OVERWRITE fn::auth_app_password_uses($params: object) {
     IF !$check.valid { RETURN fn::error_result($check.code, $p.language, {}); };
     -- Mot de passe invisible pour l'appelant (règle de la table) : introuvable
     IF (SELECT VALUE id FROM ONLY $p.app_password) IS NONE { RETURN fn::error_result("AUTH_APP_PASSWORD_NOT_FOUND", $p.language, {}); };
-    RETURN fn::result_ok(SELECT id, protocol, ip, client_name, first_seen_at, last_seen_at, count
+    RETURN fn::result_ok(SELECT id, protocol, ip, client_name, first_seen_at, last_seen_at, count, refused, last_refused_at
         FROM auth_app_password_use WHERE app_password = $p.app_password
         ORDER BY last_seen_at DESC, id DESC LIMIT $p.limit);
-} COMMENT "Journal des connexions d'un mot de passe d'application ({ app_password, limit : 1 à 1000, défaut 100 }) : une ligne par protocole et adresse IP (logiciel, première et dernière connexion, nombre), dernière connexion la plus récente d'abord, puis identifiant décroissant ; titulaire ou administrateur (règles des tables)";
+} COMMENT "Journal des connexions d'un mot de passe d'application ({ app_password, limit : 1 à 1000, défaut 100 }) : une ligne par protocole et adresse IP (logiciel, première et dernière tentative, connexions acceptées, refus de protocole et dernier refus), dernière tentative la plus récente d'abord, puis identifiant décroissant ; titulaire ou administrateur (règles des tables)";
 
 -- ----------------------------------------------------------------------------
 -- fn::auth_app_password_revoke_all : révocation d'office (interne)
@@ -246,7 +266,7 @@ DEFINE FUNCTION OVERWRITE fn::auth_app_password_revoke($params: object) {
 } COMMENT "Révoque un mot de passe d'application ({ session : acteur, app_password }) ou tous ceux d'une identité ({ session, identity, organization }) : le titulaire (motif owner) ; un administrateur (auth.identity.manage, ou auth.member.manage pour ceux de son organisation active ; motif admin, action sensible) ; sessions du mot de passe révoquées, événement auth.app_password.revoked ; { revoked }. Session système";
 
 -- ----------------------------------------------------------------------------
--- fn::auth_app_password_eligible : permissions que l'appelant peut donner
+-- fn::auth_app_password_eligible : permissions et protocoles que l'appelant peut choisir
 -- ----------------------------------------------------------------------------
 
 DEFINE FUNCTION OVERWRITE fn::auth_app_password_eligible($params: object) {
@@ -270,9 +290,12 @@ DEFINE FUNCTION OVERWRITE fn::auth_app_password_eligible($params: object) {
     };
     LET $held = IF type::is_array($token.permissions) { $token.permissions } ELSE { [] };
     LET $allowed = fn::auth_app_password_allowed({});
-    RETURN fn::result_ok(SELECT code, module, description FROM auth_permission
-        WHERE code IN $allowed AND code IN $held ORDER BY code);
-} COMMENT "Permissions que l'appelant peut donner à un mot de passe d'application ({}) : détenues dans son organisation active et déclarées utilisables ; { code, module, description }, triées par code";
+    RETURN fn::result_ok({
+        permissions: (SELECT code, module, description FROM auth_permission
+            WHERE code IN $allowed AND code IN $held ORDER BY code),
+        protocols: fn::auth_app_password_protocols({})
+    });
+} COMMENT "Aide à la création d'un mot de passe d'application ({}) : { permissions : celles que l'appelant peut donner (détenues dans son organisation active et déclarées utilisables ; { code, module, description }, triées par code), protocols : ceux qui peuvent être choisis (fn::auth_app_password_protocols) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::auth_app_password_failure_record : échec compté
@@ -341,8 +364,9 @@ DEFINE FUNCTION OVERWRITE fn::auth_app_password_log($params: object) -> object {
     LET $now = time::now();
     LET $app = (SELECT identity, organization FROM ONLY $params.app_password);
     IF $app == NONE { RETURN { code: "AUTH_APP_PASSWORD_NOT_FOUND" }; };
+    LET $refused = $params.refused ?? false;
     -- Une ligne par mot de passe, protocole et adresse IP (E1) : créée puis mise à jour
-    UPSERT ONLY type::record("auth_app_password_use", [$params.app_password, $params.protocol, $params.ip]) SET
+    LET $row = (UPSERT ONLY type::record("auth_app_password_use", [$params.app_password, $params.protocol, $params.ip]) SET
         app_password = $params.app_password,
         identity = $app.identity,
         organization = $app.organization,
@@ -350,10 +374,17 @@ DEFINE FUNCTION OVERWRITE fn::auth_app_password_log($params: object) -> object {
         ip = $params.ip,
         client_name = $params.client_name ?? client_name,
         last_seen_at = $now,
-        count += 1;
-    UPDATE $params.app_password SET last_used_at = $now, last_used_protocol = $params.protocol, last_used_ip = $params.ip;
+        count += IF $refused { 0 } ELSE { 1 },
+        refused += IF $refused { 1 } ELSE { 0 },
+        last_refused_at = IF $refused { $now } ELSE { last_refused_at }
+        RETURN id);
+    IF $row == NONE { RETURN { code: "AUTH_WRITE_FORBIDDEN" }; };
+    -- Un refus de protocole ne change pas le dernier usage du mot de passe
+    IF !$refused {
+        UPDATE $params.app_password SET last_used_at = $now, last_used_protocol = $params.protocol, last_used_ip = $params.ip;
+    };
     RETURN { code: NONE };
-} COMMENT "Inscrit une connexion vérifiée ({ app_password, protocol, ip, client_name }) : ligne du journal créée ou mise à jour (dernière connexion, nombre, logiciel), dernier usage du mot de passe ; { code }. Session système";
+} COMMENT "Inscrit une tentative d'un mot de passe juste ({ app_password, protocol, ip, client_name, refused : vrai pour un protocole non permis }) : ligne du journal créée ou mise à jour (dernière tentative, logiciel ; connexions acceptées, ou refus et dernier refus) ; dernier usage du mot de passe pour une connexion acceptée seulement ; { code }. Session système";
 
 -- ----------------------------------------------------------------------------
 -- fn::auth_app_password_session_open : session partagée d'un mot de passe (interne)
@@ -369,6 +400,11 @@ DEFINE FUNCTION OVERWRITE fn::auth_app_password_session_open($params: object) ->
     -- Révoqué ou expiré : un ancien appareil, refusé sans compter
     IF $app == NONE OR $app.revoked_at IS NOT NONE OR ($app.expires_at IS NOT NONE AND $app.expires_at <= $now) {
         RETURN { code: "AUTH_APP_PASSWORD_INVALID" };
+    };
+    -- Protocole non permis (vérification seulement ; le renouvellement n'en donne pas : la
+    -- session n'a été ouverte que par un protocole permis et les protocoles ne changent jamais)
+    IF $params.protocol IS NOT NONE AND $params.protocol NOT IN $app.protocols {
+        RETURN { code: "AUTH_APP_PASSWORD_PROTOCOL_NOT_ALLOWED" };
     };
     LET $policy = fn::auth_policy_get({ organization: <string> $app.organization }).data ?? {};
     IF !($policy.app_password.enabled ?? true) { RETURN { code: "AUTH_APP_PASSWORD_DISABLED" }; };
@@ -417,7 +453,7 @@ DEFINE FUNCTION OVERWRITE fn::auth_app_password_session_open($params: object) ->
     });
     IF $opened.code IS NOT NONE { RETURN { code: $opened.code }; };
     RETURN object::extend($opened, { app_password: $app.id });
-} COMMENT "Session app_password d'un mot de passe ({ app_password, session : à renouveler, client, access_slot }) : mot de passe valide, politique, identité et organisation actives, droits recalculés (permissions du mot de passe déclarées utilisables et encore détenues, sinon AUTH_APP_PASSWORD_NO_PERMISSION) ; session désignée, session active reprise s'il lui reste plus de 5 min, ou nouvelle ; ce que porte le jeton d'accès et app_password. Session système";
+} COMMENT "Session app_password d'un mot de passe ({ app_password, protocol : celui de la vérification, absent au renouvellement, session : à renouveler, client, access_slot }) : mot de passe valide (sinon AUTH_APP_PASSWORD_INVALID), protocole permis (sinon AUTH_APP_PASSWORD_PROTOCOL_NOT_ALLOWED), politique, identité et organisation actives, droits recalculés (permissions du mot de passe déclarées utilisables et encore détenues, sinon AUTH_APP_PASSWORD_NO_PERMISSION) ; session désignée, session active reprise s'il lui reste plus de 5 min, ou nouvelle ; ce que porte le jeton d'accès et app_password. Session système";
 
 -- ----------------------------------------------------------------------------
 -- fn::auth_app_password_verify : connexion d'un logiciel par l'hôte des protocoles
@@ -428,7 +464,7 @@ DEFINE FUNCTION OVERWRITE fn::auth_app_password_verify($params: object) {
         fields: {
             password_hash: { pipeline: [{ rule: "hexadecimal", options: { min_length: 64, max_length: 64, allow_prefix: false } }], required: true },
             identifier: { pipeline: [{ rule: "email", options: { max_length: 254 } }], required: true },
-            protocol: { pipeline: [{ rule: "enum", options: { allowed: ["smtp", "imap", "pop3", "managesieve", "dav", "jmap"], case_sensitive: true } }], required: true },
+            protocol: { pipeline: [{ rule: "enum", options: { allowed: fn::auth_app_password_protocols({}), case_sensitive: true } }], required: true },
             client: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {
                 ip: { pipeline: [{ rule: "ip" }], required: true },
                 user_agent: { pipeline: [{ rule: "optional_string", options: { max_length: 512 } }] }
@@ -464,12 +500,17 @@ DEFINE FUNCTION OVERWRITE fn::auth_app_password_verify($params: object) {
         IF !$status.ok { RETURN $status; };
         RETURN fn::error_result(IF $status.data.locked { "AUTH_TOO_MANY_ATTEMPTS" } ELSE { "AUTH_APP_PASSWORD_INVALID" }, $p.language, {});
     };
-    LET $issued = fn::auth_app_password_session_open({ app_password: $app.id, client: $p.client, access_slot: $p.access_slot });
+    LET $issued = fn::auth_app_password_session_open({ app_password: $app.id, protocol: $p.protocol, client: $p.client, access_slot: $p.access_slot });
+    -- Protocole non permis : mot de passe juste, refus noté au journal sans compter d'échec
+    IF $issued.code = "AUTH_APP_PASSWORD_PROTOCOL_NOT_ALLOWED" {
+        LET $noted = fn::auth_app_password_log({ app_password: $app.id, protocol: $p.protocol, ip: $p.client.ip, client_name: $p.client_name, refused: true });
+        IF $noted.code IS NOT NONE { RETURN fn::error_result($noted.code, $p.language, {}); };
+    };
     IF $issued.code IS NOT NONE { RETURN fn::error_result($issued.code, $p.language, {}); };
-    LET $logged = fn::auth_app_password_log({ app_password: $app.id, protocol: $p.protocol, ip: $p.client.ip, client_name: $p.client_name });
+    LET $logged = fn::auth_app_password_log({ app_password: $app.id, protocol: $p.protocol, ip: $p.client.ip, client_name: $p.client_name, refused: false });
     IF $logged.code IS NOT NONE { RETURN fn::error_result($logged.code, $p.language, {}); };
     RETURN fn::result_ok(object::remove($issued, "code"));
-} COMMENT "Vérifie un mot de passe d'application présenté par un logiciel ({ password_hash, identifier : adresse e-mail de connexion, protocol, client { ip, user_agent }, client_name, ip_hash, identifier_hash, access_slot }) : adresse IP bloquée refusée ; mot de passe inconnu ou d'une autre identité compté (AUTH_APP_PASSWORD_INVALID, puis AUTH_TOO_MANY_ATTEMPTS) ; révoqué ou expiré refusé sans compter ; session app_password partagée, journal regroupé ; ce que porte le jeton d'accès et app_password. Session système";
+} COMMENT "Vérifie un mot de passe d'application présenté par un logiciel ({ password_hash, identifier : adresse e-mail de connexion, protocol, client { ip, user_agent }, client_name, ip_hash, identifier_hash, access_slot }) : adresse IP bloquée refusée ; mot de passe inconnu ou d'une autre identité compté (AUTH_APP_PASSWORD_INVALID, puis AUTH_TOO_MANY_ATTEMPTS) ; révoqué ou expiré refusé sans compter ; protocole absent de ceux du mot de passe refusé sans compter (AUTH_APP_PASSWORD_PROTOCOL_NOT_ALLOWED, refus noté au journal, aucune session) ; session app_password partagée, journal regroupé ; ce que porte le jeton d'accès et app_password. Session système";
 
 -- ----------------------------------------------------------------------------
 -- fn::auth_app_password_session_renew : nouveau jeton pour une connexion longue

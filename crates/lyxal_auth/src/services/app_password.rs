@@ -45,7 +45,9 @@ pub const LOGIN_CACHE_CAPACITY: usize = 10_000;
 /// Une vérification gardée en mémoire cesse de servir une minute avant l'expiration de son jeton.
 const LOGIN_CACHE_MARGIN: Duration = Duration::from_secs(60);
 
-/// Protocole qui présente le mot de passe (journal des connexions).
+/// Protocole qui présente le mot de passe : contrôlé par la base contre les protocoles choisis à
+/// la création, et noté au journal des connexions. Pendant Rust de la liste fermée
+/// `fn::auth_app_password_protocols`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum AppProtocol {
     /// Envoi de courrier (soumission SMTP).
@@ -63,6 +65,16 @@ pub enum AppProtocol {
 }
 
 impl AppProtocol {
+    /// Les six protocoles, dans l'ordre de `fn::auth_app_password_protocols` (tri des noms).
+    pub const ALL: [Self; 6] = [
+        Self::Dav,
+        Self::Imap,
+        Self::Jmap,
+        Self::ManageSieve,
+        Self::Pop3,
+        Self::Smtp,
+    ];
+
     /// Nom enregistré (`smtp`, `imap`, `pop3`, `managesieve`, `dav`, `jmap`).
     pub fn as_str(self) -> &'static str {
         match self {
@@ -74,6 +86,20 @@ impl AppProtocol {
             Self::Jmap => "jmap",
         }
     }
+}
+
+/// Demande de création d'un mot de passe d'application. Permissions et protocoles sont remis
+/// tels quels : la base les contrôle (rapport de `lyxal_core`) et les trie.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AppPasswordRequest {
+    /// Nom de l'appareil ou du logiciel.
+    pub name: String,
+    /// Permissions choisies.
+    pub permissions: Vec<String>,
+    /// Protocoles choisis (noms de [`AppProtocol::as_str`]).
+    pub protocols: Vec<String>,
+    /// Expiration (facultative ; la politique peut l'imposer).
+    pub expires_at: Option<AuthDatetime>,
 }
 
 /// Tentative de connexion présentée par l'hôte des protocoles.
@@ -311,13 +337,12 @@ impl<R: KeyResolver + 'static> AppPasswordService<R> {
     }
 
     /// Crée un mot de passe d'application pour l'utilisateur de la session interactive `caller`
-    /// (action sensible, revérifiée par la base) ; le mot de passe n'est rendu qu'ici.
+    /// (action sensible, revérifiée par la base), limité aux permissions et aux protocoles de la
+    /// demande ; le mot de passe n'est rendu qu'ici.
     pub async fn create(
         &self,
         caller: &SessionCaller,
-        name: &str,
-        permissions: Vec<String>,
-        expires_at: Option<AuthDatetime>,
+        request: AppPasswordRequest,
     ) -> AuthResult<AppPasswordIssued> {
         if caller.kind != "interactive" || caller.identity.is_none() {
             return Err(AuthError::Rejected("AUTH_PERMISSION_DENIED"));
@@ -329,9 +354,10 @@ impl<R: KeyResolver + 'static> AppPasswordService<R> {
             .store
             .app_password_create(AppPasswordCreateParams {
                 session: caller.session.to_sql(),
-                name: name.to_string(),
-                permissions,
-                expires_at,
+                name: request.name,
+                permissions: request.permissions,
+                protocols: request.protocols,
+                expires_at: request.expires_at,
                 password_hash: self.password_hash(&normalized).await?,
             })
             .await?;
@@ -641,20 +667,13 @@ mod tests {
 
     #[test]
     fn protocols_have_their_stored_names() {
-        let names: Vec<&str> = [
-            AppProtocol::Smtp,
-            AppProtocol::Imap,
-            AppProtocol::Pop3,
-            AppProtocol::ManageSieve,
-            AppProtocol::Dav,
-            AppProtocol::Jmap,
-        ]
-        .into_iter()
-        .map(AppProtocol::as_str)
-        .collect();
+        let names: Vec<&str> = AppProtocol::ALL
+            .into_iter()
+            .map(AppProtocol::as_str)
+            .collect();
         assert_eq!(
             names,
-            ["smtp", "imap", "pop3", "managesieve", "dav", "jmap"]
+            ["dav", "imap", "jmap", "managesieve", "pop3", "smtp"]
         );
     }
 }
