@@ -2,8 +2,10 @@
 
 Guide pour la personne qui écrit, relit ou publie un connecteur de `lyxal_connect` : forme d'un
 paquet, opérations déclarées, fonctions propres et leur liste blanche, schémas spéciaux, ce que
-fait l'exécution, essais, brouillon depuis OpenAPI, catalogue publié et installation,
-publication à chaud, webhooks (§14) et déclencheurs par interrogation (§15).
+fait l'exécution, essais, générateur depuis OpenAPI, Swagger, GraphQL, Discovery et Stone et
+relecture outillée (§11), tableau de bord du catalogue et suivi des spécifications (§11.1),
+catalogue publié et installation, publication à chaud, webhooks (§14) et déclencheurs par
+interrogation (§15).
 
 Exemples : le connecteur d'essai [`connectors/test_echo/`](connectors/test_echo/) (toutes les
 formes : opérations déclarées, fonctions propres, pagination par curseur, en-tête `Link` et
@@ -494,13 +496,15 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
   spécification tierce n'est pas recopiée dans le dépôt quand sa licence l'interdit).
 * **Sorties** : `connector.json`, `services/<service>.json` (toutes les opérations non exclues :
   service complet), les cas enregistrés `tests/fixtures/recorded/<id>/` (§10) et le rapport
-  `coverage.md`. `generate.toml` et `coverage.md` restent dans `connectors/<id>/` mais **hors du
+  `coverage.md` (titre, version et empreinte de la spécification lue, opérations couvertes et
+  exclues, écarts, points à relire). `generate.toml` et `coverage.md` restent dans `connectors/<id>/` mais **hors du
   paquet** : ni la liasse embarquée, ni l'empreinte, ni `lyxal-connect-check` ne les lisent, et
   une publication à chaud qui les envoie est refusée (`layout`).
 * **Réglages** (`generate.toml`) : `[graphql]` (`path`, `title`, `version`), `[stone]` (`title`,
   `version`), `[connector]` (`id`, `version` initiale, `stability`,
   `categories`, `documentation`, `base_url`, `host_suffixes`, `names_from`, `max_pages`),
-  `[source]` (`path`, `url`, `license`), `[services]` (`map` étiquette → service, `prefix` par
+  `[source]` (`path`, `url`, `download`, `license` ; `download` : adresse HTTPS du fichier publié,
+  lue seulement par `spec_watch.py --fetch`, §11.1), `[services]` (`map` étiquette → service, `prefix` par
   préfixe de chemin, `labels`, `default`), `[exclude]` (`"MÉTHODE /chemin" = "raison"`),
   `[labels_fr]` (opération → libellé français), `[auth] entries` (moyens écrits à la main),
   `[pagination]`, `[errors]` (style et pointeur du code, par défaut ou par opération), `[output]`,
@@ -551,7 +555,8 @@ Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
 * **CI** (`scripts/ci/check_connectors.py`) : génération reproduite à l'identique
   (`generate.py --check` ; non rejouée si la spécification n'est pas dans le dépôt), aucun point
   non coché, aucun libellé « (à traduire) », chaque opération avec au moins un cas, aucun cas
-  d'une opération inconnue. Essais du générateur : `scripts/connect/tests/test_generate.py`.
+  d'une opération inconnue. Essais du générateur : `scripts/connect/tests/test_generate.py`,
+  `test_graphql.py`, `test_discovery.py`, `test_stone.py`.
 
 Preuve de bout en bout : `connectors/test_openapi/` (connecteur d'essai, hôte
 `api.atelier.lyxal.test`), généré depuis `tests/fixtures/openapi/test_openapi.json`, écrite pour
@@ -559,6 +564,51 @@ les essais ; `connectors/test_graphql/`, `test_discovery/` et `test_stone/` (hô
 `api.vitrine.lyxal.test`, `api.agenda.lyxal.test`, `api.coffre.lyxal.test`), générés depuis
 `tests/fixtures/graphql/`, `tests/fixtures/discovery/` et `tests/fixtures/stone/` ; leurs cas sont
 rejoués par `tests/it/execute.rs`. Essais du générateur : `scripts/connect/tests/`.
+
+### 11.1. Tableau de bord et suivi des spécifications (PR G3)
+
+Deux outils hors exécution complètent le générateur ; ni l'un ni l'autre n'écrit dans le dépôt
+ni n'est appelé par Lyxal en marche.
+
+**Tableau de bord** : `python3 -I scripts/connect/coverage.py [--json] [--output FICHIER]` lit tous
+les paquets de `connectors/`, les rapports `coverage.md` et les cas enregistrés, et rend :
+
+* par connecteur : version, origine (spécification et son entrée, ou écrit à la main), version et
+  empreinte de la spécification notées à la dernière génération, opérations déclarées (générées,
+  écrites à la main et gardées, exclues), opérations rejouées par au moins un cas, points à relire
+  non cochés, écarts depuis la génération précédente ;
+* par entrée (OpenAPI, Swagger 2.0, GraphQL, Google Discovery, Dropbox Stone, écrit à la main) :
+  connecteurs, opérations déclarées, générées et exclues ;
+* les **anomalies** : connecteur généré sans rapport ou à rapport illisible, version ou compte
+  d'opérations du rapport différents du paquet, empreinte non notée, opération d'un connecteur
+  généré sans cas enregistré. Sortie 1 s'il y en a, 2 si un paquet est illisible.
+
+La relecture (plan §6.3) s'y suit : le tableau compte les points « à relire » non cochés de
+chaque rapport, que la CI refuse (§11).
+
+**Suivi des spécifications** : `python3 -I scripts/connect/spec_watch.py [connectors/<id> …]
+[--fetch] [--download-dir DIR] [--json]`, lancé à la main ou par une tâche planifiée **hors
+production** (machine d'outillage), jamais par la CI. Pour chaque connecteur généré :
+
+* l'**empreinte** de la spécification (SHA-256 du fichier, fins de ligne `CRLF` ramenées à `LF` ;
+  répertoire Stone : SHA-256 des lignes triées `<fichier>:<SHA-256>` de ses fichiers `.stone`)
+  et sa **version** sont comparées à celles que `generate.py` a notées dans `coverage.md` ;
+* source lue : `[source] path` par défaut ; avec `--fetch`, `[source] download`, téléchargée par la
+  bibliothèque standard de Python : HTTPS seulement, sans identifiants dans l'adresse, délai
+  (`--timeout`, 30 s), taille bornée (`--max-bytes`, 32 Mio), redirections suivies vers le même
+  hôte en HTTPS seulement (3 au plus), réponse `200` exigée ; fichier gardé dans
+  `--download-dir` pour la régénération (`generate.py --spec`), sinon effacé ; un répertoire
+  Stone ne se télécharge pas ;
+* empreinte différente : la génération est rejouée **en mémoire** et le suivi dit ce qui
+  changerait (opérations ajoutées, retirées, modifiées, entrées obligatoires ajoutées, en-tête,
+  version du connecteur qui en résulterait et s'il s'agit d'une rupture) ;
+* sortie 0 sans changement (ou spécification indisponible sur le poste), 1 si un changement est
+  signalé (empreinte ou version différente, empreinte non notée), 2 sur une erreur.
+
+Ensuite la personne qui suit le connecteur régénère (`generate.py`), relit les points nouveaux
+(§11) et propose la nouvelle version par une PR. Essais : `scripts/connect/tests/test_coverage.py`
+et `test_spec_watch.py` (aucun appel réseau : spécifications des connecteurs d'essai, faux
+téléchargement).
 
 ## 12. Catalogue publié, installation, publication à chaud
 

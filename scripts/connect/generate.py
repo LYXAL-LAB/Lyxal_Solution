@@ -27,7 +27,9 @@ et écrit, conforme au contrôle des paquets (`ConnectorPackage::check`) sans re
   service, un cas `404` et un cas `429` de plus, `<opération>.404.json`, `<opération>.429.json`),
   dont la requête attendue est calculée ici **indépendamment** des fonctions déclarées du module
   (deux chemins de calcul : un écart révèle un défaut), rejoués par `tests/it/execute.rs` ;
-* le rapport `connectors/<id>/coverage.md` : opérations couvertes, exclues et pourquoi, écarts
+* le rapport `connectors/<id>/coverage.md` : version et empreinte de la spécification lue (PR G3,
+  relues par `scripts/connect/spec_watch.py` et `scripts/connect/coverage.py`), opérations
+  couvertes, exclues et pourquoi, écarts
   depuis la génération précédente, **points à relire** (cases à cocher, gardées d'une génération
   à l'autre ; la CI refuse un point non coché) ;
 * la table `[names]` de `generate.toml` (noms stables : une régénération ne change jamais un nom
@@ -56,6 +58,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import re
 import sys
@@ -293,6 +296,27 @@ def read_spec(path: Path, settings: dict | None = None) -> tuple[dict, str]:
     if not re.match(r"3\.[01]\.", version):
         raise GenerateError("description : OpenAPI 3.0, 3.1, Swagger 2.0, GraphQL, Google Discovery ou Dropbox Stone attendu")
     return document, f"OpenAPI {version}"
+
+
+def spec_files(path: Path) -> list[Path]:
+    """Fichiers lus de la spécification : le fichier, ou les fichiers `.stone` d'un répertoire
+    (ceux que lit `read_stone`)."""
+    if path.is_dir():
+        return sorted(path.glob("*.stone"))
+    return [path]
+
+
+def spec_fingerprint(path: Path) -> str:
+    """Empreinte de la spécification lue (PR G3), notée dans `coverage.md` et comparée par
+    `scripts/connect/spec_watch.py` : SHA-256 du fichier, fins de ligne `CRLF` ramenées à `LF` (une
+    extraction Windows ne change pas l'empreinte) ; répertoire Stone : SHA-256 de la liste triée des
+    lignes `<nom>:<SHA-256 du fichier>` jointes par `LF`."""
+    def digest(file: Path) -> str:
+        return hashlib.sha256(file.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    if not path.is_dir():
+        return "sha256:" + digest(path)
+    lines = sorted(f"{file.name}:{digest(file)}" for file in spec_files(path))
+    return "sha256:" + hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
 
 
 def first_sentence(text: str | None) -> str:
@@ -2639,6 +2663,7 @@ class Generator:
             "les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un point non coché).",
             "",
             f"* Spécification : {info.get('title', '?')}, version `{info.get('version', '?')}` ({self.spec_kind})",
+            f"* Empreinte de la spécification : `{spec_fingerprint(self.spec_path)}`",
             f"* Source : {source.get('url', 'non notée')}",
             f"* Licence de la spécification : {source.get('license', 'non notée')}",
             f"* Version du connecteur : `{header['version']}`",

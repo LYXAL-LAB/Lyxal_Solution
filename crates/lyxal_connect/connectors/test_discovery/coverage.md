@@ -4,6 +4,7 @@ Rapport écrit par `scripts/connect/generate.py` (plan §6) : ne pas le modifier
 les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un point non coché).
 
 * Spécification : Agenda API (essai), version `20261201` (Google Discovery agenda:v1)
+* Empreinte de la spécification : `sha256:7cd4fd73b2914e640396f37381c3d42a22a51d965c4f2ceba4e4a4e045fdde62`
 * Source : crates/lyxal_connect/tests/fixtures/discovery/test_discovery.json (écrit pour les essais)
 * Licence de la spécification : écrit pour Lyxal (essais), MIT OR Apache-2.0
 * Version du connecteur : `0.1.0`

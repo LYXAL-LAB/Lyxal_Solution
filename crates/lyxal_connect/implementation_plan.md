@@ -1212,6 +1212,34 @@ contient un point « à relire » non coché.
   les changements (exécuté à la main ou par une tâche planifiée hors production).
 * Mise à jour de `CONNECTORS.md` : format répertoire, opérations déclarées, générateur, relecture.
 
+### 6.4 bis. Exécution de la PR G3 (faite)
+
+* **Tableau de bord** : `scripts/connect/coverage.py` lit les paquets `connectors/<id>/`, leurs
+  rapports `coverage.md` et réglages `generate.toml`, et les cas enregistrés ; rend en Markdown
+  (ou JSON) les opérations par connecteur et par entrée de spécification (déclarées, générées,
+  gardées, exclues, rejouées par un cas), la version et l'empreinte de chaque spécification, les
+  points à relire non cochés, les écarts depuis la génération précédente et les anomalies
+  (sortie 1).
+* **Suivi des spécifications** : `scripts/connect/spec_watch.py` relit la spécification de chaque
+  connecteur généré (`[source] path`, ou `[source] download` par `--fetch` : bibliothèque standard,
+  HTTPS, délai, taille bornée, redirections vers le même hôte seulement, jamais lancé par la CI),
+  compare empreinte et version à celles notées par la dernière génération et rejoue la génération
+  en mémoire pour signaler les opérations ajoutées, retirées, modifiées et la version qui en
+  résulterait (sortie 1 sur un changement, 2 sur une erreur).
+* **Générateur** : `generate.py` note l'empreinte de la spécification lue dans `coverage.md`
+  (`spec_fingerprint`) ; rapports des connecteurs d'essai `test_openapi`, `test_graphql`,
+  `test_discovery`, `test_stone` régénérés (paquets et versions inchangés).
+* **Documentation** : `CONNECTORS.md` (sommaire, §11 réglages et sorties, §11.1 tableau de bord
+  et suivi).
+* **Essais** : `scripts/connect/tests/test_coverage.py` et `test_spec_watch.py` (aucun appel
+  réseau : spécifications locales des connecteurs d'essai copiées et modifiées, faux
+  téléchargement) ; CI `ci.yml`, job `test`, et `scripts/ci/ci_local.sh`.
+* **Rust, SurrealQL** : aucun fichier changé ; la table « Possibilités SurrealDB évaluées » est
+  sans objet pour G3. Aucune primitive nouvelle de `lyxal_core` ni de `lyxal_crypto`.
+* **Écarts au plan, soumis au CTO** : README, « Décisions prises en PR G3 » (référence du suivi
+  dans `coverage.md`, empreinte, clé `[source] download`, bornes du téléchargement, connecteurs
+  générés plutôt que publiés, codes de sortie, anomalies du tableau de bord).
+
 ## 7. Lot B — nouveaux connecteurs (validé par le CTO, détaillé)
 
 Neuf connecteurs, **services complets** générés puis relus (§6) ; trois PR de trois connecteurs.
@@ -1593,7 +1621,7 @@ Structures internes (`pub(crate)`, jamais `Serialize`) : `DeclaredOperation`, `H
 | | A7 | Schémas d'authentification du catalogue (GitHub App, clé composée, SigV4) — **faite** (§5.7 bis) ; OAuth 1.0a et certificat client TLS reportés | moyenne |
 | Chaîne | G1 | Générateur OpenAPI, cas générés, rapport, relecture outillée — **faite** (§6.1 bis) | grande |
 | | G2 | GraphQL, Discovery, Stone — **faite** (§6.1 ter) | moyenne |
-| | G3 | Suivi des spécifications, documentation | petite |
+| | G3 | Suivi des spécifications, documentation — **faite** (§6.4 bis) | petite |
 | Lot B | B1 | GitHub, Notion, Dropbox | grande (≈ 1 600 opérations) |
 | | B2 | HubSpot, Brevo, WhatsApp Business | grande (≈ 1 860) |
 | | B3 | Qonto, Pennylane, Shopify | grande (≈ 1 210) |

@@ -25,7 +25,7 @@ step "Auto-test du banc lyxal_core"; python3 -I scripts/ci/test_lyxal_core_selft
 step "Bibliothèque lyxal_core"; python3 -I scripts/ci/test_lyxal_core.py
 step "Tests SurrealQL des modules"; python3 -I scripts/ci/test_lyxal_modules.py
 step "Cryptographie";        scripts/ci/crypto_checks.sh
-step "Générateur de connecteurs"; for essai in generate graphql discovery stone; do python3 -I "scripts/connect/tests/test_$essai.py"; done
+step "Générateur de connecteurs"; for essai in generate graphql discovery stone coverage spec_watch; do python3 -I "scripts/connect/tests/test_$essai.py"; done
 step "Fichiers de connecteurs"; python3 -I scripts/ci/check_connectors.py
 step "Tests";                scripts/ci/test_all.sh
 if [ "${FUZZ}" = 1 ]; then

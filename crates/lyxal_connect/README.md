@@ -922,7 +922,7 @@ leur déclaration est contrôlée par `ConnectorPackage` (`src/composite.rs`) et
 * **Reportés** (plan §5.7, §10.4) : OAuth 1.0a (signature HMAC-SHA1 absente de `lyxal_crypto`) et
   certificat client TLS ; attendent une décision du CTO.
 
-## Chaîne de génération (PR G1, PR G2)
+## Chaîne de génération (PR G1, PR G2, PR G3)
 
 `scripts/connect/generate.py` (guide : `CONNECTORS.md` §11) écrit le paquet d'un connecteur depuis
 sa spécification OpenAPI 3.0 / 3.1 (JSON, ou YAML avec PyYAML) ou Swagger 2.0 et ses réglages
@@ -956,6 +956,40 @@ Essais du générateur : `scripts/connect/tests/test_generate.py`, `test_graphql
 `test_discovery.py`, `test_stone.py`. Aucun SurrealQL, aucune table, aucune fonction publique n'a
 changé ; côté Rust, trois paquets d'essai (`TEST_GRAPHQL`, `TEST_DISCOVERY`, `TEST_STONE`, non
 publiés par la release) dont les cas sont rejoués par `tests/it/execute.rs`.
+
+**PR G3** : outillage de suivi (guide : `CONNECTORS.md` §11.1), hors exécution, sans réseau dans
+la CI :
+
+* `scripts/connect/coverage.py` : tableau de bord du catalogue (Markdown, ou JSON par `--json`) :
+  par connecteur, version, spécification lue (titre, entrée, version, empreinte), opérations
+  déclarées, générées, gardées et exclues, opérations rejouées par un cas, points à relire non
+  cochés, écarts depuis la génération précédente ; totaux par entrée de spécification ; anomalies
+  (rapport absent ou différent du paquet, empreinte non notée, opération générée sans cas).
+* `scripts/connect/spec_watch.py` : relit la spécification de chaque connecteur généré
+  (`[source] path`, ou `[source] download` par `--fetch` : HTTPS, délai, taille bornée,
+  redirections vers le même hôte seulement), compare empreinte et version à celles de la dernière
+  génération et, en cas de changement, rejoue la génération en mémoire pour dire les opérations
+  ajoutées, retirées ou modifiées et la version qui en résulterait. À la main ou par une tâche
+  planifiée hors production ; jamais par la CI.
+* `scripts/connect/generate.py` note désormais l'empreinte de la spécification lue dans
+  `coverage.md` (`spec_fingerprint`) ; les rapports des quatre connecteurs d'essai générés sont
+  régénérés (une ligne de plus, paquets et versions inchangés).
+
+Essais : `scripts/connect/tests/test_coverage.py`, `test_spec_watch.py` (CI `ci.yml`, job `test`,
+et `scripts/ci/ci_local.sh`). Aucun SurrealQL, aucune table, aucune fonction publique, aucun
+Rust n'a changé.
+
+## Décisions prises en PR G3, absentes du plan (choix prudents, soumis au CTO)
+
+| Point | Décision |
+| :--- | :--- |
+| Référence du suivi | La dernière génération, lue dans `coverage.md` (version et empreinte de la spécification) ; aucun fichier d'état propre au suivi, rien d'écrit dans le dépôt par les deux outils |
+| Empreinte | Notée par `generate.py` dans `coverage.md` (ligne « Empreinte de la spécification ») ; SHA-256 du fichier, `CRLF` ramené à `LF` (une extraction Windows ne signale rien) ; répertoire Stone : SHA-256 des lignes triées `<fichier>:<SHA-256>` de ses fichiers `.stone` (ceux que lit le générateur) |
+| Adresse de téléchargement | Nouvelle clé `[source] download` (adresse HTTPS du fichier publié), à part de `[source] url` qui reste un texte libre de provenance ; lue seulement par `spec_watch.py --fetch` |
+| Téléchargement | Bibliothèque standard de Python ; HTTPS seulement, sans identifiants dans l'adresse ; 30 s et 32 Mio par défaut (`--timeout`, `--max-bytes`) ; 3 redirections au plus, vers le même hôte en HTTPS ; `200` exigé ; aucun téléchargement de répertoire Stone ; l'adresse n'apparaît dans aucun message d'erreur |
+| Connecteurs suivis | Les connecteurs **générés** (`generate.toml`) ; le plan disait « publiés » : un connecteur écrit à la main n'a pas de spécification déclarée |
+| Changement signalé | Empreinte ou version différente, ou empreinte non notée (sortie 1) ; génération rejouée en mémoire pour les écarts ; une spécification absente du poste est « indisponible » (sortie 0), une erreur sort en 2 |
+| Anomalies du tableau de bord | Sortie 1 quand un connecteur généré a un rapport absent, illisible ou différent du paquet, une empreinte non notée ou une opération sans cas ; le tableau n'est pas un contrôle de la CI (`check_connectors.py` garde ses règles), seuls ses essais y tournent |
 
 ## Décisions prises en PR G2, absentes du plan (validées par le CTO le 2026-12-05)
 
