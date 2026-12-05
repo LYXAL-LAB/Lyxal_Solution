@@ -2,7 +2,8 @@
 
 Évolutions à venir du crate (contrat réseau réalisé au lot 3, socle courrier au lot 4,
 réception SMTP au lot 5, envoi au lot 6, IMAP au lot 8, recherche plein texte, tri, fils et POP3
-au lot 9, filtres Sieve, ManageSieve et réponse d'absence au lot 10). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
+au lot 9, filtres Sieve, ManageSieve et réponse d'absence au lot 10, rapports DMARC et TLS reçus
+au sous-lot 7a). Son objet et son état actuel sont décrits par le [`README.md`](README.md), les
 études et les mesures par [`RECHERCHE_SOURCES.md`](RECHERCHE_SOURCES.md), la provenance des
 sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par `implementation_plan.md` à la
 racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute ligne de code
@@ -12,12 +13,27 @@ racine du dépôt ; chaque lot a son propre plan, validé par le CTO avant toute
 
 | Lot | Contenu pour ce crate | Sources principales | Prérequis |
 | :- | :--- | :--- | :--- |
-| 7 — Transport sûr et rapports | MTA-STS, DANE, TLS-RPT, rapports DMARC reçus et émis, ARC | Stalwart `smtp/reporting`, `outbound/{dane,mta_sts}` ; Mox | lot 6 |
+| 7 — Transport sûr et rapports | Rapports DMARC et TLS-RPT reçus (7a, réalisé) ; MTA-STS (7b), rapports DMARC et TLS-RPT émis (7c), ARC (7d), DANE (7e), `REQUIRETLS` et `TLS-Required: No` (7f), selon `implementation_plan.md` | Stalwart `smtp/reporting`, `outbound/{dane,mta_sts}` ; Mox | lot 6 |
 | 11 — Anti-spam | Règles, listes DNS, classement bayésien et apprentissage, réputation, quarantaine (sans la partie IA de Stalwart, propriétaire) | Stalwart `spam-filter`, `nlp` ; Mox `junk` | lot 5 |
 | 12 — JMAP courrier | Cœur JMAP, courrier, dépôt, identités, fils, push, WebSocket, blobs, quotas, Sieve | Stalwart `jmap` | lots 6, 8 |
 | 13 — Administration du courrier | Routes HTTP (domaines, clés DKIM et rotation, contrôle DNS, file, quarantaine), certificats automatiques, configuration automatique des logiciels | Stalwart `common/network/{acme,autoconfig}` ; Mox `autotls` | lot 6 |
 | 21 — Durcissement et conformité | Fuzzing, essais de charge, suites de conformité (décision P10), corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Essais ci-dessous, audit `lyxal-audit`, procédures d'exploitation, documents définitifs | — | lot 21, moyens P11 |
+
+## Sous-lot 7a (réalisé) : points ouverts
+
+Rapports DMARC et TLS reçus (README, « État actuel : rapports reçus »). Les sous-lots 7b à 7f
+suivent `implementation_plan.md`, gardé jusqu'à la fin du lot. Restent :
+
+* **Décisions d'exécution soumises au CTO** : `implementation_plan.md` §17.1 (21 points, dont la
+  limite quotidienne rendue comme un état sans code `MAIL_REPORT_LIMIT_REACHED`, la clé
+  d'idempotence BLAKE3 et la réponse `250` à tout rapport écarté).
+* **Écran de consultation** : les fonctions `fn::mail_report_list`, `_get` et `_summary` existent ;
+  routes HTTP et écran d'administration au lot 13.
+* **Mesures** : la lecture d'un rapport de 100 000 lignes et son inscription par lots de 500 ne
+  sont pas encore mesurées sur la machine de référence (objectifs du plan §15.4).
+* **Texte des RFC 7489 et 8460** : non relu (pas d'accès au réseau) ; les règles marquées « à
+  relire » au plan §16.3 restent à confronter avant la fin du lot 7.
 
 ## Lot 10 (réalisé) : points ouverts
 
@@ -133,8 +149,9 @@ publication DNS »). Restent :
   domaine (passage à `quarantine` après quelques semaines de rapports, lot 7), SPF propre à un
   domaine qui envoie aussi par un autre service, et écran d'administration de l'état
   (`mail_domain_dns`, `dns_state` des clés) : lot 13.
-* **Enregistrements du lot 7.** MTA-STS (`_mta-sts` TXT et hôte `mta-sts`), TLS-RPT
-  (`_smtp._tls`) et TLSA de DANE à ajouter à la même déclaration (`fn::mail__dns_records`) ;
+* **Enregistrements du lot 7.** `rua=` du DMARC et TXT `_smtp._tls` déclarés depuis le
+  sous-lot 7a ; MTA-STS (`_mta-sts` TXT et hôte `mta-sts`, 7b) et TLSA de DANE (DANE de nos
+  serveurs reporté, décision W14) à ajouter à la même déclaration (`fn::mail__dns_records`) ;
   TLSA attend l'ajout de ce type à `lyxal_infra`.
 * **Plusieurs nœuds de `lyxal-groupware`.** Les valeurs déclarées sont celles du nœud qui
   réserve la tâche : `[dns.publish]` (et `smtp.hostname` quand `mx_hosts` est absent) doit être

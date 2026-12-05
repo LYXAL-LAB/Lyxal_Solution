@@ -103,6 +103,21 @@ THEN {
     IF $refusal IS NOT NONE { THROW $refusal; };
 };
 
+-- Rapports reçus (sous-lot 7a) : écriture réservée, jamais rouverts, lignes immuables
+DEFINE EVENT OVERWRITE mail_report_guard ON TABLE mail_report
+WHEN $event IN ["CREATE", "UPDATE"]
+THEN {
+    LET $refusal = fn::mail_write_refusal("mail_report", $before, $after);
+    IF $refusal IS NOT NONE { THROW $refusal; };
+};
+
+DEFINE EVENT OVERWRITE mail_report_row_guard ON TABLE mail_report_row
+WHEN $event IN ["CREATE", "UPDATE"]
+THEN {
+    LET $refusal = fn::mail_write_refusal("mail_report_row", $before, $after);
+    IF $refusal IS NOT NONE { THROW $refusal; };
+};
+
 DEFINE EVENT OVERWRITE mail_sieve_seen_guard ON TABLE mail_sieve_seen
 WHEN $event IN ["CREATE", "UPDATE"]
 THEN {

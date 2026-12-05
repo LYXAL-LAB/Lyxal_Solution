@@ -13,7 +13,9 @@
 //!   port 25 : adresse d'enveloppe, SPF sur `MAIL FROM`, DKIM du domaine de l'enveloppe (§10.2) ;
 //! * la réponse `250` n'est donnée qu'après la remise, l'inscription des avis et la mise en file
 //!   des transferts ; une panne de l'une de ces étapes : `451`, l'expéditeur réessaie (remises,
-//!   avis et transferts rejouables sans doublon).
+//!   avis et transferts rejouables sans doublon) ;
+//! * `RCPT TO` d'une adresse de rapport d'un domaine (sous-lot 7a) : retenue à part, le rapport
+//!   est lu et inscrit par le même chemin ([`crate::report`]), jamais déposé en boîte.
 
 use super::*;
 use crate::auth::OrganizationalDomain;
@@ -98,6 +100,43 @@ impl SmtpSession {
                 account: resolved.account,
                 sieve: resolved.sieve,
             });
+        }
+        transaction.accepted += 1;
+        self.shared.metrics.recipient_accepted();
+        self.io.reply(250, "2.1.5", "Recipient OK");
+        Flow::Continue
+    }
+
+    /// `RCPT TO` d'une adresse de rapport d'un domaine (sous-lot 7a) : le rapport est lu et
+    /// inscrit après la fin des données, jamais déposé en boîte.
+    pub(super) async fn accept_report(
+        &mut self,
+        resolved: ResolvedRecipient,
+        declared: Option<u64>,
+    ) -> Flow {
+        let Some(target) = crate::report::ReportTarget::from_resolved(&resolved) else {
+            return self.refuse_recipient(RefusedReason::Unknown).await;
+        };
+        let max = u64::try_from(resolved.max_message_bytes).unwrap_or(0);
+        if declared.is_some_and(|size| size > max) {
+            self.io.reply(
+                552,
+                "5.3.4",
+                "Message size exceeds the recipient's maximum message size",
+            );
+            self.shared.metrics.recipient_refused(RefusedReason::Size);
+            return Flow::Continue;
+        }
+        let Some(transaction) = self.transaction.as_mut() else {
+            return Flow::Continue;
+        };
+        if !transaction
+            .reports
+            .iter()
+            .any(|known| known.address == target.address)
+        {
+            transaction.max_bytes = transaction.max_bytes.min(max);
+            transaction.reports.push(target);
         }
         transaction.accepted += 1;
         self.shared.metrics.recipient_accepted();

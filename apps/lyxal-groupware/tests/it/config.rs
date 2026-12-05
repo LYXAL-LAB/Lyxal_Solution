@@ -388,6 +388,51 @@ fn dns_publication_values_derive_from_the_smtp_hostname_and_outbound() {
 }
 
 #[test]
+fn the_reports_section_has_defaults_and_bounds() {
+    // Rapports reçus (sous-lot 7a) : valeurs par défaut de lyxal_mail_proto::report
+    let config = try_config(&toml("config", "")).expect("configuration");
+    let limits = config.reports.limits().expect("bornes");
+    assert_eq!(limits.max_part_bytes, 10 << 20);
+    assert_eq!(limits.max_decompressed_bytes, 50 << 20);
+    assert_eq!(limits.max_ratio, 200);
+    assert_eq!(limits.max_read_time, Duration::from_secs(10));
+    let config = try_config(&toml(
+        "config",
+        "\n[reports]\nmax_ratio = 50\nread_seconds = 3\n",
+    ))
+    .expect("configuration");
+    let limits = config.reports.limits().expect("bornes");
+    assert_eq!(limits.max_ratio, 50);
+    assert_eq!(limits.max_read_time, Duration::from_secs(3));
+    for (extra, named) in [
+        ("max_ratio = 5", "reports.max_ratio"),
+        ("max_part_bytes = 1024", "reports.max_part_bytes"),
+        (
+            "max_decompressed_bytes = 65536",
+            "reports.max_decompressed_bytes",
+        ),
+        ("max_xml_depth = 200", "reports.max_xml_depth"),
+        ("read_seconds = 0", "reports.read_seconds"),
+    ] {
+        let message = refused(&format!("\n[reports]\n{extra}\n"));
+        assert!(message.contains(named), "{extra} : {message}");
+    }
+    assert!(refused("\n[reports]\ninconnu = 1\n").contains("inconnu"));
+}
+
+#[test]
+fn the_published_dmarc_carries_no_report_address() {
+    // L'adresse rua= de chaque domaine est ajoutée par lyxal_mail (sous-lot 7a)
+    for dmarc in [
+        "v=DMARC1; p=none; rua=mailto:x@exemple.test",
+        "v=DMARC1; p=none; RUF = mailto:x@exemple.test",
+    ] {
+        let message = refused(&format!("\n[dns.publish]\ndmarc = \"{dmarc}\"\n"));
+        assert!(message.contains("ni rua= ni ruf="), "{message}");
+    }
+}
+
+#[test]
 fn the_search_section_has_defaults_and_bounds() {
     let config = try_config(&toml("config", "")).expect("configuration");
     assert!(config.search.enabled);

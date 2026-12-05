@@ -203,15 +203,25 @@ async fn dkim_keys_are_published_by_lyxal_infra_then_activated_without_a_dns_que
             .collect::<Vec<_>>(),
         vec![
             ("_dmarc.alpha.test", "TXT"),
+            ("_smtp._tls.alpha.test", "TXT"),
             ("alpha.test", "MX"),
             ("alpha.test", "TXT"),
-            (wanted[3].fqdn.as_str(), "TXT"),
             (wanted[4].fqdn.as_str(), "TXT"),
+            (wanted[5].fqdn.as_str(), "TXT"),
         ]
     );
-    assert!(wanted[3..]
+    assert!(wanted[4..]
         .iter()
         .all(|w| w.fqdn.ends_with("._domainkey.alpha.test")));
+    // Adresses de rapport du domaine (sous-lot 7a) : rua= du DMARC et TXT des rapports TLS
+    assert_eq!(
+        wanted[0].values,
+        vec!["v=DMARC1; p=none; rua=mailto:dmarc-reports@alpha.test".to_string()]
+    );
+    assert_eq!(
+        wanted[1].values,
+        vec!["v=TLSRPTv1; rua=mailto:tls-reports@alpha.test".to_string()]
+    );
     assert!(wanted.iter().all(|w| w.state == "pending"));
 
     // Passe de lyxal_infra : écriture en une requête, puis vérification sur les deux serveurs
@@ -227,8 +237,8 @@ async fn dkim_keys_are_published_by_lyxal_infra_then_activated_without_a_dns_que
                 .as_deref()
                 .is_some_and(|c| c.starts_with("lyxal:")))
             .count(),
-        5,
-        "MX, SPF, DMARC et deux DKIM écrits chez l'hébergeur"
+        6,
+        "MX, SPF, DMARC, rapports TLS et deux DKIM écrits chez l'hébergeur"
     );
     for wanted in &wanted {
         let kind = if wanted.r#type == "MX" {
@@ -248,7 +258,7 @@ async fn dkim_keys_are_published_by_lyxal_infra_then_activated_without_a_dns_que
         .verify_due(10, &cancel)
         .await
         .expect("vérification");
-    assert_eq!(verified.published, 5);
+    assert_eq!(verified.published, 6);
 
     // Passage suivant : clés d'alpha activées parce que lyxal_infra les dit publiées ; beta.test
     // (sans zone) attend une publication à la main

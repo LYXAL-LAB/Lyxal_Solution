@@ -3,7 +3,8 @@
 Évolutions à venir du crate. Son état (lecture MIME, lot 4 ; syntaxe SMTP, lot 5 ; client SMTP,
 `AUTH` et avis de non-remise, lot 6 ; syntaxe IMAP, SASL commun, texte pour la recherche et
 oracle `imap-codec`, lot 8 ; termes de l'index, texte des pièces jointes, tri et fils, syntaxe
-POP3, conformité, lot 9 ; interprète Sieve, syntaxe ManageSieve, conformité Pigeonhole, lot 10)
+POP3, conformité, lot 9 ; interprète Sieve, syntaxe ManageSieve, conformité Pigeonhole, lot 10 ;
+lecture des rapports DMARC et TLS reçus, sous-lot 7a)
 est décrit par
 le [`README.md`](README.md), la provenance
 de ses sources par [`SOURCES.md`](SOURCES.md). Le programme est décrit par
@@ -14,10 +15,16 @@ avant toute ligne de code (`.agents/AGENTS.md` §3).
 
 | Lot | Contenu pour ce crate | Source | Prérequis |
 | :- | :--- | :--- | :--- |
-| 7 — Transport sûr et rapports | Formats des rapports DMARC et TLS-RPT ; paramètre `REQUIRETLS` de `MAIL FROM` lu (refusé au lot 6, décision E26) | Stalwart `smtp-report` | lot 6 |
+| 7 — Transport sûr et rapports | Lecture des rapports DMARC et TLS-RPT (7a, réalisé) ; écriture des rapports émis (7c) ; syntaxe des politiques MTA-STS (7b) ; paramètre `REQUIRETLS` de `MAIL FROM` lu (refusé au lot 6, décision E26 ; 7f) | Stalwart `smtp-report` | lot 6 |
 | 12 — JMAP courrier | Types JMAP (cœur, courrier) | Stalwart `jmap-proto` | lots 6, 8 |
 | 21 — Durcissement et conformité | Fuzzing des analyseurs, corrections | Bancs de Mox transposés | lots 12, 20 |
 | 22 — Essais réels et clôture | Audit `lyxal-audit`, `README.md` et `SOURCES.md` définitifs | — | lot 21, moyens P11 |
+
+## Rapports reçus : points ouverts (sous-lot 7a)
+
+* **ZIP** : une seule entrée lue (la première qui porte un rapport) ; un ZIP de plusieurs
+  rapports n'en rend qu'un.
+* **Fuzzing** des lecteurs XML, JSON, gzip et ZIP : lot 21.
 
 ## Lecture MIME : points ouverts (lot 4)
 

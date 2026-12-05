@@ -8,8 +8,10 @@
 -- le courrier : sens permis des dépendances) : propriétaire lyxal_mail, sujet = identifiant du
 -- domaine (clé opaque, sans nom), organisation du domaine. Enregistrements : MX à l'apex
 -- (exclusif) ; SPF à l'apex (partagé, préfixe unique v=spf1) ; DMARC sur _dmarc (partagé,
--- préfixe unique v=DMARC1, p=none au départ) ; une clé DKIM par sélecteur pending, active ou
--- retiring (<sélecteur>._domainkey, exclusif). Les valeurs du MX, du SPF, du DMARC et la durée
+-- préfixe unique v=DMARC1, p=none au départ, rua= vers l'adresse de rapport DMARC du domaine) ;
+-- rapports TLS sur _smtp._tls (exclusif, v=TLSRPTv1, rua= vers l'adresse de rapport TLS du
+-- domaine, sous-lot 7a) ; une clé DKIM par sélecteur pending, active ou retiring
+-- (<sélecteur>._domainkey, exclusif). Les valeurs du MX, du SPF, du DMARC et la durée
 -- de vie viennent de l'hôte (config, section [dns.publish] de lyxal-groupware). Appelées par la
 -- tâche mail.dkim_provision (compte de service, session système). Un domaine dont aucune zone
 -- rattachée à lyxal_infra ne couvre le nom reste unmanaged : ses enregistrements se publient à
@@ -45,21 +47,38 @@ DEFINE FUNCTION OVERWRITE fn::mail__dns_config($config: any) -> object {
 } COMMENT "Interne : rapport de lyxal_core sur les valeurs de l'hôte ($config : { mx_hosts : 1 à 5 × { priority 0-65535, host }, spf (commence par v=spf1), dmarc (commence par v=DMARC1;), ttl : 60 à 86 400, 3 600 par défaut }), clés inconnues refusées";
 
 -- ----------------------------------------------------------------------------
+-- fn::mail__dns_report_records (interne)
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::mail__dns_report_records($domain: object, $config: object) -> array {
+    -- Valeur DMARC de l'hôte (sans rua= ni ruf= : contrôlé par l'hôte), point-virgule final retiré
+    LET $dmarc = fn::sanitize_trim($config.dmarc);
+    LET $base = IF string::ends_with($dmarc, ";") { fn::sanitize_trim(string::slice($dmarc, 0, string::len($dmarc) - 1)) } ELSE { $dmarc };
+    RETURN [
+        { fqdn: string::concat("_dmarc.", $domain.name), type: "TXT",
+            values: [string::concat($base, "; rua=mailto:", $domain.dmarc_report_local, "@", $domain.name)],
+            ttl: $config.ttl, mode: "shared", singleton_prefix: "v=DMARC1" },
+        { fqdn: string::concat("_smtp._tls.", $domain.name), type: "TXT",
+            values: [string::concat("v=TLSRPTv1; rua=mailto:", $domain.tls_report_local, "@", $domain.name)],
+            ttl: $config.ttl, mode: "exclusive" }
+    ];
+} COMMENT "Interne : enregistrements des rapports d'un domaine ($domain : { name, dmarc_report_local, tls_report_local }, sous-lot 7a, §6.1) : DMARC sur _dmarc (partagé, préfixe unique v=DMARC1 ; valeur de l'hôte suivie de rua=mailto:<adresse de rapport DMARC>), rapports TLS sur _smtp._tls (exclusif, v=TLSRPTv1; rua=mailto:<adresse de rapport TLS>) ; adresses sur le domaine lui-même (aucune autorisation de destination extérieure, RFC 7489 §7.1)";
+
+-- ----------------------------------------------------------------------------
 -- fn::mail__dns_records (interne)
 -- ----------------------------------------------------------------------------
 
-DEFINE FUNCTION OVERWRITE fn::mail__dns_records($name: string, $keys: array, $config: object) -> array {
+DEFINE FUNCTION OVERWRITE fn::mail__dns_records($domain: object, $keys: array, $config: object) -> array {
     LET $mx = array::map($config.mx_hosts, |$h| string::concat(<string> $h.priority, " ", fn::sanitize_lowercase($h.host)));
     LET $dkim = array::map($keys, |$k| {
-        fqdn: string::concat($k.selector, "._domainkey.", $name), type: "TXT",
+        fqdn: string::concat($k.selector, "._domainkey.", $domain.name), type: "TXT",
         values: [fn::mail__dkim_value($k.algorithm, $k.public_key)], ttl: $config.ttl, mode: "exclusive"
     });
     RETURN array::concat([
-        { fqdn: $name, type: "MX", values: $mx, ttl: $config.ttl, mode: "exclusive" },
-        { fqdn: $name, type: "TXT", values: [$config.spf], ttl: $config.ttl, mode: "shared", singleton_prefix: "v=spf1" },
-        { fqdn: string::concat("_dmarc.", $name), type: "TXT", values: [$config.dmarc], ttl: $config.ttl, mode: "shared", singleton_prefix: "v=DMARC1" }
-    ], $dkim);
-} COMMENT "Interne : enregistrements voulus d'un domaine ($name) pour fn::infra_records_declare : MX à l'apex (exclusif), SPF à l'apex (partagé, préfixe unique v=spf1), DMARC sur _dmarc (partagé, préfixe unique v=DMARC1), une clé DKIM par élément de $keys ({ selector, algorithm, public_key } : <sélecteur>._domainkey, exclusif) ; valeurs et durée de vie de $config (contrôlé par fn::mail__dns_config)";
+        { fqdn: $domain.name, type: "MX", values: $mx, ttl: $config.ttl, mode: "exclusive" },
+        { fqdn: $domain.name, type: "TXT", values: [$config.spf], ttl: $config.ttl, mode: "shared", singleton_prefix: "v=spf1" }
+    ], fn::mail__dns_report_records($domain, $config), $dkim);
+} COMMENT "Interne : enregistrements voulus d'un domaine ($domain : { name, dmarc_report_local, tls_report_local }) pour fn::infra_records_declare : MX à l'apex (exclusif), SPF à l'apex (partagé, préfixe unique v=spf1), DMARC avec rua= et TXT _smtp._tls des rapports (fn::mail__dns_report_records), une clé DKIM par élément de $keys ({ selector, algorithm, public_key } : <sélecteur>._domainkey, exclusif) ; valeurs et durée de vie de $config (contrôlé par fn::mail__dns_config)";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail__dns_hash (interne)
@@ -146,10 +165,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_dns_declare($params: object) {
     };
     LET $p = $report.value;
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
-    LET $domain = (SELECT id, tenant, name, state FROM ONLY $p.domain);
+    LET $domain = (SELECT id, tenant, name, state, dmarc_report_local, tls_report_local FROM ONLY $p.domain);
     IF $domain == NONE { RETURN fn::error_result("MAIL_DOMAIN_NOT_FOUND", $p.language, { domain: <string> $p.domain }); };
     IF $domain.state != "active" { RETURN fn::error_result("MAIL_DOMAIN_DISABLED", $p.language, { domain: <string> $domain.id }); };
-    LET $records = fn::mail__dns_records($domain.name, fn::mail__dns_keys([$domain.id]), $p.config);
+    LET $records = fn::mail__dns_records($domain, fn::mail__dns_keys([$domain.id]), $p.config);
     LET $hash = fn::mail__dns_hash($domain.tenant, $records);
     LET $row = (SELECT state, declared_hash, records FROM ONLY type::record("mail_domain_dns", record::id($domain.id)));
     IF $row.declared_hash = $hash { RETURN fn::result_ok({ declared: false, changed: false, state: $row.state, records: $row.records }); };
@@ -162,7 +181,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_dns_declare($params: object) {
         RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_domain_dns" });
     };
     RETURN fn::result_ok({ declared: true, changed: $declared.data.changed, state: fn::mail__dns_summary($declared.data.items), records: array::len($records) });
-} COMMENT "Déclare à lyxal_infra (fn::infra_records_declare ; propriétaire lyxal_mail, sujet : identifiant du domaine, organisation du domaine) les enregistrements d'un domaine actif ({ domain, config : { mx_hosts : 1 à 5 × { priority, host }, spf, dmarc, ttl }, language }) : MX, SPF (préfixe unique v=spf1), DMARC (v=DMARC1) et une clé DKIM par sélecteur pending, active ou retiring. Empreinte égale à celle de la dernière déclaration acceptée : rien n'est envoyé (declared faux). Refus de lyxal_infra : noté sur mail_domain_dns (refused, code) et rendu (MAIL_DNS_REFUSED, détail { domain, code, details }) ; MAIL_DOMAIN_NOT_FOUND, MAIL_DOMAIN_DISABLED. Rend { declared, changed, state, records }. Droit : compte de service (mail.worker, et infra.records.declare pour lyxal_infra), session système";
+} COMMENT "Déclare à lyxal_infra (fn::infra_records_declare ; propriétaire lyxal_mail, sujet : identifiant du domaine, organisation du domaine) les enregistrements d'un domaine actif ({ domain, config : { mx_hosts : 1 à 5 × { priority, host }, spf, dmarc, ttl }, language }) : MX, SPF (préfixe unique v=spf1), DMARC (v=DMARC1, rua= vers l'adresse de rapport DMARC du domaine), TXT _smtp._tls des rapports TLS (sous-lot 7a) et une clé DKIM par sélecteur pending, active ou retiring. Empreinte égale à celle de la dernière déclaration acceptée : rien n'est envoyé (declared faux). Refus de lyxal_infra : noté sur mail_domain_dns (refused, code) et rendu (MAIL_DNS_REFUSED, détail { domain, code, details }) ; MAIL_DOMAIN_NOT_FOUND, MAIL_DOMAIN_DISABLED. Rend { declared, changed, state, records }. Droit : compte de service (mail.worker, et infra.records.declare pour lyxal_infra), session système";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail__dns_refresh (interne)
@@ -173,7 +192,7 @@ DEFINE FUNCTION OVERWRITE fn::mail__dns_refresh($page: array, $config: object, $
     LET $rows = (SELECT domain, state, declared_hash FROM mail_domain_dns WHERE domain IN $ids);
     LET $keys = fn::mail__dns_keys($ids);
     -- Enregistrements actuellement voulus de chaque domaine (valeurs de l'hôte, clés publiées)
-    LET $wanted = array::map($page, |$d| { domain: $d, records: fn::mail__dns_records($d.name, array::filter($keys, |$k| $k.domain = $d.id), $config) });
+    LET $wanted = array::map($page, |$d| { domain: $d, records: fn::mail__dns_records($d, array::filter($keys, |$k| $k.domain = $d.id), $config) });
     -- À déclarer : domaine actif dont l'empreinte voulue diffère de la dernière acceptée
     LET $due = array::filter($wanted, |$w| $w.domain.state = "active"
         AND fn::mail__dns_hash($w.domain.tenant, $w.records) != array::find($rows, |$r| $r.domain = $w.domain.id).declared_hash).domain.id;
@@ -195,7 +214,7 @@ DEFINE FUNCTION OVERWRITE fn::mail__dns_refresh($page: array, $config: object, $
         );
     });
     RETURN { due: $due, refreshed: array::len(array::filter($noted, |$n| $n)), error: IF array::all($noted, |$n| $n) { NONE } ELSE { { code: "MAIL_WRITE_FORBIDDEN" } } };
-} COMMENT "Interne : pour une page de domaines ($page : { id, tenant, name, state }) : domaines actifs à déclarer (empreinte voulue, d'après $config et les clés publiées, différente de la dernière acceptée, ou aucune) ; état relu dans lyxal_infra (fn::infra_records_status) et noté pour ceux dont une déclaration a été acceptée, restreint aux enregistrements actuellement voulus du domaine (un enregistrement retiré, releasing ou released jusqu'à la purge, n'entre ni dans le résumé ni dans l'état d'une clé). Rend { due, refreshed, error (erreur de lyxal_infra ou MAIL_WRITE_FORBIDDEN) }";
+} COMMENT "Interne : pour une page de domaines ($page : { id, tenant, name, state, dmarc_report_local, tls_report_local }) : domaines actifs à déclarer (empreinte voulue, d'après $config et les clés publiées, différente de la dernière acceptée, ou aucune) ; état relu dans lyxal_infra (fn::infra_records_status) et noté pour ceux dont une déclaration a été acceptée, restreint aux enregistrements actuellement voulus du domaine (un enregistrement retiré, releasing ou released jusqu'à la purge, n'entre ni dans le résumé ni dans l'état d'une clé). Rend { due, refreshed, error (erreur de lyxal_infra ou MAIL_WRITE_FORBIDDEN) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail__dns_release (interne)
@@ -245,7 +264,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_dns_sync($params: object) {
     LET $p = $report.value;
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     -- Domaines, par identifiant après le curseur after
-    LET $domains = IF $p.domains { (SELECT id, tenant, name, state FROM mail_domain WHERE $p.after IS NONE OR id > $p.after ORDER BY id LIMIT $p.limit + 1) } ELSE { [] };
+    LET $domains = IF $p.domains { (SELECT id, tenant, name, state, dmarc_report_local, tls_report_local FROM mail_domain WHERE $p.after IS NONE OR id > $p.after ORDER BY id LIMIT $p.limit + 1) } ELSE { [] };
     LET $page = array::slice($domains, 0, $p.limit);
     LET $refreshed = fn::mail__dns_refresh($page, $p.config, $p.language);
     IF $refreshed.error.code = "MAIL_WRITE_FORBIDDEN" { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_domain_dns" }); };

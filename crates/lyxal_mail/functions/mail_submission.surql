@@ -56,8 +56,10 @@ DEFINE FUNCTION OVERWRITE fn::mail_module_sender_tenant($address: string) -> opt
 
 DEFINE FUNCTION OVERWRITE fn::mail_local_part_refusal($domain: record<mail_domain>, $local_part: string) -> option<string> {
     IF string::starts_with($local_part, "rp=") { RETURN "MAIL_ADDRESS_RESERVED"; };
-    RETURN IF (SELECT VALUE module_senders FROM ONLY $domain) CONTAINS $local_part { "MAIL_MODULE_SENDER_CONFLICT" } ELSE { NONE };
-} COMMENT "Interne : refus d'une partie locale d'adresse inscrite sur le domaine : MAIL_ADDRESS_RESERVED (préfixe rp= des adresses de retour, §11), MAIL_MODULE_SENDER_CONFLICT (expéditeur des modules du domaine, §12.3) ; NONE sinon";
+    LET $row = (SELECT module_senders, dmarc_report_local, tls_report_local FROM ONLY $domain);
+    IF $local_part IN [$row.dmarc_report_local, $row.tls_report_local] { RETURN "MAIL_REPORT_ADDRESS_CONFLICT"; };
+    RETURN IF $row.module_senders CONTAINS $local_part { "MAIL_MODULE_SENDER_CONFLICT" } ELSE { NONE };
+} COMMENT "Interne : refus d'une partie locale d'adresse inscrite sur le domaine : MAIL_ADDRESS_RESERVED (préfixe rp= des adresses de retour, §11), MAIL_REPORT_ADDRESS_CONFLICT (adresse de rapport du domaine, sous-lot 7a), MAIL_MODULE_SENDER_CONFLICT (expéditeur des modules du domaine, §12.3) ; NONE sinon";
 
 DEFINE FUNCTION OVERWRITE fn::mail_send_counters($submission: object, $settings: object) -> array {
     LET $day = time::format($submission.created_at, "%Y%m%d");

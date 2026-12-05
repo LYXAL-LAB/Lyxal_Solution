@@ -56,7 +56,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_recipient_resolve($params: object) {
     IF array::len($parts) < 2 { RETURN fn::error_result("MAIL_RECIPIENT_UNKNOWN", $p.language, {}); };
     LET $local = array::join(array::slice($parts, 0, array::len($parts) - 1), "@");
     -- Aucun relais : seul un domaine de courrier actif de l'installation reçoit (adresse littérale comprise)
-    LET $domain = (SELECT id, tenant, name, state, subaddress_separator, catch_all, postmaster, backscatter_protection FROM ONLY mail_domain WHERE name = array::last($parts) LIMIT 1);
+    LET $domain = (SELECT id, tenant, name, state, subaddress_separator, catch_all, postmaster, backscatter_protection, dmarc_report_local, tls_report_local FROM ONLY mail_domain WHERE name = array::last($parts) LIMIT 1);
     IF $domain == NONE OR $domain.state != "active" { RETURN fn::error_result(IF $bare { "MAIL_RECIPIENT_UNKNOWN" } ELSE { "MAIL_RELAY_DENIED" }, $p.language, {}); };
     IF !fn::validation_email($address, 254).valid { RETURN fn::error_result("MAIL_RECIPIENT_UNKNOWN", $p.language, {}); };
     -- Adresse de retour (lot 6, §11) : rp=<jeton> d'un envoi, sur le domaine de son adresse
@@ -74,6 +74,16 @@ DEFINE FUNCTION OVERWRITE fn::mail_recipient_resolve($params: object) {
             max_message_bytes: fn::mail_settings_effective({ tenant: $sent.tenant }).max_message_bytes, accounts: [],
             submission: $sent.id, origin: $sent.origin, account: $sent.account,
             sieve: IF $holder IS NONE OR $holder.state != "active" { NONE } ELSE { $holder.sieve },
+            forward_to: [], backscatter_protection: $domain.backscatter_protection
+        });
+    };
+    -- Adresse de rapport (sous-lot 7a, §6.1) : rapports DMARC ou TLS du domaine, rangés sans
+    -- dépôt en boîte (aucune adresse inscrite ne peut porter ces parties locales)
+    IF $local IN [$domain.dmarc_report_local, $domain.tls_report_local] {
+        RETURN fn::result_ok({
+            kind: "report", report_kind: IF $local = $domain.dmarc_report_local { "dmarc" } ELSE { "tls" },
+            address: $address, domain: $domain.name, domain_id: $domain.id, tenant: $domain.tenant,
+            max_message_bytes: fn::mail_settings_effective({ tenant: $domain.tenant }).max_message_bytes, accounts: [],
             forward_to: [], backscatter_protection: $domain.backscatter_protection
         });
     };
@@ -100,7 +110,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_recipient_resolve($params: object) {
         forward_to: IF $row IS NONE { [] } ELSE { $row.forward_to ?? [] },
         backscatter_protection: $domain.backscatter_protection
     });
-} COMMENT "Résout un destinataire ({ address : ASCII, domaine en forme ASCII }) : casse ignorée ; domaine de courrier actif de l'installation, sinon MAIL_RELAY_DENIED (aucun relais) ; adresse exacte, sinon sans sa sous-adresse (jean+factures → jean) si le domaine en a ; sans adresse inscrite : compte postmaster du domaine pour postmaster@<domaine>, sinon compte attrape-tout du domaine (aucun par défaut) ; postmaster sans domaine : adresse du réglage de l'installation ; alias développé, comptes actifs seulement ; { kind: mailbox, address (adresse inscrite qui a servi, ou adresse demandée pour un attrape-tout), domain, tenant, max_message_bytes (taille maximale de l'organisation), accounts : [{ account, quota_full, sieve (script Sieve actif du compte : { script, version }, clé du cache des nœuds ; NONE : aucun, ou cassé) }], forward_to (alias : adresses extérieures qui reçoivent aussi le message, §13), backscatter_protection (réglage du domaine, §11) } ; adresse de retour rp=<jeton> d'un envoi (lot 6, §11) : { kind: return, address, domain, tenant, max_message_bytes, accounts: [], submission, origin, account, sieve (script actif du compte expéditeur actif d'un dépôt authentifié, qui filtre l'avis remis dans sa boîte ; NONE sinon), forward_to: [], backscatter_protection }, jeton inconnu ou échu : MAIL_RECIPIENT_UNKNOWN ; MAIL_RECIPIENT_UNKNOWN (adresse absente ou désactivée), MAIL_RECIPIENT_DISABLED (comptes désactivés ou en suppression), sans écho de l'adresse. Droit : session système, compte de service";
+} COMMENT "Résout un destinataire ({ address : ASCII, domaine en forme ASCII }) : casse ignorée ; domaine de courrier actif de l'installation, sinon MAIL_RELAY_DENIED (aucun relais) ; adresse exacte, sinon sans sa sous-adresse (jean+factures → jean) si le domaine en a ; sans adresse inscrite : compte postmaster du domaine pour postmaster@<domaine>, sinon compte attrape-tout du domaine (aucun par défaut) ; postmaster sans domaine : adresse du réglage de l'installation ; alias développé, comptes actifs seulement ; { kind: mailbox, address (adresse inscrite qui a servi, ou adresse demandée pour un attrape-tout), domain, tenant, max_message_bytes (taille maximale de l'organisation), accounts : [{ account, quota_full, sieve (script Sieve actif du compte : { script, version }, clé du cache des nœuds ; NONE : aucun, ou cassé) }], forward_to (alias : adresses extérieures qui reçoivent aussi le message, §13), backscatter_protection (réglage du domaine, §11) } ; adresse de retour rp=<jeton> d'un envoi (lot 6, §11) : { kind: return, address, domain, tenant, max_message_bytes, accounts: [], submission, origin, account, sieve (script actif du compte expéditeur actif d'un dépôt authentifié, qui filtre l'avis remis dans sa boîte ; NONE sinon), forward_to: [], backscatter_protection }, jeton inconnu ou échu : MAIL_RECIPIENT_UNKNOWN ; adresse de rapport du domaine (dmarc_report_local, tls_report_local, sous-lot 7a) : { kind: report, report_kind (dmarc, tls), address, domain, domain_id (identifiant du domaine), tenant, max_message_bytes, accounts: [], forward_to: [], backscatter_protection } ; MAIL_RECIPIENT_UNKNOWN (adresse absente ou désactivée), MAIL_RECIPIENT_DISABLED (comptes désactivés ou en suppression), sans écho de l'adresse. Droit : session système, compte de service";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_delivery_begin

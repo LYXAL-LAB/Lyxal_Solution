@@ -158,6 +158,19 @@ DEFINE FIELD OVERWRITE sieve_duplicate_max_seconds ON TABLE mail_settings
     ASSERT $value IS NONE OR ($value >= 3600 AND $value <= 2592000)
     COMMENT "Durée la plus longue pendant laquelle un identifiant du test duplicate reste vu, en secondes (1 heure à 30 jours)";
 
+-- Rapports reçus (sous-lot 7a, §12.2, question Q11) : conservation réglée par l'installation ;
+-- rapports rangés par domaine et par jour : celui d'une organisation, plafonné par l'installation.
+
+DEFINE FIELD OVERWRITE report_retention_days ON TABLE mail_settings
+    TYPE option<int>
+    ASSERT $value IS NONE OR ($this.tenant IS NONE AND $value >= 30 AND $value <= 400)
+    COMMENT "Installation seulement : conservation des rapports reçus et de leurs lignes, en jours (30 à 400)";
+
+DEFINE FIELD OVERWRITE reports_per_domain_per_day ON TABLE mail_settings
+    TYPE option<int>
+    ASSERT $value IS NONE OR ($value >= 1 AND $value <= 100000)
+    COMMENT "Rapports reçus rangés par domaine et par jour UTC, au plus (1 à 100 000) ; au-delà, écartés et comptés";
+
 DEFINE FIELD OVERWRITE created_at ON TABLE mail_settings
     TYPE datetime
     DEFAULT time::now()

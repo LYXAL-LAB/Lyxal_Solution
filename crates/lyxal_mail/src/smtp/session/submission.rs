@@ -344,6 +344,7 @@ impl SmtpSession {
             declared_size: mail.size,
             recipients: Vec::new(),
             returns: Vec::new(),
+            reports: Vec::new(),
             forwards: Vec::new(),
             backscatter: false,
             outbound: Vec::new(),

@@ -94,6 +94,120 @@ pub struct GroupwareConfig {
     /// scripts compilés du nœud.
     #[serde(default)]
     pub sieve: SieveSection,
+    /// Rapports DMARC et TLS reçus (lot 7, sous-lot 7a) : bornes de la lecture d'un rapport.
+    #[serde(default)]
+    pub reports: ReportsSection,
+}
+
+/// Rapports DMARC et TLS reçus (plan du lot 7 de `lyxal_mail`, §6.1) : bornes de la lecture
+/// d'un rapport par `lyxal_mail_proto::report` (valeurs par défaut de `ReportLimits`), contrôlées
+/// au démarrage (réglage fautif nommé). Un rapport au-delà d'une borne est accepté et écarté
+/// (compté), jamais renvoyé à son émetteur. Le nombre de rapports par domaine et par jour et
+/// leur conservation sont réglés dans `mail_settings` (`reports_per_domain_per_day`,
+/// `report_retention_days`).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct ReportsSection {
+    /// Taille d'une partie du message qui porte le rapport (64 Kio à 64 Mio).
+    pub max_part_bytes: usize,
+    /// Taille du rapport décompressé (1 Mio à 256 Mio, au moins `max_part_bytes`).
+    pub max_decompressed_bytes: usize,
+    /// Rapport de décompression (10 à 1 000).
+    pub max_ratio: usize,
+    /// Lignes d'un rapport DMARC (1 à 100 000).
+    pub max_dmarc_records: usize,
+    /// Politiques d'un rapport TLS (1 à 100 000).
+    pub max_tls_policies: usize,
+    /// Échecs détaillés d'une politique TLS (1 à 1 000).
+    pub max_failure_details: usize,
+    /// Profondeur d'imbrication du document (8 à 128).
+    pub max_xml_depth: usize,
+    /// Longueur d'un texte du document, en octets (256 à 4 096).
+    pub max_text_bytes: usize,
+    /// Parties du message essayées (1 à 16).
+    pub max_candidate_parts: usize,
+    /// Échéance de la lecture, en secondes (1 à 60).
+    pub read_seconds: u64,
+}
+
+impl Default for ReportsSection {
+    fn default() -> Self {
+        let d = lyxal_mail::report::ReportLimits::default();
+        Self {
+            max_part_bytes: d.max_part_bytes,
+            max_decompressed_bytes: d.max_decompressed_bytes,
+            max_ratio: d.max_ratio,
+            max_dmarc_records: d.max_dmarc_records,
+            max_tls_policies: d.max_tls_policies,
+            max_failure_details: d.max_failure_details,
+            max_xml_depth: d.max_xml_depth,
+            max_text_bytes: d.max_text_bytes,
+            max_candidate_parts: d.max_candidate_parts,
+            read_seconds: d.max_read_time.as_secs(),
+        }
+    }
+}
+
+impl ReportsSection {
+    /// Bornes de lecture ; un réglage hors bornes est nommé.
+    pub fn limits(&self) -> Result<lyxal_mail::report::ReportLimits, GroupwareError> {
+        let checks: [(&str, u64, u64, u64); 10] = [
+            (
+                "max_part_bytes",
+                self.max_part_bytes as u64,
+                64 * 1024,
+                64 * 1024 * 1024,
+            ),
+            (
+                "max_decompressed_bytes",
+                self.max_decompressed_bytes as u64,
+                (self.max_part_bytes as u64).max(1024 * 1024),
+                256 * 1024 * 1024,
+            ),
+            ("max_ratio", self.max_ratio as u64, 10, 1_000),
+            (
+                "max_dmarc_records",
+                self.max_dmarc_records as u64,
+                1,
+                100_000,
+            ),
+            ("max_tls_policies", self.max_tls_policies as u64, 1, 100_000),
+            (
+                "max_failure_details",
+                self.max_failure_details as u64,
+                1,
+                1_000,
+            ),
+            ("max_xml_depth", self.max_xml_depth as u64, 8, 128),
+            ("max_text_bytes", self.max_text_bytes as u64, 256, 4_096),
+            (
+                "max_candidate_parts",
+                self.max_candidate_parts as u64,
+                1,
+                16,
+            ),
+            ("read_seconds", self.read_seconds, 1, 60),
+        ];
+        for (name, value, min, max) in checks {
+            if value < min || value > max {
+                return Err(GroupwareError::Configuration {
+                    message: format!("reports.{name} doit être compris entre {min} et {max}"),
+                });
+            }
+        }
+        Ok(lyxal_mail::report::ReportLimits {
+            max_part_bytes: self.max_part_bytes,
+            max_decompressed_bytes: self.max_decompressed_bytes,
+            max_ratio: self.max_ratio,
+            max_dmarc_records: self.max_dmarc_records,
+            max_tls_policies: self.max_tls_policies,
+            max_failure_details: self.max_failure_details,
+            max_xml_depth: self.max_xml_depth,
+            max_text_bytes: self.max_text_bytes,
+            max_candidate_parts: self.max_candidate_parts,
+            max_read_time: Duration::from_secs(self.read_seconds),
+        })
+    }
 }
 
 /// Filtres Sieve à la réception (plan du lot 10 de `lyxal_mail`, §6) : valeurs par défaut et
@@ -750,7 +864,9 @@ pub struct DnsSection {
 /// * `spf` : `v=spf1 a:<smtp.hostname> [ip4:<outbound.source_ipv4>] [ip6:<outbound.source_ipv6>] -all` ;
 ///   **obligatoire** avec un relais sortant (`[outbound.relay]`) : jamais déduit de
 ///   `outbound.relay.host`, dont le nom n'a souvent aucune politique SPF (`permerror`) ;
-/// * `dmarc` : `v=DMARC1; p=none` (durcissement décidé domaine par domaine plus tard) ;
+/// * `dmarc` : `v=DMARC1; p=none` (durcissement décidé domaine par domaine plus tard), sans
+///   `rua=` ni `ruf=` : `rua=mailto:<dmarc_report_local>@<domaine>` est ajouté pour chaque
+///   domaine, avec l'enregistrement `_smtp._tls` des rapports TLS (sous-lot 7a) ;
 /// * `ttl` : 3 600 s.
 ///
 /// Les mêmes valeurs sur tous les nœuds de l'hôte (une seule tâche les déclare à la fois, celle du
@@ -1220,6 +1336,7 @@ impl GroupwareConfig {
         self.validate_dns_publish()?;
         self.search.settings()?;
         self.sieve.settings()?;
+        self.reports.limits()?;
 
         let mut ids = BTreeSet::new();
         let mut addresses = BTreeSet::from([self.http.bind]);
@@ -1365,6 +1482,18 @@ impl GroupwareConfig {
         {
             return Err(GroupwareError::Configuration {
                 message: "dns.publish.spf est obligatoire avec [outbound.relay] et dns.publish.enabled = true : donner le SPF voulu (par exemple v=spf1 include:<nom SPF publié par le fournisseur du relais> -all), ou couper la publication (dns.publish.enabled = false)".into(),
+            });
+        }
+        // Adresses de rapport : ajoutées par lyxal_mail pour chaque domaine (sous-lot 7a)
+        let dmarc = self.dns.publish.dmarc.to_ascii_lowercase();
+        if dmarc.split(';').any(|tag| {
+            matches!(
+                tag.trim().split('=').next().map(str::trim),
+                Some("rua" | "ruf")
+            )
+        }) {
+            return Err(GroupwareError::Configuration {
+                message: "dns.publish.dmarc ne doit porter ni rua= ni ruf= : l'adresse des rapports DMARC de chaque domaine (dmarc_report_local) est ajoutée par lyxal_mail".into(),
             });
         }
         Ok(())

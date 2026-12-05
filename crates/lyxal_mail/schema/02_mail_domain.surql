@@ -14,7 +14,10 @@
 -- domaine ; un compte postmaster reçoit postmaster@<domaine> quand aucune adresse postmaster
 -- n'est inscrite. Tous deux sont des comptes actifs de la même organisation (garde). Envoi (lot 6) :
 -- lisible des membres qui envoient (mail.send : droit d'expéditeur) et du compte de service des
--- modules (mail.relay : expéditeurs des modules).
+-- modules (mail.relay : expéditeurs des modules). Rapports reçus (sous-lot 7a, question Q8) : deux
+-- parties locales réservées, dmarc_report_local et tls_report_local, reçoivent les rapports
+-- DMARC et TLS du domaine (jamais une adresse inscrite ni un expéditeur des modules :
+-- MAIL_REPORT_ADDRESS_CONFLICT, gardes) ; publiées dans rua= du DMARC et le TXT _smtp._tls.
 
 DEFINE TABLE OVERWRITE mail_domain
     TYPE NORMAL
@@ -22,6 +25,7 @@ DEFINE TABLE OVERWRITE mail_domain
     PERMISSIONS
         FOR select WHERE fn::mail_can({ action: "manage", tenant: tenant }) OR fn::mail_can({ action: "worker" })
             OR fn::mail_can({ action: "send", tenant: tenant }) OR fn::mail_can({ action: "relay" })
+            OR fn::mail_can({ action: "report", tenant: tenant })
         FOR create, update, delete WHERE fn::mail_can({ action: "manage", tenant: tenant })
     COMMENT "Domaines de courrier d'une organisation";
 
@@ -77,6 +81,19 @@ DEFINE FIELD OVERWRITE backscatter_protection ON TABLE mail_domain
     TYPE bool
     DEFAULT true
     COMMENT "Refus des rapports de non-remise à expéditeur vide adressés à une adresse ordinaire du domaine (rétrodiffusion, lot 6 §11) ; à couper si une partie du courrier du domaine part par un autre serveur avec ses vraies adresses en enveloppe";
+
+DEFINE FIELD OVERWRITE dmarc_report_local ON TABLE mail_domain
+    TYPE string
+    DEFAULT "dmarc-reports"
+    ASSERT string::len($value) >= 1 AND string::len($value) <= 64 AND $value == string::lowercase($value) AND !string::starts_with($value, "rp=")
+        AND $value != $this.tls_report_local
+    COMMENT "Partie locale qui reçoit les rapports DMARC agrégés du domaine (rua= du DMARC publié ; dmarc-reports par défaut) ; jamais une adresse inscrite ni un expéditeur des modules (garde, MAIL_REPORT_ADDRESS_CONFLICT)";
+
+DEFINE FIELD OVERWRITE tls_report_local ON TABLE mail_domain
+    TYPE string
+    DEFAULT "tls-reports"
+    ASSERT string::len($value) >= 1 AND string::len($value) <= 64 AND $value == string::lowercase($value) AND !string::starts_with($value, "rp=")
+    COMMENT "Partie locale qui reçoit les rapports TLS SMTP du domaine (TXT _smtp._tls publié ; tls-reports par défaut) ; jamais une adresse inscrite ni un expéditeur des modules (garde, MAIL_REPORT_ADDRESS_CONFLICT)";
 
 DEFINE FIELD OVERWRITE address_count ON TABLE mail_domain
     TYPE int

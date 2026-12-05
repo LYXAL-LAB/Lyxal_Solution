@@ -1,8 +1,9 @@
 # `lyxal_mail_proto` — syntaxes du courrier
 
 **État : lot 10 du programme courrier réalisé (interprète Sieve, syntaxe ManageSieve,
-conformité Pigeonhole ; lot 9 réalisé).** Crate Rust membre du workspace, sous licence
-`AGPL-3.0-only`. Il contient dix modules : `mime`, la lecture d'un
+conformité Pigeonhole ; lot 9 réalisé) ; lot 7a réalisé (lecture des rapports DMARC et TLS
+reçus).** Crate Rust membre du workspace, sous licence
+`AGPL-3.0-only`. Il contient onze modules : `mime`, la lecture d'un
 message (lot 4) ; `smtp`, la syntaxe SMTP côté serveur (lot 5, `AUTH` au lot 6) et côté client
 (lot 6) ; `dsn`, l'écriture et la lecture des avis de non-remise (lot 6) ; `imap`, la syntaxe
 IMAP4rev2 et IMAP4rev1 côté serveur, portée de Stalwart `imap-proto` (lot 8) ; `sasl`, la
@@ -11,7 +12,9 @@ l'index plein texte (sous-lot 9b, pièces jointes au 9c) ; `extract`, le texte d
 (PDF, Office Open XML, OpenDocument, EPUB, RTF), porté de Stalwart `text-extract` (sous-lot 9c) ;
 `pop3`, la syntaxe POP3 côté serveur, portée de Stalwart `pop3` (sous-lot 9e) ; `sieve`,
 l'interprète Sieve, porté de Stalwart `sieve` sans `unsafe` (sous-lot 10a) ; `managesieve`, la
-syntaxe ManageSieve côté serveur, portée de Stalwart `managesieve` (sous-lot 10d). Les sessions
+syntaxe ManageSieve côté serveur, portée de Stalwart `managesieve` (sous-lot 10d) ; `report`, la
+lecture des rapports DMARC agrégés et TLS SMTP reçus, portée de Stalwart `smtp-report` (sous-lot
+7a). Les sessions
 qui s'en servent sont `lyxal_mail::imap`, `lyxal_mail::pop3` et `lyxal_mail::managesieve`. Les
 syntaxes des autres protocoles arrivent avec les lots qui les servent (voir
 [`ROADMAP.md`](ROADMAP.md)).
@@ -205,6 +208,26 @@ images, sons…).
   `lyxal_mail` appelle la lecture hors de la boucle asynchrone, sous délai.
 * `inflate` : DEFLATE brut par `miniz_oxide` (remplace `flate2` de Stalwart, aucun paquet ajouté).
 * Aucun texte n'est journalisé ; l'appelant décide quoi garder.
+
+## Rapports reçus (`lyxal_mail_proto::report`, sous-lot 7a)
+
+Lecture des rapports DMARC agrégés (RFC 7489, XML) et TLS SMTP (RFC 8460, JSON), portée de
+Stalwart `smtp-report` (`SOURCES.md` §12) ; aucune base, aucune décision : `lyxal_mail`
+(`ReportIngest`) contrôle le domaine et range le rapport.
+
+| Élément | Rôle |
+| :--- | :--- |
+| `read_message` | Cherche le rapport dans un message (`mail-parser`) : DMARC — `application/zip`, `application/x-zip-compressed`, `application/gzip`, `application/x-gzip`, `text/xml`, `application/xml` (ou noms en `.zip`, `.gz`, `.xml`) ; TLS — `application/tlsrpt+gzip`, `application/tlsrpt+json`, `application/tlsrpt+zip` ; `max_candidate_parts` parties essayées au plus |
+| `read_document` | Lit un document déjà extrait (essais, outils) |
+| `dmarc::AggregateReport` | Métadonnées de l'émetteur, politique publiée (`p`, `sp`, `pct`, `adkim`, `aspf`), lignes (adresse IP de la source, nombre, disposition, résultats DKIM et SPF évalués, identifiants, résultats d'authentification) ; lecture `quick-xml` en flux, profondeur et longueur de texte bornées, échéance contrôlée en cours de lecture |
+| `tlsrpt::TlsReport` | Émetteur, période, politiques (type, domaine, MX), sessions réussies et en échec, détails d'échec (type de résultat, adresses, MX) ; `serde_json` |
+| `ReportLimits` | Bornes : partie 10 Mio, document décompressé 50 Mio et rapport 1:200, 100 000 lignes DMARC, 1 000 politiques TLS, 1 000 détails d'échec, profondeur 32, texte 1 024 octets, 4 parties essayées, 10 s |
+| `ReportError` | Motif sans donnée du message (`reason()` : `message`, `not_found`, `parse`, `decompress`, `too_large`, `limits`, `timeout`), compté par l'appelant |
+
+Décompression : gzip (CRC-32 et taille contrôlés, CRC-32 écrit en local) et ZIP (une entrée
+lue : la première au nom de l'extension attendue, sinon la première lisible) par le DEFLATE et le
+lecteur ZIP de `extract` (sous-lot 9c), plafonnés par `max_decompressed_bytes` et par
+`max_ratio` fois la taille compressée. L'écriture des rapports émis arrive au sous-lot 7c.
 
 ## Syntaxe SMTP (`lyxal_mail_proto::smtp`)
 
@@ -743,13 +766,13 @@ par `imaptest` (scripts `sort`, `thread`, `esort` et voisins, passage du sous-lo
 `license = "AGPL-3.0-only"` dans son propre `Cargo.toml` (décision P2), et non la licence
 `MIT OR Apache-2.0` du workspace : le crate reçoit le code écrit sur le modèle des crates de
 Stalwart (`smtp-proto` au lot 5 ; `imap-proto`, `text-extract`, `pop3`, `sieve` (sous-lot 10a),
-`managesieve` (sous-lot 10d) ensuite, `smtp-report`, `jmap-proto` à venir,
+`managesieve` (sous-lot 10d), `smtp-report` (sous-lot 7a) ensuite, `jmap-proto` à venir,
 publiés sous `AGPL-3.0-only OR LicenseRef-SEL`, option AGPL retenue) et de Mox (MIT). Les
 parties de Stalwart sous `LicenseRef-SEL` seule ne sont jamais utilisées (décision F5). La
 syntaxe SMTP ne recopie aucune ligne de Stalwart (`SOURCES.md` §4) ; la syntaxe IMAP est portée
 de `imap-proto`, chaque fichier gardant la mention de droit d'auteur de Stalwart et l'option
 `AGPL-3.0-only` (`SOURCES.md` §6), comme `text-extract` (§8), `pop3` (§9), `sieve` (§10) et
-`managesieve` (§11) ;
+`managesieve` (§11) et `smtp-report` (§12) ;
 la suite Pigeonhole (LGPL-2.1) n'est jamais copiée : le banc la lit dans `.sources/` ; le corpus
 d'essai repris de
 `mail-parser` reste sous MIT (`LICENSES/MIT-mail-parser.txt`), les cas d'essai transposés de Mox
@@ -766,13 +789,14 @@ déjà dans l'arbre par `mail-parser`), `unicode-segmentation`, `unicode-normali
 `rust-stemmers` (déjà dans l'arbre) et `whatlang` 0.18 (MIT, index plein texte, lot 9b), `time`,
 `thiserror` ; pour l'interprète Sieve (sous-lot 10a) : `bumpalo` (arène bornée), `ahash`,
 `smallvec`, `hashbrown`, `regex` (sans références arrière) et `mail-builder` 2.0.1 (réponse
-d'absence, `Message-ID`), tous `MIT OR Apache-2.0` ou `Apache-2.0 OR MIT` ; en essai,
+d'absence, `Message-ID`), tous `MIT OR Apache-2.0` ou `Apache-2.0 OR MIT` ; pour les rapports
+reçus (sous-lot 7a) : `quick-xml` 0.42 (MIT), `serde` et `serde_json` (`MIT OR Apache-2.0`) ; en essai,
 `proptest`. Aucun crate Lyxal, aucune crate
 cryptographique (`mail-auth` n'est jamais une dépendance).
 
 Consommateurs : `lyxal_mail` (dépôt d'un message, lot 4 ; session SMTP, lot 5 ; envoi, dépôt
 authentifié et avis, lot 6 ; termes de l'index plein texte, lot 9 ; session ManageSieve,
-sous-lot 10d) et `apps/lyxal-groupware`. `lyxal-server`
+sous-lot 10d ; rapports reçus, sous-lot 7a) et `apps/lyxal-groupware`. `lyxal-server`
 ne le lie pas.
 
 ## Documents

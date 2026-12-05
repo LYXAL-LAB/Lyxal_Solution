@@ -11,6 +11,13 @@ décrit par `implementation_plan.md` à la racine du dépôt.
 | 7 | DAV (agendas, contacts) ; séparation du port public et du port interne de santé | lot 15 |
 | 8 | Durcissement, charge, essais réels (dont ceux de la réception SMTP : `crates/lyxal_mail/ROADMAP.md`) | lots 21, 22 |
 
+## Points relevés au sous-lot 7a (rapports reçus)
+
+* **`[dns.publish] dmarc` sans `rua=` ni `ruf=`** : refusé au démarrage ; une politique DMARC par
+  domaine (et l'adresse de rapport extérieure éventuelle) est au lot 13.
+* **Bornes de `[reports]`** : valeurs par défaut de Stalwart ; à revoir avec les mesures du lot 7
+  sur de vrais rapports (Gmail, Outlook.com).
+
 ## Points relevés au lot 10 (Sieve, ManageSieve)
 
 * **Conformité ManageSieve en CI** : `scripts/conformance/managesieve.sh` (`sievelib` par pip,

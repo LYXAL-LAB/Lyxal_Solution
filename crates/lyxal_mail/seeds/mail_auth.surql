@@ -61,3 +61,15 @@ IF array::len(SELECT VALUE id FROM auth_role_grants WHERE in = auth_role:organiz
 IF array::len(SELECT VALUE id FROM auth_role_grants WHERE in = auth_role:organization_admin AND out = auth_permission:⟨mail.send⟩) = 0 THEN (
     RELATE auth_role:organization_admin->auth_role_grants->auth_permission:⟨mail.send⟩
 ) END;
+
+-- Rapports reçus (sous-lot 7a, question Q15) : mail.report.read donne de lire les rapports DMARC
+-- et TLS reçus sur les domaines de son organisation (adresses IP des serveurs d'envoi comprises),
+-- donnée au rôle d'administrateur de l'organisation comme mail.domain.manage.
+
+IF !record::exists(auth_permission:⟨mail.report.read⟩) THEN (
+    CREATE auth_permission:⟨mail.report.read⟩ CONTENT { code: "mail.report.read", module: "lyxal_mail", scope: "organization", description: { fr: "Lire les rapports DMARC et TLS reçus sur les domaines de courrier de son organisation", en: "Read the DMARC and TLS reports received on one's organization mail domains" } }
+) END;
+
+IF array::len(SELECT VALUE id FROM auth_role_grants WHERE in = auth_role:organization_admin AND out = auth_permission:⟨mail.report.read⟩) = 0 THEN (
+    RELATE auth_role:organization_admin->auth_role_grants->auth_permission:⟨mail.report.read⟩
+) END;

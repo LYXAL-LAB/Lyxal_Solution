@@ -15,7 +15,9 @@
 //!    ni transfert ; sinon avis de refus mis en file vers l'expéditeur seulement s'il est
 //!    authentifié, rien sinon (compté) ; sur la route locale, échec définitif du destinataire
 //!    dont tous les comptes refusent (l'avis suit la règle des envois de l'installation) ;
-//! 3. les avis reçus sur les adresses de retour `rp=` ([`BounceProcessor`]) ;
+//! 3. les avis reçus sur les adresses de retour `rp=` ([`BounceProcessor`]), puis les rapports
+//!    DMARC et TLS reçus sur les adresses de rapport des domaines ([`crate::report`], sous-lot
+//!    7a : jamais déposés en boîte) ;
 //! 4. les transferts des alias à cibles extérieures (`forward_to`) : un envoi d'origine `forward`
 //!    par alias, mis en file (contenu tel que rangé, sans `Return-Path`, adresse de retour à jeton
 //!    tiré par `OsRng`, réception d'origine gardée pour l'avis, §10.2) ; limite des transferts de
@@ -41,6 +43,7 @@ use crate::delivery::{
 use crate::dkim::ReturnToken;
 use crate::dsn::{BounceProcessor, ReturnOutcome, ReturnTarget};
 use crate::models::{SubmissionBeginParams, SubmissionOrigin, SubmissionRecipient};
+use crate::report::{ReportOutcome, ReportTarget};
 use crate::sieve::{notify, RejectNotice, RejectOutcome};
 use crate::store::MailStore;
 
@@ -74,6 +77,8 @@ pub struct InboundMessage<'a> {
     pub returns: &'a [ReturnTarget],
     /// Alias qui transfèrent aussi le message vers l'extérieur.
     pub forwards: &'a [ForwardTarget],
+    /// Adresses de rapport des domaines (sous-lot 7a).
+    pub reports: &'a [ReportTarget],
     /// Réponse au refus d'un filtre Sieve.
     pub reject: RejectPolicy,
 }
@@ -99,6 +104,8 @@ pub enum ReceptionResult {
         returns: Vec<ReturnOutcome>,
         /// Issue par alias transféré.
         forwards: Vec<ForwardResult>,
+        /// Issue par adresse de rapport.
+        reports: Vec<ReportOutcome>,
     },
     /// Refus définitif avant tout dépôt ni inscription (antivirus).
     Rejected {
@@ -196,6 +203,26 @@ impl Reception {
                 }
             }
         }
+        // Rapports reçus (sous-lot 7a) : lus et inscrits, jamais déposés en boîte ; authentifiés
+        // si le message passe DMARC
+        let mut reports = Vec::with_capacity(inbound.reports.len());
+        let authenticated = message.authentication[2] == "pass";
+        for target in inbound.reports {
+            match self
+                .pipeline
+                .reports()
+                .ingest(&self.store, target, message.received.clone(), authenticated)
+                .await
+            {
+                Ok(outcome) => reports.push(outcome),
+                Err(error) => {
+                    return ReceptionResult::TempFail {
+                        code: error.code(),
+                        served,
+                    }
+                }
+            }
+        }
         let mut forwards = Vec::with_capacity(inbound.forwards.len());
         if !inbound.forwards.is_empty() {
             let content = without_return_path(&message.stored);
@@ -215,6 +242,7 @@ impl Reception {
             outcomes,
             returns,
             forwards,
+            reports,
         }
     }
 
@@ -245,6 +273,7 @@ impl Reception {
         if rejected.len() == outcomes.len()
             && inbound.returns.is_empty()
             && inbound.forwards.is_empty()
+            && inbound.reports.is_empty()
         {
             for _ in &rejected {
                 engine.counters().rejected(RejectOutcome::Smtp);

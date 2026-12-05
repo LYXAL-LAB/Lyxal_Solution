@@ -92,6 +92,8 @@ struct Transaction {
     returns: Vec<crate::dsn::ReturnTarget>,
     /// Réception : alias qui transfèrent aussi le message vers l'extérieur (§13).
     forwards: Vec<ForwardTarget>,
+    /// Réception : adresses de rapport des domaines (sous-lot 7a).
+    reports: Vec<crate::report::ReportTarget>,
     /// Réception : un destinataire ordinaire est sur un domaine protégé contre la
     /// rétrodiffusion (§11).
     backscatter: bool,
@@ -526,6 +528,7 @@ impl SmtpSession {
             declared_size: mail.size,
             recipients: Vec::new(),
             returns: Vec::new(),
+            reports: Vec::new(),
             forwards: Vec::new(),
             backscatter: false,
             outbound: Vec::new(),
@@ -594,6 +597,10 @@ impl SmtpSession {
             // Adresse de retour d'un envoi (lot 6, §11) : avis reçus et réponses automatiques
             Ok(resolved) if resolved.kind == RecipientKind::Return => {
                 self.accept_return(resolved, declared).await
+            }
+            // Adresse de rapport d'un domaine (sous-lot 7a) : rapport lu, jamais déposé
+            Ok(resolved) if resolved.kind == RecipientKind::Report => {
+                self.accept_report(resolved, declared).await
             }
             Ok(resolved) => self.accept_recipient(resolved, address, declared).await,
             Err(error) => match business_code(&error) {
@@ -1107,7 +1114,9 @@ impl SmtpSession {
             dkim: dkim_word.clone(),
             dmarc: dmarc_word.clone(),
             iprev: iprev_word.as_str(),
-            recipients: transaction.recipients.len() + transaction.returns.len(),
+            recipients: transaction.recipients.len()
+                + transaction.returns.len()
+                + transaction.reports.len(),
             size,
         };
         match disposition {
@@ -1200,6 +1209,7 @@ impl SmtpSession {
                 parsed: &parsed,
                 returns: &transaction.returns,
                 forwards: &transaction.forwards,
+                reports: &transaction.reports,
                 reject: RejectPolicy::Smtp,
             })
             .await;
@@ -1211,6 +1221,7 @@ impl SmtpSession {
                 outcomes,
                 returns,
                 forwards,
+                ..
             } => {
                 for served in &outcomes {
                     if matches!(served.outcome, crate::DeliveryOutcome::Duplicate { .. }) {

@@ -206,6 +206,8 @@ async fn the_host_runs_the_outbound_worker_and_the_dkim_task() {
             postmaster: None,
             module_senders: Some(vec!["noreply".into()]),
             backscatter_protection: None,
+            dmarc_report_local: None,
+            tls_report_local: None,
             clear: Vec::new(),
         })
         .await

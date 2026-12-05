@@ -48,6 +48,29 @@ pub enum RecipientKind {
     /// Adresse de retour à jeton d'un envoi (`rp=<jeton>@<domaine>`, lot 6 §11) : seuls les
     /// avis de non-remise et réponses automatiques de cet envoi y arrivent.
     Return,
+    /// Adresse de rapport du domaine (sous-lot 7a) : rapports DMARC ou TLS reçus, lus et
+    /// inscrits sans dépôt en boîte.
+    Report,
+}
+
+/// Sorte de rapport attendue à une adresse de rapport.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
+#[surreal(untagged, rename_all = "snake_case")]
+pub enum ReportKind {
+    /// Rapports DMARC agrégés (RFC 7489).
+    Dmarc,
+    /// Rapports TLS SMTP (RFC 8460).
+    Tls,
+}
+
+impl ReportKind {
+    /// Mot de la sorte (`dmarc`, `tls`).
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ReportKind::Dmarc => "dmarc",
+            ReportKind::Tls => "tls",
+        }
+    }
 }
 
 /// Résultat de `fn::mail_recipient_resolve`.
@@ -79,6 +102,10 @@ pub struct ResolvedRecipient {
     /// Adresse de retour : script Sieve actif du compte expéditeur (avis filtrés à leur remise
     /// dans sa boîte) ; absent : aucun filtre.
     pub sieve: Option<ActiveSieve>,
+    /// Adresse de rapport : sorte de rapport attendue.
+    pub report_kind: Option<ReportKind>,
+    /// Adresse de rapport : domaine de courrier (`mail_domain:<clé>`).
+    pub domain_id: Option<MailRecordId>,
 }
 
 /// Résultats des contrôles d'un message à sa réception, sans domaine ni adresse : mots de

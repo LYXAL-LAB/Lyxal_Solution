@@ -949,8 +949,8 @@ outils publics de contrôle MTA-STS et DANE, politique de nos domaines vue de l'
 
 * `crates/lyxal_crypto/ROADMAP.md` §1 : « vérificateur de certificat pour DANE **et MTA-STS**
   (P6 f) » — MTA-STS n'a besoin d'aucun vérificateur nouveau (X3) ; à corriger avec 7e.
-* `crates/lyxal_mail/ROADMAP.md`, ligne du lot 7 : `REQUIRETLS` manque (présent dans la feuille
-  de route de `lyxal_mail_proto` et au programme) ; à corriger avec 7a.
+* `crates/lyxal_mail/ROADMAP.md`, ligne du lot 7 : `REQUIRETLS` manquait (présent dans la
+  feuille de route de `lyxal_mail_proto` et au programme) ; corrigé avec 7a.
 * Programme §6 : `hickory-resolver` « avec DNSSEC » — aucune fonctionnalité DNSSEC n'est activée
   aujourd'hui (décision S3) ; la décision Q2 tranchera.
 
@@ -998,8 +998,98 @@ outils publics de contrôle MTA-STS et DANE, politique de nos domaines vue de l'
 | **Q15** | **Droit de lire les rapports** : nouveau droit `mail.report.read` (donné aux administrateurs, attribuable à un analyste sécurité sans le droit de gérer les domaines) ? | **Oui**. |
 | **Q16** | **Cache des politiques MTA-STS** : partagé en base par tous les nœuds (une politique lue par un nœud protège tous les autres), plus un cache mémoire de 5 minutes. | **Oui**. |
 
-Décisions à numéroter après validation (W1 à W16, une par question retenue), puis les décisions
-prises en cours d'exécution en §17.1.
+**Décisions du CTO du 2026-12-05** (recommandations retenues, une par question) :
+
+| # | Décision |
+| :-: | :--- |
+| **W1** | (Q1) Six demandes de fusion dans l'ordre 7a, 7b, 7c, 7d, 7e, 7f ; 7d dès 7a fusionné ; 7e après W2 et W3 ; ARC et `REQUIRETLS` retirables seuls. |
+| **W2** | (Q2) DNSSEC par un résolveur local qui valide (voie B), désactivé par défaut, réservé à un résolveur sur la même machine ; sonde pour tout résolveur qui ne valide pas. |
+| **W3** | (Q3) Vérificateur TLSA dans `lyxal_crypto` (API §9.4), dans une demande de fusion à part, écrit pour Lyxal depuis les RFC et Mox ; `rustls-webpki` en dépendance directe. |
+| **W4** | (Q4) ARC sans primitive nouvelle : primitives DKIM existantes, essais et une phrase du contrat de `lyxal_crypto`. |
+| **W5** | (Q5) Autorité de certification d'essai dans `lyxal_crypto`, compilée dans les seuls essais (contrôle automatique). |
+| **W6** | (Q6) Politique MTA-STS de nos domaines servie par `lyxal-groupware` (écoute HTTPS dédiée, une page). |
+| **W7** | (Q7) MTA-STS de nos domaines activé par l'administrateur, domaine par domaine (`none`, puis `testing`, puis `enforce`), jamais automatiquement. |
+| **W8** | (Q8) Deux adresses de rapport réservées par domaine (`dmarc-reports`, `tls-reports`, modifiables), lues et rangées en données, jamais déposées en boîte ; conflit refusé. |
+| **W9** | (Q9) Rapports émis au nom de l'installation, DMARC agrégés et TLS-RPT seulement, aucun rapport d'échec détaillé ; désactivés tant que `[reports]` n'est pas rempli. |
+| **W10** | (Q10) TLS-RPT envoyé aussi en HTTPS par `lyxal_outbound` ; écriture d'issue inconnue jamais rejouée. |
+| **W11** | (Q11) Rapports reçus gardés 180 jours (30 à 400) ; comptes des rapports émis effacés 7 jours après l'envoi ; une minute de comptes au plus perdue par panne de nœud. |
+| **W12** | (Q12) ARC vérifié et noté, transferts scellés ; confiance au sceau d'un tiers pour une liste de transmetteurs vide par défaut. |
+| **W13** | (Q13) `TLS-Required: No` honoré pour les seuls utilisateurs authentifiés, jamais pour un message transféré ; compté. |
+| **W14** | (Q14) DANE de nos propres serveurs reporté (lot 13, TLSA et DNSSEC dans `lyxal_infra`) ; inscrit aux feuilles de route. |
+| **W15** | (Q15) Droit nouveau `mail.report.read`, donné aux administrateurs de l'organisation, attribuable seul. |
+| **W16** | (Q16) Cache des politiques MTA-STS en base, partagé par les nœuds, plus un cache mémoire de 5 minutes. |
+
+### 17.1. Décisions prises en cours d'exécution (soumises au CTO)
+
+**Sous-lot 7a (rapports reçus).** Chacune est soumise au CTO ; aucune ne touche `lyxal_crypto`,
+le Core ou un autre module.
+
+*Données et fonctions SurrealQL*
+
+1. **Idempotence** : `mail_report.report_key`, empreinte BLAKE3 (`crypto::blake3` de SurrealDB)
+   du domaine, de la sorte, du nom de l'émetteur en minuscules et de l'identifiant du rapport,
+   sous un index unique, au lieu de l'index composé `(domain, kind, reporter_key, report_id)` du
+   §12.1 (une seule clé, comparée en un accès ; fonction interne `fn::mail_report_key`).
+2. **Lecture reprise** : un rapport resté `open` (lecture interrompue, `451` puis nouvel essai)
+   est rendu `open` à la réouverture ; les lignes ont des identifiants déterministes (rang) et sont
+   écrites par `INSERT IGNORE` ; `fn::mail_report_rows` prend un paramètre `offset` (rang de la
+   première ligne, au plus le nombre déjà écrit, sinon `MAIL_REPORT_INVALID`).
+3. **Clôture** : `fn::mail_report_close` exige toutes les lignes annoncées (`rows_expected`) et
+   recalcule `messages` et `failures` depuis les lignes (aucun total reçu de Rust).
+4. **Limite quotidienne** : rendue comme l'état `limited` de `fn::mail_report_open` (jamais une
+   erreur : le message est accepté en `250` et compté) ; le code `MAIL_REPORT_LIMIT_REACHED` du
+   §11.5 n'est donc pas créé. Le compte porte sur les rapports reçus (`received_at`) depuis le
+   début du jour UTC. 7a crée quatre codes (`MAIL_REPORT_ADDRESS_CONFLICT`, `_INVALID`,
+   `_NOT_FOUND`, `_RANGE_INVALID`) ; les codes MTA-STS et d'envoi restent aux sous-lots 7b et 7c.
+5. **Champs des lignes** : `messages` au lieu de `count` (même nom que le total du rapport),
+   `rank` (rang, indexé avec le rapport) et `failures` (échecs DMARC ou TLS de la ligne, sommés
+   à la clôture).
+6. **Consultation** : `fn::mail_report_list` ne montre que les rapports clos, période de
+   400 jours au plus ; `fn::mail_report_summary` reste à 90 jours ; `reports` d'une source en
+   échec compte les rapports distincts. Un rapport encore ouvert est introuvable
+   (`MAIL_REPORT_NOT_FOUND`).
+7. **Réglages** : `report_retention_days` est un réglage de l'installation seulement (refus
+   `installation_only` à l'organisation) ; `reports_per_domain_per_day` est réglable par
+   l'organisation, plafonné par l'installation.
+8. **Parties locales** : `dmarc_report_local` et `tls_report_local` sont `string` avec `DEFAULT`
+   (`dmarc-reports`, `tls-reports`) au lieu de `option<string>` (aucune absence à traiter).
+9. **Droits** : action `report` de `fn::mail_can` (droit `mail.report.read`) ; la permission de
+   lecture de `mail_domain` l'admet aussi, pour qu'un lecteur des rapports sans
+   `mail.domain.manage` voie le domaine de ses rapports.
+10. **Gardes** : les mises à jour d'une ligne sont arrêtées par ses champs `READONLY` avant la
+    garde ; la branche de la garde reste en défense en profondeur.
+11. **Publication DNS** : `fn::mail__dns_records` prend l'objet du domaine (parties locales
+    comprises) ; fonction interne `fn::mail__dns_report_records`.
+
+*Rust, hôte*
+
+12. **Lecture** (`lyxal_mail_proto::report`) : XML par `quick-xml`, JSON par `serde_json` (MIT ou
+    Apache-2.0, déjà dans l'arbre) au lieu de `crc-fast` (§11.6) : CRC-32 de gzip écrit en
+    local (20 lignes, essai sur la valeur de référence), DEFLATE et ZIP repris de `extract` (lot
+    9c) ; types `application/x-zip-compressed` et `application/tlsrpt+zip` acceptés en plus ;
+    bornes supplémentaires de texte (`max_text_bytes`) et d'imbrication ; une seule entrée d'un
+    ZIP lue.
+13. **Mise en forme** avant l'appel : 5 résultats DKIM, 1 SPF et 32 MX au plus par ligne gardés,
+    noms coupés à 255 caractères (vide : absent), contact de plus de 254 caractères retiré, nom
+    d'émetteur TLS absent écrit `unspecified`, `pct` au-delà de 100 retiré.
+14. **Authentifié** : `authenticated` vaut le verdict DMARC `pass` du message porteur.
+15. **Domaine du rapport** : le domaine de la politique doit être celui de l'adresse ou un de ses
+    sous-domaines (TLS : toutes les politiques), sinon écarté `foreign_domain`.
+16. **Réponse SMTP** : rapport illisible, étranger, en double ou au-delà de la limite : `250`,
+    compté (`report_discarded_<motif>`, `report_duplicate`, `report_limited`) ; seule une panne
+    de la base rend `451 4.3.0`.
+17. **Types** : deux paramètres de lignes typés (`DmarcRowsParams`, `TlsRowsParams`) pour la
+    même fonction `fn::mail_report_rows`.
+18. **Branchement** : `DeliveryPipeline::with_reports` ; `ReportLimits` réexporté par
+    `lyxal_mail::report` (l'hôte ne dépend pas de `lyxal_mail_proto` hors essais) ; section
+    `[reports]` de l'hôte (bornes de lecture, contrôlées au démarrage, réglage fautif nommé).
+19. **Route locale** : un rapport envoyé par un compte de l'installation vers une adresse de
+    rapport est lu et inscrit comme au port 25.
+20. **Configuration** : `dns.publish.dmarc` portant `rua=` ou `ruf=` est refusé au démarrage
+    (l'adresse de chaque domaine est ajoutée par `lyxal_mail`).
+21. **Maintenance** : purge des rapports à l'étape 6 de `mail.maintenance` (rapports clos
+    au-delà de la conservation, rapports restés ouverts plus d'une heure) ; mesures des rapports
+    ajoutées à celles de la session SMTP.
 
 ---
 
@@ -1029,4 +1119,5 @@ prises en cours d'exécution en §17.1.
 * [x] Provenance : portages inscrits dans `SOURCES.md` (`smtp-report` ; modèles `reporting`,
   `mta_sts`, `dane` de Stalwart ; Mox), aucune partie `LicenseRef-SEL` (extraits de
   `reporting/{analysis,index}.rs` non repris).
-* [ ] **Validation explicite du CTO** (plan entier, Q1 à Q16).
+* [x] **Validation explicite du CTO** (plan entier, Q1 à Q16) : 2026-12-05, décisions W1 à W16
+  (§17) ; décisions d'exécution soumises en §17.1.

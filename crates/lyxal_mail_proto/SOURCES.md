@@ -494,3 +494,39 @@ courrier dans `lyxal_mail::managesieve`. Aucune dépendance nouvelle.
 
 Sûreté de la source, relevée avant le portage : aucun `unsafe` ; aucun `unwrap` dans les parties
 portées.
+
+## 12. Rapports reçus : portage de Stalwart `smtp-report` (sous-lot 7a)
+
+Source : `crates/smtp-report/` de Stalwart au commit figé `3adead9`, sous
+`AGPL-3.0-only OR LicenseRef-SEL` (option AGPL retenue) ; aucune partie sous `LicenseRef-SEL`
+seule dans ce crate. Sont portés, dans `src/report/` : les types et la lecture XML des rapports
+DMARC agrégés (`src/dmarc/{mod,parse}.rs` → `dmarc.rs`), les types et la lecture JSON des
+rapports TLS (`src/tlsrpt/{mod,parse}.rs` → `tlsrpt.rs`), l'erreur et le choix des parties d'un
+message (`src/lib.rs`, `parse_rfc5322` → `mod.rs`). Chaque fichier porté garde la mention
+`SPDX-FileCopyrightText: 2020 Stalwart Labs LLC`, déclare `SPDX-License-Identifier:
+AGPL-3.0-only` et porte une ligne « Modifié pour Lyxal OS ». `gzip.rs` et les essais
+(`tests.rs`) sont écrits pour Lyxal.
+
+Écarts voulus à la source :
+
+* **Lecture seule** : l'écriture et l'envoi des rapports (`generate.rs`, `ReportEnvelope`) et
+  les rapports ARF (`src/arf/`) ne sont pas portés ; l'écriture arrive au sous-lot 7c.
+* **Bornes du plan du lot 7 (§6.4)**, absentes de la source : 4 parties candidates, partie de
+  10 Mio décodée, document de 50 Mio décompressé et rapport 1:200, une seule entrée d'archive
+  ZIP lue, 100 000 lignes DMARC, 1 000 politiques TLS et 1 000 détails d'échec par politique,
+  imbrication de 32 (XML et JSON), texte de 1 024 octets, échéance de 10 s ; une valeur trop
+  longue ou trop profonde refuse le document (la source la lisait).
+* **Types** : `Policy` et `Alignment` de `mail-auth` remplacés par des types Lyxal ; `serde`
+  retiré des types DMARC ; extensions, `version`, `generator`, `np`, `testing`,
+  `discovery_method`, `fo` non gardés ; `pct` (RFC 7489) lu ; dates TLS en secondes Unix ;
+  `policy-string`, `receiving-mx-helo`, `additional-information`, `failure-reason-code` non
+  gardés.
+* **Décompression** : `flate2` et `zip` remplacés par `gzip.rs` (RFC 1952, un membre, CRC-32 et
+  taille vérifiés) et par le lecteur ZIP et le décompresseur DEFLATE de `crate::extract`
+  (`miniz_oxide`).
+
+Dépendances nouvelles du crate, toutes déjà dans l'arbre : `quick-xml` 0.42 (comme
+`lyxal_parsing`), `serde` et `serde_json` (dépendances du workspace).
+
+Sûreté de la source, relevée avant le portage : aucun `unsafe` ; aucun `unwrap` dans les parties
+portées.

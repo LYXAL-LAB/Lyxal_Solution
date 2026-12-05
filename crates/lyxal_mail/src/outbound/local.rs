@@ -27,6 +27,8 @@
 //! * **Adresse de retour** `rp=` d'un de nos envois (avis d'un transfert ci-dessus) : lue par
 //!   [`crate::dsn::BounceProcessor`] comme au port 25 (avis inscrit, remis dans la boîte du
 //!   compte expéditeur d'un dépôt authentifié), jamais réexpédiée.
+//! * **Adresse de rapport** d'un domaine (sous-lot 7a) : rapport lu et inscrit comme au port 25
+//!   ([`crate::report`]), jamais déposé en boîte.
 
 use async_trait::async_trait;
 use bytes::Bytes;
@@ -50,6 +52,7 @@ use crate::models::{
     RecipientResolveParams,
 };
 use crate::outbound::OutboundMetrics;
+use crate::report::ReportTarget;
 use crate::smtp::{dkim_summary, dmarc_summary, rfc5322_date};
 use crate::store::MailStore;
 use lyxal_surreal::{LyxalCallError, LyxalSurrealError};
@@ -179,6 +182,7 @@ impl LocalRoute {
         let mut targets: Vec<(usize, RecipientTarget)> = Vec::new();
         let mut returns: Vec<(usize, ReturnTarget)> = Vec::new();
         let mut forwards: Vec<ForwardTarget> = Vec::new();
+        let mut reports: Vec<(usize, ReportTarget)> = Vec::new();
         for (index, address) in addresses.iter().enumerate() {
             let resolved = self
                 .store
@@ -207,6 +211,15 @@ impl LocalRoute {
                             None
                         }
                         _ => Some(LocalOutcome::failed(true, 550, "5.1.1")),
+                    }
+                }
+                Ok(resolved) if resolved.kind == RecipientKind::Report => {
+                    match ReportTarget::from_resolved(&resolved) {
+                        Some(target) => {
+                            reports.push((index, target));
+                            None
+                        }
+                        None => Some(LocalOutcome::failed(true, 550, "5.1.1")),
                     }
                 }
                 Ok(resolved) if resolved.accounts.iter().any(|account| account.quota_full) => {
@@ -250,14 +263,22 @@ impl LocalRoute {
                 }),
             };
         }
-        if !targets.is_empty() || !returns.is_empty() {
+        if !targets.is_empty() || !returns.is_empty() || !reports.is_empty() {
             let returned: Vec<ReturnTarget> = returns.iter().map(|(_, r)| r.clone()).collect();
+            // Une adresse de rapport répétée n'est lue qu'une fois
+            let mut reported: Vec<ReportTarget> = Vec::with_capacity(reports.len());
+            for (_, target) in &reports {
+                if !reported.iter().any(|known| known.address == target.address) {
+                    reported.push(target.clone());
+                }
+            }
             let (verdict, rejected) = self
                 .remit(
                     &message,
                     targets.iter().map(|(_, t)| t.clone()).collect(),
                     &returned,
                     &forwards,
+                    &reported,
                 )
                 .await;
             for (index, target) in &targets {
@@ -275,8 +296,12 @@ impl LocalRoute {
                     verdict.clone()
                 });
             }
-            for (index, _) in &returns {
-                outcomes[*index] = Some(verdict.clone());
+            for index in returns
+                .iter()
+                .map(|(index, _)| *index)
+                .chain(reports.iter().map(|(index, _)| *index))
+            {
+                outcomes[index] = Some(verdict.clone());
             }
         }
         outcomes
@@ -291,6 +316,7 @@ impl LocalRoute {
         targets: Vec<RecipientTarget>,
         returns: &[ReturnTarget],
         forwards: &[ForwardTarget],
+        reports: &[ReportTarget],
     ) -> (LocalOutcome, Vec<MailRecordId>) {
         let Ok(headers) = MessageHeaders::parse(&message.bytes) else {
             return (LocalOutcome::failed(true, 554, "5.6.0"), Vec::new());
@@ -367,6 +393,7 @@ impl LocalRoute {
                 parsed: &parsed,
                 returns,
                 forwards,
+                reports,
                 reject: RejectPolicy::Local,
             })
             .await;
@@ -375,6 +402,7 @@ impl LocalRoute {
                 outcomes,
                 returns,
                 forwards,
+                ..
             } => {
                 for _ in &returns {
                     self.metrics.returned();

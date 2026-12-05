@@ -254,6 +254,8 @@ pub(crate) async fn people(
         .domain_create(DomainCreateParams {
             auth_domain: "auth_organization_domain:alpha".to_string(),
             subaddress_separator: None,
+            dmarc_report_local: None,
+            tls_report_local: None,
         })
         .await
         .expect("domaine")

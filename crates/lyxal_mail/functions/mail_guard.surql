@@ -56,9 +56,32 @@ DEFINE FUNCTION OVERWRITE fn::mail_write_refusal($table: string, $previous: any,
         -- Expéditeurs des modules (lot 6, §12.3) : jamais une adresse inscrite du domaine
         LET $added = array::complement($next.module_senders, $previous.module_senders);
         IF array::len($added) > 0 AND array::len(SELECT VALUE id FROM mail_address WHERE domain = $next.id AND local_part IN $added LIMIT 1) > 0 { RETURN "MAIL_MODULE_SENDER_CONFLICT"; };
+        -- Adresses de rapport (sous-lot 7a, §6.1) : ni adresse inscrite, ni expéditeur des modules
+        IF $next.dmarc_report_local != $previous.dmarc_report_local OR $next.tls_report_local != $previous.tls_report_local OR array::len($added) > 0 {
+            LET $report = fn::mail_report_refusal($next.id, [$next.dmarc_report_local, $next.tls_report_local], $next.module_senders);
+            IF $report IS NOT NONE { RETURN $report; };
+        };
         -- Attrape-tout et postmaster : posés sur un compte actif de la même organisation
         LET $posed = array::filter(["catch_all", "postmaster"], |$f| $next[$f] IS NOT NONE AND $next[$f] != $previous[$f]);
         RETURN IF array::all($posed, |$f| (SELECT VALUE id FROM ONLY $next[$f] WHERE tenant = $next.tenant AND state = "active") IS NOT NONE) { NONE } ELSE { "MAIL_WRITE_FORBIDDEN" };
+    };
+    -- Rapports reçus (sous-lot 7a, §12.3) : ouverts à zéro sur le domaine de leur organisation,
+    -- jamais rouverts ni modifiés une fois clos ; lignes écrites dans un rapport ouvert, sous
+    -- ses organisation, domaine, sorte et jour, à un rang annoncé, jamais modifiées
+    IF $table = "mail_report" {
+        IF $next IS NONE { RETURN NONE; };
+        IF $previous IS NONE {
+            RETURN IF $next.state != "open" OR $next.rows != 0 OR $next.messages != 0 OR $next.failures != 0 OR $next.closed_at IS NOT NONE
+                OR (SELECT VALUE tenant FROM ONLY $next.domain) != $next.tenant { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE };
+        };
+        RETURN IF $previous.state = "closed" { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE };
+    };
+    IF $table = "mail_report_row" {
+        IF $next IS NONE { RETURN NONE; };
+        IF $previous IS NOT NONE { RETURN "MAIL_WRITE_FORBIDDEN"; };
+        LET $owner = (SELECT tenant, domain, kind, day, state, rows_expected FROM ONLY $next.report);
+        RETURN IF $owner == NONE OR $owner.state != "open" OR $owner.tenant != $next.tenant OR $owner.domain != $next.domain
+            OR $owner.kind != $next.kind OR $owner.day != $next.day OR $next.rank >= $owner.rows_expected { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE };
     };
     IF $table = "mail_address" {
         IF $next IS NONE {
@@ -194,7 +217,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_write_refusal($table: string, $previous: any,
         RETURN IF $next.mailbox != $previous.mailbox OR $next.uid != $previous.uid { "MAIL_WRITE_FORBIDDEN" } ELSE { NONE };
     };
     RETURN NONE;
-} COMMENT "Interne : garde d'une écriture dans une table de lyxal_mail ($table ; $previous, $next : NONE à la création, à la suppression), appelée par les événements de garde ; NONE, ou le code MAIL_* du refus. Compteurs à zéro à la création ; identité jamais remplacée ; adresse principale gardée tant que le compte vit ; domaine vérifié de la même organisation, non vide seulement avec elle, attrape-tout et postmaster posés sur un compte actif de l'organisation ; alias vers 1 à 50 comptes vivants de l'organisation ; dossier : titulaire recopié du compte, chemin, parent et rôle cohérents, UIDVALIDITY tirée du compte, pas de boucle, boîte de réception, dossier non vide ou parent protégés ; abonnement : titulaire recopié du compte, clé tirée du compte et du chemin ; contenu : états pending → stored → released ; message : même compte que son dossier et son contenu, contenu stocké, mots-clés en usage dans le dossier sous max_keywords_per_mailbox (MAIL_KEYWORD_LIMIT), compte actif (inscription et changement ; effacement refusé sur un compte désactivé ; changement et effacement permis à l'exploitation : session système, compte de service), origine delivery réservée au service de remise et seule à porter les résultats de la réception, UID au moins égal au prochain du dossier, numéro de modification qui avance, quota (filet de sécurité de fn::mail_message_create) ; clé de recherche du compte (lot 9) jamais retirée ni remplacée par une autre (MAIL_SEARCH_KEY_EXISTS : seul un rescellement, même création, la change) ; document de l'index (lot 9) créé vide par l'événement du contenu (même compte, protection recopiée, identifiant tiré du contenu, titulaire recopié), version qui ne recule jamais (MAIL_SEARCH_VERSION_STALE), skipped si et seulement si le contenu n'est pas platform, indexed avec une version, retiré seulement avec son contenu ou son compte";
+} COMMENT "Interne : garde d'une écriture dans une table de lyxal_mail ($table ; $previous, $next : NONE à la création, à la suppression), appelée par les événements de garde ; NONE, ou le code MAIL_* du refus. Compteurs à zéro à la création ; identité jamais remplacée ; adresse principale gardée tant que le compte vit ; domaine vérifié de la même organisation, non vide seulement avec elle, attrape-tout et postmaster posés sur un compte actif de l'organisation ; alias vers 1 à 50 comptes vivants de l'organisation ; dossier : titulaire recopié du compte, chemin, parent et rôle cohérents, UIDVALIDITY tirée du compte, pas de boucle, boîte de réception, dossier non vide ou parent protégés ; abonnement : titulaire recopié du compte, clé tirée du compte et du chemin ; contenu : états pending → stored → released ; message : même compte que son dossier et son contenu, contenu stocké, mots-clés en usage dans le dossier sous max_keywords_per_mailbox (MAIL_KEYWORD_LIMIT), compte actif (inscription et changement ; effacement refusé sur un compte désactivé ; changement et effacement permis à l'exploitation : session système, compte de service), origine delivery réservée au service de remise et seule à porter les résultats de la réception, UID au moins égal au prochain du dossier, numéro de modification qui avance, quota (filet de sécurité de fn::mail_message_create) ; clé de recherche du compte (lot 9) jamais retirée ni remplacée par une autre (MAIL_SEARCH_KEY_EXISTS : seul un rescellement, même création, la change) ; document de l'index (lot 9) créé vide par l'événement du contenu (même compte, protection recopiée, identifiant tiré du contenu, titulaire recopié), version qui ne recule jamais (MAIL_SEARCH_VERSION_STALE), skipped si et seulement si le contenu n'est pas platform, indexed avec une version, retiré seulement avec son contenu ou son compte ; domaine : adresses de rapport (sous-lot 7a) ni adresse inscrite ni expéditeur des modules ; rapport reçu (sous-lot 7a) : ouvert à zéro dans l'organisation de son domaine, jamais modifié une fois clos ; ligne de rapport : écrite dans un rapport ouvert, mêmes organisation, domaine, sorte et jour, rang annoncé, jamais modifiée";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_counters_apply (interne)
