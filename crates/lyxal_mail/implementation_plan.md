@@ -1019,9 +1019,9 @@ outils publics de contrôle MTA-STS et DANE, politique de nos domaines vue de l'
 | **W15** | (Q15) Droit nouveau `mail.report.read`, donné aux administrateurs de l'organisation, attribuable seul. |
 | **W16** | (Q16) Cache des politiques MTA-STS en base, partagé par les nœuds, plus un cache mémoire de 5 minutes. |
 
-### 17.1. Décisions prises en cours d'exécution (soumises au CTO)
+### 17.1. Décisions prises en cours d'exécution
 
-**Sous-lot 7a (rapports reçus).** Chacune est soumise au CTO ; aucune ne touche `lyxal_crypto`,
+**Sous-lot 7a (rapports reçus).** Validées par le CTO le 2026-12-05 ; aucune ne touche `lyxal_crypto`,
 le Core ou un autre module.
 
 *Données et fonctions SurrealQL*
@@ -1120,4 +1120,4 @@ le Core ou un autre module.
   `mta_sts`, `dane` de Stalwart ; Mox), aucune partie `LicenseRef-SEL` (extraits de
   `reporting/{analysis,index}.rs` non repris).
 * [x] **Validation explicite du CTO** (plan entier, Q1 à Q16) : 2026-12-05, décisions W1 à W16
-  (§17) ; décisions d'exécution soumises en §17.1.
+  (§17) ; décisions d'exécution en §17.1 (7a validées par le CTO le 2026-12-05).

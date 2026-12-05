@@ -979,7 +979,7 @@ Essais : `scripts/connect/tests/test_coverage.py`, `test_spec_watch.py` (CI `ci.
 et `scripts/ci/ci_local.sh`). Aucun SurrealQL, aucune table, aucune fonction publique, aucun
 Rust n'a changé.
 
-## Décisions prises en PR G3, absentes du plan (choix prudents, soumis au CTO)
+## Décisions prises en PR G3, absentes du plan (validées par le CTO le 2026-12-05)
 
 | Point | Décision |
 | :--- | :--- |
