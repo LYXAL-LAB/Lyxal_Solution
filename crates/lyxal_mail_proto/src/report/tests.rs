@@ -345,7 +345,8 @@ fn malformed_documents_are_parse_errors() {
 fn truncated_dmarc_documents_are_parse_errors() {
     let limits = ReportLimits::default();
     let without_root_end = DMARC_XML.replace("</feedback>", "");
-    let inside_a_record = &DMARC_XML[..DMARC_XML.find("<count>3</count>").unwrap() + "<count>3</count>".len()];
+    let inside_a_record =
+        &DMARC_XML[..DMARC_XML.find("<count>3</count>").unwrap() + "<count>3</count>".len()];
     let inside_a_value = &DMARC_XML[..DMARC_XML.find("<p>quar").unwrap() + "<p>quar".len()];
     for document in [without_root_end.as_str(), inside_a_record, inside_a_value] {
         let error = read_document(document.as_bytes(), ReportKind::Dmarc, &limits).unwrap_err();
