@@ -208,6 +208,13 @@
         AND array::len(SELECT * FROM mail_report WHERE domain = type::record(fn::essai_id("domain"))) == 3;
 };
 
+-- test: un rapport interrompu (ouvert, lignes en partie écrites) n'est pas compté dans les sources en échec
+{
+    LET $opened = fn::mail_report_open(fn::essai_dmarc(fn::essai_id("domain"), "r6", 2));
+    LET $rows = fn::mail_report_rows({ report: <string> $opened.data.report, offset: 0, rows: [fn::essai_ligne("203.0.113.9", 7, "fail", "fail")] });
+    RETURN $opened.data.state == "open" AND $rows.ok;
+};
+
 -- test: l'administrateur liste les rapports clos par curseur, lit un rapport et ses lignes, résume les jours
 -- en tant que: admin
 {

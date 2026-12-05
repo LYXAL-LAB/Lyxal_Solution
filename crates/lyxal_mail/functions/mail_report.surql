@@ -332,12 +332,12 @@ DEFINE FUNCTION OVERWRITE fn::mail_report_summary($params: object) {
             tls_success: math::sum($tls.messages) - math::sum($tls.failures), tls_failure: math::sum($tls.failures)
         };
     });
-    -- Sources en échec DMARC : lignes en échec (index domain, day), regroupées par adresse IP
+    -- Sources en échec DMARC : lignes en échec des rapports clos (index domain, day), regroupées par adresse IP
     LET $failing = (SELECT source_ip, math::sum(failures) AS messages, array::distinct(report) AS reports FROM mail_report_row
-        WHERE domain = $domain.id AND day >= $from AND day < $p.to AND kind = "dmarc" AND failures > 0 AND source_ip IS NOT NONE
+        WHERE domain = $domain.id AND day >= $from AND day < $p.to AND kind = "dmarc" AND failures > 0 AND source_ip IS NOT NONE AND report.state = "closed"
         GROUP BY source_ip ORDER BY messages DESC LIMIT 20);
     RETURN fn::result_ok({ days: $days, failing_sources: array::map($failing, |$f| { source_ip: $f.source_ip, messages: $f.messages, reports: array::len($f.reports) }) });
-} COMMENT "Résumé des rapports d'un domaine ({ domain, from, to : 90 jours au plus, sinon MAIL_REPORT_RANGE_INVALID }) par jour UTC du début de leur période : { days : [{ day, messages, dmarc_pass, dmarc_fail, tls_success, tls_failure }] (rapports clos), failing_sources : 20 au plus × { source_ip, messages (en échec DMARC), reports (rapports distincts) }, par messages décroissants }. Droit : mail.report.read de l'organisation du domaine";
+} COMMENT "Résumé des rapports d'un domaine ({ domain, from, to : 90 jours au plus, sinon MAIL_REPORT_RANGE_INVALID }) par jour UTC du début de leur période : { days : [{ day, messages, dmarc_pass, dmarc_fail, tls_success, tls_failure }] (rapports clos), failing_sources : 20 au plus × { source_ip, messages (en échec DMARC), reports (rapports distincts) } (rapports clos), par messages décroissants }. Droit : mail.report.read de l'organisation du domaine";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_report_purge

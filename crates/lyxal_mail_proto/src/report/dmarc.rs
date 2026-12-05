@@ -960,8 +960,10 @@ impl<R: BufRead> ReaderHelper for Reader<R> {
         buf.clear();
         match self.read_event_into(buf) {
             Ok(Event::Start(e)) => Ok(Some(e)),
-            Ok(Event::End(_)) | Ok(Event::Eof) => Ok(None),
-            Err(_) => Err(xml_error(self.buffer_position())),
+            Ok(Event::End(_)) => Ok(None),
+            // Fin du document avant la fermeture de l'élément lu : rapport tronqué, refusé
+            // (sinon un rapport partiel serait enregistré et clos sous sa clé d'idempotence).
+            Ok(Event::Eof) | Err(_) => Err(xml_error(self.buffer_position())),
             _ => Ok(Some(BytesStart::new(""))),
         }
     }
