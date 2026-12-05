@@ -427,8 +427,11 @@ module ont leur banc exhaustif (`tests/declarees.test.surql` : chaque liaison, c
 pagination et d'erreur, Unicode, bornes). Aucun secret dans les essais.
 
 **Cas enregistrés rejoués en Rust** : un fichier
-`tests/fixtures/recorded/<id>/<opération>.json` par opération, rejoué contre un faux fournisseur
-local par `tests/it/execute.rs` (`recorded_cases_of_every_v1_operation_are_replayed`) :
+`tests/fixtures/recorded/<id>/<opération>.json` par opération (et autant de cas
+`<opération>.<cas>.json` que voulu : `client_list.404.json`, `client_list.429.json`), rejoué
+contre un faux fournisseur local par `tests/it/execute.rs`
+(`recorded_cases_of_every_v1_operation_are_replayed`) ; l'opération est le nom du fichier avant
+le premier point :
 
 ```json
 {
@@ -445,27 +448,92 @@ local par `tests/it/execute.rs` (`recorded_cases_of_every_v1_operation_are_repla
 `connection` : `static` (connexion par clé, `auth_mode`, `config`) ou `oauth` (connexion OAuth
 aux portées `scopes`, jeton `jeton-essai`) ; `request` : méthode, chemin reçu par le fournisseur,
 `query`, `headers`, `headers_present`, `body_json`, `body_form` ou `body_contains` ; `output` (et
-`next`) ou `error`. Le secret appliqué est toujours `jeton-essai` (ou `cle-essai`) ; un fichier
+`next`) ou `error` ; `requests` (facultatif, 1 par défaut) : nombre de requêtes attendues, la
+réponse étant servie autant de fois (un `429` est repris trois fois par le transport avant
+`CONNECT_REMOTE_RATE_LIMITED`). Le secret appliqué est toujours `jeton-essai` (ou `cle-essai`) ; un fichier
 qui contient un motif de vrai jeton (`sk_live_`, `xoxb-`, `ya29.`, `eyJ`…) fait échouer l'essai.
 
 **Libellés** : les opérations et les services portent leurs libellés `fr` et `en` dans le paquet
 (décision L39) ; le nom, la description, les catégories et les déclencheurs sont des clés de
 `seeds/connect_i18n.surql`.
 
-`python3 -I scripts/ci/check_connectors.py` contrôle tous les paquets de `connectors/`.
+`python3 -I scripts/ci/check_connectors.py` contrôle tous les paquets de `connectors/` et, pour
+un connecteur généré (§11), la reproduction de la génération, les points à relire cochés, les
+libellés français écrits et un cas enregistré au moins par opération.
 
-## 11. Brouillon depuis OpenAPI
+## 11. Générateur depuis OpenAPI
 
-`python3 -I scripts/connect/openapi_draft.py description.json --id <id> [--version 0.1.0]
-[--tag <étiquette>] [--max-operations 20] -o connectors/<id>` écrit un **paquet brouillon** qui
-passe le contrôle : `connector.json` (hôte et adresse de base de `servers[0].url`, moyens
-d'authentification de `components.securitySchemes`, un service par étiquette), et une opération
-**déclarée** par `operationId` (chemin en segments liés, paramètres liés, corps JSON lié, entrées
-converties dans le format de règles du Core, erreurs `http_status`, sortie : le corps entier,
-libellé français marqué « à traduire »). À reprendre avant toute PR : opérations retenues et noms
-stables, libellés français, catégories, débit, `test` et `whoami`, pagination, style d'erreur du
-fournisseur, sorties utiles, portées par opération, essais (§10). Jamais de génération à
-l'exécution. La CI rejoue le générateur sur `tests/fixtures/openapi/` et contrôle le brouillon.
+`python3 -I scripts/connect/generate.py connectors/<id> [--spec description.json] [--check]`
+écrit le paquet d'un connecteur depuis sa spécification (plan §6) ; il ne s'exécute jamais dans
+Lyxal en marche, ne traduit rien et n'appelle ni réseau ni IA.
+
+* **Entrées** : OpenAPI 3.0 et 3.1 en JSON, ou en YAML si le module `yaml` (PyYAML) est installé ;
+  Swagger 2.0, converti ; les réglages `connectors/<id>/generate.toml`. La spécification est
+  donnée par `--spec` ou par `[source] path` (chemin relatif au répertoire du connecteur ; une
+  spécification tierce n'est pas recopiée dans le dépôt quand sa licence l'interdit).
+* **Sorties** : `connector.json`, `services/<service>.json` (toutes les opérations non exclues :
+  service complet), les cas enregistrés `tests/fixtures/recorded/<id>/` (§10) et le rapport
+  `coverage.md`. `generate.toml` et `coverage.md` restent dans `connectors/<id>/` mais **hors du
+  paquet** : ni la liasse embarquée, ni l'empreinte, ni `lyxal-connect-check` ne les lisent, et
+  une publication à chaud qui les envoie est refusée (`layout`).
+* **Réglages** (`generate.toml`) : `[connector]` (`id`, `version` initiale, `stability`,
+  `categories`, `documentation`, `base_url`, `host_suffixes`, `names_from`, `max_pages`),
+  `[source]` (`path`, `url`, `license`), `[services]` (`map` étiquette → service, `prefix` par
+  préfixe de chemin, `labels`, `default`), `[exclude]` (`"MÉTHODE /chemin" = "raison"`),
+  `[labels_fr]` (opération → libellé français), `[auth] entries` (moyens écrits à la main),
+  `[pagination]`, `[errors]` (style et pointeur du code, par défaut ou par opération), `[output]`,
+  `[scopes]`, `[writes] idempotency_header`, `[rate_limit]`, `[test]`, `[whoami]`, `keep`
+  (opérations écrites à la main, gardées telles quelles), `[cases] auth`, et en dernier la table
+  `[names]`, tenue par le générateur.
+* **Noms stables** : `<ressource>_<action>` dérivé du chemin et de la méthode (`GET
+  /customers/{id}` → `customer_get`, `POST /invoices/{id}/send` → `invoice_send`) ; chaque nom
+  est inscrit dans `[names]` à la première génération et n'en change plus (le modifier à la main
+  est un renommage, donc une rupture).
+* **Entrées** converties en règles de `lyxal_core` (§5) : longueurs, `pattern` → `regex`,
+  formats `email`, `uri`, `date`, `date-time`, `ipv4`/`ipv6`, `byte`, bornes, `enum`, tableaux,
+  objets imbriqués jusqu'à 4 niveaux puis `max_serialized_length`, `allOf`/`oneOf`/`anyOf` (forme
+  la plus large, signalée), identifiants propres (`iban`, `siret`, `phone`…) déduits du nom et
+  signalés. Une règle absente du Core est notée dans le rapport, jamais ajoutée (ainsi un UUID en
+  texte passe par `regex`, la règle `uuid` n'acceptant qu'un UUID natif).
+* **Effet** : `read` pour `GET`, `write` sinon ; `idempotency_header` quand la spécification
+  déclare l'en-tête (`Idempotency-Key`) ; écritures de suppression, de paiement ou de
+  remboursement marquées sensibles dans le rapport.
+* **Pagination et erreurs** : styles existants seulement (§5), reconnus par motifs (`cursor`,
+  `starting_after`, `page_token`/`nextPageToken`, `page`/`per_page`, `offset`/`limit`, en-tête
+  `Link`, champ `next` en adresse) ; erreurs par le pointeur du code dans le schéma d'erreur
+  (`json_pointer`) ou `http_status`. Un cas non reconnu reste `none` et est signalé.
+* **Déclencheurs par interrogation** : proposés dans le rapport pour les listes à filtre de date
+  (`created[gte]`, `updated_since`…), jamais générés (ils demandent une fonction de réponse
+  propre, §15). **Webhooks** : lus (`webhooks`, `callbacks`) et listés ; la vérification et le
+  cycle de vie s'écrivent à la main (§14).
+* **Exclusions automatiques** : `HEAD`, `OPTIONS`, `TRACE`, opérations dépréciées, corps autre que
+  JSON ou formulaire, corps sur `GET` ; listées dans le rapport avec leur raison.
+* **Cas générés** : un cas par opération (entrées tirées des exemples, sinon valeur minimale
+  conforme ; requête attendue calculée par le générateur indépendamment des fonctions déclarées ;
+  réponse tirée des exemples), plus un `404` et un `429` pour la première opération de chaque
+  service. Aucun secret.
+* **Régénération** : la version de la spécification lue est notée ; le rapport donne les écarts
+  (opérations ajoutées, retirées, modifiées, entrées obligatoires ajoutées) et la version du
+  connecteur change : en `0.y.z` (pré-production), une rupture (opération retirée ou renommée,
+  entrée obligatoire ajoutée) donne `0.(y+1).0`, un ajout ou une modification compatible
+  `0.y.(z+1)` ; après `1.0.0`, majeure et mineure. Les opérations écrites à la main (fonctions
+  propres, `keep`), les déclencheurs et les cases déjà cochées du rapport sont gardés.
+* **Relecture** (plan §6.3) : `coverage.md` liste les points à relire (`- [ ]`) : moyens
+  d'authentification et portées, règles déduites, règles manquantes du Core, exclusions,
+  pagination non reconnue, libellés français, débit, licence, écritures sensibles, déclencheurs
+  proposés, webhooks. Chaque point relu se coche `- [x]` (gardé à la régénération tant que son
+  texte ne change pas).
+* **Libellés français** : écrits dans `[labels_fr]` par la personne ou l'agent qui relit, avec le
+  glossaire `scripts/connect/glossaire.toml` ; un libellé manquant est écrit « (à traduire) »
+  suivi du libellé anglais, que la CI refuse.
+* **CI** (`scripts/ci/check_connectors.py`) : génération reproduite à l'identique
+  (`generate.py --check` ; non rejouée si la spécification n'est pas dans le dépôt), aucun point
+  non coché, aucun libellé « (à traduire) », chaque opération avec au moins un cas, aucun cas
+  d'une opération inconnue. Essais du générateur : `scripts/connect/tests/test_generate.py`.
+
+Preuve de bout en bout : `connectors/test_openapi/` (connecteur d'essai, hôte
+`api.atelier.lyxal.test`), généré depuis `tests/fixtures/openapi/test_openapi.json`, écrite pour
+les essais ; ses cas sont rejoués par `tests/it/execute.rs`.
 
 ## 12. Catalogue publié, installation, publication à chaud
 

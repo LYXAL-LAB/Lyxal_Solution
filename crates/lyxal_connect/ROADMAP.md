@@ -26,9 +26,11 @@ restent reportés (« Plus tard »).
 
 ## Chaîne de génération
 
-* **G1** : `scripts/connect/generate.py` (issu de `openapi_draft.py`) : paquet conforme au contrôle
-  depuis OpenAPI, services complets, entrées au format de `lyxal_core`, pagination, erreurs,
-  déclencheurs `polling`, cas enregistrés générés, rapport de couverture, relecture outillée.
+G1 (générateur OpenAPI, cas générés, rapport, relecture outillée) est fait : voir le `README.md`
+(« Chaîne de génération ») et le plan (§6.1 bis). À venir :
+
+* Déclencheurs `polling` générés (proposés seulement par G1, à décider : README, « Décisions
+  prises en PR G1 »).
 * **G2** : GraphQL, Google Discovery, Dropbox Stone.
 * **G3** : suivi des spécifications publiées, documentation (`CONNECTORS.md`).
 

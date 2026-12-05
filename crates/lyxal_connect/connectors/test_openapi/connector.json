@@ -1,0 +1,68 @@
+{
+  "id": "test_openapi",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.test_openapi.name",
+    "description": "connect.test_openapi.description"
+  },
+  "categories": [
+    "test"
+  ],
+  "stability": "beta",
+  "hosts": {
+    "exact": [
+      "api.atelier.lyxal.test",
+      "auth.atelier.lyxal.test"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.atelier.lyxal.test/v1",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://auth.atelier.lyxal.test/oauth/authorize",
+      "token_url": "https://auth.atelier.lyxal.test/oauth/token",
+      "pkce": "S256",
+      "scope_separator": " ",
+      "default_scopes": []
+    }
+  ],
+  "rate_limit": {
+    "per_second": 10,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "account_get"
+  },
+  "whoami": {
+    "operation": "account_get"
+  },
+  "services": [
+    {
+      "id": "clients",
+      "labels": {
+        "fr": "Clients",
+        "en": "Clients"
+      }
+    },
+    {
+      "id": "billing",
+      "labels": {
+        "fr": "Facturation",
+        "en": "Billing"
+      }
+    },
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte",
+        "en": "Account"
+      }
+    }
+  ]
+}

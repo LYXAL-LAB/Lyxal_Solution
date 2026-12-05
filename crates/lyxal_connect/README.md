@@ -27,10 +27,10 @@ intervalle modifiable ; reprise des suppressions chez le fournisseur) ; la suite
 | Partie | Contenu |
 | :--- | :--- |
 | SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 73 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
-| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail, de l'agenda et des changements de Drive), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda ; interrogation du courrier, de l'agenda et de OneDrive par requête delta ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (`web_api`, Events API), `stripe` (`core`, `billing` ; événements reçus par webhook et interrogés) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées ; un déclencheur par vérification, poignée de main et abonnement du lot B) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) ; `test_auth` : connecteur d'essai des authentifications du catalogue (installation d'application GitHub, clé composée, signature AWS SigV4 ; hôte `api.auth.lyxal.test`, installé par les essais seulement) |
+| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail, de l'agenda et des changements de Drive), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda ; interrogation du courrier, de l'agenda et de OneDrive par requête delta ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (`web_api`, Events API), `stripe` (`core`, `billing` ; événements reçus par webhook et interrogés) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées ; un déclencheur par vérification, poignée de main et abonnement du lot B) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) ; `test_auth` : connecteur d'essai des authentifications du catalogue (installation d'application GitHub, clé composée, signature AWS SigV4 ; hôte `api.auth.lyxal.test`, installé par les essais seulement) ; `test_openapi` : connecteur d'essai **généré** de bout en bout par `scripts/connect/generate.py` depuis une description OpenAPI 3.1 écrite pour les essais (`tests/fixtures/openapi/test_openapi.json`, hôte `api.atelier.lyxal.test`, installé par les essais seulement), avec ses réglages `generate.toml` et son rapport `coverage.md` |
 | Rust (`src/`) | `address` (gabarits d'adresses), `composite` (clé composée et région AWS), `ConnectStore`, `ConnectorPackage`, `ConnectorChecker`, `PackageRegistry`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `Triggers`, `PollHandler`, `ConnectMetrics`, `UsageLedger`, `UsageWorker`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
-| Outils | `scripts/connect/openapi_draft.py` : paquet brouillon (opérations déclarées) depuis une description OpenAPI 3 (hors exécution, à relire) |
-| CI | `scripts/ci/check_connectors.py` (paquets de connecteurs, fichiers SurrealQL refusés, brouillon OpenAPI d'essai, liste blanche du Core) ; banc SurrealQL `tests/**/*.test.surql` ; essais Rust `tests/it/` |
+| Outils | `scripts/connect/generate.py` : paquet d'un connecteur généré depuis OpenAPI 3.0 / 3.1 ou Swagger 2.0 (réglages `connectors/<id>/generate.toml`, cas enregistrés, rapport `coverage.md` à relire, noms stables, versions et écarts à la régénération ; hors exécution, sans réseau ni traduction) ; `scripts/connect/glossaire.toml` : glossaire des libellés français |
+| CI | `scripts/ci/check_connectors.py` (paquets de connecteurs, fichiers SurrealQL refusés, liste blanche du Core ; connecteurs générés : génération reproduite, points à relire cochés, libellés français écrits, un cas enregistré par opération) ; essais du générateur `scripts/connect/tests/test_generate.py` ; banc SurrealQL `tests/**/*.test.surql` ; essais Rust `tests/it/` |
 
 Hébergé par `lyxal-server` (`apps/lyxal-server/src/modules/connect.rs`, routes
 `apps/lyxal-server/src/http/connect.rs`, section `[connect]`) : parcours OAuth (compte extérieur
@@ -922,6 +922,42 @@ leur déclaration est contrôlée par `ConnectorPackage` (`src/composite.rs`) et
 * **Reportés** (plan §5.7, §10.4) : OAuth 1.0a (signature HMAC-SHA1 absente de `lyxal_crypto`) et
   certificat client TLS ; attendent une décision du CTO.
 
+## Chaîne de génération (PR G1)
+
+`scripts/connect/generate.py` (guide : `CONNECTORS.md` §11) écrit le paquet d'un connecteur depuis
+sa spécification OpenAPI 3.0 / 3.1 (JSON, ou YAML avec PyYAML) ou Swagger 2.0 et ses réglages
+`connectors/<id>/generate.toml` : services complets, entrées en règles de `lyxal_core`, noms
+stables (table `[names]`), effet, `idempotency_header`, pagination et erreurs parmi les styles
+existants, cas enregistrés (requête attendue calculée à part, un `404` et un `429` par service),
+rapport `coverage.md` (opérations couvertes et exclues, écarts depuis la génération précédente,
+points à relire). Aucun SurrealQL, aucune table, aucune fonction publique n'a changé ; côté Rust,
+`GENERATION_FILES` (`src/package/generation.rs`) écarte `generate.toml` et `coverage.md` de la
+liasse embarquée, de l'empreinte et de `lyxal-connect-check`, et `tests/it/execute.rs` rejoue
+plusieurs cas par opération (`<opération>.<cas>.json`, nombre de requêtes `requests`). Preuve :
+le connecteur d'essai `test_openapi`.
+
+## Décisions prises en PR G1, absentes du plan (choix prudents, soumis au CTO)
+
+* **Versions en pré-production** : le plan (§6.1) parle de version majeure ou mineure ; en
+  `0.y.z` (`AGENTS.md` §0.3), une rupture donne `0.(y+1).0` et un ajout `0.y.(z+1)`.
+* **Fichiers de génération hors du paquet** : `generate.toml` et `coverage.md` vivent dans
+  `connectors/<id>/` mais ne sont ni embarqués, ni comptés dans l'empreinte, et refusés à la
+  publication à chaud.
+* **UUID en texte** : la règle `uuid` du Core n'accepte qu'un UUID natif ; le format `uuid` d'une
+  spécification passe par `regex` et le manque est signalé dans le rapport (besoin du Core, non
+  ajouté).
+* **Déclencheurs par interrogation proposés, non générés** : ils exigent une fonction de réponse
+  propre (`{ items, cursor }`) ; le rapport les propose à relire. Les cas « première passe » et
+  « nouveauté » exigés par le plan (§6.2) attendent donc les déclencheurs écrits.
+* **Cas d'erreur** nommés `<opération>.<statut>.json` ; champ `requests` des cas (réponse servie
+  autant de fois : le `429` est repris trois fois par le transport).
+* **YAML** : lu par PyYAML en import facultatif (aucune dépendance ajoutée) ; sans lui, une
+  description YAML est refusée avec un message et l'essai correspondant est sauté.
+* **Couverture des cas exigée par la CI pour les seuls connecteurs générés** (ceux qui ont un
+  `generate.toml`) ; les connecteurs écrits à la main gardent la règle actuelle.
+* **Libellés français** : écrits dans `[labels_fr]` ; le générateur pose « (à traduire) » suivi
+  du libellé anglais, refusé par la CI.
+
 ## Décisions prises en PR A7, absentes du plan (validées par le CTO le 2026-12-05)
 
 | Point | Décision |
@@ -1426,4 +1462,4 @@ de X par `sign_external_hmac_sha256` ; PKCE et assertions par `lyxal_outbound`).
   acceptés, seconde rotation `409`), `GET` sans poignée de main (`404`) ; déclencheurs par interrogation : abonnement, première passe lancée,
   doublon `409`, déclencheur inconnu, liste, intervalle modifié par `PATCH`, désabonnement,
   abonnements supprimés avec leur connexion).
-* CI : `python3 -I scripts/ci/check_connectors.py`.
+* CI : `python3 -I scripts/ci/check_connectors.py` ; générateur : `python3 -I scripts/connect/tests/test_generate.py`.

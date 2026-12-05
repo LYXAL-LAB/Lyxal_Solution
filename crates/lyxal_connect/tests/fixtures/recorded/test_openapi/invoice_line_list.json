@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "invoice_id": "fac_1",
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v1/invoices/fac_1/lines",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "lines": [
+        {
+          "label": "Pose de carrelage",
+          "quantity": 2
+        }
+      ]
+    }
+  },
+  "output": {
+    "lines": [
+      {
+        "label": "Pose de carrelage",
+        "quantity": 2
+      }
+    ]
+  },
+  "next": {
+    "offset": 1
+  }
+}

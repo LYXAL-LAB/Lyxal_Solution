@@ -104,12 +104,12 @@ pub use installer::{
 };
 pub use module::{
     ConnectModule, EmbeddedPackage, GOOGLE, HTTP, MICROSOFT, RELEASE_CONNECTORS, SLACK, STRIPE,
-    TEST_AUTH, TEST_ECHO, TEST_SHOP, WEBHOOK,
+    TEST_AUTH, TEST_ECHO, TEST_OPENAPI, TEST_SHOP, WEBHOOK,
 };
 pub use oauth::{
     CallbackOutcome, CallbackRequest, OAuthFlow, StartRequest, Started, CALLBACK_PATH,
 };
-pub use package::ConnectorPackage;
+pub use package::{ConnectorPackage, GENERATION_FILES};
 pub use polling::{PollCounts, PollHandler, Triggers, PAGES_PER_PASS, POLL_TASK};
 pub use request::{RequestBody, RequestDescription, RequestRules};
 pub use runner::{ConnectorRunner, RunnerKey, RUNNER_ACCESS};

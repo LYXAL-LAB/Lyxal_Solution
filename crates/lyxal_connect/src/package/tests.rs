@@ -1,5 +1,5 @@
 use super::*;
-use crate::module::{RELEASE_CONNECTORS, TEST_AUTH, TEST_ECHO, TEST_SHOP};
+use crate::module::{RELEASE_CONNECTORS, TEST_AUTH, TEST_ECHO, TEST_OPENAPI, TEST_SHOP};
 
 fn echo_files() -> BTreeMap<String, String> {
     files_from_bundle(TEST_ECHO.bundle).expect("liasse de test_echo")
@@ -27,13 +27,26 @@ fn edit_service(files: &mut BTreeMap<String, String>, edit: impl FnOnce(&mut Val
 
 #[test]
 fn embedded_packages_are_accepted() {
-    for package in RELEASE_CONNECTORS.iter().chain([&TEST_ECHO, &TEST_SHOP]) {
+    for package in RELEASE_CONNECTORS
+        .iter()
+        .chain([&TEST_ECHO, &TEST_SHOP, &TEST_OPENAPI])
+    {
         let checked =
             ConnectorPackage::from_bundle(package.bundle, Some(package.id)).expect(package.id);
         assert_eq!(checked.id, package.id);
         assert_eq!(checked.version, "0.1.0");
         assert_eq!(checked.fingerprint.len(), 64);
     }
+    // Fichiers de la chaîne de génération : hors de la liasse, refusés dans un paquet publié
+    let generated = files_from_bundle(TEST_OPENAPI.bundle).expect("liasse de test_openapi");
+    assert!(generated.contains_key("services/clients.json"));
+    assert!(GENERATION_FILES
+        .iter()
+        .all(|file| !generated.contains_key(*file)));
+    let mut published = generated;
+    published.insert("coverage.md".into(), "# Couverture".into());
+    let refused = ConnectorPackage::check(published, None).expect_err("coverage.md refusé");
+    assert!(has(&refused, "layout", "disposition"));
     let echo = ConnectorPackage::check(echo_files(), Some("test_echo")).expect("test_echo");
     assert_eq!(echo.services, vec!["echo"]);
     assert_eq!(echo.operations.len(), 9);

@@ -48,6 +48,11 @@ pub const TEST_SHOP: EmbeddedPackage = embedded!("test_shop");
 /// GitHub, clé composée, signature AWS SigV4 ; hôte `api.auth.lyxal.test`, jamais appelé chez un
 /// vrai service) : installé par les essais seulement.
 pub const TEST_AUTH: EmbeddedPackage = embedded!("test_auth");
+/// Connecteur d'essai de la chaîne de génération (PR G1 : paquet écrit par
+/// `scripts/connect/generate.py` depuis la description OpenAPI d'essai
+/// `tests/fixtures/openapi/test_openapi.json` ; hôte `api.atelier.lyxal.test`, jamais appelé chez
+/// un vrai service) : installé par les essais seulement.
+pub const TEST_OPENAPI: EmbeddedPackage = embedded!("test_openapi");
 /// Connecteur HTTP générique (adresse choisie par une personne, contrôle SSRF complet).
 pub const HTTP: EmbeddedPackage = embedded!("http");
 /// Connecteur Google (Agenda, Drive, Gmail).
@@ -61,8 +66,8 @@ pub const STRIPE: EmbeddedPackage = embedded!("stripe");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
-/// Paquets enregistrés par la release. Les connecteurs d'essai [`TEST_ECHO`], [`TEST_SHOP`] et
-/// [`TEST_AUTH`] n'en font pas partie.
+/// Paquets enregistrés par la release. Les connecteurs d'essai [`TEST_ECHO`], [`TEST_SHOP`],
+/// [`TEST_AUTH`] et [`TEST_OPENAPI`] n'en font pas partie.
 pub const RELEASE_CONNECTORS: &[EmbeddedPackage] =
     &[HTTP, WEBHOOK, GOOGLE, MICROSOFT, SLACK, STRIPE];
 

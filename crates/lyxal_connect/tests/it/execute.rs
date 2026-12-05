@@ -4,8 +4,9 @@
 //! écriture jamais rejouée, renouvellement après un jeton refusé, description de requête
 //! refusée, destination interne refusée, adresse choisie du connecteur HTTP générique,
 //! encodeur du message Gmail, compte extérieur d'une autorisation Google par « qui suis-je »,
-//! cas enregistrés de chaque opération des connecteurs de la V1 et du connecteur d'essai
-//! `test_shop` (`tests/fixtures/recorded/`).
+//! cas enregistrés de chaque opération des connecteurs de la V1 et des connecteurs d'essai
+//! `test_shop` et `test_openapi` (`tests/fixtures/recorded/` ; cas générés par
+//! `scripts/connect/generate.py` pour `test_openapi`).
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -20,7 +21,7 @@ use lyxal_connect::{
     CallbackRequest, ClientParts, ConnectClient, ConnectStore, Connections, ConnectorRunner,
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
     StartRequest, StaticCredentials, TokenSettings, TokenSource, GOOGLE, HTTP, MICROSOFT, SLACK,
-    STRIPE, TEST_ECHO, TEST_SHOP,
+    STRIPE, TEST_ECHO, TEST_OPENAPI, TEST_SHOP,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -46,6 +47,7 @@ const HOSTS: &[&str] = &[
     "sso.crm.exemple.test",
     "boutique.shop.lyxal.test",
     "api.auth.lyxal.test",
+    "api.atelier.lyxal.test",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1248,7 +1250,16 @@ fn check_recorded(world_name: &str, case: &Value, seen: &crate::provider::Receiv
 
 #[tokio::test]
 async fn recorded_cases_of_every_v1_operation_are_replayed() {
-    let world = world(&[HTTP, GOOGLE, MICROSOFT, SLACK, STRIPE, TEST_SHOP]).await;
+    let world = world(&[
+        HTTP,
+        GOOGLE,
+        MICROSOFT,
+        SLACK,
+        STRIPE,
+        TEST_SHOP,
+        TEST_OPENAPI,
+    ])
+    .await;
     let user = marie(&world).await;
     run(
         &world.bench.client,
@@ -1286,8 +1297,10 @@ async fn recorded_cases_of_every_v1_operation_are_replayed() {
                 );
             }
             let case: Value = serde_json::from_str(&with_window(&text)).expect("JSON");
-            let operation = file.file_stem().expect("nom").to_string_lossy().to_string();
-            let name = format!("{connector}/{operation}");
+            // `<opération>.json`, ou `<opération>.<cas>.json` (cas d'erreur générés : `.404`, `.429`)
+            let stem = file.file_stem().expect("nom").to_string_lossy().to_string();
+            let operation = stem.split('.').next().expect("opération").to_string();
+            let name = format!("{connector}/{stem}");
             let key = format!("k{played}");
             let connection = match case["connection"].as_str() {
                 Some("oauth") => {
@@ -1303,7 +1316,9 @@ async fn recorded_cases_of_every_v1_operation_are_replayed() {
                 }
                 _ => {
                     let credentials = match case["auth_mode"].as_str() {
-                        Some("api_key_header") => StaticCredentials::ApiKey(secret("cle-essai")),
+                        Some("api_key_header" | "api_key_query") => {
+                            StaticCredentials::ApiKey(secret("cle-essai"))
+                        }
                         _ => StaticCredentials::Bearer(secret("jeton-essai")),
                     };
                     world
@@ -1334,8 +1349,15 @@ async fn recorded_cases_of_every_v1_operation_are_replayed() {
             {
                 reply = reply.header(header, value.as_str().expect("texte"));
             }
+            // Réponse servie à chaque essai attendu (`requests` : reprises du transport, 1 par défaut)
+            let requests = case
+                .get("requests")
+                .and_then(Value::as_u64)
+                .map_or(1, |n| usize::try_from(n).expect("essais"));
             let before = world.provider.received(&path).len();
-            world.provider.reply(&path, reply);
+            for _ in 0..requests {
+                world.provider.reply(&path, reply.clone());
+            }
             let mut call = request(
                 &connection,
                 &format!("{connector}@0/{operation}"),
@@ -1346,8 +1368,8 @@ async fn recorded_cases_of_every_v1_operation_are_replayed() {
             let seen = world.provider.received(&path);
             assert_eq!(
                 seen.len(),
-                before + 1,
-                "{name} : une requête attendue ({:?})",
+                before + requests,
+                "{name} : {requests} requête(s) attendue(s) ({:?})",
                 outcome
                     .as_ref()
                     .err()
