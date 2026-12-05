@@ -232,22 +232,29 @@ pub fn compose_headers(
         ) else {
             return Err(ConnectError::refused(DEFINITION_INVALID, "en-tête déclaré"));
         };
-        let found = template_parts(template)
+        // Forme contrôlée (étiquettes snake_case, accolades appariées) avant l'expansion
+        template_parts(template)
             .map_err(|detail| ConnectError::refused(DEFINITION_INVALID, detail))?;
         let too_long = |_| ConnectError::refused(SECRET_UNAVAILABLE, "clé composée trop longue");
-        // Chaque étape rangée dans un SecretString (effacé à sa libération)
-        let mut value = SecretString::new(template.to_string()).map_err(too_long)?;
-        for name in found {
-            let part = parts.get(&name).ok_or_else(|| {
+        // Expansion en une passe sur le gabarit d'origine : une valeur insérée est du texte
+        // littéral, jamais relue comme une étiquette
+        let mut expanded = String::with_capacity(template.len());
+        let mut rest = template;
+        while let Some(start) = rest.find('{') {
+            expanded.push_str(&rest[..start]);
+            let tail = &rest[start + 1..];
+            let end = tail.find('}').ok_or_else(|| {
+                ConnectError::refused(DEFINITION_INVALID, "accolade ouvrante seule")
+            })?;
+            let part = parts.get(&tail[..end]).ok_or_else(|| {
                 ConnectError::refused(SECRET_UNAVAILABLE, "partie de la clé absente")
             })?;
-            value = SecretString::new(value.expose_secret().replacen(
-                &format!("{{{name}}}"),
-                part.expose_secret(),
-                1,
-            ))
-            .map_err(too_long)?;
+            expanded.push_str(part.expose_secret());
+            rest = &tail[end + 1..];
         }
+        expanded.push_str(rest);
+        // Rangée dans un SecretString (effacé à sa libération)
+        let value = SecretString::new(expanded).map_err(too_long)?;
         headers.push((name.to_string(), value));
     }
     Ok(headers)
@@ -307,6 +314,13 @@ mod tests {
         assert_eq!(headers[0].0, "authorization");
         assert_eq!(headers[0].1.expose_secret(), "org-1:s3cr3t");
         assert_eq!(headers[1].1.expose_secret(), "org-1");
+        // Une valeur insérée n'est jamais relue comme une étiquette
+        let tricky = BTreeMap::from([
+            ("login".to_string(), secret("org{secret_key}")),
+            ("secret_key".to_string(), secret("abc")),
+        ]);
+        let headers = compose_headers(&auth, &tricky).expect("en-têtes");
+        assert_eq!(headers[0].1.expose_secret(), "org{secret_key}:abc");
         let missing = BTreeMap::from([("login".to_string(), secret("org-1"))]);
         let error = compose_headers(&auth, &missing).expect_err("partie absente");
         assert_eq!(error.code(), SECRET_UNAVAILABLE);

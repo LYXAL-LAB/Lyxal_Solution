@@ -74,7 +74,8 @@ pub(crate) fn parse_utc(text: &str) -> Option<i64> {
     if !shape {
         return None;
     }
-    let fraction = &text[19..text.len() - 1];
+    // Tranche vérifiée : un caractère multi-octet peut chevaucher l'octet 19
+    let fraction = text.get(19..text.len() - 1)?;
     if !(fraction.is_empty()
         || (fraction.len() > 1
             && fraction.starts_with('.')
@@ -108,6 +109,7 @@ mod tests {
             "",
             "2015-08-30 12:36:00Z",
             "2015-08-30T12:36:00+02:00",
+            "2026-12-05T12:34:5éZ",
             "2015-13-30T12:36:00Z",
             "2015-08-30T12:36:00.Z",
             "2015-08-3aT12:36:00Z",
