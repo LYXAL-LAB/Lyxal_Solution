@@ -114,9 +114,13 @@ jobs:
         with:
           shared-key: test
       - run: scripts/ci/install_surreal.sh
-      # Générateur de connecteurs depuis OpenAPI (plan de lyxal_connect §6)
+      # Générateur de connecteurs depuis OpenAPI, GraphQL, Discovery et Stone (plan de lyxal_connect §6)
       - name: Générateur de connecteurs (lyxal_connect)
-        run: python3 -I scripts/connect/tests/test_generate.py
+        run: |
+          python3 -I scripts/connect/tests/test_generate.py
+          python3 -I scripts/connect/tests/test_graphql.py
+          python3 -I scripts/connect/tests/test_discovery.py
+          python3 -I scripts/connect/tests/test_stone.py
       # Fichiers de connecteurs : liste blanche de ConnectorChecker (décision L29), connecteurs générés
       - name: Fichiers de connecteurs (lyxal_connect)
         run: python3 -I scripts/ci/check_connectors.py

@@ -1,0 +1,257 @@
+{
+  "kind": "discovery#restDescription",
+  "discoveryVersion": "v1",
+  "id": "agenda:v1",
+  "name": "agenda",
+  "version": "v1",
+  "revision": "20261201",
+  "title": "Agenda API (essai)",
+  "description": "Document Discovery d'essai du générateur de connecteurs (PR G2) : agenda fictif api.agenda.lyxal.test, écrit pour les essais de Lyxal (aucun service réel, aucune description tierce recopiée). Licence : MIT OR Apache-2.0.",
+  "protocol": "rest",
+  "rootUrl": "https://api.agenda.lyxal.test/",
+  "servicePath": "agenda/v1/",
+  "batchPath": "batch/agenda/v1",
+  "parameters": {
+    "alt": {"type": "string", "location": "query", "default": "json", "enum": ["json"]},
+    "fields": {"type": "string", "location": "query"},
+    "prettyPrint": {"type": "boolean", "location": "query", "default": "true"},
+    "quotaUser": {"type": "string", "location": "query"}
+  },
+  "auth": {
+    "oauth2": {
+      "scopes": {
+        "https://auth.agenda.lyxal.test/agenda": {"description": "Read and write calendars"},
+        "https://auth.agenda.lyxal.test/agenda.readonly": {"description": "Read calendars"}
+      }
+    }
+  },
+  "schemas": {
+    "Calendar": {
+      "id": "Calendar",
+      "type": "object",
+      "properties": {
+        "id": {"type": "string", "readOnly": true},
+        "summary": {"type": "string"},
+        "timeZone": {"type": "string"},
+        "etag": {"type": "string", "readOnly": true}
+      }
+    },
+    "CalendarList": {
+      "id": "CalendarList",
+      "type": "object",
+      "properties": {
+        "items": {"type": "array", "items": {"$ref": "Calendar"}},
+        "nextPageToken": {"type": "string"}
+      }
+    },
+    "EventDateTime": {
+      "id": "EventDateTime",
+      "type": "object",
+      "properties": {
+        "dateTime": {"type": "string", "format": "date-time"},
+        "date": {"type": "string", "format": "date"},
+        "timeZone": {"type": "string"}
+      }
+    },
+    "Attendee": {
+      "id": "Attendee",
+      "type": "object",
+      "properties": {
+        "email": {"type": "string"},
+        "optional": {"type": "boolean"},
+        "responseStatus": {"type": "string", "enum": ["needsAction", "declined", "tentative", "accepted"]}
+      }
+    },
+    "Event": {
+      "id": "Event",
+      "type": "object",
+      "properties": {
+        "id": {"type": "string", "readOnly": true},
+        "summary": {"type": "string"},
+        "description": {"type": "string"},
+        "location": {"type": "string"},
+        "start": {"$ref": "EventDateTime"},
+        "end": {"$ref": "EventDateTime"},
+        "attendees": {"type": "array", "items": {"$ref": "Attendee"}},
+        "sequence": {"type": "integer", "format": "int32"},
+        "updated": {"type": "string", "format": "google-datetime", "readOnly": true},
+        "extendedProperties": {"type": "object", "additionalProperties": {"type": "string"}}
+      }
+    },
+    "Events": {
+      "id": "Events",
+      "type": "object",
+      "properties": {
+        "items": {"type": "array", "items": {"$ref": "Event"}},
+        "nextPageToken": {"type": "string"},
+        "nextSyncToken": {"type": "string"}
+      }
+    },
+    "Operation": {
+      "id": "Operation",
+      "type": "object",
+      "properties": {
+        "name": {"type": "string"},
+        "done": {"type": "boolean"}
+      }
+    }
+  },
+  "resources": {
+    "calendars": {
+      "methods": {
+        "list": {
+          "id": "agenda.calendars.list",
+          "path": "calendars",
+          "httpMethod": "GET",
+          "description": "Lists the calendars of the user. Calendars are returned by page.",
+          "parameters": {
+            "maxResults": {"type": "integer", "location": "query", "format": "int32", "minimum": "1", "maximum": "250"},
+            "pageToken": {"type": "string", "location": "query"}
+          },
+          "response": {"$ref": "CalendarList"},
+          "scopes": ["https://auth.agenda.lyxal.test/agenda", "https://auth.agenda.lyxal.test/agenda.readonly"]
+        },
+        "get": {
+          "id": "agenda.calendars.get",
+          "path": "calendars/{calendarId}",
+          "httpMethod": "GET",
+          "description": "Returns a calendar.",
+          "parameters": {
+            "calendarId": {"type": "string", "location": "path", "required": true}
+          },
+          "parameterOrder": ["calendarId"],
+          "response": {"$ref": "Calendar"},
+          "scopes": ["https://auth.agenda.lyxal.test/agenda.readonly"]
+        },
+        "insert": {
+          "id": "agenda.calendars.insert",
+          "path": "calendars",
+          "httpMethod": "POST",
+          "description": "Creates a secondary calendar.",
+          "request": {"$ref": "Calendar"},
+          "response": {"$ref": "Calendar"},
+          "scopes": ["https://auth.agenda.lyxal.test/agenda"]
+        },
+        "clear": {
+          "id": "agenda.calendars.clear",
+          "path": "calendars/{calendarId}/clear",
+          "httpMethod": "POST",
+          "description": "Clears a primary calendar (old form).",
+          "deprecated": true,
+          "parameters": {
+            "calendarId": {"type": "string", "location": "path", "required": true}
+          },
+          "scopes": ["https://auth.agenda.lyxal.test/agenda"]
+        }
+      },
+      "resources": {
+        "events": {
+          "methods": {
+            "list": {
+              "id": "agenda.calendars.events.list",
+              "path": "calendars/{calendarId}/events",
+              "httpMethod": "GET",
+              "description": "Returns events on the specified calendar.",
+              "parameters": {
+                "calendarId": {"type": "string", "location": "path", "required": true},
+                "maxResults": {"type": "integer", "location": "query", "format": "int32", "minimum": "1", "maximum": "2500"},
+                "pageToken": {"type": "string", "location": "query"},
+                "timeMin": {"type": "string", "location": "query", "format": "date-time"},
+                "updatedMin": {"type": "string", "location": "query", "format": "date-time"},
+                "eventTypes": {"type": "string", "location": "query", "repeated": true, "enum": ["default", "focusTime", "outOfOffice"]},
+                "showDeleted": {"type": "boolean", "location": "query"}
+              },
+              "parameterOrder": ["calendarId"],
+              "response": {"$ref": "Events"},
+              "scopes": ["https://auth.agenda.lyxal.test/agenda.readonly"]
+            },
+            "get": {
+              "id": "agenda.calendars.events.get",
+              "path": "calendars/{calendarId}/events/{eventId}",
+              "httpMethod": "GET",
+              "description": "Returns an event.",
+              "parameters": {
+                "calendarId": {"type": "string", "location": "path", "required": true},
+                "eventId": {"type": "string", "location": "path", "required": true},
+                "maxAttendees": {"type": "integer", "location": "query", "format": "int32", "minimum": "1"}
+              },
+              "parameterOrder": ["calendarId", "eventId"],
+              "response": {"$ref": "Event"},
+              "scopes": ["https://auth.agenda.lyxal.test/agenda.readonly"]
+            },
+            "insert": {
+              "id": "agenda.calendars.events.insert",
+              "path": "calendars/{calendarId}/events",
+              "httpMethod": "POST",
+              "description": "Creates an event.",
+              "parameters": {
+                "calendarId": {"type": "string", "location": "path", "required": true},
+                "sendUpdates": {"type": "string", "location": "query", "enum": ["all", "externalOnly", "none"]},
+                "supportsAttachments": {"type": "boolean", "location": "query"}
+              },
+              "parameterOrder": ["calendarId"],
+              "request": {"$ref": "Event"},
+              "response": {"$ref": "Event"},
+              "supportsMediaUpload": true,
+              "scopes": ["https://auth.agenda.lyxal.test/agenda"]
+            },
+            "patch": {
+              "id": "agenda.calendars.events.patch",
+              "path": "calendars/{calendarId}/events/{eventId}",
+              "httpMethod": "PATCH",
+              "description": "Updates an event. This method supports patch semantics.",
+              "parameters": {
+                "calendarId": {"type": "string", "location": "path", "required": true},
+                "eventId": {"type": "string", "location": "path", "required": true}
+              },
+              "parameterOrder": ["calendarId", "eventId"],
+              "request": {"$ref": "Event"},
+              "response": {"$ref": "Event"},
+              "scopes": ["https://auth.agenda.lyxal.test/agenda"]
+            },
+            "delete": {
+              "id": "agenda.calendars.events.delete",
+              "path": "calendars/{calendarId}/events/{eventId}",
+              "httpMethod": "DELETE",
+              "description": "Deletes an event.",
+              "parameters": {
+                "calendarId": {"type": "string", "location": "path", "required": true},
+                "eventId": {"type": "string", "location": "path", "required": true}
+              },
+              "parameterOrder": ["calendarId", "eventId"],
+              "scopes": ["https://auth.agenda.lyxal.test/agenda"]
+            }
+          }
+        }
+      }
+    },
+    "operations": {
+      "methods": {
+        "get": {
+          "id": "agenda.operations.get",
+          "path": "{+name}",
+          "flatPath": "operations/{operationsId}",
+          "httpMethod": "GET",
+          "description": "Gets the latest state of a long-running operation.",
+          "parameters": {
+            "name": {"type": "string", "location": "path", "required": true, "pattern": "^operations/[^/]+$"}
+          },
+          "parameterOrder": ["name"],
+          "response": {"$ref": "Operation"},
+          "scopes": ["https://auth.agenda.lyxal.test/agenda.readonly"]
+        },
+        "cancel": {
+          "id": "agenda.operations.cancel",
+          "path": "{+name}:cancel",
+          "httpMethod": "POST",
+          "description": "Cancels a long-running operation.",
+          "parameters": {
+            "name": {"type": "string", "location": "path", "required": true}
+          },
+          "parameterOrder": ["name"],
+          "scopes": ["https://auth.agenda.lyxal.test/agenda"]
+        }
+      }
+    }
+  }
+}

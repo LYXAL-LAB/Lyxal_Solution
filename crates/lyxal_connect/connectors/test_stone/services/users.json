@@ -1,0 +1,74 @@
+{
+  "operations": [
+    {
+      "id": "users_get_account",
+      "effect": "read",
+      "scopes": [
+        "sharing.read"
+      ],
+      "labels": {
+        "fr": "Lire un compte",
+        "en": "Gets an account"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "users",
+          "get_account"
+        ],
+        "body": {
+          "json": {
+            "account_id": "input.account_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "users_get_current_account",
+      "effect": "read",
+      "scopes": [
+        "account_info.read"
+      ],
+      "labels": {
+        "fr": "Lire le compte courant",
+        "en": "Gets the current account"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "users",
+          "get_current_account"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    }
+  ]
+}

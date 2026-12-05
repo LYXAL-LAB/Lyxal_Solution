@@ -53,6 +53,20 @@ pub const TEST_AUTH: EmbeddedPackage = embedded!("test_auth");
 /// `tests/fixtures/openapi/test_openapi.json` ; hôte `api.atelier.lyxal.test`, jamais appelé chez
 /// un vrai service) : installé par les essais seulement.
 pub const TEST_OPENAPI: EmbeddedPackage = embedded!("test_openapi");
+/// Connecteur d'essai de l'entrée GraphQL du générateur (PR G2 : paquet écrit par
+/// `scripts/connect/generate.py` depuis le schéma d'essai
+/// `tests/fixtures/graphql/test_graphql.graphql` ; hôte `api.vitrine.lyxal.test`, jamais appelé
+/// chez un vrai service) : installé par les essais seulement.
+pub const TEST_GRAPHQL: EmbeddedPackage = embedded!("test_graphql");
+/// Connecteur d'essai de l'entrée Google Discovery du générateur (PR G2 : paquet écrit depuis le
+/// document d'essai `tests/fixtures/discovery/test_discovery.json` ; hôte
+/// `api.agenda.lyxal.test`, jamais appelé chez un vrai service) : installé par les essais
+/// seulement.
+pub const TEST_DISCOVERY: EmbeddedPackage = embedded!("test_discovery");
+/// Connecteur d'essai de l'entrée Dropbox Stone du générateur (PR G2 : paquet écrit depuis les
+/// fichiers d'essai `tests/fixtures/stone/test_stone/` ; hôte `api.coffre.lyxal.test`, jamais
+/// appelé chez un vrai service) : installé par les essais seulement.
+pub const TEST_STONE: EmbeddedPackage = embedded!("test_stone");
 /// Connecteur HTTP générique (adresse choisie par une personne, contrôle SSRF complet).
 pub const HTTP: EmbeddedPackage = embedded!("http");
 /// Connecteur Google (Agenda, Drive, Gmail).
@@ -67,7 +81,8 @@ pub const STRIPE: EmbeddedPackage = embedded!("stripe");
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
 /// Paquets enregistrés par la release. Les connecteurs d'essai [`TEST_ECHO`], [`TEST_SHOP`],
-/// [`TEST_AUTH`] et [`TEST_OPENAPI`] n'en font pas partie.
+/// [`TEST_AUTH`], [`TEST_OPENAPI`], [`TEST_GRAPHQL`], [`TEST_DISCOVERY`] et [`TEST_STONE`] n'en
+/// font pas partie.
 pub const RELEASE_CONNECTORS: &[EmbeddedPackage] =
     &[HTTP, WEBHOOK, GOOGLE, MICROSOFT, SLACK, STRIPE];
 

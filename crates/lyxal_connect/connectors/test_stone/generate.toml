@@ -1,0 +1,62 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur d'essai test_stone :
+# preuve de bout en bout de l'entrée Dropbox Stone (PR G2), depuis des fichiers .stone écrits pour
+# les essais (aucun service réel ; hôte api.coffre.lyxal.test). Installé par les essais seulement.
+
+[connector]
+id = "test_stone"
+version = "0.1.0"
+stability = "beta"
+categories = ["test"]
+base_url = "https://api.coffre.lyxal.test/2"
+
+[source]
+path = "../../tests/fixtures/stone/test_stone"
+url = "crates/lyxal_connect/tests/fixtures/stone/test_stone/ (écrits pour les essais)"
+license = "écrits pour Lyxal (essais), MIT OR Apache-2.0"
+
+[stone]
+title = "Coffre (essai)"
+version = "2026-12"
+
+[services.labels.files]
+fr = "Fichiers"
+en = "Files"
+
+[services.labels.users]
+fr = "Comptes"
+en = "Accounts"
+
+# Stone ne donne pas les adresses d'autorisation : moyens écrits à la main (hôtes d'essai)
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://www.coffre.lyxal.test/oauth2/authorize", token_url = "https://api.coffre.lyxal.test/oauth2/token", pkce = "S256", scope_separator = " ", default_scopes = [] },
+]
+
+[rate_limit]
+per_second = 10
+level = "connection"
+
+[test]
+operation = "users_get_current_account"
+
+[whoami]
+operation = "users_get_current_account"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+files_list_folder = "Lister le contenu d'un dossier"
+files_list_folder_continue = "Continuer la liste d'un dossier"
+files_create_folder_v2 = "Créer un dossier"
+files_delete_v2 = "Supprimer un fichier ou un dossier"
+users_get_current_account = "Lire le compte courant"
+users_get_account = "Lire un compte"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"POST /files/create_folder_v2" = "files_create_folder_v2"
+"POST /files/delete_v2" = "files_delete_v2"
+"POST /files/list_folder" = "files_list_folder"
+"POST /files/list_folder/continue" = "files_list_folder_continue"
+"POST /users/get_account" = "users_get_account"
+"POST /users/get_current_account" = "users_get_current_account"

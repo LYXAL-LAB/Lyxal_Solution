@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "input": {
+      "name": "exemple"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/graphql",
+    "query": {},
+    "body_json": {
+      "query": "mutation CustomerCreate($input: CustomerInput!) {\n  customerCreate(input: $input) {\n    customer { id name email createdAt tags }\n    userErrors { field message code }\n  }\n}",
+      "variables": {
+        "input": {
+          "name": "exemple"
+        }
+      },
+      "operationName": "CustomerCreate"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "errors": [
+        {
+          "message": "Erreur d'essai",
+          "extensions": {
+            "code": "THROTTLED"
+          }
+        }
+      ]
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

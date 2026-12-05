@@ -1124,6 +1124,40 @@ exécution, jamais appelé par Lyxal en marche) :
   générés, nommage des cas d'erreur, YAML facultatif, couverture exigée pour les seuls
   connecteurs générés).
 
+### 6.1 ter. Exécution de la PR G2 (faite)
+
+* **Entrées** : `scripts/connect/generate.py` lit en plus un schéma GraphQL (SDL `.graphql`,
+  `.graphqls`, `.gql`, ou résultat d'introspection JSON), un document Google Discovery et des
+  fichiers Dropbox Stone (un fichier `.stone` ou un répertoire). Chacun est ramené à une
+  description OpenAPI 3 portant des extensions `x-lyxal-*` (clé, chemin, effet, corps GraphQL,
+  pagination, erreurs, exclusion, origine des noms, points à relire), lue par le même générateur
+  qu'en G1 : réglages `generate.toml` (nouvelles tables `[graphql]` et `[stone]`), rapport
+  `coverage.md`, noms stables, cas enregistrés, régénération avec écarts et versions.
+* **GraphQL** : une opération par requête et mutation racine (abonnements et champs dépréciés
+  exclus), document minimal (champs scalaires et identifiants des objets liés, profondeur 2) à
+  relire, une entrée par argument, corps `graphql`, pagination `graphql_cursor` des connexions
+  (`pageInfo`, argument `after`), erreurs `graphql_errors` avec `user_errors` des mutations.
+* **Discovery** : ressources et méthodes imbriquées, paramètres de chemin et de requête (répétés
+  en listes), schémas et formats de Google, portées, `flatPath` pour l'expansion réservée,
+  erreurs `google`.
+* **Stone** : espaces de noms, alias, structures (héritage, valeurs par défaut, exemples), unions,
+  routes RPC (versions `_v<n>`, attributs `scope`, `auth`, `host`, `style`, `is_preview`), suite
+  `…/continue` en pagination `continue_operation`, erreurs sur `/error/.tag`.
+* **Preuve** : connecteurs d'essai `test_graphql`, `test_discovery` et `test_stone`, générés depuis
+  `tests/fixtures/graphql/test_graphql.graphql`, `tests/fixtures/discovery/test_discovery.json` et
+  `tests/fixtures/stone/test_stone/` (écrits pour les essais, hôtes `*.lyxal.test`) : contrôle des
+  paquets, essais du paquet et rejeu de leurs cas par `tests/it/execute.rs`.
+* **Essais du générateur** : `scripts/connect/tests/test_graphql.py`, `test_discovery.py`,
+  `test_stone.py` (avec `test_generate.py` : CI `ci.yml`, job `test`, et `scripts/ci/ci_local.sh`).
+* **Rust** : paquets d'essai `TEST_GRAPHQL`, `TEST_DISCOVERY`, `TEST_STONE` (non publiés par la
+  release) ; aucun autre changement.
+* **SurrealQL** : aucun fichier changé ; la table « Possibilités SurrealDB évaluées » est sans
+  objet pour G2. Aucune primitive nouvelle de `lyxal_core` ni de `lyxal_crypto`.
+* **Écarts au plan, soumis au CTO** : README, « Décisions prises en PR G2 » (forme commune
+  OpenAPI à extensions, clés et noms des opérations GraphQL, lecture de « profondeur 2 », entrées
+  et sorties GraphQL, noms et chemins Discovery, routes et types Stone exclus ou convertis,
+  adresses OAuth écrites dans les réglages, essai par défaut sur l'effet).
+
 ### 6.2. Cas enregistrés et essais générés
 
 * **Cas enregistrés** (`tests/fixtures/recorded/<id>/<opération>.json`, format actuel) générés pour
@@ -1558,7 +1592,7 @@ Structures internes (`pub(crate)`, jamais `Serialize`) : `DeclaredOperation`, `H
 | | A6 | Compteurs d'utilisation | petite |
 | | A7 | Schémas d'authentification du catalogue (GitHub App, clé composée, SigV4) — **faite** (§5.7 bis) ; OAuth 1.0a et certificat client TLS reportés | moyenne |
 | Chaîne | G1 | Générateur OpenAPI, cas générés, rapport, relecture outillée — **faite** (§6.1 bis) | grande |
-| | G2 | GraphQL, Discovery, Stone | moyenne |
+| | G2 | GraphQL, Discovery, Stone — **faite** (§6.1 ter) | moyenne |
 | | G3 | Suivi des spécifications, documentation | petite |
 | Lot B | B1 | GitHub, Notion, Dropbox | grande (≈ 1 600 opérations) |
 | | B2 | HubSpot, Brevo, WhatsApp Business | grande (≈ 1 860) |

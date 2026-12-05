@@ -1,10 +1,17 @@
-"""Générateur des paquets de connecteurs de lyxal_connect depuis une description OpenAPI (PR G1).
+"""Générateur des paquets de connecteurs de lyxal_connect depuis la description d'une API (PR G1,
+PR G2).
 
 Outil hors exécution (plan `crates/lyxal_connect/implementation_plan.md` §6.1 à §6.3) : il n'est
 jamais appelé par Lyxal en marche, ne fait aucun appel réseau et ne traduit rien. Il lit :
 
 * la description de l'API : OpenAPI 3.0 et 3.1 (JSON ; YAML si le module `yaml` (PyYAML) est
-  installé), ou Swagger 2.0, converti en OpenAPI 3 avant la lecture ;
+  installé), ou Swagger 2.0, converti en OpenAPI 3 avant la lecture ; et, PR G2, ramenés à la
+  même forme avant la lecture (extensions `x-lyxal-*`) : un schéma GraphQL (SDL `.graphql`,
+  `.graphqls`, `.gql`, ou résultat d'introspection JSON : une opération par requête et mutation
+  racine, document minimal à relire, corps `graphql`, pagination `graphql_cursor`, erreurs
+  `graphql_errors`), un document Google Discovery (`discovery#restDescription`) et des fichiers
+  Dropbox Stone (un fichier `.stone` ou un répertoire de fichiers `.stone` : routes RPC en `POST`,
+  suite `…/continue` en pagination `continue_operation`) ;
 * le fichier de réglages du connecteur `connectors/<id>/generate.toml` (source et licence de la
   spécification, services par étiquette ou préfixe de chemin, opérations exclues avec leur raison,
   table des noms stables, libellés français, authentification, pagination, erreurs et sorties
@@ -265,14 +272,1134 @@ def swagger_to_openapi(spec: dict) -> dict:
     return converted
 
 
-def read_spec(path: Path) -> tuple[dict, str]:
+def read_spec(path: Path, settings: dict | None = None) -> tuple[dict, str]:
+    """Description lue et ramenée à la forme OpenAPI 3 que lit le générateur : OpenAPI, Swagger
+    2.0 (converti), GraphQL (schéma SDL ou résultat d'introspection), Google Discovery et Dropbox
+    Stone (fichier `.stone` ou répertoire de fichiers `.stone`) : PR G2."""
+    settings = settings or {}
+    suffix = path.suffix.lower()
+    if path.is_dir() or suffix == ".stone":
+        return stone_to_openapi(read_stone(path), settings), "Dropbox Stone"
+    if suffix in GRAPHQL_SUFFIXES:
+        return graphql_to_openapi(graphql_sdl(path.read_text(encoding="utf-8")), settings), "GraphQL (schéma SDL)"
     document = load_document(path)
+    if "__schema" in document or "__schema" in (document.get("data") or {}):
+        return graphql_to_openapi(graphql_introspection(document), settings), "GraphQL (introspection)"
+    if document.get("kind") == "discovery#restDescription":
+        return discovery_to_openapi(document), f"Google Discovery {document.get('id', '?')}"
     if str(document.get("swagger", "")).startswith("2."):
         return swagger_to_openapi(document), "Swagger 2.0 (converti)"
     version = str(document.get("openapi", ""))
     if not re.match(r"3\.[01]\.", version):
-        raise GenerateError("description : OpenAPI 3.0, 3.1 ou Swagger 2.0 attendu (GraphQL, Discovery et Stone : PR G2)")
+        raise GenerateError("description : OpenAPI 3.0, 3.1, Swagger 2.0, GraphQL, Google Discovery ou Dropbox Stone attendu")
     return document, f"OpenAPI {version}"
+
+
+def first_sentence(text: str | None) -> str:
+    """Résumé d'une description (libellé anglais) : première phrase, sur une ligne."""
+    text = re.sub(r"\s+", " ", str(text or "")).strip()
+    match = re.match(r"(.+?[.!?])(\s|$)", text)
+    return (match.group(1) if match else text)[:200].rstrip(".")
+
+
+# ---------------------------------------------------------------------------
+# GraphQL (PR G2) : schéma SDL ou introspection → opérations GraphQL déclarées
+# ---------------------------------------------------------------------------
+
+GRAPHQL_SUFFIXES = (".graphql", ".graphqls", ".gql")
+GRAPHQL_BUILTIN = {"Int", "Float", "String", "Boolean", "ID"}
+GRAPHQL_TOKEN = re.compile(r'''
+    (?P<skip>[\s,\ufeff]+|\#[^\n]*)
+  | (?P<block>"""(?:\\"""|(?!""")[\s\S])*""")
+  | (?P<string>"(?:\\.|[^"\\\n])*")
+  | (?P<spread>\.\.\.)
+  | (?P<number>-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)
+  | (?P<name>[_A-Za-z][_0-9A-Za-z]*)
+  | (?P<punct>[!$&():=@\[\]{|}])
+''', re.X)
+# Scalaires personnalisés courants : forme lue (le reste : taille sérialisée bornée, signalé)
+GRAPHQL_SCALARS = {
+    "DateTime": {"type": "string", "format": "date-time"},
+    "Date": {"type": "string", "format": "date"},
+    "URL": {"type": "string", "format": "uri"},
+    "URI": {"type": "string", "format": "uri"},
+    "Url": {"type": "string", "format": "uri"},
+    "Email": {"type": "string", "format": "email"},
+    "EmailAddress": {"type": "string", "format": "email"},
+    "UUID": {"type": "string", "format": "uuid"},
+}
+
+
+def graphql_named(ref: dict) -> str:
+    while ref["kind"] != "NAMED":
+        ref = ref["of"]
+    return ref["name"]
+
+
+def graphql_text(ref: dict) -> str:
+    if ref["kind"] == "NON_NULL":
+        return graphql_text(ref["of"]) + "!"
+    if ref["kind"] == "LIST":
+        return "[" + graphql_text(ref["of"]) + "]"
+    return ref["name"]
+
+
+def graphql_is_list(ref: dict) -> bool:
+    while ref["kind"] == "NON_NULL":
+        ref = ref["of"]
+    return ref["kind"] == "LIST"
+
+
+class GraphqlSdl:
+    """Lecture d'un schéma GraphQL en SDL (définitions de types seulement)."""
+
+    def __init__(self, text: str):
+        self.tokens: list[tuple[str, str]] = []
+        position = 0
+        while position < len(text):
+            match = GRAPHQL_TOKEN.match(text, position)
+            if not match:
+                raise GenerateError(f"schéma GraphQL : caractère inattendu à la position {position}")
+            position = match.end()
+            if match.lastgroup != "skip":
+                self.tokens.append((match.lastgroup, match.group()))
+        self.at = 0
+        self.schema = {"query": None, "mutation": None, "subscription": None, "types": {}}
+
+    def peek(self, offset: int = 0) -> tuple[str, str]:
+        index = self.at + offset
+        return self.tokens[index] if index < len(self.tokens) else ("end", "")
+
+    def take(self, expected: str | None = None) -> str:
+        kind, text = self.peek()
+        if kind == "end" or (expected is not None and text != expected):
+            raise GenerateError(f"schéma GraphQL : « {expected} » attendu, trouvé « {text or 'fin'} »")
+        self.at += 1
+        return text
+
+    def name(self) -> str:
+        kind, text = self.peek()
+        if kind != "name":
+            raise GenerateError(f"schéma GraphQL : nom attendu, trouvé « {text or 'fin'} »")
+        self.at += 1
+        return text
+
+    def description(self) -> str | None:
+        kind, text = self.peek()
+        if kind == "block":
+            self.at += 1
+            return text[3:-3]
+        if kind == "string":
+            self.at += 1
+            return json.loads(text)
+        return None
+
+    def type_ref(self) -> dict:
+        if self.peek()[1] == "[":
+            self.take("[")
+            inner = self.type_ref()
+            self.take("]")
+            ref = {"kind": "LIST", "of": inner}
+        else:
+            ref = {"kind": "NAMED", "name": self.name()}
+        if self.peek()[1] == "!":
+            self.take("!")
+            ref = {"kind": "NON_NULL", "of": ref}
+        return ref
+
+    def value(self) -> None:
+        """Valeur constante (valeur par défaut, argument de directive) : lue et écartée."""
+        kind, text = self.peek()
+        if text in ("[", "{"):
+            close = "]" if text == "[" else "}"
+            self.take(text)
+            while self.peek()[1] != close:
+                if close == "}":
+                    self.name()
+                    self.take(":")
+                self.value()
+            self.take(close)
+        elif text == "$":
+            self.take("$")
+            self.name()
+        elif kind in ("name", "number", "string", "block"):
+            self.at += 1
+        else:
+            raise GenerateError(f"schéma GraphQL : valeur attendue, trouvé « {text or 'fin'} »")
+
+    def directives(self) -> bool:
+        """Directives d'une définition ; vrai si `@deprecated` en fait partie."""
+        deprecated = False
+        while self.peek()[1] == "@":
+            self.take("@")
+            deprecated = self.name() == "deprecated" or deprecated
+            if self.peek()[1] == "(":
+                self.take("(")
+                while self.peek()[1] != ")":
+                    self.name()
+                    self.take(":")
+                    self.value()
+                self.take(")")
+        return deprecated
+
+    def input_values(self, close: str) -> list[dict]:
+        values = []
+        while self.peek()[1] != close:
+            description = self.description()
+            name = self.name()
+            self.take(":")
+            ref = self.type_ref()
+            default = False
+            if self.peek()[1] == "=":
+                self.take("=")
+                self.value()
+                default = True
+            deprecated = self.directives()
+            values.append({"name": name, "type": ref, "default": default, "description": description, "deprecated": deprecated})
+        self.take(close)
+        return values
+
+    def fields(self) -> list[dict]:
+        fields = []
+        self.take("{")
+        while self.peek()[1] != "}":
+            description = self.description()
+            name = self.name()
+            args = []
+            if self.peek()[1] == "(":
+                self.take("(")
+                args = self.input_values(")")
+            self.take(":")
+            ref = self.type_ref()
+            deprecated = self.directives()
+            fields.append({"name": name, "args": args, "type": ref, "description": description, "deprecated": deprecated})
+        self.take("}")
+        return fields
+
+    def add(self, name: str, kind: str, description: str | None, **parts) -> None:
+        """Définition ou extension (`extend`) d'un type : champs, valeurs, membres ajoutés."""
+        known = self.schema["types"].setdefault(name, {"kind": kind, "name": name, "description": description,
+                                                       "fields": [], "inputFields": [], "enumValues": [], "interfaces": []})
+        if known["kind"] != kind:
+            raise GenerateError(f"schéma GraphQL : {name} défini deux fois sous deux genres")
+        for key, value in parts.items():
+            known[key] = known[key] + value
+
+    def parse(self) -> dict:
+        while self.peek()[0] != "end":
+            description = self.description()
+            keyword = self.name()
+            if keyword == "extend":
+                keyword = self.name()
+            if keyword == "schema":
+                self.directives()
+                self.take("{")
+                while self.peek()[1] != "}":
+                    operation = self.name()
+                    self.take(":")
+                    if operation not in ("query", "mutation", "subscription"):
+                        raise GenerateError(f"schéma GraphQL : opération racine inconnue {operation}")
+                    self.schema[operation] = self.name()
+                self.take("}")
+            elif keyword == "scalar":
+                name = self.name()
+                self.directives()
+                self.add(name, "SCALAR", description)
+            elif keyword in ("type", "interface"):
+                name = self.name()
+                interfaces = []
+                if self.peek()[1] == "implements":
+                    self.take("implements")
+                    if self.peek()[1] == "&":
+                        self.take("&")
+                    interfaces.append(self.name())
+                    while self.peek()[1] == "&":
+                        self.take("&")
+                        interfaces.append(self.name())
+                self.directives()
+                fields = self.fields() if self.peek()[1] == "{" else []
+                self.add(name, "OBJECT" if keyword == "type" else "INTERFACE", description, fields=fields, interfaces=interfaces)
+            elif keyword == "input":
+                name = self.name()
+                self.directives()
+                values = []
+                if self.peek()[1] == "{":
+                    self.take("{")
+                    values = self.input_values("}")
+                self.add(name, "INPUT_OBJECT", description, inputFields=values)
+            elif keyword == "enum":
+                name = self.name()
+                self.directives()
+                values = []
+                if self.peek()[1] == "{":
+                    self.take("{")
+                    while self.peek()[1] != "}":
+                        self.description()
+                        value = self.name()
+                        if not self.directives():
+                            values.append(value)
+                    self.take("}")
+                self.add(name, "ENUM", description, enumValues=values)
+            elif keyword == "union":
+                name = self.name()
+                self.directives()
+                if self.peek()[1] == "=":
+                    self.take("=")
+                    if self.peek()[1] == "|":
+                        self.take("|")
+                    self.name()
+                    while self.peek()[1] == "|":
+                        self.take("|")
+                        self.name()
+                self.add(name, "UNION", description)
+            elif keyword == "directive":
+                self.take("@")
+                self.name()
+                if self.peek()[1] == "(":
+                    self.take("(")
+                    self.input_values(")")
+                if self.peek()[1] == "repeatable":
+                    self.take("repeatable")
+                self.take("on")
+                if self.peek()[1] == "|":
+                    self.take("|")
+                self.name()
+                while self.peek()[1] == "|":
+                    self.take("|")
+                    self.name()
+            else:
+                raise GenerateError(f"schéma GraphQL : définition {keyword} non prise en charge (schéma de types attendu)")
+        types = self.schema["types"]
+        for root, default in (("query", "Query"), ("mutation", "Mutation"), ("subscription", "Subscription")):
+            if self.schema[root] is None and default in types:
+                self.schema[root] = default
+        return self.schema
+
+
+def graphql_sdl(text: str) -> dict:
+    return GraphqlSdl(text).parse()
+
+
+def graphql_introspection(document: dict) -> dict:
+    """Résultat d'une requête d'introspection (`{ data: { __schema } }` ou `{ __schema }`)."""
+    raw = document.get("__schema") or (document.get("data") or {}).get("__schema")
+    if not isinstance(raw, dict):
+        raise GenerateError("introspection GraphQL : __schema attendu")
+
+    def ref(node: dict) -> dict:
+        if node.get("kind") in ("NON_NULL", "LIST"):
+            if not isinstance(node.get("ofType"), dict):
+                raise GenerateError("introspection GraphQL : ofType absent (requête d'introspection trop courte)")
+            return {"kind": node["kind"], "of": ref(node["ofType"])}
+        return {"kind": "NAMED", "name": node.get("name")}
+
+    def values(items) -> list[dict]:
+        return [{"name": v["name"], "type": ref(v["type"]), "default": v.get("defaultValue") is not None,
+                 "description": v.get("description"), "deprecated": bool(v.get("isDeprecated"))} for v in items or []]
+
+    types = {}
+    for node in raw.get("types") or []:
+        name = node.get("name", "")
+        if name.startswith("__"):
+            continue
+        types[name] = {
+            "kind": node.get("kind"), "name": name, "description": node.get("description"),
+            "fields": [{"name": f["name"], "args": values(f.get("args")), "type": ref(f["type"]),
+                        "description": f.get("description"), "deprecated": bool(f.get("isDeprecated"))}
+                       for f in node.get("fields") or []],
+            "inputFields": values(node.get("inputFields")),
+            "enumValues": [v["name"] for v in node.get("enumValues") or [] if not v.get("isDeprecated")],
+            "interfaces": [i.get("name") for i in node.get("interfaces") or []],
+        }
+    root = {key: (raw.get(f"{key}Type") or {}).get("name") for key in ("query", "mutation", "subscription")}
+    return {**root, "types": types}
+
+
+class GraphqlConverter:
+    """Schéma GraphQL → description OpenAPI d'opérations GraphQL (une par requête et mutation
+    racine ; extensions `x-lyxal-*` lues par le générateur)."""
+
+    def __init__(self, schema: dict, settings: dict):
+        self.schema = schema
+        self.types = schema["types"]
+        for name in GRAPHQL_BUILTIN:
+            self.types.setdefault(name, {"kind": "SCALAR", "name": name, "fields": [], "inputFields": [], "enumValues": []})
+        self.settings = settings.get("graphql", {})
+        self.components: dict = {}
+        self.notes: list[list[str]] = []
+        self.unknown_scalars: set[str] = set()
+        self.unions: set[str] = set()
+
+    def kind(self, name: str) -> str:
+        if name not in self.types:
+            raise GenerateError(f"schéma GraphQL : type {name} inconnu")
+        return self.types[name]["kind"]
+
+    # -- entrées ------------------------------------------------------------
+
+    def input_schema(self, ref: dict) -> dict:
+        if ref["kind"] == "NON_NULL":
+            return self.input_schema(ref["of"])
+        if ref["kind"] == "LIST":
+            return {"type": "array", "items": self.input_schema(ref["of"])}
+        name = ref["name"]
+        kind = self.kind(name)
+        if kind == "ENUM":
+            return {"type": "string", "enum": list(self.types[name]["enumValues"])}
+        if kind == "INPUT_OBJECT":
+            if name not in self.components:
+                self.components[name] = {}
+                fields = self.types[name]["inputFields"]
+                self.components[name] = {
+                    "type": "object",
+                    "properties": {f["name"]: self.input_schema(f["type"]) for f in fields},
+                    "required": sorted(f["name"] for f in fields if f["type"]["kind"] == "NON_NULL" and not f["default"]),
+                }
+            return {"$ref": f"#/components/schemas/{name}"}
+        return self.scalar_schema(name, True)
+
+    def scalar_schema(self, name: str, for_input: bool) -> dict:
+        if name == "Int":
+            return {"type": "integer", "minimum": -2147483648, "maximum": 2147483647} if for_input else {"type": "integer"}
+        if name == "Float":
+            return {"type": "number"}
+        if name == "Boolean":
+            return {"type": "boolean"}
+        if name in ("String", "ID"):
+            return {"type": "string"}
+        if name in GRAPHQL_SCALARS:
+            return dict(GRAPHQL_SCALARS[name])
+        if for_input:
+            self.unknown_scalars.add(name)
+            return {}
+        return {"type": "string"}
+
+    # -- sélection ----------------------------------------------------------
+
+    def selectable(self, field: dict) -> bool:
+        return not field["deprecated"] and not any(a["type"]["kind"] == "NON_NULL" and not a["default"] for a in field["args"])
+
+    def selection(self, type_name: str, depth: int) -> list[tuple[str, list | None, dict]]:
+        """Champs choisis d'un objet : scalaires et énumérations ; objets liés développés jusqu'à
+        la profondeur 2, au-delà leur seul identifiant `id`. Unions écartées (signalées)."""
+        out = []
+        for field in self.types[type_name]["fields"]:
+            if not self.selectable(field):
+                continue
+            target = graphql_named(field["type"])
+            kind = self.kind(target)
+            if kind in ("SCALAR", "ENUM"):
+                out.append((field["name"], None, field))
+            elif kind in ("OBJECT", "INTERFACE"):
+                if depth < 2:
+                    sub = self.selection(target, depth + 1)
+                    if sub:
+                        out.append((field["name"], sub, field))
+                elif any(f["name"] == "id" and self.kind(graphql_named(f["type"])) == "SCALAR" for f in self.types[target]["fields"]):
+                    identifier = next(f for f in self.types[target]["fields"] if f["name"] == "id")
+                    out.append((field["name"], [("id", None, identifier)], field))
+            else:
+                self.unions.add(f"{type_name}.{field['name']}")
+        return out
+
+    def render(self, selection: list) -> str:
+        parts = []
+        for name, sub, _ in selection:
+            parts.append(name if sub is None else f"{name} {{ {self.render(sub)} }}")
+        return " ".join(parts)
+
+    def example(self, ref: dict, selection: list | None):
+        """Réponse d'exemple d'une sélection (cas enregistrés) : un élément par liste."""
+        if ref["kind"] == "NON_NULL":
+            return self.example(ref["of"], selection)
+        if ref["kind"] == "LIST":
+            return [self.example(ref["of"], selection)]
+        name = ref["name"]
+        kind = self.kind(name)
+        if kind == "ENUM":
+            return self.types[name]["enumValues"][0] if self.types[name]["enumValues"] else "exemple"
+        if kind == "SCALAR":
+            fixed = {"ID": "id-1", "Int": 1, "Float": 1.5, "Boolean": False, "DateTime": "2026-01-15T10:00:00Z",
+                     "Date": "2026-01-15", "URL": "https://exemple.test/a", "URI": "https://exemple.test/a",
+                     "Url": "https://exemple.test/a", "Email": "client@exemple.test", "EmailAddress": "client@exemple.test",
+                     "UUID": "0190a2b4-7c1e-7d3a-9f00-1234567890ab"}
+            return fixed.get(name, "exemple")
+        return {n: (name if n == "__typename" and kind != "UNION" else self.example(f["type"], s)) for n, s, f in selection or []}
+
+    def output_schema(self, ref: dict, selection: list | None) -> dict:
+        if ref["kind"] == "NON_NULL":
+            return self.output_schema(ref["of"], selection)
+        if ref["kind"] == "LIST":
+            return {"type": "array", "items": self.output_schema(ref["of"], selection)}
+        name = ref["name"]
+        kind = self.kind(name)
+        if kind == "ENUM":
+            return {"type": "string", "enum": list(self.types[name]["enumValues"])}
+        if kind == "SCALAR":
+            return self.scalar_schema(name, False)
+        return {"type": "object", "properties": {n: self.output_schema(f["type"], s) for n, s, f in selection or []}}
+
+    # -- opérations ---------------------------------------------------------
+
+    def connection(self, field: dict) -> dict | None:
+        """Pagination `graphql_cursor` d'une connexion (`pageInfo { hasNextPage endCursor }`,
+        argument `after`) et pointeur de ses éléments (`nodes`, sinon `edges`)."""
+        target = graphql_named(field["type"])
+        if self.kind(target) not in ("OBJECT", "INTERFACE") or graphql_is_list(field["type"]):
+            return None
+        fields = {f["name"]: f for f in self.types[target]["fields"]}
+        page_info = fields.get("pageInfo")
+        if not page_info or not any(a["name"] == "after" for a in field["args"]):
+            return None
+        info = {f["name"] for f in self.types[graphql_named(page_info["type"])]["fields"]}
+        items = next((k for k in ("nodes", "edges") if k in fields), None)
+        if not {"hasNextPage", "endCursor"} <= info or items is None:
+            return None
+        return {"items": items}
+
+    def operation(self, root: str, field: dict, endpoint: str) -> dict:
+        name = field["name"]
+        target = graphql_named(field["type"])
+        kind = self.kind(target)
+        connection = self.connection(field) if root == "query" else None
+        args = [a for a in field["args"] if not (connection and a["name"] == "after")]
+        if kind in ("OBJECT", "INTERFACE"):
+            selection = self.selection(target, 1) or [("__typename", None, {"type": {"kind": "NAMED", "name": "String"}})]
+        elif kind == "UNION":
+            self.unions.add(f"{root}.{name}")
+            selection = [("__typename", None, {"type": {"kind": "NAMED", "name": "String"}})]
+        else:
+            selection = None
+        operation_name = name[0].upper() + name[1:]
+        variables = "".join(f"${a['name']}: {graphql_text(a['type'])}, " for a in field["args"]).rstrip(", ")
+        arguments = ", ".join(f"{a['name']}: ${a['name']}" for a in field["args"])
+        lines = [f"{root} {operation_name}" + (f"({variables})" if variables else "") + " {"]
+        call = name + (f"({arguments})" if arguments else "")
+        if selection is None:
+            lines.append(f"  {call}")
+        else:
+            lines.append(f"  {call} {{")
+            lines += [f"    {n}" if s is None else f"    {n} {{ {self.render(s)} }}" for n, s, _ in selection]
+            lines.append("  }")
+        lines.append("}")
+        lowered = snake(name)
+        if root == "mutation":
+            stable = lowered
+        elif connection or graphql_is_list(field["type"]):
+            stable = singular(lowered) + "_list"
+        else:
+            stable = lowered + "_get"
+        graphql = {"document": "\n".join(lines), "operation_name": operation_name}
+        if connection:
+            graphql["pagination"] = {"style": "graphql_cursor", "field": "after",
+                                     "next": f"/data/{name}/pageInfo/endCursor", "has_more": f"/data/{name}/pageInfo/hasNextPage"}
+            graphql["output"] = {"pointer": f"/data/{name}/{connection['items']}", "key": snake(name)}
+        else:
+            graphql["output"] = {"pointer": f"/data/{name}", "key": snake(name)}
+            # Mutation : l'objet rendu par le résultat quand il est seul hors de userErrors
+            objects = [n for n, s, _ in selection or [] if s is not None and n != "userErrors"]
+            if root == "mutation" and len(objects) == 1:
+                graphql["output"] = {"pointer": f"/data/{name}/{objects[0]}", "key": snake(objects[0])}
+        errors = {"style": "graphql_errors"}
+        if root == "mutation" and selection and any(n == "userErrors" for n, _, _ in selection):
+            errors["user_errors"] = f"/data/{name}/userErrors"
+        properties = {a["name"]: self.input_schema(a["type"]) for a in args}
+        required = sorted(a["name"] for a in args if a["type"]["kind"] == "NON_NULL" and not a["default"])
+        response = {"type": "object", "properties": {"data": {"type": "object", "properties": {
+            name: self.output_schema(field["type"], selection)}}}}
+        return {
+            "summary": first_sentence(field.get("description")) or f"{root} {name}",
+            "operationId": stable,
+            "tags": [],
+            "deprecated": field["deprecated"],
+            "x-lyxal-key": f"{root} {name}",
+            "x-lyxal-path": endpoint,
+            "x-lyxal-effect": "read" if root == "query" else "write",
+            "x-lyxal-graphql": graphql,
+            "x-lyxal-errors": errors,
+            "requestBody": {"content": {"application/json": {"schema": {"type": "object", "properties": properties, "required": required}}}},
+            "responses": {"200": {"description": "ok", "content": {"application/json": {
+                "schema": response, "example": {"data": {name: self.example(field["type"], selection)}}}}}},
+        }
+
+    def convert(self) -> dict:
+        endpoint = "/" + str(self.settings.get("path", "graphql")).strip("/")
+        paths: dict = {}
+        for root in ("query", "mutation", "subscription"):
+            type_name = self.schema.get(root)
+            if not type_name:
+                continue
+            for field in self.types[type_name]["fields"]:
+                pseudo = f"{endpoint}#{root}.{field['name']}"
+                if root == "subscription":
+                    paths[pseudo] = {"post": {"x-lyxal-key": f"subscription {field['name']}", "x-lyxal-path": endpoint,
+                                              "x-lyxal-exclude": "abonnement GraphQL (subscription) : jamais déclaré (décision L44)",
+                                              "responses": {}}}
+                    continue
+                paths[pseudo] = {"post": self.operation(root, field, endpoint)}
+        if not self.schema.get("query") and not self.schema.get("mutation"):
+            raise GenerateError("schéma GraphQL : ni requête ni mutation racine")
+        notes = [["graphql", "documents GraphQL générés (champs scalaires et identifiants des objets liés, profondeur 2) : sélection à relire, champs à arguments obligatoires omis"]]
+        if self.unknown_scalars:
+            notes.append(["inputs", "scalaires GraphQL sans règle connue (taille sérialisée bornée) : " + ", ".join(sorted(self.unknown_scalars))])
+        if self.unions:
+            notes.append(["graphql", "unions GraphQL non développées (fragments à écrire à la main) : " + ", ".join(sorted(self.unions))])
+        return {
+            "openapi": "3.0.3",
+            "info": {"title": self.settings.get("title", "GraphQL"), "version": self.settings.get("version", "?")},
+            "paths": paths,
+            "components": {"schemas": self.components},
+            "x-lyxal-names-from": "operation_id",
+            "x-lyxal-notes": notes,
+        }
+
+
+def graphql_to_openapi(schema: dict, settings: dict) -> dict:
+    return GraphqlConverter(schema, settings).convert()
+
+
+# ---------------------------------------------------------------------------
+# Google Discovery (PR G2) : document discovery#restDescription → OpenAPI 3
+# ---------------------------------------------------------------------------
+
+DISCOVERY_STRING_FORMATS = {
+    "int64": "^-?[0-9]+$",
+    "uint64": "^[0-9]+$",
+    "google-duration": "^-?[0-9]+(\\.[0-9]{1,9})?s$",
+}
+
+
+def discovery_schema(node):
+    """Schéma Discovery (JSON Schema draft 3 de Google) → schéma OpenAPI."""
+    if not isinstance(node, dict):
+        return node
+    if "$ref" in node:
+        return {"$ref": f"#/components/schemas/{node['$ref']}"}
+    out: dict = {}
+    kind = node.get("type")
+    if kind and kind != "any":
+        out["type"] = kind
+    fmt = node.get("format")
+    if kind == "string" and fmt in DISCOVERY_STRING_FORMATS:
+        out["pattern"] = DISCOVERY_STRING_FORMATS[fmt]
+    elif kind == "string" and fmt == "google-datetime":
+        out["format"] = "date-time"
+    elif kind == "string" and fmt in ("date", "date-time", "byte", "uri", "email"):
+        out["format"] = fmt
+    for key in ("minimum", "maximum"):
+        if key in node:
+            value = float(node[key])
+            out[key] = int(value) if kind == "integer" or value.is_integer() else value
+    for key in ("pattern", "enum", "default", "readOnly"):
+        if key in node and key not in out:
+            out[key] = node[key]
+    if "properties" in node:
+        out["properties"] = {k: discovery_schema(v) for k, v in node["properties"].items()}
+        out.setdefault("type", "object")
+    if "items" in node:
+        out["items"] = discovery_schema(node["items"])
+    if isinstance(node.get("additionalProperties"), dict):
+        out["additionalProperties"] = discovery_schema(node["additionalProperties"])
+    return out
+
+
+def discovery_to_openapi(document: dict) -> dict:
+    root = str(document.get("rootUrl", "")).rstrip("/")
+    service_path = str(document.get("servicePath", "")).strip("/")
+    if not root:
+        raise GenerateError("description Discovery : rootUrl absent")
+    prefix = "/" + service_path if service_path else ""
+    notes: list[list[str]] = []
+    flattened, media = [], []
+    if document.get("parameters"):
+        notes.append(["inputs", "paramètres communs de Google (" + ", ".join(sorted(document["parameters"])) + ") non repris"])
+    paths: dict = {}
+    api = str(document.get("name") or "")
+
+    def walk(resources: dict, chain: list[str]) -> None:
+        for resource, content in sorted(resources.items()):
+            for method_name, method in sorted((content.get("methods") or {}).items()):
+                identifier = method.get("id") or ".".join([api, *chain, resource, method_name])
+                path = str(method.get("path", ""))
+                parameters = dict(method.get("parameters") or {})
+                if "{+" in path:
+                    flat = method.get("flatPath")
+                    if not flat:
+                        path = None
+                    else:
+                        reserved = re.findall(r"\{\+([^}]+)\}", path)
+                        for name in reserved:
+                            parameters.pop(name, None)
+                        for name in re.findall(r"\{([^}+]+)\}", flat):
+                            parameters.setdefault(name, {"type": "string", "location": "path", "required": True})
+                        flattened.append(identifier)
+                        path = flat
+                http = str(method.get("httpMethod", "GET")).lower()
+                words = [singular(snake(w)) for w in [*chain, resource]]
+                stable = snake("_".join(words + [snake(method_name)]))
+                operation: dict = {
+                    "summary": first_sentence(method.get("description")) or identifier,
+                    "operationId": stable,
+                    "tags": [chain[0] if chain else resource],
+                    "x-lyxal-discovery-id": identifier,
+                }
+                if method.get("deprecated"):
+                    operation["deprecated"] = True
+                if path is None:
+                    operation["x-lyxal-exclude"] = "chemin à expansion réservée {+…} sans flatPath : fonction propre à écrire"
+                    path = str(method.get("path", "")).replace("{+", "{")
+                if method.get("supportsMediaUpload") or method.get("supportsMediaDownload"):
+                    media.append(identifier)
+                operation["parameters"] = []
+                for name, parameter in parameters.items():
+                    location = parameter.get("location")
+                    if location not in ("path", "query"):
+                        continue
+                    schema = discovery_schema({k: v for k, v in parameter.items() if k not in ("location", "required", "repeated", "description")})
+                    if parameter.get("repeated"):
+                        schema = {"type": "array", "items": schema}
+                    operation["parameters"].append({"name": name, "in": location, "required": bool(parameter.get("required")) or location == "path", "schema": schema})
+                if isinstance(method.get("request"), dict):
+                    operation["requestBody"] = {"required": True, "content": {"application/json": {"schema": discovery_schema(method["request"])}}}
+                response = {"description": "ok"}
+                if isinstance(method.get("response"), dict):
+                    response["content"] = {"application/json": {"schema": discovery_schema(method["response"])}}
+                operation["responses"] = {"200": response}
+                if method.get("scopes"):
+                    operation["security"] = [{"oauth2": list(method["scopes"])}]
+                full = prefix + "/" + path.lstrip("/")
+                paths.setdefault(full, {})
+                if http in paths[full]:
+                    raise GenerateError(f"description Discovery : deux méthodes {http.upper()} {full}")
+                paths[full][http] = operation
+            walk(content.get("resources") or {}, [*chain, resource])
+
+    walk(document.get("resources") or {}, [])
+    if document.get("methods"):
+        walk({"": {"methods": document["methods"]}}, [])
+    if flattened:
+        notes.append(["paths", "chemins à expansion réservée {+…} remplacés par flatPath (paramètres de chemin ajoutés) : " + ", ".join(sorted(flattened))])
+    if media:
+        notes.append(["inputs", "envoi ou téléchargement de fichier (mediaUpload, supportsMediaDownload) non repris, seules les métadonnées le sont : " + ", ".join(sorted(media))])
+    scopes = ((document.get("auth") or {}).get("oauth2") or {}).get("scopes") or {}
+    notes.append(["auth", "Discovery ne donne pas les adresses d'autorisation ni de jeton : moyens à écrire dans [auth] entries"])
+    return {
+        "openapi": "3.0.3",
+        "info": {"title": document.get("title") or document.get("name", "?"), "version": document.get("revision") or document.get("version", "?")},
+        "servers": [{"url": f"{root}{prefix}"}],
+        "paths": paths,
+        "components": {
+            "schemas": {k: discovery_schema(v) for k, v in (document.get("schemas") or {}).items()},
+            "securitySchemes": {"oauth2": {"type": "oauth2", "flows": {}}} if scopes else {},
+        },
+        "x-lyxal-names-from": "operation_id",
+        "x-lyxal-errors": {"style": "google"},
+        "x-lyxal-notes": notes,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Dropbox Stone (PR G2) : fichiers .stone → OpenAPI 3 (routes RPC en POST)
+# ---------------------------------------------------------------------------
+
+STONE_TOKEN = re.compile(r'\s*(?:(?P<string>"(?:\\.|[^"\\])*")|(?P<number>-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)(?![A-Za-z_])'
+                         r'|(?P<name>[A-Za-z_][A-Za-z0-9_./]*)|(?P<punct>[()=,?@*:]))')
+STONE_INTEGERS = {"Int32": (-2147483648, 2147483647), "UInt32": (0, 4294967295), "Int64": (None, None), "UInt64": (0, None)}
+
+
+def stone_lines(text: str) -> list[tuple[int, str]]:
+    """Lignes logiques (indentation, texte) : commentaires retirés, chaînes sur plusieurs lignes
+    gardées entières."""
+    lines, current, indent, in_string, start = [], [], 0, False, True
+    index = 0
+    while index < len(text):
+        char = text[index]
+        if start:
+            spaces = 0
+            while index < len(text) and text[index] in " \t":
+                spaces += 4 if text[index] == "\t" else 1
+                index += 1
+            indent, start = spaces, False
+            continue
+        if in_string:
+            current.append(char)
+            if char == "\\" and index + 1 < len(text):
+                current.append(text[index + 1])
+                index += 1
+            elif char == '"':
+                in_string = False
+        elif char == '"':
+            in_string = True
+            current.append(char)
+        elif char == "#":
+            while index < len(text) and text[index] != "\n":
+                index += 1
+            continue
+        elif char == "\n":
+            if "".join(current).strip():
+                lines.append((indent, "".join(current).strip()))
+            current, start = [], True
+        else:
+            current.append(char)
+        index += 1
+    if in_string:
+        raise GenerateError("fichier Stone : chaîne non fermée")
+    if "".join(current).strip():
+        lines.append((indent, "".join(current).strip()))
+    return lines
+
+
+def stone_tree(lines: list[tuple[int, str]]) -> list[dict]:
+    root: dict = {"indent": -1, "children": []}
+    stack = [root]
+    for indent, text in lines:
+        while stack[-1]["indent"] >= indent:
+            stack.pop()
+        node = {"indent": indent, "text": text, "children": []}
+        stack[-1]["children"].append(node)
+        stack.append(node)
+    return root["children"]
+
+
+def stone_tokens(text: str) -> list[tuple[str, str]]:
+    tokens, position = [], 0
+    text = text.rstrip()
+    while position < len(text):
+        match = STONE_TOKEN.match(text, position)
+        if not match or match.end() == position:
+            raise GenerateError(f"fichier Stone : ligne illisible « {text[:80]} »")
+        tokens.append((match.lastgroup, match.group(match.lastgroup)))
+        position = match.end()
+    return tokens
+
+
+def stone_value(token: tuple[str, str]):
+    kind, text = token
+    if kind == "string":
+        return json.loads(text, strict=False)
+    if kind == "number":
+        return float(text) if re.search(r"[.eE]", text) else int(text)
+    return {"true": True, "false": False, "null": None}.get(text, {"$tag": text})
+
+
+class StoneReader:
+    """Lecture des espaces de noms Stone : alias, structures, unions, routes."""
+
+    def __init__(self):
+        self.namespaces: dict[str, dict] = {}
+        self.notes: list[list[str]] = []
+
+    @staticmethod
+    def docstring(node: dict) -> str | None:
+        for child in node["children"]:
+            tokens = stone_tokens(child["text"])
+            if len(tokens) == 1 and tokens[0][0] == "string":
+                return json.loads(tokens[0][1], strict=False)
+        return None
+
+    def type_expr(self, tokens: list, at: int) -> tuple[dict, int]:
+        kind, name = tokens[at]
+        if kind != "name":
+            raise GenerateError(f"fichier Stone : type attendu, trouvé « {name} »")
+        expr: dict = {"name": name, "args": [], "options": {}, "nullable": False}
+        at += 1
+        if at < len(tokens) and tokens[at][1] == "(":
+            at += 1
+            while tokens[at][1] != ")":
+                if tokens[at][0] == "name" and at + 1 < len(tokens) and tokens[at + 1][1] == "=":
+                    expr["options"][tokens[at][1]] = stone_value(tokens[at + 2])
+                    at += 3
+                elif tokens[at][0] == "name":
+                    sub, at = self.type_expr(tokens, at)
+                    expr["args"].append(sub)
+                else:
+                    expr["args"].append(stone_value(tokens[at]))
+                    at += 1
+                if tokens[at][1] == ",":
+                    at += 1
+            at += 1
+        if at < len(tokens) and tokens[at][1] == "?":
+            expr["nullable"] = True
+            at += 1
+        return expr, at
+
+    def members(self, node: dict, where: str, union: bool) -> tuple[list[dict], dict]:
+        members, examples = [], {}
+        for child in node["children"]:
+            tokens = stone_tokens(child["text"])
+            if len(tokens) == 1 and tokens[0][0] == "string":
+                continue
+            head = tokens[0][1]
+            if head == "example" and len(tokens) >= 2:
+                values = {}
+                for line in child["children"]:
+                    parts = stone_tokens(line["text"])
+                    if len(parts) == 3 and parts[1][1] == "=" and parts[0][0] == "name":
+                        value = stone_value(parts[2])
+                        if not isinstance(value, dict):
+                            values[parts[0][1]] = value
+                examples[tokens[1][1]] = values
+                continue
+            if head in ("union", "union_closed") and not union and len(tokens) <= 2:
+                self.notes.append(["inputs", f"{where} : sous-types énumérés lus par les seuls champs du type de base"])
+                continue
+            catch_all = len(tokens) >= 2 and tokens[1][1] == "*"
+            member: dict = {"name": head, "doc": self.docstring(child), "type": None, "default": None, "has_default": False}
+            at = 2 if catch_all else 1
+            if at < len(tokens) and tokens[at][0] == "name":
+                member["type"], at = self.type_expr(tokens, at)
+            while at < len(tokens) and tokens[at][1] == "@":
+                at += 2
+            if at < len(tokens) and tokens[at][1] == "=":
+                member["has_default"], member["default"] = True, stone_value(tokens[at + 1])
+                at += 2
+            if at != len(tokens) or (member["type"] is None and not union):
+                raise GenerateError(f"fichier Stone : {where} : membre illisible « {child['text'][:80]} »")
+            members.append(member)
+        return members, examples
+
+    def read(self, text: str, source: str) -> None:
+        namespace = None
+        for node in stone_tree(stone_lines(text)):
+            tokens = stone_tokens(node["text"])
+            keyword = tokens[0][1]
+            if keyword == "namespace":
+                namespace = self.namespaces.setdefault(tokens[1][1], {"name": tokens[1][1], "aliases": {}, "types": {}, "routes": [], "doc": None})
+                namespace["doc"] = namespace["doc"] or self.docstring(node)
+                continue
+            if namespace is None:
+                raise GenerateError(f"{source} : namespace attendu en tête")
+            if keyword == "import" or keyword.startswith("annotation"):
+                continue
+            if keyword == "alias":
+                expr, _ = self.type_expr(tokens, 3)
+                namespace["aliases"][tokens[1][1]] = expr
+            elif keyword in ("struct", "union", "union_closed"):
+                name = tokens[1][1]
+                parent = tokens[3][1] if len(tokens) >= 4 and tokens[2][1] == "extends" else None
+                members, examples = self.members(node, f"{namespace['name']}.{name}", keyword != "struct")
+                namespace["types"][name] = {"kind": "struct" if keyword == "struct" else "union", "name": name,
+                                            "extends": parent, "members": members, "examples": examples,
+                                            "closed": keyword == "union_closed"}
+            elif keyword == "route":
+                name, version, at = tokens[1][1], 1, 2
+                if tokens[at][1] == ":":
+                    version, at = int(tokens[at + 1][1]), at + 2
+                if tokens[at][1] != "(":
+                    raise GenerateError(f"{source} : route {name} : (argument, résultat, erreur) attendus")
+                types, at = [], at + 1
+                while tokens[at][1] != ")":
+                    expr, at = self.type_expr(tokens, at)
+                    types.append(expr)
+                    if tokens[at][1] == ",":
+                        at += 1
+                deprecated = any(t[1] == "deprecated" for t in tokens[at:])
+                attrs = {}
+                for child in node["children"]:
+                    if child["text"] == "attrs":
+                        for line in child["children"]:
+                            parts = stone_tokens(line["text"])
+                            if len(parts) >= 3 and parts[1][1] == "=":
+                                value = stone_value(parts[2])
+                                attrs[parts[0][1]] = value["$tag"] if isinstance(value, dict) else value
+                if len(types) != 3:
+                    raise GenerateError(f"{source} : route {name} : trois types attendus")
+                namespace["routes"].append({"name": name, "version": version, "arg": types[0], "result": types[1],
+                                            "error": types[2], "deprecated": deprecated, "attrs": attrs,
+                                            "doc": self.docstring(node)})
+            else:
+                raise GenerateError(f"{source} : définition Stone {keyword} non prise en charge")
+
+
+def read_stone(path: Path) -> StoneReader:
+    files = sorted(path.glob("*.stone")) if path.is_dir() else [path]
+    if not files:
+        raise GenerateError(f"{path} : aucun fichier .stone")
+    reader = StoneReader()
+    for file in files:
+        reader.read(file.read_text(encoding="utf-8"), file.name)
+    return reader
+
+
+class StoneConverter:
+    def __init__(self, reader: StoneReader, settings: dict):
+        self.reader = reader
+        self.settings = settings.get("stone", {})
+        self.components: dict = {}
+        self.notes = list(reader.notes)
+
+    def lookup(self, name: str, namespace: str) -> tuple[str, str]:
+        if "." in name:
+            space, name = name.split(".", 1)
+        else:
+            space = namespace
+        if space not in self.reader.namespaces:
+            raise GenerateError(f"fichier Stone : espace de noms {space} inconnu")
+        return space, name
+
+    def schema(self, expr: dict, namespace: str) -> dict | None:
+        """Schéma OpenAPI d'un type Stone (`None` : `Void`)."""
+        name, options = expr["name"], expr["options"]
+        if name == "Void":
+            return None
+        if name == "String":
+            out: dict = {"type": "string"}
+            if "min_length" in options:
+                out["minLength"] = options["min_length"]
+            if "max_length" in options:
+                out["maxLength"] = options["max_length"]
+            if "pattern" in options:
+                out["pattern"] = "^(?:" + options["pattern"] + ")$"
+            return out
+        if name == "Boolean":
+            return {"type": "boolean"}
+        if name in STONE_INTEGERS:
+            low, high = STONE_INTEGERS[name]
+            out = {"type": "integer"}
+            low, high = options.get("min_value", low), options.get("max_value", high)
+            if low is not None:
+                out["minimum"] = low
+            if high is not None:
+                out["maximum"] = high
+            return out
+        if name in ("Float32", "Float64"):
+            out = {"type": "number"}
+            if "min_value" in options:
+                out["minimum"] = options["min_value"]
+            if "max_value" in options:
+                out["maximum"] = options["max_value"]
+            return out
+        if name == "Timestamp":
+            if expr["args"] and expr["args"][0] != "%Y-%m-%dT%H:%M:%SZ":
+                self.notes.append(["inputs", f"horodatage Stone au format {expr['args'][0]} lu comme un texte"])
+                return {"type": "string"}
+            return {"type": "string", "format": "date-time"}
+        if name == "Bytes":
+            return {"type": "string", "format": "byte"}
+        if name == "List":
+            item = self.schema(expr["args"][0], namespace) or {}
+            out = {"type": "array", "items": item}
+            if "min_items" in options:
+                out["minItems"] = options["min_items"]
+            if "max_items" in options:
+                out["maxItems"] = options["max_items"]
+            return out
+        if name == "Map":
+            return {"type": "object", "additionalProperties": self.schema(expr["args"][1], namespace) or {}}
+        space, local = self.lookup(name, namespace)
+        found = self.reader.namespaces[space]
+        if local in found["aliases"]:
+            alias = dict(found["aliases"][local])
+            return self.schema(alias, space)
+        if local not in found["types"]:
+            raise GenerateError(f"fichier Stone : type {space}.{local} inconnu")
+        key = f"{space}.{local}"
+        if key not in self.components:
+            self.components[key] = {}
+            self.components[key] = self.definition(found["types"][local], space)
+        return {"$ref": f"#/components/schemas/{key}"}
+
+    def fields(self, definition: dict, space: str) -> list[dict]:
+        if definition["extends"]:
+            parent_space, parent = self.lookup(definition["extends"], space)
+            inherited = self.fields(self.reader.namespaces[parent_space]["types"][parent], parent_space)
+        else:
+            inherited = []
+        return inherited + [{**m, "space": space} for m in definition["members"]]
+
+    def definition(self, definition: dict, space: str) -> dict:
+        members = self.fields(definition, space)
+        if definition["kind"] == "struct":
+            properties, required = {}, []
+            for member in members:
+                schema = self.schema(member["type"], member["space"]) or {}
+                if member["has_default"] and not isinstance(member["default"], dict):
+                    schema = {**schema, "default": member["default"]}
+                properties[member["name"]] = schema
+                if not member["type"]["nullable"] and not member["has_default"]:
+                    required.append(member["name"])
+            out = {"type": "object", "properties": properties}
+            if required:
+                out["required"] = required
+            example = definition["examples"].get("default")
+            if example and all(k in example for k in required):
+                out["example"] = example
+            return out
+        tags = [m["name"] for m in members]
+        if all(m["type"] is None or m["type"]["name"] == "Void" for m in members):
+            # Union sans valeur : forme courte acceptée par le service, le nom de l'étiquette
+            return {"type": "string", "enum": tags}
+        return {"type": "object", "properties": {".tag": {"type": "string", "enum": tags}}, "required": [".tag"], "additionalProperties": True}
+
+    def convert(self) -> dict:
+        paths: dict = {}
+        # Route de suite (`<route>/continue`) : clé de l'opération qui reprend la liste
+        continued: dict[str, str] = {}
+        for space in sorted(self.reader.namespaces):
+            for route in self.reader.namespaces[space]["routes"]:
+                if route["name"].endswith("/continue") and not route["deprecated"]:
+                    suffix = f"_v{route['version']}" if route["version"] > 1 else ""
+                    continued[f"{space}/{route['name'][:-len('/continue')]}"] = f"POST /{space}/{route['name']}{suffix}"
+        for space in sorted(self.reader.namespaces):
+            for route in sorted(self.reader.namespaces[space]["routes"], key=lambda r: (r["name"], r["version"])):
+                suffix = f"_v{route['version']}" if route["version"] > 1 else ""
+                path = f"/{space}/{route['name']}{suffix}"
+                attrs = route["attrs"]
+                scope = attrs.get("scope")
+                operation: dict = {
+                    "summary": first_sentence(re.sub(r":(?:field|route|type|val|link):`([^`]*)`", r"\1", route["doc"] or "")) or path,
+                    "operationId": snake(f"{space}_{route['name']}{suffix}"),
+                    "tags": [space],
+                    "x-lyxal-effect": "read" if isinstance(scope, str) and scope.endswith(".read") else "write",
+                    "x-lyxal-rpc": True,
+                }
+                if route["deprecated"]:
+                    operation["deprecated"] = True
+                style, host = attrs.get("style", "rpc"), attrs.get("host", "api")
+                if style != "rpc" or host != "api":
+                    operation["x-lyxal-exclude"] = f"route {style} sur l'hôte {host} (Dropbox-API-Arg, contenu binaire) : fonction propre à écrire"
+                elif attrs.get("is_preview"):
+                    operation["x-lyxal-exclude"] = "route en aperçu (is_preview) : contrat instable"
+                if scope:
+                    operation["security"] = [{"oauth2": [scope]}]
+                if attrs.get("auth") == "noauth":
+                    operation["security"] = []
+                elif attrs.get("auth") not in (None, "user"):
+                    self.notes.append(["auth", f"{space}/{route['name']} : authentification {attrs['auth']} (compte d'équipe ou d'application) à relire"])
+                argument = self.schema(route["arg"], space)
+                if argument is not None:
+                    body: dict = {"schema": argument}
+                    resolved = self.components.get(argument.get("$ref", "").rsplit("/", 1)[-1], {})
+                    if "example" in resolved:
+                        body["example"] = resolved["example"]
+                    operation["requestBody"] = {"required": True, "content": {"application/json": body}}
+                result = self.schema(route["result"], space)
+                response = {"description": "ok"}
+                if result is not None:
+                    response["content"] = {"application/json": {"schema": result}}
+                operation["responses"] = {"200": response}
+                continuation = continued.get(f"{space}/{route['name'].removesuffix('/continue')}")
+                target = self.components.get((result or {}).get("$ref", "").rsplit("/", 1)[-1], {})
+                fields = target.get("properties") or {}
+                if continuation and fields.get("cursor", {}).get("type") == "string" and fields.get("has_more", {}).get("type") == "boolean":
+                    operation["x-lyxal-pagination"] = {"style": "continue_operation", "operation_key": continuation,
+                                                       "next": "/cursor", "has_more": "/has_more"}
+                paths[path] = {"post": operation}
+        self.notes.append(["auth", "Stone ne donne pas les adresses d'autorisation ni de jeton : moyens à écrire dans [auth] entries"])
+        title = self.settings.get("title", "Dropbox Stone")
+        return {
+            "openapi": "3.0.3",
+            "info": {"title": title, "version": self.settings.get("version", "?")},
+            "paths": paths,
+            "components": {"schemas": self.components, "securitySchemes": {"oauth2": {"type": "oauth2", "flows": {}}}},
+            "x-lyxal-names-from": "operation_id",
+            "x-lyxal-errors": {"style": "json_pointer", "code": "/error/.tag"},
+            "x-lyxal-notes": self.notes,
+        }
+
+
+def stone_to_openapi(reader: StoneReader, settings: dict) -> dict:
+    return StoneConverter(reader, settings).convert()
 
 
 # ---------------------------------------------------------------------------
@@ -558,6 +1685,15 @@ def synthesize(spec: Spec, schema: dict, name: str = "", depth: int = 0, full: b
             text = "x" * max(low, 1)
         if len(text) < low:
             text = text + "x" * (low - len(text))
+        pattern = schema.get("pattern")
+        if isinstance(pattern, str):
+            # Valeur conforme au motif quand le texte d'exemple ne l'est pas (chemin, préfixe)
+            for candidate in (text, "/" + text, "id:" + text, "1", "a"):
+                try:
+                    if re.search(pattern, candidate) and low <= len(candidate) <= high:
+                        return candidate
+                except re.error:
+                    break
         return text
     if kind == "integer":
         options = bounds(schema, True)
@@ -664,6 +1800,12 @@ class Operation:
         self.error_schema = error_schema(spec, operation)
         self.security = operation.get("security")
         self.callbacks = sorted((operation.get("callbacks") or {}).keys())
+        # Extensions des descriptions converties (PR G2 : GraphQL, Discovery, Stone)
+        self.effect = operation.get("x-lyxal-effect") or ("read" if method == "get" else "write")
+        self.graphql = operation.get("x-lyxal-graphql")
+        self.rpc = bool(operation.get("x-lyxal-rpc"))
+        self.pagination_hint = operation.get("x-lyxal-pagination")
+        self.errors_hint = operation.get("x-lyxal-errors")
 
     def params(self, where: str) -> list[dict]:
         return [p for p in self.parameters if p.get("in") == where]
@@ -725,9 +1867,12 @@ class Generator:
         self.directory = directory
         self.settings = settings
         self.spec_path = spec_path
-        document, self.spec_kind = read_spec(spec_path)
+        document, self.spec_kind = read_spec(spec_path, settings)
         self.spec = Spec(document)
         self.ctx = Context(self.spec)
+        for key, text in document.get("x-lyxal-notes", []):
+            self.ctx.note(key, text)
+        self.names_by_key: dict[str, str] = {}
         connector = settings.get("connector", {})
         self.id = connector.get("id") or directory.name
         if not is_snake(self.id) or self.id != directory.name:
@@ -809,14 +1954,20 @@ class Generator:
             for method in METHODS + OTHER_METHODS:
                 if method not in item:
                     continue
-                key = f"{method.upper()} {path}"
+                raw = item[method] if isinstance(item[method], dict) else {}
+                # Opérations GraphQL : une clé par champ racine (« query products »), même chemin
+                real_path = raw.get("x-lyxal-path", path)
+                key = raw.get("x-lyxal-key") or f"{method.upper()} {real_path}"
                 if key in excluded_settings:
                     excluded.append((key, str(excluded_settings[key]), "réglages"))
                     continue
                 if method in OTHER_METHODS:
                     excluded.append((key, f"méthode {method.upper()} non prise en charge par le transport", "automatique"))
                     continue
-                operation = Operation(key, method, path, item, self.spec, base_path)
+                if raw.get("x-lyxal-exclude"):
+                    excluded.append((key, str(raw["x-lyxal-exclude"]), "automatique"))
+                    continue
+                operation = Operation(key, method, real_path, item, self.spec, base_path)
                 if operation.deprecated:
                     excluded.append((key, "dépréciée par la spécification", "automatique"))
                     continue
@@ -844,7 +1995,7 @@ class Generator:
 
     def names(self, operations: list[Operation]) -> dict[str, str]:
         table = dict(self.settings.get("names", {}))
-        mode = self.settings.get("connector", {}).get("names_from", "path")
+        mode = self.settings.get("connector", {}).get("names_from") or self.spec.document.get("x-lyxal-names-from", "path")
         used = {v for k, v in table.items() if any(o.key == k for o in operations)}
         out = {}
         for operation in operations:
@@ -872,7 +2023,10 @@ class Generator:
         names: dict[tuple[str, str], str] = {}
         taken: set[str] = set()
         entries = [(p.get("in"), p.get("name")) for p in operation.parameters if p.get("in") in ("path", "query", "header")]
-        if operation.body_media and operation.body_schema.get("type", "object") == "object" and operation.body_schema.get("properties"):
+        if operation.graphql:
+            # Variables GraphQL : une entrée par argument du champ racine
+            entries += [("body", k) for k in operation.body_schema.get("properties") or {}]
+        elif operation.body_media and operation.body_schema.get("type", "object") == "object" and operation.body_schema.get("properties"):
             entries += [("body", k) for k, v in operation.body_schema["properties"].items() if not self.spec.resolve(v).get("readOnly")]
         elif operation.body_media:
             entries.append(("body", None))
@@ -888,9 +2042,11 @@ class Generator:
         overrides = self.settings.get("output", {}).get("operations", {})
         if name in overrides:
             return overrides[name] or None
+        if operation.graphql:
+            return dict(operation.graphql["output"])
         schema = operation.response_schema
         ends_param = bool(operation.segments) and operation.segments[-1][0] == "param"
-        if operation.method != "get" or ends_param or schema.get("type") == "array":
+        if operation.effect != "read" or ends_param or schema.get("type") == "array":
             return None
         properties = {k: self.spec.flatten(v)[0] for k, v in (schema.get("properties") or {}).items()}
         arrays = [k for k, v in properties.items() if v.get("type") == "array"]
@@ -902,7 +2058,8 @@ class Generator:
         if chosen is None:
             return None
         literal = [s for kind, s in operation.segments if kind == "lit"]
-        key = snake(literal[-1]) if literal else snake(chosen)
+        # Route RPC (Stone) : le dernier segment est un verbe, la clé est le champ de la liste
+        key = snake(literal[-1]) if literal and not operation.rpc else snake(chosen)
         return {"pointer": "/" + chosen.replace("~", "~0").replace("/", "~1"), "key": key}
 
     def pagination(self, name: str, operation: Operation, inputs: dict, output: dict | None) -> dict | None:
@@ -910,7 +2067,18 @@ class Generator:
         if name in settings.get("operations", {}):
             found = dict(settings["operations"][name])
             return None if found.get("style") == "none" else found
-        if operation.method != "get":
+        if operation.graphql:
+            return dict(operation.graphql["pagination"]) if operation.graphql.get("pagination") else None
+        if operation.pagination_hint:
+            found = {k: v for k, v in operation.pagination_hint.items() if k != "operation_key"}
+            if "operation_key" in operation.pagination_hint:
+                target = self.names_by_key.get(operation.pagination_hint["operation_key"])
+                if target is None:
+                    self.ctx.note("pagination", f"{name} : opération de suite {operation.pagination_hint['operation_key']} exclue (none)")
+                    return None
+                found["operation"] = target
+            return found
+        if operation.effect != "read":
             return None
         query = {p.get("name"): p for p in operation.params("query")}
         default = settings.get("default")
@@ -975,6 +2143,10 @@ class Generator:
             return dict(settings["operations"][name])
         if settings.get("style"):
             return {k: v for k, v in settings.items() if k in ("style", "code", "user_errors")}
+        if operation.errors_hint:
+            return dict(operation.errors_hint)
+        if self.spec.document.get("x-lyxal-errors"):
+            return dict(self.spec.document["x-lyxal-errors"])
         schema = operation.error_schema
         properties = {k: self.spec.flatten(v)[0] for k, v in (schema.get("properties") or {}).items()}
         error = properties.get("error", {})
@@ -1031,7 +2203,7 @@ class Generator:
                 continue
             lower = original.lower()
             if where == "header":
-                if "idempotency" in lower and operation.method != "get":
+                if "idempotency" in lower and operation.effect == "write":
                     idempotency = lower
                     continue
                 if lower == (secret_header or "") or lower in RESERVED_HEADERS or not re.fullmatch(r"[a-z0-9-]{1,64}", lower):
@@ -1059,7 +2231,7 @@ class Generator:
                 model["headers"][lower] = field_name
             else:
                 model["path"][original] = field_name
-        if operation.method != "get":
+        if operation.effect == "write":
             settings_header = self.settings.get("writes", {}).get("idempotency_header")
             if idempotency is None and settings_header:
                 idempotency = settings_header.lower()
@@ -1071,10 +2243,10 @@ class Generator:
             schema = operation.body_schema
             required = set(schema.get("required", []))
             form = operation.body_media == "application/x-www-form-urlencoded"
-            model["body_kind"] = "form" if form else "json"
+            model["body_kind"] = "graphql" if operation.graphql else "form" if form else "json"
             template: dict | str = {}
-            if schema.get("properties") and schema.get("type", "object") == "object":
-                for key, sub in schema["properties"].items():
+            if operation.graphql or (schema.get("properties") and schema.get("type", "object") == "object"):
+                for key, sub in (schema.get("properties") or {}).items():
                     if self.spec.resolve(sub).get("readOnly"):
                         continue
                     field_name = inputs[("body", key)]
@@ -1099,10 +2271,18 @@ class Generator:
                 fields["body"] = entry
                 template = "input.body"
                 model["body"] = "body"
-            http["body"] = {"form": template} if form else {"json": template}
+            if operation.graphql:
+                graphql = {"query": operation.graphql["document"]}
+                if template:
+                    graphql["variables"] = template
+                graphql["operation_name"] = operation.graphql["operation_name"]
+                model["graphql"] = graphql
+                http["body"] = {"graphql": graphql}
+            else:
+                http["body"] = {"form": template} if form else {"json": template}
         if self.unauthenticated(operation):
             http["auth"] = "none"
-        declaration: dict = {"id": name, "effect": "read" if operation.method == "get" else "write"}
+        declaration: dict = {"id": name, "effect": operation.effect}
         scopes = self.scopes(operation, oauth_schemes)
         if scopes:
             declaration["scopes"] = scopes
@@ -1121,7 +2301,7 @@ class Generator:
         if output:
             declaration["output"] = output
         declaration["errors"] = self.errors(name, operation)
-        if idempotency and operation.method != "get":
+        if idempotency and operation.effect == "write":
             declaration["idempotency_header"] = idempotency
         model.update({"inputs": inputs, "fields": fields, "pagination": pagination, "output": output,
                       "errors": declaration["errors"], "idempotency": declaration.get("idempotency_header"),
@@ -1174,11 +2354,15 @@ class Generator:
         else:
             body = {}
         pagination = model["pagination"] or {}
+        user_errors = model["errors"].get("user_errors")
+        if isinstance(body, dict) and user_errors:
+            # Réponse réussie d'une mutation GraphQL : aucune erreur d'utilisateur
+            pointer_set(body, user_errors, [])
         if isinstance(body, dict) and pagination:
             if pagination.get("has_more"):
                 pointer_set(body, pagination["has_more"], True)
             style = pagination["style"]
-            if style in ("cursor_param", "page_token") and pointer_get(body, pagination["next"]) in (None, ""):
+            if style in ("cursor_param", "page_token", "body_cursor", "continue_operation", "graphql_cursor") and pointer_get(body, pagination["next"]) in (None, ""):
                 pointer_set(body, pagination["next"], "c2")
             if style == "next_url" and not isinstance(pointer_get(body, pagination["next"]), str):
                 pointer_set(body, pagination["next"], f"{self.base}/page-2")
@@ -1216,6 +2400,14 @@ class Generator:
                 request["body_json"] = values.get("body")
             else:
                 request["body_json"] = {k: values[f] for k, f in model["body"].items() if values.get(f) is not None}
+        elif model["body_kind"] == "graphql":
+            # Corps GraphQL envoyé : { query, variables (absentes omises), operationName }
+            headers["content-type"] = "application/json"
+            request["body_json"] = {
+                "query": model["graphql"]["query"],
+                "variables": {k: values[f] for k, f in model["body"].items() if values.get(f) is not None},
+                "operationName": model["graphql"]["operation_name"],
+            }
         elif model["body_kind"] == "form":
             headers["content-type"] = "application/x-www-form-urlencoded"
             request["body_form"] = {k: as_text(values[f]) for k, f in model["body"].items() if values.get(f) is not None}
@@ -1297,6 +2489,7 @@ class Generator:
         oauth_schemes = {k for k, v in schemes.items() if self.spec.resolve(v).get("type") == "oauth2"}
         operations, excluded = self.collect(parsed.path.rstrip("/"))
         names = self.names(operations)
+        self.names_by_key = names
         services: dict[str, list[dict]] = {}
         models: dict[str, dict] = {}
         rows = []
@@ -1357,7 +2550,7 @@ class Generator:
         generated_ids = {d["id"] for s in services.values() for d in s}
         test = self.settings.get("test", {}).get("operation")
         if test is None:
-            test = next((names[o.key] for o in operations if o.method == "get" and not any(f.get("required") for f in models[names[o.key]]["fields"].values())), None)
+            test = next((names[o.key] for o in operations if o.effect == "read" and not any(f.get("required") for f in models[names[o.key]]["fields"].values())), None)
         if test:
             header["test"] = {"operation": test}
         whoami = self.settings.get("whoami", {}).get("operation")
@@ -1392,13 +2585,15 @@ class Generator:
         source = self.settings.get("source", {})
         self.ctx.note("license", f"licence de la spécification : {source.get('license', 'non notée')}")
         self.ctx.note("i18n", f"clés lyxal_i18n connect.{self.id}.name, connect.{self.id}.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)")
-        sensitive = sorted(names[o.key] for o in operations if o.method != "get" and
-                           (o.method == "delete" or re.search(r"pay|refund|transfer|charge|virement|paiement|remboursement|payout", o.path + " " + (o.operation_id or ""), re.I)))
+        sensitive = sorted(names[o.key] for o in operations if o.effect == "write" and
+                           (o.method == "delete" or re.search(r"pay|refund|transfer|charge|virement|paiement|remboursement|payout",
+                                                              o.path + " " + (o.operation_id or ""), re.I)
+                            or ((o.rpc or o.graphql) and re.search(r"delete|remove|destroy|purge", o.key, re.I))))
         if sensitive:
             self.ctx.note("sensitive", "écritures sensibles (portées distinctes, désactivables, idempotence) : " + ", ".join(sensitive))
         polling = []
         for operation in operations:
-            if operation.method != "get" or models[names[operation.key]]["output"] is None:
+            if operation.effect != "read" or models[names[operation.key]]["output"] is None:
                 continue
             filters = [p.get("name") for p in operation.params("query")
                        if re.search(r"(created|updated|modified)(\[gte?\]|_since|_after|_from|Since|After)|^since$|^updated_after$", p.get("name", ""))]
@@ -1442,7 +2637,7 @@ class Generator:
         for service, name, operation in sorted(rows, key=lambda r: (r[0], r[1])):
             declaration = declared[name]
             paging = declaration.get("pagination", {}).get("style", "—")
-            lines.append(f"| `{service}` | `{name}` | `{operation.method.upper()} {operation.path}` | "
+            lines.append(f"| `{service}` | `{name}` | `{operation.key}` | "
                          f"{declaration['effect']} | {paging} | {declaration['errors']['style']} |")
         kept = sorted(set(declared) - {name for _, name, _ in rows})
         if kept:
@@ -1533,6 +2728,8 @@ def error_body(style: dict, status: int) -> dict:
         return {"error": {"code": "itemNotFound" if status == 404 else "TooManyRequests", "message": "Erreur d'essai"}}
     if kind == "slack_ok":
         return {"ok": False, "error": code}
+    if kind == "graphql_errors":
+        return {"errors": [{"message": "Erreur d'essai", "extensions": {"code": "NOT_FOUND" if status == 404 else "THROTTLED"}}]}
     if kind == "json_pointer":
         body: dict = {}
         pointer_set(body, style["code"], code)
@@ -1732,7 +2929,7 @@ def stale(directory: Path, result: Result) -> list[Path]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("directory", type=Path, help="répertoire du connecteur (connectors/<id>, avec generate.toml)")
-    parser.add_argument("--spec", type=Path, help="description OpenAPI ou Swagger (sinon [source] path des réglages)")
+    parser.add_argument("--spec", type=Path, help="description OpenAPI, Swagger, GraphQL, Discovery ou Stone (sinon [source] path des réglages)")
     parser.add_argument("--check", action="store_true", help="comparer à ce qui est écrit, sans rien écrire")
     arguments = parser.parse_args(argv)
     directory = arguments.directory.resolve()

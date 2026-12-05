@@ -1,0 +1,151 @@
+# Fichier Stone d'essai du générateur de connecteurs (PR G2) : coffre de fichiers fictif
+# `api.coffre.lyxal.test`, écrit pour les essais de Lyxal (aucun service réel, aucune
+# description tierce recopiée). Licence : MIT OR Apache-2.0.
+
+namespace files
+    "Files of the test vault."
+
+import common
+
+alias Path = String(pattern="(/(.|[\\r\\n])*)?|id:.*", max_length=4096)
+
+struct Metadata
+    "Metadata of an entry."
+
+    union
+        file FileMetadata
+        folder FolderMetadata
+
+    name String
+        "Last component of the path."
+    path_lower String?
+        "Lowercased full path."
+    id String(min_length=1)
+        "Unique identifier."
+
+struct FileMetadata extends Metadata
+    size UInt64
+        "Size in bytes."
+    server_modified common.DropTimestamp
+        "Last modification on the server."
+    content_hash String(min_length=64, max_length=64)?
+
+struct FolderMetadata extends Metadata
+    shared_folder_id String?
+
+struct ListFolderArg
+    "Arguments of list_folder."
+    path Path
+        "Folder to list (empty: root)."
+    recursive Boolean = false
+        "Lists all subfolders."
+    limit UInt32(min_value=1, max_value=2000)?
+        "Maximum entries per page."
+    include_deleted Boolean = false
+
+    example default
+        path = "/Devis"
+        recursive = false
+
+struct ListFolderContinueArg
+    cursor String(min_length=1)
+        "Cursor returned by the previous page."
+
+    example default
+        cursor = "ZtkX9_EHj3x7PMkVuFIhwKYXEpwpLwyxp9vMKomUhllil9q7eWiAu"
+
+struct ListFolderResult
+    entries List(Metadata)
+        "Entries of the page."
+    cursor String
+        "Cursor of the next page."
+    has_more Boolean
+        "More entries to read."
+
+union LookupError
+    not_found
+    not_folder
+    malformed_path String?
+    other*
+
+union ListFolderError
+    path LookupError
+    other*
+
+union_closed WriteMode
+    add
+    overwrite
+
+struct CreateFolderArg
+    path Path
+    autorename Boolean = false
+    mode WriteMode = add
+
+struct CreateFolderResult
+    metadata FolderMetadata
+
+union CreateFolderError
+    path LookupError
+
+struct DeleteArg
+    path Path
+
+struct DeleteResult
+    metadata Metadata
+
+struct DownloadArg
+    path Path
+
+struct SearchArg
+    query String(max_length=1000)
+    max_results UInt64(min_value=1, max_value=1000) = 100
+
+struct SearchResult
+    matches List(Metadata)
+    more Boolean
+
+route list_folder (ListFolderArg, ListFolderResult, ListFolderError)
+    "Lists the contents of a folder. Use list_folder/continue for the next pages."
+
+    attrs
+        auth = "user"
+        scope = "files.metadata.read"
+
+route list_folder/continue (ListFolderContinueArg, ListFolderResult, ListFolderError)
+    "Continues listing a folder with the :field:`cursor` of a previous page."
+
+    attrs
+        scope = "files.metadata.read"
+
+route create_folder:2 (CreateFolderArg, CreateFolderResult, CreateFolderError)
+    "Creates a folder."
+
+    attrs
+        scope = "files.content.write"
+
+route create_folder (CreateFolderArg, FolderMetadata, CreateFolderError) deprecated by create_folder:2
+    "Creates a folder (old form)."
+
+    attrs
+        scope = "files.content.write"
+
+route delete:2 (DeleteArg, DeleteResult, LookupError)
+    "Deletes a file or a folder."
+
+    attrs
+        scope = "files.content.write"
+
+route download (DownloadArg, FileMetadata, LookupError)
+    "Downloads a file."
+
+    attrs
+        host = "content"
+        style = "download"
+        scope = "files.content.read"
+
+route search_beta (SearchArg, SearchResult, Void)
+    "Searches files (preview)."
+
+    attrs
+        is_preview = true
+        scope = "files.metadata.read"

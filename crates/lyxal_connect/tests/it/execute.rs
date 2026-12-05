@@ -5,8 +5,9 @@
 //! refusée, destination interne refusée, adresse choisie du connecteur HTTP générique,
 //! encodeur du message Gmail, compte extérieur d'une autorisation Google par « qui suis-je »,
 //! cas enregistrés de chaque opération des connecteurs de la V1 et des connecteurs d'essai
-//! `test_shop` et `test_openapi` (`tests/fixtures/recorded/` ; cas générés par
-//! `scripts/connect/generate.py` pour `test_openapi`).
+//! `test_shop`, `test_openapi`, `test_graphql`, `test_discovery` et `test_stone`
+//! (`tests/fixtures/recorded/` ; cas générés par `scripts/connect/generate.py` pour les quatre
+//! derniers).
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -21,7 +22,7 @@ use lyxal_connect::{
     CallbackRequest, ClientParts, ConnectClient, ConnectStore, Connections, ConnectorRunner,
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
     StartRequest, StaticCredentials, TokenSettings, TokenSource, GOOGLE, HTTP, MICROSOFT, SLACK,
-    STRIPE, TEST_ECHO, TEST_OPENAPI, TEST_SHOP,
+    STRIPE, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -48,6 +49,9 @@ const HOSTS: &[&str] = &[
     "boutique.shop.lyxal.test",
     "api.auth.lyxal.test",
     "api.atelier.lyxal.test",
+    "api.vitrine.lyxal.test",
+    "api.agenda.lyxal.test",
+    "api.coffre.lyxal.test",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1258,6 +1262,9 @@ async fn recorded_cases_of_every_v1_operation_are_replayed() {
         STRIPE,
         TEST_SHOP,
         TEST_OPENAPI,
+        TEST_GRAPHQL,
+        TEST_DISCOVERY,
+        TEST_STONE,
     ])
     .await;
     let user = marie(&world).await;
