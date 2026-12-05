@@ -936,7 +936,7 @@ liasse embarquée, de l'empreinte et de `lyxal-connect-check`, et `tests/it/exec
 plusieurs cas par opération (`<opération>.<cas>.json`, nombre de requêtes `requests`). Preuve :
 le connecteur d'essai `test_openapi`.
 
-## Décisions prises en PR G1, absentes du plan (choix prudents, soumis au CTO)
+## Décisions prises en PR G1, absentes du plan (validées par le CTO le 2026-12-05)
 
 * **Versions en pré-production** : le plan (§6.1) parle de version majeure ou mineure ; en
   `0.y.z` (`AGENTS.md` §0.3), une rupture donne `0.(y+1).0` et un ajout `0.y.(z+1)`.

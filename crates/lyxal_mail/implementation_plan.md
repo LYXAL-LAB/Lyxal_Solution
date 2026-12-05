@@ -1,6 +1,6 @@
 # Plan d'implémentation — lot 7 du programme courrier : transport sûr et rapports
 
-**État : à valider par le CTO** (`.agents/AGENTS.md` §3). Aucune ligne de code n'est écrite
+**État : validé par le CTO le 2026-12-05, avec ses 12 recommandations** (`.agents/AGENTS.md` §3). Aucune ligne de code n'est écrite
 avant sa validation. Ce plan sera supprimé après l'exécution du lot (§0.3, point 4) ; son texte
 restera dans l'historique Git.
 
