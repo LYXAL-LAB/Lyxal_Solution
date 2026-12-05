@@ -172,6 +172,48 @@ class Sdl(unittest.TestCase):
             generate.graphql_introspection({"data": {}})
 
 
+class Review(unittest.TestCase):
+    """Corrections de la relecture de la PR G2."""
+
+    SCHEMA = """
+type Query { items(first: Int! = 20, note: String): [Item!]! }
+type Mutation {
+  customerUpdate(input: UpdateInput): Customer!
+  customerSave(input: UpdateInput!): CustomerSavePayload!
+}
+type Item { id: ID! }
+type Address { id: ID! city: String! }
+type Customer { id: ID! name: String! address: Address }
+type CustomerSavePayload { customer: Customer }
+input UpdateInput { note: String name: String! }
+"""
+
+    def setUp(self):
+        self.converted = generate.graphql_to_openapi(generate.graphql_sdl(self.SCHEMA), {})
+
+    def operation(self, root: str, name: str) -> dict:
+        return self.converted["paths"][f"/graphql#{root}.{name}"]["post"]
+
+    def test_nullable_inputs_accept_null(self):
+        update = self.converted["components"]["schemas"]["UpdateInput"]["properties"]
+        self.assertTrue(update["note"]["nullable"])
+        self.assertNotIn("nullable", update["name"])
+        items = self.operation("query", "items")
+        properties = items["requestBody"]["content"]["application/json"]["schema"]["properties"]
+        self.assertTrue(properties["note"]["nullable"])
+        argument = self.operation("mutation", "customerUpdate")["requestBody"]["content"]["application/json"]["schema"]["properties"]["input"]
+        self.assertEqual(argument, {"allOf": [{"$ref": "#/components/schemas/UpdateInput"}], "nullable": True})
+
+    def test_defaulted_argument_may_be_omitted(self):
+        document = self.operation("query", "items")["x-lyxal-graphql"]["document"]
+        self.assertIn("$first: Int,", document)
+        self.assertNotIn("$first: Int!", document)
+
+    def test_mutation_object_is_kept_without_payload_evidence(self):
+        self.assertEqual(self.operation("mutation", "customerUpdate")["x-lyxal-graphql"]["output"]["pointer"], "/data/customerUpdate")
+        self.assertEqual(self.operation("mutation", "customerSave")["x-lyxal-graphql"]["output"]["pointer"], "/data/customerSave/customer")
+
+
 class Generation(unittest.TestCase):
     def setUp(self):
         self.workspace = Workspace()

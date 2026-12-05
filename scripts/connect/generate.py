@@ -638,8 +638,16 @@ class GraphqlConverter:
     # -- entrées ------------------------------------------------------------
 
     def input_schema(self, ref: dict) -> dict:
+        """Schéma d'une entrée ; un type sans `!` accepte `null` (`nullable`), qui n'équivaut pas
+        à une entrée omise dans une mutation GraphQL."""
         if ref["kind"] == "NON_NULL":
-            return self.input_schema(ref["of"])
+            return self.non_null_input_schema(ref["of"])
+        schema = self.non_null_input_schema(ref)
+        if "$ref" in schema:
+            return {"allOf": [schema], "nullable": True}
+        return {**schema, "nullable": True}
+
+    def non_null_input_schema(self, ref: dict) -> dict:
         if ref["kind"] == "LIST":
             return {"type": "array", "items": self.input_schema(ref["of"])}
         name = ref["name"]
@@ -771,7 +779,12 @@ class GraphqlConverter:
         else:
             selection = None
         operation_name = name[0].upper() + name[1:]
-        variables = "".join(f"${a['name']}: {graphql_text(a['type'])}, " for a in field["args"]).rstrip(", ")
+        # Argument non nul à valeur par défaut : variable déclarée nullable, pour que l'omettre
+        # laisse s'appliquer la valeur par défaut de l'argument (règle « All Variable Usages Are
+        # Allowed » de la spécification GraphQL).
+        variables = "".join(
+            f"${a['name']}: {graphql_text(a['type']['of'] if a['default'] and a['type']['kind'] == 'NON_NULL' else a['type'])}, "
+            for a in field["args"]).rstrip(", ")
         arguments = ", ".join(f"{a['name']}: ${a['name']}" for a in field["args"])
         lines = [f"{root} {operation_name}" + (f"({variables})" if variables else "") + " {"]
         call = name + (f"({arguments})" if arguments else "")
@@ -796,9 +809,11 @@ class GraphqlConverter:
             graphql["output"] = {"pointer": f"/data/{name}/{connection['items']}", "key": snake(name)}
         else:
             graphql["output"] = {"pointer": f"/data/{name}", "key": snake(name)}
-            # Mutation : l'objet rendu par le résultat quand il est seul hors de userErrors
+            # Mutation : l'objet rendu par une enveloppe de résultat (userErrors sélectionné, ou
+            # type nommé *Payload) quand il y est seul ; sinon le résultat entier est gardé.
             objects = [n for n, s, _ in selection or [] if s is not None and n != "userErrors"]
-            if root == "mutation" and len(objects) == 1:
+            wrapper = target.endswith("Payload") or any(n == "userErrors" for n, _, _ in selection or [])
+            if root == "mutation" and wrapper and len(objects) == 1:
                 graphql["output"] = {"pointer": f"/data/{name}/{objects[0]}", "key": snake(objects[0])}
         errors = {"style": "graphql_errors"}
         if root == "mutation" and selection and any(n == "userErrors" for n, _, _ in selection):
