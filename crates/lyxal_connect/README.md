@@ -957,7 +957,7 @@ Essais du générateur : `scripts/connect/tests/test_generate.py`, `test_graphql
 changé ; côté Rust, trois paquets d'essai (`TEST_GRAPHQL`, `TEST_DISCOVERY`, `TEST_STONE`, non
 publiés par la release) dont les cas sont rejoués par `tests/it/execute.rs`.
 
-## Décisions prises en PR G2, absentes du plan (choix prudents, soumis au CTO)
+## Décisions prises en PR G2, absentes du plan (validées par le CTO le 2026-12-05)
 
 | Point | Décision |
 | :--- | :--- |
