@@ -1,0 +1,520 @@
+{
+  "operations": [
+    {
+      "id": "client_list",
+      "effect": "read",
+      "scopes": [
+        "clients:read"
+      ],
+      "labels": {
+        "fr": "Lister les clients",
+        "en": "List clients"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "starting_after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "created_gte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "clients"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "starting_after": "input.starting_after",
+          "email": "input.email",
+          "created[gte]": "input.created_gte"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "starting_after",
+        "next": "/data/-1/id",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "clients"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "client_create",
+      "effect": "write",
+      "scopes": [
+        "clients:write"
+      ],
+      "labels": {
+        "fr": "Créer un client",
+        "en": "Create a client"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "siret"
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ],
+            "nullable": true
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 32
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "street": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200
+                            }
+                          }
+                        ]
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "postal_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9]{5}$"
+                            }
+                          }
+                        ]
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "country_code_iso2"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "clients"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email",
+            "name": "input.name",
+            "siret": "input.siret",
+            "phone": "input.phone",
+            "tags": "input.tags",
+            "address": "input.address"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      },
+      "idempotency_header": "idempotency-key"
+    },
+    {
+      "id": "client_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un client",
+        "en": "Read a client"
+      },
+      "input": {
+        "fields": {
+          "client_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^cli_[A-Za-z0-9]{1,32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "clients",
+          "input.client_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "client_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un client",
+        "en": "Update a client"
+      },
+      "input": {
+        "fields": {
+          "client_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^cli_[A-Za-z0-9]{1,32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "siret": {
+            "pipeline": [
+              {
+                "rule": "siret"
+              }
+            ]
+          },
+          "phone": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ],
+            "nullable": true
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 20
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 32
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "address": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "street": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 200
+                            }
+                          }
+                        ]
+                      },
+                      "city": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 100
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "postal_code": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^[0-9]{5}$"
+                            }
+                          }
+                        ]
+                      },
+                      "country": {
+                        "pipeline": [
+                          {
+                            "rule": "country_code_iso2"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "clients",
+          "input.client_id"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email",
+            "name": "input.name",
+            "siret": "input.siret",
+            "phone": "input.phone",
+            "tags": "input.tags",
+            "address": "input.address"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "client_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un client",
+        "en": "Delete a client"
+      },
+      "input": {
+        "fields": {
+          "client_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^cli_[A-Za-z0-9]{1,32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "clients",
+          "input.client_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    }
+  ]
+}

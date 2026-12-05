@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "invoice_id": "fac_1",
+    "to": "compta@atelier.test",
+    "copy": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/invoices/fac_1/send",
+    "query": {},
+    "body_form": {
+      "to": "compta@atelier.test",
+      "copy": "true"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/x-www-form-urlencoded"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "fac_1",
+      "status": "draft",
+      "total": 1200,
+      "due_date": "2026-01-15"
+    }
+  },
+  "output": {
+    "id": "fac_1",
+    "status": "draft",
+    "total": 1200,
+    "due_date": "2026-01-15"
+  }
+}

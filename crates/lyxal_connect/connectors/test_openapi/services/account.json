@@ -1,0 +1,115 @@
+{
+  "operations": [
+    {
+      "id": "account_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le compte",
+        "en": "Read the account"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "account"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "document_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les documents",
+        "en": "List documents"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "documents"
+        ]
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/documents",
+        "key": "documents"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les événements",
+        "en": "List events"
+      },
+      "input": {
+        "fields": {
+          "page_token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 512
+                }
+              }
+            ]
+          },
+          "event_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "events"
+        ],
+        "query": {
+          "page_token": "input.page_token",
+          "event_id": "input.event_id"
+        }
+      },
+      "pagination": {
+        "style": "page_token",
+        "param": "page_token",
+        "next": "/nextPageToken"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/events",
+        "key": "events"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    }
+  ]
+}

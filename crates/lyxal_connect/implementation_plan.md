@@ -1088,6 +1088,42 @@ exécution, jamais appelé par Lyxal en marche) :
   avec les champs scalaires et les identifiants des objets liés, profondeur 2, à relire), Discovery
   (Google) et Stone (Dropbox).
 
+### 6.1 bis. Exécution de la PR G1 (faite)
+
+* **Générateur** : `scripts/connect/generate.py` remplace `openapi_draft.py` (supprimé, ainsi que
+  sa description d'essai `tests/fixtures/openapi/exemple.json`). Entrées OpenAPI 3.0 / 3.1 (JSON ;
+  YAML par PyYAML en import facultatif) et Swagger 2.0 converti ; réglages
+  `connectors/<id>/generate.toml` ; sorties `connector.json`, `services/*.json`, cas enregistrés,
+  `coverage.md`. Entrées en règles réelles de `lyxal_core` (règle manquante signalée dans le
+  rapport, jamais ajoutée), noms stables gardés dans `[names]`, effet, `idempotency_header`,
+  écritures sensibles, pagination et erreurs parmi les styles existants, exclusions motivées,
+  déclencheurs `polling` **proposés** dans le rapport, webhooks lus et listés, régénération avec
+  écarts et nouvelle version, opérations écrites à la main et cases cochées gardées. G2 reste à
+  venir.
+* **Cas générés (§6.2)** : un cas par opération, requête attendue calculée par le générateur sans
+  les fonctions déclarées, plus un `404` et un `429` par service (`<opération>.<statut>.json`,
+  champ `requests`) ; rejoués par `tests/it/execute.rs` (opération = nom du fichier avant le
+  premier point).
+* **Relecture (§6.3)** : `coverage.md` liste les points à relire (`- [ ]`) ; glossaire
+  `scripts/connect/glossaire.toml` ; le générateur ne traduit pas (ni réseau ni IA) et pose
+  « (à traduire) » ; la CI (`scripts/ci/check_connectors.py`) refuse un point non coché, un
+  libellé « (à traduire) », une génération non reproduite et une opération sans cas ; le contrôle
+  Rust refusait déjà un libellé vide (`labels`).
+* **Rust** : `GENERATION_FILES` (`src/package/generation.rs`) : `generate.toml` et `coverage.md`
+  hors de la liasse (`build.rs`), de l'empreinte et de `lyxal-connect-check`, refusés à la
+  publication (`layout`) ; paquet d'essai `TEST_OPENAPI` (non publié par la release).
+* **Preuve** : `connectors/test_openapi/` généré depuis `tests/fixtures/openapi/test_openapi.json`
+  (écrite pour les essais, hôte `api.atelier.lyxal.test`) : contrôle, essais du paquet et rejeu de
+  ses 19 cas.
+* **Essais du générateur** : `scripts/connect/tests/test_generate.py` (CI `ci.yml`, job `test`, et
+  `scripts/ci/ci_local.sh`).
+* **SurrealQL** : aucun fichier changé ; la table « Possibilités SurrealDB évaluées » est sans
+  objet pour G1.
+* **Écarts au plan, soumis au CTO** : README, « Décisions prises en PR G1 » (versions en
+  `0.y.z`, fichiers de génération hors du paquet, UUID en texte, déclencheurs proposés et non
+  générés, nommage des cas d'erreur, YAML facultatif, couverture exigée pour les seuls
+  connecteurs générés).
+
 ### 6.2. Cas enregistrés et essais générés
 
 * **Cas enregistrés** (`tests/fixtures/recorded/<id>/<opération>.json`, format actuel) générés pour
@@ -1521,7 +1557,7 @@ Structures internes (`pub(crate)`, jamais `Serialize`) : `DeclaredOperation`, `H
 | | A5 | Interrogation Graph, Stripe, Drive ; reprise des suppressions | moyenne |
 | | A6 | Compteurs d'utilisation | petite |
 | | A7 | Schémas d'authentification du catalogue (GitHub App, clé composée, SigV4) — **faite** (§5.7 bis) ; OAuth 1.0a et certificat client TLS reportés | moyenne |
-| Chaîne | G1 | Générateur OpenAPI, cas générés, rapport, relecture outillée | grande |
+| Chaîne | G1 | Générateur OpenAPI, cas générés, rapport, relecture outillée — **faite** (§6.1 bis) | grande |
 | | G2 | GraphQL, Discovery, Stone | moyenne |
 | | G3 | Suivi des spécifications, documentation | petite |
 | Lot B | B1 | GitHub, Notion, Dropbox | grande (≈ 1 600 opérations) |

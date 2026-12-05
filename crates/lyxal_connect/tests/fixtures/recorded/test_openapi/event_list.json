@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/v1/events",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "events": [
+        {
+          "id": "evt_1",
+          "type": "invoice.paid"
+        }
+      ],
+      "nextPageToken": "exemple"
+    }
+  },
+  "output": {
+    "events": [
+      {
+        "id": "evt_1",
+        "type": "invoice.paid"
+      }
+    ]
+  },
+  "next": {
+    "page_token": "exemple"
+  }
+}

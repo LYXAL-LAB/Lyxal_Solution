@@ -1,0 +1,318 @@
+{
+  "operations": [
+    {
+      "id": "invoice_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les factures",
+        "en": "List invoices"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "draft",
+                    "sent",
+                    "paid"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "updated_since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "invoices"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "status": "input.status",
+          "updated_since": "input.updated_since"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "invoices"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "invoice_line_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les lignes d'une facture",
+        "en": "List the lines of an invoice"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "invoices",
+          "input.invoice_id",
+          "lines"
+        ],
+        "query": {
+          "offset": "input.offset",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/lines",
+        "key": "lines"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "invoice_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer une facture par courriel",
+        "en": "Send an invoice by email"
+      },
+      "input": {
+        "fields": {
+          "invoice_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          },
+          "to": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ]
+          },
+          "copy": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "invoices",
+          "input.invoice_id",
+          "send"
+        ],
+        "body": {
+          "form": {
+            "to": "input.to",
+            "copy": "input.copy"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "payment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paiements",
+        "en": "List payments"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "payments"
+        ]
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/payments",
+        "key": "payments"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    },
+    {
+      "id": "payment_refund",
+      "effect": "write",
+      "labels": {
+        "fr": "Rembourser un paiement",
+        "en": "Refund a payment"
+      },
+      "input": {
+        "fields": {
+          "payment_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "reason": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "duplicate",
+                    "requested_by_customer"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "payments",
+          "input.payment_id",
+          "refund"
+        ],
+        "body": {
+          "json": {
+            "amount": "input.amount",
+            "reason": "input.reason"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/code"
+      }
+    }
+  ]
+}

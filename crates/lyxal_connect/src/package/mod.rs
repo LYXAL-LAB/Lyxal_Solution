@@ -21,8 +21,14 @@
 //!
 //! **Empreinte** du paquet : SHA-256 (`lyxal_crypto`) de la liste triée des lignes
 //! `<chemin>:<SHA-256 du fichier>` (une par fichier, terminée par un saut de ligne).
+//!
+//! Le répertoire d'un connecteur généré porte aussi les fichiers de la chaîne de génération
+//! ([`GENERATION_FILES`] : `generate.toml`, `coverage.md`), qui ne font pas partie du paquet.
 
 pub mod format;
+mod generation;
+
+pub use generation::GENERATION_FILES;
 
 use std::collections::{BTreeMap, BTreeSet};
 

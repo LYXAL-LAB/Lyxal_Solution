@@ -1,0 +1,391 @@
+"""Essais du générateur de connecteurs depuis OpenAPI (scripts/connect/generate.py, plan §6).
+
+Lancement : python3 -I scripts/connect/tests/test_generate.py
+(CI : job « test » de .github/workflows/ci.yml et scripts/ci/ci_local.sh).
+"""
+
+import copy
+import importlib.util
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+SPEC = importlib.util.spec_from_file_location("generate", HERE.parent / "generate.py")
+generate = importlib.util.module_from_spec(SPEC)
+sys.modules["generate"] = generate
+SPEC.loader.exec_module(generate)
+
+TEST_OPENAPI = ROOT / "crates" / "lyxal_connect" / "connectors" / "test_openapi"
+
+MINIMAL = {
+    "openapi": "3.0.3",
+    "info": {"title": "Essai", "version": "1.0.0"},
+    "servers": [{"url": "https://api.essai.lyxal.test/v1"}],
+    "components": {"securitySchemes": {"jeton": {"type": "http", "scheme": "bearer"}}},
+    "paths": {
+        "/v1/widgets": {
+            "get": {
+                "tags": ["Widgets"],
+                "summary": "List widgets",
+                "parameters": [{"name": "cursor", "in": "query", "schema": {"type": "string"}}],
+                "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": {
+                    "type": "object",
+                    "properties": {
+                        "data": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}}}},
+                        "next_cursor": {"type": "string"},
+                    },
+                }}}}},
+            },
+            "post": {
+                "tags": ["Widgets"],
+                "summary": "Create a widget",
+                "requestBody": {"content": {"application/json": {"schema": {
+                    "type": "object",
+                    "required": ["name"],
+                    "properties": {"name": {"type": "string", "maxLength": 80}, "email": {"type": "string", "format": "email"}},
+                }}}},
+                "responses": {"201": {"description": "ok", "content": {"application/json": {"schema": {
+                    "type": "object", "properties": {"id": {"type": "string"}}}}}}},
+            },
+        },
+        "/v1/widgets/{widget_id}": {
+            "get": {
+                "tags": ["Widgets"],
+                "summary": "Get a widget",
+                "parameters": [{"name": "widget_id", "in": "path", "required": True, "schema": {"type": "string"}}],
+                "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": {
+                    "type": "object", "properties": {"id": {"type": "string"}}}}}}},
+            },
+        },
+    },
+}
+
+SETTINGS = """[connector]
+id = "essai"
+version = "0.1.0"
+stability = "beta"
+categories = ["test"]
+
+[source]
+path = "spec.json"
+license = "écrite pour les essais"
+
+[services.map]
+Widgets = "widgets"
+
+[services.labels.widgets]
+fr = "Widgets"
+en = "Widgets"
+
+[test]
+operation = "widget_list"
+
+[labels_fr]
+widget_list = "Lister les widgets"
+widget_create = "Créer un widget"
+widget_get = "Lire un widget"
+"""
+
+
+class Workspace:
+    """Arborescence connectors/<id> et tests/fixtures/recorded/<id> d'un module, en temporaire."""
+
+    def __init__(self, spec: dict, settings: str = SETTINGS):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.directory = self.root / "connectors" / "essai"
+        self.directory.mkdir(parents=True)
+        self.cases = self.root / "tests" / "fixtures" / "recorded" / "essai"
+        (self.directory / "generate.toml").write_text(settings, encoding="utf-8")
+        self.write_spec(spec)
+
+    def write_spec(self, spec: dict) -> None:
+        (self.directory / "spec.json").write_text(json.dumps(spec), encoding="utf-8")
+
+    def run(self, *extra: str) -> int:
+        return generate.main([str(self.directory), *extra])
+
+    def header(self) -> dict:
+        return json.loads((self.directory / "connector.json").read_text(encoding="utf-8"))
+
+    def operations(self) -> dict:
+        content = json.loads((self.directory / "services" / "widgets.json").read_text(encoding="utf-8"))
+        return {op["id"]: op for op in content["operations"]}
+
+    def close(self) -> None:
+        self.temp.cleanup()
+
+
+class Names(unittest.TestCase):
+    def test_snake(self):
+        self.assertEqual(generate.snake("listCustomerInvoices"), "list_customer_invoices")
+        self.assertEqual(generate.snake("HTTPServer-Config"), "http_server_config")
+        self.assertEqual(generate.snake("v2 items"), "v2_items")
+        self.assertEqual(generate.snake("2fa"), "n2fa")
+        self.assertTrue(generate.is_snake(generate.snake("Some Weird--Name!")))
+
+    def test_derived_name(self):
+        segments = generate.path_segments("/v1/customers/{id}", "")
+        self.assertEqual(generate.derived_name("get", segments), "customer_get")
+        self.assertEqual(generate.derived_name("get", generate.path_segments("/v1/customers", "")), "customer_list")
+        self.assertEqual(generate.derived_name("post", generate.path_segments("/v1/customers", "")), "customer_create")
+        self.assertEqual(generate.derived_name("patch", segments), "customer_update")
+        self.assertEqual(generate.derived_name("delete", segments), "customer_delete")
+        action = generate.path_segments("/v1/invoices/{id}/send", "")
+        self.assertEqual(generate.derived_name("post", action), "invoice_send")
+        self.assertEqual(generate.derived_name("get", generate.path_segments("/v1/categories", "")), "category_list")
+
+
+class Rules(unittest.TestCase):
+    def setUp(self):
+        self.ctx = generate.Context(generate.Spec({"components": {"schemas": {"Nom": {"type": "string", "maxLength": 40}}}}))
+
+    def steps(self, schema: dict, name: str = "champ"):
+        return generate.pipeline(self.ctx, schema, name, name)
+
+    def test_strings(self):
+        self.assertEqual(self.steps({"type": "string", "format": "email"})[0], [{"rule": "email", "options": {"max_length": 254}}])
+        self.assertEqual(self.steps({"type": "string", "format": "date-time"})[0],
+                         [{"rule": "iso8601", "options": {"allow_fractional_seconds": True}}])
+        self.assertEqual(self.steps({"$ref": "#/components/schemas/Nom"})[0],
+                         [{"rule": "required_string", "options": {"min_length": 1, "max_length": 40}}])
+        steps = self.steps({"type": "string", "pattern": "^[A-Z]+$"})[0]
+        self.assertEqual(steps[-1], {"rule": "regex", "options": {"pattern": "^[A-Z]+$"}})
+
+    def test_uuid_text_is_a_missing_core_rule(self):
+        steps = self.steps({"type": "string", "format": "uuid"})[0]
+        self.assertEqual(steps[0]["rule"], "regex")
+        self.assertTrue(any("uuid" in item for item in self.ctx.missing_core))
+
+    def test_identifier_from_name_is_noted(self):
+        self.assertEqual(self.steps({"type": "string"}, "siret")[0], [{"rule": "siret"}])
+        self.assertIn("inputs", self.ctx.notes)
+
+    def test_numbers_enum_nullable(self):
+        self.assertEqual(self.steps({"type": "integer", "minimum": 1, "exclusiveMaximum": 101})[0],
+                         [{"rule": "integer", "options": {"min_value": 1, "max_value": 100}}])
+        steps, nullable = self.steps({"type": ["string", "null"], "enum": ["a", "b", None]})
+        self.assertEqual(steps, [{"rule": "enum", "options": {"allowed": ["a", "b"], "case_sensitive": True}}])
+        self.assertTrue(nullable)
+
+    def test_objects_and_arrays(self):
+        steps, _ = self.steps({"type": "object", "required": ["a"], "properties": {
+            "a": {"type": "boolean"}, "b": {"type": "string", "readOnly": True}}})
+        self.assertEqual(steps[0], {"rule": "is_object"})
+        self.assertEqual(steps[1]["rule"], "object")
+        self.assertEqual(steps[1]["options"]["schema"], {"fields": {"a": {"pipeline": [{"rule": "boolean"}], "required": True}},
+                                                         "unknown_keys": "reject"})
+        steps, _ = self.steps({"type": "array", "maxItems": 5, "items": {"type": "string"}})
+        self.assertEqual(steps, [{"rule": "array_of_strings", "options": {"allow_empty": True}},
+                                 {"rule": "array_length", "options": {"max_length": 5}}])
+
+
+class Reading(unittest.TestCase):
+    def test_swagger_is_converted(self):
+        swagger = {
+            "swagger": "2.0",
+            "info": {"title": "Ancien", "version": "1"},
+            "host": "api.ancien.lyxal.test",
+            "basePath": "/v2",
+            "securityDefinitions": {"cle": {"type": "apiKey", "in": "header", "name": "X-Api-Key"}},
+            "definitions": {"Item": {"type": "object", "properties": {"id": {"type": "string"}}}},
+            "paths": {"/items": {"get": {"parameters": [{"name": "limit", "in": "query", "type": "integer"}],
+                                         "responses": {"200": {"description": "ok", "schema": {"$ref": "#/definitions/Item"}}}}}},
+        }
+        converted = generate.swagger_to_openapi(swagger)
+        self.assertEqual(converted["servers"], [{"url": "https://api.ancien.lyxal.test/v2"}])
+        self.assertEqual(converted["components"]["securitySchemes"]["cle"], {"type": "apiKey", "in": "header", "name": "X-Api-Key"})
+        response = converted["paths"]["/items"]["get"]["responses"]["200"]
+        self.assertEqual(response["content"]["application/json"]["schema"], {"$ref": "#/components/schemas/Item"})
+        self.assertEqual(converted["paths"]["/items"]["get"]["parameters"][0]["schema"], {"type": "integer"})
+
+    def test_swagger_reusable_parameters_are_resolved(self):
+        swagger = {
+            "swagger": "2.0",
+            "info": {"title": "Ancien", "version": "1"},
+            "host": "api.ancien.lyxal.test",
+            "securityDefinitions": {"cle": {"type": "apiKey", "in": "header", "name": "X-Api-Key"}},
+            "parameters": {
+                "Corps": {"name": "corps", "in": "body", "required": True, "schema": {"$ref": "#/definitions/Item"}},
+                "Limite": {"name": "limit", "in": "query", "type": "integer"},
+            },
+            "definitions": {"Item": {"type": "object", "properties": {"id": {"type": "string"}}}},
+            "paths": {"/items": {"post": {"parameters": [{"$ref": "#/parameters/Corps"}, {"$ref": "#/parameters/Limite"}],
+                                          "responses": {"201": {"description": "ok"}}}}},
+        }
+        converted = generate.swagger_to_openapi(swagger)
+        post = converted["paths"]["/items"]["post"]
+        self.assertEqual(post["requestBody"], {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Item"}}}, "required": True})
+        self.assertEqual(post["parameters"], [{"name": "limit", "in": "query", "schema": {"type": "integer"}}])
+        self.assertEqual(converted["components"]["parameters"], {"Limite": {"name": "limit", "in": "query", "schema": {"type": "integer"}}})
+        # Sans « security » en tête, aucune opération n'est réputée sans authentification.
+        self.assertNotIn("security", converted)
+
+    def test_yaml_description(self):
+        try:
+            import yaml  # noqa: F401
+        except ImportError:
+            self.skipTest("PyYAML absent : les descriptions YAML sont refusées avec un message")
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "spec.yaml"
+            path.write_text("openapi: 3.1.0\ninfo:\n  title: Essai\n  version: '1'\npaths: {}\n", encoding="utf-8")
+            self.assertEqual(generate.load_document(path)["info"]["title"], "Essai")
+
+
+class Pages(unittest.TestCase):
+    def test_expected_next(self):
+        self.assertEqual(generate.expected_next({"style": "cursor_param", "param": "cursor", "next": "/next"},
+                                                {"next": "c2"}, {}, None, {}), {"cursor": "c2"})
+        self.assertIsNone(generate.expected_next({"style": "cursor_param", "param": "cursor", "next": "/next"},
+                                                 {"next": ""}, {}, None, {}))
+        link = '<https://api.essai.lyxal.test/v1/items?page=2>; rel="next"'
+        self.assertEqual(generate.expected_next({"style": "link_header"}, {}, {"link": link}, None, {}),
+                         {"url": "https://api.essai.lyxal.test/v1/items?page=2"})
+        offset = {"style": "offset_limit", "param": "offset", "items": "/items", "size": "input.limit"}
+        self.assertEqual(generate.expected_next(offset, {"items": [1, 2]}, {}, None, {"limit": 2}), {"offset": 2})
+        self.assertIsNone(generate.expected_next(offset, {"items": [1]}, {}, None, {"limit": 2}))
+
+    def test_texts(self):
+        self.assertEqual(generate.as_text(True), "true")
+        self.assertEqual(generate.as_text(3), "3")
+        self.assertEqual(generate.as_text([1, None, False]), ["1", "false"])
+
+
+class Generation(unittest.TestCase):
+    def setUp(self):
+        self.workspace = Workspace(MINIMAL)
+
+    def tearDown(self):
+        self.workspace.close()
+
+    def test_first_generation_is_reproducible(self):
+        self.assertEqual(self.workspace.run(), 0)
+        header = self.workspace.header()
+        self.assertEqual(header["version"], "0.1.0")
+        operations = self.workspace.operations()
+        self.assertEqual(sorted(operations), ["widget_create", "widget_get", "widget_list"])
+        self.assertEqual(operations["widget_list"]["labels"]["fr"], "Lister les widgets")
+        self.assertEqual(operations["widget_create"]["effect"], "write")
+        self.assertEqual(operations["widget_list"]["pagination"]["style"], "cursor_param")
+        cases = sorted(p.name for p in self.workspace.cases.glob("*.json"))
+        self.assertIn("widget_get.json", cases)
+        self.assertIn("widget_create.json", cases)
+        self.assertEqual(self.workspace.run("--check"), 0)
+        settings = (self.workspace.directory / "generate.toml").read_text(encoding="utf-8")
+        self.assertIn('"GET /v1/widgets/{widget_id}" = "widget_get"', settings)
+
+    def test_expected_request_is_computed_independently(self):
+        self.workspace.run()
+        case = json.loads((self.workspace.cases / "widget_get.json").read_text(encoding="utf-8"))
+        request = case["request"]
+        self.assertEqual(request["method"], "GET")
+        self.assertEqual(request["path"], "/v1/widgets/" + case["input"]["widget_id"])
+        serialized = json.dumps(case)
+        for pattern in ("sk_live_", "ghp_", "xoxb-", "AKIA"):
+            self.assertNotIn(pattern, serialized)
+
+    def test_unauthenticated_operation_expects_no_credential(self):
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets/{widget_id}"]["get"]["security"] = []
+        workspace = Workspace(spec)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            self.assertEqual(workspace.operations()["widget_get"]["http"]["auth"], "none")
+            case = json.loads((workspace.cases / "widget_get.json").read_text(encoding="utf-8"))
+            self.assertNotIn("authorization", case["request"]["headers"])
+            listed = json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8"))
+            self.assertIn("authorization", listed["request"]["headers"])
+        finally:
+            workspace.close()
+
+    def test_name_collision_gets_a_valid_suffix(self):
+        spec = copy.deepcopy(MINIMAL)
+        item = spec["paths"]["/v1/widgets/{widget_id}"]
+        for method in ("put", "patch"):
+            item[method] = {"tags": ["Widgets"], "summary": "Update a widget", "parameters": item["get"]["parameters"],
+                            "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": {
+                                "type": "object", "properties": {"id": {"type": "string"}}}}}}}}
+        workspace = Workspace(spec, SETTINGS + 'widget_update = "Modifier un widget"\nwidget_update_alt2 = "Modifier un widget"\n')
+        try:
+            self.assertEqual(workspace.run(), 0)
+            names = sorted(workspace.operations())
+            self.assertIn("widget_update", names)
+            self.assertIn("widget_update_alt2", names)
+        finally:
+            workspace.close()
+
+    def test_untranslated_label_is_a_placeholder(self):
+        settings = SETTINGS.replace('widget_get = "Lire un widget"\n', "")
+        workspace = Workspace(MINIMAL, settings)
+        try:
+            workspace.run()
+            self.assertTrue(workspace.operations()["widget_get"]["labels"]["fr"].startswith("(à traduire)"))
+            coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            self.assertIn("- [ ] `labels_fr`", coverage)
+        finally:
+            workspace.close()
+
+    def test_addition_is_a_patch_and_names_stay(self):
+        self.workspace.run()
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets/{widget_id}"]["delete"] = {
+            "tags": ["Widgets"], "summary": "Delete a widget",
+            "parameters": [{"name": "widget_id", "in": "path", "required": True, "schema": {"type": "string"}}],
+            "responses": {"204": {"description": "ok"}},
+        }
+        self.workspace.write_spec(spec)
+        self.assertEqual(self.workspace.run("--check"), 1)
+        self.assertEqual(self.workspace.run(), 0)
+        self.assertEqual(self.workspace.header()["version"], "0.1.1")
+        self.assertIn("widget_delete", self.workspace.operations())
+        self.assertIn("widget_get", self.workspace.operations())
+        coverage = (self.workspace.directory / "coverage.md").read_text(encoding="utf-8")
+        self.assertIn("Ajoutées : `widget_delete`", coverage)
+        self.assertIn('"DELETE /v1/widgets/{widget_id}" = "widget_delete"',
+                      (self.workspace.directory / "generate.toml").read_text(encoding="utf-8"))
+
+    def test_names_table_wins_and_rename_is_breaking(self):
+        self.workspace.run()
+        path = self.workspace.directory / "generate.toml"
+        path.write_text(path.read_text(encoding="utf-8").replace('= "widget_get"', '= "widget_read"'), encoding="utf-8")
+        self.assertEqual(self.workspace.run(), 0)
+        self.assertIn("widget_read", self.workspace.operations())
+        self.assertNotIn("widget_get", self.workspace.operations())
+        self.assertEqual(self.workspace.header()["version"], "0.2.0")
+        self.assertTrue((self.workspace.cases / "widget_read.json").exists())
+        self.assertFalse((self.workspace.cases / "widget_get.json").exists())
+
+    def test_removal_is_breaking_and_checked_boxes_are_kept(self):
+        self.workspace.run()
+        coverage = self.workspace.directory / "coverage.md"
+        text = coverage.read_text(encoding="utf-8")
+        self.assertIn("- [ ] ", text)
+        coverage.write_text(text.replace("- [ ] ", "- [x] "), encoding="utf-8")
+        self.assertEqual(self.workspace.run("--check"), 0)
+        spec = copy.deepcopy(MINIMAL)
+        del spec["paths"]["/v1/widgets/{widget_id}"]
+        self.workspace.write_spec(spec)
+        self.assertEqual(self.workspace.run(), 0)
+        self.assertEqual(self.workspace.header()["version"], "0.2.0")
+        self.assertNotIn("widget_get", self.workspace.operations())
+        self.assertFalse((self.workspace.cases / "widget_get.json").exists())
+        text = coverage.read_text(encoding="utf-8")
+        self.assertIn("Retirées : `widget_get`", text)
+        self.assertIn("- [x] `auth`", text)
+
+    def test_missing_spec_is_reported_apart(self):
+        (self.workspace.directory / "spec.json").unlink()
+        self.assertEqual(self.workspace.run("--check"), 3)
+
+
+class Repository(unittest.TestCase):
+    def test_test_openapi_is_reproduced(self):
+        self.assertEqual(generate.main([str(TEST_OPENAPI), "--check"]), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

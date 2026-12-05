@@ -1,0 +1,77 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur d'essai test_openapi :
+# preuve de bout en bout de la chaîne de génération (PR G1), depuis une description OpenAPI 3.1
+# écrite pour les essais (aucun service réel ; hôte api.atelier.lyxal.test). Installé par les
+# essais seulement.
+
+[connector]
+id = "test_openapi"
+version = "0.1.0"
+stability = "beta"
+categories = ["test"]
+
+[source]
+path = "../../tests/fixtures/openapi/test_openapi.json"
+url = "crates/lyxal_connect/tests/fixtures/openapi/test_openapi.json (écrite pour les essais)"
+license = "écrite pour Lyxal (essais), MIT OR Apache-2.0"
+
+[services.map]
+Clients = "clients"
+Factures = "billing"
+Compte = "account"
+
+[services.labels.clients]
+fr = "Clients"
+en = "Clients"
+
+[services.labels.billing]
+fr = "Facturation"
+en = "Billing"
+
+[services.labels.account]
+fr = "Compte"
+en = "Account"
+
+[exclude]
+"DELETE /v1/admin/purge" = "purge de toutes les données : jamais offerte aux automatisations"
+
+[rate_limit]
+per_second = 10
+level = "connection"
+
+[test]
+operation = "account_get"
+
+[whoami]
+operation = "account_get"
+
+# Libellés français (relus ; glossaire : scripts/connect/glossaire.toml)
+[labels_fr]
+account_get = "Lire le compte"
+client_list = "Lister les clients"
+client_create = "Créer un client"
+client_get = "Lire un client"
+client_update = "Modifier un client"
+client_delete = "Supprimer un client"
+invoice_list = "Lister les factures"
+invoice_send = "Envoyer une facture par courriel"
+invoice_line_list = "Lister les lignes d'une facture"
+payment_list = "Lister les paiements"
+payment_refund = "Rembourser un paiement"
+event_list = "Lister les événements"
+document_list = "Lister les documents"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v1/clients/{client_id}" = "client_delete"
+"GET /v1/account" = "account_get"
+"GET /v1/clients" = "client_list"
+"GET /v1/clients/{client_id}" = "client_get"
+"GET /v1/documents" = "document_list"
+"GET /v1/events" = "event_list"
+"GET /v1/invoices" = "invoice_list"
+"GET /v1/invoices/{invoice_id}/lines" = "invoice_line_list"
+"GET /v1/payments" = "payment_list"
+"PATCH /v1/clients/{client_id}" = "client_update"
+"POST /v1/clients" = "client_create"
+"POST /v1/invoices/{invoice_id}/send" = "invoice_send"
+"POST /v1/payments/{payment_id}/refund" = "payment_refund"

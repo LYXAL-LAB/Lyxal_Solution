@@ -4,9 +4,13 @@ Le contrôle lui-même vit à un seul endroit, en Rust (`ConnectorPackage`, `Con
 ce script lance le binaire `lyxal-connect-check` et vérifie que
 
 1. chaque paquet `crates/lyxal_connect/connectors/<id>/` est accepté (disposition des fichiers,
-   JSON fermé, déclarations des opérations, fonctions propres sur liste blanche), ainsi que le
-   brouillon écrit par `scripts/connect/openapi_draft.py` depuis chaque description de
-   `crates/lyxal_connect/tests/fixtures/openapi/` (le générateur reste dans le format) ;
+   JSON fermé, déclarations des opérations, fonctions propres sur liste blanche) ;
+1 bis. chaque connecteur généré (répertoire avec `generate.toml`, chaîne de génération du plan §6)
+   est reproduit à l'identique par `scripts/connect/generate.py --check` (quand sa spécification
+   est disponible dans le dépôt), son rapport `coverage.md` n'a aucun point « à relire » non
+   coché, aucun libellé n'est resté « (à traduire) … », et chaque opération a au moins un cas
+   enregistré dans `crates/lyxal_connect/tests/fixtures/recorded/<id>/` (`<opération>.json` ou
+   `<opération>.<cas>.json`), aucun cas ne visant une opération inconnue ;
 2. chaque fichier SurrealQL de `crates/lyxal_connect/tests/fixtures/connectors_refused/` est
    refusé avec la règle annoncée par sa ligne `-- refus attendu : <règle>` ;
 3. chaque fichier de `crates/lyxal_connect/tests/fixtures/connectors_accepted/` est accepté
@@ -27,13 +31,15 @@ import json
 import re
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CONNECT = ROOT / "crates" / "lyxal_connect"
 CORE = ROOT / "crates" / "lyxal_core" / "functions"
 EXPECTED = re.compile(r"^--\s*refus attendu\s*:\s*([a-z_]+)\s*$", re.M)
+GENERATE = ROOT / "scripts" / "connect" / "generate.py"
+UNCHECKED = re.compile(r"^- \[ \] (.*)$", re.M)
+PLACEHOLDER_FR = "(à traduire)"
 
 DEF = re.compile(r"DEFINE\s+FUNCTION\s+OVERWRITE\s+fn::([a-z0-9_]+)\s*\(", re.I)
 NOISE = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|--[^\n]*|//[^\n]*|/\*.*?\*/', re.S)
@@ -99,28 +105,47 @@ def checker(arguments: list[str]) -> subprocess.CompletedProcess:
     )
 
 
-def drafts(directory: Path) -> list[Path]:
-    """Paquets brouillons écrits par openapi_draft.py depuis les descriptions OpenAPI d'essai."""
-    written = []
-    for description in sorted((CONNECT / "tests" / "fixtures" / "openapi").glob("*.json")):
-        target = directory / description.stem
-        subprocess.run(
-            [sys.executable, "-I", str(ROOT / "scripts" / "connect" / "openapi_draft.py"), str(description),
-             "--id", description.stem, "-o", str(target)],
-            check=True,
-        )
-        written.append(target)
-    return written
+def generated_checks(directory: Path) -> list[str]:
+    """Contrôles d'un connecteur généré (plan §6.2, §6.3) : génération reproduite, points à relire
+    cochés, libellés français écrits, un cas enregistré au moins par opération."""
+    failures: list[str] = []
+    label = directory.relative_to(ROOT)
+    run = subprocess.run([sys.executable, "-I", str(GENERATE), str(directory), "--check"], capture_output=True, text=True)
+    if run.returncode == 3:
+        print(f"{label} : spécification absente du dépôt, génération non rejouée")
+    elif run.returncode != 0:
+        failures.append(f"{label} : génération non reproduite ({run.stderr.strip()[-1500:]})")
+    coverage = directory / "coverage.md"
+    if not coverage.exists():
+        failures.append(f"{label} : rapport coverage.md absent")
+    else:
+        for item in UNCHECKED.findall(coverage.read_text(encoding="utf-8")):
+            failures.append(f"{label}/coverage.md : point à relire non coché : {item[:300]}")
+    header = json.loads((directory / "connector.json").read_text(encoding="utf-8"))
+    labels = [(f"service {s['id']}", s["labels"]["fr"]) for s in header.get("services", [])]
+    operations = []
+    for service in sorted((directory / "services").glob("*.json")):
+        for operation in json.loads(service.read_text(encoding="utf-8"))["operations"]:
+            operations.append(operation["id"])
+            labels.append((f"opération {operation['id']}", operation["labels"]["fr"]))
+    for what, text in labels:
+        if text.startswith(PLACEHOLDER_FR):
+            failures.append(f"{label} : libellé français à écrire ({what})")
+    cases = CONNECT / "tests" / "fixtures" / "recorded" / directory.name
+    played = {case.name.split(".")[0] for case in cases.glob("*.json")} if cases.is_dir() else set()
+    for operation in sorted(set(operations) - played):
+        failures.append(f"{label} : opération {operation} sans cas enregistré")
+    for stem in sorted(played - set(operations)):
+        failures.append(f"{label} : cas enregistré d'une opération inconnue ({stem})")
+    return failures
 
 
 def main() -> int:
-    with tempfile.TemporaryDirectory() as directory:
-        return check(drafts(Path(directory)))
-
-
-def check(generated: list[Path]) -> int:
     failures: list[str] = []
-    connectors = sorted(d for d in (CONNECT / "connectors").iterdir() if d.is_dir()) + generated
+    connectors = sorted(d for d in (CONNECT / "connectors").iterdir() if d.is_dir())
+    generated = [d for d in connectors if (d / "generate.toml").exists()]
+    for directory in generated:
+        failures += generated_checks(directory)
     refused = sorted((CONNECT / "tests" / "fixtures" / "connectors_refused").glob("*.surql"))
     accepted = sorted((CONNECT / "tests" / "fixtures" / "connectors_accepted").glob("*.surql"))
     packages_refused = sorted(d for d in (CONNECT / "tests" / "fixtures" / "packages_refused").iterdir() if d.is_dir())
@@ -137,8 +162,7 @@ def check(generated: list[Path]) -> int:
     for file in connectors + accepted:
         verdict = verdicts[file.resolve()]
         if not verdict["ok"]:
-            label = file.relative_to(ROOT) if file.is_relative_to(ROOT) else f"brouillon OpenAPI {file.name}"
-            failures.append(f"{label} : refusé {verdict['violations']}")
+            failures.append(f"{file.relative_to(ROOT)} : refusé {verdict['violations']}")
     for file in refused:
         expected = EXPECTED.search(file.read_text())
         verdict = verdicts[file.resolve()]
@@ -168,7 +192,7 @@ def check(generated: list[Path]) -> int:
             "crates/lyxal_connect/src/checker/core_allowlist.txt diffère des fonctions pures de lyxal_core "
             f"(à ajouter : {missing[:10]}, à retirer : {extra[:10]})"
         )
-    print(f"Paquets : {len(connectors)} acceptés attendus (dont {len(generated)} brouillon(s) OpenAPI), "
+    print(f"Paquets : {len(connectors)} acceptés attendus (dont {len(generated)} généré(s)), "
           f"{len(refused)} refus attendus, {len(packages_refused)} paquet(s) refusé(s) attendu(s), {len(accepted)} acceptés d'essai ; primitives du Core permises : {len(embedded)}.")
     print(f"Échecs : {len(failures)}.")
     for failure in failures:

@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "email": "client@atelier.test",
+    "name": "Dupont SARL",
+    "tags": [
+      "vip"
+    ],
+    "address": {
+      "city": "Lyon",
+      "postal_code": "69001"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/clients",
+    "query": {},
+    "body_json": {
+      "email": "client@atelier.test",
+      "name": "Dupont SARL",
+      "tags": [
+        "vip"
+      ],
+      "address": {
+        "city": "Lyon",
+        "postal_code": "69001"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    },
+    "headers_present": [
+      "idempotency-key"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "cli_1",
+      "email": "client@atelier.test",
+      "name": "Dupont SARL",
+      "siret": "73282932000074",
+      "phone": "+33612345678",
+      "tags": [
+        "exemple"
+      ],
+      "address": {
+        "street": "exemple",
+        "city": "Lyon",
+        "postal_code": "exemple",
+        "country": "FR"
+      },
+      "created": 1764583200
+    }
+  },
+  "output": {
+    "id": "cli_1",
+    "email": "client@atelier.test",
+    "name": "Dupont SARL",
+    "siret": "73282932000074",
+    "phone": "+33612345678",
+    "tags": [
+      "exemple"
+    ],
+    "address": {
+      "street": "exemple",
+      "city": "Lyon",
+      "postal_code": "exemple",
+      "country": "FR"
+    },
+    "created": 1764583200
+  }
+}

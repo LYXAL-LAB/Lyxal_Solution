@@ -1,0 +1,385 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Atelier d'essai",
+    "version": "2026.12.1",
+    "description": "Description écrite pour les essais du générateur de lyxal_connect (aucun service réel).",
+    "license": { "name": "Écrite pour Lyxal (essais), MIT OR Apache-2.0" }
+  },
+  "servers": [{ "url": "https://api.atelier.lyxal.test/v1" }],
+  "security": [{ "jeton": [] }],
+  "tags": [
+    { "name": "Clients" },
+    { "name": "Factures" },
+    { "name": "Compte" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "jeton": { "type": "http", "scheme": "bearer" },
+      "oauth": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://auth.atelier.lyxal.test/oauth/authorize",
+            "tokenUrl": "https://auth.atelier.lyxal.test/oauth/token",
+            "scopes": { "clients:read": "Lire les clients", "clients:write": "Écrire les clients", "factures:read": "Lire les factures" }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Erreur": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": { "code": { "type": "string" }, "message": { "type": "string" } }
+          }
+        }
+      },
+      "Adresse": {
+        "type": "object",
+        "required": ["city"],
+        "properties": {
+          "street": { "type": "string", "maxLength": 200 },
+          "city": { "type": "string", "maxLength": 100, "example": "Lyon" },
+          "postal_code": { "type": "string", "pattern": "^[0-9]{5}$" },
+          "country": { "type": "string", "minLength": 2, "maxLength": 2 }
+        }
+      },
+      "Client": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "readOnly": true, "example": "cli_1" },
+          "email": { "type": "string", "format": "email", "example": "client@atelier.test" },
+          "name": { "type": "string", "maxLength": 200, "example": "Dupont SARL" },
+          "siret": { "type": "string" },
+          "phone": { "type": ["string", "null"] },
+          "tags": { "type": "array", "items": { "type": "string", "maxLength": 32 }, "maxItems": 20 },
+          "address": { "$ref": "#/components/schemas/Adresse" },
+          "created": { "type": "integer", "readOnly": true, "example": 1764583200 }
+        }
+      },
+      "NouveauClient": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Client" },
+          { "type": "object", "required": ["email"] }
+        ]
+      },
+      "Facture": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "fac_1" },
+          "status": { "type": "string", "enum": ["draft", "sent", "paid"] },
+          "total": { "type": "integer", "example": 1200 },
+          "due_date": { "type": "string", "format": "date" }
+        }
+      },
+      "Ligne": {
+        "type": "object",
+        "properties": {
+          "label": { "type": "string", "example": "Pose de carrelage" },
+          "quantity": { "type": "number", "example": 2 }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/v1/account": {
+      "get": {
+        "tags": ["Compte"],
+        "operationId": "getAccount",
+        "summary": "Read the account",
+        "responses": {
+          "200": {
+            "description": "Compte",
+            "content": { "application/json": { "example": { "id": "acc_1", "name": "Atelier Dupont" } } }
+          },
+          "default": { "description": "Erreur", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erreur" } } } }
+        }
+      }
+    },
+    "/v1/clients": {
+      "get": {
+        "tags": ["Clients"],
+        "operationId": "listClients",
+        "summary": "List clients",
+        "security": [{ "oauth": ["clients:read"] }, { "jeton": [] }],
+        "parameters": [
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100 }, "example": 10 },
+          { "name": "starting_after", "in": "query", "schema": { "type": "string", "maxLength": 64 } },
+          { "name": "email", "in": "query", "schema": { "type": "string", "format": "email" } },
+          { "name": "created[gte]", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Liste",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": { "type": "string", "example": "list" },
+                    "data": { "type": "array", "items": { "$ref": "#/components/schemas/Client" } },
+                    "has_more": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "description": "Erreur", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erreur" } } } }
+        }
+      },
+      "post": {
+        "tags": ["Clients"],
+        "operationId": "createClient",
+        "summary": "Create a client",
+        "security": [{ "oauth": ["clients:write"] }, { "jeton": [] }],
+        "parameters": [
+          { "name": "Idempotency-Key", "in": "header", "schema": { "type": "string", "maxLength": 255 } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/NouveauClient" },
+              "example": { "email": "client@atelier.test", "name": "Dupont SARL", "tags": ["vip"], "address": { "city": "Lyon", "postal_code": "69001" } }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Créé", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Client" } } } },
+          "default": { "description": "Erreur", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erreur" } } } }
+        }
+      },
+      "head": {
+        "tags": ["Clients"],
+        "summary": "Count clients",
+        "responses": { "200": { "description": "Nombre" } }
+      }
+    },
+    "/v1/clients/{client_id}": {
+      "parameters": [
+        { "name": "client_id", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^cli_[A-Za-z0-9]{1,32}$" }, "example": "cli_1" }
+      ],
+      "get": {
+        "tags": ["Clients"],
+        "operationId": "getClient",
+        "summary": "Read a client",
+        "responses": {
+          "200": { "description": "Client", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Client" } } } },
+          "default": { "description": "Erreur", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erreur" } } } }
+        }
+      },
+      "patch": {
+        "tags": ["Clients"],
+        "operationId": "updateClient",
+        "summary": "Update a client",
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Client" }, "example": { "name": "Dupont et fils" } } }
+        },
+        "responses": {
+          "200": { "description": "Client", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Client" } } } },
+          "default": { "description": "Erreur", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erreur" } } } }
+        }
+      },
+      "delete": {
+        "tags": ["Clients"],
+        "operationId": "deleteClient",
+        "summary": "Delete a client",
+        "responses": {
+          "200": { "description": "Supprimé", "content": { "application/json": { "example": { "id": "cli_1", "deleted": true } } } },
+          "default": { "description": "Erreur", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erreur" } } } }
+        }
+      }
+    },
+    "/v1/invoices": {
+      "get": {
+        "tags": ["Factures"],
+        "operationId": "listInvoices",
+        "summary": "List invoices",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100 } },
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["draft", "sent", "paid"] }, "example": "sent" },
+          { "name": "updated_since", "in": "query", "schema": { "type": "string", "format": "date-time" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Factures",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object", "properties": { "items": { "type": "array", "items": { "$ref": "#/components/schemas/Facture" } } } }
+              }
+            }
+          },
+          "default": { "description": "Erreur", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erreur" } } } }
+        }
+      }
+    },
+    "/v1/invoices/{invoice_id}/send": {
+      "post": {
+        "tags": ["Factures"],
+        "operationId": "sendInvoice",
+        "summary": "Send an invoice by email",
+        "parameters": [
+          { "name": "invoice_id", "in": "path", "required": true, "schema": { "type": "string", "maxLength": 64 }, "example": "fac_1" }
+        ],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": { "type": "object", "properties": { "to": { "type": "string", "format": "email" }, "copy": { "type": "boolean" } } },
+              "example": { "to": "compta@atelier.test", "copy": true }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Envoyée", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Facture" } } } },
+          "default": { "description": "Erreur", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erreur" } } } }
+        }
+      }
+    },
+    "/v1/invoices/{invoice_id}/lines": {
+      "get": {
+        "tags": ["Factures"],
+        "operationId": "listInvoiceLines",
+        "summary": "List the lines of an invoice",
+        "parameters": [
+          { "name": "invoice_id", "in": "path", "required": true, "schema": { "type": "string", "maxLength": 64 }, "example": "fac_1" },
+          { "name": "offset", "in": "query", "schema": { "type": "integer", "minimum": 0 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 500 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lignes",
+            "content": { "application/json": { "schema": { "type": "object", "properties": { "lines": { "type": "array", "items": { "$ref": "#/components/schemas/Ligne" } } } } } }
+          },
+          "default": { "description": "Erreur", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erreur" } } } }
+        }
+      }
+    },
+    "/v1/payments": {
+      "get": {
+        "tags": ["Factures"],
+        "operationId": "listPayments",
+        "summary": "List payments",
+        "responses": {
+          "200": {
+            "description": "Paiements",
+            "headers": { "Link": { "schema": { "type": "string" } } },
+            "content": {
+              "application/json": {
+                "schema": { "type": "object", "properties": { "payments": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "string", "example": "pay_1" }, "amount": { "type": "integer", "example": 1200 } } } } } }
+              }
+            }
+          },
+          "default": { "description": "Erreur", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erreur" } } } }
+        }
+      }
+    },
+    "/v1/payments/{payment_id}/refund": {
+      "post": {
+        "tags": ["Factures"],
+        "operationId": "refundPayment",
+        "summary": "Refund a payment",
+        "parameters": [
+          { "name": "payment_id", "in": "path", "required": true, "schema": { "type": "string", "maxLength": 64 }, "example": "pay_1" }
+        ],
+        "requestBody": {
+          "content": { "application/json": { "schema": { "type": "object", "properties": { "amount": { "type": "integer", "minimum": 1 }, "reason": { "type": "string", "enum": ["duplicate", "requested_by_customer"] } } } } }
+        },
+        "responses": {
+          "200": { "description": "Remboursé", "content": { "application/json": { "example": { "id": "re_1", "status": "succeeded" } } } },
+          "default": { "description": "Erreur", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erreur" } } } }
+        }
+      }
+    },
+    "/v1/events": {
+      "get": {
+        "tags": ["Compte"],
+        "operationId": "listEvents",
+        "summary": "List events",
+        "parameters": [
+          { "name": "page_token", "in": "query", "schema": { "type": "string", "maxLength": 512 } },
+          { "name": "event_id", "in": "query", "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Événements",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "events": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "string", "example": "evt_1" }, "type": { "type": "string", "example": "invoice.paid" } } } },
+                    "nextPageToken": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "description": "Erreur", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erreur" } } } }
+        }
+      }
+    },
+    "/v1/documents": {
+      "get": {
+        "tags": ["Compte"],
+        "operationId": "listDocuments",
+        "summary": "List documents",
+        "responses": {
+          "200": {
+            "description": "Documents",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "documents": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "string", "example": "doc_1" } } } },
+                    "next": { "type": "string", "format": "uri" }
+                  }
+                }
+              }
+            }
+          },
+          "default": { "description": "Erreur", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Erreur" } } } }
+        }
+      },
+      "post": {
+        "tags": ["Compte"],
+        "operationId": "uploadDocument",
+        "summary": "Upload a document",
+        "requestBody": {
+          "content": { "multipart/form-data": { "schema": { "type": "object", "properties": { "file": { "type": "string", "format": "binary" } } } } }
+        },
+        "responses": { "201": { "description": "Déposé" } }
+      }
+    },
+    "/v1/admin/purge": {
+      "delete": {
+        "tags": ["Compte"],
+        "operationId": "purgeAll",
+        "summary": "Purge every record",
+        "responses": { "204": { "description": "Purgé" } }
+      }
+    },
+    "/v1/legacy/clients": {
+      "get": {
+        "tags": ["Clients"],
+        "operationId": "legacyClients",
+        "summary": "Old client list",
+        "deprecated": true,
+        "responses": { "200": { "description": "Liste" } }
+      }
+    }
+  },
+  "webhooks": {
+    "invoice.paid": {
+      "post": {
+        "summary": "An invoice was paid",
+        "requestBody": { "content": { "application/json": { "schema": { "type": "object", "properties": { "id": { "type": "string" }, "type": { "type": "string" } } } } } },
+        "responses": { "200": { "description": "Reçu" } }
+      }
+    }
+  }
+}

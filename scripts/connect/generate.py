@@ -1,0 +1,1764 @@
+"""Générateur des paquets de connecteurs de lyxal_connect depuis une description OpenAPI (PR G1).
+
+Outil hors exécution (plan `crates/lyxal_connect/implementation_plan.md` §6.1 à §6.3) : il n'est
+jamais appelé par Lyxal en marche, ne fait aucun appel réseau et ne traduit rien. Il lit :
+
+* la description de l'API : OpenAPI 3.0 et 3.1 (JSON ; YAML si le module `yaml` (PyYAML) est
+  installé), ou Swagger 2.0, converti en OpenAPI 3 avant la lecture ;
+* le fichier de réglages du connecteur `connectors/<id>/generate.toml` (source et licence de la
+  spécification, services par étiquette ou préfixe de chemin, opérations exclues avec leur raison,
+  table des noms stables, libellés français, authentification, pagination, erreurs et sorties
+  propres, débit, essai, « qui suis-je ») ;
+
+et écrit, conforme au contrôle des paquets (`ConnectorPackage::check`) sans retouche :
+
+* le paquet `connectors/<id>/` : `connector.json`, `services/<service>.json` (toutes les
+  opérations non exclues : service complet), libellés `en` (résumé de la spécification) et `fr`
+  (table `[labels_fr]` des réglages ; à défaut le libellé anglais précédé de « (à traduire) »,
+  refusé par la CI) ;
+* les cas enregistrés `tests/fixtures/recorded/<id>/<opération>.json` (un par opération ; par
+  service, un cas `404` et un cas `429` de plus, `<opération>.404.json`, `<opération>.429.json`),
+  dont la requête attendue est calculée ici **indépendamment** des fonctions déclarées du module
+  (deux chemins de calcul : un écart révèle un défaut), rejoués par `tests/it/execute.rs` ;
+* le rapport `connectors/<id>/coverage.md` : opérations couvertes, exclues et pourquoi, écarts
+  depuis la génération précédente, **points à relire** (cases à cocher, gardées d'une génération
+  à l'autre ; la CI refuse un point non coché) ;
+* la table `[names]` de `generate.toml` (noms stables : une régénération ne change jamais un nom
+  publié).
+
+`generate.toml` et `coverage.md` ne font pas partie du paquet (ni liasse, ni empreinte).
+
+Régénération : la version lue de la spécification est notée ; un écart (opération ajoutée,
+retirée, modifiée) est affiché et noté dans le rapport, et la version du connecteur augmente :
+une opération retirée ou une entrée obligatoire ajoutée est une rupture (version majeure ; en
+pré-production, `0.y.z`, la mineure), le reste un ajout (mineure ; en pré-production, le
+correctif). Les opérations écrites à la main (fonctions propres, ou listées par `keep`) et les
+clés de l'en-tête que le générateur n'écrit pas (`triggers`, `address_labels`, `maintainers`…)
+sont gardées telles quelles.
+
+Usage :
+
+    python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/<id> [--spec FICHIER]
+    python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/<id> --check
+
+`--check` régénère en mémoire et compare aux fichiers écrits (sortie 1 si un fichier diffère,
+3 si la spécification n'est pas disponible localement).
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import re
+import sys
+import tomllib
+from pathlib import Path
+from urllib.parse import quote, urlparse
+
+METHODS = ("get", "post", "put", "patch", "delete")
+OTHER_METHODS = ("head", "options", "trace")
+GENERATION_FILES = ("generate.toml", "coverage.md")
+PLACEHOLDER_FR = "(à traduire) "
+RESERVED_HEADERS = {
+    "authorization", "proxy-authorization", "cookie", "host", "content-length",
+    "transfer-encoding", "connection", "te", "upgrade", "content-type", "accept",
+}
+MAX_DEPTH = 4
+MAX_STRING = 4096
+MAX_ARRAY = 1000
+MAX_SERIALIZED = 65536
+UUID_PATTERN = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+NAMES_MARKER = "# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---"
+TEST_SECRET = {"bearer": "jeton-essai", "api_key": "cle-essai"}
+
+
+class GenerateError(Exception):
+    """Réglages ou spécification inutilisables."""
+
+
+# ---------------------------------------------------------------------------
+# Noms
+# ---------------------------------------------------------------------------
+
+def snake(text: str) -> str:
+    """Nom `snake_case` du contrôle des paquets : segments `[a-z][a-z0-9]*` séparés par `_`."""
+    text = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", str(text))
+    text = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", text)
+    text = re.sub(r"[^A-Za-z0-9]+", "_", text).strip("_").lower()
+    text = re.sub(r"_+", "_", text)
+    text = re.sub(r"_(?=[0-9])", "", text)
+    if not text or not text[0].isalpha():
+        text = "n" + text
+    return text[:64].rstrip("_")
+
+
+def is_snake(text: str) -> bool:
+    return bool(re.fullmatch(r"[a-z][a-z0-9]*(_[a-z][a-z0-9]*)*", text)) and len(text) <= 64
+
+
+def singular(word: str) -> str:
+    if word.endswith("ies") and len(word) > 4:
+        return word[:-3] + "y"
+    if word.endswith(("sses", "xes", "ches", "shes")):
+        return word[:-2]
+    if word.endswith("s") and not word.endswith(("ss", "us", "is")) and len(word) > 3:
+        return word[:-1]
+    return word
+
+
+def derived_name(method: str, segments: list[tuple[str, str]]) -> str:
+    """Nom `<ressource>_<action>` dérivé du chemin et de la méthode (`GET /customers/{id}` →
+    `customer_get`)."""
+    literals = [snake(s) for kind, s in segments if kind == "lit" and not re.fullmatch(r"v[0-9]+(\.[0-9]+)*", s)]
+    ends_param = bool(segments) and segments[-1][0] == "param"
+    action = None
+    if method == "post" and len(segments) >= 2 and segments[-1][0] == "lit" and segments[-2][0] == "param":
+        action = literals.pop()
+    elif method == "get":
+        last = literals[-1] if literals else ""
+        action = "get" if ends_param or not last.endswith("s") else "list"
+    elif method == "post":
+        action = "update" if ends_param else "create"
+    elif method in ("put", "patch"):
+        action = "update"
+    else:
+        action = "delete"
+    words = [singular(w) for w in literals] or ["root"]
+    name = snake("_".join(words + [action]))
+    while len(name) > 64 and len(words) > 1:
+        words = words[1:]
+        name = snake("_".join(words + [action]))
+    return name[:64].rstrip("_")
+
+
+# ---------------------------------------------------------------------------
+# Lecture de la spécification
+# ---------------------------------------------------------------------------
+
+def load_document(path: Path) -> dict:
+    text = path.read_text(encoding="utf-8")
+    if path.suffix.lower() in (".yaml", ".yml"):
+        try:
+            import yaml  # noqa: PLC0415 (facultatif : seules les descriptions YAML l'exigent)
+        except ImportError as error:
+            raise GenerateError("description YAML : le module yaml (PyYAML) n'est pas installé ; convertir en JSON") from error
+        document = yaml.safe_load(text)
+    else:
+        document = json.loads(text)
+    if not isinstance(document, dict):
+        raise GenerateError("description : objet attendu")
+    return document
+
+
+def rewrite_refs(node, old: str, new: str):
+    if isinstance(node, dict):
+        return {k: (v.replace(old, new, 1) if k == "$ref" and isinstance(v, str) else rewrite_refs(v, old, new))
+                for k, v in node.items()}
+    if isinstance(node, list):
+        return [rewrite_refs(v, old, new) for v in node]
+    return node
+
+
+def swagger_to_openapi(spec: dict) -> dict:
+    """Conversion d'une description Swagger 2.0 en OpenAPI 3.0 (ce que le générateur lit)."""
+    spec = rewrite_refs(copy.deepcopy(spec), "#/definitions/", "#/components/schemas/")
+    spec = rewrite_refs(spec, "#/parameters/", "#/components/parameters/")
+    spec = rewrite_refs(spec, "#/responses/", "#/components/responses/")
+    scheme = (spec.get("schemes") or ["https"])[0]
+    host = spec.get("host", "")
+    servers = [{"url": f"{scheme}://{host}{spec.get('basePath', '')}"}] if host else []
+    schemes = {}
+    for name, definition in (spec.get("securityDefinitions") or {}).items():
+        kind = definition.get("type")
+        if kind == "basic":
+            schemes[name] = {"type": "http", "scheme": "basic"}
+        elif kind == "apiKey":
+            schemes[name] = {"type": "apiKey", "in": definition.get("in"), "name": definition.get("name")}
+        elif kind == "oauth2":
+            flow = definition.get("flow")
+            target = {"accessCode": "authorizationCode", "application": "clientCredentials",
+                      "implicit": "implicit", "password": "password"}.get(flow, flow)
+            body = {"scopes": definition.get("scopes", {})}
+            if definition.get("authorizationUrl"):
+                body["authorizationUrl"] = definition["authorizationUrl"]
+            if definition.get("tokenUrl"):
+                body["tokenUrl"] = definition["tokenUrl"]
+            schemes[name] = {"type": "oauth2", "flows": {target: body}}
+    consumes = spec.get("consumes") or ["application/json"]
+    produces = spec.get("produces") or ["application/json"]
+
+    def response(item: dict) -> dict:
+        out = {"description": item.get("description", "")}
+        if "schema" in item:
+            out["content"] = {produces[0]: {"schema": item["schema"]}}
+            if "examples" in item and produces[0] in item["examples"]:
+                out["content"][produces[0]]["example"] = item["examples"][produces[0]]
+        if "headers" in item:
+            out["headers"] = {k: {"schema": v} for k, v in item["headers"].items()}
+        return out
+
+    reusable = spec.get("parameters") or {}
+
+    def target(parameter: dict) -> dict:
+        """Paramètre réutilisable remplacé par sa cible : son « in » décide de la conversion."""
+        ref = parameter.get("$ref", "")
+        prefix = "#/components/parameters/"
+        if not ref:
+            return parameter
+        if not ref.startswith(prefix) or ref[len(prefix):] not in reusable:
+            raise GenerateError(f"paramètre réutilisable introuvable : {ref}")
+        return reusable[ref[len(prefix):]]
+
+    def plain(parameter: dict) -> dict:
+        schema = {k: v for k, v in parameter.items() if k in ("type", "format", "enum", "items", "minimum", "maximum", "minLength", "maxLength", "pattern", "default")}
+        converted = {k: v for k, v in parameter.items() if k in ("name", "in", "required", "description")}
+        converted["schema"] = schema
+        return converted
+
+    def operation(item: dict, shared: list) -> dict:
+        out = {k: v for k, v in item.items() if k not in ("parameters", "responses", "consumes", "produces")}
+        parameters, form, body = [], {}, None
+        types = item.get("consumes") or consumes
+        for parameter in (target(p) for p in shared + item.get("parameters", [])):
+            where = parameter.get("in")
+            if where == "body":
+                body = {"content": {types[0]: {"schema": parameter.get("schema", {})}}, "required": bool(parameter.get("required"))}
+            elif where == "formData":
+                form[parameter["name"]] = {k: v for k, v in parameter.items() if k not in ("in", "name", "required")}
+                if parameter.get("required"):
+                    form.setdefault("__required", []).append(parameter["name"])
+            else:
+                parameters.append(plain(parameter))
+        if form:
+            required = form.pop("__required", [])
+            media = "multipart/form-data" if "multipart/form-data" in types or any(v.get("type") == "file" for v in form.values()) else "application/x-www-form-urlencoded"
+            body = {"content": {media: {"schema": {"type": "object", "properties": form, "required": required}}}}
+        if parameters:
+            out["parameters"] = parameters
+        if body:
+            out["requestBody"] = body
+        out["responses"] = {code: response(r) if "$ref" not in r else r for code, r in (item.get("responses") or {}).items()}
+        return out
+
+    paths = {}
+    for path, item in (spec.get("paths") or {}).items():
+        shared = item.get("parameters", [])
+        paths[path] = {m: operation(item[m], shared) for m in METHODS + OTHER_METHODS if m in item}
+    components = {
+        "schemas": spec.get("definitions", {}),
+        "securitySchemes": schemes,
+        "responses": {k: response(v) for k, v in (spec.get("responses") or {}).items()},
+        "parameters": {k: plain(v) for k, v in reusable.items() if v.get("in") not in ("body", "formData")},
+    }
+    converted = {
+        "openapi": "3.0.3",
+        "info": spec.get("info", {}),
+        "servers": servers,
+        "paths": paths,
+        "components": components,
+        "x-lyxal-converted-from": "swagger 2.0",
+    }
+    if "security" in spec:
+        # Absent, il reste absent : une liste vide voudrait dire « sans authentification ».
+        converted["security"] = spec["security"]
+    return converted
+
+
+def read_spec(path: Path) -> tuple[dict, str]:
+    document = load_document(path)
+    if str(document.get("swagger", "")).startswith("2."):
+        return swagger_to_openapi(document), "Swagger 2.0 (converti)"
+    version = str(document.get("openapi", ""))
+    if not re.match(r"3\.[01]\.", version):
+        raise GenerateError("description : OpenAPI 3.0, 3.1 ou Swagger 2.0 attendu (GraphQL, Discovery et Stone : PR G2)")
+    return document, f"OpenAPI {version}"
+
+
+# ---------------------------------------------------------------------------
+# Schémas
+# ---------------------------------------------------------------------------
+
+class Spec:
+    def __init__(self, document: dict):
+        self.document = document
+
+    def resolve(self, node, depth: int = 0):
+        seen = 0
+        while isinstance(node, dict) and "$ref" in node and seen < 32:
+            ref = node["$ref"]
+            if not ref.startswith("#/"):
+                raise GenerateError(f"référence externe non prise en charge : {ref}")
+            target = self.document
+            for part in ref[2:].split("/"):
+                part = part.replace("~1", "/").replace("~0", "~")
+                target = target.get(part, {}) if isinstance(target, dict) else {}
+            extra = {k: v for k, v in node.items() if k != "$ref"}
+            node = {**target, **extra} if extra and isinstance(target, dict) else target
+            seen += 1
+        return node if isinstance(node, dict) else {}
+
+    def flatten(self, schema: dict) -> tuple[dict, bool, list[str]]:
+        """Schéma ramené à une forme : `allOf` fusionné, `null` retiré (nullable), `oneOf` /
+        `anyOf` pris par la forme la plus large (signalé)."""
+        schema = self.resolve(schema)
+        notes: list[str] = []
+        nullable = bool(schema.get("nullable"))
+        kind = schema.get("type")
+        if isinstance(kind, list):
+            nullable = nullable or "null" in kind
+            kinds = [k for k in kind if k != "null"]
+            schema = {**schema, "type": kinds[0] if len(kinds) == 1 else None}
+            if len(kinds) > 1:
+                notes.append("plusieurs types : forme la plus large")
+                schema = {k: v for k, v in schema.items() if k != "type"}
+        if "allOf" in schema:
+            merged: dict = {k: v for k, v in schema.items() if k != "allOf"}
+            properties, required = dict(merged.get("properties", {})), list(merged.get("required", []))
+            for part in schema["allOf"]:
+                part, part_nullable, part_notes = self.flatten(part)
+                notes += part_notes
+                for key, value in part.items():
+                    if key == "properties":
+                        properties.update(value)
+                    elif key == "required":
+                        required += value
+                    else:
+                        merged.setdefault(key, value)
+            if properties:
+                merged["properties"], merged["type"] = properties, "object"
+            if required:
+                merged["required"] = sorted(set(required))
+            schema = merged
+        for key in ("oneOf", "anyOf"):
+            if key in schema:
+                branches = [self.flatten(b) for b in schema[key]]
+                real = [b for b, _, _ in branches if b.get("type") != "null"]
+                nullable = nullable or any(b.get("type") == "null" for b, _, _ in branches)
+                kinds = {b.get("type") for b in real}
+                rest = {k: v for k, v in schema.items() if k != key}
+                if len(kinds) == 1 and None not in kinds and next(iter(kinds)) != "object":
+                    schema = {**real[0], **rest}
+                    if len(real) > 1:
+                        notes.append(f"{key} : première forme retenue")
+                elif len(real) == 1:
+                    schema = {**real[0], **rest}
+                else:
+                    schema = {k: v for k, v in rest.items() if k not in ("type", "properties")}
+                    schema["x-lyxal-union"] = True
+                    notes.append(f"{key} : forme la plus large (taille sérialisée bornée)")
+        if schema.get("nullable"):
+            nullable = True
+        return schema, nullable, notes
+
+
+def identifier_rule(name: str, schema: dict) -> dict | None:
+    """Identifiant propre déduit du nom (à relire)."""
+    low = name.lower()
+    if re.search(r"(^|_)iban($|_)", low):
+        return {"rule": "iban"}
+    if re.search(r"(^|_)(bic|swift)($|_)", low):
+        return {"rule": "bic"}
+    if re.search(r"(^|_)siret($|_)", low):
+        return {"rule": "siret"}
+    if re.search(r"(^|_)siren($|_)", low):
+        return {"rule": "siren"}
+    if re.search(r"(^|_)(tva|vat_number_fr|tva_intracom)", low):
+        return {"rule": "vat_number_fr", "options": {"validate_numeric_key": True}}
+    if re.search(r"(^|_)(phone|telephone|mobile)($|_|_number)", low):
+        return {"rule": "phone"}
+    if re.search(r"(^|_)currency($|_code)", low) and schema.get("maxLength", 3) == 3:
+        return {"rule": "currency_code"}
+    if re.search(r"(^|_)country($|_code)", low) and schema.get("maxLength", 2) == 2:
+        return {"rule": "country_code_iso2"}
+    return None
+
+
+class Context:
+    """Constats d'une génération : points à relire et règles du Core manquantes."""
+
+    def __init__(self, spec: Spec):
+        self.spec = spec
+        self.notes: dict[str, set[str]] = {}
+        self.missing_core: set[str] = set()
+
+    def note(self, key: str, text: str) -> None:
+        self.notes.setdefault(key, set()).add(text)
+
+
+def string_pipeline(ctx: Context, schema: dict, name: str, where: str) -> list[dict]:
+    fmt = schema.get("format")
+    low, high = schema.get("minLength"), schema.get("maxLength")
+    steps: list[dict] = []
+    if fmt == "email":
+        steps = [{"rule": "email", "options": {"max_length": min(int(high or 254), 254)}}]
+    elif fmt in ("uri", "url"):
+        steps = [{"rule": "url", "options": {"max_length": min(int(high or 2048), 8192)}}]
+    elif fmt == "date":
+        steps = [{"rule": "date_string"}]
+    elif fmt == "date-time":
+        steps = [{"rule": "iso8601", "options": {"allow_fractional_seconds": True}}]
+    elif fmt == "uuid":
+        steps = [{"rule": "regex", "options": {"pattern": UUID_PATTERN}}]
+        ctx.missing_core.add("uuid en texte (la règle uuid du Core n'accepte qu'un UUID natif) : remplacé par regex")
+    elif fmt in ("ipv4", "ipv6"):
+        steps = [{"rule": "ip", "options": {"version": fmt}}]
+    elif fmt == "byte":
+        steps = [{"rule": "base64", "options": {"url_safe": False, "require_padding": True}}]
+    else:
+        found = identifier_rule(name, schema)
+        if found:
+            steps = [found]
+            ctx.note("inputs", f"{where} : règle {found['rule']} déduite du nom")
+        else:
+            if fmt == "binary":
+                ctx.note("inputs", f"{where} : format binary lu comme un texte")
+            options = {"min_length": max(1, int(low or 1)), "max_length": max(1, min(int(high or MAX_STRING), 1_000_000))}
+            steps = [{"rule": "required_string", "options": options}]
+    pattern = schema.get("pattern")
+    if isinstance(pattern, str) and not any(s["rule"] == "regex" for s in steps):
+        steps.append({"rule": "regex", "options": {"pattern": pattern}})
+        if re.search(r"\(\?[=!<]|\\[1-9]|\\k<", pattern):
+            ctx.note("inputs", f"{where} : motif à relire (anticipation ou référence arrière, refusées par SurrealDB)")
+    return steps
+
+
+def bounds(schema: dict, integer: bool) -> dict:
+    options = {}
+    low, high = schema.get("minimum"), schema.get("maximum")
+    if isinstance(schema.get("exclusiveMinimum"), (int, float)) and not isinstance(schema.get("exclusiveMinimum"), bool):
+        low = schema["exclusiveMinimum"] + (1 if integer else 0)
+    elif schema.get("exclusiveMinimum") is True and low is not None and integer:
+        low += 1
+    if isinstance(schema.get("exclusiveMaximum"), (int, float)) and not isinstance(schema.get("exclusiveMaximum"), bool):
+        high = schema["exclusiveMaximum"] - (1 if integer else 0)
+    elif schema.get("exclusiveMaximum") is True and high is not None and integer:
+        high -= 1
+    if low is not None:
+        options["min_value"] = int(low) if integer else low
+    if high is not None:
+        options["max_value"] = int(high) if integer else high
+    return options
+
+
+def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) -> tuple[list[dict], bool]:
+    """Pipeline de règles de `lyxal_core` d'un schéma (et s'il admet `null`)."""
+    schema, nullable, notes = ctx.spec.flatten(schema)
+    for note in notes:
+        ctx.note("inputs", f"{where} : {note}")
+    kind = schema.get("type")
+    if kind is None and "properties" in schema:
+        kind = "object"
+    enum = [v for v in schema.get("enum") or [] if v is not None]
+    if schema.get("enum") is not None and None in schema["enum"]:
+        nullable = True
+    if enum and all(isinstance(v, str) for v in enum):
+        return [{"rule": "enum", "options": {"allowed": enum, "case_sensitive": True}}], nullable
+    if enum:
+        return [{"rule": "enum_any", "options": {"allowed_values": enum}}], nullable
+    if kind == "string":
+        return string_pipeline(ctx, schema, name, where), nullable
+    if kind == "integer":
+        options = bounds(schema, True)
+        return ([{"rule": "integer", "options": options}] if options else [{"rule": "integer"}]), nullable
+    if kind == "number":
+        options = bounds(schema, False)
+        return ([{"rule": "number", "options": options}] if options else [{"rule": "number"}]), nullable
+    if kind == "boolean":
+        return [{"rule": "boolean"}], nullable
+    if kind == "array":
+        items, _, _ = ctx.spec.flatten(schema.get("items", {}))
+        length = {"max_length": int(schema.get("maxItems", MAX_ARRAY))}
+        if schema.get("minItems"):
+            length["min_length"] = int(schema["minItems"])
+        item_kind = items.get("type") or ("object" if "properties" in items else None)
+        item_steps, _ = pipeline(ctx, items, name, f"{where}[]", depth + 1)
+        if item_kind == "string":
+            steps = [{"rule": "array_of_strings", "options": {"allow_empty": True}}, {"rule": "array_length", "options": length}]
+            if item_steps != [{"rule": "required_string", "options": {"min_length": 1, "max_length": MAX_STRING}}]:
+                steps.append({"rule": "each", "options": {"pipeline": item_steps}})
+            return steps, nullable
+        if item_kind == "integer":
+            steps = [{"rule": "array_integers"}, {"rule": "array_length", "options": length}]
+            if item_steps != [{"rule": "integer"}]:
+                steps.append({"rule": "each", "options": {"pipeline": item_steps}})
+            return steps, nullable
+        if item_kind == "object":
+            return [{"rule": "array_objects", "options": {"allow_empty_objects": True}},
+                    {"rule": "array_length", "options": length},
+                    {"rule": "each", "options": {"pipeline": item_steps}}], nullable
+        return [{"rule": "array"}, {"rule": "array_length", "options": length},
+                {"rule": "each", "options": {"pipeline": item_steps}}], nullable
+    if kind == "object":
+        properties = schema.get("properties") or {}
+        if properties and depth < MAX_DEPTH:
+            fields = {}
+            required = set(schema.get("required", []))
+            for key, sub in properties.items():
+                sub_resolved = ctx.spec.resolve(sub)
+                if sub_resolved.get("readOnly"):
+                    continue
+                steps, sub_nullable = pipeline(ctx, sub, key, f"{where}.{key}", depth + 1)
+                field = {"pipeline": steps}
+                if key in required:
+                    field["required"] = True
+                if sub_nullable:
+                    field["nullable"] = True
+                fields[key] = field
+            extra = schema.get("additionalProperties")
+            unknown = "keep" if extra not in (None, False) else "reject"
+            return [{"rule": "is_object"}, {"rule": "object", "options": {"schema": {"fields": fields, "unknown_keys": unknown}}}], nullable
+        if properties:
+            ctx.note("inputs", f"{where} : objet de plus de {MAX_DEPTH} niveaux, taille sérialisée bornée")
+        return [{"rule": "is_object"}, {"rule": "max_serialized_length", "options": {"max_length": MAX_SERIALIZED}}], nullable
+    return [{"rule": "max_serialized_length", "options": {"max_length": MAX_SERIALIZED}}], nullable
+
+
+# ---------------------------------------------------------------------------
+# Valeurs d'exemple
+# ---------------------------------------------------------------------------
+
+def schema_example(schema: dict):
+    if "example" in schema:
+        return True, schema["example"]
+    examples = schema.get("examples")
+    if isinstance(examples, list) and examples:
+        return True, examples[0]
+    return False, None
+
+
+def synthesize(spec: Spec, schema: dict, name: str = "", depth: int = 0, full: bool = False):
+    """Valeur conforme au schéma : exemple de la spécification, sinon valeur minimale. `full` :
+    toutes les propriétés (réponses), sinon les obligatoires et celles qui ont un exemple."""
+    schema, _, _ = spec.flatten(schema)
+    found, value = schema_example(schema)
+    if found:
+        return value
+    enum = [v for v in schema.get("enum") or [] if v is not None]
+    if enum:
+        return enum[0]
+    kind = schema.get("type") or ("object" if "properties" in schema else None)
+    if kind == "string":
+        fmt = schema.get("format")
+        rule = identifier_rule(name, schema)
+        by_rule = {"iban": "FR7630006000011234567890189", "bic": "BNPAFRPP", "siret": "73282932000074",
+                   "siren": "732829320", "vat_number_fr": "FR44732829320", "phone": "+33612345678",
+                   "currency_code": "EUR", "country_code_iso2": "FR"}
+        by_format = {"email": "client@exemple.test", "uri": "https://exemple.test/a", "url": "https://exemple.test/a",
+                     "date": "2026-01-15", "date-time": "2026-01-15T10:00:00Z",
+                     "uuid": "0190a2b4-7c1e-7d3a-9f00-1234567890ab", "ipv4": "192.0.2.1", "ipv6": "2001:db8::1",
+                     "byte": "ZXhlbXBsZQ=="}
+        if fmt in by_format:
+            return by_format[fmt]
+        if rule and rule["rule"] in by_rule:
+            return by_rule[rule["rule"]]
+        low, high = int(schema.get("minLength") or 1), int(schema.get("maxLength") or MAX_STRING)
+        text = "exemple"
+        if len(text) > high:
+            text = "x" * max(low, 1)
+        if len(text) < low:
+            text = text + "x" * (low - len(text))
+        return text
+    if kind == "integer":
+        options = bounds(schema, True)
+        value = max(options.get("min_value", 1), 1) if options.get("max_value", 1) >= 1 else options.get("max_value")
+        return value
+    if kind == "number":
+        options = bounds(schema, False)
+        return options.get("min_value", 2) if options.get("min_value", 2) is not None else 2
+    if kind == "boolean":
+        return False
+    if kind == "array":
+        if depth >= MAX_DEPTH:
+            return []
+        count = max(1, int(schema.get("minItems") or 1))
+        return [synthesize(spec, schema.get("items", {}), name, depth + 1, full) for _ in range(count)]
+    if kind == "object":
+        if depth >= MAX_DEPTH:
+            return {}
+        out = {}
+        required = set(schema.get("required", []))
+        for key, sub in (schema.get("properties") or {}).items():
+            resolved = spec.resolve(sub)
+            if not full and resolved.get("readOnly"):
+                continue
+            if full or key in required or schema_example(resolved)[0]:
+                out[key] = synthesize(spec, sub, key, depth + 1, full)
+        return out
+    return "exemple"
+
+
+# ---------------------------------------------------------------------------
+# Opérations
+# ---------------------------------------------------------------------------
+
+def media_body(content: dict) -> tuple[str | None, dict]:
+    for media in ("application/json", "application/x-www-form-urlencoded"):
+        for key, value in (content or {}).items():
+            if key.split(";")[0].strip().lower() == media or (media == "application/json" and key.endswith("+json")):
+                return media, value
+    if content:
+        return next(iter(content)), next(iter(content.values()))
+    return None, {}
+
+
+def success_response(spec: Spec, operation: dict) -> tuple[dict, dict]:
+    responses = operation.get("responses") or {}
+    for code in ("200", "201", "202", "203", "2XX", "2xx"):
+        if code in responses:
+            response = spec.resolve(responses[code])
+            _, media = media_body(response.get("content", {}))
+            return response, media
+    return {}, {}
+
+
+def error_schema(spec: Spec, operation: dict) -> dict:
+    responses = operation.get("responses") or {}
+    for code in sorted(responses):
+        if code.startswith(("4", "5")) or code == "default":
+            response = spec.resolve(responses[code])
+            _, media = media_body(response.get("content", {}))
+            if media.get("schema"):
+                return spec.flatten(media["schema"])[0]
+    return {}
+
+
+def path_segments(path: str, base_path: str) -> list[tuple[str, str]]:
+    relative = path
+    if base_path and (relative == base_path or relative.startswith(base_path + "/")):
+        relative = relative[len(base_path):]
+    segments = []
+    for part in relative.strip("/").split("/"):
+        if not part:
+            continue
+        match = re.fullmatch(r"\{([^}]+)\}", part)
+        segments.append(("param", match.group(1)) if match else ("lit", part))
+    return segments
+
+
+class Operation:
+    """Opération lue dans la spécification (modèle commun à la déclaration et aux cas)."""
+
+    def __init__(self, key: str, method: str, path: str, item: dict, spec: Spec, base_path: str):
+        operation = item[method]
+        self.key, self.method, self.path = key, method, path
+        self.raw = operation
+        self.segments = path_segments(path, base_path)
+        self.tags = operation.get("tags") or []
+        self.summary = (operation.get("summary") or operation.get("operationId") or f"{method.upper()} {path}").strip()
+        self.operation_id = operation.get("operationId")
+        self.deprecated = bool(operation.get("deprecated"))
+        shared = {(p.get("in"), p.get("name")): p for p in (spec.resolve(x) for x in item.get("parameters", []))}
+        for parameter in (spec.resolve(x) for x in operation.get("parameters", [])):
+            shared[(parameter.get("in"), parameter.get("name"))] = parameter
+        self.parameters = list(shared.values())
+        body = spec.resolve(operation.get("requestBody", {}))
+        self.body_media, media = media_body(body.get("content", {}))
+        self.body_schema = spec.flatten(media.get("schema", {}))[0] if self.body_media else {}
+        found, self.body_example = (True, media["example"]) if "example" in media else (False, None)
+        if not found and isinstance(media.get("examples"), dict) and media["examples"]:
+            first = spec.resolve(next(iter(media["examples"].values())))
+            self.body_example = first.get("value")
+        self.response, self.response_media = success_response(spec, operation)
+        self.response_schema = spec.flatten(self.response_media.get("schema", {}))[0] if self.response_media else {}
+        self.error_schema = error_schema(spec, operation)
+        self.security = operation.get("security")
+        self.callbacks = sorted((operation.get("callbacks") or {}).keys())
+
+    def params(self, where: str) -> list[dict]:
+        return [p for p in self.parameters if p.get("in") == where]
+
+
+# ---------------------------------------------------------------------------
+# Génération
+# ---------------------------------------------------------------------------
+
+def pointer_get(document, pointer: str | None):
+    if pointer in (None, ""):
+        return document
+    at = document
+    for raw in pointer.split("/")[1:]:
+        segment = raw.replace("~1", "/").replace("~0", "~")
+        if isinstance(at, list):
+            if segment == "-1":
+                at = at[-1] if at else None
+            elif segment.isdigit():
+                index = int(segment)
+                at = at[index] if index < len(at) else None
+            else:
+                return None
+        elif isinstance(at, dict):
+            at = at.get(segment)
+        else:
+            return None
+        if at is None:
+            return None
+    return at
+
+
+def pointer_set(document: dict, pointer: str, value) -> None:
+    parts = [p.replace("~1", "/").replace("~0", "~") for p in pointer.split("/")[1:]]
+    at = document
+    for index, part in enumerate(parts):
+        last = index == len(parts) - 1
+        if isinstance(at, list):
+            if not at:
+                return
+            position = len(at) - 1 if part == "-1" else int(part) if part.isdigit() else None
+            if position is None or position >= len(at):
+                return
+            if last:
+                at[position] = value
+                return
+            at = at[position]
+        else:
+            if last:
+                at[part] = value
+                return
+            if not isinstance(at.get(part), (dict, list)):
+                at[part] = {}
+            at = at[part]
+
+
+class Generator:
+    def __init__(self, directory: Path, settings: dict, spec_path: Path):
+        self.directory = directory
+        self.settings = settings
+        self.spec_path = spec_path
+        document, self.spec_kind = read_spec(spec_path)
+        self.spec = Spec(document)
+        self.ctx = Context(self.spec)
+        connector = settings.get("connector", {})
+        self.id = connector.get("id") or directory.name
+        if not is_snake(self.id) or self.id != directory.name:
+            raise GenerateError(f"[connector] id : snake_case égal au nom du répertoire ({directory.name})")
+        self.info = document.get("info", {})
+
+    # -- en-tête -----------------------------------------------------------
+
+    def base_url(self) -> str:
+        configured = self.settings.get("connector", {}).get("base_url")
+        if configured:
+            return configured.rstrip("/")
+        servers = self.spec.document.get("servers") or []
+        if not servers:
+            raise GenerateError("servers : aucune adresse ; la donner par [connector] base_url")
+        server = servers[0]
+        url = server.get("url", "")
+        for name, variable in (server.get("variables") or {}).items():
+            url = url.replace("{" + name + "}", str(variable.get("default", "")))
+            self.ctx.note("servers", f"variable d'adresse {name} remplacée par sa valeur par défaut (adresse paramétrée à déclarer, §3.1 de CONNECTORS.md)")
+        parsed = urlparse(url)
+        if parsed.scheme != "https" or not parsed.hostname:
+            raise GenerateError("servers[0].url : adresse HTTPS absolue attendue (sinon [connector] base_url)")
+        return url.rstrip("/")
+
+    def auth(self, hosts: set[str]) -> list[dict]:
+        configured = self.settings.get("auth", {}).get("entries")
+        if configured:
+            for entry in configured:
+                for key in ("authorize_url", "token_url", "revoke_url"):
+                    if entry.get(key) and "{" not in entry[key]:
+                        hosts.add(urlparse(entry[key]).hostname)
+            return configured
+        entries = []
+        schemes = (self.spec.document.get("components") or {}).get("securitySchemes") or {}
+        for scheme in schemes.values():
+            scheme = self.spec.resolve(scheme)
+            kind = scheme.get("type")
+            if kind == "http" and scheme.get("scheme", "").lower() == "bearer":
+                entries.append({"kind": "bearer", "apply": "bearer"})
+            elif kind == "http" and scheme.get("scheme", "").lower() == "basic":
+                entries.append({"kind": "basic", "apply": "basic"})
+            elif kind == "apiKey" and scheme.get("in") == "header":
+                entries.append({"kind": "api_key_header", "apply": "api_key_header", "header": scheme["name"].lower()})
+            elif kind == "apiKey" and scheme.get("in") == "query":
+                entries.append({"kind": "api_key_query", "apply": "api_key_query", "param": scheme["name"]})
+            elif kind == "oauth2":
+                flows = scheme.get("flows", {})
+                if "authorizationCode" in flows:
+                    flow = flows["authorizationCode"]
+                    urls = [flow.get("authorizationUrl", ""), flow.get("tokenUrl", "")]
+                    if all(u.startswith("https://") for u in urls):
+                        hosts.update(urlparse(u).hostname for u in urls)
+                        entries.append({"kind": "oauth2_code", "apply": "bearer", "authorize_url": urls[0], "token_url": urls[1],
+                                        "pkce": "S256", "scope_separator": " ", "default_scopes": []})
+                if "clientCredentials" in flows:
+                    token = flows["clientCredentials"].get("tokenUrl", "")
+                    if token.startswith("https://"):
+                        hosts.add(urlparse(token).hostname)
+                        entries.append({"kind": "oauth2_client_credentials", "apply": "bearer", "token_url": token, "default_scopes": []})
+            else:
+                self.ctx.note("auth", f"moyen {kind} non repris (OpenID Connect, mutualTLS…)")
+        unique = []
+        for entry in entries:
+            if entry not in unique:
+                unique.append(entry)
+        if not unique:
+            self.ctx.note("auth", "aucun moyen lu dans securitySchemes : bearer supposé")
+            unique = [{"kind": "bearer", "apply": "bearer"}]
+        return unique
+
+    # -- opérations ----------------------------------------------------------
+
+    def collect(self, base_path: str) -> tuple[list[Operation], list[tuple[str, str, str]]]:
+        excluded_settings = self.settings.get("exclude", {})
+        kept, excluded = [], []
+        for path, item in sorted((self.spec.document.get("paths") or {}).items()):
+            item = self.spec.resolve(item)
+            for method in METHODS + OTHER_METHODS:
+                if method not in item:
+                    continue
+                key = f"{method.upper()} {path}"
+                if key in excluded_settings:
+                    excluded.append((key, str(excluded_settings[key]), "réglages"))
+                    continue
+                if method in OTHER_METHODS:
+                    excluded.append((key, f"méthode {method.upper()} non prise en charge par le transport", "automatique"))
+                    continue
+                operation = Operation(key, method, path, item, self.spec, base_path)
+                if operation.deprecated:
+                    excluded.append((key, "dépréciée par la spécification", "automatique"))
+                    continue
+                if operation.body_media and operation.body_media not in ("application/json", "application/x-www-form-urlencoded"):
+                    excluded.append((key, f"corps {operation.body_media} : fonction propre ou encodeur à écrire à la main", "automatique"))
+                    continue
+                if method == "get" and operation.body_media:
+                    excluded.append((key, "corps de requête sur GET", "automatique"))
+                    continue
+                kept.append(operation)
+        unknown = sorted(set(excluded_settings) - {e[0] for e in excluded})
+        for key in unknown:
+            self.ctx.note("excluded", f"exclusion des réglages sans opération dans la spécification : {key}")
+        return kept, excluded
+
+    def service_of(self, operation: Operation) -> str:
+        services = self.settings.get("services", {})
+        for rule in services.get("prefix", []):
+            if operation.path.startswith(rule["prefix"]):
+                return rule["service"]
+        tag = operation.tags[0] if operation.tags else None
+        if tag and tag in services.get("map", {}):
+            return services["map"][tag]
+        return snake(tag) if tag else services.get("default", "api")
+
+    def names(self, operations: list[Operation]) -> dict[str, str]:
+        table = dict(self.settings.get("names", {}))
+        mode = self.settings.get("connector", {}).get("names_from", "path")
+        used = {v for k, v in table.items() if any(o.key == k for o in operations)}
+        out = {}
+        for operation in operations:
+            if operation.key in table:
+                out[operation.key] = table[operation.key]
+                continue
+            base = snake(operation.operation_id) if mode == "operation_id" and operation.operation_id else derived_name(operation.method, operation.segments)
+            name, index = base, 2
+            while name in used:
+                # Chaque segment d'un nom commence par une lettre (is_snake) : _alt2, _alt3…
+                name = f"{base[:57]}_alt{index}"
+                index += 1
+            if name != base:
+                self.ctx.note("names", f"{operation.key} : nom {base} déjà pris, {name} retenu")
+            used.add(name)
+            out[operation.key] = name
+        for key, name in out.items():
+            if not is_snake(name):
+                raise GenerateError(f"[names] {key} : {name} n'est pas un nom snake_case")
+        if len(set(out.values())) != len(out):
+            raise GenerateError("[names] : nom d'opération répété")
+        return out
+
+    def input_names(self, operation: Operation) -> dict[tuple[str, str], str]:
+        names: dict[tuple[str, str], str] = {}
+        taken: set[str] = set()
+        entries = [(p.get("in"), p.get("name")) for p in operation.parameters if p.get("in") in ("path", "query", "header")]
+        if operation.body_media and operation.body_schema.get("type", "object") == "object" and operation.body_schema.get("properties"):
+            entries += [("body", k) for k, v in operation.body_schema["properties"].items() if not self.spec.resolve(v).get("readOnly")]
+        elif operation.body_media:
+            entries.append(("body", None))
+        for where, name in entries:
+            field = snake(name) if name else "body"
+            if field in taken:
+                field = snake(f"{where}_{name}")
+            taken.add(field)
+            names[(where, name)] = field
+        return names
+
+    def output(self, name: str, operation: Operation) -> dict | None:
+        overrides = self.settings.get("output", {}).get("operations", {})
+        if name in overrides:
+            return overrides[name] or None
+        schema = operation.response_schema
+        ends_param = bool(operation.segments) and operation.segments[-1][0] == "param"
+        if operation.method != "get" or ends_param or schema.get("type") == "array":
+            return None
+        properties = {k: self.spec.flatten(v)[0] for k, v in (schema.get("properties") or {}).items()}
+        arrays = [k for k, v in properties.items() if v.get("type") == "array"]
+        if not arrays:
+            return None
+        chosen = next((k for k in ("data", "items", "results", "value", "records", "entries") if k in arrays), None)
+        if chosen is None and len(arrays) == 1:
+            chosen = arrays[0]
+        if chosen is None:
+            return None
+        literal = [s for kind, s in operation.segments if kind == "lit"]
+        key = snake(literal[-1]) if literal else snake(chosen)
+        return {"pointer": "/" + chosen.replace("~", "~0").replace("/", "~1"), "key": key}
+
+    def pagination(self, name: str, operation: Operation, inputs: dict, output: dict | None) -> dict | None:
+        settings = self.settings.get("pagination", {})
+        if name in settings.get("operations", {}):
+            found = dict(settings["operations"][name])
+            return None if found.get("style") == "none" else found
+        if operation.method != "get":
+            return None
+        query = {p.get("name"): p for p in operation.params("query")}
+        default = settings.get("default")
+        if default and (default.get("param") in query or default.get("style") in ("next_url", "link_header")) and output is not None:
+            return dict(default)
+        schema = operation.response_schema
+        properties = {k: self.spec.flatten(v)[0] for k, v in (schema.get("properties") or {}).items()}
+        has_more = next((f"/{k}" for k in ("has_more", "hasMore", "has_next", "hasNext") if properties.get(k, {}).get("type") == "boolean"), None)
+
+        def nested(*names: str) -> str | None:
+            for k in names:
+                if k in properties and properties[k].get("type") in ("string", "integer"):
+                    return f"/{k}"
+            for container in ("meta", "pagination", "paging", "response_metadata", "cursor", "page_info", "pageInfo"):
+                inner = (properties.get(container) or {}).get("properties") or {}
+                for k in names:
+                    if k in inner and self.spec.flatten(inner[k])[0].get("type") in ("string", "integer"):
+                        return f"/{container}/{k}"
+            return None
+
+        def with_more(found: dict) -> dict:
+            if has_more:
+                found["has_more"] = has_more
+            return found
+
+        for param in ("pageToken", "page_token"):
+            if param in query:
+                next_ptr = nested("nextPageToken", "next_page_token")
+                if next_ptr:
+                    return with_more({"style": "page_token", "param": param, "next": next_ptr})
+        for param in ("starting_after", "cursor", "after", "next_cursor", "page_cursor", "continuation"):
+            if param in query:
+                next_ptr = nested("next_cursor", "nextCursor", "cursor", "next", "after", "end_cursor", "endCursor")
+                if next_ptr is None and param == "starting_after" and output and has_more:
+                    items = self.spec.flatten((properties.get(output["pointer"][1:]) or {}).get("items", {}))[0]
+                    if "id" in (items.get("properties") or {}):
+                        next_ptr = output["pointer"] + "/-1/id"
+                if next_ptr:
+                    return with_more({"style": "cursor_param", "param": param, "next": next_ptr})
+        for k in ("@odata.nextLink", "next", "next_url", "nextLink", "next_page_url"):
+            if k in properties and properties[k].get("type") == "string" and (k.startswith("@") or properties[k].get("format") in ("uri", "url") or k != "next"):
+                return {"style": "next_url", "next": "/" + k.replace("~", "~0").replace("/", "~1")}
+        headers = {h.lower() for h in (operation.response.get("headers") or {})}
+        if "link" in headers:
+            return {"style": "link_header"}
+        size_names = ("limit", "per_page", "page_size", "pageSize", "size", "count")
+        if "offset" in query:
+            size = next((s for s in size_names if s in query), None)
+            if size:
+                return with_more({"style": "offset_limit", "param": "offset", "size": f"input.{inputs[('query', size)]}"})
+        if "page" in query:
+            size = next((s for s in size_names if s in query), None)
+            if size:
+                return with_more({"style": "page_number", "param": "page", "size": f"input.{inputs[('query', size)]}"})
+        if output is not None:
+            self.ctx.note("pagination", f"{name} : liste sans pagination reconnue (none)")
+        return None
+
+    def errors(self, name: str, operation: Operation) -> dict:
+        settings = self.settings.get("errors", {})
+        if name in settings.get("operations", {}):
+            return dict(settings["operations"][name])
+        if settings.get("style"):
+            return {k: v for k, v in settings.items() if k in ("style", "code", "user_errors")}
+        schema = operation.error_schema
+        properties = {k: self.spec.flatten(v)[0] for k, v in (schema.get("properties") or {}).items()}
+        error = properties.get("error", {})
+        inner = error.get("properties") or {}
+        if properties.get("ok", {}).get("type") == "boolean" and error.get("type") == "string":
+            return {"style": "slack_ok"}
+        if error.get("type") == "object" or inner:
+            if "errors" in inner or "status" in inner:
+                return {"style": "google"}
+            if "innerError" in inner or "innererror" in inner:
+                return {"style": "graph"}
+            if "code" in inner:
+                return {"style": "json_pointer", "code": "/error/code"}
+        for key in ("code", "error_code", "errorCode"):
+            if key in properties:
+                return {"style": "json_pointer", "code": f"/{key}"}
+        self.ctx.note("errors", f"{name} : aucune forme d'erreur reconnue (http_status)")
+        return {"style": "http_status"}
+
+    def unauthenticated(self, operation: Operation) -> bool:
+        """Opération déclarée sans authentification (security: [] sur elle ou sur la description)."""
+        security = operation.security if operation.security is not None else self.spec.document.get("security")
+        return security == []
+
+    def scopes(self, operation: Operation, oauth_schemes: set[str]) -> list[str]:
+        security = operation.security if operation.security is not None else self.spec.document.get("security", [])
+        found: list[str] = []
+        for requirement in security or []:
+            for scheme, scopes in requirement.items():
+                if scheme in oauth_schemes:
+                    found += [s for s in scopes if s not in found]
+        overrides = self.settings.get("scopes", {})
+        return list(overrides.get(operation.key, found))
+
+    def declare(self, name: str, operation: Operation, service: str, oauth_schemes: set[str], secret_header: str | None) -> tuple[dict, dict]:
+        """Déclaration d'une opération et son modèle (champs d'entrée, liaisons) pour les cas."""
+        where_label = name
+        inputs = self.input_names(operation)
+        fields: dict = {}
+        http: dict = {"method": operation.method.upper(), "path": []}
+        for kind, text in operation.segments:
+            http["path"].append(f"input.{inputs[('path', text)]}" if kind == "param" and ("path", text) in inputs else text)
+            if kind == "param" and ("path", text) not in inputs:
+                raise GenerateError(f"{operation.key} : paramètre de chemin {text} non déclaré")
+        query, headers = {}, {}
+        idempotency = None
+        model = {"query": {}, "headers": {}, "path": {}, "body": {}, "body_kind": None}
+        for parameter in operation.parameters:
+            where, original = parameter.get("in"), parameter.get("name")
+            if where == "cookie":
+                self.ctx.note("inputs", f"{where_label} : paramètre cookie {original} non repris")
+                continue
+            if where not in ("path", "query", "header"):
+                continue
+            lower = original.lower()
+            if where == "header":
+                if "idempotency" in lower and operation.method != "get":
+                    idempotency = lower
+                    continue
+                if lower == (secret_header or "") or lower in RESERVED_HEADERS or not re.fullmatch(r"[a-z0-9-]{1,64}", lower):
+                    self.ctx.note("inputs", f"{where_label} : en-tête {original} non repris (réservé ou nom refusé)")
+                    continue
+            schema = parameter.get("schema") or {}
+            resolved = self.spec.flatten(schema)[0]
+            if where == "query" and resolved.get("type") == "object":
+                self.ctx.note("inputs", f"{where_label} : paramètre objet {original} (deepObject) non repris")
+                continue
+            field_name = inputs[(where, original)]
+            steps, nullable = pipeline(self.ctx, schema, field_name, f"{where_label}.{field_name}")
+            entry = {"pipeline": steps}
+            if parameter.get("required") or where == "path":
+                entry["required"] = True
+            if nullable:
+                entry["nullable"] = True
+            fields[field_name] = entry
+            binding = f"input.{field_name}"
+            if where == "query":
+                query[original] = binding
+                model["query"][original] = field_name
+            elif where == "header":
+                headers[lower] = binding
+                model["headers"][lower] = field_name
+            else:
+                model["path"][original] = field_name
+        if operation.method != "get":
+            settings_header = self.settings.get("writes", {}).get("idempotency_header")
+            if idempotency is None and settings_header:
+                idempotency = settings_header.lower()
+        if query:
+            http["query"] = query
+        if headers:
+            http["headers"] = headers
+        if operation.body_media:
+            schema = operation.body_schema
+            required = set(schema.get("required", []))
+            form = operation.body_media == "application/x-www-form-urlencoded"
+            model["body_kind"] = "form" if form else "json"
+            template: dict | str = {}
+            if schema.get("properties") and schema.get("type", "object") == "object":
+                for key, sub in schema["properties"].items():
+                    if self.spec.resolve(sub).get("readOnly"):
+                        continue
+                    field_name = inputs[("body", key)]
+                    sub_flat = self.spec.flatten(sub)[0]
+                    if form and (sub_flat.get("type") == "object" or "properties" in sub_flat):
+                        self.ctx.note("inputs", f"{where_label}.{key} : objet dans un formulaire non repris (fonction propre)")
+                        continue
+                    steps, nullable = pipeline(self.ctx, sub, key, f"{where_label}.{field_name}")
+                    entry = {"pipeline": steps}
+                    if key in required:
+                        entry["required"] = True
+                    if nullable:
+                        entry["nullable"] = True
+                    fields[field_name] = entry
+                    template[key] = f"input.{field_name}"
+                    model["body"][key] = field_name
+            else:
+                steps, nullable = pipeline(self.ctx, schema, "body", f"{where_label}.body")
+                entry = {"pipeline": steps, "required": True}
+                if nullable:
+                    entry["nullable"] = True
+                fields["body"] = entry
+                template = "input.body"
+                model["body"] = "body"
+            http["body"] = {"form": template} if form else {"json": template}
+        if self.unauthenticated(operation):
+            http["auth"] = "none"
+        declaration: dict = {"id": name, "effect": "read" if operation.method == "get" else "write"}
+        scopes = self.scopes(operation, oauth_schemes)
+        if scopes:
+            declaration["scopes"] = scopes
+        en = re.sub(r"\s+", " ", operation.summary).strip()[:200] or name
+        fr = self.settings.get("labels_fr", {}).get(name)
+        if not fr:
+            fr = (PLACEHOLDER_FR + en)[:200]
+        declaration["labels"] = {"fr": fr, "en": en}
+        declaration["input"] = {"fields": fields, "unknown_keys": "reject"}
+        declaration["http"] = http
+        output = self.output(name, operation)
+        pagination = self.pagination(name, operation, inputs, output)
+        if pagination:
+            declaration["pagination"] = pagination
+            declaration["max_pages"] = int(self.settings.get("connector", {}).get("max_pages", 50))
+        if output:
+            declaration["output"] = output
+        declaration["errors"] = self.errors(name, operation)
+        if idempotency and operation.method != "get":
+            declaration["idempotency_header"] = idempotency
+        model.update({"inputs": inputs, "fields": fields, "pagination": pagination, "output": output,
+                      "errors": declaration["errors"], "idempotency": declaration.get("idempotency_header"),
+                      "auth": http.get("auth", "default"), "scopes": scopes, "service": service})
+        return declaration, model
+
+    # -- cas enregistrés ----------------------------------------------------
+
+    def example_input(self, operation: Operation, model: dict) -> dict:
+        values: dict = {}
+        fields = model["fields"]
+        for parameter in operation.parameters:
+            key = (parameter.get("in"), parameter.get("name"))
+            if key not in model["inputs"] or model["inputs"][key] not in fields:
+                continue
+            field_name = model["inputs"][key]
+            found = (True, parameter["example"]) if "example" in parameter else schema_example(self.spec.resolve(parameter.get("schema") or {}))
+            if isinstance(parameter.get("examples"), dict) and parameter["examples"] and not found[0]:
+                found = (True, self.spec.resolve(next(iter(parameter["examples"].values()))).get("value"))
+            if found[0]:
+                values[field_name] = found[1]
+            elif fields[field_name].get("required"):
+                values[field_name] = synthesize(self.spec, parameter.get("schema") or {}, field_name)
+        pagination = model["pagination"] or {}
+        size = pagination.get("size")
+        if isinstance(size, str) and size.startswith("input."):
+            values[size[len("input."):]] = 1
+        if model["body_kind"]:
+            body = operation.body_example
+            if body is None:
+                body = synthesize(self.spec, operation.body_schema, "body")
+            if model["body"] == "body":
+                values["body"] = body
+            elif isinstance(body, dict):
+                for key, field_name in model["body"].items():
+                    if key in body and field_name in fields:
+                        if model["body_kind"] == "form" and isinstance(body[key], (dict, list)):
+                            continue
+                        values[field_name] = body[key]
+        return values
+
+    def response_body(self, operation: Operation, model: dict):
+        media = operation.response_media
+        if "example" in media:
+            body = copy.deepcopy(media["example"])
+        elif isinstance(media.get("examples"), dict) and media["examples"]:
+            body = copy.deepcopy(self.spec.resolve(next(iter(media["examples"].values()))).get("value"))
+        elif operation.response_schema:
+            body = synthesize(self.spec, operation.response_schema, "", 0, full=True)
+        else:
+            body = {}
+        pagination = model["pagination"] or {}
+        if isinstance(body, dict) and pagination:
+            if pagination.get("has_more"):
+                pointer_set(body, pagination["has_more"], True)
+            style = pagination["style"]
+            if style in ("cursor_param", "page_token") and pointer_get(body, pagination["next"]) in (None, ""):
+                pointer_set(body, pagination["next"], "c2")
+            if style == "next_url" and not isinstance(pointer_get(body, pagination["next"]), str):
+                pointer_set(body, pagination["next"], f"{self.base}/page-2")
+        return body
+
+    def expected_request(self, operation: Operation, model: dict, values: dict, auth: dict) -> dict:
+        """Requête attendue, calculée depuis la spécification et les entrées (sans les fonctions
+        déclarées du module)."""
+        base_path = urlparse(self.base).path.rstrip("/")
+        segments = []
+        for kind, text in operation.segments:
+            value = values.get(model["path"][text]) if kind == "param" else text
+            segments.append(quote(as_text(value), safe="!$&'()*+,;=:@-._~"))
+        request: dict = {"method": operation.method.upper(), "path": base_path + "/" + "/".join(segments) if segments else base_path or "/"}
+        query = {}
+        for original, field_name in model["query"].items():
+            if values.get(field_name) is not None:
+                query[original] = as_text(values[field_name])
+        if self.unauthenticated(operation):
+            auth = {**auth, "apply": "none"}
+        if auth["apply"] == "api_key_query":
+            query[auth["param"]] = TEST_SECRET["api_key"]
+        request["query"] = query
+        headers = {}
+        if auth["apply"] in ("bearer",):
+            headers["authorization"] = f"Bearer {TEST_SECRET['bearer']}"
+        elif auth["apply"] == "api_key_header":
+            headers[auth["header"]] = TEST_SECRET["api_key"]
+        for name, field_name in model["headers"].items():
+            if values.get(field_name) is not None:
+                headers[name] = as_text(values[field_name])
+        if model["body_kind"] == "json":
+            headers["content-type"] = "application/json"
+            if model["body"] == "body":
+                request["body_json"] = values.get("body")
+            else:
+                request["body_json"] = {k: values[f] for k, f in model["body"].items() if values.get(f) is not None}
+        elif model["body_kind"] == "form":
+            headers["content-type"] = "application/x-www-form-urlencoded"
+            request["body_form"] = {k: as_text(values[f]) for k, f in model["body"].items() if values.get(f) is not None}
+        request["headers"] = headers
+        if model["idempotency"]:
+            request["headers_present"] = [model["idempotency"]]
+        return request
+
+    def expected_output(self, model: dict, body, headers: dict, values: dict) -> tuple[dict, object, object]:
+        output = model["output"] or {}
+        data = pointer_get(body, output.get("pointer"))
+        if output.get("pointer") and data is None:
+            raise GenerateError(f"{model['name']} : exemple de réponse sans valeur au pointeur {output['pointer']}")
+        result = {output["key"]: data} if output.get("key") else data
+        return result, expected_next(model["pagination"], body, headers, data, values), data
+
+    def case_auth(self, auth_entries: list[dict]) -> dict:
+        preferred = self.settings.get("cases", {}).get("auth")
+        order = [preferred] if preferred else ["bearer", "api_key_header", "api_key_query", "oauth2_code"]
+        for kind in order:
+            for entry in auth_entries:
+                if entry["kind"] == kind:
+                    return entry
+        self.ctx.note("cases", "aucun moyen rejouable par les cas enregistrés (bearer, clé, OAuth) : cas à écrire à la main")
+        return auth_entries[0]
+
+    def cases(self, names: dict, models: dict, operations: list[Operation], auth_entries: list[dict]) -> dict[str, dict]:
+        auth = self.case_auth(auth_entries)
+        connection = "oauth" if auth["kind"].startswith("oauth2") else "static"
+        out: dict[str, dict] = {}
+        first_of_service: dict[str, str] = {}
+        for operation in operations:
+            name = names[operation.key]
+            model = models[name]
+            values = self.example_input(operation, model)
+            body = self.response_body(operation, model)
+            status = next((int(c) for c in ("200", "201", "202", "203") if c in (operation.raw.get("responses") or {})), 200)
+            headers = {"content-type": "application/json"}
+            if (model["pagination"] or {}).get("style") == "link_header":
+                headers["link"] = f"<{self.base}/page-2>; rel=\"next\""
+            case: dict = {"connection": connection}
+            if connection == "static":
+                case["auth_mode"] = auth["kind"]
+            else:
+                case["scopes"] = model["scopes"]
+            case["input"] = values
+            case["request"] = self.expected_request(operation, model, values, auth)
+            case["response"] = {"status": status, "headers": headers, "body": body}
+            result, following, _ = self.expected_output(model, body, headers, values)
+            case["output"] = result
+            if following is not None:
+                case["next"] = following
+            out[f"{name}.json"] = case
+            first_of_service.setdefault(model["service"], name)
+        for service, name in first_of_service.items():
+            base = out[f"{name}.json"]
+            style = models[name]["errors"]
+            for status, code in ((404, "CONNECT_REMOTE_REJECTED"), (429, "CONNECT_REMOTE_RATE_LIMITED")):
+                case = {k: copy.deepcopy(v) for k, v in base.items() if k not in ("output", "next", "response")}
+                headers = {"content-type": "application/json"}
+                if status == 429:
+                    headers["retry-after"] = "0"
+                    case["requests"] = 3
+                case["response"] = {"status": status, "headers": headers, "body": error_body(style, status)}
+                case["error"] = code
+                out[f"{name}.{status}.json"] = case
+        return out
+
+    # -- assemblage ----------------------------------------------------------
+
+    def run(self, previous: "Previous") -> "Result":
+        connector = self.settings.get("connector", {})
+        self.base = self.base_url()
+        parsed = urlparse(self.base)
+        hosts = {parsed.hostname}
+        auth_entries = self.auth(hosts)
+        secret_header = next((a.get("header") for a in auth_entries if a.get("apply") == "api_key_header"), None)
+        schemes = (self.spec.document.get("components") or {}).get("securitySchemes") or {}
+        oauth_schemes = {k for k, v in schemes.items() if self.spec.resolve(v).get("type") == "oauth2"}
+        operations, excluded = self.collect(parsed.path.rstrip("/"))
+        names = self.names(operations)
+        services: dict[str, list[dict]] = {}
+        models: dict[str, dict] = {}
+        rows = []
+        for operation in operations:
+            name = names[operation.key]
+            service = self.service_of(operation)
+            declaration, model = self.declare(name, operation, service, oauth_schemes, secret_header)
+            model["name"] = name
+            services.setdefault(service, []).append(declaration)
+            models[name] = model
+            rows.append((service, name, operation))
+        keep = set(self.settings.get("keep", []))
+        kept_ops = previous.hand_written(keep)
+        for service, ops in kept_ops.items():
+            for op in ops:
+                if any(op["id"] == d["id"] for s in services.values() for d in s):
+                    raise GenerateError(f"opération écrite à la main {op['id']} : même nom qu'une opération générée")
+            services.setdefault(service, []).extend(ops)
+        order = [s.get("id") for s in self.settings.get("services", {}).get("labels_order", [])] or list(self.settings.get("services", {}).get("labels", {}))
+        service_ids = sorted(services, key=lambda s: (order.index(s) if s in order else len(order), s))
+        if not service_ids:
+            raise GenerateError("aucune opération retenue")
+        for service in service_ids:
+            if not is_snake(service):
+                raise GenerateError(f"service {service} : snake_case attendu ([services.map] ou [[services.prefix]])")
+        tag_texts = {snake(t.get("name", "")): t for t in self.spec.document.get("tags", []) if isinstance(t, dict)}
+        service_entries = []
+        for service in service_ids:
+            labels = dict(self.settings.get("services", {}).get("labels", {}).get(service, {}))
+            if not labels.get("en"):
+                labels["en"] = (tag_texts.get(service, {}).get("name") or previous.service_label(service, "en") or service)[:200]
+            if not labels.get("fr"):
+                labels["fr"] = previous.service_label(service, "fr") if service in kept_ops else None
+            if not labels.get("fr"):
+                labels["fr"] = (PLACEHOLDER_FR + labels["en"])[:200]
+            service_entries.append({"id": service, "labels": {"fr": labels["fr"], "en": labels["en"]}})
+        header: dict = {
+            "id": self.id,
+            "version": "0.0.0",
+            "labels": {"name": f"connect.{self.id}.name", "description": f"connect.{self.id}.description"},
+            "categories": list(connector.get("categories", [])),
+            "stability": connector.get("stability", "beta"),
+        }
+        if connector.get("documentation"):
+            header["documentation"] = connector["documentation"]
+        for key, value in previous.header.items():
+            if key in ("maintainers",):
+                header[key] = value
+        suffixes = list(connector.get("host_suffixes", []))
+        header["hosts"] = {"exact": sorted(h for h in hosts if h and not any(h == s or h.endswith("." + s) for s in suffixes)), "suffixes": suffixes}
+        header["base_url"] = self.base
+        for key in ("destination", "address_labels"):
+            if key in previous.header:
+                header[key] = previous.header[key]
+        header["auth"] = auth_entries
+        if "rate_limit" in self.settings:
+            header["rate_limit"] = dict(self.settings["rate_limit"])
+        generated_ids = {d["id"] for s in services.values() for d in s}
+        test = self.settings.get("test", {}).get("operation")
+        if test is None:
+            test = next((names[o.key] for o in operations if o.method == "get" and not any(f.get("required") for f in models[names[o.key]]["fields"].values())), None)
+        if test:
+            header["test"] = {"operation": test}
+        whoami = self.settings.get("whoami", {}).get("operation")
+        if whoami:
+            header["whoami"] = {"operation": whoami}
+        for reference in (test, whoami):
+            if reference and reference not in generated_ids:
+                raise GenerateError(f"[test] / [whoami] : opération inconnue {reference}")
+        header["services"] = service_entries
+        # Déclencheurs écrits à la main (webhooks, interrogation) : gardés tels quels
+        if "triggers" in previous.header:
+            header["triggers"] = previous.header["triggers"]
+        files: dict[str, str] = {}
+        service_files = {s: {"operations": services[s]} for s in service_ids}
+        changes = previous.diff(service_files, header, keep_ids={op["id"] for ops in kept_ops.values() for op in ops})
+        header["version"] = previous.next_version(changes, connector.get("version", "0.1.0"))
+        files["connector.json"] = dump(header)
+        for service in service_ids:
+            files[f"services/{service}.json"] = dump(service_files[service])
+        cases = {name: dump(case) for name, case in self.cases(names, models, operations, auth_entries).items()}
+        self.review(operations, names, models, header, auth_entries)
+        declared = {d["id"]: d for ops in services.values() for d in ops}
+        files["coverage.md"] = self.coverage(header, rows, declared, excluded, changes, previous)
+        files["generate.toml"] = update_names(previous.settings_text, {o.key: names[o.key] for o in operations})
+        return Result(files, cases, changes, header["version"])
+
+    def review(self, operations, names, models, header, auth_entries) -> None:
+        kinds = ", ".join(a["kind"] for a in auth_entries)
+        self.ctx.note("auth", f"moyens {kinds} : adresses, portées par opération, PKCE, authentification du client, durée et rotation des jetons ; essai {header.get('test', {}).get('operation', 'absent')} ; « qui suis-je » {header.get('whoami', {}).get('operation', 'absent')}")
+        rate = header.get("rate_limit")
+        self.ctx.note("rate_limit", f"débit {'déclaré : ' + json.dumps(rate, ensure_ascii=False, sort_keys=True) if rate else 'non déclaré'} (documentation du service) et limites des réponses (4 Mio)")
+        source = self.settings.get("source", {})
+        self.ctx.note("license", f"licence de la spécification : {source.get('license', 'non notée')}")
+        self.ctx.note("i18n", f"clés lyxal_i18n connect.{self.id}.name, connect.{self.id}.description et des catégories dans seeds/connect_i18n.surql (connecteur publié)")
+        sensitive = sorted(names[o.key] for o in operations if o.method != "get" and
+                           (o.method == "delete" or re.search(r"pay|refund|transfer|charge|virement|paiement|remboursement|payout", o.path + " " + (o.operation_id or ""), re.I)))
+        if sensitive:
+            self.ctx.note("sensitive", "écritures sensibles (portées distinctes, désactivables, idempotence) : " + ", ".join(sensitive))
+        polling = []
+        for operation in operations:
+            if operation.method != "get" or models[names[operation.key]]["output"] is None:
+                continue
+            filters = [p.get("name") for p in operation.params("query")
+                       if re.search(r"(created|updated|modified)(\[gte?\]|_since|_after|_from|Since|After)|^since$|^updated_after$", p.get("name", ""))]
+            if filters:
+                polling.append(f"{names[operation.key]} ({', '.join(filters)})")
+        if polling:
+            self.ctx.note("polling", "déclencheurs polling proposés (opération de liste à réponse propre { items, cursor }, CONNECTORS.md §15) : " + "; ".join(polling))
+        webhooks = sorted((self.spec.document.get("webhooks") or {}).keys())
+        callbacks = sorted({c for o in operations for c in o.callbacks})
+        if webhooks or callbacks:
+            self.ctx.note("webhooks", "webhooks lus (vérification, poignée de main et cycle de vie à écrire à la main, CONNECTORS.md §14) : " + ", ".join(webhooks + [f"rappel {c}" for c in callbacks]))
+        missing = sorted(n for n in models if n not in self.settings.get("labels_fr", {}))
+        if missing:
+            self.ctx.note("labels_fr", "libellés français à écrire dans [labels_fr] (verbe à l'infinitif, scripts/connect/glossaire.toml) : " + ", ".join(missing))
+        services_fr = sorted(s for s in {m["service"] for m in models.values()} if not self.settings.get("services", {}).get("labels", {}).get(s, {}).get("fr"))
+        if services_fr:
+            self.ctx.note("labels_fr", "libellés français des services à écrire dans [services.labels.<service>] : " + ", ".join(services_fr))
+        for missing_rule in sorted(self.ctx.missing_core):
+            self.ctx.note("core", f"règle manquante du Core (signalée au CTO, non ajoutée) : {missing_rule}")
+
+    def coverage(self, header, rows, declared, excluded, changes, previous) -> str:
+        info = self.info
+        source = self.settings.get("source", {})
+        lines = [
+            f"# Couverture du connecteur `{self.id}`",
+            "",
+            "Rapport écrit par `scripts/connect/generate.py` (plan §6) : ne pas le modifier à la main, sauf",
+            "les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un point non coché).",
+            "",
+            f"* Spécification : {info.get('title', '?')}, version `{info.get('version', '?')}` ({self.spec_kind})",
+            f"* Source : {source.get('url', 'non notée')}",
+            f"* Licence de la spécification : {source.get('license', 'non notée')}",
+            f"* Version du connecteur : `{header['version']}`",
+            f"* Opérations : {len(rows)} générées, {len(excluded)} exclues",
+            "",
+            "## Opérations couvertes",
+            "",
+            "| Service | Opération | Méthode et chemin | Effet | Pagination | Erreurs |",
+            "| :--- | :--- | :--- | :--- | :--- | :--- |",
+        ]
+        for service, name, operation in sorted(rows, key=lambda r: (r[0], r[1])):
+            declaration = declared[name]
+            paging = declaration.get("pagination", {}).get("style", "—")
+            lines.append(f"| `{service}` | `{name}` | `{operation.method.upper()} {operation.path}` | "
+                         f"{declaration['effect']} | {paging} | {declaration['errors']['style']} |")
+        kept = sorted(set(declared) - {name for _, name, _ in rows})
+        if kept:
+            lines += ["", "Écrites à la main et gardées : " + ", ".join(f"`{k}`" for k in kept) + "."]
+        lines += ["", "## Opérations exclues", ""]
+        if excluded:
+            lines += ["| Méthode et chemin | Raison | Origine |", "| :--- | :--- | :--- |"]
+            lines += [f"| `{key}` | {reason} | {origin} |" for key, reason, origin in sorted(excluded)]
+        else:
+            lines.append("Aucune.")
+        automatic = [key for key, _, origin in excluded if origin == "automatique"]
+        if automatic:
+            self.ctx.note("excluded", "exclusions automatiques à confirmer (ou opérations à écrire à la main) : " + ", ".join(sorted(automatic)))
+        lines += ["", "## Écarts depuis la génération précédente", ""]
+        if changes.changed or previous.changes_section is None:
+            lines += changes.describe(header["version"], info.get("version", "?"))
+        else:
+            lines += previous.changes_section
+        lines += ["", "## Points à relire", ""]
+        checked = previous.checked
+        for key in sorted(self.ctx.notes):
+            text = f"`{key}` : " + " ; ".join(sorted(self.ctx.notes[key]))
+            mark = "x" if text in checked else " "
+            lines.append(f"- [{mark}] {text}")
+        return "\n".join(lines) + "\n"
+
+
+def as_text(value) -> str:
+    """Texte d'un paramètre, d'un en-tête ou d'un segment (règle des opérations déclarées)."""
+    if value is True:
+        return "true"
+    if value is False:
+        return "false"
+    if isinstance(value, list):
+        return [as_text(v) for v in value if v is not None]  # type: ignore[return-value]
+    return str(value)
+
+
+def expected_next(pagination: dict | None, body, headers: dict, data, values: dict):
+    """Page suivante attendue (contrat de la pagination déclarée, CONNECTORS.md §5)."""
+    if not pagination or pagination.get("style") == "none":
+        return None
+    style = pagination["style"]
+    if pagination.get("has_more") and pointer_get(body, pagination["has_more"]) is not True:
+        return None
+    if style in ("cursor_param", "page_token", "body_cursor", "continue_operation", "graphql_cursor"):
+        cursor = pointer_get(body, pagination["next"])
+        if cursor is None or isinstance(cursor, (dict, list)):
+            return None
+        cursor = as_text(cursor)
+        if cursor == "":
+            return None
+        key = pagination.get("field") if style in ("body_cursor", "graphql_cursor") else "cursor" if style == "continue_operation" else pagination["param"]
+        return {key: cursor}
+    if style == "next_url":
+        url = pointer_get(body, pagination["next"])
+        return {"url": url} if isinstance(url, str) and url else None
+    if style == "link_header":
+        link = headers.get("link", "")
+        for part in link.split(","):
+            if 'rel="next"' in part.lower() and "<" in part:
+                url = part.split("<", 1)[1].split(">", 1)[0]
+                return {"url": url} if url else None
+        return None
+    if style in ("offset_limit", "page_number"):
+        items = pointer_get(body, pagination["items"]) if pagination.get("items") else data
+        if not isinstance(items, list) or not items:
+            return None
+        size = pagination.get("size")
+        if isinstance(size, str) and size.startswith("input."):
+            size = values.get(size[len("input."):])
+        if isinstance(size, (int, float)) and not isinstance(size, bool) and len(items) < size:
+            return None
+        if style == "offset_limit":
+            return {pagination["param"]: pagination.get("start", 0) + len(items)}
+        return {pagination["param"]: pagination.get("start", 1) + 1}
+    return None
+
+
+def error_body(style: dict, status: int) -> dict:
+    code = "not_found" if status == 404 else "rate_limited"
+    kind = style.get("style")
+    if kind == "stripe":
+        return {"error": {"type": "invalid_request_error", "code": code, "message": "Erreur d'essai"}}
+    if kind == "google":
+        return {"error": {"code": status, "status": "NOT_FOUND" if status == 404 else "RESOURCE_EXHAUSTED", "message": "Erreur d'essai"}}
+    if kind == "graph":
+        return {"error": {"code": "itemNotFound" if status == 404 else "TooManyRequests", "message": "Erreur d'essai"}}
+    if kind == "slack_ok":
+        return {"ok": False, "error": code}
+    if kind == "json_pointer":
+        body: dict = {}
+        pointer_set(body, style["code"], code)
+        return body
+    return {"message": "Erreur d'essai"}
+
+
+def dump(value) -> str:
+    return json.dumps(value, ensure_ascii=False, indent=2) + "\n"
+
+
+def toml_string(text: str) -> str:
+    return json.dumps(text, ensure_ascii=False)
+
+
+def update_names(settings_text: str, names: dict[str, str]) -> str:
+    """Réécrit la table `[names]` (dernière table de `generate.toml`) : noms stables."""
+    head = settings_text.split(NAMES_MARKER)[0].rstrip("\n")
+    if re.search(r"^\[names\]", head, re.M):
+        raise GenerateError(f"generate.toml : la table [names] doit suivre la ligne « {NAMES_MARKER} »")
+    lines = [head, "", NAMES_MARKER, "[names]"]
+    lines += [f"{toml_string(key)} = {toml_string(names[key])}" for key in sorted(names)]
+    return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------------------
+# Génération précédente, écarts, versions
+# ---------------------------------------------------------------------------
+
+class Changes:
+    def __init__(self, first: bool):
+        self.first = first
+        self.added: list[str] = []
+        self.removed: list[str] = []
+        self.modified: list[str] = []
+        self.new_required: list[str] = []
+        self.header = False
+
+    @property
+    def changed(self) -> bool:
+        return self.first or bool(self.added or self.removed or self.modified or self.header)
+
+    @property
+    def breaking(self) -> bool:
+        return bool(self.removed or self.new_required)
+
+    def describe(self, version: str, spec_version: str) -> list[str]:
+        if self.first:
+            return [f"Première génération (version `{version}`, spécification `{spec_version}`)."]
+        lines = [f"Version `{version}` (spécification `{spec_version}`) : "
+                 + ("rupture (opération retirée ou entrée obligatoire ajoutée)." if self.breaking else "ajouts ou modifications compatibles.")]
+        for label, items in (("Ajoutées", self.added), ("Retirées", self.removed), ("Modifiées", self.modified),
+                             ("Entrées obligatoires ajoutées", self.new_required)):
+            if items:
+                lines.append(f"* {label} : " + ", ".join(f"`{i}`" for i in items))
+        if self.header:
+            lines.append("* En-tête modifié (`connector.json`).")
+        return lines
+
+    def text(self) -> str:
+        if self.first:
+            return "première génération"
+        if not self.changed:
+            return "aucun écart"
+        return "\n".join(self.describe("…", "…")[1:]) or "en-tête modifié"
+
+
+class Previous:
+    """Paquet déjà écrit (régénération) : version, opérations, rapport."""
+
+    def __init__(self, directory: Path, settings_text: str):
+        self.directory = directory
+        self.settings_text = settings_text
+        self.header: dict = {}
+        self.services: dict[str, dict] = {}
+        self.changes_section: list[str] | None = None
+        self.checked: set[str] = set()
+        header_file = directory / "connector.json"
+        if header_file.exists():
+            self.header = json.loads(header_file.read_text(encoding="utf-8"))
+            for path in sorted((directory / "services").glob("*.json")):
+                self.services[path.stem] = json.loads(path.read_text(encoding="utf-8"))
+        coverage = directory / "coverage.md"
+        if coverage.exists():
+            text = coverage.read_text(encoding="utf-8")
+            section = re.search(r"^## Écarts depuis la génération précédente\n\n(.*?)\n\n## ", text, re.S | re.M)
+            if section:
+                self.changes_section = section.group(1).split("\n")
+            self.checked = {m.group(1) for m in re.finditer(r"^- \[x\] (.*)$", text, re.M)}
+
+    def service_label(self, service: str, language: str) -> str | None:
+        for entry in self.header.get("services", []):
+            if entry.get("id") == service:
+                return entry.get("labels", {}).get(language)
+        return None
+
+    def operations(self) -> dict[str, dict]:
+        return {op["id"]: op for content in self.services.values() for op in content.get("operations", [])}
+
+    def hand_written(self, keep: set[str]) -> dict[str, list[dict]]:
+        out: dict[str, list[dict]] = {}
+        for service, content in self.services.items():
+            for op in content.get("operations", []):
+                if op.get("functions") or op["id"] in keep:
+                    out.setdefault(service, []).append(op)
+        return out
+
+    def diff(self, service_files: dict, header: dict, keep_ids: set[str]) -> Changes:
+        changes = Changes(first=not self.header)
+        if changes.first:
+            return changes
+        old = {k: v for k, v in self.operations().items() if k not in keep_ids}
+        new = {op["id"]: op for content in service_files.values() for op in content["operations"] if op["id"] not in keep_ids}
+        changes.added = sorted(set(new) - set(old))
+        changes.removed = sorted(set(old) - set(new))
+        for name in sorted(set(old) & set(new)):
+            if old[name] != new[name]:
+                changes.modified.append(name)
+                before = old[name].get("input", {}).get("fields", {})
+                after = new[name].get("input", {}).get("fields", {})
+                for field, entry in after.items():
+                    if entry.get("required") and not before.get(field, {}).get("required"):
+                        changes.new_required.append(f"{name}.{field}")
+        compared = {k: v for k, v in header.items() if k != "version"}
+        changes.header = compared != {k: v for k, v in self.header.items() if k != "version"}
+        return changes
+
+    def next_version(self, changes: Changes, initial: str) -> str:
+        if changes.first:
+            return initial
+        current = self.header.get("version", initial)
+        if not changes.changed:
+            return current
+        major, minor, patch = (int(p) for p in current.split("."))
+        if major == 0:
+            # Pré-production (AGENTS.md §0.3) : versions 0.y.z ; rupture → mineure, ajout → correctif
+            return f"0.{minor + 1}.0" if changes.breaking else f"0.{minor}.{patch + 1}"
+        return f"{major + 1}.0.0" if changes.breaking else f"{major}.{minor + 1}.0"
+
+
+class Result:
+    def __init__(self, files: dict[str, str], cases: dict[str, str], changes: Changes, version: str):
+        self.files, self.cases, self.changes, self.version = files, cases, changes, version
+
+
+# ---------------------------------------------------------------------------
+# Entrée
+# ---------------------------------------------------------------------------
+
+def connect_root(directory: Path) -> Path:
+    """Racine du module (`crates/lyxal_connect`) d'un répertoire `connectors/<id>`."""
+    return directory.resolve().parent.parent
+
+
+def generate(directory: Path, spec: Path | None = None) -> Result:
+    settings_file = directory / "generate.toml"
+    if not settings_file.exists():
+        raise GenerateError(f"{settings_file} : fichier de réglages absent")
+    settings_text = settings_file.read_text(encoding="utf-8")
+    settings = tomllib.loads(settings_text)
+    if spec is None:
+        local = settings.get("source", {}).get("path")
+        if not local:
+            raise SpecUnavailable("[source] path absent : donner la spécification par --spec")
+        spec = (settings_file.parent / local).resolve()
+    if not spec.exists():
+        raise SpecUnavailable(f"spécification absente : {spec}")
+    generator = Generator(directory, settings, spec)
+    return generator.run(Previous(directory, settings_text))
+
+
+class SpecUnavailable(GenerateError):
+    """Spécification non disponible localement (non recopiée dans le dépôt)."""
+
+
+def targets(directory: Path, result: Result) -> dict[Path, str]:
+    out = {directory / path: text for path, text in result.files.items()}
+    cases_dir = connect_root(directory) / "tests" / "fixtures" / "recorded" / directory.name
+    out.update({cases_dir / name: text for name, text in result.cases.items()})
+    return out
+
+
+def stale(directory: Path, result: Result) -> list[Path]:
+    """Fichiers générés auparavant et plus produits (services retirés, cas d'opérations retirées)."""
+    found = []
+    for path in sorted((directory / "services").glob("*.json")):
+        if f"services/{path.name}" not in result.files:
+            found.append(path)
+    cases_dir = connect_root(directory) / "tests" / "fixtures" / "recorded" / directory.name
+    operations = {op["id"] for p, t in result.files.items() if p.startswith("services/") for op in json.loads(t)["operations"]}
+    for path in sorted(cases_dir.glob("*.json")):
+        if path.name not in result.cases and path.name.split(".")[0] not in operations:
+            found.append(path)
+    return found
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("directory", type=Path, help="répertoire du connecteur (connectors/<id>, avec generate.toml)")
+    parser.add_argument("--spec", type=Path, help="description OpenAPI ou Swagger (sinon [source] path des réglages)")
+    parser.add_argument("--check", action="store_true", help="comparer à ce qui est écrit, sans rien écrire")
+    arguments = parser.parse_args(argv)
+    directory = arguments.directory.resolve()
+    try:
+        result = generate(directory, arguments.spec)
+    except SpecUnavailable as error:
+        print(f"{directory.name} : {error}", file=sys.stderr)
+        return 3
+    except GenerateError as error:
+        print(f"{directory.name} : {error}", file=sys.stderr)
+        return 2
+    files = targets(directory, result)
+    if arguments.check:
+        different = [path for path, text in files.items() if not path.exists() or path.read_text(encoding="utf-8") != text]
+        different += stale(directory, result)
+        for path in different:
+            print(f"{path} : diffère de la génération (relancer scripts/connect/generate.py)", file=sys.stderr)
+        return 1 if different else 0
+    for path in stale(directory, result):
+        path.unlink()
+    for path, text in files.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    print(f"{directory.name} : version {result.version} ; {result.changes.text()}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

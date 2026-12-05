@@ -4,7 +4,8 @@
 //! * `lyxal-connect-check <répertoire>…` : rend, en JSON, le verdict de chaque paquet
 //!   (`{ path, ok, id, version, fingerprint, services, operations, functions, violations:
 //!   [{ rule, file, line, detail }] }`) ; l'identifiant attendu est le nom du répertoire. Sortie
-//!   0 si tous sont acceptés, 1 sinon.
+//!   0 si tous sont acceptés, 1 sinon. Les fichiers de la chaîne de génération à la racine du
+//!   répertoire ([`GENERATION_FILES`]) ne font pas partie du paquet et ne sont pas lus.
 //! * `lyxal-connect-check --surql <fichier>…` : contrôle de fichiers SurrealQL isolés sur liste
 //!   blanche, pour le connecteur `essai` de majeure 0 (fichiers d'essai nommés d'après la règle
 //!   qu'ils éprouvent) : `{ path, ok, functions, violations }`.
@@ -15,7 +16,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::ExitCode;
 
-use lyxal_connect::{ConnectorChecker, ConnectorPackage, Violation};
+use lyxal_connect::{ConnectorChecker, ConnectorPackage, Violation, GENERATION_FILES};
 use serde_json::{json, Value};
 
 fn violations(found: &[Violation]) -> Vec<Value> {
@@ -29,7 +30,7 @@ fn io_failure(path: &str, error: &std::io::Error) -> Value {
     json!({ "path": path, "ok": false, "violations": [{ "rule": "io", "file": "", "line": 0, "detail": error.to_string() }] })
 }
 
-/// Fichiers d'un répertoire de paquet (chemins relatifs avec `/`).
+/// Fichiers d'un répertoire de paquet (chemins relatifs avec `/`), sans les fichiers de génération.
 fn read_package(root: &Path) -> std::io::Result<BTreeMap<String, String>> {
     let mut files = BTreeMap::new();
     let mut pending = vec![root.to_path_buf()];
@@ -46,6 +47,9 @@ fn read_package(root: &Path) -> std::io::Result<BTreeMap<String, String>> {
                     .map(|c| c.as_os_str().to_string_lossy().to_string())
                     .collect::<Vec<_>>()
                     .join("/");
+                if GENERATION_FILES.contains(&relative.as_str()) {
+                    continue;
+                }
                 files.insert(relative, std::fs::read_to_string(&path)?);
             }
         }
