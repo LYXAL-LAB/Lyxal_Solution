@@ -203,6 +203,28 @@ class Reading(unittest.TestCase):
         self.assertEqual(response["content"]["application/json"]["schema"], {"$ref": "#/components/schemas/Item"})
         self.assertEqual(converted["paths"]["/items"]["get"]["parameters"][0]["schema"], {"type": "integer"})
 
+    def test_swagger_reusable_parameters_are_resolved(self):
+        swagger = {
+            "swagger": "2.0",
+            "info": {"title": "Ancien", "version": "1"},
+            "host": "api.ancien.lyxal.test",
+            "securityDefinitions": {"cle": {"type": "apiKey", "in": "header", "name": "X-Api-Key"}},
+            "parameters": {
+                "Corps": {"name": "corps", "in": "body", "required": True, "schema": {"$ref": "#/definitions/Item"}},
+                "Limite": {"name": "limit", "in": "query", "type": "integer"},
+            },
+            "definitions": {"Item": {"type": "object", "properties": {"id": {"type": "string"}}}},
+            "paths": {"/items": {"post": {"parameters": [{"$ref": "#/parameters/Corps"}, {"$ref": "#/parameters/Limite"}],
+                                          "responses": {"201": {"description": "ok"}}}}},
+        }
+        converted = generate.swagger_to_openapi(swagger)
+        post = converted["paths"]["/items"]["post"]
+        self.assertEqual(post["requestBody"], {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Item"}}}, "required": True})
+        self.assertEqual(post["parameters"], [{"name": "limit", "in": "query", "schema": {"type": "integer"}}])
+        self.assertEqual(converted["components"]["parameters"], {"Limite": {"name": "limit", "in": "query", "schema": {"type": "integer"}}})
+        # Sans « security » en tête, aucune opération n'est réputée sans authentification.
+        self.assertNotIn("security", converted)
+
     def test_yaml_description(self):
         try:
             import yaml  # noqa: F401
@@ -265,6 +287,36 @@ class Generation(unittest.TestCase):
         serialized = json.dumps(case)
         for pattern in ("sk_live_", "ghp_", "xoxb-", "AKIA"):
             self.assertNotIn(pattern, serialized)
+
+    def test_unauthenticated_operation_expects_no_credential(self):
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets/{widget_id}"]["get"]["security"] = []
+        workspace = Workspace(spec)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            self.assertEqual(workspace.operations()["widget_get"]["http"]["auth"], "none")
+            case = json.loads((workspace.cases / "widget_get.json").read_text(encoding="utf-8"))
+            self.assertNotIn("authorization", case["request"]["headers"])
+            listed = json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8"))
+            self.assertIn("authorization", listed["request"]["headers"])
+        finally:
+            workspace.close()
+
+    def test_name_collision_gets_a_valid_suffix(self):
+        spec = copy.deepcopy(MINIMAL)
+        item = spec["paths"]["/v1/widgets/{widget_id}"]
+        for method in ("put", "patch"):
+            item[method] = {"tags": ["Widgets"], "summary": "Update a widget", "parameters": item["get"]["parameters"],
+                            "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": {
+                                "type": "object", "properties": {"id": {"type": "string"}}}}}}}}
+        workspace = Workspace(spec, SETTINGS + 'widget_update = "Modifier un widget"\nwidget_update_alt2 = "Modifier un widget"\n')
+        try:
+            self.assertEqual(workspace.run(), 0)
+            names = sorted(workspace.operations())
+            self.assertIn("widget_update", names)
+            self.assertIn("widget_update_alt2", names)
+        finally:
+            workspace.close()
 
     def test_untranslated_label_is_a_placeholder(self):
         settings = SETTINGS.replace('widget_get = "Lire un widget"\n', "")

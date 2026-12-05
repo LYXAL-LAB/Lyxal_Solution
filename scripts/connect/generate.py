@@ -198,11 +198,29 @@ def swagger_to_openapi(spec: dict) -> dict:
             out["headers"] = {k: {"schema": v} for k, v in item["headers"].items()}
         return out
 
+    reusable = spec.get("parameters") or {}
+
+    def target(parameter: dict) -> dict:
+        """Paramètre réutilisable remplacé par sa cible : son « in » décide de la conversion."""
+        ref = parameter.get("$ref", "")
+        prefix = "#/components/parameters/"
+        if not ref:
+            return parameter
+        if not ref.startswith(prefix) or ref[len(prefix):] not in reusable:
+            raise GenerateError(f"paramètre réutilisable introuvable : {ref}")
+        return reusable[ref[len(prefix):]]
+
+    def plain(parameter: dict) -> dict:
+        schema = {k: v for k, v in parameter.items() if k in ("type", "format", "enum", "items", "minimum", "maximum", "minLength", "maxLength", "pattern", "default")}
+        converted = {k: v for k, v in parameter.items() if k in ("name", "in", "required", "description")}
+        converted["schema"] = schema
+        return converted
+
     def operation(item: dict, shared: list) -> dict:
         out = {k: v for k, v in item.items() if k not in ("parameters", "responses", "consumes", "produces")}
         parameters, form, body = [], {}, None
         types = item.get("consumes") or consumes
-        for parameter in shared + item.get("parameters", []):
+        for parameter in (target(p) for p in shared + item.get("parameters", [])):
             where = parameter.get("in")
             if where == "body":
                 body = {"content": {types[0]: {"schema": parameter.get("schema", {})}}, "required": bool(parameter.get("required"))}
@@ -211,13 +229,7 @@ def swagger_to_openapi(spec: dict) -> dict:
                 if parameter.get("required"):
                     form.setdefault("__required", []).append(parameter["name"])
             else:
-                schema = {k: v for k, v in parameter.items() if k in ("type", "format", "enum", "items", "minimum", "maximum", "minLength", "maxLength", "pattern", "default")}
-                converted = {k: v for k, v in parameter.items() if k in ("name", "in", "required", "description")}
-                if "$ref" in parameter:
-                    converted = {"$ref": parameter["$ref"]}
-                else:
-                    converted["schema"] = schema
-                parameters.append(converted)
+                parameters.append(plain(parameter))
         if form:
             required = form.pop("__required", [])
             media = "multipart/form-data" if "multipart/form-data" in types or any(v.get("type") == "file" for v in form.values()) else "application/x-www-form-urlencoded"
@@ -237,17 +249,20 @@ def swagger_to_openapi(spec: dict) -> dict:
         "schemas": spec.get("definitions", {}),
         "securitySchemes": schemes,
         "responses": {k: response(v) for k, v in (spec.get("responses") or {}).items()},
-        "parameters": spec.get("parameters", {}),
+        "parameters": {k: plain(v) for k, v in reusable.items() if v.get("in") not in ("body", "formData")},
     }
-    return {
+    converted = {
         "openapi": "3.0.3",
         "info": spec.get("info", {}),
         "servers": servers,
         "paths": paths,
         "components": components,
-        "security": spec.get("security", []),
         "x-lyxal-converted-from": "swagger 2.0",
     }
+    if "security" in spec:
+        # Absent, il reste absent : une liste vide voudrait dire « sans authentification ».
+        converted["security"] = spec["security"]
+    return converted
 
 
 def read_spec(path: Path) -> tuple[dict, str]:
@@ -839,7 +854,8 @@ class Generator:
             base = snake(operation.operation_id) if mode == "operation_id" and operation.operation_id else derived_name(operation.method, operation.segments)
             name, index = base, 2
             while name in used:
-                name = f"{base[:60]}_{index}"
+                # Chaque segment d'un nom commence par une lettre (is_snake) : _alt2, _alt3…
+                name = f"{base[:57]}_alt{index}"
                 index += 1
             if name != base:
                 self.ctx.note("names", f"{operation.key} : nom {base} déjà pris, {name} retenu")
@@ -978,6 +994,11 @@ class Generator:
         self.ctx.note("errors", f"{name} : aucune forme d'erreur reconnue (http_status)")
         return {"style": "http_status"}
 
+    def unauthenticated(self, operation: Operation) -> bool:
+        """Opération déclarée sans authentification (security: [] sur elle ou sur la description)."""
+        security = operation.security if operation.security is not None else self.spec.document.get("security")
+        return security == []
+
     def scopes(self, operation: Operation, oauth_schemes: set[str]) -> list[str]:
         security = operation.security if operation.security is not None else self.spec.document.get("security", [])
         found: list[str] = []
@@ -1079,8 +1100,7 @@ class Generator:
                 template = "input.body"
                 model["body"] = "body"
             http["body"] = {"form": template} if form else {"json": template}
-        security = operation.security if operation.security is not None else self.spec.document.get("security")
-        if security == []:
+        if self.unauthenticated(operation):
             http["auth"] = "none"
         declaration: dict = {"id": name, "effect": "read" if operation.method == "get" else "write"}
         scopes = self.scopes(operation, oauth_schemes)
@@ -1177,6 +1197,8 @@ class Generator:
         for original, field_name in model["query"].items():
             if values.get(field_name) is not None:
                 query[original] = as_text(values[field_name])
+        if self.unauthenticated(operation):
+            auth = {**auth, "apply": "none"}
         if auth["apply"] == "api_key_query":
             query[auth["param"]] = TEST_SECRET["api_key"]
         request["query"] = query
