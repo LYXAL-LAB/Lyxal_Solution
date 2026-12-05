@@ -181,7 +181,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_poll_trigger_problems($t: object, $operati
 
 DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> object {
     LET $schemes = $params.schemes;
-    LET $apply = array::filter($schemes.auth ?? [], |$k| !string::starts_with($k, "oauth2_"));
+    LET $apply = $schemes.apply;
     LET $https = { pipeline: [{ rule: "http_url", options: { allow_http: false, allow_https: true } }] };
     LET $text = { pipeline: [{ rule: "optional_string", options: { min_length: 1, max_length: 512 } }] };
     LET $names = { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "array_length", options: { max_length: 50 } }, { rule: "array_unique" }, { rule: "each", options: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 256 } }] } }], default: [] };
@@ -314,6 +314,13 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
             -- chaque connexion, jamais déclarées par le paquet
             IF $data.destination = "user_chosen" AND string::starts_with($a.kind, "oauth2_") AND array::any([$a.authorize_url, $a.token_url, $a.revoke_url, $a.default_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
             IF $data.destination = "user_chosen" AND $a.kind = "oauth2_jwt_bearer" { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
+            -- Application GitHub (PR A7) : point de jeton d'installation déclaré (gabarit à
+            -- étiquette d'adresse), sans autorisation, révocation ni portée ; jamais à adresse choisie
+            IF $a.kind = "github_app_installation" AND $data.destination = "declared" AND $a.token_url IS NONE { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_REQUIRED"]] } ELSE { [] },
+            IF $a.kind = "github_app_installation" AND array::any([$a.authorize_url, $a.revoke_url, $a.default_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
+            IF $a.kind = "github_app_installation" AND $data.destination != "declared" { [["auth[" + <string> $i + "]", "CONNECT_AUTH_MODE_UNSUPPORTED"]] } ELSE { [] },
+            -- Clé composée et signature AWS : aucun point OAuth
+            IF $a.kind IN ["composite_key", "aws_sigv4"] AND array::any([$a.authorize_url, $a.token_url, $a.revoke_url, $a.default_scopes[0]], |$u| $u IS NOT NONE) { [["auth[" + <string> $i + "]", "CONNECT_OAUTH_URLS_FORBIDDEN"]] } ELSE { [] },
             array::map(array::filter([$a.authorize_url, $a.token_url, $a.revoke_url], |$u| $u IS NOT NONE AND $data.destination = "declared" AND !fn::connect_host_declared(fn::connect_address_sample($u), $data.hosts)), |$u| ["auth[" + <string> $i + "]", "CONNECT_HOST_NOT_DECLARED"]),
             -- Essai et « qui suis-je » propres au moyen : opérations existantes
             array::map(array::filter([$a.test.operation, $a.whoami.operation], |$o| $o IS NOT NONE AND $o NOT IN $operations), |$o| ["auth[" + <string> $i + "]", "CONNECT_OPERATION_NOT_FOUND"]),
@@ -344,7 +351,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_check($params: object) -> objec
         fn::connect_input_check({}, { fields: object::from_entries(array::map(object::entries($data.address_labels), |$e| [$e[0], { pipeline: $e[1].pipeline }])), unknown_keys: "keep" });
     };
     RETURN { valid: true, by_field: {}, value: $data };
-} COMMENT "Interne (fn::connect_definition_register) : contrôle l'en-tête d'un paquet ({ data (connector.json), connector, version, major, operations (profils { id, effect, scopes, inputs }), schemes }) contre le format (moteur de lyxal_core), puis la cohérence : hôtes déclarés (adresse de base, adresses OAuth), identifiants uniques (opérations, services, déclencheurs), opérations d'essai et « qui suis-je » (whoami) existantes, schéma de vérification de chaque webhook, opération de liste, déduplication et entrées de chaque déclencheur polling, schémas spéciaux connus du binaire (schemes). Les opérations sont contrôlées par fn::connect_operations_register, une fois pour le paquet. { valid, by_field, value (en-tête normalisé) }";
+} COMMENT "Interne (fn::connect_definition_register) : contrôle l'en-tête d'un paquet ({ data (connector.json), connector, version, major, operations (profils { id, effect, scopes, inputs }), schemes }) contre le format (moteur de lyxal_core), puis la cohérence : hôtes déclarés (adresse de base, adresses OAuth), identifiants uniques (opérations, services, déclencheurs), opérations d'essai et « qui suis-je » (whoami) existantes, schéma de vérification de chaque webhook, opération de liste, déduplication et entrées de chaque déclencheur polling, point de jeton d'une application GitHub (déclaré, sans autorisation ni révocation ni portée, jamais à adresse choisie), aucun point OAuth pour une clé composée ou une signature AWS (parties, en-têtes, service et région contrôlés par ConnectorPackage en Rust), schémas spéciaux connus du binaire (schemes : moyens auth et façons de les appliquer apply). Les opérations sont contrôlées par fn::connect_operations_register, une fois pour le paquet. { valid, by_field, value (en-tête normalisé) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_definition_register
@@ -365,6 +372,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_definition_register($params: object) {
             operations: { pipeline: [{ rule: "array_objects", options: { allow_empty_objects: false } }, { rule: "array_length", options: { max_length: 3000 } }], default: [] },
             schemes: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: { fields: {
                 auth: object::extend($names, { required: true }),
+                apply: object::extend($names, { required: true }),
                 verification: object::extend($names, { required: true }),
                 handshake: object::extend($names, { required: true }),
                 encoder: object::extend($names, { required: true }),

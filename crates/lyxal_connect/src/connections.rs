@@ -4,6 +4,15 @@
 //!   lit la clé JSON en Rust, remet l'adresse du compte et l'identifiant de la clé à
 //!   `fn::connect_connection_create` et range la clé dans `lyxal_secrets` (sorte `private_key`) ; le
 //!   jeton d'accès est demandé par [`crate::ConnectClient`] (assertion RS256) et gardé en mémoire.
+//! * **Application GitHub** (`github_app_installation`, PR A7) :
+//!   [`Connections::create_app_installation`] importe la clé privée de l'application par
+//!   `lyxal_crypto` (PKCS#8 : `CONNECT_APP_KEY_INVALID`), remet l'identifiant de l'application à
+//!   `fn::connect_connection_create` (vérifié par le Core, gardé en clair ; l'installation est une
+//!   étiquette d'adresse `config`) et range `{ app_id, private_key }` dans `lyxal_secrets` (sorte
+//!   `private_key`) ; le jeton d'installation est demandé par [`crate::ConnectClient`].
+//! * **Clé composée et AWS SigV4** (PR A7) : comme une clé (ci-dessous), parties ou clé d'accès
+//!   rangées ensemble (sorte `api_key`) ; les noms des parties d'une clé composée sont comparés
+//!   aux parties déclarées par `fn::connect_connection_create`, jamais leurs valeurs.
 //! * **Création par clé, Basic ou Bearer** : `fn::connect_connection_create` au nom de l'appelant
 //!   (droits, connecteur, moyen) crée la connexion `pending` et rend le chemin de son secret ; la
 //!   valeur saisie est écrite dans `lyxal_secrets` par la session système (sorte ordinaire
@@ -47,15 +56,15 @@ use serde_json::Value;
 use std::sync::Arc;
 
 use crate::credentials::{
-    client_secret, client_secret_value, OAuthTokens, ServiceAccountKey, StaticCredentials,
-    SECRET_UNAVAILABLE,
+    client_secret, client_secret_value, GithubAppKey, OAuthTokens, ServiceAccountKey,
+    StaticCredentials, SECRET_UNAVAILABLE,
 };
 use crate::endpoints::Endpoints;
 use crate::error::{ConnectError, ConnectResult};
 use crate::models::{
-    AppCreateParams, AppRefParams, AppView, ConnectionCreateParams, ConnectionRefParams,
-    ConnectionView, DefinitionAuthParams, RemoteRevokeOutcome, RemoteRevokeParams,
-    ServiceAccountParams, Visibility,
+    AppCreateParams, AppInstallationParams, AppRefParams, AppView, ConnectionCreateParams,
+    ConnectionRefParams, ConnectionView, DefinitionAuthParams, RemoteRevokeOutcome,
+    RemoteRevokeParams, ServiceAccountParams, Visibility,
 };
 use crate::store::ConnectStore;
 use crate::webhooks::Webhooks;
@@ -95,6 +104,41 @@ impl std::fmt::Debug for ServiceAccountConnectionParams {
             .field("connector", &self.connector)
             .field("key_json", &"[REDACTED]")
             .field("scopes", &self.scopes)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Connexion à une installation d'application GitHub (moyen `github_app_installation`, PR A7).
+pub struct AppInstallationConnectionParams {
+    /// Organisation (`auth_organization:<clé>`).
+    pub tenant: String,
+    /// Connecteur.
+    pub connector: String,
+    /// Version majeure (la plus haute en service si absente).
+    pub major: Option<i64>,
+    /// Libellé.
+    pub label: String,
+    /// Visibilité (`private` par défaut).
+    pub visibility: Option<Visibility>,
+    /// Rôles (visibilité `roles`).
+    pub roles: Option<Vec<String>>,
+    /// Configuration non secrète : valeurs des étiquettes d'adresse (`installation_id`).
+    pub config: Option<crate::models::ConnectValue>,
+    /// Identifiant de l'application (numéro ou identifiant client).
+    pub app_id: String,
+    /// Clé privée de l'application (PEM PKCS#8), jamais affichée.
+    pub private_key: SecretString,
+    /// Langue des messages d'erreur.
+    pub language: Option<String>,
+}
+
+impl std::fmt::Debug for AppInstallationConnectionParams {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AppInstallationConnectionParams")
+            .field("tenant", &self.tenant)
+            .field("connector", &self.connector)
+            .field("app_id", &self.app_id)
+            .field("private_key", &"[REDACTED]")
             .finish_non_exhaustive()
     }
 }
@@ -143,7 +187,7 @@ impl Connections {
     pub async fn create_with_credentials(
         &self,
         caller: &ConnectStore,
-        params: ConnectionCreateParams,
+        mut params: ConnectionCreateParams,
         credentials: StaticCredentials,
     ) -> ConnectResult<ConnectionView> {
         if !credentials.accepts(&params.auth_mode) {
@@ -152,6 +196,8 @@ impl Connections {
                 "identifiants sans rapport avec le moyen d'authentification",
             ));
         }
+        credentials.check_header_values()?;
+        params.credential_parts = credentials.part_names();
         let value = credentials.to_secret()?;
         let created = caller.connection_create(params).await?;
         let description = format!("Identifiants d'une connexion {}", created.connector);
@@ -203,6 +249,50 @@ impl Connections {
         let value = key.to_secret()?;
         let description = format!(
             "Clé du compte de service d'une connexion {}",
+            created.connector
+        );
+        self.store_secret(created, "private_key", value, description)
+            .await
+    }
+
+    /// Crée une connexion à une installation d'application GitHub (moyen
+    /// `github_app_installation`, PR A7) au nom de l'appelant (`caller`) : la clé privée est
+    /// importée par `lyxal_crypto` (`CONNECT_APP_KEY_INVALID`), l'identifiant de l'application
+    /// remis à `fn::connect_connection_create` (vérifié par le Core, droit
+    /// `connect.connection.manage`) avec l'installation en étiquette d'adresse (`config`), puis
+    /// `{ app_id, private_key }` est rangé dans `lyxal_secrets` (sorte `private_key`), jamais en
+    /// base. Connexion `pending`, activée par l'opération d'essai.
+    pub async fn create_app_installation(
+        &self,
+        caller: &ConnectStore,
+        params: AppInstallationConnectionParams,
+    ) -> ConnectResult<ConnectionView> {
+        let mut key = GithubAppKey::parse(params.app_id, &params.private_key)?;
+        key.to_secret()?;
+        let created = caller
+            .connection_create(ConnectionCreateParams {
+                tenant: params.tenant,
+                connector: params.connector,
+                major: params.major,
+                auth_mode: "github_app_installation".to_string(),
+                label: params.label,
+                visibility: params.visibility,
+                roles: params.roles,
+                config: params.config,
+                app_installation: Some(AppInstallationParams {
+                    app_id: key.app_id.clone(),
+                }),
+                language: params.language,
+                ..Default::default()
+            })
+            .await?;
+        // Identifiant tel que le Core l'a validé et rangé sur la connexion
+        if let Some(app) = &created.app_installation {
+            key.app_id = app.app_id.clone();
+        }
+        let value = key.to_secret()?;
+        let description = format!(
+            "Clé de l'application GitHub d'une connexion {}",
             created.connector
         );
         self.store_secret(created, "private_key", value, description)

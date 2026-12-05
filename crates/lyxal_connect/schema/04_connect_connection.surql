@@ -120,6 +120,14 @@ DEFINE FIELD OVERWRITE service_account ON TABLE connect_connection
     READONLY
     COMMENT "Compte de service d'une connexion oauth2_jwt_bearer, fixé à la création : client_email (émetteur de l'assertion), key_id (kid), subject (utilisateur incarné, sub ; absent : le compte lui-même) ; sans clé privée";
 
+-- Application GitHub (moyen github_app_installation, PR A7) : identifiant de l'application,
+-- émetteur du jeton de l'application, non secret, fixé à la création ; la clé privée est dans
+-- lyxal_secrets (secret_path), l'installation dans les étiquettes d'adresse (address).
+DEFINE FIELD OVERWRITE app_installation ON TABLE connect_connection
+    TYPE option<{ app_id: string }>
+    READONLY
+    COMMENT "Application GitHub d'une connexion github_app_installation, fixée à la création : app_id (numéro ou identifiant client de l'application) ; sans clé privée";
+
 DEFINE FIELD OVERWRITE scopes ON TABLE connect_connection
     TYPE array<string>
     DEFAULT []

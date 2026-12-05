@@ -39,6 +39,22 @@ pub struct ServiceAccountParams {
     pub key_id: Option<String>,
 }
 
+/// Application GitHub d'une connexion `github_app_installation` (PR A7), non secrète : la clé
+/// privée est dans `lyxal_secrets`, l'installation dans les étiquettes d'adresse (`address`).
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct AppInstallationRef {
+    /// Identifiant de l'application (numéro ou identifiant client : émetteur du jeton de
+    /// l'application).
+    pub app_id: String,
+}
+
+/// Application GitHub remise à `fn::connect_connection_create` (identifiant vérifié par le Core).
+#[derive(Debug, Clone, Default, SurrealValue)]
+pub struct AppInstallationParams {
+    /// Identifiant de l'application.
+    pub app_id: String,
+}
+
 /// Connexion, sans secret (chemin des identifiants dans `lyxal_secrets`).
 #[derive(Debug, Clone, SurrealValue)]
 pub struct ConnectionView {
@@ -72,6 +88,8 @@ pub struct ConnectionView {
     pub address: Option<ConnectValue>,
     /// Compte de service (`oauth2_jwt_bearer`), fixé à la création.
     pub service_account: Option<ServiceAccountRef>,
+    /// Application GitHub (`github_app_installation`), fixée à la création.
+    pub app_installation: Option<AppInstallationRef>,
     /// Portées accordées (compte de service : portées demandées à la création).
     pub scopes: Vec<String>,
     /// Chemin des identifiants dans `lyxal_secrets`.
@@ -115,7 +133,8 @@ pub struct ConnectionCreateParams {
     /// Version majeure (la plus haute en service si absente).
     pub major: Option<i64>,
     /// Moyen : `none`, `api_key_header`, `api_key_query`, `basic`, `bearer`,
-    /// `oauth2_client_credentials`, `oauth2_jwt_bearer`.
+    /// `oauth2_client_credentials`, `oauth2_jwt_bearer`, `github_app_installation`,
+    /// `composite_key`, `aws_sigv4`.
     pub auth_mode: String,
     /// Libellé.
     pub label: String,
@@ -133,6 +152,11 @@ pub struct ConnectionCreateParams {
     pub subject: Option<String>,
     /// Portées demandées (`oauth2_jwt_bearer`), parmi celles du connecteur.
     pub scopes: Option<Vec<String>>,
+    /// Application GitHub (`github_app_installation` : identifiant saisi avec la clé).
+    pub app_installation: Option<AppInstallationParams>,
+    /// Noms des parties saisies d'une clé composée (`composite_key`), comparés aux parties
+    /// déclarées ; les valeurs restent en Rust puis dans `lyxal_secrets`.
+    pub credential_parts: Option<Vec<String>>,
     /// Langue des messages d'erreur.
     pub language: Option<String>,
 }

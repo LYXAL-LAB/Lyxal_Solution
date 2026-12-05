@@ -1,0 +1,93 @@
+{
+  "id": "test_auth",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.test_auth.name",
+    "description": "connect.test_auth.description"
+  },
+  "categories": [
+    "test"
+  ],
+  "stability": "beta",
+  "maintainers": [
+    "équipe noyau"
+  ],
+  "hosts": {
+    "exact": [
+      "api.auth.lyxal.test"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.auth.lyxal.test/v1",
+  "address_labels": {
+    "installation_id": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[1-9][0-9]{0,19}$"
+          }
+        }
+      ]
+    },
+    "region": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[a-z]{2}(?:-[a-z]+)+-[0-9]{1,2}$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "github_app_installation",
+      "apply": "bearer",
+      "token_url": "https://api.auth.lyxal.test/app/installations/{installation_id}/access_tokens"
+    },
+    {
+      "kind": "composite_key",
+      "apply": "composite_key",
+      "parts": [
+        "key",
+        "token"
+      ],
+      "headers": [
+        {
+          "name": "authorization",
+          "template": "Token key={key}, token={token}"
+        },
+        {
+          "name": "x-auth-key",
+          "template": "{key}"
+        }
+      ]
+    },
+    {
+      "kind": "aws_sigv4",
+      "apply": "aws_sigv4",
+      "service": "execute-api",
+      "region": "{region}"
+    }
+  ],
+  "rate_limit": {
+    "level": "connection",
+    "per_second": 5
+  },
+  "test": {
+    "operation": "me_get"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte (essai)",
+        "en": "Account (test)"
+      }
+    }
+  ]
+}

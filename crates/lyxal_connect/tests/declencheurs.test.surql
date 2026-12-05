@@ -38,7 +38,7 @@
     LET $registered = fn::connect_definition_register({
         token: $begin.data.token, connector: $begin_pkg.connector, version: $begin_pkg.version, fingerprint: $begin_pkg.fingerprint, bundle: "liasse",
         functions: $begin_pkg.functions, data: $begin_pkg.header, operations: $begin_pkg.profiles,
-        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"], verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"] }
+        schemes: { auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4"], apply: ["none", "api_key_header", "api_key_query", "basic", "bearer", "composite_key", "aws_sigv4"], verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"], handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"], encoder: ["mime_base64url", "multipart_related", "multipart_form_data"], subscription: ["google_watch", "ms_graph_subscription", "stripe_webhook_endpoint", "github_hook", "shopify_webhook_subscription", "brevo_webhook", "qonto_webhook_subscription", "pennylane_webhook_subscription"] }
     });
     IF !$begin_package.ok OR !array::all($begin_operations) OR !$registered.ok { THROW "PREPARATION_REFUSEE"; };
     CREATE connect_connection:echo CONTENT { tenant: auth_organization:alpha, connector: "test_echo", major: 0, auth_mode: "bearer", owner: auth_identity:admin, label: "Écho", secret_path: "connect/connections/echo/credentials", state: "active", created_by: "system" };
@@ -458,7 +458,7 @@ RETURN fn::connect_poll_write_allowed(NONE, { tenant: auth_organization:alpha, c
             data: object::extend(fn::test_connector_test_echo().header, { version: "0.2.0", triggers: [{ id: "t", kind: "polling", operation: "message_send", dedup: "key" }] }),
             connector: "test_echo", version: "0.2.0", major: 0,
             operations: fn::test_connector_test_echo().profiles,
-            schemes: { auth: ["bearer", "api_key_header", "oauth2_code"], verification: [], handshake: [], encoder: [], subscription: [] }
+            schemes: { auth: ["bearer", "api_key_header", "oauth2_code"], apply: ["bearer", "api_key_header"], verification: [], handshake: [], encoder: [], subscription: [] }
         }).by_field["triggers.t"] == ["CONNECT_POLL_OPERATION_NOT_READ", "CONNECT_POLL_CURSOR_INPUT_REQUIRED"];
 };
 

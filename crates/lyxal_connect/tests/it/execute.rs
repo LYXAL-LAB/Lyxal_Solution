@@ -45,6 +45,7 @@ const HOSTS: &[&str] = &[
     "api.crm.exemple.test",
     "sso.crm.exemple.test",
     "boutique.shop.lyxal.test",
+    "api.auth.lyxal.test",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,

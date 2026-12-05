@@ -12,6 +12,8 @@
 //!   elle porte `outcome_unknown` et n'est jamais rejouée. `Retry-After` (en secondes) respecté et
 //!   borné, sinon recul exponentiel à gigue complète ; un `429` avec `Retry-After` met aussi le
 //!   seau de débit en pause.
+//! * Authentification appliquée à chaque essai ([`Auth`]) : en-têtes sensibles, clé en
+//!   paramètre, ou signature AWS SigV4 calculée sur l'adresse et le corps de l'essai.
 //! * Annulation : vérifiée avant chaque envoi et pendant les attentes ; une lecture en cours est
 //!   abandonnée ; une écriture partie est menée à son terme (son issue doit être connue).
 //! * Un statut HTTP reçu n'est pas une erreur : la réponse est rendue (dernier essai), classée
@@ -29,7 +31,7 @@ use std::time::{Duration, Instant};
 use tokio_util::sync::CancellationToken;
 use zeroize::Zeroizing;
 
-use crate::auth::Auth;
+use crate::auth::{now_unix, sigv4, Auth};
 use crate::destination::{vet, Destination, HostRule};
 use crate::error::{ErrorClass, Failure, OutboundError};
 use crate::limiter::RateLimiter;
@@ -567,10 +569,25 @@ impl OutboundClient {
         };
         let mut builder_headers = request.headers.clone();
         if let Some(auth) = &request.auth {
-            if let Auth::ApiKeyQuery { name, key } = auth {
-                url.query_pairs_mut().append_pair(name, key.expose_secret());
+            match auth {
+                Auth::ApiKeyQuery { name, key } => {
+                    url.query_pairs_mut().append_pair(name, key.expose_secret());
+                }
+                // Signature AWS : calculée à chaque essai sur l'adresse envoyée et le corps
+                Auth::AwsSigV4(credentials) => {
+                    let payload = request
+                        .body
+                        .as_ref()
+                        .map_or(&[][..], |body| body.bytes.as_slice());
+                    for (name, value) in
+                        sigv4::sign(credentials, &request.method, &mut url, payload, now_unix())?
+                    {
+                        builder_headers.insert(name, value);
+                    }
+                }
+                _ => {}
             }
-            if let Some((name, value)) = auth.header()? {
+            for (name, value) in auth.headers()? {
                 builder_headers.insert(name, value);
             }
         }

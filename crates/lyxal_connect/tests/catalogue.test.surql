@@ -27,7 +27,7 @@
     UPDATE auth_session:perime SET authenticated_at = time::now() - 2h;
     DEFINE TABLE OVERWRITE passe SCHEMALESS PERMISSIONS FULL;
     CREATE passe:schemes CONTENT {
-        auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer"],
+        auth: ["none", "api_key_header", "api_key_query", "basic", "bearer", "oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer", "github_app_installation", "composite_key", "aws_sigv4"], apply: ["none", "api_key_header", "api_key_query", "basic", "bearer", "composite_key", "aws_sigv4"],
         verification: ["hmac", "ed25519", "rsa_sha256", "shared_token"],
         handshake: ["slack_url_verification", "ms_graph_validation_token", "google_channel_sync", "meta_hub_challenge", "dropbox_challenge", "zoom_url_validation", "asana_hook_secret", "twitter_crc", "notion_verification_token"],
         encoder: ["mime_base64url", "multipart_related", "multipart_form_data"],
@@ -263,7 +263,7 @@ RETURN fn::connect_operations_register({ token: "connect_publication:x", connect
 -- en tant que: plateforme
 RETURN fn::connect_definition_register({
     token: "connect_publication:x", connector: "test_echo", version: "0.1.0", fingerprint: string::repeat("a", 64), bundle: "--",
-    functions: [], data: {}, schemes: { auth: [], verification: [], handshake: [], encoder: [], subscription: [] }
+    functions: [], data: {}, schemes: { auth: [], apply: [], verification: [], handshake: [], encoder: [], subscription: [] }
 }).error.code == "CONNECT_PERMISSION_DENIED";
 
 -- test: en-tête refusé tant que les opérations ne sont pas enregistrées

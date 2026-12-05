@@ -90,6 +90,8 @@ pub struct OperationPrepared {
     pub account: AccountRef,
     /// Compte de service (`oauth2_jwt_bearer`) : adresse, clé, utilisateur incarné.
     pub service_account: Option<super::ServiceAccountRef>,
+    /// Application GitHub (`github_app_installation`) : identifiant de l'application.
+    pub app_installation: Option<super::AppInstallationRef>,
     /// Portées de la connexion (demandées par l'assertion d'un compte de service).
     pub granted_scopes: Vec<String>,
     /// Entrées validées par le schéma de l'opération.

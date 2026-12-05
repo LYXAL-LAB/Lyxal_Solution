@@ -17,11 +17,12 @@ la clé et OAuth 2.0 du connecteur HTTP générique), A3 (compte de service Goog
 l'échelle du domaine), A4 (adresse réaffichée, rotation sans coupure du secret, vérification
 HMAC paramétrée et signatures asymétriques, poignées de main `GET` et `POST`, abonnements du lot B)
 A5 (interrogation de Microsoft Graph par requête delta, de Stripe et de Drive ; intervalle
-modifiable ; reprise des suppressions chez le fournisseur avec le jeton gardé) et A6 (mesures de
-l'hôte, compteurs d'utilisation par organisation et par jour écrits par lots) sont faits : voir le
-`README.md` et le plan (§5.1 bis, §5.2 bis, §5.3 bis, §5.4 bis, §5.5 bis, §5.6 bis).
-
-* **A7** : authentifications du catalogue (application GitHub, clé composée, AWS SigV4).
+modifiable ; reprise des suppressions chez le fournisseur avec le jeton gardé), A6 (mesures de
+l'hôte, compteurs d'utilisation par organisation et par jour écrits par lots) et A7
+(authentifications du catalogue : installation d'application GitHub, clé composée, signature AWS
+SigV4) sont faits : voir le `README.md` et le plan (§5.1 bis, §5.2 bis, §5.3 bis, §5.4 bis,
+§5.5 bis, §5.6 bis, §5.7 bis). Le lot A est terminé ; OAuth 1.0a et le certificat client TLS
+restent reportés (« Plus tard »).
 
 ## Chaîne de génération
 
@@ -34,7 +35,9 @@ l'hôte, compteurs d'utilisation par organisation et par jour écrits par lots) 
 ## Lot B — nouveaux connecteurs (validé par le CTO)
 
 Qonto, Pennylane, HubSpot, Brevo, Notion, GitHub, Shopify, WhatsApp Business, Dropbox : services
-complets (plan §7), en trois PR. Les schémas d'abonnement `github_hook`,
+complets (plan §7), en trois PR. GitHub (B1) : import des clés PKCS#1 de `lyxal_crypto` attendu
+(plan §10.4), application de l'installation partagée et parcours d'installation par redirection
+à décider (README, « Décisions prises en PR A7 »). Les schémas d'abonnement `github_hook`,
 `shopify_webhook_subscription`, `brevo_webhook`, `qonto_webhook_subscription` et
 `pennylane_webhook_subscription` (PR A4) y sont confirmés sur la documentation et les comptes
 d'essai des fournisseurs (chemins, champs rendus, signature de Qonto et de Pennylane).
@@ -74,6 +77,15 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   2026-12-02) ; aujourd'hui une nouvelle connexion.
 
 ## Points soumis au CTO
+
+* Décisions prises en PR A7, absentes du plan (README, « Décisions prises en PR A7 ») : clé de
+  l'application GitHub saisie par connexion avec son identifiant, installation en étiquette
+  d'adresse `config`, droit `connect.connection.manage`, clé PKCS#8 seulement (besoin
+  `RsaSigningKey::import_pkcs1` signalé, plan §10.4, recommandé avant B1), jeton d'installation en
+  mémoire sans révocation, code `CONNECT_APP_KEY_INVALID`, noms des parties seuls remis à la base
+  pour une clé composée, région AWS littérale ou étiquette, `s3` seul à empreinte du corps en
+  en-tête et chemin encodé une fois, corps AWS signé entier (pas de `STREAMING-…`), liste
+  `apply` à part dans les schémas.
 
 * Décisions prises en PR A6, absentes du plan (README, « Décisions prises en PR A6 ») : clé
   `[organisation, jour, connexion, service]` et service `""` des appels refusés avant la
