@@ -4,6 +4,7 @@ Rapport écrit par `scripts/connect/generate.py` (plan §6) : ne pas le modifier
 les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un point non coché).
 
 * Spécification : Atelier d'essai, version `2026.12.1` (OpenAPI 3.1.0)
+* Empreinte de la spécification : `sha256:a68ced568ab78f0be4f1d1c9a64e3afca2c5011e1c326cf85e64f9730c22cdd7`
 * Source : crates/lyxal_connect/tests/fixtures/openapi/test_openapi.json (écrite pour les essais)
 * Licence de la spécification : écrite pour Lyxal (essais), MIT OR Apache-2.0
 * Version du connecteur : `0.1.0`

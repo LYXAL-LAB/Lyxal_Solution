@@ -4,6 +4,7 @@ Rapport écrit par `scripts/connect/generate.py` (plan §6) : ne pas le modifier
 les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un point non coché).
 
 * Spécification : Vitrine (essai), version `2026-12` (GraphQL (schéma SDL))
+* Empreinte de la spécification : `sha256:28020a6e6fbf5efc813e5386af702d2fc1fc97e2bfc39be058d514950b283878`
 * Source : crates/lyxal_connect/tests/fixtures/graphql/test_graphql.graphql (écrit pour les essais)
 * Licence de la spécification : écrit pour Lyxal (essais), MIT OR Apache-2.0
 * Version du connecteur : `0.1.0`

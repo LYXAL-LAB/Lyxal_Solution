@@ -26,16 +26,21 @@ restent reportés (« Plus tard »).
 
 ## Chaîne de génération
 
-G1 (générateur OpenAPI, cas générés, rapport, relecture outillée) et G2 (entrées GraphQL,
-Google Discovery et Dropbox Stone) sont faits : voir le `README.md` (« Chaîne de génération ») et
-le plan (§6.1 bis, §6.1 ter). À venir :
+G1 (générateur OpenAPI, cas générés, rapport, relecture outillée), G2 (entrées GraphQL,
+Google Discovery et Dropbox Stone) et G3 (tableau de bord du catalogue, suivi des
+spécifications, `CONNECTORS.md`) sont faits : voir le `README.md` (« Chaîne de génération ») et
+le plan (§6.1 bis, §6.1 ter, §6.4 bis). À venir :
 
 * Déclencheurs `polling` générés (proposés seulement par G1, à décider : README, « Décisions
   prises en PR G1 »).
 * Choix de G2 soumis au CTO (README, « Décisions prises en PR G2 ») : sélection des documents
   GraphQL, noms, routes Stone exclues (téléchargement et envoi de fichiers à écrire à la main
   avec le connecteur `dropbox` du lot B).
-* **G3** : suivi des spécifications publiées, documentation (`CONNECTORS.md`).
+* Choix de G3 soumis au CTO (README, « Décisions prises en PR G3 ») : clé `[source] download`,
+  empreinte notée dans `coverage.md`, bornes du téléchargement.
+* Tâche planifiée du suivi des spécifications (`spec_watch.py --fetch`) sur une machine
+  d'outillage hors production, une fois les connecteurs du lot B générés avec leur
+  `[source] download`.
 
 ## Lot B — nouveaux connecteurs (validé par le CTO)
 

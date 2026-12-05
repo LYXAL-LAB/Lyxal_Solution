@@ -4,6 +4,7 @@ Rapport écrit par `scripts/connect/generate.py` (plan §6) : ne pas le modifier
 les cases des points à relire (`[x]` une fois le point relu ; la CI refuse un point non coché).
 
 * Spécification : Coffre (essai), version `2026-12` (Dropbox Stone)
+* Empreinte de la spécification : `sha256:5629cc9ad8ca197d2b07a11168c9028201316111c0fdfaac037f6581e1fd637a`
 * Source : crates/lyxal_connect/tests/fixtures/stone/test_stone/ (écrits pour les essais)
 * Licence de la spécification : écrits pour Lyxal (essais), MIT OR Apache-2.0
 * Version du connecteur : `0.1.0`
