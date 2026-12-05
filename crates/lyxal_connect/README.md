@@ -879,8 +879,10 @@ leur déclaration est contrôlée par `ConnectorPackage` (`src/composite.rs`) et
   révocation ni portée (`CONNECT_OAUTH_URLS_REQUIRED`, `CONNECT_OAUTH_URLS_FORBIDDEN`), jamais à
   adresse choisie. **Création** (`Connections::create_app_installation`, route
   `POST /api/v1/connect/connections` avec `credentials.app_id`, `credentials.private_key` en PEM
-  PKCS#8 et `config.installation_id`) : clé importée par `lyxal_crypto` (16 Kio au plus ; PKCS#1
-  `BEGIN RSA PRIVATE KEY`, illisible : `CONNECT_APP_KEY_INVALID`, rien n'est écrit) ;
+  PKCS#8 `BEGIN PRIVATE KEY` ou PKCS#1 `BEGIN RSA PRIVATE KEY` (la forme téléchargée chez GitHub)
+  et `config.installation_id`) : clé importée par `lyxal_crypto` (`RsaSigningKey::import_pkcs8`,
+  sinon `import_pkcs1` ; 16 Kio au plus ; illisible : `CONNECT_APP_KEY_INVALID`, rien n'est
+  écrit) et toujours rangée en PEM PKCS#8 (`export_pkcs8`), jamais sous la forme saisie ;
   `fn::connect_connection_create` reçoit l'identifiant de l'application (`app_installation`,
   numéro ou identifiant client `Iv…`, règle `regex` du Core : `CONNECT_APP_KEY_INVALID`), avec le
   droit `connect.connection.manage` (la clé d'une application signe pour toutes ses
@@ -927,7 +929,7 @@ leur déclaration est contrôlée par `ConnectorPackage` (`src/composite.rs`) et
 | Clé de l'application GitHub | Une clé par connexion (comme un compte de service), saisie avec l'identifiant de l'application ; pas encore d'application GitHub de l'installation partagée par `connect_app` ni de parcours d'installation par redirection (à faire avec le connecteur `github` du lot B) |
 | Installation | Étiquette d'adresse `config` du point de jeton (`installation_id`), fixée à la création ; une connexion par installation |
 | Droit de création | `connect.connection.manage` seulement : la clé d'une application signe pour toutes ses installations |
-| Format de la clé | PKCS#8 seulement (`RsaSigningKey::import_pkcs8`) ; la clé que GitHub fait télécharger est en PKCS#1 et doit être convertie (`openssl pkcs8 -topk8 -nocrypt`). Besoin signalé (plan §10.4) : `RsaSigningKey::import_pkcs1` dans `lyxal_crypto`, recommandé avant la PR B1 |
+| Format de la clé | PKCS#8 ou PKCS#1 (`RsaSigningKey::import_pkcs8`, `import_pkcs1` de `lyxal_crypto`, validé par le CTO le 2026-12-05) : la clé que GitHub fait télécharger (PKCS#1) est acceptée telle quelle ; rangée dans `lyxal_secrets` en PEM PKCS#8 seulement |
 | Jeton d'installation | Gardé en mémoire par nœud (comme `client_credentials`), jamais rangé ; aucune révocation (`DELETE /installation/token` non appelé) ; permissions et dépôts du jeton : ceux de l'installation (aucune restriction demandée) |
 | Code | `CONNECT_APP_KEY_INVALID` (thème autorisation) pour une clé ou un identifiant d'application refusés |
 | Clé composée | Noms des parties seulement remis à SurrealQL (comparés aux parties déclarées par le Core) ; valeurs contrôlées en Rust (en-tête valide) ; toutes les parties rangées ensemble dans `lyxal_secrets` |

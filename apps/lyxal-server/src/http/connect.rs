@@ -16,7 +16,8 @@
 //!   (`oauth2_jwt_bearer` : clé JSON dans `credentials.service_account_key`, rangée dans
 //!   `lyxal_secrets`, utilisateur incarné `subject`, portées `scopes`), à une installation
 //!   d'application GitHub (`github_app_installation` : `credentials.app_id` et
-//!   `credentials.private_key` en PEM PKCS#8, rangés dans `lyxal_secrets`, installation dans
+//!   `credentials.private_key` en PEM PKCS#8 ou PKCS#1, rangés dans `lyxal_secrets` (clé en
+//!   PKCS#8), installation dans
 //!   `config.installation_id`), par clé composée (`composite_key` : `credentials.parts`, objet
 //!   des parties déclarées) ou par clé d'accès AWS (`aws_sigv4` : `credentials.access_key_id`,
 //!   `secret_access_key`, `session_token` facultatif), puis opération d'essai : la

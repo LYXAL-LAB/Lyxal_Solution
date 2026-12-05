@@ -180,13 +180,13 @@ IF !record::exists(error_definition:CONNECT_APP_KEY_INVALID) THEN (
         translations: {
             fr: {
                 label: "Clé de l'application invalide",
-                description: "La clé privée ou l'identifiant de l'application est refusé : clé RSA illisible, trop longue ou au format PKCS#1 (BEGIN RSA PRIVATE KEY), ou identifiant d'application mal formé.",
-                resolution: "Convertissez la clé téléchargée au format PKCS#8 (openssl pkcs8 -topk8 -nocrypt), vérifiez l'identifiant de l'application et recommencez la connexion."
+                description: "La clé privée ou l'identifiant de l'application est refusé : clé RSA illisible, trop longue ou hors de 2048 à 4096 bits (seuls les formats PKCS#8 BEGIN PRIVATE KEY et PKCS#1 BEGIN RSA PRIVATE KEY sont lus), ou identifiant d'application mal formé.",
+                resolution: "Collez la clé privée téléchargée chez le fournisseur telle quelle, non chiffrée (PEM PKCS#8 ou PKCS#1), vérifiez l'identifiant de l'application et recommencez la connexion."
             },
             en: {
                 label: "Application key invalid",
-                description: "The private key or the application identifier is refused: unreadable RSA key, key too long or in PKCS#1 format (BEGIN RSA PRIVATE KEY), or malformed application identifier.",
-                resolution: "Convert the downloaded key to PKCS#8 (openssl pkcs8 -topk8 -nocrypt), check the application identifier and create the connection again."
+                description: "The private key or the application identifier is refused: unreadable RSA key, key too long or outside 2048 to 4096 bits (only the PKCS#8 BEGIN PRIVATE KEY and PKCS#1 BEGIN RSA PRIVATE KEY formats are read), or malformed application identifier.",
+                resolution: "Paste the private key downloaded from the provider as is, unencrypted (PEM PKCS#8 or PKCS#1), check the application identifier and create the connection again."
             }
         }
     }

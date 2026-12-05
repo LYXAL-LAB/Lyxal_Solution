@@ -8,6 +8,8 @@ use aws_lc_rs::signature::ECDSA_P256_SHA256_FIXED;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 
 const RSA_PKCS8_B64: &str = include_str!("../tests/fixtures/rsa2048_test_only.pkcs8.b64");
+const RSA_PKCS1_B64: &str = include_str!("../tests/fixtures/rsa2048_test_only.pkcs1.b64");
+const RSA1024_PKCS1_B64: &str = include_str!("../tests/fixtures/rsa1024_test_only.pkcs1.b64");
 const RSA_PUBLIC_PKCS1_B64: &str =
     include_str!("../tests/fixtures/rsa2048_test_only.public_pkcs1.b64");
 const RSA_SIGNATURE_HEX: &str = include_str!("../tests/fixtures/rsa2048_test_only.rs256.hex");
@@ -161,4 +163,90 @@ fn rs256_matches_the_openssl_signature_and_verifies() {
         assert_eq!(key.modulus_bits(), 2048);
         assert_eq!(format!("{key:?}"), "RsaSigningKey([REDACTED])");
     }
+}
+
+fn rsa_pkcs1_der() -> Vec<u8> {
+    STANDARD.decode(RSA_PKCS1_B64.trim()).unwrap()
+}
+
+fn pkcs1_pem(der: &[u8]) -> String {
+    pem(der)
+        .replace(PEM_BEGIN, PEM_RSA_BEGIN)
+        .replace(PEM_END, PEM_RSA_END)
+}
+
+#[test]
+fn pkcs1_keys_sign_as_their_pkcs8_form_and_are_kept_as_pkcs8() {
+    let expected = hex::decode(RSA_SIGNATURE_HEX.trim()).unwrap();
+    let public = STANDARD.decode(RSA_PUBLIC_PKCS1_B64.trim()).unwrap();
+    let verifier = RsaPublicKey::from_pkcs1_der(&public).unwrap();
+    let pkcs8 = RsaSigningKey::import_pkcs8(secret(&rsa_der())).unwrap();
+    for key in [
+        RsaSigningKey::import_pkcs1(secret(&rsa_pkcs1_der())).unwrap(),
+        // GitHub application keys are downloaded as PEM `RSA PRIVATE KEY`
+        RsaSigningKey::import_pkcs1(secret(pkcs1_pem(&rsa_pkcs1_der()).as_bytes())).unwrap(),
+    ] {
+        let signature = key.sign_rs256(RSA_MESSAGE).unwrap();
+        assert_eq!(signature, expected);
+        assert_eq!(signature, pkcs8.sign_rs256(RSA_MESSAGE).unwrap());
+        assert!(verifier.verify_rs256(RSA_MESSAGE, &signature).unwrap());
+        assert_eq!(key.public_key(), verifier);
+        assert_eq!(key.modulus_bits(), 2048);
+        assert_eq!(format!("{key:?}"), "RsaSigningKey([REDACTED])");
+        // Kept and exported as PKCS#8, re-importable as such
+        let exported = key.export_pkcs8();
+        let again = RsaSigningKey::import_pkcs8(exported).unwrap();
+        assert_eq!(again.sign_rs256(RSA_MESSAGE).unwrap(), expected);
+    }
+}
+
+#[test]
+fn pkcs1_import_refuses_malformed_weak_or_foreign_keys() {
+    let mut corrupted = rsa_pkcs1_der();
+    let middle = corrupted.len() / 2;
+    corrupted[middle] ^= 0xff;
+    let mut truncated = rsa_pkcs1_der();
+    truncated.truncate(truncated.len() - 10);
+    let encrypted = format!(
+        "{PEM_RSA_BEGIN}\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC,00112233445566778899AABBCCDDEEFF\n\nAAAA\n{PEM_RSA_END}\n"
+    );
+    for bad in [
+        b"".to_vec(),
+        b"not a key".to_vec(),
+        corrupted,
+        truncated,
+        encrypted.into_bytes(),
+        // A PKCS#8 key, DER or PEM, is not a PKCS#1 key
+        rsa_der(),
+        pem(&rsa_der()).into_bytes(),
+        b"-----BEGIN RSA PRIVATE KEY-----\n!!!\n-----END RSA PRIVATE KEY-----".to_vec(),
+        b"-----BEGIN RSA PRIVATE KEY-----\nAAAA".to_vec(),
+        // A P-256 key
+        EcdsaP256SigningKey::generate()
+            .unwrap()
+            .export_pkcs8()
+            .expose_secret()
+            .to_vec(),
+    ] {
+        let error = RsaSigningKey::import_pkcs1(secret(&bad)).unwrap_err();
+        assert_eq!(error, CryptoError::InvalidKeyEncoding);
+        assert!(!format!("{error:?}").contains("MII"));
+    }
+    // A PKCS#1 key is refused by the PKCS#8 import, DER or PEM
+    for pkcs1 in [rsa_pkcs1_der(), pkcs1_pem(&rsa_pkcs1_der()).into_bytes()] {
+        assert_eq!(
+            RsaSigningKey::import_pkcs8(secret(&pkcs1)).unwrap_err(),
+            CryptoError::InvalidKeyEncoding
+        );
+    }
+    // Same lower bound as `import_pkcs8`: a 1024-bit key is refused
+    let weak = STANDARD.decode(RSA1024_PKCS1_B64.trim()).unwrap();
+    assert!(matches!(
+        RsaSigningKey::import_pkcs1(secret(&weak)).unwrap_err(),
+        CryptoError::InvalidKeyEncoding | CryptoError::KeyTooWeak
+    ));
+    assert_eq!(
+        RsaSigningKey::import_pkcs1(secret(&vec![b'A'; MAX_KEY_BYTES + 1])).unwrap_err(),
+        CryptoError::InputTooLarge
+    );
 }

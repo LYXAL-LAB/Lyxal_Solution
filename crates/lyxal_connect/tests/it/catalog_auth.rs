@@ -1,9 +1,9 @@
 //! PR A7 contre le faux fournisseur : authentifications du catalogue avec le connecteur d'essai
-//! `test_auth` (hôte `api.auth.lyxal.test`). Installation d'application GitHub : clé PKCS#8 lue
-//! en Rust et rangée dans `lyxal_secrets`, jeton JWT RS256 de l'application (émetteur =
-//! identifiant de l'application, dix minutes au plus) vérifié par le faux point de jeton dont
-//! l'adresse porte l'installation, jeton d'installation gardé en mémoire et redemandé après un
-//! `401`, clé PKCS#1 refusée sans rien écrire ; clé composée appliquée dans ses en-têtes
+//! `test_auth` (hôte `api.auth.lyxal.test`). Installation d'application GitHub : clé PKCS#8 ou
+//! PKCS#1 lue en Rust et rangée en PKCS#8 dans `lyxal_secrets`, jeton JWT RS256 de l'application
+//! (émetteur = identifiant de l'application, dix minutes au plus) vérifié par le faux point de
+//! jeton dont l'adresse porte l'installation, jeton d'installation gardé en mémoire et redemandé
+//! après un `401`, clé illisible refusée sans rien écrire ; clé composée appliquée dans ses en-têtes
 //! déclarés, valeur à saut de ligne refusée ; signature AWS SigV4 posée à chaque essai (portée
 //! région / service, jeton de session, requête canonique).
 
@@ -40,23 +40,69 @@ fn call(connection: &str, operation: &str, input: Value) -> ExecuteRequest {
     }
 }
 
-/// Clé RSA de 2048 bits (tirée hors de la boucle asynchrone) et son PEM PKCS#8.
-async fn app_key() -> (RsaSigningKey, String) {
-    let key = tokio::task::spawn_blocking(|| RsaSigningKey::generate(RsaModulusBits::Rsa2048))
-        .await
-        .expect("tâche")
-        .expect("clé RSA");
-    let body = STANDARD.encode(key.export_pkcs8().expose_secret());
+/// PEM en lignes de 64 caractères.
+fn pem(label: &str, der: &[u8]) -> String {
+    let body = STANDARD.encode(der);
     let lines: Vec<&str> = body
         .as_bytes()
         .chunks(64)
         .map(|chunk| std::str::from_utf8(chunk).expect("base64"))
         .collect();
-    let pem = format!(
-        "-----BEGIN PRIVATE KEY-----\n{}\n-----END PRIVATE KEY-----\n",
+    format!(
+        "-----BEGIN {label}-----\n{}\n-----END {label}-----\n",
         lines.join("\n")
-    );
-    (key, pem)
+    )
+}
+
+/// `RSAPrivateKey` (PKCS#1) contenu dans une clé PKCS#8 : la chaîne d'octets de sa séquence
+/// (RFC 5208), la forme des clés que GitHub fait télécharger.
+fn pkcs1_of(pkcs8: &[u8]) -> Vec<u8> {
+    fn header(der: &[u8]) -> (usize, usize) {
+        let first = der[1];
+        if first < 0x80 {
+            return (2, usize::from(first));
+        }
+        let count = usize::from(first & 0x7f);
+        let len = der[2..2 + count]
+            .iter()
+            .fold(0, |len, byte| len << 8 | usize::from(*byte));
+        (2 + count, len)
+    }
+    let (outer, _) = header(pkcs8);
+    let mut rest = &pkcs8[outer..];
+    loop {
+        let (head, len) = header(rest);
+        if rest[0] == 0x04 {
+            return rest[head..head + len].to_vec();
+        }
+        rest = &rest[head + len..];
+    }
+}
+
+/// Clé RSA de 2048 bits (tirée hors de la boucle asynchrone), son PEM PKCS#8 et son PEM PKCS#1.
+async fn app_key() -> (RsaSigningKey, String, String) {
+    let key = tokio::task::spawn_blocking(|| RsaSigningKey::generate(RsaModulusBits::Rsa2048))
+        .await
+        .expect("tâche")
+        .expect("clé RSA");
+    let der = key.export_pkcs8();
+    let pkcs8 = pem("PRIVATE KEY", der.expose_secret());
+    let pkcs1 = pem("RSA PRIVATE KEY", &pkcs1_of(der.expose_secret()));
+    (key, pkcs8, pkcs1)
+}
+
+/// Valeur rangée dans `lyxal_secrets` pour une connexion.
+async fn stored_key(world: &World, path: String) -> Value {
+    let stored = world
+        .secrets
+        .read(ClientRead {
+            tenant: Some(TENANT.into()),
+            path,
+            label: None,
+        })
+        .await
+        .expect("clé rangée");
+    serde_json::from_slice(stored.value.expose_secret()).expect("JSON")
 }
 
 fn installation(private_key: &str) -> AppInstallationConnectionParams {
@@ -118,7 +164,7 @@ fn installation_token(token: &str) -> Reply {
 async fn a_github_app_installation_exchanges_its_jwt_for_an_installation_token() {
     let world = world(&[TEST_AUTH]).await;
     let user: ConnectStore = marie(&world).await;
-    let (key, pem) = app_key().await;
+    let (key, pem, _) = app_key().await;
     let created = world
         .connections()
         .create_app_installation(&user, installation(&pem))
@@ -132,21 +178,10 @@ async fn a_github_app_installation_exchanges_its_jwt_for_an_installation_token()
             .map(|app| app.app_id.as_str()),
         Some("123456")
     );
-    // Clé dans le coffre-fort seulement : identifiant et PEM, jamais dans la base
-    let stored = world
-        .secrets
-        .read(ClientRead {
-            tenant: Some(TENANT.into()),
-            path: created.secret_path.clone(),
-            label: None,
-        })
-        .await
-        .expect("clé rangée");
-    let stored: Value = serde_json::from_slice(stored.value.expose_secret()).expect("JSON");
+    // Clé dans le coffre-fort seulement : identifiant et PEM PKCS#8, jamais dans la base
+    let stored = stored_key(&world, created.secret_path.clone()).await;
     assert_eq!(stored["app_id"], "123456");
-    assert!(stored["private_key"]
-        .as_str()
-        .is_some_and(|text| text.contains("BEGIN PRIVATE KEY")));
+    assert_eq!(stored["private_key"].as_str(), Some(pem.as_str()));
     activate(&world, &id).await;
 
     world
@@ -218,7 +253,41 @@ async fn a_github_app_installation_exchanges_its_jwt_for_an_installation_token()
 }
 
 #[tokio::test]
-async fn a_pkcs1_or_unreadable_app_key_is_refused_before_any_write() {
+async fn a_pkcs1_app_key_is_accepted_and_kept_in_pkcs8() {
+    let world = world(&[TEST_AUTH]).await;
+    let user = marie(&world).await;
+    let (key, pkcs8, pkcs1) = app_key().await;
+    let created = world
+        .connections()
+        .create_app_installation(&user, installation(&pkcs1))
+        .await
+        .expect("clé PKCS#1 acceptée");
+    // Rangée en PEM PKCS#8 (forme de `export_pkcs8`), jamais sous la forme saisie
+    let stored = stored_key(&world, created.secret_path.clone()).await;
+    assert_eq!(stored["private_key"].as_str(), Some(pkcs8.as_str()));
+    let id = created.id.to_sql();
+    activate(&world, &id).await;
+    world
+        .provider
+        .reply(TOKEN_PATH, installation_token("ghs_pkcs1"));
+    world
+        .provider
+        .reply(ME_PATH, Reply::json(200, json!({ "login": "lyxal" })));
+    world
+        .client
+        .execute(&user, call(&id, "test_auth@0/me_get", json!({})))
+        .await
+        .expect("appel avec la clé importée en PKCS#1");
+    let exchanged = world.provider.received(TOKEN_PATH);
+    let jwt = exchanged[0]
+        .header("authorization")
+        .and_then(|value| value.strip_prefix("Bearer "))
+        .expect("jeton de l'application");
+    assert_eq!(verified_claims(jwt, &key)["iss"], "123456");
+}
+
+#[tokio::test]
+async fn an_unreadable_app_key_is_refused_before_any_write() {
     let world = world(&[TEST_AUTH]).await;
     let user = marie(&world).await;
     let pkcs1 = "-----BEGIN RSA PRIVATE KEY-----\nMIIBOgIBAAJBAK\n-----END RSA PRIVATE KEY-----\n";

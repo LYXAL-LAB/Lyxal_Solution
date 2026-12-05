@@ -34,6 +34,8 @@ const MAX_KEY_BYTES: usize = 16 * 1024;
 const MAX_PUBLIC_KEY_BYTES: usize = 2 * 1024;
 const PEM_BEGIN: &str = "-----BEGIN PRIVATE KEY-----";
 const PEM_END: &str = "-----END PRIVATE KEY-----";
+const PEM_RSA_BEGIN: &str = "-----BEGIN RSA PRIVATE KEY-----";
+const PEM_RSA_END: &str = "-----END RSA PRIVATE KEY-----";
 /// Smallest RSA key used for signing, and for RS256 verification outside DKIM.
 const RSA_MIN_BITS: u32 = 2048;
 /// Largest RSA private key accepted (the K8 limit, unchanged).
@@ -49,6 +51,16 @@ const ED25519_SIGNATURE_BYTES: usize = 64;
 /// (`RSA PRIVATE KEY`, `EC PRIVATE KEY`, encrypted keys) are refused. The input is wiped by its
 /// owner.
 fn pkcs8_der(secret: &SecretBytes) -> Result<Zeroizing<Vec<u8>>, CryptoError> {
+    private_key_der(secret, PEM_BEGIN, PEM_END)
+}
+
+/// Private key bytes from DER, or from a PEM block of exactly the label given by `begin` and
+/// `end`; any other label, PEM headers (an encrypted key) or bad Base64: `InvalidKeyEncoding`.
+fn private_key_der(
+    secret: &SecretBytes,
+    begin: &str,
+    end: &str,
+) -> Result<Zeroizing<Vec<u8>>, CryptoError> {
     let raw = secret.expose_secret();
     if raw.len() > MAX_KEY_BYTES {
         return Err(CryptoError::InputTooLarge);
@@ -61,8 +73,8 @@ fn pkcs8_der(secret: &SecretBytes) -> Result<Zeroizing<Vec<u8>>, CryptoError> {
         return Ok(Zeroizing::new(raw.to_vec()));
     }
     let body = trimmed
-        .strip_prefix(PEM_BEGIN)
-        .and_then(|rest| rest.strip_suffix(PEM_END))
+        .strip_prefix(begin)
+        .and_then(|rest| rest.strip_suffix(end))
         .ok_or(CryptoError::InvalidKeyEncoding)?;
     let compact = Zeroizing::new(
         body.bytes()
@@ -200,9 +212,10 @@ fn bit_length(big_endian: &[u8]) -> u32 {
 }
 
 /// RSA signing key (RS256, and `rsa-sha256` of DKIM through `crate::dkim`). Generated from the
-/// operating system's randomness ([`RsaSigningKey::generate`]), or imported from PKCS#8 (DER,
-/// or PEM: the `private_key` of a Google service-account file). 2048 to 4096 bits. Kept as wiped
-/// PKCS#8 bytes and parsed by `aws-lc-rs` for each signature (constant-time arithmetic of
+/// operating system's randomness ([`RsaSigningKey::generate`]), imported from PKCS#8 (DER, or
+/// PEM: the `private_key` of a Google service-account file) or from PKCS#1 (DER, or PEM: the key
+/// downloaded for a GitHub application). 2048 to 4096 bits. Kept as wiped PKCS#8 bytes, whatever
+/// the imported form, and parsed by `aws-lc-rs` for each signature (constant-time arithmetic of
 /// AWS-LC; the `rsa` crate is never used, CTO decision C2). Exported only for the secrets vault.
 ///
 /// ```compile_fail
@@ -230,12 +243,30 @@ impl RsaSigningKey {
 
     /// Import a PKCS#8 RSA key (DER, or PEM `-----BEGIN PRIVATE KEY-----`). A key outside 2048
     /// to 4096 bits (AWS-LC already refuses a private key under 2048 bits when parsing it, as
-    /// `ring` did), a PKCS#1 key, a key of another algorithm or an inconsistent key:
+    /// `ring` did), a PKCS#1 key (see [`RsaSigningKey::import_pkcs1`]), a key of another
+    /// algorithm or an inconsistent key:
     /// `InvalidKeyEncoding`.
     pub fn import_pkcs8(secret: SecretBytes) -> Result<Self, CryptoError> {
         let pkcs8 = pkcs8_der(&secret)?;
         drop(secret);
         Self::from_der(pkcs8)
+    }
+
+    /// Import a PKCS#1 `RSAPrivateKey` (RFC 8017; DER, or PEM `-----BEGIN RSA PRIVATE KEY-----`,
+    /// the form of `openssl genrsa -traditional` and of GitHub application keys). Parsed by
+    /// `aws-lc-rs` and kept as PKCS#8, like every other key: [`RsaSigningKey::export_pkcs8`]
+    /// returns PKCS#8. Same limits as [`RsaSigningKey::import_pkcs8`]: a key outside 2048 to 4096
+    /// bits, an encrypted PEM key (`Proc-Type` headers), a PKCS#8 key, a key of another
+    /// algorithm or an inconsistent key: `InvalidKeyEncoding` (`KeyTooWeak` for a well-formed
+    /// key under 2048 bits that AWS-LC would accept).
+    pub fn import_pkcs1(secret: SecretBytes) -> Result<Self, CryptoError> {
+        let pkcs1 = private_key_der(&secret, PEM_RSA_BEGIN, PEM_RSA_END)?;
+        drop(secret);
+        let pair = RsaKeyPair::from_der(&pkcs1).map_err(|_| CryptoError::InvalidKeyEncoding)?;
+        drop(pkcs1);
+        let document: Pkcs8V1Der<'static> =
+            pair.as_der().map_err(|_| CryptoError::InvalidKeyEncoding)?;
+        Self::from_der(wiped(document.as_ref()))
     }
 
     fn from_der(pkcs8: Zeroizing<Vec<u8>>) -> Result<Self, CryptoError> {
