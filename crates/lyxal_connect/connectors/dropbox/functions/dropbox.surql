@@ -79,20 +79,20 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_dropbox_v0_account_whoami_response($p: 
 -- sessions de téléversement et les fichiers plus grands en flux vers lyxal_storage sont à venir).
 
 DEFINE FUNCTION OVERWRITE fn::connect_op_dropbox_v0_files_upload_request($p: object) -> object {
-    LET $input = $p.input;
+    LET $entry = $p.input;
     -- Mode update : révision attendue (sans elle, Dropbox refuse l'argument)
-    LET $mode = IF $input.mode = "update" { fn::connect_op_dropbox_v0_compact({ ".tag": "update", update: $input.rev }) } ELSE { $input.mode ?? "add" };
+    LET $mode = IF $entry.mode = "update" { fn::connect_op_dropbox_v0_compact({ ".tag": "update", update: $entry.rev }) } ELSE { $entry.mode ?? "add" };
     RETURN {
         method: "POST",
         url: "https://content.dropboxapi.com/2/files/upload",
         json_headers: { "dropbox-api-arg": fn::connect_op_dropbox_v0_compact({
-            path: $input.path,
+            path: $entry.path,
             mode: $mode,
-            autorename: $input.autorename,
-            mute: $input.mute,
-            strict_conflict: $input.strict_conflict
+            autorename: $entry.autorename,
+            mute: $entry.mute,
+            strict_conflict: $entry.strict_conflict
         }) },
-        body: { base64: $input.content_base64, content_type: "application/octet-stream" },
+        body: { base64: $entry.content_base64, content_type: "application/octet-stream" },
         auth: "default"
     };
 } COMMENT "Dropbox POST content/2/files/upload : construit la requête ({ input : path, mode (add, overwrite, update avec rev), autorename, mute, strict_conflict, content_base64 }) ; réponse déclarée (métadonnées du fichier écrit)" PERMISSIONS FULL;

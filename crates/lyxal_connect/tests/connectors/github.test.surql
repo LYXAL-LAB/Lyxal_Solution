@@ -93,12 +93,12 @@ RETURN fn::connect_op_github_v0_link_next("<https://api.github.com/user/repos?pa
 -- test: repo_event_changes : premier passage, événements plus récents que le curseur, page suivante tant que tout est nouveau
 -- en tant que: runner
 {
-    LET $event = |$id: string| { id: $id, type: "PushEvent", actor: { login: "exemple" }, repo: { name: "exemple/depot" }, payload: { ref: "refs/heads/main" }, public: false, created_at: "2026-12-02T10:00:00Z" };
+    LET $sample = |$id: string| { id: $id, type: "PushEvent", actor: { login: "exemple" }, repo: { name: "exemple/depot" }, payload: { ref: "refs/heads/main" }, public: false, created_at: "2026-12-02T10:00:00Z" };
     LET $link = { link: "<https://api.github.com/repositories/5001/events?page=2>; rel=\"next\"" };
     LET $request = fn::connect_op_github_v0_repo_event_changes_request({ input: { owner: "exemple", repo: "depot" }, config: {}, account: {}, language: "fr" });
-    LET $initial = fn::connect_op_github_v0_repo_event_changes_response({ response: { status: 200, headers: $link, body: [$event("12"), $event("11")] }, input: { owner: "exemple", repo: "depot" }, language: "fr" });
-    LET $all_new = fn::connect_op_github_v0_repo_event_changes_response({ response: { status: 200, headers: $link, body: [$event("15"), $event("14")] }, input: { cursor: "12" }, language: "fr" });
-    LET $reached = fn::connect_op_github_v0_repo_event_changes_response({ response: { status: 200, headers: $link, body: [$event("13"), $event("12")] }, input: { cursor: "12" }, page: { url: "https://api.github.com/repositories/5001/events?page=2", top: "15" }, language: "fr" });
+    LET $initial = fn::connect_op_github_v0_repo_event_changes_response({ response: { status: 200, headers: $link, body: [$sample("12"), $sample("11")] }, input: { owner: "exemple", repo: "depot" }, language: "fr" });
+    LET $all_new = fn::connect_op_github_v0_repo_event_changes_response({ response: { status: 200, headers: $link, body: [$sample("15"), $sample("14")] }, input: { cursor: "12" }, language: "fr" });
+    LET $reached = fn::connect_op_github_v0_repo_event_changes_response({ response: { status: 200, headers: $link, body: [$sample("13"), $sample("12")] }, input: { cursor: "12" }, page: { url: "https://api.github.com/repositories/5001/events?page=2", top: "15" }, language: "fr" });
     RETURN $request == { method: "GET", path: ["repos", "exemple", "depot", "events"], query: { per_page: "100" }, headers: { accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28" }, auth: "default" }
         AND fn::connect_op_github_v0_repo_event_changes_request({ input: { owner: "exemple", repo: "depot", cursor: "12" }, config: {}, account: {}, page: { url: "https://api.github.com/repositories/5001/events?page=2", top: "15" }, language: "fr" }).url = "https://api.github.com/repositories/5001/events?page=2"
         AND $initial.data == { output: { items: [], cursor: "12" } }
