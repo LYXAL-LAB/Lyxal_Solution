@@ -1,0 +1,2734 @@
+{
+  "operations": [
+    {
+      "id": "enterprise_copilot_metric_report_enterprise_day_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures d'usage de Copilot d'une entreprise pour un jour donné",
+        "en": "Get Copilot enterprise usage metrics for a specific day"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "day": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "copilot",
+          "metrics",
+          "reports",
+          "enterprise-1-day"
+        ],
+        "query": {
+          "day": "input.day"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/download_links",
+        "key": "enterprise1_day"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "enterprise_copilot_metric_report_enterprise_latest_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures d'usage de Copilot d'une entreprise sur les 28 derniers jours",
+        "en": "Get Copilot enterprise usage metrics"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "copilot",
+          "metrics",
+          "reports",
+          "enterprise-28-day",
+          "latest"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/download_links",
+        "key": "latest"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "enterprise_copilot_metric_report_repos_day_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport Copilot par dépôt d'une entreprise pour un jour donné",
+        "en": "Get Copilot enterprise repository report for a specific day"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "day": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "copilot",
+          "metrics",
+          "reports",
+          "repos-1-day"
+        ],
+        "query": {
+          "day": "input.day"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/download_links",
+        "key": "repos1_day"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "enterprise_copilot_metric_report_user_teams_day_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport Copilot par équipe d'une entreprise pour un jour donné",
+        "en": "Get Copilot enterprise user-teams report for a specific day"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "day": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "copilot",
+          "metrics",
+          "reports",
+          "user-teams-1-day"
+        ],
+        "query": {
+          "day": "input.day"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/download_links",
+        "key": "user_teams1_day"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "enterprise_copilot_metric_report_users_day_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures d'usage de Copilot par utilisateur d'une entreprise pour un jour donné",
+        "en": "Get Copilot users usage metrics for a specific day"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "day": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "copilot",
+          "metrics",
+          "reports",
+          "users-1-day"
+        ],
+        "query": {
+          "day": "input.day"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/download_links",
+        "key": "users1_day"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "enterprise_copilot_metric_report_users_latest_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures d'usage de Copilot par utilisateur d'une entreprise sur les 28 derniers jours",
+        "en": "Get Copilot users usage metrics"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "copilot",
+          "metrics",
+          "reports",
+          "users-28-day",
+          "latest"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/download_links",
+        "key": "latest"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "enterprise_copilot_policy_code_review_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la politique de revue de code par Copilot d'une entreprise",
+        "en": "Get the Copilot code review policy for an enterprise"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "copilot",
+          "policies",
+          "code-review"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "enterprise_copilot_policy_code_review_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer la politique de revue de code par Copilot d'une entreprise",
+        "en": "Set the Copilot code review policy for an enterprise"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "policy_state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled_for_all_organizations",
+                    "disabled_for_all_organizations",
+                    "configured_by_organization_admins"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "copilot",
+          "policies",
+          "code-review"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "policy_state": "input.policy_state"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "enterprise_copilot_policy_coding_agent_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer la politique de l'agent de code d'une entreprise",
+        "en": "Set the coding agent policy for an enterprise"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "policy_state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled_for_all_orgs",
+                    "disabled_for_all_orgs",
+                    "enabled_for_selected_orgs",
+                    "configured_by_org_admins"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "copilot",
+          "policies",
+          "coding_agent"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "policy_state": "input.policy_state"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "enterprise_copilot_policy_coding_agent_organization_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des organisations à la politique de l'agent de code d'une entreprise",
+        "en": "Add organizations to the enterprise coding agent policy"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "organizations": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "custom_properties": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "property_name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "copilot",
+          "policies",
+          "coding_agent",
+          "organizations"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "organizations": "input.organizations",
+            "custom_properties": "input.custom_properties"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "enterprise_copilot_policy_coding_agent_organization_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des organisations de la politique de l'agent de code d'une entreprise",
+        "en": "Remove organizations from the enterprise coding agent policy"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "organizations": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "custom_properties": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "property_name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "values": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "copilot",
+          "policies",
+          "coding_agent",
+          "organizations"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "organizations": "input.organizations",
+            "custom_properties": "input.custom_properties"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_billing_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les places et réglages Copilot d'une organisation",
+        "en": "Get Copilot seat information and settings for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "billing"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_billing_seat_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les places Copilot attribuées dans une organisation",
+        "en": "List all Copilot seat assignments for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "billing",
+          "seats"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/seats",
+        "key": "seats"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_billing_selected_team_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des équipes à l'abonnement Copilot d'une organisation",
+        "en": "Add teams to the Copilot subscription for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "selected_teams": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "billing",
+          "selected_teams"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "selected_teams": "input.selected_teams"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_billing_selected_team_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des équipes de l'abonnement Copilot d'une organisation",
+        "en": "Remove teams from the Copilot subscription for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "selected_teams": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "billing",
+          "selected_teams"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "selected_teams": "input.selected_teams"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_billing_selected_user_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des utilisateurs à l'abonnement Copilot d'une organisation",
+        "en": "Add users to the Copilot subscription for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "selected_usernames": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "billing",
+          "selected_users"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "selected_usernames": "input.selected_usernames"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_billing_selected_user_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des utilisateurs de l'abonnement Copilot d'une organisation",
+        "en": "Remove users from the Copilot subscription for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "selected_usernames": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "billing",
+          "selected_users"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "selected_usernames": "input.selected_usernames"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_code_review_runner_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la configuration de l'exécuteur de la revue de code Copilot d'une organisation",
+        "en": "Get the Copilot code review runner configuration for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "code-review",
+          "runner"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/runner_labels",
+        "key": "runner"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_code_review_runner_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer la configuration de l'exécuteur de la revue de code Copilot d'une organisation",
+        "en": "Set the Copilot code review runner configuration for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "runner_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "standard",
+                    "labeled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "runner_labels": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "runner_group_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "allow_repository_customization": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "code-review",
+          "runner"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "runner_type": "input.runner_type",
+            "runner_labels": "input.runner_labels",
+            "runner_group_name": "input.runner_group_name",
+            "allow_repository_customization": "input.allow_repository_customization"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_code_review_setting_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages de la revue de code Copilot d'une organisation",
+        "en": "Get Copilot code review settings for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "code-review",
+          "settings"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/available_review_efforts",
+        "key": "settings"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_code_review_setting_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les réglages de la revue de code Copilot d'une organisation",
+        "en": "Update Copilot code review settings for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "default_review_effort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "code-review",
+          "settings"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "default_review_effort": "input.default_review_effort"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_coding_agent_permission_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les permissions de l'agent cloud Copilot d'une organisation",
+        "en": "Get Copilot cloud agent permissions for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "coding-agent",
+          "permissions"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_coding_agent_permission_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer les permissions de l'agent cloud Copilot d'une organisation",
+        "en": "Set Copilot cloud agent permissions for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "enabled_repositories": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "selected",
+                    "none"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "coding-agent",
+          "permissions"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "enabled_repositories": "input.enabled_repositories"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_coding_agent_permission_repository_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dépôts d'une organisation où l'agent cloud Copilot est activé",
+        "en": "List repositories enabled for Copilot cloud agent in an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "coding-agent",
+          "permissions",
+          "repositories"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "page": "input.page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/repositories",
+        "key": "repositories"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_coding_agent_permission_repository_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer les dépôts d'une organisation où l'agent cloud Copilot est activé",
+        "en": "Set selected repositories for Copilot cloud agent in an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "selected_repository_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "coding-agent",
+          "permissions",
+          "repositories"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "selected_repository_ids": "input.selected_repository_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_coding_agent_permission_repository_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Activer l'agent cloud Copilot pour un dépôt d'une organisation",
+        "en": "Enable a repository for Copilot cloud agent in an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repository_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "coding-agent",
+          "permissions",
+          "repositories",
+          "input.repository_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_coding_agent_permission_repository_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver l'agent cloud Copilot pour un dépôt d'une organisation",
+        "en": "Disable a repository for Copilot cloud agent in an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repository_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "coding-agent",
+          "permissions",
+          "repositories",
+          "input.repository_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_content_exclusion_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les règles d'exclusion de contenu de Copilot d'une organisation",
+        "en": "Get Copilot content exclusion rules for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "content_exclusion"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_content_exclusion_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer les règles d'exclusion de contenu de Copilot d'une organisation",
+        "en": "Set Copilot content exclusion rules for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "content_exclusion"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_metric_report_organization_day_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures d'usage de Copilot d'une organisation pour un jour donné",
+        "en": "Get Copilot organization usage metrics for a specific day"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "day": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "metrics",
+          "reports",
+          "organization-1-day"
+        ],
+        "query": {
+          "day": "input.day"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/download_links",
+        "key": "organization1_day"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_metric_report_organization_latest_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures d'usage de Copilot d'une organisation sur les 28 derniers jours",
+        "en": "Get Copilot organization usage metrics"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "metrics",
+          "reports",
+          "organization-28-day",
+          "latest"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/download_links",
+        "key": "latest"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_metric_report_repos_day_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport Copilot par dépôt d'une organisation pour un jour donné",
+        "en": "Get Copilot organization repository report for a specific day"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "day": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "metrics",
+          "reports",
+          "repos-1-day"
+        ],
+        "query": {
+          "day": "input.day"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/download_links",
+        "key": "repos1_day"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_metric_report_user_teams_day_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport Copilot par équipe d'une organisation pour un jour donné",
+        "en": "Get Copilot organization user-teams report for a specific day"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "day": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "metrics",
+          "reports",
+          "user-teams-1-day"
+        ],
+        "query": {
+          "day": "input.day"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/download_links",
+        "key": "user_teams1_day"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_metric_report_users_day_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures d'usage de Copilot par utilisateur d'une organisation pour un jour donné",
+        "en": "Get Copilot organization users usage metrics for a specific day"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "day": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "metrics",
+          "reports",
+          "users-1-day"
+        ],
+        "query": {
+          "day": "input.day"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/download_links",
+        "key": "users1_day"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_metric_report_users_latest_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les mesures d'usage de Copilot par utilisateur d'une organisation sur les 28 derniers jours",
+        "en": "Get Copilot organization users usage metrics"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "metrics",
+          "reports",
+          "users-28-day",
+          "latest"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/download_links",
+        "key": "latest"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_policy_code_review_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la politique de revue de code par Copilot d'une organisation",
+        "en": "Get the Copilot code review policy for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "policies",
+          "code-review"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_copilot_policy_code_review_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer la politique de revue de code par Copilot d'une organisation",
+        "en": "Set the Copilot code review policy for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "orgs",
+          "input.org",
+          "copilot",
+          "policies",
+          "code-review"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "state": "input.state"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_member_copilot_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'attribution d'une place Copilot à un utilisateur",
+        "en": "Get Copilot seat assignment details for a user"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "members",
+          "input.username",
+          "copilot"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_team_copilot_customization_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les personnalisations Copilot d'une équipe",
+        "en": "Get Copilot customizations for a team"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "teams",
+          "input.team_slug",
+          "copilot",
+          "customizations"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_team_copilot_customization_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer les personnalisations Copilot d'une équipe",
+        "en": "Set Copilot customizations for a team"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "plugin_assignments": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "extra_known_marketplaces": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "orgs",
+          "input.org",
+          "teams",
+          "input.team_slug",
+          "copilot",
+          "customizations"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "pluginAssignments": "input.plugin_assignments",
+            "extraKnownMarketplaces": "input.extra_known_marketplaces"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_team_copilot_customization_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer les personnalisations Copilot d'une équipe",
+        "en": "Delete Copilot customizations for a team"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "orgs",
+          "input.org",
+          "teams",
+          "input.team_slug",
+          "copilot",
+          "customizations"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "repo_copilot_cloud_agent_configuration_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la configuration de l'agent cloud Copilot d'un dépôt",
+        "en": "Get Copilot cloud agent configuration for a repository"
+      },
+      "input": {
+        "fields": {
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "repos",
+          "input.owner",
+          "input.repo",
+          "copilot",
+          "cloud-agent",
+          "configuration"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/custom_allowlist",
+        "key": "configuration"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "repo_copilot_code_review_setting_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les réglages de la revue de code Copilot d'un dépôt",
+        "en": "Get Copilot code review settings for a repository"
+      },
+      "input": {
+        "fields": {
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "repos",
+          "input.owner",
+          "input.repo",
+          "copilot",
+          "code-review",
+          "settings"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/available_review_efforts",
+        "key": "settings"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "repo_copilot_code_review_setting_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les réglages de la revue de code Copilot d'un dépôt",
+        "en": "Update Copilot code review settings for a repository"
+      },
+      "input": {
+        "fields": {
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "review_effort": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "severity_filter": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "no_filter",
+                    "low",
+                    "low_and_medium"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "custom_instructions_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "mcp_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "cross_repo_context_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "repos",
+          "input.owner",
+          "input.repo",
+          "copilot",
+          "code-review",
+          "settings"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "review_effort": "input.review_effort",
+            "severity_filter": "input.severity_filter",
+            "custom_instructions_enabled": "input.custom_instructions_enabled",
+            "mcp_enabled": "input.mcp_enabled",
+            "cross_repo_context_enabled": "input.cross_repo_context_enabled"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    }
+  ]
+}

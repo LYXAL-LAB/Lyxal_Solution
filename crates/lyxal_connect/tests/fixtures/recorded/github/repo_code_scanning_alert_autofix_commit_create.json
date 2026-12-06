@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple",
+    "alert_number": 1,
+    "target_ref": "refs/heads/fix-bug",
+    "message": "Let's fix this 🪲!"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/repos/exemple/exemple/code-scanning/alerts/1/autofix/commits",
+    "query": {},
+    "body_json": {
+      "target_ref": "refs/heads/fix-bug",
+      "message": "Let's fix this 🪲!"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "target_ref": "refs/heads/main",
+      "sha": "178f4f6090b3fccad4a65b3e83d076a622d59652"
+    }
+  },
+  "output": {
+    "target_ref": "refs/heads/main",
+    "sha": "178f4f6090b3fccad4a65b3e83d076a622d59652"
+  }
+}

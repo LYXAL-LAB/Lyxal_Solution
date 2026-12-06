@@ -1,0 +1,47 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple",
+    "body": {
+      "language": "csharp",
+      "query_pack": "aGVsbG8=",
+      "repositories": [
+        "octocat/Hello-World",
+        "octocat/example"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/repos/exemple/exemple/code-scanning/codeql/variant-analyses",
+    "query": {},
+    "body_json": {
+      "language": "csharp",
+      "query_pack": "aGVsbG8=",
+      "repositories": [
+        "octocat/Hello-World",
+        "octocat/example"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "$ref": "#/components/examples/code-scanning-variant-analysis"
+    }
+  },
+  "output": {
+    "$ref": "#/components/examples/code-scanning-variant-analysis"
+  }
+}

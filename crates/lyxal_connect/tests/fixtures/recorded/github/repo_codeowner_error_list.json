@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/repos/exemple/exemple/codeowners/errors",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "errors": [
+        {
+          "line": 3,
+          "column": 1,
+          "kind": "Invalid pattern",
+          "source": "***/*.rb @monalisa",
+          "suggestion": "Did you mean `**/*.rb`?",
+          "message": "Invalid pattern on line 3: Did you mean `**/*.rb`?\n\n  ***/*.rb @monalisa\n  ^",
+          "path": ".github/CODEOWNERS"
+        },
+        {
+          "line": 7,
+          "column": 7,
+          "kind": "Invalid owner",
+          "source": "*.txt docs@",
+          "suggestion": null,
+          "message": "Invalid owner on line 7:\n\n  *.txt docs@\n        ^",
+          "path": ".github/CODEOWNERS"
+        }
+      ]
+    }
+  },
+  "output": {
+    "errors": [
+      {
+        "line": 3,
+        "column": 1,
+        "kind": "Invalid pattern",
+        "source": "***/*.rb @monalisa",
+        "suggestion": "Did you mean `**/*.rb`?",
+        "message": "Invalid pattern on line 3: Did you mean `**/*.rb`?\n\n  ***/*.rb @monalisa\n  ^",
+        "path": ".github/CODEOWNERS"
+      },
+      {
+        "line": 7,
+        "column": 7,
+        "kind": "Invalid owner",
+        "source": "*.txt docs@",
+        "suggestion": null,
+        "message": "Invalid owner on line 7:\n\n  *.txt docs@\n        ^",
+        "path": ".github/CODEOWNERS"
+      }
+    ]
+  }
+}

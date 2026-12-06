@@ -1,0 +1,108 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple",
+    "targets": "branch,tag,push",
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/repos/exemple/exemple/rulesets",
+    "query": {
+      "per_page": "1",
+      "targets": "branch,tag,push"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 42,
+        "name": "super cool ruleset",
+        "source_type": "Repository",
+        "source": "monalisa/my-repo",
+        "enforcement": "enabled",
+        "node_id": "RRS_lACkVXNlcgQB",
+        "_links": {
+          "self": {
+            "href": "https://api.github.com/repos/monalisa/my-repo/rulesets/42"
+          },
+          "html": {
+            "href": "https://github.com/monalisa/my-repo/rules/42"
+          }
+        },
+        "created_at": "2023-07-15T08:43:03Z",
+        "updated_at": "2023-08-23T16:29:47Z"
+      },
+      {
+        "id": 314,
+        "name": "Another ruleset",
+        "source_type": "Repository",
+        "source": "monalisa/my-repo",
+        "enforcement": "enabled",
+        "node_id": "RRS_lACkVXNlcgQQ",
+        "_links": {
+          "self": {
+            "href": "https://api.github.com/repos/monalisa/my-repo/rulesets/314"
+          },
+          "html": {
+            "href": "https://github.com/monalisa/my-repo/rules/314"
+          }
+        },
+        "created_at": "2023-08-15T08:43:03Z",
+        "updated_at": "2023-09-23T16:29:47Z"
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 42,
+      "name": "super cool ruleset",
+      "source_type": "Repository",
+      "source": "monalisa/my-repo",
+      "enforcement": "enabled",
+      "node_id": "RRS_lACkVXNlcgQB",
+      "_links": {
+        "self": {
+          "href": "https://api.github.com/repos/monalisa/my-repo/rulesets/42"
+        },
+        "html": {
+          "href": "https://github.com/monalisa/my-repo/rules/42"
+        }
+      },
+      "created_at": "2023-07-15T08:43:03Z",
+      "updated_at": "2023-08-23T16:29:47Z"
+    },
+    {
+      "id": 314,
+      "name": "Another ruleset",
+      "source_type": "Repository",
+      "source": "monalisa/my-repo",
+      "enforcement": "enabled",
+      "node_id": "RRS_lACkVXNlcgQQ",
+      "_links": {
+        "self": {
+          "href": "https://api.github.com/repos/monalisa/my-repo/rulesets/314"
+        },
+        "html": {
+          "href": "https://github.com/monalisa/my-repo/rules/314"
+        }
+      },
+      "created_at": "2023-08-15T08:43:03Z",
+      "updated_at": "2023-09-23T16:29:47Z"
+    }
+  ],
+  "next": {
+    "page": 2
+  }
+}

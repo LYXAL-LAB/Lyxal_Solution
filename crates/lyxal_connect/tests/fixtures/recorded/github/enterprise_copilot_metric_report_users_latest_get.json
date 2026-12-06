@@ -1,0 +1,37 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "enterprise": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/enterprises/exemple/copilot/metrics/reports/users-28-day/latest",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "download_links": [
+        "https://example.com/copilot-usage-report-1.ndjson",
+        "https://example.com/copilot-usage-report-2.ndjson"
+      ],
+      "report_start_day": "2025-07-01",
+      "report_end_day": "2025-07-28"
+    }
+  },
+  "output": {
+    "latest": [
+      "https://example.com/copilot-usage-report-1.ndjson",
+      "https://example.com/copilot-usage-report-2.ndjson"
+    ]
+  }
+}

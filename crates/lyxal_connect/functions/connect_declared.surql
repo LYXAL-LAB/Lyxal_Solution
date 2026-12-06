@@ -135,6 +135,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_failure($errors: object, $respons
         ELSE IF $style = "slack_ok" { $body.error }
         ELSE IF $style = "graphql_errors" { $body.errors[0].extensions.code }
         ELSE IF $style = "json_pointer" { fn::connect_declared_pointer($body, $errors.code) }
+        ELSE IF $style = "github" { $body.errors[0].code }
         ELSE { NONE };
     LET $provider = fn::connect_declared_text($found);
     LET $details = fn::connect_declared_compact({ status: $status, provider_code: IF type::is_string($provider) { $provider } ELSE { NONE } });
@@ -145,11 +146,17 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_failure($errors: object, $respons
     LET $by_cost = IF $style = "graphql_errors" AND type::is_number($cost.requestedQueryCost) AND type::is_number($throttle.currentlyAvailable) AND type::is_number($throttle.restoreRate) AND $throttle.restoreRate > 0 {
         math::max([1, <int> math::ceil(<float> ($cost.requestedQueryCost - $throttle.currentlyAvailable) / $throttle.restoreRate)])
     } ELSE { NONE };
-    LET $retry = fn::connect_declared_compact({ retry_after: $response.headers["retry-after"] ?? $by_cost });
+    -- GitHub : fin de la fenêtre de débit (x-ratelimit-reset, secondes Unix) moins maintenant
+    LET $reset = $response.headers["x-ratelimit-reset"];
+    LET $by_reset = IF $style = "github" AND type::is_string($reset) AND string::is_numeric($reset) AND string::len($reset) <= 12 {
+        <string> math::max([1, <int> $reset - time::unix(time::now())])
+    } ELSE { NONE };
+    LET $retry = fn::connect_declared_compact({ retry_after: $response.headers["retry-after"] ?? $by_cost ?? $by_reset });
     LET $rate = $status = 429
         OR ($style = "slack_ok" AND $provider = "ratelimited")
         OR ($style = "google" AND $status = 403 AND $provider IN ["rateLimitExceeded", "userRateLimitExceeded", "RATE_LIMIT_EXCEEDED"])
-        OR ($style = "graphql_errors" AND $provider = "THROTTLED");
+        OR ($style = "graphql_errors" AND $provider = "THROTTLED")
+        OR ($style = "github" AND $status = 403 AND ($response.headers["x-ratelimit-remaining"] = "0" OR $response.headers["retry-after"] IS NOT NONE));
     IF $rate { RETURN { code: "CONNECT_REMOTE_RATE_LIMITED", details: object::extend($details, $retry) }; };
     IF $status >= 500 { RETURN { code: "CONNECT_REMOTE_UNAVAILABLE", details: object::extend($details, $retry) }; };
     LET $refused = $status = 401
@@ -163,8 +170,11 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_failure($errors: object, $respons
     IF $style = "stripe" AND $status = 400 AND $body.error.type = "invalid_request_error" AND type::is_string($body.error.param) {
         RETURN { code: "CONNECT_INPUT_INVALID", details: object::extend($details, { param: $body.error.param }) };
     };
+    IF $style = "github" AND $status = 422 AND type::is_string($body.errors[0].field) {
+        RETURN { code: "CONNECT_INPUT_INVALID", details: object::extend($details, { param: $body.errors[0].field }) };
+    };
     RETURN { code: "CONNECT_REMOTE_REJECTED", details: $details };
-} COMMENT "Interne (opérations déclarées) : échec d'une réponse lu selon le style déclaré ($errors : http_status, stripe, google, graph, slack_ok, graphql_errors avec le pointeur user_errors facultatif, json_pointer avec le pointeur code) : NONE pour un succès (2xx ; ok vrai pour slack_ok ; sans errors ni userErrors pour graphql_errors), sinon { code (liste fermée : refus pour des userErrors non vides avec le code du premier ; débit avec retry_after, lu dans Retry-After ou calculé par le coût GraphQL extensions.cost, indisponibilité, identifiants refusés, portée manquante, paramètre refusé par Stripe, refus), details ({ status, provider_code, retry_after, param }) }";
+} COMMENT "Interne (opérations déclarées) : échec d'une réponse lu selon le style déclaré ($errors : http_status, stripe, google, graph, slack_ok, graphql_errors avec le pointeur user_errors facultatif, json_pointer avec le pointeur code, github) : NONE pour un succès (2xx ; ok vrai pour slack_ok ; sans errors ni userErrors pour graphql_errors), sinon { code (liste fermée : refus pour des userErrors non vides avec le code du premier ; débit avec retry_after, lu dans Retry-After, calculé par le coût GraphQL extensions.cost ou par x-ratelimit-reset de GitHub (403 ou 429 avec x-ratelimit-remaining à 0 ou Retry-After), indisponibilité, identifiants refusés, portée manquante, paramètre refusé par Stripe ou par la validation de GitHub (422, champ du premier élément de errors), refus), details ({ status, provider_code, retry_after, param }) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_next (interne)

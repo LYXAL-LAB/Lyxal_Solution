@@ -1,0 +1,233 @@
+{
+  "operations": [
+    {
+      "id": "skill_plugin_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les extensions de compétences",
+        "en": "List skills plugins"
+      },
+      "input": {
+        "fields": {
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "start_cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9]+$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "ai",
+          "plugins"
+        ],
+        "query": {
+          "page_size": "input.page_size",
+          "start_cursor": "input.start_cursor"
+        },
+        "headers": {
+          "notion-version": "2026-12-01"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start_cursor",
+        "next": "/next_cursor",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "plugins"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "skill_plugin_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le dossier d'une extension de compétences",
+        "en": "Get a plugin directory"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "ai",
+          "plugins",
+          "input.id"
+        ],
+        "headers": {
+          "notion-version": "2026-12-01"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "skill_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le dossier d'une compétence",
+        "en": "Get a skill directory"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "ai",
+          "skills",
+          "input.id"
+        ],
+        "headers": {
+          "notion-version": "2026-12-01"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "skill_upload",
+      "effect": "write",
+      "labels": {
+        "fr": "Importer une compétence (archive tar compressée par gzip)",
+        "en": "Upload a skill (gzip-compressed tar archive)"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_base64": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "base64",
+                "options": {
+                  "require_padding": false,
+                  "url_safe": false
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "ai",
+          "skills",
+          "input.id",
+          "upload"
+        ],
+        "headers": {
+          "notion-version": "2026-12-01"
+        },
+        "body": {
+          "encoder": "multipart_form_data",
+          "value": {
+            "file": {
+              "field": "file",
+              "filename": "skill.tar.gz",
+              "content_type": "application/gzip",
+              "content_base64": "input.content_base64"
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

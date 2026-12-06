@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_id": "exemple",
+    "project_number": 1,
+    "name": "All Issues",
+    "layout": "table",
+    "filter": "is:issue",
+    "visible_fields": [
+      123,
+      456,
+      789
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/users/exemple/projectsV2/1/views",
+    "query": {},
+    "body_json": {
+      "name": "All Issues",
+      "layout": "table",
+      "filter": "is:issue",
+      "visible_fields": [
+        123,
+        456,
+        789
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "$ref": "#/components/examples/projects-v2-view"
+    }
+  },
+  "output": {
+    "$ref": "#/components/examples/projects-v2-view"
+  }
+}

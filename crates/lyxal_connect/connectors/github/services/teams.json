@@ -1,0 +1,1350 @@
+{
+  "operations": [
+    {
+      "id": "org_team_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les équipes d'une organisation",
+        "en": "List teams"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "team_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "enterprise",
+                    "organization"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "teams"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "page": "input.page",
+          "team_type": "input.team_type"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_team_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une équipe",
+        "en": "Create a team"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "maintainers": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "repo_names": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "privacy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "secret",
+                    "closed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "notification_setting": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "notifications_enabled",
+                    "notifications_disabled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "permission": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "pull",
+                    "push"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "parent_team_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "parent_team_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "orgs",
+          "input.org",
+          "teams"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "maintainers": "input.maintainers",
+            "repo_names": "input.repo_names",
+            "privacy": "input.privacy",
+            "notification_setting": "input.notification_setting",
+            "permission": "input.permission",
+            "parent_team_id": "input.parent_team_id",
+            "parent_team_slug": "input.parent_team_slug"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_team_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une équipe par son nom",
+        "en": "Get a team by name"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "teams",
+          "input.team_slug"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_team_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une équipe",
+        "en": "Update a team"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "privacy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "secret",
+                    "closed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "notification_setting": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "notifications_enabled",
+                    "notifications_disabled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "permission": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "pull",
+                    "push",
+                    "admin"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "parent_team_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "nullable": true
+          },
+          "parent_team_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "orgs",
+          "input.org",
+          "teams",
+          "input.team_slug"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "privacy": "input.privacy",
+            "notification_setting": "input.notification_setting",
+            "permission": "input.permission",
+            "parent_team_id": "input.parent_team_id",
+            "parent_team_slug": "input.parent_team_slug"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_team_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une équipe",
+        "en": "Delete a team"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "orgs",
+          "input.org",
+          "teams",
+          "input.team_slug"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_team_invitation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les invitations en attente d'une équipe",
+        "en": "List pending team invitations"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "teams",
+          "input.team_slug",
+          "invitations"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "page": "input.page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_team_member_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les membres d'une équipe",
+        "en": "List team members"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "member",
+                    "maintainer",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "teams",
+          "input.team_slug",
+          "members"
+        ],
+        "query": {
+          "role": "input.role",
+          "per_page": "input.per_page",
+          "page": "input.page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_team_membership_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'appartenance d'un utilisateur à une équipe",
+        "en": "Get team membership for a user"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "teams",
+          "input.team_slug",
+          "memberships",
+          "input.username"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_team_membership_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un utilisateur à une équipe ou modifier son rôle",
+        "en": "Add or update team membership for a user"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "member",
+                    "maintainer"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "orgs",
+          "input.org",
+          "teams",
+          "input.team_slug",
+          "memberships",
+          "input.username"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "role": "input.role"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_team_membership_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un utilisateur d'une équipe",
+        "en": "Remove team membership for a user"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "orgs",
+          "input.org",
+          "teams",
+          "input.team_slug",
+          "memberships",
+          "input.username"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_team_repo_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dépôts d'une équipe",
+        "en": "List team repositories"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "teams",
+          "input.team_slug",
+          "repos"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "page": "input.page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_team_repo_check",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier les permissions d'une équipe sur un dépôt",
+        "en": "Check team permissions for a repository"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "teams",
+          "input.team_slug",
+          "repos",
+          "input.owner",
+          "input.repo"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_team_repo_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un dépôt à une équipe ou modifier ses permissions",
+        "en": "Add or update team repository permissions"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "permission": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "orgs",
+          "input.org",
+          "teams",
+          "input.team_slug",
+          "repos",
+          "input.owner",
+          "input.repo"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "permission": "input.permission"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_team_repo_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un dépôt d'une équipe",
+        "en": "Remove a repository from a team"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "orgs",
+          "input.org",
+          "teams",
+          "input.team_slug",
+          "repos",
+          "input.owner",
+          "input.repo"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_team_child_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les sous-équipes d'une équipe",
+        "en": "List child teams"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "teams",
+          "input.team_slug",
+          "teams"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "page": "input.page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "user_team_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les équipes de l'utilisateur connecté",
+        "en": "List teams for the authenticated user"
+      },
+      "input": {
+        "fields": {
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "teams"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "page": "input.page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "github"
+      }
+    }
+  ]
+}

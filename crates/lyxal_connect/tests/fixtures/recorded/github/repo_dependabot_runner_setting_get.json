@@ -1,0 +1,36 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/repos/exemple/exemple/dependabot/runner-settings",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "runner_type": "labeled",
+      "runner_labels": [
+        "dependabot"
+      ],
+      "runner_group": "dependabot-runners"
+    }
+  },
+  "output": {
+    "runner_settings": [
+      "dependabot"
+    ]
+  }
+}

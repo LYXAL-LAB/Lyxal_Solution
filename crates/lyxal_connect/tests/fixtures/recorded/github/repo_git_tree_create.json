@@ -1,0 +1,75 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple",
+    "tree": [
+      {
+        "path": "file.rb",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "44b4fc6d56897b048c772eb4087f854f46256132"
+      }
+    ],
+    "base_tree": "9fb037999f264ba9a7fc6274d15fa3ae2ab98312"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/repos/exemple/exemple/git/trees",
+    "query": {},
+    "body_json": {
+      "tree": [
+        {
+          "path": "file.rb",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "44b4fc6d56897b048c772eb4087f854f46256132"
+        }
+      ],
+      "base_tree": "9fb037999f264ba9a7fc6274d15fa3ae2ab98312"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "sha": "cd8274d15fa3ae2ab983129fb037999f264ba9a7",
+      "url": "https://api.github.com/repos/octocat/Hello-World/trees/cd8274d15fa3ae2ab983129fb037999f264ba9a7",
+      "tree": [
+        {
+          "path": "file.rb",
+          "mode": "100644",
+          "type": "blob",
+          "size": 132,
+          "sha": "7c258a9869f33c1e1e1f74fbb32f07c86cb5a75b",
+          "url": "https://api.github.com/repos/octocat/Hello-World/git/blobs/7c258a9869f33c1e1e1f74fbb32f07c86cb5a75b"
+        }
+      ],
+      "truncated": true
+    }
+  },
+  "output": {
+    "sha": "cd8274d15fa3ae2ab983129fb037999f264ba9a7",
+    "url": "https://api.github.com/repos/octocat/Hello-World/trees/cd8274d15fa3ae2ab983129fb037999f264ba9a7",
+    "tree": [
+      {
+        "path": "file.rb",
+        "mode": "100644",
+        "type": "blob",
+        "size": 132,
+        "sha": "7c258a9869f33c1e1e1f74fbb32f07c86cb5a75b",
+        "url": "https://api.github.com/repos/octocat/Hello-World/git/blobs/7c258a9869f33c1e1e1f74fbb32f07c86cb5a75b"
+      }
+    ],
+    "truncated": true
+  }
+}

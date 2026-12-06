@@ -1,0 +1,70 @@
+{
+  "operations": [
+    {
+      "id": "gitignore_template_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les modèles gitignore",
+        "en": "Get all gitignore templates"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "gitignore",
+          "templates"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "gitignore_template_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un modèle gitignore",
+        "en": "Get a gitignore template"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "gitignore",
+          "templates",
+          "input.name"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    }
+  ]
+}

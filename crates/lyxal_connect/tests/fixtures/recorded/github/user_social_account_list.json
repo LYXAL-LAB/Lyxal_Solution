@@ -1,0 +1,37 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/user/social_accounts",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.github.com/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "provider": "twitter",
+        "url": "https://twitter.com/github"
+      }
+    ]
+  },
+  "output": [
+    {
+      "provider": "twitter",
+      "url": "https://twitter.com/github"
+    }
+  ],
+  "next": {
+    "url": "https://api.github.com/page-2"
+  }
+}

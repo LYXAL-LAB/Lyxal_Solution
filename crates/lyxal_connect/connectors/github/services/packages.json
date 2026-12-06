@@ -1,0 +1,2061 @@
+{
+  "operations": [
+    {
+      "id": "org_docker_conflict_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paquets en conflit lors de la migration Docker d'une organisation",
+        "en": "Get list of conflicting packages during Docker migration for organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "docker",
+          "conflicts"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_package_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paquets d'une organisation",
+        "en": "List packages for an organization"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "visibility": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "public",
+                    "private",
+                    "internal"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "packages"
+        ],
+        "query": {
+          "package_type": "input.package_type",
+          "visibility": "input.visibility",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_package_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un paquet d'une organisation",
+        "en": "Get a package for an organization"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "packages",
+          "input.package_type",
+          "input.package_name"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_package_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un paquet d'une organisation",
+        "en": "Delete a package for an organization"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "orgs",
+          "input.org",
+          "packages",
+          "input.package_type",
+          "input.package_name"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_package_restore",
+      "effect": "write",
+      "labels": {
+        "fr": "Restaurer un paquet d'une organisation",
+        "en": "Restore a package for an organization"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "orgs",
+          "input.org",
+          "packages",
+          "input.package_type",
+          "input.package_name",
+          "restore"
+        ],
+        "query": {
+          "token": "input.token"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_package_version_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les versions d'un paquet d'une organisation",
+        "en": "List package versions for a package owned by an organization"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "deleted"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "packages",
+          "input.package_type",
+          "input.package_name",
+          "versions"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "state": "input.state"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_package_version_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une version d'un paquet d'une organisation",
+        "en": "Get a package version for an organization"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_version_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "packages",
+          "input.package_type",
+          "input.package_name",
+          "versions",
+          "input.package_version_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_package_version_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une version d'un paquet d'une organisation",
+        "en": "Delete package version for an organization"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_version_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "orgs",
+          "input.org",
+          "packages",
+          "input.package_type",
+          "input.package_name",
+          "versions",
+          "input.package_version_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_package_version_restore",
+      "effect": "write",
+      "labels": {
+        "fr": "Restaurer une version d'un paquet d'une organisation",
+        "en": "Restore package version for an organization"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_version_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "orgs",
+          "input.org",
+          "packages",
+          "input.package_type",
+          "input.package_name",
+          "versions",
+          "input.package_version_id",
+          "restore"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "user_docker_conflict_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paquets en conflit lors de la migration Docker de l'utilisateur connecté",
+        "en": "Get list of conflicting packages during Docker migration for authenticated-user"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "docker",
+          "conflicts"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "user_package_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paquets de l'utilisateur connecté",
+        "en": "List packages for the authenticated user's namespace"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "visibility": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "public",
+                    "private",
+                    "internal"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "packages"
+        ],
+        "query": {
+          "package_type": "input.package_type",
+          "visibility": "input.visibility",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "user_package_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un paquet de l'utilisateur connecté",
+        "en": "Get a package for the authenticated user"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "packages",
+          "input.package_type",
+          "input.package_name"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "user_package_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un paquet de l'utilisateur connecté",
+        "en": "Delete a package for the authenticated user"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "user",
+          "packages",
+          "input.package_type",
+          "input.package_name"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "user_package_restore",
+      "effect": "write",
+      "labels": {
+        "fr": "Restaurer un paquet de l'utilisateur connecté",
+        "en": "Restore a package for the authenticated user"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "user",
+          "packages",
+          "input.package_type",
+          "input.package_name",
+          "restore"
+        ],
+        "query": {
+          "token": "input.token"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "user_package_version_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les versions d'un paquet de l'utilisateur connecté",
+        "en": "List package versions for a package owned by the authenticated user"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "deleted"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "packages",
+          "input.package_type",
+          "input.package_name",
+          "versions"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "state": "input.state"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "user_package_version_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une version d'un paquet de l'utilisateur connecté",
+        "en": "Get a package version for the authenticated user"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_version_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "packages",
+          "input.package_type",
+          "input.package_name",
+          "versions",
+          "input.package_version_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "user_package_version_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une version d'un paquet de l'utilisateur connecté",
+        "en": "Delete a package version for the authenticated user"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_version_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "user",
+          "packages",
+          "input.package_type",
+          "input.package_name",
+          "versions",
+          "input.package_version_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "user_package_version_restore",
+      "effect": "write",
+      "labels": {
+        "fr": "Restaurer une version d'un paquet de l'utilisateur connecté",
+        "en": "Restore a package version for the authenticated user"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_version_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "user",
+          "packages",
+          "input.package_type",
+          "input.package_name",
+          "versions",
+          "input.package_version_id",
+          "restore"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "users_docker_conflict_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paquets en conflit lors de la migration Docker d'un utilisateur",
+        "en": "Get list of conflicting packages during Docker migration for user"
+      },
+      "input": {
+        "fields": {
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.username",
+          "docker",
+          "conflicts"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "users_package_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les paquets d'un utilisateur",
+        "en": "List packages for a user"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "visibility": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "public",
+                    "private",
+                    "internal"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.username",
+          "packages"
+        ],
+        "query": {
+          "package_type": "input.package_type",
+          "visibility": "input.visibility",
+          "page": "input.page",
+          "per_page": "input.per_page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "users_package_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un paquet d'un utilisateur",
+        "en": "Get a package for a user"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.username",
+          "packages",
+          "input.package_type",
+          "input.package_name"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "users_package_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un paquet d'un utilisateur",
+        "en": "Delete a package for a user"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "users",
+          "input.username",
+          "packages",
+          "input.package_type",
+          "input.package_name"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "users_package_restore",
+      "effect": "write",
+      "labels": {
+        "fr": "Restaurer un paquet d'un utilisateur",
+        "en": "Restore a package for a user"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "token": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "users",
+          "input.username",
+          "packages",
+          "input.package_type",
+          "input.package_name",
+          "restore"
+        ],
+        "query": {
+          "token": "input.token"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "users_package_version_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les versions d'un paquet d'un utilisateur",
+        "en": "List package versions for a package owned by a user"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.username",
+          "packages",
+          "input.package_type",
+          "input.package_name",
+          "versions"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "users_package_version_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une version d'un paquet d'un utilisateur",
+        "en": "Get a package version for a user"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_version_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.username",
+          "packages",
+          "input.package_type",
+          "input.package_name",
+          "versions",
+          "input.package_version_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "users_package_version_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une version d'un paquet d'un utilisateur",
+        "en": "Delete package version for a user"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_version_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "users",
+          "input.username",
+          "packages",
+          "input.package_type",
+          "input.package_name",
+          "versions",
+          "input.package_version_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "users_package_version_restore",
+      "effect": "write",
+      "labels": {
+        "fr": "Restaurer une version d'un paquet d'un utilisateur",
+        "en": "Restore package version for a user"
+      },
+      "input": {
+        "fields": {
+          "package_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "npm",
+                    "maven",
+                    "rubygems",
+                    "docker",
+                    "nuget",
+                    "container"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "package_version_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "users",
+          "input.username",
+          "packages",
+          "input.package_type",
+          "input.package_name",
+          "versions",
+          "input.package_version_id",
+          "restore"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    }
+  ]
+}

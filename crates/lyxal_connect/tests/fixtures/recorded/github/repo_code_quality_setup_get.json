@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/repos/exemple/exemple/code-quality/setup",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "state": "configured",
+      "languages": [
+        "javascript-typescript",
+        "python"
+      ],
+      "runner_type": "standard",
+      "runner_label": null,
+      "updated_at": "2023-01-01T00:00:00Z",
+      "schedule": "weekly",
+      "ai_findings_option": "on_push"
+    }
+  },
+  "output": {
+    "setup": [
+      "javascript-typescript",
+      "python"
+    ]
+  }
+}

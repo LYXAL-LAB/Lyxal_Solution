@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "include_released": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2/team/legal_holds/list_policies",
+    "query": {},
+    "body_json": {
+      "include_released": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "policies": [
+        {
+          "id": "exemple",
+          "name": "exemple",
+          "description": "exemple",
+          "activation_time": "2026-01-15T10:00:00Z",
+          "members": {
+            "team_member_ids": [
+              "dbmid:efgh5678"
+            ],
+            "permanently_deleted_users": 2
+          },
+          "status": "active",
+          "start_date": "2026-01-15T10:00:00Z",
+          "end_date": "2026-01-15T10:00:00Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "policies": [
+      {
+        "id": "exemple",
+        "name": "exemple",
+        "description": "exemple",
+        "activation_time": "2026-01-15T10:00:00Z",
+        "members": {
+          "team_member_ids": [
+            "dbmid:efgh5678"
+          ],
+          "permanently_deleted_users": 2
+        },
+        "status": "active",
+        "start_date": "2026-01-15T10:00:00Z",
+        "end_date": "2026-01-15T10:00:00Z"
+      }
+    ]
+  }
+}

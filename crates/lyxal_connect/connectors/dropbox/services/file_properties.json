@@ -1,0 +1,1674 @@
+{
+  "operations": [
+    {
+      "id": "file_properties_properties_add",
+      "effect": "write",
+      "scopes": [
+        "files.metadata.write"
+      ],
+      "labels": {
+        "fr": "Ajouter des groupes de propriétés à un fichier",
+        "en": "Add property groups to a Dropbox file"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:/(.|[\\r\\n])*|id:.*|(ns:[0-9]+(/.*)?))$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "property_groups": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "template_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(?:(/|ptid:).*)$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "fields": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "name": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "value": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_properties",
+          "properties",
+          "add"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path",
+            "property_groups": "input.property_groups"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_properties_properties_overwrite",
+      "effect": "write",
+      "scopes": [
+        "files.metadata.write"
+      ],
+      "labels": {
+        "fr": "Remplacer les groupes de propriétés d'un fichier",
+        "en": "Overwrite property groups associated with a file"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:/(.|[\\r\\n])*|id:.*|(ns:[0-9]+(/.*)?))$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "property_groups": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "template_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(?:(/|ptid:).*)$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "fields": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "name": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "value": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_properties",
+          "properties",
+          "overwrite"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path",
+            "property_groups": "input.property_groups"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_properties_properties_remove",
+      "effect": "write",
+      "scopes": [
+        "files.metadata.write"
+      ],
+      "labels": {
+        "fr": "Supprimer des groupes de propriétés d'un fichier",
+        "en": "Permanently removes the specified property group from the file"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:/(.|[\\r\\n])*|id:.*|(ns:[0-9]+(/.*)?))$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "property_template_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^(?:(/|ptid:).*)$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_properties",
+          "properties",
+          "remove"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path",
+            "property_template_ids": "input.property_template_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_properties_properties_search",
+      "effect": "read",
+      "scopes": [
+        "files.metadata.read"
+      ],
+      "labels": {
+        "fr": "Rechercher des fichiers par valeur de propriété",
+        "en": "Search across property templates for particular property field values"
+      },
+      "input": {
+        "fields": {
+          "queries": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "query": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "mode": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        ".tag": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "field_name"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "keep"
+                                    }
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "logical_operator": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "or_operator"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "template_filter": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "filter_some",
+                                "filter_none"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_properties",
+          "properties",
+          "search"
+        ],
+        "body": {
+          "json": {
+            "queries": "input.queries",
+            "template_filter": "input.template_filter"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "operation": "file_properties_properties_search_continue",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/matches",
+        "key": "matches"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_properties_properties_search_continue",
+      "effect": "read",
+      "scopes": [
+        "files.metadata.read"
+      ],
+      "labels": {
+        "fr": "Continuer une recherche par valeur de propriété",
+        "en": "Once a cursor has been retrieved from properties/search, use this to paginate through all search results"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_properties",
+          "properties",
+          "search",
+          "continue"
+        ],
+        "body": {
+          "json": {
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "operation": "file_properties_properties_search_continue",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/matches",
+        "key": "matches"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_properties_properties_update",
+      "effect": "write",
+      "scopes": [
+        "files.metadata.write"
+      ],
+      "labels": {
+        "fr": "Modifier les propriétés d'un fichier",
+        "en": "Add, update or remove properties associated with the supplied file and templates"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:/(.|[\\r\\n])*|id:.*|(ns:[0-9]+(/.*)?))$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "update_property_groups": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "template_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(?:(/|ptid:).*)$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "add_or_update_fields": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "name": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "value": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "remove_fields": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_properties",
+          "properties",
+          "update"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path",
+            "update_property_groups": "input.update_property_groups"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_properties_templates_add_for_team",
+      "effect": "write",
+      "scopes": [
+        "files.team_metadata.write"
+      ],
+      "labels": {
+        "fr": "Créer un modèle de propriétés de l'équipe",
+        "en": "Add a template associated with a team"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "string"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_properties",
+          "templates",
+          "add_for_team"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "fields": "input.fields"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_properties_templates_add_for_user",
+      "effect": "write",
+      "scopes": [
+        "files.metadata.write"
+      ],
+      "labels": {
+        "fr": "Créer un modèle de propriétés de l'utilisateur",
+        "en": "Add a template associated with a user"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "string"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_properties",
+          "templates",
+          "add_for_user"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "fields": "input.fields"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_properties_templates_get_for_team",
+      "effect": "write",
+      "scopes": [
+        "files.team_metadata.write"
+      ],
+      "labels": {
+        "fr": "Lire un modèle de propriétés de l'équipe",
+        "en": "Get the schema for a specified template"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/|ptid:).*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_properties",
+          "templates",
+          "get_for_team"
+        ],
+        "body": {
+          "json": {
+            "template_id": "input.template_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_properties_templates_get_for_user",
+      "effect": "read",
+      "scopes": [
+        "files.metadata.read"
+      ],
+      "labels": {
+        "fr": "Lire un modèle de propriétés de l'utilisateur",
+        "en": "Get the schema for a specified template"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/|ptid:).*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_properties",
+          "templates",
+          "get_for_user"
+        ],
+        "body": {
+          "json": {
+            "template_id": "input.template_id"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/fields",
+        "key": "fields"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_properties_templates_list_for_team",
+      "effect": "write",
+      "scopes": [
+        "files.team_metadata.write"
+      ],
+      "labels": {
+        "fr": "Lister les modèles de propriétés de l'équipe",
+        "en": "Get the template identifiers for a team"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_properties",
+          "templates",
+          "list_for_team"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_properties_templates_list_for_user",
+      "effect": "read",
+      "scopes": [
+        "files.metadata.read"
+      ],
+      "labels": {
+        "fr": "Lister les modèles de propriétés de l'utilisateur",
+        "en": "Get the template identifiers for a team"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_properties",
+          "templates",
+          "list_for_user"
+        ]
+      },
+      "output": {
+        "pointer": "/template_ids",
+        "key": "template_ids"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_properties_templates_remove_for_team",
+      "effect": "write",
+      "scopes": [
+        "files.team_metadata.write"
+      ],
+      "labels": {
+        "fr": "Supprimer un modèle de propriétés de l'équipe",
+        "en": "Permanently removes the specified template created from templates/add_for_user"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/|ptid:).*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_properties",
+          "templates",
+          "remove_for_team"
+        ],
+        "body": {
+          "json": {
+            "template_id": "input.template_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_properties_templates_remove_for_user",
+      "effect": "write",
+      "scopes": [
+        "files.metadata.write"
+      ],
+      "labels": {
+        "fr": "Supprimer un modèle de propriétés de l'utilisateur",
+        "en": "Permanently removes the specified template created from templates/add_for_user"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/|ptid:).*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_properties",
+          "templates",
+          "remove_for_user"
+        ],
+        "body": {
+          "json": {
+            "template_id": "input.template_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_properties_templates_update_for_team",
+      "effect": "write",
+      "scopes": [
+        "files.team_metadata.write"
+      ],
+      "labels": {
+        "fr": "Modifier un modèle de propriétés de l'équipe",
+        "en": "Update a template associated with a team"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/|ptid:).*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "add_fields": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "string"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_properties",
+          "templates",
+          "update_for_team"
+        ],
+        "body": {
+          "json": {
+            "template_id": "input.template_id",
+            "name": "input.name",
+            "description": "input.description",
+            "add_fields": "input.add_fields"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_properties_templates_update_for_user",
+      "effect": "write",
+      "scopes": [
+        "files.metadata.write"
+      ],
+      "labels": {
+        "fr": "Modifier un modèle de propriétés de l'utilisateur",
+        "en": "Update a template associated with a user"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/|ptid:).*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "add_fields": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "string"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_properties",
+          "templates",
+          "update_for_user"
+        ],
+        "body": {
+          "json": {
+            "template_id": "input.template_id",
+            "name": "input.name",
+            "description": "input.description",
+            "add_fields": "input.add_fields"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    }
+  ]
+}

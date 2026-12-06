@@ -1,0 +1,142 @@
+{
+  "operations": [
+    {
+      "id": "root_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la racine de l'API GitHub",
+        "en": "GitHub API Root"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "meta_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les métadonnées de GitHub",
+        "en": "Get GitHub meta information"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "meta"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "octocat_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'Octocat en art ASCII",
+        "en": "Get Octocat"
+      },
+      "input": {
+        "fields": {
+          "s": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "octocat"
+        ],
+        "query": {
+          "s": "input.s"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "version_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les versions de l'API",
+        "en": "Get all API versions"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "versions"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "zen_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une maxime du zen de GitHub",
+        "en": "Get the Zen of GitHub"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "zen"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    }
+  ]
+}

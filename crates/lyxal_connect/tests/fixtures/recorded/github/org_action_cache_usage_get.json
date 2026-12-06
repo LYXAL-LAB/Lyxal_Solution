@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "org": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/orgs/exemple/actions/cache/usage",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.github.com/page-2>; rel=\"next\""
+    },
+    "body": {
+      "total_active_caches_size_in_bytes": 3344284,
+      "total_active_caches_count": 5
+    }
+  },
+  "output": {
+    "total_active_caches_size_in_bytes": 3344284,
+    "total_active_caches_count": 5
+  },
+  "next": {
+    "url": "https://api.github.com/page-2"
+  }
+}

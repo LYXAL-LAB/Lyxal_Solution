@@ -1,0 +1,37 @@
+{
+  "auth_mode": "bearer",
+  "input": {
+    "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ac",
+    "content_base64": "YXJjaGl2ZSBkJ2Vzc2FpICh0ZXh0ZSkK"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/ai/skills/0190a2b4-7c1e-7d3a-9f00-1234567890ac/upload",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "notion-version": "2026-12-01"
+    },
+    "body_contains": [
+      "Content-Disposition: form-data; name=\"file\"; filename=\"skill.tar.gz\"",
+      "Content-Type: application/gzip\r\n\r\n",
+      "archive d'essai (texte)"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "completed",
+      "page_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ac",
+      "version_id": "v-essai-1"
+    }
+  },
+  "output": {
+    "status": "completed",
+    "page_id": "0190a2b4-7c1e-7d3a-9f00-1234567890ac",
+    "version_id": "v-essai-1"
+  }
+}

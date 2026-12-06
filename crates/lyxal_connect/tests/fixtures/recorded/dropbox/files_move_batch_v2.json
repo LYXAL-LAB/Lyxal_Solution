@@ -1,0 +1,41 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "entries": [
+      {
+        "from_path": "/Homework/math",
+        "to_path": "/Homework/algebra"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2/files/move_batch_v2",
+    "query": {},
+    "body_json": {
+      "entries": [
+        {
+          "from_path": "/Homework/math",
+          "to_path": "/Homework/algebra"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      ".tag": "async_job_id"
+    }
+  },
+  "output": {
+    ".tag": "async_job_id"
+  }
+}

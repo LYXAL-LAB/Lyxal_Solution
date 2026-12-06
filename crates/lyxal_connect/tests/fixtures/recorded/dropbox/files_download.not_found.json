@@ -1,0 +1,32 @@
+{
+  "auth_mode": "bearer",
+  "input": {
+    "path": "/Dossier/absent.txt",
+    "rev": "a1c10ce0dd78"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2/files/download",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "dropbox-api-arg": "{\"path\":\"/Dossier/absent.txt\",\"rev\":\"a1c10ce0dd78\"}"
+    }
+  },
+  "response": {
+    "status": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error_summary": "path/not_found/..",
+      "error": {
+        ".tag": "path",
+        "path": {
+          ".tag": "not_found"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

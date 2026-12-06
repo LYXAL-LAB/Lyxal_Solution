@@ -1,0 +1,32 @@
+{
+  "auth_mode": "bearer",
+  "input": {
+    "path": "/Dossier"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2/files/list_folder/get_latest_cursor",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "body_json": {
+      "path": "/Dossier",
+      "recursive": true,
+      "include_deleted": true
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "cursor": "AAGcurseur-essai-1"
+    }
+  },
+  "output": {
+    "items": [],
+    "cursor": "AAGcurseur-essai-1"
+  }
+}

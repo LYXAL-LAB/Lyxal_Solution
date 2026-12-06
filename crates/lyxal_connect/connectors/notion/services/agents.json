@@ -1,0 +1,551 @@
+{
+  "operations": [
+    {
+      "id": "agent_batch",
+      "effect": "write",
+      "labels": {
+        "fr": "Appliquer plusieurs opérations sur des agents",
+        "en": "Apply many agent operations"
+      },
+      "input": {
+        "fields": {
+          "operations": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "agents",
+          "batch"
+        ],
+        "headers": {
+          "notion-version": "2026-12-01"
+        },
+        "body": {
+          "json": {
+            "operations": "input.operations"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "agent_query",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des agents",
+        "en": "Query agents"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "filter": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "sorts": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 2,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "property": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "created_time",
+                                      "last_run_at"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "direction": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ascending",
+                                      "descending"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "start_cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "verbose": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v1",
+          "agents",
+          "query"
+        ],
+        "headers": {
+          "notion-version": "2026-12-01"
+        },
+        "body": {
+          "json": {
+            "query": "input.query",
+            "filter": "input.filter",
+            "sorts": "input.sorts",
+            "start_cursor": "input.start_cursor",
+            "page_size": "input.page_size",
+            "verbose": "input.verbose",
+            "include_deleted": "input.include_deleted"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "start_cursor",
+        "next": "/next_cursor",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "results"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "agent_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un agent",
+        "en": "Get agent"
+      },
+      "input": {
+        "fields": {
+          "agent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "verbose": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "agents",
+          "input.agent_id"
+        ],
+        "query": {
+          "verbose": "input.verbose"
+        },
+        "headers": {
+          "notion-version": "2026-12-01"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "agent_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un agent",
+        "en": "Update agent"
+      },
+      "input": {
+        "fields": {
+          "agent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "disabled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "is_favorited": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v1",
+          "agents",
+          "input.agent_id"
+        ],
+        "headers": {
+          "notion-version": "2026-12-01"
+        },
+        "body": {
+          "json": {
+            "status": "input.status",
+            "name": "input.name",
+            "description": "input.description",
+            "is_favorited": "input.is_favorited",
+            "model": "input.model"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "agent_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un agent",
+        "en": "Delete agent"
+      },
+      "input": {
+        "fields": {
+          "agent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "agents",
+          "input.agent_id"
+        ],
+        "headers": {
+          "notion-version": "2026-12-01"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "agent_credit_limit_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la limite de crédits d'un agent",
+        "en": "Update agent credit limit"
+      },
+      "input": {
+        "fields": {
+          "agent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "credit_limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true,
+            "nullable": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v1",
+          "agents",
+          "input.agent_id",
+          "credit_limit"
+        ],
+        "headers": {
+          "notion-version": "2026-12-01"
+        },
+        "body": {
+          "json": {
+            "credit_limit": "input.credit_limit"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "agent_insights_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les statistiques d'un agent",
+        "en": "Get agent insights"
+      },
+      "input": {
+        "fields": {
+          "agent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_time": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "end_time": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "agents",
+          "input.agent_id",
+          "insights"
+        ],
+        "query": {
+          "start_time": "input.start_time",
+          "end_time": "input.end_time"
+        },
+        "headers": {
+          "notion-version": "2026-12-01"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

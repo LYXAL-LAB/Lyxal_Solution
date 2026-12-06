@@ -1,0 +1,256 @@
+{
+  "operations": [
+    {
+      "id": "users_features_get_values",
+      "effect": "read",
+      "scopes": [
+        "account_info.read"
+      ],
+      "labels": {
+        "fr": "Lire les valeurs des fonctionnalités du compte",
+        "en": "Get a list of feature values that may be configured for the current account"
+      },
+      "input": {
+        "fields": {
+          "features": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "paper_as_files",
+                          "file_locking",
+                          "team_shared_dropbox",
+                          "distinct_member_home"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "users",
+          "features",
+          "get_values"
+        ],
+        "body": {
+          "json": {
+            "features": "input.features"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/values",
+        "key": "values"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "users_get_account",
+      "effect": "read",
+      "scopes": [
+        "sharing.read"
+      ],
+      "labels": {
+        "fr": "Lire un compte",
+        "en": "Get information about a user's account"
+      },
+      "input": {
+        "fields": {
+          "account_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 40,
+                  "max_length": 40
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "users",
+          "get_account"
+        ],
+        "body": {
+          "json": {
+            "account_id": "input.account_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "users_get_account_batch",
+      "effect": "read",
+      "scopes": [
+        "sharing.read"
+      ],
+      "labels": {
+        "fr": "Lire plusieurs comptes",
+        "en": "Get information about multiple user accounts"
+      },
+      "input": {
+        "fields": {
+          "account_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 40,
+                        "max_length": 40
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "users",
+          "get_account_batch"
+        ],
+        "body": {
+          "json": {
+            "account_ids": "input.account_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "users_get_current_account",
+      "effect": "read",
+      "scopes": [
+        "account_info.read"
+      ],
+      "labels": {
+        "fr": "Lire le compte courant",
+        "en": "Get information about the current user's account"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "users",
+          "get_current_account"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "users_get_space_usage",
+      "effect": "read",
+      "scopes": [
+        "account_info.read"
+      ],
+      "labels": {
+        "fr": "Lire l'espace utilisé par le compte",
+        "en": "Get the space usage information for the current user's account"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "users",
+          "get_space_usage"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "account_whoami",
+      "effect": "read",
+      "scopes": [
+        "account_info.read"
+      ],
+      "labels": {
+        "fr": "Lire le compte Dropbox connecté (qui suis-je)",
+        "en": "Read the connected Dropbox account (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

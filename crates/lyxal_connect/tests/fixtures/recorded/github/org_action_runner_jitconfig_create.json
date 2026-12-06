@@ -1,0 +1,108 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "org": "exemple",
+    "name": "New runner",
+    "runner_group_id": 1,
+    "labels": [
+      "self-hosted",
+      "X64",
+      "macOS",
+      "no-gpu"
+    ],
+    "work_folder": "_work"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/orgs/exemple/actions/runners/generate-jitconfig",
+    "query": {},
+    "body_json": {
+      "name": "New runner",
+      "runner_group_id": 1,
+      "labels": [
+        "self-hosted",
+        "X64",
+        "macOS",
+        "no-gpu"
+      ],
+      "work_folder": "_work"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "runner": {
+        "id": 23,
+        "name": "New runner",
+        "os": "unknown",
+        "status": "offline",
+        "busy": false,
+        "labels": [
+          {
+            "id": 5,
+            "name": "self-hosted",
+            "type": "read-only"
+          },
+          {
+            "id": 7,
+            "name": "X64",
+            "type": "read-only"
+          },
+          {
+            "id": 20,
+            "name": "macOS",
+            "type": "read-only"
+          },
+          {
+            "id": 21,
+            "name": "no-gpu",
+            "type": "custom"
+          }
+        ]
+      },
+      "encoded_jit_config": "abc123"
+    }
+  },
+  "output": {
+    "runner": {
+      "id": 23,
+      "name": "New runner",
+      "os": "unknown",
+      "status": "offline",
+      "busy": false,
+      "labels": [
+        {
+          "id": 5,
+          "name": "self-hosted",
+          "type": "read-only"
+        },
+        {
+          "id": 7,
+          "name": "X64",
+          "type": "read-only"
+        },
+        {
+          "id": 20,
+          "name": "macOS",
+          "type": "read-only"
+        },
+        {
+          "id": 21,
+          "name": "no-gpu",
+          "type": "custom"
+        }
+      ]
+    },
+    "encoded_jit_config": "abc123"
+  }
+}

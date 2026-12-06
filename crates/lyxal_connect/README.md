@@ -17,8 +17,9 @@ document et du code désignent ce plan. Ce document décrit ce qui existe après
 index), la **PR A2** (adresses paramétrées, GraphQL, connexion d'application Microsoft, OAuth
 2.0 du connecteur HTTP générique), la **PR A3** (compte de service Google), la **PR A4**
 (points d'arrivée : adresse réaffichée, rotation du secret, vérification paramétrée, poignées de
-main, abonnements du lot B) et la **PR A5** (interrogation de Microsoft Graph, Stripe et Drive ;
-intervalle modifiable ; reprise des suppressions chez le fournisseur) ; la suite est dans
+main, abonnements du lot B), la **PR A5** (interrogation de Microsoft Graph, Stripe et Drive ;
+intervalle modifiable ; reprise des suppressions chez le fournisseur) et la **PR B1** (connecteurs
+générés GitHub, Notion et Dropbox) ; la suite est dans
 [`ROADMAP.md`](ROADMAP.md). Écrire ou publier un connecteur :
 [`CONNECTORS.md`](CONNECTORS.md).
 
@@ -27,7 +28,11 @@ intervalle modifiable ; reprise des suppressions chez le fournisseur) ; la suite
 | Partie | Contenu |
 | :--- | :--- |
 | SurrealQL (`schema/`, `functions/`, `events/`, `error/`, `seeds/`) | Tables, fonctions publiques `fn::connect_*`, événements `connect.*`, 73 codes `CONNECT_*` (`fr`, `en`), 12 permissions `connect.*`, libellés `lyxal_i18n` de l'espace `connect` (catégories, connecteurs de la V1 et leurs opérations) |
-| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail, de l'agenda et des changements de Drive), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda ; interrogation du courrier, de l'agenda et de OneDrive par requête delta ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (`web_api`, Events API), `stripe` (`core`, `billing` ; événements reçus par webhook et interrogés) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées ; un déclencheur par vérification, poignée de main et abonnement du lot B) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) ; `test_auth` : connecteur d'essai des authentifications du catalogue (installation d'application GitHub, clé composée, signature AWS SigV4 ; hôte `api.auth.lyxal.test`, installé par les essais seulement) ; `test_openapi` : connecteur d'essai **généré** de bout en bout par `scripts/connect/generate.py` depuis une description OpenAPI 3.1 écrite pour les essais (`tests/fixtures/openapi/test_openapi.json`, hôte `api.atelier.lyxal.test`, installé par les essais seulement), avec ses réglages `generate.toml` et son rapport `coverage.md` |
+| Connecteurs (`connectors/<id>/`) | Paquets (`connector.json`, `services/*.json`, `functions/*.surql`) de la V1, enregistrés au catalogue par la release et installés à l'activation : `http` (HTTP générique), `webhook` (webhook entrant générique, réception seule), `google` (services `account`, `calendar`, `drive`, `gmail` ; compte de service avec délégation à l'échelle du domaine ; canal `watch` de l'agenda ; interrogation de l'historique Gmail, de l'agenda et des changements de Drive), `microsoft` (Microsoft Graph : `account`, `outlook`, `calendar`, `onedrive` ; abonnements aux messages et à l'agenda ; interrogation du courrier, de l'agenda et de OneDrive par requête delta ; connexion d'application `client_credentials` au point de jeton de son locataire), `slack` (`web_api`, Events API), `stripe` (`core`, `billing` ; événements reçus par webhook et interrogés), et ceux du lot B
+générés par `scripts/connect/generate.py` puis relus : `github` (API REST complète, 45 services ;
+webhooks de dépôt et d'organisation, interrogation des notifications et des événements),
+`notion` (15 services ; webhook, interrogation des pages et des sources de données), `dropbox`
+(11 services, routes de contenu ; webhook, interrogation des fichiers) ; `test_echo` : connecteur d'essai (hôte `echo.lyxal.test`, jamais appelé chez un vrai service, installé par les essais seulement ; toutes les formes d'opérations déclarées ; un déclencheur par vérification, poignée de main et abonnement du lot B) ; `test_shop` : connecteur d'essai des adresses paramétrées et de GraphQL (boutique fictive `https://{shop}.shop.lyxal.test`, installé par les essais seulement) ; `test_auth` : connecteur d'essai des authentifications du catalogue (installation d'application GitHub, clé composée, signature AWS SigV4 ; hôte `api.auth.lyxal.test`, installé par les essais seulement) ; `test_openapi` : connecteur d'essai **généré** de bout en bout par `scripts/connect/generate.py` depuis une description OpenAPI 3.1 écrite pour les essais (`tests/fixtures/openapi/test_openapi.json`, hôte `api.atelier.lyxal.test`, installé par les essais seulement), avec ses réglages `generate.toml` et son rapport `coverage.md` |
 | Rust (`src/`) | `address` (gabarits d'adresses), `composite` (clé composée et région AWS), `ConnectStore`, `ConnectorPackage`, `ConnectorChecker`, `PackageRegistry`, `DefinitionInstaller`, `ConnectorRunner`, `RequestDescription`, `Schemes`, `ConnectClient` (exécution), `Catalog`, encodeurs de corps, `OAuthFlow`, `TokenSource`, `Connections`, `RefreshHandler`, `WebhookReceiver`, `Webhooks`, `subscriptions`, `WebhookRenewHandler`, `Triggers`, `PollHandler`, `ConnectMetrics`, `UsageLedger`, `UsageWorker`, `ConnectHealthCheck`, `ConnectModule`, binaire `lyxal-connect-check` |
 | Outils | `scripts/connect/generate.py` : paquet d'un connecteur généré depuis OpenAPI 3.0 / 3.1 ou Swagger 2.0 (réglages `connectors/<id>/generate.toml`, cas enregistrés, rapport `coverage.md` à relire, noms stables, versions et écarts à la régénération ; hors exécution, sans réseau ni traduction) ; `scripts/connect/glossaire.toml` : glossaire des libellés français |
 | CI | `scripts/ci/check_connectors.py` (paquets de connecteurs, fichiers SurrealQL refusés, liste blanche du Core ; connecteurs générés : génération reproduite, points à relire cochés, libellés français écrits, un cas enregistré par opération) ; essais du générateur `scripts/connect/tests/test_generate.py` ; banc SurrealQL `tests/**/*.test.surql` ; essais Rust `tests/it/` |
@@ -979,6 +984,86 @@ Essais : `scripts/connect/tests/test_coverage.py`, `test_spec_watch.py` (CI `ci.
 et `scripts/ci/ci_local.sh`). Aucun SurrealQL, aucune table, aucune fonction publique, aucun
 Rust n'a changé.
 
+## Connecteurs du lot B, PR B1 : GitHub, Notion, Dropbox
+
+Trois connecteurs **générés** par `scripts/connect/generate.py` (services complets), relus (points
+de `coverage.md` cochés après relecture), complétés par quelques opérations écrites à la main
+(`keep` de `generate.toml`, fonctions `connectors/<id>/functions/<id>.surql`), enregistrés au
+catalogue par la release (`GITHUB`, `NOTION`, `DROPBOX` dans `RELEASE_CONNECTORS`). Un cas
+enregistré par opération (et un `404` et un `429` par service), rejoué par `tests/it/execute.rs` ;
+fonctions propres jouées par `tests/connectors/<id>.test.surql`.
+
+| Connecteur | Spécification (licence) | Opérations | Moyens | Déclencheurs |
+| :--- | :--- | :--- | :--- | :--- |
+| `github` | OpenAPI 3.0 de `github/rest-api-description`, `api.github.com` 1.1.4 (MIT, recopiée dans `specs/github/` avec sa licence) | 1 217 (1 212 générées, 5 à la main), 45 services ; 76 exclues avec leur raison | OAuth 2.0 (PKCE S256), installation d'application GitHub (`github_app_installation`), jeton personnel (Bearer) ; en-têtes `X-GitHub-Api-Version: 2022-11-28` et `Accept: application/vnd.github+json` | `repo_events`, `org_events` (abonnement `github_hook`, `X-Hub-Signature-256`) ; interrogation `notifications` (`notification_changes`) et `repo_events_polled` (`repo_event_changes`) |
+| `notion` | OpenAPI 3.1 de `developers.notion.com/openapi.json` (aucune licence déclarée : **non recopiée**, `[source] download` et empreinte `sha256:480cbe57…` notée dans `coverage.md`) | 67 (62 générées, 5 à la main), 15 services ; 6 exclues | Jeton d'intégration (Bearer), OAuth 2.0 de l'intégration publique (client en Basic, `owner=user`) ; en-tête `Notion-Version` | `events` (webhook saisi, jeton reçu par la poignée de main `notion_verification_token`, `X-Notion-Signature`) ; interrogation `pages` (`page_changes`) et `entries` (`data_source_changes`) |
+| `dropbox` | Stone de `dropbox/dropbox-api-spec`, commit `505b07fc` (MIT, recopiée dans `specs/dropbox/` avec sa licence) | 198 (193 générées, 5 à la main), 11 services ; 91 exclues (dont les routes dépréciées et en aperçu) | OAuth 2.0 avec PKCE S256 et accès hors ligne (`token_access_type=offline`), jeton (Bearer) | `changes` (webhook saisi, poignée de main `dropbox_challenge`, `X-Dropbox-Signature`) ; interrogation `files` (`files_changes`, curseur de `files/list_folder`) |
+
+Opérations écrites à la main :
+
+* **GitHub** : `user_whoami` et `installation_whoami` (« qui suis-je » d'un utilisateur et d'une
+  installation), `repo_content_get` (chemin découpé en segments ; la spécification déclare à tort
+  un corps sur `GET`), `notification_changes` et `repo_event_changes` (pages par l'en-tête `Link` ;
+  curseur : plus grand `updated_at` vu, plus grand identifiant d'événement vu). Style d'erreur
+  `github` ajouté aux opérations déclarées (`fn::connect_declared_response`, `ERROR_STYLES`) :
+  débit lu dans `x-ratelimit-*` et `retry-after` sur `403` / `429`, code de GitHub en
+  `provider_code`.
+* **Notion** : `workspace_whoami` (compte extérieur = espace de travail), `file_upload_send` et
+  `skill_upload` (corps `multipart/form-data` par l'encodeur `multipart_form_data`, 4 Mio au plus),
+  `page_changes` (recherche triée par `last_edited_time`) et `data_source_changes` (requête filtrée
+  `on_or_after`).
+* **Dropbox** : `account_whoami`, `files_upload`, `files_download`, `files_get_thumbnail` (hôte de
+  contenu `content.dropboxapi.com`, arguments dans l'en-tête `Dropbox-API-Arg` par `json_headers`,
+  contenu binaire de 4 Mio au plus, métadonnées rendues en texte JSON `metadata_json`),
+  `files_changes` (curseur de `files/list_folder/get_latest_cursor` puis `…/continue`, curseur
+  refusé `reset` en `CONNECT_POLL_CURSOR_INVALID`).
+
+Générateur (`scripts/connect/generate.py`), changements de la PR B1, tous essayés par
+`scripts/connect/tests/` :
+
+* `[headers]` : en-têtes littéraux ajoutés à chaque opération (version de l'API, type accepté) ;
+* `[effects]` : effet imposé à une opération (lecture par `POST`) ;
+* `[cases.input.<opération>]` : entrées d'un cas fixées quand l'exemple de la spécification
+  contredit son propre schéma (noté dans `coverage.md`) ;
+* `[connector] host_suffixes` : suffixes d'hôtes déclarés (hôte de contenu de Dropbox) ;
+* unions `oneOf` / `anyOf` de formes mêlées dont un scalaire contrôlées par `allowed_types` (types
+  admis) au lieu de la seule taille sérialisée, qui refusait tout scalaire ;
+* exemples de la spécification à l'allure de vrais jetons (`ghp_`, `github_pat_`, `ntn_`…)
+  remplacés par `jeton-exemple` dans les cas enregistrés ; membres obligatoires écrits au-delà de
+  la profondeur 4 (étiquette `.tag` des unions Stone imbriquées) ; valeur d'une adresse de courriel
+  à motif (`client@exemple.test`) ; entrée d'exemple de premier niveau à `null` omise du cas (une
+  liaison absente ou nulle n'est pas envoyée par les opérations déclarées) ;
+* Stone : exemples en liste et types définis sur place sous un membre (`<Structure>_<Type>`).
+
+Libellés `lyxal_i18n` (`seeds/connect_i18n.surql`) : nom, description et déclencheurs des trois
+connecteurs, catégorie `productivity`.
+
+## Décisions prises en PR B1, absentes du plan (choix prudents, soumis au CTO)
+
+| Point | Décision |
+| :--- | :--- |
+| Licences des spécifications | GitHub et Dropbox (MIT) recopiées avec leur licence dans `specs/` ; Notion (aucune licence, conditions d'utilisation seulement) **non recopiée** : `[source] download`, empreinte notée, régénération par `--spec` ; `check_connectors.py` signale « génération non rejouée » pour Notion |
+| GitHub : routes `302` | Neuf routes de téléchargement qui ne rendent qu'une redirection (journaux, archives, `tarball`, `zipball`) exclues : `lyxal_outbound` ne suit aucune redirection et une opération déclarée ne rend pas `Location` |
+| GitHub : fichiers joints d'une version | `POST …/releases/{id}/assets` (hôte `uploads.github.com`, corps binaire) reporté, signalé |
+| GitHub : opérations de l'application | Routes authentifiées par le JWT de l'application ou en Basic par le client OAuth exclues (jamais par une connexion) ; jeton d'installation demandé par Rust |
+| GitHub : chemin d'un contenu | `repo_content_get` écrit à la main (segments), la spécification portant un corps d'exemple sur `GET` |
+| GitHub : webhook d'application | Le routage d'un webhook d'application par `installation.id` (plan §7.6) n'est **pas** fait : seuls les abonnements de dépôt et d'organisation (`github_hook`) ; à reprendre avec le routage par compte des webhooks d'application |
+| GitHub : interrogation | Notifications (`since`, plus grand `updated_at`) et événements d'un dépôt (plus grand identifiant, 300 au plus sur 90 jours chez GitHub) ; la suggestion d'interrogation des tâches d'agents du générateur n'est pas retenue |
+| Notion : téléversement | Envoi en une seule partie (corps de 4 Mio au plus ; les parties de Notion font 5 Mio au moins, l'envoi en plusieurs parties attend le flux vers `lyxal_storage`) ; archive de compétence de 4 Mio au plus |
+| Notion : webhook | `webhook_manual` par connexion (jeton de vérification reçu une fois) ; le routage d'un webhook d'intégration publique vers plusieurs espaces de travail n'est pas fait |
+| Notion : interrogation | Recherche triée par `last_edited_time`, horodatages arrondis à la minute par Notion et index de recherche à cohérence différée : curseur `>=` et déduplication par clé `id@last_edited_time` |
+| Notion : identifiants | Identifiant Notion (UUID avec ou sans tirets) contrôlé par la règle `regex` : primitive du Core manquante (UUID en texte sans tirets), signalée, non ajoutée |
+| Notion : version de l'API | `Notion-Version` fixée à la version de la spécification lue ; OAuth sans PKCE (non offert par Notion), client authentifié en Basic |
+| Dropbox : hôte de contenu | Première requête par adresse complète (`url`) vers `content.dropboxapi.com`, hôte contrôlé contre les suffixes déclarés (`dropboxapi.com`) comme une page suivante ; documenté dans `CONNECTORS.md` §6.1 |
+| Dropbox : téléchargements | `metadata_json` rendu en texte JSON (en-tête `Dropbox-API-Result`) : aucune lecture JSON dans la liste blanche des fonctions de connecteurs ; envoi, téléchargement et vignette de 4 Mio au plus ; sessions de téléversement, `download_zip`, aperçus et routes binaires restantes reportés (raison dans `generate.toml`) |
+| Dropbox : webhook | `webhook_manual` par connexion ; le routage d'un message de l'application vers **plusieurs** connexions et le réveil de l'interrogation par le webhook (plan §7.9) ne sont pas faits, signalés ; l'interrogation `files` tourne à son intervalle (5 min) |
+| Dropbox : équipes | Routes `team/*` générées pour un jeton d'équipe ; en-têtes `Dropbox-API-Select-User` et `Dropbox-API-Path-Root` non offerts (à faire avec les applications d'équipe) ; `team/namespaces/list` et `…/continue` imposées en lecture (portée `team_data.member`) |
+| Dropbox : révocation | Aucune adresse de révocation : `auth/token/revoke` de Dropbox n'est pas une révocation RFC 7009 (`lyxal_outbound`) ; l'opération `auth_token_revoke` reste appelable |
+| Dropbox : clé d'une suppression | `deleted:<chemin>` (Dropbox ne donne ni identifiant ni date) : une suppression puis une recréation au même chemin dans la fenêtre de déduplication peut être écartée |
+| Dropbox : débit | 5 requêtes par seconde, rafale de 20 (Dropbox ne publie pas de limite fixe) |
+| Générateur | `[headers]`, `[effects]`, `[cases.input]`, `host_suffixes`, unions de formes mêlées en `allowed_types`, jetons d'exemple remplacés, membres obligatoires écrits en profondeur, adresse de courriel à motif, exemples en liste et types sur place de Stone (section précédente) ; un exemple de spécification qui contredit son schéma est corrigé dans `[cases.input]`, jamais dans le cas |
+| Données des cas | Exemples des spécifications (noms et adresses fictifs des éditeurs, ex. `octocat`) ; cas écrits à la main sur données fictives ; aucun jeton réel (motifs `ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_`, `github_pat_`, `ntn_` ajoutés au contrôle des cas) |
+
 ## Décisions prises en PR G3, absentes du plan (validées par le CTO le 2026-12-05)
 
 | Point | Décision |
@@ -1399,7 +1484,7 @@ de X par `sign_external_hmac_sha256` ; PKCE et assertions par `lyxal_outbound`).
 
 ## Essais
 
-* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 23 fichiers (dont `tests/compteurs.test.surql` (PR A6) : ajout par lots, cumul, totaux écartés, entrées refusées par le Core, lecture (totaux, ordre, filtres, pages), isolation des organisations, période bornée, droits (session système seulement pour l'écriture, `connect.audit.read` pour la lecture, écritures directes refusées), réglage de conservation, purge, lot renvoyé reconnu sans double compte (`replayed`), lots inscrits purgés après 7 jours et inaccessibles à une personne ;
+* SurrealQL : `python3 -I scripts/ci/test_lyxal_modules.py` — 28 fichiers (dont `tests/connectors/github.test.surql`, `notion.test.surql`, `dropbox.test.surql` (PR B1) : fonctions propres des trois connecteurs, requêtes et réponses, erreurs, déclencheurs, et opérations déclarées représentatives ; `tests/compteurs.test.surql` (PR A6) : ajout par lots, cumul, totaux écartés, entrées refusées par le Core, lecture (totaux, ordre, filtres, pages), isolation des organisations, période bornée, droits (session système seulement pour l'écriture, `connect.audit.read` pour la lecture, écritures directes refusées), réglage de conservation, purge, lot renvoyé reconnu sans double compte (`replayed`), lots inscrits purgés après 7 jours et inaccessibles à une personne ;
   `tests/reprises.test.surql` (PR A5) : reprise ouverte par l'échec d'une suppression (une par
   abonnement), recul, réservation sous bail à génération et contexte de l'appel, essai en échec
   compté, réussite (ligne supprimée), abandon au dernier essai et à l'échéance (événement sans

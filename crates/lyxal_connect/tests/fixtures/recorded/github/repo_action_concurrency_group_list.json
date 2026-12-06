@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/repos/exemple/exemple/actions/concurrency_groups",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.github.com/page-2>; rel=\"next\""
+    },
+    "body": {
+      "total_count": 2,
+      "concurrency_groups": [
+        {
+          "group_name": "deploy-prod",
+          "group_url": "https://api.github.com/repos/octocat/Hello-World/actions/concurrency_groups/deploy-prod",
+          "last_acquired_at": "2026-01-15T16:14:23Z"
+        },
+        {
+          "group_name": "ci-build",
+          "group_url": "https://api.github.com/repos/octocat/Hello-World/actions/concurrency_groups/ci-build",
+          "last_acquired_at": "2026-01-15T16:13:55Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "concurrency_groups": [
+      {
+        "group_name": "deploy-prod",
+        "group_url": "https://api.github.com/repos/octocat/Hello-World/actions/concurrency_groups/deploy-prod",
+        "last_acquired_at": "2026-01-15T16:14:23Z"
+      },
+      {
+        "group_name": "ci-build",
+        "group_url": "https://api.github.com/repos/octocat/Hello-World/actions/concurrency_groups/ci-build",
+        "last_acquired_at": "2026-01-15T16:13:55Z"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.github.com/page-2"
+  }
+}

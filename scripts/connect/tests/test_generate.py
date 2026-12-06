@@ -288,6 +288,70 @@ class Generation(unittest.TestCase):
         for pattern in ("sk_live_", "ghp_", "xoxb-", "AKIA"):
             self.assertNotIn(pattern, serialized)
 
+    def test_fixed_headers_and_imposed_effect(self):
+        settings = SETTINGS.replace("[test]", '[headers]\nEssai-Version = "2026-12-01"\n\n[effects]\n"POST /v1/widgets" = "read"\n\n[test]')
+        workspace = Workspace(MINIMAL, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operations = workspace.operations()
+            self.assertEqual(operations["widget_get"]["http"]["headers"], {"essai-version": "2026-12-01"})
+            self.assertEqual(operations["widget_create"]["effect"], "read")
+            case = json.loads((workspace.cases / "widget_get.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["request"]["headers"]["essai-version"], "2026-12-01")
+            coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            self.assertIn("POST /v1/widgets : effet read imposé par les réglages", coverage)
+        finally:
+            workspace.close()
+        for bad in ('[headers]\nAuthorization = "x"\n', '[headers]\nEssai = "input.x"\n', '[effects]\n"POST /v1/widgets" = "lecture"\n'):
+            workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", bad + "\n[test]"))
+            try:
+                self.assertNotEqual(workspace.run(), 0, bad)
+            finally:
+                workspace.close()
+
+    def test_case_inputs_from_settings_and_mixed_unions(self):
+        spec = copy.deepcopy(MINIMAL)
+        schema = spec["paths"]["/v1/widgets"]["post"]["requestBody"]["content"]["application/json"]["schema"]
+        schema["properties"]["public"] = {"oneOf": [{"type": "boolean"}, {"type": "string", "enum": ["true", "false"]}]}
+        schema["properties"]["shape"] = {"oneOf": [{"type": "object", "properties": {"a": {"type": "string"}}},
+                                                   {"type": "object", "properties": {"b": {"type": "string"}}}]}
+        settings = SETTINGS.replace("[test]", '[cases.input.widget_create]\nname = "Roue"\n\n[test]')
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            fields = workspace.operations()["widget_create"]["input"]["fields"]
+            self.assertEqual(fields["public"]["pipeline"], [{"rule": "allowed_types", "options": {"allowed_types": ["bool", "string"]}}])
+            self.assertEqual(fields["shape"]["pipeline"], [{"rule": "max_serialized_length", "options": {"max_length": generate.MAX_SERIALIZED}}])
+            case = json.loads((workspace.cases / "widget_create.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["input"]["name"], "Roue")
+            coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            self.assertIn("widget_create : entrées du cas fixées par les réglages (name)", coverage)
+        finally:
+            workspace.close()
+        workspace = Workspace(MINIMAL, SETTINGS.replace("[test]", '[cases.input.widget_absent]\nname = "x"\n\n[test]'))
+        try:
+            self.assertNotEqual(workspace.run(), 0)
+        finally:
+            workspace.close()
+
+    def test_token_like_examples_are_replaced(self):
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"]["/v1/widgets/{widget_id}"]["get"]["parameters"][0]["example"] = "ghp_" + "0" * 36
+        spec["paths"]["/v1/widgets/{widget_id}"]["get"]["responses"]["200"]["content"]["application/json"]["example"] = {
+            "id": "w1", "token": "github_pat_" + "A" * 20, "nested": ["ntn_" + "1" * 10]}
+        workspace = Workspace(spec)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            case = json.loads((workspace.cases / "widget_get.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["input"]["widget_id"], generate.TOKEN_STAND_IN)
+            self.assertEqual(case["request"]["path"], "/v1/widgets/" + generate.TOKEN_STAND_IN)
+            self.assertEqual(case["response"]["body"], {"id": "w1", "token": generate.TOKEN_STAND_IN, "nested": [generate.TOKEN_STAND_IN]})
+            serialized = json.dumps(case)
+            for prefix in generate.TOKEN_PREFIXES:
+                self.assertNotIn(prefix, serialized)
+        finally:
+            workspace.close()
+
     def test_unauthenticated_operation_expects_no_credential(self):
         spec = copy.deepcopy(MINIMAL)
         spec["paths"]["/v1/widgets/{widget_id}"]["get"]["security"] = []

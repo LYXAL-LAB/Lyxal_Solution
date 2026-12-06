@@ -1,0 +1,41 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "enterprise": "exemple",
+    "configuration_id": 1,
+    "default_for_new_repos": "all"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/enterprises/exemple/code-security/configurations/1/defaults",
+    "query": {},
+    "body_json": {
+      "default_for_new_repos": "all"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "default_for_new_repos": "all",
+      "configuration": {
+        "$ref": "#/components/examples/code-security-configuration"
+      }
+    }
+  },
+  "output": {
+    "default_for_new_repos": "all",
+    "configuration": {
+      "$ref": "#/components/examples/code-security-configuration"
+    }
+  }
+}

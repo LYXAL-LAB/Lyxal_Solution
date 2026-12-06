@@ -1,0 +1,215 @@
+{
+  "id": "notion",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.notion.name",
+    "description": "connect.notion.description"
+  },
+  "categories": [
+    "productivity"
+  ],
+  "stability": "beta",
+  "documentation": "https://developers.notion.com/reference/intro",
+  "hosts": {
+    "exact": [
+      "api.notion.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.notion.com",
+  "auth": [
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    },
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://api.notion.com/v1/oauth/authorize",
+      "token_url": "https://api.notion.com/v1/oauth/token",
+      "pkce": "none",
+      "client_auth": "client_secret_basic",
+      "scope_separator": " ",
+      "default_scopes": [],
+      "authorize_params": {
+        "owner": "user"
+      },
+      "token_fields": {
+        "account_id": "/workspace_id",
+        "account_label": "/workspace_name"
+      }
+    }
+  ],
+  "rate_limit": {
+    "per_second": 3,
+    "burst": 10,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_me"
+  },
+  "whoami": {
+    "operation": "workspace_whoami"
+  },
+  "services": [
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Utilisateurs",
+        "en": "Users"
+      }
+    },
+    {
+      "id": "pages",
+      "labels": {
+        "fr": "Pages",
+        "en": "Pages"
+      }
+    },
+    {
+      "id": "blocks",
+      "labels": {
+        "fr": "Blocs",
+        "en": "Blocks"
+      }
+    },
+    {
+      "id": "data_sources",
+      "labels": {
+        "fr": "Sources de données",
+        "en": "Data sources"
+      }
+    },
+    {
+      "id": "databases",
+      "labels": {
+        "fr": "Bases de données",
+        "en": "Databases"
+      }
+    },
+    {
+      "id": "views",
+      "labels": {
+        "fr": "Vues",
+        "en": "Views"
+      }
+    },
+    {
+      "id": "comments",
+      "labels": {
+        "fr": "Commentaires",
+        "en": "Comments"
+      }
+    },
+    {
+      "id": "file_uploads",
+      "labels": {
+        "fr": "Téléversements de fichiers",
+        "en": "File uploads"
+      }
+    },
+    {
+      "id": "search",
+      "labels": {
+        "fr": "Recherche",
+        "en": "Search"
+      }
+    },
+    {
+      "id": "custom_emojis",
+      "labels": {
+        "fr": "Émojis personnalisés",
+        "en": "Custom emojis"
+      }
+    },
+    {
+      "id": "async_tasks",
+      "labels": {
+        "fr": "Tâches asynchrones",
+        "en": "Async tasks"
+      }
+    },
+    {
+      "id": "agents",
+      "labels": {
+        "fr": "Agents",
+        "en": "Agents"
+      }
+    },
+    {
+      "id": "agent_skills",
+      "labels": {
+        "fr": "Compétences des agents",
+        "en": "Agent skills"
+      }
+    },
+    {
+      "id": "sessions",
+      "labels": {
+        "fr": "Sessions des agents",
+        "en": "Agent sessions"
+      }
+    },
+    {
+      "id": "meeting_notes",
+      "labels": {
+        "fr": "Notes de réunion",
+        "en": "Meeting notes"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "events",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-notion-signature",
+        "prefix": "sha256="
+      },
+      "secret": "handshake",
+      "handshake": "notion_verification_token",
+      "event_id": "/id",
+      "event_type": "/type",
+      "labels": {
+        "name": "connect.notion.events"
+      }
+    },
+    {
+      "id": "pages",
+      "kind": "polling",
+      "operation": "page_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "labels": {
+        "name": "connect.notion.pages"
+      }
+    },
+    {
+      "id": "entries",
+      "kind": "polling",
+      "operation": "data_source_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {
+          "data_source_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.notion.entries"
+      }
+    }
+  ]
+}

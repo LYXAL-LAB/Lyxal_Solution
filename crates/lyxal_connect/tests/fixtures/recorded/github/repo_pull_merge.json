@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple",
+    "pull_number": 1,
+    "commit_title": "Expand enum",
+    "commit_message": "Add a new value to the merge_method enum"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/repos/exemple/exemple/pulls/1/merge",
+    "query": {},
+    "body_json": {
+      "commit_title": "Expand enum",
+      "commit_message": "Add a new value to the merge_method enum"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "sha": "6dcb09b5b57875f334f61aebed695e2e4193db5e",
+      "merged": true,
+      "message": "Pull Request successfully merged"
+    }
+  },
+  "output": {
+    "sha": "6dcb09b5b57875f334f61aebed695e2e4193db5e",
+    "merged": true,
+    "message": "Pull Request successfully merged"
+  }
+}

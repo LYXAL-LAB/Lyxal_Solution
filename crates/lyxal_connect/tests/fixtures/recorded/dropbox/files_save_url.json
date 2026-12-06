@@ -1,0 +1,33 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "path": "/a.txt",
+    "url": "http://example.com/a.txt"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2/files/save_url",
+    "query": {},
+    "body_json": {
+      "path": "/a.txt",
+      "url": "http://example.com/a.txt"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      ".tag": "async_job_id"
+    }
+  },
+  "output": {
+    ".tag": "async_job_id"
+  }
+}

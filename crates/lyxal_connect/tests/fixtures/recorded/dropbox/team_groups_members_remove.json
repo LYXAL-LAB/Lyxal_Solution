@@ -1,0 +1,103 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "group": {
+      ".tag": "group_id"
+    },
+    "users": [
+      {
+        ".tag": "team_member_id"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2/team/groups/members/remove",
+    "query": {},
+    "body_json": {
+      "group": {
+        ".tag": "group_id"
+      },
+      "users": [
+        {
+          ".tag": "team_member_id"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "group_info": {
+        "group_name": "exemple",
+        "group_id": "exemple",
+        "group_external_id": "exemple",
+        "member_count": 1,
+        "group_management_type": "user_managed",
+        "members": [
+          {
+            "profile": {
+              "team_member_id": "exemple",
+              "email": "exemple",
+              "email_verified": false,
+              "status": {
+                ".tag": "active"
+              },
+              "name": {
+                "given_name": "Franz",
+                "surname": "Ferdinand",
+                "familiar_name": "Franz",
+                "display_name": "Franz Ferdinand (Personal)",
+                "abbreviated_name": "FF"
+              },
+              "membership_type": "full"
+            },
+            "access_type": "member"
+          }
+        ],
+        "created": 1
+      },
+      "async_job_id": "exemple"
+    }
+  },
+  "output": {
+    "group_info": {
+      "group_name": "exemple",
+      "group_id": "exemple",
+      "group_external_id": "exemple",
+      "member_count": 1,
+      "group_management_type": "user_managed",
+      "members": [
+        {
+          "profile": {
+            "team_member_id": "exemple",
+            "email": "exemple",
+            "email_verified": false,
+            "status": {
+              ".tag": "active"
+            },
+            "name": {
+              "given_name": "Franz",
+              "surname": "Ferdinand",
+              "familiar_name": "Franz",
+              "display_name": "Franz Ferdinand (Personal)",
+              "abbreviated_name": "FF"
+            },
+            "membership_type": "full"
+          },
+          "access_type": "member"
+        }
+      ],
+      "created": 1
+    },
+    "async_job_id": "exemple"
+  }
+}

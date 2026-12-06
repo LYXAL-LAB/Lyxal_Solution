@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "body": {
+      "emails": [
+        "octocat@github.com",
+        "mona@github.com",
+        "octocat@octocat.org"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/user/emails",
+    "query": {},
+    "body_json": {
+      "emails": [
+        "octocat@github.com",
+        "mona@github.com",
+        "octocat@octocat.org"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "email": "octocat@octocat.org",
+        "primary": false,
+        "verified": false,
+        "visibility": "public"
+      },
+      {
+        "email": "octocat@github.com",
+        "primary": false,
+        "verified": false,
+        "visibility": null
+      },
+      {
+        "email": "mona@github.com",
+        "primary": false,
+        "verified": false,
+        "visibility": null
+      }
+    ]
+  },
+  "output": [
+    {
+      "email": "octocat@octocat.org",
+      "primary": false,
+      "verified": false,
+      "visibility": "public"
+    },
+    {
+      "email": "octocat@github.com",
+      "primary": false,
+      "verified": false,
+      "visibility": null
+    },
+    {
+      "email": "mona@github.com",
+      "primary": false,
+      "verified": false,
+      "visibility": null
+    }
+  ]
+}

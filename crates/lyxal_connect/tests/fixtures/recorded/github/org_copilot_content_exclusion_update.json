@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "org": "exemple",
+    "body": {
+      "octo-repo": [
+        "/src/some-dir/kernel.rs"
+      ]
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/orgs/exemple/copilot/content_exclusion",
+    "query": {},
+    "body_json": {
+      "octo-repo": [
+        "/src/some-dir/kernel.rs"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Content exclusion rules updated successfully."
+    }
+  },
+  "output": {
+    "message": "Content exclusion rules updated successfully."
+  }
+}

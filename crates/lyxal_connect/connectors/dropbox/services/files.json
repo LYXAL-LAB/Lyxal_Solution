@@ -1,0 +1,3446 @@
+{
+  "operations": [
+    {
+      "id": "files_copy_batch_check_v2",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Lire l'état d'une copie par lot",
+        "en": "Returns the status of an asynchronous job for copy_batch:2"
+      },
+      "input": {
+        "fields": {
+          "async_job_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "copy_batch",
+          "check_v2"
+        ],
+        "body": {
+          "json": {
+            "async_job_id": "input.async_job_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_copy_batch_v2",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Copier plusieurs fichiers ou dossiers",
+        "en": "Copy multiple files or folders to different locations at once in the user's Dropbox"
+      },
+      "input": {
+        "fields": {
+          "entries": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "from_path": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(?:(/(.|[\\r\\n])*)|(ns:[0-9]+(/(.|[\\r\\n])*)?)|(id:.*))$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "to_path": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(?:(/(.|[\\r\\n])*)|(ns:[0-9]+(/(.|[\\r\\n])*)?)|(id:.*))$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "autorename": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "copy_batch_v2"
+        ],
+        "body": {
+          "json": {
+            "entries": "input.entries",
+            "autorename": "input.autorename"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_copy_reference_get",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Lire une référence de copie d'un fichier ou d'un dossier",
+        "en": "Get a copy reference to a file or folder"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*|id:.*)|(rev:[0-9a-f]{9,})|(ns:[0-9]+(/(.|[\\r\\n])*)?))$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "copy_reference",
+          "get"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_copy_reference_save",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Enregistrer une référence de copie dans le Dropbox de l'utilisateur",
+        "en": "Save a copy reference returned by copy_reference/get to the user's Dropbox"
+      },
+      "input": {
+        "fields": {
+          "copy_reference": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:/(.|[\\r\\n])*)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "copy_reference",
+          "save"
+        ],
+        "body": {
+          "json": {
+            "copy_reference": "input.copy_reference",
+            "path": "input.path"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_copy_v2",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Copier un fichier ou un dossier",
+        "en": "Copy a file or folder to a different location in the user's Dropbox"
+      },
+      "input": {
+        "fields": {
+          "from_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*)|(ns:[0-9]+(/(.|[\\r\\n])*)?)|(id:.*))$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "to_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*)|(ns:[0-9]+(/(.|[\\r\\n])*)?)|(id:.*))$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "allow_shared_folder": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "autorename": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "allow_ownership_transfer": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "copy_v2"
+        ],
+        "body": {
+          "json": {
+            "from_path": "input.from_path",
+            "to_path": "input.to_path",
+            "allow_shared_folder": "input.allow_shared_folder",
+            "autorename": "input.autorename",
+            "allow_ownership_transfer": "input.allow_ownership_transfer"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_create_folder_batch",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Créer plusieurs dossiers",
+        "en": "Create multiple folders at once"
+      },
+      "input": {
+        "fields": {
+          "paths": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^(?:(/(.|[\\r\\n])*)|(ns:[0-9]+(/(.|[\\r\\n])*)?))$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "autorename": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "force_async": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "create_folder_batch"
+        ],
+        "body": {
+          "json": {
+            "paths": "input.paths",
+            "autorename": "input.autorename",
+            "force_async": "input.force_async"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_create_folder_batch_check",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Lire l'état d'une création de dossiers par lot",
+        "en": "Returns the status of an asynchronous job for create_folder_batch"
+      },
+      "input": {
+        "fields": {
+          "async_job_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "create_folder_batch",
+          "check"
+        ],
+        "body": {
+          "json": {
+            "async_job_id": "input.async_job_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_create_folder_v2",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Créer un dossier",
+        "en": "Create a folder at a given path"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*)|(ns:[0-9]+(/(.|[\\r\\n])*)?))$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "autorename": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "create_folder_v2"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path",
+            "autorename": "input.autorename"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_delete_batch",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Supprimer plusieurs fichiers ou dossiers",
+        "en": "Delete multiple files/folders at once"
+      },
+      "input": {
+        "fields": {
+          "entries": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "path": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(?:(/(.|[\\r\\n])*)|(ns:[0-9]+(/(.|[\\r\\n])*)?)|(id:.*))$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "parent_rev": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 9,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(?:[0-9a-f]+)$"
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "delete_batch"
+        ],
+        "body": {
+          "json": {
+            "entries": "input.entries"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_delete_batch_check",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Lire l'état d'une suppression par lot",
+        "en": "Returns the status of an asynchronous job for delete_batch"
+      },
+      "input": {
+        "fields": {
+          "async_job_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "delete_batch",
+          "check"
+        ],
+        "body": {
+          "json": {
+            "async_job_id": "input.async_job_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_delete_v2",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Supprimer un fichier ou un dossier",
+        "en": "Delete the file or folder at a given path"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*)|(ns:[0-9]+(/(.|[\\r\\n])*)?)|(id:.*))$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_rev": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 9,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[0-9a-f]+)$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "delete_v2"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path",
+            "parent_rev": "input.parent_rev"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_get_file_lock_batch",
+      "effect": "read",
+      "scopes": [
+        "files.content.read"
+      ],
+      "labels": {
+        "fr": "Lire le verrouillage de plusieurs fichiers",
+        "en": "Return the lock metadata for the given list of paths"
+      },
+      "input": {
+        "fields": {
+          "entries": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "path": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(?:(/(.|[\\r\\n])*)|(ns:[0-9]+(/(.|[\\r\\n])*)?)|(id:.*))$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "get_file_lock_batch"
+        ],
+        "body": {
+          "json": {
+            "entries": "input.entries"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/entries",
+        "key": "entries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_get_metadata",
+      "effect": "read",
+      "scopes": [
+        "files.metadata.read"
+      ],
+      "labels": {
+        "fr": "Lire les métadonnées d'un fichier ou d'un dossier",
+        "en": "Returns the metadata for a file or folder"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*|id:.*)|(rev:[0-9a-f]{9,})|(ns:[0-9]+(/(.|[\\r\\n])*)?))$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_media_info": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_has_explicit_shared_members": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_property_groups": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "filter_some"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "get_metadata"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path",
+            "include_media_info": "input.include_media_info",
+            "include_deleted": "input.include_deleted",
+            "include_has_explicit_shared_members": "input.include_has_explicit_shared_members",
+            "include_property_groups": "input.include_property_groups"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_get_temporary_link",
+      "effect": "read",
+      "scopes": [
+        "files.content.read"
+      ],
+      "labels": {
+        "fr": "Obtenir un lien temporaire de lecture d'un fichier",
+        "en": "Get a temporary link to stream content of a file"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*|id:.*)|(rev:[0-9a-f]{9,})|(ns:[0-9]+(/(.|[\\r\\n])*)?))$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "get_temporary_link"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_get_temporary_upload_link",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Obtenir un lien temporaire de téléversement à usage unique",
+        "en": "Get a one-time use temporary upload link to upload a file to a Dropbox location"
+      },
+      "input": {
+        "fields": {
+          "commit_info": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "path": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(?:(/(.|[\\r\\n])*)|(ns:[0-9]+(/(.|[\\r\\n])*)?)|(id:.*))$"
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "mode": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  ".tag": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "add",
+                                            "overwrite",
+                                            "update"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "keep"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "autorename": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "client_modified": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ]
+                      },
+                      "mute": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "property_groups": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "template_id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            },
+                                            {
+                                              "rule": "regex",
+                                              "options": {
+                                                "pattern": "^(?:(/|ptid:).*)$"
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "fields": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_objects",
+                                              "options": {
+                                                "allow_empty_objects": true
+                                              }
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            },
+                                            {
+                                              "rule": "each",
+                                              "options": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "strict_conflict": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "duration": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 60,
+                  "max_value": 14400
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "get_temporary_upload_link"
+        ],
+        "body": {
+          "json": {
+            "commit_info": "input.commit_info",
+            "duration": "input.duration"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_list_folder",
+      "effect": "read",
+      "scopes": [
+        "files.metadata.read"
+      ],
+      "labels": {
+        "fr": "Lister le contenu d'un dossier",
+        "en": "Starts returning the contents of a folder"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*)?|id:.*|(ns:[0-9]+(/(.|[\\r\\n])*)?))$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "recursive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_media_info": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_has_explicit_shared_members": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_mounted_folders": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2000
+                }
+              }
+            ]
+          },
+          "shared_link": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "url": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "password": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "include_property_groups": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "filter_some"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ]
+          },
+          "include_non_downloadable_files": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_restorable_info": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "list_folder"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path",
+            "recursive": "input.recursive",
+            "include_media_info": "input.include_media_info",
+            "include_deleted": "input.include_deleted",
+            "include_has_explicit_shared_members": "input.include_has_explicit_shared_members",
+            "include_mounted_folders": "input.include_mounted_folders",
+            "limit": "input.limit",
+            "shared_link": "input.shared_link",
+            "include_property_groups": "input.include_property_groups",
+            "include_non_downloadable_files": "input.include_non_downloadable_files",
+            "include_restorable_info": "input.include_restorable_info"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "files_list_folder_continue"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/entries",
+        "key": "entries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_list_folder_continue",
+      "effect": "read",
+      "scopes": [
+        "files.metadata.read"
+      ],
+      "labels": {
+        "fr": "Continuer la liste d'un dossier",
+        "en": "Once a cursor has been retrieved from list_folder, use this to paginate through all files and retrieve updates to the folder, following the same rules as documented for list_folder"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "list_folder",
+          "continue"
+        ],
+        "body": {
+          "json": {
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "files_list_folder_continue"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/entries",
+        "key": "entries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_list_folder_get_latest_cursor",
+      "effect": "read",
+      "scopes": [
+        "files.metadata.read"
+      ],
+      "labels": {
+        "fr": "Obtenir le curseur de l'état actuel d'un dossier",
+        "en": "A way to quickly get a cursor for the folder's state"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*)?|id:.*|(ns:[0-9]+(/(.|[\\r\\n])*)?))$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "recursive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_media_info": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_deleted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_has_explicit_shared_members": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_mounted_folders": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 2000
+                }
+              }
+            ]
+          },
+          "shared_link": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "url": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "password": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "include_property_groups": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "filter_some"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ]
+          },
+          "include_non_downloadable_files": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_restorable_info": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "list_folder",
+          "get_latest_cursor"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path",
+            "recursive": "input.recursive",
+            "include_media_info": "input.include_media_info",
+            "include_deleted": "input.include_deleted",
+            "include_has_explicit_shared_members": "input.include_has_explicit_shared_members",
+            "include_mounted_folders": "input.include_mounted_folders",
+            "limit": "input.limit",
+            "shared_link": "input.shared_link",
+            "include_property_groups": "input.include_property_groups",
+            "include_non_downloadable_files": "input.include_non_downloadable_files",
+            "include_restorable_info": "input.include_restorable_info"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_list_revisions",
+      "effect": "read",
+      "scopes": [
+        "files.metadata.read"
+      ],
+      "labels": {
+        "fr": "Lister les révisions d'un fichier",
+        "en": "Returns revisions for files based on a file path or a file id"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:/(.|[\\r\\n])*|id:.*|(ns:[0-9]+(/(.|[\\r\\n])*)?))$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "path",
+                    "id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "before_rev": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 9,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[0-9a-f]+)$"
+                }
+              }
+            ]
+          },
+          "include_restorable_info": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "list_revisions"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path",
+            "mode": "input.mode",
+            "limit": "input.limit",
+            "before_rev": "input.before_rev",
+            "include_restorable_info": "input.include_restorable_info"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/entries",
+        "key": "entries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_lock_file_batch",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Verrouiller des fichiers",
+        "en": "Lock the files at the given paths"
+      },
+      "input": {
+        "fields": {
+          "entries": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "path": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(?:(/(.|[\\r\\n])*)|(ns:[0-9]+(/(.|[\\r\\n])*)?)|(id:.*))$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "lock_file_batch"
+        ],
+        "body": {
+          "json": {
+            "entries": "input.entries"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_move_batch_check_v2",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Lire l'état d'un déplacement par lot",
+        "en": "Returns the status of an asynchronous job for move_batch:2"
+      },
+      "input": {
+        "fields": {
+          "async_job_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "move_batch",
+          "check_v2"
+        ],
+        "body": {
+          "json": {
+            "async_job_id": "input.async_job_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_move_batch_v2",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Déplacer plusieurs fichiers ou dossiers",
+        "en": "Move multiple files or folders to different locations at once in the user's Dropbox"
+      },
+      "input": {
+        "fields": {
+          "entries": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "from_path": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(?:(/(.|[\\r\\n])*)|(ns:[0-9]+(/(.|[\\r\\n])*)?)|(id:.*))$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "to_path": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(?:(/(.|[\\r\\n])*)|(ns:[0-9]+(/(.|[\\r\\n])*)?)|(id:.*))$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "autorename": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "allow_ownership_transfer": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "move_batch_v2"
+        ],
+        "body": {
+          "json": {
+            "entries": "input.entries",
+            "autorename": "input.autorename",
+            "allow_ownership_transfer": "input.allow_ownership_transfer"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_move_v2",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Déplacer un fichier ou un dossier",
+        "en": "Move a file or folder to a different location in the user's Dropbox"
+      },
+      "input": {
+        "fields": {
+          "from_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*)|(ns:[0-9]+(/(.|[\\r\\n])*)?)|(id:.*))$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "to_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*)|(ns:[0-9]+(/(.|[\\r\\n])*)?)|(id:.*))$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "allow_shared_folder": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "autorename": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "allow_ownership_transfer": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "move_v2"
+        ],
+        "body": {
+          "json": {
+            "from_path": "input.from_path",
+            "to_path": "input.to_path",
+            "allow_shared_folder": "input.allow_shared_folder",
+            "autorename": "input.autorename",
+            "allow_ownership_transfer": "input.allow_ownership_transfer"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_permanently_delete",
+      "effect": "write",
+      "scopes": [
+        "files.permanent_delete"
+      ],
+      "labels": {
+        "fr": "Supprimer définitivement un fichier ou un dossier",
+        "en": "Permanently delete the file or folder at a given path (see https://www.dropbox.com/en/help/40)"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*)|(ns:[0-9]+(/(.|[\\r\\n])*)?)|(id:.*))$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_rev": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 9,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[0-9a-f]+)$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "permanently_delete"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path",
+            "parent_rev": "input.parent_rev"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_restore",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Restaurer une révision d'un fichier",
+        "en": "Restore a specific revision of a file to the given path"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*)|(ns:[0-9]+(/(.|[\\r\\n])*)?))$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "rev": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 9,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[0-9a-f]+)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "restore"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path",
+            "rev": "input.rev"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_save_url",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Enregistrer dans un fichier le contenu d'une adresse web",
+        "en": "Save the data from a specified URL into a file in user's Dropbox"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:/(.|[\\r\\n])*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "save_url"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path",
+            "url": "input.url"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_save_url_check_job_status",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Lire l'état d'un enregistrement depuis une adresse web",
+        "en": "Check the status of a save_url job"
+      },
+      "input": {
+        "fields": {
+          "async_job_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "save_url",
+          "check_job_status"
+        ],
+        "body": {
+          "json": {
+            "async_job_id": "input.async_job_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_search_continue_v2",
+      "effect": "read",
+      "scopes": [
+        "files.metadata.read"
+      ],
+      "labels": {
+        "fr": "Continuer une recherche de fichiers",
+        "en": "Fetches the next page of search results returned from search:2"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "search",
+          "continue_v2"
+        ],
+        "body": {
+          "json": {
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "files_search_continue_v2"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/matches",
+        "key": "matches"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_search_v2",
+      "effect": "read",
+      "scopes": [
+        "files.metadata.read"
+      ],
+      "labels": {
+        "fr": "Rechercher des fichiers et des dossiers",
+        "en": "Searches for files and folders"
+      },
+      "input": {
+        "fields": {
+          "query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "path": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          },
+                          {
+                            "rule": "regex",
+                            "options": {
+                              "pattern": "^(?:(/(.|[\\r\\n])*)?|id:.*|(ns:[0-9]+(/(.|[\\r\\n])*)?))$"
+                            }
+                          }
+                        ]
+                      },
+                      "max_results": {
+                        "pipeline": [
+                          {
+                            "rule": "integer",
+                            "options": {
+                              "min_value": 1,
+                              "max_value": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "order_by": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "relevance",
+                                "last_modified_time"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "file_status": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "active",
+                                "deleted"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "filename_only": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "file_extensions": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "file_categories": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "image",
+                                      "document",
+                                      "pdf",
+                                      "spreadsheet",
+                                      "presentation",
+                                      "audio",
+                                      "video",
+                                      "folder",
+                                      "paper",
+                                      "others"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "account_id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 40,
+                              "max_length": 40
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "match_field_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "include_highlights": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "include_highlights": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "search_v2"
+        ],
+        "body": {
+          "json": {
+            "query": "input.query",
+            "options": "input.options",
+            "match_field_options": "input.match_field_options",
+            "include_highlights": "input.include_highlights"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "files_search_continue_v2"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/matches",
+        "key": "matches"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_unlock_file_batch",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Déverrouiller des fichiers",
+        "en": "Unlock the files at the given paths"
+      },
+      "input": {
+        "fields": {
+          "entries": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "path": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(?:(/(.|[\\r\\n])*)|(ns:[0-9]+(/(.|[\\r\\n])*)?)|(id:.*))$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "unlock_file_batch"
+        ],
+        "body": {
+          "json": {
+            "entries": "input.entries"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_upload_session_finish_batch_check",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Lire l'état d'une validation de téléversements par lot",
+        "en": "Returns the status of an asynchronous job for upload_session/finish_batch"
+      },
+      "input": {
+        "fields": {
+          "async_job_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "upload_session",
+          "finish_batch",
+          "check"
+        ],
+        "body": {
+          "json": {
+            "async_job_id": "input.async_job_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_upload_session_finish_batch_v2",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Valider plusieurs téléversements par session",
+        "en": "This route helps you commit many files at once into a user's Dropbox"
+      },
+      "input": {
+        "fields": {
+          "entries": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "cursor": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "session_id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "offset": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer",
+                                              "options": {
+                                                "min_value": 0
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "commit": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "path": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            },
+                                            {
+                                              "rule": "regex",
+                                              "options": {
+                                                "pattern": "^(?:(/(.|[\\r\\n])*)|(ns:[0-9]+(/(.|[\\r\\n])*)?)|(id:.*))$"
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "mode": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    ".tag": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "enum",
+                                                          "options": {
+                                                            "allowed": [
+                                                              "add",
+                                                              "overwrite",
+                                                              "update"
+                                                            ],
+                                                            "case_sensitive": true
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "keep"
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "autorename": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ]
+                                        },
+                                        "client_modified": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "iso8601",
+                                              "options": {
+                                                "allow_fractional_seconds": true
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "mute": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ]
+                                        },
+                                        "property_groups": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_objects",
+                                              "options": {
+                                                "allow_empty_objects": true
+                                              }
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            },
+                                            {
+                                              "rule": "each",
+                                              "options": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "is_object"
+                                                  },
+                                                  {
+                                                    "rule": "max_serialized_length",
+                                                    "options": {
+                                                      "max_length": 65536
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "strict_conflict": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "content_hash": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 64,
+                                    "max_length": 64
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "upload_session",
+          "finish_batch_v2"
+        ],
+        "body": {
+          "json": {
+            "entries": "input.entries"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_upload_session_start_batch",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Ouvrir plusieurs sessions de téléversement",
+        "en": "Start a batch of upload sessions"
+      },
+      "input": {
+        "fields": {
+          "session_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "sequential",
+                    "concurrent"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "num_sessions": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "upload_session",
+          "start_batch"
+        ],
+        "body": {
+          "json": {
+            "session_type": "input.session_type",
+            "num_sessions": "input.num_sessions"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_upload",
+      "effect": "write",
+      "scopes": [
+        "files.content.write"
+      ],
+      "labels": {
+        "fr": "Téléverser un fichier (4 Mo au plus)",
+        "en": "Upload a file (4 MB at most)"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*)|(ns:[0-9]+(/(.|[\\r\\n])*)?)|(id:.*))$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "add",
+                    "overwrite",
+                    "update"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "add"
+          },
+          "rev": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-f]{9,64}$"
+                }
+              }
+            ]
+          },
+          "autorename": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "mute": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "strict_conflict": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "content_base64": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "base64",
+                "options": {
+                  "require_padding": false,
+                  "url_safe": false
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "files_download",
+      "effect": "read",
+      "scopes": [
+        "files.content.read"
+      ],
+      "labels": {
+        "fr": "Télécharger un fichier (4 Mo au plus)",
+        "en": "Download a file (4 MB at most)"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*|id:.*)|(rev:[0-9a-f]{9,})|(ns:[0-9]+(/(.|[\\r\\n])*)?))$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "rev": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-f]{9,64}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "files_get_thumbnail",
+      "effect": "read",
+      "scopes": [
+        "files.content.read"
+      ],
+      "labels": {
+        "fr": "Lire la vignette d'une image",
+        "en": "Get the thumbnail of an image"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*|id:.*)|(rev:[0-9a-f]{9,})|(ns:[0-9]+(/(.|[\\r\\n])*)?))$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "jpeg",
+                    "png",
+                    "webp"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "jpeg"
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "w32h32",
+                    "w64h64",
+                    "w128h128",
+                    "w256h256",
+                    "w480h320",
+                    "w640h480",
+                    "w960h640",
+                    "w1024h768",
+                    "w2048h1536"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "w64h64"
+          },
+          "mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "strict",
+                    "bestfit",
+                    "fitone_bestfit",
+                    "original"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "default": "strict"
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    },
+    {
+      "id": "files_changes",
+      "effect": "read",
+      "scopes": [
+        "files.metadata.read"
+      ],
+      "max_pages": 10,
+      "labels": {
+        "fr": "Lister les fichiers et dossiers créés, modifiés ou supprimés",
+        "en": "List created, updated or deleted files and folders"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*)?|id:.*|(ns:[0-9]+(/(.|[\\r\\n])*)?))$"
+                }
+              }
+            ]
+          },
+          "recursive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "default": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

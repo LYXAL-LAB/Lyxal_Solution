@@ -1,0 +1,193 @@
+{
+  "id": "dropbox",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.dropbox.name",
+    "description": "connect.dropbox.description"
+  },
+  "categories": [
+    "storage"
+  ],
+  "stability": "beta",
+  "documentation": "https://www.dropbox.com/developers/documentation/http/documentation",
+  "hosts": {
+    "exact": [
+      "www.dropbox.com"
+    ],
+    "suffixes": [
+      "dropboxapi.com"
+    ]
+  },
+  "base_url": "https://api.dropboxapi.com/2",
+  "auth": [
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://www.dropbox.com/oauth2/authorize",
+      "token_url": "https://api.dropboxapi.com/oauth2/token",
+      "pkce": "S256",
+      "client_auth": "client_secret_post",
+      "scope_separator": " ",
+      "default_scopes": [
+        "account_info.read",
+        "files.metadata.read",
+        "files.content.read",
+        "files.content.write",
+        "sharing.read"
+      ],
+      "authorize_params": {
+        "token_access_type": "offline"
+      }
+    },
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 5,
+    "burst": 20,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "account_whoami"
+  },
+  "whoami": {
+    "operation": "account_whoami"
+  },
+  "services": [
+    {
+      "id": "account",
+      "labels": {
+        "fr": "Compte",
+        "en": "Account"
+      }
+    },
+    {
+      "id": "auth",
+      "labels": {
+        "fr": "Jetons",
+        "en": "Tokens"
+      }
+    },
+    {
+      "id": "contacts",
+      "labels": {
+        "fr": "Contacts",
+        "en": "Contacts"
+      }
+    },
+    {
+      "id": "file_properties",
+      "labels": {
+        "fr": "Propriétés des fichiers",
+        "en": "File properties"
+      }
+    },
+    {
+      "id": "file_requests",
+      "labels": {
+        "fr": "Demandes de fichiers",
+        "en": "File requests"
+      }
+    },
+    {
+      "id": "files",
+      "labels": {
+        "fr": "Fichiers",
+        "en": "Files"
+      }
+    },
+    {
+      "id": "paper",
+      "labels": {
+        "fr": "Paper",
+        "en": "Paper"
+      }
+    },
+    {
+      "id": "sharing",
+      "labels": {
+        "fr": "Partage",
+        "en": "Sharing"
+      }
+    },
+    {
+      "id": "team",
+      "labels": {
+        "fr": "Équipe",
+        "en": "Team"
+      }
+    },
+    {
+      "id": "team_log",
+      "labels": {
+        "fr": "Journal de l'équipe",
+        "en": "Team log"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Utilisateurs",
+        "en": "Users"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "changes",
+      "kind": "webhook_manual",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-dropbox-signature"
+      },
+      "secret": "supplied",
+      "handshake": "dropbox_challenge",
+      "labels": {
+        "name": "connect.dropbox.changes"
+      }
+    },
+    {
+      "id": "files",
+      "kind": "polling",
+      "operation": "files_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "scopes": [
+        "files.metadata.read"
+      ],
+      "config": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*)?|id:.*|(ns:[0-9]+(/(.|[\\r\\n])*)?))$"
+                }
+              }
+            ]
+          },
+          "recursive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.dropbox.files"
+      }
+    }
+  ]
+}

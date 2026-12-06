@@ -1,0 +1,54 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "enterprise": "exemple",
+    "organizations": [
+      "my-org-1",
+      "my-org-2"
+    ],
+    "custom_properties": [
+      {
+        "property_name": "department",
+        "values": [
+          "engineering",
+          "security"
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "DELETE",
+    "path": "/enterprises/exemple/copilot/policies/coding_agent/organizations",
+    "query": {},
+    "body_json": {
+      "organizations": [
+        "my-org-1",
+        "my-org-2"
+      ],
+      "custom_properties": [
+        {
+          "property_name": "department",
+          "values": [
+            "engineering",
+            "security"
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

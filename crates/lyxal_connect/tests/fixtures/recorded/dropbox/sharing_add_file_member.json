@@ -1,0 +1,63 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "file": "/exemple",
+    "members": [
+      {
+        ".tag": "dropbox_id"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2/sharing/add_file_member",
+    "query": {},
+    "body_json": {
+      "file": "/exemple",
+      "members": [
+        {
+          ".tag": "dropbox_id"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "member": {
+          ".tag": "dropbox_id"
+        },
+        "result": {
+          ".tag": "success"
+        },
+        "sckey_sha1": "exemple",
+        "invitation_signature": [
+          "exemple"
+        ]
+      }
+    ]
+  },
+  "output": [
+    {
+      "member": {
+        ".tag": "dropbox_id"
+      },
+      "result": {
+        ".tag": "success"
+      },
+      "sckey_sha1": "exemple",
+      "invitation_signature": [
+        "exemple"
+      ]
+    }
+  ]
+}

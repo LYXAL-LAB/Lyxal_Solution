@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "cursor": "ZtkX9_EHj3x7PMkVuFIhwKYXEpwpLwyxp9vMKomUhllil9q7eWiAu"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2/file_properties/properties/search/continue",
+    "query": {},
+    "body_json": {
+      "cursor": "ZtkX9_EHj3x7PMkVuFIhwKYXEpwpLwyxp9vMKomUhllil9q7eWiAu"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "matches": [
+        {
+          "id": "exemple",
+          "path": "exemple",
+          "is_deleted": false,
+          "property_groups": [
+            {
+              "template_id": "/exemple",
+              "fields": []
+            }
+          ]
+        }
+      ],
+      "cursor": "exemple"
+    }
+  },
+  "output": {
+    "matches": [
+      {
+        "id": "exemple",
+        "path": "exemple",
+        "is_deleted": false,
+        "property_groups": [
+          {
+            "template_id": "/exemple",
+            "fields": []
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

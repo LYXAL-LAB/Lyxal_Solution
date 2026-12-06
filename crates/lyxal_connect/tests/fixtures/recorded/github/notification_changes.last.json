@@ -1,0 +1,62 @@
+{
+  "auth_mode": "bearer",
+  "input": {
+    "cursor": "2026-12-01T08:00:00Z"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/notifications",
+    "query": {
+      "per_page": "50",
+      "participating": "false",
+      "since": "2026-12-01T08:00:00Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": "42",
+        "unread": true,
+        "reason": "subscribed",
+        "updated_at": "2026-12-02T10:00:00Z",
+        "subject": {
+          "title": "Version 2",
+          "url": "https://api.github.com/repos/exemple/depot/releases/9",
+          "type": "Release"
+        },
+        "repository": {
+          "full_name": "exemple/depot"
+        }
+      }
+    ]
+  },
+  "output": {
+    "items": [
+      {
+        "key": "42@2026-12-02T10:00:00Z",
+        "at": "2026-12-02T10:00:00Z",
+        "type": "subscribed",
+        "data": {
+          "id": "42",
+          "reason": "subscribed",
+          "unread": true,
+          "updated_at": "2026-12-02T10:00:00Z",
+          "subject_type": "Release",
+          "subject_title": "Version 2",
+          "subject_url": "https://api.github.com/repos/exemple/depot/releases/9",
+          "repository": "exemple/depot"
+        }
+      }
+    ],
+    "cursor": "2026-12-02T10:00:00Z"
+  }
+}

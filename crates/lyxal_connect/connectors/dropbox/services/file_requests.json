@@ -1,0 +1,588 @@
+{
+  "operations": [
+    {
+      "id": "file_requests_count",
+      "effect": "read",
+      "scopes": [
+        "file_requests.read"
+      ],
+      "labels": {
+        "fr": "Compter les demandes de fichiers",
+        "en": "Returns the total number of file requests owned by this user"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_requests",
+          "count"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_requests_create",
+      "effect": "write",
+      "scopes": [
+        "file_requests.write"
+      ],
+      "labels": {
+        "fr": "Créer une demande de fichiers",
+        "en": "Creates a file request for this user"
+      },
+      "input": {
+        "fields": {
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "destination": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:/(.|[\\r\\n])*)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "deadline": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "deadline": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "allow_late_uploads": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "one_day",
+                                "two_days",
+                                "seven_days",
+                                "thirty_days",
+                                "always"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "open": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "video_project_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_requests",
+          "create"
+        ],
+        "body": {
+          "json": {
+            "title": "input.title",
+            "destination": "input.destination",
+            "deadline": "input.deadline",
+            "open": "input.open",
+            "description": "input.description",
+            "video_project_id": "input.video_project_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_requests_delete",
+      "effect": "write",
+      "scopes": [
+        "file_requests.write"
+      ],
+      "labels": {
+        "fr": "Supprimer des demandes de fichiers fermées",
+        "en": "Delete a batch of closed file requests"
+      },
+      "input": {
+        "fields": {
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^(?:[-_0-9a-zA-Z]+)$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_requests",
+          "delete"
+        ],
+        "body": {
+          "json": {
+            "ids": "input.ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_requests_delete_all_closed",
+      "effect": "write",
+      "scopes": [
+        "file_requests.write"
+      ],
+      "labels": {
+        "fr": "Supprimer toutes les demandes de fichiers fermées",
+        "en": "Delete all closed file requests owned by this user"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_requests",
+          "delete_all_closed"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_requests_get",
+      "effect": "read",
+      "scopes": [
+        "file_requests.read"
+      ],
+      "labels": {
+        "fr": "Lire une demande de fichiers",
+        "en": "Returns the specified file request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[-_0-9a-zA-Z]+)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_requests",
+          "get"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_requests_list",
+      "effect": "read",
+      "scopes": [
+        "file_requests.read"
+      ],
+      "labels": {
+        "fr": "Lister les demandes de fichiers (première version)",
+        "en": "Returns a list of file requests owned by this user"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_requests",
+          "list"
+        ]
+      },
+      "output": {
+        "pointer": "/file_requests",
+        "key": "file_requests"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_requests_list_continue",
+      "effect": "read",
+      "scopes": [
+        "file_requests.read"
+      ],
+      "labels": {
+        "fr": "Continuer la liste des demandes de fichiers",
+        "en": "Once a cursor has been retrieved from list:2, use this to paginate through all file requests"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_requests",
+          "list",
+          "continue"
+        ],
+        "body": {
+          "json": {
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "file_requests_list_continue"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/file_requests",
+        "key": "file_requests"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_requests_list_v2",
+      "effect": "read",
+      "scopes": [
+        "file_requests.read"
+      ],
+      "labels": {
+        "fr": "Lister les demandes de fichiers",
+        "en": "Returns a list of file requests owned by this user"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_requests",
+          "list_v2"
+        ],
+        "body": {
+          "json": {
+            "limit": "input.limit"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "file_requests_list_continue"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/file_requests",
+        "key": "file_requests"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "file_requests_update",
+      "effect": "write",
+      "scopes": [
+        "file_requests.write"
+      ],
+      "labels": {
+        "fr": "Modifier une demande de fichiers",
+        "en": "Update a file request"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[-_0-9a-zA-Z]+)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "title": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "destination": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:/(.|[\\r\\n])*)$"
+                }
+              }
+            ]
+          },
+          "deadline": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "no_update",
+                                "update"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ]
+          },
+          "open": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "file_requests",
+          "update"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "title": "input.title",
+            "destination": "input.destination",
+            "deadline": "input.deadline",
+            "open": "input.open",
+            "description": "input.description"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    }
+  ]
+}

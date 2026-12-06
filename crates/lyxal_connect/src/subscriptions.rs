@@ -14,12 +14,12 @@
 //!   configuration ou des options), secret rendu une seule fois ; jamais renouvelé (pas
 //!   d'échéance) ; suppression par `DELETE`.
 //!
-//! Pour le lot B (plan §5.4 ; forme écrite d'après la documentation publique des fournisseurs, à
-//! confirmer à la PR B qui ajoute leurs connecteurs) :
+//! Pour le lot B (plan §5.4 ; forme écrite d'après la documentation publique des fournisseurs,
+//! confirmée à la PR B qui ajoute leurs connecteurs : `github_hook` en B1, les autres en B2 et B3) :
 //!
-//! * `github_hook` : crochet d'un dépôt (`POST <path>`, `path` des options, `:owner` et `:repo`
-//!   de la configuration ; secret de signature dans `config.secret`), secret changé par `PATCH`,
-//!   supprimé par `DELETE <path>/<id>` ;
+//! * `github_hook` : crochet d'un dépôt ou d'une organisation (`POST <path>`, `path` des options,
+//!   `:owner` et `:repo` ou `:org` de la configuration ; secret de signature dans
+//!   `config.secret`), secret changé par `PATCH`, supprimé par `DELETE <path>/<id>` ;
 //! * `shopify_webhook_subscription` : mutation GraphQL `webhookSubscriptionCreate` (sujet de la
 //!   configuration ou des options), suppression par `webhookSubscriptionDelete` ; le secret est
 //!   celui de l'application, jamais envoyé ;

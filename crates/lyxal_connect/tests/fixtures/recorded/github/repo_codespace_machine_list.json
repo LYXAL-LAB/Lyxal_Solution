@@ -1,0 +1,70 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple",
+    "location": "WestUs2",
+    "ref": "main"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/repos/exemple/exemple/codespaces/machines",
+    "query": {
+      "location": "WestUs2",
+      "ref": "main"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "total_count": 2,
+      "machines": [
+        {
+          "name": "standardLinux",
+          "display_name": "4 cores, 16 GB RAM, 64 GB storage",
+          "operating_system": "linux",
+          "storage_in_bytes": 68719476736,
+          "memory_in_bytes": 17179869184,
+          "cpus": 4
+        },
+        {
+          "name": "premiumLinux",
+          "display_name": "8 cores, 32 GB RAM, 64 GB storage",
+          "operating_system": "linux",
+          "storage_in_bytes": 68719476736,
+          "memory_in_bytes": 34359738368,
+          "cpus": 8
+        }
+      ]
+    }
+  },
+  "output": {
+    "machines": [
+      {
+        "name": "standardLinux",
+        "display_name": "4 cores, 16 GB RAM, 64 GB storage",
+        "operating_system": "linux",
+        "storage_in_bytes": 68719476736,
+        "memory_in_bytes": 17179869184,
+        "cpus": 4
+      },
+      {
+        "name": "premiumLinux",
+        "display_name": "8 cores, 32 GB RAM, 64 GB storage",
+        "operating_system": "linux",
+        "storage_in_bytes": 68719476736,
+        "memory_in_bytes": 34359738368,
+        "cpus": 8
+      }
+    ]
+  }
+}

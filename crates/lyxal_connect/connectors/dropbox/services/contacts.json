@@ -1,0 +1,99 @@
+{
+  "operations": [
+    {
+      "id": "contacts_delete_manual_contacts",
+      "effect": "write",
+      "scopes": [
+        "contacts.write"
+      ],
+      "labels": {
+        "fr": "Supprimer tous les contacts ajoutés à la main",
+        "en": "Removes all manually added contacts"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts",
+          "delete_manual_contacts"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "contacts_delete_manual_contacts_batch",
+      "effect": "write",
+      "scopes": [
+        "contacts.write"
+      ],
+      "labels": {
+        "fr": "Supprimer des contacts ajoutés à la main",
+        "en": "Removes manually added contacts from the given list"
+      },
+      "input": {
+        "fields": {
+          "email_addresses": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 255
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^(?:^['#&A-Za-z0-9._%+-]+@[A-Za-z0-9-][A-Za-z0-9.-]*\\.[A-Za-z]{2,15}$)$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts",
+          "delete_manual_contacts_batch"
+        ],
+        "body": {
+          "json": {
+            "email_addresses": "input.email_addresses"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    }
+  ]
+}

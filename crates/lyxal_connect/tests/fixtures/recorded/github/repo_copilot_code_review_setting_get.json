@@ -1,0 +1,44 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/repos/exemple/exemple/copilot/code-review/settings",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "review_effort": {
+        "configured": null,
+        "effective": "balanced"
+      },
+      "available_review_efforts": [
+        "lite",
+        "balanced"
+      ],
+      "severity_filter": "no_filter",
+      "custom_instructions_enabled": true,
+      "mcp_enabled": true,
+      "cross_repo_context_enabled": true
+    }
+  },
+  "output": {
+    "settings": [
+      "lite",
+      "balanced"
+    ]
+  }
+}

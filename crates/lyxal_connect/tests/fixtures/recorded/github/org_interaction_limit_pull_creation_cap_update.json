@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "org": "exemple",
+    "enabled": true,
+    "max_open_pull_requests": 1,
+    "include_drafts": true
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/orgs/exemple/interaction-limits/pulls/creation-cap",
+    "query": {},
+    "body_json": {
+      "enabled": true,
+      "max_open_pull_requests": 1,
+      "include_drafts": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "enabled": true,
+      "max_open_pull_requests": 1,
+      "include_drafts": true
+    }
+  },
+  "output": {
+    "enabled": true,
+    "max_open_pull_requests": 1,
+    "include_drafts": true
+  }
+}

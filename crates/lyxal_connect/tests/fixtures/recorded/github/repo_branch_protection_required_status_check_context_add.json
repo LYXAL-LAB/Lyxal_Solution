@@ -1,0 +1,46 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple",
+    "branch": "exemple",
+    "body": {
+      "contexts": [
+        "continuous-integration/travis-ci",
+        "continuous-integration/jenkins"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/repos/exemple/exemple/branches/exemple/protection/required_status_checks/contexts",
+    "query": {},
+    "body_json": {
+      "contexts": [
+        "continuous-integration/travis-ci",
+        "continuous-integration/jenkins"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      "continuous-integration/travis-ci",
+      "continuous-integration/jenkins"
+    ]
+  },
+  "output": [
+    "continuous-integration/travis-ci",
+    "continuous-integration/jenkins"
+  ]
+}

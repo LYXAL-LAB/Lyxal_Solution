@@ -1,0 +1,6546 @@
+{
+  "operations": [
+    {
+      "id": "team_devices_list_member_devices",
+      "effect": "write",
+      "scopes": [
+        "sessions.list"
+      ],
+      "labels": {
+        "fr": "Lister les sessions des appareils d'un membre de l'équipe",
+        "en": "List all device sessions of a team's member"
+      },
+      "input": {
+        "fields": {
+          "team_member_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_web_sessions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_desktop_clients": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_mobile_clients": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "devices",
+          "list_member_devices"
+        ],
+        "body": {
+          "json": {
+            "team_member_id": "input.team_member_id",
+            "include_web_sessions": "input.include_web_sessions",
+            "include_desktop_clients": "input.include_desktop_clients",
+            "include_mobile_clients": "input.include_mobile_clients"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_devices_list_members_devices",
+      "effect": "write",
+      "scopes": [
+        "sessions.list"
+      ],
+      "labels": {
+        "fr": "Lister les sessions des appareils de l'équipe",
+        "en": "List all device sessions of a team"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_web_sessions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_desktop_clients": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_mobile_clients": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "devices",
+          "list_members_devices"
+        ],
+        "body": {
+          "json": {
+            "cursor": "input.cursor",
+            "include_web_sessions": "input.include_web_sessions",
+            "include_desktop_clients": "input.include_desktop_clients",
+            "include_mobile_clients": "input.include_mobile_clients"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_devices_revoke_device_session",
+      "effect": "write",
+      "scopes": [
+        "sessions.modify"
+      ],
+      "labels": {
+        "fr": "Révoquer la session d'un appareil d'un membre",
+        "en": "Revoke a device session of a team's member"
+      },
+      "input": {
+        "fields": {
+          "tag": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "web_session",
+                    "desktop_client",
+                    "mobile_client"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "devices",
+          "revoke_device_session"
+        ],
+        "body": {
+          "json": {
+            ".tag": "input.tag"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_devices_revoke_device_session_batch",
+      "effect": "write",
+      "scopes": [
+        "sessions.modify"
+      ],
+      "labels": {
+        "fr": "Révoquer des sessions d'appareils des membres",
+        "en": "Revoke a list of device sessions of team members"
+      },
+      "input": {
+        "fields": {
+          "revoke_devices": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            ".tag": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "web_session",
+                                      "desktop_client",
+                                      "mobile_client"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "keep"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "devices",
+          "revoke_device_session_batch"
+        ],
+        "body": {
+          "json": {
+            "revoke_devices": "input.revoke_devices"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_features_get_values",
+      "effect": "read",
+      "scopes": [
+        "team_info.read"
+      ],
+      "labels": {
+        "fr": "Lire les valeurs des fonctionnalités de l'équipe",
+        "en": "Get the values for one or more features"
+      },
+      "input": {
+        "fields": {
+          "features": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "upload_api_rate_limit",
+                          "has_team_shared_dropbox",
+                          "has_team_file_events",
+                          "has_team_selective_sync",
+                          "has_distinct_member_homes"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "features",
+          "get_values"
+        ],
+        "body": {
+          "json": {
+            "features": "input.features"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/values",
+        "key": "values"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_get_info",
+      "effect": "read",
+      "scopes": [
+        "team_info.read"
+      ],
+      "labels": {
+        "fr": "Lire les informations de l'équipe",
+        "en": "Retrieves information about a team"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "get_info"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_groups_create",
+      "effect": "write",
+      "scopes": [
+        "groups.write"
+      ],
+      "labels": {
+        "fr": "Créer un groupe vide",
+        "en": "Creates a new, empty group, with a requested name"
+      },
+      "input": {
+        "fields": {
+          "group_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "add_creator_as_owner": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "group_external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "group_management_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "user_managed",
+                    "company_managed",
+                    "system_managed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "groups",
+          "create"
+        ],
+        "body": {
+          "json": {
+            "group_name": "input.group_name",
+            "add_creator_as_owner": "input.add_creator_as_owner",
+            "group_external_id": "input.group_external_id",
+            "group_management_type": "input.group_management_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_groups_delete",
+      "effect": "write",
+      "scopes": [
+        "groups.write"
+      ],
+      "labels": {
+        "fr": "Supprimer un groupe",
+        "en": "Deletes a group"
+      },
+      "input": {
+        "fields": {
+          "tag": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "group_id",
+                    "group_external_id"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "groups",
+          "delete"
+        ],
+        "body": {
+          "json": {
+            ".tag": "input.tag"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_groups_get_info",
+      "effect": "read",
+      "scopes": [
+        "groups.read"
+      ],
+      "labels": {
+        "fr": "Lire un ou plusieurs groupes",
+        "en": "Retrieves information about one or more groups"
+      },
+      "input": {
+        "fields": {
+          "tag": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "group_ids",
+                    "group_external_ids"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "groups",
+          "get_info"
+        ],
+        "body": {
+          "json": {
+            ".tag": "input.tag"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_groups_job_status_get",
+      "effect": "write",
+      "scopes": [
+        "groups.write"
+      ],
+      "labels": {
+        "fr": "Lire l'état d'une tâche sur un groupe",
+        "en": "Once an async_job_id is returned from groups/delete, groups/members/add , or groups/members/remove use this method to poll the status of granting/revoking group members' access to group-owned resource"
+      },
+      "input": {
+        "fields": {
+          "async_job_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "groups",
+          "job_status",
+          "get"
+        ],
+        "body": {
+          "json": {
+            "async_job_id": "input.async_job_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_groups_list",
+      "effect": "read",
+      "scopes": [
+        "groups.read"
+      ],
+      "labels": {
+        "fr": "Lister les groupes de l'équipe",
+        "en": "Lists groups on a team"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "groups",
+          "list"
+        ],
+        "body": {
+          "json": {
+            "limit": "input.limit"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "team_groups_list_continue"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/groups",
+        "key": "groups"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_groups_list_continue",
+      "effect": "read",
+      "scopes": [
+        "groups.read"
+      ],
+      "labels": {
+        "fr": "Continuer la liste des groupes de l'équipe",
+        "en": "Once a cursor has been retrieved from groups/list, use this to paginate through all groups"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "groups",
+          "list",
+          "continue"
+        ],
+        "body": {
+          "json": {
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "team_groups_list_continue"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/groups",
+        "key": "groups"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_groups_members_add",
+      "effect": "write",
+      "scopes": [
+        "groups.write"
+      ],
+      "labels": {
+        "fr": "Ajouter des membres à un groupe",
+        "en": "Adds members to a group"
+      },
+      "input": {
+        "fields": {
+          "return_members": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "group": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "group_id",
+                                "group_external_id"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "members": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "user": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        ".tag": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "team_member_id",
+                                                  "external_id",
+                                                  "email"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "keep"
+                                    }
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "access_type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "member",
+                                      "owner"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "groups",
+          "members",
+          "add"
+        ],
+        "body": {
+          "json": {
+            "return_members": "input.return_members",
+            "group": "input.group",
+            "members": "input.members"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_groups_members_list",
+      "effect": "read",
+      "scopes": [
+        "groups.read"
+      ],
+      "labels": {
+        "fr": "Lister les membres d'un groupe",
+        "en": "Lists members of a group"
+      },
+      "input": {
+        "fields": {
+          "group": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "group_id",
+                                "group_external_id"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "groups",
+          "members",
+          "list"
+        ],
+        "body": {
+          "json": {
+            "group": "input.group",
+            "limit": "input.limit"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "team_groups_members_list_continue"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/members",
+        "key": "members"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_groups_members_list_continue",
+      "effect": "read",
+      "scopes": [
+        "groups.read"
+      ],
+      "labels": {
+        "fr": "Continuer la liste des membres d'un groupe",
+        "en": "Once a cursor has been retrieved from groups/members/list, use this to paginate through all members of the group"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "groups",
+          "members",
+          "list",
+          "continue"
+        ],
+        "body": {
+          "json": {
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "team_groups_members_list_continue"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/members",
+        "key": "members"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_groups_members_remove",
+      "effect": "write",
+      "scopes": [
+        "groups.write"
+      ],
+      "labels": {
+        "fr": "Retirer des membres d'un groupe",
+        "en": "Removes members from a group"
+      },
+      "input": {
+        "fields": {
+          "return_members": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "group": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "group_id",
+                                "group_external_id"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "users": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            ".tag": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "team_member_id",
+                                      "external_id",
+                                      "email"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "keep"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "groups",
+          "members",
+          "remove"
+        ],
+        "body": {
+          "json": {
+            "return_members": "input.return_members",
+            "group": "input.group",
+            "users": "input.users"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_groups_members_set_access_type",
+      "effect": "write",
+      "scopes": [
+        "groups.write"
+      ],
+      "labels": {
+        "fr": "Modifier le type d'accès d'un membre à un groupe",
+        "en": "Sets a member's access type in a group"
+      },
+      "input": {
+        "fields": {
+          "group": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "group_id",
+                                "group_external_id"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "team_member_id",
+                                "external_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "access_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "member",
+                    "owner"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "return_members": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "groups",
+          "members",
+          "set_access_type"
+        ],
+        "body": {
+          "json": {
+            "group": "input.group",
+            "user": "input.user",
+            "access_type": "input.access_type",
+            "return_members": "input.return_members"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_groups_update",
+      "effect": "write",
+      "scopes": [
+        "groups.write"
+      ],
+      "labels": {
+        "fr": "Modifier le nom ou l'identifiant externe d'un groupe",
+        "en": "Updates a group's name and/or external ID"
+      },
+      "input": {
+        "fields": {
+          "return_members": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "group": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "group_id",
+                                "group_external_id"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "new_group_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "new_group_external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "new_group_management_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "user_managed",
+                    "company_managed",
+                    "system_managed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "groups",
+          "update"
+        ],
+        "body": {
+          "json": {
+            "return_members": "input.return_members",
+            "group": "input.group",
+            "new_group_name": "input.new_group_name",
+            "new_group_external_id": "input.new_group_external_id",
+            "new_group_management_type": "input.new_group_management_type"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_legal_holds_create_policy",
+      "effect": "write",
+      "scopes": [
+        "team_data.governance.write"
+      ],
+      "labels": {
+        "fr": "Créer une conservation légale",
+        "en": "Creates new legal hold policy"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 140
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 501
+                }
+              }
+            ]
+          },
+          "members": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "legal_holds",
+          "create_policy"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "members": "input.members",
+            "start_date": "input.start_date",
+            "end_date": "input.end_date"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_legal_holds_get_policy",
+      "effect": "write",
+      "scopes": [
+        "team_data.governance.write"
+      ],
+      "labels": {
+        "fr": "Lire une conservation légale",
+        "en": "Gets a legal hold by Id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:^pid_dbhid:.+)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "legal_holds",
+          "get_policy"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_legal_holds_list_held_revisions",
+      "effect": "write",
+      "scopes": [
+        "team_data.governance.write"
+      ],
+      "labels": {
+        "fr": "Lister les révisions sous conservation légale",
+        "en": "List the file metadata that's under the hold"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:^pid_dbhid:.+)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "legal_holds",
+          "list_held_revisions"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_legal_holds_list_held_revisions_continue",
+      "effect": "write",
+      "scopes": [
+        "team_data.governance.write"
+      ],
+      "labels": {
+        "fr": "Continuer la liste des révisions sous conservation légale",
+        "en": "Continue listing the file metadata that's under the hold"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:^pid_dbhid:.+)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "legal_holds",
+          "list_held_revisions_continue"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_legal_holds_list_policies",
+      "effect": "write",
+      "scopes": [
+        "team_data.governance.write"
+      ],
+      "labels": {
+        "fr": "Lister les conservations légales de l'équipe",
+        "en": "Lists legal holds on a team"
+      },
+      "input": {
+        "fields": {
+          "include_released": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "legal_holds",
+          "list_policies"
+        ],
+        "body": {
+          "json": {
+            "include_released": "input.include_released"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_legal_holds_release_policy",
+      "effect": "write",
+      "scopes": [
+        "team_data.governance.write"
+      ],
+      "labels": {
+        "fr": "Lever une conservation légale",
+        "en": "Releases a legal hold by Id"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:^pid_dbhid:.+)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "legal_holds",
+          "release_policy"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_legal_holds_update_policy",
+      "effect": "write",
+      "scopes": [
+        "team_data.governance.write"
+      ],
+      "labels": {
+        "fr": "Modifier une conservation légale",
+        "en": "Updates a legal hold"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:^pid_dbhid:.+)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 140
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 501
+                }
+              }
+            ]
+          },
+          "members": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "legal_holds",
+          "update_policy"
+        ],
+        "body": {
+          "json": {
+            "id": "input.id",
+            "name": "input.name",
+            "description": "input.description",
+            "members": "input.members"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_linked_apps_list_member_linked_apps",
+      "effect": "write",
+      "scopes": [
+        "sessions.list"
+      ],
+      "labels": {
+        "fr": "Lister les applications liées d'un membre de l'équipe",
+        "en": "List all linked applications of the team member"
+      },
+      "input": {
+        "fields": {
+          "team_member_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "linked_apps",
+          "list_member_linked_apps"
+        ],
+        "body": {
+          "json": {
+            "team_member_id": "input.team_member_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_linked_apps_list_members_linked_apps",
+      "effect": "write",
+      "scopes": [
+        "sessions.list"
+      ],
+      "labels": {
+        "fr": "Lister les applications liées des membres de l'équipe",
+        "en": "List all applications linked to the team members' accounts"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "linked_apps",
+          "list_members_linked_apps"
+        ],
+        "body": {
+          "json": {
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_linked_apps_revoke_linked_app",
+      "effect": "write",
+      "scopes": [
+        "sessions.modify"
+      ],
+      "labels": {
+        "fr": "Révoquer une application liée d'un membre",
+        "en": "Revoke a linked application of the team member"
+      },
+      "input": {
+        "fields": {
+          "app_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "team_member_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "keep_app_folder": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "linked_apps",
+          "revoke_linked_app"
+        ],
+        "body": {
+          "json": {
+            "app_id": "input.app_id",
+            "team_member_id": "input.team_member_id",
+            "keep_app_folder": "input.keep_app_folder"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_linked_apps_revoke_linked_app_batch",
+      "effect": "write",
+      "scopes": [
+        "sessions.modify"
+      ],
+      "labels": {
+        "fr": "Révoquer des applications liées des membres",
+        "en": "Revoke a list of linked applications of the team members"
+      },
+      "input": {
+        "fields": {
+          "revoke_linked_app": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "app_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "team_member_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "keep_app_folder": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "linked_apps",
+          "revoke_linked_app_batch"
+        ],
+        "body": {
+          "json": {
+            "revoke_linked_app": "input.revoke_linked_app"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_member_space_limits_excluded_users_add",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Exclure des membres des limites d'espace",
+        "en": "Add users to member space limits excluded users list"
+      },
+      "input": {
+        "fields": {
+          "users": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            ".tag": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "team_member_id",
+                                      "external_id",
+                                      "email"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "keep"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "member_space_limits",
+          "excluded_users",
+          "add"
+        ],
+        "body": {
+          "json": {
+            "users": "input.users"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_member_space_limits_excluded_users_list",
+      "effect": "read",
+      "scopes": [
+        "members.read"
+      ],
+      "labels": {
+        "fr": "Lister les membres exclus des limites d'espace",
+        "en": "List member space limits excluded users"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "member_space_limits",
+          "excluded_users",
+          "list"
+        ],
+        "body": {
+          "json": {
+            "limit": "input.limit"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "team_member_space_limits_excluded_users_list_continue"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/users",
+        "key": "users"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_member_space_limits_excluded_users_list_continue",
+      "effect": "read",
+      "scopes": [
+        "members.read"
+      ],
+      "labels": {
+        "fr": "Continuer la liste des membres exclus des limites d'espace",
+        "en": "Continue listing member space limits excluded users"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "member_space_limits",
+          "excluded_users",
+          "list",
+          "continue"
+        ],
+        "body": {
+          "json": {
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "team_member_space_limits_excluded_users_list_continue"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/users",
+        "key": "users"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_member_space_limits_excluded_users_remove",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Retirer des membres de la liste des exclus des limites d'espace",
+        "en": "Remove users from member space limits excluded users list"
+      },
+      "input": {
+        "fields": {
+          "users": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            ".tag": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "team_member_id",
+                                      "external_id",
+                                      "email"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "keep"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "member_space_limits",
+          "excluded_users",
+          "remove"
+        ],
+        "body": {
+          "json": {
+            "users": "input.users"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_member_space_limits_get_custom_quota",
+      "effect": "read",
+      "scopes": [
+        "members.read"
+      ],
+      "labels": {
+        "fr": "Lire le quota personnalisé de membres",
+        "en": "Get users custom quota"
+      },
+      "input": {
+        "fields": {
+          "users": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            ".tag": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "team_member_id",
+                                      "external_id",
+                                      "email"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "keep"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "member_space_limits",
+          "get_custom_quota"
+        ],
+        "body": {
+          "json": {
+            "users": "input.users"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_member_space_limits_remove_custom_quota",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Retirer le quota personnalisé de membres",
+        "en": "Remove users custom quota"
+      },
+      "input": {
+        "fields": {
+          "users": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            ".tag": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "team_member_id",
+                                      "external_id",
+                                      "email"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "keep"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "member_space_limits",
+          "remove_custom_quota"
+        ],
+        "body": {
+          "json": {
+            "users": "input.users"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_member_space_limits_set_custom_quota",
+      "effect": "read",
+      "scopes": [
+        "members.read"
+      ],
+      "labels": {
+        "fr": "Fixer le quota personnalisé de membres",
+        "en": "Set users custom quota"
+      },
+      "input": {
+        "fields": {
+          "users_and_quotas": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "user": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        ".tag": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "team_member_id",
+                                                  "external_id",
+                                                  "email"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "keep"
+                                    }
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "quota_gb": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer",
+                                  "options": {
+                                    "min_value": 2,
+                                    "max_value": 4294967295
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "member_space_limits",
+          "set_custom_quota"
+        ],
+        "body": {
+          "json": {
+            "users_and_quotas": "input.users_and_quotas"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_add",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Ajouter des membres à l'équipe (première version)",
+        "en": "Adds members to a team"
+      },
+      "input": {
+        "fields": {
+          "force_async": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "new_members": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "member_email": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 255
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(?:^['#&A-Za-z0-9._%+-]+@[A-Za-z0-9-][A-Za-z0-9.-]*\\.[A-Za-z]{2,15}$)$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "member_given_name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 50
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(?:[^/:?*<>\"|]*)$"
+                                  }
+                                }
+                              ]
+                            },
+                            "member_surname": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 50
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(?:[^/:?*<>\"|]*)$"
+                                  }
+                                }
+                              ]
+                            },
+                            "member_external_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 64
+                                  }
+                                }
+                              ]
+                            },
+                            "member_persistent_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "send_welcome_email": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "is_directory_restricted": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "role": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "team_admin",
+                                      "user_management_admin",
+                                      "support_admin",
+                                      "member_only"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "add"
+        ],
+        "body": {
+          "json": {
+            "force_async": "input.force_async",
+            "new_members": "input.new_members"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_add_job_status_get",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Lire l'état d'un ajout de membres (première version)",
+        "en": "Once an async_job_id is returned from members/add , use this to poll the status of the asynchronous request"
+      },
+      "input": {
+        "fields": {
+          "async_job_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "add",
+          "job_status",
+          "get"
+        ],
+        "body": {
+          "json": {
+            "async_job_id": "input.async_job_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_add_job_status_get_v2",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Lire l'état d'un ajout de membres",
+        "en": "Once an async_job_id is returned from members/add:2 , use this to poll the status of the asynchronous request"
+      },
+      "input": {
+        "fields": {
+          "async_job_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "add",
+          "job_status",
+          "get_v2"
+        ],
+        "body": {
+          "json": {
+            "async_job_id": "input.async_job_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_add_v2",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Ajouter des membres à l'équipe",
+        "en": "Adds members to a team"
+      },
+      "input": {
+        "fields": {
+          "force_async": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "new_members": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "member_email": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 255
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(?:^['#&A-Za-z0-9._%+-]+@[A-Za-z0-9-][A-Za-z0-9.-]*\\.[A-Za-z]{2,15}$)$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "member_given_name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 50
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(?:[^/:?*<>\"|]*)$"
+                                  }
+                                }
+                              ]
+                            },
+                            "member_surname": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 50
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(?:[^/:?*<>\"|]*)$"
+                                  }
+                                }
+                              ]
+                            },
+                            "member_external_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 64
+                                  }
+                                }
+                              ]
+                            },
+                            "member_persistent_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "send_welcome_email": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "is_directory_restricted": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "role_ids": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 128
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^(?:pid_dbtmr:.*)$"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "add_v2"
+        ],
+        "body": {
+          "json": {
+            "force_async": "input.force_async",
+            "new_members": "input.new_members"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_delete_former_member_files",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Supprimer définitivement les fichiers d'un ancien membre",
+        "en": "Permanently delete the files of a user who has been removed from the team"
+      },
+      "input": {
+        "fields": {
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "team_member_id",
+                                "external_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "delete_former_member_files"
+        ],
+        "body": {
+          "json": {
+            "user": "input.user"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_delete_profile_photo",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Supprimer la photo de profil d'un membre (première version)",
+        "en": "Deletes a team member's profile photo"
+      },
+      "input": {
+        "fields": {
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "team_member_id",
+                                "external_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "delete_profile_photo"
+        ],
+        "body": {
+          "json": {
+            "user": "input.user"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_delete_profile_photo_v2",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Supprimer la photo de profil d'un membre",
+        "en": "Deletes a team member's profile photo"
+      },
+      "input": {
+        "fields": {
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "team_member_id",
+                                "external_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "delete_profile_photo_v2"
+        ],
+        "body": {
+          "json": {
+            "user": "input.user"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_get_available_team_member_roles",
+      "effect": "read",
+      "scopes": [
+        "members.read"
+      ],
+      "labels": {
+        "fr": "Lister les rôles disponibles des membres de l'équipe",
+        "en": "Get available TeamMemberRoles for the connected team"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "get_available_team_member_roles"
+        ]
+      },
+      "output": {
+        "pointer": "/roles",
+        "key": "roles"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_get_info",
+      "effect": "read",
+      "scopes": [
+        "members.read"
+      ],
+      "labels": {
+        "fr": "Lire plusieurs membres de l'équipe (première version)",
+        "en": "Returns information about multiple team members"
+      },
+      "input": {
+        "fields": {
+          "members": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            ".tag": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "team_member_id",
+                                      "external_id",
+                                      "email"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "keep"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "get_info"
+        ],
+        "body": {
+          "json": {
+            "members": "input.members"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_get_info_v2",
+      "effect": "read",
+      "scopes": [
+        "members.read"
+      ],
+      "labels": {
+        "fr": "Lire plusieurs membres de l'équipe",
+        "en": "Returns information about multiple team members"
+      },
+      "input": {
+        "fields": {
+          "members": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            ".tag": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "team_member_id",
+                                      "external_id",
+                                      "email"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "keep"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "get_info_v2"
+        ],
+        "body": {
+          "json": {
+            "members": "input.members"
+          }
+        }
+      },
+      "output": {
+        "pointer": "/members_info",
+        "key": "members_info"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_list",
+      "effect": "read",
+      "scopes": [
+        "members.read"
+      ],
+      "labels": {
+        "fr": "Lister les membres de l'équipe (première version)",
+        "en": "Lists members of a team"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "include_removed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "list"
+        ],
+        "body": {
+          "json": {
+            "limit": "input.limit",
+            "include_removed": "input.include_removed"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "team_members_list_continue_v2"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/members",
+        "key": "members"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_list_continue",
+      "effect": "read",
+      "scopes": [
+        "members.read"
+      ],
+      "labels": {
+        "fr": "Continuer la liste des membres de l'équipe (première version)",
+        "en": "Once a cursor has been retrieved from members/list, use this to paginate through all team members"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "list",
+          "continue"
+        ],
+        "body": {
+          "json": {
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "team_members_list_continue_v2"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/members",
+        "key": "members"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_list_continue_v2",
+      "effect": "read",
+      "scopes": [
+        "members.read"
+      ],
+      "labels": {
+        "fr": "Continuer la liste des membres de l'équipe",
+        "en": "Once a cursor has been retrieved from members/list:2, use this to paginate through all team members"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "list",
+          "continue_v2"
+        ],
+        "body": {
+          "json": {
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "team_members_list_continue_v2"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/members",
+        "key": "members"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_list_v2",
+      "effect": "read",
+      "scopes": [
+        "members.read"
+      ],
+      "labels": {
+        "fr": "Lister les membres de l'équipe",
+        "en": "Lists members of a team"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "include_removed": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "list_v2"
+        ],
+        "body": {
+          "json": {
+            "limit": "input.limit",
+            "include_removed": "input.include_removed"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "team_members_list_continue_v2"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/members",
+        "key": "members"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_move_former_member_files",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Transférer les fichiers d'un ancien membre à un autre membre",
+        "en": "Moves removed member's files to a different member"
+      },
+      "input": {
+        "fields": {
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "team_member_id",
+                                "external_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "transfer_dest_id": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "team_member_id",
+                                "external_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "transfer_admin_id": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "team_member_id",
+                                "external_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "move_former_member_files"
+        ],
+        "body": {
+          "json": {
+            "user": "input.user",
+            "transfer_dest_id": "input.transfer_dest_id",
+            "transfer_admin_id": "input.transfer_admin_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_move_former_member_files_job_status_check",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Lire l'état d'un transfert des fichiers d'un ancien membre",
+        "en": "Once an async_job_id is returned from members/move_former_member_files , use this to poll the status of the asynchronous request"
+      },
+      "input": {
+        "fields": {
+          "async_job_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "move_former_member_files",
+          "job_status",
+          "check"
+        ],
+        "body": {
+          "json": {
+            "async_job_id": "input.async_job_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_recover",
+      "effect": "write",
+      "scopes": [
+        "members.delete"
+      ],
+      "labels": {
+        "fr": "Rétablir un membre supprimé",
+        "en": "Recover a deleted member"
+      },
+      "input": {
+        "fields": {
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "team_member_id",
+                                "external_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "recover"
+        ],
+        "body": {
+          "json": {
+            "user": "input.user"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_remove",
+      "effect": "write",
+      "scopes": [
+        "members.delete"
+      ],
+      "labels": {
+        "fr": "Retirer un membre de l'équipe",
+        "en": "Removes a member from a team"
+      },
+      "input": {
+        "fields": {
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "team_member_id",
+                                "external_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "wipe_data": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "transfer_dest_id": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "team_member_id",
+                                "external_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ]
+          },
+          "transfer_admin_id": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "team_member_id",
+                                "external_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ]
+          },
+          "keep_account": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "retain_team_shares": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "permanently_delete_files": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "remove"
+        ],
+        "body": {
+          "json": {
+            "user": "input.user",
+            "wipe_data": "input.wipe_data",
+            "transfer_dest_id": "input.transfer_dest_id",
+            "transfer_admin_id": "input.transfer_admin_id",
+            "keep_account": "input.keep_account",
+            "retain_team_shares": "input.retain_team_shares",
+            "permanently_delete_files": "input.permanently_delete_files"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_remove_job_status_get",
+      "effect": "write",
+      "scopes": [
+        "members.delete"
+      ],
+      "labels": {
+        "fr": "Lire l'état d'un retrait de membre",
+        "en": "Once an async_job_id is returned from members/remove , use this to poll the status of the asynchronous request"
+      },
+      "input": {
+        "fields": {
+          "async_job_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "remove",
+          "job_status",
+          "get"
+        ],
+        "body": {
+          "json": {
+            "async_job_id": "input.async_job_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_secondary_emails_add",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Ajouter des adresses secondaires à des membres",
+        "en": "Add secondary emails to users"
+      },
+      "input": {
+        "fields": {
+          "new_secondary_emails": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "user": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        ".tag": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "team_member_id",
+                                                  "external_id",
+                                                  "email"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "keep"
+                                    }
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "secondary_emails": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 255
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^(?:^['#&A-Za-z0-9._%+-]+@[A-Za-z0-9-][A-Za-z0-9.-]*\\.[A-Za-z]{2,15}$)$"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "secondary_emails",
+          "add"
+        ],
+        "body": {
+          "json": {
+            "new_secondary_emails": "input.new_secondary_emails"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_secondary_emails_delete",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Supprimer des adresses secondaires de membres",
+        "en": "Delete secondary emails from users Permission : Team member management"
+      },
+      "input": {
+        "fields": {
+          "emails_to_delete": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "user": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        ".tag": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "team_member_id",
+                                                  "external_id",
+                                                  "email"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "keep"
+                                    }
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "secondary_emails": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 255
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^(?:^['#&A-Za-z0-9._%+-]+@[A-Za-z0-9-][A-Za-z0-9.-]*\\.[A-Za-z]{2,15}$)$"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "secondary_emails",
+          "delete"
+        ],
+        "body": {
+          "json": {
+            "emails_to_delete": "input.emails_to_delete"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_secondary_emails_resend_verification_emails",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Renvoyer la vérification des adresses secondaires",
+        "en": "Resend secondary email verification emails"
+      },
+      "input": {
+        "fields": {
+          "emails_to_resend": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "user": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        ".tag": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "team_member_id",
+                                                  "external_id",
+                                                  "email"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "keep"
+                                    }
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "secondary_emails": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 255
+                                        }
+                                      },
+                                      {
+                                        "rule": "regex",
+                                        "options": {
+                                          "pattern": "^(?:^['#&A-Za-z0-9._%+-]+@[A-Za-z0-9-][A-Za-z0-9.-]*\\.[A-Za-z]{2,15}$)$"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "secondary_emails",
+          "resend_verification_emails"
+        ],
+        "body": {
+          "json": {
+            "emails_to_resend": "input.emails_to_resend"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_send_welcome_email",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Envoyer le message de bienvenue à un membre invité",
+        "en": "Sends welcome email to pending team member"
+      },
+      "input": {
+        "fields": {
+          "tag": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "team_member_id",
+                    "external_id",
+                    "email"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "send_welcome_email"
+        ],
+        "body": {
+          "json": {
+            ".tag": "input.tag"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_set_admin_permissions",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Modifier les droits d'administration d'un membre (première version)",
+        "en": "Updates a team member's permissions"
+      },
+      "input": {
+        "fields": {
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "team_member_id",
+                                "external_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "new_role": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "team_admin",
+                    "user_management_admin",
+                    "support_admin",
+                    "member_only"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "set_admin_permissions"
+        ],
+        "body": {
+          "json": {
+            "user": "input.user",
+            "new_role": "input.new_role"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_set_admin_permissions_v2",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Modifier les droits d'administration d'un membre",
+        "en": "Updates a team member's permissions"
+      },
+      "input": {
+        "fields": {
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "team_member_id",
+                                "external_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "new_roles": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 128
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^(?:pid_dbtmr:.*)$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "set_admin_permissions_v2"
+        ],
+        "body": {
+          "json": {
+            "user": "input.user",
+            "new_roles": "input.new_roles"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_set_profile",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Modifier le profil d'un membre (première version)",
+        "en": "Updates a team member's profile"
+      },
+      "input": {
+        "fields": {
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "team_member_id",
+                                "external_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "new_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:^['#&A-Za-z0-9._%+-]+@[A-Za-z0-9-][A-Za-z0-9.-]*\\.[A-Za-z]{2,15}$)$"
+                }
+              }
+            ]
+          },
+          "new_external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "new_given_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[^/:?*<>\"|]*)$"
+                }
+              }
+            ]
+          },
+          "new_surname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[^/:?*<>\"|]*)$"
+                }
+              }
+            ]
+          },
+          "new_persistent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "new_is_directory_restricted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "set_profile"
+        ],
+        "body": {
+          "json": {
+            "user": "input.user",
+            "new_email": "input.new_email",
+            "new_external_id": "input.new_external_id",
+            "new_given_name": "input.new_given_name",
+            "new_surname": "input.new_surname",
+            "new_persistent_id": "input.new_persistent_id",
+            "new_is_directory_restricted": "input.new_is_directory_restricted"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_set_profile_photo",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Modifier la photo de profil d'un membre (première version)",
+        "en": "Updates a team member's profile photo"
+      },
+      "input": {
+        "fields": {
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "team_member_id",
+                                "external_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "photo": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "base64_data"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "set_profile_photo"
+        ],
+        "body": {
+          "json": {
+            "user": "input.user",
+            "photo": "input.photo"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_set_profile_photo_v2",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Modifier la photo de profil d'un membre",
+        "en": "Updates a team member's profile photo"
+      },
+      "input": {
+        "fields": {
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "team_member_id",
+                                "external_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "photo": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "base64_data"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "set_profile_photo_v2"
+        ],
+        "body": {
+          "json": {
+            "user": "input.user",
+            "photo": "input.photo"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_set_profile_v2",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Modifier le profil d'un membre",
+        "en": "Updates a team member's profile"
+      },
+      "input": {
+        "fields": {
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "team_member_id",
+                                "external_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "new_email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:^['#&A-Za-z0-9._%+-]+@[A-Za-z0-9-][A-Za-z0-9.-]*\\.[A-Za-z]{2,15}$)$"
+                }
+              }
+            ]
+          },
+          "new_external_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 64
+                }
+              }
+            ]
+          },
+          "new_given_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[^/:?*<>\"|]*)$"
+                }
+              }
+            ]
+          },
+          "new_surname": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[^/:?*<>\"|]*)$"
+                }
+              }
+            ]
+          },
+          "new_persistent_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "new_is_directory_restricted": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "set_profile_v2"
+        ],
+        "body": {
+          "json": {
+            "user": "input.user",
+            "new_email": "input.new_email",
+            "new_external_id": "input.new_external_id",
+            "new_given_name": "input.new_given_name",
+            "new_surname": "input.new_surname",
+            "new_persistent_id": "input.new_persistent_id",
+            "new_is_directory_restricted": "input.new_is_directory_restricted"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_suspend",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Suspendre un membre de l'équipe",
+        "en": "Suspend a member from a team"
+      },
+      "input": {
+        "fields": {
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "team_member_id",
+                                "external_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "wipe_data": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "suspend"
+        ],
+        "body": {
+          "json": {
+            "user": "input.user",
+            "wipe_data": "input.wipe_data"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_suspend_batch",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Suspendre plusieurs membres de l'équipe",
+        "en": "Launch a member suspension batch"
+      },
+      "input": {
+        "fields": {
+          "members": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 500,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "client_item_id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 128
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "suspend_arg": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "user": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "is_object"
+                                            },
+                                            {
+                                              "rule": "object",
+                                              "options": {
+                                                "schema": {
+                                                  "fields": {
+                                                    ".tag": {
+                                                      "pipeline": [
+                                                        {
+                                                          "rule": "enum",
+                                                          "options": {
+                                                            "allowed": [
+                                                              "team_member_id",
+                                                              "external_id",
+                                                              "email"
+                                                            ],
+                                                            "case_sensitive": true
+                                                          }
+                                                        }
+                                                      ],
+                                                      "required": true
+                                                    }
+                                                  },
+                                                  "unknown_keys": "keep"
+                                                }
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "wipe_data": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "boolean"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "suspend_batch"
+        ],
+        "body": {
+          "json": {
+            "members": "input.members"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_suspend_batch_job_status_check",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Lire l'état d'une suspension de membres par lot",
+        "en": "Poll a previously launched member suspension batch job"
+      },
+      "input": {
+        "fields": {
+          "async_job_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "suspend_batch",
+          "job_status",
+          "check"
+        ],
+        "body": {
+          "json": {
+            "async_job_id": "input.async_job_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_members_unsuspend",
+      "effect": "write",
+      "scopes": [
+        "members.write"
+      ],
+      "labels": {
+        "fr": "Lever la suspension d'un membre",
+        "en": "Unsuspend a member from a team"
+      },
+      "input": {
+        "fields": {
+          "user": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "team_member_id",
+                                "external_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "members",
+          "unsuspend"
+        ],
+        "body": {
+          "json": {
+            "user": "input.user"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_namespaces_list",
+      "effect": "read",
+      "scopes": [
+        "team_data.member"
+      ],
+      "labels": {
+        "fr": "Lister les espaces de noms de l'équipe",
+        "en": "Returns a list of all team-accessible namespaces"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "namespaces",
+          "list"
+        ],
+        "body": {
+          "json": {
+            "limit": "input.limit"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "team_namespaces_list_continue"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/namespaces",
+        "key": "namespaces"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_namespaces_list_continue",
+      "effect": "read",
+      "scopes": [
+        "team_data.member"
+      ],
+      "labels": {
+        "fr": "Continuer la liste des espaces de noms de l'équipe",
+        "en": "Once a cursor has been retrieved from namespaces/list, use this to paginate through all team-accessible namespaces"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "namespaces",
+          "list",
+          "continue"
+        ],
+        "body": {
+          "json": {
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "team_namespaces_list_continue"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/namespaces",
+        "key": "namespaces"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_team_folder_activate",
+      "effect": "write",
+      "scopes": [
+        "team_data.content.write"
+      ],
+      "labels": {
+        "fr": "Réactiver un dossier d'équipe archivé",
+        "en": "Sets an archived team folder's status to active"
+      },
+      "input": {
+        "fields": {
+          "team_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[-_0-9a-zA-Z:]+)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "team_folder",
+          "activate"
+        ],
+        "body": {
+          "json": {
+            "team_folder_id": "input.team_folder_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_team_folder_archive",
+      "effect": "write",
+      "scopes": [
+        "team_data.content.write"
+      ],
+      "labels": {
+        "fr": "Archiver un dossier d'équipe",
+        "en": "Sets an active team folder's status to archived and removes all folder and file members"
+      },
+      "input": {
+        "fields": {
+          "team_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[-_0-9a-zA-Z:]+)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "force_async_off": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "team_folder",
+          "archive"
+        ],
+        "body": {
+          "json": {
+            "team_folder_id": "input.team_folder_id",
+            "force_async_off": "input.force_async_off"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_team_folder_archive_check",
+      "effect": "write",
+      "scopes": [
+        "team_data.content.write"
+      ],
+      "labels": {
+        "fr": "Lire l'état de l'archivage d'un dossier d'équipe",
+        "en": "Returns the status of an asynchronous job for archiving a team folder"
+      },
+      "input": {
+        "fields": {
+          "async_job_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "team_folder",
+          "archive",
+          "check"
+        ],
+        "body": {
+          "json": {
+            "async_job_id": "input.async_job_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_team_folder_create",
+      "effect": "write",
+      "scopes": [
+        "team_data.content.write"
+      ],
+      "labels": {
+        "fr": "Créer un dossier d'équipe",
+        "en": "Creates a new, active, team folder with no members"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sync_setting": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "default",
+                    "not_synced"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "team_folder",
+          "create"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "sync_setting": "input.sync_setting"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_team_folder_get_info",
+      "effect": "read",
+      "scopes": [
+        "team_data.content.read"
+      ],
+      "labels": {
+        "fr": "Lire des dossiers d'équipe",
+        "en": "Retrieves metadata for team folders"
+      },
+      "input": {
+        "fields": {
+          "team_folder_ids": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^(?:[-_0-9a-zA-Z:]+)$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "team_folder",
+          "get_info"
+        ],
+        "body": {
+          "json": {
+            "team_folder_ids": "input.team_folder_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_team_folder_list",
+      "effect": "read",
+      "scopes": [
+        "team_data.content.read"
+      ],
+      "labels": {
+        "fr": "Lister les dossiers d'équipe",
+        "en": "Lists all team folders"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "team_folder",
+          "list"
+        ],
+        "body": {
+          "json": {
+            "limit": "input.limit"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "team_team_folder_list_continue"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/team_folders",
+        "key": "team_folders"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_team_folder_list_continue",
+      "effect": "read",
+      "scopes": [
+        "team_data.content.read"
+      ],
+      "labels": {
+        "fr": "Continuer la liste des dossiers d'équipe",
+        "en": "Once a cursor has been retrieved from team_folder/list, use this to paginate through all team folders"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "team_folder",
+          "list",
+          "continue"
+        ],
+        "body": {
+          "json": {
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "next": "/cursor",
+        "has_more": "/has_more",
+        "operation": "team_team_folder_list_continue"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/team_folders",
+        "key": "team_folders"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_team_folder_permanently_delete",
+      "effect": "write",
+      "scopes": [
+        "team_data.content.write"
+      ],
+      "labels": {
+        "fr": "Supprimer définitivement un dossier d'équipe archivé",
+        "en": "Permanently deletes an archived team folder"
+      },
+      "input": {
+        "fields": {
+          "team_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[-_0-9a-zA-Z:]+)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "team_folder",
+          "permanently_delete"
+        ],
+        "body": {
+          "json": {
+            "team_folder_id": "input.team_folder_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_team_folder_rename",
+      "effect": "write",
+      "scopes": [
+        "team_data.content.write"
+      ],
+      "labels": {
+        "fr": "Renommer un dossier d'équipe",
+        "en": "Changes an active team folder's name"
+      },
+      "input": {
+        "fields": {
+          "team_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[-_0-9a-zA-Z:]+)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "team_folder",
+          "rename"
+        ],
+        "body": {
+          "json": {
+            "team_folder_id": "input.team_folder_id",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_team_folder_update_sync_settings",
+      "effect": "write",
+      "scopes": [
+        "team_data.content.write"
+      ],
+      "labels": {
+        "fr": "Modifier les réglages de synchronisation d'un dossier d'équipe",
+        "en": "Updates the sync settings on a team folder or its contents"
+      },
+      "input": {
+        "fields": {
+          "team_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[-_0-9a-zA-Z:]+)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "sync_setting": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "default",
+                    "not_synced"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "content_sync_settings": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 4,
+                                    "max_length": 4096
+                                  }
+                                },
+                                {
+                                  "rule": "regex",
+                                  "options": {
+                                    "pattern": "^(?:id:.+)$"
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "sync_setting": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "default",
+                                      "not_synced"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "team_folder",
+          "update_sync_settings"
+        ],
+        "body": {
+          "json": {
+            "team_folder_id": "input.team_folder_id",
+            "sync_setting": "input.sync_setting",
+            "content_sync_settings": "input.content_sync_settings"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "team_token_get_authenticated_admin",
+      "effect": "read",
+      "scopes": [
+        "team_info.read"
+      ],
+      "labels": {
+        "fr": "Lire l'administrateur auteur du jeton d'équipe",
+        "en": "Returns the member profile of the admin who generated the team access token used to make the call"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "team",
+          "token",
+          "get_authenticated_admin"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    }
+  ]
+}

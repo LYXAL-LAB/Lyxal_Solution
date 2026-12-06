@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "enterprise": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/enterprises/exemple/actions/oidc/customization/properties/repo",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "custom_property_name": "environment",
+        "inclusion_source": "enterprise"
+      },
+      {
+        "custom_property_name": "team",
+        "inclusion_source": "enterprise"
+      }
+    ]
+  },
+  "output": [
+    {
+      "custom_property_name": "environment",
+      "inclusion_source": "enterprise"
+    },
+    {
+      "custom_property_name": "team",
+      "inclusion_source": "enterprise"
+    }
+  ]
+}

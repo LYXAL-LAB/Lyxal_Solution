@@ -1,0 +1,151 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "org": "exemple",
+    "runner_group_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/orgs/exemple/actions/runner-groups/1/runners",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.github.com/page-2>; rel=\"next\""
+    },
+    "body": {
+      "total_count": 2,
+      "runners": [
+        {
+          "id": 23,
+          "name": "linux_runner",
+          "os": "linux",
+          "status": "online",
+          "busy": true,
+          "ephemeral": false,
+          "version": "2.323.0",
+          "labels": [
+            {
+              "id": 5,
+              "name": "self-hosted",
+              "type": "read-only"
+            },
+            {
+              "id": 7,
+              "name": "X64",
+              "type": "read-only"
+            },
+            {
+              "id": 11,
+              "name": "Linux",
+              "type": "read-only"
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "name": "mac_runner",
+          "os": "macos",
+          "status": "offline",
+          "busy": false,
+          "ephemeral": false,
+          "version": "2.323.0",
+          "labels": [
+            {
+              "id": 5,
+              "name": "self-hosted",
+              "type": "read-only"
+            },
+            {
+              "id": 7,
+              "name": "X64",
+              "type": "read-only"
+            },
+            {
+              "id": 20,
+              "name": "macOS",
+              "type": "read-only"
+            },
+            {
+              "id": 21,
+              "name": "no-gpu",
+              "type": "custom"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "output": {
+    "runners": [
+      {
+        "id": 23,
+        "name": "linux_runner",
+        "os": "linux",
+        "status": "online",
+        "busy": true,
+        "ephemeral": false,
+        "version": "2.323.0",
+        "labels": [
+          {
+            "id": 5,
+            "name": "self-hosted",
+            "type": "read-only"
+          },
+          {
+            "id": 7,
+            "name": "X64",
+            "type": "read-only"
+          },
+          {
+            "id": 11,
+            "name": "Linux",
+            "type": "read-only"
+          }
+        ]
+      },
+      {
+        "id": 24,
+        "name": "mac_runner",
+        "os": "macos",
+        "status": "offline",
+        "busy": false,
+        "ephemeral": false,
+        "version": "2.323.0",
+        "labels": [
+          {
+            "id": 5,
+            "name": "self-hosted",
+            "type": "read-only"
+          },
+          {
+            "id": 7,
+            "name": "X64",
+            "type": "read-only"
+          },
+          {
+            "id": 20,
+            "name": "macOS",
+            "type": "read-only"
+          },
+          {
+            "id": 21,
+            "name": "no-gpu",
+            "type": "custom"
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.github.com/page-2"
+  }
+}

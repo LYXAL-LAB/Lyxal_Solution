@@ -104,7 +104,8 @@ class CatalogueTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("# Tableau de bord du catalogue de lyxal_connect", text)
         self.assertIn("| `test_openapi` | `0.1.0` | Atelier d'essai (OpenAPI 3.1.0) | `2026.12.1` |", text)
-        self.assertIn("| OpenAPI | 1 | 13 | 13 | 4 |", text)
+        # Ligne de la famille OpenAPI : nombres du catalogue réel, qui grandit à chaque lot
+        self.assertRegex(text, r"\| OpenAPI \| \d+ \| \d+ \| \d+ \| \d+ \|")
         self.assertIn("## Anomalies\n\nAucune.", text)
         code, text = run(["--root", str(CONNECT), "--json"])
         self.assertEqual(code, 0)

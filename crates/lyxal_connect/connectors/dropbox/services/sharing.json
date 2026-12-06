@@ -1,0 +1,3791 @@
+{
+  "operations": [
+    {
+      "id": "sharing_add_file_member",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Ajouter des membres à un fichier partagé",
+        "en": "Adds specified members to a file"
+      },
+      "input": {
+        "fields": {
+          "file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:((/|id:).*|nspath:[0-9]+:.*)|ns:[0-9]+(/.*)?)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "members": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            ".tag": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "dropbox_id",
+                                      "email"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "keep"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "quiet": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "access_level": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "owner",
+                    "editor",
+                    "viewer",
+                    "viewer_no_comment",
+                    "traverse",
+                    "no_access"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "add_message_as_comment": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "add_file_member"
+        ],
+        "body": {
+          "json": {
+            "file": "input.file",
+            "members": "input.members",
+            "custom_message": "input.custom_message",
+            "quiet": "input.quiet",
+            "access_level": "input.access_level",
+            "add_message_as_comment": "input.add_message_as_comment"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_add_folder_member",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Ajouter des membres à un dossier partagé",
+        "en": "Allows an owner or editor (if the ACL update policy allows) of a shared folder to add another member"
+      },
+      "input": {
+        "fields": {
+          "shared_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[-_0-9a-zA-Z:]+)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "members": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "member": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        ".tag": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "dropbox_id",
+                                                  "email"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        }
+                                      },
+                                      "unknown_keys": "keep"
+                                    }
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "access_level": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "owner",
+                                      "editor",
+                                      "viewer",
+                                      "viewer_no_comment",
+                                      "traverse",
+                                      "no_access"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "quiet": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "custom_message": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "add_folder_member"
+        ],
+        "body": {
+          "json": {
+            "shared_folder_id": "input.shared_folder_id",
+            "members": "input.members",
+            "quiet": "input.quiet",
+            "custom_message": "input.custom_message"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_check_job_status",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Lire l'état d'une tâche de partage",
+        "en": "Returns the status of an asynchronous job"
+      },
+      "input": {
+        "fields": {
+          "async_job_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "check_job_status"
+        ],
+        "body": {
+          "json": {
+            "async_job_id": "input.async_job_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_check_remove_member_job_status",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Lire l'état d'un retrait de membre",
+        "en": "Returns the status of an asynchronous job for sharing a folder"
+      },
+      "input": {
+        "fields": {
+          "async_job_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "check_remove_member_job_status"
+        ],
+        "body": {
+          "json": {
+            "async_job_id": "input.async_job_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_check_share_job_status",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Lire l'état du partage d'un dossier",
+        "en": "Returns the status of an asynchronous job for sharing a folder"
+      },
+      "input": {
+        "fields": {
+          "async_job_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "check_share_job_status"
+        ],
+        "body": {
+          "json": {
+            "async_job_id": "input.async_job_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_create_shared_link_with_settings",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Créer un lien partagé avec ses réglages",
+        "en": "Create a shared link with custom settings"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*|id:.*)|(rev:[0-9a-f]{9,})|(ns:[0-9]+(/(.|[\\r\\n])*)?))$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "settings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "require_password": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "link_password": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "expires": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ]
+                      },
+                      "audience": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "public",
+                                "team",
+                                "no_one",
+                                "password",
+                                "members",
+                                "public_logged_in_only"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "access": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "viewer",
+                                "editor",
+                                "max",
+                                "default"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "requested_visibility": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "public",
+                                "team_only",
+                                "password"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "allow_download": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "create_shared_link_with_settings"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path",
+            "settings": "input.settings"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_get_file_metadata",
+      "effect": "read",
+      "scopes": [
+        "sharing.read"
+      ],
+      "labels": {
+        "fr": "Lire les métadonnées d'un fichier partagé",
+        "en": "Returns shared file metadata"
+      },
+      "input": {
+        "fields": {
+          "file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:((/|id:).*|nspath:[0-9]+:.*)|ns:[0-9]+(/.*)?)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "actions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "disable_viewer_info",
+                          "edit_contents",
+                          "enable_viewer_info",
+                          "invite_viewer",
+                          "invite_viewer_no_comment",
+                          "invite_editor",
+                          "unshare",
+                          "relinquish_membership",
+                          "share_link",
+                          "create_link",
+                          "create_view_link",
+                          "create_edit_link"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "get_file_metadata"
+        ],
+        "body": {
+          "json": {
+            "file": "input.file",
+            "actions": "input.actions"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_get_file_metadata_batch",
+      "effect": "read",
+      "scopes": [
+        "sharing.read"
+      ],
+      "labels": {
+        "fr": "Lire les métadonnées de plusieurs fichiers partagés",
+        "en": "Returns shared file metadata"
+      },
+      "input": {
+        "fields": {
+          "files": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^(?:((/|id:).*|nspath:[0-9]+:.*)|ns:[0-9]+(/.*)?)$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "actions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "disable_viewer_info",
+                          "edit_contents",
+                          "enable_viewer_info",
+                          "invite_viewer",
+                          "invite_viewer_no_comment",
+                          "invite_editor",
+                          "unshare",
+                          "relinquish_membership",
+                          "share_link",
+                          "create_link",
+                          "create_view_link",
+                          "create_edit_link"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "get_file_metadata",
+          "batch"
+        ],
+        "body": {
+          "json": {
+            "files": "input.files",
+            "actions": "input.actions"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_get_folder_metadata",
+      "effect": "read",
+      "scopes": [
+        "sharing.read"
+      ],
+      "labels": {
+        "fr": "Lire les métadonnées d'un dossier partagé",
+        "en": "Returns shared folder metadata by its folder ID"
+      },
+      "input": {
+        "fields": {
+          "shared_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[-_0-9a-zA-Z:]+)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "actions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "change_options",
+                          "disable_viewer_info",
+                          "edit_contents",
+                          "enable_viewer_info",
+                          "invite_editor",
+                          "invite_viewer",
+                          "invite_viewer_no_comment",
+                          "relinquish_membership",
+                          "unmount",
+                          "unshare",
+                          "leave_a_copy",
+                          "share_link",
+                          "create_link",
+                          "create_view_link",
+                          "create_edit_link",
+                          "set_access_inheritance"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "get_folder_metadata"
+        ],
+        "body": {
+          "json": {
+            "shared_folder_id": "input.shared_folder_id",
+            "actions": "input.actions"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_get_shared_link_metadata",
+      "effect": "read",
+      "scopes": [
+        "sharing.read"
+      ],
+      "labels": {
+        "fr": "Lire les métadonnées d'un lien partagé",
+        "en": "Get the shared link's metadata"
+      },
+      "input": {
+        "fields": {
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:/(.|[\\r\\n])*)$"
+                }
+              }
+            ]
+          },
+          "link_password": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "get_shared_link_metadata"
+        ],
+        "body": {
+          "json": {
+            "url": "input.url",
+            "path": "input.path",
+            "link_password": "input.link_password"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_list_file_members",
+      "effect": "read",
+      "scopes": [
+        "sharing.read"
+      ],
+      "labels": {
+        "fr": "Lister les membres d'un fichier partagé",
+        "en": "Use to obtain the members who have been invited to a file, both inherited and uninherited members"
+      },
+      "input": {
+        "fields": {
+          "file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:((/|id:).*|nspath:[0-9]+:.*)|ns:[0-9]+(/.*)?)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "actions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "leave_a_copy",
+                          "make_editor",
+                          "make_owner",
+                          "make_viewer",
+                          "make_viewer_no_comment",
+                          "remove"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "include_inherited": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 300
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "list_file_members"
+        ],
+        "body": {
+          "json": {
+            "file": "input.file",
+            "actions": "input.actions",
+            "include_inherited": "input.include_inherited",
+            "limit": "input.limit"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_list_file_members_batch",
+      "effect": "read",
+      "scopes": [
+        "sharing.read"
+      ],
+      "labels": {
+        "fr": "Lister les membres de plusieurs fichiers partagés",
+        "en": "Get members of multiple files at once"
+      },
+      "input": {
+        "fields": {
+          "files": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "required_string",
+                      "options": {
+                        "min_length": 1,
+                        "max_length": 4096
+                      }
+                    },
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^(?:((/|id:).*|nspath:[0-9]+:.*)|ns:[0-9]+(/.*)?)$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 3000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "list_file_members",
+          "batch"
+        ],
+        "body": {
+          "json": {
+            "files": "input.files",
+            "limit": "input.limit"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_list_file_members_continue",
+      "effect": "read",
+      "scopes": [
+        "sharing.read"
+      ],
+      "labels": {
+        "fr": "Continuer la liste des membres d'un fichier partagé",
+        "en": "Once a cursor has been retrieved from list_file_members or list_file_members/batch, use this to paginate through all shared file members"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "list_file_members",
+          "continue"
+        ],
+        "body": {
+          "json": {
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_list_folder_members",
+      "effect": "read",
+      "scopes": [
+        "sharing.read"
+      ],
+      "labels": {
+        "fr": "Lister les membres d'un dossier partagé",
+        "en": "Returns shared folder membership by its folder ID"
+      },
+      "input": {
+        "fields": {
+          "actions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "leave_a_copy",
+                          "make_editor",
+                          "make_owner",
+                          "make_viewer",
+                          "make_viewer_no_comment",
+                          "remove"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "shared_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[-_0-9a-zA-Z:]+)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "list_folder_members"
+        ],
+        "body": {
+          "json": {
+            "actions": "input.actions",
+            "limit": "input.limit",
+            "shared_folder_id": "input.shared_folder_id",
+            "path": "input.path"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_list_folder_members_continue",
+      "effect": "read",
+      "scopes": [
+        "sharing.read"
+      ],
+      "labels": {
+        "fr": "Continuer la liste des membres d'un dossier partagé",
+        "en": "Once a cursor has been retrieved from list_folder_members, use this to paginate through all shared folder members"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "list_folder_members",
+          "continue"
+        ],
+        "body": {
+          "json": {
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_list_folders",
+      "effect": "read",
+      "scopes": [
+        "sharing.read"
+      ],
+      "labels": {
+        "fr": "Lister les dossiers partagés accessibles",
+        "en": "Return the list of all shared folders the current user has access to"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "actions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "change_options",
+                          "disable_viewer_info",
+                          "edit_contents",
+                          "enable_viewer_info",
+                          "invite_editor",
+                          "invite_viewer",
+                          "invite_viewer_no_comment",
+                          "relinquish_membership",
+                          "unmount",
+                          "unshare",
+                          "leave_a_copy",
+                          "share_link",
+                          "create_link",
+                          "create_view_link",
+                          "create_edit_link",
+                          "set_access_inheritance"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "list_folders"
+        ],
+        "body": {
+          "json": {
+            "limit": "input.limit",
+            "actions": "input.actions"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "operation": "sharing_list_folders_continue",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/entries",
+        "key": "entries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_list_folders_continue",
+      "effect": "read",
+      "scopes": [
+        "sharing.read"
+      ],
+      "labels": {
+        "fr": "Continuer la liste des dossiers partagés",
+        "en": "Once a cursor has been retrieved from list_folders, use this to paginate through all shared folders"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "list_folders",
+          "continue"
+        ],
+        "body": {
+          "json": {
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "operation": "sharing_list_folders_continue",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/entries",
+        "key": "entries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_list_mountable_folders",
+      "effect": "read",
+      "scopes": [
+        "sharing.read"
+      ],
+      "labels": {
+        "fr": "Lister les dossiers partagés qui peuvent être ajoutés ou retirés",
+        "en": "Return the list of all shared folders the current user can mount or unmount"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1000
+                }
+              }
+            ]
+          },
+          "actions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "change_options",
+                          "disable_viewer_info",
+                          "edit_contents",
+                          "enable_viewer_info",
+                          "invite_editor",
+                          "invite_viewer",
+                          "invite_viewer_no_comment",
+                          "relinquish_membership",
+                          "unmount",
+                          "unshare",
+                          "leave_a_copy",
+                          "share_link",
+                          "create_link",
+                          "create_view_link",
+                          "create_edit_link",
+                          "set_access_inheritance"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "list_mountable_folders"
+        ],
+        "body": {
+          "json": {
+            "limit": "input.limit",
+            "actions": "input.actions"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "operation": "sharing_list_mountable_folders_continue",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/entries",
+        "key": "entries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_list_mountable_folders_continue",
+      "effect": "read",
+      "scopes": [
+        "sharing.read"
+      ],
+      "labels": {
+        "fr": "Continuer la liste des dossiers partagés qui peuvent être ajoutés ou retirés",
+        "en": "Once a cursor has been retrieved from list_mountable_folders, use this to paginate through all mountable shared folders"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "list_mountable_folders",
+          "continue"
+        ],
+        "body": {
+          "json": {
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "operation": "sharing_list_mountable_folders_continue",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/entries",
+        "key": "entries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_list_received_files",
+      "effect": "read",
+      "scopes": [
+        "sharing.read"
+      ],
+      "labels": {
+        "fr": "Lister les fichiers partagés avec l'utilisateur",
+        "en": "Returns a list of all files shared with current user"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 300
+                }
+              }
+            ]
+          },
+          "actions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "disable_viewer_info",
+                          "edit_contents",
+                          "enable_viewer_info",
+                          "invite_viewer",
+                          "invite_viewer_no_comment",
+                          "invite_editor",
+                          "unshare",
+                          "relinquish_membership",
+                          "share_link",
+                          "create_link",
+                          "create_view_link",
+                          "create_edit_link"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "list_received_files"
+        ],
+        "body": {
+          "json": {
+            "limit": "input.limit",
+            "actions": "input.actions"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "operation": "sharing_list_received_files_continue",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/entries",
+        "key": "entries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_list_received_files_continue",
+      "effect": "read",
+      "scopes": [
+        "sharing.read"
+      ],
+      "labels": {
+        "fr": "Continuer la liste des fichiers partagés avec l'utilisateur",
+        "en": "Get more results with a cursor from list_received_files"
+      },
+      "input": {
+        "fields": {
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "list_received_files",
+          "continue"
+        ],
+        "body": {
+          "json": {
+            "cursor": "input.cursor"
+          }
+        }
+      },
+      "pagination": {
+        "style": "continue_operation",
+        "operation": "sharing_list_received_files_continue",
+        "next": "/cursor"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/entries",
+        "key": "entries"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_list_shared_links",
+      "effect": "read",
+      "scopes": [
+        "sharing.read"
+      ],
+      "labels": {
+        "fr": "Lister les liens partagés",
+        "en": "List shared links of this user"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*|id:.*)|(rev:[0-9a-f]{9,})|(ns:[0-9]+(/(.|[\\r\\n])*)?))$"
+                }
+              }
+            ]
+          },
+          "cursor": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "direct_only": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "list_shared_links"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path",
+            "cursor": "input.cursor",
+            "direct_only": "input.direct_only"
+          }
+        }
+      },
+      "pagination": {
+        "style": "body_cursor",
+        "field": "cursor",
+        "next": "/cursor",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/links",
+        "key": "links"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_modify_shared_link_settings",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Modifier les réglages d'un lien partagé",
+        "en": "Modify the shared link's settings"
+      },
+      "input": {
+        "fields": {
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "settings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "require_password": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "link_password": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "expires": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ]
+                      },
+                      "audience": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "public",
+                                "team",
+                                "no_one",
+                                "password",
+                                "members",
+                                "public_logged_in_only"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "access": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "viewer",
+                                "editor",
+                                "max",
+                                "default"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "requested_visibility": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "public",
+                                "team_only",
+                                "password"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "allow_download": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "remove_expiration": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "modify_shared_link_settings"
+        ],
+        "body": {
+          "json": {
+            "url": "input.url",
+            "settings": "input.settings",
+            "remove_expiration": "input.remove_expiration"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_mount_folder",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Ajouter un dossier partagé au Dropbox de l'utilisateur",
+        "en": "The current user mounts the designated folder"
+      },
+      "input": {
+        "fields": {
+          "shared_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[-_0-9a-zA-Z:]+)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "mount_folder"
+        ],
+        "body": {
+          "json": {
+            "shared_folder_id": "input.shared_folder_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_relinquish_access",
+      "effect": "write",
+      "scopes": [
+        "private:sharing.write"
+      ],
+      "labels": {
+        "fr": "Renoncer à tous ses accès à un fichier ou à un dossier",
+        "en": "Removes all self-removable access from a file or folder for the current user"
+      },
+      "input": {
+        "fields": {
+          "file_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "relinquish_access"
+        ],
+        "body": {
+          "json": {
+            "file_id": "input.file_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_relinquish_file_membership",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Quitter un fichier partagé",
+        "en": "The current user relinquishes their membership in the designated file"
+      },
+      "input": {
+        "fields": {
+          "file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:((/|id:).*|nspath:[0-9]+:.*)|ns:[0-9]+(/.*)?)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "relinquish_file_membership"
+        ],
+        "body": {
+          "json": {
+            "file": "input.file"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_relinquish_folder_membership",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Quitter un dossier partagé",
+        "en": "The current user relinquishes their membership in the designated shared folder and will no longer have access to the folder"
+      },
+      "input": {
+        "fields": {
+          "shared_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[-_0-9a-zA-Z:]+)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "leave_a_copy": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "relinquish_folder_membership"
+        ],
+        "body": {
+          "json": {
+            "shared_folder_id": "input.shared_folder_id",
+            "leave_a_copy": "input.leave_a_copy"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_remove_file_member",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Retirer un membre d'un fichier partagé",
+        "en": "Removes a specified member from the file"
+      },
+      "input": {
+        "fields": {
+          "file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:((/|id:).*|nspath:[0-9]+:.*)|ns:[0-9]+(/.*)?)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "member": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "dropbox_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "remove_file_member_2"
+        ],
+        "body": {
+          "json": {
+            "file": "input.file",
+            "member": "input.member"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_remove_folder_member",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Retirer un membre d'un dossier partagé",
+        "en": "Allows an owner or editor (if the ACL update policy allows) of a shared folder to remove another member"
+      },
+      "input": {
+        "fields": {
+          "shared_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[-_0-9a-zA-Z:]+)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "member": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "dropbox_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "leave_a_copy": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "remove_folder_member"
+        ],
+        "body": {
+          "json": {
+            "shared_folder_id": "input.shared_folder_id",
+            "member": "input.member",
+            "leave_a_copy": "input.leave_a_copy"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_revoke_shared_link",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Révoquer un lien partagé",
+        "en": "Revoke a shared link"
+      },
+      "input": {
+        "fields": {
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "revoke_shared_link"
+        ],
+        "body": {
+          "json": {
+            "url": "input.url"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_set_access_inheritance",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Modifier l'héritage des accès d'un dossier partagé",
+        "en": "Change the inheritance policy of an existing Shared Folder"
+      },
+      "input": {
+        "fields": {
+          "access_inheritance": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inherit",
+                    "no_inherit"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "shared_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[-_0-9a-zA-Z:]+)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "set_access_inheritance"
+        ],
+        "body": {
+          "json": {
+            "access_inheritance": "input.access_inheritance",
+            "shared_folder_id": "input.shared_folder_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_share_folder",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Partager un dossier",
+        "en": "Share a folder with collaborators"
+      },
+      "input": {
+        "fields": {
+          "acl_update_policy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "owner",
+                    "editors"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "force_async": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "member_policy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "team",
+                    "anyone",
+                    "team_and_approved"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:(/(.|[\\r\\n])*)|(ns:[0-9]+(/(.|[\\r\\n])*)?)|(id:.*))$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "shared_link_policy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "anyone",
+                    "team",
+                    "members"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "viewer_info_policy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "access_inheritance": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "inherit",
+                    "no_inherit"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "actions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "change_options",
+                          "disable_viewer_info",
+                          "edit_contents",
+                          "enable_viewer_info",
+                          "invite_editor",
+                          "invite_viewer",
+                          "invite_viewer_no_comment",
+                          "relinquish_membership",
+                          "unmount",
+                          "unshare",
+                          "leave_a_copy",
+                          "share_link",
+                          "create_link",
+                          "create_view_link",
+                          "create_edit_link",
+                          "set_access_inheritance"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "link_settings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "access_level": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "owner",
+                                "editor",
+                                "viewer",
+                                "viewer_no_comment",
+                                "traverse",
+                                "no_access"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "audience": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "public",
+                                "team",
+                                "no_one",
+                                "password",
+                                "members",
+                                "public_logged_in_only"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "expiry": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  ".tag": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "remove_expiry",
+                                            "set_expiry"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "keep"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "password": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  ".tag": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "remove_password",
+                                            "set_password"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "keep"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "share_folder"
+        ],
+        "body": {
+          "json": {
+            "acl_update_policy": "input.acl_update_policy",
+            "force_async": "input.force_async",
+            "member_policy": "input.member_policy",
+            "path": "input.path",
+            "shared_link_policy": "input.shared_link_policy",
+            "viewer_info_policy": "input.viewer_info_policy",
+            "access_inheritance": "input.access_inheritance",
+            "actions": "input.actions",
+            "link_settings": "input.link_settings"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_transfer_folder",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Transférer la propriété d'un dossier partagé",
+        "en": "Transfer ownership of a shared folder to a member of the shared folder"
+      },
+      "input": {
+        "fields": {
+          "shared_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[-_0-9a-zA-Z:]+)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "to_dropbox_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "transfer_folder"
+        ],
+        "body": {
+          "json": {
+            "shared_folder_id": "input.shared_folder_id",
+            "to_dropbox_id": "input.to_dropbox_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_unmount_folder",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Retirer un dossier partagé du Dropbox de l'utilisateur",
+        "en": "The current user unmounts the designated folder"
+      },
+      "input": {
+        "fields": {
+          "shared_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[-_0-9a-zA-Z:]+)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "unmount_folder"
+        ],
+        "body": {
+          "json": {
+            "shared_folder_id": "input.shared_folder_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_unshare_file",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Retirer tous les membres d'un fichier partagé",
+        "en": "Remove all members from this file"
+      },
+      "input": {
+        "fields": {
+          "file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:((/|id:).*|nspath:[0-9]+:.*)|ns:[0-9]+(/.*)?)$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "unshare_file"
+        ],
+        "body": {
+          "json": {
+            "file": "input.file"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_unshare_folder",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Arrêter le partage d'un dossier",
+        "en": "Allows a shared folder owner to unshare the folder"
+      },
+      "input": {
+        "fields": {
+          "shared_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[-_0-9a-zA-Z:]+)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "leave_a_copy": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "unshare_folder"
+        ],
+        "body": {
+          "json": {
+            "shared_folder_id": "input.shared_folder_id",
+            "leave_a_copy": "input.leave_a_copy"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_update_file_member",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Modifier l'accès d'un membre à un fichier partagé",
+        "en": "Changes a member's access on a shared file"
+      },
+      "input": {
+        "fields": {
+          "file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:((/|id:).*|nspath:[0-9]+:.*)|ns:[0-9]+(/.*)?)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "member": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "dropbox_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "access_level": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "owner",
+                    "editor",
+                    "viewer",
+                    "viewer_no_comment",
+                    "traverse",
+                    "no_access"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "update_file_member"
+        ],
+        "body": {
+          "json": {
+            "file": "input.file",
+            "member": "input.member",
+            "access_level": "input.access_level"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_update_file_policy",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Modifier la règle de visibilité des lecteurs d'un fichier",
+        "en": "Update the viewer info policy of a file"
+      },
+      "input": {
+        "fields": {
+          "file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:((/|id:).*|nspath:[0-9]+:.*)|ns:[0-9]+(/.*)?)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "actions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "disable_viewer_info",
+                          "edit_contents",
+                          "enable_viewer_info",
+                          "invite_viewer",
+                          "invite_viewer_no_comment",
+                          "invite_editor",
+                          "unshare",
+                          "relinquish_membership",
+                          "share_link",
+                          "create_link",
+                          "create_view_link",
+                          "create_edit_link"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "link_settings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "access_level": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "owner",
+                                "editor",
+                                "viewer",
+                                "viewer_no_comment",
+                                "traverse",
+                                "no_access"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "audience": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "public",
+                                "team",
+                                "no_one",
+                                "password",
+                                "members",
+                                "public_logged_in_only"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "expiry": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  ".tag": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "remove_expiry",
+                                            "set_expiry"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "keep"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "password": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  ".tag": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "remove_password",
+                                            "set_password"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "keep"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "viewer_info_policy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "update_file_policy"
+        ],
+        "body": {
+          "json": {
+            "file": "input.file",
+            "actions": "input.actions",
+            "link_settings": "input.link_settings",
+            "viewer_info_policy": "input.viewer_info_policy"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_update_folder_member",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Modifier l'accès d'un membre à un dossier partagé",
+        "en": "Allows an owner or editor of a shared folder to update another member's permissions"
+      },
+      "input": {
+        "fields": {
+          "shared_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[-_0-9a-zA-Z:]+)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "member": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "dropbox_id",
+                                "email"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "access_level": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "owner",
+                    "editor",
+                    "viewer",
+                    "viewer_no_comment",
+                    "traverse",
+                    "no_access"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "update_folder_member"
+        ],
+        "body": {
+          "json": {
+            "shared_folder_id": "input.shared_folder_id",
+            "member": "input.member",
+            "access_level": "input.access_level"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "sharing_update_folder_policy",
+      "effect": "write",
+      "scopes": [
+        "sharing.write"
+      ],
+      "labels": {
+        "fr": "Modifier les règles de partage d'un dossier partagé",
+        "en": "Update the sharing policies for a shared folder"
+      },
+      "input": {
+        "fields": {
+          "shared_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:[-_0-9a-zA-Z:]+)$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "member_policy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "team",
+                    "anyone",
+                    "team_and_approved"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "acl_update_policy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "owner",
+                    "editors"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "viewer_info_policy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "shared_link_policy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "anyone",
+                    "team",
+                    "members"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "link_settings": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "access_level": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "owner",
+                                "editor",
+                                "viewer",
+                                "viewer_no_comment",
+                                "traverse",
+                                "no_access"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "audience": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "public",
+                                "team",
+                                "no_one",
+                                "password",
+                                "members",
+                                "public_logged_in_only"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "expiry": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  ".tag": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "remove_expiry",
+                                            "set_expiry"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "keep"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "password": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  ".tag": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "remove_password",
+                                            "set_password"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "keep"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "actions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "change_options",
+                          "disable_viewer_info",
+                          "edit_contents",
+                          "enable_viewer_info",
+                          "invite_editor",
+                          "invite_viewer",
+                          "invite_viewer_no_comment",
+                          "relinquish_membership",
+                          "unmount",
+                          "unshare",
+                          "leave_a_copy",
+                          "share_link",
+                          "create_link",
+                          "create_view_link",
+                          "create_edit_link",
+                          "set_access_inheritance"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "sharing",
+          "update_folder_policy"
+        ],
+        "body": {
+          "json": {
+            "shared_folder_id": "input.shared_folder_id",
+            "member_policy": "input.member_policy",
+            "acl_update_policy": "input.acl_update_policy",
+            "viewer_info_policy": "input.viewer_info_policy",
+            "shared_link_policy": "input.shared_link_policy",
+            "link_settings": "input.link_settings",
+            "actions": "input.actions"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    }
+  ]
+}

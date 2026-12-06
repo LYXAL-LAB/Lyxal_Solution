@@ -1,0 +1,29 @@
+{
+  "operations": [
+    {
+      "id": "rate_limit_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état des limites de débit de l'utilisateur connecté",
+        "en": "Get rate limit status for the authenticated user"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "rate_limit"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    }
+  ]
+}
