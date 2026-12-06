@@ -39,10 +39,11 @@ use crate::models::{
     SubmissionRefParams, SubmissionReleased, SubmissionReservation,
 };
 use crate::models::{
-    DmarcRowsParams, ReportCloseParams, ReportClosed, ReportDetail, ReportGetParams, ReportList,
-    ReportListParams, ReportOpenParams, ReportOpened, ReportPurgeParams, ReportRowsAdded,
-    ReportSummary, ReportSummaryParams, ReportsPurged, TallyFlushParams, TallyFlushResult,
-    TlsRowsParams,
+    DmarcRowsParams, DmarcTallyFlushParams, EmittedRows, ReportCloseParams, ReportClosed,
+    ReportDetail, ReportDue, ReportDueParams, ReportGetParams, ReportList, ReportListParams,
+    ReportOpenParams, ReportOpened, ReportPurgeParams, ReportRowsAdded, ReportRowsReadParams,
+    ReportSentParams, ReportSentResult, ReportSummary, ReportSummaryParams, ReportsPurged,
+    TallyFlushParams, TallyFlushResult, TlsRowsParams,
 };
 use crate::models::{
     MessageFlagsPage, MessageKeysParams, MessageSearchPage, MessageSearchParams, MessageUidPage,
@@ -655,6 +656,29 @@ impl MailStore {
     /// `fn::mail_report_tally_flush` : ajoute un lot de comptes du registre du nœud.
     pub async fn report_tally_flush(&self, params: TallyFlushParams) -> Call<TallyFlushResult> {
         self.call_fn("mail_report_tally_flush", params).await
+    }
+
+    /// `fn::mail_report_tally_flush` : ajoute un lot de comptes DMARC du registre du nœud.
+    pub async fn report_tally_flush_dmarc(
+        &self,
+        params: DmarcTallyFlushParams,
+    ) -> Call<TallyFlushResult> {
+        self.call_fn("mail_report_tally_flush", params).await
+    }
+
+    /// `fn::mail_report_due` : travaux d'envoi des rapports émis dus.
+    pub async fn report_due(&self, params: ReportDueParams) -> Call<ReportDue> {
+        self.call_fn("mail_report_due", params).await
+    }
+
+    /// `fn::mail_report_rows_read` : comptes d'un travail d'envoi, par pages.
+    pub async fn report_rows_read(&self, params: ReportRowsReadParams) -> Call<EmittedRows> {
+        self.call_fn("mail_report_rows_read", params).await
+    }
+
+    /// `fn::mail_report_sent` : clôt un essai d'envoi d'un rapport.
+    pub async fn report_sent(&self, params: ReportSentParams) -> Call<ReportSentResult> {
+        self.call_fn("mail_report_sent", params).await
     }
 
     /// `fn::mail_sts_policy_get` : politiques MTA-STS valides en cache.

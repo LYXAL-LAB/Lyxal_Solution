@@ -258,6 +258,7 @@ mod tests {
                 percentage: 100,
                 spf_aligned: true,
                 dkim_aligned: true,
+                record: None,
             }])
             .iprev(&IprevOutput {
                 result: IprevResult::Pass,

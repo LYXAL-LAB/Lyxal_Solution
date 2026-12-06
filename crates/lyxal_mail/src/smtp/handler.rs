@@ -21,6 +21,7 @@ use crate::net::{
     IpRateLimiter, MailProtocol, MemoryBudget, Session, SessionEnd, SessionHandler, WindowLimit,
     DEFAULT_MAX_TRACKED_NETWORKS,
 };
+use crate::report::ReportLedger;
 use crate::store::MailStore;
 
 /// Services remis par l'hôte à la réception SMTP.
@@ -35,6 +36,9 @@ pub struct SmtpServices {
     pub budget: MemoryBudget,
     /// Liste de blocage du nœud (relue par [`super::BlockRefreshWorker`]).
     pub blocks: BlockList,
+    /// Registre des rapports à émettre du nœud (`[reports]` actif) : chaque message reçu dont la
+    /// politique DMARC porte `rua=` y est compté (sous-lot 7c).
+    pub ledger: Option<ReportLedger>,
 }
 
 /// Ce que partagent les sessions d'un nœud.
@@ -65,6 +69,8 @@ pub(crate) struct Inbound {
     pub(crate) organizational: Arc<dyn OrganizationalDomain>,
     /// Chemin de réception commun avec la route locale : chaîne de remise, avis reçus, transferts.
     pub(crate) reception: Reception,
+    /// Registre des rapports à émettre : comptes DMARC des messages reçus (7c), s'il est actif.
+    pub(crate) ledger: Option<ReportLedger>,
 }
 
 impl Shared {
@@ -125,6 +131,7 @@ impl SmtpInboundHandler {
             resolver: Arc::new(CountingResolver::new(services.resolver, metrics.clone())),
             organizational,
             reception: Reception::new(services.store.clone(), pipeline.clone()),
+            ledger: services.ledger,
         };
         Ok(Self {
             shared: Arc::new(Shared::new(

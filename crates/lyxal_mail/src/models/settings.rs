@@ -76,6 +76,8 @@ pub struct StoredSettings {
     pub report_retention_days: Option<i64>,
     /// Rapports reçus par domaine et par jour UTC (1 à 100 000).
     pub reports_per_domain_per_day: Option<i64>,
+    /// Installation seulement : messages de rapport émis par jour UTC (1 à 1 000 000).
+    pub report_messages_per_day: Option<i64>,
     /// Création.
     pub created_at: MailDatetime,
     /// Dernière modification.
@@ -139,6 +141,8 @@ pub struct EffectiveSettings {
     /// Rapports reçus par domaine et par jour UTC (plafonnés par l'installation, 500 par
     /// défaut) : au-delà, un rapport est accepté sans être inscrit.
     pub reports_per_domain_per_day: i64,
+    /// Messages de rapport DMARC et TLS émis par jour UTC (installation, 5 000 par défaut).
+    pub report_messages_per_day: i64,
 }
 
 /// Résultat de `fn::mail_settings_get`.
@@ -211,6 +215,8 @@ pub struct SettingsSetParams {
     pub report_retention_days: Option<i64>,
     /// Rapports reçus par domaine et par jour UTC (1 à 100 000).
     pub reports_per_domain_per_day: Option<i64>,
+    /// Installation seulement : messages de rapport émis par jour UTC (1 à 1 000 000).
+    pub report_messages_per_day: Option<i64>,
     /// Champs à effacer.
     pub clear: Vec<String>,
 }

@@ -11,6 +11,17 @@ décrit par `implementation_plan.md` à la racine du dépôt.
 | 7 | DAV (agendas, contacts) ; séparation du port public et du port interne de santé | lot 15 |
 | 8 | Durcissement, charge, essais réels (dont ceux de la réception SMTP : `crates/lyxal_mail/ROADMAP.md`) | lots 21, 22 |
 
+## Points relevés au sous-lot 7c (rapports émis)
+
+* **`[reports]` identique sur tous les nœuds** : la tâche `mail.report_send` est réservée par
+  n'importe quel nœud de l'hôte ; un nœud sans `[reports] enabled` ou sans DNS la rend
+  `skipped: reports_disabled` et les rapports attendent le passage suivant.
+* **Adresse `from`** : à déclarer à la main dans les expéditeurs des modules d'un domaine actif
+  jusqu'aux routes d'administration (lot 13) ; une adresse absente fait refuser chaque dépôt
+  (`MAIL_REPORT_SENDER_INVALID`).
+* **Mesures** : la tâche rend des nombres ; une section `/metrics` des rapports émis viendra
+  avec les mesures du lot 7.
+
 ## Points relevés au sous-lot 7b (MTA-STS, collecte TLS)
 
 * **Certificats de `mta-sts.<domaine>`** : déclarés à la main dans `[[tls.certificates]]`

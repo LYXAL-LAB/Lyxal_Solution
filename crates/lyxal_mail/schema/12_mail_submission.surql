@@ -37,8 +37,8 @@ DEFINE FIELD OVERWRITE tenant ON TABLE mail_submission
 DEFINE FIELD OVERWRITE origin ON TABLE mail_submission
     TYPE string
     READONLY
-    ASSERT $value IN ["submission", "module", "forward", "dsn", "redirect", "vacation"]
-    COMMENT "Origine : submission (dépôt authentifié), module (contrat public de dépôt), forward (transfert d'alias), dsn (avis de non-remise vers l'extérieur), redirect et vacation (redirection et réponse d'absence d'un script Sieve, lot 10)";
+    ASSERT $value IN ["submission", "module", "forward", "dsn", "redirect", "vacation", "report"]
+    COMMENT "Origine : submission (dépôt authentifié), module (contrat public de dépôt), forward (transfert d'alias), dsn (avis de non-remise vers l'extérieur), redirect et vacation (redirection et réponse d'absence d'un script Sieve, lot 10), report (rapport DMARC ou TLS émis par l'installation, sous-lot 7c)";
 
 DEFINE FIELD OVERWRITE account ON TABLE mail_submission
     TYPE option<record<mail_account>>
@@ -133,7 +133,7 @@ DEFINE FIELD OVERWRITE idempotency_key ON TABLE mail_submission
     TYPE option<string>
     READONLY
     ASSERT $value IS NONE OR string::len($value) = 64
-    COMMENT "Transfert ou avis seulement : clé d'idempotence (empreinte BLAKE3 en hexadécimal de l'alias ou du destinataire, de l'expéditeur et des octets) ; un nouvel essai retrouve l'envoi déjà mis en file (fn::mail_submission_begin)";
+    COMMENT "Envois du compte de service seulement (transfert, avis, redirection, réponse d'absence, rapport émis) : clé d'idempotence (empreinte BLAKE3 en hexadécimal ; rapport : de la sorte, du domaine, du jour et du rang de l'adresse) ; un nouvel essai retrouve l'envoi déjà mis en file (fn::mail_submission_begin)";
 
 DEFINE FIELD OVERWRITE pending_recipients ON TABLE mail_submission
     TYPE array<object>

@@ -544,3 +544,11 @@ modèle de Mox (`mtasts/mtasts.go`, MIT) : aucune ligne de Mox ni de Stalwart n'
 * un champ autre que `mx` répété : la première valeur est gardée.
 
 Aucune dépendance nouvelle.
+
+## 14. Rapports émis : écrits pour Lyxal (sous-lot 7c)
+
+`src/report/write.rs` (documents XML DMARC et JSON TLS-RPT, message du rapport), l'écriture gzip
+de `src/report/gzip.rs` et `tls_policy::discover_tlsrpt` sont écrits pour Lyxal OS depuis les
+RFC 7489 (annexe C, §7.2), 8460 (§3, §4, §5) et 1952 : aucune ligne de Stalwart `smtp-report`
+(dont l'écriture dépend de `flate2` et du reste de son serveur) n'est recopiée. Le DEFLATE est
+celui de `miniz_oxide`, déjà utilisé par `extract` (sous-lot 9c). Aucune dépendance nouvelle.

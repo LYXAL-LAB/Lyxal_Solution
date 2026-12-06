@@ -5,11 +5,12 @@
  */
 // Modifié pour Lyxal OS (sous-lot 7a du programme courrier) : porté de Stalwart `smtp-report`
 // (`src/tlsrpt/mod.rs` et `src/tlsrpt/parse.rs`, commit 3adead9, option AGPL de la double
-// licence) ; lecture seule (écriture : sous-lot 7c) ; dates rendues en secondes Unix ;
-// `policy-string`, `receiving-mx-helo`, `additional-information` et `failure-reason-code` non
-// gardés ; bornes ajoutées après la lecture (politiques, détails d'échec, longueur d'un texte).
+// licence) ; dates rendues en secondes Unix ; `receiving-mx-helo`, `additional-information` et
+// `failure-reason-code` non gardés ; bornes ajoutées après la lecture (politiques, détails
+// d'échec, longueur d'un texte). Écriture (sous-lot 7c) : `super::write`, écrite pour Lyxal OS.
 
-//! Rapports TLS SMTP (RFC 8460 §4) : lecture du document JSON.
+//! Rapports TLS SMTP (RFC 8460 §4) : lecture du document JSON ; écriture par
+//! [`TlsReport::to_json`].
 
 use serde::de::{self, Deserializer, Visitor};
 use serde::Deserialize;
@@ -58,6 +59,9 @@ pub struct PolicyDetails {
     /// Sorte de politique (`policy-type`).
     #[serde(rename = "policy-type")]
     pub policy_type: PolicyType,
+    /// Lignes de la politique appliquée (`policy-string`).
+    #[serde(rename = "policy-string", default)]
+    pub policy_string: Vec<String>,
     /// Domaine de la politique (`policy-domain`).
     #[serde(rename = "policy-domain", default)]
     pub policy_domain: String,
@@ -240,6 +244,8 @@ impl TlsReport {
             if long(&policy.policy.policy_domain)
                 || policy.policy.mx_host.len() > limits.max_failure_details
                 || policy.policy.mx_host.iter().any(|host| long(host))
+                || policy.policy.policy_string.len() > limits.max_failure_details
+                || policy.policy.policy_string.iter().any(|line| long(line))
                 || policy
                     .failure_details
                     .iter()

@@ -132,12 +132,14 @@ impl Drop for Server {
 }
 
 pub(crate) struct Options {
-    resolver: StaticResolver,
+    pub(crate) resolver: StaticResolver,
     pub(crate) config: SmtpConfig,
     pub(crate) scanner: Option<Arc<dyn ContentScanner>>,
     /// Filtres Sieve de la chaîne de remise.
     pub(crate) sieve: Option<lyxal_mail::SieveEngine>,
     starttls: bool,
+    /// Registre des rapports à émettre (comptes DMARC, 7c).
+    pub(crate) ledger: Option<lyxal_mail::ReportLedger>,
 }
 
 impl Options {
@@ -148,6 +150,7 @@ impl Options {
             scanner: None,
             sieve: None,
             starttls: false,
+            ledger: None,
         }
     }
 }
@@ -169,6 +172,7 @@ pub(crate) async fn serve(bench: &Bench, options: Options) -> Server {
             pipeline,
             budget: budget.clone(),
             blocks: BlockList::new(),
+            ledger: options.ledger.clone(),
         },
     )
     .expect("réglages");

@@ -563,7 +563,7 @@ impl Outbound {
     }
 
     /// Clés DKIM créées puis activées (enregistrements publiés dans le résolveur rendu).
-    async fn provision(&self, mut resolver: StaticResolver) -> StaticResolver {
+    pub(crate) async fn provision(&self, mut resolver: StaticResolver) -> StaticResolver {
         let empty: Arc<dyn MailResolver> = Arc::new(StaticResolver::new());
         let provisioner = DkimProvisioner::new(
             self.bench.system.clone(),

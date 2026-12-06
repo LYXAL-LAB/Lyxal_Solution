@@ -171,6 +171,14 @@ DEFINE FIELD OVERWRITE reports_per_domain_per_day ON TABLE mail_settings
     ASSERT $value IS NONE OR ($value >= 1 AND $value <= 100000)
     COMMENT "Rapports reçus rangés par domaine et par jour UTC, au plus (1 à 100 000) ; au-delà, écartés et comptés";
 
+-- Rapports émis (sous-lot 7c, §7.4) : messages de rapport déposés par jour UTC, pour toute
+-- l'installation (compteur d'envoi report_messages).
+
+DEFINE FIELD OVERWRITE report_messages_per_day ON TABLE mail_settings
+    TYPE option<int>
+    ASSERT $value IS NONE OR ($this.tenant IS NONE AND $value >= 1 AND $value <= 1000000)
+    COMMENT "Installation seulement : messages de rapport DMARC et TLS émis par jour UTC, au plus (1 à 1 000 000) ; au-delà, le rapport est repris l'heure suivante";
+
 DEFINE FIELD OVERWRITE created_at ON TABLE mail_settings
     TYPE datetime
     DEFAULT time::now()

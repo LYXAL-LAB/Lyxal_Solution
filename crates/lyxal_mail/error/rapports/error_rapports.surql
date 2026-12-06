@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: AGPL-3.0-only
 -- ============================================================================
--- MASTER DATA : définitions d'erreurs de lyxal_mail, thème rapports reçus (sous-lot 7a) et MTA-STS (sous-lot 7b)
+-- MASTER DATA : définitions d'erreurs de lyxal_mail, thème rapports reçus (sous-lot 7a), MTA-STS (sous-lot 7b) et rapports émis (sous-lot 7c)
 -- Rejouable : chaque définition est créée seulement si elle n'existe pas.
 -- ============================================================================
 
@@ -163,6 +163,33 @@ IF !record::exists(error_definition:MAIL_STS_NOT_PUBLISHED) THEN (
                 label: "No MTA-STS policy published",
                 description: "The requested name is not mta-sts.<domain> of an active mail domain whose MTA-STS policy is in testing or enforce mode.",
                 resolution: "Set the domain MTA-STS policy (mta_sts) to testing then enforce to publish it."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:MAIL_REPORT_SENDER_INVALID) THEN (
+    CREATE error_definition:MAIL_REPORT_SENDER_INVALID CONTENT {
+        code: "MAIL_REPORT_SENDER_INVALID",
+        module: "mail",
+        domain: "rapports",
+        category: "validation",
+        severity: "error",
+        message: "The sender of emitted reports is not a module sender of an active mail domain",
+        default_language: "fr",
+        http_status: 422,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Expéditeur des rapports invalide",
+                description: "L'adresse d'expéditeur des rapports émis ([reports] from) n'est pas déclarée dans les expéditeurs des modules (module_senders) d'un domaine de courrier actif de l'installation.",
+                resolution: "Ajoutez la partie locale de [reports] from aux expéditeurs des modules d'un domaine actif, ou choisissez une autre adresse."
+            },
+            en: {
+                label: "Invalid report sender",
+                description: "The sender address of emitted reports ([reports] from) is not declared among the module senders (module_senders) of an active mail domain of the installation.",
+                resolution: "Add the local part of [reports] from to the module senders of an active domain, or choose another address."
             }
         }
     }

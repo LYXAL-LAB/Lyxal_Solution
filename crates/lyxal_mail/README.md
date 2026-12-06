@@ -22,8 +22,10 @@ rapport réservées par domaine, `rua=` du DMARC publié et TXT `_smtp._tls`, le
 consultation et purge, § « État actuel : rapports reçus ») ; MTA-STS et collecte TLS (sous-lot
 7b du lot 7, réalisé : politiques des domaines destinataires appliquées à l'envoi, cache partagé,
 politique de nos domaines servie par l'hôte et publiée, résultats TLS de l'envoi comptés pour les
-rapports TLS-RPT à émettre, § « État actuel : MTA-STS et collecte TLS » ; la suite du lot 7 suit
-son `implementation_plan.md`).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
+rapports TLS-RPT à émettre, § « État actuel : MTA-STS et collecte TLS ») ; rapports DMARC et TLS
+émis (sous-lot 7c du lot 7, réalisé : résultats DMARC de la réception comptés, rapports
+quotidiens écrits et remis par la file d'envoi ou en HTTPS, § « État actuel : rapports émis » ;
+la suite du lot 7 suit son `implementation_plan.md`).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
 permissions (`manifest.toml`, `[resources]`) ; son service Rust reçoit le courrier d'Internet
 sur le port 25 (session SMTP, refus dès `RCPT TO`, contrôles d'authenticité, politique DMARC,
 antivirus), dépose un message brut (lecture MIME, écriture **chiffrée au repos** par
@@ -78,6 +80,7 @@ CASCADE`) : une organisation supprimée emporte tout son courrier. Seule la list
 | `mail_sieve_script`, `mail_sieve_seen` | Filtres Sieve (lot 10) : voir « État actuel : filtres Sieve » |
 | `mail_report`, `mail_report_row` | Rapports DMARC et TLS reçus (sous-lot 7a) : voir « État actuel : rapports reçus » |
 | `mail_sts_policy`, `mail_report_tally`, `mail_report_batch` | MTA-STS et comptes des rapports TLS à émettre (sous-lot 7b) : voir « État actuel : MTA-STS et collecte TLS » |
+| `mail_report_job` | Travaux d'envoi des rapports DMARC et TLS émis (sous-lot 7c) : voir « État actuel : rapports émis » |
 
 ### Droits (`fn::mail_can`, seed `seeds/mail_auth.surql`)
 
@@ -241,8 +244,8 @@ filtrées), `recherche` (lot 9a : index plein texte, § « État actuel : index 
 `\Seen` de `RETR` ; effacements de `QUIT` par UID, message effacé ailleurs ignoré, message non
 marqué jamais effacé), `filtres` (lot 10b : scripts Sieve, remise vers plusieurs dossiers,
 redirection et réponse d'absence, § « État actuel : filtres Sieve »), `rapports` (sous-lot 7a,
-§ « État actuel : rapports reçus »), `sts` et `comptes_rapports` (sous-lot 7b, § « État actuel :
-MTA-STS et collecte TLS ») —
+§ « État actuel : rapports reçus »), `sts` et `comptes_rapports` (sous-lots 7b et 7c, § « État actuel :
+MTA-STS et collecte TLS » et « État actuel : rapports émis ») —
 chaque fonction appelée ; sessions système, compte de service, administrateur, titulaire, autre
 membre, autre organisation ; écritures filtrées (`MAIL_WRITE_FORBIDDEN`) ; écritures directes
 refusées par les gardes ; compteurs égaux au contenu réel ; suppression d'une organisation ;
@@ -354,7 +357,8 @@ une boîte dans la même transaction).
 MTA-STS (RFC 8461) permet à un domaine d'exiger qu'on lui écrive en TLS vérifié, vers ses seuls
 MX ; TLS-RPT (RFC 8460) lui rend compte des échecs. Au 7b, l'envoi applique les politiques des
 domaines destinataires et compte le résultat TLS de chaque connexion ; nos domaines publient et
-servent leur propre politique. La composition et l'envoi des rapports TLS-RPT viennent au 7c.
+servent leur propre politique. La composition et l'envoi des rapports TLS-RPT sont décrits au
+§ « État actuel : rapports émis » (7c).
 
 **Politiques des destinataires (envoi).** Vers les MX (jamais vers le relais sortant ni par la
 route locale), quand `[outbound] mta_sts` est vrai (défaut) et que le TLS de l'hôte est présent :
@@ -444,6 +448,77 @@ gardée quand le serveur tombe, comptes écrits en base, lot rejoué sans double
 d'un TLS **réellement** vérifié n'est pas essayé : `WebPki` n'accepte que les autorités de
 `webpki-roots` (autorité d'essai à venir, Q5) ; le refus réel d'un certificat d'essai est essayé
 par `lyxal-groupware`.
+
+## État actuel : rapports émis (sous-lot 7c du lot 7)
+
+L'installation rend compte chaque jour aux domaines qui le demandent : rapport DMARC agrégé
+(RFC 7489, annexe C) aux adresses `rua=` de la politique d'un domaine dont elle a **reçu** du
+courrier, rapport TLS-RPT (RFC 8460) aux adresses du TXT `_smtp._tls` d'un domaine auquel elle a
+**écrit**. Actif quand `[reports] enabled` de l'hôte est vrai, avec `organization`, `contact` et
+`from` (`ReportIdentity`).
+
+**Collecte DMARC.** À la décision DMARC d'un message reçu sur le port 25 (jamais par la route
+locale), la session remet au registre du nœud (`ReportLedger::record_dmarc_outputs`) chaque
+domaine `From:` dont la politique publiée porte au moins une adresse `rua=` en `mailto:` : clé
+(jour UTC, domaine de la politique, adresse IP source, domaine `From:`, domaine de l'enveloppe ou
+à défaut du `HELO`, disposition appliquée, résultats DMARC alignés de DKIM et SPF, résultats
+bruts : 5 signatures DKIM au plus, SPF avec sa portée `mfrom` ou `helo`) et politique publiée
+(`p`, `sp`, `pct`, `adkim`, `aspf`, `rua`). Un échec temporaire (`TempFail`) n'est pas compté. Les
+comptes partagent le registre, la fréquence d'écriture (chaque minute, à l'arrêt) et les lots
+rejoués sans double compte du 7b (`fn::mail_report_tally_flush`, `kind: dmarc`). Le premier compte
+d'un jour ouvre le travail d'envoi `mail_report_job:⟨<sorte>_<AAAAMMJJ>_<domaine>⟩`, échu une heure
+après la fin du jour.
+
+**Envoi.** La tâche horaire `mail.report_send` (handler de l'hôte, `ReportSender`) réserve les
+travaux dus (`fn::mail_report_due`, 100 par appel, 10 appels au plus), lit leurs comptes par pages
+de 1 000 (`fn::mail_report_rows_read` ; 10 000 lignes au plus, au-delà rapport tronqué et compté),
+puis :
+
+1. destinations : DMARC, adresses `mailto:` de la dernière politique vue ; une adresse d'un autre
+   domaine organisationnel n'est servie que si le TXT `<domaine>._report._dmarc.<destination>`
+   commence par `v=DMARC1` (RFC 7489 §7.1) ; TLS, TXT `_smtp._tls` relu à l'envoi
+   (`lyxal_mail_proto::tls_policy::discover_tlsrpt`), `mailto:` ou `https:` ; **deux destinations
+   au plus** ;
+2. écriture hors de la boucle asynchrone par `lyxal_mail_proto::report` (XML DMARC, JSON TLS-RPT,
+   gzip, message avec pièce jointe nommée selon la RFC) ; identifiant du rapport déterministe
+   (32 caractères de l'empreinte BLAKE3 du travail) ;
+3. remise : `mailto:` par la file d'envoi (`fn::mail_submission_begin` puis `_commit`, origine `report`, clé
+   d'idempotence tirée du travail et du rang : un travail repris ne dépose jamais deux fois) ;
+   `https:` (TLS-RPT) par `lyxal_outbound` (`OutboundReportPoster` : destination choisie avec
+   contrôle SSRF complet, `POST` `application/tlsrpt+gzip`, un seul essai, 30 s) ;
+4. issue (`fn::mail_report_sent`) : `sent` dès qu'une destination est servie, `skipped` sans
+   destination valable, `failed` sinon (DNS temporaire, file refusée, HTTPS en échec), repris
+   une heure plus tard et clos au troisième essai. Une panne de la base arrête la passe.
+
+**Origine `report` de la file.** Droit `mail.worker` (session système, compte de service), préparée et signée par le worker comme un dépôt ; expéditeur
+et `From:` doivent être des expéditeurs des modules (`module_senders`) d'un même domaine actif
+(sinon `MAIL_REPORT_SENDER_INVALID`) ; un seul destinataire, clé d'idempotence exigée ; compteur
+`report_messages` de l'organisation du domaine expéditeur, plafond
+`report_messages_per_day` de l'installation (5 000 par défaut ; au-delà, repris l'heure suivante) ;
+ni événement `mail.submission.*` ni avis de non-remise.
+
+| Fonction | Appelant | Rôle |
+| :--- | :--- | :--- |
+| `mail_report_tally_flush` | session système, `mail.worker` | lot de comptes TLS ou DMARC ; ouvre les travaux du jour |
+| `mail_report_due` | idem | travaux dus, les plus anciens d'abord |
+| `mail_report_rows_read` | idem | comptes d'un travail par pages |
+| `mail_report_sent` | idem | issue d'un essai ; travail absent ou clos : `MAIL_REPORT_NOT_FOUND` |
+
+Fonctions internes : `fn::mail_report_tally_item_check` (entrées par
+`fn::validation_fields_execute` de `lyxal_core`), `fn::mail_report_job_key`,
+`fn::mail_report_emitted_purge` (appelée par la maintenance : comptes retirés 7 jours après la
+clôture du travail, ou 30 jours après leur jour ; lots après 2 jours ; travaux clos depuis 30
+jours ou restés en attente 36 jours). Aucune adresse de destination n'est gardée dans un travail :
+seulement leur nombre et les envois de la file.
+
+**Erreurs** (thème `rapports`) : `MAIL_REPORT_SENDER_INVALID`.
+
+**Essais.** Bancs SurrealQL `tests/comptes_rapports.test.surql` (comptes DMARC, travaux,
+réservation, pages, issues, purge, fonctions internes, droits) et `tests/envoi.test.surql` (origine `report` :
+expéditeur, plafond, aucun événement) ; essais Rust `src/report/ledger.rs`, `src/report/send.rs`
+et `tests/it/emitted.rs` (message reçu compté seulement quand la politique demande des rapports ;
+rapports DMARC et TLS écrits, déposés, remis par le faux MX et le faux transport HTTPS, jamais
+envoyés deux fois ; rapport sans destination valable écarté).
 
 ## État actuel : filtres Sieve, socle SurrealQL (sous-lot 10b du lot 10)
 
@@ -1496,7 +1571,8 @@ sessions ouvertes et lentes (mémoire), résolveur DNS réel, antivirus réel.
 | `SearchIndex`, `SearchKeys`, `SearchTerms`, `SearchSettings`, `SearchIndexWorker`, `search::message_terms` | Index plein texte (sous-lots 9b et 9c) : clés de recherche, jetons, texte des pièces jointes, indexation à la remise et au dépôt, worker `lyxal_mail:mail.search_index` (rattrapage et réindexation), contrôle du titulaire puis lecture de l'index pour IMAP (« État actuel : index plein texte ») |
 | `ReportIngest`, `ReportTarget`, `ReportOutcome`, `report::ReportLimits` | Rapports DMARC et TLS reçus (sous-lot 7a) : lecture, contrôle du domaine, inscription par lots, compteurs (« État actuel : rapports reçus ») ; wrappers `MailStore::report_*` et types `models::report` |
 | `tls_policy::{TlsFailure, StsResolver, StsLookup, AppliedPolicy, PolicyFetcher, OutboundPolicyFetcher, StsRefresher, StsRefreshReport, StsCoverage}` | MTA-STS (sous-lot 7b) : types d'échec de la RFC 8460, découverte, lecture et cache des politiques, relecture de `mail.sts_refresh`, couverture des certificats pour la sonde (« État actuel : MTA-STS et collecte TLS ») ; wrappers `MailStore::sts_*` et types `models::sts` |
-| `ReportLedger`, `ReportLedgerWorker`, `report::{TallyPolicy, Endpoints, LedgerFlush, LedgerStats}` | Registre des résultats TLS de l'envoi du nœud (sous-lot 7b) et son worker `lyxal_mail:mail.report_ledger` ; wrapper `MailStore::report_tally_flush` |
+| `ReportLedger`, `ReportLedgerWorker`, `report::{TallyPolicy, Endpoints, LedgerFlush, LedgerStats}` | Registre des résultats TLS de l'envoi (sous-lot 7b) et DMARC de la réception (sous-lot 7c) du nœud et son worker `lyxal_mail:mail.report_ledger` ; wrappers `MailStore::report_tally_flush` et `report_tally_flush_dmarc` |
+| `ReportSender`, `ReportIdentity`, `ReportPoster`, `OutboundReportPoster`, `ReportSendReport` | Rapports DMARC et TLS émis (sous-lot 7c) : passe de la tâche `mail.report_send`, identité de l'émetteur, remise HTTPS par `lyxal_outbound` ; wrappers `MailStore::report_due`, `report_rows_read`, `report_sent` |
 | `MailError` | Code `MAIL_*` (dont `MAIL_MESSAGE_MALFORMED`, `MAIL_CONTENT_UNAVAILABLE` à réessayer, et `Refused` : code de l'élément refusé d'un lot de remise) ou `STORAGE_*` propagé ; `is_retryable()`, `is_business()` ; aucune adresse, aucun sujet, aucun contenu |
 
 **Chiffrement obligatoire (décision M1).** Sans support de stockage ou sans clé maîtresse du

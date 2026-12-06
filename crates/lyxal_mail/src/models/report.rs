@@ -422,6 +422,8 @@ pub struct ReportsPurged {
     pub tallies: i64,
     /// Lots de comptes retirés (2 jours, sous-lot 7b).
     pub batches: i64,
+    /// Travaux d'envoi retirés (clos depuis 30 jours, sous-lot 7c).
+    pub jobs: i64,
 }
 
 /// Clé d'un compte TLS à émettre (RFC 8460 : politique, résultat, détail d'un échec ; jamais
@@ -475,4 +477,217 @@ pub struct TallyFlushResult {
     pub applied: i64,
     /// Lot déjà ajouté : rien n'a été compté.
     pub duplicate: bool,
+    /// Travaux d'envoi ouverts ou tenus par le lot (sous-lot 7c).
+    pub jobs: i64,
+}
+
+/// Résultat DKIM brut d'un compte DMARC (RFC 7489 annexe C, `auth_results/dkim`).
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, SurrealValue)]
+pub struct DmarcTallyDkim {
+    /// Domaine signataire (`d=`), en minuscules.
+    pub domain: String,
+    /// Sélecteur (`s=`).
+    pub selector: Option<String>,
+    /// `none`, `pass`, `fail`, `policy`, `neutral`, `temperror`, `permerror`.
+    pub result: String,
+}
+
+/// Résultat SPF brut d'un compte DMARC (`auth_results/spf`).
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, SurrealValue)]
+pub struct DmarcTallySpf {
+    /// Domaine contrôlé (MAIL FROM, ou HELO pour un expéditeur vide), en minuscules.
+    pub domain: String,
+    /// Identité : `mfrom` ou `helo`.
+    pub scope: String,
+    /// `none`, `neutral`, `pass`, `fail`, `softfail`, `temperror`, `permerror`.
+    pub result: String,
+}
+
+/// Résultats bruts d'un compte DMARC (5 signatures DKIM au plus).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Hash, PartialOrd, Ord, SurrealValue)]
+pub struct DmarcTallyAuth {
+    /// Signatures DKIM.
+    pub dkim: Vec<DmarcTallyDkim>,
+    /// SPF.
+    pub spf: Option<DmarcTallySpf>,
+}
+
+/// Clé d'un compte DMARC à émettre (RFC 7489 annexe C : source, identifiants, politique
+/// appliquée, résultats ; jamais d'adresse de courrier ni de partie locale).
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, SurrealValue)]
+pub struct DmarcTallyKey {
+    /// Adresse IP du serveur d'envoi (forme canonique).
+    pub source_ip: String,
+    /// Domaine du champ `From`.
+    pub header_from: String,
+    /// Domaine de l'enveloppe (MAIL FROM, ou HELO pour un expéditeur vide).
+    pub envelope_from: Option<String>,
+    /// Disposition appliquée : `none`, `quarantine`, `reject`.
+    pub disposition: String,
+    /// DKIM aligné (résultat DMARC) : `pass` ou `fail`.
+    pub dkim: String,
+    /// SPF aligné (résultat DMARC) : `pass` ou `fail`.
+    pub spf: String,
+    /// Résultats bruts.
+    pub auth: DmarcTallyAuth,
+}
+
+/// Politique DMARC publiée, notée sur le travail d'envoi (`policy_published` du rapport).
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct DmarcPublished {
+    /// `p` : `none`, `quarantine`, `reject`.
+    pub p: String,
+    /// `sp`.
+    pub sp: Option<String>,
+    /// `pct` (0 à 100).
+    pub pct: i64,
+    /// `adkim` : `r` ou `s`.
+    pub adkim: String,
+    /// `aspf` : `r` ou `s`.
+    pub aspf: String,
+    /// Adresses `rua` (1 à 8, telles que publiées).
+    pub rua: Vec<String>,
+}
+
+/// Compte DMARC d'un lot (`fn::mail_report_tally_flush`, sorte `dmarc`).
+#[derive(Debug, Clone, SurrealValue)]
+pub struct DmarcTallyItem {
+    /// Jour UTC.
+    pub day: MailDatetime,
+    /// Domaine de la politique DMARC, en minuscules.
+    pub domain: String,
+    /// Clé du compte.
+    pub key: DmarcTallyKey,
+    /// Messages comptés (1 au moins).
+    pub count: i64,
+    /// Politique publiée vue.
+    pub policy: DmarcPublished,
+}
+
+/// Paramètres de `fn::mail_report_tally_flush` pour des comptes DMARC.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct DmarcTallyFlushParams {
+    /// Identifiant du lot (32 caractères hexadécimaux tirés par `OsRng`).
+    pub batch: String,
+    /// Sorte : `dmarc`.
+    pub kind: String,
+    /// Comptes (1 à 500).
+    pub items: Vec<DmarcTallyItem>,
+}
+
+/// Paramètres de `fn::mail_report_due`.
+#[derive(Debug, Clone, Copy, Default, SurrealValue)]
+pub struct ReportDueParams {
+    /// Travaux au plus (100 par défaut, 500 au plus).
+    pub limit: Option<i64>,
+}
+
+/// Travail d'envoi dû.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct ReportJob {
+    /// Clé du travail (`<sorte>_<AAAAMMJJ>_<domaine>`).
+    pub job: String,
+    /// Sorte.
+    pub kind: ReportKind,
+    /// Domaine de la politique.
+    pub domain: String,
+    /// Jour UTC couvert.
+    pub day: MailDatetime,
+    /// DMARC : dernière politique publiée vue.
+    pub policy: Option<DmarcPublished>,
+    /// Essais déjà comptés.
+    pub attempts: i64,
+}
+
+/// Résultat de `fn::mail_report_due`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct ReportDue {
+    /// Travaux dus, les plus anciens d'abord.
+    pub jobs: Vec<ReportJob>,
+}
+
+/// Paramètres de `fn::mail_report_rows_read`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct ReportRowsReadParams {
+    /// Clé du travail.
+    pub job: String,
+    /// Clé du dernier compte de la page précédente.
+    pub after: Option<String>,
+    /// Comptes au plus (1 000).
+    pub limit: Option<i64>,
+}
+
+/// Clé d'un compte relu (champs TLS ou DMARC selon la sorte du travail).
+#[derive(Debug, Clone, Default, PartialEq, Eq, SurrealValue)]
+pub struct StoredTallyKey {
+    /// TLS : type de politique.
+    pub policy_type: Option<String>,
+    /// TLS : identifiant de la politique.
+    pub policy_id: Option<String>,
+    /// TLS : résultat.
+    pub result: Option<String>,
+    /// TLS : MX joint.
+    pub receiving_mx: Option<String>,
+    /// TLS : adresse du MX.
+    pub receiving_ip: Option<String>,
+    /// TLS : adresse de notre nœud.
+    pub sending_ip: Option<String>,
+    /// DMARC : adresse IP source.
+    pub source_ip: Option<String>,
+    /// DMARC : domaine `From`.
+    pub header_from: Option<String>,
+    /// DMARC : domaine de l'enveloppe.
+    pub envelope_from: Option<String>,
+    /// DMARC : disposition appliquée.
+    pub disposition: Option<String>,
+    /// DMARC : DKIM aligné.
+    pub dkim: Option<String>,
+    /// DMARC : SPF aligné.
+    pub spf: Option<String>,
+    /// DMARC : résultats bruts.
+    pub auth: Option<DmarcTallyAuth>,
+}
+
+/// Compte relu d'un travail.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct EmittedRow {
+    /// Clé.
+    pub key: StoredTallyKey,
+    /// Connexions ou messages.
+    pub count: i64,
+    /// TLS : lignes de la politique.
+    pub policy: Option<Vec<String>>,
+}
+
+/// Résultat de `fn::mail_report_rows_read`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct EmittedRows {
+    /// Comptes de la page.
+    pub rows: Vec<EmittedRow>,
+    /// Clé à passer en `after` (absente : dernière page).
+    pub next: Option<String>,
+}
+
+/// Paramètres de `fn::mail_report_sent`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct ReportSentParams {
+    /// Clé du travail.
+    pub job: String,
+    /// Issue : `sent`, `skipped` ou `failed`.
+    pub outcome: String,
+    /// Destinations servies (2 au plus).
+    pub destinations: i64,
+    /// Envois de la file déposés.
+    pub submissions: Vec<String>,
+}
+
+/// Résultat de `fn::mail_report_sent`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct ReportSentResult {
+    /// Clé du travail.
+    pub job: String,
+    /// État : `pending` (repris dans une heure), `sent`, `skipped`, `failed`.
+    pub state: String,
+    /// Essais comptés.
+    pub attempts: i64,
 }

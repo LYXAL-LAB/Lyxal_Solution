@@ -7,7 +7,8 @@
 -- événement) ; lecture par le titulaire seulement (ni autre membre, ni administrateur, ni autre
 -- organisation, ni relais) ; écritures directes refusées ; annulation ; contrat des modules (relais
 -- et session système, expéditeurs des modules, référence, conflits avec les adresses) ; champs
--- d'envoi des alias (senders, forward_to).
+-- d'envoi des alias (senders, forward_to) ; rapports émis (sous-lot 7c : origine report du compte de
+-- service, expéditeur des modules, un destinataire, idempotence, limite de l'installation).
 --
 -- identité admin: { "id": "auth_session:admin", "pv": 1, "permissions": ["mail.domain.manage", "mail.mailbox.access", "mail.send", "auth.member.read", "auth.organization.settings.manage"] }
 -- identité jean: { "id": "auth_session:jean", "pv": 1, "permissions": ["mail.mailbox.access", "mail.send"] }
@@ -339,6 +340,66 @@ RETURN fn::mail_submission_get({ submission: fn::essai_id("module") }).error.cod
 -- test: module : session système
 RETURN fn::essai_module([{ address: "a@ailleurs.test" }, { address: "b@beta.test" }]) != NONE
     AND (SELECT VALUE local FROM mail_queue_recipient WHERE origin = "module" AND address = "b@beta.test") == [true];
+
+-- test: rapport émis (sous-lot 7c) : dépôt du compte de service sous un expéditeur des modules, un destinataire, clé d'idempotence exigée, préparé par le worker, compteur de l'installation par jour
+-- en tant que: worker
+{
+    LET $message = { origin: "report", from: "noreply@alpha.test", header_from: ["noreply@alpha.test"], recipients: [{ address: "dmarc@ailleurs.test" }], size: 800, idempotency_key: string::repeat("7", 64) };
+    LET $begun = fn::mail_submission_begin($message);
+    fn::essai_garder("report", <string> $begun.data.submission);
+    LET $row = (SELECT origin, prepared_at, return_token, envelope_from, idempotency_key FROM ONLY $begun.data.submission);
+    RETURN $begun.ok AND $begun.data.tenant == auth_organization:alpha AND $begun.data.return_address IS NONE
+        AND $row.origin == "report" AND $row.prepared_at IS NONE AND $row.return_token IS NONE AND $row.idempotency_key == string::repeat("7", 64)
+        AND (SELECT VALUE count FROM ONLY type::record("mail_send_counter", string::concat("report_messages_alpha_", time::format(time::now(), "%Y%m%d")))) == 1
+        AND fn::mail_submission_begin(object::extend($message, { idempotency_key: NONE })).error.details.fields.idempotency_key == ["required"]
+        AND fn::mail_submission_begin(object::extend($message, { from: "jean@alpha.test", idempotency_key: string::repeat("8", 64) })).error.code == "MAIL_REPORT_SENDER_INVALID"
+        AND fn::mail_submission_begin(object::extend($message, { header_from: ["noreply@beta.test"], idempotency_key: string::repeat("8", 64) })).error.code == "MAIL_REPORT_SENDER_INVALID"
+        AND fn::mail_submission_begin(object::extend($message, { from: "", idempotency_key: string::repeat("8", 64) })).error.details.fields.from == ["required"]
+        AND fn::mail_submission_begin(object::extend($message, { recipients: [{ address: "a@ailleurs.test" }, { address: "b@ailleurs.test" }], idempotency_key: string::repeat("8", 64) })).error.details == { max_recipients: 1 }
+        AND fn::mail_submission_begin(object::extend($message, { return_token: "0123456789abcdefghjkmnpqrs", idempotency_key: string::repeat("8", 64) })).error.details.fields.return_token == ["worker_only"]
+        AND fn::mail_submission_begin(object::extend($message, { prefix: "X: y\r\n", idempotency_key: string::repeat("8", 64) })).error.details.fields.prefix == ["worker_only"];
+};
+
+-- test: rapport émis : clos par le compte de service, puis rendu tel quel au nouvel essai sous la même clé ; aucun avis dû
+-- en tant que: worker
+{
+    LET $closed = fn::mail_submission_commit({ submission: fn::essai_id("report"), object: fn::essai_fichier(fn::essai_id("report")) });
+    LET $again = fn::mail_submission_begin({ origin: "report", from: "noreply@alpha.test", header_from: ["noreply@alpha.test"], recipients: [{ address: "dmarc@ailleurs.test" }], size: 800, idempotency_key: string::repeat("7", 64) });
+    RETURN $closed.data.recipients == 1 AND <string> $again.data.queued.submission == fn::essai_id("report")
+        AND (SELECT VALUE count FROM ONLY type::record("mail_send_counter", string::concat("report_messages_alpha_", time::format(time::now(), "%Y%m%d")))) == 1
+        AND (SELECT VALUE origin FROM mail_queue_recipient WHERE submission = type::record(fn::essai_id("report"))) == ["report"]
+        AND !fn::mail_queue_dsn_wanted({ origin: "report", sender: "noreply@alpha.test" }, { notify: ["failure", "delay"], dsn_sent: false, delay_sent: false }, "failed");
+};
+
+-- test: rapport émis : jamais par le relais des modules ni par un titulaire
+-- en tant que: relais
+RETURN fn::mail_submission_begin({ origin: "report", from: "noreply@alpha.test", header_from: ["noreply@alpha.test"], recipients: [{ address: "dmarc@ailleurs.test" }], size: 800, idempotency_key: string::repeat("9", 64) }).error.code == "MAIL_PERMISSION_DENIED";
+
+-- test: rapport émis : jamais par un titulaire, même sous un expéditeur des modules
+-- en tant que: jean
+RETURN fn::mail_submission_begin({ origin: "report", from: "noreply@alpha.test", header_from: ["noreply@alpha.test"], recipients: [{ address: "dmarc@ailleurs.test" }], size: 800, idempotency_key: string::repeat("9", 64) }).error.code == "MAIL_PERMISSION_DENIED";
+
+-- test: rapport émis : limite report_messages_per_day de l'installation
+-- en tant que: plateforme
+RETURN fn::mail_settings_set({ report_messages_per_day: 1 }).ok;
+
+-- test: rapport émis : le deuxième rapport du jour est refusé au-delà de la limite
+-- en tant que: worker
+RETURN fn::mail_submission_begin({ origin: "report", from: "noreply@alpha.test", header_from: ["noreply@alpha.test"], recipients: [{ address: "tls@ailleurs.test" }], size: 600, idempotency_key: string::repeat("a", 64) }).error.{ code, details }
+    == { code: "MAIL_SEND_LIMIT_EXCEEDED", details: { kind: "report_messages", limit: 1 } };
+
+-- test: rapport émis : la plateforme relève la limite
+-- en tant que: plateforme
+RETURN fn::mail_settings_set({ clear: ["report_messages_per_day"] }).ok;
+
+-- test: rapport émis : la limite relevée, le deuxième rapport passe ; un abandon rend le compteur
+-- en tant que: worker
+{
+    LET $passed = fn::mail_submission_begin({ origin: "report", from: "noreply@alpha.test", header_from: ["noreply@alpha.test"], recipients: [{ address: "tls@ailleurs.test" }], size: 600, idempotency_key: string::repeat("a", 64) });
+    LET $aborted = fn::mail_submission_abort({ submission: <string> $passed.data.submission });
+    RETURN $passed.ok AND $aborted.ok
+        AND (SELECT VALUE count FROM ONLY type::record("mail_send_counter", string::concat("report_messages_alpha_", time::format(time::now(), "%Y%m%d")))) == 1;
+};
 
 -- test: expéditeurs des modules : jamais une adresse inscrite, jamais le préfixe réservé ; une adresse ne prend pas un expéditeur des modules
 -- en tant que: admin

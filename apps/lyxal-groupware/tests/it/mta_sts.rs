@@ -28,7 +28,7 @@ fn the_mta_sts_sections_are_validated() {
     let ok = try_config(&toml(
         "s_ok",
         &format!(
-            "{}{MTA_STS}[outbound]\nsts_fetch_timeout_seconds = 10\n[reports]\nenabled = true\n",
+            "{}{MTA_STS}[outbound]\nsts_fetch_timeout_seconds = 10\n[reports]\nenabled = true\norganization = \"Lyxal Essai\"\ncontact = \"postmaster@lyxal.test\"\nfrom = \"rapports@lyxal.test\"\n",
             certificates.tls_section()
         ),
     ))

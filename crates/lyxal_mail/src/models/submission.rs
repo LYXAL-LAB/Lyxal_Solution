@@ -41,6 +41,9 @@ pub enum SubmissionOrigin {
     Redirect,
     /// Réponse d'absence d'un script Sieve (lot 10) : expéditeur vide, un destinataire.
     Vacation,
+    /// Rapport DMARC ou TLS émis par l'installation (sous-lot 7c) : un destinataire, expéditeur
+    /// `[reports] from`, préparé et signé par le worker, aucun avis ni événement.
+    Report,
 }
 
 /// Mot de `NOTIFY` (RFC 3461 §4.1).

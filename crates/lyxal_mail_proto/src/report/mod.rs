@@ -10,9 +10,11 @@
 // d'une partie, taille et rapport de décompression, une seule entrée d'archive lue, échéance ;
 // gzip lu par `gzip.rs` et ZIP par `crate::extract` au lieu de `flate2` et `zip`.
 
-//! Rapports reçus du courrier (sous-lot 7a) : rapports DMARC agrégés ([`dmarc`], RFC 7489 et
-//! RFC 9990) et rapports TLS SMTP ([`tlsrpt`], RFC 8460), lus d'un message entier par
-//! [`read_message`] dans les bornes de [`ReportLimits`].
+//! Rapports du courrier : rapports DMARC agrégés ([`dmarc`], RFC 7489 et RFC 9990) et rapports
+//! TLS SMTP ([`tlsrpt`], RFC 8460). Reçus (sous-lot 7a) : lus d'un message entier par
+//! [`read_message`] dans les bornes de [`ReportLimits`]. Émis (sous-lot 7c) : documents écrits
+//! par [`dmarc::AggregateReport::to_xml`] et [`tlsrpt::TlsReport::to_json`], compressés par
+//! [`write::gzip`], portés par le message de [`write::ReportMessage`].
 //!
 //! La lecture est synchrone et peut durer jusqu'à l'échéance de [`ReportLimits::max_read_time`] :
 //! l'appelant asynchrone l'exécute hors de la boucle (`spawn_blocking`).
@@ -20,6 +22,7 @@
 pub mod dmarc;
 mod gzip;
 pub mod tlsrpt;
+pub mod write;
 
 use mail_parser::{MessageParser, PartKind};
 use std::time::{Duration, Instant};

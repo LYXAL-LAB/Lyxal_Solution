@@ -50,8 +50,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_next_attempt($attempts: int, $settings:
 } COMMENT "Interne : échéance de l'essai suivant après $attempts essais comptés (réglages de l'installation, décision E6) : délai retry_intervals[essais - 1] en minutes (le dernier se répète), décalé de ± retry_jitter_percent %";
 
 DEFINE FUNCTION OVERWRITE fn::mail_queue_dsn_wanted($submission: object, $recipient: object, $action: string) -> bool {
-    -- Jamais pour un module (événements seulement), un avis, un expéditeur vide
-    IF $submission.origin IN ["module", "dsn"] OR $submission.sender IS NONE { RETURN false; };
+    -- Jamais pour un module (événements seulement), un avis, un rapport émis, un expéditeur vide
+    IF $submission.origin IN ["module", "dsn", "report"] OR $submission.sender IS NONE { RETURN false; };
     -- Transfert, redirection d'un script Sieve : seulement vers une adresse d'enveloppe d'origine
     -- authentifiée (SPF ou DKIM de son domaine)
     IF $submission.origin IN ["forward", "redirect"] AND ($submission.forward.envelope_from IS NONE OR !($submission.forward.spf = "pass" OR $submission.forward.envelope_dkim)) { RETURN false; };
@@ -62,7 +62,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_dsn_wanted($submission: object, $recipi
         ELSE IF $action = "delivered" { $notify CONTAINS "success" AND $recipient.local AND !$recipient.dsn_sent }
         ELSE IF $action = "relayed" { $notify CONTAINS "success" AND !$recipient.dsn_sent }
         ELSE { false };
-} COMMENT "Interne : vrai si un avis $action (failed, delayed, delivered, relayed) est dû pour ce destinataire (§10.1, §10.2) : NOTIFY (défaut failure, delay ; never : jamais), jamais pour un module, un avis ou un expéditeur vide (réponse d'absence comprise) ; transfert et redirection d'un script Sieve : seulement si l'adresse d'enveloppe d'origine est authentifiée (SPF pass, ou DKIM de son domaine) ; delivered : route locale seulement (un serveur qui annonce DSN s'en charge) ; jamais deux fois";
+} COMMENT "Interne : vrai si un avis $action (failed, delayed, delivered, relayed) est dû pour ce destinataire (§10.1, §10.2) : NOTIFY (défaut failure, delay ; never : jamais), jamais pour un module, un avis, un rapport émis (sous-lot 7c) ou un expéditeur vide (réponse d'absence comprise) ; transfert et redirection d'un script Sieve : seulement si l'adresse d'enveloppe d'origine est authentifiée (SPF pass, ou DKIM de son domaine) ; delivered : route locale seulement (un serveur qui annonce DSN s'en charge) ; jamais deux fois";
 
 DEFINE FUNCTION OVERWRITE fn::mail_queue_dsn_groups($due: array) -> array {
     LET $keys = array::distinct(array::map($due, |$d| { submission: $d.submission, action: $d.action }));
@@ -277,7 +277,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_prepare($params: object) {
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     LET $row = (SELECT id, origin, sender, notify, forward, state, prepared_at, expires_at FROM ONLY $p.submission);
     IF $row == NONE { RETURN fn::error_result("MAIL_SUBMISSION_NOT_FOUND", $p.language, { submission: <string> $p.submission }); };
-    IF $row.origin NOTINSIDE ["submission", "module"] OR $row.state != "queued" OR $row.prepared_at IS NOT NONE {
+    IF $row.origin NOTINSIDE ["submission", "module", "report"] OR $row.state != "queued" OR $row.prepared_at IS NOT NONE {
         RETURN fn::error_result("MAIL_SUBMISSION_STATE_INVALID", $p.language, { state: $row.state, prepared: $row.prepared_at IS NOT NONE });
     };
     -- Jeton de retour : exigé, sauf pour un expéditeur vide (aucune adresse de retour)
@@ -303,7 +303,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_prepare($params: object) {
     LET $submission = (SELECT id, origin, sender, forward FROM ONLY $row.id);
     LET $due = array::filter(array::map($failed, |$r| IF fn::mail_queue_dsn_wanted($submission, $r, "failed") { { submission: $row.id, action: "failed", recipient: $r.id } } ELSE { NONE }), |$d| $d IS NOT NONE);
     RETURN fn::result_ok({ prepared: true, envelope_from: $updated.envelope_from, failed: array::len($failed), dsn: fn::mail_queue_dsn_groups(fn::mail_queue_dsn_owe($due)) });
-} COMMENT "Prépare un envoi à sa première réservation ({ claim, submission, return_token (26 caractères en base 32 de Crockford, tiré par OsRng ; exigé sauf pour un expéditeur vide), prefix (en-têtes DKIM-Signature à placer devant le fichier, 16 Kio au plus), malformed (message illisible) }) : dépôt authentifié ou module, en file, pas encore préparé (sinon MAIL_SUBMISSION_STATE_INVALID), au moins un destinataire tenu par la réservation (sinon MAIL_QUEUE_CLAIM_LOST) ; adresse de retour rp=<jeton>@<domaine de l'expéditeur>, valable 14 jours après la fin de vie de l'envoi ; message illisible : destinataires en attente ou tenus en échec définitif (5.6.0) ; { prepared, envelope_from, failed, dsn : avis dus [{ submission, action, recipients }] }. Droit : compte de service, session système";
+} COMMENT "Prépare un envoi à sa première réservation ({ claim, submission, return_token (26 caractères en base 32 de Crockford, tiré par OsRng ; exigé sauf pour un expéditeur vide), prefix (en-têtes DKIM-Signature à placer devant le fichier, 16 Kio au plus), malformed (message illisible) }) : dépôt authentifié, module ou rapport émis (sous-lot 7c), en file, pas encore préparé (sinon MAIL_SUBMISSION_STATE_INVALID), au moins un destinataire tenu par la réservation (sinon MAIL_QUEUE_CLAIM_LOST) ; adresse de retour rp=<jeton>@<domaine de l'expéditeur>, valable 14 jours après la fin de vie de l'envoi ; message illisible : destinataires en attente ou tenus en échec définitif (5.6.0) ; { prepared, envelope_from, failed, dsn : avis dus [{ submission, action, recipients }] }. Droit : compte de service, session système";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_queue_complete

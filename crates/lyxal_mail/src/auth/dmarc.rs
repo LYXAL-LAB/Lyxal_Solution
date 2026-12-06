@@ -112,7 +112,7 @@ pub struct DmarcRecord {
     pub spf_alignment: Alignment,
     /// `pct=` (100 par défaut).
     pub percentage: u8,
-    /// `rua=` (lu, non utilisé au lot 5).
+    /// `rua=` : adresses des rapports agrégés (émis au sous-lot 7c).
     pub aggregate_reports: Vec<String>,
     /// `ruf=` (lu, non utilisé au lot 5).
     pub failure_reports: Vec<String>,
@@ -205,7 +205,7 @@ impl DmarcRecord {
 }
 
 /// Adresse de rapport lisible (`mailto:` suivi d'une adresse, §6.2).
-fn is_report_uri(uri: &str) -> bool {
+pub(crate) fn is_report_uri(uri: &str) -> bool {
     uri.get(..7)
         .is_some_and(|scheme| scheme.eq_ignore_ascii_case("mailto:"))
         && uri.get(7..).is_some_and(|address| address.contains('@'))
@@ -229,6 +229,8 @@ pub struct DmarcOutput {
     pub spf_aligned: bool,
     /// Une signature DKIM réussie et alignée.
     pub dkim_aligned: bool,
+    /// Enregistrement lu (politique publiée et adresses `rua=` des rapports agrégés, 7c).
+    pub record: Option<Box<DmarcRecord>>,
 }
 
 /// Décision de réception d'un message selon DMARC (décision S6).
@@ -366,6 +368,7 @@ impl<'a> DmarcVerifier<'a> {
             percentage: 100,
             spf_aligned: false,
             dkim_aligned: false,
+            record: None,
         }
     }
 
@@ -426,6 +429,7 @@ impl<'a> DmarcVerifier<'a> {
             percentage: record.percentage,
             spf_aligned,
             dkim_aligned,
+            record: Some(record),
         }
     }
 

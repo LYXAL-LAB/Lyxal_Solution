@@ -421,6 +421,50 @@ fn the_reports_section_has_defaults_and_bounds() {
 }
 
 #[test]
+fn the_report_identity_is_required_when_reports_are_enabled() {
+    // Rapports émis (sous-lot 7c) : organisation, contact et expéditeur exigés et contrôlés
+    let config = try_config(&toml("config", "")).expect("configuration");
+    assert!(config.reports.identity().expect("identité").is_none());
+    let message = refused("\n[reports]\nenabled = true\n");
+    assert!(message.contains("reports.organization"), "{message}");
+    let valid = "organization = \"Alpha\"\ncontact = \"Postmaster@Alpha.test\"\nfrom = \"noreply@alpha.test\"";
+    let config = try_config(&toml(
+        "config",
+        &format!("\n[reports]\nenabled = true\n{valid}\n"),
+    ))
+    .expect("configuration");
+    let identity = config
+        .reports
+        .identity()
+        .expect("identité")
+        .expect("rapports actifs");
+    assert_eq!(identity.organization, "Alpha");
+    assert_eq!(identity.contact, "postmaster@alpha.test");
+    assert_eq!(identity.from, "noreply@alpha.test");
+    for (extra, named) in [
+        (
+            "organization = \"\"\ncontact = \"a@b.test\"\nfrom = \"c@d.test\"",
+            "reports.organization",
+        ),
+        (
+            "organization = \"Alpha\"\ncontact = \"sans-arobase\"\nfrom = \"c@d.test\"",
+            "reports.contact",
+        ),
+        (
+            "organization = \"Alpha\"\ncontact = \"a@b.test\"\nfrom = \"é@d.test\"",
+            "reports.from",
+        ),
+        (
+            "organization = \"Alpha\"\ncontact = \"a@b.test\"",
+            "reports.from",
+        ),
+    ] {
+        let message = refused(&format!("\n[reports]\nenabled = true\n{extra}\n"));
+        assert!(message.contains(named), "{extra} : {message}");
+    }
+}
+
+#[test]
 fn the_published_dmarc_carries_no_report_address() {
     // L'adresse rua= de chaque domaine est ajoutée par lyxal_mail (sous-lot 7a)
     for dmarc in [

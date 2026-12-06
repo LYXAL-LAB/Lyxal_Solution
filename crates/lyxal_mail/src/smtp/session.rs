@@ -1070,10 +1070,11 @@ impl SmtpSession {
         let Some(inbound) = self.inbound() else {
             return Flow::Continue;
         };
-        let (resolver, organizational, reception) = (
+        let (resolver, organizational, reception, ledger) = (
             inbound.resolver.clone(),
             inbound.organizational.clone(),
             inbound.reception.clone(),
+            inbound.ledger.clone(),
         );
         let spf = match self.checks.mail_spf.result().await {
             Some(output) => output.clone(),
@@ -1102,11 +1103,17 @@ impl SmtpSession {
             &dkim.iter().map(|o| o.result.as_str()).collect::<Vec<_>>(),
             &dmarc.iter().map(|o| o.result.as_str()).collect::<Vec<_>>(),
         );
-        let disposition = DmarcOutput::combined_disposition(
-            &dmarc,
-            self.shared.config.dmarc_enforce,
-            sample_roll(),
-        );
+        let (enforce, roll) = (self.shared.config.dmarc_enforce, sample_roll());
+        let disposition = DmarcOutput::combined_disposition(&dmarc, enforce, roll);
+        // Rapports DMARC à émettre (sous-lot 7c) : compté à la décision, port 25 seulement
+        // (la route locale ne passe pas ici) ; domaine d'enveloppe, ou HELO pour un expéditeur vide
+        if let Some(ledger) = &ledger {
+            let envelope = match transaction.sender.rsplit_once('@') {
+                Some((_, domain)) => Some(domain),
+                None => self.helo.as_deref(),
+            };
+            ledger.record_dmarc_outputs(&dmarc, enforce, roll, self.ip, envelope, &spf, &dkim);
+        }
         let log = TransactionLog {
             session: self.session_label(),
             network: Network::masked(self.ip),
@@ -1494,6 +1501,7 @@ mod tests {
             percentage: 100,
             spf_aligned: false,
             dkim_aligned: false,
+            record: None,
         };
         assert_eq!(dmarc_summary(&[]), "none");
         assert_eq!(

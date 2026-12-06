@@ -19,7 +19,7 @@ DEFINE TABLE OVERWRITE mail_report_batch
 DEFINE FIELD OVERWRITE kind ON TABLE mail_report_batch
     TYPE string
     READONLY
-    ASSERT $value IN ["tls"]
+    ASSERT $value IN ["tls", "dmarc"]
     COMMENT "Sorte des comptes du lot";
 
 DEFINE FIELD OVERWRITE items ON TABLE mail_report_batch
