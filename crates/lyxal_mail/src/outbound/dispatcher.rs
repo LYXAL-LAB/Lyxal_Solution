@@ -969,6 +969,13 @@ impl Inner {
                 }
                 Err(failure) => {
                     answered |= failure.answered() || verified_failed;
+                    // Échec du TLS opportuniste suivi d'un échec du repli en clair : l'échec
+                    // TLS est compté (celui du TLS vérifié l'a déjà été plus haut)
+                    if mx_route && !verified_failed {
+                        if let Some(tls_failure) = first_failure {
+                            self.tally(plan, endpoints(failure.local_ip), Some(tls_failure));
+                        }
+                    }
                     tracing::debug!(
                         stage = stage_name(failure.stage),
                         tls = failure.tls_failure.map(TlsFailure::as_str).unwrap_or("-"),

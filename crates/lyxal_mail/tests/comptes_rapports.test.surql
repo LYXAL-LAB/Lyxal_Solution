@@ -62,6 +62,16 @@
         AND array::len(SELECT * FROM mail_report_tally WHERE key.result = "certificate-expired") == 2;
 };
 
+-- test: ligne d'une politique au motif mx de 253 caractères (plus longue ligne acceptée par la lecture) gardée
+-- en tant que: worker
+{
+    LET $line = "mx: " + string::repeat("a", 253);
+    LET $long = fn::mail_report_tally_flush({ batch: "00000000000000000000000000000001", kind: "tls",
+        items: [object::extend(fn::essai_succes(1), { domain: "long.test", policy: ["version: STSv1", "mode: enforce", $line, "max_age: 31557600"] })] });
+    RETURN $long.data == { applied: 1, duplicate: false }
+        AND (SELECT VALUE policy FROM ONLY mail_report_tally WHERE domain = "long.test" LIMIT 1)[2] == $line;
+};
+
 -- test: entrées refusées par lyxal_core : identifiant de lot, sorte, type de résultat, adresse IP, compte, lot vide ou trop grand, clé inconnue
 -- en tant que: worker
 {
@@ -98,5 +108,5 @@ RETURN fn::mail_report_tally_flush({ batch: "22222222222222222222222222222222", 
     LET $purged = fn::mail_report_purge({}).data;
     RETURN $purged == { reports: 0, rows: 0, open_abandoned: 0, tallies: 1, batches: 1 }
         AND !record::exists(mail_report_tally:ancien) AND !record::exists(mail_report_batch:⟨44444444444444444444444444444444⟩)
-        AND array::len(SELECT * FROM mail_report_tally) == 4 AND array::len(SELECT * FROM mail_report_batch) == 2;
+        AND array::len(SELECT * FROM mail_report_tally) == 5 AND array::len(SELECT * FROM mail_report_batch) == 3;
 };

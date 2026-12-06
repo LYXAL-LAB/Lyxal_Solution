@@ -413,7 +413,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_report_tally_flush($params: object) {
                     sending_ip: { checks: [|$k: any| fn::validation_ip($k, NONE)] }
                 }, "reject")], required: true },
                 count: { checks: [|$w: any| fn::validation_integer($w, 1, 1000000000)], required: true },
-                policy: { checks: [|$w: any| fn::validation_array_length($w, 0, 40), |$w: any| fn::validation_array_of_strings($w, true, 1, 255)] }
+                policy: { checks: [|$w: any| fn::validation_array_length($w, 0, 40), |$w: any| fn::validation_array_of_strings($w, true, 1, 260)] }
             }, "reject"))
         ], required: true },
         language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
