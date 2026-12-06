@@ -126,9 +126,9 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_hubspot_v0_crm_object_changes_response(
     );
     LET $top = time::format(IF array::len($stamps) = 0 { time::now() } ELSE { array::max($stamps) }, "%Y-%m-%dT%H:%M:%S%.3fZ");
     IF $p.input.cursor IS NONE { RETURN fn::result_ok({ output: { items: [], cursor: $top } }); };
-    LET $after = $p.response.body.paging.next.after;
-    IF type::is_string($after) AND string::len($after) > 0 AND string::len($after) <= 64 {
-        RETURN fn::result_ok({ output: { items: $items }, next: { after: $after, top: $top } });
+    LET $next_after = $p.response.body.paging.next.after;
+    IF type::is_string($next_after) AND string::len($next_after) > 0 AND string::len($next_after) <= 64 {
+        RETURN fn::result_ok({ output: { items: $items }, next: { after: $next_after, top: $top } });
     };
     RETURN fn::result_ok({ output: { items: $items, cursor: $top } });
 } COMMENT "HubSpot POST /crm/objects/2026-09/{type}/search : lit la réponse (objets : clé = identifiant et updatedAt, type = type d'objet, résumé sans propriété ; curseur = plus grand updatedAt, sur la dernière page ; page suivante = { after, top } ; premier passage : aucun élément, curseur seul)" PERMISSIONS FULL;

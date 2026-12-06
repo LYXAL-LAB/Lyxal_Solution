@@ -55,15 +55,15 @@
 {
     LET $yesterday = time::format(time::now() - 1d, "%Y-%m-%dT%H:%M:%SZ");
     LET $call = |$input: object, $page_arg: any, $status: int, $body: any| fn::connect_op_brevo_v0_email_event_changes_response({ response: { status: $status, headers: {}, body: $body }, input: $input, page: $page_arg, language: "fr" });
-    LET $event = { date: "2026-12-01T10:00:00.500+01:00", email: "personne@exemple.test", event: "delivered", messageId: "<m1@exemple.test>", templateId: 4, tag: "Commande", ip: "192.0.2.1" };
-    LET $more = $call({ cursor: "2026-12-01T08:00:00Z" }, NONE, 200, { events: array::repeat($event, 500) });
-    LET $last = $call({ cursor: "2026-12-01T08:00:00Z" }, { offset: 500, top: "2026-12-01T09:30:00Z" }, 200, { events: [$event] });
+    LET $sample = { date: "2026-12-01T10:00:00.500+01:00", email: "personne@exemple.test", event: "delivered", messageId: "<m1@exemple.test>", templateId: 4, tag: "Commande", ip: "192.0.2.1" };
+    LET $more = $call({ cursor: "2026-12-01T08:00:00Z" }, NONE, 200, { events: array::repeat($sample, 500) });
+    LET $last = $call({ cursor: "2026-12-01T08:00:00Z" }, { offset: 500, top: "2026-12-01T09:30:00Z" }, 200, { events: [$sample] });
     RETURN fn::connect_op_brevo_v0_email_event_changes_request({ input: { event: "delivered" }, config: {}, account: {}, language: "fr" })
             == { method: "GET", path: ["smtp", "statistics", "events"], query: { event: "delivered", limit: "1", sort: "desc", days: "1" }, auth: "default" }
         AND (fn::connect_op_brevo_v0_email_event_changes_request({ input: { cursor: $yesterday }, config: {}, account: {}, page: { offset: 500 }, language: "fr" })).query
             == { limit: "500", offset: "500", sort: "asc", days: "3" }
         AND (fn::connect_op_brevo_v0_email_event_changes_request({ input: { cursor: "2020-01-01T00:00:00Z" }, config: {}, account: {}, language: "fr" })).query.days = "90"
-        AND ($call({}, NONE, 200, { events: [$event] })).data == { output: { items: [], cursor: "2026-12-01T09:00:00Z" } }
+        AND ($call({}, NONE, 200, { events: [$sample] })).data == { output: { items: [], cursor: "2026-12-01T09:00:00Z" } }
         AND ($call({ cursor: "2026-12-01T08:00:00Z" }, NONE, 200, {})).data == { output: { items: [], cursor: "2026-12-01T08:00:00Z" } }
         AND $more.data.next == { offset: 500, top: "2026-12-01T09:00:00Z" } AND $more.data.output.cursor IS NONE
         AND $more.data.output.items[0] == { key: "<m1@exemple.test>|delivered|2026-12-01T10:00:00.500+01:00", at: "2026-12-01T10:00:00.500+01:00", type: "delivered",
