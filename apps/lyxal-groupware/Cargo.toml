@@ -51,6 +51,9 @@ tokio-io-timeout = "1.2"
 tokio-rustls = { version = "0.26.4", default-features = false, features = ["tls12", "aws_lc_rs"] }
 # PROXY protocol v1 et v2 (décision G9), lu seulement depuis les réseaux déclarés.
 proxy-header = { version = "0.1.3", features = ["tokio"] }
+# Arrêt gracieux des connexions de l'écoute MTA-STS servies par lyxal_host::http::serve_connection
+# (sous-lot 7b de lyxal_mail ; MIT, déjà dans l'arbre par lyxal_host).
+hyper-util = { version = "0.1", features = ["server-graceful"] }
 
 [build-dependencies]
 lyxal_host = { workspace = true, features = ["build"] }

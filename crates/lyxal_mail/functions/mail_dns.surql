@@ -42,9 +42,16 @@ DEFINE FUNCTION OVERWRITE fn::mail__dns_config($config: any) -> object {
         ], required: true },
         spf: { checks: [|$v: any| fn::validation_required_string($v, 6, 255), |$v: any| fn::validation_ascii($v, false, false), |$v: any| fn::validation_regex($v, "^v=spf1( |$)")], required: true },
         dmarc: { checks: [|$v: any| fn::validation_required_string($v, 9, 255), |$v: any| fn::validation_ascii($v, false, false), |$v: any| fn::validation_regex($v, "^v=DMARC1;")], required: true },
-        ttl: { checks: [|$v: any| fn::validation_integer($v, 60, 86400)], default: 3600 }
+        ttl: { checks: [|$v: any| fn::validation_integer($v, 60, 86400)], default: 3600 },
+        mta_sts: { checks: [|$v: any| fn::validation_fields_execute($v, {
+            host: { checks: [|$x: any| fn::validation_dns_name($x, false, false, NONE)], required: true },
+            certificates: { checks: [
+                |$x: any| fn::validation_array_length($x, 0, 1000),
+                |$x: any| array::map($x, |$c: any| fn::validation_dns_name($c, false, true, NONE))
+            ], default: [] }
+        }, "reject")] }
     }, "reject");
-} COMMENT "Interne : rapport de lyxal_core sur les valeurs de l'hôte ($config : { mx_hosts : 1 à 5 × { priority 0-65535, host }, spf (commence par v=spf1), dmarc (commence par v=DMARC1;), ttl : 60 à 86 400, 3 600 par défaut }), clés inconnues refusées";
+} COMMENT "Interne : rapport de lyxal_core sur les valeurs de l'hôte ($config : { mx_hosts : 1 à 5 × { priority 0-65535, host }, spf (commence par v=spf1), dmarc (commence par v=DMARC1;), ttl : 60 à 86 400, 3 600 par défaut, mta_sts (sous-lot 7b, absent sans écoute [mta_sts] de l'hôte) : { host : nom public de l'écoute, cible des CNAME mta-sts.<domaine> ; certificates : 0 à 1 000 noms des certificats de l'hôte, joker *. permis } }), clés inconnues refusées";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail__dns_report_records (interne)
@@ -77,8 +84,8 @@ DEFINE FUNCTION OVERWRITE fn::mail__dns_records($domain: object, $keys: array, $
     RETURN array::concat([
         { fqdn: $domain.name, type: "MX", values: $mx, ttl: $config.ttl, mode: "exclusive" },
         { fqdn: $domain.name, type: "TXT", values: [$config.spf], ttl: $config.ttl, mode: "shared", singleton_prefix: "v=spf1" }
-    ], fn::mail__dns_report_records($domain, $config), $dkim);
-} COMMENT "Interne : enregistrements voulus d'un domaine ($domain : { name, dmarc_report_local, tls_report_local }) pour fn::infra_records_declare : MX à l'apex (exclusif), SPF à l'apex (partagé, préfixe unique v=spf1), DMARC avec rua= et TXT _smtp._tls des rapports (fn::mail__dns_report_records), une clé DKIM par élément de $keys ({ selector, algorithm, public_key } : <sélecteur>._domainkey, exclusif) ; valeurs et durée de vie de $config (contrôlé par fn::mail__dns_config)";
+    ], fn::mail__dns_report_records($domain, $config), fn::mail__dns_sts_records($domain, $config), $dkim);
+} COMMENT "Interne : enregistrements voulus d'un domaine ($domain : { name, dmarc_report_local, tls_report_local, mta_sts }) pour fn::infra_records_declare : MX à l'apex (exclusif), SPF à l'apex (partagé, préfixe unique v=spf1), DMARC avec rua= et TXT _smtp._tls des rapports (fn::mail__dns_report_records), TXT _mta-sts et CNAME mta-sts si la politique du domaine est publiée (fn::mail__dns_sts_records, sous-lot 7b), une clé DKIM par élément de $keys ({ selector, algorithm, public_key } : <sélecteur>._domainkey, exclusif) ; valeurs et durée de vie de $config (contrôlé par fn::mail__dns_config)";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail__dns_hash (interne)
@@ -165,7 +172,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_dns_declare($params: object) {
     };
     LET $p = $report.value;
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
-    LET $domain = (SELECT id, tenant, name, state, dmarc_report_local, tls_report_local FROM ONLY $p.domain);
+    LET $domain = (SELECT id, tenant, name, state, dmarc_report_local, tls_report_local, mta_sts FROM ONLY $p.domain);
     IF $domain == NONE { RETURN fn::error_result("MAIL_DOMAIN_NOT_FOUND", $p.language, { domain: <string> $p.domain }); };
     IF $domain.state != "active" { RETURN fn::error_result("MAIL_DOMAIN_DISABLED", $p.language, { domain: <string> $domain.id }); };
     LET $records = fn::mail__dns_records($domain, fn::mail__dns_keys([$domain.id]), $p.config);
@@ -181,7 +188,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_dns_declare($params: object) {
         RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_domain_dns" });
     };
     RETURN fn::result_ok({ declared: true, changed: $declared.data.changed, state: fn::mail__dns_summary($declared.data.items), records: array::len($records) });
-} COMMENT "Déclare à lyxal_infra (fn::infra_records_declare ; propriétaire lyxal_mail, sujet : identifiant du domaine, organisation du domaine) les enregistrements d'un domaine actif ({ domain, config : { mx_hosts : 1 à 5 × { priority, host }, spf, dmarc, ttl }, language }) : MX, SPF (préfixe unique v=spf1), DMARC (v=DMARC1, rua= vers l'adresse de rapport DMARC du domaine), TXT _smtp._tls des rapports TLS (sous-lot 7a) et une clé DKIM par sélecteur pending, active ou retiring. Empreinte égale à celle de la dernière déclaration acceptée : rien n'est envoyé (declared faux). Refus de lyxal_infra : noté sur mail_domain_dns (refused, code) et rendu (MAIL_DNS_REFUSED, détail { domain, code, details }) ; MAIL_DOMAIN_NOT_FOUND, MAIL_DOMAIN_DISABLED. Rend { declared, changed, state, records }. Droit : compte de service (mail.worker, et infra.records.declare pour lyxal_infra), session système";
+} COMMENT "Déclare à lyxal_infra (fn::infra_records_declare ; propriétaire lyxal_mail, sujet : identifiant du domaine, organisation du domaine) les enregistrements d'un domaine actif ({ domain, config : { mx_hosts : 1 à 5 × { priority, host }, spf, dmarc, ttl }, language }) : MX, SPF (préfixe unique v=spf1), DMARC (v=DMARC1, rua= vers l'adresse de rapport DMARC du domaine), TXT _smtp._tls des rapports TLS (sous-lot 7a), TXT _mta-sts et CNAME mta-sts quand la politique MTA-STS du domaine n'est pas none et que l'hôte a un certificat pour mta-sts.<domaine> (sous-lot 7b) et une clé DKIM par sélecteur pending, active ou retiring. Empreinte égale à celle de la dernière déclaration acceptée : rien n'est envoyé (declared faux). Refus de lyxal_infra : noté sur mail_domain_dns (refused, code) et rendu (MAIL_DNS_REFUSED, détail { domain, code, details }) ; MAIL_DOMAIN_NOT_FOUND, MAIL_DOMAIN_DISABLED. Rend { declared, changed, state, records }. Droit : compte de service (mail.worker, et infra.records.declare pour lyxal_infra), session système";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail__dns_refresh (interne)
@@ -214,7 +221,7 @@ DEFINE FUNCTION OVERWRITE fn::mail__dns_refresh($page: array, $config: object, $
         );
     });
     RETURN { due: $due, refreshed: array::len(array::filter($noted, |$n| $n)), error: IF array::all($noted, |$n| $n) { NONE } ELSE { { code: "MAIL_WRITE_FORBIDDEN" } } };
-} COMMENT "Interne : pour une page de domaines ($page : { id, tenant, name, state, dmarc_report_local, tls_report_local }) : domaines actifs à déclarer (empreinte voulue, d'après $config et les clés publiées, différente de la dernière acceptée, ou aucune) ; état relu dans lyxal_infra (fn::infra_records_status) et noté pour ceux dont une déclaration a été acceptée, restreint aux enregistrements actuellement voulus du domaine (un enregistrement retiré, releasing ou released jusqu'à la purge, n'entre ni dans le résumé ni dans l'état d'une clé). Rend { due, refreshed, error (erreur de lyxal_infra ou MAIL_WRITE_FORBIDDEN) }";
+} COMMENT "Interne : pour une page de domaines ($page : { id, tenant, name, state, dmarc_report_local, tls_report_local, mta_sts }) : domaines actifs à déclarer (empreinte voulue, d'après $config et les clés publiées, différente de la dernière acceptée, ou aucune) ; état relu dans lyxal_infra (fn::infra_records_status) et noté pour ceux dont une déclaration a été acceptée, restreint aux enregistrements actuellement voulus du domaine (un enregistrement retiré, releasing ou released jusqu'à la purge, n'entre ni dans le résumé ni dans l'état d'une clé). Rend { due, refreshed, error (erreur de lyxal_infra ou MAIL_WRITE_FORBIDDEN) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail__dns_release (interne)
@@ -264,7 +271,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_dns_sync($params: object) {
     LET $p = $report.value;
     IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
     -- Domaines, par identifiant après le curseur after
-    LET $domains = IF $p.domains { (SELECT id, tenant, name, state, dmarc_report_local, tls_report_local FROM mail_domain WHERE $p.after IS NONE OR id > $p.after ORDER BY id LIMIT $p.limit + 1) } ELSE { [] };
+    LET $domains = IF $p.domains { (SELECT id, tenant, name, state, dmarc_report_local, tls_report_local, mta_sts FROM mail_domain WHERE $p.after IS NONE OR id > $p.after ORDER BY id LIMIT $p.limit + 1) } ELSE { [] };
     LET $page = array::slice($domains, 0, $p.limit);
     LET $refreshed = fn::mail__dns_refresh($page, $p.config, $p.language);
     IF $refreshed.error.code = "MAIL_WRITE_FORBIDDEN" { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_domain_dns" }); };
@@ -274,11 +281,16 @@ DEFINE FUNCTION OVERWRITE fn::mail_dns_sync($params: object) {
     IF $listed IS NOT NONE AND !$listed.ok { RETURN fn::error_result("MAIL_DNS_REFUSED", $p.language, { code: $listed.error.code, details: $listed.error.details }); };
     LET $released = fn::mail__dns_release($listed.data.subjects ?? [], $p.language);
     IF $released.error IS NOT NONE { RETURN fn::error_result("MAIL_DNS_REFUSED", $p.language, { code: $released.error.code, details: $released.error.details }); };
+    -- Domaines actifs dont la politique MTA-STS n'est pas none mais que l'hôte ne peut pas servir
+    -- (aucun certificat pour mta-sts.<domaine>) : sonde « dégradé » de l'hôte (§5.4, §14.3)
+    LET $sts_uncovered = array::len(array::filter($page, |$d| $d.state = "active"
+        AND ($d.mta_sts.mode ?? "none") != "none" AND !fn::mail__dns_sts_covered($d.name, $p.config)));
     RETURN fn::result_ok({
         due: $refreshed.due,
         refreshed: $refreshed.refreshed,
         released: $released.released,
+        sts_uncovered: $sts_uncovered,
         next: IF array::len($domains) > $p.limit { <string> array::last($page).id } ELSE { NONE },
         subjects_next: $listed.data.next
     });
-} COMMENT "Passage de la publication DNS du courrier ({ config : valeurs de l'hôte, comme fn::mail_dns_declare ; domains : vrai par défaut, after : curseur des domaines (identifiant) ; subjects : vrai par défaut, subjects_after : curseur des sujets ; limit : 1 à 500, 100 par défaut ; language }) : sur une page de domaines, rend ceux à déclarer (due : actifs dont l'empreinte voulue a changé, à passer à fn::mail_dns_declare) et relit dans lyxal_infra l'état des autres (fn::infra_records_status : mail_domain_dns.state, mail_dkim_key.dns_state) ; sur une page des sujets de lyxal_infra (fn::infra_records_subjects), retire ceux dont le domaine a été supprimé ou désactivé (fn::infra_records_release). Rend { due, refreshed, released, next, subjects_next } (curseurs NONE à la fin) ; refus de lyxal_infra : MAIL_DNS_REFUSED { code, details }. Droit : compte de service (mail.worker, et infra.records.declare pour lyxal_infra), session système";
+} COMMENT "Passage de la publication DNS du courrier ({ config : valeurs de l'hôte, comme fn::mail_dns_declare ; domains : vrai par défaut, after : curseur des domaines (identifiant) ; subjects : vrai par défaut, subjects_after : curseur des sujets ; limit : 1 à 500, 100 par défaut ; language }) : sur une page de domaines, rend ceux à déclarer (due : actifs dont l'empreinte voulue a changé, à passer à fn::mail_dns_declare) et relit dans lyxal_infra l'état des autres (fn::infra_records_status : mail_domain_dns.state, mail_dkim_key.dns_state) ; sur une page des sujets de lyxal_infra (fn::infra_records_subjects), retire ceux dont le domaine a été supprimé ou désactivé (fn::infra_records_release). Rend { due, refreshed, released, sts_uncovered (domaines actifs de la page dont la politique MTA-STS n'est pas none et que l'hôte ne peut pas servir faute de certificat pour mta-sts.<domaine>, sous-lot 7b), next, subjects_next } (curseurs NONE à la fin) ; refus de lyxal_infra : MAIL_DNS_REFUSED { code, details }. Droit : compte de service (mail.worker, et infra.records.declare pour lyxal_infra), session système";

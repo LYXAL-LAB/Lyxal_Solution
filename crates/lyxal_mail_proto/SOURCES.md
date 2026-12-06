@@ -530,3 +530,17 @@ Dépendances nouvelles du crate, toutes déjà dans l'arbre : `quick-xml` 0.42 (
 
 Sûreté de la source, relevée avant le portage : aucun `unsafe` ; aucun `unwrap` dans les parties
 portées.
+
+## 13. MTA-STS : modèle (sous-lot 7b)
+
+`src/tls_policy.rs` est écrit pour Lyxal OS depuis la RFC 8461 (§3.1, §3.2, §3.3, §4.1), sur le
+modèle de Mox (`mtasts/mtasts.go`, MIT) : aucune ligne de Mox ni de Stalwart n'est recopiée.
+Écarts voulus au modèle :
+
+* `max_age` au-delà de 31 557 600 s refuse la politique (Mox la borne) ;
+* 32 motifs `mx` au plus et fichier de 64 Kio au plus (bornes de Lyxal) ;
+* `mode` et `version` sensibles à la casse, comme la grammaire de la RFC ; LF seul accepté en
+  fin de ligne (la RFC demande CRLF, des serveurs servent LF) ;
+* un champ autre que `mx` répété : la première valeur est gardée.
+
+Aucune dépendance nouvelle.

@@ -11,6 +11,18 @@ décrit par `implementation_plan.md` à la racine du dépôt.
 | 7 | DAV (agendas, contacts) ; séparation du port public et du port interne de santé | lot 15 |
 | 8 | Durcissement, charge, essais réels (dont ceux de la réception SMTP : `crates/lyxal_mail/ROADMAP.md`) | lots 21, 22 |
 
+## Points relevés au sous-lot 7b (MTA-STS, collecte TLS)
+
+* **Certificats de `mta-sts.<domaine>`** : déclarés à la main dans `[[tls.certificates]]`
+  jusqu'aux certificats automatiques (lot 13) ; un domaine non couvert n'est pas publié.
+* **Succès d'un TLS réellement vérifié** vers un MX : non essayé (`WebPki` n'accepte que
+  `webpki-roots`) ; seul le refus d'un certificat d'essai est essayé. Autorité d'essai (Q5) :
+  demande de fusion à part sur `lyxal_crypto`.
+* **Écoute `[mta_sts]`** : pas de listes ni de limites par réseau des écoutes du courrier
+  (1 024 connexions au plus) ; à revoir avec le port HTTP public (lots 12 et 15).
+* **Nouveau paramètre de `runtime::start`** (sockets de `[mta_sts]`) : décision d'exécution
+  soumise au CTO (`crates/lyxal_mail/implementation_plan.md` §17.1, sous-lot 7b).
+
 ## Points relevés au sous-lot 7a (rapports reçus)
 
 * **`[dns.publish] dmarc` sans `rua=` ni `ruf=`** : refusé au démarrage ; une politique DMARC par

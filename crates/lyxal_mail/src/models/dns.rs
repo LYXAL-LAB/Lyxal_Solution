@@ -28,6 +28,18 @@ pub struct DnsPublishConfig {
     pub dmarc: String,
     /// Durée de vie des enregistrements (60 à 86 400 s ; 3 600 par défaut).
     pub ttl: Option<i64>,
+    /// Écoute MTA-STS de l'hôte (sous-lot 7b ; absente : aucune politique publiée).
+    pub mta_sts: Option<DnsMtaStsConfig>,
+}
+
+/// Écoute `[mta_sts]` de l'hôte, pour la publication des politiques MTA-STS (sous-lot 7b).
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct DnsMtaStsConfig {
+    /// Nom public de l'écoute HTTPS (cible des `CNAME mta-sts.<domaine>`).
+    pub host: String,
+    /// Noms des certificats de l'hôte, en minuscules (nom exact ou joker `*.`) : un domaine
+    /// n'est publié que si `mta-sts.<domaine>` est couvert.
+    pub certificates: Vec<String>,
 }
 
 /// État de la publication d'un domaine (`mail_domain_dns.state`).
@@ -123,6 +135,9 @@ pub struct DnsSynced {
     pub refreshed: i64,
     /// Sujets retirés de `lyxal_infra` (domaine supprimé ou désactivé).
     pub released: i64,
+    /// Domaines actifs de la page en MTA-STS `testing` ou `enforce` sans certificat de l'hôte
+    /// pour `mta-sts.<domaine>` (sonde « dégradé », sous-lot 7b).
+    pub sts_uncovered: i64,
     /// Curseur de la page suivante des domaines (aucun : fin).
     pub next: Option<String>,
     /// Curseur de la page suivante des sujets (aucun : fin).

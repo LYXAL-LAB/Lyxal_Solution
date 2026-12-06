@@ -418,4 +418,61 @@ pub struct ReportsPurged {
     pub rows: i64,
     /// Dont rapports ouverts abandonnés.
     pub open_abandoned: i64,
+    /// Comptes des rapports à émettre retirés (7 jours après leur jour, sous-lot 7b).
+    pub tallies: i64,
+    /// Lots de comptes retirés (2 jours, sous-lot 7b).
+    pub batches: i64,
+}
+
+/// Clé d'un compte TLS à émettre (RFC 8460 : politique, résultat, détail d'un échec ; jamais
+/// d'adresse de courrier).
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, SurrealValue)]
+pub struct TlsTallyKey {
+    /// Type de politique : `sts` ou `no-policy-found`.
+    pub policy_type: String,
+    /// Identifiant `id=` de la politique MTA-STS appliquée.
+    pub policy_id: Option<String>,
+    /// `success`, ou type d'échec de la RFC 8460.
+    pub result: String,
+    /// MX joint (échec seulement).
+    pub receiving_mx: Option<String>,
+    /// Adresse du MX (échec seulement, forme canonique).
+    pub receiving_ip: Option<String>,
+    /// Adresse de notre nœud (échec seulement, forme canonique).
+    pub sending_ip: Option<String>,
+}
+
+/// Compte d'un lot (`fn::mail_report_tally_flush`).
+#[derive(Debug, Clone, SurrealValue)]
+pub struct TallyItem {
+    /// Jour UTC.
+    pub day: MailDatetime,
+    /// Domaine destinataire extérieur, en minuscules.
+    pub domain: String,
+    /// Clé du compte.
+    pub key: TlsTallyKey,
+    /// Connexions comptées (1 au moins).
+    pub count: i64,
+    /// Lignes de la politique MTA-STS vue (40 au plus).
+    pub policy: Option<Vec<String>>,
+}
+
+/// Paramètres de `fn::mail_report_tally_flush`.
+#[derive(Debug, Clone, SurrealValue)]
+pub struct TallyFlushParams {
+    /// Identifiant du lot (32 caractères hexadécimaux tirés par `OsRng`).
+    pub batch: String,
+    /// Sorte : `tls` (sous-lot 7b).
+    pub kind: String,
+    /// Comptes (1 à 500).
+    pub items: Vec<TallyItem>,
+}
+
+/// Résultat de `fn::mail_report_tally_flush`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, SurrealValue)]
+pub struct TallyFlushResult {
+    /// Comptes ajoutés.
+    pub applied: i64,
+    /// Lot déjà ajouté : rien n'a été compté.
+    pub duplicate: bool,
 }

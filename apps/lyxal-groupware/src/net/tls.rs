@@ -179,11 +179,40 @@ impl lyxal_mail::outbound::TlsConnectorProvider for HostTlsConnector {
         let tls = tokio::time::timeout(timeout, connector.connect(name, stream))
             .await
             .map_err(|_| NetError::Timeout)?
-            .map_err(|error| NetError::TlsHandshake(error.to_string()))?;
+            .map_err(|error| client_handshake_error(&error))?;
         let info = lyxal_crypto::tls_peer_info(tls.get_ref().1, verification)
             .ok_or_else(|| NetError::TlsHandshake("poignée de main inachevée".into()))?;
         Ok((Box::new(tls), info))
     }
+}
+
+/// Échec d'une poignée de main côté client : un certificat refusé est classé (nom, dates,
+/// autorité) pour les rapports TLS (RFC 8460, sous-lot 7b de `lyxal_mail`) ; le reste est un
+/// échec de poignée de main.
+fn client_handshake_error(error: &std::io::Error) -> NetError {
+    use lyxal_crypto::rustls::{CertificateError, Error};
+    use lyxal_mail::net::CertificateFailure;
+    let Some(Error::InvalidCertificate(certificate)) = error
+        .get_ref()
+        .and_then(|inner| inner.downcast_ref::<Error>())
+    else {
+        return NetError::TlsHandshake(error.to_string());
+    };
+    NetError::TlsCertificate(match certificate {
+        CertificateError::Expired
+        | CertificateError::ExpiredContext { .. }
+        | CertificateError::NotValidYet
+        | CertificateError::NotValidYetContext { .. } => CertificateFailure::Expired,
+        CertificateError::NotValidForName | CertificateError::NotValidForNameContext { .. } => {
+            CertificateFailure::HostMismatch
+        }
+        CertificateError::UnknownIssuer
+        | CertificateError::BadSignature
+        | CertificateError::BadEncoding
+        | CertificateError::Revoked
+        | CertificateError::InvalidPurpose => CertificateFailure::NotTrusted,
+        _ => CertificateFailure::Other,
+    })
 }
 
 #[cfg(test)]

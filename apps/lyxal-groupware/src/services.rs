@@ -25,10 +25,14 @@ use lyxal_mail::outbound::{OutboundDispatcher, OutboundMetrics, OutboundServices
 use lyxal_mail::pop3::{Pop3Handler, Pop3Services};
 use lyxal_mail::smtp::{BlockList, BlockRefreshWorker, SmtpInboundHandler, SmtpServices};
 use lyxal_mail::submission::SubmissionHandler;
+use lyxal_mail::tls_policy::{
+    OutboundPolicyFetcher, PolicyFetcher, StsCoverage, StsRefreshReport, StsRefresher,
+};
 use lyxal_mail::SieveEngine;
 use lyxal_mail::{
     DeliveryPipeline, MailContent, MailError, MailHealthCheck, MailIngest, MailMaintenance,
-    MailStore, MaintenanceReport, RequiredHost, SearchIndex, SearchIndexWorker,
+    MailStore, MaintenanceReport, ReportLedger, ReportLedgerWorker, RequiredHost, SearchIndex,
+    SearchIndexWorker,
 };
 use lyxal_runtime::health::ModuleHealthCheck;
 use lyxal_runtime::lock::SurrealLeaderLeaseManager;
@@ -69,6 +73,12 @@ pub const MAIL_DKIM_TASK: &str = "mail.dkim_provision";
 pub const MAIL_DKIM_SCHEDULE: &str = "mail-dkim-provision";
 /// Intervalle entre deux passages de `mail.dkim_provision`.
 const MAIL_DKIM_EVERY: Duration = Duration::from_secs(600);
+/// Tâche de fond de l'hôte : relecture des politiques MTA-STS des domaines destinataires.
+pub const MAIL_STS_REFRESH_TASK: &str = "mail.sts_refresh";
+/// Planification de l'installation de `mail.sts_refresh`.
+pub const MAIL_STS_REFRESH_SCHEDULE: &str = "mail-sts-refresh";
+/// Intervalle entre deux passages de `mail.sts_refresh` (plan du lot 7, §14.2).
+const MAIL_STS_REFRESH_EVERY: Duration = Duration::from_secs(3600);
 
 /// Services du courrier rendus à l'hôte (et aux protocoles des lots suivants).
 #[derive(Clone)]
@@ -98,6 +108,9 @@ pub struct MailHost {
     pub blocks: BlockList,
     /// Mesures de l'envoi, si le worker d'envoi est actif (`outbound.enabled`).
     pub outbound: Option<Arc<OutboundMetrics>>,
+    /// Registre des résultats TLS de l'envoi (rapports TLS-RPT à émettre), si `[reports]
+    /// enabled` et l'envoi sont actifs.
+    pub report_ledger: Option<ReportLedger>,
 }
 
 /// Services des modules hébergés à compléter après leur installation.
@@ -345,7 +358,14 @@ pub fn register_services(
         }
         _ => None,
     };
-    // Envoi (lot 6) : worker du nœud, TLS côté client de l'hôte, sonde
+    // Rapports TLS à émettre (sous-lot 7b) : registre du nœud, écrit chaque minute par son
+    // worker, seulement si [reports] enabled et l'envoi sont actifs
+    let report_ledger = (config.reports.enabled && config.outbound.enabled).then(ReportLedger::new);
+    // Domaines sans politique MTA-STS publiable (pas de certificat) : sonde « dégradé »
+    let sts_coverage = StsCoverage::default();
+    probe = probe.with_sts_coverage(sts_coverage.clone());
+    // Envoi (lot 6) : worker du nœud, TLS côté client de l'hôte, sonde ; MTA-STS (7b)
+    let mut sts_refresher = None;
     let outbound = match (&config.smtp.hostname, &resolver) {
         (Some(hostname), Some(resolver)) if config.outbound.enabled => {
             let log_domains = config.observability.log_recipient_domain
@@ -355,6 +375,17 @@ pub fn register_services(
                 runtime.node_id().as_ref(),
                 log_domains,
             )?;
+            let sts_fetcher: Option<Arc<dyn PolicyFetcher>> = if outbound_config.mta_sts {
+                Some(Arc::new(
+                    OutboundPolicyFetcher::new(outbound_config.sts_fetch_timeout).map_err(
+                        |error| GroupwareError::Configuration {
+                            message: format!("lecteur des politiques MTA-STS : {error}"),
+                        },
+                    )?,
+                ))
+            } else {
+                None
+            };
             let worker = OutboundDispatcher::new(
                 outbound_config,
                 OutboundServices {
@@ -366,9 +397,22 @@ pub fn register_services(
                     pipeline: pipeline.clone(),
                     organizational: Arc::new(EmbeddedSuffixList),
                     keys: Arc::new(DkimKeyCache::new()),
+                    sts_fetcher,
+                    ledger: report_ledger.clone(),
                 },
             )?;
             let metrics = worker.metrics();
+            match worker.sts() {
+                Some(sts) => {
+                    sts_refresher = Some(StsRefresher::new(sts, system.clone()));
+                    tracing::info!(
+                        "MTA-STS appliqué à l'envoi (politiques des domaines destinataires)"
+                    );
+                }
+                None => tracing::info!(
+                    "MTA-STS non appliqué à l'envoi (outbound.mta_sts, relais sortant ou TLS coupé)"
+                ),
+            }
             runtime.register_worker(Arc::new(worker))?;
             probe = probe.with_outbound(metrics.clone());
             tracing::info!("envoi du courrier actif sur ce nœud (worker lyxal_mail:mail.outbound)");
@@ -389,7 +433,18 @@ pub fn register_services(
         smtp,
         blocks,
         outbound,
+        report_ledger: report_ledger.clone(),
     };
+    if let Some(ledger) = report_ledger {
+        runtime.register_worker(Arc::new(ReportLedgerWorker::new(
+            system.clone(),
+            ledger.clone(),
+        )?))?;
+        probe = probe.with_report_ledger(ledger);
+        tracing::info!(
+            "résultats TLS de l'envoi collectés pour les rapports (worker lyxal_mail:mail.report_ledger)"
+        );
+    }
     // `lyxal-server` doit tourner sur la même base : sans lui, les octets des messages effacés et
     // le rescellement des clés attendent (sonde « dégradé » après 10 minutes sans nœud vivant)
     let mail_probe: Arc<dyn ModuleHealthCheck> = Arc::new(probe);
@@ -434,12 +489,18 @@ pub fn register_services(
                     secrets,
                     resolver,
                     MAINTENANCE_BATCH,
-                );
+                )
+                .with_sts_coverage(sts_coverage);
                 match dns_publish {
                     Some(dns) => provisioner.with_dns(dns),
                     None => provisioner,
                 }
             }),
+        }))
+        .map_err(|error| install_error(error.code()))?;
+    handlers
+        .register(Arc::new(StsRefreshHandler {
+            refresher: sts_refresher,
         }))
         .map_err(|error| install_error(error.code()))?;
 
@@ -505,7 +566,17 @@ pub async fn complete_services(
     dkim_spec.jitter = Some(JITTER.into());
     let mut dkim = ScheduleCreateParams::new(MAIL_DKIM_SCHEDULE, MAIL_DKIM_TASK, dkim_spec);
     dkim.overlap = Some(Overlap::Skip);
-    for (task, params) in [(MAIL_MAINTENANCE_TASK, params), (MAIL_DKIM_TASK, dkim)] {
+    let mut sts_spec = ScheduleSpec::new("UTC");
+    sts_spec.every = vec![MAIL_STS_REFRESH_EVERY.into()];
+    sts_spec.jitter = Some(JITTER.into());
+    let mut sts =
+        ScheduleCreateParams::new(MAIL_STS_REFRESH_SCHEDULE, MAIL_STS_REFRESH_TASK, sts_spec);
+    sts.overlap = Some(Overlap::Skip);
+    for (task, params) in [
+        (MAIL_MAINTENANCE_TASK, params),
+        (MAIL_DKIM_TASK, dkim),
+        (MAIL_STS_REFRESH_TASK, sts),
+    ] {
         match client.schedule(params).await {
             Ok(_) => tracing::info!(task, "tâche de fond planifiée"),
             Err(error) if error.is_code("SCHEDULER_SCHEDULE_EXISTS") => {}
@@ -563,6 +634,7 @@ impl TaskHandler for MailMaintenanceHandler {
                     queue_records,
                     reports,
                     report_rows,
+                    report_tallies,
                 } = report;
                 let mut result = Object::new();
                 for (name, value) in [
@@ -578,6 +650,7 @@ impl TaskHandler for MailMaintenanceHandler {
                     ("queue_records", queue_records),
                     ("reports", reports),
                     ("report_rows", report_rows),
+                    ("report_tallies", report_tallies),
                 ] {
                     result.insert(name, count(value).into_value());
                 }
@@ -620,6 +693,7 @@ impl TaskHandler for DkimProvisionHandler {
             declared,
             released,
             failed,
+            sts_uncovered,
         } = provisioner.run().await.map_err(|error| failure(&error))?;
         for (name, value) in [
             ("created", created),
@@ -629,6 +703,44 @@ impl TaskHandler for DkimProvisionHandler {
             ("declared", declared),
             ("released", released),
             ("failed", failed),
+            ("sts_uncovered", sts_uncovered),
+        ] {
+            result.insert(name, count(value).into_value());
+        }
+        Ok(TaskOutput::with_result(SchedulerValue::Object(result)))
+    }
+}
+
+/// Handler de la tâche `mail.sts_refresh` : politiques MTA-STS des domaines destinataires
+/// relues avant leur expiration, politiques expirées retirées (cache partagé de la base). Sur un
+/// nœud qui n'envoie pas avec MTA-STS, rien n'est fait.
+struct StsRefreshHandler {
+    refresher: Option<StsRefresher>,
+}
+
+#[async_trait]
+impl TaskHandler for StsRefreshHandler {
+    fn task(&self) -> &str {
+        MAIL_STS_REFRESH_TASK
+    }
+
+    async fn run(&self, _ctx: RunContext) -> Result<TaskOutput, TaskFailure> {
+        let mut result = Object::new();
+        let Some(refresher) = &self.refresher else {
+            result.insert("skipped", "mta_sts_inactive".to_string().into_value());
+            return Ok(TaskOutput::with_result(SchedulerValue::Object(result)));
+        };
+        let StsRefreshReport {
+            refreshed,
+            absent,
+            failed,
+            expired,
+        } = refresher.run().await.map_err(|error| failure(&error))?;
+        for (name, value) in [
+            ("refreshed", refreshed),
+            ("absent", absent),
+            ("failed", failed),
+            ("expired", expired),
         ] {
             result.insert(name, count(value).into_value());
         }

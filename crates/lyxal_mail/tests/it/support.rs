@@ -295,6 +295,7 @@ impl Bench {
                 subaddress_separator: None,
                 dmarc_report_local: None,
                 tls_report_local: None,
+                mta_sts: None,
             })
             .await
             .expect("domaine")

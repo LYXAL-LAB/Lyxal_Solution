@@ -9,6 +9,7 @@ pub mod bind;
 pub mod certificates;
 mod listener;
 pub mod metrics;
+pub mod mta_sts;
 pub mod proxy;
 pub mod tls;
 

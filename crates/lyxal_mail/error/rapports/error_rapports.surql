@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: AGPL-3.0-only
 -- ============================================================================
--- MASTER DATA : définitions d'erreurs de lyxal_mail, thème rapports reçus (sous-lot 7a)
+-- MASTER DATA : définitions d'erreurs de lyxal_mail, thème rapports reçus (sous-lot 7a) et MTA-STS (sous-lot 7b)
 -- Rejouable : chaque définition est créée seulement si elle n'existe pas.
 -- ============================================================================
 
@@ -107,6 +107,62 @@ IF !record::exists(error_definition:MAIL_REPORT_RANGE_INVALID) THEN (
                 label: "Invalid reading period",
                 description: "The end of the requested period is not after its start, or the period exceeds 90 days (summary) or 400 days (list).",
                 resolution: "Request a shorter period, ending after it starts."
+            }
+        }
+    }
+) END;
+
+-- Sous-lot 7b : MTA-STS (RFC 8461)
+
+IF !record::exists(error_definition:MAIL_STS_POLICY_INVALID) THEN (
+    CREATE error_definition:MAIL_STS_POLICY_INVALID CONTENT {
+        code: "MAIL_STS_POLICY_INVALID",
+        module: "mail",
+        domain: "rapports",
+        category: "validation",
+        severity: "warning",
+        message: "MTA-STS policy out of bounds",
+        default_language: "fr",
+        http_status: 422,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Politique MTA-STS hors bornes",
+                description: "Une politique MTA-STS à ranger dans le cache est incomplète, sans motif mx hors du mode none, ou accompagne un échec de lecture ; le motif est dans le détail (reason).",
+                resolution: "Aucune action : la politique est ignorée par le nœud et l'envoi se poursuit selon la politique en cache ou sans politique."
+            },
+            en: {
+                label: "MTA-STS policy out of bounds",
+                description: "An MTA-STS policy to cache is incomplete, has no mx pattern outside none mode, or comes with a fetch failure; the reason is in the details (reason).",
+                resolution: "No action: the node ignores the policy and delivery continues under the cached policy or without a policy."
+            }
+        }
+    }
+) END;
+
+IF !record::exists(error_definition:MAIL_STS_NOT_PUBLISHED) THEN (
+    CREATE error_definition:MAIL_STS_NOT_PUBLISHED CONTENT {
+        code: "MAIL_STS_NOT_PUBLISHED",
+        module: "mail",
+        domain: "rapports",
+        category: "not_found",
+        severity: "warning",
+        message: "No MTA-STS policy is published for this name",
+        default_language: "fr",
+        http_status: 404,
+        retryable: false,
+        enabled: true,
+        translations: {
+            fr: {
+                label: "Aucune politique MTA-STS publiée",
+                description: "Le nom demandé n'est pas mta-sts.<domaine> d'un domaine de courrier actif dont la politique MTA-STS est en mode testing ou enforce.",
+                resolution: "Choisissez le mode testing puis enforce dans la politique MTA-STS du domaine (mta_sts) pour la publier."
+            },
+            en: {
+                label: "No MTA-STS policy published",
+                description: "The requested name is not mta-sts.<domain> of an active mail domain whose MTA-STS policy is in testing or enforce mode.",
+                resolution: "Set the domain MTA-STS policy (mta_sts) to testing then enforce to publish it."
             }
         }
     }

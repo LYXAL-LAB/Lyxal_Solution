@@ -14,6 +14,10 @@
 -- paramètres par lyxal_core : fn::validation_fields_execute (fonctions appelées à chaque rapport
 -- reçu, et pour chaque ligne par fn::mail_report_row_check), fn::validation_object_execute
 -- (consultation, purge). Rien n'est jamais déduit d'un rapport (aucune action automatique).
+-- Sous-lot 7b (§7.2, §7.3) : comptes des rapports à émettre, tenus en mémoire de chaque nœud et
+-- ajoutés une fois par minute par fn::mail_report_tally_flush (lot de 500 au plus, identifiant de
+-- lot inscrit dans la même transaction : un lot rejoué n'est pas compté deux fois) ; comptes et
+-- lots retirés par la purge.
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_report_key (interne)
@@ -362,7 +366,16 @@ DEFINE FUNCTION OVERWRITE fn::mail_report_purge($params: object) {
     LET $expired = (SELECT id, state FROM mail_report WHERE state = "closed" AND received_at < time::now() - duration::from_days($retention) ORDER BY received_at LIMIT 100);
     LET $abandoned = (SELECT id, state FROM mail_report WHERE state = "open" AND received_at < time::now() - 1h ORDER BY received_at LIMIT 100);
     LET $targets = array::concat($expired, $abandoned);
-    IF array::len($targets) = 0 { RETURN fn::result_ok({ reports: 0, rows: 0, open_abandoned: 0 }); };
+    -- Comptes des rapports à émettre (sous-lot 7b) : 7 jours après leur jour ; lots : 2 jours
+    LET $tallies = (SELECT VALUE id FROM mail_report_tally WHERE day < time::floor(time::now(), 1d) - 7d LIMIT $p.limit);
+    LET $tallies_removed = IF array::len($tallies) = 0 { [] } ELSE { (DELETE $tallies RETURN BEFORE) };
+    IF array::len($tallies) > 0 AND array::len($tallies_removed) = 0 { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_report_tally" }); };
+    LET $batches = (SELECT VALUE id FROM mail_report_batch WHERE at < time::now() - 2d ORDER BY at LIMIT $p.limit);
+    LET $batches_removed = IF array::len($batches) = 0 { [] } ELSE { (DELETE $batches RETURN BEFORE) };
+    IF array::len($batches) > 0 AND array::len($batches_removed) = 0 { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_report_batch" }); };
+    IF array::len($targets) = 0 {
+        RETURN fn::result_ok({ reports: 0, rows: 0, open_abandoned: 0, tallies: array::len($tallies_removed), batches: array::len($batches_removed) });
+    };
     -- Lignes retirées par lots (limit au plus), puis les rapports vidés
     LET $rows = (SELECT VALUE id FROM mail_report_row WHERE report IN $targets.id LIMIT $p.limit);
     LET $rows_removed = IF array::len($rows) = 0 { [] } ELSE { (DELETE $rows RETURN BEFORE) };
@@ -373,6 +386,60 @@ DEFINE FUNCTION OVERWRITE fn::mail_report_purge($params: object) {
     IF array::len($empty) > 0 AND array::len($removed) = 0 { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_report" }); };
     RETURN fn::result_ok({
         reports: array::len($removed), rows: array::len($rows_removed),
-        open_abandoned: array::len(array::filter($removed, |$r| $r.state = "open"))
+        open_abandoned: array::len(array::filter($removed, |$r| $r.state = "open")),
+        tallies: array::len($tallies_removed), batches: array::len($batches_removed)
     });
-} COMMENT "Maintenance ({ limit : 1 000 }) : retire les rapports reçus clos au-delà de la conservation (report_retention_days de l'installation, 180 jours par défaut) et ceux restés ouverts plus d'une heure (lecture interrompue sans reprise), 100 au plus de chaque, avec leurs lignes (limit lignes au plus par appel ; un rapport n'est retiré qu'une fois vide) ; { reports, rows, open_abandoned }. Droit : session système, compte de service";
+} COMMENT "Maintenance ({ limit : 1 000 }) : retire les rapports reçus clos au-delà de la conservation (report_retention_days de l'installation, 180 jours par défaut) et ceux restés ouverts plus d'une heure (lecture interrompue sans reprise), 100 au plus de chaque, avec leurs lignes (limit lignes au plus par appel ; un rapport n'est retiré qu'une fois vide) ; les comptes des rapports à émettre plus de 7 jours après leur jour et les lots de comptes de plus de 2 jours (sous-lot 7b, limit au plus de chaque) ; { reports, rows, open_abandoned, tallies, batches }. Droit : session système, compte de service";
+
+-- ----------------------------------------------------------------------------
+-- fn::mail_report_tally_flush
+-- ----------------------------------------------------------------------------
+
+DEFINE FUNCTION OVERWRITE fn::mail_report_tally_flush($params: object) {
+    LET $report = fn::validation_fields_execute($params, {
+        batch: { checks: [|$v: any| fn::validation_hexadecimal($v, 32, 32, false)], required: true },
+        kind: { checks: [|$v: any| fn::validation_enum($v, ["tls"], true)], required: true },
+        items: { checks: [
+            |$v: any| fn::validation_array_length($v, 1, 500),
+            |$v: any| array::map($v, |$x: any| fn::validation_fields_execute($x, {
+                day: { checks: [|$w: any| fn::validation_datetime($w, NONE, NONE)], required: true },
+                domain: { checks: [|$w: any| fn::validation_domain($w, true)], required: true },
+                key: { checks: [|$w: any| fn::validation_fields_execute($w, {
+                    policy_type: { checks: [|$k: any| fn::validation_enum($k, ["sts", "no-policy-found"], true)], required: true },
+                    policy_id: { checks: [|$k: any| fn::validation_alphanumeric($k, false), |$k: any| fn::validation_required_string($k, 1, 32)] },
+                    result: { checks: [|$k: any| fn::validation_enum($k, ["success", "starttls-not-supported", "certificate-host-mismatch", "certificate-expired", "certificate-not-trusted", "validation-failure", "sts-policy-fetch-error", "sts-policy-invalid", "sts-webpki-invalid"], true)], required: true },
+                    receiving_mx: { checks: [|$k: any| fn::validation_dns_name($k, true, false, NONE)] },
+                    receiving_ip: { checks: [|$k: any| fn::validation_ip($k, NONE)] },
+                    sending_ip: { checks: [|$k: any| fn::validation_ip($k, NONE)] }
+                }, "reject")], required: true },
+                count: { checks: [|$w: any| fn::validation_integer($w, 1, 1000000000)], required: true },
+                policy: { checks: [|$w: any| fn::validation_array_length($w, 0, 40), |$w: any| fn::validation_array_of_strings($w, true, 1, 255)] }
+            }, "reject"))
+        ], required: true },
+        language: { checks: [|$v: any| fn::validation_language_code($v, false, NONE)], default: "fr" }
+    }, "reject");
+    IF !$report.valid {
+        RETURN fn::error_result("MAIL_INVALID_PARAMETERS", IF type::is_string($params.language) { $params.language } ELSE { NONE }, { fields: $report.by_field });
+    };
+    LET $p = $report.value;
+    IF !fn::mail_can({ action: "worker" }) { RETURN fn::error_result("MAIL_PERMISSION_DENIED", $p.language, {}); };
+    -- Lot déjà ajouté (réponse perdue, nouvel essai du nœud) : rien n'est compté deux fois
+    LET $batch = type::record("mail_report_batch", $p.batch);
+    IF record::exists($batch) { RETURN fn::result_ok({ applied: 0, duplicate: true }); };
+    LET $noted = (CREATE ONLY $batch CONTENT { kind: $p.kind, items: array::len($p.items) });
+    IF $noted == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_report_batch" }); };
+    -- Un compte par (sorte, jour, domaine, clé) : identifiant lisible, ajout ou création
+    LET $written = array::map($p.items, |$item| {
+        LET $day = time::floor($item.day, 1d);
+        LET $domain = fn::sanitize_lowercase($item.domain);
+        LET $id = type::record("mail_report_tally", string::concat($p.kind, "_", time::format($day, "%Y%m%d"), "_",
+            fn::security_hash_string(<string> { domain: $domain, key: $item.key }, "blake3")));
+        RETURN IF record::exists($id) {
+            (UPDATE ONLY $id SET count += $item.count, policy = $item.policy ?? policy)
+        } ELSE {
+            (CREATE ONLY $id CONTENT { kind: $p.kind, day: $day, domain: $domain, key: $item.key, count: $item.count, policy: $item.policy })
+        };
+    });
+    IF array::any($written, |$w| $w == NONE) { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_report_tally" }); };
+    RETURN fn::result_ok({ applied: array::len($written), duplicate: false });
+} COMMENT "Ajoute un lot de comptes d'un nœud aux rapports à émettre ({ batch : identifiant du lot, 32 caractères hexadécimaux tirés par le nœud ; kind : tls (sous-lot 7b) ; items : 1 à 500 × { day (jour UTC), domain (domaine destinataire extérieur), key : { policy_type (sts, no-policy-found), policy_id, result (success ou type d'échec de la RFC 8460), receiving_mx, receiving_ip, sending_ip }, count (1 à 10^9), policy (lignes de la politique, 40 au plus) } }) dans une seule transaction avec l'inscription du lot : un lot déjà ajouté rend { applied : 0, duplicate : vrai } sans rien compter. Rend { applied, duplicate }. Droit : session système, compte de service";

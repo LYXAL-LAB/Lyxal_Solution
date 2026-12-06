@@ -149,6 +149,20 @@ async fn starttls_through_the_host_connector_is_opportunistic_and_refuses_unveri
         .expect_err("certificat non vérifié refusé");
     assert_eq!(refused.stage, lyxal_mail::models::AttemptStage::Tls);
     assert!(!refused.tls_failed, "aucun repli en clair vers un relais");
+
+    // MTA-STS (sous-lot 7b) : TLS vérifié avec le nom du MX, certificat d'une autorité inconnue
+    // de webpki-roots refusé et classé pour les rapports TLS, jamais de repli en clair. Le
+    // succès d'un TLS vérifié n'est pas essayé ici (autorité d'essai à venir, Q5).
+    target.tls = TargetTls::Verified;
+    let refused = SmtpConnection::open(&target, &ehlo, Some(&connector), None, &timeouts)
+        .await
+        .expect_err("certificat non vérifié refusé");
+    assert_eq!(refused.stage, lyxal_mail::models::AttemptStage::Tls);
+    assert!(!refused.tls_failed, "aucun repli en clair sous MTA-STS");
+    assert_eq!(
+        refused.tls_failure,
+        Some(lyxal_mail::tls_policy::TlsFailure::CertificateNotTrusted)
+    );
 }
 
 #[tokio::test]
@@ -208,6 +222,7 @@ async fn the_host_runs_the_outbound_worker_and_the_dkim_task() {
             backscatter_protection: None,
             dmarc_report_local: None,
             tls_report_local: None,
+            mta_sts: None,
             clear: Vec::new(),
         })
         .await

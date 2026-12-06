@@ -146,6 +146,11 @@ pub struct OutboundConfig {
     /// Domaines des destinataires écrits en clair au journal (`log_recipient_domain = "full"`,
     /// niveau `debug`) ; sinon une empreinte courte (décision E28).
     pub log_domains: bool,
+    /// MTA-STS appliqué aux domaines destinataires (sous-lot 7b ; vrai par défaut) : politique
+    /// lue, MX retenus et TLS vérifié selon son mode. Sans effet avec un relais sortant.
+    pub mta_sts: bool,
+    /// Délai de lecture d'une politique MTA-STS en HTTPS (30 s ; 1 à 120).
+    pub sts_fetch_timeout: Duration,
 }
 
 impl OutboundConfig {
@@ -173,6 +178,8 @@ impl OutboundConfig {
             lease: Duration::from_secs(600),
             drain_timeout: Duration::from_secs(30),
             log_domains: false,
+            mta_sts: true,
+            sts_fetch_timeout: Duration::from_secs(30),
         }
     }
 
@@ -213,6 +220,9 @@ impl OutboundConfig {
         let seconds = self.lease.as_secs();
         if !(60..=1_800).contains(&seconds) {
             return invalid("outbound.lease_seconds");
+        }
+        if !(1..=120).contains(&self.sts_fetch_timeout.as_secs()) {
+            return invalid("outbound.sts_fetch_timeout_seconds");
         }
         let t = &self.timeouts;
         for (field, value) in [

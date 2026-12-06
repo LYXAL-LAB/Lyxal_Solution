@@ -177,12 +177,12 @@ RETURN fn::essai_echeancier()
     LET $r0 = fn::mail_queue_recipient_key(type::record(fn::essai_id("a")), 0);
     LET $r1 = fn::mail_queue_recipient_key(type::record(fn::essai_id("a")), 1);
     LET $done = fn::mail_queue_complete({ claim: fn::essai_id("claim1"), items: [
-        { recipient: <string> $r0, outcome: "delivered", host: "mx.un.test", code: 250, enhanced: "2.0.0", tls: { version: "TLSv1.3", verified: false } },
+        { recipient: <string> $r0, outcome: "delivered", host: "mx.un.test", code: 250, enhanced: "2.0.0", tls: { version: "TLSv1.3", verified: false, policy: "sts" } },
         { recipient: <string> $r1, outcome: "delivered" }
     ] });
     LET $row = (SELECT state, final_at, claim, locked_until, last_result FROM ONLY $r0);
     RETURN $done.data == { dsn: [], lost: [$r1] } AND $row.state == "delivered" AND $row.final_at IS NOT NONE AND $row.locked_until IS NONE
-        AND $row.last_result.{ stage, code, enhanced, host, tls } == { stage: "data", code: 250, enhanced: "2.0.0", host: "mx.un.test", tls: { version: "TLSv1.3", verified: false } };
+        AND $row.last_result.{ stage, code, enhanced, host, tls } == { stage: "data", code: 250, enhanced: "2.0.0", host: "mx.un.test", tls: { version: "TLSv1.3", verified: false, policy: "sts" } };
 };
 
 -- test: événement mail.submission.delivered : une fois, sans adresse ni domaine, avec la référence du module
@@ -548,7 +548,8 @@ RETURN !fn::mail_queue_worker_writer();
     LET $item = { recipient: "mail_queue_recipient:x", outcome: "delivered", tls: { version: "TLSv1.2", verified: true } };
     LET $report = fn::mail_queue_batch_report({ items: [$item] }, "complete", 2, { claim: fn::mail_absent() });
     LET $large = fn::mail_queue_batch_report({ items: [$item, $item, $item] }, "complete", 2, { claim: fn::mail_absent() });
-    RETURN fn::mail_queue_item_check("complete", $item).valid AND !fn::mail_queue_item_check("complete", object::extend($item, { tls: { verified: "oui" } })).valid
+    RETURN fn::mail_queue_item_check("complete", $item).valid AND fn::mail_queue_item_check("complete", object::extend($item, { tls: { verified: true, policy: "none" } })).valid
+        AND !fn::mail_queue_item_check("complete", object::extend($item, { tls: { verified: true, policy: "tlsa" } })).valid AND !fn::mail_queue_item_check("complete", object::extend($item, { tls: { verified: "oui" } })).valid
         AND fn::mail_queue_item_check("fail", { recipient: "mail_queue_recipient:x", permanent: false, stage: "dns" }).valid
         AND !fn::mail_queue_item_check("return", { recipient: "mail_queue_recipient:x", action: "failed", autre: 1 }).valid
         AND $report.valid AND $report.value.items[0].recipient == mail_queue_recipient:x

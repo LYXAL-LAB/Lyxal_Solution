@@ -18,6 +18,9 @@
 -- parties locales réservées, dmarc_report_local et tls_report_local, reçoivent les rapports
 -- DMARC et TLS du domaine (jamais une adresse inscrite ni un expéditeur des modules :
 -- MAIL_REPORT_ADDRESS_CONFLICT, gardes) ; publiées dans rua= du DMARC et le TXT _smtp._tls.
+-- MTA-STS (sous-lot 7b, décision W7) : mta_sts { mode, max_age } règle la politique servie par
+-- l'hôte lyxal-groupware et publiée dans le DNS (none par défaut : rien n'est publié) ; passage de
+-- testing à enforce par l'administrateur seulement, jamais automatique.
 
 DEFINE TABLE OVERWRITE mail_domain
     TYPE NORMAL
@@ -94,6 +97,13 @@ DEFINE FIELD OVERWRITE tls_report_local ON TABLE mail_domain
     DEFAULT "tls-reports"
     ASSERT string::len($value) >= 1 AND string::len($value) <= 64 AND $value == string::lowercase($value) AND !string::starts_with($value, "rp=")
     COMMENT "Partie locale qui reçoit les rapports TLS SMTP du domaine (TXT _smtp._tls publié ; tls-reports par défaut) ; jamais une adresse inscrite ni un expéditeur des modules (garde, MAIL_REPORT_ADDRESS_CONFLICT)";
+
+DEFINE FIELD OVERWRITE mta_sts ON TABLE mail_domain
+    TYPE object
+    DEFAULT { mode: "none", max_age: 604800 }
+    COMMENT "Politique MTA-STS du domaine (RFC 8461, sous-lot 7b) : mode none (rien n'est publié, défaut), testing ou enforce, choisi par l'administrateur ; max_age de 86 400 à 31 557 600 s (604 800 par défaut)";
+DEFINE FIELD OVERWRITE mta_sts.mode ON TABLE mail_domain TYPE string DEFAULT "none" ASSERT $value IN ["none", "testing", "enforce"];
+DEFINE FIELD OVERWRITE mta_sts.max_age ON TABLE mail_domain TYPE int DEFAULT 604800 ASSERT $value >= 86400 AND $value <= 31557600;
 
 DEFINE FIELD OVERWRITE address_count ON TABLE mail_domain
     TYPE int

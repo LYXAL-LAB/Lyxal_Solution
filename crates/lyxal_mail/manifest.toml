@@ -10,6 +10,8 @@
 # Lot 10b : socle SurrealQL des filtres Sieve (scripts, identifiants déjà vus, réglages, inscription
 # multi-dossiers, origines d'envoi redirect et vacation). Sous-lot 7a : rapports DMARC et TLS reçus
 # (adresses de rapport des domaines, rapports et lignes, consultation, purge, rua= et _smtp._tls).
+# Sous-lot 7b : MTA-STS (cache partagé des politiques des destinataires, politique de nos domaines
+# servie par l'hôte et publiée en _mta-sts et CNAME mta-sts) et comptes des rapports TLS à émettre.
 manifest_version = 1
 id = "lyxal_mail"
 name = "Lyxal Mail"
@@ -71,7 +73,10 @@ schemas = [
     "schema/21_mail_sieve_script.surql",
     "schema/22_mail_sieve_seen.surql",
     "schema/23_mail_report.surql",
-    "schema/24_mail_report_row.surql"
+    "schema/24_mail_report_row.surql",
+    "schema/25_mail_sts_policy.surql",
+    "schema/26_mail_report_tally.surql",
+    "schema/27_mail_report_batch.surql"
 ]
 functions = [
     "functions/mail_access.surql",
@@ -92,7 +97,8 @@ functions = [
     "functions/mail_send_guard.surql",
     "functions/mail_dns.surql",
     "functions/mail_dkim.surql",
-    "functions/mail_report.surql"
+    "functions/mail_report.surql",
+    "functions/mail_sts.surql"
 ]
 error_definitions = [
     "error/parametres/error_parametres.surql",

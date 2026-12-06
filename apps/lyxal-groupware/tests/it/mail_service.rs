@@ -94,6 +94,7 @@ pub(crate) async fn start(config: &GroupwareConfig, client: &Surreal<Any>) -> St
         config,
         &client.clone().into(),
         bind_listeners(config).expect("liaison"),
+        lyxal_groupware::net::mta_sts::bind(config).expect("liaison MTA-STS"),
         None,
     )
     .await
@@ -140,6 +141,7 @@ pub(crate) async fn account(client: &Surreal<Any>, started: &Started) -> (String
             subaddress_separator: None,
             dmarc_report_local: None,
             tls_report_local: None,
+            mta_sts: None,
         })
         .await
         .expect("domaine")
@@ -372,6 +374,7 @@ async fn without_master_key_an_existing_encrypted_bucket_stops_the_start() {
         &keyless,
         &client.clone().into(),
         bind_listeners(&keyless).expect("liaison"),
+        Vec::new(),
         None,
     )
     .await

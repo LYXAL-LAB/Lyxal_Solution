@@ -348,6 +348,7 @@ async fn backscatter_is_refused_unless_the_domain_allows_it() {
             backscatter_protection: Some(false),
             dmarc_report_local: None,
             tls_report_local: None,
+            mta_sts: None,
             clear: Vec::new(),
         })
         .await

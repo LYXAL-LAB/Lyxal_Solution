@@ -163,6 +163,10 @@ pub enum NetError {
     /// Poignée de main TLS en échec (catégorie de l'erreur, sans donnée du client).
     #[error("poignée de main TLS en échec : {0}")]
     TlsHandshake(String),
+    /// Certificat du serveur refusé par la vérification `WebPki` (envoi, sous-lot 7b) :
+    /// catégorie de la RFC 8460, classée par l'hôte qui détient `rustls`.
+    #[error("certificat du serveur refusé : {0:?}")]
+    TlsCertificate(CertificateFailure),
     /// Mise à niveau TLS impossible : écoute sans STARTTLS, ou connexion déjà chiffrée.
     #[error("mise à niveau TLS indisponible")]
     TlsUnavailable,
@@ -177,6 +181,19 @@ pub enum NetError {
     /// écrire) : catégorie de l'erreur, sans donnée du serveur.
     #[error("dialogue illisible : {0}")]
     Protocol(String),
+}
+
+/// Motif du refus d'un certificat de serveur (types d'échec de la RFC 8460 §4.3).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum CertificateFailure {
+    /// Le certificat ne couvre pas le nom demandé (`certificate-host-mismatch`).
+    HostMismatch,
+    /// Certificat expiré ou pas encore valable (`certificate-expired`).
+    Expired,
+    /// Chaîne qui ne mène à aucune autorité reconnue, signature fausse (`certificate-not-trusted`).
+    NotTrusted,
+    /// Autre refus (`validation-failure`).
+    Other,
 }
 
 /// Une connexion acceptée, remise au protocole.

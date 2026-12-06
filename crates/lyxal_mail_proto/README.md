@@ -2,8 +2,8 @@
 
 **État : lot 10 du programme courrier réalisé (interprète Sieve, syntaxe ManageSieve,
 conformité Pigeonhole ; lot 9 réalisé) ; lot 7a réalisé (lecture des rapports DMARC et TLS
-reçus).** Crate Rust membre du workspace, sous licence
-`AGPL-3.0-only`. Il contient onze modules : `mime`, la lecture d'un
+reçus) ; sous-lot 7b réalisé (syntaxe des politiques MTA-STS).** Crate Rust membre du workspace,
+sous licence `AGPL-3.0-only`. Il contient douze modules : `mime`, la lecture d'un
 message (lot 4) ; `smtp`, la syntaxe SMTP côté serveur (lot 5, `AUTH` au lot 6) et côté client
 (lot 6) ; `dsn`, l'écriture et la lecture des avis de non-remise (lot 6) ; `imap`, la syntaxe
 IMAP4rev2 et IMAP4rev1 côté serveur, portée de Stalwart `imap-proto` (lot 8) ; `sasl`, la
@@ -14,7 +14,7 @@ l'index plein texte (sous-lot 9b, pièces jointes au 9c) ; `extract`, le texte d
 l'interprète Sieve, porté de Stalwart `sieve` sans `unsafe` (sous-lot 10a) ; `managesieve`, la
 syntaxe ManageSieve côté serveur, portée de Stalwart `managesieve` (sous-lot 10d) ; `report`, la
 lecture des rapports DMARC agrégés et TLS SMTP reçus, portée de Stalwart `smtp-report` (sous-lot
-7a). Les sessions
+7a) ; `tls_policy`, la syntaxe des politiques MTA-STS (sous-lot 7b). Les sessions
 qui s'en servent sont `lyxal_mail::imap`, `lyxal_mail::pop3` et `lyxal_mail::managesieve`. Les
 syntaxes des autres protocoles arrivent avec les lots qui les servent (voir
 [`ROADMAP.md`](ROADMAP.md)).
@@ -596,6 +596,26 @@ provenance et écarts : `SOURCES.md` §11). RFC 5804.
   `Capabilities` (`IMPLEMENTATION`, `SASL`, `SIEVE`, `STARTTLS`, `MAXREDIRECTS`, `OWNER`,
   `VERSION "1.0"`). Codes `REFERRAL`, `SASL` et `TRANSITION-NEEDED` non portés (aucun renvoi,
   aucune donnée SASL de fin, aucune transition).
+
+## Politiques MTA-STS (`lyxal_mail_proto::tls_policy`, sous-lot 7b)
+
+Syntaxe MTA-STS (RFC 8461), écrite pour Lyxal, sans réseau ni base :
+
+* `discover` : lecture des TXT de `_mta-sts.<domaine>` ; seuls ceux qui commencent par
+  `v=STSv1` comptent ; aucun : `StsDiscovery::None` ; plusieurs, ou un seul illisible :
+  `Invalid` (pas de politique) ; `id` de 1 à 32 lettres ou chiffres.
+* `parse_policy` : lecture du fichier `/.well-known/mta-sts.txt` (`StsPolicy` : `mode`
+  `enforce`, `testing` ou `none`, motifs `mx` exacts ou `*.<suffixe>`, `max_age`) ; 64 Kio,
+  32 motifs `mx` et `max_age` de 31 557 600 s au plus (au-delà : invalide, jamais borné en
+  silence) ; `version` et `mode` sensibles à la casse ; fins de ligne CRLF ou LF ; pour un champ
+  répété hors `mx`, la première valeur est gardée ; erreurs classées (`PolicyError`).
+* `StsPolicy::allows` : un nom de MX correspond-il à un motif (un seul label pour `*.`, casse
+  et point final ignorés) ; `to_text` et `lines` : texte canonique et lignes rendues dans les
+  rapports TLS-RPT.
+* `is_policy_content_type` : `text/plain`, paramètres permis.
+
+`lyxal_mail` s'en sert à l'envoi (lecture des politiques des destinataires) et pour servir la
+politique de nos domaines.
 
 ## SASL commun (`lyxal_mail_proto::sasl`, lot 8)
 

@@ -79,6 +79,19 @@ pub fn bind_listeners(config: &GroupwareConfig) -> Result<Vec<BoundListener>, Gr
         .collect()
 }
 
+/// Lie `address`, une des adresses `all` d'une même écoute (IPv6 seule quand l'IPv4 est liée sur
+/// le même port) ; une erreur arrête le démarrage (`GROUPWARE_BIND_FAILED`).
+pub fn bind_one(address: SocketAddr, all: &[SocketAddr]) -> Result<TcpListener, GroupwareError> {
+    let v6_only = address.is_ipv6()
+        && all
+            .iter()
+            .any(|other| other.is_ipv4() && other.port() == address.port());
+    bind_address(address, v6_only).map_err(|error| GroupwareError::Bind {
+        address: address.to_string(),
+        message: error.to_string(),
+    })
+}
+
 /// Lie `address` (repli sur `0.0.0.0` si l'IPv6 manque à l'hôte pour `[::]`), puis écoute.
 fn bind_address(address: SocketAddr, v6_only: bool) -> io::Result<TcpListener> {
     let mut address = address;

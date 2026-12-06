@@ -87,7 +87,8 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_item_check($kind: string, $item: any) -
             enhanced: fn::validation_optional_string($item.enhanced, 5, 16),
             tls: IF $tls IS NONE { fn::mail_absent() } ELSE { fn::validation_checks_report($tls, {
                 version: fn::validation_optional_string($tls.version, 1, 32),
-                verified: fn::validation_boolean($tls.verified)
+                verified: fn::validation_boolean($tls.verified),
+                policy: IF $tls.policy IS NONE { fn::mail_absent() } ELSE { fn::validation_enum($tls.policy, ["none", "sts"], true) }
             }) },
             at: $optional($item.at, fn::validation_datetime($item.at, d"1970-01-01T00:00:00Z", NONE))
         })
@@ -110,7 +111,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_item_check($kind: string, $item: any) -
             diagnostic: fn::validation_optional_string($item.diagnostic, 1, 512)
         })
     };
-} COMMENT "Interne : contrôle d'un élément d'un lot du worker d'envoi par appels directs des primitives de lyxal_core et fn::validation_checks_report (décision E32) : complete ({ recipient, outcome : delivered ou relayed, host, code 2xx, enhanced, tls { version, verified }, at }), fail ({ recipient, permanent, stage, code 4xx ou 5xx, enhanced, text de 512 caractères, host }), return ({ final_recipient et original_recipient : adresses lues dans l'avis (254 caractères), action : failed, delayed, delivered, relayed, expanded, status, diagnostic de 512 caractères }) ; clés inconnues refusées. Rapport { valid, value, errors, warnings, by_field } de lyxal_core";
+} COMMENT "Interne : contrôle d'un élément d'un lot du worker d'envoi par appels directs des primitives de lyxal_core et fn::validation_checks_report (décision E32) : complete ({ recipient, outcome : delivered ou relayed, host, code 2xx, enhanced, tls { version, verified, policy (none, sts) }, at }), fail ({ recipient, permanent, stage, code 4xx ou 5xx, enhanced, text de 512 caractères, host }), return ({ final_recipient et original_recipient : adresses lues dans l'avis (254 caractères), action : failed, delayed, delivered, relayed, expanded, status, diagnostic de 512 caractères }) ; clés inconnues refusées. Rapport { valid, value, errors, warnings, by_field } de lyxal_core";
 
 DEFINE FUNCTION OVERWRITE fn::mail_queue_batch_report($params: any, $kind: string, $max: int, $extra: object) -> object {
     LET $sized = fn::validation_array_length($params.items, 1, $max);
@@ -324,7 +325,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_queue_complete($params: object) {
         RETURN IF fn::mail_queue_dsn_wanted($s, $r, $r.state) { { submission: $r.submission, action: $r.state, recipient: $r.id } } ELSE { NONE };
     }), |$d| $d IS NOT NONE);
     RETURN fn::mail_queue_lost(array::complement($p.items.recipient, $written.id), $p.language, { dsn: fn::mail_queue_dsn_groups(fn::mail_queue_dsn_owe($due)), done: $written.id });
-} COMMENT "Écrit les remises réussies d'une transaction ({ claim, items : 1 à 100 × { recipient, outcome (delivered : accepté par le serveur final ou remis par la route locale ; relayed : accepté par un serveur sans DSN), host, code, enhanced, tls { version, verified }, at } }) sous la garde de la réservation ; publie mail.submission.delivered ; { dsn : avis dus (NOTIFY=SUCCESS : delivered par la route locale, relayed) [{ submission, action, recipients }], lost } ; tous perdus : MAIL_QUEUE_CLAIM_LOST ; plus de 100 : MAIL_QUEUE_BATCH_TOO_LARGE. Droit : compte de service, session système";
+} COMMENT "Écrit les remises réussies d'une transaction ({ claim, items : 1 à 100 × { recipient, outcome (delivered : accepté par le serveur final ou remis par la route locale ; relayed : accepté par un serveur sans DSN), host, code, enhanced, tls { version, verified, policy }, at } }) sous la garde de la réservation ; publie mail.submission.delivered ; { dsn : avis dus (NOTIFY=SUCCESS : delivered par la route locale, relayed) [{ submission, action, recipients }], lost } ; tous perdus : MAIL_QUEUE_CLAIM_LOST ; plus de 100 : MAIL_QUEUE_BATCH_TOO_LARGE. Droit : compte de service, session système";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_queue_fail

@@ -15,6 +15,15 @@
 //! puis sont abandonnés ; leurs destinataires non écrits sont rendus sans essai compté
 //! (`fn::mail_queue_release`) ; les connexions gardées sont closes par `QUIT`. Arrêt brutal :
 //! les baux expirent et la réservation suivante reprend les destinataires, sans essai compté.
+//!
+//! MTA-STS (sous-lot 7b, plan §5.2) : vers les MX (jamais le relais ni la route locale), la
+//! politique du domaine ([`StsResolver`]) décide des MX retenus et du TLS. `enforce` : seuls les
+//! MX qui correspondent à un motif, aucun → échec temporaire `4.7.5` ; `STARTTLS` exigé et
+//! certificat vérifié avec le nom du MX (`TargetTls::Verified`), MX suivant en cas d'échec,
+//! **jamais de repli en clair**. `testing` : TLS vérifié tenté, puis repli opportuniste (et en
+//! clair, décision E9), l'échec étant compté. Chaque connexion neuve vers un MX est comptée
+//! (mesures, registre des rapports TLS à émettre [`ReportLedger`]) ; une connexion gardée ne
+//! l'est pas.
 
 use async_trait::async_trait;
 use bytes::Bytes;
@@ -49,17 +58,20 @@ use crate::models::{
     QueueFailParams, QueueOutcome, QueueReleaseParams, QueueRenewParams, RecipientState, TlsInfo,
 };
 use crate::outbound::client::{
-    ConnectTarget, Envelope, RcptPlan, RecipientOutcome, RelayCredentials, SmtpConnection,
-    TargetTls, TlsConnectorProvider,
+    ConnectTarget, Envelope, OpenFailure, RcptPlan, RecipientOutcome, RelayCredentials,
+    SmtpConnection, TargetTls, TlsConnectorProvider,
 };
 use crate::outbound::config::{IpFamily, OutboundConfig, OutboundTls, RelayTls};
 use crate::outbound::content;
 use crate::outbound::local::{LocalMessage, LocalOutcome, LocalRoute};
+use crate::outbound::metrics::ConnectionPolicy;
 use crate::outbound::metrics::{stage_name, OutboundMetrics};
 use crate::outbound::mx::{MxHost, MxPlan, ResolveFailure};
 use crate::outbound::pool::{ConnectionPool, DestinationLimiter, PoolKey};
 use crate::outbound::prepare::Preparer;
+use crate::report::{Endpoints, ReportLedger, TallyPolicy};
 use crate::store::MailStore;
+use crate::tls_policy::{AppliedPolicy, PolicyFetcher, StsLookup, StsResolver, TlsFailure};
 use crate::MODULE_ID;
 
 /// Renouvellement des baux pendant les envois, au plus ; un bail plus court est renouvelé au
@@ -102,6 +114,46 @@ pub struct OutboundServices {
     pub organizational: Arc<dyn OrganizationalDomain>,
     /// Clés DKIM ouvertes du nœud.
     pub keys: Arc<DkimKeyCache>,
+    /// Lecture HTTPS des politiques MTA-STS (sous-lot 7b) ; absente : MTA-STS coupé.
+    pub sts_fetcher: Option<Arc<dyn PolicyFetcher>>,
+    /// Registre des rapports TLS à émettre (`[reports] enabled` de l'hôte) ; absent : rien
+    /// n'est compté.
+    pub ledger: Option<ReportLedger>,
+}
+
+/// TLS décidé pour l'envoi d'un groupe vers les MX d'un domaine.
+#[derive(Clone)]
+struct TlsPlan {
+    /// Domaine destinataire.
+    domain: String,
+    /// Politique comptée dans les mesures.
+    policy: ConnectionPolicy,
+    /// Politique MTA-STS appliquée.
+    sts: Option<Arc<AppliedPolicy>>,
+    /// Politique annoncée mais illisible, sans politique en cache.
+    fetch_failure: Option<TlsFailure>,
+}
+
+impl TlsPlan {
+    fn none(domain: &str) -> Self {
+        Self {
+            domain: domain.to_string(),
+            policy: ConnectionPolicy::None,
+            sts: None,
+            fetch_failure: None,
+        }
+    }
+
+    fn enforced(&self) -> bool {
+        self.policy == ConnectionPolicy::StsEnforce
+    }
+
+    fn label(&self) -> &'static str {
+        match (self.policy, self.fetch_failure) {
+            (ConnectionPolicy::None, Some(failure)) => failure.as_str(),
+            (policy, _) => policy.as_str(),
+        }
+    }
 }
 
 /// Destinataires réservés d'un groupe : même envoi, même destination.
@@ -126,6 +178,9 @@ struct Inner {
     /// Contenus illisibles par envoi (nœud) : deux fois de suite → échec définitif `5.3.0`.
     content_failures: Mutex<HashMap<String, u32>>,
     wake: Arc<Notify>,
+    /// Politiques MTA-STS (sous-lot 7b) : sans relais, avec `mta_sts`, un lecteur et le TLS de
+    /// l'hôte.
+    sts: Option<Arc<StsResolver>>,
 }
 
 /// Worker d'envoi du nœud.
@@ -160,6 +215,20 @@ impl OutboundDispatcher {
             config.hostname.clone(),
         );
         let metrics = Arc::new(OutboundMetrics::default());
+        if let Some(ledger) = &services.ledger {
+            metrics.attach_ledger(ledger.clone());
+        }
+        let sts = match &services.sts_fetcher {
+            Some(fetcher) if config.mta_sts && config.relay.is_none() && services.tls.is_some() => {
+                Some(Arc::new(StsResolver::new(
+                    services.resolver.clone(),
+                    services.store.clone(),
+                    fetcher.clone(),
+                    metrics.clone(),
+                )))
+            }
+            _ => None,
+        };
         let local = LocalRoute::new(
             services.store.clone(),
             services.pipeline.clone(),
@@ -186,6 +255,7 @@ impl OutboundDispatcher {
                 inflight: Mutex::new(HashMap::new()),
                 content_failures: Mutex::new(HashMap::new()),
                 wake: Arc::new(Notify::new()),
+                sts,
                 config,
                 services,
             }),
@@ -200,6 +270,12 @@ impl OutboundDispatcher {
     /// Réveil du worker (dépôt fait sur ce nœud).
     pub fn waker(&self) -> Arc<Notify> {
         self.inner.wake.clone()
+    }
+
+    /// Politiques MTA-STS du nœud (relues par la tâche `mail.sts_refresh`), si MTA-STS est
+    /// appliqué.
+    pub fn sts(&self) -> Option<Arc<StsResolver>> {
+        self.inner.sts.clone()
     }
 }
 
@@ -715,14 +791,100 @@ impl Inner {
         }
     }
 
-    /// Connexion vers un serveur : gardée, sinon ouverte (repli en clair une fois si la
-    /// poignée de main opportuniste échoue). `Err(répondu)` si aucune connexion.
+    /// TLS de l'envoi vers les MX de `domain` : politique MTA-STS si elle s'applique.
+    async fn tls_plan(&self, domain: &str) -> TlsPlan {
+        let Some(sts) = self.sts.as_ref() else {
+            return TlsPlan::none(domain);
+        };
+        let mut plan = TlsPlan::none(domain);
+        match sts.lookup(domain).await {
+            StsLookup::NoPolicy => {}
+            StsLookup::FetchFailed(failure) => plan.fetch_failure = Some(failure),
+            StsLookup::Policy(policy) => {
+                plan.policy = if policy.enforced() {
+                    ConnectionPolicy::StsEnforce
+                } else {
+                    ConnectionPolicy::StsTesting
+                };
+                plan.sts = Some(policy);
+            }
+        }
+        plan
+    }
+
+    /// Compte une connexion neuve vers un MX : mesures, et registre des rapports TLS à émettre
+    /// (une politique annoncée mais illisible est comptée comme telle, quelle que soit l'issue
+    /// de la connexion).
+    fn tally(&self, plan: &TlsPlan, endpoints: Endpoints<'_>, failure: Option<TlsFailure>) {
+        self.metrics.policy_connection(plan.policy, failure);
+        let Some(ledger) = &self.services.ledger else {
+            return;
+        };
+        let (policy, failure) = match (&plan.sts, plan.fetch_failure) {
+            (_, Some(fetch)) => (
+                TallyPolicy::Sts {
+                    id: None,
+                    lines: None,
+                },
+                Some(fetch),
+            ),
+            (Some(sts), None) => (
+                TallyPolicy::Sts {
+                    id: Some(&sts.id),
+                    lines: Some(&sts.lines),
+                },
+                failure,
+            ),
+            (None, None) => (TallyPolicy::NoPolicyFound, failure),
+        };
+        ledger.record_tls(&plan.domain, policy, failure, endpoints);
+    }
+
+    /// Ouvre une connexion vers `target`, avec une reconnexion en clair au même hôte si la
+    /// poignée de main opportuniste échoue (décision E9) ; rend aussi l'échec TLS de la
+    /// première tentative et le repli.
+    async fn open_with_fallback(
+        &self,
+        target: &mut ConnectTarget,
+        ehlo: &Domain,
+        credentials: Option<&RelayCredentials>,
+    ) -> (
+        Result<SmtpConnection, OpenFailure>,
+        Option<TlsFailure>,
+        bool,
+    ) {
+        let provider = self.services.tls.as_deref();
+        let opened =
+            SmtpConnection::open(target, ehlo, provider, credentials, &self.config.timeouts).await;
+        match opened {
+            Err(failure) if failure.tls_failed && target.tls == TargetTls::Opportunistic => {
+                target.tls = TargetTls::Plain;
+                let retried =
+                    SmtpConnection::open(target, ehlo, provider, None, &self.config.timeouts).await;
+                (retried, failure.tls_failure, true)
+            }
+            other => (other, None, false),
+        }
+    }
+
+    /// Connexion vers un serveur : gardée, sinon ouverte. Sous une politique MTA-STS, TLS
+    /// vérifié avec le nom du MX ; en `testing`, repli opportuniste (puis en clair) après un
+    /// échec ; en `enforce`, jamais. `Err(répondu)` si aucune connexion.
     async fn connect(
         &self,
         host: &MxHost,
         ehlo: &Domain,
+        plan: &TlsPlan,
     ) -> Result<(SmtpConnection, PoolKey), bool> {
-        let tls = self.target_tls();
+        let base = self.target_tls();
+        let sts = plan.sts.is_some() && base == TargetTls::Opportunistic;
+        let first = if sts { TargetTls::Verified } else { base };
+        let pooled: &[TargetTls] = match (sts, plan.enforced()) {
+            (true, true) => &[TargetTls::Verified],
+            (true, false) => &[TargetTls::Verified, TargetTls::Opportunistic],
+            (false, _) => std::slice::from_ref(&first),
+        };
+        let mx_route = self.config.relay.is_none();
         let port = self
             .config
             .relay
@@ -730,14 +892,16 @@ impl Inner {
             .map_or(self.config.smtp_port, |r| r.port);
         let mut answered = false;
         for ip in &host.addresses {
-            let key = PoolKey {
-                host: host.name.clone(),
-                ip: *ip,
-                tls,
-            };
-            if let Some(connection) = self.pool.take(&key) {
-                self.metrics.connection(true);
-                return Ok((connection, key));
+            for tls in pooled {
+                let key = PoolKey {
+                    host: host.name.clone(),
+                    ip: *ip,
+                    tls: *tls,
+                };
+                if let Some(connection) = self.pool.take(&key) {
+                    self.metrics.connection(true);
+                    return Ok((connection, key));
+                }
             }
             let credentials = match self.relay_credentials().await {
                 Ok(credentials) => credentials,
@@ -750,39 +914,64 @@ impl Inner {
                 host: host.name.clone(),
                 ip: *ip,
                 port,
-                tls,
+                tls: first,
                 source: self.source(*ip),
             };
-            let provider = self.services.tls.as_deref();
-            let mut opened = SmtpConnection::open(
-                &target,
-                ehlo,
-                provider,
-                credentials.as_ref(),
-                &self.config.timeouts,
-            )
-            .await;
-            let mut fallback = false;
-            if let Err(failure) = &opened {
-                if failure.tls_failed && tls == TargetTls::Opportunistic {
-                    // Une reconnexion en clair au même hôte (décision E9)
-                    fallback = true;
-                    target.tls = TargetTls::Plain;
-                    opened =
-                        SmtpConnection::open(&target, ehlo, provider, None, &self.config.timeouts)
-                            .await;
+            let endpoints = |local_ip| Endpoints {
+                mx: &host.name,
+                mx_ip: *ip,
+                local_ip,
+            };
+            let (mut opened, mut first_failure, mut fallback) = self
+                .open_with_fallback(&mut target, ehlo, credentials.as_ref())
+                .await;
+            let mut verified_failed = false;
+            if sts {
+                if let Err(failure) = &opened {
+                    if let Some(tls_failure) = failure.tls_failure {
+                        // Échec du TLS vérifié exigé par la politique : compté
+                        verified_failed = true;
+                        self.tally(plan, endpoints(failure.local_ip), Some(tls_failure));
+                        if !plan.enforced() {
+                            // testing : opportuniste, puis en clair (décision E9)
+                            target.tls = TargetTls::Opportunistic;
+                            let (retried, _, _) =
+                                self.open_with_fallback(&mut target, ehlo, None).await;
+                            opened = retried;
+                            fallback = true;
+                            first_failure = None;
+                        }
+                    }
                 }
             }
             match opened {
                 Ok(connection) => {
                     self.metrics.connection(false);
                     self.metrics.tls(connection.tls.is_some(), fallback);
+                    if mx_route && !verified_failed {
+                        let failure = match (connection.tls.is_some(), first_failure) {
+                            (_, Some(failure)) => Some(failure),
+                            (true, None) => None,
+                            (false, None) => Some(TlsFailure::StarttlsNotSupported),
+                        };
+                        self.tally(plan, endpoints(connection.local_ip), failure);
+                    }
+                    let key = PoolKey {
+                        host: host.name.clone(),
+                        ip: *ip,
+                        tls: if verified_failed {
+                            TargetTls::Opportunistic
+                        } else {
+                            first
+                        },
+                    };
                     return Ok((connection, key));
                 }
                 Err(failure) => {
-                    answered |= failure.answered();
+                    answered |= failure.answered() || verified_failed;
                     tracing::debug!(
                         stage = stage_name(failure.stage),
+                        tls = failure.tls_failure.map(TlsFailure::as_str).unwrap_or("-"),
                         "connexion à un serveur en échec"
                     );
                 }
@@ -828,6 +1017,61 @@ impl Inner {
                 )
             }
         };
+        // MTA-STS (MX seulement) : MX retenus et TLS décidés par la politique du domaine
+        let plan = if self.config.relay.is_none() {
+            self.tls_plan(&job.domain).await
+        } else {
+            TlsPlan::none(&job.domain)
+        };
+        let hosts = match plan.sts.as_ref().filter(|_| plan.enforced()) {
+            Some(policy) => {
+                let (allowed, refused): (Vec<MxHost>, Vec<MxHost>) = hosts
+                    .into_iter()
+                    .partition(|host| policy.policy.allows(&host.name));
+                if allowed.is_empty() {
+                    if let Some((host, ip)) = refused
+                        .first()
+                        .and_then(|host| host.addresses.first().map(|ip| (host, *ip)))
+                    {
+                        self.tally(
+                            &plan,
+                            Endpoints {
+                                mx: &host.name,
+                                mx_ip: ip,
+                                local_ip: None,
+                            },
+                            Some(TlsFailure::ValidationFailure),
+                        );
+                    }
+                    self.metrics.sts_held(job.items.len());
+                    tracing::info!(
+                        destination = %domain_label(&self.config, &job.domain),
+                        policy = plan.label(),
+                        outcome = "no_mx_match",
+                        "politique TLS de l'envoi : aucun MX conforme, destinataires retenus"
+                    );
+                    return Self::failed_all(
+                        job,
+                        AttemptStage::Tls,
+                        false,
+                        Some(451),
+                        Some("4.7.5"),
+                        Some("MTA-STS: no MX matches policy".to_string()),
+                        None,
+                    );
+                }
+                allowed
+            }
+            None => hosts,
+        };
+        if plan.policy != ConnectionPolicy::None || plan.fetch_failure.is_some() {
+            tracing::info!(
+                destination = %domain_label(&self.config, &job.domain),
+                policy = plan.label(),
+                mx = hosts.len(),
+                "politique TLS de l'envoi"
+            );
+        }
         let Some(ehlo) = Domain::parse(&self.config.hostname) else {
             return Self::failed_all(job, AttemptStage::Connect, false, None, None, None, None);
         };
@@ -891,7 +1135,7 @@ impl Inner {
         let mut connected = None;
         let mut answered = false;
         for host in &hosts {
-            match self.connect(host, &ehlo).await {
+            match self.connect(host, &ehlo, &plan).await {
                 Ok(connection) => {
                     connected = Some(connection);
                     break;
@@ -903,8 +1147,21 @@ impl Inner {
             if !answered {
                 self.metrics.unreachable();
             }
-            let mut failed =
-                Self::failed_all(job, AttemptStage::Connect, false, None, None, None, None);
+            let mut failed = if plan.enforced() && answered {
+                // Aucun MX joint en TLS vérifié : retenus, jamais envoyés en clair
+                self.metrics.sts_held(job.items.len());
+                Self::failed_all(
+                    job,
+                    AttemptStage::Tls,
+                    false,
+                    Some(451),
+                    Some("4.7.5"),
+                    Some("MTA-STS: no MX with valid TLS".to_string()),
+                    None,
+                )
+            } else {
+                Self::failed_all(job, AttemptStage::Connect, false, None, None, None, None)
+            };
             for (index, slot) in written.into_iter().enumerate() {
                 if let Some(item) = slot {
                     failed[index] = item;
@@ -926,6 +1183,11 @@ impl Inner {
         let tls = connection.tls.map(|info| TlsInfo {
             version: Some(info.version.to_string()),
             verified: info.verified,
+            policy: self
+                .config
+                .relay
+                .is_none()
+                .then(|| if plan.sts.is_some() { "sts" } else { "none" }.to_string()),
         });
         let dsn_offered = connection.extensions.dsn;
         let host = connection.host.clone();

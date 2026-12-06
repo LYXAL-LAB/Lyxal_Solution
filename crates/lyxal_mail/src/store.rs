@@ -41,7 +41,8 @@ use crate::models::{
 use crate::models::{
     DmarcRowsParams, ReportCloseParams, ReportClosed, ReportDetail, ReportGetParams, ReportList,
     ReportListParams, ReportOpenParams, ReportOpened, ReportPurgeParams, ReportRowsAdded,
-    ReportSummary, ReportSummaryParams, ReportsPurged, TlsRowsParams,
+    ReportSummary, ReportSummaryParams, ReportsPurged, TallyFlushParams, TallyFlushResult,
+    TlsRowsParams,
 };
 use crate::models::{
     MessageFlagsPage, MessageKeysParams, MessageSearchPage, MessageSearchParams, MessageUidPage,
@@ -58,6 +59,10 @@ use crate::models::{
     SieveScript, SieveScriptDeleted, SieveScriptGetParams, SieveScriptListParams, SieveScriptPage,
     SieveScriptPutParams, SieveScriptRefParams, SieveScriptWritten, SieveSeenClaim,
     SieveSeenClaimParams, SieveSpace, SieveSpaceParams,
+};
+use crate::models::{
+    StsDue, StsDueParams, StsPolicies, StsPolicyGetParams, StsPolicyStoreParams,
+    StsPolicyStoreResult, StsServeParams, StsServed,
 };
 
 /// Store de `lyxal_mail` sur un client SurrealDB (`Surreal<Any>`), ou sur le pool de
@@ -642,8 +647,36 @@ impl MailStore {
         self.call_fn("mail_report_summary", params).await
     }
 
-    /// `fn::mail_report_purge` : maintenance des rapports reçus.
+    /// `fn::mail_report_purge` : maintenance des rapports reçus et des comptes à émettre.
     pub async fn report_purge(&self, params: ReportPurgeParams) -> Call<ReportsPurged> {
         self.call_fn("mail_report_purge", params).await
+    }
+
+    /// `fn::mail_report_tally_flush` : ajoute un lot de comptes du registre du nœud.
+    pub async fn report_tally_flush(&self, params: TallyFlushParams) -> Call<TallyFlushResult> {
+        self.call_fn("mail_report_tally_flush", params).await
+    }
+
+    /// `fn::mail_sts_policy_get` : politiques MTA-STS valides en cache.
+    pub async fn sts_policy_get(&self, params: StsPolicyGetParams) -> Call<StsPolicies> {
+        self.call_fn("mail_sts_policy_get", params).await
+    }
+
+    /// `fn::mail_sts_policy_store` : range une politique lue ou note un échec de lecture.
+    pub async fn sts_policy_store(
+        &self,
+        params: StsPolicyStoreParams,
+    ) -> Call<StsPolicyStoreResult> {
+        self.call_fn("mail_sts_policy_store", params).await
+    }
+
+    /// `fn::mail_sts_due` : politiques à relire, expirées retirées.
+    pub async fn sts_due(&self, params: StsDueParams) -> Call<StsDue> {
+        self.call_fn("mail_sts_due", params).await
+    }
+
+    /// `fn::mail_sts_policy_serve` : politique d'un de nos domaines, servie par l'hôte.
+    pub async fn sts_policy_serve(&self, params: StsServeParams) -> Call<StsServed> {
+        self.call_fn("mail_sts_policy_serve", params).await
     }
 }

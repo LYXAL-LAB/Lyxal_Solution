@@ -18,6 +18,6 @@ pub use memory::{MemoryBudget, MemoryClass, MemoryReservation, ReservationScope,
 pub use ratelimit::{IpRateLimiter, WindowLimit, DEFAULT_MAX_TRACKED_NETWORKS};
 pub use refusal::{refusal_line, RefusalReason, REFUSAL_WRITE_TIMEOUT};
 pub use session::{
-    BoxedStream, ConnectionInfo, MailProtocol, MailStream, NetError, Session, SessionEnd,
-    SessionHandler, SessionLimits, TlsInfo, TlsMode, TlsState, TlsUpgrade,
+    BoxedStream, CertificateFailure, ConnectionInfo, MailProtocol, MailStream, NetError, Session,
+    SessionEnd, SessionHandler, SessionLimits, TlsInfo, TlsMode, TlsState, TlsUpgrade,
 };

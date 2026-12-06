@@ -69,3 +69,31 @@ IF !record::exists(scheduler_task:⟨mail.dkim_provision⟩) THEN (
         updated_at: time::now()
     }
 ) END;
+
+-- Politiques MTA-STS des domaines destinataires (lot 7, sous-lot 7b, plan §5.1) : politiques qui
+-- expirent dans moins de 24 heures relues (TXT puis HTTPS par lyxal_outbound), politiques
+-- expirées depuis plus de 7 jours retirées. Toutes les heures ; handler de l'hôte (StsRefresher),
+-- inscrit seulement sur un nœud qui envoie avec MTA-STS.
+IF !record::exists(auth_permission:⟨mail.sts_refresh.run⟩) THEN (
+    CREATE auth_permission:⟨mail.sts_refresh.run⟩ CONTENT { code: "mail.sts_refresh.run", module: "lyxal_groupware", scope: "installation", description: { fr: "Faire exécuter la relecture des politiques MTA-STS (réservée à l'hôte)", en: "Run the MTA-STS policy refresh (host only)" } }
+) END;
+
+IF !record::exists(scheduler_task:⟨mail.sts_refresh⟩) THEN (
+    CREATE scheduler_task:⟨mail.sts_refresh⟩ CONTENT {
+        module: "lyxal_mail",
+        executor: "handler",
+        target: "mail.sts_refresh",
+        permission: "mail.sts_refresh.run",
+        args_schema: NONE,
+        queue: scheduler_queue:default,
+        priority: 6,
+        retry: { max_attempts: 3, strategy: "exponential", initial_delay: 30s, max_delay: 5m },
+        timeout: 30m,
+        unique_for: NONE,
+        scope: "installation",
+        state: "active",
+        description: { fr: "Politiques MTA-STS des domaines destinataires : relecture avant expiration, retrait des politiques expirées", en: "MTA-STS policies of recipient domains: refresh before expiry, removal of expired policies" },
+        created_at: time::now(),
+        updated_at: time::now()
+    }
+) END;

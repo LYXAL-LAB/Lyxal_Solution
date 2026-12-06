@@ -1091,6 +1091,77 @@ le Core ou un autre module.
     au-delà de la conservation, rapports restés ouverts plus d'une heure) ; mesures des rapports
     ajoutées à celles de la session SMTP.
 
+**Sous-lot 7b (MTA-STS, collecte TLS).** Soumises au CTO ; aucune ne touche `lyxal_crypto`, le Core
+ou un autre module (`lyxal_outbound` utilisé tel quel).
+
+*Données et fonctions SurrealQL*
+
+1. **Lecture de la politique** (`lyxal_mail_proto::tls_policy`) : `max_age` au-delà de
+   31 557 600 s rend la politique invalide (pas de bornage silencieux) ; 32 motifs `mx` et
+   64 Kio au plus ; `version` et `mode` sensibles à la casse ; fins de ligne LF acceptées ; pour
+   un champ répété (hors `mx`), la première valeur est gardée.
+2. **`fn::mail_sts_policy_store`** : date de lecture prise par `time::now()` (aucun paramètre
+   `fetched_at`) ; la forme « échec » n'est notée que sur une fiche existante et ajoute à
+   `failures` ; l'erreur est un des types de la RFC 8460.
+3. **`fn::mail_sts_policy_serve`** reçoit `mx` de l'hôte (la liste des MX publiés vit dans sa
+   configuration, `[dns.publish] mx_hosts`, sinon `smtp.hostname`).
+4. **Publication** : la configuration DNS gagne `mta_sts { host, certificates }` (facultatif) ; la
+   couverture de `mta-sts.<domaine>` par un certificat (nom exact ou `*.<domaine>`) est calculée
+   en SurrealQL ; `fn::mail_dns_sync` rend `sts_uncovered`, recopié par la tâche
+   `mail.dkim_provision` dans la sonde (`StsCoverage`). Remplace le paramètre `mta_sts_hosts` du
+   plan.
+5. **Réglage du domaine** : `mta_sts` vaut `{ mode: none, max_age: 604800 }` par défaut.
+6. **`mail_report_batch`** garde `{ kind, items, at }`, sans le nœud.
+7. **Comptes** : `kind` limité à `tls` au 7b ; comptes purgés 7 jours après leur jour (7c passera
+   à « 7 jours après l'envoi du rapport »), lots après 2 jours ; la maintenance rend
+   `report_tallies` (comptes et lots). La table `mail_report_job` est reportée au 7c.
+
+*Rust, envoi*
+
+8. **`last_result.tls.policy`** vaut `none` ou `sts` (`tlsa` au 7e) ; rien n'est noté vers le relais.
+9. **Mode `none`** : traité comme « pas de politique », compté `no-policy-found`.
+10. **Échecs de lecture** : sans politique gardée, compté avec `policy_type: sts` et
+    `sts-policy-fetch-error` ; tous les échecs de `lyxal_outbound` donnent `sts-policy-fetch-error`
+    (`sts-webpki-invalid` ne peut pas être distingué à travers lui) ; texte illisible ou type autre
+    que `text/plain` : `sts-policy-invalid`. Une politique `enforce` sans MX retenu est comptée
+    `validation-failure`.
+11. **Connexions comptées** : seules les connexions neuves vers un MX ; une connexion reprise du
+    pool ne l'est pas.
+12. **Échec TLS sous `enforce`** : compté comme une réponse du serveur, la destination n'est donc
+    pas suspendue comme injoignable ; aucun MX en TLS valide : échec temporaire `451 4.7.5`
+    « MTA-STS: no MX with valid TLS » (texte du plan pour « aucun MX retenu » :
+    « MTA-STS: no MX matches policy »).
+13. **Classement des certificats refusés** dans l'hôte (`NetError::TlsCertificate`, lecture de
+    l'erreur de `rustls`) : dates → `certificate-expired`, nom → `certificate-host-mismatch`,
+    autorité inconnue, signature, encodage, révocation, usage → `certificate-not-trusted`, le
+    reste → `validation-failure`.
+14. **`lyxal_outbound`** passe des dépendances d'essai aux dépendances de `lyxal_mail`.
+15. **Conditions d'application** : MTA-STS n'est appliqué que si `outbound.mta_sts`, sans relais
+    sortant, avec le TLS de l'hôte et un lecteur de politique ; sinon envoi du lot 6 et rien n'est
+    compté pour TLS-RPT au titre de MTA-STS.
+16. **`testing`** : après l'échec du TLS vérifié, la connexion de repli (opportuniste, puis en
+    clair) est rangée dans le pool sous la clé opportuniste et n'est pas comptée une seconde fois.
+17. **Mémoire du nœud** : les réponses négatives (pas de politique, lecture en échec) sont aussi
+    gardées 5 minutes (au plus l'expiration de la politique).
+
+*Hôte*
+
+18. **`[reports] enabled`** ne règle au 7b que la collecte (registre et worker
+    `lyxal_mail:mail.report_ledger`, qui exige aussi `outbound.enabled`) ; la réception des
+    rapports n'en dépend pas. `organization`, `contact` et `from` arrivent au 7c.
+19. **Sonde** : `sts_uncovered` n'est calculé que si `[dns.publish]` est actif ; avant le premier
+    passage complet, la couverture est inconnue (pas de « dégradé »).
+20. **Écoute `[mta_sts]`** : sockets liées par `bootstrap` avant l'installation et remises à
+    `runtime::start` (nouveau paramètre, appelants mis à jour) ; worker `lyxal_mail:mail.mta_sts`
+    (`Required`) ; pas de listes ni de limites par réseau des écoutes du courrier, mais 1 024
+    connexions simultanées au plus (au-delà : fermée) ; `HEAD` accepté ; nom comparé sans port,
+    point final ni casse, autorité de HTTP/2 lue comme `Host` ; réponses négatives gardées 60 s
+    comme les politiques ; base en panne : `503`, non gardé. Dépendance `hyper-util`
+    (`server-graceful`, déjà dans l'arbre par `lyxal_host`) pour l'arrêt gracieux.
+21. **Tâche `mail.sts_refresh`** : handler inscrit sur chaque nœud et planification toujours
+    créée ; sur un nœud sans MTA-STS, le passage rend `skipped` (comme `mail.dkim_provision` sans
+    clé maîtresse).
+
 ---
 
 ## 18. Checklist (§13 des standards)
@@ -1120,4 +1191,4 @@ le Core ou un autre module.
   `mta_sts`, `dane` de Stalwart ; Mox), aucune partie `LicenseRef-SEL` (extraits de
   `reporting/{analysis,index}.rs` non repris).
 * [x] **Validation explicite du CTO** (plan entier, Q1 à Q16) : 2026-12-05, décisions W1 à W16
-  (§17) ; décisions d'exécution en §17.1 (7a validées par le CTO le 2026-12-05).
+  (§17) ; décisions d'exécution en §17.1 (7a validées par le CTO le 2026-12-05 ; 7b soumises au CTO).

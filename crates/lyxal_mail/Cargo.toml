@@ -14,6 +14,9 @@ description = "Serveur de courrier de Lyxal OS : modèle de données SurrealQL, 
 # du §11.3 ; mail-auth n'est jamais une dépendance, décision S1).
 lyxal_crypto.workspace = true
 lyxal_mail_proto.workspace = true
+# Lecture HTTPS des politiques MTA-STS (sous-lot 7b) : client sortant commun (§11.6 des
+# standards ; paquet permissif, sens AGPL → permissif seulement).
+lyxal_outbound.workspace = true
 lyxal_runtime.workspace = true
 # Clés DKIM et identifiants du relais sortant (lot 6) : coffre-fort de l'hôte
 lyxal_secrets.workspace = true
@@ -64,8 +67,6 @@ time = { version = "0.3", default-features = false, features = ["std"] }
 # jamais l'inverse (scripts/ci/check_agpl_isolation.py). Le code du courrier n'en dépend pas
 # (contrat public SurrealQL seulement).
 lyxal_infra = { workspace = true, features = ["test-provider"] }
-# Réglages du client sortant commun passés au faux fournisseur de lyxal_infra (permissif).
-lyxal_outbound.workspace = true
 proptest = "1.5"
 # Dialogues SMTP des essais sur une vraie socket ; temps simulé de la veille IMAP (test-util :
 # fonction de tokio, aucune crate nouvelle)

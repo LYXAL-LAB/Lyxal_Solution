@@ -107,6 +107,13 @@ DEFINE FUNCTION OVERWRITE fn::mail_domain_create($params: object) {
             subaddress_separator: { pipeline: [{ rule: "enum", options: { allowed: ["+", "none"], case_sensitive: true } }], default: "+" },
             dmarc_report_local: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 64 } }], default: "dmarc-reports" },
             tls_report_local: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 64 } }], default: "tls-reports" },
+            mta_sts: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: {
+                fields: {
+                    mode: { pipeline: [{ rule: "enum", options: { allowed: ["none", "testing", "enforce"], case_sensitive: true } }], required: true },
+                    max_age: { pipeline: [{ rule: "integer", options: { min_value: 86400, max_value: 31557600 } }], default: 604800 }
+                },
+                unknown_keys: "reject"
+            } } }] },
             language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
         },
         unknown_keys: "reject"
@@ -139,11 +146,12 @@ DEFINE FUNCTION OVERWRITE fn::mail_domain_create($params: object) {
     LET $created = (CREATE ONLY mail_domain CONTENT {
         tenant: $source.organization, auth_domain: $source.id, name: $source.domain,
         subaddress_separator: IF $p.subaddress_separator = "none" { NONE } ELSE { $p.subaddress_separator },
-        dmarc_report_local: $locals[0].local_part, tls_report_local: $locals[1].local_part
+        dmarc_report_local: $locals[0].local_part, tls_report_local: $locals[1].local_part,
+        mta_sts: $p.mta_sts ?? { mode: "none", max_age: 604800 }
     });
     IF $created == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_domain" }); };
     RETURN fn::result_ok($created);
-} COMMENT "Déclare un domaine de courrier ({ auth_domain, subaddress_separator (+ par défaut, ou none), dmarc_report_local (dmarc-reports par défaut) et tls_report_local (tls-reports par défaut) : parties locales distinctes qui reçoivent les rapports DMARC et TLS, sous-lot 7a ; préfixe rp= réservé, MAIL_ADDRESS_RESERVED ; égales, MAIL_REPORT_ADDRESS_CONFLICT }) sur un domaine vérifié de l'organisation dans lyxal_auth (décision M9), sous le même nom, en forme ASCII (décision M10) ; MAIL_DOMAIN_NOT_VERIFIED, MAIL_DOMAIN_EXISTS ; publie mail.domain.created. Droit : gestion";
+} COMMENT "Déclare un domaine de courrier ({ auth_domain, subaddress_separator (+ par défaut, ou none), dmarc_report_local (dmarc-reports par défaut) et tls_report_local (tls-reports par défaut) : parties locales distinctes qui reçoivent les rapports DMARC et TLS, sous-lot 7a ; préfixe rp= réservé, MAIL_ADDRESS_RESERVED ; égales, MAIL_REPORT_ADDRESS_CONFLICT ; mta_sts { mode (none, testing, enforce), max_age (86 400 à 31 557 600 s, 604 800 par défaut) } : politique MTA-STS servie et publiée, sous-lot 7b, none par défaut }) sur un domaine vérifié de l'organisation dans lyxal_auth (décision M9), sous le même nom, en forme ASCII (décision M10) ; MAIL_DOMAIN_NOT_VERIFIED, MAIL_DOMAIN_EXISTS ; publie mail.domain.created. Droit : gestion";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_domain_get
@@ -209,6 +217,13 @@ DEFINE FUNCTION OVERWRITE fn::mail_domain_update($params: object) {
             backscatter_protection: { pipeline: [{ rule: "boolean" }] },
             dmarc_report_local: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 64 } }] },
             tls_report_local: { pipeline: [{ rule: "required_string", options: { min_length: 1, max_length: 64 } }] },
+            mta_sts: { pipeline: [{ rule: "is_object" }, { rule: "object", options: { schema: {
+                fields: {
+                    mode: { pipeline: [{ rule: "enum", options: { allowed: ["none", "testing", "enforce"], case_sensitive: true } }], required: true },
+                    max_age: { pipeline: [{ rule: "integer", options: { min_value: 86400, max_value: 31557600 } }], default: 604800 }
+                },
+                unknown_keys: "reject"
+            } } }] },
             clear: { pipeline: [{ rule: "array_of_strings", options: { allow_empty: true } }, { rule: "each", options: { pipeline: [{ rule: "enum", options: { allowed: ["catch_all", "postmaster"], case_sensitive: true } }] } }], default: [] },
             language: { pipeline: [{ rule: "language_code", options: { allow_alpha3: false } }], default: "fr" }
         },
@@ -254,10 +269,11 @@ DEFINE FUNCTION OVERWRITE fn::mail_domain_update($params: object) {
         module_senders = IF $senders IS NONE { module_senders } ELSE { $senders.local_part },
         backscatter_protection = $p.backscatter_protection ?? backscatter_protection,
         dmarc_report_local = $report_locals[0].local_part,
-        tls_report_local = $report_locals[1].local_part);
+        tls_report_local = $report_locals[1].local_part,
+        mta_sts = $p.mta_sts ?? mta_sts);
     IF $updated == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_domain" }); };
     RETURN fn::result_ok($updated);
-} COMMENT "Modifie un domaine de courrier ({ domain, state (active, disabled : aucune adresse du domaine n'est résolue), subaddress_separator (+ ou none), catch_all (compte attrape-tout : reçoit les adresses inconnues du domaine), postmaster (compte qui reçoit postmaster@<domaine> sans adresse inscrite), module_senders (0 à 20 parties locales sous lesquelles les modules envoient : jamais une adresse inscrite, MAIL_MODULE_SENDER_CONFLICT ; préfixe rp= réservé, MAIL_ADDRESS_RESERVED), backscatter_protection (refus des avis à expéditeur vide adressés à une adresse ordinaire, vrai par défaut), dmarc_report_local et tls_report_local (parties locales des adresses de rapport, sous-lot 7a : distinctes, ni adresse inscrite ni expéditeur des modules, MAIL_REPORT_ADDRESS_CONFLICT ; préfixe rp= réservé, MAIL_ADDRESS_RESERVED), clear (champs à effacer : catch_all, postmaster) }) ; un champ absent est conservé ; attrape-tout et postmaster : comptes actifs de l'organisation du domaine (MAIL_ACCOUNT_NOT_FOUND, MAIL_ACCOUNT_DISABLED, MAIL_ACCOUNT_DELETING). Droit : gestion";
+} COMMENT "Modifie un domaine de courrier ({ domain, state (active, disabled : aucune adresse du domaine n'est résolue), subaddress_separator (+ ou none), catch_all (compte attrape-tout : reçoit les adresses inconnues du domaine), postmaster (compte qui reçoit postmaster@<domaine> sans adresse inscrite), module_senders (0 à 20 parties locales sous lesquelles les modules envoient : jamais une adresse inscrite, MAIL_MODULE_SENDER_CONFLICT ; préfixe rp= réservé, MAIL_ADDRESS_RESERVED), backscatter_protection (refus des avis à expéditeur vide adressés à une adresse ordinaire, vrai par défaut), dmarc_report_local et tls_report_local (parties locales des adresses de rapport, sous-lot 7a : distinctes, ni adresse inscrite ni expéditeur des modules, MAIL_REPORT_ADDRESS_CONFLICT ; préfixe rp= réservé, MAIL_ADDRESS_RESERVED), mta_sts { mode (none, testing, enforce), max_age (86 400 à 31 557 600 s, 604 800 par défaut) } (politique MTA-STS servie par lyxal-groupware et publiée dans le DNS, sous-lot 7b ; jamais changée automatiquement), clear (champs à effacer : catch_all, postmaster) }) ; un champ absent est conservé ; attrape-tout et postmaster : comptes actifs de l'organisation du domaine (MAIL_ACCOUNT_NOT_FOUND, MAIL_ACCOUNT_DISABLED, MAIL_ACCOUNT_DELETING). Droit : gestion";
 
 -- ----------------------------------------------------------------------------
 -- fn::mail_domain_delete

@@ -35,10 +35,22 @@ pub struct Domain {
     pub dmarc_report_local: String,
     /// Partie locale de l'adresse qui reçoit les rapports TLS (`tls-reports` par défaut).
     pub tls_report_local: String,
+    /// Politique MTA-STS du domaine (sous-lot 7b).
+    pub mta_sts: DomainMtaSts,
     /// Création.
     pub created_at: MailDatetime,
     /// Dernière modification.
     pub updated_at: MailDatetime,
+}
+
+/// Politique MTA-STS d'un domaine (RFC 8461, sous-lot 7b) : servie par `lyxal-groupware` et
+/// publiée dans le DNS quand le mode n'est pas `none`.
+#[derive(Debug, Clone, PartialEq, Eq, SurrealValue)]
+pub struct DomainMtaSts {
+    /// Mode : `none` (défaut, rien n'est publié), `testing` ou `enforce`.
+    pub mode: String,
+    /// Durée de vie annoncée, en secondes (86 400 à 31 557 600 ; 604 800 par défaut).
+    pub max_age: i64,
 }
 
 /// Paramètres de `fn::mail_domain_create`.
@@ -52,6 +64,8 @@ pub struct DomainCreateParams {
     pub dmarc_report_local: Option<String>,
     /// Partie locale de l'adresse des rapports TLS (`tls-reports` par défaut).
     pub tls_report_local: Option<String>,
+    /// Politique MTA-STS (`none` par défaut).
+    pub mta_sts: Option<DomainMtaSts>,
 }
 
 /// Paramètres de `fn::mail_domain_get` et `fn::mail_domain_delete`.
@@ -106,6 +120,8 @@ pub struct DomainUpdateParams {
     pub dmarc_report_local: Option<String>,
     /// Partie locale de l'adresse des rapports TLS.
     pub tls_report_local: Option<String>,
+    /// Politique MTA-STS du domaine, choisie par l'administrateur (jamais automatiquement).
+    pub mta_sts: Option<DomainMtaSts>,
     /// Champs à effacer : `catch_all`, `postmaster`.
     pub clear: Vec<String>,
 }

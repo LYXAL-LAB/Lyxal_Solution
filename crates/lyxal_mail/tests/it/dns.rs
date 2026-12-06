@@ -53,6 +53,7 @@ fn config() -> DnsPublishConfig {
         spf: "v=spf1 a:mx.lyxal.test -all".into(),
         dmarc: "v=DMARC1; p=none".into(),
         ttl: None,
+        mta_sts: None,
     }
 }
 

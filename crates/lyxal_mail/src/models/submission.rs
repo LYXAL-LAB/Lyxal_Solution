@@ -279,6 +279,9 @@ pub struct TlsInfo {
     pub version: Option<String>,
     /// Certificat vérifié.
     pub verified: bool,
+    /// Politique TLS appliquée (sous-lot 7b) : `none` (opportuniste) ou `sts` (MTA-STS) ;
+    /// absente pour la route locale et le relais.
+    pub policy: Option<String>,
 }
 
 /// Dernier résultat d'un destinataire.

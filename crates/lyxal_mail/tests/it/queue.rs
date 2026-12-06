@@ -224,6 +224,7 @@ async fn a_submission_is_queued_claimed_prepared_and_delivered() {
                     tls: Some(TlsInfo {
                         version: Some("TLSv1.3".into()),
                         verified: false,
+                        policy: Some("sts".into()),
                     }),
                     at: None,
                 })
