@@ -1532,7 +1532,7 @@ Faux fournisseurs pendant les PR (cas enregistrés) ; comptes réels à l'étape
   modifications des spécifications, périmètre de HubSpot et de Brevo, services regroupés,
   OAuth de HubSpot, webhooks d'application HubSpot et WhatsApp non faits, interrogation des
   objets du CRM, entrée sans type de Brevo, exemples des cas corrigés, données des cas).
-  Ajoutés après relecture, **à valider par le CTO** : lectures par `POST` (`[effects]`),
+  Ajoutés après relecture, **validés par le CTO le 2026-12-06 (délégation)** : lectures par `POST` (`[effects]`),
   portées offertes à l'autorisation (`offered_scopes`), plafond de la recherche de HubSpot.
 
 ## 8. Vagues suivantes
