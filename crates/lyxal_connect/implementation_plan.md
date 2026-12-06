@@ -1590,7 +1590,7 @@ Faux fournisseurs pendant les PR (cas enregistrés) ; comptes réels à l'étape
   écritures sensibles ; webhooks RGPD obligatoires d'une application Shopify publique ;
   téléchargement du résultat JSONL des opérations en masse ; téléversements `multipart/form-data`
   de Qonto et de Pennylane.
-* **Écarts au plan, soumis au CTO** : README, « Décisions prises en PR B3, absentes du plan »
+* **Écarts au plan, validés par le CTO le 2026-12-06 (délégation)** : README, « Décisions prises en PR B3, absentes du plan »
   (licences, modifications des exemples, spécification et adresses de Qonto, authentification
   forte, écritures sensibles, lectures par `POST`, OAuth et interrogation de Pennylane, périmètre,
   documents GraphQL, portées, jeton OAuth et webhooks de Shopify, opérations en masse, services,

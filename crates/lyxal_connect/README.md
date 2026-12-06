@@ -1060,7 +1060,7 @@ fois), `pennylane_webhook_subscription` **confirmé** (`webhook_subscriptions`, 
 Libellés `lyxal_i18n` (`seeds/connect_i18n.surql`) : nom, description et déclencheurs des trois
 connecteurs, catégories `banking`, `accounting` et `ecommerce`.
 
-## Décisions prises en PR B3, absentes du plan (soumises au CTO)
+## Décisions prises en PR B3, absentes du plan (validées par le CTO le 2026-12-06, délégation)
 
 | Point | Décision |
 | :--- | :--- |
