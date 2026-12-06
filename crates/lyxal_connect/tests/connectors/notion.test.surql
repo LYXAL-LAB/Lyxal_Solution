@@ -102,3 +102,15 @@
 -- test: error : code de Notion trop long écarté des détails
 -- en tant que: runner
 RETURN fn::connect_op_notion_v0_error({ response: { status: 409, headers: {}, body: { code: string::repeat("x", 65) } }, language: "fr" }).error.details == { status: 409 };
+
+-- test: changes : premier passage sans élément, éléments récents gardés, page suivante si toute la page est nouvelle
+-- en tant que: runner
+{
+    LET $r = |$id: string, $at: string| { id: $id, object: "page", last_edited_time: $at };
+    LET $first = fn::connect_op_notion_v0_changes({ input: {}, response: { body: { has_more: false } } }, [$r("p1", "2026-12-01T10:00:00.000Z")]);
+    LET $partial = fn::connect_op_notion_v0_changes({ input: { cursor: "2026-12-01T09:00:00.000Z" }, response: { body: { has_more: true, next_cursor: "n1" } } }, [$r("p2", "2026-12-01T10:00:00.000Z"), $r("p1", "2026-12-01T08:00:00.000Z")]);
+    LET $full = fn::connect_op_notion_v0_changes({ input: { cursor: "2026-12-01T09:00:00.000Z" }, response: { body: { has_more: true, next_cursor: "n1" } } }, [$r("p2", "2026-12-01T10:00:00.000Z")]);
+    RETURN $first.data == { output: { items: [], cursor: "2026-12-01T10:00:00.000Z" } }
+        AND $partial.data.output.items.key == ["p2@2026-12-01T10:00:00.000Z"] AND $partial.data.output.cursor = "2026-12-01T10:00:00.000Z" AND $partial.data.next IS NONE
+        AND $full.data.next == { start_cursor: "n1", top: "2026-12-01T10:00:00.000Z" } AND $full.data.output.cursor IS NONE;
+};

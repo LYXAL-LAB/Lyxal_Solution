@@ -96,3 +96,17 @@
         AND ($call({ cursor: "c0" }, NONE, 200, { entries: [] })).error.code = "CONNECT_RESPONSE_INVALID"
         AND ($call({ cursor: "c0" }, NONE, 500, {})).error.code = "CONNECT_REMOTE_UNAVAILABLE";
 };
+
+-- test: error et content : erreurs classées (débit, portée, jeton, indisponibilité, refus), contenu et métadonnées
+-- en tant que: runner
+{
+    LET $err = |$status: int, $tag: any, $headers: object| fn::connect_op_dropbox_v0_error({ response: { status: $status, headers: $headers, body: { error: { ".tag": $tag } } }, language: "fr" });
+    RETURN $err(429, "too_many_requests", { "retry-after": "3" }).error.details == { status: 429, provider_code: "too_many_requests", retry_after: "3" }
+        AND $err(401, "missing_scope", {}).error.code = "CONNECT_SCOPE_MISSING"
+        AND $err(401, "invalid_access_token", {}).error.code = "CONNECT_REMOTE_AUTH_FAILED"
+        AND $err(503, NONE, {}).error.code = "CONNECT_REMOTE_UNAVAILABLE"
+        AND $err(409, string::repeat("x", 65), {}).error.details == { status: 409 }
+        AND fn::connect_op_dropbox_v0_content({ response: { status: 200, headers: { "dropbox-api-result": "{\"name\":\"a.txt\"}" }, body: "abc" }, language: "fr" }).data == { output: { metadata_json: "{\"name\":\"a.txt\"}", content: "abc" } }
+        AND fn::connect_op_dropbox_v0_content({ response: { status: 200, headers: {}, body: "abc" }, language: "fr" }).error.code = "CONNECT_RESPONSE_INVALID"
+        AND fn::connect_op_dropbox_v0_content({ response: { status: 409, headers: {}, body: { error: { ".tag": "path" } } }, language: "fr" }).error.code = "CONNECT_REMOTE_REJECTED";
+};
