@@ -1381,7 +1381,7 @@ modifiée ; seuls les appelants du contrat changé sont mis à jour (§0.3 des r
     chaînes d'essai `dane_pathlen0.pem`, `dane_pathlen1.pem`, `dane_nobc.pem` (OpenSSL,
     `tests/fixtures/README.md`).
 
-**Décisions prises en 7e, absentes du plan (soumises au CTO).** Sous-lot 7e (DANE à l'envoi) ;
+**Décisions prises en 7e, absentes du plan (validées par le CTO le 2026-12-06, délégation).** Sous-lot 7e (DANE à l'envoi) ;
 aucune ne touche `lyxal_crypto` (vérificateur de la demande W3 utilisé tel quel), le Core ni un
 autre module ; aucune crate nouvelle.
 
