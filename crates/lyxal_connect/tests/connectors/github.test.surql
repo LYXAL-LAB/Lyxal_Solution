@@ -112,11 +112,11 @@ RETURN fn::connect_op_github_v0_link_next("<https://api.github.com/user/repos?pa
 -- en tant que: runner
 {
     LET $err = |$status: int, $headers: object| fn::connect_op_github_v0_error({ response: { status: $status, headers: $headers, body: {} }, language: "fr" });
-    RETURN $err(429, { "retry-after": "7" }).error.details == { status: 429, retry_after: "7" }
-        AND $err(403, { "x-ratelimit-remaining": "0" }).error.code = "CONNECT_REMOTE_RATE_LIMITED"
-        AND $err(403, {}).error.code = "CONNECT_REMOTE_REJECTED"
-        AND $err(401, {}).error.code = "CONNECT_REMOTE_AUTH_FAILED"
-        AND $err(502, {}).error.code = "CONNECT_REMOTE_UNAVAILABLE"
+    RETURN ($err(429, { "retry-after": "7" })).error.details == { status: 429, retry_after: "7" }
+        AND ($err(403, { "x-ratelimit-remaining": "0" })).error.code = "CONNECT_REMOTE_RATE_LIMITED"
+        AND ($err(403, {})).error.code = "CONNECT_REMOTE_REJECTED"
+        AND ($err(401, {})).error.code = "CONNECT_REMOTE_AUTH_FAILED"
+        AND ($err(502, {})).error.code = "CONNECT_REMOTE_UNAVAILABLE"
         AND fn::connect_op_github_v0_owner_response({ response: { status: 200 }, language: "fr" }, { id: 42, login: "exemple", type: "User" }).data == { output: { account_id: "42", account_label: "exemple", type: "User" } }
         AND fn::connect_op_github_v0_owner_response({ response: { status: 200 }, language: "fr" }, { login: "exemple" }).error.code = "CONNECT_RESPONSE_INVALID";
 };
