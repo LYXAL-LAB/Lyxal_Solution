@@ -21,8 +21,9 @@ use lyxal_connect::models::{
 use lyxal_connect::{
     CallbackRequest, ClientParts, ConnectClient, ConnectStore, Connections, ConnectorRunner,
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
-    StartRequest, StaticCredentials, TokenSettings, TokenSource, GOOGLE, HTTP, MICROSOFT, SLACK,
-    STRIPE, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE,
+    StartRequest, StaticCredentials, TokenSettings, TokenSource, DROPBOX, GITHUB, GOOGLE, HTTP,
+    MICROSOFT, NOTION, SLACK, STRIPE, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI,
+    TEST_SHOP, TEST_STONE,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -52,6 +53,10 @@ const HOSTS: &[&str] = &[
     "api.vitrine.lyxal.test",
     "api.agenda.lyxal.test",
     "api.coffre.lyxal.test",
+    "api.github.com",
+    "api.notion.com",
+    "api.dropboxapi.com",
+    "content.dropboxapi.com",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1260,6 +1265,9 @@ async fn recorded_cases_of_every_v1_operation_are_replayed() {
         MICROSOFT,
         SLACK,
         STRIPE,
+        GITHUB,
+        NOTION,
+        DROPBOX,
         TEST_SHOP,
         TEST_OPENAPI,
         TEST_GRAPHQL,
@@ -1413,6 +1421,21 @@ async fn recorded_cases_of_every_v1_operation_are_replayed() {
 /// Motifs de vrais jetons à ne jamais trouver dans un cas enregistré.
 fn regex_free_patterns() -> Vec<&'static str> {
     vec![
-        "sk_live_", "sk_test_", "rk_live_", "rk_test_", "xoxb-", "xoxp-", "ya29.", "eyJ", "EwB",
+        "sk_live_",
+        "sk_test_",
+        "rk_live_",
+        "rk_test_",
+        "xoxb-",
+        "xoxp-",
+        "ya29.",
+        "eyJ",
+        "EwB",
+        "ghp_",
+        "gho_",
+        "ghu_",
+        "ghs_",
+        "ghr_",
+        "github_pat_",
+        "ntn_",
     ]
 }

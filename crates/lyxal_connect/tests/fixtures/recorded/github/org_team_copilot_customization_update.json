@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "org": "exemple",
+    "team_slug": "exemple",
+    "plugin_assignments": {
+      "code-review@acme-marketplace": {
+        "state": "defaultEnabled"
+      }
+    },
+    "extra_known_marketplaces": {
+      "acme-marketplace": {
+        "source": {
+          "source": "github",
+          "repo": "acme/copilot-marketplace"
+        }
+      }
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/orgs/exemple/teams/exemple/copilot/customizations",
+    "query": {},
+    "body_json": {
+      "pluginAssignments": {
+        "code-review@acme-marketplace": {
+          "state": "defaultEnabled"
+        }
+      },
+      "extraKnownMarketplaces": {
+        "acme-marketplace": {
+          "source": {
+            "source": "github",
+            "repo": "acme/copilot-marketplace"
+          }
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pluginAssignments": {
+        "code-review@acme-marketplace": {
+          "state": "defaultEnabled"
+        }
+      },
+      "extraKnownMarketplaces": {
+        "acme-marketplace": {
+          "source": {
+            "source": "github",
+            "repo": "acme/copilot-marketplace"
+          }
+        }
+      }
+    }
+  },
+  "output": {
+    "pluginAssignments": {
+      "code-review@acme-marketplace": {
+        "state": "defaultEnabled"
+      }
+    },
+    "extraKnownMarketplaces": {
+      "acme-marketplace": {
+        "source": {
+          "source": "github",
+          "repo": "acme/copilot-marketplace"
+        }
+      }
+    }
+  }
+}

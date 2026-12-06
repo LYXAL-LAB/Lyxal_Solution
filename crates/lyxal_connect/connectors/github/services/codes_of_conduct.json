@@ -1,0 +1,68 @@
+{
+  "operations": [
+    {
+      "id": "code_of_conduct_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les codes de conduite",
+        "en": "Get all codes of conduct"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "codes_of_conduct"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "code_of_conduct_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un code de conduite",
+        "en": "Get a code of conduct"
+      },
+      "input": {
+        "fields": {
+          "key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "codes_of_conduct",
+          "input.key"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    }
+  ]
+}

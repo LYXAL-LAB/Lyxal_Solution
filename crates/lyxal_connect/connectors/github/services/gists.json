@@ -1,0 +1,1093 @@
+{
+  "operations": [
+    {
+      "id": "gist_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les gists de l'utilisateur connecté",
+        "en": "List gists for the authenticated user"
+      },
+      "input": {
+        "fields": {
+          "since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "gists"
+        ],
+        "query": {
+          "since": "input.since",
+          "per_page": "input.per_page",
+          "page": "input.page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "gist_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un gist",
+        "en": "Create a gist"
+      },
+      "input": {
+        "fields": {
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "files": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "public": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "bool",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "gists"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "description": "input.description",
+            "files": "input.files",
+            "public": "input.public"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "gist_public_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les gists publics",
+        "en": "List public gists"
+      },
+      "input": {
+        "fields": {
+          "since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "gists",
+          "public"
+        ],
+        "query": {
+          "since": "input.since",
+          "per_page": "input.per_page",
+          "page": "input.page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "gist_starred_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les gists étoilés",
+        "en": "List starred gists"
+      },
+      "input": {
+        "fields": {
+          "since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "gists",
+          "starred"
+        ],
+        "query": {
+          "since": "input.since",
+          "per_page": "input.per_page",
+          "page": "input.page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "gist_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un gist",
+        "en": "Get a gist"
+      },
+      "input": {
+        "fields": {
+          "gist_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "gists",
+          "input.gist_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "gist_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un gist",
+        "en": "Update a gist"
+      },
+      "input": {
+        "fields": {
+          "gist_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "files": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "gists",
+          "input.gist_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "description": "input.description",
+            "files": "input.files"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "gist_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un gist",
+        "en": "Delete a gist"
+      },
+      "input": {
+        "fields": {
+          "gist_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "gists",
+          "input.gist_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "gist_comment_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commentaires d'un gist",
+        "en": "List gist comments"
+      },
+      "input": {
+        "fields": {
+          "gist_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "gists",
+          "input.gist_id",
+          "comments"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "page": "input.page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "gist_comment_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un commentaire sur un gist",
+        "en": "Create a gist comment"
+      },
+      "input": {
+        "fields": {
+          "gist_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 65535
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "gists",
+          "input.gist_id",
+          "comments"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "body": "input.body"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "gist_comment_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un commentaire d'un gist",
+        "en": "Get a gist comment"
+      },
+      "input": {
+        "fields": {
+          "gist_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "gists",
+          "input.gist_id",
+          "comments",
+          "input.comment_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "gist_comment_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un commentaire d'un gist",
+        "en": "Update a gist comment"
+      },
+      "input": {
+        "fields": {
+          "gist_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 65535
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "gists",
+          "input.gist_id",
+          "comments",
+          "input.comment_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "body": "input.body"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "gist_comment_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un commentaire d'un gist",
+        "en": "Delete a gist comment"
+      },
+      "input": {
+        "fields": {
+          "gist_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "comment_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "gists",
+          "input.gist_id",
+          "comments",
+          "input.comment_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "gist_commit_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les commits d'un gist",
+        "en": "List gist commits"
+      },
+      "input": {
+        "fields": {
+          "gist_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "gists",
+          "input.gist_id",
+          "commits"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "page": "input.page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "gist_fork_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les forks d'un gist",
+        "en": "List gist forks"
+      },
+      "input": {
+        "fields": {
+          "gist_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "gists",
+          "input.gist_id",
+          "forks"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "page": "input.page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "gist_fork_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un fork d'un gist",
+        "en": "Fork a gist"
+      },
+      "input": {
+        "fields": {
+          "gist_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "gists",
+          "input.gist_id",
+          "forks"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "gist_star_check",
+      "effect": "read",
+      "labels": {
+        "fr": "Vérifier si un gist est étoilé",
+        "en": "Check if a gist is starred"
+      },
+      "input": {
+        "fields": {
+          "gist_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "gists",
+          "input.gist_id",
+          "star"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "gist_star_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Mettre une étoile à un gist",
+        "en": "Star a gist"
+      },
+      "input": {
+        "fields": {
+          "gist_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "gists",
+          "input.gist_id",
+          "star"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "gist_star_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer l'étoile d'un gist",
+        "en": "Unstar a gist"
+      },
+      "input": {
+        "fields": {
+          "gist_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "gists",
+          "input.gist_id",
+          "star"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "gist_revision_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une révision d'un gist",
+        "en": "Get a gist revision"
+      },
+      "input": {
+        "fields": {
+          "gist_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sha": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "gists",
+          "input.gist_id",
+          "input.sha"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "users_gist_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les gists d'un utilisateur",
+        "en": "List gists for a user"
+      },
+      "input": {
+        "fields": {
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "since": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.username",
+          "gists"
+        ],
+        "query": {
+          "since": "input.since",
+          "per_page": "input.per_page",
+          "page": "input.page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "github"
+      }
+    }
+  ]
+}

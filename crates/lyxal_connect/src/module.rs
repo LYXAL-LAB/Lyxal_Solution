@@ -77,14 +77,21 @@ pub const MICROSOFT: EmbeddedPackage = embedded!("microsoft");
 pub const SLACK: EmbeddedPackage = embedded!("slack");
 /// Connecteur Stripe.
 pub const STRIPE: EmbeddedPackage = embedded!("stripe");
+/// Connecteur GitHub (API REST, application GitHub, webhooks).
+pub const GITHUB: EmbeddedPackage = embedded!("github");
+/// Connecteur Notion.
+pub const NOTION: EmbeddedPackage = embedded!("notion");
+/// Connecteur Dropbox.
+pub const DROPBOX: EmbeddedPackage = embedded!("dropbox");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
 /// Paquets enregistrés par la release. Les connecteurs d'essai [`TEST_ECHO`], [`TEST_SHOP`],
 /// [`TEST_AUTH`], [`TEST_OPENAPI`], [`TEST_GRAPHQL`], [`TEST_DISCOVERY`] et [`TEST_STONE`] n'en
 /// font pas partie.
-pub const RELEASE_CONNECTORS: &[EmbeddedPackage] =
-    &[HTTP, WEBHOOK, GOOGLE, MICROSOFT, SLACK, STRIPE];
+pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
+    HTTP, WEBHOOK, GOOGLE, MICROSOFT, SLACK, STRIPE, GITHUB, NOTION, DROPBOX,
+];
 
 /// Module `lyxal_connect`.
 pub struct ConnectModule {

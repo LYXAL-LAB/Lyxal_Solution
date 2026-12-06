@@ -1,0 +1,86 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple",
+    "runner_id": 1,
+    "labels": [
+      "gpu",
+      "accelerated"
+    ]
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/repos/exemple/exemple/actions/runners/1/labels",
+    "query": {},
+    "body_json": {
+      "labels": [
+        "gpu",
+        "accelerated"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "total_count": 4,
+      "labels": [
+        {
+          "id": 5,
+          "name": "self-hosted",
+          "type": "read-only"
+        },
+        {
+          "id": 7,
+          "name": "X64",
+          "type": "read-only"
+        },
+        {
+          "id": 20,
+          "name": "macOS",
+          "type": "read-only"
+        },
+        {
+          "id": 21,
+          "name": "no-gpu",
+          "type": "custom"
+        }
+      ]
+    }
+  },
+  "output": {
+    "total_count": 4,
+    "labels": [
+      {
+        "id": 5,
+        "name": "self-hosted",
+        "type": "read-only"
+      },
+      {
+        "id": 7,
+        "name": "X64",
+        "type": "read-only"
+      },
+      {
+        "id": 20,
+        "name": "macOS",
+        "type": "read-only"
+      },
+      {
+        "id": 21,
+        "name": "no-gpu",
+        "type": "custom"
+      }
+    ]
+  }
+}

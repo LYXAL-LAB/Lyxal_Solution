@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "org": "exemple",
+    "selected_teams": [
+      "engteam1",
+      "engteam2",
+      "engteam3"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/orgs/exemple/copilot/billing/selected_teams",
+    "query": {},
+    "body_json": {
+      "selected_teams": [
+        "engteam1",
+        "engteam2",
+        "engteam3"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "seats_created": 5
+    }
+  },
+  "output": {
+    "seats_created": 5
+  }
+}

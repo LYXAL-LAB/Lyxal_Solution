@@ -1,0 +1,414 @@
+{
+  "operations": [
+    {
+      "id": "org_campaign_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les campagnes d'une organisation",
+        "en": "List campaigns for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "direction": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "open",
+                    "closed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "created",
+                    "updated",
+                    "ends_at",
+                    "published"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "campaigns"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "direction": "input.direction",
+          "state": "input.state",
+          "sort": "input.sort"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_campaign_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une campagne pour une organisation",
+        "en": "Create a campaign for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "orgs",
+          "input.org",
+          "campaigns"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_campaign_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une campagne d'une organisation",
+        "en": "Get a campaign for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "campaign_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "campaigns",
+          "input.campaign_number"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_campaign_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une campagne",
+        "en": "Update a campaign"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "campaign_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 50
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "managers": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10
+                }
+              }
+            ]
+          },
+          "team_managers": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 10
+                }
+              }
+            ]
+          },
+          "ends_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "contact_link": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "open",
+                    "closed"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "orgs",
+          "input.org",
+          "campaigns",
+          "input.campaign_number"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "managers": "input.managers",
+            "team_managers": "input.team_managers",
+            "ends_at": "input.ends_at",
+            "contact_link": "input.contact_link",
+            "state": "input.state"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_campaign_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une campagne d'une organisation",
+        "en": "Delete a campaign for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "campaign_number": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "orgs",
+          "input.org",
+          "campaigns",
+          "input.campaign_number"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    }
+  ]
+}

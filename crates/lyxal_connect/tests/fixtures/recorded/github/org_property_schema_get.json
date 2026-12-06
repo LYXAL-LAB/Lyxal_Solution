@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "org": "exemple",
+    "custom_property_name": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/orgs/exemple/properties/schema/exemple",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "property_name": "environment",
+      "url": "https://api.github.com/orgs/github/properties/schema/environment",
+      "source_type": "organization",
+      "value_type": "single_select",
+      "required": true,
+      "default_value": "production",
+      "description": "Prod or dev environment",
+      "allowed_values": [
+        "production",
+        "development"
+      ]
+    }
+  },
+  "output": {
+    "property_name": "environment",
+    "url": "https://api.github.com/orgs/github/properties/schema/environment",
+    "source_type": "organization",
+    "value_type": "single_select",
+    "required": true,
+    "default_value": "production",
+    "description": "Prod or dev environment",
+    "allowed_values": [
+      "production",
+      "development"
+    ]
+  }
+}

@@ -1,0 +1,344 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur notion (lot B, PR B1 ;
+# plan §7.5). Service complet de l'API publique de Notion, généré depuis la description OpenAPI
+# publiée par Notion, puis relu (plan §6.3).
+#
+# La description ne porte aucune licence (seulement les conditions d'utilisation du service) : elle
+# n'est pas recopiée dans le dépôt. Régénérer : télécharger [source] download puis
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/notion --spec <fichier>
+# (scripts/connect/spec_watch.py --fetch compare son empreinte à celle notée dans coverage.md).
+
+# Opérations écrites à la main, gardées par la régénération : « qui suis-je » (réponse propre),
+# téléversements en plusieurs parties (encodeur multipart_form_data), déclencheurs par
+# interrogation (réponses propres { items, cursor })
+keep = ["workspace_whoami", "file_upload_send", "skill_upload", "page_changes", "data_source_changes"]
+
+[connector]
+id = "notion"
+version = "0.1.0"
+stability = "beta"
+categories = ["productivity"]
+documentation = "https://developers.notion.com/reference/intro"
+
+[source]
+url = "https://developers.notion.com/openapi.json (téléchargée le 2026-12-05, non recopiée)"
+download = "https://developers.notion.com/openapi.json"
+license = "aucune licence déclarée par la description (conditions d'utilisation de Notion seulement) : non recopiée dans le dépôt, lue pour les noms, chemins et schémas"
+
+# Version de l'API fixée par le connecteur (en-tête obligatoire de chaque appel)
+[headers]
+notion-version = "2026-12-01"
+
+[services.map]
+Users = "users"
+Pages = "pages"
+Blocks = "blocks"
+"Data sources" = "data_sources"
+Databases = "databases"
+Views = "views"
+Comments = "comments"
+"File uploads" = "file_uploads"
+Search = "search"
+"Custom emojis" = "custom_emojis"
+"Async tasks" = "async_tasks"
+Agents = "agents"
+"Agent Skills" = "agent_skills"
+Sessions = "sessions"
+"Meeting notes" = "meeting_notes"
+
+[services.labels.users]
+fr = "Utilisateurs"
+en = "Users"
+
+[services.labels.pages]
+fr = "Pages"
+en = "Pages"
+
+[services.labels.blocks]
+fr = "Blocs"
+en = "Blocks"
+
+[services.labels.data_sources]
+fr = "Sources de données"
+en = "Data sources"
+
+[services.labels.databases]
+fr = "Bases de données"
+en = "Databases"
+
+[services.labels.views]
+fr = "Vues"
+en = "Views"
+
+[services.labels.comments]
+fr = "Commentaires"
+en = "Comments"
+
+[services.labels.file_uploads]
+fr = "Téléversements de fichiers"
+en = "File uploads"
+
+[services.labels.search]
+fr = "Recherche"
+en = "Search"
+
+[services.labels.custom_emojis]
+fr = "Émojis personnalisés"
+en = "Custom emojis"
+
+[services.labels.async_tasks]
+fr = "Tâches asynchrones"
+en = "Async tasks"
+
+[services.labels.agents]
+fr = "Agents"
+en = "Agents"
+
+[services.labels.agent_skills]
+fr = "Compétences des agents"
+en = "Agent skills"
+
+[services.labels.sessions]
+fr = "Sessions des agents"
+en = "Agent sessions"
+
+[services.labels.meeting_notes]
+fr = "Notes de réunion"
+en = "Meeting notes"
+
+[exclude]
+"POST /v1/oauth/token" = "échange du code et renouvellement : faits par le parcours OAuth de lyxal_connect (Rust), authentification Basic du client, jamais une opération"
+"POST /v1/oauth/revoke" = "révocation du jeton : cycle de vie de la connexion (Rust), authentification Basic du client"
+"POST /v1/oauth/introspect" = "introspection du jeton : authentification Basic du client, réservée à l'intégration elle-même"
+"POST /v1/file_uploads/{file_upload_id}/send" = "écrite à la main (file_upload_send) : corps multipart/form-data par l'encodeur multipart_form_data, envoi en une partie seulement (corps de 4 Mio au plus, parties de Notion de 5 Mio au moins)"
+"POST /v1/ai/skills/{id}/upload" = "écrite à la main (skill_upload) : archive envoyée par l'encodeur multipart_form_data (corps de 4 Mio au plus)"
+"PATCH /v1/agents/{agent_id}/status" = "dépréciée par la spécification : remplacée par agent_update (champ status)"
+
+# Moyens écrits à la main (plan §7.5) : jeton d'intégration interne (Bearer) et OAuth 2.0 de
+# l'intégration publique (client authentifié en Basic, paramètre owner=user, sans PKCE ni
+# portées ; compte extérieur = espace de travail rendu par le point de jeton)
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+    { kind = "oauth2_code", apply = "bearer", authorize_url = "https://api.notion.com/v1/oauth/authorize", token_url = "https://api.notion.com/v1/oauth/token", pkce = "none", client_auth = "client_secret_basic", scope_separator = " ", default_scopes = [], authorize_params = { owner = "user" }, token_fields = { account_id = "/workspace_id", account_label = "/workspace_name" } },
+]
+
+# Débit documenté : 3 requêtes par seconde en moyenne par intégration (rafales permises)
+[rate_limit]
+per_second = 3
+burst = 10
+level = "connection"
+
+[test]
+operation = "user_me"
+
+[whoami]
+operation = "workspace_whoami"
+
+[cases]
+auth = "bearer"
+
+# Requêtes POST qui ne font que lire (recherche, requêtes filtrées) : reprises comme des lectures
+[effects]
+"POST /v1/search" = "read"
+"POST /v1/data_sources/{data_source_id}/query" = "read"
+"POST /v1/agents/query" = "read"
+"POST /v1/sessions/query" = "read"
+"POST /v1/sessions/{session_id}/events/query" = "read"
+"POST /v1/blocks/meeting_notes/query" = "read"
+
+# Listes paginées par curseur (start_cursor, next_cursor, has_more)
+[pagination.default]
+style = "cursor_param"
+param = "start_cursor"
+next = "/next_cursor"
+has_more = "/has_more"
+
+[pagination.operations.search]
+style = "body_cursor"
+field = "start_cursor"
+next = "/next_cursor"
+has_more = "/has_more"
+
+[pagination.operations.data_source_query]
+style = "body_cursor"
+field = "start_cursor"
+next = "/next_cursor"
+has_more = "/has_more"
+
+[pagination.operations.agent_query]
+style = "body_cursor"
+field = "start_cursor"
+next = "/next_cursor"
+has_more = "/has_more"
+
+[pagination.operations.session_query]
+style = "body_cursor"
+field = "start_cursor"
+next = "/next_cursor"
+has_more = "/has_more"
+
+[pagination.operations.session_event_query]
+style = "body_cursor"
+field = "start_cursor"
+next = "/next_cursor"
+has_more = "/has_more"
+
+[pagination.operations.meeting_note_block_query]
+style = "body_cursor"
+field = "start_cursor"
+next = "/next_cursor"
+has_more = "/has_more"
+
+[output.operations.search]
+pointer = "/results"
+key = "results"
+
+[output.operations.data_source_query]
+pointer = "/results"
+key = "results"
+
+[output.operations.agent_query]
+pointer = "/results"
+key = "results"
+
+[output.operations.session_query]
+pointer = "/results"
+key = "results"
+
+[output.operations.session_event_query]
+pointer = "/results"
+key = "results"
+
+[output.operations.meeting_note_block_query]
+pointer = "/results"
+key = "results"
+
+# Libellés français écrits à la main (relecture, plan §6.3)
+[labels_fr]
+agent_batch = "Appliquer plusieurs opérations sur des agents"
+agent_credit_limit_update = "Modifier la limite de crédits d'un agent"
+agent_delete = "Supprimer un agent"
+agent_get = "Lire un agent"
+agent_insights_get = "Lire les statistiques d'un agent"
+agent_query = "Rechercher des agents"
+agent_update = "Modifier un agent"
+async_task_get = "Lire une tâche asynchrone"
+block_children_append = "Ajouter des blocs enfants à un bloc"
+block_children_list = "Lister les blocs enfants d'un bloc"
+block_delete = "Supprimer un bloc"
+block_get = "Lire un bloc"
+block_update = "Modifier un bloc"
+comment_create = "Créer un commentaire"
+comment_delete = "Supprimer un commentaire"
+comment_get = "Lire un commentaire"
+comment_list = "Lister les commentaires"
+comment_update = "Modifier un commentaire"
+custom_emoji_list = "Lister les émojis personnalisés"
+data_source_create = "Créer une source de données"
+data_source_get = "Lire une source de données"
+data_source_query = "Interroger une source de données"
+data_source_template_list = "Lister les modèles d'une source de données"
+data_source_update = "Modifier une source de données"
+database_create = "Créer une base de données"
+database_get = "Lire une base de données"
+database_update = "Modifier une base de données"
+file_upload_complete = "Terminer un téléversement de fichier en plusieurs parties"
+file_upload_create = "Créer un téléversement de fichier"
+file_upload_get = "Lire un téléversement de fichier"
+file_upload_list = "Lister les téléversements de fichiers"
+meeting_note_block_create = "Créer une note de réunion"
+meeting_note_block_query = "Rechercher des notes de réunion"
+meeting_note_create = "Créer une note de réunion en pleine page"
+meeting_note_update = "Lier une note de réunion en pleine page à un événement d'agenda"
+page_create = "Créer une page"
+page_get = "Lire une page"
+page_markdown_get = "Lire une page en Markdown"
+page_markdown_update = "Modifier le contenu d'une page en Markdown"
+page_move = "Déplacer une page"
+page_property_get = "Lire une propriété d'une page"
+page_update = "Modifier une page"
+search = "Rechercher des pages et des sources de données par titre"
+session_cancel = "Annuler une session d'agent"
+session_event_query = "Lister les événements d'une session d'agent"
+session_get = "Lire une session d'agent"
+session_message_send = "Envoyer un message à un agent (session nouvelle ou existante)"
+session_query = "Rechercher des sessions d'agents"
+skill_get = "Lire le dossier d'une compétence"
+skill_plugin_get = "Lire le dossier d'une extension de compétences"
+skill_plugin_list = "Lister les extensions de compétences"
+user_get = "Lire un utilisateur"
+user_list = "Lister les utilisateurs"
+user_me = "Lire l'utilisateur robot du jeton"
+view_create = "Créer une vue"
+view_delete = "Supprimer une vue"
+view_get = "Lire une vue"
+view_list = "Lister les vues"
+view_query_create = "Créer une requête de vue"
+view_query_delete = "Supprimer une requête de vue"
+view_query_get = "Lire les résultats d'une requête de vue"
+view_update = "Modifier une vue"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /v1/agents/{agent_id}" = "agent_delete"
+"DELETE /v1/blocks/{block_id}" = "block_delete"
+"DELETE /v1/comments/{comment_id}" = "comment_delete"
+"DELETE /v1/views/{view_id}" = "view_delete"
+"DELETE /v1/views/{view_id}/queries/{query_id}" = "view_query_delete"
+"GET /v1/agents/{agent_id}" = "agent_get"
+"GET /v1/agents/{agent_id}/insights" = "agent_insights_get"
+"GET /v1/ai/plugins" = "skill_plugin_list"
+"GET /v1/ai/plugins/{id}" = "skill_plugin_get"
+"GET /v1/ai/skills/{id}" = "skill_get"
+"GET /v1/async_tasks/{task_id}" = "async_task_get"
+"GET /v1/blocks/{block_id}" = "block_get"
+"GET /v1/blocks/{block_id}/children" = "block_children_list"
+"GET /v1/comments" = "comment_list"
+"GET /v1/comments/{comment_id}" = "comment_get"
+"GET /v1/custom_emojis" = "custom_emoji_list"
+"GET /v1/data_sources/{data_source_id}" = "data_source_get"
+"GET /v1/data_sources/{data_source_id}/templates" = "data_source_template_list"
+"GET /v1/databases/{database_id}" = "database_get"
+"GET /v1/file_uploads" = "file_upload_list"
+"GET /v1/file_uploads/{file_upload_id}" = "file_upload_get"
+"GET /v1/pages/{page_id}" = "page_get"
+"GET /v1/pages/{page_id}/markdown" = "page_markdown_get"
+"GET /v1/pages/{page_id}/properties/{property_id}" = "page_property_get"
+"GET /v1/sessions/{session_id}" = "session_get"
+"GET /v1/users" = "user_list"
+"GET /v1/users/me" = "user_me"
+"GET /v1/users/{user_id}" = "user_get"
+"GET /v1/views" = "view_list"
+"GET /v1/views/{view_id}" = "view_get"
+"GET /v1/views/{view_id}/queries/{query_id}" = "view_query_get"
+"PATCH /v1/agents/{agent_id}" = "agent_update"
+"PATCH /v1/agents/{agent_id}/credit_limit" = "agent_credit_limit_update"
+"PATCH /v1/blocks/{block_id}" = "block_update"
+"PATCH /v1/blocks/{block_id}/children" = "block_children_append"
+"PATCH /v1/comments/{comment_id}" = "comment_update"
+"PATCH /v1/data_sources/{data_source_id}" = "data_source_update"
+"PATCH /v1/databases/{database_id}" = "database_update"
+"PATCH /v1/meeting_notes/{meeting_note_id}" = "meeting_note_update"
+"PATCH /v1/pages/{page_id}" = "page_update"
+"PATCH /v1/pages/{page_id}/markdown" = "page_markdown_update"
+"PATCH /v1/views/{view_id}" = "view_update"
+"POST /v1/agents/batch" = "agent_batch"
+"POST /v1/agents/query" = "agent_query"
+"POST /v1/blocks/meeting_notes" = "meeting_note_block_create"
+"POST /v1/blocks/meeting_notes/query" = "meeting_note_block_query"
+"POST /v1/comments" = "comment_create"
+"POST /v1/data_sources" = "data_source_create"
+"POST /v1/data_sources/{data_source_id}/query" = "data_source_query"
+"POST /v1/databases" = "database_create"
+"POST /v1/file_uploads" = "file_upload_create"
+"POST /v1/file_uploads/{file_upload_id}/complete" = "file_upload_complete"
+"POST /v1/meeting_notes" = "meeting_note_create"
+"POST /v1/pages" = "page_create"
+"POST /v1/pages/{page_id}/move" = "page_move"
+"POST /v1/search" = "search"
+"POST /v1/sessions" = "session_message_send"
+"POST /v1/sessions/query" = "session_query"
+"POST /v1/sessions/{session_id}/cancel" = "session_cancel"
+"POST /v1/sessions/{session_id}/events/query" = "session_event_query"
+"POST /v1/views" = "view_create"
+"POST /v1/views/{view_id}/queries" = "view_query_create"

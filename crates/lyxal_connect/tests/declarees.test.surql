@@ -151,6 +151,24 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["customers"
         AND $fail({ style: "json_pointer", code: "/fault/code" }, 422, { fault: { code: 17 } }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 422, provider_code: "17" } };
 };
 
+-- test: erreurs, style github : débit en 403 ou 429 (x-ratelimit-remaining à 0, Retry-After, attente tirée de x-ratelimit-reset), validation 422, refus
+-- en tant que: runner
+{
+    LET $fail = |$status: int, $headers: object, $body: any| fn::connect_declared_failure({ style: "github" }, { status: $status, headers: $headers, body: $body });
+    LET $reset = <string> (time::unix(time::now()) + 120);
+    LET $limited = $fail(403, { "x-ratelimit-remaining": "0", "x-ratelimit-reset": $reset }, { message: "API rate limit exceeded" });
+    RETURN $fail(200, {}, {}) IS NONE
+        AND $limited.code = "CONNECT_REMOTE_RATE_LIMITED"
+        AND <int> $limited.details.retry_after >= 110 AND <int> $limited.details.retry_after <= 120
+        AND $fail(403, { "retry-after": "60" }, { message: "secondary rate limit" }) == { code: "CONNECT_REMOTE_RATE_LIMITED", details: { status: 403, retry_after: "60" } }
+        AND $fail(429, { "x-ratelimit-reset": "1" }, {}) == { code: "CONNECT_REMOTE_RATE_LIMITED", details: { status: 429, retry_after: "1" } }
+        AND $fail(403, { "x-ratelimit-remaining": "4999" }, { message: "Resource not accessible by integration" }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 403 } }
+        AND $fail(422, {}, { message: "Validation Failed", errors: [{ resource: "Issue", field: "title", code: "missing_field" }] }) == { code: "CONNECT_INPUT_INVALID", details: { status: 422, provider_code: "missing_field", param: "title" } }
+        AND $fail(422, {}, { message: "Validation Failed", errors: [{ code: "custom", message: "déjà pris" }] }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 422, provider_code: "custom" } }
+        AND ($fail(401, {}, { message: "Bad credentials" })).code = "CONNECT_REMOTE_AUTH_FAILED"
+        AND ($fail(502, {}, {})).code = "CONNECT_REMOTE_UNAVAILABLE";
+};
+
 -- test: GraphQL (décision L44) : document littéral, variables liées (absentes omises), nom d'opération, curseur dans les variables
 -- en tant que: runner
 {

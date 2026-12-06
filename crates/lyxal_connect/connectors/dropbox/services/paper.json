@@ -1,0 +1,66 @@
+{
+  "operations": [
+    {
+      "id": "paper_docs_get_metadata",
+      "effect": "read",
+      "scopes": [
+        "files.metadata.read"
+      ],
+      "labels": {
+        "fr": "Lire les métadonnées d'un document Paper",
+        "en": "Returns metadata for a Paper doc or Cloud Doc"
+      },
+      "input": {
+        "fields": {
+          "doc_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "file_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 4,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^(?:id:.+)$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "paper",
+          "docs",
+          "get_metadata"
+        ],
+        "body": {
+          "json": {
+            "doc_id": "input.doc_id",
+            "file_id": "input.file_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    }
+  ]
+}

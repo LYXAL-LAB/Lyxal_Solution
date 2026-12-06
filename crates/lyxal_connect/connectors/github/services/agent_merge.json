@@ -1,0 +1,249 @@
+{
+  "operations": [
+    {
+      "id": "agent_repo_pull_agent_merge_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la configuration de la fusion par agent d'une demande de fusion",
+        "en": "Get Agent Merge configuration for a pull request"
+      },
+      "input": {
+        "fields": {
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pull_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "agents",
+          "repos",
+          "input.owner",
+          "input.repo",
+          "pulls",
+          "input.pull_number",
+          "agent-merge"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/allowed_actions",
+        "key": "agent_merge"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "agent_repo_pull_agent_merge_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier la configuration de la fusion par agent d'une demande de fusion",
+        "en": "Update Agent Merge configuration for a pull request"
+      },
+      "input": {
+        "fields": {
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pull_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "allowed_actions": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "fix_ci",
+                          "resolve_merge_conflicts"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "agents",
+          "repos",
+          "input.owner",
+          "input.repo",
+          "pulls",
+          "input.pull_number",
+          "agent-merge"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "allowed_actions": "input.allowed_actions"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "agent_repo_pull_agent_merge_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Désactiver la fusion par agent d'une demande de fusion",
+        "en": "Disable Agent Merge for a pull request"
+      },
+      "input": {
+        "fields": {
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pull_number": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "agents",
+          "repos",
+          "input.owner",
+          "input.repo",
+          "pulls",
+          "input.pull_number",
+          "agent-merge"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    }
+  ]
+}

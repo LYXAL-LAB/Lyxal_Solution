@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple",
+    "automation_id": "exemple",
+    "event": "manual",
+    "context": "New Sentry issue detected: https://contoso.sentry.io/issues/7796648726"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/agents/repos/exemple/exemple/automations/exemple/tasks",
+    "query": {},
+    "body_json": {
+      "event": "manual",
+      "context": "New Sentry issue detected: https://contoso.sentry.io/issues/7796648726"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "task_id": "6f7b2fd5-bc70-4f55-befe-8653bd76045f",
+      "automation_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "event": "manual"
+    }
+  },
+  "output": {
+    "task_id": "6f7b2fd5-bc70-4f55-befe-8653bd76045f",
+    "automation_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "event": "manual"
+  }
+}

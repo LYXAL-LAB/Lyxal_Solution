@@ -58,6 +58,9 @@ pub const POLL_IN_PROGRESS: &str = "CONNECT_POLL_IN_PROGRESS";
 pub const POLL_NOT_FOUND: &str = "CONNECT_POLL_NOT_FOUND";
 /// Réponse de l'opération de liste hors contrat (`{ items, cursor }`).
 const RESPONSE_INVALID: &str = "CONNECT_RESPONSE_INVALID";
+
+/// Éléments au plus par enregistrement (`fn::connect_poll_commit`).
+const COMMIT_ITEMS: usize = 500;
 /// Déclencheur absent de la version en service.
 const TRIGGER_NOT_FOUND: &str = "CONNECT_TRIGGER_NOT_FOUND";
 /// Paramètres refusés par `fn::connect_poll_commit` (éléments hors contrat).
@@ -353,13 +356,37 @@ impl PollHandler {
                     return self.fail(&poll, item.generation, &error.code()).await;
                 }
             };
-            let Some((items, next_cursor)) = page_items(&output.output) else {
+            let Some((mut items, next_cursor)) = page_items(&output.output) else {
                 tracing::warn!(connector = %item.connector, trigger = %item.trigger, "réponse d'interrogation hors contrat");
                 return self.fail(&poll, item.generation, RESPONSE_INVALID).await;
             };
             pages += 1;
             let more = output.next.clone();
             let done = more.is_none() || pages >= PAGES_PER_PASS;
+            // Page plus longue que ce qu'accepte un enregistrement : premiers lots enregistrés
+            // sans finir la passe, page courante gardée (reprise : page relue, clés dédoublonnées)
+            while items.len() > COMMIT_ITEMS {
+                let rest = items.split_off(COMMIT_ITEMS);
+                let chunk = std::mem::replace(&mut items, rest);
+                let committed = self
+                    .commit(PollCommitParams {
+                        poll: poll.clone(),
+                        generation: item.generation,
+                        items: Some(chunk),
+                        page: page.clone().map(SurrealValue::into_value),
+                        done: Some(false),
+                        lease: Some(LEASE.into()),
+                        ..PollCommitParams::default()
+                    })
+                    .await;
+                match committed {
+                    Ok(committed) => emitted += committed.emitted,
+                    Err(Pass::Failed) => {
+                        return self.fail(&poll, item.generation, RESPONSE_INVALID).await;
+                    }
+                    Err(pass) => return pass,
+                }
+            }
             let committed = self
                 .commit(PollCommitParams {
                     poll: poll.clone(),

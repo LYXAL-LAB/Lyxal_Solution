@@ -1,0 +1,3281 @@
+{
+  "operations": [
+    {
+      "id": "enterprise_code_security_configuration_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les configurations de sécurité du code d'une entreprise",
+        "en": "Get code security configurations for an enterprise"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "code-security",
+          "configurations"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "before": "input.before",
+          "after": "input.after"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "enterprise_code_security_configuration_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une configuration de sécurité du code pour une entreprise",
+        "en": "Create a code security configuration for an enterprise"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "advanced_security": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "code_security",
+                    "secret_protection"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "code_security": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependency_graph": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependency_graph_autosubmit_action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependency_graph_autosubmit_action_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "labeled_runners": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "dependabot_alerts": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependabot_reachability": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependabot_security_updates": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "code_scanning_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "allow_advanced": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "code_scanning_default_setup": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "code_scanning_default_setup_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "runner_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "standard",
+                                "labeled",
+                                "not_set"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "runner_label": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "code_scanning_delegated_alert_dismissal": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_protection": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_push_protection": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_validity_checks": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_non_provider_patterns": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_generic_secrets": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_generic_secrets_push_protection": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_delegated_alert_dismissal": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_extended_metadata": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "private_vulnerability_reporting": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "enforcement": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enforced",
+                    "unenforced",
+                    "enterprise_enforced"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "code-security",
+          "configurations"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "advanced_security": "input.advanced_security",
+            "code_security": "input.code_security",
+            "dependency_graph": "input.dependency_graph",
+            "dependency_graph_autosubmit_action": "input.dependency_graph_autosubmit_action",
+            "dependency_graph_autosubmit_action_options": "input.dependency_graph_autosubmit_action_options",
+            "dependabot_alerts": "input.dependabot_alerts",
+            "dependabot_reachability": "input.dependabot_reachability",
+            "dependabot_security_updates": "input.dependabot_security_updates",
+            "code_scanning_options": "input.code_scanning_options",
+            "code_scanning_default_setup": "input.code_scanning_default_setup",
+            "code_scanning_default_setup_options": "input.code_scanning_default_setup_options",
+            "code_scanning_delegated_alert_dismissal": "input.code_scanning_delegated_alert_dismissal",
+            "secret_protection": "input.secret_protection",
+            "secret_scanning": "input.secret_scanning",
+            "secret_scanning_push_protection": "input.secret_scanning_push_protection",
+            "secret_scanning_validity_checks": "input.secret_scanning_validity_checks",
+            "secret_scanning_non_provider_patterns": "input.secret_scanning_non_provider_patterns",
+            "secret_scanning_generic_secrets": "input.secret_scanning_generic_secrets",
+            "secret_scanning_generic_secrets_push_protection": "input.secret_scanning_generic_secrets_push_protection",
+            "secret_scanning_delegated_alert_dismissal": "input.secret_scanning_delegated_alert_dismissal",
+            "secret_scanning_extended_metadata": "input.secret_scanning_extended_metadata",
+            "private_vulnerability_reporting": "input.private_vulnerability_reporting",
+            "enforcement": "input.enforcement"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "enterprise_code_security_configuration_default_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les configurations de sécurité du code par défaut d'une entreprise",
+        "en": "Get default code security configurations for an enterprise"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "code-security",
+          "configurations",
+          "defaults"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "enterprise_code_security_configuration_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une configuration de sécurité du code d'une entreprise",
+        "en": "Retrieve a code security configuration of an enterprise"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "configuration_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "code-security",
+          "configurations",
+          "input.configuration_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "enterprise_code_security_configuration_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une configuration de sécurité du code personnalisée d'une entreprise",
+        "en": "Update a custom code security configuration for an enterprise"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "configuration_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "advanced_security": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "code_security",
+                    "secret_protection"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "code_security": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependency_graph": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependency_graph_autosubmit_action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependency_graph_autosubmit_action_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "labeled_runners": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "dependabot_alerts": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependabot_reachability": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependabot_security_updates": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "code_scanning_default_setup": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "code_scanning_default_setup_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "runner_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "standard",
+                                "labeled",
+                                "not_set"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "runner_label": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "code_scanning_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "allow_advanced": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "code_scanning_delegated_alert_dismissal": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_protection": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_push_protection": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_validity_checks": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_non_provider_patterns": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_generic_secrets": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_generic_secrets_push_protection": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_delegated_alert_dismissal": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_extended_metadata": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "private_vulnerability_reporting": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "enforcement": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enforced",
+                    "unenforced",
+                    "enterprise_enforced"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "code-security",
+          "configurations",
+          "input.configuration_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "advanced_security": "input.advanced_security",
+            "code_security": "input.code_security",
+            "dependency_graph": "input.dependency_graph",
+            "dependency_graph_autosubmit_action": "input.dependency_graph_autosubmit_action",
+            "dependency_graph_autosubmit_action_options": "input.dependency_graph_autosubmit_action_options",
+            "dependabot_alerts": "input.dependabot_alerts",
+            "dependabot_reachability": "input.dependabot_reachability",
+            "dependabot_security_updates": "input.dependabot_security_updates",
+            "code_scanning_default_setup": "input.code_scanning_default_setup",
+            "code_scanning_default_setup_options": "input.code_scanning_default_setup_options",
+            "code_scanning_options": "input.code_scanning_options",
+            "code_scanning_delegated_alert_dismissal": "input.code_scanning_delegated_alert_dismissal",
+            "secret_protection": "input.secret_protection",
+            "secret_scanning": "input.secret_scanning",
+            "secret_scanning_push_protection": "input.secret_scanning_push_protection",
+            "secret_scanning_validity_checks": "input.secret_scanning_validity_checks",
+            "secret_scanning_non_provider_patterns": "input.secret_scanning_non_provider_patterns",
+            "secret_scanning_generic_secrets": "input.secret_scanning_generic_secrets",
+            "secret_scanning_generic_secrets_push_protection": "input.secret_scanning_generic_secrets_push_protection",
+            "secret_scanning_delegated_alert_dismissal": "input.secret_scanning_delegated_alert_dismissal",
+            "secret_scanning_extended_metadata": "input.secret_scanning_extended_metadata",
+            "private_vulnerability_reporting": "input.private_vulnerability_reporting",
+            "enforcement": "input.enforcement"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "enterprise_code_security_configuration_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une configuration de sécurité du code d'une entreprise",
+        "en": "Delete a code security configuration for an enterprise"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "configuration_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "code-security",
+          "configurations",
+          "input.configuration_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "enterprise_code_security_configuration_attach",
+      "effect": "write",
+      "labels": {
+        "fr": "Appliquer une configuration de sécurité du code d'une entreprise à des dépôts",
+        "en": "Attach an enterprise configuration to repositories"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "configuration_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "all_without_configurations"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "code-security",
+          "configurations",
+          "input.configuration_id",
+          "attach"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "scope": "input.scope"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "enterprise_code_security_configuration_default_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Choisir une configuration de sécurité du code par défaut pour une entreprise",
+        "en": "Set a code security configuration as a default for an enterprise"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "configuration_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "default_for_new_repos": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "none",
+                    "private_and_internal",
+                    "public"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "code-security",
+          "configurations",
+          "input.configuration_id",
+          "defaults"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "default_for_new_repos": "input.default_for_new_repos"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "enterprise_code_security_configuration_repository_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dépôts liés à une configuration de sécurité du code d'une entreprise",
+        "en": "Get repositories associated with an enterprise code security configuration"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "configuration_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "code-security",
+          "configurations",
+          "input.configuration_id",
+          "repositories"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "before": "input.before",
+          "after": "input.after",
+          "status": "input.status"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_code_security_configuration_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les configurations de sécurité du code d'une organisation",
+        "en": "Get code security configurations for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "target_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "global",
+                    "all"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "code-security",
+          "configurations"
+        ],
+        "query": {
+          "target_type": "input.target_type",
+          "per_page": "input.per_page",
+          "before": "input.before",
+          "after": "input.after"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_code_security_configuration_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une configuration de sécurité du code",
+        "en": "Create a code security configuration"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "advanced_security": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "code_security",
+                    "secret_protection"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "code_security": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependency_graph": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependency_graph_autosubmit_action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependency_graph_autosubmit_action_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "labeled_runners": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "dependabot_alerts": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependabot_reachability": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependabot_security_updates": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependabot_delegated_alert_dismissal": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "code_scanning_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "allow_advanced": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "code_scanning_default_setup": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "code_scanning_default_setup_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "runner_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "standard",
+                                "labeled",
+                                "not_set"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "runner_label": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "code_scanning_delegated_alert_dismissal": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_protection": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_push_protection": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_delegated_bypass": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_delegated_bypass_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "reviewers": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "reviewer_id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer"
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "reviewer_type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "TEAM",
+                                                  "ROLE"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "mode": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "ALWAYS",
+                                                  "EXEMPT"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "secret_scanning_validity_checks": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_non_provider_patterns": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_generic_secrets": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_generic_secrets_push_protection": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_delegated_alert_dismissal": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_extended_metadata": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "private_vulnerability_reporting": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "enforcement": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enforced",
+                    "unenforced"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "orgs",
+          "input.org",
+          "code-security",
+          "configurations"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "advanced_security": "input.advanced_security",
+            "code_security": "input.code_security",
+            "dependency_graph": "input.dependency_graph",
+            "dependency_graph_autosubmit_action": "input.dependency_graph_autosubmit_action",
+            "dependency_graph_autosubmit_action_options": "input.dependency_graph_autosubmit_action_options",
+            "dependabot_alerts": "input.dependabot_alerts",
+            "dependabot_reachability": "input.dependabot_reachability",
+            "dependabot_security_updates": "input.dependabot_security_updates",
+            "dependabot_delegated_alert_dismissal": "input.dependabot_delegated_alert_dismissal",
+            "code_scanning_options": "input.code_scanning_options",
+            "code_scanning_default_setup": "input.code_scanning_default_setup",
+            "code_scanning_default_setup_options": "input.code_scanning_default_setup_options",
+            "code_scanning_delegated_alert_dismissal": "input.code_scanning_delegated_alert_dismissal",
+            "secret_protection": "input.secret_protection",
+            "secret_scanning": "input.secret_scanning",
+            "secret_scanning_push_protection": "input.secret_scanning_push_protection",
+            "secret_scanning_delegated_bypass": "input.secret_scanning_delegated_bypass",
+            "secret_scanning_delegated_bypass_options": "input.secret_scanning_delegated_bypass_options",
+            "secret_scanning_validity_checks": "input.secret_scanning_validity_checks",
+            "secret_scanning_non_provider_patterns": "input.secret_scanning_non_provider_patterns",
+            "secret_scanning_generic_secrets": "input.secret_scanning_generic_secrets",
+            "secret_scanning_generic_secrets_push_protection": "input.secret_scanning_generic_secrets_push_protection",
+            "secret_scanning_delegated_alert_dismissal": "input.secret_scanning_delegated_alert_dismissal",
+            "secret_scanning_extended_metadata": "input.secret_scanning_extended_metadata",
+            "private_vulnerability_reporting": "input.private_vulnerability_reporting",
+            "enforcement": "input.enforcement"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_code_security_configuration_default_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les configurations de sécurité du code par défaut",
+        "en": "Get default code security configurations"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "code-security",
+          "configurations",
+          "defaults"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_code_security_configuration_detach",
+      "effect": "write",
+      "labels": {
+        "fr": "Détacher des dépôts de leurs configurations de sécurité du code",
+        "en": "Detach configurations from repositories"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "selected_repository_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 250,
+                  "min_length": 1
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "orgs",
+          "input.org",
+          "code-security",
+          "configurations",
+          "detach"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "selected_repository_ids": "input.selected_repository_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_code_security_configuration_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une configuration de sécurité du code",
+        "en": "Get a code security configuration"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "configuration_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "code-security",
+          "configurations",
+          "input.configuration_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_code_security_configuration_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une configuration de sécurité du code",
+        "en": "Update a code security configuration"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "configuration_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 255
+                }
+              }
+            ]
+          },
+          "advanced_security": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "code_security",
+                    "secret_protection"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "code_security": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependency_graph": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependency_graph_autosubmit_action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependency_graph_autosubmit_action_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "labeled_runners": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "dependabot_alerts": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependabot_reachability": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependabot_security_updates": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "dependabot_delegated_alert_dismissal": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "code_scanning_default_setup": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "code_scanning_default_setup_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "runner_type": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "standard",
+                                "labeled",
+                                "not_set"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ]
+                      },
+                      "runner_label": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "code_scanning_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "allow_advanced": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "nullable": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "nullable": true
+          },
+          "code_scanning_delegated_alert_dismissal": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_protection": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_push_protection": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_delegated_bypass": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_delegated_bypass_options": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "reviewers": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "reviewer_id": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "integer"
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "reviewer_type": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "TEAM",
+                                                  "ROLE"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ],
+                                          "required": true
+                                        },
+                                        "mode": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "enum",
+                                              "options": {
+                                                "allowed": [
+                                                  "ALWAYS",
+                                                  "EXEMPT"
+                                                ],
+                                                "case_sensitive": true
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "secret_scanning_validity_checks": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_non_provider_patterns": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_generic_secrets": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_generic_secrets_push_protection": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_delegated_alert_dismissal": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "secret_scanning_extended_metadata": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "private_vulnerability_reporting": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enabled",
+                    "disabled",
+                    "not_set"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "enforcement": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enforced",
+                    "unenforced"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "orgs",
+          "input.org",
+          "code-security",
+          "configurations",
+          "input.configuration_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "advanced_security": "input.advanced_security",
+            "code_security": "input.code_security",
+            "dependency_graph": "input.dependency_graph",
+            "dependency_graph_autosubmit_action": "input.dependency_graph_autosubmit_action",
+            "dependency_graph_autosubmit_action_options": "input.dependency_graph_autosubmit_action_options",
+            "dependabot_alerts": "input.dependabot_alerts",
+            "dependabot_reachability": "input.dependabot_reachability",
+            "dependabot_security_updates": "input.dependabot_security_updates",
+            "dependabot_delegated_alert_dismissal": "input.dependabot_delegated_alert_dismissal",
+            "code_scanning_default_setup": "input.code_scanning_default_setup",
+            "code_scanning_default_setup_options": "input.code_scanning_default_setup_options",
+            "code_scanning_options": "input.code_scanning_options",
+            "code_scanning_delegated_alert_dismissal": "input.code_scanning_delegated_alert_dismissal",
+            "secret_protection": "input.secret_protection",
+            "secret_scanning": "input.secret_scanning",
+            "secret_scanning_push_protection": "input.secret_scanning_push_protection",
+            "secret_scanning_delegated_bypass": "input.secret_scanning_delegated_bypass",
+            "secret_scanning_delegated_bypass_options": "input.secret_scanning_delegated_bypass_options",
+            "secret_scanning_validity_checks": "input.secret_scanning_validity_checks",
+            "secret_scanning_non_provider_patterns": "input.secret_scanning_non_provider_patterns",
+            "secret_scanning_generic_secrets": "input.secret_scanning_generic_secrets",
+            "secret_scanning_generic_secrets_push_protection": "input.secret_scanning_generic_secrets_push_protection",
+            "secret_scanning_delegated_alert_dismissal": "input.secret_scanning_delegated_alert_dismissal",
+            "secret_scanning_extended_metadata": "input.secret_scanning_extended_metadata",
+            "private_vulnerability_reporting": "input.private_vulnerability_reporting",
+            "enforcement": "input.enforcement"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_code_security_configuration_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une configuration de sécurité du code",
+        "en": "Delete a code security configuration"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "configuration_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "orgs",
+          "input.org",
+          "code-security",
+          "configurations",
+          "input.configuration_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_code_security_configuration_attach",
+      "effect": "write",
+      "labels": {
+        "fr": "Appliquer une configuration de sécurité du code à des dépôts",
+        "en": "Attach a configuration to repositories"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "configuration_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "all_without_configurations",
+                    "public",
+                    "private_or_internal",
+                    "selected"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "selected_repository_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "orgs",
+          "input.org",
+          "code-security",
+          "configurations",
+          "input.configuration_id",
+          "attach"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "scope": "input.scope",
+            "selected_repository_ids": "input.selected_repository_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_code_security_configuration_default_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Choisir une configuration de sécurité du code par défaut pour une organisation",
+        "en": "Set a code security configuration as a default for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "configuration_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "default_for_new_repos": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "all",
+                    "none",
+                    "private_and_internal",
+                    "public"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "orgs",
+          "input.org",
+          "code-security",
+          "configurations",
+          "input.configuration_id",
+          "defaults"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "default_for_new_repos": "input.default_for_new_repos"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_code_security_configuration_repository_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dépôts liés à une configuration de sécurité du code",
+        "en": "Get repositories associated with a code security configuration"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "configuration_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "code-security",
+          "configurations",
+          "input.configuration_id",
+          "repositories"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "before": "input.before",
+          "after": "input.after",
+          "status": "input.status"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "repo_code_security_configuration_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la configuration de sécurité du code d'un dépôt",
+        "en": "Get the code security configuration associated with a repository"
+      },
+      "input": {
+        "fields": {
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "repos",
+          "input.owner",
+          "input.repo",
+          "code-security-configuration"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    }
+  ]
+}

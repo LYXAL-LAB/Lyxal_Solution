@@ -1,0 +1,74 @@
+{
+  "operations": [
+    {
+      "id": "markdown_render",
+      "effect": "write",
+      "labels": {
+        "fr": "Rendre un document Markdown en HTML",
+        "en": "Render a Markdown document"
+      },
+      "input": {
+        "fields": {
+          "text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "markdown",
+                    "gfm"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "context": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "markdown"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "text": "input.text",
+            "mode": "input.mode",
+            "context": "input.context"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    }
+  ]
+}

@@ -34,22 +34,29 @@ le plan (§6.1 bis, §6.1 ter, §6.4 bis). À venir :
 * Déclencheurs `polling` générés (proposés seulement par G1, à décider : README, « Décisions
   prises en PR G1 »).
 * Choix de G2 soumis au CTO (README, « Décisions prises en PR G2 ») : sélection des documents
-  GraphQL, noms, routes Stone exclues (téléchargement et envoi de fichiers à écrire à la main
-  avec le connecteur `dropbox` du lot B).
+  GraphQL, noms, routes Stone exclues.
 * Choix de G3 soumis au CTO (README, « Décisions prises en PR G3 ») : clé `[source] download`,
   empreinte notée dans `coverage.md`, bornes du téléchargement.
 * Tâche planifiée du suivi des spécifications (`spec_watch.py --fetch`) sur une machine
-  d'outillage hors production, une fois les connecteurs du lot B générés avec leur
-  `[source] download`.
+  d'outillage hors production (GitHub, Notion et Dropbox ont leur `[source] download`).
 
 ## Lot B — nouveaux connecteurs (validé par le CTO)
 
-Qonto, Pennylane, HubSpot, Brevo, Notion, GitHub, Shopify, WhatsApp Business, Dropbox : services
-complets (plan §7), en trois PR. GitHub (B1) : application de l'installation partagée et parcours d'installation par redirection
-à décider (README, « Décisions prises en PR A7 »). Les schémas d'abonnement `github_hook`,
-`shopify_webhook_subscription`, `brevo_webhook`, `qonto_webhook_subscription` et
-`pennylane_webhook_subscription` (PR A4) y sont confirmés sur la documentation et les comptes
-d'essai des fournisseurs (chemins, champs rendus, signature de Qonto et de Pennylane).
+B1 (GitHub, Notion, Dropbox) est faite : voir le `README.md` (« Connecteurs du lot B, PR B1 ») et
+le plan (§7.11). À venir :
+
+* **B2** (HubSpot, Brevo, WhatsApp Business) et **B3** (Qonto, Pennylane, Shopify) : services
+  complets (plan §7). Les schémas d'abonnement `shopify_webhook_subscription`, `brevo_webhook`,
+  `qonto_webhook_subscription` et `pennylane_webhook_subscription` (PR A4) y sont confirmés sur
+  la documentation et les comptes d'essai des fournisseurs (chemins, champs rendus, signature de
+  Qonto et de Pennylane).
+* Reste de B1 : webhook d'application GitHub routé par `installation.id` ; application GitHub de
+  l'installation partagée et parcours d'installation par redirection (README, « Décisions prises
+  en PR A7 ») ; fichiers joints d'une version GitHub (`uploads.github.com`) ; webhook Dropbox
+  routé vers plusieurs connexions et réveil de l'interrogation `files` ; en-têtes d'équipe de
+  Dropbox (`Dropbox-API-Select-User`, `Dropbox-API-Path-Root`) ; webhook d'intégration publique
+  de Notion vers plusieurs espaces de travail ; téléversements de Notion en plusieurs parties et
+  sessions de téléversement de Dropbox (avec les fichiers en flux, « Plus tard »).
 
 ## Complétion des connecteurs de la V1
 
@@ -86,6 +93,15 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   2026-12-02) ; aujourd'hui une nouvelle connexion.
 
 ## Points soumis au CTO
+
+* Décisions prises en PR B1, absentes du plan (README, « Décisions prises en PR B1 ») : Notion non
+  recopiée (aucune licence), routes GitHub exclues (`302` seules, application, client OAuth,
+  `uploads.github.com`), webhook d'application GitHub non routé, téléversements bornés à 4 Mio,
+  webhooks de Notion et de Dropbox saisis par connexion, interrogation de Notion à la minute,
+  règle du Core manquante (UUID sans tirets), première requête de Dropbox par adresse complète,
+  `metadata_json` en texte, en-têtes d'équipe de Dropbox non offerts, pas de révocation RFC 7009
+  chez Dropbox, clé d'une suppression Dropbox par chemin, débits supposés, changements du
+  générateur (`[headers]`, `[effects]`, `[cases.input]`, `host_suffixes`, unions de formes mêlées).
 
 * Décisions prises en PR A7, absentes du plan (README, « Décisions prises en PR A7 ») : clé de
   l'application GitHub saisie par connexion avec son identifiant, installation en étiquette

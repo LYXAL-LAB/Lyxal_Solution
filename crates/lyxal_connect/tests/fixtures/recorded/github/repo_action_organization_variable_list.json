@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/repos/exemple/exemple/actions/organization-variables",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.github.com/page-2>; rel=\"next\""
+    },
+    "body": {
+      "total_count": 2,
+      "variables": [
+        {
+          "name": "USERNAME",
+          "value": "octocat",
+          "created_at": "2019-08-10T14:59:22Z",
+          "updated_at": "2020-01-10T14:59:22Z"
+        },
+        {
+          "name": "EMAIL",
+          "value": "octocat@github.com",
+          "created_at": "2020-01-10T10:59:22Z",
+          "updated_at": "2020-01-11T11:59:22Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "organization_variables": [
+      {
+        "name": "USERNAME",
+        "value": "octocat",
+        "created_at": "2019-08-10T14:59:22Z",
+        "updated_at": "2020-01-10T14:59:22Z"
+      },
+      {
+        "name": "EMAIL",
+        "value": "octocat@github.com",
+        "created_at": "2020-01-10T10:59:22Z",
+        "updated_at": "2020-01-11T11:59:22Z"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.github.com/page-2"
+  }
+}

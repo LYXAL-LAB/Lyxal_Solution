@@ -103,9 +103,9 @@ pub use installer::{
     DefinitionInstaller, InstallOutcome, PackageOutcome, PackageRegistry, ReinstallCounts,
 };
 pub use module::{
-    ConnectModule, EmbeddedPackage, GOOGLE, HTTP, MICROSOFT, RELEASE_CONNECTORS, SLACK, STRIPE,
-    TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI, TEST_SHOP, TEST_STONE,
-    WEBHOOK,
+    ConnectModule, EmbeddedPackage, DROPBOX, GITHUB, GOOGLE, HTTP, MICROSOFT, NOTION,
+    RELEASE_CONNECTORS, SLACK, STRIPE, TEST_AUTH, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL,
+    TEST_OPENAPI, TEST_SHOP, TEST_STONE, WEBHOOK,
 };
 pub use oauth::{
     CallbackOutcome, CallbackRequest, OAuthFlow, StartRequest, Started, CALLBACK_PATH,

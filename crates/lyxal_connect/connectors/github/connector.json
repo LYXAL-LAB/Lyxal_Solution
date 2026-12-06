@@ -1,0 +1,623 @@
+{
+  "id": "github",
+  "version": "0.1.0",
+  "labels": {
+    "name": "connect.github.name",
+    "description": "connect.github.description"
+  },
+  "categories": [
+    "developer"
+  ],
+  "stability": "beta",
+  "documentation": "https://docs.github.com/rest",
+  "hosts": {
+    "exact": [
+      "api.github.com",
+      "github.com"
+    ],
+    "suffixes": []
+  },
+  "base_url": "https://api.github.com",
+  "address_labels": {
+    "installation_id": {
+      "source": "config",
+      "pipeline": [
+        {
+          "rule": "regex",
+          "options": {
+            "pattern": "^[1-9][0-9]{0,19}$"
+          }
+        }
+      ]
+    }
+  },
+  "auth": [
+    {
+      "kind": "oauth2_code",
+      "apply": "bearer",
+      "authorize_url": "https://github.com/login/oauth/authorize",
+      "token_url": "https://github.com/login/oauth/access_token",
+      "pkce": "S256",
+      "client_auth": "client_secret_post",
+      "scope_separator": " ",
+      "default_scopes": [
+        "repo",
+        "read:org",
+        "read:user",
+        "user:email",
+        "notifications",
+        "workflow",
+        "gist"
+      ]
+    },
+    {
+      "kind": "github_app_installation",
+      "apply": "bearer",
+      "token_url": "https://api.github.com/app/installations/{installation_id}/access_tokens",
+      "test": {
+        "operation": "installation_whoami"
+      },
+      "whoami": {
+        "operation": "installation_whoami"
+      }
+    },
+    {
+      "kind": "bearer",
+      "apply": "bearer"
+    }
+  ],
+  "rate_limit": {
+    "per_second": 1,
+    "burst": 100,
+    "level": "connection"
+  },
+  "test": {
+    "operation": "user_whoami"
+  },
+  "whoami": {
+    "operation": "user_whoami"
+  },
+  "services": [
+    {
+      "id": "actions",
+      "labels": {
+        "fr": "Actions",
+        "en": "Actions"
+      }
+    },
+    {
+      "id": "activity",
+      "labels": {
+        "fr": "Activité et notifications",
+        "en": "Activity"
+      }
+    },
+    {
+      "id": "agent_automations",
+      "labels": {
+        "fr": "Automatisations d'agents",
+        "en": "Agent automations"
+      }
+    },
+    {
+      "id": "agent_merge",
+      "labels": {
+        "fr": "Fusion par agent",
+        "en": "Agent merge"
+      }
+    },
+    {
+      "id": "agent_tasks",
+      "labels": {
+        "fr": "Tâches d'agents",
+        "en": "Agent tasks"
+      }
+    },
+    {
+      "id": "agents",
+      "labels": {
+        "fr": "Secrets et variables des agents",
+        "en": "Agents"
+      }
+    },
+    {
+      "id": "apps",
+      "labels": {
+        "fr": "Applications",
+        "en": "Apps"
+      }
+    },
+    {
+      "id": "billing",
+      "labels": {
+        "fr": "Facturation",
+        "en": "Billing"
+      }
+    },
+    {
+      "id": "campaigns",
+      "labels": {
+        "fr": "Campagnes de sécurité",
+        "en": "Campaigns"
+      }
+    },
+    {
+      "id": "checks",
+      "labels": {
+        "fr": "Vérifications",
+        "en": "Checks"
+      }
+    },
+    {
+      "id": "code_quality",
+      "labels": {
+        "fr": "Qualité du code",
+        "en": "Code quality"
+      }
+    },
+    {
+      "id": "code_scanning",
+      "labels": {
+        "fr": "Analyse du code",
+        "en": "Code scanning"
+      }
+    },
+    {
+      "id": "code_security",
+      "labels": {
+        "fr": "Sécurité du code",
+        "en": "Code security"
+      }
+    },
+    {
+      "id": "codes_of_conduct",
+      "labels": {
+        "fr": "Codes de conduite",
+        "en": "Codes of conduct"
+      }
+    },
+    {
+      "id": "codespaces",
+      "labels": {
+        "fr": "Codespaces",
+        "en": "Codespaces"
+      }
+    },
+    {
+      "id": "copilot",
+      "labels": {
+        "fr": "Copilot",
+        "en": "Copilot"
+      }
+    },
+    {
+      "id": "copilot_spaces",
+      "labels": {
+        "fr": "Espaces Copilot",
+        "en": "Copilot Spaces"
+      }
+    },
+    {
+      "id": "credentials",
+      "labels": {
+        "fr": "Identifiants compromis",
+        "en": "Credentials"
+      }
+    },
+    {
+      "id": "dependabot",
+      "labels": {
+        "fr": "Dependabot",
+        "en": "Dependabot"
+      }
+    },
+    {
+      "id": "dependency_graph",
+      "labels": {
+        "fr": "Graphe des dépendances",
+        "en": "Dependency graph"
+      }
+    },
+    {
+      "id": "emojis",
+      "labels": {
+        "fr": "Émojis",
+        "en": "Emojis"
+      }
+    },
+    {
+      "id": "gists",
+      "labels": {
+        "fr": "Gists",
+        "en": "Gists"
+      }
+    },
+    {
+      "id": "git",
+      "labels": {
+        "fr": "Git (objets bruts)",
+        "en": "Git database"
+      }
+    },
+    {
+      "id": "gitignore",
+      "labels": {
+        "fr": "Modèles gitignore",
+        "en": "Gitignore"
+      }
+    },
+    {
+      "id": "hosted_compute",
+      "labels": {
+        "fr": "Réseau du calcul hébergé",
+        "en": "Hosted compute"
+      }
+    },
+    {
+      "id": "interactions",
+      "labels": {
+        "fr": "Limites d'interaction",
+        "en": "Interactions"
+      }
+    },
+    {
+      "id": "issues",
+      "labels": {
+        "fr": "Tickets",
+        "en": "Issues"
+      }
+    },
+    {
+      "id": "licenses",
+      "labels": {
+        "fr": "Licences",
+        "en": "Licenses"
+      }
+    },
+    {
+      "id": "markdown",
+      "labels": {
+        "fr": "Rendu Markdown",
+        "en": "Markdown"
+      }
+    },
+    {
+      "id": "meta",
+      "labels": {
+        "fr": "Informations sur l'API",
+        "en": "Meta"
+      }
+    },
+    {
+      "id": "migrations",
+      "labels": {
+        "fr": "Migrations",
+        "en": "Migrations"
+      }
+    },
+    {
+      "id": "oidc",
+      "labels": {
+        "fr": "OpenID Connect",
+        "en": "OIDC"
+      }
+    },
+    {
+      "id": "orgs",
+      "labels": {
+        "fr": "Organisations",
+        "en": "Organizations"
+      }
+    },
+    {
+      "id": "packages",
+      "labels": {
+        "fr": "Paquets",
+        "en": "Packages"
+      }
+    },
+    {
+      "id": "private_registries",
+      "labels": {
+        "fr": "Registres privés",
+        "en": "Private registries"
+      }
+    },
+    {
+      "id": "projects",
+      "labels": {
+        "fr": "Projets",
+        "en": "Projects"
+      }
+    },
+    {
+      "id": "pulls",
+      "labels": {
+        "fr": "Demandes de fusion",
+        "en": "Pull requests"
+      }
+    },
+    {
+      "id": "rate_limit",
+      "labels": {
+        "fr": "Limite de débit",
+        "en": "Rate limit"
+      }
+    },
+    {
+      "id": "reactions",
+      "labels": {
+        "fr": "Réactions",
+        "en": "Reactions"
+      }
+    },
+    {
+      "id": "repos",
+      "labels": {
+        "fr": "Dépôts",
+        "en": "Repositories"
+      }
+    },
+    {
+      "id": "search",
+      "labels": {
+        "fr": "Recherche",
+        "en": "Search"
+      }
+    },
+    {
+      "id": "secret_scanning",
+      "labels": {
+        "fr": "Analyse des secrets",
+        "en": "Secret scanning"
+      }
+    },
+    {
+      "id": "security_advisories",
+      "labels": {
+        "fr": "Avis de sécurité",
+        "en": "Security advisories"
+      }
+    },
+    {
+      "id": "teams",
+      "labels": {
+        "fr": "Équipes",
+        "en": "Teams"
+      }
+    },
+    {
+      "id": "users",
+      "labels": {
+        "fr": "Utilisateurs",
+        "en": "Users"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "repo_events",
+      "kind": "webhook_subscription",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-hub-signature-256",
+        "prefix": "sha256="
+      },
+      "subscription": "github_hook",
+      "subscription_options": {
+        "path": [
+          "repos",
+          ":owner",
+          ":repo",
+          "hooks"
+        ],
+        "events": [
+          "*"
+        ]
+      },
+      "scopes": [
+        "repo"
+      ],
+      "config": {
+        "fields": {
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9._-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "events": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^(\\*|[a-z_]{1,64})$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "event_id_headers": [
+        "x-github-delivery"
+      ],
+      "event_type_header": "x-github-event",
+      "labels": {
+        "name": "connect.github.repo_events"
+      }
+    },
+    {
+      "id": "org_events",
+      "kind": "webhook_subscription",
+      "verification": "hmac",
+      "signature": {
+        "header": "x-hub-signature-256",
+        "prefix": "sha256="
+      },
+      "subscription": "github_hook",
+      "subscription_options": {
+        "path": [
+          "orgs",
+          ":org",
+          "hooks"
+        ],
+        "events": [
+          "*"
+        ]
+      },
+      "scopes": [
+        "admin:org_hook"
+      ],
+      "config": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "events": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": false
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 50
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "regex",
+                      "options": {
+                        "pattern": "^(\\*|[a-z_]{1,64})$"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "event_id_headers": [
+        "x-github-delivery"
+      ],
+      "event_type_header": "x-github-event",
+      "labels": {
+        "name": "connect.github.org_events"
+      }
+    },
+    {
+      "id": "notifications",
+      "kind": "polling",
+      "operation": "notification_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "scopes": [
+        "notifications"
+      ],
+      "config": {
+        "fields": {
+          "participating": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.github.notifications"
+      }
+    },
+    {
+      "id": "repo_events_polled",
+      "kind": "polling",
+      "operation": "repo_event_changes",
+      "dedup": "key",
+      "interval_seconds": 300,
+      "config": {
+        "fields": {
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[A-Za-z0-9._-]{1,100}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "labels": {
+        "name": "connect.github.repo_events_polled"
+      }
+    }
+  ]
+}

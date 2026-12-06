@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple",
+    "ruleset_id": 1,
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/repos/exemple/exemple/rulesets/1/history",
+    "query": {
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "version_id": 3,
+        "actor": {
+          "id": 1,
+          "type": "User"
+        },
+        "updated_at": "2024-10-23T16:29:47Z"
+      },
+      {
+        "version_id": 2,
+        "actor": {
+          "id": 2,
+          "type": "User"
+        },
+        "updated_at": "2024-09-23T16:29:47Z"
+      },
+      {
+        "version_id": 1,
+        "actor": {
+          "id": 1,
+          "type": "User"
+        },
+        "updated_at": "2024-08-23T16:29:47Z"
+      }
+    ]
+  },
+  "output": [
+    {
+      "version_id": 3,
+      "actor": {
+        "id": 1,
+        "type": "User"
+      },
+      "updated_at": "2024-10-23T16:29:47Z"
+    },
+    {
+      "version_id": 2,
+      "actor": {
+        "id": 2,
+        "type": "User"
+      },
+      "updated_at": "2024-09-23T16:29:47Z"
+    },
+    {
+      "version_id": 1,
+      "actor": {
+        "id": 1,
+        "type": "User"
+      },
+      "updated_at": "2024-08-23T16:29:47Z"
+    }
+  ],
+  "next": {
+    "page": 2
+  }
+}

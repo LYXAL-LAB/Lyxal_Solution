@@ -180,6 +180,24 @@ class Reading(unittest.TestCase):
         self.assertEqual(generate.synthesize(spec, {"type": "string", "pattern": "^(?:(/(.|[\\r\\n])*)?|id:.*)$"}), "/exemple")
         self.assertEqual(generate.synthesize(spec, {"type": "string", "pattern": "^[0-9]+$"}), "1")
         self.assertEqual(generate.synthesize(spec, {"type": "string", "pattern": "^ex"}), "exemple")
+        self.assertEqual(generate.synthesize(spec, {"type": "string", "pattern": "^[A-Za-z0-9._%+-]+@[A-Za-z0-9-][A-Za-z0-9.-]*\\.[A-Za-z]{2,15}$"}),
+                         "client@exemple.test")
+
+    def test_list_examples_and_inline_types(self):
+        self.assertEqual(generate.stone_example_value(generate.stone_tokens('["a", "b"]')), ["a", "b"])
+        self.assertEqual(generate.stone_example_value(generate.stone_tokens("42")), 42)
+        self.assertIsNone(generate.stone_example_value(generate.stone_tokens("[default]")))
+        reader = generate.StoneReader()
+        reader.read('namespace champs\n\nstruct Champ\n    nom String\n    tags List(String)\n'
+                    '    type GenreChamp\n        union\n            "Genre du champ"\n            texte\n            nombre\n\n'
+                    '    example default\n        nom = "Titre"\n        tags = ["a", "b"]\n        type = texte\n', "champs.stone")
+        space = reader.namespaces["champs"]
+        self.assertEqual(space["types"]["Champ_GenreChamp"]["kind"], "union")
+        self.assertEqual([m["name"] for m in space["types"]["Champ_GenreChamp"]["members"]], ["texte", "nombre"])
+        self.assertEqual(space["types"]["Champ"]["examples"]["default"]["tags"], ["a", "b"])
+        converter = generate.StoneConverter(reader, {})
+        converter.schema({"name": "Champ", "args": [], "options": {}, "nullable": False}, "champs")
+        self.assertEqual(converter.components["champs.Champ"]["properties"]["tags"]["type"], "array")
 
     def test_unknown_definitions_are_refused(self):
         reader = generate.StoneReader()

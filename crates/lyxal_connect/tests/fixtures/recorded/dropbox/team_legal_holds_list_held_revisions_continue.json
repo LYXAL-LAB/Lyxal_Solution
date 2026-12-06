@@ -1,0 +1,65 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "id": "pid_dbhid:abcd1234"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2/team/legal_holds/list_held_revisions_continue",
+    "query": {},
+    "body_json": {
+      "id": "pid_dbhid:abcd1234"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "entries": [
+        {
+          "new_filename": "exemple",
+          "original_revision_id": "exemplexx",
+          "original_file_path": "/exemple",
+          "server_modified": "2026-01-15T10:00:00Z",
+          "author_member_id": "exemple",
+          "author_member_status": {
+            ".tag": "active"
+          },
+          "author_email": "client@exemple.test",
+          "file_type": "exemple",
+          "size": 1,
+          "content_hash": "exemplexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "cursor": "exemple",
+      "has_more": false
+    }
+  },
+  "output": {
+    "entries": [
+      {
+        "new_filename": "exemple",
+        "original_revision_id": "exemplexx",
+        "original_file_path": "/exemple",
+        "server_modified": "2026-01-15T10:00:00Z",
+        "author_member_id": "exemple",
+        "author_member_status": {
+          ".tag": "active"
+        },
+        "author_email": "client@exemple.test",
+        "file_type": "exemple",
+        "size": 1,
+        "content_hash": "exemplexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    ],
+    "cursor": "exemple",
+    "has_more": false
+  }
+}

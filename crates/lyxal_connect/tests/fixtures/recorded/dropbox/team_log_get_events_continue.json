@@ -1,0 +1,114 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "cursor": "ZtkX9_EHj3x7PMkVuFIhwKYXEpwpLwyxp9vMKomUhllil9q7eWiAu"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2/team_log/get_events/continue",
+    "query": {},
+    "body_json": {
+      "cursor": "ZtkX9_EHj3x7PMkVuFIhwKYXEpwpLwyxp9vMKomUhllil9q7eWiAu"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "events": [
+        {
+          "timestamp": "2026-01-15T10:00:00Z",
+          "event_category": "admin_alerting",
+          "actor": {
+            ".tag": "admin"
+          },
+          "origin": {
+            "geo_location": {
+              "city": "San Francisco",
+              "region": "California",
+              "country": "US",
+              "ip_address": "45.56.78.100"
+            },
+            "access_method": {
+              ".tag": "admin_console"
+            }
+          },
+          "involve_non_team_member": false,
+          "context": {
+            ".tag": "anonymous"
+          },
+          "participants": [
+            {
+              ".tag": "group"
+            }
+          ],
+          "assets": [
+            {
+              ".tag": "file"
+            }
+          ],
+          "event_type": {
+            ".tag": "admin_alerting_alert_state_changed"
+          },
+          "details": {
+            ".tag": "admin_alerting_alert_state_changed_details"
+          }
+        }
+      ],
+      "cursor": "exemple",
+      "has_more": true
+    }
+  },
+  "output": {
+    "events": [
+      {
+        "timestamp": "2026-01-15T10:00:00Z",
+        "event_category": "admin_alerting",
+        "actor": {
+          ".tag": "admin"
+        },
+        "origin": {
+          "geo_location": {
+            "city": "San Francisco",
+            "region": "California",
+            "country": "US",
+            "ip_address": "45.56.78.100"
+          },
+          "access_method": {
+            ".tag": "admin_console"
+          }
+        },
+        "involve_non_team_member": false,
+        "context": {
+          ".tag": "anonymous"
+        },
+        "participants": [
+          {
+            ".tag": "group"
+          }
+        ],
+        "assets": [
+          {
+            ".tag": "file"
+          }
+        ],
+        "event_type": {
+          ".tag": "admin_alerting_alert_state_changed"
+        },
+        "details": {
+          ".tag": "admin_alerting_alert_state_changed_details"
+        }
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

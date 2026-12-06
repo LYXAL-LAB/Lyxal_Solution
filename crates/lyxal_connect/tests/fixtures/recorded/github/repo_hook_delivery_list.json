@@ -1,0 +1,85 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple",
+    "hook_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/repos/exemple/exemple/hooks/1/deliveries",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 12345678,
+        "guid": "0b989ba4-242f-11e5-81e1-c7b6966d2516",
+        "delivered_at": "2019-06-03T00:57:16Z",
+        "redelivery": false,
+        "duration": 0.27,
+        "status": "OK",
+        "status_code": 200,
+        "event": "issues",
+        "action": "opened",
+        "installation_id": 123,
+        "repository_id": 456,
+        "throttled_at": "2019-06-03T00:57:16Z"
+      },
+      {
+        "id": 123456789,
+        "guid": "0b989ba4-242f-11e5-81e1-c7b6966d2516",
+        "delivered_at": "2019-06-04T00:57:16Z",
+        "redelivery": true,
+        "duration": 0.28,
+        "status": "OK",
+        "status_code": 200,
+        "event": "issues",
+        "action": "opened",
+        "installation_id": 123,
+        "repository_id": 456,
+        "throttled_at": null
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 12345678,
+      "guid": "0b989ba4-242f-11e5-81e1-c7b6966d2516",
+      "delivered_at": "2019-06-03T00:57:16Z",
+      "redelivery": false,
+      "duration": 0.27,
+      "status": "OK",
+      "status_code": 200,
+      "event": "issues",
+      "action": "opened",
+      "installation_id": 123,
+      "repository_id": 456,
+      "throttled_at": "2019-06-03T00:57:16Z"
+    },
+    {
+      "id": 123456789,
+      "guid": "0b989ba4-242f-11e5-81e1-c7b6966d2516",
+      "delivered_at": "2019-06-04T00:57:16Z",
+      "redelivery": true,
+      "duration": 0.28,
+      "status": "OK",
+      "status_code": 200,
+      "event": "issues",
+      "action": "opened",
+      "installation_id": 123,
+      "repository_id": 456,
+      "throttled_at": null
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple",
+    "pull_number": 1,
+    "commit_title": "Fix race condition",
+    "commit_message": "Avoids a race by trying to read the file and handling the exception if it does not exist.",
+    "sha": "6358cd125586d9def8c3e5943f23506202da81cc",
+    "merge_method": "squash",
+    "merge_action": "direct_merge"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/repos/exemple/exemple/pulls/1/merge-async",
+    "query": {},
+    "body_json": {
+      "commit_title": "Fix race condition",
+      "commit_message": "Avoids a race by trying to read the file and handling the exception if it does not exist.",
+      "sha": "6358cd125586d9def8c3e5943f23506202da81cc",
+      "merge_method": "squash",
+      "merge_action": "direct_merge"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "status": "merged",
+      "details": {
+        "message": "Pull request is already merged.",
+        "sha": "6dcb09b5b57875f334f61aebed695e2e4193db5e"
+      }
+    }
+  },
+  "output": {
+    "status": "merged",
+    "details": {
+      "message": "Pull request is already merged.",
+      "sha": "6dcb09b5b57875f334f61aebed695e2e4193db5e"
+    }
+  }
+}

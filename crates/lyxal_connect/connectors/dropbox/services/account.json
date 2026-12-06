@@ -1,0 +1,112 @@
+{
+  "operations": [
+    {
+      "id": "account_delete_profile_photo",
+      "effect": "write",
+      "scopes": [
+        "account_info.write"
+      ],
+      "labels": {
+        "fr": "Supprimer la photo de profil du compte",
+        "en": "Deletes the current user's profile photo"
+      },
+      "input": {
+        "fields": {
+          "body": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "account",
+          "delete_profile_photo"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    },
+    {
+      "id": "account_set_profile_photo",
+      "effect": "write",
+      "scopes": [
+        "account_info.write"
+      ],
+      "labels": {
+        "fr": "Modifier la photo de profil du compte",
+        "en": "Sets a user's profile photo"
+      },
+      "input": {
+        "fields": {
+          "photo": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      ".tag": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "base64_data"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "account",
+          "set_profile_photo"
+        ],
+        "body": {
+          "json": {
+            "photo": "input.photo"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/error/.tag"
+      }
+    }
+  ]
+}

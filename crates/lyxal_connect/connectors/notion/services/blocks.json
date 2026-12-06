@@ -1,0 +1,328 @@
+{
+  "operations": [
+    {
+      "id": "block_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un bloc",
+        "en": "Retrieve a block"
+      },
+      "input": {
+        "fields": {
+          "block_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "blocks",
+          "input.block_id"
+        ],
+        "headers": {
+          "notion-version": "2026-12-01"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "block_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un bloc",
+        "en": "Update a block"
+      },
+      "input": {
+        "fields": {
+          "block_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v1",
+          "blocks",
+          "input.block_id"
+        ],
+        "headers": {
+          "notion-version": "2026-12-01"
+        },
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "block_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un bloc",
+        "en": "Delete a block"
+      },
+      "input": {
+        "fields": {
+          "block_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v1",
+          "blocks",
+          "input.block_id"
+        ],
+        "headers": {
+          "notion-version": "2026-12-01"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "block_children_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les blocs enfants d'un bloc",
+        "en": "Retrieve block children"
+      },
+      "input": {
+        "fields": {
+          "block_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "start_cursor": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "page_size": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v1",
+          "blocks",
+          "input.block_id",
+          "children"
+        ],
+        "query": {
+          "start_cursor": "input.start_cursor",
+          "page_size": "input.page_size"
+        },
+        "headers": {
+          "notion-version": "2026-12-01"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "start_cursor",
+        "next": "/next_cursor",
+        "has_more": "/has_more"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "children"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "block_children_append",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des blocs enfants à un bloc",
+        "en": "Append block children"
+      },
+      "input": {
+        "fields": {
+          "block_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "children": {
+            "pipeline": [
+              {
+                "rule": "array"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 100
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "max_serialized_length",
+                      "options": {
+                        "max_length": 65536
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "position": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "notifications": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "mode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "default",
+                                "silent"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "v1",
+          "blocks",
+          "input.block_id",
+          "children"
+        ],
+        "headers": {
+          "notion-version": "2026-12-01"
+        },
+        "body": {
+          "json": {
+            "children": "input.children",
+            "position": "input.position",
+            "notifications": "input.notifications"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

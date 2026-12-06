@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "org": "exemple",
+    "installation_id": 67890,
+    "display_name": "Acme"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/orgs/exemple/properties/installations",
+    "query": {},
+    "body_json": {
+      "installation_id": 67890,
+      "display_name": "Acme"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "display_name": "Acme",
+      "installation": {
+        "id": 1
+      }
+    }
+  },
+  "output": {
+    "display_name": "Acme",
+    "installation": {
+      "id": 1
+    }
+  }
+}

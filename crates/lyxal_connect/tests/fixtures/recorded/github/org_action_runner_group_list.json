@@ -1,0 +1,120 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "org": "exemple",
+    "per_page": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/orgs/exemple/actions/runner-groups",
+    "query": {
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "total_count": 3,
+      "runner_groups": [
+        {
+          "id": 1,
+          "name": "Default",
+          "visibility": "all",
+          "default": true,
+          "runners_url": "https://api.github.com/orgs/octo-org/actions/runner_groups/1/runners",
+          "inherited": false,
+          "allows_public_repositories": true,
+          "restricted_to_workflows": false,
+          "selected_workflows": [],
+          "workflow_restrictions_read_only": false
+        },
+        {
+          "id": 2,
+          "name": "octo-runner-group",
+          "visibility": "selected",
+          "default": false,
+          "selected_repositories_url": "https://api.github.com/orgs/octo-org/actions/runner_groups/2/repositories",
+          "runners_url": "https://api.github.com/orgs/octo-org/actions/runner_groups/2/runners",
+          "inherited": true,
+          "allows_public_repositories": true,
+          "restricted_to_workflows": true,
+          "selected_workflows": [
+            "octo-org/octo-repo/.github/workflows/deploy.yaml@refs/heads/main"
+          ],
+          "workflow_restrictions_read_only": true
+        },
+        {
+          "id": 3,
+          "name": "expensive-hardware",
+          "visibility": "private",
+          "default": false,
+          "runners_url": "https://api.github.com/orgs/octo-org/actions/runner_groups/3/runners",
+          "inherited": false,
+          "allows_public_repositories": true,
+          "restricted_to_workflows": false,
+          "selected_workflows": [
+            "octo-org/octo-repo/.github/workflows/deploy.yaml@refs/heads/main"
+          ],
+          "workflow_restrictions_read_only": false
+        }
+      ]
+    }
+  },
+  "output": {
+    "runner_groups": [
+      {
+        "id": 1,
+        "name": "Default",
+        "visibility": "all",
+        "default": true,
+        "runners_url": "https://api.github.com/orgs/octo-org/actions/runner_groups/1/runners",
+        "inherited": false,
+        "allows_public_repositories": true,
+        "restricted_to_workflows": false,
+        "selected_workflows": [],
+        "workflow_restrictions_read_only": false
+      },
+      {
+        "id": 2,
+        "name": "octo-runner-group",
+        "visibility": "selected",
+        "default": false,
+        "selected_repositories_url": "https://api.github.com/orgs/octo-org/actions/runner_groups/2/repositories",
+        "runners_url": "https://api.github.com/orgs/octo-org/actions/runner_groups/2/runners",
+        "inherited": true,
+        "allows_public_repositories": true,
+        "restricted_to_workflows": true,
+        "selected_workflows": [
+          "octo-org/octo-repo/.github/workflows/deploy.yaml@refs/heads/main"
+        ],
+        "workflow_restrictions_read_only": true
+      },
+      {
+        "id": 3,
+        "name": "expensive-hardware",
+        "visibility": "private",
+        "default": false,
+        "runners_url": "https://api.github.com/orgs/octo-org/actions/runner_groups/3/runners",
+        "inherited": false,
+        "allows_public_repositories": true,
+        "restricted_to_workflows": false,
+        "selected_workflows": [
+          "octo-org/octo-repo/.github/workflows/deploy.yaml@refs/heads/main"
+        ],
+        "workflow_restrictions_read_only": false
+      }
+    ]
+  },
+  "next": {
+    "page": 2
+  }
+}

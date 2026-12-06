@@ -1,0 +1,48 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple",
+    "workflow_id": "exemple",
+    "ref": "topic-branch",
+    "inputs": {
+      "name": "Mona the Octocat",
+      "home": "San Francisco, CA"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/repos/exemple/exemple/actions/workflows/exemple/dispatches",
+    "query": {},
+    "body_json": {
+      "ref": "topic-branch",
+      "inputs": {
+        "name": "Mona the Octocat",
+        "home": "San Francisco, CA"
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "workflow_run_id": 1,
+      "run_url": "https://api.github.com/repos/octo-org/octo-repo/actions/runs/1",
+      "html_url": "https://github.com/octo-org/octo-repo/actions/runs/1"
+    }
+  },
+  "output": {
+    "workflow_run_id": 1,
+    "run_url": "https://api.github.com/repos/octo-org/octo-repo/actions/runs/1",
+    "html_url": "https://github.com/octo-org/octo-repo/actions/runs/1"
+  }
+}

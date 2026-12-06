@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2/team/namespaces/list",
+    "query": {},
+    "body_json": {
+      "limit": 1
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "namespaces": [
+        {
+          "name": "exemple",
+          "namespace_id": "exemple",
+          "namespace_type": "app_folder",
+          "team_member_id": "exemple",
+          "quota_limit": 1
+        }
+      ],
+      "cursor": "exemple",
+      "has_more": true
+    }
+  },
+  "output": {
+    "namespaces": [
+      {
+        "name": "exemple",
+        "namespace_id": "exemple",
+        "namespace_type": "app_folder",
+        "team_member_id": "exemple",
+        "quota_limit": 1
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "org": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/organizations/exemple/settings/billing/usage/summary",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "timePeriod": {
+        "year": 2025
+      },
+      "organization": "GitHub",
+      "usageItems": [
+        {
+          "product": "Actions",
+          "sku": "actions_linux",
+          "unitType": "minutes",
+          "pricePerUnit": 0.008,
+          "grossQuantity": 1000,
+          "grossAmount": 8.0,
+          "discountQuantity": 0,
+          "discountAmount": 0.0,
+          "netQuantity": 1000,
+          "netAmount": 8.0
+        }
+      ]
+    }
+  },
+  "output": {
+    "summary": [
+      {
+        "product": "Actions",
+        "sku": "actions_linux",
+        "unitType": "minutes",
+        "pricePerUnit": 0.008,
+        "grossQuantity": 1000,
+        "grossAmount": 8.0,
+        "discountQuantity": 0,
+        "discountAmount": 0.0,
+        "netQuantity": 1000,
+        "netAmount": 8.0
+      }
+    ]
+  }
+}

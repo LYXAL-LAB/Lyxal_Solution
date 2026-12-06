@@ -1,0 +1,552 @@
+{
+  "operations": [
+    {
+      "id": "app_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une application GitHub",
+        "en": "Get an app"
+      },
+      "input": {
+        "fields": {
+          "app_slug": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "apps",
+          "input.app_slug"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "installation_repository_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dépôts accessibles à l'installation de l'application",
+        "en": "List repositories accessible to the app installation"
+      },
+      "input": {
+        "fields": {
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "installation",
+          "repositories"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "page": "input.page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/repositories",
+        "key": "repositories"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_installation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'installation de l'application authentifiée dans une organisation",
+        "en": "Get an organization installation for the authenticated app"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "installation"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "repo_installation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'installation de l'application authentifiée sur un dépôt",
+        "en": "Get a repository installation for the authenticated app"
+      },
+      "input": {
+        "fields": {
+          "owner": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "repo": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "repos",
+          "input.owner",
+          "input.repo",
+          "installation"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "user_installation_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les installations d'applications accessibles au jeton de l'utilisateur",
+        "en": "List app installations accessible to the user access token"
+      },
+      "input": {
+        "fields": {
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "installations"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "page": "input.page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/installations",
+        "key": "installations"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "user_installation_repository_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les dépôts accessibles au jeton de l'utilisateur dans une installation",
+        "en": "List repositories accessible to the user access token"
+      },
+      "input": {
+        "fields": {
+          "installation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "installations",
+          "input.installation_id",
+          "repositories"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "page": "input.page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/repositories",
+        "key": "repositories"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "user_installation_repository_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter un dépôt à l'installation d'une application",
+        "en": "Add a repository to an app installation"
+      },
+      "input": {
+        "fields": {
+          "installation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "repository_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "user",
+          "installations",
+          "input.installation_id",
+          "repositories",
+          "input.repository_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "user_installation_repository_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer un dépôt de l'installation d'une application",
+        "en": "Remove a repository from an app installation"
+      },
+      "input": {
+        "fields": {
+          "installation_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "repository_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "user",
+          "installations",
+          "input.installation_id",
+          "repositories",
+          "input.repository_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "user_marketplace_purchase_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les abonnements Marketplace de l'utilisateur connecté",
+        "en": "List subscriptions for the authenticated user"
+      },
+      "input": {
+        "fields": {
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "marketplace_purchases"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "page": "input.page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "user_marketplace_purchase_stubbed_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les abonnements Marketplace fictifs de l'utilisateur connecté (essai)",
+        "en": "List subscriptions for the authenticated user (stubbed)"
+      },
+      "input": {
+        "fields": {
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "user",
+          "marketplace_purchases",
+          "stubbed"
+        ],
+        "query": {
+          "per_page": "input.per_page",
+          "page": "input.page"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "link_header"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "users_installation_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'installation de l'application authentifiée pour un utilisateur",
+        "en": "Get a user installation for the authenticated app"
+      },
+      "input": {
+        "fields": {
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.username",
+          "installation"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "installation_whoami",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le compte de l'installation de l'application (qui suis-je)",
+        "en": "Read the account of the app installation (who am I)"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "functions": {
+        "request": true,
+        "response": true
+      }
+    }
+  ]
+}

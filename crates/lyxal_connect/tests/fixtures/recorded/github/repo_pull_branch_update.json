@@ -1,0 +1,38 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple",
+    "pull_number": 1,
+    "expected_head_sha": "6dcb09b5b57875f334f61aebed695e2e4193db5e"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/repos/exemple/exemple/pulls/1/update-branch",
+    "query": {},
+    "body_json": {
+      "expected_head_sha": "6dcb09b5b57875f334f61aebed695e2e4193db5e"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Updating pull request branch.",
+      "url": "https://github.com/repos/octocat/Hello-World/pulls/53"
+    }
+  },
+  "output": {
+    "message": "Updating pull request branch.",
+    "url": "https://github.com/repos/octocat/Hello-World/pulls/53"
+  }
+}

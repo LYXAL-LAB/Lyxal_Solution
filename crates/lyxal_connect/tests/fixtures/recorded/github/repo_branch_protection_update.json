@@ -1,0 +1,262 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple",
+    "branch": "exemple",
+    "required_status_checks": {
+      "strict": true,
+      "contexts": [
+        "continuous-integration/travis-ci"
+      ]
+    },
+    "enforce_admins": true,
+    "required_pull_request_reviews": {
+      "dismissal_restrictions": {
+        "users": [
+          "octocat"
+        ],
+        "teams": [
+          "justice-league"
+        ]
+      },
+      "dismiss_stale_reviews": true,
+      "require_code_owner_reviews": true,
+      "required_approving_review_count": 2,
+      "require_last_push_approval": true,
+      "bypass_pull_request_allowances": {
+        "users": [
+          "octocat"
+        ],
+        "teams": [
+          "justice-league"
+        ]
+      }
+    },
+    "restrictions": {
+      "users": [
+        "octocat"
+      ],
+      "teams": [
+        "justice-league"
+      ],
+      "apps": [
+        "super-ci"
+      ]
+    },
+    "required_linear_history": true,
+    "allow_force_pushes": true,
+    "allow_deletions": true,
+    "block_creations": true,
+    "required_conversation_resolution": true,
+    "lock_branch": true,
+    "allow_fork_syncing": true
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/repos/exemple/exemple/branches/exemple/protection",
+    "query": {},
+    "body_json": {
+      "required_status_checks": {
+        "strict": true,
+        "contexts": [
+          "continuous-integration/travis-ci"
+        ]
+      },
+      "enforce_admins": true,
+      "required_pull_request_reviews": {
+        "dismissal_restrictions": {
+          "users": [
+            "octocat"
+          ],
+          "teams": [
+            "justice-league"
+          ]
+        },
+        "dismiss_stale_reviews": true,
+        "require_code_owner_reviews": true,
+        "required_approving_review_count": 2,
+        "require_last_push_approval": true,
+        "bypass_pull_request_allowances": {
+          "users": [
+            "octocat"
+          ],
+          "teams": [
+            "justice-league"
+          ]
+        }
+      },
+      "restrictions": {
+        "users": [
+          "octocat"
+        ],
+        "teams": [
+          "justice-league"
+        ],
+        "apps": [
+          "super-ci"
+        ]
+      },
+      "required_linear_history": true,
+      "allow_force_pushes": true,
+      "allow_deletions": true,
+      "block_creations": true,
+      "required_conversation_resolution": true,
+      "lock_branch": true,
+      "allow_fork_syncing": true
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection",
+      "required_status_checks": {
+        "url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/required_status_checks",
+        "strict": true,
+        "contexts": [
+          "continuous-integration/travis-ci"
+        ],
+        "contexts_url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/required_status_checks/contexts",
+        "checks": [
+          {
+            "context": "continuous-integration/travis-ci",
+            "app_id": null
+          }
+        ]
+      },
+      "restrictions": {
+        "url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/restrictions",
+        "users_url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/restrictions/users",
+        "teams_url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/restrictions/teams",
+        "apps_url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/restrictions/apps",
+        "users": [],
+        "teams": [],
+        "apps": []
+      },
+      "required_pull_request_reviews": {
+        "url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/required_pull_request_reviews",
+        "dismiss_stale_reviews": true,
+        "require_code_owner_reviews": true,
+        "required_approving_review_count": 2,
+        "require_last_push_approval": true,
+        "dismissal_restrictions": {
+          "url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/dismissal_restrictions",
+          "users_url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/dismissal_restrictions/users",
+          "teams_url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/dismissal_restrictions/teams",
+          "users": [],
+          "teams": [],
+          "apps": []
+        }
+      },
+      "required_signatures": {
+        "url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/required_signatures",
+        "enabled": false
+      },
+      "enforce_admins": {
+        "url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/enforce_admins",
+        "enabled": true
+      },
+      "required_linear_history": {
+        "enabled": true
+      },
+      "allow_force_pushes": {
+        "enabled": true
+      },
+      "allow_deletions": {
+        "enabled": true
+      },
+      "block_creations": {
+        "enabled": true
+      },
+      "required_conversation_resolution": {
+        "enabled": true
+      },
+      "lock_branch": {
+        "enabled": true
+      },
+      "allow_fork_syncing": {
+        "enabled": true
+      }
+    }
+  },
+  "output": {
+    "url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection",
+    "required_status_checks": {
+      "url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/required_status_checks",
+      "strict": true,
+      "contexts": [
+        "continuous-integration/travis-ci"
+      ],
+      "contexts_url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/required_status_checks/contexts",
+      "checks": [
+        {
+          "context": "continuous-integration/travis-ci",
+          "app_id": null
+        }
+      ]
+    },
+    "restrictions": {
+      "url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/restrictions",
+      "users_url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/restrictions/users",
+      "teams_url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/restrictions/teams",
+      "apps_url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/restrictions/apps",
+      "users": [],
+      "teams": [],
+      "apps": []
+    },
+    "required_pull_request_reviews": {
+      "url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/required_pull_request_reviews",
+      "dismiss_stale_reviews": true,
+      "require_code_owner_reviews": true,
+      "required_approving_review_count": 2,
+      "require_last_push_approval": true,
+      "dismissal_restrictions": {
+        "url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/dismissal_restrictions",
+        "users_url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/dismissal_restrictions/users",
+        "teams_url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/dismissal_restrictions/teams",
+        "users": [],
+        "teams": [],
+        "apps": []
+      }
+    },
+    "required_signatures": {
+      "url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/required_signatures",
+      "enabled": false
+    },
+    "enforce_admins": {
+      "url": "https://api.github.com/repos/octocat/hello-world/branches/main/protection/enforce_admins",
+      "enabled": true
+    },
+    "required_linear_history": {
+      "enabled": true
+    },
+    "allow_force_pushes": {
+      "enabled": true
+    },
+    "allow_deletions": {
+      "enabled": true
+    },
+    "block_creations": {
+      "enabled": true
+    },
+    "required_conversation_resolution": {
+      "enabled": true
+    },
+    "lock_branch": {
+      "enabled": true
+    },
+    "allow_fork_syncing": {
+      "enabled": true
+    }
+  }
+}

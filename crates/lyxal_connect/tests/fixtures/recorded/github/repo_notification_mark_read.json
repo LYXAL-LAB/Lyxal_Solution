@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple",
+    "last_read_at": "2019-01-01T00:00:00Z"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/repos/exemple/exemple/notifications",
+    "query": {},
+    "body_json": {
+      "last_read_at": "2019-01-01T00:00:00Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Unread notifications couldn't be marked in a single request. Notifications are being marked as read in the background."
+    }
+  },
+  "output": {
+    "message": "Unread notifications couldn't be marked in a single request. Notifications are being marked as read in the background."
+  }
+}

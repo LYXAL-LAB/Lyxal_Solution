@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/repos/exemple/exemple/autolinks",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "id": 1,
+        "key_prefix": "TICKET-",
+        "url_template": "https://example.com/TICKET?query=<num>",
+        "is_alphanumeric": true
+      }
+    ]
+  },
+  "output": [
+    {
+      "id": 1,
+      "key_prefix": "TICKET-",
+      "url_template": "https://example.com/TICKET?query=<num>",
+      "is_alphanumeric": true
+    }
+  ]
+}

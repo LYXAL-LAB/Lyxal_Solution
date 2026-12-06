@@ -5,9 +5,10 @@
 -- ============================================================================
 -- Rejouable et non destructif (CREATE protégé par record::exists). Espace de noms connect,
 -- langue source fr, traduction anglaise fournie : catégories du catalogue, libellés du
--- connecteur d'essai test_echo et des connecteurs de la V1 (http, slack, stripe, google,
--- microsoft : nom, description, opérations). Les libellés d'un connecteur publié à chaud sont des clés de cet
--- espace, ajoutées par lyxal_i18n (CONNECTORS.md).
+-- connecteur d'essai test_echo, des connecteurs de la V1 (http, slack, stripe, google,
+-- microsoft) et du lot B (github, notion, dropbox) : nom, description, déclencheurs. Les
+-- libellés d'un connecteur publié à chaud sont des clés de cet espace, ajoutées par lyxal_i18n
+-- (CONNECTORS.md).
 
 IF !record::exists(i18n_namespace:connect) THEN (
     CREATE i18n_namespace:connect CONTENT { key: "connect", module: "lyxal_connect", description: "Libellés des connecteurs", source_locale: i18n_locale:⟨fr⟩, created_at: time::now(), updated_at: time::now() }
@@ -381,4 +382,166 @@ IF !record::exists(i18n_translation:["connect.stripe.events_polled", "fr", "inst
 ) END;
 IF !record::exists(i18n_translation:["connect.stripe.events_polled", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.stripe.events_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.stripe.events_polled⟩, locale: i18n_locale:⟨en⟩, text: "New Stripe event (polling)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Nouvel événement Stripe (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+-- Connecteurs de la PR B1 (github, notion, dropbox) : nom, description, déclencheurs
+
+IF !record::exists(i18n_key:⟨connect.category.productivity⟩) THEN (
+    CREATE i18n_key:⟨connect.category.productivity⟩ CONTENT { namespace: i18n_namespace:connect, name: "category.productivity", full_key: "connect.category.productivity", description: "Catégorie de connecteurs", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.productivity", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.productivity", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.category.productivity⟩, locale: i18n_locale:⟨fr⟩, text: "Productivité", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Productivité"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.productivity", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.productivity", "en", "installation"] CONTENT { key: i18n_key:⟨connect.category.productivity⟩, locale: i18n_locale:⟨en⟩, text: "Productivity", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Productivité"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.github.name⟩) THEN (
+    CREATE i18n_key:⟨connect.github.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "github.name", full_key: "connect.github.name", description: "Nom du connecteur github", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.github.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.github.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.github.name⟩, locale: i18n_locale:⟨fr⟩, text: "GitHub", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("GitHub"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.github.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.github.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.github.name⟩, locale: i18n_locale:⟨en⟩, text: "GitHub", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("GitHub"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.github.description⟩) THEN (
+    CREATE i18n_key:⟨connect.github.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "github.description", full_key: "connect.github.description", description: "Description du connecteur github", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.github.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.github.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.github.description⟩, locale: i18n_locale:⟨fr⟩, text: "Développement logiciel GitHub : dépôts, tickets, demandes de fusion, actions, organisations", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Développement logiciel GitHub : dépôts, tickets, demandes de fusion, actions, organisations"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.github.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.github.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.github.description⟩, locale: i18n_locale:⟨en⟩, text: "GitHub software development: repositories, issues, pull requests, actions, organizations", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Développement logiciel GitHub : dépôts, tickets, demandes de fusion, actions, organisations"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.notion.name⟩) THEN (
+    CREATE i18n_key:⟨connect.notion.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "notion.name", full_key: "connect.notion.name", description: "Nom du connecteur notion", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.notion.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.notion.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.notion.name⟩, locale: i18n_locale:⟨fr⟩, text: "Notion", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Notion"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.notion.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.notion.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.notion.name⟩, locale: i18n_locale:⟨en⟩, text: "Notion", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Notion"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.notion.description⟩) THEN (
+    CREATE i18n_key:⟨connect.notion.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "notion.description", full_key: "connect.notion.description", description: "Description du connecteur notion", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.notion.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.notion.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.notion.description⟩, locale: i18n_locale:⟨fr⟩, text: "Espace de travail Notion : pages, bases et sources de données, blocs, commentaires, fichiers", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Espace de travail Notion : pages, bases et sources de données, blocs, commentaires, fichiers"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.notion.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.notion.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.notion.description⟩, locale: i18n_locale:⟨en⟩, text: "Notion workspace: pages, databases and data sources, blocks, comments, files", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Espace de travail Notion : pages, bases et sources de données, blocs, commentaires, fichiers"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.dropbox.name⟩) THEN (
+    CREATE i18n_key:⟨connect.dropbox.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "dropbox.name", full_key: "connect.dropbox.name", description: "Nom du connecteur dropbox", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dropbox.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dropbox.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.dropbox.name⟩, locale: i18n_locale:⟨fr⟩, text: "Dropbox", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Dropbox"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dropbox.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dropbox.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.dropbox.name⟩, locale: i18n_locale:⟨en⟩, text: "Dropbox", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Dropbox"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.dropbox.description⟩) THEN (
+    CREATE i18n_key:⟨connect.dropbox.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "dropbox.description", full_key: "connect.dropbox.description", description: "Description du connecteur dropbox", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dropbox.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dropbox.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.dropbox.description⟩, locale: i18n_locale:⟨fr⟩, text: "Stockage de fichiers Dropbox : fichiers et dossiers, partage, demandes de fichiers, équipes", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Stockage de fichiers Dropbox : fichiers et dossiers, partage, demandes de fichiers, équipes"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dropbox.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dropbox.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.dropbox.description⟩, locale: i18n_locale:⟨en⟩, text: "Dropbox file storage: files and folders, sharing, file requests, teams", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Stockage de fichiers Dropbox : fichiers et dossiers, partage, demandes de fichiers, équipes"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.github.repo_events⟩) THEN (
+    CREATE i18n_key:⟨connect.github.repo_events⟩ CONTENT { namespace: i18n_namespace:connect, name: "github.repo_events", full_key: "connect.github.repo_events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.github.repo_events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.github.repo_events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.github.repo_events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement d'un dépôt GitHub", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement d'un dépôt GitHub"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.github.repo_events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.github.repo_events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.github.repo_events⟩, locale: i18n_locale:⟨en⟩, text: "GitHub repository event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement d'un dépôt GitHub"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.github.org_events⟩) THEN (
+    CREATE i18n_key:⟨connect.github.org_events⟩ CONTENT { namespace: i18n_namespace:connect, name: "github.org_events", full_key: "connect.github.org_events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.github.org_events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.github.org_events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.github.org_events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement d'une organisation GitHub", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement d'une organisation GitHub"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.github.org_events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.github.org_events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.github.org_events⟩, locale: i18n_locale:⟨en⟩, text: "GitHub organization event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement d'une organisation GitHub"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.github.notifications⟩) THEN (
+    CREATE i18n_key:⟨connect.github.notifications⟩ CONTENT { namespace: i18n_namespace:connect, name: "github.notifications", full_key: "connect.github.notifications", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.github.notifications", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.github.notifications", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.github.notifications⟩, locale: i18n_locale:⟨fr⟩, text: "Nouvelle notification GitHub", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Nouvelle notification GitHub"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.github.notifications", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.github.notifications", "en", "installation"] CONTENT { key: i18n_key:⟨connect.github.notifications⟩, locale: i18n_locale:⟨en⟩, text: "New GitHub notification", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Nouvelle notification GitHub"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.github.repo_events_polled⟩) THEN (
+    CREATE i18n_key:⟨connect.github.repo_events_polled⟩ CONTENT { namespace: i18n_namespace:connect, name: "github.repo_events_polled", full_key: "connect.github.repo_events_polled", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.github.repo_events_polled", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.github.repo_events_polled", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.github.repo_events_polled⟩, locale: i18n_locale:⟨fr⟩, text: "Activité d'un dépôt GitHub (interrogation)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Activité d'un dépôt GitHub (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.github.repo_events_polled", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.github.repo_events_polled", "en", "installation"] CONTENT { key: i18n_key:⟨connect.github.repo_events_polled⟩, locale: i18n_locale:⟨en⟩, text: "GitHub repository activity (polling)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Activité d'un dépôt GitHub (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.notion.events⟩) THEN (
+    CREATE i18n_key:⟨connect.notion.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "notion.events", full_key: "connect.notion.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.notion.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.notion.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.notion.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement Notion", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Notion"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.notion.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.notion.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.notion.events⟩, locale: i18n_locale:⟨en⟩, text: "Notion event", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement Notion"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.notion.pages⟩) THEN (
+    CREATE i18n_key:⟨connect.notion.pages⟩ CONTENT { namespace: i18n_namespace:connect, name: "notion.pages", full_key: "connect.notion.pages", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.notion.pages", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.notion.pages", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.notion.pages⟩, locale: i18n_locale:⟨fr⟩, text: "Page Notion créée ou modifiée", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Page Notion créée ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.notion.pages", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.notion.pages", "en", "installation"] CONTENT { key: i18n_key:⟨connect.notion.pages⟩, locale: i18n_locale:⟨en⟩, text: "Notion page created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Page Notion créée ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.notion.entries⟩) THEN (
+    CREATE i18n_key:⟨connect.notion.entries⟩ CONTENT { namespace: i18n_namespace:connect, name: "notion.entries", full_key: "connect.notion.entries", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.notion.entries", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.notion.entries", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.notion.entries⟩, locale: i18n_locale:⟨fr⟩, text: "Entrée d'une source de données Notion créée ou modifiée", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Entrée d'une source de données Notion créée ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.notion.entries", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.notion.entries", "en", "installation"] CONTENT { key: i18n_key:⟨connect.notion.entries⟩, locale: i18n_locale:⟨en⟩, text: "Notion data source entry created or updated", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Entrée d'une source de données Notion créée ou modifiée"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.dropbox.changes⟩) THEN (
+    CREATE i18n_key:⟨connect.dropbox.changes⟩ CONTENT { namespace: i18n_namespace:connect, name: "dropbox.changes", full_key: "connect.dropbox.changes", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dropbox.changes", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dropbox.changes", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.dropbox.changes⟩, locale: i18n_locale:⟨fr⟩, text: "Changement dans un compte Dropbox", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Changement dans un compte Dropbox"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dropbox.changes", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dropbox.changes", "en", "installation"] CONTENT { key: i18n_key:⟨connect.dropbox.changes⟩, locale: i18n_locale:⟨en⟩, text: "Change in a Dropbox account", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Changement dans un compte Dropbox"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.dropbox.files⟩) THEN (
+    CREATE i18n_key:⟨connect.dropbox.files⟩ CONTENT { namespace: i18n_namespace:connect, name: "dropbox.files", full_key: "connect.dropbox.files", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dropbox.files", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dropbox.files", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.dropbox.files⟩, locale: i18n_locale:⟨fr⟩, text: "Fichier ou dossier Dropbox créé, modifié ou supprimé", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Fichier ou dossier Dropbox créé, modifié ou supprimé"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.dropbox.files", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.dropbox.files", "en", "installation"] CONTENT { key: i18n_key:⟨connect.dropbox.files⟩, locale: i18n_locale:⟨en⟩, text: "Dropbox file or folder created, updated or deleted", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Fichier ou dossier Dropbox créé, modifié ou supprimé"), created_at: time::now(), updated_at: time::now() }
 ) END;

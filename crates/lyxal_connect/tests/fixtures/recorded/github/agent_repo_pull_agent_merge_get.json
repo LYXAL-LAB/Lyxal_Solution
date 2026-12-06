@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple",
+    "pull_number": 42
+  },
+  "request": {
+    "method": "GET",
+    "path": "/agents/repos/exemple/exemple/pulls/42/agent-merge",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "allowed_actions": [
+        "fix_ci",
+        "resolve_merge_conflicts"
+      ],
+      "created_at": "2026-09-09T12:00:00Z",
+      "updated_at": "2026-09-09T12:00:00Z",
+      "user": {
+        "id": 9876
+      }
+    }
+  },
+  "output": {
+    "agent_merge": [
+      "fix_ci",
+      "resolve_merge_conflicts"
+    ]
+  }
+}

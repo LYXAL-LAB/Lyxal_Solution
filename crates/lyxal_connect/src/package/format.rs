@@ -472,4 +472,5 @@ pub const ERROR_STYLES: &[&str] = &[
     "slack_ok",
     "graphql_errors",
     "json_pointer",
+    "github",
 ];

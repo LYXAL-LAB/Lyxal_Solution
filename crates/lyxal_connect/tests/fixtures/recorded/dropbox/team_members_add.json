@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "new_members": [
+      {
+        "member_email": "tom.s@company.com",
+        "member_given_name": "Tom",
+        "member_surname": "Silverstone",
+        "member_external_id": "company_id:342432"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2/team/members/add",
+    "query": {},
+    "body_json": {
+      "new_members": [
+        {
+          "member_email": "tom.s@company.com",
+          "member_given_name": "Tom",
+          "member_surname": "Silverstone",
+          "member_external_id": "company_id:342432"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      ".tag": "async_job_id"
+    }
+  },
+  "output": {
+    ".tag": "async_job_id"
+  }
+}

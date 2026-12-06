@@ -1,0 +1,34 @@
+{
+  "auth_mode": "bearer",
+  "input": {
+    "path": "/Dossier/devis.txt",
+    "mode": "update",
+    "rev": "a1c10ce0dd78",
+    "content_base64": "Qm9uam91ciAhCg=="
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2/files/upload",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "dropbox-api-arg": "{\"mode\":{\".tag\":\"update\",\"update\":\"a1c10ce0dd78\"},\"path\":\"/Dossier/devis.txt\"}"
+    }
+  },
+  "response": {
+    "status": 409,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "error_summary": "path/conflict/file/..",
+      "error": {
+        ".tag": "path",
+        "reason": {
+          ".tag": "conflict"
+        }
+      }
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

@@ -1,0 +1,87 @@
+{
+  "auth_mode": "bearer",
+  "input": {
+    "data_source_id": "0190a2b4-7c1e-7d3a-9f00-0000000000a1",
+    "cursor": "2026-12-01T08:00:00.000Z"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v1/data_sources/0190a2b4-7c1e-7d3a-9f00-0000000000a1/query",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "notion-version": "2026-12-01"
+    },
+    "body_json": {
+      "sorts": [
+        {
+          "timestamp": "last_edited_time",
+          "direction": "descending"
+        }
+      ],
+      "page_size": 100,
+      "filter": {
+        "timestamp": "last_edited_time",
+        "last_edited_time": {
+          "on_or_after": "2026-12-01T08:00:00.000Z"
+        }
+      }
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "object": "list",
+      "type": "page_or_data_source",
+      "page_or_data_source": {},
+      "results": [
+        {
+          "object": "page",
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ad",
+          "created_time": "2026-11-20T08:00:00.000Z",
+          "last_edited_time": "2026-12-01T10:15:00.000Z",
+          "in_trash": false,
+          "url": "https://www.notion.so/exemple-0190a2b47c1e7d3a9f001234567890ad",
+          "parent": {
+            "type": "data_source_id",
+            "data_source_id": "0190a2b4-7c1e-7d3a-9f00-0000000000a1"
+          },
+          "properties": {
+            "title": {
+              "id": "title",
+              "type": "title",
+              "title": []
+            }
+          }
+        }
+      ],
+      "has_more": false,
+      "next_cursor": null
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "0190a2b4-7c1e-7d3a-9f00-1234567890ad@2026-12-01T10:15:00.000Z",
+        "at": "2026-12-01T10:15:00.000Z",
+        "type": "page",
+        "data": {
+          "id": "0190a2b4-7c1e-7d3a-9f00-1234567890ad",
+          "object": "page",
+          "url": "https://www.notion.so/exemple-0190a2b47c1e7d3a9f001234567890ad",
+          "created_time": "2026-11-20T08:00:00.000Z",
+          "last_edited_time": "2026-12-01T10:15:00.000Z",
+          "in_trash": false,
+          "parent": {
+            "type": "data_source_id",
+            "data_source_id": "0190a2b4-7c1e-7d3a-9f00-0000000000a1"
+          }
+        }
+      }
+    ],
+    "cursor": "2026-12-01T10:15:00.000Z"
+  }
+}

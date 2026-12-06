@@ -1,0 +1,73 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple",
+    "ref": "heads/feature-a"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/repos/exemple/exemple/git/matching-refs/heads%2Ffeature-a",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.github.com/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "ref": "refs/heads/feature-a",
+        "node_id": "MDM6UmVmcmVmcy9oZWFkcy9mZWF0dXJlLWE=",
+        "url": "https://api.github.com/repos/octocat/Hello-World/git/refs/heads/feature-a",
+        "object": {
+          "type": "commit",
+          "sha": "aa218f56b14c9653891f9e74264a383fa43fefbd",
+          "url": "https://api.github.com/repos/octocat/Hello-World/git/commits/aa218f56b14c9653891f9e74264a383fa43fefbd"
+        }
+      },
+      {
+        "ref": "refs/heads/feature-b",
+        "node_id": "MDM6UmVmcmVmcy9oZWFkcy9mZWF0dXJlLWI=",
+        "url": "https://api.github.com/repos/octocat/Hello-World/git/refs/heads/feature-b",
+        "object": {
+          "type": "commit",
+          "sha": "612077ae6dffb4d2fbd8ce0cccaa58893b07b5ac",
+          "url": "https://api.github.com/repos/octocat/Hello-World/git/commits/612077ae6dffb4d2fbd8ce0cccaa58893b07b5ac"
+        }
+      }
+    ]
+  },
+  "output": [
+    {
+      "ref": "refs/heads/feature-a",
+      "node_id": "MDM6UmVmcmVmcy9oZWFkcy9mZWF0dXJlLWE=",
+      "url": "https://api.github.com/repos/octocat/Hello-World/git/refs/heads/feature-a",
+      "object": {
+        "type": "commit",
+        "sha": "aa218f56b14c9653891f9e74264a383fa43fefbd",
+        "url": "https://api.github.com/repos/octocat/Hello-World/git/commits/aa218f56b14c9653891f9e74264a383fa43fefbd"
+      }
+    },
+    {
+      "ref": "refs/heads/feature-b",
+      "node_id": "MDM6UmVmcmVmcy9oZWFkcy9mZWF0dXJlLWI=",
+      "url": "https://api.github.com/repos/octocat/Hello-World/git/refs/heads/feature-b",
+      "object": {
+        "type": "commit",
+        "sha": "612077ae6dffb4d2fbd8ce0cccaa58893b07b5ac",
+        "url": "https://api.github.com/repos/octocat/Hello-World/git/commits/612077ae6dffb4d2fbd8ce0cccaa58893b07b5ac"
+      }
+    }
+  ],
+  "next": {
+    "url": "https://api.github.com/page-2"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "username": "exemple",
+    "body": {
+      "subject_digests": [
+        "sha256:abc123",
+        "sha512:def456"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/users/exemple/attestations/delete-request",
+    "query": {},
+    "body_json": {
+      "subject_digests": [
+        "sha256:abc123",
+        "sha512:def456"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

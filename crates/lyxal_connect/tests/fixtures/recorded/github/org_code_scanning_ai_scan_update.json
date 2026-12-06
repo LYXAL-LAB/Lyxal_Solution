@@ -1,0 +1,38 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "org": "exemple",
+    "pr_scan": "enabled",
+    "repository_scan": "enabled"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/orgs/exemple/code-scanning/ai-scan",
+    "query": {},
+    "body_json": {
+      "pr_scan": "enabled",
+      "repository_scan": "enabled"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "pr_scan": "enabled",
+      "repository_scan": "enabled"
+    }
+  },
+  "output": {
+    "pr_scan": "enabled",
+    "repository_scan": "enabled"
+  }
+}

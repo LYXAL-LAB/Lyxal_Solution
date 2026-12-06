@@ -1,0 +1,132 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "org": "exemple",
+    "properties": [
+      {
+        "property_name": "environment",
+        "value_type": "single_select",
+        "required": true,
+        "default_value": "production",
+        "description": "Prod or dev environment",
+        "allowed_values": [
+          "production",
+          "development"
+        ],
+        "values_editable_by": "org_actors"
+      },
+      {
+        "property_name": "service",
+        "value_type": "string"
+      },
+      {
+        "property_name": "team",
+        "value_type": "string",
+        "description": "Team owning the repository"
+      }
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/orgs/exemple/properties/schema",
+    "query": {},
+    "body_json": {
+      "properties": [
+        {
+          "property_name": "environment",
+          "value_type": "single_select",
+          "required": true,
+          "default_value": "production",
+          "description": "Prod or dev environment",
+          "allowed_values": [
+            "production",
+            "development"
+          ],
+          "values_editable_by": "org_actors"
+        },
+        {
+          "property_name": "service",
+          "value_type": "string"
+        },
+        {
+          "property_name": "team",
+          "value_type": "string",
+          "description": "Team owning the repository"
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": [
+      {
+        "property_name": "environment",
+        "url": "https://api.github.com/orgs/github/properties/schema/environment",
+        "source_type": "organization",
+        "value_type": "single_select",
+        "required": true,
+        "default_value": "production",
+        "description": "Prod or dev environment",
+        "allowed_values": [
+          "production",
+          "development"
+        ],
+        "values_editable_by": "org_actors",
+        "require_explicit_values": true
+      },
+      {
+        "property_name": "service",
+        "url": "https://api.github.com/orgs/github/properties/schema/service",
+        "source_type": "organization",
+        "value_type": "string"
+      },
+      {
+        "property_name": "team",
+        "url": "https://api.github.com/orgs/github/properties/schema/team",
+        "source_type": "organization",
+        "value_type": "string",
+        "description": "Team owning the repository"
+      }
+    ]
+  },
+  "output": [
+    {
+      "property_name": "environment",
+      "url": "https://api.github.com/orgs/github/properties/schema/environment",
+      "source_type": "organization",
+      "value_type": "single_select",
+      "required": true,
+      "default_value": "production",
+      "description": "Prod or dev environment",
+      "allowed_values": [
+        "production",
+        "development"
+      ],
+      "values_editable_by": "org_actors",
+      "require_explicit_values": true
+    },
+    {
+      "property_name": "service",
+      "url": "https://api.github.com/orgs/github/properties/schema/service",
+      "source_type": "organization",
+      "value_type": "string"
+    },
+    {
+      "property_name": "team",
+      "url": "https://api.github.com/orgs/github/properties/schema/team",
+      "source_type": "organization",
+      "value_type": "string",
+      "description": "Team owning the repository"
+    }
+  ]
+}

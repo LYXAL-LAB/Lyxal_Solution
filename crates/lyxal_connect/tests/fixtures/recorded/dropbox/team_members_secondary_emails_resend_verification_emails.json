@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "emails_to_resend": [
+      {
+        "user": {
+          ".tag": "team_member_id"
+        },
+        "secondary_emails": [
+          "client@exemple.test"
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2/team/members/secondary_emails/resend_verification_emails",
+    "query": {},
+    "body_json": {
+      "emails_to_resend": [
+        {
+          "user": {
+            ".tag": "team_member_id"
+          },
+          "secondary_emails": [
+            "client@exemple.test"
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "results": [
+        {
+          ".tag": "success"
+        }
+      ]
+    }
+  },
+  "output": {
+    "results": [
+      {
+        ".tag": "success"
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "auth_mode": "bearer",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "path": "/installation/repositories",
+    "query": {
+      "per_page": "1"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "total_count": 3,
+      "repositories": [
+        {
+          "id": 5001,
+          "name": "depot",
+          "full_name": "organisation-essai/depot",
+          "owner": {
+            "login": "organisation-essai",
+            "id": 2002,
+            "type": "Organization"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "account_id": "2002",
+    "account_label": "organisation-essai",
+    "type": "Organization"
+  }
+}

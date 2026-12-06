@@ -1,0 +1,105 @@
+{
+  "auth_mode": "bearer",
+  "input": {
+    "cursor": "AAGcurseur-essai-1"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2/files/list_folder/continue",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "body_json": {
+      "cursor": "AAGcurseur-essai-1"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "entries": [
+        {
+          ".tag": "file",
+          "name": "devis.txt",
+          "id": "id:a4ayc_80_OEAAAAAAAAAXw",
+          "client_modified": "2026-12-01T09:00:00Z",
+          "server_modified": "2026-12-01T09:00:01Z",
+          "rev": "a1c10ce0dd78",
+          "size": 10,
+          "path_lower": "/dossier/devis.txt",
+          "path_display": "/Dossier/devis.txt",
+          "is_downloadable": true,
+          "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          ".tag": "folder",
+          "name": "Archives",
+          "id": "id:a4ayc_80_OEAAAAAAAAAYa",
+          "path_lower": "/dossier/archives",
+          "path_display": "/Dossier/Archives"
+        },
+        {
+          ".tag": "deleted",
+          "name": "ancien.txt",
+          "path_lower": "/dossier/ancien.txt",
+          "path_display": "/Dossier/ancien.txt"
+        }
+      ],
+      "cursor": "AAGcurseur-essai-2",
+      "has_more": false
+    }
+  },
+  "output": {
+    "items": [
+      {
+        "key": "id:a4ayc_80_OEAAAAAAAAAXw@a1c10ce0dd78",
+        "at": "2026-12-01T09:00:01Z",
+        "type": "file",
+        "data": {
+          "tag": "file",
+          "id": "id:a4ayc_80_OEAAAAAAAAAXw",
+          "name": "devis.txt",
+          "path_display": "/Dossier/devis.txt",
+          "rev": "a1c10ce0dd78",
+          "size": 10,
+          "server_modified": "2026-12-01T09:00:01Z",
+          "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "key": "id:a4ayc_80_OEAAAAAAAAAYa@folder",
+        "at": null,
+        "type": "folder",
+        "data": {
+          "tag": "folder",
+          "id": "id:a4ayc_80_OEAAAAAAAAAYa",
+          "name": "Archives",
+          "path_display": "/Dossier/Archives",
+          "rev": null,
+          "size": null,
+          "server_modified": null,
+          "content_hash": null
+        }
+      },
+      {
+        "key": "deleted:1e2703e2a0e6f5d381272119741ca4670f7d9db1429c943e10498af3462f414a",
+        "at": null,
+        "type": "deleted",
+        "data": {
+          "tag": "deleted",
+          "id": null,
+          "name": "ancien.txt",
+          "path_display": "/Dossier/ancien.txt",
+          "rev": null,
+          "size": null,
+          "server_modified": null,
+          "content_hash": null
+        }
+      }
+    ],
+    "cursor": "AAGcurseur-essai-2"
+  }
+}

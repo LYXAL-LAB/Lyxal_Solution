@@ -1,0 +1,94 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/agents/repos/exemple/exemple/automations/available-tools",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "tool_groups": [
+        {
+          "id": "issues",
+          "title": "Issues",
+          "tools": [
+            {
+              "id": "github/issue_read",
+              "title": "Read issue",
+              "description": "Fetch a single issue by its number, including its title, body, state, labels, assignees, and other metadata.",
+              "scope": "read"
+            }
+          ]
+        }
+      ],
+      "mcp_servers": [
+        {
+          "name": "jira",
+          "tools": [
+            {
+              "id": "jira/search"
+            },
+            {
+              "id": "jira/get_issue"
+            }
+          ],
+          "supports_wildcard": false
+        },
+        {
+          "name": "sentry",
+          "tools": [],
+          "supports_wildcard": true
+        }
+      ]
+    }
+  },
+  "output": {
+    "tool_groups": [
+      {
+        "id": "issues",
+        "title": "Issues",
+        "tools": [
+          {
+            "id": "github/issue_read",
+            "title": "Read issue",
+            "description": "Fetch a single issue by its number, including its title, body, state, labels, assignees, and other metadata.",
+            "scope": "read"
+          }
+        ]
+      }
+    ],
+    "mcp_servers": [
+      {
+        "name": "jira",
+        "tools": [
+          {
+            "id": "jira/search"
+          },
+          {
+            "id": "jira/get_issue"
+          }
+        ],
+        "supports_wildcard": false
+      },
+      {
+        "name": "sentry",
+        "tools": [],
+        "supports_wildcard": true
+      }
+    ]
+  }
+}

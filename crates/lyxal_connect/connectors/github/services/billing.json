@@ -1,0 +1,1297 @@
+{
+  "operations": [
+    {
+      "id": "organization_setting_billing_ai_credit_usage_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport de consommation des crédits d'IA d'une organisation",
+        "en": "Get billing AI credit usage report for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "year": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "month": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "day": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "product": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.org",
+          "settings",
+          "billing",
+          "ai_credit",
+          "usage"
+        ],
+        "query": {
+          "year": "input.year",
+          "month": "input.month",
+          "day": "input.day",
+          "user": "input.user",
+          "model": "input.model",
+          "product": "input.product"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/usageItems",
+        "key": "usage"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "organization_setting_billing_budget_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les budgets d'une organisation",
+        "en": "Get all budgets for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "per_page": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "enterprise",
+                    "organization",
+                    "repository",
+                    "cost_center",
+                    "multi_user_customer",
+                    "user"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.org",
+          "settings",
+          "billing",
+          "budgets"
+        ],
+        "query": {
+          "page": "input.page",
+          "per_page": "input.per_page",
+          "scope": "input.scope",
+          "user": "input.user"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.per_page"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/budgets",
+        "key": "budgets"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "organization_setting_billing_budget_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un budget pour une organisation",
+        "en": "Create a budget for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "budget_amount": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "prevent_further_usage": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "budget_alerting": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "will_alert": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "alert_recipients": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "budget_scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "organization",
+                    "repository",
+                    "multi_user_customer",
+                    "user"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "budget_entity_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "budget_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "BundlePricing"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "budget_product_sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expires_at": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "organizations",
+          "input.org",
+          "settings",
+          "billing",
+          "budgets"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "budget_amount": "input.budget_amount",
+            "prevent_further_usage": "input.prevent_further_usage",
+            "budget_alerting": "input.budget_alerting",
+            "budget_scope": "input.budget_scope",
+            "budget_entity_name": "input.budget_entity_name",
+            "budget_type": "input.budget_type",
+            "budget_product_sku": "input.budget_product_sku",
+            "user": "input.user",
+            "expires_at": "input.expires_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "organization_setting_billing_budget_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un budget d'une organisation",
+        "en": "Get a budget by ID for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "budget_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.org",
+          "settings",
+          "billing",
+          "budgets",
+          "input.budget_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "organization_setting_billing_budget_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un budget d'une organisation",
+        "en": "Update a budget for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "budget_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "budget_amount": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "prevent_further_usage": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "budget_alerting": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "will_alert": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      },
+                      "alert_recipients": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "expires_at": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "int",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "organizations",
+          "input.org",
+          "settings",
+          "billing",
+          "budgets",
+          "input.budget_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "budget_amount": "input.budget_amount",
+            "prevent_further_usage": "input.prevent_further_usage",
+            "budget_alerting": "input.budget_alerting",
+            "expires_at": "input.expires_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "organization_setting_billing_budget_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un budget d'une organisation",
+        "en": "Delete a budget for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "budget_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "organizations",
+          "input.org",
+          "settings",
+          "billing",
+          "budgets",
+          "input.budget_id"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "organization_setting_billing_premium_request_usage_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport de consommation des requêtes premium d'une organisation",
+        "en": "Get billing premium request usage report for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "year": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "month": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "day": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "user": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "product": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.org",
+          "settings",
+          "billing",
+          "premium_request",
+          "usage"
+        ],
+        "query": {
+          "year": "input.year",
+          "month": "input.month",
+          "day": "input.day",
+          "user": "input.user",
+          "model": "input.model",
+          "product": "input.product"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/usageItems",
+        "key": "usage"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "organization_setting_billing_usage_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport de facturation à l'usage d'une organisation",
+        "en": "Get billing usage report for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "year": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "month": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "day": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.org",
+          "settings",
+          "billing",
+          "usage"
+        ],
+        "query": {
+          "year": "input.year",
+          "month": "input.month",
+          "day": "input.day"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/usageItems",
+        "key": "usage"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "organization_setting_billing_usage_summary_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le résumé de facturation à l'usage d'une organisation",
+        "en": "Get billing usage summary for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "year": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "month": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "day": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "repository": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "product": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organizations",
+          "input.org",
+          "settings",
+          "billing",
+          "usage",
+          "summary"
+        ],
+        "query": {
+          "year": "input.year",
+          "month": "input.month",
+          "day": "input.day",
+          "repository": "input.repository",
+          "product": "input.product",
+          "sku": "input.sku"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/usageItems",
+        "key": "summary"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "users_setting_billing_ai_credit_usage_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport de consommation des crédits d'IA d'un utilisateur",
+        "en": "Get billing AI credit usage report for a user"
+      },
+      "input": {
+        "fields": {
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "year": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "month": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "day": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "product": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.username",
+          "settings",
+          "billing",
+          "ai_credit",
+          "usage"
+        ],
+        "query": {
+          "year": "input.year",
+          "month": "input.month",
+          "day": "input.day",
+          "model": "input.model",
+          "product": "input.product"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/usageItems",
+        "key": "usage"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "users_setting_billing_premium_request_usage_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport de consommation des requêtes premium d'un utilisateur",
+        "en": "Get billing premium request usage report for a user"
+      },
+      "input": {
+        "fields": {
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "year": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "month": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "day": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "model": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "product": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.username",
+          "settings",
+          "billing",
+          "premium_request",
+          "usage"
+        ],
+        "query": {
+          "year": "input.year",
+          "month": "input.month",
+          "day": "input.day",
+          "model": "input.model",
+          "product": "input.product"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/usageItems",
+        "key": "usage"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "users_setting_billing_usage_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le rapport de facturation à l'usage d'un utilisateur",
+        "en": "Get billing usage report for a user"
+      },
+      "input": {
+        "fields": {
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "year": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "month": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "day": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.username",
+          "settings",
+          "billing",
+          "usage"
+        ],
+        "query": {
+          "year": "input.year",
+          "month": "input.month",
+          "day": "input.day"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/usageItems",
+        "key": "usage"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "users_setting_billing_usage_summary_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le résumé de facturation à l'usage d'un utilisateur",
+        "en": "Get billing usage summary for a user"
+      },
+      "input": {
+        "fields": {
+          "username": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "year": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "month": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "day": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "repository": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "product": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sku": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "users",
+          "input.username",
+          "settings",
+          "billing",
+          "usage",
+          "summary"
+        ],
+        "query": {
+          "year": "input.year",
+          "month": "input.month",
+          "day": "input.day",
+          "repository": "input.repository",
+          "product": "input.product",
+          "sku": "input.sku"
+        },
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/usageItems",
+        "key": "summary"
+      },
+      "errors": {
+        "style": "github"
+      }
+    }
+  ]
+}

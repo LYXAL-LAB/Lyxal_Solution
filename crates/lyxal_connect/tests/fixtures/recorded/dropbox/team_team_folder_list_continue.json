@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "cursor": "ZtkX9_EHj3x7PMkVuFIhwKYXEpwpLwyxp9vMKomUhllil9q7eWiAu"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2/team/team_folder/list/continue",
+    "query": {},
+    "body_json": {
+      "cursor": "ZtkX9_EHj3x7PMkVuFIhwKYXEpwpLwyxp9vMKomUhllil9q7eWiAu"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "team_folders": [
+        {
+          "team_folder_id": "exemple",
+          "name": "exemple",
+          "status": "active",
+          "is_team_shared_dropbox": false,
+          "sync_setting": "default",
+          "content_sync_settings": [
+            {
+              "id": "id:exemple",
+              "sync_setting": "default"
+            }
+          ],
+          "quota_limit": 1
+        }
+      ],
+      "cursor": "exemple",
+      "has_more": true
+    }
+  },
+  "output": {
+    "team_folders": [
+      {
+        "team_folder_id": "exemple",
+        "name": "exemple",
+        "status": "active",
+        "is_team_shared_dropbox": false,
+        "sync_setting": "default",
+        "content_sync_settings": [
+          {
+            "id": "id:exemple",
+            "sync_setting": "default"
+          }
+        ],
+        "quota_limit": 1
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

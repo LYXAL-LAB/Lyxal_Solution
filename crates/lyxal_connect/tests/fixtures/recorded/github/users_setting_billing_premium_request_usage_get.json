@@ -1,0 +1,61 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "username": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/users/exemple/settings/billing/premium_request/usage",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "timePeriod": {
+        "year": 2025
+      },
+      "user": "monalisa",
+      "usageItems": [
+        {
+          "product": "Copilot",
+          "sku": "Copilot Premium Request",
+          "model": "GPT-5",
+          "unitType": "requests",
+          "pricePerUnit": 0.04,
+          "grossQuantity": 100,
+          "grossAmount": 4.0,
+          "discountQuantity": 0,
+          "discountAmount": 0.0,
+          "netQuantity": 100,
+          "netAmount": 4.0
+        }
+      ]
+    }
+  },
+  "output": {
+    "usage": [
+      {
+        "product": "Copilot",
+        "sku": "Copilot Premium Request",
+        "model": "GPT-5",
+        "unitType": "requests",
+        "pricePerUnit": 0.04,
+        "grossQuantity": 100,
+        "grossAmount": 4.0,
+        "discountQuantity": 0,
+        "discountAmount": 0.0,
+        "netQuantity": 100,
+        "netAmount": 4.0
+      }
+    ]
+  }
+}

@@ -1,0 +1,447 @@
+{
+  "operations": [
+    {
+      "id": "enterprise_action_oidc_customization_property_repo_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les propriétés personnalisées incluses dans les jetons OIDC d'une entreprise",
+        "en": "List OIDC custom property inclusions for an enterprise"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "actions",
+          "oidc",
+          "customization",
+          "properties",
+          "repo"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "enterprise_action_oidc_customization_property_repo_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Inclure une propriété personnalisée dans les jetons OIDC d'une entreprise",
+        "en": "Create an OIDC custom property inclusion for an enterprise"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_property_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "actions",
+          "oidc",
+          "customization",
+          "properties",
+          "repo"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "custom_property_name": "input.custom_property_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "enterprise_action_oidc_customization_property_repo_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une propriété personnalisée des jetons OIDC d'une entreprise",
+        "en": "Delete an OIDC custom property inclusion for an enterprise"
+      },
+      "input": {
+        "fields": {
+          "enterprise": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_property_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "enterprises",
+          "input.enterprise",
+          "actions",
+          "oidc",
+          "customization",
+          "properties",
+          "repo",
+          "input.custom_property_name"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_action_oidc_customization_property_repo_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les propriétés personnalisées incluses dans les jetons OIDC d'une organisation",
+        "en": "List OIDC custom property inclusions for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "actions",
+          "oidc",
+          "customization",
+          "properties",
+          "repo"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_action_oidc_customization_property_repo_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Inclure une propriété personnalisée dans les jetons OIDC d'une organisation",
+        "en": "Create an OIDC custom property inclusion for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_property_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "orgs",
+          "input.org",
+          "actions",
+          "oidc",
+          "customization",
+          "properties",
+          "repo"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "custom_property_name": "input.custom_property_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_action_oidc_customization_property_repo_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer une propriété personnalisée des jetons OIDC d'une organisation",
+        "en": "Delete an OIDC custom property inclusion for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_property_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "orgs",
+          "input.org",
+          "actions",
+          "oidc",
+          "customization",
+          "properties",
+          "repo",
+          "input.custom_property_name"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_action_oidc_customization_sub_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le modèle de la revendication OIDC sub d'une organisation",
+        "en": "Get the customization template for an OIDC subject claim for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "orgs",
+          "input.org",
+          "actions",
+          "oidc",
+          "customization",
+          "sub"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        }
+      },
+      "output": {
+        "pointer": "/include_claim_keys",
+        "key": "sub"
+      },
+      "errors": {
+        "style": "github"
+      }
+    },
+    {
+      "id": "org_action_oidc_customization_sub_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Fixer le modèle de la revendication OIDC sub d'une organisation",
+        "en": "Set the customization template for an OIDC subject claim for an organization"
+      },
+      "input": {
+        "fields": {
+          "org": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_claim_keys": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "use_immutable_subject": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "orgs",
+          "input.org",
+          "actions",
+          "oidc",
+          "customization",
+          "sub"
+        ],
+        "headers": {
+          "accept": "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28"
+        },
+        "body": {
+          "json": {
+            "include_claim_keys": "input.include_claim_keys",
+            "use_immutable_subject": "input.use_immutable_subject"
+          }
+        }
+      },
+      "errors": {
+        "style": "github"
+      }
+    }
+  ]
+}

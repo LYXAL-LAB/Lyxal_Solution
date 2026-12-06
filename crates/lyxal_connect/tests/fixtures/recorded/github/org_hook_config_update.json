@@ -1,0 +1,47 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "org": "exemple",
+    "hook_id": 1,
+    "url": "http://example.com/webhook",
+    "content_type": "json",
+    "secret": "********",
+    "insecure_ssl": "0"
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/orgs/exemple/hooks/1/config",
+    "query": {},
+    "body_json": {
+      "url": "http://example.com/webhook",
+      "content_type": "json",
+      "secret": "********",
+      "insecure_ssl": "0"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "content_type": "json",
+      "insecure_ssl": "0",
+      "secret": "********",
+      "url": "https://example.com/webhook"
+    }
+  },
+  "output": {
+    "content_type": "json",
+    "insecure_ssl": "0",
+    "secret": "********",
+    "url": "https://example.com/webhook"
+  }
+}

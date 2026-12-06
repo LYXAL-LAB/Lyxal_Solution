@@ -1,0 +1,39 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "org": "exemple",
+    "day": "2025-10-13"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/orgs/exemple/copilot/metrics/reports/repos-1-day",
+    "query": {
+      "day": "2025-10-13"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "download_links": [
+        "https://example.com/copilot-usage-report-1.ndjson",
+        "https://example.com/copilot-usage-report-2.ndjson"
+      ],
+      "report_day": "2025-07-01"
+    }
+  },
+  "output": {
+    "repos1_day": [
+      "https://example.com/copilot-usage-report-1.ndjson",
+      "https://example.com/copilot-usage-report-2.ndjson"
+    ]
+  }
+}

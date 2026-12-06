@@ -1,0 +1,56 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "org": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/orgs/exemple/actions/cache/usage-by-repository",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.github.com/page-2>; rel=\"next\""
+    },
+    "body": {
+      "total_count": 2,
+      "repository_cache_usages": [
+        {
+          "full_name": "octo-org/Hello-World",
+          "active_caches_size_in_bytes": 2322142,
+          "active_caches_count": 3
+        },
+        {
+          "full_name": "octo-org/server",
+          "active_caches_size_in_bytes": 1022142,
+          "active_caches_count": 2
+        }
+      ]
+    }
+  },
+  "output": {
+    "usage_by_repository": [
+      {
+        "full_name": "octo-org/Hello-World",
+        "active_caches_size_in_bytes": 2322142,
+        "active_caches_count": 3
+      },
+      {
+        "full_name": "octo-org/server",
+        "active_caches_size_in_bytes": 1022142,
+        "active_caches_count": 2
+      }
+    ]
+  },
+  "next": {
+    "url": "https://api.github.com/page-2"
+  }
+}

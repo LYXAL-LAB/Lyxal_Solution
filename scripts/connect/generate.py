@@ -75,12 +75,23 @@ RESERVED_HEADERS = {
     "transfer-encoding", "connection", "te", "upgrade", "content-type", "accept",
 }
 MAX_DEPTH = 4
+# Types de SurrealDB (type::of) admis par une union oneOf / anyOf de formes mêlées
+UNION_TYPES = {"string": "string", "integer": "int", "number": "number", "boolean": "bool", "object": "object", "array": "array"}
+SURREAL_TYPES = {"string": ["string"], "int": ["int"], "number": ["decimal", "float", "int"], "bool": ["bool"],
+                 "object": ["object"], "array": ["array"]}
 MAX_STRING = 4096
 MAX_ARRAY = 1000
 MAX_SERIALIZED = 65536
 UUID_PATTERN = "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
 NAMES_MARKER = "# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---"
 TEST_SECRET = {"bearer": "jeton-essai", "api_key": "cle-essai"}
+# Préfixes de vrais jetons (même liste que regex_free_patterns de tests/it/execute.rs) : une valeur
+# d'exemple de la spécification qui commence ainsi est remplacée dans les cas enregistrés.
+TOKEN_PREFIXES = (
+    "sk_live_", "sk_test_", "rk_live_", "rk_test_", "xoxb-", "xoxp-", "ya29.", "eyJ", "EwB",
+    "ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_", "ntn_",
+)
+TOKEN_STAND_IN = "jeton-exemple"
 
 
 class GenerateError(Exception):
@@ -1042,7 +1053,7 @@ def discovery_to_openapi(document: dict) -> dict:
 # ---------------------------------------------------------------------------
 
 STONE_TOKEN = re.compile(r'\s*(?:(?P<string>"(?:\\.|[^"\\])*")|(?P<number>-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)(?![A-Za-z_])'
-                         r'|(?P<name>[A-Za-z_][A-Za-z0-9_./]*)|(?P<punct>[()=,?@*:]))')
+                         r'|(?P<name>[A-Za-z_][A-Za-z0-9_./]*)|(?P<punct>[()=,?@*:\[\]]))')
 STONE_INTEGERS = {"Int32": (-2147483648, 2147483647), "UInt32": (0, 4294967295), "Int64": (None, None), "UInt64": (0, None)}
 
 
@@ -1121,6 +1132,20 @@ def stone_value(token: tuple[str, str]):
     return {"true": True, "false": False, "null": None}.get(text, {"$tag": text})
 
 
+def stone_example_value(parts: list[tuple[str, str]]):
+    """Valeur d'un champ d'exemple : scalaire, ou liste de scalaires `[a, b]` ; `None` sinon
+    (référence à un autre exemple, liste d'objets : ignorées)."""
+    if len(parts) == 1:
+        value = stone_value(parts[0])
+        return None if isinstance(value, dict) else value
+    if len(parts) >= 2 and parts[0][1] == "[" and parts[-1][1] == "]":
+        inner = parts[1:-1]
+        values = [stone_value(token) for token in inner[0::2]]
+        if all(token[1] == "," for token in inner[1::2]) and not any(isinstance(v, dict) for v in values):
+            return values
+    return None
+
+
 class StoneReader:
     """Lecture des espaces de noms Stone : alias, structures, unions, routes."""
 
@@ -1162,7 +1187,7 @@ class StoneReader:
             at += 1
         return expr, at
 
-    def members(self, node: dict, where: str, union: bool) -> tuple[list[dict], dict]:
+    def members(self, node: dict, where: str, union: bool, namespace: dict | None = None) -> tuple[list[dict], dict]:
         members, examples = [], {}
         for child in node["children"]:
             tokens = stone_tokens(child["text"])
@@ -1173,9 +1198,9 @@ class StoneReader:
                 values = {}
                 for line in child["children"]:
                     parts = stone_tokens(line["text"])
-                    if len(parts) == 3 and parts[1][1] == "=" and parts[0][0] == "name":
-                        value = stone_value(parts[2])
-                        if not isinstance(value, dict):
+                    if len(parts) >= 3 and parts[1][1] == "=" and parts[0][0] == "name":
+                        value = stone_example_value(parts[2:])
+                        if value is not None:
                             values[parts[0][1]] = value
                 examples[tokens[1][1]] = values
                 continue
@@ -1194,6 +1219,16 @@ class StoneReader:
                 at += 2
             if at != len(tokens) or (member["type"] is None and not union):
                 raise GenerateError(f"fichier Stone : {where} : membre illisible « {child['text'][:80]} »")
+            # Type défini sur place sous le membre (`type PropertyType` suivi d'un bloc `union`) :
+            # rangé dans l'espace de noms sous le nom `<Type>_<Nom>`, propre à ce membre
+            inline = [c for c in child["children"] if c["text"] in ("struct", "union", "union_closed")]
+            if inline and member["type"] is not None and namespace is not None:
+                local = where.rsplit(".", 1)[-1] + "_" + member["type"]["name"]
+                inner, inner_examples = self.members(inline[0], f"{where.rsplit('.', 1)[0]}.{local}", inline[0]["text"] != "struct", namespace)
+                namespace["types"][local] = {"kind": "struct" if inline[0]["text"] == "struct" else "union", "name": local,
+                                             "extends": None, "members": inner, "examples": inner_examples,
+                                             "closed": inline[0]["text"] == "union_closed"}
+                member["type"] = {**member["type"], "name": local}
             members.append(member)
         return members, examples
 
@@ -1216,7 +1251,7 @@ class StoneReader:
             elif keyword in ("struct", "union", "union_closed"):
                 name = tokens[1][1]
                 parent = tokens[3][1] if len(tokens) >= 4 and tokens[2][1] == "extends" else None
-                members, examples = self.members(node, f"{namespace['name']}.{name}", keyword != "struct")
+                members, examples = self.members(node, f"{namespace['name']}.{name}", keyword != "struct", namespace)
                 namespace["types"][name] = {"kind": "struct" if keyword == "struct" else "union", "name": name,
                                             "extends": parent, "members": members, "examples": examples,
                                             "closed": keyword == "union_closed"}
@@ -1510,9 +1545,14 @@ class Spec:
                 elif len(real) == 1:
                     schema = {**real[0], **rest}
                 else:
+                    # Formes mêlées : types admis (contrôlés par allowed_types), forme non contrôlée
                     schema = {k: v for k, v in rest.items() if k not in ("type", "properties")}
-                    schema["x-lyxal-union"] = True
-                    notes.append(f"{key} : forme la plus large (taille sérialisée bornée)")
+                    union = sorted(UNION_TYPES[k] for k in kinds) if None not in kinds and kinds <= set(UNION_TYPES) else None
+                    schema["x-lyxal-union"] = union
+                    if union and not set(union) <= {"object", "array"}:
+                        notes.append(f"{key} : formes mêlées, types admis contrôlés (forme non contrôlée)")
+                    else:
+                        notes.append(f"{key} : forme la plus large (taille sérialisée bornée)")
         if schema.get("nullable"):
             nullable = True
         return schema, nullable, notes
@@ -1677,12 +1717,28 @@ def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) 
         if properties:
             ctx.note("inputs", f"{where} : objet de plus de {MAX_DEPTH} niveaux, taille sérialisée bornée")
         return [{"rule": "is_object"}, {"rule": "max_serialized_length", "options": {"max_length": MAX_SERIALIZED}}], nullable
+    union = schema.get("x-lyxal-union")
+    if union and not set(union) <= {"object", "array"}:
+        # Union de formes mêlées dont un scalaire : types admis seulement (taille bornée par le transport)
+        allowed = sorted({name for kind in union for name in SURREAL_TYPES[kind]})
+        return [{"rule": "allowed_types", "options": {"allowed_types": allowed}}], nullable
     return [{"rule": "max_serialized_length", "options": {"max_length": MAX_SERIALIZED}}], nullable
 
 
 # ---------------------------------------------------------------------------
 # Valeurs d'exemple
 # ---------------------------------------------------------------------------
+
+def without_tokens(value):
+    """Valeur d'exemple sans chaîne à l'allure d'un vrai jeton (préfixes de TOKEN_PREFIXES)."""
+    if isinstance(value, str):
+        return TOKEN_STAND_IN if any(p in value for p in TOKEN_PREFIXES) else value
+    if isinstance(value, list):
+        return [without_tokens(v) for v in value]
+    if isinstance(value, dict):
+        return {k: without_tokens(v) for k, v in value.items()}
+    return value
+
 
 def schema_example(schema: dict):
     if "example" in schema:
@@ -1726,8 +1782,8 @@ def synthesize(spec: Spec, schema: dict, name: str = "", depth: int = 0, full: b
             text = text + "x" * (low - len(text))
         pattern = schema.get("pattern")
         if isinstance(pattern, str):
-            # Valeur conforme au motif quand le texte d'exemple ne l'est pas (chemin, préfixe)
-            for candidate in (text, "/" + text, "id:" + text, "1", "a"):
+            # Valeur conforme au motif quand le texte d'exemple ne l'est pas (chemin, préfixe, adresse)
+            for candidate in (text, "/" + text, "id:" + text, "1", "a", "client@exemple.test"):
                 try:
                     if re.search(pattern, candidate) and low <= len(candidate) <= high:
                         return candidate
@@ -1743,23 +1799,34 @@ def synthesize(spec: Spec, schema: dict, name: str = "", depth: int = 0, full: b
         return options.get("min_value", 2) if options.get("min_value", 2) is not None else 2
     if kind == "boolean":
         return False
+    # Au-delà de MAX_DEPTH, seuls les membres obligatoires et les listes non vides obligatoires
+    # sont écrits (étiquette .tag d'une union Stone imbriquée), jusqu'à MAX_DEPTH + 4
     if kind == "array":
-        if depth >= MAX_DEPTH:
+        if depth >= MAX_DEPTH + 4 or (depth >= MAX_DEPTH and not schema.get("minItems")):
             return []
         count = max(1, int(schema.get("minItems") or 1))
         return [synthesize(spec, schema.get("items", {}), name, depth + 1, full) for _ in range(count)]
     if kind == "object":
-        if depth >= MAX_DEPTH:
+        if depth >= MAX_DEPTH + 4:
             return {}
+        deep = depth >= MAX_DEPTH
         out = {}
         required = set(schema.get("required", []))
         for key, sub in (schema.get("properties") or {}).items():
             resolved = spec.resolve(sub)
             if not full and resolved.get("readOnly"):
                 continue
-            if full or key in required or schema_example(resolved)[0]:
+            if key in required or (not deep and (full or schema_example(resolved)[0])):
                 out[key] = synthesize(spec, sub, key, depth + 1, full)
         return out
+    union = schema.get("x-lyxal-union")
+    if union:
+        # Première forme admise d'une union de formes mêlées, objet de préférence
+        first = next((k for k in ("object", "array", "string", "int", "number", "bool") if k in union), "object")
+        return {"object": {}, "array": [], "string": "exemple", "int": 1, "number": 2, "bool": False}[first]
+    if kind is None:
+        # Forme libre (taille sérialisée bornée) : objet
+        return {}
     return "exemple"
 
 
@@ -2007,6 +2074,15 @@ class Generator:
                     excluded.append((key, str(raw["x-lyxal-exclude"]), "automatique"))
                     continue
                 operation = Operation(key, method, real_path, item, self.spec, base_path)
+                effect = (self.settings.get("effects") or {}).get(key)
+                if effect is not None:
+                    # Effet imposé par les réglages ([effects]) : requête POST qui ne fait que lire
+                    # (recherche, requête filtrée), reprise comme une lecture
+                    if effect not in ("read", "write"):
+                        raise GenerateError(f"[effects] {key} : read ou write attendu")
+                    if effect != operation.effect:
+                        self.ctx.note("effects", f"{key} : effet {effect} imposé par les réglages")
+                    operation.effect = effect
                 if operation.deprecated:
                     excluded.append((key, "dépréciée par la spécification", "automatique"))
                     continue
@@ -2017,6 +2093,9 @@ class Generator:
                     excluded.append((key, "corps de requête sur GET", "automatique"))
                     continue
                 kept.append(operation)
+        seen = {o.key for o in kept} | {e[0] for e in excluded}
+        for key in sorted(set(self.settings.get("effects") or {}) - seen):
+            self.ctx.note("effects", f"effet des réglages sans opération dans la spécification : {key}")
         unknown = sorted(set(excluded_settings) - {e[0] for e in excluded})
         for key in unknown:
             self.ctx.note("excluded", f"exclusion des réglages sans opération dans la spécification : {key}")
@@ -2205,6 +2284,19 @@ class Generator:
         self.ctx.note("errors", f"{name} : aucune forme d'erreur reconnue (http_status)")
         return {"style": "http_status"}
 
+    def fixed_headers(self) -> dict[str, str]:
+        """En-têtes littéraux ajoutés à chaque opération (`[headers]` : version de l'API, type
+        accepté), noms en minuscules ; jamais un en-tête réservé au transport ni une liaison."""
+        fixed: dict[str, str] = {}
+        for name, value in sorted((self.settings.get("headers") or {}).items()):
+            lower = str(name).lower()
+            if lower in RESERVED_HEADERS - {"accept"} or not re.fullmatch(r"[a-z0-9-]{1,64}", lower):
+                raise GenerateError(f"[headers] {name} : en-tête réservé ou nom refusé")
+            if not isinstance(value, str) or not value or re.match(r"(input|config|account|page)\.", value):
+                raise GenerateError(f"[headers] {name} : texte littéral attendu")
+            fixed[lower] = value
+        return fixed
+
     def unauthenticated(self, operation: Operation) -> bool:
         """Opération déclarée sans authentification (security: [] sur elle ou sur la description)."""
         security = operation.security if operation.security is not None else self.spec.document.get("security")
@@ -2232,7 +2324,8 @@ class Generator:
                 raise GenerateError(f"{operation.key} : paramètre de chemin {text} non déclaré")
         query, headers = {}, {}
         idempotency = None
-        model = {"query": {}, "headers": {}, "path": {}, "body": {}, "body_kind": None}
+        fixed = self.fixed_headers()
+        model = {"query": {}, "headers": {}, "path": {}, "body": {}, "body_kind": None, "fixed_headers": fixed}
         for parameter in operation.parameters:
             where, original = parameter.get("in"), parameter.get("name")
             if where == "cookie":
@@ -2241,6 +2334,9 @@ class Generator:
             if where not in ("path", "query", "header"):
                 continue
             lower = original.lower()
+            if where == "header" and lower in fixed:
+                # En-tête fixé par les réglages ([headers]) : jamais une entrée de l'opération
+                continue
             if where == "header":
                 if "idempotency" in lower and operation.effect == "write":
                     idempotency = lower
@@ -2276,8 +2372,9 @@ class Generator:
                 idempotency = settings_header.lower()
         if query:
             http["query"] = query
+        headers.update(fixed)
         if headers:
-            http["headers"] = headers
+            http["headers"] = dict(sorted(headers.items()))
         if operation.body_media:
             schema = operation.body_schema
             required = set(schema.get("required", []))
@@ -2393,6 +2490,15 @@ class Generator:
         else:
             body = {}
         pagination = model["pagination"] or {}
+        output = model["output"] or {}
+        if output.get("pointer") and not isinstance(body, dict):
+            # Exemple de la spécification d'une autre forme que son schéma : réponse synthétisée
+            body = synthesize(self.spec, operation.response_schema, "", 0, full=True)
+            self.ctx.note("cases", f"{model['name']} : exemple de réponse d'une autre forme que le schéma : réponse synthétisée")
+        if isinstance(body, dict) and output.get("pointer") and pointer_get(body, output["pointer"]) is None:
+            # Exemple de la spécification incomplet : la liste de la sortie est ajoutée (vide)
+            pointer_set(body, output["pointer"], [])
+            self.ctx.note("cases", f"{model['name']} : exemple de réponse sans {output['pointer']} : liste vide ajoutée au cas")
         user_errors = model["errors"].get("user_errors")
         if isinstance(body, dict) and user_errors:
             # Réponse réussie d'une mutation GraphQL : aucune erreur d'utilisateur
@@ -2433,6 +2539,7 @@ class Generator:
         for name, field_name in model["headers"].items():
             if values.get(field_name) is not None:
                 headers[name] = as_text(values[field_name])
+        headers.update(model.get("fixed_headers") or {})
         if model["body_kind"] == "json":
             headers["content-type"] = "application/json"
             if model["body"] == "body":
@@ -2481,8 +2588,15 @@ class Generator:
         for operation in operations:
             name = names[operation.key]
             model = models[name]
-            values = self.example_input(operation, model)
-            body = self.response_body(operation, model)
+            # Entrée de premier niveau à null : liée comme absente par les opérations déclarées
+            values = {k: v for k, v in without_tokens(self.example_input(operation, model)).items() if v is not None}
+            # Entrées du cas fixées par les réglages ([cases.input.<opération>]) : exemple de la
+            # spécification contraire à son propre schéma (motif, énumération, type)
+            given = (self.settings.get("cases", {}).get("input") or {}).get(name)
+            if given is not None:
+                values.update(given)
+                self.ctx.note("cases", f"{name} : entrées du cas fixées par les réglages ({', '.join(sorted(given))})")
+            body = without_tokens(self.response_body(operation, model))
             status = next((int(c) for c in ("200", "201", "202", "203") if c in (operation.raw.get("responses") or {})), 200)
             headers = {"content-type": "application/json"}
             if (model["pagination"] or {}).get("style") == "link_header":
@@ -2501,6 +2615,9 @@ class Generator:
                 case["next"] = following
             out[f"{name}.json"] = case
             first_of_service.setdefault(model["service"], name)
+        unknown = sorted(set(self.settings.get("cases", {}).get("input") or {}) - {names[o.key] for o in operations})
+        if unknown:
+            raise GenerateError(f"[cases.input] opérations inconnues : {', '.join(unknown)}")
         for service, name in first_of_service.items():
             base = out[f"{name}.json"]
             style = models[name]["errors"]

@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "shared_folder_id": "exemple",
+    "member": {
+      ".tag": "dropbox_id"
+    },
+    "access_level": "owner"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2/sharing/update_folder_member",
+    "query": {},
+    "body_json": {
+      "shared_folder_id": "exemple",
+      "member": {
+        ".tag": "dropbox_id"
+      },
+      "access_level": "owner"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "access_level": "owner",
+      "warning": "exemple",
+      "access_details": [
+        {
+          "folder_name": "Shared Folder",
+          "shared_folder_id": "84528192421",
+          "permissions": [],
+          "path": "/Shared Folder"
+        }
+      ]
+    }
+  },
+  "output": {
+    "access_level": "owner",
+    "warning": "exemple",
+    "access_details": [
+      {
+        "folder_name": "Shared Folder",
+        "shared_folder_id": "84528192421",
+        "permissions": [],
+        "path": "/Shared Folder"
+      }
+    ]
+  }
+}

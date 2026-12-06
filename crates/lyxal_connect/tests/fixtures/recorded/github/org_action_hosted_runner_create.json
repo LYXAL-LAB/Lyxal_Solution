@@ -1,0 +1,98 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "org": "exemple",
+    "name": "My Hosted runner",
+    "image": {
+      "id": "ubuntu-latest",
+      "source": "github"
+    },
+    "size": "4-core",
+    "runner_group_id": 1,
+    "maximum_runners": 50,
+    "enable_static_ip": false
+  },
+  "request": {
+    "method": "POST",
+    "path": "/orgs/exemple/actions/hosted-runners",
+    "query": {},
+    "body_json": {
+      "name": "My Hosted runner",
+      "image": {
+        "id": "ubuntu-latest",
+        "source": "github"
+      },
+      "size": "4-core",
+      "runner_group_id": 1,
+      "maximum_runners": 50,
+      "enable_static_ip": false
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 5,
+      "name": "My hosted ubuntu runner",
+      "runner_group_id": 2,
+      "platform": "linux-x64",
+      "image": {
+        "id": "ubuntu-20.04",
+        "size": 86
+      },
+      "machine_size_details": {
+        "id": "4-core",
+        "cpu_cores": 4,
+        "memory_gb": 16,
+        "storage_gb": 150
+      },
+      "status": "Ready",
+      "maximum_runners": 10,
+      "public_ip_enabled": true,
+      "public_ips": [
+        {
+          "enabled": true,
+          "prefix": "20.80.208.150",
+          "length": 31
+        }
+      ],
+      "last_active_on": "2022-10-09T23:39:01Z"
+    }
+  },
+  "output": {
+    "id": 5,
+    "name": "My hosted ubuntu runner",
+    "runner_group_id": 2,
+    "platform": "linux-x64",
+    "image": {
+      "id": "ubuntu-20.04",
+      "size": 86
+    },
+    "machine_size_details": {
+      "id": "4-core",
+      "cpu_cores": 4,
+      "memory_gb": 16,
+      "storage_gb": 150
+    },
+    "status": "Ready",
+    "maximum_runners": 10,
+    "public_ip_enabled": true,
+    "public_ips": [
+      {
+        "enabled": true,
+        "prefix": "20.80.208.150",
+        "length": 31
+      }
+    ],
+    "last_active_on": "2022-10-09T23:39:01Z"
+  }
+}

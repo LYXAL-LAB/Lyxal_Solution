@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "limit": 1000
+  },
+  "request": {
+    "method": "POST",
+    "path": "/2/file_requests/list_v2",
+    "query": {},
+    "body_json": {
+      "limit": 1000
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "file_requests": [
+        {
+          "id": "oaCAVmEyrqYnkZX9955Y",
+          "url": "https://www.dropbox.com/request/oaCAVmEyrqYnkZX9955Y",
+          "title": "Homework submission",
+          "destination": "/File Requests/Homework",
+          "created": "2015-10-05T17:00:00Z",
+          "is_open": true,
+          "file_count": 3,
+          "description": "Please submit your homework here."
+        }
+      ],
+      "cursor": "exemple",
+      "has_more": true
+    }
+  },
+  "output": {
+    "file_requests": [
+      {
+        "id": "oaCAVmEyrqYnkZX9955Y",
+        "url": "https://www.dropbox.com/request/oaCAVmEyrqYnkZX9955Y",
+        "title": "Homework submission",
+        "destination": "/File Requests/Homework",
+        "created": "2015-10-05T17:00:00Z",
+        "is_open": true,
+        "file_count": 3,
+        "description": "Please submit your homework here."
+      }
+    ]
+  },
+  "next": {
+    "cursor": "exemple"
+  }
+}

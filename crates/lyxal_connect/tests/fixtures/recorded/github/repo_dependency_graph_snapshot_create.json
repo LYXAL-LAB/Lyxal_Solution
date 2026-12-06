@@ -1,0 +1,115 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple",
+    "version": 0,
+    "job": {
+      "correlator": "yourworkflowname_youractionname",
+      "id": "yourrunid"
+    },
+    "sha": "ce587453ced02b1526dfb4cb910479d431683101",
+    "ref": "refs/heads/main",
+    "detector": {
+      "name": "octo-detector",
+      "version": "0.0.1",
+      "url": "https://github.com/octo-org/octo-repo"
+    },
+    "manifests": {
+      "package-lock.json": {
+        "name": "package-lock.json",
+        "file": {
+          "source_location": "src/package-lock.json"
+        },
+        "resolved": {
+          "@actions/core": {
+            "package_url": "pkg:/npm/%40actions/core@1.1.9",
+            "dependencies": [
+              "@actions/http-client"
+            ]
+          },
+          "@actions/http-client": {
+            "package_url": "pkg:/npm/%40actions/http-client@1.0.7",
+            "dependencies": [
+              "tunnel"
+            ]
+          },
+          "tunnel": {
+            "package_url": "pkg:/npm/tunnel@0.0.6"
+          }
+        }
+      }
+    },
+    "scanned": "2022-06-14T20:25:00Z"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/repos/exemple/exemple/dependency-graph/snapshots",
+    "query": {},
+    "body_json": {
+      "version": 0,
+      "job": {
+        "correlator": "yourworkflowname_youractionname",
+        "id": "yourrunid"
+      },
+      "sha": "ce587453ced02b1526dfb4cb910479d431683101",
+      "ref": "refs/heads/main",
+      "detector": {
+        "name": "octo-detector",
+        "version": "0.0.1",
+        "url": "https://github.com/octo-org/octo-repo"
+      },
+      "manifests": {
+        "package-lock.json": {
+          "name": "package-lock.json",
+          "file": {
+            "source_location": "src/package-lock.json"
+          },
+          "resolved": {
+            "@actions/core": {
+              "package_url": "pkg:/npm/%40actions/core@1.1.9",
+              "dependencies": [
+                "@actions/http-client"
+              ]
+            },
+            "@actions/http-client": {
+              "package_url": "pkg:/npm/%40actions/http-client@1.0.7",
+              "dependencies": [
+                "tunnel"
+              ]
+            },
+            "tunnel": {
+              "package_url": "pkg:/npm/tunnel@0.0.6"
+            }
+          }
+        }
+      },
+      "scanned": "2022-06-14T20:25:00Z"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 12345,
+      "created_at": "2018-05-04T01:14:52Z",
+      "message": "Dependency results for the repo have been successfully updated.",
+      "result": "SUCCESS"
+    }
+  },
+  "output": {
+    "id": 12345,
+    "created_at": "2018-05-04T01:14:52Z",
+    "message": "Dependency results for the repo have been successfully updated.",
+    "result": "SUCCESS"
+  }
+}

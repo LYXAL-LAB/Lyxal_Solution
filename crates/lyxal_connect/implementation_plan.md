@@ -1435,6 +1435,51 @@ complète est celle de la spécification (lien), sauf exclusions motivées dans 
 
 Faux fournisseurs pendant les PR (cas enregistrés) ; comptes réels à l'étape finale (§9).
 
+### 7.11. Exécution de la PR B1 (faite)
+
+* **Connecteurs** (`connectors/github`, `notion`, `dropbox`, enregistrés par la release) :
+  * `github` : OpenAPI `api.github.com` 1.1.4 (licence MIT, recopiée dans `specs/github/`) ;
+    1 288 opérations lues : 1 212 générées, 5 écrites à la main (`user_whoami`,
+    `installation_whoami`, `repo_content_get`, `notification_changes`, `repo_event_changes`),
+    76 exclues avec leur raison (routes de l'application en JWT ou du client OAuth en Basic,
+    routes `302` seules, fichiers joints sur `uploads.github.com`, `markdown/raw` doublon de
+    `markdown`, 38 routes dépréciées) ;
+    moyens OAuth 2.0 (PKCE S256), `github_app_installation`, Bearer ; déclencheurs `github_hook`
+    de dépôt et d'organisation, interrogation des notifications et des événements d'un dépôt ;
+    style d'erreur `github` ajouté aux opérations déclarées.
+  * `notion` : OpenAPI `developers.notion.com/openapi.json` (aucune licence : non recopiée,
+    `[source] download`, empreinte notée) ; 62 générées, 5 à la main (`workspace_whoami`,
+    `file_upload_send`, `skill_upload`, `page_changes`, `data_source_changes`), 6 exclues ;
+    Bearer et OAuth 2.0 (Basic) ; webhook saisi (`notion_verification_token`), interrogation des
+    pages et des entrées d'une source de données.
+  * `dropbox` : Stone `dropbox/dropbox-api-spec` (licence MIT, recopiée dans `specs/dropbox/`) ;
+    193 générées, 5 à la main (`account_whoami`, `files_upload`, `files_download`,
+    `files_get_thumbnail`, `files_changes`), 91 exclues (dépréciées, en aperçu, binaires
+    reportées) ; OAuth 2.0 avec PKCE S256 hors ligne, Bearer ; webhook saisi
+    (`dropbox_challenge`), interrogation par le curseur de `files/list_folder`.
+* **Générateur** : `[headers]`, `[effects]`, `[cases.input]`, `host_suffixes` ; unions de formes
+  mêlées en `allowed_types` ; jetons d'exemple remplacés ; membres obligatoires en profondeur ;
+  adresse de courriel à motif ; Stone (exemples en liste, types sur place) ; essais dans
+  `scripts/connect/tests/`. Rapports des connecteurs d'essai régénérés (cas de `test_stone` :
+  adresse de courriel conforme ; paquets et versions inchangés).
+* **SurrealQL** : style `github` de `fn::connect_declared_response` ; libellés `lyxal_i18n` des
+  trois connecteurs et catégorie `productivity` (`seeds/connect_i18n.surql`) ; aucune table ni
+  fonction publique nouvelle ; la table « Possibilités SurrealDB évaluées » est sans objet (aucun
+  schéma changé).
+* **Rust** : `GITHUB`, `NOTION`, `DROPBOX` (`src/module.rs`, `RELEASE_CONNECTORS`), `"github"`
+  dans `ERROR_STYLES` ; essais : cas rejoués par `tests/it/execute.rs` (hôtes de GitHub, Notion
+  et Dropbox résolus vers le faux fournisseur, motifs de jetons de GitHub et de Notion refusés
+  dans les cas).
+* **Essais** : `tests/connectors/github.test.surql`, `notion.test.surql`, `dropbox.test.surql` ;
+  `tests/declarees.test.surql` (style `github`) ; un cas enregistré par opération.
+* **Primitives** : aucune ajoutée au Core ni à `lyxal_crypto` ; manque signalé : règle du Core
+  pour un UUID en texte sans tirets (identifiants de Notion, contrôlés par `regex`).
+* **Écarts au plan, validés par le CTO le 2026-12-06** : README, « Décisions prises en PR B1 » (licences, routes
+  exclues, webhook d'application GitHub non routé, téléversements de Notion et de Dropbox bornés
+  à 4 Mio, webhooks de Notion et de Dropbox saisis par connexion sans routage vers plusieurs
+  connexions ni réveil de l'interrogation, en-têtes d'équipe de Dropbox non offerts, première
+  requête par adresse complète vers l'hôte de contenu, débits, données des cas).
+
 ## 8. Vagues suivantes
 
 ### 8.1. Complétion des connecteurs de la V1 (4 PR, avant les lots C)

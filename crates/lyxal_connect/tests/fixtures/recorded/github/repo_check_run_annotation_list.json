@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple",
+    "check_run_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/repos/exemple/exemple/check-runs/1/annotations",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.github.com/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "path": "README.md",
+        "start_line": 2,
+        "end_line": 2,
+        "start_column": 5,
+        "end_column": 10,
+        "annotation_level": "warning",
+        "title": "Spell Checker",
+        "message": "Check your spelling for 'banaas'.",
+        "raw_details": "Do you mean 'bananas' or 'banana'?",
+        "blob_href": "https://api.github.com/repos/github/rest-api-description/git/blobs/abc"
+      }
+    ]
+  },
+  "output": [
+    {
+      "path": "README.md",
+      "start_line": 2,
+      "end_line": 2,
+      "start_column": 5,
+      "end_column": 10,
+      "annotation_level": "warning",
+      "title": "Spell Checker",
+      "message": "Check your spelling for 'banaas'.",
+      "raw_details": "Do you mean 'bananas' or 'banana'?",
+      "blob_href": "https://api.github.com/repos/github/rest-api-description/git/blobs/abc"
+    }
+  ],
+  "next": {
+    "url": "https://api.github.com/page-2"
+  }
+}

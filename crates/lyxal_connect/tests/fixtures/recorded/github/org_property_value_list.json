@@ -1,0 +1,69 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "org": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/orgs/exemple/properties/values",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "link": "<https://api.github.com/page-2>; rel=\"next\""
+    },
+    "body": [
+      {
+        "repository_id": 1296269,
+        "repository_name": "Hello-World",
+        "repository_full_name": "octocat/Hello-World",
+        "properties": [
+          {
+            "property_name": "environment",
+            "value": "production"
+          },
+          {
+            "property_name": "service",
+            "value": "web"
+          },
+          {
+            "property_name": "team",
+            "value": "octocat"
+          }
+        ]
+      }
+    ]
+  },
+  "output": [
+    {
+      "repository_id": 1296269,
+      "repository_name": "Hello-World",
+      "repository_full_name": "octocat/Hello-World",
+      "properties": [
+        {
+          "property_name": "environment",
+          "value": "production"
+        },
+        {
+          "property_name": "service",
+          "value": "web"
+        },
+        {
+          "property_name": "team",
+          "value": "octocat"
+        }
+      ]
+    }
+  ],
+  "next": {
+    "url": "https://api.github.com/page-2"
+  }
+}

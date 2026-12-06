@@ -1,0 +1,47 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "owner": "exemple",
+    "repo": "exemple",
+    "automation_id": "exemple",
+    "tag_id": "exemple",
+    "expected_tag_membership_version": "0"
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/agents/repos/exemple/exemple/automations/exemple/tags/exemple",
+    "query": {},
+    "body_json": {
+      "expected_tag_membership_version": "0"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "automation_id": "automation-1",
+      "tag_ids": [
+        "tag-1"
+      ],
+      "unavailable_tag_ids": [],
+      "version": "1"
+    }
+  },
+  "output": {
+    "automation_id": "automation-1",
+    "tag_ids": [
+      "tag-1"
+    ],
+    "unavailable_tag_ids": [],
+    "version": "1"
+  }
+}

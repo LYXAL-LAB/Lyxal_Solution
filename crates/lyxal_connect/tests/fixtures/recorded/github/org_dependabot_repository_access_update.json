@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "org": "exemple",
+    "repository_ids_to_add": [
+      123,
+      456
+    ],
+    "repository_ids_to_remove": [
+      789
+    ]
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/orgs/exemple/dependabot/repository-access",
+    "query": {},
+    "body_json": {
+      "repository_ids_to_add": [
+        123,
+        456
+      ],
+      "repository_ids_to_remove": [
+        789
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "accept": "application/vnd.github+json",
+      "x-github-api-version": "2022-11-28",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}
