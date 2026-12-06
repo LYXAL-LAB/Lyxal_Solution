@@ -190,6 +190,12 @@ La configuration est construite par `tls_client_config` seulement (garde-fou CI)
 - **Mode vérifié** (`WebPki`) : chaîne, dates et nom vérifiés contre les autorités figées de
   `webpki-roots` (les mêmes sur chaque nœud ; mise à jour par la version de la crate). Pas de
   liste de révocation ni d'OCSP : un certificat révoqué mais non échu est accepté.
+- **Mode DANE** (`Dane`, RFC 7672) : le serveur est authentifié par les enregistrements TLSA de
+  son nom. Sa sécurité repose **entièrement** sur la validation DNSSEC de ces enregistrements,
+  faite hors de ce crate (résolveur local qui valide, décision W2 du courrier) : des
+  enregistrements non validés remis à `DaneTlsa` n'authentifient rien. DANE-EE n'impose ni nom
+  ni date (le propriétaire de la zone publie la clé elle-même) ; DANE-TA contrôle chaîne, dates
+  et nom contre l'ancre publiée. Aucune reprise de session dans ce mode. Pas de révocation.
 
 ## Validation et signalement
 

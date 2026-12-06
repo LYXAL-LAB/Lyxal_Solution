@@ -7,7 +7,8 @@ lyxal_crypto. Ce contrôle échoue si :
 1. un paquet du workspace autre que lyxal_crypto déclare une dépendance directe (normale, de
    test ou de compilation) vers une crate cryptographique de la liste FORBIDDEN ; seule
    exception : tokio-rustls, permis aux hôtes (apps/*) pour le transport TLS (TlsAcceptor,
-   STARTTLS), la configuration restant construite par lyxal_crypto (décision C7) ;
+   STARTTLS), la configuration restant construite par lyxal_crypto (décision C7) ; rustls-webpki
+   (vérification de chaînes, vérificateur TLSA de DANE, décision W3) est réservé à lyxal_crypto ;
 2. un fichier .rs hors de crates/lyxal_crypto appelle directement ring, aws-lc-rs, ou construit
    une configuration rustls (ServerConfig / ClientConfig::builder*) ;
 3. l'arbre normal de lyxal_crypto contient la crate rsa (faille « Marvin », décision C2) ou
@@ -37,7 +38,7 @@ OWNER = "lyxal_crypto"
 FORBIDDEN = {
     "aes-gcm", "aes", "argon2", "aws-lc-rs", "aws-lc-sys", "blake3", "chacha20poly1305", "ece",
     "ed25519-dalek", "hkdf", "hmac", "jsonwebtoken", "mail-auth", "openssl", "p256", "ring",
-    "rsa", "rustls", "sha1", "sha2", "totp-rs", "tokio-rustls",
+    "rsa", "rustls", "rustls-webpki", "sha1", "sha2", "totp-rs", "tokio-rustls",
 }
 # Permis aux hôtes seulement (apps/*), pour le transport.
 HOST_ONLY = {"tokio-rustls"}

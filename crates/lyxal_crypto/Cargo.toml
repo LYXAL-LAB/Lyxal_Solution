@@ -41,6 +41,10 @@ rustls-pki-types = { version = "1.15", features = ["std"] }
 # figée, identique d'un nœud à l'autre (les racines du système ne sont jamais lues). Déjà dans
 # l'arbre par lettre (lyxal_notification) ; licence CDLA-Permissive-2.0 admise dans deny.toml.
 webpki-roots = "=1.0.11"
+# DANE (sub-lot 7e of the mail programme, CTO decision W3): trust anchor of a DANE-TA record
+# (`anchor_from_trusted_cert`), src/tls/dane.rs. Already in the tree through rustls (same
+# version); ISC. Signature algorithms are those of the aws-lc-rs provider of rustls.
+rustls-webpki = { version = "0.103.16", default-features = false, features = ["std"] }
 
 [dev-dependencies]
 tempfile = { workspace = true }

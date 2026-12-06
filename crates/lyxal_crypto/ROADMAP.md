@@ -24,7 +24,8 @@ X25519MLKEM768 sont déjà négociés **à l'intérieur** de TLS (décision C3).
 
 Chacune entre par le plan de son lot, validé par le CTO :
 
-- [ ] ARC (P6 e) et vérificateur de certificat pour DANE et MTA-STS (P6 f) — lot 7 ;
+- [ ] relecture extérieure du vérificateur TLSA (DANE, P6 f, décision W3), comme celle du
+      chiffrement en flux ;
 - [ ] SCRAM-SHA-256 (P6 h) — lot 8 ;
 - [ ] OpenPGP (P6 j) — lot 12 bis ;
 - [ ] lecture des dates et des noms d'un certificat (alerte d'expiration), ACME (P6 g) — lot 13 ;

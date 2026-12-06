@@ -1315,6 +1315,54 @@ un autre module (`lyxal_outbound` utilisé tel quel). Option prudente retenue à
     et au nom du nœud qui scelle (gardé, jamais recopié dans l'`ARC-Authentication-Results`) ;
     oracle différentiel `tools/dkim_oracle/` non étendu à ARC (ROADMAP).
 
+**Demande de fusion `lyxal_crypto` (W3).** Vérificateur TLSA (API §9.4) ; décisions prises en
+cours d'exécution, **soumises au CTO, non validées**. Aucune ligne de `lyxal_mail` (sources) n'est
+modifiée ; seuls les appelants du contrat changé sont mis à jour (§0.3 des règles).
+
+1. **Aucune reprise de session en mode `Dane`** (au lieu du « magasin de reprise de session
+   partagé » du §9.4) : une session reprise saute la vérification du certificat, et `rustls` ne lie
+   pas une session au vérificateur qui l'a ouverte ; une session ouverte en mode opportuniste
+   pourrait donc être reprise sous DANE. La configuration étant par connexion, aucune reprise n'est
+   offerte dans ce mode, quel que soit `session_cache_entries`. Coût de construction d'une
+   configuration non mesuré ici (objectif de 100 µs, mesure au 7e).
+2. **`tls_peer_info(&ClientConnection, &TlsServerVerification)`** : le mode est passé par
+   référence (`TlsServerVerification` n'est plus `Copy`) ; en mode `Dane`, la chaîne présentée est
+   revérifiée à l'heure courante pour remplir `TlsPeerInfo.dane` (une connexion ne garde pas son
+   vérificateur) ; `verified` vaut `dane.is_some()`.
+3. **Erreurs** : deux variantes nouvelles de `CryptoError`, `InvalidTlsaRecord` (données mal
+   formées d'un enregistrement utilisable, ensemble vide) et `InvalidServerName` (nom de
+   référence absent, adresse IP, joker, nom invalide) ; bornes (`Full` de plus de 8 Kio, plus de
+   32 enregistrements ou de 4 noms) en `InputTooLarge`. Données `Full` contrôlées : certificat
+   lisible (sélecteur 0, `anchor_from_trusted_cert`), une seule séquence DER (sélecteur 1). Refus
+   à la poignée de main en erreurs `rustls` : aucune correspondance
+   `ApplicationVerificationFailure`, feuille illisible `BadEncoding`, ancre DANE-TA trouvée mais
+   refusée : premier refus classé par `rustls` (échu, émetteur inconnu, nom), utile au classement
+   TLS-RPT du 7e.
+4. **Ordre** : enregistrements DANE-EE d'abord, puis DANE-TA, chacun dans l'ordre reçu ; le
+   premier qui authentifie l'emporte (`TlsaMatch`).
+5. **Ancre DANE-TA** : certificat entier porté par l'enregistrement (0 0) accepté comme ancre même
+   si le serveur ne l'envoie pas (RFC 7671 §5.2.2, comme Mox) ; une clé seule (2 1 0) absente de la
+   chaîne présentée ne peut pas servir d'ancre (`rustls-webpki` exige le nom du sujet), comme Mox.
+6. **Noms de référence** : vérifiés seulement pour DANE-TA ; le nom de la connexion (SNI) n'est
+   jamais un nom de référence ; un point final accepté et retiré, casse ignorée.
+7. **Enregistrements inutilisables** : `from_parts` rend `Ok(None)` (PKIX-TA, PKIX-EE, valeurs
+   inconnues ou privées) ou `Err` (mal formé) ; l'appelant écarte les deux et, s'il ne reste aucun
+   enregistrement, n'emploie pas DANE (§9.3) ; `DaneTlsa::new` refuse un ensemble vide.
+8. **W5 non rattachée** : le §9.4 ne la demande pas (les succès DANE-TA s'essaient par une ancre
+   publiée dans l'enregistrement, sans autorité de confiance ajoutée) ; l'autorité d'essai
+   `test-trust-anchors` reste à faire avec les essais de succès MTA-STS ou au 7e.
+9. **Appelants mis à jour** : `lyxal-groupware` (`HostTlsConnector` construit une configuration
+   `Dane` par connexion, `tls_peer_info` par référence) et les essais de `lyxal_mail`
+   (`tests/it/outbound.rs`, `tests/it/mta_sts.rs` : champ `dane: None`).
+10. **Garde-fou** : `rustls-webpki` ajouté aux crates interdites en dépendance directe hors de
+    `lyxal_crypto` (`scripts/ci/check_crypto_dependencies.py`, liste du §11.3 des règles).
+11. **Sources** : Mox relu (commit `b32f0def9763b2644ad7bd1e8b3894786e80858b`, `dane/dane.go`,
+    `dane/dane_test.go`, MIT), comme référence de comportement et cas transposés, aucun code repris
+    (`crates/lyxal_crypto/SOURCES.md`) ; RFC non relues en ligne (règles tirées du plan, de Mox
+    et des commentaires de Mox qui citent les RFC). Feuille de route de `lyxal_crypto` : la ligne
+    « ARC et vérificateur DANE et MTA-STS » (ARC fait au 7d, DANE ici, MTA-STS sans vérificateur
+    nouveau, X3) remplacée par la relecture extérieure du vérificateur TLSA.
+
 ---
 
 ## 18. Checklist (§13 des standards)

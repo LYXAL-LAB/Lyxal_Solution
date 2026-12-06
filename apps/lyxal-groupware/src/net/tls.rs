@@ -169,9 +169,21 @@ impl lyxal_mail::outbound::TlsConnectorProvider for HostTlsConnector {
         verification: lyxal_crypto::TlsServerVerification,
         timeout: Duration,
     ) -> Result<(BoxedStream, lyxal_crypto::TlsPeerInfo), NetError> {
-        let connector = match verification {
+        // DANE : une configuration par connexion (enregistrements TLSA propres au MX, sans
+        // reprise de session), construite par lyxal_crypto comme les deux autres.
+        let dane_connector;
+        let connector = match &verification {
             lyxal_crypto::TlsServerVerification::Opportunistic => &self.opportunistic,
             lyxal_crypto::TlsServerVerification::WebPki => &self.verified,
+            lyxal_crypto::TlsServerVerification::Dane(_) => {
+                let config = lyxal_crypto::tls_client_config(&lyxal_crypto::TlsClientOptions {
+                    verification: verification.clone(),
+                    ..lyxal_crypto::TlsClientOptions::default()
+                })
+                .map_err(|error| NetError::TlsHandshake(format!("configuration DANE : {error}")))?;
+                dane_connector = tokio_rustls::TlsConnector::from(config);
+                &dane_connector
+            }
         };
         // SNI : nom du serveur, jamais une adresse IP (RFC 6066 §3)
         let name = lyxal_crypto::rustls::pki_types::ServerName::try_from(server_name.to_string())
@@ -180,7 +192,7 @@ impl lyxal_mail::outbound::TlsConnectorProvider for HostTlsConnector {
             .await
             .map_err(|_| NetError::Timeout)?
             .map_err(|error| client_handshake_error(&error))?;
-        let info = lyxal_crypto::tls_peer_info(tls.get_ref().1, verification)
+        let info = lyxal_crypto::tls_peer_info(tls.get_ref().1, &verification)
             .ok_or_else(|| NetError::TlsHandshake("poignée de main inachevée".into()))?;
         Ok((Box::new(tls), info))
     }

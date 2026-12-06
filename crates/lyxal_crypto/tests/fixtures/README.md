@@ -11,7 +11,7 @@ Tout ce dossier est réservé aux tests : aucune clé ni aucun certificat ne doi
 | `arc/mail_auth/` | Chaînes ARC de `mail-auth` 0.16.0 (`001.txt` : une instance `rsa-sha256` ; `002.txt` : deux instances, `ed25519-sha256` puis `rsa-sha256`), copiées telles quelles avec leurs licences `Apache-2.0 OR MIT` ; même format que `dkim/mail_auth/` ; lues par `tests/it/arc_vectors.rs` et par les essais ARC de `lyxal_mail` |
 | `dkim/lyxal_signed_test_only.txt` | Message signé pour ces tests (même format) : `ed25519-sha256` simple/simple avec la clé de la RFC 8463, `rsa-sha256` relaxed/relaxed avec `rsa2048_test_only` ; signatures calculées par OpenSSL (Python `cryptography` 50.0.1) avec une canonicalisation écrite depuis la RFC 6376 (celle de `tools/check_dkim_fixtures.py`) |
 | `dkim/rsa768_test_only.spki.hex`, `dkim/rsa6144_test_only.spki.hex` | Clés publiques RSA (SubjectPublicKeyInfo en hexadécimal) trop courte et trop longue pour DKIM, générées par `openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:768` (resp. `6144`) puis `openssl pkey -pubout -outform DER` ; clés privées détruites |
-| `tls_test_only/` | Autorité de test (`ca.pem`, sa clé est détruite après génération), certificats de serveur avec leurs clés et un certificat auto-signé, pour `tests/it/tls_server.rs`, `tests/it/tls_client.rs`, les essais unitaires de `src/tls.rs` et la cible de fuzzing `tls_pem` |
+| `tls_test_only/` | Autorité de test (`ca.pem`, sa clé est détruite après génération), certificats de serveur avec leurs clés, un certificat auto-signé et une chaîne DANE à intermédiaire (`dane_root.pem`, `dane.chain.pem`), pour `tests/it/tls_server.rs`, `tests/it/tls_client.rs`, les essais unitaires de `src/tls.rs` et la cible de fuzzing `tls_pem` |
 
 ## Certificats TLS de test
 
@@ -60,6 +60,32 @@ openssl req -x509 -new -key selfsigned.key.pem -sha256 -days 3650 -subj "/CN=sel
   -addext "basicConstraints=critical,CA:FALSE" -addext "extendedKeyUsage=serverAuth" \
   -addext "subjectAltName=DNS:mail.example.test" -out selfsigned.chain.pem
 ```
+
+Chaîne DANE (vérificateur TLSA, décision W3 ; générée le 6 décembre 2026 par OpenSSL 3.0.13,
+valide dix ans) : racine jamais envoyée par le serveur, intermédiaire envoyé avec la feuille.
+
+```sh
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out dane_root.key.pem
+openssl req -x509 -new -key dane_root.key.pem -sha256 -days 3650 -subj "/CN=Lyxal Test DANE Root" \
+  -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign" -out dane_root.pem
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out dane_int.key.pem
+openssl req -new -key dane_int.key.pem -subj "/CN=Lyxal Test DANE Intermediate" -out dane_int.csr
+printf 'basicConstraints=critical,CA:TRUE,pathlen:0\nkeyUsage=critical,keyCertSign\n' > dane_int.ext
+openssl x509 -req -in dane_int.csr -CA dane_root.pem -CAkey dane_root.key.pem -CAcreateserial \
+  -sha256 -days 3650 -extfile dane_int.ext -out dane_int.pem
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out dane.key.pem
+openssl req -new -key dane.key.pem -subj "/CN=mx.dane.test" -out dane.csr
+printf 'basicConstraints=critical,CA:FALSE\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:mx.dane.test\n' > dane.ext
+openssl x509 -req -in dane.csr -CA dane_int.pem -CAkey dane_int.key.pem -CAcreateserial -sha256 \
+  -days 3650 -extfile dane.ext -out dane.cert.pem
+cat dane.cert.pem dane_int.pem > dane.chain.pem
+rm dane.csr dane.ext dane.cert.pem dane_int.csr dane_int.ext dane_int.pem dane_root.key.pem \
+  dane_int.key.pem dane_root.srl dane_int.srl
+```
+
+Empreintes attendues des essais DANE (`src/tls/dane_tests.rs`), calculées par OpenSSL
+(`openssl x509 -outform DER | openssl dgst -sha256` pour le certificat ; `openssl x509 -pubkey
+-noout | openssl pkey -pubin -outform DER | openssl dgst -sha256` ou `-sha512` pour la clé).
 
 `p256_next` sert au remplacement à chaud (même nom, autre clé) ; `p521` et `rsa1024` aux refus
 (courbe non retenue, clé RSA de moins de 2048 bits) ; `p256.encrypted.key.pem` au refus d'une

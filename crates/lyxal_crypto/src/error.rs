@@ -158,4 +158,10 @@ pub enum CryptoError {
     #[doc = "signature algorithm does not match the key type"]
     #[error("signature algorithm does not match the key type")]
     AlgorithmMismatch,
+    #[doc = "invalid TLSA record or empty TLSA record set"]
+    #[error("invalid TLSA record")]
+    InvalidTlsaRecord,
+    #[doc = "invalid server name (DNS name expected)"]
+    #[error("invalid server name")]
+    InvalidServerName,
 }
