@@ -7,6 +7,7 @@
 
 mod delivery;
 mod dns;
+mod emitted;
 mod health;
 mod imap;
 mod imap_index;

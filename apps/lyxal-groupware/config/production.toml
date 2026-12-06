@@ -191,10 +191,17 @@ log_client_ip = "network"
 # mta_sts = true
 # sts_fetch_timeout_seconds = 30
 #
-# Résultats TLS de l'envoi collectés pour les rapports TLS-RPT que l'installation émettra
-# (désactivé par défaut ; worker lyxal_mail:mail.report_ledger, écriture chaque minute) :
+# Rapports émis (sous-lot 7c, désactivés par défaut) : résultats TLS de l'envoi et résultats
+# DMARC de la réception (port 25) comptés par nœud (worker lyxal_mail:mail.report_ledger, écriture
+# chaque minute), puis rapports quotidiens DMARC agrégés et TLS-RPT écrits par la tâche horaire
+# mail.report_send et remis aux adresses publiées par les domaines (file d'envoi, origine
+# report ; TLS-RPT aussi en HTTPS par lyxal_outbound). organization, contact et from sont exigés
+# quand enabled : from doit être une adresse d'expéditeur d'un module d'un domaine actif.
 # [reports]
 # enabled = true
+# organization = "Exemple SAS"
+# contact = "postmaster@exemple.fr"
+# from = "noreply-rapports@exemple.fr"
 #
 # Politique MTA-STS de nos domaines servie en HTTPS (désactivée par défaut) : une seule route,
 # GET /.well-known/mta-sts.txt, nom demandé égal au nom TLS (SNI). Un certificat pour

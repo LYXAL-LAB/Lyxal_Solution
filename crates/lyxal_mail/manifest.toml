@@ -12,6 +12,8 @@
 # (adresses de rapport des domaines, rapports et lignes, consultation, purge, rua= et _smtp._tls).
 # Sous-lot 7b : MTA-STS (cache partagé des politiques des destinataires, politique de nos domaines
 # servie par l'hôte et publiée en _mta-sts et CNAME mta-sts) et comptes des rapports TLS à émettre.
+# Sous-lot 7c : rapports DMARC et TLS émis (comptes DMARC de la réception, travaux d'envoi, origine
+# d'envoi report, limite report_messages_per_day).
 manifest_version = 1
 id = "lyxal_mail"
 name = "Lyxal Mail"
@@ -76,7 +78,8 @@ schemas = [
     "schema/24_mail_report_row.surql",
     "schema/25_mail_sts_policy.surql",
     "schema/26_mail_report_tally.surql",
-    "schema/27_mail_report_batch.surql"
+    "schema/27_mail_report_batch.surql",
+    "schema/28_mail_report_job.surql"
 ]
 functions = [
     "functions/mail_access.surql",
@@ -98,6 +101,7 @@ functions = [
     "functions/mail_dns.surql",
     "functions/mail_dkim.surql",
     "functions/mail_report.surql",
+    "functions/mail_report_send.surql",
     "functions/mail_sts.surql"
 ]
 error_definitions = [

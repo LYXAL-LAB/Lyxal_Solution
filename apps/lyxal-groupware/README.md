@@ -21,7 +21,8 @@ la réception, section `[sieve]` ; ManageSieve du port 4190, §4 septies ; confo
 clients ManageSieve `sievelib` et `sieve-connect`) ; lot 7a (rapports DMARC et TLS reçus sur
 les adresses de rapport des domaines, section `[reports]`, §4 bis) ; sous-lot 7b (MTA-STS à
 l'envoi, politique de nos domaines servie sur l'écoute `[mta_sts]`, collecte des résultats TLS de
-l'envoi, §4 octies).** L'hôte porte les services du courrier (réception SMTP, dépôt d'un message
+l'envoi, §4 octies) ; sous-lot 7c (rapports DMARC et TLS émis : résultats DMARC de la réception
+comptés, tâche `mail.report_send`, `[reports] organization`, `contact`, `from`, §4 nonies).** L'hôte porte les services du courrier (réception SMTP, dépôt d'un message
 chiffré au repos, lecture, maintenance exécutée par `lyxal_scheduler`) et les modules dont ils ont
 besoin (coffre-fort, stockage, planificateur, §2). Les écoutes `smtp` sont servies par la
 réception SMTP de `lyxal_mail` (§4 bis), les écoutes `submission` par son dépôt authentifié
@@ -127,7 +128,7 @@ arrête le démarrage, sans être écrite au journal).
 | `crypto` | section commune aux hôtes (`lyxal_host::services`) : `application_key_id` ; la clé applicative elle-même **seulement** par `LYXAL_GROUPWARE__CRYPTO__APPLICATION_KEY` (32 octets en Base64 canonique) : **la même clé que `lyxal-server`** (`LYXAL__CRYPTO__APPLICATION_KEY`), qui scelle les clés de signature des jetons de `lyxal_auth` ; **obligatoire** dès qu'une écoute `submission`, `imap` ou `pop3` existe (démarrage refusé sinon : `GROUPWARE_APPLICATION_KEY_MISSING`, décisions E30 et I6) |
 | `mail` | `storage_backend` (support des fichiers du courrier, `default` par défaut ; doit exister dans `[storage]` dès qu'un support est déclaré) |
 | `imap` | IMAP (§4 quinquies) : `max_line_bytes` (65 536, 8 192 à 1 Mio), `max_command_bytes` (1 Mio, 64 Kio à 16 Mio), `max_append_bytes` (50 Mio, 1 Mio à 1 Gio), `max_auth_failures` (3, 1 à 10), `unauthenticated_timeout_seconds` (60, 10 à 600), `authenticated_timeout_seconds` (1 800, 1 800 à 7 200), `max_connections_per_account` (20, 1 à 1 000, par nœud), `commands_per_minute_per_account` (2 000, 10 à 100 000), `max_selected_messages` (2 000 000), `fetch_batch` (500, 50 à 5 000), `max_binary_bytes` (64 Mio), `max_copy_messages` (100 000), `write_attempts` (5, 1 à 10) ; contrôlés au démarrage, réglage fautif nommé |
-| `reports` | `enabled` (`false` ; `true` : collecte des résultats TLS de l'envoi pour les rapports TLS-RPT à émettre, avec `outbound.enabled`, §4 octies) ; rapports DMARC et TLS reçus (§4 bis, sous-lot 7a) : `max_part_bytes` (10 Mio, 64 Kio à 64 Mio), `max_decompressed_bytes` (50 Mio, de `max(max_part_bytes, 1 Mio)` à 256 Mio), `max_ratio` (200, 10 à 1 000), `max_dmarc_records` (100 000, 1 à 100 000), `max_tls_policies` (1 000, 1 à 100 000), `max_failure_details` (1 000, 1 à 1 000), `max_xml_depth` (32, 8 à 128), `max_text_bytes` (1 024, 256 à 4 096), `max_candidate_parts` (4, 1 à 16), `read_seconds` (10, 1 à 60) ; contrôlés au démarrage, réglage fautif nommé |
+| `reports` | `enabled` (`false` ; `true` : rapports émis, §4 octies et §4 nonies : collecte des résultats TLS de l'envoi et DMARC de la réception, tâche `mail.report_send`) ; `organization` (nom de l'organisation qui rapporte, 1 à 256 caractères), `contact` (adresse de contact des rapports), `from` (adresse d'expéditeur des rapports, expéditeur des modules d'un domaine actif) : **exigés** quand `enabled` (sous-lot 7c) ; rapports DMARC et TLS reçus (§4 bis, sous-lot 7a) : `max_part_bytes` (10 Mio, 64 Kio à 64 Mio), `max_decompressed_bytes` (50 Mio, de `max(max_part_bytes, 1 Mio)` à 256 Mio), `max_ratio` (200, 10 à 1 000), `max_dmarc_records` (100 000, 1 à 100 000), `max_tls_policies` (1 000, 1 à 100 000), `max_failure_details` (1 000, 1 à 1 000), `max_xml_depth` (32, 8 à 128), `max_text_bytes` (1 024, 256 à 4 096), `max_candidate_parts` (4, 1 à 16), `read_seconds` (10, 1 à 60) ; contrôlés au démarrage, réglage fautif nommé |
 | `pop3` | POP3 (§4 sexies) : `max_messages` (100 000, 1 000 à 1 000 000), `mark_seen` (`true`), `max_connections_per_account` (10, 1 à 1 000, par nœud) ; contrôlés au démarrage, réglage fautif nommé |
 | `smtp` | réception SMTP (§4 bis) : `hostname` (**obligatoire** dès qu'une écoute `smtp` existe : bannière, `Received`, `authserv-id` ; nom de domaine en forme ASCII, celui du MX et du DNS inverse de l'adresse publique), `max_message_bytes` (52 428 800, de 1 Mio à 1 Gio, annoncé par `SIZE`), `max_recipients` (100, 1 à 1 000), `max_messages_per_session` (50, 1 à 1 000), `max_errors` (10, 1 à 100), `max_line_bytes` (4 096, 512 à 65 536), `command_timeout_seconds` (300, 30 à 3 600), `data_timeout_seconds` (180, 30 à 3 600), `session_max_seconds` (1 800, 60 à 86 400), `data_min_bytes_per_second` (1 024, 0 à 1 Mio), `messages_per_network_per_minute` (`[60, 180, 540]`, 1 à 1 000 000), `dmarc_enforce` (`true` ; `false` : résultat DMARC seulement, pour une mise en service progressive) |
 | `outbound` | envoi (§4 quater, lot 6) : `enabled` (`false`), `source_ipv4`, `source_ipv6`, `ip_families` (`["ipv4", "ipv6"]`), `smtp_port` (25 ; autre valeur : essais), `allow_private_networks` (`false` ; `true` : essais et développement), `tls` (`opportunistic` ; `disabled` : essais), `max_connections` (100, 1 à 10 000), `connections_per_destination` (4, 1 à 100), `messages_per_connection` (100, 1 à 10 000), `recipients_per_transaction` (100, 1 à 1 000), `claim_batch` (50, 1 à 500), `lease_seconds` (600, 60 à 1 800), `drain_seconds` (30, 1 à 300), délais du dialogue `connect_timeout_seconds` (30), `greeting_timeout_seconds` (300), `ehlo_timeout_seconds` (300), `starttls_timeout_seconds` (60), `mail_timeout_seconds` (300), `rcpt_timeout_seconds` (300), `data_timeout_seconds` (120), `data_block_timeout_seconds` (180), `data_end_timeout_seconds` (600), `idle_timeout_seconds` (60), `mta_sts` (`true` : politiques MTA-STS des destinataires appliquées, §4 octies), `sts_fetch_timeout_seconds` (30, 1 à 120) ; `[[outbound.destinations]]` (`domain`, `connections`, `messages_per_minute`) ; `[outbound.relay]` (`host`, `port`, `tls` = `starttls` ou `implicit`, jamais en clair, vérifié par `webpki-roots` ; `credentials_path` : chemin `lyxal_secrets` de l'installation, `{ "username": …, "password": … }`). `smtp.hostname` est obligatoire avec `enabled = true` |
@@ -145,7 +146,7 @@ déclaré dès qu'une écoute est chiffrée ; noms de certificat uniques et non 
 lisibles ; bornes ci-dessous ; `drain_seconds` inférieur à `runtime.module_stop_timeout_seconds` ;
 noms de supports S3 (`snake_case`), antivirus (`address` ou `socket`, délai de 1 à 300 s),
 `scheduler.workers` (1 à 64), `mail.storage_backend` déclaré, `smtp.hostname` présent avec une
-écoute `smtp` ou `submission`, `crypto.application_key_id` présent avec la clé applicative, bornes de `[smtp]` et de `[dns]`, serveurs DNS lisibles, `dns.publish.spf` donné avec `[outbound.relay]` quand `dns.publish.enabled` est vrai, `dns.publish.dmarc` sans `rua=` ni `ruf=` (sous-lot 7a), bornes de `[reports]`, `[mta_sts]` complet quand il est actif et ses adresses jamais liées deux fois (sous-lot 7b) (les valeurs de `[dns.publish]` sont contrôlées par `lyxal_core` à chaque déclaration : une valeur refusée est rendue par la tâche `mail.dkim_provision`, `MAIL_INVALID_PARAMETERS`) ; une clé maîtresse sans
+écoute `smtp` ou `submission`, `crypto.application_key_id` présent avec la clé applicative, bornes de `[smtp]` et de `[dns]`, serveurs DNS lisibles, `dns.publish.spf` donné avec `[outbound.relay]` quand `dns.publish.enabled` est vrai, `dns.publish.dmarc` sans `rua=` ni `ruf=` (sous-lot 7a), bornes de `[reports]`, `organization`, `contact` et `from` de `[reports]` quand il est actif (sous-lot 7c), `[mta_sts]` complet quand il est actif et ses adresses jamais liées deux fois (sous-lot 7b) (les valeurs de `[dns.publish]` sont contrôlées par `lyxal_core` à chaque déclaration : une valeur refusée est rendue par la tâche `mail.dkim_provision`, `MAIL_INVALID_PARAMETERS`) ; une clé maîtresse sans
 identifiant, ou une ancienne clé sans clé active, arrête le démarrage. Avec une écoute `smtp`, un
 résolveur impossible à construire (configuration DNS du système illisible, aucun serveur)
 arrête le démarrage (`GROUPWARE_DNS_UNAVAILABLE`).
@@ -156,7 +157,7 @@ arrête le démarrage (`GROUPWARE_DNS_UNAVAILABLE`).
 fichier), et `smtp.hostname = "localhost"`. `production.toml` : aucune écoute active ; exemples
 commentés (`[tls]`, `[smtp]`, `[dns]`, `[crypto]`, ports 25, 587 et 465, 993 derrière un
 répartiteur au lot 8, 995 et `[pop3]` au sous-lot 9e, 4190 et `[managesieve]` au sous-lot 10d, `[outbound] mta_sts`, `[reports] enabled` et `[mta_sts]` au
-sous-lot 7b). Les écoutes `submission` de `development.toml` demandent la clé
+sous-lot 7b, `[reports] organization`, `contact` et `from` au sous-lot 7c). Les écoutes `submission` de `development.toml` demandent la clé
 applicative de développement de `lyxal-server` dans l'environnement.
 
 ## 4. Écoutes et acceptation
@@ -437,10 +438,10 @@ révocation ou usage → `certificate-not-trusted`, le reste → `validation-fai
 `mail.sts_refresh.run`, handler inscrit sur chaque nœud) relit les politiques qui expirent ; sur
 un nœud sans MTA-STS, elle rend `skipped: mta_sts_inactive`.
 
-**Collecte TLS.** Avec `[reports] enabled = true` et `[outbound] enabled = true`, l'hôte crée le
-registre du nœud (`ReportLedger`), le remet au worker d'envoi et inscrit le worker
-`lyxal_mail:mail.report_ledger` (écriture chaque minute et à l'arrêt). La réception des rapports
-(§4 bis) n'en dépend pas ; la composition et l'envoi des rapports viennent au sous-lot 7c.
+**Collecte TLS.** Avec `[reports] enabled = true` sur un nœud qui envoie ou reçoit au port 25
+(résolveur DNS construit), l'hôte crée le registre du nœud (`ReportLedger`), le remet au worker
+d'envoi et à la réception SMTP (§4 nonies) et inscrit le worker `lyxal_mail:mail.report_ledger`
+(écriture chaque minute et à l'arrêt). La réception des rapports (§4 bis) n'en dépend pas.
 
 **Politique de nos domaines.** Section `[mta_sts]` : `enabled` (`false`), `bind` (adresses de
 l'écoute HTTPS, par exemple `[::]:443`), `host` (nom public de l'écoute, cible des `CNAME
@@ -459,6 +460,25 @@ la configuration) ; tout autre cas : `404`. Réponses gardées 60 s par nœud ; 
 `CNAME mta-sts` des domaines en `testing` ou `enforce` dont `mta-sts.<domaine>` est couvert par un
 nom de `[[tls.certificates]]` (nom exact ou `*.<domaine>`) ; un domaine non couvert met la sonde
 en « dégradé ».
+
+## 4 nonies. Rapports émis (sous-lot 7c)
+
+Comportement : README de `lyxal_mail`, « État actuel : rapports émis ».
+
+**Collecte DMARC.** Le registre du nœud (§4 octies) est aussi remis à la réception SMTP : chaque
+message reçu au port 25 dont le domaine `From:` publie une politique DMARC avec `rua=` y est
+compté à la décision DMARC.
+
+**Envoi.** Section `[reports]` : `organization`, `contact` et `from` exigés quand `enabled`
+(démarrage refusé sinon, réglage nommé). `from` doit être, dans la base, un expéditeur des modules
+(`module_senders`) d'un domaine actif ; sinon chaque dépôt est refusé
+(`MAIL_REPORT_SENDER_INVALID`) et le travail repris. La tâche `mail.report_send`
+(`seeds/groupware_tasks.surql`, toutes les heures, chevauchement `skip`, permission
+`mail.report_send.run`, handler inscrit sur chaque nœud) écrit les rapports des jours clos et
+les remet : `mailto:` par la file d'envoi de `lyxal_mail` (origine `report`), `https:` (TLS-RPT)
+par `lyxal_outbound` (`OutboundReportPoster`, destination choisie avec contrôle SSRF complet).
+Elle rend `{ jobs, sent, skipped, failed, messages, posts, truncated }` ; sur un nœud sans
+`[reports] enabled` ou sans DNS, `skipped: reports_disabled`.
 
 ## 5. TLS et PROXY
 

@@ -129,9 +129,20 @@ pub struct MtaStsSection {
 #[serde(deny_unknown_fields, default)]
 pub struct ReportsSection {
     /// Rapports émis par l'installation (faux par défaut, décision W9) : collecte des résultats
-    /// TLS de l'envoi par le registre du nœud (worker `lyxal_mail:mail.report_ledger`, sous-lot
-    /// 7b). Sans effet sur les rapports reçus.
+    /// TLS de l'envoi et des résultats DMARC de la réception par le registre du nœud (worker
+    /// `lyxal_mail:mail.report_ledger`, sous-lots 7b et 7c), envoi quotidien des rapports par la
+    /// tâche `mail.report_send`. Sans effet sur les rapports reçus.
     pub enabled: bool,
+    /// Nom de l'organisation qui rapporte (`org_name`, `organization-name` ; 1 à 256
+    /// caractères), exigé quand `enabled`.
+    pub organization: Option<String>,
+    /// Adresse de contact écrite dans les rapports (`email`, `contact-info`), exigée quand
+    /// `enabled`.
+    pub contact: Option<String>,
+    /// Expéditeur des messages de rapport : un expéditeur des modules (`module_senders`) d'un
+    /// domaine actif de l'installation, contrôlé par `lyxal_mail` à chaque dépôt ; exigé quand
+    /// `enabled`.
+    pub from: Option<String>,
     /// Taille d'une partie du message qui porte le rapport (64 Kio à 64 Mio).
     pub max_part_bytes: usize,
     /// Taille du rapport décompressé (1 Mio à 256 Mio, au moins `max_part_bytes`).
@@ -159,6 +170,9 @@ impl Default for ReportsSection {
         let d = lyxal_mail::report::ReportLimits::default();
         Self {
             enabled: false,
+            organization: None,
+            contact: None,
+            from: None,
             max_part_bytes: d.max_part_bytes,
             max_decompressed_bytes: d.max_decompressed_bytes,
             max_ratio: d.max_ratio,
@@ -174,6 +188,51 @@ impl Default for ReportsSection {
 }
 
 impl ReportsSection {
+    /// Organisation qui rapporte (sous-lot 7c) quand les rapports émis sont activés : `None`
+    /// sinon. Réglage absent ou illisible nommé (`reports.organization`, `reports.contact`,
+    /// `reports.from`). Le droit de l'expéditeur est contrôlé par `lyxal_mail` à chaque dépôt
+    /// (`MAIL_REPORT_SENDER_INVALID`).
+    pub fn identity(&self) -> Result<Option<lyxal_mail::ReportIdentity>, GroupwareError> {
+        if !self.enabled {
+            return Ok(None);
+        }
+        let invalid = |name: &str, rule: &str| GroupwareError::Configuration {
+            message: format!("reports.{name} : {rule} (exigé quand reports.enabled)"),
+        };
+        let organization = self
+            .organization
+            .as_deref()
+            .map(str::trim)
+            .filter(|name| {
+                !name.is_empty()
+                    && name.chars().count() <= 256
+                    && !name.chars().any(char::is_control)
+            })
+            .ok_or_else(|| invalid("organization", "nom de 1 à 256 caractères"))?;
+        let address = |name: &str, value: &Option<String>| {
+            value
+                .as_deref()
+                .map(str::trim)
+                .filter(|address| {
+                    address.len() <= 254
+                        && address.is_ascii()
+                        && address.rsplit_once('@').is_some_and(|(local, domain)| {
+                            !local.is_empty() && domain.contains('.')
+                        })
+                        && !address
+                            .bytes()
+                            .any(|byte| byte.is_ascii_whitespace() || byte.is_ascii_control())
+                })
+                .map(str::to_ascii_lowercase)
+                .ok_or_else(|| invalid(name, "adresse de courrier ASCII"))
+        };
+        Ok(Some(lyxal_mail::ReportIdentity {
+            organization: organization.to_string(),
+            contact: address("contact", &self.contact)?,
+            from: address("from", &self.from)?,
+        }))
+    }
+
     /// Bornes de lecture ; un réglage hors bornes est nommé.
     pub fn limits(&self) -> Result<lyxal_mail::report::ReportLimits, GroupwareError> {
         let checks: [(&str, u64, u64, u64); 10] = [
@@ -1370,6 +1429,7 @@ impl GroupwareConfig {
         self.search.settings()?;
         self.sieve.settings()?;
         self.reports.limits()?;
+        self.reports.identity()?;
         self.validate_mta_sts()?;
 
         let mut ids = BTreeSet::new();

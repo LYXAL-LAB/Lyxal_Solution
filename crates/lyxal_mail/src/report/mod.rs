@@ -23,9 +23,13 @@
 //! ([`ReportLedger`]) et son worker d'écriture ([`ReportLedgerWorker`]), dans [`ledger`].
 
 pub mod ledger;
+pub mod send;
 
 pub use ledger::{
     Endpoints, LedgerFlush, LedgerStats, ReportLedger, ReportLedgerWorker, TallyPolicy,
+};
+pub use send::{
+    OutboundReportPoster, ReportIdentity, ReportPoster, ReportSendReport, ReportSender,
 };
 
 use std::collections::BTreeMap;

@@ -3,7 +3,8 @@
 //! Lecture d'un fichier gzip (RFC 1952) dans des bornes : un seul membre, en-tête contrôlé,
 //! DEFLATE par le décompresseur de [`crate::extract`] (`miniz_oxide`), sortie bornée, CRC-32 et
 //! taille de la fin vérifiés. Écrit pour Lyxal OS (sous-lot 7a) : remplace
-//! `flate2::read::GzDecoder` de Stalwart `smtp-report`, sans dépendance nouvelle.
+//! `flate2::read::GzDecoder` de Stalwart `smtp-report`, sans dépendance nouvelle. Écriture d'un
+//! membre ([`gzip`], sous-lot 7c) : DEFLATE de `miniz_oxide`, même CRC-32.
 
 use crate::extract::inflate::{Decompress, Status};
 
@@ -16,6 +17,22 @@ const FNAME: u8 = 0x08;
 const FCOMMENT: u8 = 0x10;
 const TRAILER_LEN: usize = 8;
 const CHUNK: usize = 64 * 1024;
+
+/// Niveau de compression DEFLATE de l'écriture (celui de `gzip` par défaut).
+const LEVEL: u8 = 6;
+
+/// Fichier gzip d'un seul membre (RFC 1952) : en-tête sans nom, sans date (`MTIME` nul) ni
+/// option, système « inconnu » (255) ; sortie déterministe pour un même document.
+pub(super) fn gzip(data: &[u8]) -> Vec<u8> {
+    let deflated = miniz_oxide::deflate::compress_to_vec(data, LEVEL);
+    let mut out = Vec::with_capacity(deflated.len() + 18);
+    out.extend_from_slice(&[0x1F, 0x8B, 8, 0, 0, 0, 0, 0, 0, 255]);
+    out.extend_from_slice(&deflated);
+    out.extend_from_slice(&crc32(data).to_le_bytes());
+    // ISIZE : taille d'origine modulo 2^32 (RFC 1952 §2.3.1).
+    out.extend_from_slice(&((data.len() as u64 & 0xFFFF_FFFF) as u32).to_le_bytes());
+    out
+}
 
 /// Décompresse le premier membre de `data`, sans jamais garder plus de `max_output` octets.
 ///
@@ -175,6 +192,17 @@ pub(super) mod tests {
         assert_eq!(gunzip(&wrong, 1 << 20), Err(ReportError::Decompress));
         assert_eq!(gunzip(&packed[..12], 1 << 20), Err(ReportError::Decompress));
         assert_eq!(gunzip(b"PK\x03\x04", 1 << 20), Err(ReportError::Decompress));
+    }
+
+    #[test]
+    fn a_written_member_is_read_back() {
+        let data = b"{\"report-id\":\"x\"}".repeat(500);
+        let packed = super::gzip(&data);
+        assert_eq!(&packed[..4], &[0x1F, 0x8B, 8, 0]);
+        assert!(packed.len() < data.len());
+        assert_eq!(gunzip(&packed, 1 << 20).unwrap(), data);
+        assert_eq!(super::gzip(&data), packed);
+        assert_eq!(gunzip(&super::gzip(b""), 16).unwrap(), b"");
     }
 
     #[test]

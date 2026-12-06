@@ -2,7 +2,8 @@
 
 **État : lot 10 du programme courrier réalisé (interprète Sieve, syntaxe ManageSieve,
 conformité Pigeonhole ; lot 9 réalisé) ; lot 7a réalisé (lecture des rapports DMARC et TLS
-reçus) ; sous-lot 7b réalisé (syntaxe des politiques MTA-STS).** Crate Rust membre du workspace,
+reçus) ; sous-lot 7b réalisé (syntaxe des politiques MTA-STS) ; sous-lot 7c réalisé (écriture des
+rapports émis, découverte TLS-RPT).** Crate Rust membre du workspace,
 sous licence `AGPL-3.0-only`. Il contient douze modules : `mime`, la lecture d'un
 message (lot 4) ; `smtp`, la syntaxe SMTP côté serveur (lot 5, `AUTH` au lot 6) et côté client
 (lot 6) ; `dsn`, l'écriture et la lecture des avis de non-remise (lot 6) ; `imap`, la syntaxe
@@ -14,7 +15,8 @@ l'index plein texte (sous-lot 9b, pièces jointes au 9c) ; `extract`, le texte d
 l'interprète Sieve, porté de Stalwart `sieve` sans `unsafe` (sous-lot 10a) ; `managesieve`, la
 syntaxe ManageSieve côté serveur, portée de Stalwart `managesieve` (sous-lot 10d) ; `report`, la
 lecture des rapports DMARC agrégés et TLS SMTP reçus, portée de Stalwart `smtp-report` (sous-lot
-7a) ; `tls_policy`, la syntaxe des politiques MTA-STS (sous-lot 7b). Les sessions
+7a), et l'écriture des rapports émis, écrite pour Lyxal (sous-lot 7c) ; `tls_policy`, la syntaxe
+des politiques MTA-STS (sous-lot 7b) et la découverte TLS-RPT (sous-lot 7c). Les sessions
 qui s'en servent sont `lyxal_mail::imap`, `lyxal_mail::pop3` et `lyxal_mail::managesieve`. Les
 syntaxes des autres protocoles arrivent avec les lots qui les servent (voir
 [`ROADMAP.md`](ROADMAP.md)).
@@ -227,7 +229,21 @@ Stalwart `smtp-report` (`SOURCES.md` §12) ; aucune base, aucune décision : `ly
 Décompression : gzip (CRC-32 et taille contrôlés, CRC-32 écrit en local) et ZIP (une entrée
 lue : la première au nom de l'extension attendue, sinon la première lisible) par le DEFLATE et le
 lecteur ZIP de `extract` (sous-lot 9c), plafonnés par `max_decompressed_bytes` et par
-`max_ratio` fois la taille compressée. L'écriture des rapports émis arrive au sous-lot 7c.
+`max_ratio` fois la taille compressée.
+
+**Écriture des rapports émis** (`report::write`, sous-lot 7c, écrite pour Lyxal depuis les RFC
+7489 annexe C et §7.2, 8460 §4 et §5) ; chaque document écrit est relu par les lecteurs du 7a
+(essais d'aller-retour) :
+
+| Élément | Rôle |
+| :--- | :--- |
+| `AggregateReport::to_xml` | Document XML d'un rapport DMARC agrégé : émetteur, période, politique publiée, lignes (source, nombre, disposition, DKIM et SPF évalués, identifiants, résultats d'authentification) ; texte échappé ; `envelope_to` jamais écrit (aucune adresse de destinataire) |
+| `TlsReport::to_json` | Document JSON d'un rapport TLS SMTP (`serde_json`) : organisation, période, contact, identifiant, politiques avec leurs sessions et détails d'échec |
+| `gzip` | Membre gzip unique (RFC 1952) par le DEFLATE de `miniz_oxide`, déjà utilisé par `extract` (aucune dépendance nouvelle), sans nom ni date : sortie déterministe |
+| `ReportMessage::write` | Message entier en CRLF : `Subject: Report Domain: … Submitter: … Report-ID: <…>`, partie texte, pièce `<submitter>!<domaine>!<début>!<fin>!<id>.xml.gz` (`application/gzip`, `multipart/mixed`) ou `.json.gz` (`application/tlsrpt+gzip`, `multipart/report; report-type="tlsrpt"`, en-têtes `TLS-Report-Domain` et `TLS-Report-Submitter`) ; `Message-ID` ajouté par la préparation de l'envoi de `lyxal_mail` |
+
+`tls_policy::discover_tlsrpt` lit les TXT de `_smtp._tls.<domaine>` (RFC 8460 §3) : un seul
+`v=TLSRPTv1`, adresses `rua` (8 au plus) ; sinon aucun rapport.
 
 ## Syntaxe SMTP (`lyxal_mail_proto::smtp`)
 

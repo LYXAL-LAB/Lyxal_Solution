@@ -374,3 +374,78 @@ fn only_the_bounded_number_of_candidate_parts_is_tried() {
     let report = read_message(raw.as_bytes(), ReportKind::Dmarc, &ReportLimits::default());
     assert!(report.is_ok());
 }
+
+// Écriture des rapports émis (sous-lot 7c) : chaque document écrit est relu par la lecture.
+
+#[test]
+fn a_written_dmarc_document_is_read_back_identically() {
+    let limits = ReportLimits::default();
+    let report = dmarc(read_document(DMARC_XML.as_bytes(), ReportKind::Dmarc, &limits).unwrap());
+    let xml = report.to_xml();
+    assert!(xml.contains("Exemple &amp; Fils"));
+    let again = dmarc(read_document(xml.as_bytes(), ReportKind::Dmarc, &limits).unwrap());
+    assert_eq!(again, report);
+}
+
+#[test]
+fn a_written_tls_document_is_read_back_identically() {
+    let limits = ReportLimits::default();
+    let report = tls(read_document(TLS_JSON.as_bytes(), ReportKind::Tls, &limits).unwrap());
+    assert_eq!(
+        report.policies[0].policy.policy_string,
+        vec!["version: STSv1".to_string(), "mode: testing".to_string()]
+    );
+    let json = report.to_json();
+    let again = tls(read_document(&json, ReportKind::Tls, &limits).unwrap());
+    assert_eq!(again, report);
+}
+
+#[test]
+fn a_written_message_carries_a_readable_report() {
+    let limits = ReportLimits::default();
+    let report = dmarc(read_document(DMARC_XML.as_bytes(), ReportKind::Dmarc, &limits).unwrap());
+    let attachment = write::gzip(report.to_xml().as_bytes());
+    let message = write::ReportMessage {
+        kind: ReportKind::Dmarc,
+        from: "dmarc-reports@rapporteur.test",
+        from_name: "Rapporteur \"essai\"",
+        to: "rua@lyxal.test",
+        policy_domain: "lyxal.test",
+        submitter: "rapporteur.test",
+        report_id: "0123456789abcdef",
+        begin: 1_700_000_000,
+        end: 1_700_086_399,
+        date: 1_700_090_000,
+        attachment: &attachment,
+    };
+    assert_eq!(
+        message.attachment_name(),
+        "rapporteur.test!lyxal.test!1700000000!1700086399!0123456789abcdef.xml.gz"
+    );
+    let raw = message.write();
+    let text = std::str::from_utf8(&raw).unwrap();
+    assert!(text.is_ascii());
+    assert!(text.contains(
+        "Subject: Report Domain: lyxal.test Submitter: rapporteur.test Report-ID: <0123456789abcdef>\r\n"
+    ));
+    assert!(text.contains("From: \"Rapporteur  essai \" <dmarc-reports@rapporteur.test>\r\n"));
+    assert!(text.lines().all(|line| line.len() <= 998));
+    let again = dmarc(read_message(&raw, ReportKind::Dmarc, &limits).unwrap());
+    assert_eq!(again, report);
+
+    let tls_report = tls(read_document(TLS_JSON.as_bytes(), ReportKind::Tls, &limits).unwrap());
+    let attachment = write::gzip(&tls_report.to_json());
+    let message = write::ReportMessage {
+        kind: ReportKind::Tls,
+        attachment: &attachment,
+        ..message
+    };
+    assert!(message.attachment_name().ends_with(".json.gz"));
+    let raw = message.write();
+    let text = std::str::from_utf8(&raw).unwrap();
+    assert!(text.contains("Content-Type: multipart/report; report-type=\"tlsrpt\""));
+    assert!(text.contains("TLS-Report-Domain: lyxal.test\r\n"));
+    assert!(text.contains("TLS-Report-Submitter: rapporteur.test\r\n"));
+    let again = tls(read_message(&raw, ReportKind::Tls, &limits).unwrap());
+    assert_eq!(again, tls_report);
+}

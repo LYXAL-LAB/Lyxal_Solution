@@ -59,7 +59,8 @@ pub struct MaintenanceReport {
     pub reports: u64,
     /// Lignes de rapports reçus retirées.
     pub report_rows: u64,
-    /// Comptes des rapports à émettre et lots de comptes retirés (sous-lot 7b).
+    /// Comptes des rapports à émettre, lots de comptes et travaux d'envoi retirés (sous-lots 7b
+    /// et 7c).
     pub report_tallies: u64,
 }
 
@@ -177,11 +178,12 @@ impl MailMaintenance {
                 .await?;
             report.reports += count(done.reports);
             report.report_rows += count(done.rows);
-            report.report_tallies += count(done.tallies + done.batches);
+            report.report_tallies += count(done.tallies + done.batches + done.jobs);
             if done.reports == 0
                 && done.rows < self.batch
                 && done.tallies < self.batch
                 && done.batches < self.batch
+                && done.jobs < self.batch
             {
                 break;
             }

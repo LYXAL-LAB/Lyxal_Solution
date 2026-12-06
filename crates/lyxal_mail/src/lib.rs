@@ -79,7 +79,10 @@ pub use ingest::{Delivery, MailIngest, ReceivedDelivery, MAIL_BUCKET};
 pub use maintenance::{MailMaintenance, MaintenanceReport};
 pub use mime::DeliveryFlags;
 pub use module::{MailHealthCheck, MailModule, RequiredHost, REQUIRED_HOST_ABSENCE_LIMIT};
-pub use report::{ReportIngest, ReportLedger, ReportLedgerWorker, ReportOutcome, ReportTarget};
+pub use report::{
+    OutboundReportPoster, ReportIdentity, ReportIngest, ReportLedger, ReportLedgerWorker,
+    ReportOutcome, ReportPoster, ReportSendReport, ReportSender, ReportTarget,
+};
 pub use search::{SearchIndex, SearchIndexWorker, SearchKeys, SearchSettings, SearchTerms};
 pub use sieve::{RejectOutcome, SieveEngine, SieveMetrics, SieveSettings, SkipReason};
 pub use store::MailStore;

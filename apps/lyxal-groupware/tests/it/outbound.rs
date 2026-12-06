@@ -10,7 +10,9 @@
 use bytes::Bytes;
 use lyxal_groupware::net::certificates::Certificates;
 use lyxal_groupware::net::tls::{HostTlsConnector, ListenerTls};
-use lyxal_groupware::services::{MAIL_DKIM_SCHEDULE, MAIL_DKIM_TASK};
+use lyxal_groupware::services::{
+    MAIL_DKIM_SCHEDULE, MAIL_DKIM_TASK, MAIL_REPORT_SEND_SCHEDULE, MAIL_REPORT_SEND_TASK,
+};
 use lyxal_mail::models::{
     DomainUpdateParams, RecipientState, SubmissionBeginParams, SubmissionCommitParams,
     SubmissionOrigin, SubmissionRecipient, SubmissionRefParams,
@@ -174,7 +176,7 @@ async fn the_host_runs_the_outbound_worker_and_the_dkim_task() {
     let mut variables = config::Map::new();
     variables.insert(MASTER_KEY_VAR.to_string(), key);
     let extra = format!(
-        "[storage.disk]\nroot = \"{}\"\n[secrets]\nmaster_key_id = \"vault-1\"\n[outbound]\nenabled = true\nallow_private_networks = true\n{}",
+        "[storage.disk]\nroot = \"{}\"\n[secrets]\nmaster_key_id = \"vault-1\"\n[outbound]\nenabled = true\nallow_private_networks = true\n[reports]\nenabled = true\norganization = \"Alpha\"\ncontact = \"postmaster@alpha.test\"\nfrom = \"noreply@alpha.test\"\n{}",
         root.path().display().to_string().replace('\\', "/"),
         fake_dns().await
     );
@@ -276,6 +278,51 @@ async fn the_host_runs_the_outbound_worker_and_the_dkim_task() {
     assert_eq!(result["pending"], 2, "{result}");
     assert_eq!(result["activated_by_infra"], 0, "{result}");
     assert_eq!(result["failed"], 0, "{result}");
+
+    // Tâche mail.report_send ([reports] enabled, sous-lot 7c) : planifiée, inscrite, aucun
+    // travail dû ; le registre du nœud est actif
+    assert!(started.services.report_ledger.is_some(), "registre inscrit");
+    let page = scheduler
+        .schedule_list(ScheduleListParams {
+            task: Some(MAIL_REPORT_SEND_TASK.to_string()),
+            ..ScheduleListParams::default()
+        })
+        .await
+        .unwrap();
+    assert_eq!(page.items[0].name, MAIL_REPORT_SEND_SCHEDULE);
+    let run = scheduler
+        .schedule_trigger(ScheduleTriggerParams {
+            schedule: page.items[0].id.clone(),
+            overlap: Some(Overlap::AllowAll),
+            language: None,
+        })
+        .await
+        .unwrap();
+    let mut sent = serde_json::Value::Null;
+    for _ in 0..300 {
+        let current = scheduler
+            .run_get(RunRefParams {
+                run: run.id.clone(),
+                language: None,
+            })
+            .await
+            .unwrap();
+        if current.state == RunState::Completed {
+            sent = current
+                .result
+                .map(|v| v.into_json_value())
+                .unwrap_or_default();
+            break;
+        }
+        assert!(
+            !matches!(current.state, RunState::Dead | RunState::Cancelled),
+            "{:?}",
+            current.error
+        );
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    assert_eq!(sent["jobs"], 0, "{sent}");
+    assert_eq!(sent["sent"], 0, "{sent}");
 
     // Dépôt d'un module : domaine inexistant (DNS d'essai : NXDOMAIN) et boîte de l'installation
     let mut params = BucketCreateParams::named(Some("auth_organization:alpha".into()), MAIL_BUCKET);

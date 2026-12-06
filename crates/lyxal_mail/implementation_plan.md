@@ -1162,6 +1162,98 @@ ou un autre module (`lyxal_outbound` utilisé tel quel).
     créée ; sur un nœud sans MTA-STS, le passage rend `skipped` (comme `mail.dkim_provision` sans
     clé maîtresse).
 
+**Sous-lot 7c (rapports émis).** Validées par le CTO le 2026-12-06 (délégation) ; aucune ne touche `lyxal_crypto`, le Core ou
+un autre module (`lyxal_outbound` utilisé tel quel). Option prudente retenue à chaque fois.
+
+*Écriture (`lyxal_mail_proto`)*
+
+1. **Écriture écrite pour Lyxal** (`report::write`) depuis les RFC, sans portage de Stalwart
+   (son écriture dépend de `flate2` et de son serveur) ; gzip par le DEFLATE de `miniz_oxide`
+   déjà utilisé par `extract` (aucune dépendance nouvelle), membre sans nom ni date : sortie
+   déterministe ; chaque document écrit est relu par les lecteurs du 7a.
+2. **Message du rapport** : sujet `Report Domain: … Submitter: … Report-ID: <…>`, pièce
+   `<submitter>!<domaine>!<début>!<fin>!<id>.xml.gz` (DMARC, `multipart/mixed`,
+   `application/gzip`) ou `.json.gz` (TLS, `multipart/report; report-type="tlsrpt"`,
+   `application/tlsrpt+gzip`, en-têtes `TLS-Report-Domain` et `TLS-Report-Submitter`), à
+   confronter aux RFC (§16.3) ; `Message-ID` posé par la préparation de l'envoi.
+3. **`tls_policy::discover_tlsrpt`** : un seul TXT `v=TLSRPTv1`, 8 adresses `rua` au plus ;
+   plusieurs enregistrements ou `rua` vide : aucun rapport.
+
+*Données et fonctions SurrealQL*
+
+4. **Clé du travail** : chaîne `<sorte>_<AAAAMMJJ>_<domaine>` (`fn::mail_report_job_key`) ;
+   index (`state`, `next_at`) ; `submissions` en liste (2 au plus) au lieu de `submission?` du
+   §11.2 ; seul le nombre de destinations servies est gardé, jamais leurs adresses.
+5. **Politique DMARC notée** : la dernière vue tant que le travail attend (`p`, `sp`, `pct`,
+   `adkim`, `aspf`, `rua`) ; `ri` n'est pas gardé (rapport quotidien seulement).
+6. **Purge** : comptes retirés 7 jours après la clôture du travail ; purges de sûreté : comptes
+   de plus de 30 jours, travaux clos depuis 30 jours ou restés en attente 36 jours après leur
+   échéance (`fn::mail_report_emitted_purge`, appelée par la maintenance, 20 travaux par appel).
+7. **Origine `report`** : droit `mail.worker` (session système, compte de service), préparée et
+   signée par le worker comme un dépôt (aucun préfixe ni jeton de retour) ; expéditeur et `From:` expéditeurs des modules d'un **même**
+   domaine actif, sinon `MAIL_REPORT_SENDER_INVALID` ; un seul destinataire ; clé d'idempotence
+   exigée ; ni événement `mail.submission.*` ni avis de non-remise ; compteur `report_messages`
+   pris sous l'organisation du domaine expéditeur (le compteur est rangé par organisation), le
+   plafond `report_messages_per_day` étant celui de l'installation (5 000 par défaut).
+8. **Clé d'idempotence** : `blake3_hex("report:<travail>:<rang>")` (le travail porte la sorte, le
+   jour et le domaine) au lieu du texte en clair du §7.4 : aucun domaine dans la clé gardée.
+9. **Validation des comptes DMARC** : domaines DKIM et SPF contrôlés en texte borné (1 à 253
+   caractères) et non comme noms DNS stricts : ils viennent de signatures et d'enveloppes reçues,
+   parfois mal formées, et le rapport doit les rendre telles quelles.
+
+*Rust, collecte*
+
+10. **Moment du compte** : à la décision DMARC, avant son application : les messages refusés
+    (`550`) et mis en quarantaine comptent avec leur disposition ; port 25 seulement, jamais la
+    route locale.
+11. **Échec temporaire** (`TempFail`) : non compté (le message est repris par l'expéditeur et
+    sera compté à sa remise).
+12. **Domaine d'enveloppe** : domaine de `MAIL FROM` ; expéditeur vide : nom du `HELO`.
+13. **Raison de dérogation** (`policy_evaluated.reason`, ARC) : jamais écrite au 7c, laissée au 7d.
+14. **Registre actif** quand `[reports] enabled` et que le nœud envoie **ou reçoit** au port 25
+    (résolveur construit), et non plus seulement avec `outbound.enabled` (point 18 du 7b).
+
+*Rust, envoi*
+
+15. **Deux destinations au plus** par rapport ; une adresse DMARC d'un autre domaine
+    organisationnel n'est servie que si le TXT `<domaine>._report._dmarc.<destination>` commence
+    par `v=DMARC1` ; suffixe de taille `!<n>` respecté (rapport trop gros : destination écartée).
+16. **10 000 lignes au plus** par rapport (pages de 1 000) ; au-delà, rapport tronqué et compté
+    (`truncated`).
+17. **Issue** : `sent` dès qu'une destination est servie (les autres ne sont pas reprises) ;
+    `failed` quand aucune n'est servie et qu'un échec est temporaire (DNS temporaire, dépôt refusé
+    par la file, HTTPS en échec), repris une heure plus tard et clos au troisième essai ;
+    `skipped` sinon (TXT `_smtp._tls` absent compris), comptes purgés 7 jours après.
+18. **HTTPS** : un seul essai par passage (`max_attempts(1)`, 30 s) ; un échec, issue inconnue
+    comprise, est repris au passage suivant (même `report-id`, dédoublonné par le destinataire) :
+    jamais rejoué dans le même passage.
+19. **`report_id`** : 32 caractères de l'empreinte BLAKE3 de `lyxal-report|<travail>`.
+20. **Tâche `mail.report_send`** : toutes les heures, chevauchement `skip`, handler inscrit sur
+    chaque nœud, `skipped: reports_disabled` sur un nœud sans `[reports] enabled` ou sans DNS ;
+    100 travaux par appel de `fn::mail_report_due`, 10 appels au plus par passage. Une panne de
+    la base arrête le passage (erreur de la tâche).
+21. **Mesures** : le résultat de la tâche porte les nombres (`jobs`, `sent`, `skipped`, `failed`,
+    `messages`, `posts`, `truncated`) et une ligne de journal par rapport émis (sorte, empreinte
+    courte du domaine, lignes, issue) ; la section `/metrics` des rapports émis du §14.4 est
+    reportée aux mesures du lot 7.
+22. **Essais** : `tests/it/emitted.rs` (au lieu de `report_send.rs`) ; faux transport HTTPS
+    (`ReportPoster`) plutôt qu'un faux serveur HTTPS.
+
+*Hôte*
+
+23. **`[reports] organization`, `contact`, `from`** exigés quand `enabled` (démarrage refusé,
+    réglage nommé) : nom de 1 à 256 caractères sans caractère de contrôle ; adresses ASCII,
+    `local@domaine.tld`, 254 caractères au plus, mises en minuscules. L'appartenance de `from`
+    aux expéditeurs des modules est contrôlée en base à chaque dépôt.
+
+*Relevé hors du sous-lot (non corrigé)*
+
+24. **Conflit d'écriture préexistant** : plusieurs envois préparés dans une même réservation, avec
+    une clé DKIM pas encore en cache du nœud, peuvent échouer en `SURREAL_DATABASE_ERROR`
+    (lectures des secrets journalisées en concurrence par `lyxal_secrets`, semble-t-il) ; les
+    destinataires sont repris 5 minutes plus tard (`RETRY_LATER`). L'essai de bout en bout chauffe
+    le cache par un premier envoi. À analyser avec `lyxal_secrets`.
+
 ---
 
 ## 18. Checklist (§13 des standards)

@@ -3,7 +3,8 @@
 //! Syntaxe de MTA-STS (RFC 8461, sous-lot 7b du programme courrier) : enregistrement TXT
 //! `_mta-sts.<domaine>` ([`discover`]), fichier de politique servi en HTTPS
 //! ([`parse_policy`], [`StsPolicy::to_text`]), motifs `mx` ([`MxPattern`]) et type de contenu
-//! de la réponse ([`is_policy_content_type`]).
+//! de la réponse ([`is_policy_content_type`]) ; enregistrement TXT `_smtp._tls.<domaine>` des
+//! rapports TLS (RFC 8460 §3, [`discover_tlsrpt`], sous-lot 7c).
 //!
 //! Écrit pour Lyxal OS depuis la RFC 8461 (§3.1, §3.2, §4.1), sur le modèle de Mox
 //! (`mtasts/mtasts.go`, MIT) : voir `SOURCES.md`. Aucune requête n'est faite ici : le DNS et
@@ -339,10 +340,74 @@ pub fn is_policy_content_type(value: &str) -> bool {
         .is_some_and(|media| media.trim().eq_ignore_ascii_case("text/plain"))
 }
 
+/// Adresses de rapport au plus lues dans un enregistrement `_smtp._tls` (borne de Lyxal).
+pub const MAX_TLSRPT_URIS: usize = 8;
+
+/// Lit les enregistrements TXT de `_smtp._tls.<domaine>` (RFC 8460 §3 ; sous-lot 7c) : un seul
+/// enregistrement qui commence par `v=TLSRPTv1` ; rend ses adresses `rua` (séparées par `,`,
+/// [`MAX_TLSRPT_URIS`] au plus, sans contrôle de leur forme). Aucun enregistrement, plusieurs,
+/// ou `rua` absent ou vide : `None` (aucun rapport à envoyer).
+pub fn discover_tlsrpt<'a>(records: impl IntoIterator<Item = &'a str>) -> Option<Vec<String>> {
+    let mut found: Option<Option<Vec<String>>> = None;
+    for record in records {
+        let version = record
+            .split(';')
+            .next()
+            .map(|first| first.trim_matches([' ', '\t']));
+        if version != Some("v=TLSRPTv1") {
+            continue;
+        }
+        if found.is_some() {
+            return None;
+        }
+        let rua = record
+            .split(';')
+            .skip(1)
+            .filter_map(|field| field.trim_matches([' ', '\t']).split_once('='))
+            .find(|(name, _)| name.trim_matches([' ', '\t']) == "rua")
+            .map(|(_, value)| {
+                value
+                    .split(',')
+                    .map(|uri| uri.trim_matches([' ', '\t']).to_string())
+                    .filter(|uri| !uri.is_empty())
+                    .take(MAX_TLSRPT_URIS)
+                    .collect::<Vec<_>>()
+            })
+            .filter(|uris| !uris.is_empty());
+        found = Some(rua);
+    }
+    found.flatten()
+}
+
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn enregistrement_tlsrpt() {
+        assert_eq!(
+            discover_tlsrpt([
+                "v=spf1 -all",
+                "v=TLSRPTv1; rua=mailto:tls@exemple.test, https://rapports.exemple.test/tls"
+            ]),
+            Some(vec![
+                "mailto:tls@exemple.test".to_string(),
+                "https://rapports.exemple.test/tls".to_string()
+            ])
+        );
+        assert_eq!(discover_tlsrpt(["v=TLSRPTv1;"]), None);
+        assert_eq!(discover_tlsrpt(["v=TLSRPTv1; rua="]), None);
+        assert_eq!(
+            discover_tlsrpt([
+                "v=TLSRPTv1; rua=mailto:a@b.test",
+                "v=TLSRPTv1; rua=mailto:c@d.test"
+            ]),
+            None
+        );
+        assert_eq!(discover_tlsrpt(["v=TLSRPTv2; rua=mailto:a@b.test"]), None);
+        assert_eq!(discover_tlsrpt(Vec::<&str>::new()), None);
+    }
 
     #[test]
     fn decouverte() {

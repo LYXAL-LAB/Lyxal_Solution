@@ -23,6 +23,7 @@ mod results;
 mod spf;
 
 pub use dkim::{DkimOutput, DkimResult, DkimVerifier, MAX_VERIFIED_SIGNATURES};
+pub(crate) use dmarc::is_report_uri;
 pub use dmarc::{
     author_domains, sample_roll, Alignment, DmarcDisposition, DmarcOutput, DmarcPolicy,
     DmarcRecord, DmarcResult, DmarcVerifier, MAX_AUTHOR_DOMAINS,

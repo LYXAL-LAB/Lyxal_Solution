@@ -2,7 +2,8 @@
 -- ============================================================================
 -- SEED   : tâches de fond déclarées par l'hôte
 -- HÔTE   : lyxal_groupware
--- RÔLE   : Maintenance et clés DKIM de lyxal_mail, exécutées par lyxal_scheduler
+-- RÔLE   : Maintenance, clés DKIM, politiques MTA-STS et rapports émis de lyxal_mail, exécutés
+--          par lyxal_scheduler
 -- ============================================================================
 -- lyxal_scheduler dépend de lyxal_auth et lyxal_mail ne dépend pas du planificateur : l'hôte,
 -- qui les héberge tous les deux, déclare la tâche à sa place, en session système, après
@@ -93,6 +94,34 @@ IF !record::exists(scheduler_task:⟨mail.sts_refresh⟩) THEN (
         scope: "installation",
         state: "active",
         description: { fr: "Politiques MTA-STS des domaines destinataires : relecture avant expiration, retrait des politiques expirées", en: "MTA-STS policies of recipient domains: refresh before expiry, removal of expired policies" },
+        created_at: time::now(),
+        updated_at: time::now()
+    }
+) END;
+
+-- Rapports DMARC et TLS émis (lot 7, sous-lot 7c, plan §7.4) : travaux des jours clos lus,
+-- rapports écrits puis remis par la file d'envoi (origine report) ou en HTTPS (TLS-RPT), issue
+-- notée. Toutes les heures ; handler de l'hôte (ReportSender), inscrit seulement quand
+-- [reports] enabled et sur un nœud qui a le DNS.
+IF !record::exists(auth_permission:⟨mail.report_send.run⟩) THEN (
+    CREATE auth_permission:⟨mail.report_send.run⟩ CONTENT { code: "mail.report_send.run", module: "lyxal_groupware", scope: "installation", description: { fr: "Faire exécuter l'envoi des rapports DMARC et TLS émis (réservée à l'hôte)", en: "Run the sending of outgoing DMARC and TLS reports (host only)" } }
+) END;
+
+IF !record::exists(scheduler_task:⟨mail.report_send⟩) THEN (
+    CREATE scheduler_task:⟨mail.report_send⟩ CONTENT {
+        module: "lyxal_mail",
+        executor: "handler",
+        target: "mail.report_send",
+        permission: "mail.report_send.run",
+        args_schema: NONE,
+        queue: scheduler_queue:default,
+        priority: 6,
+        retry: { max_attempts: 3, strategy: "exponential", initial_delay: 30s, max_delay: 5m },
+        timeout: 30m,
+        unique_for: NONE,
+        scope: "installation",
+        state: "active",
+        description: { fr: "Rapports DMARC et TLS émis : écriture des rapports des jours clos et remise aux adresses publiées par les domaines", en: "Outgoing DMARC and TLS reports: writing the reports of closed days and delivering them to the addresses published by the domains" },
         created_at: time::now(),
         updated_at: time::now()
     }

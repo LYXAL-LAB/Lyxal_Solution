@@ -78,12 +78,15 @@ pub use reception::{
     RecipientResolveParams, ReportKind, ResolvedRecipient, SieveSeen, SpecialUse,
 };
 pub use report::{
-    DmarcDkimAuth, DmarcReportRow, DmarcRowAuth, DmarcRowsParams, DmarcSpfAuth, FailingSource,
-    ReportCloseParams, ReportClosed, ReportDay, ReportDetail, ReportGetParams, ReportHeader,
-    ReportItem, ReportList, ReportListParams, ReportOpenParams, ReportOpenState, ReportOpened,
-    ReportPeriod, ReportPolicy, ReportPurgeParams, ReportReporter, ReportRowsAdded, ReportSummary,
-    ReportSummaryParams, ReportsPurged, StoredReportRow, TallyFlushParams, TallyFlushResult,
-    TallyItem, TlsFailureDetail, TlsReportRow, TlsRowsParams, TlsTallyKey,
+    DmarcDkimAuth, DmarcPublished, DmarcReportRow, DmarcRowAuth, DmarcRowsParams, DmarcSpfAuth,
+    DmarcTallyAuth, DmarcTallyDkim, DmarcTallyFlushParams, DmarcTallyItem, DmarcTallyKey,
+    DmarcTallySpf, EmittedRow, EmittedRows, FailingSource, ReportCloseParams, ReportClosed,
+    ReportDay, ReportDetail, ReportDue, ReportDueParams, ReportGetParams, ReportHeader, ReportItem,
+    ReportJob, ReportList, ReportListParams, ReportOpenParams, ReportOpenState, ReportOpened,
+    ReportPeriod, ReportPolicy, ReportPurgeParams, ReportReporter, ReportRowsAdded,
+    ReportRowsReadParams, ReportSentParams, ReportSentResult, ReportSummary, ReportSummaryParams,
+    ReportsPurged, StoredReportRow, StoredTallyKey, TallyFlushParams, TallyFlushResult, TallyItem,
+    TlsFailureDetail, TlsReportRow, TlsRowsParams, TlsTallyKey,
 };
 pub use search::{
     PendingSearchContent, SearchExtracted, SearchFailedParams, SearchFailedResult, SearchFailure,

@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-//! Registre du nœud des rapports à émettre (lot 7, sous-lot 7b ; plan §7.2, §7.3).
+//! Registre du nœud des rapports à émettre (lot 7, sous-lots 7b et 7c ; plan §7.1 à §7.3).
 //!
 //! Même schéma que le cumul de `lyxal_connect` (PR A6) : le worker d'envoi compte chaque
 //! connexion neuve vers un MX (hors relais et route locale) **en mémoire** ([`ReportLedger`] :
 //! jour UTC, domaine destinataire, type et identifiant de la politique, résultat, et pour un
-//! échec MX et adresses IP du MX et de notre nœud ; jamais d'adresse de courrier), et le worker
-//! supervisé `lyxal_mail:mail.report_ledger` ([`ReportLedgerWorker`]) écrit le cumul une fois par
-//! minute par lots de [`FLUSH_BATCH`] (`fn::mail_report_tally_flush`, session système), puis une
-//! dernière fois à l'arrêt propre.
+//! échec MX et adresses IP du MX et de notre nœud ; jamais d'adresse de courrier) ; la session
+//! du port 25 y compte aussi chaque message reçu dont la politique DMARC porte `rua=`
+//! ([`ReportLedger::record_dmarc`] : jour, domaine de la politique, adresse IP source, domaines
+//! `From` et d'enveloppe, disposition, résultats ; politique publiée notée). Le worker supervisé
+//! `lyxal_mail:mail.report_ledger` ([`ReportLedgerWorker`]) écrit le cumul une fois par minute
+//! par lots de [`FLUSH_BATCH`] d'une même sorte (`fn::mail_report_tally_flush`, session
+//! système), puis une dernière fois à l'arrêt propre.
 //!
 //! Chaque lot porte un identifiant de 128 bits tiré par `OsRng` et gardé, avec son contenu,
 //! jusqu'à la confirmation : après une panne (transport, délai : la base a pu ajouter le lot sans
@@ -33,8 +36,14 @@ use std::net::IpAddr;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant, SystemTime};
 
+use crate::auth::{
+    is_report_uri, Alignment, DkimOutput, DmarcDisposition, DmarcOutput, SpfIdentity, SpfOutput,
+};
 use crate::error::MailError;
-use crate::models::{MailDatetime, TallyFlushParams, TallyItem, TlsTallyKey};
+use crate::models::{
+    DmarcPublished, DmarcTallyAuth, DmarcTallyDkim, DmarcTallyFlushParams, DmarcTallyItem,
+    DmarcTallyKey, DmarcTallySpf, MailDatetime, TallyFlushParams, TallyItem, TlsTallyKey,
+};
 use crate::store::MailStore;
 use crate::tls_policy::TlsFailure;
 use crate::MODULE_ID;
@@ -80,30 +89,64 @@ pub struct Endpoints<'a> {
     pub local_ip: Option<IpAddr>,
 }
 
+/// Clé d'un compte, selon la sorte du rapport.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+enum TallyKey {
+    Tls(TlsTallyKey),
+    Dmarc(DmarcTallyKey),
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 struct Key {
     day: u64,
     domain: String,
-    key: TlsTallyKey,
+    key: TallyKey,
+}
+
+/// Politique notée avec un compte : la dernière vue remplace la précédente.
+#[derive(Clone, Debug)]
+enum Seen {
+    None,
+    Tls(Vec<String>),
+    Dmarc(DmarcPublished),
 }
 
 #[derive(Clone, Debug)]
 struct Entry {
     count: u64,
-    policy: Option<Vec<String>>,
+    policy: Seen,
+    /// Rang de la dernière observation : les lots suivent l'ordre des observations, la
+    /// politique DMARC gardée par un travail d'envoi est donc la dernière vue.
+    seen: u64,
+}
+
+/// Comptes d'un lot, tous d'une même sorte.
+#[derive(Clone, Debug)]
+enum Items {
+    Tls(Vec<TallyItem>),
+    Dmarc(Vec<DmarcTallyItem>),
+}
+
+impl Items {
+    fn len(&self) -> usize {
+        match self {
+            Items::Tls(items) => items.len(),
+            Items::Dmarc(items) => items.len(),
+        }
+    }
 }
 
 /// Lot tiré du registre, pas encore confirmé : identifiant et contenu figés.
 #[derive(Clone, Debug)]
 struct Batch {
     id: String,
-    items: Vec<TallyItem>,
+    items: Items,
 }
 
 /// Mesures du registre.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct LedgerStats {
-    /// Connexions comptées.
+    /// Connexions et messages comptés.
     pub recorded: u64,
     /// Lots écrits.
     pub batches: u64,
@@ -115,13 +158,18 @@ pub struct LedgerStats {
     pub discarded: u64,
     /// Écritures en panne (lot gardé et renvoyé).
     pub failures: u64,
-    /// Connexions perdues : registre plein.
+    /// Connexions et messages perdus : registre plein.
     pub dropped: u64,
+}
+
+fn day_of(day: u64) -> Option<MailDatetime> {
+    MailDatetime::from_timestamp(i64::try_from(day).ok()?, 0)
 }
 
 #[derive(Default)]
 struct Ledger {
     entries: HashMap<Key, Entry>,
+    observations: u64,
     unconfirmed: VecDeque<Batch>,
     unconfirmed_items: usize,
     stats: LedgerStats,
@@ -140,12 +188,15 @@ fn signed(value: u64) -> i64 {
 }
 
 impl Ledger {
-    fn merge(&mut self, key: Key, count: u64, policy: Option<Vec<String>>) {
+    fn merge(&mut self, key: Key, count: u64, policy: Seen) {
         let full = self.entries.len() + self.unconfirmed_items >= MAX_LEDGER_ENTRIES;
+        self.observations += 1;
+        let seen = self.observations;
         match self.entries.get_mut(&key) {
             Some(entry) => {
                 entry.count = entry.count.saturating_add(count);
-                if policy.is_some() {
+                entry.seen = seen;
+                if !matches!(policy, Seen::None) {
                     entry.policy = policy;
                 }
                 self.stats.recorded += count;
@@ -155,31 +206,54 @@ impl Ledger {
                 self.last_dropped = Some(Instant::now());
             }
             None => {
-                self.entries.insert(key, Entry { count, policy });
+                self.entries.insert(
+                    key,
+                    Entry {
+                        count,
+                        policy,
+                        seen,
+                    },
+                );
                 self.stats.recorded += count;
             }
         }
     }
 
-    /// Registre découpé en lots neufs, placés après les lots non confirmés.
+    /// Registre découpé en lots neufs d'une seule sorte, placés après les lots non confirmés.
     fn seal(&mut self) {
-        let entries: Vec<(Key, Entry)> = self.entries.drain().collect();
-        for chunk in entries.chunks(FLUSH_BATCH) {
-            let items: Vec<TallyItem> = chunk
-                .iter()
-                .filter_map(|(key, entry)| {
-                    Some(TallyItem {
-                        day: MailDatetime::from_timestamp(i64::try_from(key.day).ok()?, 0)?,
-                        domain: key.domain.clone(),
-                        key: key.key.clone(),
-                        count: signed(entry.count),
-                        policy: entry.policy.clone(),
-                    })
-                })
-                .collect();
-            if items.is_empty() {
-                continue;
+        let mut tls = Vec::new();
+        let mut dmarc = Vec::new();
+        let mut drained: Vec<(Key, Entry)> = self.entries.drain().collect();
+        drained.sort_by_key(|(_, entry)| entry.seen);
+        for (key, entry) in drained {
+            let Some(day) = day_of(key.day) else { continue };
+            let count = signed(entry.count);
+            match (key.key, entry.policy) {
+                (TallyKey::Tls(tally), policy) => tls.push(TallyItem {
+                    day,
+                    domain: key.domain,
+                    key: tally,
+                    count,
+                    policy: match policy {
+                        Seen::Tls(lines) => Some(lines),
+                        _ => None,
+                    },
+                }),
+                // Un compte DMARC porte toujours la politique publiée qui l'a fait compter
+                (TallyKey::Dmarc(tally), Seen::Dmarc(published)) => dmarc.push(DmarcTallyItem {
+                    day,
+                    domain: key.domain,
+                    key: tally,
+                    count,
+                    policy: published,
+                }),
+                (TallyKey::Dmarc(_), _) => {}
             }
+        }
+        let mut batches: Vec<Items> = Vec::new();
+        batches.extend(tls.chunks(FLUSH_BATCH).map(|c| Items::Tls(c.to_vec())));
+        batches.extend(dmarc.chunks(FLUSH_BATCH).map(|c| Items::Dmarc(c.to_vec())));
+        for items in batches {
             self.unconfirmed_items += items.len();
             self.unconfirmed.push_back(Batch {
                 id: batch_id(),
@@ -233,6 +307,103 @@ fn today() -> u64 {
     now - now % DAY
 }
 
+/// Longueur maximale d'un domaine compté (RFC 1035).
+const MAX_DOMAIN: usize = 253;
+/// Adresses `rua=` notées (RFC 7489 n'en borne pas le nombre ; deux seront servies).
+const MAX_RUA: usize = 8;
+/// Longueur maximale d'une adresse `rua=` notée.
+const MAX_RUA_LENGTH: usize = 512;
+
+fn bounded_domain(domain: &str) -> Option<String> {
+    (!domain.is_empty() && domain.len() <= MAX_DOMAIN).then(|| domain.to_ascii_lowercase())
+}
+
+/// Domaine de la politique, clé et politique publiée d'un compte DMARC ; `None` sans
+/// enregistrement, sans adresse `rua=` `mailto:`, pour une décision temporaire ou un domaine
+/// `From` trop long.
+pub(crate) fn dmarc_tally(
+    output: &DmarcOutput,
+    disposition: DmarcDisposition,
+    source_ip: IpAddr,
+    envelope: Option<&str>,
+    spf: &SpfOutput,
+    dkim: &[DkimOutput],
+) -> Option<(String, DmarcTallyKey, DmarcPublished)> {
+    let record = output.record.as_deref()?;
+    let rua: Vec<String> = record
+        .aggregate_reports
+        .iter()
+        .filter(|uri| uri.len() <= MAX_RUA_LENGTH && is_report_uri(uri))
+        .take(MAX_RUA)
+        .cloned()
+        .collect();
+    if rua.is_empty() {
+        return None;
+    }
+    let disposition = match disposition {
+        DmarcDisposition::Accept => "none",
+        DmarcDisposition::Quarantine => "quarantine",
+        DmarcDisposition::Reject => "reject",
+        DmarcDisposition::TempFail => return None,
+    };
+    let policy_domain = bounded_domain(output.record_domain.as_deref()?)?;
+    let alignment = |alignment: Alignment| match alignment {
+        Alignment::Relaxed => "r",
+        Alignment::Strict => "s",
+    };
+    let published = DmarcPublished {
+        p: record.policy.as_str().to_string(),
+        sp: record
+            .subdomain_policy
+            .map(|policy| policy.as_str().to_string()),
+        pct: i64::from(record.percentage),
+        adkim: alignment(record.dkim_alignment).to_string(),
+        aspf: alignment(record.spf_alignment).to_string(),
+        rua,
+    };
+    let auth = DmarcTallyAuth {
+        dkim: dkim
+            .iter()
+            .filter_map(|signature| {
+                Some(DmarcTallyDkim {
+                    domain: bounded_domain(signature.domain.as_deref()?)?,
+                    selector: signature
+                        .selector
+                        .as_deref()
+                        .filter(|selector| selector.len() <= MAX_DOMAIN)
+                        .map(str::to_string),
+                    result: signature.result.as_str().to_string(),
+                })
+            })
+            .take(5)
+            .collect(),
+        spf: spf
+            .domain
+            .as_deref()
+            .and_then(bounded_domain)
+            .map(|domain| DmarcTallySpf {
+                domain,
+                scope: match spf.identity {
+                    SpfIdentity::MailFrom => "mfrom",
+                    SpfIdentity::Helo => "helo",
+                }
+                .to_string(),
+                result: spf.result.as_str().to_string(),
+            }),
+    };
+    let pass = |aligned: bool| if aligned { "pass" } else { "fail" }.to_string();
+    let key = DmarcTallyKey {
+        source_ip: source_ip.to_canonical().to_string(),
+        header_from: bounded_domain(&output.from_domain)?,
+        envelope_from: envelope.and_then(bounded_domain),
+        disposition: disposition.to_string(),
+        dkim: pass(output.dkim_aligned),
+        spf: pass(output.spf_aligned),
+        auth,
+    };
+    Some((policy_domain, key, published))
+}
+
 impl ReportLedger {
     /// Registre vide.
     pub fn new() -> Self {
@@ -254,11 +425,13 @@ impl ReportLedger {
         endpoints: Endpoints<'_>,
     ) {
         let (policy_type, policy_id, lines) = match policy {
-            TallyPolicy::NoPolicyFound => ("no-policy-found", None, None),
+            TallyPolicy::NoPolicyFound => ("no-policy-found", None, Seen::None),
             TallyPolicy::Sts { id, lines } => (
                 "sts",
                 id.map(str::to_string),
-                lines.map(|lines| lines.iter().take(MAX_POLICY_LINES).cloned().collect()),
+                lines.map_or(Seen::None, |lines| {
+                    Seen::Tls(lines.iter().take(MAX_POLICY_LINES).cloned().collect())
+                }),
             ),
         };
         let key = TlsTallyKey {
@@ -273,11 +446,51 @@ impl ReportLedger {
             Key {
                 day: today(),
                 domain: domain.to_ascii_lowercase(),
-                key,
+                key: TallyKey::Tls(key),
             },
             1,
             lines,
         );
+    }
+
+    /// Compte un message reçu au port 25 pour le rapport DMARC du domaine de la politique
+    /// `domain` (en minuscules), avec la politique publiée qui porte `rua=` ; la clé ne garde
+    /// que des domaines et l'adresse IP source (RFC 7489 annexe C).
+    pub fn record_dmarc(&self, domain: &str, key: DmarcTallyKey, published: DmarcPublished) {
+        self.lock().merge(
+            Key {
+                day: today(),
+                domain: domain.to_ascii_lowercase(),
+                key: TallyKey::Dmarc(key),
+            },
+            1,
+            Seen::Dmarc(published),
+        );
+    }
+
+    /// Compte un message reçu au port 25 pour chaque domaine d'auteur dont l'enregistrement
+    /// DMARC lu porte une adresse `rua=` `mailto:` (RFC 7489 §7.2, annexe C). Une décision
+    /// temporaire (`451`) n'est pas comptée : le message sera présenté de nouveau. `envelope` :
+    /// domaine de `MAIL FROM`, ou nom HELO pour un expéditeur vide.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn record_dmarc_outputs(
+        &self,
+        outputs: &[DmarcOutput],
+        enforce: bool,
+        roll: u8,
+        source_ip: IpAddr,
+        envelope: Option<&str>,
+        spf: &SpfOutput,
+        dkim: &[DkimOutput],
+    ) {
+        for output in outputs {
+            let disposition = output.disposition(enforce, roll);
+            if let Some((domain, key, published)) =
+                dmarc_tally(output, disposition, source_ip, envelope, spf, dkim)
+            {
+                self.record_dmarc(&domain, key, published);
+            }
+        }
     }
 
     /// Comptes en attente d'écriture (clés du registre et comptes des lots non confirmés).
@@ -324,14 +537,14 @@ impl ReportLedger {
             .is_some_and(|at| at.elapsed() < DROPPED_WINDOW)
         {
             return Some(format!(
-                "registre des rapports TLS à émettre plein ({MAX_LEDGER_ENTRIES} clés) : {} connexions non comptées",
+                "registre des rapports à émettre plein ({MAX_LEDGER_ENTRIES} clés) : {} connexions ou messages non comptés",
                 ledger.stats.dropped
             ));
         }
         if let Some(since) = ledger.failing_since {
             if since.elapsed() > FAILING_AFTER {
                 return Some(format!(
-                    "écriture du registre des rapports TLS à émettre en échec depuis {} s ({} comptes en attente)",
+                    "écriture du registre des rapports à émettre en échec depuis {} s ({} comptes en attente)",
                     since.elapsed().as_secs(),
                     ledger.entries.len() + ledger.unconfirmed_items
                 ));
@@ -353,14 +566,29 @@ impl ReportLedger {
                 break;
             };
             let size = batch.items.len() as u64;
-            match store
-                .report_tally_flush(TallyFlushParams {
-                    batch: batch.id,
-                    kind: "tls".to_string(),
-                    items: batch.items,
-                })
-                .await
-            {
+            let (kind, flushed) = match batch.items {
+                Items::Tls(items) => (
+                    "tls",
+                    store
+                        .report_tally_flush(TallyFlushParams {
+                            batch: batch.id,
+                            kind: "tls".to_string(),
+                            items,
+                        })
+                        .await,
+                ),
+                Items::Dmarc(items) => (
+                    "dmarc",
+                    store
+                        .report_tally_flush_dmarc(DmarcTallyFlushParams {
+                            batch: batch.id,
+                            kind: "dmarc".to_string(),
+                            items,
+                        })
+                        .await,
+                ),
+            };
+            match flushed {
                 Ok(flushed) if flushed.duplicate => report.replayed += 1,
                 Ok(flushed) => {
                     report.batches += 1;
@@ -368,7 +596,7 @@ impl ReportLedger {
                 }
                 // Refus pour le contenu du lot : réécrit, il serait refusé de nouveau
                 Err(LyxalSurrealError::Call(LyxalCallError::Business(business))) => {
-                    tracing::warn!(code = %business.code, items = size, "comptes des rapports TLS refusés : lot écarté");
+                    tracing::warn!(code = %business.code, kind, items = size, "comptes des rapports à émettre refusés : lot écarté");
                     report.discarded += size;
                 }
                 Err(error) => {
@@ -411,7 +639,9 @@ impl ReportLedgerWorker {
         let module = ModuleId::new(MODULE_ID);
         let name = "mail.report_ledger";
         let descriptor = WorkerDescriptor::new(WorkerId::new(&module, name)?, module, name)
-            .with_description("Écriture des comptes des rapports TLS à émettre cumulés par le nœud")
+            .with_description(
+                "Écriture des comptes des rapports DMARC et TLS à émettre cumulés par le nœud",
+            )
             .with_criticality(WorkerCriticality::Required)
             .with_restart_policy(RestartPolicy::OnFailure {
                 max_retries: 10,
@@ -437,7 +667,7 @@ impl ReportLedgerWorker {
             return;
         }
         if let Err(error) = self.ledger.flush(&self.store).await {
-            tracing::warn!(code = %error.code(), "comptes des rapports TLS non écrits : repris à la minute suivante");
+            tracing::warn!(code = %error.code(), "comptes des rapports à émettre non écrits : repris à la minute suivante");
         }
     }
 }
@@ -462,9 +692,161 @@ impl LyxalWorker for ReportLedgerWorker {
 }
 
 #[cfg(test)]
-#[allow(clippy::expect_used)]
+#[allow(clippy::expect_used, clippy::panic)]
 mod tests {
     use super::*;
+
+    fn tls(key: &Key) -> &TlsTallyKey {
+        match &key.key {
+            TallyKey::Tls(tally) => tally,
+            TallyKey::Dmarc(_) => panic!("compte DMARC inattendu"),
+        }
+    }
+
+    fn dmarc_key(source_ip: &str) -> DmarcTallyKey {
+        DmarcTallyKey {
+            source_ip: source_ip.to_string(),
+            header_from: "expediteur.test".to_string(),
+            envelope_from: Some("expediteur.test".to_string()),
+            disposition: "none".to_string(),
+            dkim: "pass".to_string(),
+            spf: "fail".to_string(),
+            auth: crate::models::DmarcTallyAuth::default(),
+        }
+    }
+
+    fn published(p: &str) -> DmarcPublished {
+        DmarcPublished {
+            p: p.to_string(),
+            sp: None,
+            pct: 100,
+            adkim: "r".to_string(),
+            aspf: "r".to_string(),
+            rua: vec!["mailto:dmarc@expediteur.test".to_string()],
+        }
+    }
+
+    #[test]
+    fn compte_dmarc_d_un_message_recu() {
+        use crate::auth::{DkimResult, DmarcPolicy, DmarcRecord, DmarcResult, SpfResult};
+        let record = |rua: Vec<&str>| {
+            Some(Box::new(DmarcRecord {
+                policy: DmarcPolicy::Reject,
+                subdomain_policy: None,
+                dkim_alignment: Alignment::Strict,
+                spf_alignment: Alignment::Relaxed,
+                percentage: 100,
+                aggregate_reports: rua.into_iter().map(str::to_string).collect(),
+                failure_reports: Vec::new(),
+            }))
+        };
+        let output = DmarcOutput {
+            result: DmarcResult::Fail,
+            from_domain: "Mail.Expediteur.test".to_string(),
+            record_domain: Some("expediteur.test".to_string()),
+            policy: Some(DmarcPolicy::Reject),
+            percentage: 100,
+            spf_aligned: false,
+            dkim_aligned: true,
+            record: record(vec![
+                "https://refusee.test/",
+                "mailto:dmarc@expediteur.test",
+            ]),
+        };
+        let spf = SpfOutput {
+            result: SpfResult::SoftFail,
+            identity: SpfIdentity::Helo,
+            domain: Some("relais.test".to_string()),
+        };
+        let dkim = [DkimOutput {
+            result: DkimResult::Pass,
+            domain: Some("Expediteur.test".to_string()),
+            selector: Some("s1".to_string()),
+            signature_prefix: None,
+            testing: false,
+        }];
+        let ip: IpAddr = "::ffff:192.0.2.7".parse().expect("adresse");
+        let (domain, key, published) = dmarc_tally(
+            &output,
+            DmarcDisposition::Reject,
+            ip,
+            Some("relais.test"),
+            &spf,
+            &dkim,
+        )
+        .expect("compte");
+        assert_eq!(domain, "expediteur.test");
+        assert_eq!(key.source_ip, "192.0.2.7");
+        assert_eq!(key.header_from, "mail.expediteur.test");
+        assert_eq!(key.disposition, "reject");
+        assert_eq!((key.dkim.as_str(), key.spf.as_str()), ("pass", "fail"));
+        assert_eq!(key.auth.dkim[0].domain, "expediteur.test");
+        let spf_auth = key.auth.spf.expect("SPF");
+        assert_eq!(
+            (spf_auth.scope.as_str(), spf_auth.result.as_str()),
+            ("helo", "softfail")
+        );
+        assert_eq!(
+            published.rua,
+            vec!["mailto:dmarc@expediteur.test".to_string()]
+        );
+        assert_eq!(
+            (published.adkim.as_str(), published.p.as_str()),
+            ("s", "reject")
+        );
+        // Décision temporaire, sans rua= mailto:, sans enregistrement : rien n'est compté
+        assert!(dmarc_tally(&output, DmarcDisposition::TempFail, ip, None, &spf, &dkim).is_none());
+        let without = DmarcOutput {
+            record: record(vec!["https://refusee.test/"]),
+            ..output.clone()
+        };
+        assert!(dmarc_tally(&without, DmarcDisposition::Accept, ip, None, &spf, &dkim).is_none());
+        let none = DmarcOutput {
+            record: None,
+            ..output
+        };
+        assert!(dmarc_tally(&none, DmarcDisposition::Accept, ip, None, &spf, &dkim).is_none());
+    }
+
+    #[test]
+    fn comptes_dmarc_separes_des_comptes_tls() {
+        let ledger = ReportLedger::new();
+        ledger.record_dmarc("Expediteur.test", dmarc_key("192.0.2.7"), published("none"));
+        ledger.record_dmarc(
+            "expediteur.test",
+            dmarc_key("192.0.2.7"),
+            published("reject"),
+        );
+        ledger.record_dmarc(
+            "expediteur.test",
+            dmarc_key("192.0.2.8"),
+            published("reject"),
+        );
+        ledger.record_tls(
+            "exemple.test",
+            TallyPolicy::NoPolicyFound,
+            None,
+            endpoints(),
+        );
+        assert_eq!(ledger.pending(), 3);
+        let mut inner = ledger.lock();
+        inner.seal();
+        assert_eq!(inner.unconfirmed.len(), 2);
+        let mut dmarc = None;
+        for batch in &inner.unconfirmed {
+            if let Items::Dmarc(items) = &batch.items {
+                dmarc = Some(items.clone());
+            }
+        }
+        let mut items = dmarc.expect("lot DMARC");
+        items.sort_by(|a, b| a.key.cmp(&b.key));
+        assert_eq!(items.len(), 2);
+        assert_eq!(items[0].count, 2);
+        assert_eq!(items[0].domain, "expediteur.test");
+        // La dernière politique vue est gardée
+        assert_eq!(items[0].policy.p, "reject");
+        assert_eq!(inner.stats.recorded, 4);
+    }
 
     fn endpoints() -> Endpoints<'static> {
         Endpoints {
@@ -496,19 +878,68 @@ mod tests {
         let success = inner
             .entries
             .iter()
-            .find(|(key, _)| key.key.result == "success" && key.domain == "exemple.test")
+            .find(|(key, _)| tls(key).result == "success" && key.domain == "exemple.test")
             .expect("succès");
         assert_eq!(success.1.count, 2);
         // Un succès ne garde aucune extrémité
-        assert_eq!(success.0.key.receiving_ip, None);
+        assert_eq!(tls(success.0).receiving_ip, None);
         let failure = inner
             .entries
             .keys()
-            .find(|key| key.key.result == "certificate-expired")
+            .find(|key| tls(key).result == "certificate-expired")
             .expect("échec");
-        assert_eq!(failure.key.receiving_mx.as_deref(), Some("mx.exemple.test"));
-        assert_eq!(failure.key.sending_ip.as_deref(), Some("2001:db8::1"));
+        assert_eq!(
+            tls(failure).receiving_mx.as_deref(),
+            Some("mx.exemple.test")
+        );
+        assert_eq!(tls(failure).sending_ip.as_deref(), Some("2001:db8::1"));
         assert_eq!(inner.stats.recorded, 4);
+    }
+
+    #[test]
+    fn lots_dans_l_ordre_des_observations() {
+        let ledger = ReportLedger::new();
+        let old = vec!["mode: testing".to_string()];
+        let new = vec!["mode: enforce".to_string()];
+        for index in 0..50 {
+            ledger.record_tls(
+                &format!("d{index}.test"),
+                TallyPolicy::NoPolicyFound,
+                None,
+                endpoints(),
+            );
+        }
+        ledger.record_tls(
+            "exemple.test",
+            TallyPolicy::Sts {
+                id: Some("ancien"),
+                lines: Some(&old),
+            },
+            None,
+            endpoints(),
+        );
+        ledger.record_tls(
+            "exemple.test",
+            TallyPolicy::Sts {
+                id: Some("nouveau"),
+                lines: Some(&new),
+            },
+            None,
+            endpoints(),
+        );
+        let mut inner = ledger.lock();
+        inner.seal();
+        let Some(Batch {
+            items: Items::Tls(items),
+            ..
+        }) = inner.unconfirmed.back()
+        else {
+            panic!("lot TLS attendu");
+        };
+        // La politique observée en dernier est écrite en dernier : la base garde la plus récente
+        let last = items.last().expect("élément");
+        assert_eq!(last.key.policy_id.as_deref(), Some("nouveau"));
+        assert_eq!(last.policy.as_deref(), Some(new.as_slice()));
     }
 
     #[test]
@@ -521,17 +952,17 @@ mod tests {
                     Key {
                         day: 0,
                         domain: format!("d{index}.test"),
-                        key: TlsTallyKey {
+                        key: TallyKey::Tls(TlsTallyKey {
                             policy_type: "no-policy-found".into(),
                             policy_id: None,
                             result: "success".into(),
                             receiving_mx: None,
                             receiving_ip: None,
                             sending_ip: None,
-                        },
+                        }),
                     },
                     1,
-                    None,
+                    Seen::None,
                 );
             }
         }

@@ -1,9 +1,11 @@
 -- lyxal-test: assertions
--- Comptes des rapports à émettre (sous-lot 7b, plan du lot 7, §7.2, §7.3) : lot de comptes TLS
--- d'un nœud ajouté en une transaction avec son identifiant, lot rejoué sans double compte, comptes
--- d'un même jour, domaine et clé additionnés, clés différentes séparées, dernière politique gardée,
--- entrées refusées par lyxal_core, droits (compte de service seulement), écritures directes
--- refusées, purge des comptes et des lots.
+-- Comptes et envoi des rapports émis (sous-lots 7b et 7c, plan du lot 7, §7.1 à §7.4) : lot de
+-- comptes TLS ou DMARC d'un nœud ajouté en une transaction avec son identifiant, lot rejoué sans
+-- double compte, comptes d'un même jour, domaine et clé additionnés, clés différentes séparées,
+-- dernière politique gardée (TLS sur le compte, DMARC sur le travail d'envoi), travaux d'envoi
+-- ouverts par les lots, dus une heure après la fin du jour, comptes lus par pages, essais clos ou
+-- repris, entrées refusées par lyxal_core, droits (compte de service seulement), écritures
+-- directes refusées, purge des comptes, des lots et des travaux.
 --
 -- identité admin: { "id": "auth_session:admin", "pv": 1, "permissions": ["mail.domain.manage", "mail.report.read", "auth.member.read"] }
 -- identité worker: { "id": "auth_session:worker", "pv": 1, "permissions": ["mail.worker"] }
@@ -36,7 +38,7 @@
     LET $flushed = fn::mail_report_tally_flush({ batch: "0123456789abcdef0123456789abcdef", kind: "tls",
         items: [fn::essai_succes(5), fn::essai_echec(2), { day: fn::essai_day(), domain: "autre.test", key: { policy_type: "no-policy-found", result: "success" }, count: 1 }] });
     LET $rows = (SELECT kind, day, domain, key, count, policy FROM mail_report_tally ORDER BY count DESC);
-    RETURN $flushed.data == { applied: 3, duplicate: false }
+    RETURN $flushed.data == { applied: 3, duplicate: false, jobs: 2 }
         AND array::len($rows) == 3 AND $rows[0].count == 5 AND $rows[0].domain == "exemple.test" AND $rows[0].day == fn::essai_day()
         AND $rows[0].policy == ["version: STSv1", "mode: enforce", "mx: mx.exemple.test", "max_age: 86400"]
         AND $rows[1].key.sending_ip == "2001:db8::1" AND $rows[1].policy IS NONE AND $rows.all(|$r| $r.kind == "tls")
@@ -48,7 +50,7 @@
 -- en tant que: worker
 {
     LET $again = fn::mail_report_tally_flush({ batch: "0123456789ABCDEF0123456789ABCDEF", kind: "tls", items: [fn::essai_succes(5)] });
-    RETURN $again.data == { applied: 0, duplicate: true }
+    RETURN $again.data == { applied: 0, duplicate: true, jobs: 0 }
         AND (SELECT VALUE count FROM mail_report_tally WHERE key.result = "success" AND domain = "exemple.test") == [5];
 };
 
@@ -57,7 +59,7 @@
 {
     LET $next = fn::mail_report_tally_flush({ batch: "fedcba9876543210fedcba9876543210", kind: "tls",
         items: [fn::essai_succes(3), object::extend(fn::essai_echec(1), { key: object::extend(fn::essai_echec(1).key, { receiving_ip: "192.0.2.26" }) })] });
-    RETURN $next.data == { applied: 2, duplicate: false }
+    RETURN $next.data == { applied: 2, duplicate: false, jobs: 1 }
         AND (SELECT VALUE count FROM mail_report_tally WHERE key.result = "success" AND domain = "exemple.test") == [8]
         AND array::len(SELECT * FROM mail_report_tally WHERE key.result = "certificate-expired") == 2;
 };
@@ -68,7 +70,7 @@
     LET $line = "mx: " + string::repeat("a", 253);
     LET $long = fn::mail_report_tally_flush({ batch: "00000000000000000000000000000001", kind: "tls",
         items: [object::extend(fn::essai_succes(1), { domain: "long.test", policy: ["version: STSv1", "mode: enforce", $line, "max_age: 31557600"] })] });
-    RETURN $long.data == { applied: 1, duplicate: false }
+    RETURN $long.data == { applied: 1, duplicate: false, jobs: 1 }
         AND (SELECT VALUE policy FROM ONLY mail_report_tally WHERE domain = "long.test" LIMIT 1)[2] == $line;
 };
 
@@ -96,17 +98,147 @@ RETURN fn::mail_report_tally_flush({ batch: "22222222222222222222222222222222", 
     AND array::len(CREATE mail_report_batch:⟨33333333333333333333333333333333⟩ CONTENT { kind: "tls", items: 0 }) == 0
     AND array::len(CREATE mail_report_tally:x CONTENT { kind: "tls", day: fn::essai_day(), domain: "x.test", key: { policy_type: "sts", result: "success" }, count: 1 }) == 0;
 
--- préparation: comptes de plus de 7 jours, lot de plus de 2 jours
+-- test: travaux d'envoi ouverts par les lots : un par sorte, jour et domaine, échus une heure après la fin du jour, sans politique pour TLS
+-- en tant que: worker
 {
-    CREATE mail_report_tally:ancien CONTENT { kind: "tls", day: fn::essai_day() - 8d, domain: "exemple.test", key: { policy_type: "sts", result: "success" }, count: 1 };
-    CREATE mail_report_batch:⟨44444444444444444444444444444444⟩ CONTENT { kind: "tls", items: 1, at: time::now() - 3d };
+    LET $jobs = (SELECT * FROM mail_report_job ORDER BY domain);
+    RETURN array::len($jobs) == 3 AND $jobs.domain == ["autre.test", "exemple.test", "long.test"]
+        AND $jobs.all(|$j| $j.kind == "tls" AND $j.state == "pending" AND $j.attempts == 0 AND $j.policy IS NONE AND $j.next_at == fn::essai_day() + 1d + 1h)
+        AND record::exists(type::record("mail_report_job", "tls_" + time::format(fn::essai_day(), "%Y%m%d") + "_exemple.test"));
 };
 
--- test: purge : comptes de plus de 7 jours et lots de plus de 2 jours retirés, les autres gardés
+-- test: comptes DMARC (sous-lot 7c) : clé de la réception, politique notée sur le travail (la dernière vue), rien sur le compte
+-- en tant que: worker
+{
+    LET $key = { source_ip: "192.0.2.7", header_from: "expediteur.test", envelope_from: "expediteur.test", disposition: "none", dkim: "pass", spf: "fail",
+        auth: { dkim: [{ domain: "expediteur.test", selector: "s1", result: "pass" }], spf: { domain: "expediteur.test", scope: "mfrom", result: "softfail" } } };
+    LET $policy = { p: "quarantine", sp: "none", pct: 100, adkim: "r", aspf: "s", rua: ["mailto:dmarc@expediteur.test"] };
+    LET $first = fn::mail_report_tally_flush({ batch: "d0000000000000000000000000000001", kind: "dmarc",
+        items: [{ day: fn::essai_day(), domain: "Expediteur.test", key: $key, count: 2, policy: $policy },
+            { day: fn::essai_day(), domain: "expediteur.test", key: object::extend($key, { source_ip: "2001:db8::7", disposition: "reject", dkim: "fail", auth: { dkim: [] } }), count: 1, policy: $policy }] });
+    LET $second = fn::mail_report_tally_flush({ batch: "d0000000000000000000000000000002", kind: "dmarc",
+        items: [{ day: fn::essai_day(), domain: "expediteur.test", key: $key, count: 3, policy: object::extend($policy, { p: "reject" }) }] });
+    LET $job = (SELECT * FROM ONLY type::record("mail_report_job", "dmarc_" + time::format(fn::essai_day(), "%Y%m%d") + "_expediteur.test"));
+    LET $rows = (SELECT key, count, policy FROM mail_report_tally WHERE kind = "dmarc" ORDER BY count DESC);
+    RETURN $first.data == { applied: 2, duplicate: false, jobs: 1 } AND $second.data == { applied: 1, duplicate: false, jobs: 1 }
+        AND array::len($rows) == 2 AND $rows[0].count == 5 AND $rows[0].key.auth.spf.result == "softfail" AND $rows[1].key.disposition == "reject"
+        AND $rows.all(|$r| $r.policy IS NONE)
+        AND $job.kind == "dmarc" AND $job.policy.p == "reject" AND $job.policy.rua == ["mailto:dmarc@expediteur.test"] AND $job.state == "pending";
+};
+
+-- test: comptes DMARC refusés par lyxal_core : adresse IP, disposition, résultat DKIM, plus de 5 signatures, politique absente ou rua vide
+-- en tant que: worker
+{
+    LET $item = { day: fn::essai_day(), domain: "expediteur.test", count: 1,
+        key: { source_ip: "192.0.2.7", header_from: "expediteur.test", disposition: "none", dkim: "pass", spf: "pass", auth: {} },
+        policy: { p: "none", pct: 100, adkim: "r", aspf: "r", rua: ["mailto:dmarc@expediteur.test"] } };
+    LET $six = array::map(array::range(0, 6), |$i| { domain: "a.test", result: "pass" });
+    RETURN fn::essai_flush("d0000000000000000000000000000003", "dmarc", [$item]).ok
+        AND fn::essai_flush("d0000000000000000000000000000004", "dmarc", [object::extend($item, { key: object::extend($item.key, { source_ip: "x" }) })]).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::essai_flush("d0000000000000000000000000000004", "dmarc", [object::extend($item, { key: object::extend($item.key, { disposition: "pass" }) })]).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::essai_flush("d0000000000000000000000000000004", "dmarc", [object::extend($item, { key: object::extend($item.key, { auth: { dkim: [{ domain: "a.test", result: "bon" }] } }) })]).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::essai_flush("d0000000000000000000000000000004", "dmarc", [object::extend($item, { key: object::extend($item.key, { auth: { dkim: $six } }) })]).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::essai_flush("d0000000000000000000000000000004", "dmarc", [object::extend($item, { policy: NONE })]).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::essai_flush("d0000000000000000000000000000004", "dmarc", [object::extend($item, { policy: object::extend($item.policy, { rua: [] }) })]).error.code == "MAIL_INVALID_PARAMETERS"
+        AND !record::exists(mail_report_batch:⟨d0000000000000000000000000000004⟩);
+};
+
+-- test: aucun travail dû avant la fin du jour et l'heure qui suit
+-- en tant que: worker
+RETURN fn::mail_report_due({}).data == { jobs: [] };
+
+-- préparation: jour d'hier clos, ses travaux échus
+{
+    UPDATE mail_report_job SET next_at = time::now() - 1m WHERE kind = "dmarc" OR domain = "exemple.test";
+};
+
+-- test: travaux dus : clé, sorte, domaine, jour, politique (la dernière vue) et essais ; bornes de limit
+-- en tant que: worker
+{
+    LET $due = fn::mail_report_due({ limit: 10 }).data.jobs;
+    LET $dmarc = $due.find(|$j| $j.kind == "dmarc");
+    RETURN array::len($due) == 2 AND $dmarc.job == "dmarc_" + time::format(fn::essai_day(), "%Y%m%d") + "_expediteur.test"
+        AND $dmarc.domain == "expediteur.test" AND $dmarc.day == fn::essai_day() AND $dmarc.policy.p == "none" AND $dmarc.attempts == 0
+        AND $due.find(|$j| $j.kind == "tls").policy IS NONE
+        AND array::len(fn::mail_report_due({ limit: 1 }).data.jobs) == 1
+        AND fn::mail_report_due({ limit: 0 }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_report_due({ autre: 1 }).error.code == "MAIL_INVALID_PARAMETERS";
+};
+
+-- test: comptes d'un travail lus par pages dans l'ordre des identifiants ; travail inconnu
+-- en tant que: worker
+{
+    LET $job = "tls_" + time::format(fn::essai_day(), "%Y%m%d") + "_exemple.test";
+    LET $first = fn::mail_report_rows_read({ job: $job, limit: 2 }).data;
+    LET $second = fn::mail_report_rows_read({ job: $job, after: $first.next, limit: 2 }).data;
+    LET $all = fn::mail_report_rows_read({ job: $job }).data;
+    RETURN array::len($first.rows) == 2 AND $first.next IS NOT NONE AND array::len($second.rows) == 1 AND $second.next IS NONE
+        AND array::len($all.rows) == 3 AND $all.next IS NONE AND math::sum($all.rows.count) == 11
+        AND $all.rows.all(|$r| $r.key.policy_type == "sts")
+        AND fn::mail_report_rows_read({ job: "tls_20000101_inconnu.test" }).error.code == "MAIL_REPORT_NOT_FOUND"
+        AND fn::mail_report_rows_read({ job: "TLS_x" }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_report_rows_read({ job: $job, limit: 1001 }).error.code == "MAIL_INVALID_PARAMETERS";
+};
+
+-- test: essai en échec repris une heure plus tard, abandonné au troisième ; rapport envoyé clos ; travail clos refusé
+-- en tant que: worker
+{
+    LET $tls = "tls_" + time::format(fn::essai_day(), "%Y%m%d") + "_exemple.test";
+    LET $dmarc = "dmarc_" + time::format(fn::essai_day(), "%Y%m%d") + "_expediteur.test";
+    LET $one = fn::mail_report_sent({ job: $tls, outcome: "failed" }).data;
+    LET $later = (SELECT VALUE next_at FROM ONLY type::record("mail_report_job", $tls)) > time::now() + 50m;
+    LET $two = fn::mail_report_sent({ job: $tls, outcome: "failed" }).data;
+    LET $three = fn::mail_report_sent({ job: $tls, outcome: "failed" }).data;
+    LET $sent = fn::mail_report_sent({ job: $dmarc, outcome: "sent", destinations: 1, submissions: ["mail_submission:s0123"] }).data;
+    LET $row = (SELECT * FROM ONLY type::record("mail_report_job", $dmarc));
+    RETURN $one == { job: $tls, state: "pending", attempts: 1 } AND $later AND $two.state == "pending" AND $three == { job: $tls, state: "failed", attempts: 3 }
+        AND $sent == { job: $dmarc, state: "sent", attempts: 1 } AND $row.destinations == 1 AND $row.submissions == [mail_submission:s0123] AND $row.finished_at IS NOT NONE
+        AND fn::mail_report_sent({ job: $dmarc, outcome: "sent" }).error.code == "MAIL_REPORT_NOT_FOUND"
+        AND fn::mail_report_sent({ job: "tls_20000101_inconnu.test", outcome: "skipped" }).error.code == "MAIL_REPORT_NOT_FOUND"
+        AND fn::mail_report_sent({ job: $tls, outcome: "perdu" }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_report_sent({ job: $tls, outcome: "sent", destinations: 3 }).error.code == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_report_due({}).data == { jobs: [] };
+};
+
+-- test: un membre ne lit ni ne clôt les travaux d'envoi ; écriture directe refusée
+-- en tant que: admin
+RETURN fn::mail_report_due({}).error.code == "MAIL_PERMISSION_DENIED"
+    AND fn::mail_report_rows_read({ job: "tls_20000101_x.test" }).error.code == "MAIL_PERMISSION_DENIED"
+    AND fn::mail_report_sent({ job: "tls_20000101_x.test", outcome: "sent" }).error.code == "MAIL_PERMISSION_DENIED"
+    AND array::len(SELECT * FROM mail_report_job) == 0
+    AND array::len(CREATE mail_report_job:x CONTENT { kind: "tls", day: fn::essai_day(), domain: "x.test", next_at: time::now() }) == 0;
+
+-- préparation: comptes de plus de 30 jours, travail clos depuis 8 jours, travail clos depuis 31 jours, lot de plus de 2 jours
+{
+    CREATE mail_report_tally:ancien CONTENT { kind: "tls", day: fn::essai_day() - 31d, domain: "exemple.test", key: { policy_type: "sts", result: "success" }, count: 1 };
+    CREATE mail_report_batch:⟨44444444444444444444444444444444⟩ CONTENT { kind: "tls", items: 1, at: time::now() - 3d };
+    UPDATE type::record("mail_report_job", "dmarc_" + time::format(fn::essai_day(), "%Y%m%d") + "_expediteur.test") SET finished_at = time::now() - 8d;
+    CREATE mail_report_job:vieux CONTENT { kind: "tls", day: fn::essai_day() - 40d, domain: "vieux.test", next_at: time::now() - 39d, state: "skipped", attempts: 1, finished_at: time::now() - 31d, tallies_purged: true };
+};
+
+-- test: purge : comptes d'un travail clos depuis 7 jours, comptes de plus de 30 jours, lots de plus de 2 jours, travaux clos depuis 30 jours ; les autres gardés
 -- en tant que: worker
 {
     LET $purged = fn::mail_report_purge({}).data;
-    RETURN $purged == { reports: 0, rows: 0, open_abandoned: 0, tallies: 1, batches: 1 }
-        AND !record::exists(mail_report_tally:ancien) AND !record::exists(mail_report_batch:⟨44444444444444444444444444444444⟩)
-        AND array::len(SELECT * FROM mail_report_tally) == 5 AND array::len(SELECT * FROM mail_report_batch) == 3;
+    LET $dmarc = type::record("mail_report_job", "dmarc_" + time::format(fn::essai_day(), "%Y%m%d") + "_expediteur.test");
+    RETURN $purged == { reports: 0, rows: 0, open_abandoned: 0, tallies: 4, batches: 1, jobs: 1 }
+        AND !record::exists(mail_report_tally:ancien) AND !record::exists(mail_report_batch:⟨44444444444444444444444444444444⟩) AND !record::exists(mail_report_job:vieux)
+        AND array::len(SELECT * FROM mail_report_tally WHERE kind = "dmarc") == 0 AND array::len(SELECT * FROM mail_report_tally) == 5
+        AND (SELECT VALUE tallies_purged FROM ONLY $dmarc) == true AND array::len(SELECT * FROM mail_report_job) == 4;
 };
+
+-- test: fonctions internes : clé d'un travail, contrôle d'un compte par lyxal_core, purge rejouée sans rien retirer
+-- en tant que: worker
+{
+    LET $check = fn::mail_report_tally_item_check("tls", fn::essai_succes(2));
+    LET $bad = fn::mail_report_tally_item_check("tls", object::extend(fn::essai_succes(2), { count: 0 }));
+    RETURN fn::mail_report_job_key("dmarc", d"2026-12-05T13:45:00Z", "exemple.test") == "dmarc_20261205_exemple.test"
+        AND $check.valid == true AND $check.value.count == 2
+        AND $bad.valid == false AND $bad.by_field.count IS NOT NONE
+        AND fn::mail_report_emitted_purge(100) == { tallies: 0, batches: 0, jobs: 0, forbidden: NONE }
+        AND array::len(SELECT * FROM mail_report_tally) == 5 AND array::len(SELECT * FROM mail_report_job) == 4;
+};
+
+-- test: purge interne sous un membre : rien de visible, rien retiré
+-- en tant que: admin
+RETURN fn::mail_report_emitted_purge(100) == { tallies: 0, batches: 0, jobs: 0, forbidden: NONE };

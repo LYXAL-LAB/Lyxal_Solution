@@ -31,8 +31,8 @@ use lyxal_mail::tls_policy::{
 use lyxal_mail::SieveEngine;
 use lyxal_mail::{
     DeliveryPipeline, MailContent, MailError, MailHealthCheck, MailIngest, MailMaintenance,
-    MailStore, MaintenanceReport, ReportLedger, ReportLedgerWorker, RequiredHost, SearchIndex,
-    SearchIndexWorker,
+    MailStore, MaintenanceReport, OutboundReportPoster, ReportLedger, ReportLedgerWorker,
+    ReportPoster, ReportSendReport, ReportSender, RequiredHost, SearchIndex, SearchIndexWorker,
 };
 use lyxal_runtime::health::ModuleHealthCheck;
 use lyxal_runtime::lock::SurrealLeaderLeaseManager;
@@ -79,6 +79,12 @@ pub const MAIL_STS_REFRESH_TASK: &str = "mail.sts_refresh";
 pub const MAIL_STS_REFRESH_SCHEDULE: &str = "mail-sts-refresh";
 /// Intervalle entre deux passages de `mail.sts_refresh` (plan du lot 7, §14.2).
 const MAIL_STS_REFRESH_EVERY: Duration = Duration::from_secs(3600);
+/// Tâche de fond de l'hôte : envoi des rapports DMARC et TLS émis (sous-lot 7c).
+pub const MAIL_REPORT_SEND_TASK: &str = "mail.report_send";
+/// Planification de l'installation de `mail.report_send`.
+pub const MAIL_REPORT_SEND_SCHEDULE: &str = "mail-report-send";
+/// Intervalle entre deux passages de `mail.report_send` (plan du lot 7, §7.4).
+const MAIL_REPORT_SEND_EVERY: Duration = Duration::from_secs(3600);
 
 /// Services du courrier rendus à l'hôte (et aux protocoles des lots suivants).
 #[derive(Clone)]
@@ -108,8 +114,8 @@ pub struct MailHost {
     pub blocks: BlockList,
     /// Mesures de l'envoi, si le worker d'envoi est actif (`outbound.enabled`).
     pub outbound: Option<Arc<OutboundMetrics>>,
-    /// Registre des résultats TLS de l'envoi (rapports TLS-RPT à émettre), si `[reports]
-    /// enabled` et l'envoi sont actifs.
+    /// Registre des rapports à émettre (résultats TLS de l'envoi, résultats DMARC de la
+    /// réception), si `[reports] enabled` et que ce nœud envoie ou reçoit au port 25.
     pub report_ledger: Option<ReportLedger>,
 }
 
@@ -247,6 +253,9 @@ pub fn register_services(
             "filtres Sieve à la réception coupés (sieve.enabled, ou smtp.hostname absent)"
         ),
     }
+    // Rapports à émettre (sous-lots 7b et 7c) : registre du nœud, écrit chaque minute par son
+    // worker, seulement si [reports] enabled et que ce nœud envoie ou reçoit au port 25
+    let report_ledger = (config.reports.enabled && resolver.is_some()).then(ReportLedger::new);
     let smtp = match (config.smtp.smtp_config(), &resolver) {
         (Some(smtp_config), Some(resolver)) if config.has_smtp_listener() => {
             let resolver = resolver.clone();
@@ -262,6 +271,7 @@ pub fn register_services(
                     pipeline: pipeline.clone(),
                     budget: budget.clone(),
                     blocks: blocks.clone(),
+                    ledger: report_ledger.clone(),
                 },
             )
             .map_err(|error| GroupwareError::Configuration {
@@ -358,9 +368,6 @@ pub fn register_services(
         }
         _ => None,
     };
-    // Rapports TLS à émettre (sous-lot 7b) : registre du nœud, écrit chaque minute par son
-    // worker, seulement si [reports] enabled et l'envoi sont actifs
-    let report_ledger = (config.reports.enabled && config.outbound.enabled).then(ReportLedger::new);
     // Domaines sans politique MTA-STS publiable (pas de certificat) : sonde « dégradé »
     let sts_coverage = StsCoverage::default();
     probe = probe.with_sts_coverage(sts_coverage.clone());
@@ -420,6 +427,27 @@ pub fn register_services(
         }
         _ => None,
     };
+    // Envoi des rapports émis (sous-lot 7c) : tâche mail.report_send, sur un nœud qui a le DNS ;
+    // adresses https: des rapports TLS servies par lyxal_outbound
+    let report_sender = match (config.reports.identity()?, &resolver) {
+        (Some(identity), Some(resolver)) => {
+            let poster: Arc<dyn ReportPoster> =
+                Arc::new(OutboundReportPoster::new().map_err(|error| {
+                    GroupwareError::Configuration {
+                        message: format!("envoi HTTPS des rapports TLS : {error}"),
+                    }
+                })?);
+            Some(ReportSender::new(
+                system.clone(),
+                ingest.clone(),
+                resolver.clone(),
+                Arc::new(EmbeddedSuffixList),
+                identity,
+                Some(poster),
+            ))
+        }
+        _ => None,
+    };
     let mail = MailHost {
         submission,
         ingest,
@@ -442,7 +470,7 @@ pub fn register_services(
         )?))?;
         probe = probe.with_report_ledger(ledger);
         tracing::info!(
-            "résultats TLS de l'envoi collectés pour les rapports (worker lyxal_mail:mail.report_ledger)"
+            "résultats TLS de l'envoi et DMARC de la réception collectés pour les rapports (worker lyxal_mail:mail.report_ledger)"
         );
     }
     // `lyxal-server` doit tourner sur la même base : sans lui, les octets des messages effacés et
@@ -501,6 +529,11 @@ pub fn register_services(
     handlers
         .register(Arc::new(StsRefreshHandler {
             refresher: sts_refresher,
+        }))
+        .map_err(|error| install_error(error.code()))?;
+    handlers
+        .register(Arc::new(ReportSendHandler {
+            sender: report_sender,
         }))
         .map_err(|error| install_error(error.code()))?;
 
@@ -572,10 +605,20 @@ pub async fn complete_services(
     let mut sts =
         ScheduleCreateParams::new(MAIL_STS_REFRESH_SCHEDULE, MAIL_STS_REFRESH_TASK, sts_spec);
     sts.overlap = Some(Overlap::Skip);
+    let mut report_spec = ScheduleSpec::new("UTC");
+    report_spec.every = vec![MAIL_REPORT_SEND_EVERY.into()];
+    report_spec.jitter = Some(JITTER.into());
+    let mut report_send = ScheduleCreateParams::new(
+        MAIL_REPORT_SEND_SCHEDULE,
+        MAIL_REPORT_SEND_TASK,
+        report_spec,
+    );
+    report_send.overlap = Some(Overlap::Skip);
     for (task, params) in [
         (MAIL_MAINTENANCE_TASK, params),
         (MAIL_DKIM_TASK, dkim),
         (MAIL_STS_REFRESH_TASK, sts),
+        (MAIL_REPORT_SEND_TASK, report_send),
     ] {
         match client.schedule(params).await {
             Ok(_) => tracing::info!(task, "tâche de fond planifiée"),
@@ -743,6 +786,55 @@ impl TaskHandler for StsRefreshHandler {
             ("expired", expired),
         ] {
             result.insert(name, count(value).into_value());
+        }
+        Ok(TaskOutput::with_result(SchedulerValue::Object(result)))
+    }
+}
+
+/// Handler de la tâche `mail.report_send` : rapports DMARC et TLS des jours clos écrits et
+/// remis (file d'envoi, ou HTTPS pour TLS-RPT). Sans `[reports] enabled` ou sur un nœud sans
+/// DNS, rien n'est fait. Le résultat ne porte que des nombres.
+struct ReportSendHandler {
+    sender: Option<ReportSender>,
+}
+
+#[async_trait]
+impl TaskHandler for ReportSendHandler {
+    fn task(&self) -> &str {
+        MAIL_REPORT_SEND_TASK
+    }
+
+    async fn run(&self, ctx: RunContext) -> Result<TaskOutput, TaskFailure> {
+        let mut result = Object::new();
+        let Some(sender) = &self.sender else {
+            result.insert("skipped", "reports_disabled".to_string().into_value());
+            return Ok(TaskOutput::with_result(SchedulerValue::Object(result)));
+        };
+        let ReportSendReport {
+            jobs,
+            sent,
+            skipped,
+            failed,
+            messages,
+            posts,
+            truncated,
+        } = sender
+            .run(&ctx.cancellation)
+            .await
+            .map_err(|error| failure(&error))?;
+        for (name, value) in [
+            ("jobs", jobs),
+            ("sent", sent),
+            ("skipped", skipped),
+            ("failed", failed),
+            ("messages", messages),
+            ("posts", posts),
+            ("truncated", truncated),
+        ] {
+            result.insert(name, count(value).into_value());
+        }
+        if ctx.cancellation.is_cancelled() {
+            result.insert("interrupted", true.into_value());
         }
         Ok(TaskOutput::with_result(SchedulerValue::Object(result)))
     }

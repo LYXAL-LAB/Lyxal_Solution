@@ -151,12 +151,13 @@ THEN {
 
 -- Envoi (lot 6, décision E27) : un événement par destinataire, à l'entrée dans un état final ou au
 -- premier retard, jamais pour un avis (origine dsn), une redirection ou une réponse d'absence d'un
--- script Sieve (redirect, vacation : exécuter un script ne publie rien, I29) ni à la mise en file. Charge sans adresse,
+-- script Sieve (redirect, vacation : exécuter un script ne publie rien, I29), un rapport émis
+-- (report, sous-lot 7c : envoi de l'installation, sans module à prévenir) ni à la mise en file. Charge sans adresse,
 -- domaine, sujet ni texte distant (fn::mail_submission_event_payload) ; client_reference relie
 -- l'issue au travail du module appelant. Une publication refusée annule l'écriture du résultat :
 -- le worker la refait.
 DEFINE EVENT OVERWRITE mail_submission_delivered_event ON TABLE mail_queue_recipient
-WHEN $event = "UPDATE" AND $after.origin NOTINSIDE ["dsn", "redirect", "vacation"] AND $before.state NOTINSIDE ["delivered", "relayed"] AND $after.state IN ["delivered", "relayed"]
+WHEN $event = "UPDATE" AND $after.origin NOTINSIDE ["dsn", "redirect", "vacation", "report"] AND $before.state NOTINSIDE ["delivered", "relayed"] AND $after.state IN ["delivered", "relayed"]
 THEN {
     LET $published = fn::event_publish({
         event_id: rand::uuid::v7(),
@@ -170,7 +171,7 @@ THEN {
 };
 
 DEFINE EVENT OVERWRITE mail_submission_delayed_event ON TABLE mail_queue_recipient
-WHEN $event = "UPDATE" AND $after.origin NOTINSIDE ["dsn", "redirect", "vacation"] AND $before.delayed_at IS NONE AND $after.delayed_at IS NOT NONE
+WHEN $event = "UPDATE" AND $after.origin NOTINSIDE ["dsn", "redirect", "vacation", "report"] AND $before.delayed_at IS NONE AND $after.delayed_at IS NOT NONE
 THEN {
     LET $published = fn::event_publish({
         event_id: rand::uuid::v7(),
@@ -184,7 +185,7 @@ THEN {
 };
 
 DEFINE EVENT OVERWRITE mail_submission_failed_event ON TABLE mail_queue_recipient
-WHEN $event = "UPDATE" AND $after.origin NOTINSIDE ["dsn", "redirect", "vacation"] AND $before.state NOTINSIDE ["failed", "expired"] AND $after.state IN ["failed", "expired"]
+WHEN $event = "UPDATE" AND $after.origin NOTINSIDE ["dsn", "redirect", "vacation", "report"] AND $before.state NOTINSIDE ["failed", "expired"] AND $after.state IN ["failed", "expired"]
 THEN {
     LET $published = fn::event_publish({
         event_id: rand::uuid::v7(),
@@ -198,7 +199,7 @@ THEN {
 };
 
 DEFINE EVENT OVERWRITE mail_submission_bounced_event ON TABLE mail_queue_recipient
-WHEN $event = "UPDATE" AND $after.origin NOTINSIDE ["dsn", "redirect", "vacation"] AND $before.state != "bounced" AND $after.state = "bounced"
+WHEN $event = "UPDATE" AND $after.origin NOTINSIDE ["dsn", "redirect", "vacation", "report"] AND $before.state != "bounced" AND $after.state = "bounced"
 THEN {
     LET $published = fn::event_publish({
         event_id: rand::uuid::v7(),
