@@ -1162,7 +1162,7 @@ ou un autre module (`lyxal_outbound` utilisé tel quel).
     créée ; sur un nœud sans MTA-STS, le passage rend `skipped` (comme `mail.dkim_provision` sans
     clé maîtresse).
 
-**Sous-lot 7c (rapports émis).** Soumises au CTO ; aucune ne touche `lyxal_crypto`, le Core ou
+**Sous-lot 7c (rapports émis).** Validées par le CTO le 2026-12-06 (délégation) ; aucune ne touche `lyxal_crypto`, le Core ou
 un autre module (`lyxal_outbound` utilisé tel quel). Option prudente retenue à chaque fois.
 
 *Écriture (`lyxal_mail_proto`)*
