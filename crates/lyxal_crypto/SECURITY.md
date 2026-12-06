@@ -195,7 +195,9 @@ La configuration est construite par `tls_client_config` seulement (garde-fou CI)
   faite hors de ce crate (résolveur local qui valide, décision W2 du courrier) : des
   enregistrements non validés remis à `DaneTlsa` n'authentifient rien. DANE-EE n'impose ni nom
   ni date (le propriétaire de la zone publie la clé elle-même) ; DANE-TA contrôle chaîne, dates
-  et nom contre l'ancre publiée. Aucune reprise de session dans ce mode. Pas de révocation.
+  et nom contre l'ancre publiée et, quand l'ancre est désignée par son certificat entier, ses
+  contraintes de nom et de longueur de chemin (`pathLenConstraint`) ; une ancre désignée par sa
+  seule clé ne porte aucune contrainte (le reste du certificat présenté n'est pas authentifié). Aucune reprise de session dans ce mode. Pas de révocation.
 
 ## Validation et signalement
 

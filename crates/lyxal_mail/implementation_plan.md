@@ -1362,6 +1362,24 @@ modifiée ; seuls les appelants du contrat changé sont mis à jour (§0.3 des r
     et des commentaires de Mox qui citent les RFC). Feuille de route de `lyxal_crypto` : la ligne
     « ARC et vérificateur DANE et MTA-STS » (ARC fait au 7d, DANE ici, MTA-STS sans vérificateur
     nouveau, X3) remplacée par la relecture extérieure du vérificateur TLSA.
+12. **Longueur de chemin de l'ancre DANE-TA** (après relecture, à valider) : remarque de relecture
+    (P1) confirmée par un essai : une ancre désignée par son certificat entier (`2 0 0`, ou
+    `2 0 1/2` sur un certificat présenté) perdait son `pathLenConstraint` en devenant ancre de
+    `rustls-webpki` (`pathlen:0` et un intermédiaire : accepté). Correction : contraintes du
+    certificat de l'ancre appliquées (RFC 7672 §3.1.2) ; `pathLenConstraint` lu en DER par
+    `lyxal_crypto` (lecture bornée écrite dans le crate, aucune dépendance nouvelle), puis
+    recherche de chemin de `rustls-webpki` reprise avec un contrôle du nombre d'intermédiaires
+    (`verify_path`) quand l'ancre porte une contrainte, après la vérification habituelle qui garde
+    le classement des refus ; dépassement refusé en `PathLenConstraintViolated` (erreur
+    `rustls-webpki` dans `CertificateError::Other`), sauf autre chemin conforme. Choix : tout
+    intermédiaire compte (émis par lui-même compris, comme `rustls-webpki`) ; contrainte appliquée
+    dès qu'elle est présente, `cA` posé ou non ; `cA=TRUE` non exigé de l'ancre (ni RFC 7671 ni
+    7672 ne l'exige, RFC 5280 §6.1 ne traite pas l'ancre comme un certificat du chemin) ; ancre
+    sans `basicConstraints` sans limite ; extension mal formée ou répétée refusée (`BadEncoding`) ;
+    ancre désignée par sa clé (sélecteur 1) sans contrainte (seule la clé est authentifiée),
+    documenté. Contraintes de nom de l'ancre déjà gardées par `anchor_from_trusted_cert`. Essais :
+    chaînes d'essai `dane_pathlen0.pem`, `dane_pathlen1.pem`, `dane_nobc.pem` (OpenSSL,
+    `tests/fixtures/README.md`).
 
 ---
 

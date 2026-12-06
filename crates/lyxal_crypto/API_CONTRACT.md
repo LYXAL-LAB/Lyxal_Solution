@@ -462,6 +462,20 @@ dépendance directe (ancre d'un DANE-TA, `anchor_from_trusted_cert`).
     de serveur), nom de la feuille égal à un des noms de référence (jamais le nom de la
     connexion) ; une clé d'ancre seule (DANE-TA, SPKI, `Full`) absente de la chaîne présentée
     ne peut pas servir d'ancre ;
+  - **contraintes de l'ancre DANE-TA** (RFC 7672 §3.1.2) : avec le sélecteur 0 (certificat
+    entier, porté par l'enregistrement ou présenté et désigné par empreinte), tout le
+    certificat de l'ancre est authentifié et ses contraintes s'appliquent : contraintes de nom
+    (gardées par `rustls-webpki`) et `pathLenConstraint` de `basicConstraints`, lu en DER par
+    le crate (lecture bornée, sans dépendance nouvelle). Une chaîne qui compte plus d'autorités
+    intermédiaires entre la feuille et l'ancre que la contrainte ne le permet est refusée
+    (`CertificateError::Other`, erreur `rustls-webpki` `PathLenConstraintViolated`), sauf si un
+    autre chemin par les certificats présentés la respecte. Tout intermédiaire compte, émis par
+    lui-même ou non ; la contrainte s'applique dès qu'elle est présente, `cA` posé ou non ;
+    `cA=TRUE` n'est pas exigé de l'ancre (aucune des RFC 7671, 7672 ne l'exige, RFC 5280 §6.1
+    ne traite pas l'ancre comme un certificat du chemin) ; ancre sans `basicConstraints` : pas
+    de limite ; extension mal formée ou répétée : `BadEncoding`. Avec le sélecteur 1 (clé),
+    seule la clé est authentifiée : **aucune contrainte** du certificat présenté n'est
+    appliquée (la RFC 7672 §3.1.2 déconseille ces ancres pour cette raison) ;
   - SHA-256 par `lyxal_crypto::sha256`, SHA-512 par `aws-lc-rs` dans le crate (aucune fonction
     publique nouvelle) ;
   - signature de la poignée de main **toujours** vérifiée contre la clé de la feuille ;
@@ -480,7 +494,11 @@ fixe (essais unitaires `src/tls/dane_tests.rs`) et à l'heure courante par `toki
 (`tests/it/tls_dane.rs`) : DANE-EE auto-signé, échu et de nom faux accepté ; SHA-256, SHA-512,
 certificat entier et clé entière ; DANE-TA par l'autorité envoyée (accepté ; nom faux et date
 échue refusés), par l'intermédiaire envoyé, par la racine non envoyée portée entière (acceptée)
-ou par empreinte (refusée), autre autorité (`UnknownIssuer`) ; aucune correspondance refusée ;
+ou par empreinte (refusée), autre autorité (`UnknownIssuer`) ; longueur de chemin de l'ancre
+(`pathlen:0` : feuille émise par l'ancre acceptée, un ou deux intermédiaires refusés ;
+`pathlen:1` : un intermédiaire accepté, deux refusés ; ancre portée entière ou envoyée et
+désignée par empreinte ; ancre sans `basicConstraints` et ancre par clé : aucune limite ;
+lecture DER mal formée refusée) ; aucune correspondance refusée ;
 ordre EE puis TA ; aucune reprise de session ; signature de poignée de main falsifiée refusée en
 TLS 1.2 et 1.3 ; champs inutilisables, données mal formées et bornes ; `Debug`. Cas de Mox
 transposés : empreinte trop courte, certificat illisible, ancre absente de la chaîne, ancre de

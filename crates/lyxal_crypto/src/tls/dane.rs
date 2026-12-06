@@ -17,13 +17,27 @@
 //!   anchor certificate, which the server may omit, RFC 7671 §5.2.2); the chain from the leaf to
 //!   that anchor is verified by `rustls-webpki` (signatures, dates, server authentication usage)
 //!   and the leaf name must be one of the reference names (TLSA base domain, MX name);
+//! * DANE-TA by certificate (selector Cert, 0): the whole anchor certificate is authenticated by
+//!   the record, so its constraints apply (RFC 7672 §3.1.2): name constraints (kept by
+//!   `rustls-webpki` in the anchor) and the `pathLenConstraint` of its `basicConstraints`, read
+//!   here (`anchor_path_len`): a chain with more intermediates between the leaf and the anchor
+//!   is refused (`PathLenConstraintViolated`) unless another path through the presented
+//!   certificates stays within the limit. Every intermediate counts, self-issued ones included (stricter than RFC 5280
+//!   §6.1.4 l, as `rustls-webpki` does for the intermediates themselves). The constraint applies
+//!   whenever present, `cA` asserted or not (fail closed). `cA=TRUE` is not required of the
+//!   anchor: neither RFC 7671 nor 7672 requires it, RFC 5280 §6.1 does not process the trust
+//!   anchor as a certificate of the path, and an anchor without `basicConstraints` gets no
+//!   length limit. DANE-TA by key (selector SPKI, 1): only the key is authenticated, the other
+//!   fields of a presented certificate are not, so no constraint is carried (RFC 7672 §3.1.2
+//!   advises against SPKI anchors for that reason);
 //! * the handshake signature is always verified against the leaf key (verifier of `tls.rs`).
 use crate::CryptoError;
 use rustls::client::{verify_server_cert_signed_by_trust_anchor, verify_server_name};
 use rustls::pki_types::{CertificateDer, ServerName, SignatureVerificationAlgorithm, UnixTime};
 use rustls::server::ParsedCertificate;
-use rustls::{CertificateError, RootCertStore};
+use rustls::{CertificateError, OtherError, RootCertStore};
 use std::fmt;
+use std::sync::Arc;
 
 /// Largest number of TLSA records in one [`DaneTlsa`].
 pub const DANE_MAX_TLSA_RECORDS: usize = 32;
@@ -325,7 +339,17 @@ impl DaneTlsa {
             let Some(anchor) = self.anchor(record, end_entity, &leaf, intermediates) else {
                 continue;
             };
-            match self.verify_chain(&leaf, &anchor, intermediates, now, algorithms) {
+            let constrained = record.selector == TlsaSelector::FullCertificate;
+            let checked = self.verify_chain(
+                end_entity,
+                &leaf,
+                &anchor,
+                constrained,
+                intermediates,
+                now,
+                algorithms,
+            );
+            match checked {
                 Ok(()) => return Ok(record.describe()),
                 Err(error) => {
                     refusal.get_or_insert(error);
@@ -361,20 +385,60 @@ impl DaneTlsa {
         })
     }
 
+    /// Chain from the leaf to `anchor`, then the reference names. `constrained`: the whole
+    /// anchor certificate is authenticated (selector Cert), its `pathLenConstraint` applies.
+    #[allow(clippy::too_many_arguments)]
     fn verify_chain(
         &self,
+        end_entity: &CertificateDer<'_>,
         leaf: &ParsedCertificate<'_>,
-        anchor: &CertificateDer<'_>,
+        anchor_certificate: &CertificateDer<'_>,
+        constrained: bool,
         intermediates: &[CertificateDer<'_>],
         now: UnixTime,
         algorithms: &[&dyn SignatureVerificationAlgorithm],
     ) -> Result<(), rustls::Error> {
-        let anchor = webpki::anchor_from_trusted_cert(anchor)
-            .map_err(|_| rustls::Error::InvalidCertificate(CertificateError::BadEncoding))?;
+        let bad_encoding = || rustls::Error::InvalidCertificate(CertificateError::BadEncoding);
+        let anchor =
+            webpki::anchor_from_trusted_cert(anchor_certificate).map_err(|_| bad_encoding())?;
+        let path_len = if constrained {
+            anchor_path_len(anchor_certificate.as_ref()).ok_or_else(bad_encoding)?
+        } else {
+            None
+        };
         let roots = RootCertStore {
             roots: vec![anchor.to_owned()],
         };
+        // Signatures, dates, usage, name constraints, with the error kinds of `rustls`.
         verify_server_cert_signed_by_trust_anchor(leaf, &roots, intermediates, now, algorithms)?;
+        if let Some(allowed) = path_len {
+            // Same search again, refusing the paths longer than the anchor allows: another
+            // path through the presented certificates may still be accepted.
+            let end_entity =
+                webpki::EndEntityCert::try_from(end_entity).map_err(|_| bad_encoding())?;
+            let within = |path: &webpki::VerifiedPath<'_>| {
+                if path.intermediate_certificates().count() > usize::from(allowed) {
+                    Err(webpki::Error::PathLenConstraintViolated)
+                } else {
+                    Ok(())
+                }
+            };
+            end_entity
+                .verify_for_usage(
+                    algorithms,
+                    &roots.roots,
+                    intermediates,
+                    now,
+                    webpki::KeyUsage::server_auth(),
+                    None,
+                    Some(&within),
+                )
+                .map_err(|error| {
+                    rustls::Error::InvalidCertificate(CertificateError::Other(OtherError(
+                        Arc::new(error),
+                    )))
+                })?;
+        }
         let mut refusal = None;
         for name in &self.reference_names {
             match verify_server_name(leaf, name) {
@@ -388,6 +452,109 @@ impl DaneTlsa {
             CertificateError::NotValidForName,
         )))
     }
+}
+
+/// `pathLenConstraint` of the `basicConstraints` extension of a certificate (RFC 5280
+/// §4.2.1.9), read from its DER: `Some(None)` without the extension or without the field (and
+/// beyond 255, more than any chain `rustls-webpki` builds), `Some(Some(n))` otherwise, `None`
+/// when the structure is malformed (extension repeated, negative or empty integer, trailing
+/// bytes). Bounded: the certificate is at most a few KiB, lengths of 1 to 3 bytes only.
+pub(super) fn anchor_path_len(certificate: &[u8]) -> Option<Option<u8>> {
+    const BASIC_CONSTRAINTS: &[u8] = &[0x55, 0x1d, 0x13];
+    let (certificate, rest) = der_element(certificate, 0x30)?;
+    let (tbs, _) = der_element(certificate, 0x30)?;
+    if !rest.is_empty() {
+        return None;
+    }
+    // TBSCertificate: version, serial, signature, issuer, validity, subject, key, optional
+    // unique identifiers, then the extensions in `[3]`.
+    let mut fields = tbs;
+    let mut extensions = None;
+    while !fields.is_empty() {
+        let (&tag, _) = fields.split_first()?;
+        let (content, rest) = der_element(fields, tag)?;
+        if tag == 0xa3 {
+            extensions = Some(content);
+        }
+        fields = rest;
+    }
+    let Some(extensions) = extensions else {
+        return Some(None);
+    };
+    let (mut list, rest) = der_element(extensions, 0x30)?;
+    if !rest.is_empty() {
+        return None;
+    }
+    let mut found = None;
+    while !list.is_empty() {
+        let (extension, rest) = der_element(list, 0x30)?;
+        list = rest;
+        let (oid, mut extension) = der_element(extension, 0x06)?;
+        if oid != BASIC_CONSTRAINTS {
+            continue;
+        }
+        if found.is_some() {
+            return None;
+        }
+        if extension.first() == Some(&0x01) {
+            extension = der_element(extension, 0x01)?.1;
+        }
+        let (value, rest) = der_element(extension, 0x04)?;
+        if !rest.is_empty() {
+            return None;
+        }
+        found = Some(basic_constraints_path_len(value)?);
+    }
+    Some(found.flatten())
+}
+
+/// `BasicConstraints ::= SEQUENCE { cA BOOLEAN DEFAULT FALSE, pathLenConstraint INTEGER
+/// (0..MAX) OPTIONAL }`.
+pub(super) fn basic_constraints_path_len(value: &[u8]) -> Option<Option<u8>> {
+    let (mut fields, rest) = der_element(value, 0x30)?;
+    if !rest.is_empty() {
+        return None;
+    }
+    if fields.first() == Some(&0x01) {
+        fields = der_element(fields, 0x01)?.1;
+    }
+    if fields.is_empty() {
+        return Some(None);
+    }
+    let (integer, rest) = der_element(fields, 0x02)?;
+    if !rest.is_empty() {
+        return None;
+    }
+    match integer {
+        [] => None,
+        [first, ..] if first & 0x80 != 0 => None,
+        [value] => Some(Some(*value)),
+        [0, value] => Some(Some(*value)),
+        _ => Some(None),
+    }
+}
+
+/// First DER element of `input` if its tag is `tag`: (contents, rest). Definite lengths of at
+/// most 3 bytes (16 MiB), never beyond the input.
+fn der_element(input: &[u8], tag: u8) -> Option<(&[u8], &[u8])> {
+    let (&found, input) = input.split_first()?;
+    if found != tag {
+        return None;
+    }
+    let (&first, input) = input.split_first()?;
+    let (length, input) = match first {
+        0..=0x7f => (usize::from(first), input),
+        0x81..=0x83 => {
+            let count = usize::from(first & 0x7f);
+            let (bytes, input) = input.split_at_checked(count)?;
+            let length = bytes
+                .iter()
+                .fold(0usize, |length, byte| (length << 8) | usize::from(*byte));
+            (length, input)
+        }
+        _ => return None,
+    };
+    input.split_at_checked(length)
 }
 
 /// Lowercase DNS name without its final dot; never an IP address nor a wildcard.

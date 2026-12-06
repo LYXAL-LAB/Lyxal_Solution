@@ -3,7 +3,8 @@
 //! OpenSSL (`tests/fixtures/README.md`); cases transposed from Mox `dane_test.go` (MIT,
 //! behaviour only): EE by SPKI SHA-256 / SHA-512 / Full, TA by certificate SHA-256 and Full
 //! (anchor not sent), TA absent from the chain, TA with a wrong name, TA expired, malformed
-//! records, mixed usable and unusable records.
+//! records, mixed usable and unusable records. Written for Lyxal: path length of a DANE-TA
+//! anchor given by its certificate (RFC 7672 §3.1.2, chains `dane_pathlen*.pem`, `dane_nobc.pem`).
 use super::*;
 use rustls::server::ServerConnection;
 use rustls::{CertificateError, Error, HandshakeKind};
@@ -440,4 +441,134 @@ fn forged_handshake_signature_is_refused_in_tls12_and_tls13() {
             "{error:?}"
         );
     }
+}
+
+/// `dane_<root>.pem`: anchor, intermediate 1 (issued by the anchor), intermediate 2 (issued by
+/// intermediate 1), then the leaf issued by the anchor, by intermediate 1, by intermediate 2.
+fn pathlen_set(pem: &[u8]) -> Vec<CertificateDer<'static>> {
+    CertificateDer::pem_slice_iter(pem)
+        .collect::<Result<Vec<_>, _>>()
+        .unwrap()
+}
+
+/// Direct check at `VALID` of the leaf `depth` intermediates below the anchor named by
+/// `record`; the anchor is sent after the intermediates when `anchor_sent`.
+fn check_depth(
+    set: &[CertificateDer<'static>],
+    record: TlsaRecord,
+    depth: usize,
+    anchor_sent: bool,
+) -> Result<TlsaMatch, Error> {
+    let mut presented: Vec<_> = set[1..=depth].iter().rev().cloned().collect();
+    if anchor_sent {
+        presented.push(set[0].clone());
+    }
+    let tlsa = DaneTlsa::new(vec![record], vec!["mx.dane.test".to_owned()]).unwrap();
+    tlsa.verify(
+        &set[3 + depth],
+        &presented,
+        UnixTime::since_unix_epoch(std::time::Duration::from_secs(VALID)),
+        aws_lc_rs::default_provider()
+            .signature_verification_algorithms
+            .all,
+    )
+}
+
+fn is_path_len_refusal(result: &Result<TlsaMatch, Error>) -> bool {
+    matches!(
+        result,
+        Err(Error::InvalidCertificate(CertificateError::Other(other)))
+            if other.to_string().contains("PathLenConstraintViolated")
+    )
+}
+
+#[test]
+fn dane_ta_certificate_applies_the_anchor_path_length() {
+    for (pem, allowed) in [
+        (fixture!("dane_pathlen0.pem"), 0),
+        (fixture!("dane_pathlen1.pem"), 1),
+    ] {
+        let set = pathlen_set(pem);
+        // Anchor not sent (Full) or sent and named by its digest (SHA-256).
+        let records = [
+            (record(2, 0, 0, &set[0]), false),
+            (record(2, 0, 1, &crate::hash::sha256(&set[0])), true),
+        ];
+        for (record, sent) in records {
+            for depth in 0..=2 {
+                let result = check_depth(&set, record.clone(), depth, sent);
+                if depth <= allowed {
+                    assert!(
+                        result.is_ok(),
+                        "pathlen {allowed}, depth {depth}: {result:?}"
+                    );
+                } else {
+                    assert!(
+                        is_path_len_refusal(&result),
+                        "pathlen {allowed}, depth {depth}: {result:?}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn anchor_path_len_reads_basic_constraints_and_refuses_malformed_der() {
+    use super::dane::anchor_path_len;
+    let pathlen0 = pathlen_set(fixture!("dane_pathlen0.pem"));
+    let pathlen1 = pathlen_set(fixture!("dane_pathlen1.pem"));
+    let dane_chain = pathlen_set(fixture!("dane.chain.pem"));
+    let cases: [(&[u8], Option<u8>); 6] = [
+        (&pathlen0[0], Some(0)),
+        (&pathlen1[0], Some(1)),
+        // CA:TRUE without pathlen, no basicConstraints, CA:FALSE leaf.
+        (&pathlen1[1], None),
+        (&pathlen_set(fixture!("dane_nobc.pem"))[0], None),
+        (&pathlen0[3], None),
+        // The intermediate of the `dane` chain carries pathlen:0.
+        (&dane_chain[1], Some(0)),
+    ];
+    for (der, expected) in cases {
+        assert_eq!(anchor_path_len(der), Some(expected));
+    }
+    // Truncated, trailing byte, not a sequence.
+    let der = pathlen0[0].to_vec();
+    assert_eq!(anchor_path_len(&der[..der.len() - 1]), None);
+    let mut trailing = der.clone();
+    trailing.push(0);
+    assert_eq!(anchor_path_len(&trailing), None);
+    assert_eq!(anchor_path_len(&[]), None);
+    assert_eq!(anchor_path_len(&[0x04, 0x00]), None);
+    // `BasicConstraints` contents: negative, empty or large integer, trailing field.
+    use super::dane::basic_constraints_path_len as bc;
+    assert_eq!(bc(&[0x30, 0x03, 0x01, 0x01, 0xff]), Some(None));
+    assert_eq!(
+        bc(&[0x30, 0x06, 0x01, 0x01, 0xff, 0x02, 0x01, 0x03]),
+        Some(Some(3))
+    );
+    assert_eq!(bc(&[0x30, 0x04, 0x02, 0x02, 0x00, 0xc8]), Some(Some(200)));
+    assert_eq!(bc(&[0x30, 0x04, 0x02, 0x02, 0x01, 0x00]), Some(None));
+    assert_eq!(bc(&[0x30, 0x03, 0x02, 0x01, 0x80]), None);
+    assert_eq!(bc(&[0x30, 0x02, 0x02, 0x00]), None);
+    assert_eq!(bc(&[0x30, 0x05, 0x02, 0x01, 0x00, 0x05, 0x00]), None);
+}
+
+#[test]
+fn dane_ta_anchor_without_basic_constraints_or_by_key_has_no_path_length() {
+    // Anchor certificate without basicConstraints: no constraint to apply (choice of `dane.rs`).
+    let set = pathlen_set(fixture!("dane_nobc.pem"));
+    for depth in 0..=2 {
+        let result = check_depth(&set, record(2, 0, 0, &set[0]), depth, false);
+        assert!(result.is_ok(), "depth {depth}: {result:?}");
+    }
+    // pathlen:0 anchor named by its key only (SPKI): the record authenticates the key, not the
+    // constraints of the presented certificate (RFC 7672 §3.1.2).
+    let set = pathlen_set(fixture!("dane_pathlen0.pem"));
+    let spki = ParsedCertificate::try_from(&set[0])
+        .unwrap()
+        .subject_public_key_info()
+        .to_vec();
+    let by_key = record(2, 1, 1, &crate::hash::sha256(&spki));
+    assert!(check_depth(&set, by_key, 2, true).is_ok());
 }
