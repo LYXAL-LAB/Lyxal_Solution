@@ -5,7 +5,8 @@ Crate Rust unique pour la cryptographie de Lyxal OS (`.agents/rules/lyxal_standa
 fichiers de toute taille en flux (format v1, segments AES-256-GCM de 64 Kio, clé propre à chaque
 fichier scellée par `enc:v2`, lecture d'une plage), configuration TLS côté serveur (`rustls`,
 fournisseur `aws-lc-rs`, certificats choisis par nom et remplacés à chaud) et côté client (TLS
-opportuniste du courrier ou serveur vérifié contre les autorités de `webpki-roots`), Argon2id,
+opportuniste du courrier, serveur vérifié contre les autorités de `webpki-roots` ou authentifié
+par ses enregistrements TLSA, DANE pour SMTP), Argon2id,
 HMAC-SHA256, HKDF-SHA256, SHA-256, BLAKE3, TOTP (RFC 6238), signatures RSA (RS256, génération
 de clés de 2048 à 4096 bits, import PKCS#8 ou PKCS#1, garde en PKCS#8) et Ed25519, DKIM (RFC 6376, 8301, 8463 : canonicalisation, empreinte
 du corps, signature et vérification `rsa-sha256` / `ed25519-sha256`) et, pour les notifications
@@ -108,8 +109,32 @@ let options = TlsClientOptions {
 let config = tls_client_config(&options)?; // Arc<rustls::ClientConfig>
 let connector = tokio_rustls::TlsConnector::from(config);
 let stream = connector.connect(ServerName::try_from("mx.example.org")?.to_owned(), tcp).await?;
-let info = tls_peer_info(stream.get_ref().1, options.verification); // version, suite, verified
+let info = tls_peer_info(stream.get_ref().1, &options.verification); // version, suite, verified
 # let _ = info;
+# Ok(())
+# }
+```
+
+DANE pour SMTP (RFC 7672) : les enregistrements TLSA du MX, lus et validés par DNSSEC par le
+crate du courrier, donnent le mode `Dane`, une configuration par connexion :
+
+```rust,no_run
+use lyxal_crypto::{tls_client_config, DaneTlsa, TlsClientOptions, TlsServerVerification, TlsaRecord};
+use std::sync::Arc;
+# fn dane(answers: &[(u8, u8, u8, Vec<u8>)]) -> Result<(), lyxal_crypto::CryptoError> {
+// Inutilisables (PKIX-TA, PKIX-EE, inconnus : Ok(None)) et mal formés (Err) écartés.
+let records: Vec<TlsaRecord> = answers
+    .iter()
+    .filter_map(|(usage, selector, matching, data)| {
+        TlsaRecord::from_parts(*usage, *selector, *matching, data).ok().flatten()
+    })
+    .collect();
+let tlsa = DaneTlsa::new(records, vec!["mx.example.org".to_owned()])?; // base TLSA, nom du MX
+let config = tls_client_config(&TlsClientOptions {
+    verification: TlsServerVerification::Dane(Arc::new(tlsa)),
+    ..Default::default()
+})?; // `tls_peer_info(..).dane` nomme l'enregistrement qui a authentifié le serveur
+# let _ = config;
 # Ok(())
 # }
 ```
@@ -172,7 +197,7 @@ pas une enveloppe. `Current` authentifie avant de constater la clé active du sn
 | `tools/check_fixtures.py` : vecteurs `enc:v2` publiés recalculés par OpenSSL (`cryptography` 50.0.1, épinglée dans un environnement virtuel dédié), sans passer par le crate | job « Cryptographie » | chaque PR |
 | `tools/check_stream_fixtures.py` : vecteurs du format de flux v1 (`STREAM_FORMAT_V1.md`) recalculés par OpenSSL dans le même environnement, règles de rejet comprises | job « Cryptographie » | chaque PR |
 | `tools/check_dkim_fixtures.py` : chaque signature DKIM des vecteurs (`tests/fixtures/dkim/`) vérifiée par OpenSSL avec une canonicalisation réécrite depuis la RFC 6376, indépendante du code porté ; empreintes `bh=` recalculées | job « Cryptographie » | chaque PR |
-| `scripts/ci/check_crypto_dependencies.py` : aucune crate cryptographique directe ni configuration TLS hors de `lyxal_crypto` (`tokio-rustls` permis aux hôtes `apps/*`) ; ni `rsa` ni `ed25519-dalek` dans l'arbre du crate ; ni `ring`, `rsa`, `ed25519-dalek`, `mail-auth` ou `openssl` en dépendance directe du crate | job « Cryptographie » | chaque PR |
+| `scripts/ci/check_crypto_dependencies.py` : aucune crate cryptographique directe ni configuration TLS hors de `lyxal_crypto` (`tokio-rustls` permis aux hôtes `apps/*`, `rustls-webpki` réservé au crate) ; ni `rsa` ni `ed25519-dalek` dans l'arbre du crate ; ni `ring`, `rsa`, `ed25519-dalek`, `mail-auth` ou `openssl` en dépendance directe du crate | job « Cryptographie » | chaque PR |
 | `tools/run_fuzz.py` : fuzzing `envelope`, `context`, `phc`, `rotation`, `stream_open`, `tls_pem`, `dkim_canonicalize`, `dkim_public_key`, LeakSanitizer actif ; Rust `nightly-2026-10-20` et `cargo-fuzz` 0.13.2 épinglés dans `scripts/ci/crypto_fuzz.sh` | workflow « Fuzzing lyxal_crypto » (`.github/workflows/crypto-fuzz.yml`) ; journaux, corpus et artefacts conservés 30 jours | 60 s par cible sur toute PR qui modifie le crate ; 600 s par cible chaque lundi et à la demande |
 
 `scripts/ci/ci_local.sh` rejoue ces contrôles ; `scripts/ci/ci_local.sh --fuzz` y ajoute la

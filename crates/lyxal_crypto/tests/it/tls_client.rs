@@ -115,7 +115,7 @@ fn handshake(
     let mut client = ClientConnection::new(client_config, name)?;
     let mut server = ServerConnection::new(Arc::clone(server_config))?;
     assert_eq!(
-        tls_peer_info(&client, TlsServerVerification::Opportunistic),
+        tls_peer_info(&client, &TlsServerVerification::Opportunistic),
         None
     );
     for _ in 0..16 {
@@ -211,7 +211,7 @@ fn opportunistic_accepts_a_self_signed_certificate_and_a_wrong_name() {
         )
         .unwrap();
         assert_eq!(served(&client), leaf(fixture!("selfsigned.chain.pem")));
-        let info = tls_peer_info(&client, TlsServerVerification::Opportunistic).unwrap();
+        let info = tls_peer_info(&client, &TlsServerVerification::Opportunistic).unwrap();
         assert_eq!(info.version, expected);
         assert!(!info.verified);
         assert!(info.cipher_suite.starts_with("TLS13_"), "{info:?}");
@@ -280,7 +280,7 @@ fn versions_tls12_tls13_and_minimum() {
         server_name("mail.example.test"),
     )
     .unwrap();
-    let info = tls_peer_info(&client, TlsServerVerification::Opportunistic).unwrap();
+    let info = tls_peer_info(&client, &TlsServerVerification::Opportunistic).unwrap();
     assert_eq!(info.version, "TLSv1.2");
     assert!(
         info.cipher_suite.starts_with("TLS_ECDHE_ECDSA_"),
@@ -302,7 +302,7 @@ fn versions_tls12_tls13_and_minimum() {
     )
     .unwrap();
     assert_eq!(
-        tls_peer_info(&client, TlsServerVerification::Opportunistic)
+        tls_peer_info(&client, &TlsServerVerification::Opportunistic)
             .unwrap()
             .version,
         "TLSv1.3"
@@ -393,7 +393,7 @@ fn tokio_rustls_connector_end_to_end() {
                 .unwrap();
             let connection = stream.get_ref().1;
             assert_eq!(connection.alpn_protocol(), Some(b"smtp".as_slice()));
-            let info = tls_peer_info(connection, TlsServerVerification::Opportunistic).unwrap();
+            let info = tls_peer_info(connection, &TlsServerVerification::Opportunistic).unwrap();
             assert!(!info.verified);
             stream.write_all(b"NOOP").await.unwrap();
             let mut answer = Vec::new();

@@ -183,6 +183,7 @@ impl TlsConnectorProvider for StsTls {
                 version: "TLSv1.3",
                 cipher_suite: "TLS13_AES_128_GCM_SHA256",
                 verified: webpki,
+                dane: None,
             },
         ))
     }

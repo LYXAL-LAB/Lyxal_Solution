@@ -133,8 +133,10 @@ pub use stream::{
     STREAM_HEADER_BYTES, STREAM_SEGMENT_BYTES, STREAM_TAG_BYTES,
 };
 pub use tls::{
-    tls_client_config, tls_peer_info, tls_server_config, TlsCertificateStore, TlsCertifiedKey,
-    TlsClientOptions, TlsMinVersion, TlsPeerInfo, TlsServerOptions, TlsServerVerification,
+    tls_client_config, tls_peer_info, tls_server_config, DaneTlsa, TlsCertificateStore,
+    TlsCertifiedKey, TlsClientOptions, TlsMinVersion, TlsPeerInfo, TlsServerOptions,
+    TlsServerVerification, TlsaMatch, TlsaMatching, TlsaRecord, TlsaSelector, TlsaUsage,
+    DANE_MAX_REFERENCE_NAMES, DANE_MAX_TLSA_RECORDS, TLSA_MAX_FULL_BYTES,
 };
 pub use totp::{
     totp_generate, totp_uri, totp_verify, TotpAlgorithm, TotpConfig, TotpSecret,

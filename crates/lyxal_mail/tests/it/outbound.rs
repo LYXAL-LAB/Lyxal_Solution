@@ -298,6 +298,7 @@ impl TlsConnectorProvider for TestTls {
                 version: "TLSv1.3",
                 cipher_suite: "TLS13_AES_128_GCM_SHA256",
                 verified: verification == TlsServerVerification::WebPki,
+                dane: None,
             },
         ))
     }

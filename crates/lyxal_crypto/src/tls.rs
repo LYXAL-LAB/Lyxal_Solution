@@ -1,5 +1,6 @@
 //! Server-side TLS (lot 2 of the mail programme, P6 a; CTO decisions C3 and C7) and client-side
-//! TLS (lot 6, decision E12).
+//! TLS (lot 6, decision E12), with DANE authentication of mail exchangers (sub-lot 7e, CTO
+//! decision W3: TLSA records, [`DaneTlsa`]).
 //!
 //! `lyxal_crypto` builds the complete `rustls` server and client configurations; hosts only
 //! plug connections (`tokio_rustls::TlsAcceptor` / `TlsConnector`, STARTTLS). Fixed settings: `aws-lc-rs` provider
@@ -35,6 +36,14 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, RwLock};
 use zeroize::Zeroizing;
+
+mod dane;
+#[cfg(test)]
+mod dane_tests;
+pub use dane::{
+    DaneTlsa, TlsaMatch, TlsaMatching, TlsaRecord, TlsaSelector, TlsaUsage,
+    DANE_MAX_REFERENCE_NAMES, DANE_MAX_TLSA_RECORDS, TLSA_MAX_FULL_BYTES,
+};
 
 /// Largest certificate chain accepted (PEM or total DER), in bytes.
 const MAX_CHAIN_BYTES: usize = 64 * 1024;
@@ -440,7 +449,7 @@ fn protocol_versions(
 }
 
 /// How a client configuration authenticates the server.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TlsServerVerification {
     /// Encryption without authentication of the server (RFC 7435, opportunistic TLS of mail
     /// transfer): chain, validity dates and name are not checked; the handshake signature is
@@ -451,6 +460,14 @@ pub enum TlsServerVerification {
     /// roots are never read), validity dates checked against the clock, name checked against
     /// the server name given to the connection (outbound relay; lot 7: MTA-STS).
     WebPki,
+    /// DANE for SMTP (RFC 7672): the chain is authenticated by the TLSA records of the mail
+    /// exchanger, never by `webpki-roots` nor by the server name given to the connection.
+    /// DANE-EE: leaf certificate or key matches, name and dates not checked; DANE-TA: chain
+    /// verified up to the matching anchor, dates checked, leaf name one of the reference names
+    /// of [`DaneTlsa`]. Handshake signature always verified. The records change from one MX
+    /// to another: one configuration per connection, without session resumption (a session
+    /// resumed from another configuration would skip this check).
+    Dane(Arc<DaneTlsa>),
 }
 
 /// Settings of a client configuration.
@@ -508,18 +525,26 @@ fn build_client_config(
     let builder = ClientConfig::builder_with_details(provider, time_provider)
         .with_protocol_versions(protocol_versions(options.min_version))
         .map_err(|_| CryptoError::EncryptionFailed)?;
-    let builder = match options.verification {
-        TlsServerVerification::WebPki => builder.with_root_certificates(roots()),
-        TlsServerVerification::Opportunistic => builder
-            .dangerous()
-            .with_custom_certificate_verifier(Arc::new(OpportunisticVerifier { algorithms })),
-    };
+    let builder =
+        match &options.verification {
+            TlsServerVerification::WebPki => builder.with_root_certificates(roots()),
+            TlsServerVerification::Opportunistic => builder
+                .dangerous()
+                .with_custom_certificate_verifier(Arc::new(OpportunisticVerifier { algorithms })),
+            TlsServerVerification::Dane(tlsa) => builder
+                .dangerous()
+                .with_custom_certificate_verifier(Arc::new(DaneVerifier {
+                    tlsa: Arc::clone(tlsa),
+                    algorithms,
+                })),
+        };
     let mut config = builder.with_no_client_auth();
     config.enable_early_data = false;
     config.enable_sni = true;
     config.key_log = Arc::new(NoKeyLog {});
     config.alpn_protocols = options.alpn_protocols.clone();
-    config.resumption = if options.session_cache_entries == 0 {
+    let dane = matches!(options.verification, TlsServerVerification::Dane(_));
+    config.resumption = if options.session_cache_entries == 0 || dane {
         Resumption::disabled()
     } else {
         Resumption::in_memory_sessions(options.session_cache_entries)
@@ -567,6 +592,47 @@ impl ServerCertVerifier for OpportunisticVerifier {
     }
 }
 
+/// Verifier of the `Dane` mode: the chain is checked against the TLSA records (`dane.rs`), the
+/// handshake signature by the `aws-lc-rs` algorithms against the key of the leaf certificate.
+#[derive(Debug)]
+struct DaneVerifier {
+    tlsa: Arc<DaneTlsa>,
+    algorithms: WebPkiSupportedAlgorithms,
+}
+impl ServerCertVerifier for DaneVerifier {
+    fn verify_server_cert(
+        &self,
+        end_entity: &CertificateDer<'_>,
+        intermediates: &[CertificateDer<'_>],
+        _server_name: &ServerName<'_>,
+        _ocsp_response: &[u8],
+        now: UnixTime,
+    ) -> Result<ServerCertVerified, rustls::Error> {
+        self.tlsa
+            .verify(end_entity, intermediates, now, self.algorithms.all)
+            .map(|_| ServerCertVerified::assertion())
+    }
+    fn verify_tls12_signature(
+        &self,
+        message: &[u8],
+        cert: &CertificateDer<'_>,
+        dss: &DigitallySignedStruct,
+    ) -> Result<HandshakeSignatureValid, rustls::Error> {
+        verify_tls12_signature(message, cert, dss, &self.algorithms)
+    }
+    fn verify_tls13_signature(
+        &self,
+        message: &[u8],
+        cert: &CertificateDer<'_>,
+        dss: &DigitallySignedStruct,
+    ) -> Result<HandshakeSignatureValid, rustls::Error> {
+        verify_tls13_signature(message, cert, dss, &self.algorithms)
+    }
+    fn supported_verify_schemes(&self) -> Vec<SignatureScheme> {
+        self.algorithms.supported_schemes()
+    }
+}
+
 /// What a finished client handshake negotiated, for logs, metrics and trace headers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TlsPeerInfo {
@@ -574,16 +640,21 @@ pub struct TlsPeerInfo {
     pub version: &'static str,
     /// Cipher suite, `rustls` name (e.g. `TLS13_AES_256_GCM_SHA384`).
     pub cipher_suite: &'static str,
-    /// Whether the server was authenticated (`WebPki` mode).
+    /// Whether the server was authenticated (`WebPki` mode, or `Dane` mode with `dane` set).
     pub verified: bool,
+    /// `Dane` mode: the TLSA record that authenticated the server; `None` in the other modes.
+    pub dane: Option<TlsaMatch>,
 }
 
 /// Negotiated version and cipher suite of `connection`, made with a configuration of
 /// [`tls_client_config`] in mode `verification` (a connection does not record its verifier).
-/// `None` while the handshake is in progress.
+/// `None` while the handshake is in progress. In `Dane` mode, the presented chain is checked
+/// again against the records at the current time to name the matching record (no session is
+/// resumed in this mode, the chain is the one the verifier accepted); should that check fail
+/// (a DANE-TA chain expiring in between), `verified` is false and `dane` is `None`.
 pub fn tls_peer_info(
     connection: &ClientConnection,
-    verification: TlsServerVerification,
+    verification: &TlsServerVerification,
 ) -> Option<TlsPeerInfo> {
     if connection.is_handshaking() {
         return None;
@@ -594,10 +665,28 @@ pub fn tls_peer_info(
         _ => return None,
     };
     let cipher_suite = connection.negotiated_cipher_suite()?.suite().as_str()?;
+    let (verified, dane) = match verification {
+        TlsServerVerification::Opportunistic => (false, None),
+        TlsServerVerification::WebPki => (true, None),
+        TlsServerVerification::Dane(tlsa) => {
+            let algorithms = aws_lc_rs::default_provider()
+                .signature_verification_algorithms
+                .all;
+            let dane = connection
+                .peer_certificates()
+                .and_then(|chain| chain.split_first())
+                .and_then(|(leaf, intermediates)| {
+                    tlsa.verify(leaf, intermediates, UnixTime::now(), algorithms)
+                        .ok()
+                });
+            (dane.is_some(), dane)
+        }
+    };
     Some(TlsPeerInfo {
         version,
         cipher_suite,
-        verified: verification == TlsServerVerification::WebPki,
+        verified,
+        dane,
     })
 }
 
@@ -694,7 +783,7 @@ mod client_tests {
             "mail.example.test",
         )
         .unwrap();
-        let info = tls_peer_info(&connection, TlsServerVerification::WebPki).unwrap();
+        let info = tls_peer_info(&connection, &TlsServerVerification::WebPki).unwrap();
         assert!(info.verified);
         assert_eq!(info.version, "TLSv1.3");
     }
@@ -739,7 +828,7 @@ mod client_tests {
         ] {
             let connection =
                 handshake(client(TlsServerVerification::Opportunistic, at), name).unwrap();
-            let info = tls_peer_info(&connection, TlsServerVerification::Opportunistic).unwrap();
+            let info = tls_peer_info(&connection, &TlsServerVerification::Opportunistic).unwrap();
             assert!(!info.verified);
         }
     }

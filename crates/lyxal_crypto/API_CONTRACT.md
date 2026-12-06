@@ -381,7 +381,8 @@ clients ; les hôtes ne font que brancher les connexions (`tokio_rustls::TlsConn
 `STARTTLS`) avec la version de `rustls` réexportée. Le vérificateur du mode opportuniste n'existe
 que dans ce crate ; aucun vérificateur de certificat n'est construit ailleurs.
 
-- `TlsServerVerification::{Opportunistic, WebPki}` :
+- `TlsServerVerification::{Opportunistic, WebPki, Dane(Arc<DaneTlsa>)}` (`Clone`, `PartialEq`,
+  `Eq`, `Debug` ; plus `Copy` depuis le mode `Dane`, section « DANE pour SMTP ») :
   - `Opportunistic` (RFC 7435, TLS opportuniste du courrier, comme `smtp_tls_security_level =
     may` de Postfix) : toute feuille X.509 lisible est acceptée, sans contrôle de la chaîne, des
     dates ni du nom ; la **signature de la poignée de main** (`ServerKeyExchange` en TLS 1.2,
@@ -401,11 +402,13 @@ que dans ce crate ; aucun vérificateur de certificat n'est construit ailleurs.
   sessions de la taille demandée (0 : aucune reprise). Mêmes bornes que le serveur (ALPN de plus
   de 8 noms, nom vide ou de plus de 255 octets, cache de plus de 65 536 entrées :
   `InputTooLarge`).
-- `TlsPeerInfo { version: &'static str, cipher_suite: &'static str, verified: bool }` ;
-  `tls_peer_info(&ClientConnection, TlsServerVerification) -> Option<TlsPeerInfo>` : version
+- `TlsPeerInfo { version: &'static str, cipher_suite: &'static str, verified: bool, dane:
+  Option<TlsaMatch> }` ;
+  `tls_peer_info(&ClientConnection, &TlsServerVerification) -> Option<TlsPeerInfo>` : version
   (`TLSv1.2`, `TLSv1.3`) et suite (nom de `rustls`, par exemple `TLS13_AES_256_GCM_SHA384`)
-  négociées ; `verified` vaut `true` en mode `WebPki` ; `None` tant que la poignée de main n'est
-  pas finie. Le mode est passé par l'appelant : une connexion `rustls` ne garde pas son
+  négociées ; `verified` vaut `true` en mode `WebPki`, et en mode `Dane` quand `dane` nomme
+  l'enregistrement qui a authentifié le serveur ; `None` tant que la poignée de main n'est pas
+  finie. Le mode est passé par l'appelant : une connexion `rustls` ne garde pas son
   vérificateur.
 
 Tests : poignées de main réelles en mémoire contre le serveur de `tls_server_config` ; mode
@@ -415,6 +418,91 @@ auto-signé et autorité inconnue refusés (`UnknownIssuer`) ; chaîne valide ac
 certificat échu refusés (essais unitaires, autorité de test à date fixe) ; TLS 1.2 et 1.3,
 minimum 1.3 ; SNI (nom DNS envoyé, adresse IP jamais) ; reprise de session ; bornes ; aucun
 fournisseur de processus installé ; bout en bout par `tokio-rustls` (`TlsConnector`).
+
+## DANE pour SMTP (sous-lot 7e du courrier, décision W3)
+
+Extension validée par le CTO le 5 décembre 2026 (programme courrier, lot 7, décision W3,
+question Q3 ; API du plan de `lyxal_mail` §9.4), dans une demande de fusion propre au crate.
+Écrite pour Lyxal depuis les RFC 6698, 7671 et 7672 ; Mox (`dane`, MIT) lu comme référence de
+comportement seulement (SOURCES.md). La validation DNSSEC, la base TLSA, les `CNAME`, le choix
+entre DANE, MTA-STS et TLS opportuniste appartiennent aux crates du courrier : ce crate ne
+compare que des certificats. `rustls-webpki` (ISC, déjà dans l'arbre par `rustls`) devient
+dépendance directe (ancre d'un DANE-TA, `anchor_from_trusted_cert`).
+
+- `TlsaUsage::{DaneTa, DaneEe}` (2, 3), `TlsaSelector::{FullCertificate, SubjectPublicKeyInfo}`
+  (0, 1), `TlsaMatching::{Full, Sha256, Sha512}` (0, 1, 2) ; `code() -> u8` ; `Copy`, `Eq`,
+  `Hash`.
+- `TlsaRecord::from_parts(usage: u8, selector: u8, matching: u8, data: &[u8]) ->
+  Result<Option<TlsaRecord>>` : `Ok(None)` pour un enregistrement inutilisable en SMTP (usages
+  PKIX-TA 0 et PKIX-EE 1, RFC 7672 §3.1.3 ; usage, sélecteur ou correspondance inconnus ou
+  privés) ; `Err(InvalidTlsaRecord)` pour des données mal formées d'un enregistrement
+  utilisable (empreinte de longueur autre que 32 octets en SHA-256 ou 64 en SHA-512, `Full`
+  vide, certificat `Full` illisible, clé `Full` qui n'est pas une seule séquence DER) ;
+  `Err(InputTooLarge)` au-delà de `TLSA_MAX_FULL_BYTES` (8 Kio). Un enregistrement mal formé est
+  inutilisable lui aussi (RFC 7672 §2.2) : l'appelant l'écarte ; sans enregistrement utilisable,
+  il n'emploie pas DANE (plan §9.3 du courrier). Accès `usage`, `selector`, `matching`, `data` ;
+  `Clone`, `Eq`, `Hash` ; `Debug` lisible (données publiques : empreinte en hexadécimal,
+  longueur pour `Full`).
+- `TlsaMatch { usage, selector, matching }` : enregistrement qui a authentifié la connexion.
+- `DaneTlsa::new(records: Vec<TlsaRecord>, reference_names: Vec<String>) -> Result<DaneTlsa>` :
+  1 à `DANE_MAX_TLSA_RECORDS` (32) enregistrements (aucun : `InvalidTlsaRecord`, plus :
+  `InputTooLarge`) ; 1 à `DANE_MAX_REFERENCE_NAMES` (4) noms de référence (base TLSA, nom du MX
+  et leurs formes après `CNAME`, RFC 7672 §3.2.2), noms DNS, casse ASCII ignorée, un point final
+  permis ; aucun, adresse IP, joker ou nom invalide : `InvalidServerName` ; plus :
+  `InputTooLarge`. `records()` ; `Clone`, `Eq`, `Debug`.
+- Vérificateur du mode `Dane` (dans `tls.rs` seulement) :
+  - enregistrements DANE-EE d'abord, puis DANE-TA, chacun dans l'ordre donné ; le premier qui
+    authentifie la chaîne l'emporte ;
+  - **DANE-EE** : la feuille (certificat entier ou sa `SubjectPublicKeyInfo`) correspond ; ni le
+    nom, ni les dates, ni l'émetteur ne sont contrôlés (RFC 7672 §3.1.1) ;
+  - **DANE-TA** : l'ancre est le certificat entier porté par l'enregistrement (sélecteur 0,
+    correspondance 0 : le serveur peut l'omettre, RFC 7671 §5.2.2), sinon le premier certificat
+    présenté qui correspond ; chaîne vérifiée de la feuille à cette ancre (signatures par les
+    algorithmes `aws-lc-rs`, dates à l'horloge de la configuration, usage d'authentification
+    de serveur), nom de la feuille égal à un des noms de référence (jamais le nom de la
+    connexion) ; une clé d'ancre seule (DANE-TA, SPKI, `Full`) absente de la chaîne présentée
+    ne peut pas servir d'ancre ;
+  - **contraintes de l'ancre DANE-TA** (RFC 7672 §3.1.2) : avec le sélecteur 0 (certificat
+    entier, porté par l'enregistrement ou présenté et désigné par empreinte), tout le
+    certificat de l'ancre est authentifié et ses contraintes s'appliquent : contraintes de nom
+    (gardées par `rustls-webpki`) et `pathLenConstraint` de `basicConstraints`, lu en DER par
+    le crate (lecture bornée, sans dépendance nouvelle). Une chaîne qui compte plus d'autorités
+    intermédiaires entre la feuille et l'ancre que la contrainte ne le permet est refusée
+    (`CertificateError::Other`, erreur `rustls-webpki` `PathLenConstraintViolated`), sauf si un
+    autre chemin par les certificats présentés la respecte. Tout intermédiaire compte, émis par
+    lui-même ou non ; la contrainte s'applique dès qu'elle est présente, `cA` posé ou non ;
+    `cA=TRUE` n'est pas exigé de l'ancre (aucune des RFC 7671, 7672 ne l'exige, RFC 5280 §6.1
+    ne traite pas l'ancre comme un certificat du chemin) ; ancre sans `basicConstraints` : pas
+    de limite ; extension mal formée ou répétée : `BadEncoding`. Avec le sélecteur 1 (clé),
+    seule la clé est authentifiée : **aucune contrainte** du certificat présenté n'est
+    appliquée (la RFC 7672 §3.1.2 déconseille ces ancres pour cette raison) ;
+  - SHA-256 par `lyxal_crypto::sha256`, SHA-512 par `aws-lc-rs` dans le crate (aucune fonction
+    publique nouvelle) ;
+  - signature de la poignée de main **toujours** vérifiée contre la clé de la feuille ;
+  - refus : aucune correspondance `ApplicationVerificationFailure` ; feuille illisible
+    `BadEncoding` ; ancre trouvée mais chaîne ou nom refusés : le premier refus, tel que
+    `rustls` le classe (échu, émetteur inconnu, nom).
+- `tls_client_config` en mode `Dane` : **une configuration par connexion** (les enregistrements
+  changent d'un MX à l'autre), **sans reprise de session** quel que soit
+  `session_cache_entries` (une session reprise d'une autre configuration sauterait la
+  vérification) ; `tls_peer_info` revérifie la chaîne présentée à l'heure courante pour nommer
+  l'enregistrement (`dane`).
+- `CryptoError::InvalidTlsaRecord`, `CryptoError::InvalidServerName` (nouvelles variantes).
+
+Tests : poignées de main réelles en mémoire contre le serveur de `tls_server_config`, à date
+fixe (essais unitaires `src/tls/dane_tests.rs`) et à l'heure courante par `tokio-rustls`
+(`tests/it/tls_dane.rs`) : DANE-EE auto-signé, échu et de nom faux accepté ; SHA-256, SHA-512,
+certificat entier et clé entière ; DANE-TA par l'autorité envoyée (accepté ; nom faux et date
+échue refusés), par l'intermédiaire envoyé, par la racine non envoyée portée entière (acceptée)
+ou par empreinte (refusée), autre autorité (`UnknownIssuer`) ; longueur de chemin de l'ancre
+(`pathlen:0` : feuille émise par l'ancre acceptée, un ou deux intermédiaires refusés ;
+`pathlen:1` : un intermédiaire accepté, deux refusés ; ancre portée entière ou envoyée et
+désignée par empreinte ; ancre sans `basicConstraints` et ancre par clé : aucune limite ;
+lecture DER mal formée refusée) ; aucune correspondance refusée ;
+ordre EE puis TA ; aucune reprise de session ; signature de poignée de main falsifiée refusée en
+TLS 1.2 et 1.3 ; champs inutilisables, données mal formées et bornes ; `Debug`. Cas de Mox
+transposés : empreinte trop courte, certificat illisible, ancre absente de la chaîne, ancre de
+nom faux ou échue, enregistrements utilisables et inutilisables mêlés.
 
 ## Chiffrement de fichiers en flux (P6 i)
 
