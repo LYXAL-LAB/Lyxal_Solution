@@ -1,0 +1,1260 @@
+{
+  "operations": [
+    {
+      "id": "loyalty_code_pool_count_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Compter les codes d'une réserve de codes",
+        "en": "Get code count"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "cpid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "loyalty",
+          "offer",
+          "programs",
+          "input.pid",
+          "code-pools",
+          "input.cpid",
+          "codes-count"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_reward_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les récompenses d'un programme de fidélité",
+        "en": "Get Reward Page API"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "state": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "draft"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "loyalty",
+          "offer",
+          "programs",
+          "input.pid",
+          "offers"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "state": "input.state",
+          "version": "input.version"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "offers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_reward_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une récompense",
+        "en": "Create a reward"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          },
+          "public_description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 500
+                }
+              }
+            ]
+          },
+          "public_image": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "public_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "loyalty",
+          "offer",
+          "programs",
+          "input.pid",
+          "offers"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "publicDescription": "input.public_description",
+            "publicImage": "input.public_image",
+            "publicName": "input.public_name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_voucher_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Attribuer un bon à un contact",
+        "en": "Create a voucher"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "expiration_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "loyalty_subscription_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "meta": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "reward_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "number",
+                "options": {
+                  "min_value": 0.01,
+                  "max_value": 99999999.99
+                }
+              }
+            ]
+          },
+          "valid_from": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "loyalty",
+          "offer",
+          "programs",
+          "input.pid",
+          "rewards",
+          "attribute"
+        ],
+        "body": {
+          "json": {
+            "code": "input.code",
+            "contactId": "input.contact_id",
+            "expirationDate": "input.expiration_date",
+            "loyaltySubscriptionId": "input.loyalty_subscription_id",
+            "meta": "input.meta",
+            "rewardId": "input.reward_id",
+            "value": "input.value",
+            "validFrom": "input.valid_from"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_redeem_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une demande d'utilisation d'un bon",
+        "en": "Create redeem voucher request"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "attributed_reward_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "loyalty_subscription_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "meta": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "order": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "amount": {
+                        "pipeline": [
+                          {
+                            "rule": "number"
+                          }
+                        ]
+                      },
+                      "billing": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "address": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "city": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "countryCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "paymentMethod": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "phone": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  },
+                                  "postCode": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "integer"
+                                      }
+                                    ]
+                                  },
+                                  "region": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "contact_id": {
+                        "pipeline": [
+                          {
+                            "rule": "integer"
+                          }
+                        ]
+                      },
+                      "coupons": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ]
+                      },
+                      "createdAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ]
+                      },
+                      "email": {
+                        "pipeline": [
+                          {
+                            "rule": "email",
+                            "options": {
+                              "max_length": 254
+                            }
+                          }
+                        ]
+                      },
+                      "id": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "identifiers": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "ext_id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "loyalty_subscription_id": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "required_string",
+                                        "options": {
+                                          "min_length": 1,
+                                          "max_length": 4096
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "products": {
+                        "pipeline": [
+                          {
+                            "rule": "array_objects",
+                            "options": {
+                              "allow_empty_objects": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          },
+                          {
+                            "rule": "each",
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "object",
+                                  "options": {
+                                    "schema": {
+                                      "fields": {
+                                        "category": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "array_of_strings",
+                                              "options": {
+                                                "allow_empty": true
+                                              }
+                                            },
+                                            {
+                                              "rule": "array_length",
+                                              "options": {
+                                                "max_length": 1000
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "price": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "number"
+                                            }
+                                          ]
+                                        },
+                                        "productId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        },
+                                        "quantity": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "number"
+                                            }
+                                          ]
+                                        },
+                                        "variantId": {
+                                          "pipeline": [
+                                            {
+                                              "rule": "required_string",
+                                              "options": {
+                                                "min_length": 1,
+                                                "max_length": 4096
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "unknown_keys": "reject"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      "status": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "storeId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "updatedAt": {
+                        "pipeline": [
+                          {
+                            "rule": "iso8601",
+                            "options": {
+                              "allow_fractional_seconds": true
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "reward_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "ttl": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "auto_complete": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "loyalty",
+          "offer",
+          "programs",
+          "input.pid",
+          "rewards",
+          "redeem"
+        ],
+        "body": {
+          "json": {
+            "attributedRewardId": "input.attributed_reward_id",
+            "code": "input.code",
+            "contactId": "input.contact_id",
+            "loyaltySubscriptionId": "input.loyalty_subscription_id",
+            "meta": "input.meta",
+            "order": "input.order",
+            "rewardId": "input.reward_id",
+            "ttl": "input.ttl",
+            "autoComplete": "input.auto_complete"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_redeem_complete",
+      "effect": "write",
+      "labels": {
+        "fr": "Terminer une demande d'utilisation d'un bon",
+        "en": "Complete redeem voucher request"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "tid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "loyalty",
+          "offer",
+          "programs",
+          "input.pid",
+          "rewards",
+          "redeem",
+          "input.tid",
+          "complete"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_voucher_revoke",
+      "effect": "write",
+      "labels": {
+        "fr": "Révoquer des bons",
+        "en": "Revoke vouchers"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "attributed_reward_ids": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "loyalty",
+          "offer",
+          "programs",
+          "input.pid",
+          "rewards",
+          "revoke"
+        ],
+        "query": {
+          "attributedRewardIds": "input.attributed_reward_ids"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_reward_validate",
+      "effect": "write",
+      "labels": {
+        "fr": "Valider une récompense",
+        "en": "Validate a reward"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "attributed_reward_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          },
+          "code": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "loyalty_subscription_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "point_of_sell_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reward_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "loyalty",
+          "offer",
+          "programs",
+          "input.pid",
+          "rewards",
+          "validate"
+        ],
+        "body": {
+          "json": {
+            "attributedRewardId": "input.attributed_reward_id",
+            "code": "input.code",
+            "contactId": "input.contact_id",
+            "loyaltySubscriptionId": "input.loyalty_subscription_id",
+            "pointOfSellId": "input.point_of_sell_id",
+            "rewardId": "input.reward_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_reward_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une récompense",
+        "en": "Get reward information"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "rid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "draft"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "loyalty",
+          "offer",
+          "programs",
+          "input.pid",
+          "rewards",
+          "input.rid"
+        ],
+        "query": {
+          "version": "input.version"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_voucher_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les bons d'un contact",
+        "en": "Get voucher for a contact"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_field": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "updatedAt",
+                    "createdAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "metadata_key_value": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "reward_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "loyalty",
+          "offer",
+          "programs",
+          "input.pid",
+          "vouchers"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "sort": "input.sort",
+          "sortField": "input.sort_field",
+          "contactId": "input.contact_id",
+          "metadata_key_value": "input.metadata_key_value",
+          "rewardId": "input.reward_id"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/contactRewards",
+        "key": "vouchers"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

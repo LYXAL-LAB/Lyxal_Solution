@@ -1,0 +1,2232 @@
+{
+  "operations": [
+    {
+      "id": "crm_pipeline_rule_get",
+      "effect": "read",
+      "scopes": [
+        "crm.pipelines.governance.read"
+      ],
+      "labels": {
+        "fr": "Lire les règles d'un pipeline",
+        "en": "Retrieve rules"
+      },
+      "input": {
+        "fields": {
+          "object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "pipelines-rules",
+          "2026-09",
+          "input.object_type_id",
+          "input.pipeline_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_pipeline_rule_replace",
+      "effect": "write",
+      "scopes": [
+        "crm.pipelines.governance.write"
+      ],
+      "labels": {
+        "fr": "Remplacer les règles d'un pipeline",
+        "en": "Update rules (Replace)"
+      },
+      "input": {
+        "fields": {
+          "object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "approval_stage": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "approvalComment": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "approvalMode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ALL",
+                                "ANY"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "approverUserIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "conditionalApprovalFilterBranch": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "pipelineStageId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "governance_validation_rules": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "noBackwardsMovementRule": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enabledForAllStages": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "pipelineStageIds": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "noSkippingStagesRule": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "enabledForAllStages": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "boolean"
+                                      }
+                                    ],
+                                    "required": true
+                                  },
+                                  "pipelineStageIds": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "objectCreationRule": {
+                        "pipeline": [
+                          {
+                            "rule": "is_object"
+                          },
+                          {
+                            "rule": "object",
+                            "options": {
+                              "schema": {
+                                "fields": {
+                                  "pipelineStageIds": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "array_of_strings",
+                                        "options": {
+                                          "allow_empty": true
+                                        }
+                                      },
+                                      {
+                                        "rule": "array_length",
+                                        "options": {
+                                          "max_length": 1000
+                                        }
+                                      }
+                                    ],
+                                    "required": true
+                                  }
+                                },
+                                "unknown_keys": "reject"
+                              }
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "crm",
+          "pipelines-rules",
+          "2026-09",
+          "input.object_type_id",
+          "input.pipeline_id"
+        ],
+        "body": {
+          "json": {
+            "approvalStage": "input.approval_stage",
+            "governanceValidationRules": "input.governance_validation_rules"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_pipeline_rule_update",
+      "effect": "write",
+      "scopes": [
+        "crm.pipelines.governance.write"
+      ],
+      "labels": {
+        "fr": "Modifier les règles d'un pipeline",
+        "en": "Update rules (Partial)"
+      },
+      "input": {
+        "fields": {
+          "object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "approval_stage": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "approvalComment": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "approvalMode": {
+                        "pipeline": [
+                          {
+                            "rule": "enum",
+                            "options": {
+                              "allowed": [
+                                "ALL",
+                                "ANY"
+                              ],
+                              "case_sensitive": true
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "approverUserIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "conditionalApprovalFilterBranch": {
+                        "pipeline": [
+                          {
+                            "rule": "max_serialized_length",
+                            "options": {
+                              "max_length": 65536
+                            }
+                          }
+                        ]
+                      },
+                      "pipelineStageId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "no_backwards_movement_rule": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "enabledForAllStages": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "pipelineStageIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "no_skipping_stages_rule": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "enabledForAllStages": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ],
+                        "required": true
+                      },
+                      "pipelineStageIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "object_creation_rule": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "pipelineStageIds": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "crm",
+          "pipelines-rules",
+          "2026-09",
+          "input.object_type_id",
+          "input.pipeline_id"
+        ],
+        "body": {
+          "json": {
+            "approvalStage": "input.approval_stage",
+            "noBackwardsMovementRule": "input.no_backwards_movement_rule",
+            "noSkippingStagesRule": "input.no_skipping_stages_rule",
+            "objectCreationRule": "input.object_creation_rule"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_pipeline_rule_delete",
+      "effect": "write",
+      "scopes": [
+        "crm.pipelines.governance.write"
+      ],
+      "labels": {
+        "fr": "Supprimer les règles d'un pipeline",
+        "en": "Delete"
+      },
+      "input": {
+        "fields": {
+          "object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "crm",
+          "pipelines-rules",
+          "2026-09",
+          "input.object_type_id",
+          "input.pipeline_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_pipeline_rule_approval_start",
+      "effect": "write",
+      "scopes": [
+        "crm.pipelines.governance.write"
+      ],
+      "labels": {
+        "fr": "Demander l'approbation d'un changement d'étape",
+        "en": "Start Approval"
+      },
+      "input": {
+        "fields": {
+          "object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "object_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "crm",
+          "pipelines-rules",
+          "2026-09",
+          "input.object_type_id",
+          "input.pipeline_id",
+          "approvals",
+          "start"
+        ],
+        "body": {
+          "json": {
+            "objectId": "input.object_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_pipeline_rule_approval_get",
+      "effect": "read",
+      "scopes": [
+        "crm.pipelines.approval.read"
+      ],
+      "labels": {
+        "fr": "Lire l'approbation en cours d'un enregistrement",
+        "en": "Retrieve Approval"
+      },
+      "input": {
+        "fields": {
+          "object_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "pipelines-rules",
+          "2026-09",
+          "input.object_type_id",
+          "input.pipeline_id",
+          "approvals",
+          "input.object_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_pipeline_rule_stage_edit_permission_list",
+      "effect": "read",
+      "scopes": [
+        "crm.pipelines.stage_permissions.read"
+      ],
+      "labels": {
+        "fr": "Lire les droits de changement d'étape d'un pipeline",
+        "en": "Retrieve permissions"
+      },
+      "input": {
+        "fields": {
+          "object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "pipelines-rules",
+          "2026-09",
+          "input.object_type_id",
+          "input.pipeline_id",
+          "stage-edit-permissions"
+        ]
+      },
+      "output": {
+        "pointer": "/stages",
+        "key": "stage_edit_permissions"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_pipeline_rule_stage_edit_permission_update",
+      "effect": "write",
+      "scopes": [
+        "crm.pipelines.stage_permissions.write"
+      ],
+      "labels": {
+        "fr": "Modifier les droits de changement d'étape d'un pipeline",
+        "en": "Update permissions"
+      },
+      "input": {
+        "fields": {
+          "object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "stages": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "permissionMode": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "OPEN",
+                                      "RESTRICTED"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "pipelineStageId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "superAdmin": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "teamIds": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "userIds": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "crm",
+          "pipelines-rules",
+          "2026-09",
+          "input.object_type_id",
+          "input.pipeline_id",
+          "stage-edit-permissions"
+        ],
+        "body": {
+          "json": {
+            "stages": "input.stages"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_pipeline_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les pipelines d'un type d'objet",
+        "en": "Retrieve pipelines"
+      },
+      "input": {
+        "fields": {
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "pipelines",
+          "2026-09",
+          "input.object_type"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_pipeline_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un pipeline",
+        "en": "Create pipeline"
+      },
+      "input": {
+        "fields": {
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "display_order": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "stages": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "displayOrder": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "label": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "metadata": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "stageId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "crm",
+          "pipelines",
+          "2026-09",
+          "input.object_type"
+        ],
+        "body": {
+          "json": {
+            "displayOrder": "input.display_order",
+            "label": "input.label",
+            "pipelineId": "input.pipeline_id",
+            "stages": "input.stages"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_pipeline_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un pipeline",
+        "en": "Retrieve pipeline"
+      },
+      "input": {
+        "fields": {
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "pipelines",
+          "2026-09",
+          "input.object_type",
+          "input.pipeline_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_pipeline_replace",
+      "effect": "write",
+      "labels": {
+        "fr": "Remplacer un pipeline",
+        "en": "Update pipeline (Replace)"
+      },
+      "input": {
+        "fields": {
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "validate_deal_stage_usages_before_delete": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "validate_references_before_delete": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "display_order": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "stages": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "displayOrder": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "label": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "metadata": {
+                              "pipeline": [
+                                {
+                                  "rule": "is_object"
+                                },
+                                {
+                                  "rule": "max_serialized_length",
+                                  "options": {
+                                    "max_length": 65536
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "stageId": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "crm",
+          "pipelines",
+          "2026-09",
+          "input.object_type",
+          "input.pipeline_id"
+        ],
+        "query": {
+          "validateDealStageUsagesBeforeDelete": "input.validate_deal_stage_usages_before_delete",
+          "validateReferencesBeforeDelete": "input.validate_references_before_delete"
+        },
+        "body": {
+          "json": {
+            "displayOrder": "input.display_order",
+            "label": "input.label",
+            "stages": "input.stages"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_pipeline_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un pipeline",
+        "en": "Update pipeline (Partial)"
+      },
+      "input": {
+        "fields": {
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "validate_deal_stage_usages_before_delete": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "validate_references_before_delete": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "display_order": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "crm",
+          "pipelines",
+          "2026-09",
+          "input.object_type",
+          "input.pipeline_id"
+        ],
+        "query": {
+          "validateDealStageUsagesBeforeDelete": "input.validate_deal_stage_usages_before_delete",
+          "validateReferencesBeforeDelete": "input.validate_references_before_delete"
+        },
+        "body": {
+          "json": {
+            "archived": "input.archived",
+            "displayOrder": "input.display_order",
+            "label": "input.label"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_pipeline_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un pipeline",
+        "en": "Delete pipeline"
+      },
+      "input": {
+        "fields": {
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "validate_deal_stage_usages_before_delete": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "validate_references_before_delete": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "crm",
+          "pipelines",
+          "2026-09",
+          "input.object_type",
+          "input.pipeline_id"
+        ],
+        "query": {
+          "validateDealStageUsagesBeforeDelete": "input.validate_deal_stage_usages_before_delete",
+          "validateReferencesBeforeDelete": "input.validate_references_before_delete"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_pipeline_audit_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le journal des modifications d'un pipeline",
+        "en": "Retrieve audit logs"
+      },
+      "input": {
+        "fields": {
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "pipelines",
+          "2026-09",
+          "input.object_type",
+          "input.pipeline_id",
+          "audit"
+        ]
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "audit"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_pipeline_stage_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les étapes d'un pipeline",
+        "en": "List stages"
+      },
+      "input": {
+        "fields": {
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "pipelines",
+          "2026-09",
+          "input.object_type",
+          "input.pipeline_id",
+          "stages"
+        ]
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "stages"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_pipeline_stage_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une étape de pipeline",
+        "en": "Create Stage"
+      },
+      "input": {
+        "fields": {
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "display_order": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "stage_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "crm",
+          "pipelines",
+          "2026-09",
+          "input.object_type",
+          "input.pipeline_id",
+          "stages"
+        ],
+        "body": {
+          "json": {
+            "displayOrder": "input.display_order",
+            "label": "input.label",
+            "metadata": "input.metadata",
+            "stageId": "input.stage_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_pipeline_stage_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une étape de pipeline",
+        "en": "Retrieve stage"
+      },
+      "input": {
+        "fields": {
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "stage_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "pipelines",
+          "2026-09",
+          "input.object_type",
+          "input.pipeline_id",
+          "stages",
+          "input.stage_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_pipeline_stage_replace",
+      "effect": "write",
+      "labels": {
+        "fr": "Remplacer une étape de pipeline",
+        "en": "Update stage"
+      },
+      "input": {
+        "fields": {
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "stage_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "display_order": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "crm",
+          "pipelines",
+          "2026-09",
+          "input.object_type",
+          "input.pipeline_id",
+          "stages",
+          "input.stage_id"
+        ],
+        "body": {
+          "json": {
+            "displayOrder": "input.display_order",
+            "label": "input.label",
+            "metadata": "input.metadata"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_pipeline_stage_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une étape de pipeline",
+        "en": "Update stage (Partial)"
+      },
+      "input": {
+        "fields": {
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "stage_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "display_order": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "metadata": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "crm",
+          "pipelines",
+          "2026-09",
+          "input.object_type",
+          "input.pipeline_id",
+          "stages",
+          "input.stage_id"
+        ],
+        "body": {
+          "json": {
+            "archived": "input.archived",
+            "displayOrder": "input.display_order",
+            "label": "input.label",
+            "metadata": "input.metadata"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_pipeline_stage_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une étape de pipeline",
+        "en": "Delete stage"
+      },
+      "input": {
+        "fields": {
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "stage_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "validate_references_before_delete": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "crm",
+          "pipelines",
+          "2026-09",
+          "input.object_type",
+          "input.pipeline_id",
+          "stages",
+          "input.stage_id"
+        ],
+        "query": {
+          "validateReferencesBeforeDelete": "input.validate_references_before_delete"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_pipeline_stage_audit_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le journal des modifications d'une étape de pipeline",
+        "en": "Retrieve stage audit"
+      },
+      "input": {
+        "fields": {
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pipeline_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "stage_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "pipelines",
+          "2026-09",
+          "input.object_type",
+          "input.pipeline_id",
+          "stages",
+          "input.stage_id",
+          "audit"
+        ]
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "audit"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    }
+  ]
+}

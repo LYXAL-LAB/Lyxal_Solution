@@ -1,0 +1,323 @@
+{
+  "operations": [
+    {
+      "id": "contact_consent_group_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les groupes de consentement",
+        "en": "List all consent groups"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 50
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "signup_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "manual",
+                    "automatic"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts",
+          "consent-groups"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "id": "input.id",
+          "name": "input.name",
+          "signupMode": "input.signup_mode"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/consentGroups",
+        "key": "consent_groups"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "contact_consent_group_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un groupe de consentement",
+        "en": "Create a consent group"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "signup_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "manual",
+                    "automatic"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "list_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "contacts",
+          "consent-groups"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "signupMode": "input.signup_mode",
+            "listIds": "input.list_ids"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "contact_consent_group_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un groupe de consentement",
+        "en": "Get a consent group"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "contacts",
+          "consent-groups",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "contact_consent_group_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un groupe de consentement",
+        "en": "Update a consent group"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "signup_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "manual",
+                    "automatic"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "contacts",
+          "consent-groups",
+          "input.id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "description": "input.description",
+            "signupMode": "input.signup_mode"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "contact_consent_group_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un groupe de consentement",
+        "en": "Delete a consent group"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "contacts",
+          "consent-groups",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

@@ -1,0 +1,2248 @@
+{
+  "operations": [
+    {
+      "id": "currency_central_fx_rate_currency_add",
+      "effect": "write",
+      "scopes": [
+        "settings.currencies.write"
+      ],
+      "labels": {
+        "fr": "Ajouter une devise aux taux de change centralisés",
+        "en": "Add a new currency with central exchange rates."
+      },
+      "input": {
+        "fields": {
+          "currency_code": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AED",
+                    "AFN",
+                    "ALL",
+                    "AMD",
+                    "ANG",
+                    "AOA",
+                    "ARS",
+                    "AUD",
+                    "AWG",
+                    "AZN",
+                    "BAM",
+                    "BBD",
+                    "BDT",
+                    "BGN",
+                    "BHD",
+                    "BIF",
+                    "BMD",
+                    "BND",
+                    "BOB",
+                    "BOV",
+                    "BRL",
+                    "BSD",
+                    "BTN",
+                    "BWP",
+                    "BYN",
+                    "BZD",
+                    "CAD",
+                    "CDF",
+                    "CHE",
+                    "CHF",
+                    "CHW",
+                    "CLF",
+                    "CLP",
+                    "CNY",
+                    "COP",
+                    "COU",
+                    "CRC",
+                    "CUC",
+                    "CUP",
+                    "CVE",
+                    "CZK",
+                    "DJF",
+                    "DKK",
+                    "DOP",
+                    "DZD",
+                    "EGP",
+                    "ERN",
+                    "ETB",
+                    "EUR",
+                    "FJD",
+                    "FKP",
+                    "GBP",
+                    "GEL",
+                    "GHS",
+                    "GIP",
+                    "GMD",
+                    "GNF",
+                    "GTQ",
+                    "GYD",
+                    "HKD",
+                    "HNL",
+                    "HRK",
+                    "HTG",
+                    "HUF",
+                    "IDR",
+                    "ILS",
+                    "INR",
+                    "IQD",
+                    "IRR",
+                    "ISK",
+                    "JMD",
+                    "JOD",
+                    "JPY",
+                    "KES",
+                    "KGS",
+                    "KHR",
+                    "KMF",
+                    "KPW",
+                    "KRW",
+                    "KWD",
+                    "KYD",
+                    "KZT",
+                    "LAK",
+                    "LBP",
+                    "LKR",
+                    "LRD",
+                    "LSL",
+                    "LYD",
+                    "MAD",
+                    "MDL",
+                    "MGA",
+                    "MKD",
+                    "MMK",
+                    "MNT",
+                    "MOP",
+                    "MRU",
+                    "MUR",
+                    "MVR",
+                    "MWK",
+                    "MXN",
+                    "MXV",
+                    "MYR",
+                    "MZN",
+                    "NAD",
+                    "NGN",
+                    "NIO",
+                    "NOK",
+                    "NPR",
+                    "NZD",
+                    "OMR",
+                    "PAB",
+                    "PEN",
+                    "PGK",
+                    "PHP",
+                    "PKR",
+                    "PLN",
+                    "PYG",
+                    "QAR",
+                    "RON",
+                    "RSD",
+                    "RUB",
+                    "RWF",
+                    "SAR",
+                    "SBD",
+                    "SCR",
+                    "SDG",
+                    "SEK",
+                    "SGD",
+                    "SHP",
+                    "SLL",
+                    "SOS",
+                    "SRD",
+                    "SSP",
+                    "STN",
+                    "SVC",
+                    "SYP",
+                    "SZL",
+                    "THB",
+                    "TJS",
+                    "TMT",
+                    "TND",
+                    "TOP",
+                    "TRY",
+                    "TTD",
+                    "TWD",
+                    "TZS",
+                    "UAH",
+                    "UGX",
+                    "USD",
+                    "USN",
+                    "UYI",
+                    "UYU",
+                    "UZS",
+                    "VEF",
+                    "VND",
+                    "VUV",
+                    "WST",
+                    "XAF",
+                    "XAG",
+                    "XAU",
+                    "XBA",
+                    "XBB",
+                    "XBC",
+                    "XBD",
+                    "XCD",
+                    "XDR",
+                    "XOF",
+                    "XPD",
+                    "XPF",
+                    "XPT",
+                    "XSU",
+                    "XUA",
+                    "YER",
+                    "ZAR",
+                    "ZMW",
+                    "ZWL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "settings",
+          "currencies",
+          "2026-09",
+          "central-fx-rates",
+          "add-currency"
+        ],
+        "body": {
+          "json": {
+            "currencyCode": "input.currency_code"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "currency_central_fx_rate_information_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les informations des taux de change centralisés",
+        "en": "Retrieve information about the central exchange rates feature."
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "currencies",
+          "2026-09",
+          "central-fx-rates",
+          "information"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "currency_central_fx_rate_unsupported_currency_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les devises absentes des taux de change centralisés",
+        "en": "Retrieve currencies not supported by central exchange rates."
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "currencies",
+          "2026-09",
+          "central-fx-rates",
+          "unsupported-currencies"
+        ]
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "unsupported_currencies"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "currency_code_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les codes de devise",
+        "en": "Get all currency codes"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "currencies",
+          "2026-09",
+          "codes"
+        ]
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "codes"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "currency_company_currency_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la devise de l'entreprise",
+        "en": "Get the company currency"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "currencies",
+          "2026-09",
+          "company-currency"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "currency_company_currency_update",
+      "effect": "write",
+      "scopes": [
+        "settings.currencies.write"
+      ],
+      "labels": {
+        "fr": "Définir la devise de l'entreprise",
+        "en": "Set or update the company currency."
+      },
+      "input": {
+        "fields": {
+          "currency_code": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AED",
+                    "AFN",
+                    "ALL",
+                    "AMD",
+                    "ANG",
+                    "AOA",
+                    "ARS",
+                    "AUD",
+                    "AWG",
+                    "AZN",
+                    "BAM",
+                    "BBD",
+                    "BDT",
+                    "BGN",
+                    "BHD",
+                    "BIF",
+                    "BMD",
+                    "BND",
+                    "BOB",
+                    "BOV",
+                    "BRL",
+                    "BSD",
+                    "BTN",
+                    "BWP",
+                    "BYN",
+                    "BZD",
+                    "CAD",
+                    "CDF",
+                    "CHE",
+                    "CHF",
+                    "CHW",
+                    "CLF",
+                    "CLP",
+                    "CNY",
+                    "COP",
+                    "COU",
+                    "CRC",
+                    "CUC",
+                    "CUP",
+                    "CVE",
+                    "CZK",
+                    "DJF",
+                    "DKK",
+                    "DOP",
+                    "DZD",
+                    "EGP",
+                    "ERN",
+                    "ETB",
+                    "EUR",
+                    "FJD",
+                    "FKP",
+                    "GBP",
+                    "GEL",
+                    "GHS",
+                    "GIP",
+                    "GMD",
+                    "GNF",
+                    "GTQ",
+                    "GYD",
+                    "HKD",
+                    "HNL",
+                    "HRK",
+                    "HTG",
+                    "HUF",
+                    "IDR",
+                    "ILS",
+                    "INR",
+                    "IQD",
+                    "IRR",
+                    "ISK",
+                    "JMD",
+                    "JOD",
+                    "JPY",
+                    "KES",
+                    "KGS",
+                    "KHR",
+                    "KMF",
+                    "KPW",
+                    "KRW",
+                    "KWD",
+                    "KYD",
+                    "KZT",
+                    "LAK",
+                    "LBP",
+                    "LKR",
+                    "LRD",
+                    "LSL",
+                    "LYD",
+                    "MAD",
+                    "MDL",
+                    "MGA",
+                    "MKD",
+                    "MMK",
+                    "MNT",
+                    "MOP",
+                    "MRU",
+                    "MUR",
+                    "MVR",
+                    "MWK",
+                    "MXN",
+                    "MXV",
+                    "MYR",
+                    "MZN",
+                    "NAD",
+                    "NGN",
+                    "NIO",
+                    "NOK",
+                    "NPR",
+                    "NZD",
+                    "OMR",
+                    "PAB",
+                    "PEN",
+                    "PGK",
+                    "PHP",
+                    "PKR",
+                    "PLN",
+                    "PYG",
+                    "QAR",
+                    "RON",
+                    "RSD",
+                    "RUB",
+                    "RWF",
+                    "SAR",
+                    "SBD",
+                    "SCR",
+                    "SDG",
+                    "SEK",
+                    "SGD",
+                    "SHP",
+                    "SLL",
+                    "SOS",
+                    "SRD",
+                    "SSP",
+                    "STN",
+                    "SVC",
+                    "SYP",
+                    "SZL",
+                    "THB",
+                    "TJS",
+                    "TMT",
+                    "TND",
+                    "TOP",
+                    "TRY",
+                    "TTD",
+                    "TWD",
+                    "TZS",
+                    "UAH",
+                    "UGX",
+                    "USD",
+                    "USN",
+                    "UYI",
+                    "UYU",
+                    "UZS",
+                    "VEF",
+                    "VND",
+                    "VUV",
+                    "WST",
+                    "XAF",
+                    "XAG",
+                    "XAU",
+                    "XBA",
+                    "XBB",
+                    "XBC",
+                    "XBD",
+                    "XCD",
+                    "XDR",
+                    "XOF",
+                    "XPD",
+                    "XPF",
+                    "XPT",
+                    "XSU",
+                    "XUA",
+                    "YER",
+                    "ZAR",
+                    "ZMW",
+                    "ZWL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "settings",
+          "currencies",
+          "2026-09",
+          "company-currency"
+        ],
+        "body": {
+          "json": {
+            "currencyCode": "input.currency_code"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "currency_exchange_rate_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les taux de change",
+        "en": "Get exchange rates"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "from_currency_code": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AED",
+                    "AFN",
+                    "ALL",
+                    "AMD",
+                    "ANG",
+                    "AOA",
+                    "ARS",
+                    "AUD",
+                    "AWG",
+                    "AZN",
+                    "BAM",
+                    "BBD",
+                    "BDT",
+                    "BGN",
+                    "BHD",
+                    "BIF",
+                    "BMD",
+                    "BND",
+                    "BOB",
+                    "BOV",
+                    "BRL",
+                    "BSD",
+                    "BTN",
+                    "BWP",
+                    "BYN",
+                    "BZD",
+                    "CAD",
+                    "CDF",
+                    "CHE",
+                    "CHF",
+                    "CHW",
+                    "CLF",
+                    "CLP",
+                    "CNY",
+                    "COP",
+                    "COU",
+                    "CRC",
+                    "CUC",
+                    "CUP",
+                    "CVE",
+                    "CZK",
+                    "DJF",
+                    "DKK",
+                    "DOP",
+                    "DZD",
+                    "EGP",
+                    "ERN",
+                    "ETB",
+                    "EUR",
+                    "FJD",
+                    "FKP",
+                    "GBP",
+                    "GEL",
+                    "GHS",
+                    "GIP",
+                    "GMD",
+                    "GNF",
+                    "GTQ",
+                    "GYD",
+                    "HKD",
+                    "HNL",
+                    "HRK",
+                    "HTG",
+                    "HUF",
+                    "IDR",
+                    "ILS",
+                    "INR",
+                    "IQD",
+                    "IRR",
+                    "ISK",
+                    "JMD",
+                    "JOD",
+                    "JPY",
+                    "KES",
+                    "KGS",
+                    "KHR",
+                    "KMF",
+                    "KPW",
+                    "KRW",
+                    "KWD",
+                    "KYD",
+                    "KZT",
+                    "LAK",
+                    "LBP",
+                    "LKR",
+                    "LRD",
+                    "LSL",
+                    "LYD",
+                    "MAD",
+                    "MDL",
+                    "MGA",
+                    "MKD",
+                    "MMK",
+                    "MNT",
+                    "MOP",
+                    "MRU",
+                    "MUR",
+                    "MVR",
+                    "MWK",
+                    "MXN",
+                    "MXV",
+                    "MYR",
+                    "MZN",
+                    "NAD",
+                    "NGN",
+                    "NIO",
+                    "NOK",
+                    "NPR",
+                    "NZD",
+                    "OMR",
+                    "PAB",
+                    "PEN",
+                    "PGK",
+                    "PHP",
+                    "PKR",
+                    "PLN",
+                    "PYG",
+                    "QAR",
+                    "RON",
+                    "RSD",
+                    "RUB",
+                    "RWF",
+                    "SAR",
+                    "SBD",
+                    "SCR",
+                    "SDG",
+                    "SEK",
+                    "SGD",
+                    "SHP",
+                    "SLL",
+                    "SOS",
+                    "SRD",
+                    "SSP",
+                    "STN",
+                    "SVC",
+                    "SYP",
+                    "SZL",
+                    "THB",
+                    "TJS",
+                    "TMT",
+                    "TND",
+                    "TOP",
+                    "TRY",
+                    "TTD",
+                    "TWD",
+                    "TZS",
+                    "UAH",
+                    "UGX",
+                    "USD",
+                    "USN",
+                    "UYI",
+                    "UYU",
+                    "UZS",
+                    "VEF",
+                    "VND",
+                    "VUV",
+                    "WST",
+                    "XAF",
+                    "XAG",
+                    "XAU",
+                    "XBA",
+                    "XBB",
+                    "XBC",
+                    "XBD",
+                    "XCD",
+                    "XDR",
+                    "XOF",
+                    "XPD",
+                    "XPF",
+                    "XPT",
+                    "XSU",
+                    "XUA",
+                    "YER",
+                    "ZAR",
+                    "ZMW",
+                    "ZWL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "to_currency_code": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AED",
+                    "AFN",
+                    "ALL",
+                    "AMD",
+                    "ANG",
+                    "AOA",
+                    "ARS",
+                    "AUD",
+                    "AWG",
+                    "AZN",
+                    "BAM",
+                    "BBD",
+                    "BDT",
+                    "BGN",
+                    "BHD",
+                    "BIF",
+                    "BMD",
+                    "BND",
+                    "BOB",
+                    "BOV",
+                    "BRL",
+                    "BSD",
+                    "BTN",
+                    "BWP",
+                    "BYN",
+                    "BZD",
+                    "CAD",
+                    "CDF",
+                    "CHE",
+                    "CHF",
+                    "CHW",
+                    "CLF",
+                    "CLP",
+                    "CNY",
+                    "COP",
+                    "COU",
+                    "CRC",
+                    "CUC",
+                    "CUP",
+                    "CVE",
+                    "CZK",
+                    "DJF",
+                    "DKK",
+                    "DOP",
+                    "DZD",
+                    "EGP",
+                    "ERN",
+                    "ETB",
+                    "EUR",
+                    "FJD",
+                    "FKP",
+                    "GBP",
+                    "GEL",
+                    "GHS",
+                    "GIP",
+                    "GMD",
+                    "GNF",
+                    "GTQ",
+                    "GYD",
+                    "HKD",
+                    "HNL",
+                    "HRK",
+                    "HTG",
+                    "HUF",
+                    "IDR",
+                    "ILS",
+                    "INR",
+                    "IQD",
+                    "IRR",
+                    "ISK",
+                    "JMD",
+                    "JOD",
+                    "JPY",
+                    "KES",
+                    "KGS",
+                    "KHR",
+                    "KMF",
+                    "KPW",
+                    "KRW",
+                    "KWD",
+                    "KYD",
+                    "KZT",
+                    "LAK",
+                    "LBP",
+                    "LKR",
+                    "LRD",
+                    "LSL",
+                    "LYD",
+                    "MAD",
+                    "MDL",
+                    "MGA",
+                    "MKD",
+                    "MMK",
+                    "MNT",
+                    "MOP",
+                    "MRU",
+                    "MUR",
+                    "MVR",
+                    "MWK",
+                    "MXN",
+                    "MXV",
+                    "MYR",
+                    "MZN",
+                    "NAD",
+                    "NGN",
+                    "NIO",
+                    "NOK",
+                    "NPR",
+                    "NZD",
+                    "OMR",
+                    "PAB",
+                    "PEN",
+                    "PGK",
+                    "PHP",
+                    "PKR",
+                    "PLN",
+                    "PYG",
+                    "QAR",
+                    "RON",
+                    "RSD",
+                    "RUB",
+                    "RWF",
+                    "SAR",
+                    "SBD",
+                    "SCR",
+                    "SDG",
+                    "SEK",
+                    "SGD",
+                    "SHP",
+                    "SLL",
+                    "SOS",
+                    "SRD",
+                    "SSP",
+                    "STN",
+                    "SVC",
+                    "SYP",
+                    "SZL",
+                    "THB",
+                    "TJS",
+                    "TMT",
+                    "TND",
+                    "TOP",
+                    "TRY",
+                    "TTD",
+                    "TWD",
+                    "TZS",
+                    "UAH",
+                    "UGX",
+                    "USD",
+                    "USN",
+                    "UYI",
+                    "UYU",
+                    "UZS",
+                    "VEF",
+                    "VND",
+                    "VUV",
+                    "WST",
+                    "XAF",
+                    "XAG",
+                    "XAU",
+                    "XBA",
+                    "XBB",
+                    "XBC",
+                    "XBD",
+                    "XCD",
+                    "XDR",
+                    "XOF",
+                    "XPD",
+                    "XPF",
+                    "XPT",
+                    "XSU",
+                    "XUA",
+                    "YER",
+                    "ZAR",
+                    "ZMW",
+                    "ZWL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "currencies",
+          "2026-09",
+          "exchange-rates"
+        ],
+        "query": {
+          "after": "input.after",
+          "fromCurrencyCode": "input.from_currency_code",
+          "limit": "input.limit",
+          "toCurrencyCode": "input.to_currency_code"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "exchange_rates"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "currency_exchange_rate_create",
+      "effect": "write",
+      "scopes": [
+        "settings.currencies.write"
+      ],
+      "labels": {
+        "fr": "Ajouter un taux de change",
+        "en": "Add a new exchange rate"
+      },
+      "input": {
+        "fields": {
+          "conversion_rate": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "effective_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "from_currency_code": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AED",
+                    "AFN",
+                    "ALL",
+                    "AMD",
+                    "ANG",
+                    "AOA",
+                    "ARS",
+                    "AUD",
+                    "AWG",
+                    "AZN",
+                    "BAM",
+                    "BBD",
+                    "BDT",
+                    "BGN",
+                    "BHD",
+                    "BIF",
+                    "BMD",
+                    "BND",
+                    "BOB",
+                    "BOV",
+                    "BRL",
+                    "BSD",
+                    "BTN",
+                    "BWP",
+                    "BYN",
+                    "BZD",
+                    "CAD",
+                    "CDF",
+                    "CHE",
+                    "CHF",
+                    "CHW",
+                    "CLF",
+                    "CLP",
+                    "CNY",
+                    "COP",
+                    "COU",
+                    "CRC",
+                    "CUC",
+                    "CUP",
+                    "CVE",
+                    "CZK",
+                    "DJF",
+                    "DKK",
+                    "DOP",
+                    "DZD",
+                    "EGP",
+                    "ERN",
+                    "ETB",
+                    "EUR",
+                    "FJD",
+                    "FKP",
+                    "GBP",
+                    "GEL",
+                    "GHS",
+                    "GIP",
+                    "GMD",
+                    "GNF",
+                    "GTQ",
+                    "GYD",
+                    "HKD",
+                    "HNL",
+                    "HRK",
+                    "HTG",
+                    "HUF",
+                    "IDR",
+                    "ILS",
+                    "INR",
+                    "IQD",
+                    "IRR",
+                    "ISK",
+                    "JMD",
+                    "JOD",
+                    "JPY",
+                    "KES",
+                    "KGS",
+                    "KHR",
+                    "KMF",
+                    "KPW",
+                    "KRW",
+                    "KWD",
+                    "KYD",
+                    "KZT",
+                    "LAK",
+                    "LBP",
+                    "LKR",
+                    "LRD",
+                    "LSL",
+                    "LYD",
+                    "MAD",
+                    "MDL",
+                    "MGA",
+                    "MKD",
+                    "MMK",
+                    "MNT",
+                    "MOP",
+                    "MRU",
+                    "MUR",
+                    "MVR",
+                    "MWK",
+                    "MXN",
+                    "MXV",
+                    "MYR",
+                    "MZN",
+                    "NAD",
+                    "NGN",
+                    "NIO",
+                    "NOK",
+                    "NPR",
+                    "NZD",
+                    "OMR",
+                    "PAB",
+                    "PEN",
+                    "PGK",
+                    "PHP",
+                    "PKR",
+                    "PLN",
+                    "PYG",
+                    "QAR",
+                    "RON",
+                    "RSD",
+                    "RUB",
+                    "RWF",
+                    "SAR",
+                    "SBD",
+                    "SCR",
+                    "SDG",
+                    "SEK",
+                    "SGD",
+                    "SHP",
+                    "SLL",
+                    "SOS",
+                    "SRD",
+                    "SSP",
+                    "STN",
+                    "SVC",
+                    "SYP",
+                    "SZL",
+                    "THB",
+                    "TJS",
+                    "TMT",
+                    "TND",
+                    "TOP",
+                    "TRY",
+                    "TTD",
+                    "TWD",
+                    "TZS",
+                    "UAH",
+                    "UGX",
+                    "USD",
+                    "USN",
+                    "UYI",
+                    "UYU",
+                    "UZS",
+                    "VEF",
+                    "VND",
+                    "VUV",
+                    "WST",
+                    "XAF",
+                    "XAG",
+                    "XAU",
+                    "XBA",
+                    "XBB",
+                    "XBC",
+                    "XBD",
+                    "XCD",
+                    "XDR",
+                    "XOF",
+                    "XPD",
+                    "XPF",
+                    "XPT",
+                    "XSU",
+                    "XUA",
+                    "YER",
+                    "ZAR",
+                    "ZMW",
+                    "ZWL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "settings",
+          "currencies",
+          "2026-09",
+          "exchange-rates"
+        ],
+        "body": {
+          "json": {
+            "conversionRate": "input.conversion_rate",
+            "effectiveAt": "input.effective_at",
+            "fromCurrencyCode": "input.from_currency_code"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "currency_exchange_rate_batch_create",
+      "effect": "write",
+      "scopes": [
+        "settings.currencies.write"
+      ],
+      "labels": {
+        "fr": "Ajouter des taux de change par lot",
+        "en": "Create multiple exchange rates"
+      },
+      "input": {
+        "fields": {
+          "inputs": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "conversionRate": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "effectiveAt": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                }
+                              ]
+                            },
+                            "fromCurrencyCode": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "AED",
+                                      "AFN",
+                                      "ALL",
+                                      "AMD",
+                                      "ANG",
+                                      "AOA",
+                                      "ARS",
+                                      "AUD",
+                                      "AWG",
+                                      "AZN",
+                                      "BAM",
+                                      "BBD",
+                                      "BDT",
+                                      "BGN",
+                                      "BHD",
+                                      "BIF",
+                                      "BMD",
+                                      "BND",
+                                      "BOB",
+                                      "BOV",
+                                      "BRL",
+                                      "BSD",
+                                      "BTN",
+                                      "BWP",
+                                      "BYN",
+                                      "BZD",
+                                      "CAD",
+                                      "CDF",
+                                      "CHE",
+                                      "CHF",
+                                      "CHW",
+                                      "CLF",
+                                      "CLP",
+                                      "CNY",
+                                      "COP",
+                                      "COU",
+                                      "CRC",
+                                      "CUC",
+                                      "CUP",
+                                      "CVE",
+                                      "CZK",
+                                      "DJF",
+                                      "DKK",
+                                      "DOP",
+                                      "DZD",
+                                      "EGP",
+                                      "ERN",
+                                      "ETB",
+                                      "EUR",
+                                      "FJD",
+                                      "FKP",
+                                      "GBP",
+                                      "GEL",
+                                      "GHS",
+                                      "GIP",
+                                      "GMD",
+                                      "GNF",
+                                      "GTQ",
+                                      "GYD",
+                                      "HKD",
+                                      "HNL",
+                                      "HRK",
+                                      "HTG",
+                                      "HUF",
+                                      "IDR",
+                                      "ILS",
+                                      "INR",
+                                      "IQD",
+                                      "IRR",
+                                      "ISK",
+                                      "JMD",
+                                      "JOD",
+                                      "JPY",
+                                      "KES",
+                                      "KGS",
+                                      "KHR",
+                                      "KMF",
+                                      "KPW",
+                                      "KRW",
+                                      "KWD",
+                                      "KYD",
+                                      "KZT",
+                                      "LAK",
+                                      "LBP",
+                                      "LKR",
+                                      "LRD",
+                                      "LSL",
+                                      "LYD",
+                                      "MAD",
+                                      "MDL",
+                                      "MGA",
+                                      "MKD",
+                                      "MMK",
+                                      "MNT",
+                                      "MOP",
+                                      "MRU",
+                                      "MUR",
+                                      "MVR",
+                                      "MWK",
+                                      "MXN",
+                                      "MXV",
+                                      "MYR",
+                                      "MZN",
+                                      "NAD",
+                                      "NGN",
+                                      "NIO",
+                                      "NOK",
+                                      "NPR",
+                                      "NZD",
+                                      "OMR",
+                                      "PAB",
+                                      "PEN",
+                                      "PGK",
+                                      "PHP",
+                                      "PKR",
+                                      "PLN",
+                                      "PYG",
+                                      "QAR",
+                                      "RON",
+                                      "RSD",
+                                      "RUB",
+                                      "RWF",
+                                      "SAR",
+                                      "SBD",
+                                      "SCR",
+                                      "SDG",
+                                      "SEK",
+                                      "SGD",
+                                      "SHP",
+                                      "SLL",
+                                      "SOS",
+                                      "SRD",
+                                      "SSP",
+                                      "STN",
+                                      "SVC",
+                                      "SYP",
+                                      "SZL",
+                                      "THB",
+                                      "TJS",
+                                      "TMT",
+                                      "TND",
+                                      "TOP",
+                                      "TRY",
+                                      "TTD",
+                                      "TWD",
+                                      "TZS",
+                                      "UAH",
+                                      "UGX",
+                                      "USD",
+                                      "USN",
+                                      "UYI",
+                                      "UYU",
+                                      "UZS",
+                                      "VEF",
+                                      "VND",
+                                      "VUV",
+                                      "WST",
+                                      "XAF",
+                                      "XAG",
+                                      "XAU",
+                                      "XBA",
+                                      "XBB",
+                                      "XBC",
+                                      "XBD",
+                                      "XCD",
+                                      "XDR",
+                                      "XOF",
+                                      "XPD",
+                                      "XPF",
+                                      "XPT",
+                                      "XSU",
+                                      "XUA",
+                                      "YER",
+                                      "ZAR",
+                                      "ZMW",
+                                      "ZWL"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "settings",
+          "currencies",
+          "2026-09",
+          "exchange-rates",
+          "batch",
+          "create"
+        ],
+        "body": {
+          "json": {
+            "inputs": "input.inputs"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "currency_exchange_rate_batch_read",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire des taux de change par lot",
+        "en": "Retrieve multiple rates"
+      },
+      "input": {
+        "fields": {
+          "inputs": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "settings",
+          "currencies",
+          "2026-09",
+          "exchange-rates",
+          "batch",
+          "read"
+        ],
+        "body": {
+          "json": {
+            "inputs": "input.inputs"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "currency_exchange_rate_batch_update",
+      "effect": "write",
+      "scopes": [
+        "settings.currencies.write"
+      ],
+      "labels": {
+        "fr": "Modifier des taux de change par lot",
+        "en": "Update multiple exchange rates"
+      },
+      "input": {
+        "fields": {
+          "inputs": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "conversionRate": {
+                              "pipeline": [
+                                {
+                                  "rule": "number"
+                                }
+                              ],
+                              "required": true
+                            },
+                            "effectiveAt": {
+                              "pipeline": [
+                                {
+                                  "rule": "iso8601",
+                                  "options": {
+                                    "allow_fractional_seconds": true
+                                  }
+                                }
+                              ]
+                            },
+                            "id": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "settings",
+          "currencies",
+          "2026-09",
+          "exchange-rates",
+          "batch",
+          "update"
+        ],
+        "body": {
+          "json": {
+            "inputs": "input.inputs"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "currency_exchange_rate_current_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les taux de change en vigueur",
+        "en": "Get all current exchange rates"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "currencies",
+          "2026-09",
+          "exchange-rates",
+          "current"
+        ]
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "current"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "currency_exchange_rate_visibility_update",
+      "effect": "write",
+      "scopes": [
+        "settings.currencies.write"
+      ],
+      "labels": {
+        "fr": "Modifier la visibilité d'une paire de devises",
+        "en": "Change the visibility of a specific currency pairs"
+      },
+      "input": {
+        "fields": {
+          "from_currency_code": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AED",
+                    "AFN",
+                    "ALL",
+                    "AMD",
+                    "ANG",
+                    "AOA",
+                    "ARS",
+                    "AUD",
+                    "AWG",
+                    "AZN",
+                    "BAM",
+                    "BBD",
+                    "BDT",
+                    "BGN",
+                    "BHD",
+                    "BIF",
+                    "BMD",
+                    "BND",
+                    "BOB",
+                    "BOV",
+                    "BRL",
+                    "BSD",
+                    "BTN",
+                    "BWP",
+                    "BYN",
+                    "BZD",
+                    "CAD",
+                    "CDF",
+                    "CHE",
+                    "CHF",
+                    "CHW",
+                    "CLF",
+                    "CLP",
+                    "CNY",
+                    "COP",
+                    "COU",
+                    "CRC",
+                    "CUC",
+                    "CUP",
+                    "CVE",
+                    "CZK",
+                    "DJF",
+                    "DKK",
+                    "DOP",
+                    "DZD",
+                    "EGP",
+                    "ERN",
+                    "ETB",
+                    "EUR",
+                    "FJD",
+                    "FKP",
+                    "GBP",
+                    "GEL",
+                    "GHS",
+                    "GIP",
+                    "GMD",
+                    "GNF",
+                    "GTQ",
+                    "GYD",
+                    "HKD",
+                    "HNL",
+                    "HRK",
+                    "HTG",
+                    "HUF",
+                    "IDR",
+                    "ILS",
+                    "INR",
+                    "IQD",
+                    "IRR",
+                    "ISK",
+                    "JMD",
+                    "JOD",
+                    "JPY",
+                    "KES",
+                    "KGS",
+                    "KHR",
+                    "KMF",
+                    "KPW",
+                    "KRW",
+                    "KWD",
+                    "KYD",
+                    "KZT",
+                    "LAK",
+                    "LBP",
+                    "LKR",
+                    "LRD",
+                    "LSL",
+                    "LYD",
+                    "MAD",
+                    "MDL",
+                    "MGA",
+                    "MKD",
+                    "MMK",
+                    "MNT",
+                    "MOP",
+                    "MRU",
+                    "MUR",
+                    "MVR",
+                    "MWK",
+                    "MXN",
+                    "MXV",
+                    "MYR",
+                    "MZN",
+                    "NAD",
+                    "NGN",
+                    "NIO",
+                    "NOK",
+                    "NPR",
+                    "NZD",
+                    "OMR",
+                    "PAB",
+                    "PEN",
+                    "PGK",
+                    "PHP",
+                    "PKR",
+                    "PLN",
+                    "PYG",
+                    "QAR",
+                    "RON",
+                    "RSD",
+                    "RUB",
+                    "RWF",
+                    "SAR",
+                    "SBD",
+                    "SCR",
+                    "SDG",
+                    "SEK",
+                    "SGD",
+                    "SHP",
+                    "SLL",
+                    "SOS",
+                    "SRD",
+                    "SSP",
+                    "STN",
+                    "SVC",
+                    "SYP",
+                    "SZL",
+                    "THB",
+                    "TJS",
+                    "TMT",
+                    "TND",
+                    "TOP",
+                    "TRY",
+                    "TTD",
+                    "TWD",
+                    "TZS",
+                    "UAH",
+                    "UGX",
+                    "USD",
+                    "USN",
+                    "UYI",
+                    "UYU",
+                    "UZS",
+                    "VEF",
+                    "VND",
+                    "VUV",
+                    "WST",
+                    "XAF",
+                    "XAG",
+                    "XAU",
+                    "XBA",
+                    "XBB",
+                    "XBC",
+                    "XBD",
+                    "XCD",
+                    "XDR",
+                    "XOF",
+                    "XPD",
+                    "XPF",
+                    "XPT",
+                    "XSU",
+                    "XUA",
+                    "YER",
+                    "ZAR",
+                    "ZMW",
+                    "ZWL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "to_currency_code": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "AED",
+                    "AFN",
+                    "ALL",
+                    "AMD",
+                    "ANG",
+                    "AOA",
+                    "ARS",
+                    "AUD",
+                    "AWG",
+                    "AZN",
+                    "BAM",
+                    "BBD",
+                    "BDT",
+                    "BGN",
+                    "BHD",
+                    "BIF",
+                    "BMD",
+                    "BND",
+                    "BOB",
+                    "BOV",
+                    "BRL",
+                    "BSD",
+                    "BTN",
+                    "BWP",
+                    "BYN",
+                    "BZD",
+                    "CAD",
+                    "CDF",
+                    "CHE",
+                    "CHF",
+                    "CHW",
+                    "CLF",
+                    "CLP",
+                    "CNY",
+                    "COP",
+                    "COU",
+                    "CRC",
+                    "CUC",
+                    "CUP",
+                    "CVE",
+                    "CZK",
+                    "DJF",
+                    "DKK",
+                    "DOP",
+                    "DZD",
+                    "EGP",
+                    "ERN",
+                    "ETB",
+                    "EUR",
+                    "FJD",
+                    "FKP",
+                    "GBP",
+                    "GEL",
+                    "GHS",
+                    "GIP",
+                    "GMD",
+                    "GNF",
+                    "GTQ",
+                    "GYD",
+                    "HKD",
+                    "HNL",
+                    "HRK",
+                    "HTG",
+                    "HUF",
+                    "IDR",
+                    "ILS",
+                    "INR",
+                    "IQD",
+                    "IRR",
+                    "ISK",
+                    "JMD",
+                    "JOD",
+                    "JPY",
+                    "KES",
+                    "KGS",
+                    "KHR",
+                    "KMF",
+                    "KPW",
+                    "KRW",
+                    "KWD",
+                    "KYD",
+                    "KZT",
+                    "LAK",
+                    "LBP",
+                    "LKR",
+                    "LRD",
+                    "LSL",
+                    "LYD",
+                    "MAD",
+                    "MDL",
+                    "MGA",
+                    "MKD",
+                    "MMK",
+                    "MNT",
+                    "MOP",
+                    "MRU",
+                    "MUR",
+                    "MVR",
+                    "MWK",
+                    "MXN",
+                    "MXV",
+                    "MYR",
+                    "MZN",
+                    "NAD",
+                    "NGN",
+                    "NIO",
+                    "NOK",
+                    "NPR",
+                    "NZD",
+                    "OMR",
+                    "PAB",
+                    "PEN",
+                    "PGK",
+                    "PHP",
+                    "PKR",
+                    "PLN",
+                    "PYG",
+                    "QAR",
+                    "RON",
+                    "RSD",
+                    "RUB",
+                    "RWF",
+                    "SAR",
+                    "SBD",
+                    "SCR",
+                    "SDG",
+                    "SEK",
+                    "SGD",
+                    "SHP",
+                    "SLL",
+                    "SOS",
+                    "SRD",
+                    "SSP",
+                    "STN",
+                    "SVC",
+                    "SYP",
+                    "SZL",
+                    "THB",
+                    "TJS",
+                    "TMT",
+                    "TND",
+                    "TOP",
+                    "TRY",
+                    "TTD",
+                    "TWD",
+                    "TZS",
+                    "UAH",
+                    "UGX",
+                    "USD",
+                    "USN",
+                    "UYI",
+                    "UYU",
+                    "UZS",
+                    "VEF",
+                    "VND",
+                    "VUV",
+                    "WST",
+                    "XAF",
+                    "XAG",
+                    "XAU",
+                    "XBA",
+                    "XBB",
+                    "XBC",
+                    "XBD",
+                    "XCD",
+                    "XDR",
+                    "XOF",
+                    "XPD",
+                    "XPF",
+                    "XPT",
+                    "XSU",
+                    "XUA",
+                    "YER",
+                    "ZAR",
+                    "ZMW",
+                    "ZWL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "visible_in_ui": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "settings",
+          "currencies",
+          "2026-09",
+          "exchange-rates",
+          "update-visibility"
+        ],
+        "body": {
+          "json": {
+            "fromCurrencyCode": "input.from_currency_code",
+            "toCurrencyCode": "input.to_currency_code",
+            "visibleInUI": "input.visible_in_ui"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "currency_exchange_rate_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un taux de change",
+        "en": "Get the details for a specific exchange rate"
+      },
+      "input": {
+        "fields": {
+          "exchange_rate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "settings",
+          "currencies",
+          "2026-09",
+          "exchange-rates",
+          "input.exchange_rate_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "currency_exchange_rate_update",
+      "effect": "write",
+      "scopes": [
+        "settings.currencies.write"
+      ],
+      "labels": {
+        "fr": "Modifier un taux de change",
+        "en": "Update a conversion rate"
+      },
+      "input": {
+        "fields": {
+          "exchange_rate_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "conversion_rate": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "effective_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "settings",
+          "currencies",
+          "2026-09",
+          "exchange-rates",
+          "input.exchange_rate_id"
+        ],
+        "body": {
+          "json": {
+            "conversionRate": "input.conversion_rate",
+            "effectiveAt": "input.effective_at"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    }
+  ]
+}

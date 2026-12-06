@@ -1,0 +1,212 @@
+{
+  "operations": [
+    {
+      "id": "crm_import_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les imports du CRM",
+        "en": "List Imports"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "imports",
+          "2026-09"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "n202609"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_import_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un import du CRM",
+        "en": "Get the information on any import"
+      },
+      "input": {
+        "fields": {
+          "import_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "imports",
+          "2026-09",
+          "input.import_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_import_cancel",
+      "effect": "write",
+      "scopes": [
+        "crm.import"
+      ],
+      "labels": {
+        "fr": "Annuler un import du CRM en cours",
+        "en": "Cancel an active import"
+      },
+      "input": {
+        "fields": {
+          "import_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "crm",
+          "imports",
+          "2026-09",
+          "input.import_id",
+          "cancel"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_import_error_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les erreurs d'un import du CRM",
+        "en": "Retrieve errors for a specific import"
+      },
+      "input": {
+        "fields": {
+          "import_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "include_error_message": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_row_data": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "imports",
+          "2026-09",
+          "input.import_id",
+          "errors"
+        ],
+        "query": {
+          "after": "input.after",
+          "includeErrorMessage": "input.include_error_message",
+          "includeRowData": "input.include_row_data",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "errors"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "waba_id": "102290129340398",
+    "name": "Rendez-vous",
+    "categories": "[\"APPOINTMENT_BOOKING\"]"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v23.0/102290129340398/flows",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "body_contains": [
+      "Content-Disposition: form-data; name=\"name\"\r\n\r\nRendez-vous\r\n",
+      "Content-Disposition: form-data; name=\"categories\"\r\n\r\n[\"APPOINTMENT_BOOKING\"]\r\n"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": "1234567890123"
+    }
+  },
+  "output": {
+    "id": "1234567890123"
+  }
+}

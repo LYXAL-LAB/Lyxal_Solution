@@ -1,0 +1,1093 @@
+{
+  "operations": [
+    {
+      "id": "object_schema_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les schémas des objets personnalisés",
+        "en": "Retrieve all custom object schemas."
+      },
+      "input": {
+        "fields": {
+          "archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_association_definitions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_audit_metadata": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_property_definitions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm-object-schemas",
+          "2026-09",
+          "schemas"
+        ],
+        "query": {
+          "archived": "input.archived",
+          "includeAssociationDefinitions": "input.include_association_definitions",
+          "includeAuditMetadata": "input.include_audit_metadata",
+          "includePropertyDefinitions": "input.include_property_definitions"
+        }
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "schemas"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "object_schema_create",
+      "effect": "write",
+      "scopes": [
+        "crm.schemas.custom.write"
+      ],
+      "labels": {
+        "fr": "Créer le schéma d'un objet personnalisé",
+        "en": "Create a new custom object schema."
+      },
+      "input": {
+        "fields": {
+          "allows_sensitive_properties": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "associated_objects": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "plural": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "singular": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "primary_display_property": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "description": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "displayOrder": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ]
+                            },
+                            "externalOptionsReferenceType": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "fieldType": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "formField": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "groupName": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "hasUniqueValue": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "hidden": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "label": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "name": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "numberDisplayHint": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "currency",
+                                      "duration",
+                                      "formatted",
+                                      "percentage",
+                                      "probability",
+                                      "unformatted"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "optionSortStrategy": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "ALPHABETICAL",
+                                      "DISPLAY_ORDER"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "options": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_objects",
+                                  "options": {
+                                    "allow_empty_objects": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "is_object"
+                                      },
+                                      {
+                                        "rule": "object",
+                                        "options": {
+                                          "schema": {
+                                            "fields": {
+                                              "description": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ]
+                                              },
+                                              "displayOrder": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "integer"
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "hidden": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "boolean"
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "label": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              },
+                                              "value": {
+                                                "pipeline": [
+                                                  {
+                                                    "rule": "required_string",
+                                                    "options": {
+                                                      "min_length": 1,
+                                                      "max_length": 4096
+                                                    }
+                                                  }
+                                                ],
+                                                "required": true
+                                              }
+                                            },
+                                            "unknown_keys": "reject"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            },
+                            "referencedObjectType": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "searchableInGlobalSearch": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "showCurrencySymbol": {
+                              "pipeline": [
+                                {
+                                  "rule": "boolean"
+                                }
+                              ]
+                            },
+                            "textDisplayHint": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "domain_name",
+                                      "email",
+                                      "ip_address",
+                                      "multi_line",
+                                      "phone_number",
+                                      "physical_address",
+                                      "postal_code",
+                                      "unformatted_single_line"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "type": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "bool",
+                                      "date",
+                                      "datetime",
+                                      "enumeration",
+                                      "number",
+                                      "phone_number",
+                                      "string"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "required_properties": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "searchable_properties": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "secondary_display_properties": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "should_create_same_object_association": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "crm-object-schemas",
+          "2026-09",
+          "schemas"
+        ],
+        "body": {
+          "json": {
+            "allowsSensitiveProperties": "input.allows_sensitive_properties",
+            "associatedObjects": "input.associated_objects",
+            "description": "input.description",
+            "labels": "input.labels",
+            "name": "input.name",
+            "primaryDisplayProperty": "input.primary_display_property",
+            "properties": "input.properties",
+            "requiredProperties": "input.required_properties",
+            "searchableProperties": "input.searchable_properties",
+            "secondaryDisplayProperties": "input.secondary_display_properties",
+            "shouldCreateSameObjectAssociation": "input.should_create_same_object_association"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "object_schema_batch_read",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire des schémas d'objets personnalisés par lot",
+        "en": "Retrieve multiple custom object schemas in a batch request."
+      },
+      "input": {
+        "fields": {
+          "include_association_definitions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "include_audit_metadata": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "include_property_definitions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "inputs": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "crm-object-schemas",
+          "2026-09",
+          "schemas",
+          "batch",
+          "read"
+        ],
+        "body": {
+          "json": {
+            "includeAssociationDefinitions": "input.include_association_definitions",
+            "includeAuditMetadata": "input.include_audit_metadata",
+            "includePropertyDefinitions": "input.include_property_definitions",
+            "inputs": "input.inputs"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "object_schema_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire le schéma d'un objet personnalisé",
+        "en": "Retrieve the schema of a specified custom object."
+      },
+      "input": {
+        "fields": {
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_association_definitions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_audit_metadata": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "include_property_definitions": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm-object-schemas",
+          "2026-09",
+          "schemas",
+          "input.object_type"
+        ],
+        "query": {
+          "includeAssociationDefinitions": "input.include_association_definitions",
+          "includeAuditMetadata": "input.include_audit_metadata",
+          "includePropertyDefinitions": "input.include_property_definitions"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "object_schema_update",
+      "effect": "write",
+      "scopes": [
+        "crm.schemas.custom.write"
+      ],
+      "labels": {
+        "fr": "Modifier le schéma d'un objet personnalisé",
+        "en": "Update the schema of a specified custom object."
+      },
+      "input": {
+        "fields": {
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "allows_sensitive_properties": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "clear_description": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "labels": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "plural": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "singular": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "primary_display_property": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "required_properties": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "restorable": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "searchable_properties": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "secondary_display_properties": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "crm-object-schemas",
+          "2026-09",
+          "schemas",
+          "input.object_type"
+        ],
+        "body": {
+          "json": {
+            "allowsSensitiveProperties": "input.allows_sensitive_properties",
+            "clearDescription": "input.clear_description",
+            "description": "input.description",
+            "labels": "input.labels",
+            "primaryDisplayProperty": "input.primary_display_property",
+            "requiredProperties": "input.required_properties",
+            "restorable": "input.restorable",
+            "searchableProperties": "input.searchable_properties",
+            "secondaryDisplayProperties": "input.secondary_display_properties"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "object_schema_delete",
+      "effect": "write",
+      "scopes": [
+        "crm.schemas.custom.write"
+      ],
+      "labels": {
+        "fr": "Supprimer le schéma d'un objet personnalisé",
+        "en": "Delete the schema of a specified custom object."
+      },
+      "input": {
+        "fields": {
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "crm-object-schemas",
+          "2026-09",
+          "schemas",
+          "input.object_type"
+        ],
+        "query": {
+          "archived": "input.archived"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "object_schema_association_create",
+      "effect": "write",
+      "scopes": [
+        "crm.schemas.custom.write"
+      ],
+      "labels": {
+        "fr": "Créer une définition d'association d'un objet personnalisé",
+        "en": "Create an association for a specified object type."
+      },
+      "input": {
+        "fields": {
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "from_object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "to_object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "crm-object-schemas",
+          "2026-09",
+          "schemas",
+          "input.object_type",
+          "associations"
+        ],
+        "body": {
+          "json": {
+            "fromObjectTypeId": "input.from_object_type_id",
+            "name": "input.name",
+            "toObjectTypeId": "input.to_object_type_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "object_schema_association_delete",
+      "effect": "write",
+      "scopes": [
+        "crm.schemas.custom.write"
+      ],
+      "labels": {
+        "fr": "Supprimer une définition d'association d'un objet personnalisé",
+        "en": "Delete an existing association for a specified object type."
+      },
+      "input": {
+        "fields": {
+          "association_identifier": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "crm-object-schemas",
+          "2026-09",
+          "schemas",
+          "input.object_type",
+          "associations",
+          "input.association_identifier"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    }
+  ]
+}

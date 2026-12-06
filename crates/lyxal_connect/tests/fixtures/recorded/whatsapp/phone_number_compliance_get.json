@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "phone_number_id": "1234567890123456",
+    "fields": "entity_name,entity_type,is_registered,grievance_officer_details"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v23.0/1234567890123456/business_compliance_info",
+    "query": {
+      "fields": "entity_name,entity_type,is_registered,grievance_officer_details"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "whatsapp_business_account_id": "1234567890123456",
+          "messaging_product": "whatsapp",
+          "entity_name": "Lucky Shrub Private Limited",
+          "entity_type": "Partnership",
+          "entity_type_custom": null,
+          "is_registered": true,
+          "grievance_officer_details": {
+            "name": "Chandravati P.",
+            "email": "chandravati@luckyshrub.com",
+            "mobile_number": "+913854559033",
+            "landline_number": "+913857614343"
+          },
+          "customer_care_details": {
+            "email": "support@luckyshrub.com",
+            "mobile_number": "+913854559033",
+            "landline_number": "+913857614343"
+          }
+        }
+      ],
+      "paging": {
+        "next": "https://graph.facebook.com/page-2"
+      }
+    }
+  },
+  "output": {
+    "business_compliance_info": [
+      {
+        "whatsapp_business_account_id": "1234567890123456",
+        "messaging_product": "whatsapp",
+        "entity_name": "Lucky Shrub Private Limited",
+        "entity_type": "Partnership",
+        "entity_type_custom": null,
+        "is_registered": true,
+        "grievance_officer_details": {
+          "name": "Chandravati P.",
+          "email": "chandravati@luckyshrub.com",
+          "mobile_number": "+913854559033",
+          "landline_number": "+913857614343"
+        },
+        "customer_care_details": {
+          "email": "support@luckyshrub.com",
+          "mobile_number": "+913854559033",
+          "landline_number": "+913857614343"
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://graph.facebook.com/page-2"
+  }
+}

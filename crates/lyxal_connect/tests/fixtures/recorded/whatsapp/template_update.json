@@ -1,0 +1,102 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "template_id": "exemple",
+    "category": "MARKETING",
+    "components": [
+      {
+        "format": "TEXT",
+        "text": "Fall Sale",
+        "type": "HEADER"
+      },
+      {
+        "example": {
+          "body_text": [
+            [
+              "Mark",
+              "FALL25"
+            ]
+          ]
+        },
+        "text": "Hi {{1}}, our Fall Sale is on! Use promo code {{2}} Get an extra 25% off every order above $350!",
+        "type": "BODY"
+      },
+      {
+        "text": "Not interested in any of our sales? Tap Stop Promotions",
+        "type": "FOOTER"
+      },
+      {
+        "buttons": [
+          {
+            "text": "Stop promotions",
+            "type": "QUICK_REPLY"
+          }
+        ],
+        "type": "BUTTONS"
+      }
+    ],
+    "language": "en_US",
+    "name": "2023_april_promo"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v23.0/exemple",
+    "query": {},
+    "body_json": {
+      "category": "MARKETING",
+      "components": [
+        {
+          "format": "TEXT",
+          "text": "Fall Sale",
+          "type": "HEADER"
+        },
+        {
+          "example": {
+            "body_text": [
+              [
+                "Mark",
+                "FALL25"
+              ]
+            ]
+          },
+          "text": "Hi {{1}}, our Fall Sale is on! Use promo code {{2}} Get an extra 25% off every order above $350!",
+          "type": "BODY"
+        },
+        {
+          "text": "Not interested in any of our sales? Tap Stop Promotions",
+          "type": "FOOTER"
+        },
+        {
+          "buttons": [
+            {
+              "text": "Stop promotions",
+              "type": "QUICK_REPLY"
+            }
+          ],
+          "type": "BUTTONS"
+        }
+      ],
+      "language": "en_US",
+      "name": "2023_april_promo"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true
+    }
+  },
+  "output": {
+    "success": true
+  }
+}

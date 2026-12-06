@@ -1,0 +1,922 @@
+{
+  "operations": [
+    {
+      "id": "organization_invited_user_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les utilisateurs de l'organisation",
+        "en": "Get the list of all your users"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organization",
+          "invited",
+          "users"
+        ]
+      },
+      "output": {
+        "pointer": "/users",
+        "key": "users"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "organization_role_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les rôles personnalisés",
+        "en": "Get custom roles"
+      },
+      "input": {
+        "fields": {
+          "page": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "search": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organization",
+          "roles"
+        ],
+        "query": {
+          "page": "input.page",
+          "limit": "input.limit",
+          "search": "input.search"
+        }
+      },
+      "pagination": {
+        "style": "page_number",
+        "param": "page",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/roles",
+        "key": "roles"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "organization_role_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un rôle personnalisé",
+        "en": "Create a custom role"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 256
+                }
+              }
+            ],
+            "required": true
+          },
+          "all_features_access": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "privileges": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "feature": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "permissions": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "organization",
+          "roles"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "all_features_access": "input.all_features_access",
+            "privileges": "input.privileges"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "organization_role_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un rôle personnalisé",
+        "en": "Get a custom role"
+      },
+      "input": {
+        "fields": {
+          "role_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organization",
+          "roles",
+          "input.role_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "organization_role_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un rôle personnalisé",
+        "en": "Update a custom role"
+      },
+      "input": {
+        "fields": {
+          "role_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 256
+                }
+              }
+            ],
+            "required": true
+          },
+          "all_features_access": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "privileges": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "feature": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "permissions": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "organization",
+          "roles",
+          "input.role_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "all_features_access": "input.all_features_access",
+            "privileges": "input.privileges"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "organization_role_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un rôle personnalisé",
+        "en": "Delete a custom role"
+      },
+      "input": {
+        "fields": {
+          "role_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "organization",
+          "roles",
+          "input.role_id"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "organization_user_permission_revoke",
+      "effect": "write",
+      "labels": {
+        "fr": "Révoquer les droits d'un utilisateur",
+        "en": "Revoke user permission"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "organization",
+          "user",
+          "invitation",
+          "revoke",
+          "input.email"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "organization_user_invitation_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Inviter un utilisateur",
+        "en": "Send invitation to user"
+      },
+      "input": {
+        "fields": {
+          "all_features_access": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          },
+          "privileges": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "feature": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "email_campaigns",
+                                      "sms_campaigns",
+                                      "contacts",
+                                      "templates",
+                                      "workflows",
+                                      "landing_pages",
+                                      "transactional_emails",
+                                      "smtp_api",
+                                      "user_management",
+                                      "sales_platform",
+                                      "phone",
+                                      "conversations",
+                                      "senders_domains_dedicated_ips",
+                                      "push_notifications",
+                                      "companies"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "permissions": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "create_edit_delete",
+                                            "send_schedule_suspend",
+                                            "view",
+                                            "import",
+                                            "export",
+                                            "list_and_attributes",
+                                            "forms",
+                                            "activate_deactivate",
+                                            "activate_deactivate_pause",
+                                            "settings",
+                                            "schedule_pause",
+                                            "all",
+                                            "logs",
+                                            "access",
+                                            "assign",
+                                            "configure",
+                                            "create_edit_deals",
+                                            "delete_deals",
+                                            "manage_others_deals_tasks",
+                                            "manage_owned_companies",
+                                            "manage_others_companies",
+                                            "reports",
+                                            "senders_management",
+                                            "domains_management",
+                                            "dedicated_ips_management",
+                                            "send",
+                                            "smtp",
+                                            "api_keys",
+                                            "authorized_ips",
+                                            "none"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "organization",
+          "user",
+          "invitation",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "all_features_access": "input.all_features_access",
+            "email": "input.email",
+            "privileges": "input.privileges"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "organization_user_invitation_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Renvoyer ou annuler l'invitation d'un utilisateur",
+        "en": "Resend / Cancel invitation"
+      },
+      "input": {
+        "fields": {
+          "action": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "resend",
+                    "cancel"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "organization",
+          "user",
+          "invitation",
+          "input.action",
+          "input.email"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "organization_user_permission_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les droits d'un utilisateur",
+        "en": "Update permission for a user"
+      },
+      "input": {
+        "fields": {
+          "all_features_access": {
+            "pipeline": [
+              {
+                "rule": "enum_any",
+                "options": {
+                  "allowed_values": [
+                    true,
+                    false
+                  ]
+                }
+              }
+            ],
+            "required": true
+          },
+          "email": {
+            "pipeline": [
+              {
+                "rule": "email",
+                "options": {
+                  "max_length": 254
+                }
+              }
+            ],
+            "required": true
+          },
+          "privileges": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "feature": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "email_campaigns",
+                                      "sms_campaigns",
+                                      "contacts",
+                                      "templates",
+                                      "workflows",
+                                      "landing_pages",
+                                      "transactional_emails",
+                                      "smtp_api",
+                                      "user_management",
+                                      "sales_platform",
+                                      "phone",
+                                      "conversations",
+                                      "senders_domains_dedicated_ips",
+                                      "push_notifications",
+                                      "companies"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "permissions": {
+                              "pipeline": [
+                                {
+                                  "rule": "array_of_strings",
+                                  "options": {
+                                    "allow_empty": true
+                                  }
+                                },
+                                {
+                                  "rule": "array_length",
+                                  "options": {
+                                    "max_length": 1000
+                                  }
+                                },
+                                {
+                                  "rule": "each",
+                                  "options": {
+                                    "pipeline": [
+                                      {
+                                        "rule": "enum",
+                                        "options": {
+                                          "allowed": [
+                                            "create_edit_delete",
+                                            "send_schedule_suspend",
+                                            "view",
+                                            "import",
+                                            "export",
+                                            "list_and_attributes",
+                                            "forms",
+                                            "activate_deactivate",
+                                            "activate_deactivate_pause",
+                                            "settings",
+                                            "schedule_pause",
+                                            "all",
+                                            "logs",
+                                            "access",
+                                            "assign",
+                                            "configure",
+                                            "create_edit_deals",
+                                            "delete_deals",
+                                            "manage_others_deals_tasks",
+                                            "manage_owned_companies",
+                                            "manage_others_companies",
+                                            "reports",
+                                            "senders_management",
+                                            "domains_management",
+                                            "dedicated_ips_management",
+                                            "send",
+                                            "smtp",
+                                            "api_keys",
+                                            "authorized_ips",
+                                            "none"
+                                          ],
+                                          "case_sensitive": true
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "organization",
+          "user",
+          "update",
+          "permissions"
+        ],
+        "body": {
+          "json": {
+            "all_features_access": "input.all_features_access",
+            "email": "input.email",
+            "privileges": "input.privileges"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "organization_user_permission_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les droits d'un utilisateur",
+        "en": "Check user permission"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "organization",
+          "user",
+          "input.email",
+          "permissions"
+        ]
+      },
+      "output": {
+        "pointer": "/privileges",
+        "key": "permissions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

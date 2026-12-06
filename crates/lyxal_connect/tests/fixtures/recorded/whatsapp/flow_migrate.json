@@ -1,0 +1,47 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "waba_id": "102290129340398",
+    "source_waba_id": "104996122399160",
+    "source_flow_names": "[\"Rendez-vous\"]"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v23.0/102290129340398/migrate_flows",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "body_contains": [
+      "Content-Disposition: form-data; name=\"source_waba_id\"\r\n\r\n104996122399160\r\n",
+      "Content-Disposition: form-data; name=\"source_flow_names\"\r\n\r\n[\"Rendez-vous\"]\r\n"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "migrated_flows": [
+        {
+          "source_name": "Rendez-vous",
+          "source_id": "1234567890123",
+          "migrated_id": "1234567890124"
+        }
+      ],
+      "failed_flows": []
+    }
+  },
+  "output": {
+    "migrated_flows": [
+      {
+        "source_name": "Rendez-vous",
+        "source_id": "1234567890123",
+        "migrated_id": "1234567890124"
+      }
+    ],
+    "failed_flows": []
+  }
+}

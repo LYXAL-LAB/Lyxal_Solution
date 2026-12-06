@@ -1,0 +1,1106 @@
+{
+  "operations": [
+    {
+      "id": "group_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les groupes actifs d'un numéro",
+        "en": "Get Active Groups"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "phone_number_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 1024
+                }
+              }
+            ]
+          },
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v23.0",
+          "input.phone_number_id",
+          "groups"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "after": "input.after",
+          "before": "input.before"
+        },
+        "headers": {
+          "user-agent": "input.user_agent"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next"
+      },
+      "max_pages": 50,
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "group_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un groupe",
+        "en": "Create Group"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "phone_number_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "messaging_product": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "whatsapp"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "join_approval_mode": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "approval_required",
+                    "auto_approve"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.phone_number_id",
+          "groups"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        },
+        "body": {
+          "json": {
+            "messaging_product": "input.messaging_product",
+            "subject": "input.subject",
+            "description": "input.description",
+            "join_approval_mode": "input.join_approval_mode"
+          }
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "group_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un groupe",
+        "en": "Get Group Info"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v23.0",
+          "input.group_id"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "headers": {
+          "user-agent": "input.user_agent"
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "group_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les réglages d'un groupe",
+        "en": "Update Group Settings"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "messaging_product": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "whatsapp"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "profile_picture_file": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.group_id"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        },
+        "body": {
+          "json": {
+            "messaging_product": "input.messaging_product",
+            "subject": "input.subject",
+            "description": "input.description",
+            "profile_picture_file": "input.profile_picture_file"
+          }
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "group_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un groupe",
+        "en": "Delete Group"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v23.0",
+          "input.group_id"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "group_invite_link_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer le lien d'invitation d'un groupe",
+        "en": "Create Group Invite Link"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "messaging_product": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "whatsapp"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.group_id",
+          "invite_link"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        },
+        "body": {
+          "json": {
+            "messaging_product": "input.messaging_product"
+          }
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "group_invite_link_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer le lien d'invitation d'un groupe",
+        "en": "Delete Group Invite Link"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "messaging_product": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "whatsapp"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v23.0",
+          "input.group_id",
+          "invite_link"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        },
+        "body": {
+          "json": {
+            "messaging_product": "input.messaging_product"
+          }
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "group_join_request_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les demandes d'adhésion à un groupe",
+        "en": "Get Join Requests"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v23.0",
+          "input.group_id",
+          "join_requests"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/paging/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "join_requests"
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "group_join_request_approve",
+      "effect": "write",
+      "labels": {
+        "fr": "Accepter des demandes d'adhésion à un groupe",
+        "en": "Approve Join Requests"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "messaging_product": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "whatsapp"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "join_requests": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.group_id",
+          "join_requests"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        },
+        "body": {
+          "json": {
+            "messaging_product": "input.messaging_product",
+            "join_requests": "input.join_requests"
+          }
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "group_join_request_reject",
+      "effect": "write",
+      "labels": {
+        "fr": "Refuser des demandes d'adhésion à un groupe",
+        "en": "Reject Join Requests"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "messaging_product": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "whatsapp"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "join_requests": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v23.0",
+          "input.group_id",
+          "join_requests"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        },
+        "body": {
+          "json": {
+            "messaging_product": "input.messaging_product",
+            "join_requests": "input.join_requests"
+          }
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "group_participant_add",
+      "effect": "write",
+      "labels": {
+        "fr": "Ajouter des participants à un groupe",
+        "en": "Add Group Participants"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "messaging_product": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "whatsapp"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "participants": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 8,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "user": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.group_id",
+          "participants"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        },
+        "body": {
+          "json": {
+            "messaging_product": "input.messaging_product",
+            "participants": "input.participants"
+          }
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "group_participant_remove",
+      "effect": "write",
+      "labels": {
+        "fr": "Retirer des participants d'un groupe",
+        "en": "Remove Group Participants"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "messaging_product": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "whatsapp"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "participants": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 8,
+                  "min_length": 1
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "user": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v23.0",
+          "input.group_id",
+          "participants"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        },
+        "body": {
+          "json": {
+            "messaging_product": "input.messaging_product",
+            "participants": "input.participants"
+          }
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    }
+  ]
+}

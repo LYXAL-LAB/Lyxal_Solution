@@ -9,6 +9,7 @@ import importlib.util
 import json
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 
@@ -444,6 +445,140 @@ class Generation(unittest.TestCase):
     def test_missing_spec_is_reported_apart(self):
         (self.workspace.directory / "spec.json").unlink()
         self.assertEqual(self.workspace.run("--check"), 3)
+
+
+class SeveralFiles(unittest.TestCase):
+    """API décrite en plusieurs fichiers (HubSpot, PR B2) et règles ajoutées en PR B2."""
+
+    def description(self, path: str, title: str) -> dict:
+        return {
+            "openapi": "3.0.3",
+            "info": {"title": title, "version": "2026-09"},
+            "servers": [{"url": "https://api.essai.lyxal.test"}],
+            "components": {
+                "securitySchemes": {"oauth": {"type": "oauth2", "flows": {"authorizationCode": {
+                    "authorizationUrl": "https://essai.lyxal.test/autoriser", "tokenUrl": "https://api.essai.lyxal.test/jeton",
+                    "scopes": {f"{title}.read": "lecture"}}}}},
+                "schemas": {"Item": {"type": "object", "properties": {"id": {"type": "string"}}}},
+            },
+            "security": [{"oauth": [f"{title}.read"]}],
+            "paths": {path: {"get": {"summary": f"List {title}", "responses": {"200": {"description": "ok", "content": {
+                "application/json": {"schema": {"$ref": "#/components/schemas/Item"}}}}}}}},
+        }
+
+    def test_descriptions_are_merged_with_prefixed_components(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            (folder / "crm_widgets.json").write_text(json.dumps(self.description("/crm/widgets/2026-09", "widgets")), encoding="utf-8")
+            (folder / "crm_gadgets.json").write_text(json.dumps(self.description("/crm/gadgets/2026-09", "gadgets")), encoding="utf-8")
+            document, kind = generate.read_spec(folder)
+            self.assertEqual(kind, "OpenAPI en 2 fichiers")
+            self.assertEqual(sorted(document["components"]["schemas"]), ["crm_gadgets__Item", "crm_widgets__Item"])
+            operation = document["paths"]["/crm/widgets/2026-09"]["get"]
+            self.assertEqual(operation["x-lyxal-file"], "crm_widgets.json")
+            schema = operation["responses"]["200"]["content"]["application/json"]["schema"]
+            self.assertEqual(schema, {"$ref": "#/components/schemas/crm_widgets__Item"})
+            scopes = document["components"]["securitySchemes"]["oauth"]["flows"]["authorizationCode"]["scopes"]
+            self.assertEqual(sorted(scopes), ["gadgets.read", "widgets.read"])
+            other = self.description("/crm/widgets/2026-09", "widgets")
+            other["servers"] = [{"url": "https://ailleurs.lyxal.test"}]
+            (folder / "zz.json").write_text(json.dumps(other), encoding="utf-8")
+            with self.assertRaises(generate.GenerateError):
+                generate.read_spec(folder)
+
+    def test_dated_version_segments_are_not_names(self):
+        self.assertEqual(generate.derived_name("get", [("lit", "crm"), ("lit", "widgets"), ("lit", "2026-09")]), "crm_widget_list")
+        self.assertEqual(generate.derived_name("get", [("lit", "widgets"), ("lit", "2027-03-beta"), ("param", "id")]), "widget_get")
+
+    def test_service_is_chosen_by_source_file(self):
+        generator = generate.Generator.__new__(generate.Generator)
+        generator.settings = {"services": {"files": {"crm_widgets": "widgets"}, "map": {"Autre": "autre"}}}
+        chosen = types.SimpleNamespace(path="/crm/widgets", raw={"x-lyxal-file": "crm_widgets.json"}, tags=["Autre"])
+        self.assertEqual(generate.Generator.service_of(generator, chosen), "widgets")
+
+    def test_alternative_requirements_keep_common_scopes(self):
+        notes = []
+        generator = types.SimpleNamespace(spec=types.SimpleNamespace(document={}), settings={},
+                                          ctx=types.SimpleNamespace(note=lambda kind, text: notes.append(text)),
+                                          required_scopes=set(), alternative_scopes=set())
+        operation = types.SimpleNamespace(key="k", security=[{"oauth": ["a", "b"]}, {"oauth": ["a"]}, {"cle": []}])
+        self.assertEqual(generate.Generator.scopes(generator, operation, {"oauth"}), ["a"])
+        self.assertEqual(len(notes), 1)
+        operation = types.SimpleNamespace(key="k", security=[{"oauth": ["a", "b"]}])
+        self.assertEqual(generate.Generator.scopes(generator, operation, {"oauth"}), ["a", "b"])
+        self.assertEqual(generator.required_scopes, {"a", "b"})
+        self.assertEqual(generator.alternative_scopes, {"a", "b"})
+
+    def test_alternative_scopes_stay_authorizable(self):
+        # Portées d'une seule alternative : exigées par aucune opération, mais offertes à
+        # l'autorisation par le moyen OAuth (offered_scopes), sans celles demandées par défaut
+        spec = copy.deepcopy(MINIMAL)
+        spec["components"]["securitySchemes"]["oauth"] = {"type": "oauth2", "flows": {"authorizationCode": {
+            "authorizationUrl": "https://api.essai.lyxal.test/oauth/authorize",
+            "tokenUrl": "https://api.essai.lyxal.test/oauth/token",
+            "scopes": {"widgets.read": "", "widgets.sensitive.read": "", "widgets.write": ""}}}}
+        spec["paths"]["/v1/widgets"]["get"]["security"] = [{"oauth": ["widgets.read"]}, {"oauth": ["widgets.sensitive.read"]}]
+        spec["paths"]["/v1/widgets"]["post"]["security"] = [{"oauth": ["widgets.write"]}]
+        # Seule exigence OAuth (l'autre moyen n'a pas de portée) : widgets.write exigée
+        spec["paths"]["/v1/widgets/{widget_id}"]["get"]["security"] = [{"oauth": ["widgets.write"]}, {"jeton": []}]
+        workspace = Workspace(spec)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            auth = {entry["kind"]: entry for entry in workspace.header()["auth"]}
+            self.assertEqual(auth["oauth2_code"]["offered_scopes"], ["widgets.read", "widgets.sensitive.read"])
+            self.assertNotIn("offered_scopes", auth["bearer"])
+            operations = workspace.operations()
+            self.assertNotIn("scopes", operations["widget_list"])
+            self.assertEqual(operations["widget_get"]["scopes"], ["widgets.write"])
+            self.assertEqual(operations["widget_create"]["scopes"], ["widgets.write"])
+            coverage = (workspace.directory / "coverage.md").read_text(encoding="utf-8")
+            self.assertIn("moyen oauth2_code : 2 portées offertes à l'autorisation (offered_scopes)", coverage)
+        finally:
+            workspace.close()
+        # Portée offerte déjà demandée par défaut : non répétée
+        generator = types.SimpleNamespace(required_scopes={"b"}, alternative_scopes={"a", "b", "c"},
+                                          ctx=types.SimpleNamespace(note=lambda kind, text: None))
+        entries = [{"kind": "oauth2_code", "default_scopes": ["a"]}, {"kind": "bearer"}]
+        out = generate.Generator.offered_scopes(generator, entries)
+        self.assertEqual(out, [{"kind": "oauth2_code", "default_scopes": ["a"], "offered_scopes": ["c"]}, {"kind": "bearer"}])
+        self.assertNotIn("offered_scopes", entries[0])
+
+    def test_fixed_path_parameter_is_never_an_input(self):
+        spec = copy.deepcopy(MINIMAL)
+        spec["paths"] = {"/{Version}/widgets": {"get": {
+            "tags": ["Widgets"], "summary": "List widgets",
+            "parameters": [{"name": "Version", "in": "path", "required": True, "schema": {"type": "string"}}],
+            "responses": {"200": {"description": "ok", "content": {"application/json": {"schema": {"type": "object"}}}}}}}}
+        spec["servers"] = [{"url": "https://api.essai.lyxal.test"}]
+        settings = SETTINGS.replace("[test]", '[paths.fixed]\nVersion = "v23.0"\n\n[test]').replace(
+            'widget_create = "Créer un widget"\nwidget_get = "Lire un widget"\n', "")
+        workspace = Workspace(spec, settings)
+        try:
+            self.assertEqual(workspace.run(), 0)
+            operation = workspace.operations()["widget_list"]
+            self.assertNotIn("Version", operation.get("input", {}).get("fields", {}))
+            case = json.loads((workspace.cases / "widget_list.json").read_text(encoding="utf-8"))
+            self.assertEqual(case["request"]["path"], "/v23.0/widgets")
+        finally:
+            workspace.close()
+        bad = SETTINGS.replace("[test]", '[paths.fixed]\nVersion = "v23/0"\n\n[test]')
+        workspace = Workspace(spec, bad)
+        try:
+            self.assertNotEqual(workspace.run(), 0)
+        finally:
+            workspace.close()
+
+    def test_meta_and_brevo_tokens_and_identifier_rules(self):
+        self.assertEqual(generate.without_tokens("EAAB" + "x" * 20), generate.TOKEN_STAND_IN)
+        self.assertEqual(generate.without_tokens({"k": "xkeysib-" + "0" * 20}), {"k": generate.TOKEN_STAND_IN})
+        self.assertEqual(generate.without_tokens("pat-eu1-" + "0" * 8), generate.TOKEN_STAND_IN)
+        self.assertEqual(generate.without_tokens("Une phrase avec EAA"), "Une phrase avec EAA")
+        self.assertIsNone(generate.identifier_rule("phone_number_id", {"type": "string"}))
+        self.assertEqual(generate.identifier_rule("phone_number", {"type": "string"}), {"rule": "phone"})
+        self.assertIsNone(generate.identifier_rule("phone_number", {"type": "string", "pattern": "^[1-9][0-9]{6,14}$"}))
+        self.assertIsNone(generate.identifier_rule("currency", {"type": "string", "example": "Euro"}))
+        self.assertEqual(generate.identifier_rule("currency", {"type": "string", "example": "EUR"})["rule"], "currency_code")
+        self.assertIsNone(generate.identifier_rule("country", {"type": "string", "example": "France"}))
 
 
 class Repository(unittest.TestCase):

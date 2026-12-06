@@ -1,0 +1,1678 @@
+{
+  "operations": [
+    {
+      "id": "file_import_from_url_async_start",
+      "effect": "write",
+      "labels": {
+        "fr": "Importer un fichier depuis une adresse web",
+        "en": "Import File"
+      },
+      "input": {
+        "fields": {
+          "access": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "HIDDEN_INDEXABLE",
+                    "HIDDEN_NOT_INDEXABLE",
+                    "HIDDEN_PRIVATE",
+                    "HIDDEN_SENSITIVE",
+                    "PRIVATE",
+                    "PUBLIC_INDEXABLE",
+                    "PUBLIC_NOT_INDEXABLE",
+                    "SENSITIVE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "duplicate_validation_scope": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ENTIRE_PORTAL",
+                    "EXACT_FOLDER"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "duplicate_validation_strategy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "NONE",
+                    "REJECT",
+                    "RETURN_EXISTING"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "expires_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "folder_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "overwrite": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "ttl": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "2026-09",
+          "files",
+          "import-from-url",
+          "async"
+        ],
+        "body": {
+          "json": {
+            "access": "input.access",
+            "duplicateValidationScope": "input.duplicate_validation_scope",
+            "duplicateValidationStrategy": "input.duplicate_validation_strategy",
+            "expiresAt": "input.expires_at",
+            "folderId": "input.folder_id",
+            "folderPath": "input.folder_path",
+            "name": "input.name",
+            "overwrite": "input.overwrite",
+            "ttl": "input.ttl",
+            "url": "input.url"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "file_import_from_url_async_status_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état d'un import de fichier depuis une adresse web",
+        "en": "Retrieve status"
+      },
+      "input": {
+        "fields": {
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files",
+          "2026-09",
+          "files",
+          "import-from-url",
+          "async",
+          "tasks",
+          "input.task_id",
+          "status"
+        ]
+      },
+      "output": {
+        "pointer": "/errors",
+        "key": "status"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "file_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des fichiers",
+        "en": "Search files"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "allows_anonymous_access": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "encoding": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "expires_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "expires_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "expires_at_lte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "extension": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "file_md5": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "height": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "height_gte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "height_lte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id_gte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id_lte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "is_usable_in_content": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_folder_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "size_gte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "size_lte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "updated_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "updated_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "updated_at_lte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "url": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "width": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "width_gte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "width_lte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files",
+          "2026-09",
+          "files",
+          "search"
+        ],
+        "query": {
+          "after": "input.after",
+          "allowsAnonymousAccess": "input.allows_anonymous_access",
+          "before": "input.before",
+          "createdAt": "input.created_at",
+          "createdAtGte": "input.created_at_gte",
+          "createdAtLte": "input.created_at_lte",
+          "encoding": "input.encoding",
+          "expiresAt": "input.expires_at",
+          "expiresAtGte": "input.expires_at_gte",
+          "expiresAtLte": "input.expires_at_lte",
+          "extension": "input.extension",
+          "fileMd5": "input.file_md5",
+          "height": "input.height",
+          "heightGte": "input.height_gte",
+          "heightLte": "input.height_lte",
+          "idGte": "input.id_gte",
+          "idLte": "input.id_lte",
+          "ids": "input.ids",
+          "isUsableInContent": "input.is_usable_in_content",
+          "limit": "input.limit",
+          "name": "input.name",
+          "parentFolderIds": "input.parent_folder_ids",
+          "path": "input.path",
+          "properties": "input.properties",
+          "size": "input.size",
+          "sizeGte": "input.size_gte",
+          "sizeLte": "input.size_lte",
+          "sort": "input.sort",
+          "type": "input.type",
+          "updatedAt": "input.updated_at",
+          "updatedAtGte": "input.updated_at_gte",
+          "updatedAtLte": "input.updated_at_lte",
+          "url": "input.url",
+          "width": "input.width",
+          "widthGte": "input.width_gte",
+          "widthLte": "input.width_lte"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "search"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "file_stat_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les informations d'un fichier ou d'un dossier par son chemin",
+        "en": "Retrieve file stats"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": ".+"
+                }
+              }
+            ],
+            "required": true
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files",
+          "2026-09",
+          "files",
+          "stat",
+          "input.path"
+        ],
+        "query": {
+          "properties": "input.properties"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "file_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un fichier",
+        "en": "Retrieve file"
+      },
+      "input": {
+        "fields": {
+          "file_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d+"
+                }
+              }
+            ],
+            "required": true
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files",
+          "2026-09",
+          "files",
+          "input.file_id"
+        ],
+        "query": {
+          "properties": "input.properties"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "file_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un fichier",
+        "en": "Update file"
+      },
+      "input": {
+        "fields": {
+          "file_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d+"
+                }
+              }
+            ],
+            "required": true
+          },
+          "access": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "HIDDEN_INDEXABLE",
+                    "HIDDEN_NOT_INDEXABLE",
+                    "HIDDEN_PRIVATE",
+                    "HIDDEN_SENSITIVE",
+                    "PRIVATE",
+                    "PUBLIC_INDEXABLE",
+                    "PUBLIC_NOT_INDEXABLE",
+                    "SENSITIVE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "clear_expires": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "expires_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "is_usable_in_content": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_folder_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "files",
+          "2026-09",
+          "files",
+          "input.file_id"
+        ],
+        "body": {
+          "json": {
+            "access": "input.access",
+            "clearExpires": "input.clear_expires",
+            "expiresAt": "input.expires_at",
+            "isUsableInContent": "input.is_usable_in_content",
+            "name": "input.name",
+            "parentFolderId": "input.parent_folder_id",
+            "parentFolderPath": "input.parent_folder_path"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "file_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un fichier",
+        "en": "Delete file"
+      },
+      "input": {
+        "fields": {
+          "file_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d+"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "files",
+          "2026-09",
+          "files",
+          "input.file_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "file_download_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger un fichier",
+        "en": "Download file"
+      },
+      "input": {
+        "fields": {
+          "file_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d+"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files",
+          "2026-09",
+          "files",
+          "input.file_id",
+          "download"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "file_gdpr_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer définitivement un fichier (RGPD)",
+        "en": "GDPR Delete file"
+      },
+      "input": {
+        "fields": {
+          "file_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d+"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "files",
+          "2026-09",
+          "files",
+          "input.file_id",
+          "gdpr-delete"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "file_signed_url_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Créer une adresse signée d'un fichier",
+        "en": "Generate signed URL"
+      },
+      "input": {
+        "fields": {
+          "file_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d+"
+                }
+              }
+            ],
+            "required": true
+          },
+          "expiration_seconds": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "size": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "icon",
+                    "medium",
+                    "preview",
+                    "thumb"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "upscale": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files",
+          "2026-09",
+          "files",
+          "input.file_id",
+          "signed-url"
+        ],
+        "query": {
+          "expirationSeconds": "input.expiration_seconds",
+          "size": "input.size",
+          "upscale": "input.upscale"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "file_folder_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un dossier de fichiers",
+        "en": "Create folder"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "parent_folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "files",
+          "2026-09",
+          "folders"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "parentFolderId": "input.parent_folder_id",
+            "parentPath": "input.parent_path"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "file_folder_search",
+      "effect": "read",
+      "labels": {
+        "fr": "Rechercher des dossiers de fichiers",
+        "en": "Search folders"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "created_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at_lte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "id_gte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "id_lte": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_folder_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "updated_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "updated_at_gte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "updated_at_lte": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files",
+          "2026-09",
+          "folders",
+          "search"
+        ],
+        "query": {
+          "after": "input.after",
+          "before": "input.before",
+          "createdAt": "input.created_at",
+          "createdAtGte": "input.created_at_gte",
+          "createdAtLte": "input.created_at_lte",
+          "idGte": "input.id_gte",
+          "idLte": "input.id_lte",
+          "ids": "input.ids",
+          "limit": "input.limit",
+          "name": "input.name",
+          "parentFolderIds": "input.parent_folder_ids",
+          "path": "input.path",
+          "properties": "input.properties",
+          "sort": "input.sort",
+          "updatedAt": "input.updated_at",
+          "updatedAtGte": "input.updated_at_gte",
+          "updatedAtLte": "input.updated_at_lte"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "search"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "file_folder_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un dossier de fichiers",
+        "en": "Retrieve folder"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d+"
+                }
+              }
+            ],
+            "required": true
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files",
+          "2026-09",
+          "folders",
+          "input.folder_id"
+        ],
+        "query": {
+          "properties": "input.properties"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "file_folder_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un dossier de fichiers",
+        "en": "Update folder"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d+"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "parent_folder_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "files",
+          "2026-09",
+          "folders",
+          "input.folder_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "parentFolderId": "input.parent_folder_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "file_folder_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un dossier de fichiers",
+        "en": "Delete folder by ID"
+      },
+      "input": {
+        "fields": {
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "\\d+"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "files",
+          "2026-09",
+          "folders",
+          "input.folder_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "file_folder_get_by_path",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un dossier de fichiers par son chemin",
+        "en": "Retrieve folder by path"
+      },
+      "input": {
+        "fields": {
+          "folder_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": ".+"
+                }
+              }
+            ],
+            "required": true
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "files",
+          "2026-09",
+          "folders",
+          "input.folder_path"
+        ],
+        "query": {
+          "properties": "input.properties"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "file_folder_delete_by_path",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un dossier de fichiers par son chemin",
+        "en": "Delete folder by path"
+      },
+      "input": {
+        "fields": {
+          "folder_path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": ".+"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "files",
+          "2026-09",
+          "folders",
+          "input.folder_path"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    }
+  ]
+}

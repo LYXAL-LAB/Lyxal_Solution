@@ -1,0 +1,43 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "filename": "devis.txt",
+    "content_type": "text/plain",
+    "content_base64": "Qm9uam91ciAhCg==",
+    "deal_id": "61a5ce58c5d4795761045990"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/crm/files",
+    "query": {},
+    "headers": {
+      "api-key": "cle-essai"
+    },
+    "body_contains": [
+      "Content-Disposition: form-data; name=\"dealId\"\r\n\r\n61a5ce58c5d4795761045990\r\n",
+      "Content-Disposition: form-data; name=\"file\"; filename=\"devis.txt\"",
+      "Content-Type: text/plain\r\n\r\nBonjour !\n\r\n--lyxal_"
+    ]
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "name": "devis.txt",
+      "authorId": "61a5ce58c5d4795761045991",
+      "dealId": "61a5ce58c5d4795761045990",
+      "size": 10,
+      "createdAt": "2026-12-01T08:00:00.000Z"
+    }
+  },
+  "output": {
+    "name": "devis.txt",
+    "authorId": "61a5ce58c5d4795761045991",
+    "dealId": "61a5ce58c5d4795761045990",
+    "size": 10,
+    "createdAt": "2026-12-01T08:00:00.000Z"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/inbound/events",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "events": [
+        {
+          "date": "2017-03-11T12:30:00.000Z",
+          "recipient": "alexa@example.com",
+          "sender": "john@example.com",
+          "uuid": "1a825d56-029b-4a41-b8e4-1a825d56"
+        },
+        {
+          "date": "2017-03-12T12:30:00.000Z",
+          "recipient": "bob@example.com",
+          "sender": "alice@example.com",
+          "uuid": "1a825d56-029b-4a41-b8e4-61670463431b"
+        }
+      ]
+    }
+  },
+  "output": {
+    "events": [
+      {
+        "date": "2017-03-11T12:30:00.000Z",
+        "recipient": "alexa@example.com",
+        "sender": "john@example.com",
+        "uuid": "1a825d56-029b-4a41-b8e4-1a825d56"
+      },
+      {
+        "date": "2017-03-12T12:30:00.000Z",
+        "recipient": "bob@example.com",
+        "sender": "alice@example.com",
+        "uuid": "1a825d56-029b-4a41-b8e4-61670463431b"
+      }
+    ]
+  },
+  "next": {
+    "offset": 2
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "phone_number_id": "1234567890123456",
+    "qr_code_id": "ANED2T5QRU7HGA",
+    "fields": "code,prefilled_message,deep_link_url,qr_image_url.format(SVG)"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v23.0/1234567890123456/message_qrdls/ANED2T5QRU7HGA",
+    "query": {
+      "fields": "code,prefilled_message,deep_link_url,qr_image_url.format(SVG)"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "code": "ANED2T5QRU7HG1",
+          "prefilled_message": "Show me Cyber Monday deals!",
+          "deep_link_url": "https://wa.me/message/ANED2T5QRU7HG1"
+        }
+      ]
+    }
+  },
+  "output": {
+    "data": [
+      {
+        "code": "ANED2T5QRU7HG1",
+        "prefilled_message": "Show me Cyber Monday deals!",
+        "deep_link_url": "https://wa.me/message/ANED2T5QRU7HG1"
+      }
+    ]
+  }
+}

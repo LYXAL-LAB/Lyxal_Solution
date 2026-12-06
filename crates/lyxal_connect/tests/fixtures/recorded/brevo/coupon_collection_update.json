@@ -1,0 +1,42 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "id": "exemple",
+    "default_coupon": "10 OFF",
+    "expiration_date": "2024-01-01T00:00:00Z",
+    "remaining_coupons_alert": 5,
+    "remaining_days_alert": 5
+  },
+  "request": {
+    "method": "PATCH",
+    "path": "/v3/couponCollections/exemple",
+    "query": {},
+    "body_json": {
+      "defaultCoupon": "10 OFF",
+      "expirationDate": "2024-01-01T00:00:00Z",
+      "remainingCouponsAlert": 5,
+      "remainingDaysAlert": 5
+    },
+    "headers": {
+      "api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "defaultCoupon": "10 OFF",
+      "id": "23befbae-1505-47a8-bd27-e30ef739f32c",
+      "name": "SummerPromotions"
+    }
+  },
+  "output": {
+    "defaultCoupon": "10 OFF",
+    "id": "23befbae-1505-47a8-bd27-e30ef739f32c",
+    "name": "SummerPromotions"
+  }
+}

@@ -41,7 +41,8 @@ fn embedded_packages_are_accepted() {
         let checked =
             ConnectorPackage::from_bundle(package.bundle, Some(package.id)).expect(package.id);
         assert_eq!(checked.id, package.id);
-        assert_eq!(checked.version, "0.1.0");
+        // Pré-production : versions 0.y.z, montées par la régénération
+        assert!(checked.version.starts_with("0."), "{}", package.id);
         assert_eq!(checked.fingerprint.len(), 64);
     }
     // Fichiers de la chaîne de génération : hors de la liasse, refusés dans un paquet publié

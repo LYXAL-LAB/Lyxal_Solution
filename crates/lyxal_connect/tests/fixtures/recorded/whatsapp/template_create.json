@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "waba_id": "exemple",
+    "category": "MARKETING",
+    "components": [
+      {
+        "type": "body",
+        "text": "Check out this new offer"
+      },
+      {
+        "type": "BUTTONS",
+        "buttons": [
+          {
+            "type": "FLOW",
+            "text": "Check out this offer!",
+            "flow_action": "navigate",
+            "flow_id": "1234567890123456",
+            "navigate_screen": "WELCOME_SCREEN"
+          }
+        ]
+      }
+    ],
+    "language": "en_US",
+    "name": "<TEMPLATE_NAME>"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v23.0/exemple/message_templates",
+    "query": {},
+    "body_json": {
+      "category": "MARKETING",
+      "components": [
+        {
+          "type": "body",
+          "text": "Check out this new offer"
+        },
+        {
+          "type": "BUTTONS",
+          "buttons": [
+            {
+              "type": "FLOW",
+              "text": "Check out this offer!",
+              "flow_action": "navigate",
+              "flow_id": "1234567890123456",
+              "navigate_screen": "WELCOME_SCREEN"
+            }
+          ]
+        }
+      ],
+      "language": "en_US",
+      "name": "<TEMPLATE_NAME>"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "category": "MARKETING",
+      "id": "template-1",
+      "status": "PENDING"
+    }
+  },
+  "output": {
+    "category": "MARKETING",
+    "id": "template-1",
+    "status": "PENDING"
+  }
+}

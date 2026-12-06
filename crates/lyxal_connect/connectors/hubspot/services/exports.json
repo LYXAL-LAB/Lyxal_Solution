@@ -1,0 +1,128 @@
+{
+  "operations": [
+    {
+      "id": "crm_export_async_start",
+      "effect": "write",
+      "scopes": [
+        "crm.export"
+      ],
+      "labels": {
+        "fr": "Lancer un export du CRM",
+        "en": "Start an export"
+      },
+      "input": {
+        "fields": {
+          "body": {
+            "pipeline": [
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "crm",
+          "exports",
+          "2026-09",
+          "export",
+          "async"
+        ],
+        "body": {
+          "json": "input.body"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_export_async_task_status_list",
+      "effect": "read",
+      "scopes": [
+        "crm.export"
+      ],
+      "labels": {
+        "fr": "Lire l'état d'un export du CRM (adresse de téléchargement)",
+        "en": "Get the status of the export including the URL to download the file"
+      },
+      "input": {
+        "fields": {
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "exports",
+          "2026-09",
+          "export",
+          "async",
+          "tasks",
+          "input.task_id",
+          "status"
+        ]
+      },
+      "output": {
+        "pointer": "/errors",
+        "key": "status"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_export_get",
+      "effect": "read",
+      "scopes": [
+        "crm.export"
+      ],
+      "labels": {
+        "fr": "Lire un export du CRM",
+        "en": "Retrieve details of a specific export by its unique ID."
+      },
+      "input": {
+        "fields": {
+          "export_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "exports",
+          "2026-09",
+          "export",
+          "input.export_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    }
+  ]
+}

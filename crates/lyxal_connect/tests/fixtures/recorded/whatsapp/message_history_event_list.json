@@ -1,0 +1,130 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "message_history_id": "1234567890123456",
+    "status_filter": "DELIVERED",
+    "fields": "cursor,node{id,delivery_status,occurrence_timestamp,application}",
+    "limit": 25,
+    "after": "MTAxNTExOTQ1MjAwNzI5NDE=",
+    "before": "MAZDZD"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v23.0/1234567890123456/events",
+    "query": {
+      "status_filter": "DELIVERED",
+      "fields": "cursor,node{id,delivery_status,occurrence_timestamp,application}",
+      "limit": "25",
+      "after": "MTAxNTExOTQ1MjAwNzI5NDE=",
+      "before": "MAZDZD"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "cursor": "MTAxNTExOTQ1MjAwNzI5NDE=",
+          "node": {
+            "id": "2345678901234567",
+            "delivery_status": "SENT",
+            "occurrence_timestamp": 1640995200,
+            "status_timestamp": 1640995205,
+            "application": {
+              "id": "9876543210987654",
+              "name": "WhatsApp Business API Client"
+            }
+          }
+        },
+        {
+          "cursor": "MTAxNTExOTQ1MjAwNzI5NDI=",
+          "node": {
+            "id": "3456789012345678",
+            "delivery_status": "DELIVERED",
+            "occurrence_timestamp": 1640995260,
+            "status_timestamp": 1640995265,
+            "application": {
+              "id": "9876543210987654",
+              "name": "WhatsApp Business API Client"
+            }
+          }
+        },
+        {
+          "cursor": "MTAxNTExOTQ1MjAwNzI5NDM=",
+          "node": {
+            "id": "4567890123456789",
+            "delivery_status": "READ",
+            "occurrence_timestamp": 1640995320,
+            "status_timestamp": 1640995325,
+            "application": {
+              "id": "9876543210987654",
+              "name": "WhatsApp Business API Client"
+            }
+          }
+        }
+      ],
+      "paging": {
+        "cursors": {
+          "after": "MTAxNTExOTQ1MjAwNzI5NDM=",
+          "before": "MTAxNTExOTQ1MjAwNzI5NDE="
+        },
+        "next": "https://graph.facebook.com/v23.0/1234567890123456/events?after=MTAxNTExOTQ1MjAwNzI5NDM"
+      }
+    }
+  },
+  "output": {
+    "events": [
+      {
+        "cursor": "MTAxNTExOTQ1MjAwNzI5NDE=",
+        "node": {
+          "id": "2345678901234567",
+          "delivery_status": "SENT",
+          "occurrence_timestamp": 1640995200,
+          "status_timestamp": 1640995205,
+          "application": {
+            "id": "9876543210987654",
+            "name": "WhatsApp Business API Client"
+          }
+        }
+      },
+      {
+        "cursor": "MTAxNTExOTQ1MjAwNzI5NDI=",
+        "node": {
+          "id": "3456789012345678",
+          "delivery_status": "DELIVERED",
+          "occurrence_timestamp": 1640995260,
+          "status_timestamp": 1640995265,
+          "application": {
+            "id": "9876543210987654",
+            "name": "WhatsApp Business API Client"
+          }
+        }
+      },
+      {
+        "cursor": "MTAxNTExOTQ1MjAwNzI5NDM=",
+        "node": {
+          "id": "4567890123456789",
+          "delivery_status": "READ",
+          "occurrence_timestamp": 1640995320,
+          "status_timestamp": 1640995325,
+          "application": {
+            "id": "9876543210987654",
+            "name": "WhatsApp Business API Client"
+          }
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://graph.facebook.com/v23.0/1234567890123456/events?after=MTAxNTExOTQ1MjAwNzI5NDM"
+  }
+}

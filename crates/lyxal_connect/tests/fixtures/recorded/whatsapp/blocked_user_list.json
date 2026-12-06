@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "phone_number_id": "exemple",
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v23.0/exemple/block_users",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "messaging_product": "whatsapp",
+          "wa_id": "16505551234"
+        }
+      ],
+      "paging": {
+        "cursors": {
+          "after": "jeton-exemple",
+          "before": "jeton-exemple"
+        },
+        "next": "https://graph.facebook.com/page-2"
+      }
+    }
+  },
+  "output": {
+    "block_users": [
+      {
+        "messaging_product": "whatsapp",
+        "wa_id": "16505551234"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://graph.facebook.com/page-2"
+  }
+}

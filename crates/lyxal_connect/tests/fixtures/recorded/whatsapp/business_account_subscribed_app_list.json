@@ -1,0 +1,68 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "waba_id": "1234567890123456",
+    "fields": "id,name,link"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v23.0/1234567890123456/subscribed_apps",
+    "query": {
+      "fields": "id,name,link"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "whatsapp_business_api_data": {
+            "id": "1234567890123456",
+            "name": "Business Messaging App",
+            "link": "https://www.facebook.com/games/?app_id=1234567890123456"
+          }
+        },
+        {
+          "whatsapp_business_api_data": {
+            "id": "2345678901234567",
+            "name": "Customer Support Bot",
+            "link": "https://www.facebook.com/games/?app_id=2345678901234567"
+          }
+        }
+      ],
+      "paging": {
+        "next": "https://graph.facebook.com/page-2"
+      }
+    }
+  },
+  "output": {
+    "subscribed_apps": [
+      {
+        "whatsapp_business_api_data": {
+          "id": "1234567890123456",
+          "name": "Business Messaging App",
+          "link": "https://www.facebook.com/games/?app_id=1234567890123456"
+        }
+      },
+      {
+        "whatsapp_business_api_data": {
+          "id": "2345678901234567",
+          "name": "Customer Support Bot",
+          "link": "https://www.facebook.com/games/?app_id=2345678901234567"
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://graph.facebook.com/page-2"
+  }
+}

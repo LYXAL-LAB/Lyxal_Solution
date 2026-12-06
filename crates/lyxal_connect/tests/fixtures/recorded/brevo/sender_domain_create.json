@@ -1,0 +1,77 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "name": "mycompany.com"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/senders/domains",
+    "query": {},
+    "body_json": {
+      "name": "mycompany.com"
+    },
+    "headers": {
+      "api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 5,
+      "domain_name": "mycompany.com",
+      "domain_provider": "Cloudflare",
+      "message": "Domain added successfully. To authenticate it, add following DNS records",
+      "dns_records": {
+        "brevo_code": {
+          "host_name": "@",
+          "type": "TXT",
+          "value": "brevo-code=abc123def456",
+          "status": false
+        },
+        "dkim_record": {
+          "host_name": "mail._domainkey",
+          "type": "TXT",
+          "value": "v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GN...",
+          "status": false
+        },
+        "dmarc_record": {
+          "host_name": "_dmarc",
+          "type": "TXT",
+          "value": "v=DMARC1; p=none; rua=mailto:dmarc@mycompany.com",
+          "status": false
+        }
+      }
+    }
+  },
+  "output": {
+    "id": 5,
+    "domain_name": "mycompany.com",
+    "domain_provider": "Cloudflare",
+    "message": "Domain added successfully. To authenticate it, add following DNS records",
+    "dns_records": {
+      "brevo_code": {
+        "host_name": "@",
+        "type": "TXT",
+        "value": "brevo-code=abc123def456",
+        "status": false
+      },
+      "dkim_record": {
+        "host_name": "mail._domainkey",
+        "type": "TXT",
+        "value": "v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GN...",
+        "status": false
+      },
+      "dmarc_record": {
+        "host_name": "_dmarc",
+        "type": "TXT",
+        "value": "v=DMARC1; p=none; rua=mailto:dmarc@mycompany.com",
+        "status": false
+      }
+    }
+  }
+}

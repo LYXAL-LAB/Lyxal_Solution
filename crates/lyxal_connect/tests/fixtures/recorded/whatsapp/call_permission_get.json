@@ -1,0 +1,79 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "phone_number_id": "102290129340398",
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "user_wa_id": "14085551234"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v23.0/102290129340398/call_permissions",
+    "query": {
+      "user_wa_id": "14085551234"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "messaging_product": "whatsapp",
+      "permission": {
+        "status": "granted",
+        "expiration_time": 1735689600
+      },
+      "actions": [
+        {
+          "action_name": "start_call",
+          "can_perform_action": true,
+          "limits": [
+            {
+              "time_period": "24h",
+              "current_usage": 5,
+              "max_allowed": 100,
+              "limit_expiration_time": 1735689600
+            }
+          ]
+        },
+        {
+          "action_name": "send_call_permission_request",
+          "can_perform_action": false,
+          "limits": null
+        }
+      ],
+      "paging": {
+        "next": "https://graph.facebook.com/page-2"
+      }
+    }
+  },
+  "output": {
+    "call_permissions": [
+      {
+        "action_name": "start_call",
+        "can_perform_action": true,
+        "limits": [
+          {
+            "time_period": "24h",
+            "current_usage": 5,
+            "max_allowed": 100,
+            "limit_expiration_time": 1735689600
+          }
+        ]
+      },
+      {
+        "action_name": "send_call_permission_request",
+        "can_perform_action": false,
+        "limits": null
+      }
+    ]
+  },
+  "next": {
+    "url": "https://graph.facebook.com/page-2"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "operations": [
+    {
+      "id": "forecast_submission_event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les événements des prévisions soumises",
+        "en": "List events"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "occurred_after": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "occurred_before": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "forecast-submissions",
+          "2026-09",
+          "events"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit",
+          "occurredAfter": "input.occurred_after",
+          "occurredBefore": "input.occurred_before"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "events"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    }
+  ]
+}

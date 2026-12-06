@@ -75,6 +75,8 @@ RESERVED_HEADERS = {
     "transfer-encoding", "connection", "te", "upgrade", "content-type", "accept",
 }
 MAX_DEPTH = 4
+# Moyens OAuth qui demandent des portées (portées offertes à l'autorisation : offered_scopes)
+OAUTH_SCOPED = ("oauth2_code", "oauth2_client_credentials", "oauth2_jwt_bearer")
 # Types de SurrealDB (type::of) admis par une union oneOf / anyOf de formes mêlées
 UNION_TYPES = {"string": "string", "integer": "int", "number": "number", "boolean": "bool", "object": "object", "array": "array"}
 SURREAL_TYPES = {"string": ["string"], "int": ["int"], "number": ["decimal", "float", "int"], "bool": ["bool"],
@@ -89,8 +91,12 @@ TEST_SECRET = {"bearer": "jeton-essai", "api_key": "cle-essai"}
 # d'exemple de la spécification qui commence ainsi est remplacée dans les cas enregistrés.
 TOKEN_PREFIXES = (
     "sk_live_", "sk_test_", "rk_live_", "rk_test_", "xoxb-", "xoxp-", "ya29.", "eyJ", "EwB",
-    "ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_", "ntn_",
+    "ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_", "ntn_", "xkeysib-", "xsmtpsib-",
+    "pat-na1-", "pat-eu1-",
 )
+# Début de vrais jetons trop court pour être cherché partout (jetons d'accès de Meta : « EAA… ») :
+# une valeur d'exemple qui commence ainsi est remplacée (tests/it/execute.rs cherche « "EAA »).
+TOKEN_STARTS = ("EAA",)
 TOKEN_STAND_IN = "jeton-exemple"
 
 
@@ -131,7 +137,8 @@ def singular(word: str) -> str:
 def derived_name(method: str, segments: list[tuple[str, str]]) -> str:
     """Nom `<ressource>_<action>` dérivé du chemin et de la méthode (`GET /customers/{id}` →
     `customer_get`)."""
-    literals = [snake(s) for kind, s in segments if kind == "lit" and not re.fullmatch(r"v[0-9]+(\.[0-9]+)*", s)]
+    # Segments de version écartés : v1, v2.1, et versions datées (2026-09, 2027-03-beta : HubSpot)
+    literals = [snake(s) for kind, s in segments if kind == "lit" and not re.fullmatch(r"v[0-9]+(\.[0-9]+)*|[0-9]{4}-[0-9]{2}(-[a-z]+)?", s)]
     ends_param = bool(segments) and segments[-1][0] == "param"
     action = None
     if method == "post" and len(segments) >= 2 and segments[-1][0] == "lit" and segments[-2][0] == "param":
@@ -292,6 +299,11 @@ def read_spec(path: Path, settings: dict | None = None) -> tuple[dict, str]:
     Stone (fichier `.stone` ou répertoire de fichiers `.stone`) : PR G2."""
     settings = settings or {}
     suffix = path.suffix.lower()
+    if path.is_dir() and not any(path.glob("*.stone")):
+        files = spec_files(path)
+        if not files:
+            raise GenerateError("répertoire de la spécification : ni fichier .stone, ni description OpenAPI (.json, .yaml)")
+        return merge_openapi(files), f"OpenAPI en {len(files)} fichiers"
     if path.is_dir() or suffix == ".stone":
         return stone_to_openapi(read_stone(path), settings), "Dropbox Stone"
     if suffix in GRAPHQL_SUFFIXES:
@@ -311,10 +323,95 @@ def read_spec(path: Path, settings: dict | None = None) -> tuple[dict, str]:
 
 def spec_files(path: Path) -> list[Path]:
     """Fichiers lus de la spécification : le fichier, ou les fichiers `.stone` d'un répertoire
-    (ceux que lit `read_stone`)."""
+    (ceux que lit `read_stone`), à défaut ses descriptions OpenAPI (`.json`, `.yaml`, `.yml` :
+    API décrite en plusieurs fichiers, réunis par `merge_openapi`)."""
     if path.is_dir():
-        return sorted(path.glob("*.stone"))
+        stone = sorted(path.glob("*.stone"))
+        if stone:
+            return stone
+        return sorted(f for f in path.iterdir() if f.is_file() and f.suffix.lower() in (".json", ".yaml", ".yml"))
     return [path]
+
+
+COMPONENT_KINDS = ("schemas", "parameters", "responses", "requestBodies", "headers", "examples", "links", "callbacks")
+
+
+def prefixed_refs(node, prefix: str):
+    """Références `#/components/<sorte>/<nom>` d'une description renommées `<prefix>__<nom>`."""
+    if isinstance(node, dict):
+        out = {}
+        for key, value in node.items():
+            if key == "$ref" and isinstance(value, str):
+                match = re.fullmatch(r"#/components/([A-Za-z]+)/(.+)", value)
+                out[key] = f"#/components/{match.group(1)}/{prefix}__{match.group(2)}" if match and match.group(1) in COMPONENT_KINDS else value
+            else:
+                out[key] = prefixed_refs(value, prefix)
+        return out
+    if isinstance(node, list):
+        return [prefixed_refs(v, prefix) for v in node]
+    return node
+
+
+def merge_openapi(files: list[Path]) -> dict:
+    """API décrite en plusieurs descriptions OpenAPI 3 (HubSpot : une par API) réunies en une
+    seule : composants préfixés par le nom du fichier (`<fichier>__<nom>`, jamais de collision),
+    moyens d'authentification fusionnés (portées réunies), opérations ajoutées dans l'ordre des
+    noms de fichier ; une opération déjà présente (même méthode, même chemin) dans un fichier
+    précédent est gardée telle quelle et notée (doublon). Les paramètres d'un chemin sont recopiés
+    dans chacune de ses opérations. Toutes les descriptions doivent avoir la même adresse."""
+    merged: dict = {"openapi": None, "info": {}, "servers": None, "paths": {}, "components": {"securitySchemes": {}}, "tags": []}
+    versions, notes, owners = set(), [], {}
+    for file in files:
+        document = load_document(file)
+        version = str(document.get("openapi", ""))
+        if not re.match(r"3\.[01]\.", version):
+            raise GenerateError(f"{file.name} : OpenAPI 3.0 ou 3.1 attendu")
+        merged["openapi"] = merged["openapi"] or version
+        servers = [s.get("url") for s in document.get("servers") or []][:1]
+        if merged["servers"] is None:
+            merged["servers"] = servers
+        elif servers != merged["servers"]:
+            raise GenerateError(f"{file.name} : adresse {servers} différente de {merged['servers']}")
+        versions.add(str((document.get("info") or {}).get("version", "?")))
+        prefix = re.sub(r"[^A-Za-z0-9_]", "_", file.stem)
+        document = prefixed_refs(document, prefix)
+        for kind in COMPONENT_KINDS:
+            for name, value in ((document.get("components") or {}).get(kind) or {}).items():
+                merged["components"].setdefault(kind, {})[f"{prefix}__{name}"] = value
+        for name, scheme in ((document.get("components") or {}).get("securitySchemes") or {}).items():
+            known = merged["components"]["securitySchemes"].get(name)
+            if known is None:
+                merged["components"]["securitySchemes"][name] = copy.deepcopy(scheme)
+            elif known.get("type") != scheme.get("type"):
+                raise GenerateError(f"{file.name} : moyen {name} de sorte différente")
+            elif scheme.get("type") == "oauth2":
+                for flow, body in (scheme.get("flows") or {}).items():
+                    target = known.setdefault("flows", {}).setdefault(flow, copy.deepcopy(body))
+                    target.setdefault("scopes", {}).update(body.get("scopes") or {})
+        for tag in document.get("tags") or []:
+            if isinstance(tag, dict) and all(t.get("name") != tag.get("name") for t in merged["tags"]):
+                merged["tags"].append(tag)
+        for path, item in (document.get("paths") or {}).items():
+            shared = item.get("parameters") or []
+            for method in METHODS + OTHER_METHODS:
+                if method not in item:
+                    continue
+                key = f"{method.upper()} {path}"
+                if key in owners:
+                    notes.append(("merge", f"{key} : aussi décrite par {file.name}, gardée de {owners[key]}"))
+                    continue
+                owners[key] = file.name
+                operation = copy.deepcopy(item[method])
+                own = {(p.get("in"), p.get("name")) for p in operation.get("parameters", []) if "$ref" not in p}
+                extra = [p for p in shared if "$ref" in p or (p.get("in"), p.get("name")) not in own]
+                if extra:
+                    operation["parameters"] = extra + operation.get("parameters", [])
+                operation["x-lyxal-file"] = file.name
+                merged["paths"].setdefault(path, {})[method] = operation
+    merged["servers"] = [{"url": u} for u in merged["servers"] or []]
+    merged["info"] = {"title": f"{len(files)} descriptions OpenAPI", "version": ", ".join(sorted(versions))}
+    merged["x-lyxal-notes"] = notes
+    return merged
 
 
 def spec_fingerprint(path: Path) -> str:
@@ -1571,11 +1668,19 @@ def identifier_rule(name: str, schema: dict) -> dict | None:
         return {"rule": "siren"}
     if re.search(r"(^|_)(tva|vat_number_fr|tva_intracom)", low):
         return {"rule": "vat_number_fr", "options": {"validate_numeric_key": True}}
-    if re.search(r"(^|_)(phone|telephone|mobile)($|_|_number)", low):
+    # Identifiant d'un numéro chez le fournisseur (phone_number_id de Meta) : pas un numéro ;
+    # motif déclaré par la spécification (numéro sans « + » de Meta, par exemple) : il prévaut
+    if re.search(r"(^|_)(phone|telephone|mobile)($|_|_number)", low) and not low.endswith("number_id") \
+            and "pattern" not in schema:
         return {"rule": "phone"}
-    if re.search(r"(^|_)currency($|_code)", low) and schema.get("maxLength", 3) == 3:
+    # Code de devise ou de pays : écarté quand l'exemple de la spécification le contredit (nom du
+    # pays en toutes lettres, par exemple)
+    example = schema.get("example")
+    if re.search(r"(^|_)currency($|_code)", low) and schema.get("maxLength", 3) == 3 \
+            and (not isinstance(example, str) or len(example) == 3):
         return {"rule": "currency_code"}
-    if re.search(r"(^|_)country($|_code)", low) and schema.get("maxLength", 2) == 2:
+    if re.search(r"(^|_)country($|_code)", low) and schema.get("maxLength", 2) == 2 \
+            and (not isinstance(example, str) or len(example) == 2):
         return {"rule": "country_code_iso2"}
     return None
 
@@ -1732,7 +1837,7 @@ def pipeline(ctx: Context, schema: dict, name: str, where: str, depth: int = 0) 
 def without_tokens(value):
     """Valeur d'exemple sans chaîne à l'allure d'un vrai jeton (préfixes de TOKEN_PREFIXES)."""
     if isinstance(value, str):
-        return TOKEN_STAND_IN if any(p in value for p in TOKEN_PREFIXES) else value
+        return TOKEN_STAND_IN if any(p in value for p in TOKEN_PREFIXES) or value.startswith(TOKEN_STARTS) else value
     if isinstance(value, list):
         return [without_tokens(v) for v in value]
     if isinstance(value, dict):
@@ -1881,10 +1986,15 @@ def path_segments(path: str, base_path: str) -> list[tuple[str, str]]:
 class Operation:
     """Opération lue dans la spécification (modèle commun à la déclaration et aux cas)."""
 
-    def __init__(self, key: str, method: str, path: str, item: dict, spec: Spec, base_path: str):
+    def __init__(self, key: str, method: str, path: str, item: dict, spec: Spec, base_path: str, fixed: dict | None = None):
         operation = item[method]
         self.key, self.method, self.path = key, method, path
         self.raw = operation
+        # Paramètres de chemin fixés par les réglages ([paths.fixed] : version de l'API dans le
+        # chemin, `/{Version}/…` de Meta) : remplacés avant la lecture des segments
+        fixed = fixed or {}
+        for name, value in fixed.items():
+            path = path.replace("{" + name + "}", value)
         self.segments = path_segments(path, base_path)
         self.tags = operation.get("tags") or []
         self.summary = (operation.get("summary") or operation.get("operationId") or f"{method.upper()} {path}").strip()
@@ -1893,7 +2003,7 @@ class Operation:
         shared = {(p.get("in"), p.get("name")): p for p in (spec.resolve(x) for x in item.get("parameters", []))}
         for parameter in (spec.resolve(x) for x in operation.get("parameters", [])):
             shared[(parameter.get("in"), parameter.get("name"))] = parameter
-        self.parameters = list(shared.values())
+        self.parameters = [p for k, p in shared.items() if not (k[0] == "path" and k[1] in fixed)]
         body = spec.resolve(operation.get("requestBody", {}))
         self.body_media, media = media_body(body.get("content", {}))
         self.body_schema = spec.flatten(media.get("schema", {}))[0] if self.body_media else {}
@@ -1979,6 +2089,10 @@ class Generator:
         for key, text in document.get("x-lyxal-notes", []):
             self.ctx.note(key, text)
         self.names_by_key: dict[str, str] = {}
+        # Portées lues dans les exigences des opérations : exigées (déclarées par une opération)
+        # et offertes (toutes celles d'une exigence, alternatives comprises)
+        self.required_scopes: set[str] = set()
+        self.alternative_scopes: set[str] = set()
         connector = settings.get("connector", {})
         self.id = connector.get("id") or directory.name
         if not is_snake(self.id) or self.id != directory.name:
@@ -2073,7 +2187,7 @@ class Generator:
                 if raw.get("x-lyxal-exclude"):
                     excluded.append((key, str(raw["x-lyxal-exclude"]), "automatique"))
                     continue
-                operation = Operation(key, method, real_path, item, self.spec, base_path)
+                operation = Operation(key, method, real_path, item, self.spec, base_path, self.fixed_path_params())
                 effect = (self.settings.get("effects") or {}).get(key)
                 if effect is not None:
                     # Effet imposé par les réglages ([effects]) : requête POST qui ne fait que lire
@@ -2101,11 +2215,26 @@ class Generator:
             self.ctx.note("excluded", f"exclusion des réglages sans opération dans la spécification : {key}")
         return kept, excluded
 
+    def fixed_path_params(self) -> dict[str, str]:
+        """Paramètres de chemin fixés (`[paths.fixed]`, nom → segment littéral : version de
+        l'API), jamais une entrée ; le segment obtenu peut être retiré par le chemin de
+        l'adresse de base."""
+        fixed = (self.settings.get("paths") or {}).get("fixed") or {}
+        for name, value in fixed.items():
+            if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", value):
+                raise GenerateError(f"[paths.fixed] {name} : segment littéral attendu")
+        return dict(fixed)
+
     def service_of(self, operation: Operation) -> str:
         services = self.settings.get("services", {})
         for rule in services.get("prefix", []):
             if operation.path.startswith(rule["prefix"]):
                 return rule["service"]
+        # Description en plusieurs fichiers (merge_openapi, HubSpot : une par API) : service choisi
+        # par le nom du fichier source, sans son extension ([services.files])
+        source = Path(str(operation.raw.get("x-lyxal-file") or "")).stem
+        if source and source in services.get("files", {}):
+            return services["files"][source]
         tag = operation.tags[0] if operation.tags else None
         if tag and tag in services.get("map", {}):
             return services["map"][tag]
@@ -2304,13 +2433,38 @@ class Generator:
 
     def scopes(self, operation: Operation, oauth_schemes: set[str]) -> list[str]:
         security = operation.security if operation.security is not None else self.spec.document.get("security", [])
+        # Exigences alternatives (plusieurs objets de security, une seule suffit) : seules les
+        # portées communes à toutes sont exigées (le contrôle de lyxal_connect exige chaque
+        # portée déclarée). Une exigence unique : toutes ses portées.
+        alternatives = [[s for scheme, scopes in r.items() if scheme in oauth_schemes for s in scopes]
+                        for r in security or [] if any(scheme in oauth_schemes for scheme in r)]
         found: list[str] = []
-        for requirement in security or []:
-            for scheme, scopes in requirement.items():
-                if scheme in oauth_schemes:
-                    found += [s for s in scopes if s not in found]
+        for scope in alternatives[0] if alternatives else []:
+            if scope not in found and all(scope in other for other in alternatives[1:]):
+                found.append(scope)
+        if len(alternatives) > 1 and len(found) < len(set(alternatives[0])):
+            self.ctx.note("scopes", f"{operation.key} : {len(alternatives)} exigences alternatives, portées communes seules exigées")
         overrides = self.settings.get("scopes", {})
-        return list(overrides.get(operation.key, found))
+        required = list(overrides.get(operation.key, found))
+        self.required_scopes.update(required)
+        self.alternative_scopes.update(s for alternative in alternatives for s in alternative)
+        return required
+
+    def offered_scopes(self, entries: list[dict]) -> list[dict]:
+        """Moyens OAuth complétés des portées offertes à l'autorisation (`offered_scopes`) :
+        portées des exigences alternatives qu'aucune opération n'exige (une opération à
+        exigences alternatives n'exige que leurs portées communes), sans celles demandées par
+        défaut. Sans elles, une portée qui ne figure que dans une alternative ne pourrait pas être
+        demandée (`fn::connect_oauth_begin` refuse une portée inconnue du connecteur)."""
+        extra = sorted(self.alternative_scopes - self.required_scopes)
+        out = []
+        for entry in entries:
+            offered = [s for s in extra if s not in (entry.get("default_scopes") or [])]
+            if entry.get("kind") in OAUTH_SCOPED and offered and "offered_scopes" not in entry:
+                entry = {**entry, "offered_scopes": offered}
+                self.ctx.note("scopes", f"moyen {entry['kind']} : {len(offered)} portées offertes à l'autorisation (offered_scopes), exigées par aucune opération")
+            out.append(entry)
+        return out
 
     def declare(self, name: str, operation: Operation, service: str, oauth_schemes: set[str], secret_header: str | None) -> tuple[dict, dict]:
         """Déclaration d'une opération et son modèle (champs d'entrée, liaisons) pour les cas."""
@@ -2700,6 +2854,7 @@ class Generator:
         for key in ("destination", "address_labels"):
             if key in previous.header:
                 header[key] = previous.header[key]
+        auth_entries = self.offered_scopes(auth_entries)
         header["auth"] = auth_entries
         if "rate_limit" in self.settings:
             header["rate_limit"] = dict(self.settings["rate_limit"])

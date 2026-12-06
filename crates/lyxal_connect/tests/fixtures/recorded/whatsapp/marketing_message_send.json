@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "phone_number_id": "102290129340398",
+    "messaging_product": "whatsapp",
+    "recipient_type": "individual",
+    "to": "16315552222",
+    "type": "template",
+    "template": {
+      "name": "hello_world",
+      "language": {
+        "code": "en",
+        "policy": "deterministic"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v23.0/102290129340398/marketing_messages",
+    "query": {},
+    "body_json": {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "to": "16315552222",
+      "type": "template",
+      "template": {
+        "name": "hello_world",
+        "language": {
+          "code": "en",
+          "policy": "deterministic"
+        }
+      }
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contacts": [
+        {
+          "input": "16315552222",
+          "wa_id": "16315552222"
+        }
+      ],
+      "messages": [
+        {
+          "id": "wamid.gBGGSFcCNEOPAgkO_KJ55r4w_ww"
+        }
+      ],
+      "messaging_product": "whatsapp",
+      "success": true
+    }
+  },
+  "output": {
+    "contacts": [
+      {
+        "input": "16315552222",
+        "wa_id": "16315552222"
+      }
+    ],
+    "messages": [
+      {
+        "id": "wamid.gBGGSFcCNEOPAgkO_KJ55r4w_ww"
+      }
+    ],
+    "messaging_product": "whatsapp",
+    "success": true
+  }
+}

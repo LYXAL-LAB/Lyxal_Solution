@@ -1,0 +1,82 @@
+{
+  "operations": [
+    {
+      "id": "business_unit_user_list",
+      "effect": "read",
+      "scopes": [
+        "business_units_view.read"
+      ],
+      "labels": {
+        "fr": "Lister les marques (unités commerciales) d'un utilisateur",
+        "en": "Retrieve brands by associated user"
+      },
+      "input": {
+        "fields": {
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "business-units",
+          "public",
+          "2026-09",
+          "business-units",
+          "user",
+          "input.user_id"
+        ],
+        "query": {
+          "name": "input.name",
+          "properties": "input.properties"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    }
+  ]
+}

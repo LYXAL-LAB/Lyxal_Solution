@@ -169,6 +169,23 @@ RETURN fn::connect_declared_request({ http: { method: "POST", path: ["customers"
         AND ($fail(502, {}, {})).code = "CONNECT_REMOTE_UNAVAILABLE";
 };
 
+-- test: erreurs, styles meta (WhatsApp Business : code de error) et hubspot (category) : débit, jeton refusé, portée manquante, refus
+-- en tant que: runner
+{
+    LET $fail = |$style: string, $status: int, $body: any| fn::connect_declared_failure({ style: $style }, { status: $status, headers: {}, body: $body });
+    RETURN $fail("meta", 400, { error: { message: "Invalid OAuth access token", type: "OAuthException", code: 190 } }) == { code: "CONNECT_REMOTE_AUTH_FAILED", details: { status: 400, provider_code: "190" } }
+        AND ($fail("meta", 400, { error: { code: 131056 } })).code = "CONNECT_REMOTE_RATE_LIMITED"
+        AND ($fail("meta", 400, { error: { code: 80007 } })).code = "CONNECT_REMOTE_RATE_LIMITED"
+        AND ($fail("meta", 403, { error: { code: 10 } })).code = "CONNECT_SCOPE_MISSING"
+        AND ($fail("meta", 403, { error: { code: 200 } })).code = "CONNECT_SCOPE_MISSING"
+        AND $fail("meta", 400, { error: { code: 100 } }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 400, provider_code: "100" } }
+        AND ($fail("meta", 503, { error: { code: 2 } })).code = "CONNECT_REMOTE_UNAVAILABLE"
+        AND ($fail("hubspot", 429, { status: "error", category: "RATE_LIMITS" })).code = "CONNECT_REMOTE_RATE_LIMITED"
+        AND ($fail("hubspot", 401, { status: "error", category: "INVALID_AUTHENTICATION" })).code = "CONNECT_REMOTE_AUTH_FAILED"
+        AND $fail("hubspot", 403, { status: "error", category: "MISSING_SCOPES" }) == { code: "CONNECT_SCOPE_MISSING", details: { status: 403, provider_code: "MISSING_SCOPES" } }
+        AND $fail("hubspot", 400, { status: "error", category: "VALIDATION_ERROR" }) == { code: "CONNECT_REMOTE_REJECTED", details: { status: 400, provider_code: "VALIDATION_ERROR" } };
+};
+
 -- test: GraphQL (décision L44) : document littéral, variables liées (absentes omises), nom d'opération, curseur dans les variables
 -- en tant que: runner
 {

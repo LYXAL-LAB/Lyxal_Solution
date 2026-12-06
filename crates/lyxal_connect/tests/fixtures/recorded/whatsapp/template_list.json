@@ -1,0 +1,168 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "waba_id": "exemple",
+    "name": "<TEMPLATE_NAME>"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v23.0/exemple/message_templates",
+    "query": {
+      "name": "<TEMPLATE_NAME>"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "category": "MARKETING",
+          "components": [
+            {
+              "format": "TEXT",
+              "text": "Hello World",
+              "type": "HEADER"
+            },
+            {
+              "text": "Welcome and congratulations!! This message demonstrates your ability to send a message notification from WhatsApp Business Platform’s Cloud API. Thank you for taking the time to test with us.",
+              "type": "BODY"
+            },
+            {
+              "text": "WhatsApp Business API Team",
+              "type": "FOOTER"
+            }
+          ],
+          "id": "1192339204654487",
+          "language": "en_US",
+          "name": "hello_world",
+          "previous_category": "ACCOUNT_UPDATE",
+          "status": "APPROVED"
+        },
+        {
+          "category": "MARKETING",
+          "components": [
+            {
+              "format": "TEXT",
+              "text": "Fall Sale",
+              "type": "HEADER"
+            },
+            {
+              "example": {
+                "body_text": [
+                  [
+                    "Mark",
+                    "FALL25"
+                  ]
+                ]
+              },
+              "text": "Hi {{1}}, our Fall Sale is on! Use promo code {{2}} Get an extra 25% off every order above $350!",
+              "type": "BODY"
+            },
+            {
+              "text": "Not interested in any of our sales? Tap Stop Promotions",
+              "type": "FOOTER"
+            },
+            {
+              "buttons": [
+                {
+                  "text": "Stop promotions",
+                  "type": "QUICK_REPLY"
+                }
+              ],
+              "type": "BUTTONS"
+            }
+          ],
+          "id": "920070352646140",
+          "language": "en_US",
+          "name": "2023_april_promo",
+          "status": "APPROVED"
+        }
+      ],
+      "paging": {
+        "cursors": {
+          "after": "MjQZD",
+          "before": "MAZDZD"
+        },
+        "next": "https://graph.facebook.com/page-2"
+      }
+    }
+  },
+  "output": {
+    "message_templates": [
+      {
+        "category": "MARKETING",
+        "components": [
+          {
+            "format": "TEXT",
+            "text": "Hello World",
+            "type": "HEADER"
+          },
+          {
+            "text": "Welcome and congratulations!! This message demonstrates your ability to send a message notification from WhatsApp Business Platform’s Cloud API. Thank you for taking the time to test with us.",
+            "type": "BODY"
+          },
+          {
+            "text": "WhatsApp Business API Team",
+            "type": "FOOTER"
+          }
+        ],
+        "id": "1192339204654487",
+        "language": "en_US",
+        "name": "hello_world",
+        "previous_category": "ACCOUNT_UPDATE",
+        "status": "APPROVED"
+      },
+      {
+        "category": "MARKETING",
+        "components": [
+          {
+            "format": "TEXT",
+            "text": "Fall Sale",
+            "type": "HEADER"
+          },
+          {
+            "example": {
+              "body_text": [
+                [
+                  "Mark",
+                  "FALL25"
+                ]
+              ]
+            },
+            "text": "Hi {{1}}, our Fall Sale is on! Use promo code {{2}} Get an extra 25% off every order above $350!",
+            "type": "BODY"
+          },
+          {
+            "text": "Not interested in any of our sales? Tap Stop Promotions",
+            "type": "FOOTER"
+          },
+          {
+            "buttons": [
+              {
+                "text": "Stop promotions",
+                "type": "QUICK_REPLY"
+              }
+            ],
+            "type": "BUTTONS"
+          }
+        ],
+        "id": "920070352646140",
+        "language": "en_US",
+        "name": "2023_april_promo",
+        "status": "APPROVED"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://graph.facebook.com/page-2"
+  }
+}

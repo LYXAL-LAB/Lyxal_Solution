@@ -1,0 +1,117 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "waba_id": "exemple"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v23.0/exemple/flows",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "categories": [
+            "SIGN_UP"
+          ],
+          "id": "flow-1",
+          "name": "my first flow",
+          "status": "DRAFT",
+          "validation_errors": []
+        },
+        {
+          "categories": [
+            "SIGN_UP",
+            "SIGN_IN"
+          ],
+          "id": "flow-2",
+          "name": "my second flow",
+          "status": "DRAFT",
+          "validation_errors": [
+            {
+              "column_end": 30,
+              "column_start": 17,
+              "error": "INVALID_PROPERTY",
+              "error_type": "JSON_SCHEMA_ERROR",
+              "line_end": 46,
+              "line_start": 46,
+              "message": "The property \"initial-text\" cannot be specified at \"$root/screens/0/layout/children/2/children/0\"."
+            }
+          ]
+        },
+        {
+          "categories": [
+            "CONTACT_US"
+          ],
+          "id": "flow-3",
+          "name": "another flow",
+          "status": "PUBLISHED",
+          "validation_errors": []
+        }
+      ],
+      "paging": {
+        "cursors": {
+          "after": "QVFIUnZAWV...",
+          "before": "QVFIUnpKT..."
+        },
+        "next": "https://graph.facebook.com/page-2"
+      }
+    }
+  },
+  "output": {
+    "flows": [
+      {
+        "categories": [
+          "SIGN_UP"
+        ],
+        "id": "flow-1",
+        "name": "my first flow",
+        "status": "DRAFT",
+        "validation_errors": []
+      },
+      {
+        "categories": [
+          "SIGN_UP",
+          "SIGN_IN"
+        ],
+        "id": "flow-2",
+        "name": "my second flow",
+        "status": "DRAFT",
+        "validation_errors": [
+          {
+            "column_end": 30,
+            "column_start": 17,
+            "error": "INVALID_PROPERTY",
+            "error_type": "JSON_SCHEMA_ERROR",
+            "line_end": 46,
+            "line_start": 46,
+            "message": "The property \"initial-text\" cannot be specified at \"$root/screens/0/layout/children/2/children/0\"."
+          }
+        ]
+      },
+      {
+        "categories": [
+          "CONTACT_US"
+        ],
+        "id": "flow-3",
+        "name": "another flow",
+        "status": "PUBLISHED",
+        "validation_errors": []
+      }
+    ]
+  },
+  "next": {
+    "url": "https://graph.facebook.com/page-2"
+  }
+}

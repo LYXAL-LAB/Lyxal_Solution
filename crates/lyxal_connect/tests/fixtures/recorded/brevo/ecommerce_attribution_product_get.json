@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "conversion_source": "email_campaign",
+    "conversion_source_id": "sale"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/ecommerce/attribution/products/email_campaign/sale",
+    "query": {},
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "products": [
+        {
+          "id": "1",
+          "imageUrl": "http://mydomain.com/product-absoulte-url/img.jpeg",
+          "name": "Milky Way Galaxy",
+          "ordersCount": 200,
+          "price": 1000,
+          "revenue": 999.99,
+          "sku": "sku-1",
+          "url": "https://mydomain.com/products/alpina-panoma-classic"
+        }
+      ]
+    }
+  },
+  "output": {
+    "products": [
+      {
+        "id": "1",
+        "imageUrl": "http://mydomain.com/product-absoulte-url/img.jpeg",
+        "name": "Milky Way Galaxy",
+        "ordersCount": 200,
+        "price": 1000,
+        "revenue": 999.99,
+        "sku": "sku-1",
+        "url": "https://mydomain.com/products/alpina-panoma-classic"
+      }
+    ]
+  }
+}

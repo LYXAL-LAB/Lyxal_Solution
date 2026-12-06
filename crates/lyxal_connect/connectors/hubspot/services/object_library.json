@@ -1,0 +1,66 @@
+{
+  "operations": [
+    {
+      "id": "object_library_enablement_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister l'activation des objets de la bibliothèque",
+        "en": "Get object activation statuses"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "object-library",
+          "2026-09",
+          "enablement"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "object_library_enablement_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'activation d'un objet de la bibliothèque",
+        "en": "Get object activation status"
+      },
+      "input": {
+        "fields": {
+          "object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "object-library",
+          "2026-09",
+          "enablement",
+          "input.object_type_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    }
+  ]
+}

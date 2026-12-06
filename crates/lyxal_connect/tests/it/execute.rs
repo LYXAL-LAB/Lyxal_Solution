@@ -21,9 +21,9 @@ use lyxal_connect::models::{
 use lyxal_connect::{
     CallbackRequest, ClientParts, ConnectClient, ConnectStore, Connections, ConnectorRunner,
     DefinitionInstaller, EmbeddedPackage, Endpoints, ExecuteRequest, OAuthFlow, RunnerKey,
-    StartRequest, StaticCredentials, TokenSettings, TokenSource, DROPBOX, GITHUB, GOOGLE, HTTP,
-    MICROSOFT, NOTION, SLACK, STRIPE, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL, TEST_OPENAPI,
-    TEST_SHOP, TEST_STONE,
+    StartRequest, StaticCredentials, TokenSettings, TokenSource, BREVO, DROPBOX, GITHUB, GOOGLE,
+    HTTP, HUBSPOT, MICROSOFT, NOTION, SLACK, STRIPE, TEST_DISCOVERY, TEST_ECHO, TEST_GRAPHQL,
+    TEST_OPENAPI, TEST_SHOP, TEST_STONE, WHATSAPP,
 };
 use lyxal_crypto::{EncryptionKey, KeyId, ResolvedKey, SecretBytes, SecretString};
 use lyxal_outbound::{HttpSettings, OutboundClient, RetryPolicy, StaticResolver};
@@ -57,6 +57,9 @@ const HOSTS: &[&str] = &[
     "api.notion.com",
     "api.dropboxapi.com",
     "content.dropboxapi.com",
+    "api.brevo.com",
+    "graph.facebook.com",
+    "api.hubapi.com",
 ];
 
 /// Banc d'exécution : base, connecteurs installés (release), coffre-fort, faux fournisseur,
@@ -1268,6 +1271,9 @@ async fn recorded_cases_of_every_v1_operation_are_replayed() {
         GITHUB,
         NOTION,
         DROPBOX,
+        BREVO,
+        HUBSPOT,
+        WHATSAPP,
         TEST_SHOP,
         TEST_OPENAPI,
         TEST_GRAPHQL,
@@ -1437,5 +1443,10 @@ fn regex_free_patterns() -> Vec<&'static str> {
         "ghr_",
         "github_pat_",
         "ntn_",
+        "xkeysib-",
+        "xsmtpsib-",
+        "pat-na1-",
+        "pat-eu1-",
+        "\"EAA",
     ]
 }

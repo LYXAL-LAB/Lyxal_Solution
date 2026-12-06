@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/smtp/blockedContacts",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "contacts": [
+        {
+          "blockedAt": "2017-05-01T12:30:00Z",
+          "email": "abc@xyz.com",
+          "reason": {
+            "code": "adminBlocked",
+            "message": "Admin blocked"
+          },
+          "senderEmail": "ez312@gmal.com"
+        }
+      ],
+      "count": 1
+    }
+  },
+  "output": {
+    "blocked_contacts": [
+      {
+        "blockedAt": "2017-05-01T12:30:00Z",
+        "email": "abc@xyz.com",
+        "reason": {
+          "code": "adminBlocked",
+          "message": "Admin blocked"
+        },
+        "senderEmail": "ez312@gmal.com"
+      }
+    ]
+  },
+  "next": {
+    "offset": 1
+  }
+}

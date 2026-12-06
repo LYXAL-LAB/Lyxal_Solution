@@ -6,9 +6,9 @@
 -- Rejouable et non destructif (CREATE protégé par record::exists). Espace de noms connect,
 -- langue source fr, traduction anglaise fournie : catégories du catalogue, libellés du
 -- connecteur d'essai test_echo, des connecteurs de la V1 (http, slack, stripe, google,
--- microsoft) et du lot B (github, notion, dropbox) : nom, description, déclencheurs. Les
--- libellés d'un connecteur publié à chaud sont des clés de cet espace, ajoutées par lyxal_i18n
--- (CONNECTORS.md).
+-- microsoft) et du lot B (github, notion, dropbox, brevo, hubspot, whatsapp) : nom, description,
+-- déclencheurs. Les libellés d'un connecteur publié à chaud sont des clés de cet espace, ajoutées
+-- par lyxal_i18n (CONNECTORS.md).
 
 IF !record::exists(i18n_namespace:connect) THEN (
     CREATE i18n_namespace:connect CONTENT { key: "connect", module: "lyxal_connect", description: "Libellés des connecteurs", source_locale: i18n_locale:⟨fr⟩, created_at: time::now(), updated_at: time::now() }
@@ -544,4 +544,136 @@ IF !record::exists(i18n_translation:["connect.dropbox.files", "fr", "installatio
 ) END;
 IF !record::exists(i18n_translation:["connect.dropbox.files", "en", "installation"]) THEN (
     CREATE i18n_translation:["connect.dropbox.files", "en", "installation"] CONTENT { key: i18n_key:⟨connect.dropbox.files⟩, locale: i18n_locale:⟨en⟩, text: "Dropbox file or folder created, updated or deleted", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Fichier ou dossier Dropbox créé, modifié ou supprimé"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+-- Connecteurs de la PR B2 (brevo, hubspot, whatsapp) : catégories, nom, description, déclencheurs
+
+IF !record::exists(i18n_key:⟨connect.category.marketing⟩) THEN (
+    CREATE i18n_key:⟨connect.category.marketing⟩ CONTENT { namespace: i18n_namespace:connect, name: "category.marketing", full_key: "connect.category.marketing", description: "Catégorie de connecteurs", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.marketing", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.marketing", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.category.marketing⟩, locale: i18n_locale:⟨fr⟩, text: "Marketing", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Marketing"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.marketing", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.marketing", "en", "installation"] CONTENT { key: i18n_key:⟨connect.category.marketing⟩, locale: i18n_locale:⟨en⟩, text: "Marketing", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Marketing"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.category.crm⟩) THEN (
+    CREATE i18n_key:⟨connect.category.crm⟩ CONTENT { namespace: i18n_namespace:connect, name: "category.crm", full_key: "connect.category.crm", description: "Catégorie de connecteurs", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.crm", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.crm", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.category.crm⟩, locale: i18n_locale:⟨fr⟩, text: "Relation client (CRM)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Relation client (CRM)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.category.crm", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.category.crm", "en", "installation"] CONTENT { key: i18n_key:⟨connect.category.crm⟩, locale: i18n_locale:⟨en⟩, text: "Customer relationship management (CRM)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Relation client (CRM)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.brevo.name⟩) THEN (
+    CREATE i18n_key:⟨connect.brevo.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "brevo.name", full_key: "connect.brevo.name", description: "Nom du connecteur brevo", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.brevo.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.brevo.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.brevo.name⟩, locale: i18n_locale:⟨fr⟩, text: "Brevo", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Brevo"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.brevo.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.brevo.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.brevo.name⟩, locale: i18n_locale:⟨en⟩, text: "Brevo", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Brevo"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.brevo.description⟩) THEN (
+    CREATE i18n_key:⟨connect.brevo.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "brevo.description", full_key: "connect.brevo.description", description: "Description du connecteur brevo", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.brevo.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.brevo.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.brevo.description⟩, locale: i18n_locale:⟨fr⟩, text: "Brevo : courriels et SMS transactionnels, campagnes marketing, contacts et listes, CRM, commerce", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Brevo : courriels et SMS transactionnels, campagnes marketing, contacts et listes, CRM, commerce"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.brevo.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.brevo.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.brevo.description⟩, locale: i18n_locale:⟨en⟩, text: "Brevo: transactional emails and SMS, marketing campaigns, contacts and lists, CRM, e-commerce", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Brevo : courriels et SMS transactionnels, campagnes marketing, contacts et listes, CRM, commerce"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.brevo.transactional_events⟩) THEN (
+    CREATE i18n_key:⟨connect.brevo.transactional_events⟩ CONTENT { namespace: i18n_namespace:connect, name: "brevo.transactional_events", full_key: "connect.brevo.transactional_events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.brevo.transactional_events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.brevo.transactional_events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.brevo.transactional_events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement d'un courriel transactionnel Brevo (webhook)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement d'un courriel transactionnel Brevo (webhook)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.brevo.transactional_events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.brevo.transactional_events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.brevo.transactional_events⟩, locale: i18n_locale:⟨en⟩, text: "Brevo transactional email event (webhook)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement d'un courriel transactionnel Brevo (webhook)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.brevo.marketing_events⟩) THEN (
+    CREATE i18n_key:⟨connect.brevo.marketing_events⟩ CONTENT { namespace: i18n_namespace:connect, name: "brevo.marketing_events", full_key: "connect.brevo.marketing_events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.brevo.marketing_events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.brevo.marketing_events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.brevo.marketing_events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement d'une campagne marketing Brevo (webhook)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement d'une campagne marketing Brevo (webhook)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.brevo.marketing_events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.brevo.marketing_events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.brevo.marketing_events⟩, locale: i18n_locale:⟨en⟩, text: "Brevo marketing campaign event (webhook)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement d'une campagne marketing Brevo (webhook)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.brevo.email_events⟩) THEN (
+    CREATE i18n_key:⟨connect.brevo.email_events⟩ CONTENT { namespace: i18n_namespace:connect, name: "brevo.email_events", full_key: "connect.brevo.email_events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.brevo.email_events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.brevo.email_events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.brevo.email_events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement d'un courriel transactionnel Brevo (interrogation)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement d'un courriel transactionnel Brevo (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.brevo.email_events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.brevo.email_events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.brevo.email_events⟩, locale: i18n_locale:⟨en⟩, text: "Brevo transactional email event (polling)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement d'un courriel transactionnel Brevo (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.hubspot.name⟩) THEN (
+    CREATE i18n_key:⟨connect.hubspot.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "hubspot.name", full_key: "connect.hubspot.name", description: "Nom du connecteur hubspot", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.hubspot.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.hubspot.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.hubspot.name⟩, locale: i18n_locale:⟨fr⟩, text: "HubSpot", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("HubSpot"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.hubspot.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.hubspot.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.hubspot.name⟩, locale: i18n_locale:⟨en⟩, text: "HubSpot", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("HubSpot"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.hubspot.description⟩) THEN (
+    CREATE i18n_key:⟨connect.hubspot.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "hubspot.description", full_key: "connect.hubspot.description", description: "Description du connecteur hubspot", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.hubspot.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.hubspot.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.hubspot.description⟩, locale: i18n_locale:⟨fr⟩, text: "HubSpot : objets du CRM, associations, listes, pipelines, marketing, CMS, commerce, conversations", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("HubSpot : objets du CRM, associations, listes, pipelines, marketing, CMS, commerce, conversations"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.hubspot.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.hubspot.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.hubspot.description⟩, locale: i18n_locale:⟨en⟩, text: "HubSpot: CRM objects, associations, lists, pipelines, marketing, CMS, commerce, conversations", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("HubSpot : objets du CRM, associations, listes, pipelines, marketing, CMS, commerce, conversations"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.hubspot.crm_objects⟩) THEN (
+    CREATE i18n_key:⟨connect.hubspot.crm_objects⟩ CONTENT { namespace: i18n_namespace:connect, name: "hubspot.crm_objects", full_key: "connect.hubspot.crm_objects", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.hubspot.crm_objects", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.hubspot.crm_objects", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.hubspot.crm_objects⟩, locale: i18n_locale:⟨fr⟩, text: "Objet du CRM HubSpot créé ou modifié (interrogation)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Objet du CRM HubSpot créé ou modifié (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.hubspot.crm_objects", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.hubspot.crm_objects", "en", "installation"] CONTENT { key: i18n_key:⟨connect.hubspot.crm_objects⟩, locale: i18n_locale:⟨en⟩, text: "HubSpot CRM object created or updated (polling)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Objet du CRM HubSpot créé ou modifié (interrogation)"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.whatsapp.name⟩) THEN (
+    CREATE i18n_key:⟨connect.whatsapp.name⟩ CONTENT { namespace: i18n_namespace:connect, name: "whatsapp.name", full_key: "connect.whatsapp.name", description: "Nom du connecteur whatsapp", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.whatsapp.name", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.whatsapp.name", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.whatsapp.name⟩, locale: i18n_locale:⟨fr⟩, text: "WhatsApp Business", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("WhatsApp Business"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.whatsapp.name", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.whatsapp.name", "en", "installation"] CONTENT { key: i18n_key:⟨connect.whatsapp.name⟩, locale: i18n_locale:⟨en⟩, text: "WhatsApp Business", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("WhatsApp Business"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.whatsapp.description⟩) THEN (
+    CREATE i18n_key:⟨connect.whatsapp.description⟩ CONTENT { namespace: i18n_namespace:connect, name: "whatsapp.description", full_key: "connect.whatsapp.description", description: "Description du connecteur whatsapp", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.whatsapp.description", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.whatsapp.description", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.whatsapp.description⟩, locale: i18n_locale:⟨fr⟩, text: "WhatsApp Business (API Cloud de Meta) : messages, modèles, médias, numéros, flux", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("WhatsApp Business (API Cloud de Meta) : messages, modèles, médias, numéros, flux"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.whatsapp.description", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.whatsapp.description", "en", "installation"] CONTENT { key: i18n_key:⟨connect.whatsapp.description⟩, locale: i18n_locale:⟨en⟩, text: "WhatsApp Business (Meta Cloud API): messages, templates, media, phone numbers, flows", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("WhatsApp Business (API Cloud de Meta) : messages, modèles, médias, numéros, flux"), created_at: time::now(), updated_at: time::now() }
+) END;
+
+IF !record::exists(i18n_key:⟨connect.whatsapp.events⟩) THEN (
+    CREATE i18n_key:⟨connect.whatsapp.events⟩ CONTENT { namespace: i18n_namespace:connect, name: "whatsapp.events", full_key: "connect.whatsapp.events", description: "Déclencheur d'un connecteur", params: [], created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.whatsapp.events", "fr", "installation"]) THEN (
+    CREATE i18n_translation:["connect.whatsapp.events", "fr", "installation"] CONTENT { key: i18n_key:⟨connect.whatsapp.events⟩, locale: i18n_locale:⟨fr⟩, text: "Événement WhatsApp Business : message reçu, statut d'un message, modèle (webhook)", syntax: "plain", scope_key: "installation", is_source: true, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement WhatsApp Business : message reçu, statut d'un message, modèle (webhook)"), created_at: time::now(), updated_at: time::now() }
+) END;
+IF !record::exists(i18n_translation:["connect.whatsapp.events", "en", "installation"]) THEN (
+    CREATE i18n_translation:["connect.whatsapp.events", "en", "installation"] CONTENT { key: i18n_key:⟨connect.whatsapp.events⟩, locale: i18n_locale:⟨en⟩, text: "WhatsApp Business event: message received, message status, template (webhook)", syntax: "plain", scope_key: "installation", is_source: false, state: "translated", revision: 1, outdated: false, source_hash: crypto::blake3("Événement WhatsApp Business : message reçu, statut d'un message, modèle (webhook)"), created_at: time::now(), updated_at: time::now() }
 ) END;

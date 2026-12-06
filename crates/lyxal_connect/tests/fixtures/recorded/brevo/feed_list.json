@@ -1,0 +1,109 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "search": "product",
+    "start_date": "2024-01-01",
+    "end_date": "2024-01-31",
+    "limit": 1,
+    "offset": 0
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/feeds",
+    "query": {
+      "search": "product",
+      "startDate": "2024-01-01",
+      "endDate": "2024-01-31",
+      "limit": "1",
+      "offset": "0"
+    },
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 18,
+      "feeds": [
+        {
+          "id": "b1c2d3e4-f5a6-47b8-89c0-d1e2f3a4b5c6",
+          "name": "Product Catalog Feed",
+          "url": "https://api.example.com/products",
+          "authType": "noAuth",
+          "maxRetries": 3,
+          "cache": true,
+          "createdAt": "2025-09-18T13:29:27.208Z",
+          "modifiedAt": "2025-09-18T13:29:27.208Z"
+        },
+        {
+          "id": "c2d3e4f5-a6b7-48c9-90d1-e2f3a4b5c6d7",
+          "name": "Blog News Feed",
+          "url": "https://blog.example.com/api/posts",
+          "authType": "token",
+          "token": "abc123token456",
+          "maxRetries": 3,
+          "cache": true,
+          "createdAt": "2025-09-17T16:03:25.826Z",
+          "modifiedAt": "2025-09-17T16:03:25.826Z"
+        },
+        {
+          "id": "d3e4f5a6-b7c8-49d0-91e2-f3a4b5c6d7e8",
+          "name": "Public Data Feed",
+          "url": "https://jsonplaceholder.typicode.com/posts",
+          "authType": "basic",
+          "username": "apiuser",
+          "password": "apipass",
+          "maxRetries": 3,
+          "cache": true,
+          "createdAt": "2025-09-05T09:06:42.848Z",
+          "modifiedAt": "2025-09-05T09:06:42.848Z"
+        }
+      ]
+    }
+  },
+  "output": {
+    "feeds": [
+      {
+        "id": "b1c2d3e4-f5a6-47b8-89c0-d1e2f3a4b5c6",
+        "name": "Product Catalog Feed",
+        "url": "https://api.example.com/products",
+        "authType": "noAuth",
+        "maxRetries": 3,
+        "cache": true,
+        "createdAt": "2025-09-18T13:29:27.208Z",
+        "modifiedAt": "2025-09-18T13:29:27.208Z"
+      },
+      {
+        "id": "c2d3e4f5-a6b7-48c9-90d1-e2f3a4b5c6d7",
+        "name": "Blog News Feed",
+        "url": "https://blog.example.com/api/posts",
+        "authType": "token",
+        "token": "abc123token456",
+        "maxRetries": 3,
+        "cache": true,
+        "createdAt": "2025-09-17T16:03:25.826Z",
+        "modifiedAt": "2025-09-17T16:03:25.826Z"
+      },
+      {
+        "id": "d3e4f5a6-b7c8-49d0-91e2-f3a4b5c6d7e8",
+        "name": "Public Data Feed",
+        "url": "https://jsonplaceholder.typicode.com/posts",
+        "authType": "basic",
+        "username": "apiuser",
+        "password": "apipass",
+        "maxRetries": 3,
+        "cache": true,
+        "createdAt": "2025-09-05T09:06:42.848Z",
+        "modifiedAt": "2025-09-05T09:06:42.848Z"
+      }
+    ]
+  },
+  "next": {
+    "offset": 3
+  }
+}

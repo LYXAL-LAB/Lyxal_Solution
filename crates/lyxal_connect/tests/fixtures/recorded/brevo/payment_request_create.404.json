@@ -1,0 +1,41 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "cart": {
+      "currency": "EUR",
+      "specificAmount": 1200
+    },
+    "contact_id": 43,
+    "description": "Shipping Cost for sending bottles to NYC",
+    "reference": "Invoice #INV0001"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/payments/requests",
+    "query": {},
+    "body_json": {
+      "cart": {
+        "currency": "EUR",
+        "specificAmount": 1200
+      },
+      "contactId": 43,
+      "description": "Shipping Cost for sending bottles to NYC",
+      "reference": "Invoice #INV0001"
+    },
+    "headers": {
+      "api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "code": "not_found"
+    }
+  },
+  "error": "CONNECT_REMOTE_REJECTED"
+}

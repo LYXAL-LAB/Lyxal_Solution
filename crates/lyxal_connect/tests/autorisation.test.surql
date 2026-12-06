@@ -60,6 +60,16 @@ RETURN fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "
     AND fn::connect_oauth_begin({ tenant: "auth_organization:beta", connector: "test_echo", state_hash: string::repeat("3", 64), browser_hash: string::repeat("4", 64), code_verifier: string::repeat("v", 43) }).error.code == "CONNECT_PERMISSION_DENIED"
     AND fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "test_echo", state_hash: "court", browser_hash: string::repeat("4", 64) }).error.code == "CONNECT_INVALID_PARAMETERS";
 
+-- test: portée offerte par le moyen (offered_scopes), exigée par aucune opération : demandable
+-- en tant que: membre
+{
+    LET $begun = fn::connect_oauth_begin({
+        tenant: "auth_organization:alpha", connector: "test_echo", state_hash: string::repeat("fa", 32), browser_hash: string::repeat("fb", 32),
+        code_verifier: string::repeat("w", 43), scopes: ["echo:admin"]
+    });
+    RETURN $begun.ok AND $begun.data.authorize.scopes == ["echo:read", "echo:admin"];
+};
+
 -- test: un lecteur du catalogue n'ouvre pas de parcours
 -- en tant que: lecteur
 RETURN fn::connect_oauth_begin({ tenant: "auth_organization:alpha", connector: "test_echo", state_hash: string::repeat("3", 64), browser_hash: string::repeat("4", 64), code_verifier: string::repeat("v", 43) }).error.code == "CONNECT_PERMISSION_DENIED";

@@ -1,0 +1,91 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "whats_app_business_account_id": "1234567890123456",
+    "business": "9876543210987654",
+    "fields": "id,name,business,user_type",
+    "limit": 25,
+    "after": "QVFIUjJ5M2wwdmtONVFHbDZAMVQ4OGJBQUFBQQ",
+    "before": "QVFIUmx1WTBpMGpJWXprYzVYaVhabW9PVVhF"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v23.0/1234567890123456/assigned_users",
+    "query": {
+      "business": "9876543210987654",
+      "fields": "id,name,business,user_type",
+      "limit": "25",
+      "after": "QVFIUjJ5M2wwdmtONVFHbDZAMVQ4OGJBQUFBQQ",
+      "before": "QVFIUmx1WTBpMGpJWXprYzVYaVhabW9PVVhF"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1234567890123456",
+          "name": "John Smith",
+          "business": {
+            "id": "9876543210987654",
+            "name": "Example Business Inc"
+          },
+          "user_type": "BUSINESS_USER"
+        },
+        {
+          "id": "2345678901234567",
+          "name": "System User Bot",
+          "business": {
+            "id": "9876543210987654",
+            "name": "Example Business Inc"
+          },
+          "user_type": "SYSTEM_USER"
+        }
+      ],
+      "paging": {
+        "cursors": {
+          "after": "QVFIUjJ5M2wwdmtONVFHbDZAMVQ4OGJBQUFBQQ",
+          "before": "QVFIUmx1WTBpMGpJWXprYzVYaVhabW9PVVhF"
+        },
+        "next": "https://graph.facebook.com/v23.0/1234567890123456/assigned_users?access_token=YOUR_SYSTEM_USER_ACCESS_TOKEN&limit=25&after=QVFIUjJ5M2wwdmtONVFHbDZAMVQ4OGJBQUFBQQ"
+      },
+      "summary": {
+        "total_count": 15
+      }
+    }
+  },
+  "output": {
+    "assigned_users": [
+      {
+        "id": "1234567890123456",
+        "name": "John Smith",
+        "business": {
+          "id": "9876543210987654",
+          "name": "Example Business Inc"
+        },
+        "user_type": "BUSINESS_USER"
+      },
+      {
+        "id": "2345678901234567",
+        "name": "System User Bot",
+        "business": {
+          "id": "9876543210987654",
+          "name": "Example Business Inc"
+        },
+        "user_type": "SYSTEM_USER"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://graph.facebook.com/v23.0/1234567890123456/assigned_users?access_token=YOUR_SYSTEM_USER_ACCESS_TOKEN&limit=25&after=QVFIUjJ5M2wwdmtONVFHbDZAMVQ4OGJBQUFBQQ"
+  }
+}

@@ -42,14 +42,13 @@ le plan (§6.1 bis, §6.1 ter, §6.4 bis). À venir :
 
 ## Lot B — nouveaux connecteurs (validé par le CTO)
 
-B1 (GitHub, Notion, Dropbox) est faite : voir le `README.md` (« Connecteurs du lot B, PR B1 ») et
-le plan (§7.11). À venir :
+B1 (GitHub, Notion, Dropbox) et B2 (HubSpot, Brevo, WhatsApp Business) sont faites : voir le
+`README.md` (« Connecteurs du lot B, PR B1 » et « PR B2 ») et le plan (§7.11, §7.12). À venir :
 
-* **B2** (HubSpot, Brevo, WhatsApp Business) et **B3** (Qonto, Pennylane, Shopify) : services
-  complets (plan §7). Les schémas d'abonnement `shopify_webhook_subscription`, `brevo_webhook`,
-  `qonto_webhook_subscription` et `pennylane_webhook_subscription` (PR A4) y sont confirmés sur
-  la documentation et les comptes d'essai des fournisseurs (chemins, champs rendus, signature de
-  Qonto et de Pennylane).
+* **B3** (Qonto, Pennylane, Shopify) : services complets (plan §7). Les schémas d'abonnement
+  `shopify_webhook_subscription`, `qonto_webhook_subscription` et
+  `pennylane_webhook_subscription` (PR A4) y sont confirmés sur la documentation et les comptes
+  d'essai des fournisseurs (chemins, champs rendus, signature de Qonto et de Pennylane).
 * Reste de B1 : webhook d'application GitHub routé par `installation.id` ; application GitHub de
   l'installation partagée et parcours d'installation par redirection (README, « Décisions prises
   en PR A7 ») ; fichiers joints d'une version GitHub (`uploads.github.com`) ; webhook Dropbox
@@ -57,6 +56,14 @@ le plan (§7.11). À venir :
   Dropbox (`Dropbox-API-Select-User`, `Dropbox-API-Path-Root`) ; webhook d'intégration publique
   de Notion vers plusieurs espaces de travail ; téléversements de Notion en plusieurs parties et
   sessions de téléversement de Dropbox (avec les fichiers en flux, « Plus tard »).
+* Reste de B2 : webhooks d'application HubSpot (`X-HubSpot-Signature-v3`, corps en liste, routage
+  par `portalId`) ; webhook d'application WhatsApp routé par identifiant du compte WhatsApp
+  Business et inscription intégrée de Meta (fournisseur de solutions, plan §15 point 9) ;
+  opérations `multipart/form-data` de HubSpot (fichiers, imports, HubDB, code source, Data
+  Studio) ; imports CSV d'entreprises et d'affaires de Brevo ; téléchargement d'un média
+  WhatsApp par son adresse temporaire (autre hôte) ; règle générée d'une entrée sans type
+  (`max_serialized_length`, qui refuse un scalaire) à remplacer par une règle « toute valeur
+  bornée » dans le générateur, puis régénération de tous les connecteurs générés.
 
 ## Complétion des connecteurs de la V1
 
@@ -93,6 +100,18 @@ de `RECHERCHE_SOURCES.md` (ce qui reste vrai repris dans le `README.md` et `CONN
   2026-12-02) ; aujourd'hui une nouvelle connexion.
 
 ## Points soumis au CTO
+
+* Décisions prises en PR B2, absentes du plan (README, « Décisions prises en PR B2 ») : HubSpot
+  non recopiée (aucune licence) et périmètre de 107 API (1 184 opérations au lieu de 1 454),
+  opérations sans OAuth et jetons SMTP exclus, services regroupés (64 au plus par paquet), OAuth
+  sans PKCE ni révocation, webhooks d'application HubSpot et WhatsApp non faits (webhook
+  WhatsApp saisi par connexion), interrogation des objets du CRM par la recherche (10 000
+  résultats au plus par requête), modifications des spécifications recopiées (exemples de
+  jetons, motif E.164 de Meta), Brevo plus large que le plan (315 opérations), SSO et clés de
+  sous-compte exclus, entrée sans type de Brevo écrite à la main, exemples corrigés dans
+  `[cases.input]`, en-tête `User-Agent` de Meta gardé en entrée, changements du générateur
+  (plusieurs fichiers, `[services.files]`, versions datées, `[paths.fixed]`, portées communes,
+  motifs de jetons).
 
 * Décisions prises en PR B1, absentes du plan (README, « Décisions prises en PR B1 ») : Notion non
   recopiée (aucune licence), routes GitHub exclues (`302` seules, application, client OAuth,

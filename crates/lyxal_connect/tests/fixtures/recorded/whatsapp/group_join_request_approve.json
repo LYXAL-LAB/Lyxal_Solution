@@ -1,0 +1,82 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "group_id": "exemple",
+    "messaging_product": "whatsapp",
+    "join_requests": [
+      "MTY0NjcwNDM1OTU6MTIwMzYzNDA0Njk0MjMzODIw"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v23.0/exemple/join_requests",
+    "query": {},
+    "body_json": {
+      "messaging_product": "whatsapp",
+      "join_requests": [
+        "MTY0NjcwNDM1OTU6MTIwMzYzNDA0Njk0MjMzODIw"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "messaging_product": "whatsapp",
+      "approved_join_requests": [
+        "exemple"
+      ],
+      "failed_join_requests": [
+        {
+          "join_request_id": "exemple",
+          "errors": [
+            {}
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "code": 1,
+          "message": "exemple",
+          "title": "exemple",
+          "error_data": {
+            "details": "exemple"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "messaging_product": "whatsapp",
+    "approved_join_requests": [
+      "exemple"
+    ],
+    "failed_join_requests": [
+      {
+        "join_request_id": "exemple",
+        "errors": [
+          {}
+        ]
+      }
+    ],
+    "errors": [
+      {
+        "code": 1,
+        "message": "exemple",
+        "title": "exemple",
+        "error_data": {
+          "details": "exemple"
+        }
+      }
+    ]
+  }
+}

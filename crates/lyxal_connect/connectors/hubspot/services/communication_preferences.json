@@ -1,0 +1,775 @@
+{
+  "operations": [
+    {
+      "id": "communication_preference_definition_list",
+      "effect": "read",
+      "scopes": [
+        "communication_preferences.read"
+      ],
+      "labels": {
+        "fr": "Lister les types d'abonnement aux communications",
+        "en": "Retrieve all subscription status definitions"
+      },
+      "input": {
+        "fields": {
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "include_translations": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "communication-preferences",
+          "2026-09",
+          "definitions"
+        ],
+        "query": {
+          "businessUnitId": "input.business_unit_id",
+          "includeTranslations": "input.include_translations"
+        }
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "definitions"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "communication_preference_status_batch_read",
+      "effect": "read",
+      "scopes": [
+        "communication_preferences.statuses.batch.read"
+      ],
+      "labels": {
+        "fr": "Lire des statuts d'abonnement par lot",
+        "en": "Batch retrieve subscription statuses"
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "EMAIL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "inputs": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "communication-preferences",
+          "2026-09",
+          "statuses",
+          "batch",
+          "read"
+        ],
+        "query": {
+          "channel": "input.channel",
+          "businessUnitId": "input.business_unit_id"
+        },
+        "body": {
+          "json": {
+            "inputs": "input.inputs"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "communication_preference_status_batch_unsubscribe_all",
+      "effect": "write",
+      "scopes": [
+        "communication_preferences.statuses.batch.write"
+      ],
+      "labels": {
+        "fr": "Désabonner des contacts de toutes les communications par lot",
+        "en": "Batch unsubscribe contacts from all subscriptions"
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "EMAIL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "verbose": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "inputs": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "communication-preferences",
+          "2026-09",
+          "statuses",
+          "batch",
+          "unsubscribe-all"
+        ],
+        "query": {
+          "channel": "input.channel",
+          "businessUnitId": "input.business_unit_id",
+          "verbose": "input.verbose"
+        },
+        "body": {
+          "json": {
+            "inputs": "input.inputs"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "communication_preference_status_batch_unsubscribe_all_read",
+      "effect": "read",
+      "scopes": [
+        "communication_preferences.statuses.batch.read"
+      ],
+      "labels": {
+        "fr": "Lire par lot les contacts désabonnés de toutes les communications",
+        "en": "Batch retrieve contacts who have opted out of all communications"
+      },
+      "input": {
+        "fields": {
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "EMAIL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "inputs": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "communication-preferences",
+          "2026-09",
+          "statuses",
+          "batch",
+          "unsubscribe-all",
+          "read"
+        ],
+        "query": {
+          "channel": "input.channel",
+          "businessUnitId": "input.business_unit_id"
+        },
+        "body": {
+          "json": {
+            "inputs": "input.inputs"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "communication_preference_status_batch_write",
+      "effect": "write",
+      "scopes": [
+        "communication_preferences.statuses.batch.write"
+      ],
+      "labels": {
+        "fr": "Modifier des statuts d'abonnement par lot",
+        "en": "Batch update subscription status"
+      },
+      "input": {
+        "fields": {
+          "inputs": {
+            "pipeline": [
+              {
+                "rule": "array_objects",
+                "options": {
+                  "allow_empty_objects": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "is_object"
+                    },
+                    {
+                      "rule": "object",
+                      "options": {
+                        "schema": {
+                          "fields": {
+                            "channel": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "EMAIL"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "legalBasis": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "CONSENT_WITH_NOTICE",
+                                      "LEGITIMATE_INTEREST_CLIENT",
+                                      "LEGITIMATE_INTEREST_OTHER",
+                                      "LEGITIMATE_INTEREST_PQL",
+                                      "NON_GDPR",
+                                      "PERFORMANCE_OF_CONTRACT",
+                                      "PROCESS_AND_STORE"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ]
+                            },
+                            "legalBasisExplanation": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ]
+                            },
+                            "statusState": {
+                              "pipeline": [
+                                {
+                                  "rule": "enum",
+                                  "options": {
+                                    "allowed": [
+                                      "NOT_SPECIFIED",
+                                      "SUBSCRIBED",
+                                      "UNSUBSCRIBED"
+                                    ],
+                                    "case_sensitive": true
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "subscriberIdString": {
+                              "pipeline": [
+                                {
+                                  "rule": "required_string",
+                                  "options": {
+                                    "min_length": 1,
+                                    "max_length": 4096
+                                  }
+                                }
+                              ],
+                              "required": true
+                            },
+                            "subscriptionId": {
+                              "pipeline": [
+                                {
+                                  "rule": "integer"
+                                }
+                              ],
+                              "required": true
+                            }
+                          },
+                          "unknown_keys": "reject"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "communication-preferences",
+          "2026-09",
+          "statuses",
+          "batch",
+          "write"
+        ],
+        "body": {
+          "json": {
+            "inputs": "input.inputs"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "communication_preference_status_get",
+      "effect": "read",
+      "scopes": [
+        "communication_preferences.read"
+      ],
+      "labels": {
+        "fr": "Lire les préférences d'abonnement d'un contact",
+        "en": "Get subscription preferences for a specific contact"
+      },
+      "input": {
+        "fields": {
+          "subscriber_id_string": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "EMAIL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "communication-preferences",
+          "2026-09",
+          "statuses",
+          "input.subscriber_id_string"
+        ],
+        "query": {
+          "channel": "input.channel",
+          "businessUnitId": "input.business_unit_id"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "communication_preference_status_update",
+      "effect": "write",
+      "scopes": [
+        "communication_preferences.write"
+      ],
+      "labels": {
+        "fr": "Modifier le statut d'abonnement d'un contact",
+        "en": "Update a contact's subscription status"
+      },
+      "input": {
+        "fields": {
+          "subscriber_id_string": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "EMAIL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "legal_basis": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CONSENT_WITH_NOTICE",
+                    "LEGITIMATE_INTEREST_CLIENT",
+                    "LEGITIMATE_INTEREST_OTHER",
+                    "LEGITIMATE_INTEREST_PQL",
+                    "NON_GDPR",
+                    "PERFORMANCE_OF_CONTRACT",
+                    "PROCESS_AND_STORE"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "legal_basis_explanation": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "status_state": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "NOT_SPECIFIED",
+                    "SUBSCRIBED",
+                    "UNSUBSCRIBED"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "subscription_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "communication-preferences",
+          "2026-09",
+          "statuses",
+          "input.subscriber_id_string"
+        ],
+        "body": {
+          "json": {
+            "channel": "input.channel",
+            "legalBasis": "input.legal_basis",
+            "legalBasisExplanation": "input.legal_basis_explanation",
+            "statusState": "input.status_state",
+            "subscriptionId": "input.subscription_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "communication_preference_status_unsubscribe_all_get",
+      "effect": "read",
+      "scopes": [
+        "communication_preferences.read"
+      ],
+      "labels": {
+        "fr": "Lire le désabonnement total d'un contact",
+        "en": "Retrieve a contact's unsubscribed status"
+      },
+      "input": {
+        "fields": {
+          "subscriber_id_string": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "EMAIL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "verbose": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "communication-preferences",
+          "2026-09",
+          "statuses",
+          "input.subscriber_id_string",
+          "unsubscribe-all"
+        ],
+        "query": {
+          "channel": "input.channel",
+          "businessUnitId": "input.business_unit_id",
+          "verbose": "input.verbose"
+        }
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "unsubscribe_all"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "communication_preference_status_unsubscribe_all",
+      "effect": "write",
+      "scopes": [
+        "communication_preferences.write"
+      ],
+      "labels": {
+        "fr": "Désabonner un contact de toutes les communications",
+        "en": "Unsubscribe a contact from all subscriptions"
+      },
+      "input": {
+        "fields": {
+          "subscriber_id_string": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "channel": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "EMAIL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "business_unit_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "verbose": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "communication-preferences",
+          "2026-09",
+          "statuses",
+          "input.subscriber_id_string",
+          "unsubscribe-all"
+        ],
+        "query": {
+          "channel": "input.channel",
+          "businessUnitId": "input.business_unit_id",
+          "verbose": "input.verbose"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    }
+  ]
+}

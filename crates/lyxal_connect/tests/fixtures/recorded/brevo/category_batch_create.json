@@ -1,0 +1,49 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "categories": [
+      {
+        "deletedAt": "2017-05-12T12:30:00Z",
+        "id": "CAT123",
+        "isDeleted": true,
+        "name": "Electronics",
+        "url": "http://mydomain.com/category/electronics"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/categories/batch",
+    "query": {},
+    "body_json": {
+      "categories": [
+        {
+          "deletedAt": "2017-05-12T12:30:00Z",
+          "id": "CAT123",
+          "isDeleted": true,
+          "name": "Electronics",
+          "url": "http://mydomain.com/category/electronics"
+        }
+      ]
+    },
+    "headers": {
+      "api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "createdCount": 2,
+      "updatedCount": 7
+    }
+  },
+  "output": {
+    "createdCount": 2,
+    "updatedCount": 7
+  }
+}

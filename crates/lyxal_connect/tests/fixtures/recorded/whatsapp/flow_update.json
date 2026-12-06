@@ -1,0 +1,31 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "flow_id": "1234567890123",
+    "name": "Prise de rendez-vous"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v23.0/1234567890123",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "body_contains": [
+      "Content-Disposition: form-data; name=\"name\"\r\n\r\nPrise de rendez-vous\r\n"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true
+    }
+  },
+  "output": {
+    "success": true
+  }
+}
