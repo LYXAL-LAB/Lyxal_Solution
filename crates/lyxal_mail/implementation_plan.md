@@ -1362,7 +1362,7 @@ modifiée ; seuls les appelants du contrat changé sont mis à jour (§0.3 des r
     et des commentaires de Mox qui citent les RFC). Feuille de route de `lyxal_crypto` : la ligne
     « ARC et vérificateur DANE et MTA-STS » (ARC fait au 7d, DANE ici, MTA-STS sans vérificateur
     nouveau, X3) remplacée par la relecture extérieure du vérificateur TLSA.
-12. **Longueur de chemin de l'ancre DANE-TA** (après relecture, à valider) : remarque de relecture
+12. **Longueur de chemin de l'ancre DANE-TA** (après relecture, validée par le CTO le 2026-12-06, délégation) : remarque de relecture
     (P1) confirmée par un essai : une ancre désignée par son certificat entier (`2 0 0`, ou
     `2 0 1/2` sur un certificat présenté) perdait son `pathLenConstraint` en devenant ancre de
     `rustls-webpki` (`pathlen:0` et un intermédiaire : accepté). Correction : contraintes du
