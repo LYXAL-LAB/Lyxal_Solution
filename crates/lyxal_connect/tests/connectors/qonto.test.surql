@@ -66,7 +66,8 @@
             == { method: "GET", path: ["v2", "transactions"], query: { bank_account_id: $account, sort_by: "updated_at:desc", per_page: "1" }, auth: "default" }
         AND (fn::connect_op_qonto_v0_transaction_changes_request({ input: { bank_account_id: $account, cursor: "2026-12-01T08:00:00Z" }, config: {}, account: {}, page: { page: 3 }, language: "fr" })).query
             == { bank_account_id: $account, updated_at_from: "2026-12-01T08:00:00Z", sort_by: "updated_at:asc", per_page: "100", page: "3" }
-        AND ($call({ bank_account_id: $account }, NONE, 200, { transactions: [$sample] })).data == { output: { items: [], cursor: "2026-12-01T10:00:00Z" } }
+        AND ($call({ bank_account_id: $account }, NONE, 200, { transactions: [$sample] })).data.output.cursor = "2026-12-01T10:00:00Z"
+        AND ($call({ bank_account_id: $account }, NONE, 200, { transactions: [$sample] })).data.output.items.key == ["t1|2026-12-01T10:00:00.500Z"]
         AND ($call({ bank_account_id: $account, cursor: "2026-12-01T08:00:00Z" }, NONE, 200, { transactions: [] })).data == { output: { items: [], cursor: "2026-12-01T08:00:00Z" } }
         AND $more.data.next == { page: 2, top: "2026-12-01T10:00:00Z" } AND $more.data.output.cursor IS NONE
         AND $more.data.output.items[0] == { key: "t1|2026-12-01T10:00:00.500Z", at: "2026-12-01T10:00:00.500Z", type: "transaction",

@@ -116,10 +116,6 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_pennylane_v0_changelog_changes_response
     LET $top = time::format(IF array::len($stamps) = 0 { time::now() } ELSE { array::max($stamps) }, "%Y-%m-%dT%H:%M:%SZ");
     LET $following = $body.next_cursor;
     LET $more = $body.has_more = true AND type::is_string($following) AND string::len($following) > 0 AND string::len($following) <= 512;
-    IF $p.input.cursor IS NONE {
-        IF $more { RETURN fn::result_ok({ output: { items: [] }, next: { cursor: $following, top: $top } }); };
-        RETURN fn::result_ok({ output: { items: [], cursor: $top } });
-    };
     IF $more { RETURN fn::result_ok({ output: { items: $items }, next: { cursor: $following, top: $top } }); };
     RETURN fn::result_ok({ output: { items: $items, cursor: $top } });
-} COMMENT "Pennylane GET /changelogs/<ressource> : lit la réponse (changements : clé = identifiant, opération et processed_at, type = <ressource>.<opération>, résumé sans donnée de l'enregistrement ; curseur = plus grand processed_at à la seconde, sur la dernière page ; page suivante = { cursor, top } tant que has_more ; premier passage : aucun élément ; date de départ hors rétention : CONNECT_POLL_CURSOR_INVALID)" PERMISSIONS FULL;
+} COMMENT "Pennylane GET /changelogs/<ressource> : lit la réponse (changements : clé = identifiant, opération et processed_at, type = <ressource>.<opération>, résumé sans donnée de l'enregistrement ; curseur = plus grand processed_at à la seconde, sur la dernière page ; page suivante = { cursor, top } tant que has_more ; premier passage : éléments rendus au moteur qui les note sans les signaler ; date de départ hors rétention : CONNECT_POLL_CURSOR_INVALID)" PERMISSIONS FULL;

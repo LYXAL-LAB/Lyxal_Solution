@@ -70,8 +70,8 @@
             == { method: "GET", path: ["changelogs", "products"], query: { start_date: "2026-12-01T08:00:00Z", limit: "1000" }, headers: { "x-company-id": "12" }, auth: "default" }
         AND (fn::connect_op_pennylane_v0_changelog_changes_request({ input: { resource: "products", cursor: "2026-12-01T08:00:00Z" }, config: {}, account: {}, page: { cursor: "c2" }, language: "fr" })).query
             == { cursor: "c2", limit: "1000" }
-        AND ($call({ resource: "customers" }, NONE, 200, { items: [$row], has_more: false, next_cursor: NULL })).data == { output: { items: [], cursor: "2026-12-01T10:00:00Z" } }
-        AND ($call({ resource: "customers" }, NONE, 200, { items: [$row], has_more: true, next_cursor: "c2" })).data == { output: { items: [] }, next: { cursor: "c2", top: "2026-12-01T10:00:00Z" } }
+        AND ($call({ resource: "customers" }, NONE, 200, { items: [$row], has_more: false, next_cursor: NULL })).data.output == { items: $more.data.output.items, cursor: "2026-12-01T10:00:00Z" }
+        AND ($call({ resource: "customers" }, NONE, 200, { items: [$row], has_more: true, next_cursor: "c2" })).data == { output: { items: $more.data.output.items }, next: { cursor: "c2", top: "2026-12-01T10:00:00Z" } }
         AND ($call({ resource: "customers", cursor: "2026-12-01T08:00:00Z" }, NONE, 200, { items: [], has_more: false })).data == { output: { items: [], cursor: "2026-12-01T08:00:00Z" } }
         AND $more.data.next == { cursor: "c2", top: "2026-12-01T10:00:00Z" } AND $more.data.output.cursor IS NONE
         AND $more.data.output.items[0] == { key: "7|update|2026-12-01T10:00:00.500000Z", at: "2026-12-01T10:00:00.500000Z", type: "customers.update",

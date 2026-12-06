@@ -66,8 +66,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_qonto_v0_organization_whoami_response($
 -- Qonto filtre les transactions d'un compte bancaire (bank_account_id) par date de mise à jour
 -- (updated_at_from, borne comprise) et les trie (sort_by updated_at:asc). Curseur : plus grand
 -- updated_at vu, ramené à la seconde (UTC). Premier passage : la transaction la plus récemment
--- mise à jour (per_page 1, updated_at:desc), rien de signalé ; curseur = sa date, sinon l'heure
--- de la passe. Passe suivante : pages de 100 depuis le curseur (page suivante d'après
+-- mise à jour (per_page 1, updated_at:desc), rendue au moteur qui la note (clé vue, repère) sans
+-- la signaler ; curseur = sa date, sinon l'heure de la passe. Passe suivante : pages de 100 depuis le curseur (page suivante d'après
 -- meta.next_page) ; le repère du moteur (dédoublonnage timestamp) écarte les transactions plus
 -- anciennes que le curseur, la clé (identifiant et date de mise à jour) celles déjà vues.
 -- Résumé sans libellé, contrepartie, note ni référence : la transaction se relit par l'API
@@ -123,10 +123,10 @@ DEFINE FUNCTION OVERWRITE fn::connect_op_qonto_v0_transaction_changes_response($
         array::map(array::filter([$p.page.top, $p.input.cursor], |$v| type::is_string($v)), |$v| <datetime> $v)
     );
     LET $top = time::format(IF array::len($stamps) = 0 { time::now() } ELSE { array::max($stamps) }, "%Y-%m-%dT%H:%M:%SZ");
-    IF $p.input.cursor IS NONE { RETURN fn::result_ok({ output: { items: [], cursor: $top } }); };
+    IF $p.input.cursor IS NONE { RETURN fn::result_ok({ output: { items: $items, cursor: $top } }); };
     LET $following = $p.response.body.meta.next_page;
     IF type::is_int($following) AND $following > ($p.page.page ?? 1) {
         RETURN fn::result_ok({ output: { items: $items }, next: { page: $following, top: $top } });
     };
     RETURN fn::result_ok({ output: { items: $items, cursor: $top } });
-} COMMENT "Qonto GET /v2/transactions : lit la réponse (transactions : clé = identifiant et date de mise à jour, type transaction, résumé sans libellé ni contrepartie ; curseur = plus grand updated_at à la seconde, sur la dernière page ; page suivante = { page, top } d'après meta.next_page ; premier passage : aucun élément, curseur seul)" PERMISSIONS FULL;
+} COMMENT "Qonto GET /v2/transactions : lit la réponse (transactions : clé = identifiant et date de mise à jour, type transaction, résumé sans libellé ni contrepartie ; curseur = plus grand updated_at à la seconde, sur la dernière page ; page suivante = { page, top } d'après meta.next_page ; premier passage : la plus récente rendue, notée sans être signalée)" PERMISSIONS FULL;
