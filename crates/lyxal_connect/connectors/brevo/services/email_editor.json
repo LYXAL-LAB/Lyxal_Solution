@@ -1,0 +1,392 @@
+{
+  "operations": [
+    {
+      "id": "smtp_template_convert_html",
+      "effect": "write",
+      "labels": {
+        "fr": "Convertir du HTML en modèle glisser-déposer",
+        "en": "Convert HTML into a drag-and-drop design"
+      },
+      "input": {
+        "fields": {
+          "html": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "normalize": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "json",
+                    "yaml"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "smtp",
+          "template",
+          "convert-html"
+        ],
+        "body": {
+          "json": {
+            "html": "input.html",
+            "normalize": "input.normalize",
+            "format": "input.format",
+            "subject": "input.subject",
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "smtp_template_user_template_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un modèle de courriel glisser-déposer",
+        "en": "Create a drag-and-drop email template"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "template",
+                    "automation_template"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "preview_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sender_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sender_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "en",
+                    "fr",
+                    "de",
+                    "it",
+                    "pt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "newsletter_content": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "html": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "normalize": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "smtp",
+          "template",
+          "user-templates"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "type": "input.type",
+            "subject": "input.subject",
+            "previewText": "input.preview_text",
+            "senderId": "input.sender_id",
+            "senderName": "input.sender_name",
+            "locale": "input.locale",
+            "newsletterContent": "input.newsletter_content",
+            "html": "input.html",
+            "normalize": "input.normalize"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "smtp_template_user_template_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier un modèle de courriel glisser-déposer",
+        "en": "Update a drag-and-drop email template"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "preview_text": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sender_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sender_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "locale": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "en",
+                    "fr",
+                    "de",
+                    "it",
+                    "pt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "newsletter_content": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "html": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "normalize": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "smtp",
+          "template",
+          "user-templates",
+          "input.template_id"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name",
+            "subject": "input.subject",
+            "previewText": "input.preview_text",
+            "senderId": "input.sender_id",
+            "senderName": "input.sender_name",
+            "locale": "input.locale",
+            "newsletterContent": "input.newsletter_content",
+            "html": "input.html",
+            "normalize": "input.normalize"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

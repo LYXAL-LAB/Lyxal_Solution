@@ -1,0 +1,55 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/automation/workflows",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "total_workflows_count": 2,
+      "workflows": [
+        {
+          "id": 1302,
+          "name": "Welcome series v2",
+          "status": "inactive"
+        },
+        {
+          "id": 1271,
+          "name": "Welcome series",
+          "status": "active"
+        }
+      ]
+    }
+  },
+  "output": {
+    "workflows": [
+      {
+        "id": 1302,
+        "name": "Welcome series v2",
+        "status": "inactive"
+      },
+      {
+        "id": 1271,
+        "name": "Welcome series",
+        "status": "active"
+      }
+    ]
+  },
+  "next": {
+    "offset": 2
+  }
+}

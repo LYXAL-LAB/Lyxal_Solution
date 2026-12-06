@@ -1,0 +1,322 @@
+{
+  "operations": [
+    {
+      "id": "crm_limit_association_label_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les limites des libellés d'associations",
+        "en": "Read association label limits"
+      },
+      "input": {
+        "fields": {
+          "from_object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "to_object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "limits",
+          "2026-09",
+          "associations",
+          "labels"
+        ],
+        "query": {
+          "fromObjectTypeId": "input.from_object_type_id",
+          "toObjectTypeId": "input.to_object_type_id"
+        }
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "labels"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_limit_association_record_from_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les limites d'associations des enregistrements par type d'origine",
+        "en": "Read record association limits"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "limits",
+          "2026-09",
+          "associations",
+          "records",
+          "from"
+        ]
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "from"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_limit_association_record_to_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les limites d'associations des enregistrements d'un type d'origine",
+        "en": "Read record association limits from an object"
+      },
+      "input": {
+        "fields": {
+          "from_object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "limits",
+          "2026-09",
+          "associations",
+          "records",
+          "input.from_object_type_id",
+          "to"
+        ]
+      },
+      "output": {
+        "pointer": "/results",
+        "key": "to"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_limit_association_record_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les limites d'associations des enregistrements entre deux types d'objets",
+        "en": "Read record association limits between two objects"
+      },
+      "input": {
+        "fields": {
+          "from_object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "to_object_type_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "limits",
+          "2026-09",
+          "associations",
+          "records",
+          "input.from_object_type_id",
+          "input.to_object_type_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_limit_calculated_property_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les limites des propriétés calculées",
+        "en": "Read calculation property limits"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "limits",
+          "2026-09",
+          "calculated-properties"
+        ]
+      },
+      "output": {
+        "pointer": "/byObjectType",
+        "key": "calculated_properties"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_limit_custom_object_type_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les limites des objets personnalisés",
+        "en": "Read custom object limits"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "limits",
+          "2026-09",
+          "custom-object-types"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_limit_custom_property_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les limites des propriétés personnalisées",
+        "en": "Read custom property limits"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "limits",
+          "2026-09",
+          "custom-properties"
+        ]
+      },
+      "output": {
+        "pointer": "/byObjectType",
+        "key": "custom_properties"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_limit_pipeline_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les limites des pipelines",
+        "en": "Read pipeline limits"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "limits",
+          "2026-09",
+          "pipelines"
+        ]
+      },
+      "output": {
+        "pointer": "/hubspotDefinedObjectTypes",
+        "key": "pipelines"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "crm_limit_record_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les limites du nombre d'enregistrements",
+        "en": "Read record limits"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "crm",
+          "limits",
+          "2026-09",
+          "records"
+        ]
+      },
+      "output": {
+        "pointer": "/hubspotDefinedObjectTypes",
+        "key": "records"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    }
+  ]
+}

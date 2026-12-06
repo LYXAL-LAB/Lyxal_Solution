@@ -136,6 +136,8 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_failure($errors: object, $respons
         ELSE IF $style = "graphql_errors" { $body.errors[0].extensions.code }
         ELSE IF $style = "json_pointer" { fn::connect_declared_pointer($body, $errors.code) }
         ELSE IF $style = "github" { $body.errors[0].code }
+        ELSE IF $style = "meta" { $body.error.code }
+        ELSE IF $style = "hubspot" { $body.category }
         ELSE { NONE };
     LET $provider = fn::connect_declared_text($found);
     LET $details = fn::connect_declared_compact({ status: $status, provider_code: IF type::is_string($provider) { $provider } ELSE { NONE } });
@@ -156,16 +158,21 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_failure($errors: object, $respons
         OR ($style = "slack_ok" AND $provider = "ratelimited")
         OR ($style = "google" AND $status = 403 AND $provider IN ["rateLimitExceeded", "userRateLimitExceeded", "RATE_LIMIT_EXCEEDED"])
         OR ($style = "graphql_errors" AND $provider = "THROTTLED")
-        OR ($style = "github" AND $status = 403 AND ($response.headers["x-ratelimit-remaining"] = "0" OR $response.headers["retry-after"] IS NOT NONE));
+        OR ($style = "github" AND $status = 403 AND ($response.headers["x-ratelimit-remaining"] = "0" OR $response.headers["retry-after"] IS NOT NONE))
+        OR ($style = "meta" AND $body.error.code IN [4, 17, 32, 613, 80007, 130429, 131048, 131056])
+        OR ($style = "hubspot" AND $provider = "RATE_LIMITS");
     IF $rate { RETURN { code: "CONNECT_REMOTE_RATE_LIMITED", details: object::extend($details, $retry) }; };
     IF $status >= 500 { RETURN { code: "CONNECT_REMOTE_UNAVAILABLE", details: object::extend($details, $retry) }; };
     LET $refused = $status = 401
         OR ($style = "slack_ok" AND $provider IN ["invalid_auth", "not_authed", "token_revoked", "token_expired", "account_inactive"])
-        OR ($style = "graphql_errors" AND $provider = "UNAUTHENTICATED");
+        OR ($style = "graphql_errors" AND $provider = "UNAUTHENTICATED")
+        OR ($style = "meta" AND $body.error.code = 190);
     IF $refused { RETURN { code: "CONNECT_REMOTE_AUTH_FAILED", details: $details }; };
     LET $scope = ($style = "slack_ok" AND $provider = "missing_scope")
         OR ($style = "google" AND $status = 403 AND $provider IN ["insufficientPermissions", "ACCESS_TOKEN_SCOPE_INSUFFICIENT"])
-        OR ($style = "graph" AND $status = 403 AND $provider IN ["Authorization_RequestDenied", "ErrorAccessDenied", "AccessDenied"]);
+        OR ($style = "graph" AND $status = 403 AND $provider IN ["Authorization_RequestDenied", "ErrorAccessDenied", "AccessDenied"])
+        OR ($style = "meta" AND ($body.error.code = 10 OR (type::is_number($body.error.code) AND $body.error.code >= 200 AND $body.error.code <= 299)))
+        OR ($style = "hubspot" AND $provider = "MISSING_SCOPES");
     IF $scope { RETURN { code: "CONNECT_SCOPE_MISSING", details: $details }; };
     IF $style = "stripe" AND $status = 400 AND $body.error.type = "invalid_request_error" AND type::is_string($body.error.param) {
         RETURN { code: "CONNECT_INPUT_INVALID", details: object::extend($details, { param: $body.error.param }) };
@@ -174,7 +181,7 @@ DEFINE FUNCTION OVERWRITE fn::connect_declared_failure($errors: object, $respons
         RETURN { code: "CONNECT_INPUT_INVALID", details: object::extend($details, { param: $body.errors[0].field }) };
     };
     RETURN { code: "CONNECT_REMOTE_REJECTED", details: $details };
-} COMMENT "Interne (opérations déclarées) : échec d'une réponse lu selon le style déclaré ($errors : http_status, stripe, google, graph, slack_ok, graphql_errors avec le pointeur user_errors facultatif, json_pointer avec le pointeur code, github) : NONE pour un succès (2xx ; ok vrai pour slack_ok ; sans errors ni userErrors pour graphql_errors), sinon { code (liste fermée : refus pour des userErrors non vides avec le code du premier ; débit avec retry_after, lu dans Retry-After, calculé par le coût GraphQL extensions.cost ou par x-ratelimit-reset de GitHub (403 ou 429 avec x-ratelimit-remaining à 0 ou Retry-After), indisponibilité, identifiants refusés, portée manquante, paramètre refusé par Stripe ou par la validation de GitHub (422, champ du premier élément de errors), refus), details ({ status, provider_code, retry_after, param }) }";
+} COMMENT "Interne (opérations déclarées) : échec d'une réponse lu selon le style déclaré ($errors : http_status, stripe, google, graph, slack_ok, graphql_errors avec le pointeur user_errors facultatif, json_pointer avec le pointeur code, github, meta (Graph API de Meta : error.code), hubspot (category)) : NONE pour un succès (2xx ; ok vrai pour slack_ok ; sans errors ni userErrors pour graphql_errors), sinon { code (liste fermée : refus pour des userErrors non vides avec le code du premier ; débit avec retry_after, lu dans Retry-After, calculé par le coût GraphQL extensions.cost ou par x-ratelimit-reset de GitHub (403 ou 429 avec x-ratelimit-remaining à 0 ou Retry-After), indisponibilité, identifiants refusés (Meta : code 190), portée manquante (Meta : codes 10 et 200 à 299 ; HubSpot : MISSING_SCOPES), débit de Meta (codes 4, 17, 32, 613, 80007, 130429, 131048, 131056) et de HubSpot (RATE_LIMITS), paramètre refusé par Stripe ou par la validation de GitHub (422, champ du premier élément de errors), refus), details ({ status, provider_code, retry_after, param }) }";
 
 -- ----------------------------------------------------------------------------
 -- fn::connect_declared_next (interne)

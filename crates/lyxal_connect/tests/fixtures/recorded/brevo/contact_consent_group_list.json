@@ -1,0 +1,57 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/contacts/consent-groups",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "consentGroups": [
+        {
+          "id": 1,
+          "name": "Newsletter EU",
+          "description": "Consent group for EU newsletter subscribers",
+          "signupMode": "manual",
+          "contactsCount": 1234,
+          "isDefault": false,
+          "createdAt": "2024-01-15T10:00:00Z",
+          "updatedAt": "2024-06-01T08:30:00Z"
+        }
+      ],
+      "total": 1,
+      "limit": 10,
+      "offset": 0
+    }
+  },
+  "output": {
+    "consent_groups": [
+      {
+        "id": 1,
+        "name": "Newsletter EU",
+        "description": "Consent group for EU newsletter subscribers",
+        "signupMode": "manual",
+        "contactsCount": 1234,
+        "isDefault": false,
+        "createdAt": "2024-01-15T10:00:00Z",
+        "updatedAt": "2024-06-01T08:30:00Z"
+      }
+    ]
+  },
+  "next": {
+    "offset": 1
+  }
+}

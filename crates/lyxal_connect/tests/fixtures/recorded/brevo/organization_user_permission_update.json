@@ -1,0 +1,73 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "all_features_access": true,
+    "email": "inviteuser@example.com",
+    "privileges": [
+      {
+        "feature": "email_campaigns",
+        "permissions": [
+          "create_edit_delete",
+          "send_schedule_suspend"
+        ]
+      },
+      {
+        "feature": "sms_campaigns",
+        "permissions": [
+          "create_edit_delete",
+          "send_schedule_suspend"
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/organization/user/update/permissions",
+    "query": {},
+    "body_json": {
+      "all_features_access": true,
+      "email": "inviteuser@example.com",
+      "privileges": [
+        {
+          "feature": "email_campaigns",
+          "permissions": [
+            "create_edit_delete",
+            "send_schedule_suspend"
+          ]
+        },
+        {
+          "feature": "sms_campaigns",
+          "permissions": [
+            "create_edit_delete",
+            "send_schedule_suspend"
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "credit_notes": [
+        "TEST-123"
+      ],
+      "invoice_id": "exemple",
+      "status": "OK"
+    }
+  },
+  "output": {
+    "credit_notes": [
+      "TEST-123"
+    ],
+    "invoice_id": "exemple",
+    "status": "OK"
+  }
+}

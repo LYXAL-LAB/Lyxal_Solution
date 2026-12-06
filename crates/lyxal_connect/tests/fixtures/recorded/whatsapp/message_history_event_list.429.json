@@ -1,0 +1,40 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "message_history_id": "1234567890123456",
+    "status_filter": "DELIVERED",
+    "fields": "cursor,node{id,delivery_status,occurrence_timestamp,application}",
+    "limit": 25,
+    "after": "MTAxNTExOTQ1MjAwNzI5NDE=",
+    "before": "MAZDZD"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v23.0/1234567890123456/events",
+    "query": {
+      "status_filter": "DELIVERED",
+      "fields": "cursor,node{id,delivery_status,occurrence_timestamp,application}",
+      "limit": "25",
+      "after": "MTAxNTExOTQ1MjAwNzI5NDE=",
+      "before": "MAZDZD"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "message": "Erreur d'essai"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

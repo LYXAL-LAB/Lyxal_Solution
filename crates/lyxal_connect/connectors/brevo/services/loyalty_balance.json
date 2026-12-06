@@ -1,0 +1,2150 @@
+{
+  "operations": [
+    {
+      "id": "loyalty_active_balance_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les soldes actifs d'un programme de fidélité",
+        "en": "Get Active Balances API"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "sort_field": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "balance_definition_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_internal": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "loyalty",
+          "balance",
+          "programs",
+          "input.pid",
+          "active-balance"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "sortField": "input.sort_field",
+          "sort": "input.sort",
+          "contactId": "input.contact_id",
+          "balanceDefinitionId": "input.balance_definition_id",
+          "includeInternal": "input.include_internal"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/activeBalances",
+        "key": "active_balance"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_balance_definition_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les définitions de solde",
+        "en": "Get balance definition list"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "sort_field": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "name",
+                    "created_at",
+                    "updated_at"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "draft"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "loyalty",
+          "balance",
+          "programs",
+          "input.pid",
+          "balance-definitions"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "sortField": "input.sort_field",
+          "sort": "input.sort",
+          "version": "input.version"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/items",
+        "key": "balance_definitions"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_balance_definition_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une définition de solde",
+        "en": "Create balance definition"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "balance_availability_duration_modifier": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "noModification",
+                    "startOfPeriod",
+                    "endOfPeriod"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "balance_availability_duration_unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "day",
+                    "week",
+                    "month",
+                    "year"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "balance_availability_duration_value": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "balance_expiration_date": {
+            "pipeline": [
+              {
+                "rule": "date_string"
+              }
+            ]
+          },
+          "balance_option_amount_overtaking_strategy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "strict",
+                    "partial"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "balance_option_credit_rounding": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "lower",
+                    "upper",
+                    "natural"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "balance_option_debit_rounding": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "lower",
+                    "upper",
+                    "natural"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 256
+                }
+              }
+            ]
+          },
+          "image_ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "max_credit_amount_limit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "max_debit_amount_limit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "meta": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "isInternal": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ]
+          },
+          "min_amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "POINTS",
+                    "EUR",
+                    "USD",
+                    "MXN",
+                    "GBP",
+                    "INR",
+                    "CAD",
+                    "SGD",
+                    "RON",
+                    "JPY",
+                    "MYR",
+                    "CLP",
+                    "PEN",
+                    "MAD",
+                    "AUD",
+                    "CHF",
+                    "BRL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "loyalty",
+          "balance",
+          "programs",
+          "input.pid",
+          "balance-definitions"
+        ],
+        "body": {
+          "json": {
+            "balanceAvailabilityDurationModifier": "input.balance_availability_duration_modifier",
+            "balanceAvailabilityDurationUnit": "input.balance_availability_duration_unit",
+            "balanceAvailabilityDurationValue": "input.balance_availability_duration_value",
+            "balanceExpirationDate": "input.balance_expiration_date",
+            "balanceOptionAmountOvertakingStrategy": "input.balance_option_amount_overtaking_strategy",
+            "balanceOptionCreditRounding": "input.balance_option_credit_rounding",
+            "balanceOptionDebitRounding": "input.balance_option_debit_rounding",
+            "description": "input.description",
+            "imageRef": "input.image_ref",
+            "maxAmount": "input.max_amount",
+            "maxCreditAmountLimit": "input.max_credit_amount_limit",
+            "maxDebitAmountLimit": "input.max_debit_amount_limit",
+            "meta": "input.meta",
+            "minAmount": "input.min_amount",
+            "name": "input.name",
+            "unit": "input.unit"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_balance_definition_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une définition de solde",
+        "en": "Get balance definition"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "bdid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "draft"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "loyalty",
+          "balance",
+          "programs",
+          "input.pid",
+          "balance-definitions",
+          "input.bdid"
+        ],
+        "query": {
+          "version": "input.version"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_balance_definition_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une définition de solde",
+        "en": "Update balance definition"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "bdid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "balance_availability_duration_modifier": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "noModification",
+                    "startOfPeriod",
+                    "endOfPeriod"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "balance_availability_duration_unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "day",
+                    "week",
+                    "month",
+                    "year"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "balance_availability_duration_value": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "balance_expiration_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "balance_option_amount_overtaking_strategy": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "strict",
+                    "partial"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "balance_option_credit_rounding": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "lower",
+                    "upper",
+                    "natural"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "balance_option_debit_rounding": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "lower",
+                    "upper",
+                    "natural"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "description": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 256
+                }
+              }
+            ]
+          },
+          "image_ref": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "max_amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "max_credit_amount_limit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "max_debit_amount_limit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "meta": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "isInternal": {
+                        "pipeline": [
+                          {
+                            "rule": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "keep"
+                  }
+                }
+              }
+            ]
+          },
+          "min_amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 128
+                }
+              }
+            ],
+            "required": true
+          },
+          "unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "POINTS",
+                    "EUR",
+                    "USD",
+                    "MXN",
+                    "GBP",
+                    "INR",
+                    "CAD",
+                    "SGD",
+                    "RON",
+                    "JPY",
+                    "MYR",
+                    "CLP",
+                    "PEN",
+                    "MAD",
+                    "AUD",
+                    "CHF",
+                    "BRL"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "loyalty",
+          "balance",
+          "programs",
+          "input.pid",
+          "balance-definitions",
+          "input.bdid"
+        ],
+        "body": {
+          "json": {
+            "balanceAvailabilityDurationModifier": "input.balance_availability_duration_modifier",
+            "balanceAvailabilityDurationUnit": "input.balance_availability_duration_unit",
+            "balanceAvailabilityDurationValue": "input.balance_availability_duration_value",
+            "balanceExpirationDate": "input.balance_expiration_date",
+            "balanceOptionAmountOvertakingStrategy": "input.balance_option_amount_overtaking_strategy",
+            "balanceOptionCreditRounding": "input.balance_option_credit_rounding",
+            "balanceOptionDebitRounding": "input.balance_option_debit_rounding",
+            "description": "input.description",
+            "imageRef": "input.image_ref",
+            "maxAmount": "input.max_amount",
+            "maxCreditAmountLimit": "input.max_credit_amount_limit",
+            "maxDebitAmountLimit": "input.max_debit_amount_limit",
+            "meta": "input.meta",
+            "minAmount": "input.min_amount",
+            "name": "input.name",
+            "unit": "input.unit"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_balance_definition_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une définition de solde",
+        "en": "Delete balance definition"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "bdid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "loyalty",
+          "balance",
+          "programs",
+          "input.pid",
+          "balance-definitions",
+          "input.bdid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_balance_limit_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une limite de solde",
+        "en": "Create balance limits"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "bdid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "constraint_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "transaction",
+                    "amount"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "duration_unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "day",
+                    "week",
+                    "month",
+                    "year"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "duration_value": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "sliding_schedule": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "transaction_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "credit",
+                    "debit"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "loyalty",
+          "balance",
+          "programs",
+          "input.pid",
+          "balance-definitions",
+          "input.bdid",
+          "limits"
+        ],
+        "body": {
+          "json": {
+            "constraintType": "input.constraint_type",
+            "durationUnit": "input.duration_unit",
+            "durationValue": "input.duration_value",
+            "slidingSchedule": "input.sliding_schedule",
+            "transactionType": "input.transaction_type",
+            "value": "input.value"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_balance_limit_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire une limite de solde",
+        "en": "Get balance limits"
+      },
+      "input": {
+        "fields": {
+          "version": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "active",
+                    "draft"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "bdid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "blid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "loyalty",
+          "balance",
+          "programs",
+          "input.pid",
+          "balance-definitions",
+          "input.bdid",
+          "limits",
+          "input.blid"
+        ],
+        "query": {
+          "version": "input.version"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_balance_limit_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier une limite de solde",
+        "en": "Updates balance limit"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "bdid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "blid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "constraint_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "transaction",
+                    "amount"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "duration_unit": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "day",
+                    "week",
+                    "month",
+                    "year"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "duration_value": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "sliding_schedule": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "transaction_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "credit",
+                    "debit"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "value": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "loyalty",
+          "balance",
+          "programs",
+          "input.pid",
+          "balance-definitions",
+          "input.bdid",
+          "limits",
+          "input.blid"
+        ],
+        "body": {
+          "json": {
+            "constraintType": "input.constraint_type",
+            "durationUnit": "input.duration_unit",
+            "durationValue": "input.duration_value",
+            "slidingSchedule": "input.sliding_schedule",
+            "transactionType": "input.transaction_type",
+            "value": "input.value"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_balance_limit_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer une limite de solde",
+        "en": "Delete balance limit"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "bdid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "blid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "loyalty",
+          "balance",
+          "programs",
+          "input.pid",
+          "balance-definitions",
+          "input.bdid",
+          "limits",
+          "input.blid"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_contact_balance_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les soldes des contacts",
+        "en": "Get balance list"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_internal": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort_field": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "updatedAt",
+                    "value"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "balance_definition_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "loyalty",
+          "balance",
+          "programs",
+          "input.pid",
+          "contact-balances"
+        ],
+        "query": {
+          "includeInternal": "input.include_internal",
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "sort": "input.sort",
+          "sortField": "input.sort_field",
+          "balanceDefinitionId": "input.balance_definition_id"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/balances",
+        "key": "contact_balances"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_balance_order_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une commande de solde",
+        "en": "Create balance order"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "balance_definition_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "due_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "expires_at": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "meta": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "source": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "engine",
+                    "user"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "loyalty",
+          "balance",
+          "programs",
+          "input.pid",
+          "create-order"
+        ],
+        "body": {
+          "json": {
+            "amount": "input.amount",
+            "balanceDefinitionId": "input.balance_definition_id",
+            "contactId": "input.contact_id",
+            "dueAt": "input.due_at",
+            "expiresAt": "input.expires_at",
+            "meta": "input.meta",
+            "source": "input.source"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_subscription_balance_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les soldes d'une adhésion",
+        "en": "Get subscription balances"
+      },
+      "input": {
+        "fields": {
+          "cid": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "include_internal": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "loyalty",
+          "balance",
+          "programs",
+          "input.pid",
+          "subscriptions",
+          "input.cid",
+          "balances"
+        ],
+        "query": {
+          "includeInternal": "input.include_internal"
+        }
+      },
+      "output": {
+        "pointer": "/balance",
+        "key": "balances"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_subscription_balance_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer les soldes d'une adhésion",
+        "en": "Create subscription balances"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "cid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "balance_definition_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "loyalty",
+          "balance",
+          "programs",
+          "input.pid",
+          "subscriptions",
+          "input.cid",
+          "balances"
+        ],
+        "body": {
+          "json": {
+            "balanceDefinitionId": "input.balance_definition_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_transaction_history_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister l'historique des transactions de solde",
+        "en": "Get Transaction History API"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1,
+                  "max_value": 500
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0
+                }
+              }
+            ]
+          },
+          "sort_field": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "createdAt"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ],
+            "required": true
+          },
+          "balance_definition_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "status": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "draft",
+                    "completed",
+                    "rejected",
+                    "cancelled",
+                    "expired"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "transaction_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "credit",
+                    "debit"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "loyalty_subscription_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "loyalty",
+          "balance",
+          "programs",
+          "input.pid",
+          "transaction-history"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "offset": "input.offset",
+          "sortField": "input.sort_field",
+          "sort": "input.sort",
+          "contactId": "input.contact_id",
+          "balanceDefinitionId": "input.balance_definition_id",
+          "status": "input.status",
+          "transactionType": "input.transaction_type",
+          "loyaltySubscriptionId": "input.loyalty_subscription_id"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/transactionHistory",
+        "key": "transaction_history"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_transaction_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer une transaction de solde",
+        "en": "Create new transaction"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "amount": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ],
+            "required": true
+          },
+          "transaction_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "credit",
+                    "debit"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "balance_definition_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "contact_id": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          },
+          "loyalty_subscription_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "meta": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          },
+          "ttl": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 10
+                }
+              }
+            ]
+          },
+          "event_time": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "auto_complete": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "balance_expiry_in_minutes": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 1
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "loyalty",
+          "balance",
+          "programs",
+          "input.pid",
+          "transactions"
+        ],
+        "body": {
+          "json": {
+            "amount": "input.amount",
+            "transactionType": "input.transaction_type",
+            "balanceDefinitionId": "input.balance_definition_id",
+            "contactId": "input.contact_id",
+            "LoyaltySubscriptionId": "input.loyalty_subscription_id",
+            "meta": "input.meta",
+            "ttl": "input.ttl",
+            "eventTime": "input.event_time",
+            "autoComplete": "input.auto_complete",
+            "balanceExpiryInMinutes": "input.balance_expiry_in_minutes"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_transaction_cancel",
+      "effect": "write",
+      "labels": {
+        "fr": "Annuler une transaction de solde",
+        "en": "Cancel transaction"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "tid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "loyalty",
+          "balance",
+          "programs",
+          "input.pid",
+          "transactions",
+          "input.tid",
+          "cancel"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "loyalty_transaction_complete",
+      "effect": "write",
+      "labels": {
+        "fr": "Terminer une transaction de solde",
+        "en": "Complete transaction"
+      },
+      "input": {
+        "fields": {
+          "pid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "tid": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "loyalty",
+          "balance",
+          "programs",
+          "input.pid",
+          "transactions",
+          "input.tid",
+          "complete"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

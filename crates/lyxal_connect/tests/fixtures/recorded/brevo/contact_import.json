@@ -1,0 +1,45 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "disable_notification": false,
+    "email_blacklist": false,
+    "empty_contacts_attributes": true,
+    "file_body": "NAME;SURNAME;EMAIL\nSmith;John;john.smith@example.com\nRoger;Ellie;ellie36@example.com",
+    "file_url": "https://importfile.domain.com",
+    "notify_url": "http://requestb.in/173lyyx1",
+    "sms_blacklist": false,
+    "update_existing_contacts": true
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/contacts/import",
+    "query": {},
+    "body_json": {
+      "disableNotification": false,
+      "emailBlacklist": false,
+      "emptyContactsAttributes": true,
+      "fileBody": "NAME;SURNAME;EMAIL\nSmith;John;john.smith@example.com\nRoger;Ellie;ellie36@example.com",
+      "fileUrl": "https://importfile.domain.com",
+      "notifyUrl": "http://requestb.in/173lyyx1",
+      "smsBlacklist": false,
+      "updateExistingContacts": true
+    },
+    "headers": {
+      "api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "processId": 78
+    }
+  },
+  "output": {
+    "processId": 78
+  }
+}

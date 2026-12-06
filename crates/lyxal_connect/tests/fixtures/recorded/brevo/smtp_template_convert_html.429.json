@@ -1,0 +1,35 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "html": "<html><body><table><tr><td><h1>Welcome</h1><p>Thanks for joining.</p></td></tr></table></body></html>",
+    "subject": "Welcome to Acme",
+    "name": "Welcome email"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/smtp/template/convert-html",
+    "query": {},
+    "body_json": {
+      "html": "<html><body><table><tr><td><h1>Welcome</h1><p>Thanks for joining.</p></td></tr></table></body></html>",
+      "subject": "Welcome to Acme",
+      "name": "Welcome email"
+    },
+    "headers": {
+      "api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

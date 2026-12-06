@@ -1,0 +1,184 @@
+{
+  "operations": [
+    {
+      "id": "sender_domain_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les domaines d'expédition",
+        "en": "Get the list of all sender domains"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "senders",
+          "domains"
+        ]
+      },
+      "output": {
+        "pointer": "/domains",
+        "key": "domains"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sender_domain_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un domaine d'expédition",
+        "en": "Create a new sender domain"
+      },
+      "input": {
+        "fields": {
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "senders",
+          "domains"
+        ],
+        "body": {
+          "json": {
+            "name": "input.name"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sender_domain_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la configuration d'un domaine d'expédition",
+        "en": "Get a sender domain configuration"
+      },
+      "input": {
+        "fields": {
+          "domain_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "senders",
+          "domains",
+          "input.domain_name"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sender_domain_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un domaine d'expédition",
+        "en": "Delete a sender domain"
+      },
+      "input": {
+        "fields": {
+          "domain_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "senders",
+          "domains",
+          "input.domain_name"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "sender_domain_authenticate",
+      "effect": "write",
+      "labels": {
+        "fr": "Authentifier un domaine d'expédition",
+        "en": "Authenticate a sender domain"
+      },
+      "input": {
+        "fields": {
+          "domain_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PUT",
+        "path": [
+          "senders",
+          "domains",
+          "input.domain_name",
+          "authenticate"
+        ]
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

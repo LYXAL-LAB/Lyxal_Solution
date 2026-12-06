@@ -47,7 +47,7 @@
         AND fn::connect_address_needed($data, $aws) == ["region"];
 };
 
--- test: publication : application GitHub sans point de jeton, avec autorisation ou portées, ou à adresse choisie refusée ; clé composée et AWS sans point OAuth ; façon d'appliquer connue du binaire
+-- test: publication : application GitHub sans point de jeton, avec autorisation ou portées (par défaut ou offertes), ou à adresse choisie refusée ; clé composée et AWS sans point OAuth ; façon d'appliquer connue du binaire
 {
     LET $pkg = fn::test_connector_test_auth();
     LET $schemes = (SELECT * OMIT id FROM ONLY passe:schemes);
@@ -56,6 +56,7 @@
     LET $no_token = $with({ kind: "github_app_installation", apply: "bearer" });
     LET $authorize = $with({ kind: "github_app_installation", apply: "bearer", token_url: "https://api.auth.lyxal.test/t", authorize_url: "https://api.auth.lyxal.test/a" });
     LET $scopes = $with({ kind: "github_app_installation", apply: "bearer", token_url: "https://api.auth.lyxal.test/t", default_scopes: ["repo"] });
+    LET $offered = $with({ kind: "github_app_installation", apply: "bearer", token_url: "https://api.auth.lyxal.test/t", offered_scopes: ["repo"] });
     LET $composite = $with({ kind: "composite_key", apply: "composite_key", token_url: "https://api.auth.lyxal.test/t" });
     LET $aws = $with({ kind: "aws_sigv4", apply: "aws_sigv4", revoke_url: "https://api.auth.lyxal.test/r" });
     LET $apply = $with({ kind: "composite_key", apply: "github_app_installation" });
@@ -65,6 +66,7 @@
         AND $no_token.by_field["auth[0]"] == ["CONNECT_OAUTH_URLS_REQUIRED"]
         AND $authorize.by_field["auth[0]"] == ["CONNECT_OAUTH_URLS_FORBIDDEN"]
         AND $scopes.by_field["auth[0]"] == ["CONNECT_OAUTH_URLS_FORBIDDEN"]
+        AND $offered.by_field["auth[0]"] == ["CONNECT_OAUTH_URLS_FORBIDDEN"]
         AND $composite.by_field["auth[0]"] == ["CONNECT_OAUTH_URLS_FORBIDDEN"]
         AND $aws.by_field["auth[0]"] == ["CONNECT_OAUTH_URLS_FORBIDDEN"]
         AND !$apply.valid

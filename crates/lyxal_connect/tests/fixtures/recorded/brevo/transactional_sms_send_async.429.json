@@ -1,0 +1,51 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "organisation_prefix": "MyCompany",
+    "recipient": "33689965433",
+    "sender": "MyShop",
+    "tag": "accountValidation",
+    "type": "marketing",
+    "unicode_enabled": true,
+    "web_url": "http://requestb.in/173lyyx1",
+    "params": {
+      "FNAME": "Joe",
+      "LNAME": "Doe"
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/transactionalSMS/send",
+    "query": {},
+    "body_json": {
+      "organisationPrefix": "MyCompany",
+      "recipient": "33689965433",
+      "sender": "MyShop",
+      "tag": "accountValidation",
+      "type": "marketing",
+      "unicodeEnabled": true,
+      "webUrl": "http://requestb.in/173lyyx1",
+      "params": {
+        "FNAME": "Joe",
+        "LNAME": "Doe"
+      }
+    },
+    "headers": {
+      "api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "requests": 3,
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "code": "rate_limited"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED"
+}

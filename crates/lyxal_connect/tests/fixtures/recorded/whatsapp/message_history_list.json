@@ -1,0 +1,144 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "phone_number_id": "1234567890123456",
+    "message_id": "wamid.HBgLMTY0NzM3Nzc3NzUVAgARGBI5QTNEQTA2RjdGMEY4RTRGAA==",
+    "fields": "id,message_id,events{delivery_status,timestamp,webhook_update_state}",
+    "limit": 25,
+    "after": "MTAxNTExOTQ1MjAwNzI5NDE=",
+    "before": "MAZDZD"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v23.0/1234567890123456/message_history",
+    "query": {
+      "message_id": "wamid.HBgLMTY0NzM3Nzc3NzUVAgARGBI5QTNEQTA2RjdGMEY4RTRGAA==",
+      "fields": "id,message_id,events{delivery_status,timestamp,webhook_update_state}",
+      "limit": "25",
+      "after": "MTAxNTExOTQ1MjAwNzI5NDE=",
+      "before": "MAZDZD"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1234567890123456",
+          "message_id": "wamid.HBgLMTY0NzM3Nzc3NzUVAgARGBI5QTNEQTA2RjdGMEY4RTRGAA==",
+          "events": {
+            "data": [
+              {
+                "id": "2345678901234567",
+                "delivery_status": "SENT",
+                "timestamp": 1640995200,
+                "webhook_update_state": "DELIVERED",
+                "application": {
+                  "id": "9876543210987654"
+                },
+                "webhook_uri": "https://example.com/webhook"
+              },
+              {
+                "id": "3456789012345678",
+                "delivery_status": "DELIVERED",
+                "timestamp": 1640995260,
+                "webhook_update_state": "DELIVERED",
+                "application": {
+                  "id": "9876543210987654"
+                },
+                "webhook_uri": "https://example.com/webhook"
+              }
+            ]
+          }
+        },
+        {
+          "id": "4567890123456789",
+          "message_id": "wamid.HBgLMTY0NzM3Nzc3NzUVAgARGBI5QTNEQTA2RjdGMEY4RTJHAA==",
+          "events": {
+            "data": [
+              {
+                "id": "5678901234567890",
+                "delivery_status": "READ",
+                "timestamp": 1640995320,
+                "webhook_update_state": "DELIVERED",
+                "application": {
+                  "id": "9876543210987654"
+                },
+                "webhook_uri": "https://example.com/webhook"
+              }
+            ]
+          }
+        }
+      ],
+      "paging": {
+        "cursors": {
+          "after": "MTAxNTExOTQ1MjAwNzI5NDE=",
+          "before": "MAZDZD"
+        },
+        "next": "https://graph.facebook.com/v23.0/1234567890123456/message_history?after=MTAxNTExOTQ1MjAwNzI5NDE="
+      }
+    }
+  },
+  "output": {
+    "message_history": [
+      {
+        "id": "1234567890123456",
+        "message_id": "wamid.HBgLMTY0NzM3Nzc3NzUVAgARGBI5QTNEQTA2RjdGMEY4RTRGAA==",
+        "events": {
+          "data": [
+            {
+              "id": "2345678901234567",
+              "delivery_status": "SENT",
+              "timestamp": 1640995200,
+              "webhook_update_state": "DELIVERED",
+              "application": {
+                "id": "9876543210987654"
+              },
+              "webhook_uri": "https://example.com/webhook"
+            },
+            {
+              "id": "3456789012345678",
+              "delivery_status": "DELIVERED",
+              "timestamp": 1640995260,
+              "webhook_update_state": "DELIVERED",
+              "application": {
+                "id": "9876543210987654"
+              },
+              "webhook_uri": "https://example.com/webhook"
+            }
+          ]
+        }
+      },
+      {
+        "id": "4567890123456789",
+        "message_id": "wamid.HBgLMTY0NzM3Nzc3NzUVAgARGBI5QTNEQTA2RjdGMEY4RTJHAA==",
+        "events": {
+          "data": [
+            {
+              "id": "5678901234567890",
+              "delivery_status": "READ",
+              "timestamp": 1640995320,
+              "webhook_update_state": "DELIVERED",
+              "application": {
+                "id": "9876543210987654"
+              },
+              "webhook_uri": "https://example.com/webhook"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://graph.facebook.com/v23.0/1234567890123456/message_history?after=MTAxNTExOTQ1MjAwNzI5NDE="
+  }
+}

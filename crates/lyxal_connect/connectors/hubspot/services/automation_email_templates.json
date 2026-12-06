@@ -1,0 +1,332 @@
+{
+  "operations": [
+    {
+      "id": "automation_email_template_list",
+      "effect": "read",
+      "scopes": [
+        "automation.email_templates.read"
+      ],
+      "labels": {
+        "fr": "Lister les modèles de courriel de l'automatisation",
+        "en": "List templates"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "automation",
+          "email-templates",
+          "2026-09"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "n202609"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "automation_email_template_create",
+      "effect": "write",
+      "scopes": [
+        "automation.email_templates.write"
+      ],
+      "labels": {
+        "fr": "Créer un modèle de courriel de l'automatisation",
+        "en": "Create"
+      },
+      "input": {
+        "fields": {
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "automation",
+          "email-templates",
+          "2026-09"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "folderId": "input.folder_id",
+            "name": "input.name",
+            "subject": "input.subject"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "automation_email_template_folder_list",
+      "effect": "read",
+      "scopes": [
+        "automation.email_templates.read"
+      ],
+      "labels": {
+        "fr": "Lister les dossiers de modèles de courriel de l'automatisation",
+        "en": "List folders"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "automation",
+          "email-templates",
+          "2026-09",
+          "folders"
+        ],
+        "query": {
+          "after": "input.after",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "folders"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "automation_email_template_get",
+      "effect": "read",
+      "scopes": [
+        "automation.email_templates.read"
+      ],
+      "labels": {
+        "fr": "Lire un modèle de courriel de l'automatisation",
+        "en": "Retrieve template"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "automation",
+          "email-templates",
+          "2026-09",
+          "input.template_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "automation_email_template_update",
+      "effect": "write",
+      "scopes": [
+        "automation.email_templates.write"
+      ],
+      "labels": {
+        "fr": "Modifier un modèle de courriel de l'automatisation",
+        "en": "Update template"
+      },
+      "input": {
+        "fields": {
+          "template_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "body": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "folder_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "subject": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "automation",
+          "email-templates",
+          "2026-09",
+          "input.template_id"
+        ],
+        "body": {
+          "json": {
+            "body": "input.body",
+            "folderId": "input.folder_id",
+            "name": "input.name",
+            "subject": "input.subject"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    }
+  ]
+}

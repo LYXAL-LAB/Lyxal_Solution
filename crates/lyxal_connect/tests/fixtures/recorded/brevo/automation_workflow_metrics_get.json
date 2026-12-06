@@ -1,0 +1,117 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "workflow_id": 1,
+    "from_date": "2026-11-01",
+    "to_date": "2026-11-30"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/automation/workflows/1/metrics",
+    "query": {
+      "from_date": "2026-11-01",
+      "to_date": "2026-11-30"
+    },
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "id": 1271,
+      "name": "Welcome series",
+      "status": "active",
+      "date_range": {
+        "period": "last_30_days",
+        "from": "2026-01-15T10:00:00Z",
+        "to": "2026-01-15T10:00:00Z"
+      },
+      "throughput": {
+        "started": 1520,
+        "finished": 1302,
+        "suspended": 12,
+        "active_now": {
+          "count": 206,
+          "as_of": "exemple"
+        },
+        "entry_breakdown": {
+          "through_displayed_triggers": 1,
+          "through_deleted_triggers": 1
+        }
+      },
+      "conversions": {
+        "currency": "EUR",
+        "events": [
+          {
+            "id": 1,
+            "name": "Order completed",
+            "count": 1,
+            "revenue": 2
+          }
+        ]
+      },
+      "channels": {},
+      "steps": [
+        {
+          "id": 1,
+          "type": "send_email",
+          "channel": "exemple",
+          "contacts": 1,
+          "metrics": {
+            "sent": 1480,
+            "delivered": 1461,
+            "deliverability_rate": 0.9872,
+            "opens": 1,
+            "unique_opens": 1,
+            "open_rate": 0.4127,
+            "clicks": 1,
+            "unique_clicks": 1,
+            "click_through_rate": 2,
+            "click_to_open_rate": 2,
+            "soft_bounces": 1,
+            "hard_bounces": 1,
+            "unsubscribes": 1,
+            "unsubscribe_rate": 2,
+            "spam_complaints": 1,
+            "spam_complaint_rate": 2,
+            "untrackable_contacts": 1
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "metrics": [
+      {
+        "id": 1,
+        "type": "send_email",
+        "channel": "exemple",
+        "contacts": 1,
+        "metrics": {
+          "sent": 1480,
+          "delivered": 1461,
+          "deliverability_rate": 0.9872,
+          "opens": 1,
+          "unique_opens": 1,
+          "open_rate": 0.4127,
+          "clicks": 1,
+          "unique_clicks": 1,
+          "click_through_rate": 2,
+          "click_to_open_rate": 2,
+          "soft_bounces": 1,
+          "hard_bounces": 1,
+          "unsubscribes": 1,
+          "unsubscribe_rate": 2,
+          "spam_complaints": 1,
+          "spam_complaint_rate": 2,
+          "untrackable_contacts": 1
+        }
+      }
+    ]
+  }
+}

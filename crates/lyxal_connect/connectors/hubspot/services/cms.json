@@ -1,0 +1,3113 @@
+{
+  "operations": [
+    {
+      "id": "cms_audit_log_list",
+      "effect": "read",
+      "scopes": [
+        "cms.audit_logs.read"
+      ],
+      "labels": {
+        "fr": "Lister le journal des modifications des contenus du CMS",
+        "en": "Retrieve logs"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "before": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "event_type": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "object_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "object_type": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "cms",
+          "audit-logs",
+          "2026-09"
+        ],
+        "query": {
+          "after": "input.after",
+          "before": "input.before",
+          "eventType": "input.event_type",
+          "limit": "input.limit",
+          "objectId": "input.object_id",
+          "objectType": "input.object_type",
+          "sort": "input.sort",
+          "userId": "input.user_id"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "n202609"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "cms_audit_log_export",
+      "effect": "write",
+      "scopes": [
+        "cms.audit_logs.read"
+      ],
+      "labels": {
+        "fr": "Exporter le journal des modifications des contenus du CMS",
+        "en": "Export Logs"
+      },
+      "input": {
+        "fields": {
+          "email": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "filters": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "objectType": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "required": true
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ]
+          },
+          "format": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "CSV",
+                    "XLS",
+                    "XLSX"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "partition": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "portal_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "recipient_user_ids": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ],
+            "required": true
+          },
+          "should_mark_export_file_as_sensitive": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "user_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "user_time_zone": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "cms",
+          "audit-logs",
+          "2026-09",
+          "export"
+        ],
+        "body": {
+          "json": {
+            "email": "input.email",
+            "filters": "input.filters",
+            "format": "input.format",
+            "partition": "input.partition",
+            "portalId": "input.portal_id",
+            "recipientUserIds": "input.recipient_user_ids",
+            "shouldMarkExportFileAsSensitive": "input.should_mark_export_file_as_sensitive",
+            "type": "input.type",
+            "userId": "input.user_id",
+            "userTimeZone": "input.user_time_zone"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "cms_domain_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les domaines du site",
+        "en": "List Domains"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "created_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "updated_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "updated_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "updated_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "cms",
+          "domains",
+          "2026-09"
+        ],
+        "query": {
+          "after": "input.after",
+          "archived": "input.archived",
+          "createdAfter": "input.created_after",
+          "createdAt": "input.created_at",
+          "createdBefore": "input.created_before",
+          "limit": "input.limit",
+          "sort": "input.sort",
+          "updatedAfter": "input.updated_after",
+          "updatedAt": "input.updated_at",
+          "updatedBefore": "input.updated_before"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "n202609"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "cms_domain_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un domaine du site",
+        "en": "Get a single domain"
+      },
+      "input": {
+        "fields": {
+          "domain_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "cms",
+          "domains",
+          "2026-09",
+          "input.domain_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "cms_site_search_indexed_data_get",
+      "effect": "read",
+      "scopes": [
+        "cms.site_search.read"
+      ],
+      "labels": {
+        "fr": "Lire les données indexées d'un contenu du site",
+        "en": "Get indexed properties"
+      },
+      "input": {
+        "fields": {
+          "content_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": ".*"
+                }
+              }
+            ],
+            "required": true
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "cms",
+          "site-search",
+          "2026-09",
+          "indexed-data",
+          "input.content_id"
+        ],
+        "query": {
+          "type": "input.type"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "cms_site_search_search_get",
+      "effect": "read",
+      "scopes": [
+        "cms.site_search.read"
+      ],
+      "labels": {
+        "fr": "Rechercher dans le site",
+        "en": "Search your site"
+      },
+      "input": {
+        "fields": {
+          "analytics": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "autocomplete": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "boost_limit": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "boost_recent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "domain": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "group_id": {
+            "pipeline": [
+              {
+                "rule": "array_integers"
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "hubdb_query": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "language": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "aa",
+                    "ab",
+                    "ae",
+                    "af",
+                    "af-na",
+                    "af-za",
+                    "agq",
+                    "agq-cm",
+                    "ak",
+                    "ak-gh",
+                    "am",
+                    "am-et",
+                    "an",
+                    "ann",
+                    "ann-ng",
+                    "ar",
+                    "ar-001",
+                    "ar-ae",
+                    "ar-bh",
+                    "ar-dj",
+                    "ar-dz",
+                    "ar-eg",
+                    "ar-eh",
+                    "ar-er",
+                    "ar-il",
+                    "ar-iq",
+                    "ar-jo",
+                    "ar-km",
+                    "ar-kw",
+                    "ar-lb",
+                    "ar-ly",
+                    "ar-ma",
+                    "ar-mr",
+                    "ar-om",
+                    "ar-ps",
+                    "ar-qa",
+                    "ar-sa",
+                    "ar-sd",
+                    "ar-so",
+                    "ar-ss",
+                    "ar-sy",
+                    "ar-td",
+                    "ar-tn",
+                    "ar-ye",
+                    "as",
+                    "as-in",
+                    "asa",
+                    "asa-tz",
+                    "ast",
+                    "ast-es",
+                    "av",
+                    "ay",
+                    "az",
+                    "az-az",
+                    "ba",
+                    "bal",
+                    "bal-pk",
+                    "bas",
+                    "bas-cm",
+                    "be",
+                    "be-by",
+                    "bem",
+                    "bem-zm",
+                    "bez",
+                    "bez-tz",
+                    "bg",
+                    "bg-bg",
+                    "bgc",
+                    "bgc-in",
+                    "bho",
+                    "bho-in",
+                    "bi",
+                    "blo",
+                    "blo-bj",
+                    "bm",
+                    "bm-ml",
+                    "bn",
+                    "bn-bd",
+                    "bn-in",
+                    "bo",
+                    "bo-cn",
+                    "bo-in",
+                    "br",
+                    "br-fr",
+                    "brx",
+                    "brx-in",
+                    "bs",
+                    "bs-ba",
+                    "ca",
+                    "ca-ad",
+                    "ca-es",
+                    "ca-fr",
+                    "ca-it",
+                    "ccp",
+                    "ccp-bd",
+                    "ccp-in",
+                    "ce",
+                    "ce-ru",
+                    "ceb",
+                    "ceb-ph",
+                    "cgg",
+                    "cgg-ug",
+                    "ch",
+                    "chr",
+                    "chr-us",
+                    "ckb",
+                    "ckb-iq",
+                    "ckb-ir",
+                    "co",
+                    "cr",
+                    "cs",
+                    "cs-cz",
+                    "csw",
+                    "csw-ca",
+                    "cu",
+                    "cu-ru",
+                    "cv",
+                    "cv-ru",
+                    "cy",
+                    "cy-gb",
+                    "da",
+                    "da-dk",
+                    "da-gl",
+                    "dav",
+                    "dav-ke",
+                    "de",
+                    "de-at",
+                    "de-be",
+                    "de-ch",
+                    "de-de",
+                    "de-gr",
+                    "de-it",
+                    "de-li",
+                    "de-lu",
+                    "dje",
+                    "dje-ne",
+                    "doi",
+                    "doi-in",
+                    "dsb",
+                    "dsb-de",
+                    "dua",
+                    "dua-cm",
+                    "dv",
+                    "dyo",
+                    "dyo-sn",
+                    "dz",
+                    "dz-bt",
+                    "ebu",
+                    "ebu-ke",
+                    "ee",
+                    "ee-gh",
+                    "ee-tg",
+                    "el",
+                    "el-cy",
+                    "el-gr",
+                    "en",
+                    "en-001",
+                    "en-150",
+                    "en-ae",
+                    "en-ag",
+                    "en-ai",
+                    "en-as",
+                    "en-at",
+                    "en-au",
+                    "en-bb",
+                    "en-be",
+                    "en-bg",
+                    "en-bi",
+                    "en-bm",
+                    "en-bs",
+                    "en-bw",
+                    "en-bz",
+                    "en-ca",
+                    "en-cc",
+                    "en-ch",
+                    "en-ck",
+                    "en-cm",
+                    "en-cn",
+                    "en-cx",
+                    "en-cy",
+                    "en-cz",
+                    "en-de",
+                    "en-dg",
+                    "en-dk",
+                    "en-dm",
+                    "en-ee",
+                    "en-eg",
+                    "en-er",
+                    "en-es",
+                    "en-fi",
+                    "en-fj",
+                    "en-fk",
+                    "en-fm",
+                    "en-fr",
+                    "en-gb",
+                    "en-gd",
+                    "en-gg",
+                    "en-gh",
+                    "en-gi",
+                    "en-gm",
+                    "en-gs",
+                    "en-gu",
+                    "en-gy",
+                    "en-hk",
+                    "en-hu",
+                    "en-id",
+                    "en-ie",
+                    "en-il",
+                    "en-im",
+                    "en-in",
+                    "en-io",
+                    "en-it",
+                    "en-je",
+                    "en-jm",
+                    "en-ke",
+                    "en-ki",
+                    "en-kn",
+                    "en-ky",
+                    "en-lc",
+                    "en-lr",
+                    "en-ls",
+                    "en-lu",
+                    "en-mg",
+                    "en-mh",
+                    "en-mo",
+                    "en-mp",
+                    "en-ms",
+                    "en-mt",
+                    "en-mu",
+                    "en-mv",
+                    "en-mw",
+                    "en-mx",
+                    "en-my",
+                    "en-na",
+                    "en-nf",
+                    "en-ng",
+                    "en-nl",
+                    "en-no",
+                    "en-nr",
+                    "en-nu",
+                    "en-nz",
+                    "en-pg",
+                    "en-ph",
+                    "en-pk",
+                    "en-pl",
+                    "en-pn",
+                    "en-pr",
+                    "en-pt",
+                    "en-pw",
+                    "en-ro",
+                    "en-rw",
+                    "en-sb",
+                    "en-sc",
+                    "en-sd",
+                    "en-se",
+                    "en-sg",
+                    "en-sh",
+                    "en-si",
+                    "en-sk",
+                    "en-sl",
+                    "en-ss",
+                    "en-sx",
+                    "en-sz",
+                    "en-tc",
+                    "en-th",
+                    "en-tk",
+                    "en-tn",
+                    "en-to",
+                    "en-tt",
+                    "en-tv",
+                    "en-tz",
+                    "en-ug",
+                    "en-um",
+                    "en-us",
+                    "en-vc",
+                    "en-vg",
+                    "en-vi",
+                    "en-vn",
+                    "en-vu",
+                    "en-ws",
+                    "en-za",
+                    "en-zm",
+                    "en-zw",
+                    "eo",
+                    "eo-001",
+                    "es",
+                    "es-419",
+                    "es-ar",
+                    "es-bo",
+                    "es-br",
+                    "es-bz",
+                    "es-cl",
+                    "es-co",
+                    "es-cr",
+                    "es-cu",
+                    "es-do",
+                    "es-ea",
+                    "es-ec",
+                    "es-es",
+                    "es-gq",
+                    "es-gt",
+                    "es-hn",
+                    "es-ic",
+                    "es-mx",
+                    "es-ni",
+                    "es-pa",
+                    "es-pe",
+                    "es-ph",
+                    "es-pr",
+                    "es-py",
+                    "es-sv",
+                    "es-us",
+                    "es-uy",
+                    "es-ve",
+                    "et",
+                    "et-ee",
+                    "eu",
+                    "eu-es",
+                    "ewo",
+                    "ewo-cm",
+                    "fa",
+                    "fa-af",
+                    "fa-ir",
+                    "ff",
+                    "ff-bf",
+                    "ff-cm",
+                    "ff-gh",
+                    "ff-gm",
+                    "ff-gn",
+                    "ff-gw",
+                    "ff-lr",
+                    "ff-mr",
+                    "ff-ne",
+                    "ff-ng",
+                    "ff-sl",
+                    "ff-sn",
+                    "fi",
+                    "fi-fi",
+                    "fil",
+                    "fil-ph",
+                    "fj",
+                    "fo",
+                    "fo-dk",
+                    "fo-fo",
+                    "fr",
+                    "fr-be",
+                    "fr-bf",
+                    "fr-bi",
+                    "fr-bj",
+                    "fr-bl",
+                    "fr-ca",
+                    "fr-cd",
+                    "fr-cf",
+                    "fr-cg",
+                    "fr-ch",
+                    "fr-ci",
+                    "fr-cm",
+                    "fr-dj",
+                    "fr-dz",
+                    "fr-fr",
+                    "fr-ga",
+                    "fr-gf",
+                    "fr-gn",
+                    "fr-gp",
+                    "fr-gq",
+                    "fr-ht",
+                    "fr-km",
+                    "fr-lu",
+                    "fr-ma",
+                    "fr-mc",
+                    "fr-mf",
+                    "fr-mg",
+                    "fr-ml",
+                    "fr-mq",
+                    "fr-mr",
+                    "fr-mu",
+                    "fr-nc",
+                    "fr-ne",
+                    "fr-pf",
+                    "fr-pm",
+                    "fr-re",
+                    "fr-rw",
+                    "fr-sc",
+                    "fr-sn",
+                    "fr-sy",
+                    "fr-td",
+                    "fr-tg",
+                    "fr-tn",
+                    "fr-vu",
+                    "fr-wf",
+                    "fr-yt",
+                    "frr",
+                    "frr-de",
+                    "fur",
+                    "fur-it",
+                    "fy",
+                    "fy-nl",
+                    "ga",
+                    "ga-gb",
+                    "ga-ie",
+                    "gaa",
+                    "gaa-gh",
+                    "gd",
+                    "gd-gb",
+                    "gl",
+                    "gl-es",
+                    "gn",
+                    "gsw",
+                    "gsw-ch",
+                    "gsw-fr",
+                    "gsw-li",
+                    "gu",
+                    "gu-in",
+                    "guz",
+                    "guz-ke",
+                    "gv",
+                    "gv-im",
+                    "ha",
+                    "ha-gh",
+                    "ha-ne",
+                    "ha-ng",
+                    "haw",
+                    "haw-us",
+                    "he",
+                    "he-il",
+                    "hi",
+                    "hi-in",
+                    "hmn",
+                    "ho",
+                    "hr",
+                    "hr-ba",
+                    "hr-hr",
+                    "hsb",
+                    "hsb-de",
+                    "ht",
+                    "ht-ht",
+                    "hu",
+                    "hu-hu",
+                    "hy",
+                    "hy-am",
+                    "hz",
+                    "ia",
+                    "ia-001",
+                    "id",
+                    "id-id",
+                    "ie",
+                    "ie-ee",
+                    "ig",
+                    "ig-ng",
+                    "ii",
+                    "ii-cn",
+                    "ik",
+                    "io",
+                    "is",
+                    "is-is",
+                    "it",
+                    "it-ch",
+                    "it-it",
+                    "it-sm",
+                    "it-va",
+                    "iu",
+                    "ja",
+                    "ja-jp",
+                    "jgo",
+                    "jgo-cm",
+                    "jmc",
+                    "jmc-tz",
+                    "jv",
+                    "jv-id",
+                    "ka",
+                    "ka-ge",
+                    "kab",
+                    "kab-dz",
+                    "kam",
+                    "kam-ke",
+                    "kar",
+                    "kde",
+                    "kde-tz",
+                    "kea",
+                    "kea-cv",
+                    "kg",
+                    "kgp",
+                    "kgp-br",
+                    "kh",
+                    "khq",
+                    "khq-ml",
+                    "ki",
+                    "ki-ke",
+                    "kj",
+                    "kk",
+                    "kk-kz",
+                    "kkj",
+                    "kkj-cm",
+                    "kl",
+                    "kl-gl",
+                    "kln",
+                    "kln-ke",
+                    "km",
+                    "km-kh",
+                    "kn",
+                    "kn-in",
+                    "ko",
+                    "ko-cn",
+                    "ko-kp",
+                    "ko-kr",
+                    "kok",
+                    "kok-in",
+                    "kr",
+                    "ks",
+                    "ks-in",
+                    "ksb",
+                    "ksb-tz",
+                    "ksf",
+                    "ksf-cm",
+                    "ksh",
+                    "ksh-de",
+                    "ku",
+                    "ku-tr",
+                    "kv",
+                    "kw",
+                    "kw-gb",
+                    "kxv",
+                    "kxv-in",
+                    "ky",
+                    "ky-kg",
+                    "la",
+                    "lag",
+                    "lag-tz",
+                    "lb",
+                    "lb-lu",
+                    "lg",
+                    "lg-ug",
+                    "li",
+                    "lij",
+                    "lij-it",
+                    "lkt",
+                    "lkt-us",
+                    "lmo",
+                    "lmo-it",
+                    "ln",
+                    "ln-ao",
+                    "ln-cd",
+                    "ln-cf",
+                    "ln-cg",
+                    "lo",
+                    "lo-la",
+                    "lrc",
+                    "lrc-iq",
+                    "lrc-ir",
+                    "lt",
+                    "lt-lt",
+                    "lu",
+                    "lu-cd",
+                    "luo",
+                    "luo-ke",
+                    "luy",
+                    "luy-ke",
+                    "lv",
+                    "lv-lv",
+                    "mai",
+                    "mai-in",
+                    "mas",
+                    "mas-ke",
+                    "mas-tz",
+                    "mdf",
+                    "mdf-ru",
+                    "mer",
+                    "mer-ke",
+                    "mfe",
+                    "mfe-mu",
+                    "mg",
+                    "mg-mg",
+                    "mgh",
+                    "mgh-mz",
+                    "mgo",
+                    "mgo-cm",
+                    "mh",
+                    "mi",
+                    "mi-nz",
+                    "mk",
+                    "mk-mk",
+                    "ml",
+                    "ml-in",
+                    "mn",
+                    "mn-mn",
+                    "mni",
+                    "mni-in",
+                    "mr",
+                    "mr-in",
+                    "ms",
+                    "ms-bn",
+                    "ms-id",
+                    "ms-my",
+                    "ms-sg",
+                    "mt",
+                    "mt-mt",
+                    "mua",
+                    "mua-cm",
+                    "my",
+                    "my-mm",
+                    "mzn",
+                    "mzn-ir",
+                    "na",
+                    "naq",
+                    "naq-na",
+                    "nb",
+                    "nb-no",
+                    "nb-sj",
+                    "nd",
+                    "nd-zw",
+                    "nds",
+                    "nds-de",
+                    "nds-nl",
+                    "ne",
+                    "ne-in",
+                    "ne-np",
+                    "ng",
+                    "nl",
+                    "nl-aw",
+                    "nl-be",
+                    "nl-bq",
+                    "nl-ch",
+                    "nl-cw",
+                    "nl-lu",
+                    "nl-nl",
+                    "nl-sr",
+                    "nl-sx",
+                    "nmg",
+                    "nmg-cm",
+                    "nn",
+                    "nn-no",
+                    "nnh",
+                    "nnh-cm",
+                    "no",
+                    "no-no",
+                    "nqo",
+                    "nqo-gn",
+                    "nr",
+                    "nso",
+                    "nso-za",
+                    "nus",
+                    "nus-ss",
+                    "nv",
+                    "ny",
+                    "nyn",
+                    "nyn-ug",
+                    "oc",
+                    "oc-es",
+                    "oc-fr",
+                    "oj",
+                    "om",
+                    "om-et",
+                    "om-ke",
+                    "or",
+                    "or-in",
+                    "os",
+                    "os-ge",
+                    "os-ru",
+                    "pa",
+                    "pa-in",
+                    "pa-pk",
+                    "pcm",
+                    "pcm-ng",
+                    "pi",
+                    "pis",
+                    "pis-sb",
+                    "pl",
+                    "pl-pl",
+                    "prg",
+                    "prg-001",
+                    "ps",
+                    "ps-af",
+                    "ps-pk",
+                    "pt",
+                    "pt-ao",
+                    "pt-br",
+                    "pt-ch",
+                    "pt-cv",
+                    "pt-gq",
+                    "pt-gw",
+                    "pt-lu",
+                    "pt-mo",
+                    "pt-mz",
+                    "pt-pt",
+                    "pt-st",
+                    "pt-tl",
+                    "qu",
+                    "qu-bo",
+                    "qu-ec",
+                    "qu-pe",
+                    "raj",
+                    "raj-in",
+                    "rm",
+                    "rm-ch",
+                    "rn",
+                    "rn-bi",
+                    "ro",
+                    "ro-md",
+                    "ro-ro",
+                    "rof",
+                    "rof-tz",
+                    "ru",
+                    "ru-by",
+                    "ru-kg",
+                    "ru-kz",
+                    "ru-md",
+                    "ru-ru",
+                    "ru-ua",
+                    "rw",
+                    "rw-rw",
+                    "rwk",
+                    "rwk-tz",
+                    "sa",
+                    "sa-in",
+                    "sah",
+                    "sah-ru",
+                    "saq",
+                    "saq-ke",
+                    "sat",
+                    "sat-in",
+                    "sbp",
+                    "sbp-tz",
+                    "sc",
+                    "sc-it",
+                    "sd",
+                    "sd-in",
+                    "sd-pk",
+                    "se",
+                    "se-fi",
+                    "se-no",
+                    "se-se",
+                    "seh",
+                    "seh-mz",
+                    "ses",
+                    "ses-ml",
+                    "sg",
+                    "sg-cf",
+                    "shi",
+                    "shi-ma",
+                    "si",
+                    "si-lk",
+                    "sk",
+                    "sk-sk",
+                    "sl",
+                    "sl-si",
+                    "sm",
+                    "smn",
+                    "smn-fi",
+                    "sms",
+                    "sms-fi",
+                    "sn",
+                    "sn-zw",
+                    "so",
+                    "so-dj",
+                    "so-et",
+                    "so-ke",
+                    "so-so",
+                    "sq",
+                    "sq-al",
+                    "sq-mk",
+                    "sq-xk",
+                    "sr",
+                    "sr-ba",
+                    "sr-cs",
+                    "sr-me",
+                    "sr-rs",
+                    "sr-xk",
+                    "ss",
+                    "st",
+                    "st-ls",
+                    "st-za",
+                    "su",
+                    "su-id",
+                    "sv",
+                    "sv-ax",
+                    "sv-fi",
+                    "sv-se",
+                    "sw",
+                    "sw-cd",
+                    "sw-ke",
+                    "sw-tz",
+                    "sw-ug",
+                    "sy",
+                    "syr",
+                    "syr-iq",
+                    "syr-sy",
+                    "szl",
+                    "szl-pl",
+                    "ta",
+                    "ta-in",
+                    "ta-lk",
+                    "ta-my",
+                    "ta-sg",
+                    "te",
+                    "te-in",
+                    "teo",
+                    "teo-ke",
+                    "teo-ug",
+                    "tg",
+                    "tg-tj",
+                    "th",
+                    "th-th",
+                    "ti",
+                    "ti-er",
+                    "ti-et",
+                    "tk",
+                    "tk-tm",
+                    "tl",
+                    "tn",
+                    "tn-bw",
+                    "tn-za",
+                    "to",
+                    "to-to",
+                    "tok",
+                    "tok-001",
+                    "tr",
+                    "tr-cy",
+                    "tr-tr",
+                    "ts",
+                    "tt",
+                    "tt-ru",
+                    "tw",
+                    "twq",
+                    "twq-ne",
+                    "ty",
+                    "tzm",
+                    "tzm-ma",
+                    "ug",
+                    "ug-cn",
+                    "uk",
+                    "uk-ua",
+                    "ur",
+                    "ur-in",
+                    "ur-pk",
+                    "uz",
+                    "uz-af",
+                    "uz-uz",
+                    "vai",
+                    "vai-lr",
+                    "ve",
+                    "vec",
+                    "vec-it",
+                    "vi",
+                    "vi-vn",
+                    "vmw",
+                    "vmw-mz",
+                    "vo",
+                    "vo-001",
+                    "vun",
+                    "vun-tz",
+                    "wa",
+                    "wae",
+                    "wae-ch",
+                    "wo",
+                    "wo-sn",
+                    "xh",
+                    "xh-za",
+                    "xnr",
+                    "xnr-in",
+                    "xog",
+                    "xog-ug",
+                    "yav",
+                    "yav-cm",
+                    "yi",
+                    "yi-001",
+                    "yi-ua",
+                    "yo",
+                    "yo-bj",
+                    "yo-ng",
+                    "yrl",
+                    "yrl-br",
+                    "yrl-co",
+                    "yrl-ve",
+                    "yue",
+                    "yue-cn",
+                    "yue-hk",
+                    "yue-mo",
+                    "za",
+                    "za-cn",
+                    "zgh",
+                    "zgh-ma",
+                    "zh",
+                    "zh-cn",
+                    "zh-hans",
+                    "zh-hant",
+                    "zh-hk",
+                    "zh-mo",
+                    "zh-my",
+                    "zh-sg",
+                    "zh-tw",
+                    "zu",
+                    "zu-za"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "length": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "LONG",
+                    "SHORT"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "match_prefix": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "path_prefix": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "popularity_boost": {
+            "pipeline": [
+              {
+                "rule": "number"
+              }
+            ]
+          },
+          "property": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "q": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "table_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "types": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              },
+              {
+                "rule": "each",
+                "options": {
+                  "pipeline": [
+                    {
+                      "rule": "enum",
+                      "options": {
+                        "allowed": [
+                          "LANDING_PAGE",
+                          "BLOG_POST",
+                          "SITE_PAGE",
+                          "KNOWLEDGE_ARTICLE",
+                          "LISTING_PAGE",
+                          "STRUCTURED_CONTENT"
+                        ],
+                        "case_sensitive": true
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "cms",
+          "site-search",
+          "2026-09",
+          "search"
+        ],
+        "query": {
+          "analytics": "input.analytics",
+          "autocomplete": "input.autocomplete",
+          "boostLimit": "input.boost_limit",
+          "boostRecent": "input.boost_recent",
+          "domain": "input.domain",
+          "groupId": "input.group_id",
+          "hubdbQuery": "input.hubdb_query",
+          "language": "input.language",
+          "length": "input.length",
+          "limit": "input.limit",
+          "matchPrefix": "input.match_prefix",
+          "offset": "input.offset",
+          "pathPrefix": "input.path_prefix",
+          "popularityBoost": "input.popularity_boost",
+          "property": "input.property",
+          "q": "input.q",
+          "tableId": "input.table_id",
+          "type": "input.type",
+          "types": "input.types"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "search"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "cms_source_code_extract_async_start",
+      "effect": "write",
+      "labels": {
+        "fr": "Lancer l'extraction d'une archive ZIP dans le code source du CMS",
+        "en": "Extract a zip file"
+      },
+      "input": {
+        "fields": {
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "cms",
+          "source-code",
+          "2026-09",
+          "extract",
+          "async"
+        ],
+        "body": {
+          "json": {
+            "path": "input.path"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "cms_source_code_extract_async_task_status_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'état d'une extraction d'archive du code source du CMS",
+        "en": "Get extraction status"
+      },
+      "input": {
+        "fields": {
+          "task_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "cms",
+          "source-code",
+          "2026-09",
+          "extract",
+          "async",
+          "tasks",
+          "input.task_id",
+          "status"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "cms_source_code_content_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Télécharger un fichier du code source du CMS",
+        "en": "Download a file"
+      },
+      "input": {
+        "fields": {
+          "environment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": ".+"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "cms",
+          "source-code",
+          "2026-09",
+          "input.environment",
+          "content",
+          "input.path"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "cms_source_code_content_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un fichier du code source du CMS",
+        "en": "Delete a file"
+      },
+      "input": {
+        "fields": {
+          "environment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": ".+"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "cms",
+          "source-code",
+          "2026-09",
+          "input.environment",
+          "content",
+          "input.path"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "cms_source_code_metadata_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire les métadonnées d'un fichier du code source du CMS",
+        "en": "Get the metadata for a file"
+      },
+      "input": {
+        "fields": {
+          "environment": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "path": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": ".+"
+                }
+              }
+            ],
+            "required": true
+          },
+          "properties": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "cms",
+          "source-code",
+          "2026-09",
+          "input.environment",
+          "metadata",
+          "input.path"
+        ],
+        "query": {
+          "properties": "input.properties"
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "cms_url_redirect_list",
+      "effect": "read",
+      "scopes": [
+        "cms.url_redirects.read"
+      ],
+      "labels": {
+        "fr": "Lister les redirections d'adresses",
+        "en": "List URL Redirects"
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "archived": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "created_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "created_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "array_of_strings",
+                "options": {
+                  "allow_empty": true
+                }
+              },
+              {
+                "rule": "array_length",
+                "options": {
+                  "max_length": 1000
+                }
+              }
+            ]
+          },
+          "updated_after": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "updated_at": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          },
+          "updated_before": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "cms",
+          "url-redirects",
+          "2026-09"
+        ],
+        "query": {
+          "after": "input.after",
+          "archived": "input.archived",
+          "createdAfter": "input.created_after",
+          "createdAt": "input.created_at",
+          "createdBefore": "input.created_before",
+          "limit": "input.limit",
+          "sort": "input.sort",
+          "updatedAfter": "input.updated_after",
+          "updatedAt": "input.updated_at",
+          "updatedBefore": "input.updated_before"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "n202609"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "cms_url_redirect_create",
+      "effect": "write",
+      "scopes": [
+        "cms.url_redirects.write"
+      ],
+      "labels": {
+        "fr": "Créer une redirection d'adresse",
+        "en": "Create URL Redirect"
+      },
+      "input": {
+        "fields": {
+          "destination": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_match_full_url": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_match_query_string": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_only_after_not_found": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_pattern": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_protocol_agnostic": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "is_trailing_slash_optional": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "precedence": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "redirect_style": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "route_prefix": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "cms",
+          "url-redirects",
+          "2026-09"
+        ],
+        "body": {
+          "json": {
+            "destination": "input.destination",
+            "isMatchFullUrl": "input.is_match_full_url",
+            "isMatchQueryString": "input.is_match_query_string",
+            "isOnlyAfterNotFound": "input.is_only_after_not_found",
+            "isPattern": "input.is_pattern",
+            "isProtocolAgnostic": "input.is_protocol_agnostic",
+            "isTrailingSlashOptional": "input.is_trailing_slash_optional",
+            "precedence": "input.precedence",
+            "redirectStyle": "input.redirect_style",
+            "routePrefix": "input.route_prefix"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "cms_url_redirect_url_mapping_list",
+      "effect": "read",
+      "scopes": [
+        "cms.url_redirects.read"
+      ],
+      "labels": {
+        "fr": "Lister les correspondances d'adresses",
+        "en": "List URL Mappings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "cms",
+          "url-redirects",
+          "2026-09",
+          "url-mappings"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "cms_url_redirect_url_mapping_get",
+      "effect": "read",
+      "scopes": [
+        "cms.url_redirects.read"
+      ],
+      "labels": {
+        "fr": "Lire une correspondance d'adresse",
+        "en": "Retrieve URL Mapping"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "cms",
+          "url-redirects",
+          "2026-09",
+          "url-mappings",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "cms_url_redirect_url_mapping_delete",
+      "effect": "write",
+      "scopes": [
+        "cms.url_redirects.write"
+      ],
+      "labels": {
+        "fr": "Supprimer une correspondance d'adresse",
+        "en": "Delete"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "cms",
+          "url-redirects",
+          "2026-09",
+          "url-mappings",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "cms_url_redirect_get",
+      "effect": "read",
+      "scopes": [
+        "cms.url_redirects.read"
+      ],
+      "labels": {
+        "fr": "Lire une redirection d'adresse",
+        "en": "Get details for a redirect"
+      },
+      "input": {
+        "fields": {
+          "url_redirect_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "cms",
+          "url-redirects",
+          "2026-09",
+          "input.url_redirect_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "cms_url_redirect_update",
+      "effect": "write",
+      "scopes": [
+        "cms.url_redirects.write"
+      ],
+      "labels": {
+        "fr": "Modifier une redirection d'adresse",
+        "en": "Update a redirect"
+      },
+      "input": {
+        "fields": {
+          "url_redirect_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "created": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "destination": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "is_match_full_url": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_match_query_string": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_only_after_not_found": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_pattern": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_protocol_agnostic": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_trailing_slash_optional": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "precedence": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "redirect_style": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "route_prefix": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "updated": {
+            "pipeline": [
+              {
+                "rule": "iso8601",
+                "options": {
+                  "allow_fractional_seconds": true
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "PATCH",
+        "path": [
+          "cms",
+          "url-redirects",
+          "2026-09",
+          "input.url_redirect_id"
+        ],
+        "body": {
+          "json": {
+            "created": "input.created",
+            "destination": "input.destination",
+            "id": "input.id",
+            "isMatchFullUrl": "input.is_match_full_url",
+            "isMatchQueryString": "input.is_match_query_string",
+            "isOnlyAfterNotFound": "input.is_only_after_not_found",
+            "isPattern": "input.is_pattern",
+            "isProtocolAgnostic": "input.is_protocol_agnostic",
+            "isTrailingSlashOptional": "input.is_trailing_slash_optional",
+            "precedence": "input.precedence",
+            "redirectStyle": "input.redirect_style",
+            "routePrefix": "input.route_prefix",
+            "updated": "input.updated"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "cms_url_redirect_delete",
+      "effect": "write",
+      "scopes": [
+        "cms.url_redirects.write"
+      ],
+      "labels": {
+        "fr": "Supprimer une redirection d'adresse",
+        "en": "Delete a redirect"
+      },
+      "input": {
+        "fields": {
+          "url_redirect_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "cms",
+          "url-redirects",
+          "2026-09",
+          "input.url_redirect_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "url_mapping_list",
+      "effect": "read",
+      "scopes": [
+        "cms.url_redirects.read"
+      ],
+      "labels": {
+        "fr": "Lister les correspondances d'adresses (ancienne interface)",
+        "en": "List URL mappings"
+      },
+      "input": {
+        "fields": {},
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "url-mappings",
+          "2026-09",
+          "url-mappings"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "url_mapping_create",
+      "effect": "write",
+      "scopes": [
+        "cms.url_redirects.write"
+      ],
+      "labels": {
+        "fr": "Créer une correspondance d'adresse (ancienne interface)",
+        "en": "Create URL mapping"
+      },
+      "input": {
+        "fields": {
+          "cdn_purge_embargo_time": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "content_group_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "cos_object_type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "ACCESS_GROUP_MEMBERSHIP",
+                    "APP_PAGE",
+                    "BLOCK",
+                    "BLOG",
+                    "BLOG_AUTHOR",
+                    "BRAND_BUSINESS_UNIT",
+                    "BRAND_SETTINGS",
+                    "CONTACT_MEMBERSHIP",
+                    "CONTENT",
+                    "CONTENT_EMBED",
+                    "CONTENT_FOLDER",
+                    "CONTENT_GROUP",
+                    "CRM_OBJECT",
+                    "CRM_OBJECT_TYPE",
+                    "CUSTOM_WIDGET",
+                    "CUSTOMER_PORTAL",
+                    "DATA_QUERY",
+                    "DESIGN_FOLDER",
+                    "DOMAIN",
+                    "DOMAIN_SETTINGS",
+                    "EMAIL_ADDRESS",
+                    "EXTENSION_RESOURCE",
+                    "FILE",
+                    "FOLDER",
+                    "FOLLOW_ME",
+                    "FORM",
+                    "GLOBAL_CONTENT",
+                    "GLOBAL_STYLES_THEME",
+                    "HUBDB_TABLE",
+                    "HUBDB_TABLE_ROW",
+                    "IMAGE",
+                    "JS_PROJECT_COMPONENT",
+                    "KNOWLEDGE_BASE",
+                    "KNOWLEDGE_CATEGORY",
+                    "KNOWLEDGE_CATEGORY_TRANSLATION",
+                    "KNOWLEDGE_HOMEPAGE_CATEGORY",
+                    "LAYOUT",
+                    "LAYOUT_SECTION",
+                    "LIST_MEMBERSHIP",
+                    "MARKETPLACE_LISTING",
+                    "PASSWORD_PROTECTED",
+                    "PAYMENT",
+                    "PERSONALIZATION_TOKEN",
+                    "PLACEMENT",
+                    "PROJECT",
+                    "QUOTE_TEMPLATE",
+                    "RAW_ASSET",
+                    "REDIRECT_URL",
+                    "SECTION",
+                    "SERVERLESS_FUNCTION",
+                    "SITE_MAP",
+                    "SITE_MENU",
+                    "SITE_SETTINGS",
+                    "STAGED_CONTENT",
+                    "SUBSCRIPTIONS_SETTINGS",
+                    "TAG",
+                    "THEME",
+                    "THEME_SETTINGS",
+                    "UNRESTRICTED_ACCESS",
+                    "URL_MAPPING",
+                    "VIDEO_PLAYER",
+                    "WIDGET",
+                    "WORKFLOW"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ],
+            "required": true
+          },
+          "created": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "created_by_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "deleted_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "destination": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "internally_created": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_active": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_match_full_url": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_match_query_string": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_only_after_not_found": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_pattern": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_protocol_agnostic": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_regex": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "is_trailing_slash_optional": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ],
+            "required": true
+          },
+          "label": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "last_used_at": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "note": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "portal_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "precedence": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "redirect_style": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "route_prefix": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "updated": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "updated_by_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "url-mappings",
+          "2026-09",
+          "url-mappings"
+        ],
+        "body": {
+          "json": {
+            "cdnPurgeEmbargoTime": "input.cdn_purge_embargo_time",
+            "contentGroupId": "input.content_group_id",
+            "cosObjectType": "input.cos_object_type",
+            "created": "input.created",
+            "createdById": "input.created_by_id",
+            "deletedAt": "input.deleted_at",
+            "destination": "input.destination",
+            "id": "input.id",
+            "internallyCreated": "input.internally_created",
+            "isActive": "input.is_active",
+            "isMatchFullUrl": "input.is_match_full_url",
+            "isMatchQueryString": "input.is_match_query_string",
+            "isOnlyAfterNotFound": "input.is_only_after_not_found",
+            "isPattern": "input.is_pattern",
+            "isProtocolAgnostic": "input.is_protocol_agnostic",
+            "isRegex": "input.is_regex",
+            "isTrailingSlashOptional": "input.is_trailing_slash_optional",
+            "label": "input.label",
+            "lastUsedAt": "input.last_used_at",
+            "name": "input.name",
+            "note": "input.note",
+            "portalId": "input.portal_id",
+            "precedence": "input.precedence",
+            "redirectStyle": "input.redirect_style",
+            "routePrefix": "input.route_prefix",
+            "updated": "input.updated",
+            "updatedById": "input.updated_by_id"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "url_mapping_get",
+      "effect": "read",
+      "scopes": [
+        "cms.url_redirects.read"
+      ],
+      "labels": {
+        "fr": "Lire une correspondance d'adresse (ancienne interface)",
+        "en": "Retrieve URL mapping"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "url-mappings",
+          "2026-09",
+          "url-mappings",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "url_mapping_delete",
+      "effect": "write",
+      "scopes": [
+        "cms.url_redirects.write"
+      ],
+      "labels": {
+        "fr": "Supprimer une correspondance d'adresse (ancienne interface)",
+        "en": "Delete URL mapping"
+      },
+      "input": {
+        "fields": {
+          "id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "url-mappings",
+          "2026-09",
+          "url-mappings",
+          "input.id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    }
+  ]
+}

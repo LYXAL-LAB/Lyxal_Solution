@@ -1,0 +1,108 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "user_id": "1234567890123456",
+    "fields": "id,name,status,permissions",
+    "limit": 25,
+    "after": "MTAxNTExOTQ1MjAwNzI5NDE=",
+    "before": "NDMyNzQyODI3OTQw"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v23.0/1234567890123456/assigned_whatsapp_business_accounts",
+    "query": {
+      "fields": "id,name,status,permissions",
+      "limit": "25",
+      "after": "MTAxNTExOTQ1MjAwNzI5NDE=",
+      "before": "NDMyNzQyODI3OTQw"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1234567890123456",
+          "name": "Primary Business Account",
+          "status": "ACTIVE",
+          "assignment_date": "2023-10-15T14:30:00Z",
+          "permissions": [
+            "MANAGE",
+            "DEVELOP",
+            "MANAGE_TEMPLATES"
+          ],
+          "business_id": "9876543210987654",
+          "phone_numbers": [
+            {
+              "id": "1234567890",
+              "display_phone_number": "+1 (555) 123-4567",
+              "verified_name": "Primary Business",
+              "status": "CONNECTED"
+            }
+          ]
+        },
+        {
+          "id": "2345678901234567",
+          "name": "Secondary Business Account",
+          "status": "ACTIVE",
+          "assignment_date": "2023-10-20T09:15:00Z",
+          "permissions": [
+            "VIEW_INSIGHTS",
+            "MESSAGING"
+          ],
+          "business_id": "8765432109876543"
+        }
+      ],
+      "paging": {
+        "next": "https://graph.facebook.com/page-2"
+      }
+    }
+  },
+  "output": {
+    "assigned_whatsapp_business_accounts": [
+      {
+        "id": "1234567890123456",
+        "name": "Primary Business Account",
+        "status": "ACTIVE",
+        "assignment_date": "2023-10-15T14:30:00Z",
+        "permissions": [
+          "MANAGE",
+          "DEVELOP",
+          "MANAGE_TEMPLATES"
+        ],
+        "business_id": "9876543210987654",
+        "phone_numbers": [
+          {
+            "id": "1234567890",
+            "display_phone_number": "+1 (555) 123-4567",
+            "verified_name": "Primary Business",
+            "status": "CONNECTED"
+          }
+        ]
+      },
+      {
+        "id": "2345678901234567",
+        "name": "Secondary Business Account",
+        "status": "ACTIVE",
+        "assignment_date": "2023-10-20T09:15:00Z",
+        "permissions": [
+          "VIEW_INSIGHTS",
+          "MESSAGING"
+        ],
+        "business_id": "8765432109876543"
+      }
+    ]
+  },
+  "next": {
+    "url": "https://graph.facebook.com/page-2"
+  }
+}

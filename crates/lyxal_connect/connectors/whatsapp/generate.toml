@@ -1,0 +1,399 @@
+# Réglages du générateur (scripts/connect/generate.py) du connecteur whatsapp (lot B, PR B2 ;
+# plan §7.8). Plateforme WhatsApp Business de Meta (API Cloud, Graph API v23.0), générée depuis la
+# description OpenAPI publiée par Meta (dépôt facebook/openapi, licence MIT du dépôt), puis relue
+# (plan §6.3).
+#
+# Description recopiée dans specs/whatsapp/ avec la licence du dépôt (LICENSE), convertie de YAML
+# en JSON (contenu inchangé) ; seules modifications (protection des envois du dépôt, chaînes qui
+# ressemblent à des jetons) : l'exemple de jeton d'accès de Meta (« Bearer EAA… », une occurrence)
+# et les exemples commençant par « eyJ » (charges JWE et curseurs de pagination, 13 occurrences)
+# remplacés par « jeton-exemple » ; correction d'une erreur de la description : le motif des
+# numéros de téléphone E.164 du dossier de conformité (« ^\\\\+[1-9]\\\\d{1,14}$ », échappé deux fois,
+# qui refusait tout numéro, 8 occurrences) ramené à « ^\\+[1-9]\\d{1,14}$ ». Régénérer :
+#   python3 -I scripts/connect/generate.py crates/lyxal_connect/connectors/whatsapp
+
+# Opérations écrites à la main, gardées par la régénération : « qui suis-je » (réponse propre),
+# corps multipart/form-data (encodeur multipart_form_data) : envoi d'un média, du JSON d'un flux,
+# création, modification et copie de flux, clé publique de chiffrement ; liste des fichiers d'un
+# flux (GET déclaré à tort avec un corps multipart/form-data par la spécification)
+keep = ["me_whoami", "media_upload", "flow_asset_update", "flow_asset_list", "flow_create", "flow_update", "flow_migrate", "business_encryption_key_set", "business_account_assigned_user_add"]
+
+[connector]
+id = "whatsapp"
+version = "0.1.0"
+stability = "beta"
+categories = ["communication"]
+documentation = "https://developers.facebook.com/docs/whatsapp/cloud-api"
+
+[source]
+path = "../../specs/whatsapp/business-messaging-api_v23.0.json"
+url = "https://github.com/facebook/openapi (business-messaging-api_v23.0.yaml, lue le 2026-12-06, convertie en JSON, exemples de jetons remplacés, motif E.164 corrigé)"
+download = "https://raw.githubusercontent.com/facebook/openapi/main/business-messaging-api_v23.0.yaml"
+license = "MIT (Copyright (c) Meta Platforms, Inc. and affiliates, licence du dépôt facebook/openapi recopiée dans specs/whatsapp/LICENSE ; info.license de la description nomme les « Meta Platform Terms », conditions d'usage de l'API) ; exemples de jetons EAA… (une occurrence) et eyJ… (13 occurrences) remplacés par « jeton-exemple » ; motif E.164 échappé deux fois (8 occurrences) corrigé"
+
+# Version de l'API dans le chemin (/{Version}/…), fixée par la version du connecteur
+[paths.fixed]
+Version = "v23.0"
+
+[[services.prefix]]
+prefix = "/{Version}/{WABA-ID}/message_templates"
+service = "templates"
+
+[[services.prefix]]
+prefix = "/{Version}/{group_id}"
+service = "groups"
+
+[[services.prefix]]
+prefix = "/{Version}/{Phone-Number-ID}/groups"
+service = "groups"
+
+[services.map]
+Messages = "messages"
+"Marketing Messages" = "messages"
+"Encrypted Messages" = "messages"
+Media = "media"
+Templates = "templates"
+Flows = "flows"
+"Business Encryption" = "flows"
+"Phone Numbers" = "phone_numbers"
+"Phone Number Management" = "phone_numbers"
+"Phone Number Registration" = "phone_numbers"
+"Phone Number Verification" = "phone_numbers"
+Settings = "phone_numbers"
+"Official Business Account" = "phone_numbers"
+"Conversational Automation" = "phone_numbers"
+"Commerce Settings" = "phone_numbers"
+"Business Compliance" = "phone_numbers"
+"WhatsApp Business Profile" = "business_profiles"
+"WhatsApp Business Profiles" = "business_profiles"
+"Block Users" = "block_users"
+"QR Code Collection" = "qr_codes"
+"Individual QR Code" = "qr_codes"
+Calls = "calls"
+"Call Permissions" = "calls"
+"Message History" = "message_history"
+"Message History Events" = "message_history"
+"WhatsApp Business Account" = "business_accounts"
+"WhatsApp Business Account Users" = "business_accounts"
+"WhatsApp Business Account Activities" = "business_accounts"
+"Webhook Subscriptions" = "business_accounts"
+"Schedule Management" = "business_accounts"
+"WhatsApp Account Numbers" = "business_accounts"
+"WhatsApp Business Bot" = "business_accounts"
+"Assigned WhatsApp Business Accounts" = "business_accounts"
+"Owned WhatsApp Business Accounts" = "business_portfolio"
+"Business Portfolio" = "business_portfolio"
+"Business Phone Numbers" = "business_portfolio"
+Billing = "business_portfolio"
+
+[services.labels.messages]
+fr = "Messages"
+en = "Messages"
+
+[services.labels.media]
+fr = "Médias"
+en = "Media"
+
+[services.labels.templates]
+fr = "Modèles de message"
+en = "Message templates"
+
+[services.labels.flows]
+fr = "Flux (WhatsApp Flows)"
+en = "Flows"
+
+[services.labels.phone_numbers]
+fr = "Numéros de téléphone"
+en = "Phone numbers"
+
+[services.labels.business_profiles]
+fr = "Profils d'entreprise"
+en = "Business profiles"
+
+[services.labels.block_users]
+fr = "Utilisateurs bloqués"
+en = "Blocked users"
+
+[services.labels.qr_codes]
+fr = "Codes QR"
+en = "QR codes"
+
+[services.labels.calls]
+fr = "Appels"
+en = "Calls"
+
+[services.labels.message_history]
+fr = "Historique des messages"
+en = "Message history"
+
+[services.labels.groups]
+fr = "Groupes"
+en = "Groups"
+
+[services.labels.business_accounts]
+fr = "Comptes WhatsApp Business"
+en = "WhatsApp Business accounts"
+
+[services.labels.business_portfolio]
+fr = "Portefeuille d'entreprise"
+en = "Business portfolio"
+
+[exclude]
+"GET /{Version}/{Application-ID}/connected_client_businesses" = "jeton de l'application (identifiant et secret de l'application Meta), jamais par une connexion"
+"POST /{Version}/{Application-ID}/whatsapp_business_solution" = "solutions multi-partenaires : réservées aux fournisseurs de solutions, jeton de l'application (plan §7.8)"
+"GET /{Version}/{Application-ID}/whatsapp_business_solutions" = "solutions multi-partenaires : réservées aux fournisseurs de solutions, jeton de l'application (plan §7.8)"
+"GET /{Version}/{Solution-ID}/access_token" = "rend un jeton d'accès en clair : un secret ne passe jamais par la sortie d'une opération (lyxal_secrets)"
+"POST /{Version}/{Solution-ID}/accept_deactivation_request" = "solutions multi-partenaires : réservées aux fournisseurs de solutions (plan §7.8)"
+"POST /{Version}/{Solution-ID}/accept" = "solutions multi-partenaires : réservées aux fournisseurs de solutions (plan §7.8)"
+"GET /{Version}/{Solution-ID}" = "solutions multi-partenaires : réservées aux fournisseurs de solutions (plan §7.8)"
+"POST /{Version}/{Solution-ID}/reject_deactivation_request" = "solutions multi-partenaires : réservées aux fournisseurs de solutions (plan §7.8)"
+"POST /{Version}/{Solution-ID}/reject" = "solutions multi-partenaires : réservées aux fournisseurs de solutions (plan §7.8)"
+"POST /{Version}/{Solution-ID}/send_deactivation_request" = "solutions multi-partenaires : réservées aux fournisseurs de solutions (plan §7.8)"
+"GET /{Version}/{WABA-ID}/solutions" = "solutions multi-partenaires : réservées aux fournisseurs de solutions (plan §7.8)"
+"POST /{Version}/{WABA-ID}/set_solution_migration_intent" = "migration d'une solution multi-partenaires : réservée aux fournisseurs de solutions (plan §7.8)"
+"GET /{Version}/{Migration-Intent-ID}" = "migration d'une solution multi-partenaires : réservée aux fournisseurs de solutions (plan §7.8)"
+"GET /{Version}/{Business-ID}/client_whatsapp_business_accounts" = "comptes des clients d'un fournisseur de solutions (inscription intégrée, §15 point 9) : réservé aux fournisseurs de solutions"
+"POST /{Version}/{Business-ID}/onboard_partners_to_mm_lite" = "intégration de partenaires à MM Lite : réservée aux fournisseurs de solutions"
+"GET /{Version}/{Business-ID}/preverified_numbers" = "numéros pré-vérifiés : réservés aux fournisseurs de solutions (inscription intégrée, §15 point 9)"
+"POST /{Version}/{Business-ID}/share_preverified_numbers" = "numéros pré-vérifiés : réservés aux fournisseurs de solutions (inscription intégrée, §15 point 9)"
+"GET /{Version}/{Pre-Verified-Phone-Number-ID}" = "numéros pré-vérifiés : réservés aux fournisseurs de solutions (inscription intégrée, §15 point 9)"
+"DELETE /{Version}/{Pre-Verified-Phone-Number-ID}" = "numéros pré-vérifiés : réservés aux fournisseurs de solutions (inscription intégrée, §15 point 9)"
+"GET /{Version}/{Pre-Verified-Phone-Number-ID}/partners" = "numéros pré-vérifiés : réservés aux fournisseurs de solutions (inscription intégrée, §15 point 9)"
+"POST /{Version}/{Pre-Verified-Phone-Number-ID}/request_code" = "numéros pré-vérifiés : réservés aux fournisseurs de solutions (inscription intégrée, §15 point 9)"
+"POST /{Version}/{Pre-Verified-Phone-Number-ID}/verify_code" = "numéros pré-vérifiés : réservés aux fournisseurs de solutions (inscription intégrée, §15 point 9)"
+"GET /{Version}/{WABA-ID}/in_progress_onbehalf_request" = "demandes « au nom de » entre partenaires : réservées aux fournisseurs de solutions"
+"GET /{Version}/{OBO-Mobility-Intent-ID}" = "mobilité « au nom de » entre partenaires : réservée aux fournisseurs de solutions"
+"POST /{Version}/{WABA-ID}/obo_mobility_intent" = "mobilité « au nom de » entre partenaires : réservée aux fournisseurs de solutions"
+"POST /{Version}/{WABA-ID}/set_obo_mobility_intent" = "mobilité « au nom de » entre partenaires : réservée aux fournisseurs de solutions"
+"GET /{Version}/{Media-URL}" = "adresse complète et temporaire d'un média sur un autre hôte (lookaside.fbsbx.com), rendue par media_get : lyxal_outbound n'appelle que les hôtes déclarés ; téléchargement reporté (flux vers lyxal_storage, §15 point 11)"
+"POST /whatsapp/webhooks" = "adresse de réception des webhooks chez l'abonné (côté Lyxal : déclencheur messages), pas une opération de l'API"
+"POST /{Version}/{WhatsApp-Business-Account-ID}/assigned_users" = "écrite à la main (business_account_assigned_user_add) : liste des tâches dans un formulaire, que le corps déclaré en formulaire ne porte pas (champs en texte seulement) ; envoyée en corps JSON, accepté par la Graph API"
+"POST /{Version}/{Phone-Number-ID}/media" = "écrite à la main (media_upload) : fichier envoyé en multipart/form-data par l'encodeur multipart_form_data (corps de 4 Mio au plus)"
+"POST /{Version}/{Flow-ID}/assets" = "écrite à la main (flow_asset_update) : fichier flow.json envoyé en multipart/form-data par l'encodeur multipart_form_data"
+"GET /{Version}/{Flow-ID}/assets" = "écrite à la main (flow_asset_list) : la spécification déclare à tort un corps multipart/form-data sur GET"
+"POST /{Version}/{WABA-ID}/flows" = "écrite à la main (flow_create) : champs texte en multipart/form-data (encodeur multipart_form_data), catégories en texte JSON contrôlé par lyxal_core"
+"POST /{Version}/{Flow-ID}" = "écrite à la main (flow_update) : champs texte en multipart/form-data (encodeur multipart_form_data)"
+"POST /{Version}/{WABA-ID}/migrate_flows" = "écrite à la main (flow_migrate) : champs texte en multipart/form-data (encodeur multipart_form_data)"
+"POST /{Version}/{Phone-Number-ID}/whatsapp_business_encryption" = "écrite à la main (business_encryption_key_set) : clé publique PEM en champ texte multipart/form-data (encodeur multipart_form_data)"
+
+# Moyen écrit à la main (plan §7.8) : jeton d'utilisateur système (Bearer, longue durée). L'inscription
+# intégrée (« Embedded Signup », OAuth 2.0 de Meta) des fournisseurs de solutions reste à décider
+# (plan §15 point 9).
+[auth]
+entries = [
+    { kind = "bearer", apply = "bearer" },
+]
+
+# Débit : 80 messages par seconde par numéro (débit par défaut de l'API Cloud) ; les limites de
+# l'API de gestion (Graph API, par application et par compte) sont rendues par les erreurs
+# (style meta)
+[rate_limit]
+per_second = 20
+burst = 80
+level = "connection"
+
+[test]
+operation = "me_whoami"
+
+[whoami]
+operation = "me_whoami"
+
+[cases]
+auth = "bearer"
+
+# Erreurs de la Graph API : { error: { code, error_subcode, type, message, fbtrace_id } } ; débit
+# (codes 4, 17, 32, 613, 80007, 130429, 131048, 131056), jeton refusé (190), permission manquante
+# (10, 200 à 299)
+# Entrées des cas dont l'exemple de la spécification contredit son propre schéma (type,
+# membres obligatoires absents, motif) ; données fictives
+[cases.input.marketing_message_send]
+template = { name = "hello_world", language = { code = "en", policy = "deterministic" } }
+
+[cases.input.phone_number_code_request]
+phone_number_id = "1234567890123456"
+
+[cases.input.phone_number_official_business_account_request]
+business_website_url = "https://www.exemple.test"
+primary_country_of_operation = "France"
+
+[cases.input.qr_code_delete]
+qr_code_id = "ANED2T5QRU7HGA"
+
+[cases.input.qr_code_get]
+qr_code_id = "ANED2T5QRU7HGA"
+
+[cases.input.qr_code_list]
+code = "ANED2T5QRU7HGA"
+
+[cases.input.template_create]
+components = [{ type = "body", text = "Check out this new offer" }, { type = "BUTTONS", buttons = [{ type = "FLOW", text = "Check out this offer!", flow_action = "navigate", flow_id = "1234567890123456", navigate_screen = "WELCOME_SCREEN" }] }]
+
+[errors]
+style = "meta"
+
+# Pagination de la Graph API : { data, paging: { cursors, next } }, adresse complète de la page
+# suivante dans paging.next (hôte graph.facebook.com, contrôlé par Rust)
+[pagination.default]
+style = "next_url"
+next = "/paging/next"
+
+# Libellés français écrits à la main (relecture, plan §6.3)
+[labels_fr]
+blocked_user_list = "Lister les utilisateurs bloqués d'un numéro"
+blocked_user_add = "Bloquer des utilisateurs"
+blocked_user_remove = "Débloquer des utilisateurs"
+user_assigned_business_account_list = "Lister les comptes WhatsApp Business attribués à un utilisateur"
+business_bot_get = "Lire un robot d'un compte WhatsApp Business"
+business_account_get = "Lire un compte WhatsApp Business"
+business_account_update = "Modifier un compte WhatsApp Business"
+business_account_activity_list = "Lister les activités d'un compte WhatsApp Business"
+business_account_schedule_list = "Lister les plages horaires d'un compte WhatsApp Business"
+business_account_schedule_create = "Créer une plage horaire d'un compte WhatsApp Business"
+business_account_subscribed_app_list = "Lister les applications abonnées aux webhooks d'un compte WhatsApp Business"
+business_account_subscribed_app_add = "Abonner l'application aux webhooks d'un compte WhatsApp Business"
+business_account_subscribed_app_remove = "Désabonner l'application des webhooks d'un compte WhatsApp Business"
+account_number_get = "Lire un numéro de compte WhatsApp"
+business_account_assigned_user_list = "Lister les utilisateurs attribués à un compte WhatsApp Business"
+business_account_assigned_user_add = "Attribuer un utilisateur à un compte WhatsApp Business"
+business_account_assigned_user_remove = "Retirer un utilisateur d'un compte WhatsApp Business"
+business_portfolio_get = "Lire un portefeuille d'entreprise"
+business_portfolio_phone_number_add = "Ajouter un numéro de téléphone à un portefeuille d'entreprise"
+business_portfolio_credit_line_list = "Lister les lignes de crédit d'un portefeuille d'entreprise"
+business_portfolio_business_account_list = "Lister les comptes WhatsApp Business d'un portefeuille d'entreprise"
+business_profile_get = "Lire le profil d'entreprise d'un numéro"
+business_profile_update = "Modifier le profil d'entreprise d'un numéro"
+business_profile_get_by_id = "Lire un profil d'entreprise"
+business_profile_update_by_id = "Modifier un profil d'entreprise"
+call_permission_get = "Lire les autorisations d'appel d'un utilisateur"
+call_manage = "Gérer un appel (lancer, accepter, refuser, terminer)"
+flow_get = "Lire un flux"
+flow_delete = "Supprimer un flux en brouillon"
+flow_deprecate = "Rendre un flux obsolète"
+flow_publish = "Publier un flux"
+business_encryption_key_get = "Lire la clé publique de chiffrement de l'entreprise d'un numéro"
+flow_list = "Lister les flux d'un compte WhatsApp Business"
+group_list = "Lister les groupes actifs d'un numéro"
+group_create = "Créer un groupe"
+group_get = "Lire un groupe"
+group_update = "Modifier les réglages d'un groupe"
+group_delete = "Supprimer un groupe"
+group_invite_link_create = "Créer le lien d'invitation d'un groupe"
+group_invite_link_delete = "Supprimer le lien d'invitation d'un groupe"
+group_join_request_list = "Lister les demandes d'adhésion à un groupe"
+group_join_request_approve = "Accepter des demandes d'adhésion à un groupe"
+group_join_request_reject = "Refuser des demandes d'adhésion à un groupe"
+group_participant_add = "Ajouter des participants à un groupe"
+group_participant_remove = "Retirer des participants d'un groupe"
+media_get = "Lire l'adresse de téléchargement d'un média"
+media_delete = "Supprimer un média"
+message_history_event_list = "Lister les événements d'un historique de messages"
+message_history_list = "Lister les historiques de messages d'un numéro"
+marketing_message_send = "Envoyer un message marketing à partir d'un modèle"
+message_send = "Envoyer un message"
+encrypted_message_send = "Envoyer un message chiffré"
+phone_number_get = "Lire un numéro de téléphone"
+phone_number_update = "Modifier l'état et la configuration d'un numéro de téléphone"
+phone_number_compliance_get = "Lire les informations de conformité de l'entreprise d'un numéro"
+phone_number_compliance_update = "Modifier les informations de conformité de l'entreprise d'un numéro"
+phone_number_conversational_automation_set = "Configurer l'automatisation conversationnelle d'un numéro"
+phone_number_deregister = "Désinscrire un numéro de téléphone"
+phone_number_official_business_account_get = "Lire le statut de compte professionnel officiel d'un numéro"
+phone_number_official_business_account_request = "Demander le statut de compte professionnel officiel d'un numéro"
+phone_number_register = "Inscrire un numéro de téléphone"
+phone_number_code_request = "Demander le code de vérification d'un numéro"
+phone_number_settings_get = "Lire les réglages d'un numéro"
+phone_number_settings_update = "Modifier les réglages d'un numéro"
+phone_number_code_verify = "Vérifier le code de vérification d'un numéro"
+commerce_settings_get = "Lire les réglages de commerce d'un numéro"
+commerce_settings_update = "Définir les réglages de commerce d'un numéro"
+phone_number_list = "Lister les numéros de téléphone d'un compte WhatsApp Business"
+phone_number_create = "Créer un numéro de téléphone dans un compte WhatsApp Business"
+qr_code_list = "Lister les codes QR de message d'un numéro"
+qr_code_upsert = "Créer ou modifier un code QR de message"
+qr_code_get = "Lire un code QR de message"
+qr_code_delete = "Supprimer un code QR de message"
+template_get = "Lire un modèle de message"
+template_update = "Modifier un modèle de message"
+template_list = "Lister les modèles de message (filtre par nom)"
+template_create = "Créer un modèle de message"
+template_delete_by_name = "Supprimer un modèle de message par son nom"
+
+# --- Noms stables : table tenue par generate.py (dernière table du fichier) ---
+[names]
+"DELETE /{Version}/{Flow-ID}" = "flow_delete"
+"DELETE /{Version}/{Media-ID}" = "media_delete"
+"DELETE /{Version}/{Phone-Number-ID}/block_users" = "blocked_user_remove"
+"DELETE /{Version}/{Phone-Number-ID}/message_qrdls/{QR-Code-ID}" = "qr_code_delete"
+"DELETE /{Version}/{WABA-ID}/message_templates" = "template_delete_by_name"
+"DELETE /{Version}/{WABA-ID}/subscribed_apps" = "business_account_subscribed_app_remove"
+"DELETE /{Version}/{WhatsApp-Business-Account-ID}/assigned_users" = "business_account_assigned_user_remove"
+"DELETE /{Version}/{group_id}" = "group_delete"
+"DELETE /{Version}/{group_id}/invite_link" = "group_invite_link_delete"
+"DELETE /{Version}/{group_id}/join_requests" = "group_join_request_reject"
+"DELETE /{Version}/{group_id}/participants" = "group_participant_remove"
+"GET /{Version}/{Business-ID}" = "business_portfolio_get"
+"GET /{Version}/{Business-ID}/extendedcredits" = "business_portfolio_credit_line_list"
+"GET /{Version}/{Business-ID}/owned_whatsapp_business_accounts" = "business_portfolio_business_account_list"
+"GET /{Version}/{Flow-ID}" = "flow_get"
+"GET /{Version}/{Media-ID}" = "media_get"
+"GET /{Version}/{Message-History-ID}/events" = "message_history_event_list"
+"GET /{Version}/{Phone-Number-ID}" = "phone_number_get"
+"GET /{Version}/{Phone-Number-ID}/block_users" = "blocked_user_list"
+"GET /{Version}/{Phone-Number-ID}/business_compliance_info" = "phone_number_compliance_get"
+"GET /{Version}/{Phone-Number-ID}/call_permissions" = "call_permission_get"
+"GET /{Version}/{Phone-Number-ID}/groups" = "group_list"
+"GET /{Version}/{Phone-Number-ID}/message_history" = "message_history_list"
+"GET /{Version}/{Phone-Number-ID}/message_qrdls" = "qr_code_list"
+"GET /{Version}/{Phone-Number-ID}/message_qrdls/{QR-Code-ID}" = "qr_code_get"
+"GET /{Version}/{Phone-Number-ID}/official_business_account" = "phone_number_official_business_account_get"
+"GET /{Version}/{Phone-Number-ID}/settings" = "phone_number_settings_get"
+"GET /{Version}/{Phone-Number-ID}/whatsapp_business_encryption" = "business_encryption_key_get"
+"GET /{Version}/{Phone-Number-ID}/whatsapp_business_profile" = "business_profile_get"
+"GET /{Version}/{Phone-Number-ID}/whatsapp_commerce_settings" = "commerce_settings_get"
+"GET /{Version}/{TEMPLATE_ID}" = "template_get"
+"GET /{Version}/{User-ID}/assigned_whatsapp_business_accounts" = "user_assigned_business_account_list"
+"GET /{Version}/{WABA-Bot-ID}" = "business_bot_get"
+"GET /{Version}/{WABA-ID}" = "business_account_get"
+"GET /{Version}/{WABA-ID}/activities" = "business_account_activity_list"
+"GET /{Version}/{WABA-ID}/flows" = "flow_list"
+"GET /{Version}/{WABA-ID}/message_templates" = "template_list"
+"GET /{Version}/{WABA-ID}/phone_numbers" = "phone_number_list"
+"GET /{Version}/{WABA-ID}/schedules" = "business_account_schedule_list"
+"GET /{Version}/{WABA-ID}/subscribed_apps" = "business_account_subscribed_app_list"
+"GET /{Version}/{WhatsApp-Account-Number-ID}" = "account_number_get"
+"GET /{Version}/{WhatsApp-Business-Account-ID}/assigned_users" = "business_account_assigned_user_list"
+"GET /{Version}/{WhatsApp-Business-Profile-ID}" = "business_profile_get_by_id"
+"GET /{Version}/{group_id}" = "group_get"
+"GET /{Version}/{group_id}/join_requests" = "group_join_request_list"
+"POST /{Version}/{Business-ID}/add_phone_numbers" = "business_portfolio_phone_number_add"
+"POST /{Version}/{Flow-ID}/deprecate" = "flow_deprecate"
+"POST /{Version}/{Flow-ID}/publish" = "flow_publish"
+"POST /{Version}/{Phone-Number-ID}" = "phone_number_update"
+"POST /{Version}/{Phone-Number-ID}/block_users" = "blocked_user_add"
+"POST /{Version}/{Phone-Number-ID}/business_compliance_info" = "phone_number_compliance_update"
+"POST /{Version}/{Phone-Number-ID}/calls" = "call_manage"
+"POST /{Version}/{Phone-Number-ID}/conversational_automation" = "phone_number_conversational_automation_set"
+"POST /{Version}/{Phone-Number-ID}/deregister" = "phone_number_deregister"
+"POST /{Version}/{Phone-Number-ID}/groups" = "group_create"
+"POST /{Version}/{Phone-Number-ID}/marketing_messages" = "marketing_message_send"
+"POST /{Version}/{Phone-Number-ID}/message_qrdls" = "qr_code_upsert"
+"POST /{Version}/{Phone-Number-ID}/messages" = "message_send"
+"POST /{Version}/{Phone-Number-ID}/messages_encrypted" = "encrypted_message_send"
+"POST /{Version}/{Phone-Number-ID}/official_business_account" = "phone_number_official_business_account_request"
+"POST /{Version}/{Phone-Number-ID}/register" = "phone_number_register"
+"POST /{Version}/{Phone-Number-ID}/request_code" = "phone_number_code_request"
+"POST /{Version}/{Phone-Number-ID}/settings" = "phone_number_settings_update"
+"POST /{Version}/{Phone-Number-ID}/verify_code" = "phone_number_code_verify"
+"POST /{Version}/{Phone-Number-ID}/whatsapp_business_profile" = "business_profile_update"
+"POST /{Version}/{Phone-Number-ID}/whatsapp_commerce_settings" = "commerce_settings_update"
+"POST /{Version}/{TEMPLATE_ID}" = "template_update"
+"POST /{Version}/{WABA-ID}" = "business_account_update"
+"POST /{Version}/{WABA-ID}/message_templates" = "template_create"
+"POST /{Version}/{WABA-ID}/phone_numbers" = "phone_number_create"
+"POST /{Version}/{WABA-ID}/schedules" = "business_account_schedule_create"
+"POST /{Version}/{WABA-ID}/subscribed_apps" = "business_account_subscribed_app_add"
+"POST /{Version}/{WhatsApp-Business-Profile-ID}" = "business_profile_update_by_id"
+"POST /{Version}/{group_id}" = "group_update"
+"POST /{Version}/{group_id}/invite_link" = "group_invite_link_create"
+"POST /{Version}/{group_id}/join_requests" = "group_join_request_approve"
+"POST /{Version}/{group_id}/participants" = "group_participant_add"

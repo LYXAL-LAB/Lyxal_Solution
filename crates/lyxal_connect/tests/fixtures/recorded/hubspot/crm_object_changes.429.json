@@ -1,0 +1,31 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "object_type": "tickets",
+    "cursor": "2026-11-30T10:15:20.123Z"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/crm/objects/2026-09/tickets/search",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "0"
+    },
+    "body": {
+      "status": "error",
+      "message": "You have reached your secondly limit.",
+      "category": "RATE_LIMITS",
+      "correlationId": "0a1b2c3d-0000-4000-8000-000000000003"
+    }
+  },
+  "error": "CONNECT_REMOTE_RATE_LIMITED",
+  "requests": 3
+}

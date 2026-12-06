@@ -1,0 +1,36 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "flow_id": "1234567890123",
+    "content_base64": "IHsidmVyc2lvbiI6IjcuMSIsInNjcmVlbnMiOltdfQo="
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v23.0/1234567890123/assets",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    },
+    "body_contains": [
+      "Content-Disposition: form-data; name=\"name\"\r\n\r\nflow.json\r\n",
+      "Content-Disposition: form-data; name=\"asset_type\"\r\n\r\nFLOW_JSON\r\n",
+      "Content-Disposition: form-data; name=\"file\"; filename=\"flow.json\"",
+      "Content-Type: application/json\r\n\r\n {\"version\":\"7.1\",\"screens\":[]}\n\r\n--lyxal_"
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "validation_errors": []
+    }
+  },
+  "output": {
+    "success": true,
+    "validation_errors": []
+  }
+}

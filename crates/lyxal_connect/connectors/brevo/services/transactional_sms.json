@@ -1,0 +1,569 @@
+{
+  "operations": [
+    {
+      "id": "transactional_sms_send_async",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un SMS transactionnel en différé",
+        "en": "Send SMS message asynchronously to a mobile number"
+      },
+      "input": {
+        "fields": {
+          "organisation_prefix": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "recipient": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 15
+                }
+              }
+            ],
+            "required": true
+          },
+          "tag": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "transactional",
+                    "marketing"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "unicode_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "web_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "params": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "transactionalSMS",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "organisationPrefix": "input.organisation_prefix",
+            "recipient": "input.recipient",
+            "sender": "input.sender",
+            "tag": "input.tag",
+            "type": "input.type",
+            "unicodeEnabled": "input.unicode_enabled",
+            "webUrl": "input.web_url",
+            "params": "input.params"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "transactional_sms_send",
+      "effect": "write",
+      "labels": {
+        "fr": "Envoyer un SMS transactionnel",
+        "en": "Send SMS message to a mobile number"
+      },
+      "input": {
+        "fields": {
+          "organisation_prefix": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "recipient": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "sender": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 15
+                }
+              }
+            ],
+            "required": true
+          },
+          "tag": {
+            "pipeline": [
+              {
+                "rule": "allowed_types",
+                "options": {
+                  "allowed_types": [
+                    "array",
+                    "string"
+                  ]
+                }
+              }
+            ]
+          },
+          "type": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "transactional",
+                    "marketing"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "unicode_enabled": {
+            "pipeline": [
+              {
+                "rule": "boolean"
+              }
+            ]
+          },
+          "web_url": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          },
+          "params": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "transactionalSMS",
+          "sms"
+        ],
+        "body": {
+          "json": {
+            "organisationPrefix": "input.organisation_prefix",
+            "recipient": "input.recipient",
+            "sender": "input.sender",
+            "tag": "input.tag",
+            "type": "input.type",
+            "unicodeEnabled": "input.unicode_enabled",
+            "webUrl": "input.web_url",
+            "params": "input.params"
+          }
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "transactional_sms_aggregated_report_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire l'activité SMS cumulée sur une période",
+        "en": "Get your SMS activity aggregated over a period of time"
+      },
+      "input": {
+        "fields": {
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "days": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "tag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "transactionalSMS",
+          "statistics",
+          "aggregatedReport"
+        ],
+        "query": {
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "days": "input.days",
+          "tag": "input.tag"
+        }
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "transactional_sms_event_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les événements des SMS transactionnels",
+        "en": "Get all your SMS activity (unaggregated events)"
+      },
+      "input": {
+        "fields": {
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer",
+                "options": {
+                  "min_value": 0,
+                  "max_value": 100
+                }
+              }
+            ]
+          },
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "offset": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "days": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "phone_number": {
+            "pipeline": [
+              {
+                "rule": "phone"
+              }
+            ]
+          },
+          "event": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "bounces",
+                    "hardBounces",
+                    "softBounces",
+                    "delivered",
+                    "sent",
+                    "accepted",
+                    "unsubscription",
+                    "replies",
+                    "blocked",
+                    "rejected",
+                    "skipped"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          },
+          "tags": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "transactionalSMS",
+          "statistics",
+          "events"
+        ],
+        "query": {
+          "limit": "input.limit",
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "offset": "input.offset",
+          "days": "input.days",
+          "phoneNumber": "input.phone_number",
+          "event": "input.event",
+          "tags": "input.tags",
+          "sort": "input.sort"
+        }
+      },
+      "pagination": {
+        "style": "offset_limit",
+        "param": "offset",
+        "size": "input.limit"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/events",
+        "key": "events"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    },
+    {
+      "id": "transactional_sms_report_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister l'activité SMS par jour",
+        "en": "Get your SMS activity aggregated per day"
+      },
+      "input": {
+        "fields": {
+          "start_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "end_date": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "days": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          },
+          "tag": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "sort": {
+            "pipeline": [
+              {
+                "rule": "enum",
+                "options": {
+                  "allowed": [
+                    "asc",
+                    "desc"
+                  ],
+                  "case_sensitive": true
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "transactionalSMS",
+          "statistics",
+          "reports"
+        ],
+        "query": {
+          "startDate": "input.start_date",
+          "endDate": "input.end_date",
+          "days": "input.days",
+          "tag": "input.tag",
+          "sort": "input.sort"
+        }
+      },
+      "output": {
+        "pointer": "/reports",
+        "key": "reports"
+      },
+      "errors": {
+        "style": "json_pointer",
+        "code": "/code"
+      }
+    }
+  ]
+}

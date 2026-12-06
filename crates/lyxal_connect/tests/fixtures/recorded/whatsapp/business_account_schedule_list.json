@@ -1,0 +1,131 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "waba_id": "1234567890123456",
+    "fields": "id,name,status,schedule_type,start_time,end_time",
+    "filtering": "[{\"field\":\"status\",\"operator\":\"EQUAL\",\"value\":\"ACTIVE\"}]",
+    "sort": "created_time.desc",
+    "limit": 25
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v23.0/1234567890123456/schedules",
+    "query": {
+      "fields": "id,name,status,schedule_type,start_time,end_time",
+      "filtering": "[{\"field\":\"status\",\"operator\":\"EQUAL\",\"value\":\"ACTIVE\"}]",
+      "sort": "created_time.desc",
+      "limit": "25"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1234567890123456",
+          "name": "Business Hours Schedule",
+          "status": "ACTIVE",
+          "schedule_type": "BUSINESS_HOURS",
+          "description": "Standard business operating hours",
+          "start_time": "09:00",
+          "end_time": "17:00",
+          "timezone": "America/New_York",
+          "days_of_week": [
+            "MONDAY",
+            "TUESDAY",
+            "WEDNESDAY",
+            "THURSDAY",
+            "FRIDAY"
+          ],
+          "created_time": "2024-01-15T10:30:00Z",
+          "updated_time": "2024-01-20T14:45:00Z",
+          "is_active": true,
+          "recurrence_pattern": {
+            "frequency": "WEEKLY",
+            "interval": 1
+          }
+        },
+        {
+          "id": "2345678901234567",
+          "name": "Weekend Maintenance",
+          "status": "INACTIVE",
+          "schedule_type": "MAINTENANCE_WINDOW",
+          "description": "System maintenance window",
+          "start_time": "02:00",
+          "end_time": "04:00",
+          "timezone": "UTC",
+          "days_of_week": [
+            "SATURDAY",
+            "SUNDAY"
+          ],
+          "created_time": "2024-01-10T08:00:00Z",
+          "updated_time": "2024-01-15T12:00:00Z",
+          "is_active": false
+        }
+      ],
+      "paging": {
+        "cursors": {
+          "after": "MTAxNTExOTQ1MjAwNzI5NDE="
+        },
+        "next": "https://graph.facebook.com/page-2"
+      }
+    }
+  },
+  "output": {
+    "schedules": [
+      {
+        "id": "1234567890123456",
+        "name": "Business Hours Schedule",
+        "status": "ACTIVE",
+        "schedule_type": "BUSINESS_HOURS",
+        "description": "Standard business operating hours",
+        "start_time": "09:00",
+        "end_time": "17:00",
+        "timezone": "America/New_York",
+        "days_of_week": [
+          "MONDAY",
+          "TUESDAY",
+          "WEDNESDAY",
+          "THURSDAY",
+          "FRIDAY"
+        ],
+        "created_time": "2024-01-15T10:30:00Z",
+        "updated_time": "2024-01-20T14:45:00Z",
+        "is_active": true,
+        "recurrence_pattern": {
+          "frequency": "WEEKLY",
+          "interval": 1
+        }
+      },
+      {
+        "id": "2345678901234567",
+        "name": "Weekend Maintenance",
+        "status": "INACTIVE",
+        "schedule_type": "MAINTENANCE_WINDOW",
+        "description": "System maintenance window",
+        "start_time": "02:00",
+        "end_time": "04:00",
+        "timezone": "UTC",
+        "days_of_week": [
+          "SATURDAY",
+          "SUNDAY"
+        ],
+        "created_time": "2024-01-10T08:00:00Z",
+        "updated_time": "2024-01-15T12:00:00Z",
+        "is_active": false
+      }
+    ]
+  },
+  "next": {
+    "url": "https://graph.facebook.com/page-2"
+  }
+}

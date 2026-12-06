@@ -1,0 +1,112 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "waba_id": "1234567890123456",
+    "fields": "id,activity_type,timestamp,actor_name,description",
+    "limit": 50,
+    "after": "NDMyNzQyODI3OTQw",
+    "before": "MTAxNTExOTQ1MjAwNzI5NDE=",
+    "since": "2023-10-01T00:00:00Z",
+    "until": "2023-10-31T23:59:59Z",
+    "activity_type": "PHONE_NUMBER_VERIFIED,USER_ADDED"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v23.0/1234567890123456/activities",
+    "query": {
+      "fields": "id,activity_type,timestamp,actor_name,description",
+      "limit": "50",
+      "after": "NDMyNzQyODI3OTQw",
+      "before": "MTAxNTExOTQ1MjAwNzI5NDE=",
+      "since": "2023-10-01T00:00:00Z",
+      "until": "2023-10-31T23:59:59Z",
+      "activity_type": "PHONE_NUMBER_VERIFIED,USER_ADDED"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "data": [
+        {
+          "id": "1234567890123456",
+          "activity_type": "PHONE_NUMBER_VERIFIED",
+          "timestamp": "2023-10-15T14:30:00Z",
+          "actor_type": "USER",
+          "actor_id": "9876543210987654",
+          "actor_name": "John Smith",
+          "description": "Phone number +1234567890 was successfully verified",
+          "details": {
+            "phone_number": "+1234567890",
+            "verification_method": "SMS"
+          },
+          "ip_address": "192.168.1.100"
+        },
+        {
+          "id": "1234567890123457",
+          "activity_type": "USER_ADDED",
+          "timestamp": "2023-10-15T13:15:00Z",
+          "actor_type": "ADMIN",
+          "actor_id": "1111222233334444",
+          "actor_name": "Admin User",
+          "description": "New user Jane Doe was added to the account",
+          "details": {
+            "user_id": "5555666677778888",
+            "user_name": "Jane Doe",
+            "role": "DEVELOPER"
+          }
+        }
+      ],
+      "paging": {
+        "cursors": {
+          "after": "NDMyNzQyODI3OTQw",
+          "before": "MTAxNTExOTQ1MjAwNzI5NDE="
+        },
+        "next": "https://graph.facebook.com/v23.0/1234567890123456/activities?limit=25&after=NDMyNzQyODI3OTQw"
+      }
+    }
+  },
+  "output": {
+    "activities": [
+      {
+        "id": "1234567890123456",
+        "activity_type": "PHONE_NUMBER_VERIFIED",
+        "timestamp": "2023-10-15T14:30:00Z",
+        "actor_type": "USER",
+        "actor_id": "9876543210987654",
+        "actor_name": "John Smith",
+        "description": "Phone number +1234567890 was successfully verified",
+        "details": {
+          "phone_number": "+1234567890",
+          "verification_method": "SMS"
+        },
+        "ip_address": "192.168.1.100"
+      },
+      {
+        "id": "1234567890123457",
+        "activity_type": "USER_ADDED",
+        "timestamp": "2023-10-15T13:15:00Z",
+        "actor_type": "ADMIN",
+        "actor_id": "1111222233334444",
+        "actor_name": "Admin User",
+        "description": "New user Jane Doe was added to the account",
+        "details": {
+          "user_id": "5555666677778888",
+          "user_name": "Jane Doe",
+          "role": "DEVELOPER"
+        }
+      }
+    ]
+  },
+  "next": {
+    "url": "https://graph.facebook.com/v23.0/1234567890123456/activities?limit=25&after=NDMyNzQyODI3OTQw"
+  }
+}

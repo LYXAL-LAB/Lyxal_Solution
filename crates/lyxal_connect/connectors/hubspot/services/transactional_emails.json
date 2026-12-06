@@ -1,0 +1,345 @@
+{
+  "operations": [
+    {
+      "id": "marketing_transactional_email_send",
+      "effect": "write",
+      "scopes": [
+        "transactional-email"
+      ],
+      "labels": {
+        "fr": "Envoyer un courriel transactionnel",
+        "en": "Send a single send transactional email asynchronously."
+      },
+      "input": {
+        "fields": {
+          "contact_properties": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "custom_properties": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "max_serialized_length",
+                "options": {
+                  "max_length": 65536
+                }
+              }
+            ],
+            "required": true
+          },
+          "email_id": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ],
+            "required": true
+          },
+          "message": {
+            "pipeline": [
+              {
+                "rule": "is_object"
+              },
+              {
+                "rule": "object",
+                "options": {
+                  "schema": {
+                    "fields": {
+                      "bcc": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "cc": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "from": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "replyTo": {
+                        "pipeline": [
+                          {
+                            "rule": "array_of_strings",
+                            "options": {
+                              "allow_empty": true
+                            }
+                          },
+                          {
+                            "rule": "array_length",
+                            "options": {
+                              "max_length": 1000
+                            }
+                          }
+                        ],
+                        "required": true
+                      },
+                      "sendId": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      },
+                      "to": {
+                        "pipeline": [
+                          {
+                            "rule": "required_string",
+                            "options": {
+                              "min_length": 1,
+                              "max_length": 4096
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "unknown_keys": "reject"
+                  }
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "marketing",
+          "transactional",
+          "2026-09",
+          "single-email",
+          "send"
+        ],
+        "body": {
+          "json": {
+            "contactProperties": "input.contact_properties",
+            "customProperties": "input.custom_properties",
+            "emailId": "input.email_id",
+            "message": "input.message"
+          }
+        }
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_transactional_smtp_token_list",
+      "effect": "read",
+      "scopes": [
+        "transactional-email"
+      ],
+      "labels": {
+        "fr": "Lister les jetons de l'API SMTP",
+        "en": "Query SMTP API tokens by campaign name or an emailCampaignId."
+      },
+      "input": {
+        "fields": {
+          "after": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "campaign_name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "email_campaign_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "limit": {
+            "pipeline": [
+              {
+                "rule": "integer"
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketing",
+          "transactional",
+          "2026-09",
+          "smtp-tokens"
+        ],
+        "query": {
+          "after": "input.after",
+          "campaignName": "input.campaign_name",
+          "emailCampaignId": "input.email_campaign_id",
+          "limit": "input.limit"
+        }
+      },
+      "pagination": {
+        "style": "cursor_param",
+        "param": "after",
+        "next": "/paging/next/after"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/results",
+        "key": "smtp_tokens"
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_transactional_smtp_token_get",
+      "effect": "read",
+      "scopes": [
+        "transactional-email"
+      ],
+      "labels": {
+        "fr": "Lire un jeton de l'API SMTP (sans mot de passe)",
+        "en": "Query a single token by ID."
+      },
+      "input": {
+        "fields": {
+          "token_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "marketing",
+          "transactional",
+          "2026-09",
+          "smtp-tokens",
+          "input.token_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    },
+    {
+      "id": "marketing_transactional_smtp_token_delete",
+      "effect": "write",
+      "scopes": [
+        "transactional-email"
+      ],
+      "labels": {
+        "fr": "Supprimer un jeton de l'API SMTP",
+        "en": "Delete a single token by ID."
+      },
+      "input": {
+        "fields": {
+          "token_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "marketing",
+          "transactional",
+          "2026-09",
+          "smtp-tokens",
+          "input.token_id"
+        ]
+      },
+      "errors": {
+        "style": "hubspot"
+      }
+    }
+  ]
+}

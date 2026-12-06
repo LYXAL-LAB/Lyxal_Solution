@@ -1,0 +1,806 @@
+{
+  "operations": [
+    {
+      "id": "flow_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire un flux",
+        "en": "Get Flow"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "flow_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          },
+          "date_format": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v23.0",
+          "input.flow_id"
+        ],
+        "query": {
+          "fields": "input.fields",
+          "date_format": "input.date_format"
+        },
+        "headers": {
+          "user-agent": "input.user_agent"
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "flow_delete",
+      "effect": "write",
+      "labels": {
+        "fr": "Supprimer un flux en brouillon",
+        "en": "Delete Flow"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "flow_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "DELETE",
+        "path": [
+          "v23.0",
+          "input.flow_id"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "flow_deprecate",
+      "effect": "write",
+      "labels": {
+        "fr": "Rendre un flux obsolète",
+        "en": "Deprecate Flow"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "flow_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.flow_id",
+          "deprecate"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "flow_publish",
+      "effect": "write",
+      "labels": {
+        "fr": "Publier un flux",
+        "en": "Publish Flow"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "flow_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.flow_id",
+          "publish"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "business_encryption_key_get",
+      "effect": "read",
+      "labels": {
+        "fr": "Lire la clé publique de chiffrement de l'entreprise d'un numéro",
+        "en": "Get Business Encryption Public Key"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "phone_number_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]+$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "fields": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v23.0",
+          "input.phone_number_id",
+          "whatsapp_business_encryption"
+        ],
+        "query": {
+          "fields": "input.fields"
+        },
+        "headers": {
+          "user-agent": "input.user_agent"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/paging/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "whatsapp_business_encryption"
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "flow_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les flux d'un compte WhatsApp Business",
+        "en": "List Flows"
+      },
+      "input": {
+        "fields": {
+          "user_agent": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[a-zA-Z0-9\\-_]+\\/[0-9]+\\.[0-9]+\\.[0-9]+(;[a-zA-Z0-9\\-=\\.]+)?(\\s+[a-zA-Z0-9\\-_]+\\/[0-9\\-\\.]+)?$"
+                }
+              }
+            ]
+          },
+          "waba_id": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 4096
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v23.0",
+          "input.waba_id",
+          "flows"
+        ],
+        "headers": {
+          "user-agent": "input.user_agent"
+        }
+      },
+      "pagination": {
+        "style": "next_url",
+        "next": "/paging/next"
+      },
+      "max_pages": 50,
+      "output": {
+        "pointer": "/data",
+        "key": "flows"
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "flow_asset_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Remplacer le JSON d'un flux (fichier flow.json)",
+        "en": "Replace the JSON of a flow (flow.json file)"
+      },
+      "input": {
+        "fields": {
+          "flow_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "content_base64": {
+            "pipeline": [
+              {
+                "rule": "max_length",
+                "options": {
+                  "max_length": 4000000
+                }
+              },
+              {
+                "rule": "base64",
+                "options": {
+                  "require_padding": false,
+                  "url_safe": false
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.flow_id",
+          "assets"
+        ],
+        "body": {
+          "encoder": "multipart_form_data",
+          "value": {
+            "fields": {
+              "name": "flow.json",
+              "asset_type": "FLOW_JSON"
+            },
+            "file": {
+              "field": "file",
+              "filename": "flow.json",
+              "content_type": "application/json",
+              "content_base64": "input.content_base64"
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "flow_create",
+      "effect": "write",
+      "labels": {
+        "fr": "Créer un flux",
+        "en": "Create a flow"
+      },
+      "input": {
+        "fields": {
+          "waba_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ],
+            "required": true
+          },
+          "categories": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[\"(SIGN_UP|SIGN_IN|APPOINTMENT_BOOKING|LEAD_GENERATION|CONTACT_US|CUSTOMER_SUPPORT|SURVEY|OTHER)\"(, ?\"(SIGN_UP|SIGN_IN|APPOINTMENT_BOOKING|LEAD_GENERATION|CONTACT_US|CUSTOMER_SUPPORT|SURVEY|OTHER)\"){0,7}\\]$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "clone_flow_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,32}$"
+                }
+              }
+            ]
+          },
+          "endpoint_uri": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.waba_id",
+          "flows"
+        ],
+        "body": {
+          "encoder": "multipart_form_data",
+          "value": {
+            "fields": {
+              "name": "input.name",
+              "categories": "input.categories",
+              "clone_flow_id": "input.clone_flow_id",
+              "endpoint_uri": "input.endpoint_uri"
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "flow_update",
+      "effect": "write",
+      "labels": {
+        "fr": "Modifier les métadonnées d'un flux",
+        "en": "Update the metadata of a flow"
+      },
+      "input": {
+        "fields": {
+          "flow_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "name": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 1,
+                  "max_length": 200
+                }
+              }
+            ]
+          },
+          "categories": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[\"(SIGN_UP|SIGN_IN|APPOINTMENT_BOOKING|LEAD_GENERATION|CONTACT_US|CUSTOMER_SUPPORT|SURVEY|OTHER)\"(, ?\"(SIGN_UP|SIGN_IN|APPOINTMENT_BOOKING|LEAD_GENERATION|CONTACT_US|CUSTOMER_SUPPORT|SURVEY|OTHER)\"){0,7}\\]$"
+                }
+              }
+            ]
+          },
+          "endpoint_uri": {
+            "pipeline": [
+              {
+                "rule": "url",
+                "options": {
+                  "max_length": 2048
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.flow_id"
+        ],
+        "body": {
+          "encoder": "multipart_form_data",
+          "value": {
+            "fields": {
+              "name": "input.name",
+              "categories": "input.categories",
+              "endpoint_uri": "input.endpoint_uri"
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "flow_migrate",
+      "effect": "write",
+      "labels": {
+        "fr": "Copier des flux depuis un autre compte WhatsApp Business",
+        "en": "Copy flows from another WhatsApp Business account"
+      },
+      "input": {
+        "fields": {
+          "waba_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "source_waba_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "source_flow_names": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 4,
+                  "max_length": 20000
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^\\[\"[^\"\\\\]+\"(, ?\"[^\"\\\\]+\")*\\]$"
+                }
+              }
+            ]
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.waba_id",
+          "migrate_flows"
+        ],
+        "body": {
+          "encoder": "multipart_form_data",
+          "value": {
+            "fields": {
+              "source_waba_id": "input.source_waba_id",
+              "source_flow_names": "input.source_flow_names"
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "flow_asset_list",
+      "effect": "read",
+      "labels": {
+        "fr": "Lister les fichiers d'un flux (adresse du JSON du flux)",
+        "en": "List the assets of a flow (flow JSON address)"
+      },
+      "input": {
+        "fields": {
+          "flow_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,32}$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "GET",
+        "path": [
+          "v23.0",
+          "input.flow_id",
+          "assets"
+        ]
+      },
+      "output": {
+        "pointer": "/data",
+        "key": "assets"
+      },
+      "errors": {
+        "style": "meta"
+      }
+    },
+    {
+      "id": "business_encryption_key_set",
+      "effect": "write",
+      "labels": {
+        "fr": "Définir la clé publique de chiffrement de l'entreprise d'un numéro",
+        "en": "Set the business encryption public key of a phone number"
+      },
+      "input": {
+        "fields": {
+          "phone_number_id": {
+            "pipeline": [
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^[0-9]{1,32}$"
+                }
+              }
+            ],
+            "required": true
+          },
+          "business_public_key": {
+            "pipeline": [
+              {
+                "rule": "required_string",
+                "options": {
+                  "min_length": 64,
+                  "max_length": 8192
+                }
+              },
+              {
+                "rule": "regex",
+                "options": {
+                  "pattern": "^-----BEGIN PUBLIC KEY-----[A-Za-z0-9+/=\\s]+-----END PUBLIC KEY-----\\s*$"
+                }
+              }
+            ],
+            "required": true
+          }
+        },
+        "unknown_keys": "reject"
+      },
+      "http": {
+        "method": "POST",
+        "path": [
+          "v23.0",
+          "input.phone_number_id",
+          "whatsapp_business_encryption"
+        ],
+        "body": {
+          "encoder": "multipart_form_data",
+          "value": {
+            "fields": {
+              "business_public_key": "input.business_public_key"
+            }
+          }
+        }
+      },
+      "errors": {
+        "style": "meta"
+      }
+    }
+  ]
+}

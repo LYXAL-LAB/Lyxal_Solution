@@ -1,0 +1,52 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "identifier": "exemple",
+    "attributes": {
+      "COUNTRIES": [
+        "India",
+        "China"
+      ],
+      "EMAIL": "newemail@domain.com",
+      "FNAME": "Ellie",
+      "LNAME": "Roger"
+    },
+    "email_blacklisted": false,
+    "ext_id": "updateExternalId",
+    "sms_blacklisted": true,
+    "force_merge": true
+  },
+  "request": {
+    "method": "PUT",
+    "path": "/v3/contacts/exemple",
+    "query": {},
+    "body_json": {
+      "attributes": {
+        "COUNTRIES": [
+          "India",
+          "China"
+        ],
+        "EMAIL": "newemail@domain.com",
+        "FNAME": "Ellie",
+        "LNAME": "Roger"
+      },
+      "emailBlacklisted": false,
+      "ext_id": "updateExternalId",
+      "smsBlacklisted": true,
+      "forceMerge": true
+    },
+    "headers": {
+      "api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {}
+  },
+  "output": {}
+}

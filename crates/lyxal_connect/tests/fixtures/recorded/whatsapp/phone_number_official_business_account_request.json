@@ -1,0 +1,50 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "user_agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+    "phone_number_id": "1234567890123456",
+    "business_website_url": "https://www.exemple.test",
+    "primary_country_of_operation": "France"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v23.0/1234567890123456/official_business_account",
+    "query": {},
+    "body_json": {
+      "business_website_url": "https://www.exemple.test",
+      "primary_country_of_operation": "France"
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "user-agent": "Meta-Business-Messaging-OpenAPI/1.0.0;spec=2025-10-21",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "success": true,
+      "message": "Official Business Account application submitted successfully",
+      "updated_status": {
+        "id": "1234567890123456",
+        "oba_status": "PENDING",
+        "status_message": "Your Official Business Account application is under review"
+      },
+      "tracking_id": "oba_req_1234567890abcdef"
+    }
+  },
+  "output": {
+    "success": true,
+    "message": "Official Business Account application submitted successfully",
+    "updated_status": {
+      "id": "1234567890123456",
+      "oba_status": "PENDING",
+      "status_message": "Your Official Business Account application is under review"
+    },
+    "tracking_id": "oba_req_1234567890abcdef"
+  }
+}

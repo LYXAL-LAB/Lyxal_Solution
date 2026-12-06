@@ -1,0 +1,100 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "object_type": "vehicle",
+    "id": 16789,
+    "ext_id": "507f1f77bc",
+    "email": "jane.doe@example.com",
+    "sms": "33612345678",
+    "type": [
+      "contact",
+      "garage"
+    ],
+    "offset": 0
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/objects/vehicle/associated-records",
+    "query": {
+      "id": "16789",
+      "ext_id": "507f1f77bc",
+      "email": "jane.doe@example.com",
+      "sms": "33612345678",
+      "type": [
+        "contact",
+        "garage"
+      ],
+      "offset": "0"
+    },
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "items": [
+        {
+          "type": "garage",
+          "object": {
+            "id": 12345,
+            "ext_id": "f7e8d9c0ba",
+            "attributes": {
+              "name": "Downtown Motors",
+              "city": "Paris"
+            },
+            "created_at": "2026-07-22T10:20:30Z",
+            "updated_at": "2026-07-22T10:20:30Z"
+          }
+        },
+        {
+          "type": "contact",
+          "object": {
+            "id": 402,
+            "attributes": {
+              "email": "jane.doe@example.com",
+              "first_name": "Jane",
+              "last_name": "Doe",
+              "ext_id": "crm-4471"
+            }
+          }
+        }
+      ],
+      "offset": 0,
+      "has_more": true
+    }
+  },
+  "output": {
+    "associated_records": [
+      {
+        "type": "garage",
+        "object": {
+          "id": 12345,
+          "ext_id": "f7e8d9c0ba",
+          "attributes": {
+            "name": "Downtown Motors",
+            "city": "Paris"
+          },
+          "created_at": "2026-07-22T10:20:30Z",
+          "updated_at": "2026-07-22T10:20:30Z"
+        }
+      },
+      {
+        "type": "contact",
+        "object": {
+          "id": 402,
+          "attributes": {
+            "email": "jane.doe@example.com",
+            "first_name": "Jane",
+            "last_name": "Doe",
+            "ext_id": "crm-4471"
+          }
+        }
+      }
+    ]
+  }
+}

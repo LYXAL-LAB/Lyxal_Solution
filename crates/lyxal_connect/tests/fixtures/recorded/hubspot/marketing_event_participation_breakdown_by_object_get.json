@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "marketing_event_id": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/marketing/marketing-events/2026-09/participations/1/breakdown",
+    "query": {},
+    "headers": {
+      "authorization": "Bearer jeton-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "paging": {
+        "next": {
+          "after": "exemple",
+          "link": "exemple"
+        },
+        "prev": {
+          "before": "exemple",
+          "link": "exemple"
+        }
+      },
+      "results": [
+        {
+          "associations": {
+            "contact": {
+              "contactId": "exemple",
+              "email": "exemple"
+            },
+            "marketingEvent": {
+              "marketingEventId": "exemple",
+              "name": "exemple"
+            }
+          },
+          "createdAt": "2026-01-15T10:00:00Z",
+          "id": "exemple",
+          "properties": {
+            "attendanceDurationSeconds": 1,
+            "attendancePercentage": "exemple",
+            "attendanceState": "ATTENDED",
+            "occurredAt": 1
+          }
+        }
+      ],
+      "total": 1
+    }
+  },
+  "output": {
+    "breakdown": [
+      {
+        "associations": {
+          "contact": {
+            "contactId": "exemple",
+            "email": "exemple"
+          },
+          "marketingEvent": {
+            "marketingEventId": "exemple",
+            "name": "exemple"
+          }
+        },
+        "createdAt": "2026-01-15T10:00:00Z",
+        "id": "exemple",
+        "properties": {
+          "attendanceDurationSeconds": 1,
+          "attendancePercentage": "exemple",
+          "attendanceState": "ATTENDED",
+          "occurredAt": 1
+        }
+      }
+    ]
+  },
+  "next": {
+    "after": "exemple"
+  }
+}

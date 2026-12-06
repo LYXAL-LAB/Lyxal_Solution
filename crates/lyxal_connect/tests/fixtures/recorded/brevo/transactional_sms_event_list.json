@@ -1,0 +1,66 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/transactionalSMS/statistics/events",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "events": [
+        {
+          "date": "2015-05-20T12:30:00Z",
+          "event": "sent",
+          "messageId": "1473139351170140",
+          "phoneNumber": 911059469013,
+          "reason": "Recipient is currently unreachable",
+          "tag": "cabWaiting"
+        },
+        {
+          "date": "2015-05-20T16:30:00Z",
+          "event": "delivered",
+          "messageId": "1473139351170140",
+          "phoneNumber": 911059469013,
+          "reason": "Recipient is currently unreachable",
+          "tag": "cabRequest"
+        }
+      ]
+    }
+  },
+  "output": {
+    "events": [
+      {
+        "date": "2015-05-20T12:30:00Z",
+        "event": "sent",
+        "messageId": "1473139351170140",
+        "phoneNumber": 911059469013,
+        "reason": "Recipient is currently unreachable",
+        "tag": "cabWaiting"
+      },
+      {
+        "date": "2015-05-20T16:30:00Z",
+        "event": "delivered",
+        "messageId": "1473139351170140",
+        "phoneNumber": 911059469013,
+        "reason": "Recipient is currently unreachable",
+        "tag": "cabRequest"
+      }
+    ]
+  },
+  "next": {
+    "offset": 2
+  }
+}

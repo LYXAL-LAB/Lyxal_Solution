@@ -1,0 +1,83 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "historical": true,
+    "notify_url": "https://en.wikipedia.org/wiki/Webhook",
+    "orders": [
+      {
+        "amount": 308.42,
+        "coupons": [
+          "EASTER15OFF"
+        ],
+        "createdAt": "2021-07-29T20:59:23.383Z",
+        "id": "14",
+        "metaInfo": {
+          "customer_loyalty_tier": "Gold",
+          "gift_message": "Happy Birthday!",
+          "order_source": "Website"
+        },
+        "products": [
+          {
+            "price": 99.99,
+            "productId": "P1"
+          }
+        ],
+        "status": "completed",
+        "storeId": "ST-21",
+        "updatedAt": "2021-07-30T10:59:23.383Z"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/orders/status/batch",
+    "query": {},
+    "body_json": {
+      "historical": true,
+      "notifyUrl": "https://en.wikipedia.org/wiki/Webhook",
+      "orders": [
+        {
+          "amount": 308.42,
+          "coupons": [
+            "EASTER15OFF"
+          ],
+          "createdAt": "2021-07-29T20:59:23.383Z",
+          "id": "14",
+          "metaInfo": {
+            "customer_loyalty_tier": "Gold",
+            "gift_message": "Happy Birthday!",
+            "order_source": "Website"
+          },
+          "products": [
+            {
+              "price": 99.99,
+              "productId": "P1"
+            }
+          ],
+          "status": "completed",
+          "storeId": "ST-21",
+          "updatedAt": "2021-07-30T10:59:23.383Z"
+        }
+      ]
+    },
+    "headers": {
+      "api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "batchId": "1",
+      "count": 17655
+    }
+  },
+  "output": {
+    "batchId": "1",
+    "count": 17655
+  }
+}

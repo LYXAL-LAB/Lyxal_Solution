@@ -1,0 +1,106 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "object_type": "vehicle",
+    "records": [
+      {
+        "identifiers": {
+          "ext_id": "VIN123"
+        },
+        "attributes": {
+          "make": "Toyota",
+          "model": "Camry",
+          "year": 2020,
+          "engine_type": "hybrid"
+        },
+        "associations": [
+          {
+            "object_type": "garage",
+            "action": "link",
+            "records": [
+              {
+                "identifiers": {
+                  "id": 435435
+                }
+              }
+            ]
+          },
+          {
+            "object_type": "garage",
+            "action": "unlink",
+            "records": [
+              {
+                "identifiers": {
+                  "ext_id": "old-garage-001"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/objects/vehicle/batch/upsert",
+    "query": {},
+    "body_json": {
+      "records": [
+        {
+          "identifiers": {
+            "ext_id": "VIN123"
+          },
+          "attributes": {
+            "make": "Toyota",
+            "model": "Camry",
+            "year": 2020,
+            "engine_type": "hybrid"
+          },
+          "associations": [
+            {
+              "object_type": "garage",
+              "action": "link",
+              "records": [
+                {
+                  "identifiers": {
+                    "id": 435435
+                  }
+                }
+              ]
+            },
+            {
+              "object_type": "garage",
+              "action": "unlink",
+              "records": [
+                {
+                  "identifiers": {
+                    "ext_id": "old-garage-001"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "headers": {
+      "api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "message": "Batch object records are being processed",
+      "processId": 21
+    }
+  },
+  "output": {
+    "message": "Batch object records are being processed",
+    "processId": 21
+  }
+}

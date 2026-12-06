@@ -1,0 +1,74 @@
+{
+  "connection": "static",
+  "auth_mode": "bearer",
+  "input": {
+    "channel": "EMAIL",
+    "inputs": [
+      "exemple"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/communication-preferences/2026-09/statuses/batch/unsubscribe-all/read",
+    "query": {
+      "channel": "EMAIL"
+    },
+    "body_json": {
+      "inputs": [
+        "exemple"
+      ]
+    },
+    "headers": {
+      "authorization": "Bearer jeton-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "completedAt": "2026-01-15T10:00:00Z",
+      "links": {},
+      "requestedAt": "2026-01-15T10:00:00Z",
+      "results": [
+        {
+          "subscriberIdString": "exemple",
+          "wideStatuses": [
+            {
+              "channel": "EMAIL",
+              "status": "NOT_SPECIFIED",
+              "subscriberIdString": "exemple",
+              "timestamp": "2026-01-15T10:00:00Z",
+              "wideStatusType": "BUSINESS_UNIT_WIDE"
+            }
+          ]
+        }
+      ],
+      "startedAt": "2026-01-15T10:00:00Z",
+      "status": "CANCELED"
+    }
+  },
+  "output": {
+    "completedAt": "2026-01-15T10:00:00Z",
+    "links": {},
+    "requestedAt": "2026-01-15T10:00:00Z",
+    "results": [
+      {
+        "subscriberIdString": "exemple",
+        "wideStatuses": [
+          {
+            "channel": "EMAIL",
+            "status": "NOT_SPECIFIED",
+            "subscriberIdString": "exemple",
+            "timestamp": "2026-01-15T10:00:00Z",
+            "wideStatusType": "BUSINESS_UNIT_WIDE"
+          }
+        ]
+      }
+    ],
+    "startedAt": "2026-01-15T10:00:00Z",
+    "status": "CANCELED"
+  }
+}

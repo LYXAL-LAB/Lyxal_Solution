@@ -1,0 +1,78 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "folder_id": 1,
+    "limit": 1
+  },
+  "request": {
+    "method": "GET",
+    "path": "/v3/contacts/folders/1/lists",
+    "query": {
+      "limit": "1"
+    },
+    "headers": {
+      "api-key": "cle-essai"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "count": 3,
+      "lists": [
+        {
+          "id": 46,
+          "name": "Reactiv",
+          "totalBlacklisted": 0,
+          "totalSubscribers": 7655,
+          "uniqueSubscribers": 7655
+        },
+        {
+          "id": 41,
+          "name": "NY_Area",
+          "totalBlacklisted": 23,
+          "totalSubscribers": 3654,
+          "uniqueSubscribers": 3677
+        },
+        {
+          "id": 22,
+          "name": "VIP_Customer",
+          "totalBlacklisted": 72,
+          "totalSubscribers": 8753,
+          "uniqueSubscribers": 8826
+        }
+      ]
+    }
+  },
+  "output": {
+    "lists": [
+      {
+        "id": 46,
+        "name": "Reactiv",
+        "totalBlacklisted": 0,
+        "totalSubscribers": 7655,
+        "uniqueSubscribers": 7655
+      },
+      {
+        "id": 41,
+        "name": "NY_Area",
+        "totalBlacklisted": 23,
+        "totalSubscribers": 3654,
+        "uniqueSubscribers": 3677
+      },
+      {
+        "id": 22,
+        "name": "VIP_Customer",
+        "totalBlacklisted": 72,
+        "totalSubscribers": 8753,
+        "uniqueSubscribers": 8826
+      }
+    ]
+  },
+  "next": {
+    "offset": 3
+  }
+}

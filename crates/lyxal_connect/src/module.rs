@@ -83,6 +83,12 @@ pub const GITHUB: EmbeddedPackage = embedded!("github");
 pub const NOTION: EmbeddedPackage = embedded!("notion");
 /// Connecteur Dropbox.
 pub const DROPBOX: EmbeddedPackage = embedded!("dropbox");
+/// Connecteur Brevo (courriels et SMS transactionnels, marketing, CRM).
+pub const BREVO: EmbeddedPackage = embedded!("brevo");
+/// Connecteur HubSpot (CRM, marketing, CMS, commerce).
+pub const HUBSPOT: EmbeddedPackage = embedded!("hubspot");
+/// Connecteur WhatsApp Business (API Cloud de Meta).
+pub const WHATSAPP: EmbeddedPackage = embedded!("whatsapp");
 /// Webhook entrant générique (réception seule).
 pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 
@@ -90,7 +96,8 @@ pub const WEBHOOK: EmbeddedPackage = embedded!("webhook");
 /// [`TEST_AUTH`], [`TEST_OPENAPI`], [`TEST_GRAPHQL`], [`TEST_DISCOVERY`] et [`TEST_STONE`] n'en
 /// font pas partie.
 pub const RELEASE_CONNECTORS: &[EmbeddedPackage] = &[
-    HTTP, WEBHOOK, GOOGLE, MICROSOFT, SLACK, STRIPE, GITHUB, NOTION, DROPBOX,
+    HTTP, WEBHOOK, GOOGLE, MICROSOFT, SLACK, STRIPE, GITHUB, NOTION, DROPBOX, BREVO, HUBSPOT,
+    WHATSAPP,
 ];
 
 /// Module `lyxal_connect`.

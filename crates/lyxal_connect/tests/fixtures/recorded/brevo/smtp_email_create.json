@@ -1,0 +1,53 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "html_content": "<html><head></head><body><p>Hello,</p>This is my first transactional email sent from Brevo.</p></body></html>",
+    "sender": {
+      "name": "Alex from Brevo",
+      "email": "hello@brevo.com"
+    },
+    "subject": "Hello from Brevo!",
+    "to": [
+      {
+        "email": "johndoe@example.com",
+        "name": "John Doe"
+      }
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/smtp/email",
+    "query": {},
+    "body_json": {
+      "htmlContent": "<html><head></head><body><p>Hello,</p>This is my first transactional email sent from Brevo.</p></body></html>",
+      "sender": {
+        "name": "Alex from Brevo",
+        "email": "hello@brevo.com"
+      },
+      "subject": "Hello from Brevo!",
+      "to": [
+        {
+          "email": "johndoe@example.com",
+          "name": "John Doe"
+        }
+      ]
+    },
+    "headers": {
+      "api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "messageId": "<201798300811.5787683@relay.domain.com>"
+    }
+  },
+  "output": {
+    "messageId": "<201798300811.5787683@relay.domain.com>"
+  }
+}

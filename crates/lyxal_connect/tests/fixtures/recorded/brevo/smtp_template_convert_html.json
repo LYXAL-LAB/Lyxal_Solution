@@ -1,0 +1,105 @@
+{
+  "connection": "static",
+  "auth_mode": "api_key_header",
+  "input": {
+    "html": "<html><body><table><tr><td><h1>Welcome</h1><p>Thanks for joining.</p></td></tr></table></body></html>",
+    "subject": "Welcome to Acme",
+    "name": "Welcome email"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/v3/smtp/template/convert-html",
+    "query": {},
+    "body_json": {
+      "html": "<html><body><table><tr><td><h1>Welcome</h1><p>Thanks for joining.</p></td></tr></table></body></html>",
+      "subject": "Welcome to Acme",
+      "name": "Welcome email"
+    },
+    "headers": {
+      "api-key": "cle-essai",
+      "content-type": "application/json"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "format": "json",
+      "design": {
+        "author": "AI Content Generation",
+        "body": {
+          "content": []
+        }
+      },
+      "normalizer": {
+        "applied": true,
+        "changes": [
+          {
+            "rule": "buttons",
+            "where": "body > table > tbody > tr > td > a",
+            "what": "rebuilt a styled link as a button"
+          }
+        ],
+        "dropped": [],
+        "remaining": []
+      },
+      "notKept": {
+        "styleRules": {
+          "notCopied": [
+            {
+              "reason": "mobile",
+              "count": 1,
+              "examples": [
+                "@media (max-width:600px)"
+              ]
+            }
+          ]
+        },
+        "hidden": [
+          "Preview: your order shipped"
+        ],
+        "outlookOnly": []
+      }
+    }
+  },
+  "output": {
+    "format": "json",
+    "design": {
+      "author": "AI Content Generation",
+      "body": {
+        "content": []
+      }
+    },
+    "normalizer": {
+      "applied": true,
+      "changes": [
+        {
+          "rule": "buttons",
+          "where": "body > table > tbody > tr > td > a",
+          "what": "rebuilt a styled link as a button"
+        }
+      ],
+      "dropped": [],
+      "remaining": []
+    },
+    "notKept": {
+      "styleRules": {
+        "notCopied": [
+          {
+            "reason": "mobile",
+            "count": 1,
+            "examples": [
+              "@media (max-width:600px)"
+            ]
+          }
+        ]
+      },
+      "hidden": [
+        "Preview: your order shipped"
+      ],
+      "outlookOnly": []
+    }
+  }
+}
