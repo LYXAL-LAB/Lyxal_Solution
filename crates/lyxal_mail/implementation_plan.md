@@ -1254,6 +1254,56 @@ un autre module (`lyxal_outbound` utilisé tel quel). Option prudente retenue à
     destinataires sont repris 5 minutes plus tard (`RETRY_LATER`). L'essai de bout en bout chauffe
     le cache par un premier envoi. À analyser avec `lyxal_secrets`.
 
+**Sous-lot 7d (ARC).** Soumises au CTO ; aucune ne touche le Core ni un autre module ; dans
+`lyxal_crypto`, seuls des vecteurs d'essai (chaînes `resources/arc/001.txt` et `002.txt` de
+`mail-auth`, `tests/it/arc_vectors.rs`) et une phrase du contrat (Q4).
+
+*Scellement*
+
+1. **Transferts et redirections préparés par le worker** : jusqu'ici préparés dès le dépôt
+   (`prepared_at` posé par `fn::mail_submission_begin`), ils ne passaient jamais par `Preparer`
+   (§8.2). Ils restent désormais à préparer ; `fn::mail_queue_prepare` accepte les origines
+   `forward` et `redirect` avec un préfixe seul (adresse de retour du dépôt gardée ; `return_token`
+   et `malformed` refusés en `MAIL_INVALID_PARAMETERS`).
+2. **Aucune signature DKIM d'un transfert** (inchangé depuis le lot 6) : le message de l'auteur
+   n'est ni modifié ni signé, seul l'ensemble ARC est placé devant ; « avant la signature DKIM
+   éventuelle » du §8.2 sans objet.
+3. **`h=` de l'`ARC-Message-Signature`** : en-têtes de notre `DKIM-Signature` plus les
+   `DKIM-Signature` présentes (jamais `ARC-*`, `Authentication-Results` ni `Received`).
+4. **Scellement en `rsa-sha256` seulement** (RFC 8617 §4.1.3), clé RSA active du domaine de
+   l'alias ou du compte (domaine de l'adresse d'enveloppe du dépôt) ; sans clé, en-tête de plus de
+   256 Kio ou illisible, chaîne de 50 instances ou close : non scellé, compté
+   (`arc_unsealed_no_key`, `_unreadable`, `_chain_ended`).
+5. **`ARC-Authentication-Results`** : notre `Authentication-Results` dont l'`authserv-id` est le
+   nom d'hôte du worker ; à défaut `<authserv-id>; none`. **`cv=`** : `none` pour l'instance 1 ;
+   au-delà, `pass` quand notre réception a écrit `arc=pass`, `fail` sinon (A-R absent compris),
+   le sceau ne couvrant alors que notre ensemble (RFC §5.1.1).
+6. **Route locale** : clés du domaine scelleur chargées avec celles des domaines d'auteur pour
+   vérifier la chaîne sans DNS.
+
+*Vérification et dérogation*
+
+7. **Aucune section `[arc]` de l'hôte** : vérification et scellement toujours actifs ; les
+   scelleurs de confiance sont un réglage de l'installation dans `mail_settings`
+   (`arc_trusted_sealers`, 50 domaines au plus, vide par défaut), lu par chaque nœud avec un cache
+   de 60 s, liste précédente gardée (avertissement) si la lecture échoue ; aucune fonction
+   publique ni code `MAIL_*` nouveau.
+8. **Condition de dérogation** : en plus du §8.1, l'`ARC-Authentication-Results` du dernier
+   scelleur doit montrer `dmarc=pass` avec `header.from` égal au domaine du `From` ; port 25
+   seulement, **aucune dérogation sur la route locale** (vérification et résultat seulement).
+9. **Raison au rapport DMARC** : `local_policy`, commentaire `arc=pass as[i].d=… as[i].s=…`
+   (sans `remote-ip` : aucune adresse IP), gardée dans la clé des comptes DMARC (`reason`, 512
+   caractères au plus) ; le point 13 du 7c est ainsi levé.
+10. **Bornes** : vérification de 20 s au plus, toute anomalie (DNS compris) rend `fail` ; clés
+    gardées le temps d'une vérification.
+11. **Résultat écrit** : `arc=<résultat> (i=<n> d=<scelleur>) smtp.remote-ip=<IP>` ;
+    `header.oldest-pass` non écrit.
+12. **Mesures et journal** : `arc.none|pass|fail`, `arc_overrides` (réception), `arc_sealed`,
+    `arc_unsealed_*` (envoi), mot `arc` au journal de la transaction ; un transfert préparé ne
+    compte plus dans `submissions_prepared` ni `dkim_*`.
+13. **Essais** : `tests/it/arc.rs` emploie à la réception le nom d'hôte du worker (un seul hôte
+    en exploitation) ; oracle différentiel `tools/dkim_oracle/` non étendu à ARC (ROADMAP).
+
 ---
 
 ## 18. Checklist (§13 des standards)

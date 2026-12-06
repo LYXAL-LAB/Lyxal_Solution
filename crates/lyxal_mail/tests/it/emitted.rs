@@ -157,6 +157,7 @@ async fn dmarc_and_tls_reports_are_written_queued_delivered_and_never_sent_twice
             dkim: "pass".to_string(),
             spf: "pass".to_string(),
             auth: DmarcTallyAuth::default(),
+            reason: None,
         },
         DmarcPublished {
             p: "none".to_string(),
@@ -330,6 +331,7 @@ async fn a_report_without_a_usable_destination_is_skipped() {
             dkim: "fail".to_string(),
             spf: "fail".to_string(),
             auth: DmarcTallyAuth::default(),
+            reason: Some("arc=pass as[1].d=liste.test as[1].s=arc".to_string()),
         },
         DmarcPublished {
             p: "none".to_string(),

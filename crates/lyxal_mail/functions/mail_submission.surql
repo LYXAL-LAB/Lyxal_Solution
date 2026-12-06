@@ -252,7 +252,7 @@ DEFINE FUNCTION OVERWRITE fn::mail_submission_begin($params: object) {
         return_token: $p.return_token, prefix: $p.prefix, idempotency_key: $p.idempotency_key,
         envelope_from: IF $p.return_token IS NONE { NONE } ELSE { string::concat("rp=", $p.return_token, "@", array::last(string::split($sender, "@"))) },
         return_expires_at: IF $p.return_token IS NONE { NONE } ELSE { $row.expires_at + 14d },
-        prepared_at: IF $worker_origin { $now } ELSE { NONE }
+        prepared_at: IF $worker_origin AND $p.origin NOTINSIDE ["forward", "redirect"] { $now } ELSE { NONE }
     }));
     IF $created == NONE { RETURN fn::error_result("MAIL_WRITE_FORBIDDEN", $p.language, { table: "mail_submission" }); };
     RETURN fn::result_ok({

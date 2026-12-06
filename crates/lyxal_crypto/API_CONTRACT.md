@@ -319,6 +319,11 @@ algorithmes et les quatre combinaisons), refus des clés et signatures mal form�
 indépendant `tools/check_dkim_fixtures.py` (canonicalisation réécrite depuis la RFC, OpenSSL) ;
 cibles de fuzzing `dkim_canonicalize` et `dkim_public_key`.
 
+ARC (RFC 8617, lot 7d du courrier, décision Q4) n'ajoute aucune primitive : un
+`ARC-Message-Signature` se vérifie et se signe comme une `DKIM-Signature`, un `ARC-Seal` par
+`DkimHeaderCanonicalizer` en `relaxed` (ensembles 1 à `i` poussés dans l'ordre, sceau vérifié
+passé à `finish`) ; chaînes publiées de `mail-auth` vérifiées par `tests/it/arc_vectors.rs`.
+
 ## TLS serveur (P6 a)
 
 Extension validée par le CTO le 20 novembre 2026 (programme courrier, lot 2, décisions C3 et C7).

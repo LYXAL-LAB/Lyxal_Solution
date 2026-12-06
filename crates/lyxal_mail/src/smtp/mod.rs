@@ -8,6 +8,7 @@
 //! Aucun envoi vers l'extérieur (lot 6) : rien n'est jamais relayé, aucun avis de non-remise
 //! n'est produit, tout refus se fait pendant la session.
 
+mod arc_trust;
 mod block;
 mod checks;
 mod config;

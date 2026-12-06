@@ -221,7 +221,7 @@ inscrits dans son propre registre (`apps/lyxal-groupware/SOURCES.md`).
 Aucune copie de `mail-auth` n'était disponible hors ligne (ni `.sources/`, ni registre Cargo)
 quand le lot 5b a été écrit : **SPF, la lecture des balises DKIM, DMARC, `iprev` et
 `Authentication-Results` sont écrits depuis les RFC** (7208, 6376, 8301, 8463, 7489, 8601 ;
-RFC 8617 lue seulement, ARC au lot 7), sans code de `mail-auth` ni de Mox. Le clone de
+RFC 8617 lue seulement, ARC écrit au sous-lot 7d, §3.11), sans code de `mail-auth` ni de Mox. Le clone de
 `mail-auth` fait ensuite pour l'oracle (S2) n'a servi qu'à en lire l'interface publique. La
 liste des suffixes publics est embarquée par une crate (décision S4, lot 5c, voir §3.2) ;
 l'algorithme de <https://publicsuffix.org/list/> est aussi réécrit depuis sa description pour une
@@ -344,6 +344,14 @@ le `README.md` (« Mesure de la réservation »).
 | :--- | :--- | :--- |
 | `functions/mail_sieve.surql` (`fn::mail_sieve_script_activate` par nom), `functions/mail_delivery.surql` (script du compte expéditeur rendu pour une adresse de retour), `src/dsn/bounce.rs` | écrit pour Lyxal | décisions du CTO au 10d (`SETACTIVE`) et au 10c (avis reçus en `rp=`, Q12) |
 | `apps/lyxal-groupware/tests/it/managesieve.rs` (`managesievetest_server`), `scripts/conformance/managesieve.sh`, `scripts/conformance/managesieve_sievelib.py` | écrit pour Lyxal | clients extérieurs `sievelib` et `sieve-connect` (`lyxal_mail_proto/SOURCES.md` §7), sur le modèle de `scripts/conformance/pop3.sh` |
+
+### 3.11. Sous-lot 7d : ARC (`src/auth/arc/`)
+
+| Fichier Lyxal | Nature | Source |
+| :--- | :--- | :--- |
+| `src/auth/arc/{mod,verify,seal}.rs`, `src/smtp/arc_trust.rs`, scellement de `src/outbound/prepare.rs` | écrit pour Lyxal | RFC 8617 (§4, §5.1, §5.2), d'après le résumé du plan du lot 7 §8 ; cryptographie par `lyxal_crypto` seulement ; ni code ni cryptographie de `mail-auth` (son module `arc` n'a pas été lu) |
+| `src/auth/arc/tests.rs` | écrit pour Lyxal | chaînes publiées `resources/arc/001.txt` et `002.txt` de `mail-auth` 0.16.0 (`c862df2`, `Apache-2.0 OR MIT`), non copiées ici : lues depuis `crates/lyxal_crypto/tests/fixtures/arc/mail_auth/` (licences à côté, empreintes dans `crates/lyxal_crypto/SOURCES.md`) |
+| `tests/it/arc.rs` | écrit pour Lyxal | sur le modèle de `tests/it/emitted.rs` (7c) |
 
 Chaque fichier porté garde son en-tête `SPDX-FileCopyrightText` d'origine, déclare sa licence
 retenue (`AGPL-3.0-only` pour Stalwart, `MIT` pour Mox) et décrit ses modifications pour Lyxal

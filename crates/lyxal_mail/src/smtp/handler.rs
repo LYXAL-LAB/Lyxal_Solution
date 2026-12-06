@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
+use super::arc_trust::ArcTrust;
 use super::block::BlockList;
 use super::config::{SmtpConfig, SmtpConfigError};
 use super::metrics::SmtpMetrics;
@@ -71,6 +72,8 @@ pub(crate) struct Inbound {
     pub(crate) reception: Reception,
     /// Registre des rapports à émettre : comptes DMARC des messages reçus (7c), s'il est actif.
     pub(crate) ledger: Option<ReportLedger>,
+    /// Scelleurs ARC de confiance de l'installation (dérogation DMARC, sous-lot 7d).
+    pub(crate) arc_trust: Arc<ArcTrust>,
 }
 
 impl Shared {
@@ -132,6 +135,7 @@ impl SmtpInboundHandler {
             organizational,
             reception: Reception::new(services.store.clone(), pipeline.clone()),
             ledger: services.ledger,
+            arc_trust: Arc::new(ArcTrust::new(services.store.clone())),
         };
         Ok(Self {
             shared: Arc::new(Shared::new(

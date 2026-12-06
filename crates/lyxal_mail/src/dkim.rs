@@ -184,8 +184,20 @@ fn signed_names(fields: &[HeaderField<'_>]) -> Vec<&'static str> {
     names
 }
 
-/// Ajoute `value` à `out` replié : retour à la ligne avant une colonne de [`FOLD_COLUMN`]
-/// (« \r\n\t »), seulement aux places de `breaks` (positions dans `value`).
+/// Liste `h=` d'un `ARC-Message-Signature` (RFC 8617 §4.1.2) : celle de nos `DKIM-Signature`,
+/// plus chaque `DKIM-Signature` présent ; jamais `Authentication-Results` ni un en-tête `ARC-*`.
+pub(crate) fn arc_signed_names(fields: &[HeaderField<'_>]) -> Vec<&'static str> {
+    let mut names = signed_names(fields);
+    let signatures = fields
+        .iter()
+        .filter(|field| field.is("DKIM-Signature"))
+        .count();
+    names.extend(std::iter::repeat_n("DKIM-Signature", signatures));
+    names
+}
+
+/// Ajoute `piece` à `out` replié : retour à la ligne (« \r\n\t ») avant de dépasser la colonne
+/// [`FOLD_COLUMN`].
 fn fold_into(out: &mut String, column: &mut usize, piece: &str) {
     if *column + piece.len() > FOLD_COLUMN && *column > 1 {
         out.push_str("\r\n\t");
@@ -193,6 +205,72 @@ fn fold_into(out: &mut String, column: &mut usize, piece: &str) {
     }
     out.push_str(piece);
     *column += piece.len();
+}
+
+/// Ajoute `signature` en Base64 à la valeur `value` qui finit par `b=`, repliée par morceaux.
+pub(crate) fn push_signature(value: &mut String, signature: &[u8]) {
+    let signature = STANDARD.encode(signature);
+    let mut column = 3;
+    for chunk in signature.as_bytes().chunks(64) {
+        let piece = String::from_utf8_lossy(chunk);
+        if column + piece.len() > FOLD_COLUMN {
+            value.push_str("\r\n\t ");
+            column = 2;
+        }
+        value.push_str(&piece);
+        column += piece.len();
+    }
+}
+
+/// Champ de signature `name` (`DKIM-Signature`, ou `ARC-Message-Signature` au sous-lot 7d), ligne
+/// CRLF, de l'identité `identity` : balises `lead` (`v=1; ` ou `i=<n>; `), `a=`,
+/// `c=relaxed/relaxed`, `d=`, `s=`, `t=`, `h=` (`names`), `bh=` ; octets signés et signature par
+/// `lyxal_crypto::dkim` (règle 13 du §11.3).
+pub(crate) fn signature_field(
+    name: &str,
+    lead: &str,
+    identity: &SigningIdentity,
+    names: &[&str],
+    fields: &[HeaderField<'_>],
+    body_hash: &[u8; 32],
+    timestamp: u64,
+) -> MailResult<String> {
+    let algorithm = identity.key.algorithm().as_tag();
+    let mut value = format!(
+        " {lead}a={algorithm}; c=relaxed/relaxed; d={}; s={};\r\n\tt={timestamp}; h=",
+        identity.domain, identity.selector
+    );
+    let mut column = 1 + "t=; h=".len() + timestamp.to_string().len();
+    for (index, header) in names.iter().enumerate() {
+        let piece = if index + 1 == names.len() {
+            format!("{header};")
+        } else {
+            format!("{header}:")
+        };
+        fold_into(&mut value, &mut column, &piece);
+    }
+    value.push_str("\r\n\tbh=");
+    value.push_str(&STANDARD.encode(body_hash));
+    value.push_str(";\r\n\tb=");
+    // Octets signés : en-têtes de h= (occurrences du bas vers le haut, RFC 6376 §5.4.2), puis
+    // l'en-tête de signature, b= vide
+    let mut canonicalizer = DkimHeaderCanonicalizer::new(DkimCanonicalization::Relaxed);
+    let mut used: HashMap<&str, usize> = HashMap::new();
+    for header in names {
+        let seen = used.entry(header).or_insert(0);
+        let found = fields
+            .iter()
+            .rev()
+            .filter(|field| field.is(header))
+            .nth(*seen);
+        *seen += 1;
+        if let Some(field) = found {
+            canonicalizer.push_header(field.name, field.value)?;
+        }
+    }
+    let data = canonicalizer.finish(name.as_bytes(), value.as_bytes())?;
+    push_signature(&mut value, &identity.key.sign(&data)?);
+    Ok(format!("{name}:{value}\r\n"))
 }
 
 /// En-têtes `DKIM-Signature` (lignes CRLF) des identités `identities` sur un message dont les
@@ -205,57 +283,17 @@ pub fn sign_headers(
     timestamp: u64,
 ) -> MailResult<String> {
     let names = signed_names(fields);
-    let bh = STANDARD.encode(body_hash);
     let mut headers = String::new();
     for identity in identities {
-        let algorithm = identity.key.algorithm().as_tag();
-        let mut value = format!(
-            " v=1; a={algorithm}; c=relaxed/relaxed; d={}; s={};\r\n\tt={timestamp}; h=",
-            identity.domain, identity.selector
-        );
-        let mut column = 1 + "t=; h=".len() + timestamp.to_string().len();
-        for (index, name) in names.iter().enumerate() {
-            let piece = if index + 1 == names.len() {
-                format!("{name};")
-            } else {
-                format!("{name}:")
-            };
-            fold_into(&mut value, &mut column, &piece);
-        }
-        value.push_str("\r\n\tbh=");
-        value.push_str(&bh);
-        value.push_str(";\r\n\tb=");
-        // Octets signés : en-têtes de h= (occurrences du bas vers le haut, RFC 6376 §5.4.2),
-        // puis l'en-tête de signature, b= vide
-        let mut canonicalizer = DkimHeaderCanonicalizer::new(DkimCanonicalization::Relaxed);
-        let mut used: HashMap<&str, usize> = HashMap::new();
-        for name in &names {
-            let seen = used.entry(name).or_insert(0);
-            let found = fields
-                .iter()
-                .rev()
-                .filter(|field| field.is(name))
-                .nth(*seen);
-            *seen += 1;
-            if let Some(field) = found {
-                canonicalizer.push_header(field.name, field.value)?;
-            }
-        }
-        let data = canonicalizer.finish(b"DKIM-Signature", value.as_bytes())?;
-        let signature = STANDARD.encode(identity.key.sign(&data)?);
-        let mut column = 3;
-        for chunk in signature.as_bytes().chunks(64) {
-            let piece = String::from_utf8_lossy(chunk);
-            if column + piece.len() > FOLD_COLUMN {
-                value.push_str("\r\n\t ");
-                column = 2;
-            }
-            value.push_str(&piece);
-            column += piece.len();
-        }
-        headers.push_str("DKIM-Signature:");
-        headers.push_str(&value);
-        headers.push_str("\r\n");
+        headers.push_str(&signature_field(
+            "DKIM-Signature",
+            "v=1; ",
+            identity,
+            &names,
+            fields,
+            body_hash,
+            timestamp,
+        )?);
     }
     Ok(headers)
 }

@@ -35,4 +35,4 @@ pub use local::{LocalMessage, LocalOutcome, LocalRoute};
 pub use metrics::{stage_name, ConnectionPolicy, OutboundMetrics};
 pub use mx::{is_public, MxHost, MxPlan, ResolveFailure, ResolveReason};
 pub use pool::{ConnectionPool, DestinationLimiter, PoolKey, Slot};
-pub use prepare::{Preparation, Preparer, MAX_HEADER_BYTES};
+pub use prepare::{ArcSealing, Preparation, Preparer, MAX_HEADER_BYTES};

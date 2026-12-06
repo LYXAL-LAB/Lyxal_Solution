@@ -16,6 +16,7 @@ use std::sync::OnceLock;
 
 use crate::delivery::ForwardResult;
 use crate::models::AttemptStage;
+use crate::outbound::prepare::ArcSealing;
 use crate::report::ReportLedger;
 use crate::tls_policy::{FailureCounters, TlsFailure};
 
@@ -110,6 +111,10 @@ pub struct OutboundMetrics {
     destinations_unreachable: AtomicU64,
     dkim_signed: AtomicU64,
     dkim_unsigned: AtomicU64,
+    arc_sealed: AtomicU64,
+    arc_no_key: AtomicU64,
+    arc_chain_ended: AtomicU64,
+    arc_unreadable: AtomicU64,
     prepared: AtomicU64,
     malformed: AtomicU64,
     content_unreadable: AtomicU64,
@@ -279,6 +284,17 @@ impl OutboundMetrics {
         }
     }
 
+    /// Scellement ARC d'un transfert préparé (sous-lot 7d).
+    pub fn arc_sealing(&self, sealing: ArcSealing) {
+        match sealing {
+            ArcSealing::NotForwarded => {}
+            ArcSealing::Sealed => add(&self.arc_sealed, 1),
+            ArcSealing::NoKey => add(&self.arc_no_key, 1),
+            ArcSealing::ChainEnded => add(&self.arc_chain_ended, 1),
+            ArcSealing::Unreadable => add(&self.arc_unreadable, 1),
+        }
+    }
+
     /// Contenu d'un envoi illisible (fichier altéré, stockage indisponible).
     pub fn content_unreadable(&self) {
         add(&self.content_unreadable, 1);
@@ -360,6 +376,10 @@ impl OutboundMetrics {
             ("submissions_malformed", &self.malformed),
             ("dkim_signed", &self.dkim_signed),
             ("dkim_unsigned", &self.dkim_unsigned),
+            ("arc_sealed", &self.arc_sealed),
+            ("arc_unsealed_no_key", &self.arc_no_key),
+            ("arc_unsealed_chain_ended", &self.arc_chain_ended),
+            ("arc_unsealed_unreadable", &self.arc_unreadable),
             ("contents_unreadable", &self.content_unreadable),
             ("dsn_produced", &self.dsn_produced),
             ("dsn_suppressed", &self.dsn_suppressed),
@@ -423,8 +443,14 @@ mod tests {
         metrics.transaction(12);
         metrics.transaction(30);
         metrics.prepared(0, false);
+        metrics.arc_sealing(ArcSealing::Sealed);
+        metrics.arc_sealing(ArcSealing::NotForwarded);
         let values = metrics.snapshot();
         assert_eq!(values["recipients_claimed"], 3);
+        assert_eq!(
+            (values["arc_sealed"], values["arc_unsealed_no_key"]),
+            (1, 0)
+        );
         assert_eq!(values["recipients_delivered"], 1);
         assert_eq!(values["recipients_delivered_local"], 1);
         assert_eq!(values["recipients_retried.connect"], 1);

@@ -231,6 +231,10 @@ pub struct DmarcOutput {
     pub dkim_aligned: bool,
     /// Enregistrement lu (politique publiée et adresses `rua=` des rapports agrégés, 7c).
     pub record: Option<Box<DmarcRecord>>,
+    /// Dérogation de la politique locale (sous-lot 7d, décision Q12) : échec DMARC levé par une
+    /// chaîne ARC réussie d'un scelleur de confiance ; commentaire de la raison `local_policy`
+    /// du rapport agrégé (`arc=pass as[i].d=… as[i].s=…`). Le résultat reste `fail`.
+    pub local_override: Option<String>,
 }
 
 /// Décision de réception d'un message selon DMARC (décision S6).
@@ -248,9 +252,10 @@ pub enum DmarcDisposition {
 
 impl DmarcOutput {
     /// Décision pour ce domaine. `enforce` : réglage `smtp.dmarc_enforce` (faux : résultat
-    /// seulement) ; `roll` : tirage de 0 à 99 pour `pct=` (voir [`sample_roll`]).
+    /// seulement) ; `roll` : tirage de 0 à 99 pour `pct=` (voir [`sample_roll`]). Un échec levé
+    /// par une dérogation ([`Self::local_override`]) est accepté.
     pub fn disposition(&self, enforce: bool, roll: u8) -> DmarcDisposition {
-        if !enforce {
+        if !enforce || self.local_override.is_some() {
             return DmarcDisposition::Accept;
         }
         match (self.result, self.policy) {
@@ -369,6 +374,7 @@ impl<'a> DmarcVerifier<'a> {
             spf_aligned: false,
             dkim_aligned: false,
             record: None,
+            local_override: None,
         }
     }
 
@@ -430,6 +436,7 @@ impl<'a> DmarcVerifier<'a> {
             spf_aligned,
             dkim_aligned,
             record: Some(record),
+            local_override: None,
         }
     }
 

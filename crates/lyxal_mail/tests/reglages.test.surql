@@ -72,7 +72,8 @@ RETURN fn::mail_settings_effective({}) == {
         retry_intervals: [5, 10, 20, 40, 80, 120], retry_jitter_percent: 10, delay_notice_hours: 4, expire_hours: 120,
         sieve_max_scripts: 32, sieve_max_script_bytes: 65536, sieve_max_total_bytes: 1048576, sieve_max_redirects: 3,
         sieve_redirect_external: false, sieve_vacation_min_seconds: 86400, sieve_duplicate_max_seconds: 604800,
-        report_retention_days: 180, reports_per_domain_per_day: 500, report_messages_per_day: 5000
+        report_retention_days: 180, reports_per_domain_per_day: 500, report_messages_per_day: 5000,
+        arc_trusted_sealers: []
     }
     AND fn::mail_settings_get({}).data == { own: NONE, effective: fn::mail_settings_effective({}) };
 
@@ -103,7 +104,8 @@ RETURN fn::mail_settings_set({ max_message_bytes: 4096 }).error.code == "MAIL_PE
             retry_intervals: [5, 10, 20, 40, 80, 120], retry_jitter_percent: 10, delay_notice_hours: 4, expire_hours: 120,
             sieve_max_scripts: 32, sieve_max_script_bytes: 65536, sieve_max_total_bytes: 1048576, sieve_max_redirects: 3,
             sieve_redirect_external: false, sieve_vacation_min_seconds: 86400, sieve_duplicate_max_seconds: 604800,
-        report_retention_days: 180, reports_per_domain_per_day: 500, report_messages_per_day: 5000
+        report_retention_days: 180, reports_per_domain_per_day: 500, report_messages_per_day: 5000,
+        arc_trusted_sealers: []
         };
 };
 
@@ -199,6 +201,22 @@ RETURN fn::mail_settings_set({ tenant: "auth_organization:alpha", tombstone_rete
     RETURN $saved.ok AND $effective == 12 AND $misplaced.error.details.fields.report_messages_per_day == ["installation_only"]
         AND $low == "MAIL_INVALID_PARAMETERS" AND $high == "MAIL_INVALID_PARAMETERS"
         AND fn::mail_settings_effective({}).report_messages_per_day == 5000;
+};
+
+-- test: scelleurs ARC de confiance (sous-lot 7d) : installation seulement, 50 domaines au plus, rangés en minuscules sans doublon, aucun par défaut
+-- en tant que: plateforme
+{
+    LET $default = fn::mail_settings_effective({}).arc_trusted_sealers;
+    LET $saved = fn::mail_settings_set({ arc_trusted_sealers: ["Liste.Example.ORG", "liste.example.org", "relais.test"] });
+    LET $effective = fn::mail_settings_effective({ tenant: auth_organization:alpha }).arc_trusted_sealers;
+    LET $misplaced = fn::mail_settings_set({ tenant: "auth_organization:alpha", arc_trusted_sealers: ["relais.test"] });
+    LET $invalid = fn::mail_settings_set({ arc_trusted_sealers: ["pas un domaine"] }).error.code;
+    LET $many = fn::mail_settings_set({ arc_trusted_sealers: array::map(<array> 0..51, |$i: int| string::concat("s", <string> $i, ".test")) }).error.code;
+    fn::mail_settings_set({ clear: ["arc_trusted_sealers"] });
+    RETURN $default == [] AND $saved.ok AND $effective == ["liste.example.org", "relais.test"]
+        AND $misplaced.error.details.fields.arc_trusted_sealers == ["installation_only"]
+        AND $invalid == "MAIL_INVALID_PARAMETERS" AND $many == "MAIL_INVALID_PARAMETERS"
+        AND fn::mail_settings_effective({}).arc_trusted_sealers == [];
 };
 
 -- test: un membre qui a une boîte lit les limites de son organisation, ne les change pas

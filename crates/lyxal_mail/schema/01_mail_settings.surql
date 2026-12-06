@@ -179,6 +179,14 @@ DEFINE FIELD OVERWRITE report_messages_per_day ON TABLE mail_settings
     ASSERT $value IS NONE OR ($this.tenant IS NONE AND $value >= 1 AND $value <= 1000000)
     COMMENT "Installation seulement : messages de rapport DMARC et TLS émis par jour UTC, au plus (1 à 1 000 000) ; au-delà, le rapport est repris l'heure suivante";
 
+-- Dérogation DMARC par ARC (sous-lot 7d, §8, décision Q12) : domaines des scelleurs ARC de
+-- confiance, pour toute l'installation ; vide ou absent : aucune dérogation.
+
+DEFINE FIELD OVERWRITE arc_trusted_sealers ON TABLE mail_settings
+    TYPE option<array<string>>
+    ASSERT $value IS NONE OR ($this.tenant IS NONE AND array::len($value) <= 50 AND array::all($value, |$d: string| string::len($d) >= 1 AND string::len($d) <= 253))
+    COMMENT "Installation seulement : domaines des scelleurs ARC de confiance (0 à 50, en minuscules) ; un échec DMARC est levé (disposition none, raison local_policy du rapport) quand la chaîne ARC reçue au port 25 est valide, que son dernier scelleur est l'un d'eux et que ses résultats portent dmarc=pass pour le même domaine";
+
 DEFINE FIELD OVERWRITE created_at ON TABLE mail_settings
     TYPE datetime
     DEFAULT time::now()

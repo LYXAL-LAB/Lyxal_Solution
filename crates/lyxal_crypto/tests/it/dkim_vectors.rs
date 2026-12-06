@@ -23,16 +23,16 @@ const RSA_PKCS8_B64: &str = include_str!("../fixtures/rsa2048_test_only.pkcs8.b6
 /// Clé privée Ed25519 de la RFC 8463 annexe A.2 (graine, publiée par la RFC ; tests seulement).
 const RFC8463_ED25519_SEED: &str = "nWGxne/9WmC6hEr0kuwsxERJxWl7MmkZcDusAxyuf2A=";
 
-type Header = (Vec<u8>, Vec<u8>);
+pub(crate) type Header = (Vec<u8>, Vec<u8>);
 
-struct Fixture {
-    records: HashMap<String, String>,
-    headers: Vec<Header>,
-    body: Vec<u8>,
+pub(crate) struct Fixture {
+    pub(crate) records: HashMap<String, String>,
+    pub(crate) headers: Vec<Header>,
+    pub(crate) body: Vec<u8>,
 }
 
 /// Format des corpus de mail-auth : enregistrements DNS, ligne vide, message en fins de ligne LF.
-fn fixture(text: &str) -> Fixture {
+pub(crate) fn fixture(text: &str) -> Fixture {
     let (records, message) = text.split_once("\n\n").unwrap();
     let records = records
         .lines()
@@ -69,7 +69,7 @@ fn fixture(text: &str) -> Fixture {
 }
 
 /// Balises d'une liste `tag=valeur` (espaces repliés retirés des valeurs).
-fn tags(value: &[u8]) -> HashMap<String, String> {
+pub(crate) fn tags(value: &[u8]) -> HashMap<String, String> {
     String::from_utf8_lossy(value)
         .split(';')
         .filter_map(|part| part.split_once('='))
@@ -80,7 +80,7 @@ fn tags(value: &[u8]) -> HashMap<String, String> {
         .collect()
 }
 
-fn canonicalization(name: &str) -> DkimCanonicalization {
+pub(crate) fn canonicalization(name: &str) -> DkimCanonicalization {
     match name {
         "relaxed" => DkimCanonicalization::Relaxed,
         "simple" | "" => DkimCanonicalization::Simple,

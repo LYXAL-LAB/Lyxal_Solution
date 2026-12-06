@@ -530,6 +530,9 @@ pub struct DmarcTallyKey {
     pub spf: String,
     /// Résultats bruts.
     pub auth: DmarcTallyAuth,
+    /// Dérogation de la politique locale (sous-lot 7d) : commentaire de la raison
+    /// `local_policy` (`arc=pass as[i].d=… as[i].s=…`, 512 octets au plus).
+    pub reason: Option<String>,
 }
 
 /// Politique DMARC publiée, notée sur le travail d'envoi (`policy_published` du rapport).
@@ -646,6 +649,8 @@ pub struct StoredTallyKey {
     pub spf: Option<String>,
     /// DMARC : résultats bruts.
     pub auth: Option<DmarcTallyAuth>,
+    /// DMARC : commentaire de la dérogation `local_policy` (sous-lot 7d).
+    pub reason: Option<String>,
 }
 
 /// Compte relu d'un travail.

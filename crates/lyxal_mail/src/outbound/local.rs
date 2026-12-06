@@ -12,7 +12,8 @@
 //! nouvel essai (`4.2.2`), comme un serveur extérieur. Résultats de réception : `dkim` vérifié
 //! par le vérificateur du lot 5 contre les clés actives du domaine expéditeur (servies depuis le
 //! coffre-fort, sans DNS), `dmarc` calculé sur ce résultat (enregistrement DMARC lu par le
-//! résolveur du nœud), `spf` et `iprev` `none`, `tls` vrai. Idempotence : l'empreinte de remise
+//! résolveur du nœud), `arc` vérifié avec les mêmes clés (sous-lot 7d ; jamais de dérogation
+//! DMARC sur cette route), `spf` et `iprev` `none`, `tls` vrai. Idempotence : l'empreinte de remise
 //! du lot 5 (adresse inscrite, expéditeur, octets) rend une remise reprise sans doublon.
 //!
 //! * **Alias à cibles extérieures** (`forward_to`) : après la remise aux comptes de l'alias, le
@@ -38,7 +39,7 @@ use std::sync::Arc;
 use std::time::SystemTime;
 
 use crate::auth::{
-    AuthenticationResults, DkimVerifier, DmarcDisposition, DmarcOutput, DmarcVerifier,
+    ArcVerifier, AuthenticationResults, DkimVerifier, DmarcDisposition, DmarcOutput, DmarcVerifier,
     MessageHeaders, OrganizationalDomain, SpfIdentity, SpfOutput, SpfResult,
 };
 use crate::delivery::{
@@ -332,6 +333,8 @@ impl LocalRoute {
             inner: self.resolver.clone(),
         };
         let dkim = DkimVerifier::new(&resolver).verify_headers(&headers).await;
+        // ARC (sous-lot 7d) : vérifié et noté, sans dérogation DMARC sur la route locale
+        let arc = ArcVerifier::new(&resolver).verify_headers(&headers).await;
         let domains = crate::auth::author_domains(&parsed.envelope);
         let spf = SpfOutput {
             result: SpfResult::None,
@@ -349,7 +352,7 @@ impl LocalRoute {
             return (LocalOutcome::failed(true, 550, "5.7.1"), Vec::new());
         }
         let mut results = AuthenticationResults::new(&self.hostname);
-        results.spf(&spf).dkim(&dkim).dmarc(&dmarc);
+        results.spf(&spf).dkim(&dkim).dmarc(&dmarc).arc(&arc, None);
         let mut header = String::new();
         header.push_str(&format!("Return-Path: <{}>\r\n", message.envelope_from));
         header.push_str(&format!(

@@ -10,9 +10,13 @@
 //! dépendance. Provenance : `SOURCES.md` (écrit depuis les RFC ; cas d'essai transposés de
 //! Mox).
 //!
+//! Sous-lot 7d : ARC (RFC 8617), vérification, dérogation DMARC et scellement des transferts
+//! (module `arc`).
+//!
 //! Tout passe par [`crate::dns::MailResolver`] ; aucune donnée personnelle n'est journalisée ;
 //! chaque contrôle est borné en requêtes et en temps.
 
+mod arc;
 mod dkim;
 mod dmarc;
 mod domain;
@@ -22,6 +26,8 @@ mod psl;
 mod results;
 mod spf;
 
+pub use arc::{apply_arc_override, ArcOutput, ArcResult, ArcSealer, ArcVerifier};
+pub(crate) use arc::{seal as arc_seal, SealOutcome as ArcSealOutcome};
 pub use dkim::{DkimOutput, DkimResult, DkimVerifier, MAX_VERIFIED_SIGNATURES};
 pub(crate) use dmarc::is_report_uri;
 pub use dmarc::{

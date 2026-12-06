@@ -24,7 +24,7 @@ consultation et purge, § « État actuel : rapports reçus ») ; MTA-STS et col
 politique de nos domaines servie par l'hôte et publiée, résultats TLS de l'envoi comptés pour les
 rapports TLS-RPT à émettre, § « État actuel : MTA-STS et collecte TLS ») ; rapports DMARC et TLS
 émis (sous-lot 7c du lot 7, réalisé : résultats DMARC de la réception comptés, rapports
-quotidiens écrits et remis par la file d'envoi ou en HTTPS, § « État actuel : rapports émis » ;
+quotidiens écrits et remis par la file d'envoi ou en HTTPS, § « État actuel : rapports émis ») ; ARC (sous-lot 7d du lot 7, réalisé : chaînes vérifiées à la réception, dérogation DMARC pour les scelleurs de confiance, transferts et redirections scellés, § « État actuel : ARC ») ;
 la suite du lot 7 suit son `implementation_plan.md`).** Le module déclare ses tables, fonctions, gardes, erreurs `MAIL_*`, événements et
 permissions (`manifest.toml`, `[resources]`) ; son service Rust reçoit le courrier d'Internet
 sur le port 25 (session SMTP, refus dès `RCPT TO`, contrôles d'authenticité, politique DMARC,
@@ -144,7 +144,7 @@ compte actif de son organisation. Le domaine de `lyxal_auth` est lu par son cont
 
 | Domaine | Fonctions |
 | :--- | :--- |
-| Réglages, domaines | `mail_settings_get`, `mail_settings_set` (dont `postmaster`, installation seulement), `mail_domain_create`, `_get`, `_list`, `_update` (dont `catch_all`, `postmaster`, `clear`), `_delete` |
+| Réglages, domaines | `mail_settings_get`, `mail_settings_set` (dont `postmaster` et `arc_trusted_sealers`, installation seulement), `mail_domain_create`, `_get`, `_list`, `_update` (dont `catch_all`, `postmaster`, `clear`), `_delete` |
 | Comptes, adresses | `mail_account_create` (compte, adresse principale, six dossiers), `_get`, `_list`, `_update`, `_delete` ; `mail_quota_get` ; `mail_address_create`, `_update`, `_delete`, `_list` |
 | Réception (session système, `mail.worker`) | `mail_recipient_resolve` (remplace `mail_address_resolve` : domaine actif sinon `MAIL_RELAY_DENIED` ; adresse exacte, sans sous-adresse, `postmaster`, attrape-tout ; comptes actifs, `quota_full` et script Sieve actif par compte ; taille maximale de l'organisation) ; `mail_delivery_begin` (compte, taille, quota, idempotence : contenu réservé, ou `duplicate` et ses messages) ; `mail_delivery_commit` (1 à 32 messages d'un compte en une transaction, chacun vers 0 à 8 dossiers ; une erreur d'élément n'annule pas les autres ; 33 : `MAIL_DELIVERY_BATCH_TOO_LARGE`) ; `mail_delivery_purge` |
 | Filtres Sieve | `mail_sieve_script_list`, `_get`, `_put`, `_space`, `_activate`, `_rename`, `_delete`, `mail_sieve_prepare`, `mail_sieve_seen_claim`, `mail_sieve_script_broken`, `mail_sieve_redirect_list` (§ « État actuel : filtres Sieve ») |
@@ -519,6 +519,52 @@ expéditeur, plafond, aucun événement) ; essais Rust `src/report/ledger.rs`, `
 et `tests/it/emitted.rs` (message reçu compté seulement quand la politique demande des rapports ;
 rapports DMARC et TLS écrits, déposés, remis par le faux MX et le faux transport HTTPS, jamais
 envoyés deux fois ; rapport sans destination valable écarté).
+
+## État actuel : ARC (sous-lot 7d du lot 7)
+
+ARC (RFC 8617) garde la trace de l'authentification d'un message quand un intermédiaire (liste,
+transfert) le relaie et casse SPF ou DKIM. Toute la cryptographie passe par `lyxal_crypto`
+(`DkimHeaderCanonicalizer`, `DkimBodyHasher`, `DkimSigningKey`, `DkimPublicKey`), sans primitive
+nouvelle ni code de `mail-auth` (`src/auth/arc/`).
+
+**Vérification** (port 25 et route locale, après DMARC) : ensembles `ARC-Authentication-Results`,
+`ARC-Message-Signature`, `ARC-Seal` lus (un de chaque sorte par instance, instances 1 à `n`
+continues, 50 au plus, `cv=none` pour l'instance 1 et `pass` au-delà), dernière
+`ARC-Message-Signature` vérifiée comme une signature DKIM, chaque `ARC-Seal` de `n` à 1 (ensembles
+1 à `i` en `relaxed`) ; clés par le résolveur, gardées le temps d'une vérification ; 20 s au
+plus. Résultat `none` (aucun ensemble), `pass` ou `fail` (toute anomalie, panne DNS comprise),
+écrit dans notre `Authentication-Results` : `arc=pass (i=1 d=<scelleur>) smtp.remote-ip=<IP>`
+(sans `smtp.remote-ip` sur la route locale) ; mot gardé au journal de la transaction.
+
+**Dérogation DMARC** (port 25 seulement, fermée par défaut) : DMARC `fail` avec une politique,
+chaîne `pass`, domaine du dernier scelleur dans `arc_trusted_sealers` (réglage de
+l'installation, `fn::mail_settings_set`, 50 domaines au plus, vide par défaut ; lu par chaque
+nœud avec un cache de 60 s, liste précédente gardée si la lecture échoue) et
+`ARC-Authentication-Results` de ce scelleur qui montre `dmarc=pass` pour le domaine du `From` :
+message accepté, disposition `none` au rapport DMARC émis avec la raison `local_policy` et le
+commentaire `arc=pass as[i].d=<domaine> as[i].s=<sélecteur>` (clé `reason` des comptes DMARC).
+
+**Scellement** des transferts d'alias et des redirections Sieve, à la préparation par le worker
+(`fn::mail_queue_prepare` accepte ces origines : préfixe seul, l'adresse de retour du dépôt est
+gardée) : message de l'auteur jamais modifié ni signé ; instance `n+1` placée devant (`ARC-Seal`,
+`ARC-Message-Signature`, `ARC-Authentication-Results`), scellée en `rsa-sha256` par la clé RSA
+active du domaine de l'alias ou du compte ; `ARC-Authentication-Results` = notre
+`Authentication-Results` de la réception (même `authserv-id` que le nom d'hôte du worker), à
+défaut `none` ; `cv=none` pour l'instance 1, sinon `pass` si notre réception a vu la chaîne `pass`,
+`fail` autrement (le sceau ne couvre alors que notre ensemble) ;
+chaîne de 50 instances ou close (`cv=fail`) jamais prolongée.
+
+**Mesures** : réception `arc.none`, `arc.pass`, `arc.fail`, `arc_overrides` ; envoi
+`arc_sealed`, `arc_unsealed_no_key`, `arc_unsealed_chain_ended`, `arc_unsealed_unreadable`.
+Aucune adresse, aucun domaine, aucune IP dans les mesures ni le journal.
+
+**Essais.** `src/auth/arc/tests.rs` (chaînes publiées de `mail-auth`, lues dans
+`crates/lyxal_crypto/tests/fixtures/arc/`, chaînes altérées, structure, scellement puis
+vérification sur trois instances, limite de 50, dérogation), `tests/reglages.test.surql`
+(`arc_trusted_sealers`), `tests/comptes_rapports.test.surql` (raison des comptes DMARC),
+`tests/retours.test.surql` (préparation d'un transfert) et `tests/it/arc.rs` (transfert scellé
+remis au faux MX, chaîne vérifiée ; reçu de nouveau au port 25 sous `p=reject` : refusé, puis
+accepté avec le domaine de l'alias en scelleur de confiance, raison au rapport DMARC).
 
 ## État actuel : filtres Sieve, socle SurrealQL (sous-lot 10b du lot 10)
 

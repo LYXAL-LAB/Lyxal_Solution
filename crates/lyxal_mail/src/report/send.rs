@@ -30,8 +30,9 @@ use async_trait::async_trait;
 use bytes::Bytes;
 use lyxal_mail_proto::report::dmarc::{
     AggregateReport, Alignment as ReportAlignment, AuthResults, DateRange, Disposition,
-    DkimAuthResult, DmarcStatus, Identifiers, Policy, PolicyEvaluated, PolicyPublished, Record,
-    ReportMetadata, Row, SpfAuthResult, SpfScope, SpfStatus,
+    DkimAuthResult, DmarcStatus, Identifiers, Policy, PolicyEvaluated, PolicyOverride,
+    PolicyOverrideReason, PolicyPublished, Record, ReportMetadata, Row, SpfAuthResult, SpfScope,
+    SpfStatus,
 };
 use lyxal_mail_proto::report::tlsrpt::{
     DateRange as TlsDateRange, FailureDetails, FailureType, PolicyDetails, PolicyResult,
@@ -713,7 +714,15 @@ pub(crate) fn dmarc_document(
                             .as_deref()
                             .and_then(|word| word.parse().ok())
                             .unwrap_or(DmarcStatus::Fail),
-                        reason: Vec::new(),
+                        // Dérogation ARC (sous-lot 7d) : raison local_policy commentée
+                        reason: key
+                            .reason
+                            .iter()
+                            .map(|comment| PolicyOverrideReason {
+                                kind: PolicyOverride::LocalPolicy,
+                                comment: Some(comment.clone()),
+                            })
+                            .collect(),
                     },
                 },
                 identifiers: Identifiers {
@@ -932,7 +941,8 @@ mod tests {
                 source_ip: Some("192.0.2.7".to_string()),
                 header_from: Some("expediteur.test".to_string()),
                 envelope_from: Some("expediteur.test".to_string()),
-                disposition: Some("reject".to_string()),
+                disposition: Some("none".to_string()),
+                reason: Some("arc=pass as[1].d=liste.test as[1].s=arc".to_string()),
                 dkim: Some("fail".to_string()),
                 spf: Some("fail".to_string()),
                 auth: Some(DmarcTallyAuth {
@@ -982,7 +992,14 @@ mod tests {
         assert_eq!(read.records[0].row.count, 3);
         assert_eq!(
             read.records[0].row.policy_evaluated.disposition,
-            Disposition::Reject
+            Disposition::None
+        );
+        assert_eq!(
+            read.records[0].row.policy_evaluated.reason,
+            vec![PolicyOverrideReason {
+                kind: PolicyOverride::LocalPolicy,
+                comment: Some("arc=pass as[1].d=liste.test as[1].s=arc".to_string()),
+            }]
         );
         assert_eq!(read.records[0].auth_results.dkim[0].domain, "autre.test");
         assert_eq!(
