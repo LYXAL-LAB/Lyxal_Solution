@@ -482,7 +482,7 @@ destinataire** n'entre dans un rapport (champ `envelope_to` jamais rempli).
   ensemble ARC d'instance `n+1` (`n` : dernière instance reçue ; aucune au-delà de 50) avant la
   signature DKIM éventuelle :
   * `ARC-Authentication-Results` = copie de notre `Authentication-Results` de la réception (lu en
-    tête du contenu rangé, `authserv-id` = `smtp.hostname`) ;
+    tête du contenu rangé, `authserv-id` de l'installation `smtp.authserv_id`, décision 5 du 7d) ;
   * `ARC-Message-Signature` = comme notre `DKIM-Signature` (`relaxed/relaxed`, mêmes en-têtes,
     sans `ARC-*` ni `DKIM-Signature` dans `h=`) ;
   * `ARC-Seal` avec `cv=` (`none` pour `i=1`, sinon le résultat de la réception) ;
@@ -1274,10 +1274,18 @@ un autre module (`lyxal_outbound` utilisé tel quel). Option prudente retenue à
    l'alias ou du compte (domaine de l'adresse d'enveloppe du dépôt) ; sans clé, en-tête de plus de
    256 Kio ou illisible, chaîne de 50 instances ou close : non scellé, compté
    (`arc_unsealed_no_key`, `_unreadable`, `_chain_ended`).
-5. **`ARC-Authentication-Results`** : notre `Authentication-Results` dont l'`authserv-id` est le
-   nom d'hôte du worker ; à défaut `<authserv-id>; none`. **`cv=`** : `none` pour l'instance 1 ;
+5. **`ARC-Authentication-Results`** (révisé après relecture, à valider) : notre
+   `Authentication-Results`, écrit sous l'**`authserv-id` de l'installation** (`[smtp]
+   authserv_id` de `lyxal-groupware`, obligatoire avec `hostname`, nom de domaine, le même sur
+   tous les nœuds ; jamais le nom d'un nœud, qui diffère d'un nœud à l'autre) ; à défaut
+   `<authserv-id>; none`. Le port 25 et la route locale écrivent leurs résultats sous ce nom et
+   retirent toute copie reçue qui le porte (RFC 8601 §5) : un message reçu par un nœud et scellé
+   par un autre garde ses résultats légitimes, et un `Authentication-Results` falsifié au nom de
+   l'installation ou d'un nœud n'est jamais recopié. **`cv=`** : `none` pour l'instance 1 ;
    au-delà, `pass` quand notre réception a écrit `arc=pass`, `fail` sinon (A-R absent compris),
-   le sceau ne couvrant alors que notre ensemble (RFC §5.1.1).
+   le sceau ne couvrant alors que notre ensemble (RFC §5.1.1). Lecture des résultats reçus selon
+   la RFC 8601 §2.2 : espaces repliés et commentaires permis autour de `=` et du `/` de version
+   (`dmarc = pass header.from = exemple.fr`), en un passage sans récursion.
 6. **Route locale** : clés du domaine scelleur chargées avec celles des domaines d'auteur pour
    vérifier la chaîne sans DNS.
 
@@ -1301,8 +1309,11 @@ un autre module (`lyxal_outbound` utilisé tel quel). Option prudente retenue à
 12. **Mesures et journal** : `arc.none|pass|fail`, `arc_overrides` (réception), `arc_sealed`,
     `arc_unsealed_*` (envoi), mot `arc` au journal de la transaction ; un transfert préparé ne
     compte plus dans `submissions_prepared` ni `dkim_*`.
-13. **Essais** : `tests/it/arc.rs` emploie à la réception le nom d'hôte du worker (un seul hôte
-    en exploitation) ; oracle différentiel `tools/dkim_oracle/` non étendu à ARC (ROADMAP).
+13. **Essais** (révisé après relecture, à valider) : `tests/it/arc.rs` reçoit au port 25 sur un
+    nœud et scelle par le worker d'un autre nœud (noms différents, `authserv-id` commun) ; le
+    message reçu porte des `Authentication-Results` falsifiés au nom de l'installation (retiré)
+    et au nom du nœud qui scelle (gardé, jamais recopié dans l'`ARC-Authentication-Results`) ;
+    oracle différentiel `tools/dkim_oracle/` non étendu à ARC (ROADMAP).
 
 ---
 

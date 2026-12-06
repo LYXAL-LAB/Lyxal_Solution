@@ -105,6 +105,9 @@ impl Default for Timeouts {
 pub struct OutboundConfig {
     /// Nom annoncé par `EHLO`, `Reporting-MTA` des avis, `Message-ID` ajoutés (`smtp.hostname`).
     pub hostname: String,
+    /// `authserv-id` de l'installation (`smtp.authserv_id`) : `Authentication-Results` de la
+    /// route locale, résultats recopiés dans l'`ARC-Authentication-Results` d'un scellement.
+    pub authserv_id: String,
     /// Nom du nœud (réservations de la file, journal).
     pub node: String,
     /// Adresse source IPv4 des connexions.
@@ -154,10 +157,16 @@ pub struct OutboundConfig {
 }
 
 impl OutboundConfig {
-    /// Réglages par défaut du plan pour le nom `hostname` et le nœud `node`.
-    pub fn new(hostname: impl Into<String>, node: impl Into<String>) -> Self {
+    /// Réglages par défaut du plan pour le nom `hostname`, l'`authserv-id` de l'installation
+    /// `authserv_id` et le nœud `node`.
+    pub fn new(
+        hostname: impl Into<String>,
+        authserv_id: impl Into<String>,
+        node: impl Into<String>,
+    ) -> Self {
         Self {
             hostname: hostname.into(),
+            authserv_id: authserv_id.into(),
             node: node.into(),
             source_ipv4: None,
             source_ipv6: None,
@@ -188,6 +197,11 @@ impl OutboundConfig {
         let invalid = |field: &'static str| Err(OutboundConfigError { field });
         if crate::auth::to_ascii_domain(&self.hostname).is_none_or(|name| name != self.hostname) {
             return invalid("smtp.hostname");
+        }
+        if crate::auth::to_ascii_domain(&self.authserv_id)
+            .is_none_or(|name| name != self.authserv_id)
+        {
+            return invalid("smtp.authserv_id");
         }
         if self.node.is_empty() || self.node.len() > 128 || !self.node.is_ascii() {
             return invalid("node");
@@ -312,7 +326,7 @@ mod tests {
 
     #[test]
     fn defaults_are_valid_and_bounds_are_enforced() {
-        let config = OutboundConfig::new("mx.alpha.test", "n1");
+        let config = OutboundConfig::new("mx.alpha.test", "alpha.test", "n1");
         assert_eq!(config.validate(), Ok(()));
         let mut bad = config.clone();
         bad.max_connections = 0;
@@ -323,6 +337,9 @@ mod tests {
         let mut bad = config.clone();
         bad.hostname = "Mx.Alpha.Test".into();
         assert_eq!(bad.validate().unwrap_err().field, "smtp.hostname");
+        let mut bad = config.clone();
+        bad.authserv_id = "alpha.test; dmarc=pass".into();
+        assert_eq!(bad.validate().unwrap_err().field, "smtp.authserv_id");
         let mut bad = config.clone();
         bad.ip_families = vec![IpFamily::Ipv6, IpFamily::Ipv6];
         assert!(bad.validate().is_err());

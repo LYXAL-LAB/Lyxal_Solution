@@ -213,6 +213,7 @@ impl OutboundDispatcher {
             services.secrets.clone(),
             services.keys.clone(),
             config.hostname.clone(),
+            config.authserv_id.clone(),
         );
         let metrics = Arc::new(OutboundMetrics::default());
         if let Some(ledger) = &services.ledger {
@@ -235,6 +236,7 @@ impl OutboundDispatcher {
             services.resolver.clone(),
             services.organizational.clone(),
             config.hostname.clone(),
+            config.authserv_id.clone(),
             metrics.clone(),
         );
         let dsn = DsnComposer::new(

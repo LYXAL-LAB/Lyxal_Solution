@@ -43,7 +43,7 @@ fn the_mta_sts_sections_are_validated() {
     assert_eq!(ok.mta_sts_mx(), vec!["mx.lyxal.test".to_string()]);
     let outbound = ok
         .outbound
-        .outbound_config("mx.lyxal.test", "n", false)
+        .outbound_config("mx.lyxal.test", "lyxal.test", "n", false)
         .unwrap();
     assert!(outbound.mta_sts);
     assert_eq!(outbound.sts_fetch_timeout, Duration::from_secs(10));

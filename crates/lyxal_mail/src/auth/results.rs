@@ -37,7 +37,7 @@ pub struct AuthenticationResults {
 }
 
 impl AuthenticationResults {
-    /// En-tête vide pour notre `authserv-id` (le nom de l'hôte, `smtp.hostname`).
+    /// En-tête vide pour l'`authserv-id` de l'installation (`smtp.authserv_id`).
     pub fn new(authserv_id: &str) -> Self {
         Self {
             authserv_id: pvalue(authserv_id),
@@ -212,8 +212,10 @@ impl ReadResult {
 }
 
 /// Lit la valeur d'un `Authentication-Results` reçu (RFC 8601 §2.2) : `authserv-id` et résultats
-/// (64 au plus, 16 propriétés chacun), commentaires retirés ; `None` si elle est illisible
-/// (non UTF-8, guillemet ou commentaire non fermé, commentaires trop imbriqués).
+/// (64 au plus, 16 propriétés chacun), commentaires retirés, espaces repliés et commentaires
+/// permis autour de `=` et du `/` de la version de méthode (`dmarc = pass (c) header.from =
+/// example.org`) ; `None` si elle est illisible (non UTF-8, guillemet ou commentaire non fermé,
+/// commentaires trop imbriqués).
 pub(crate) fn read_results(value: &[u8]) -> Option<(String, Vec<ReadResult>)> {
     let text = std::str::from_utf8(value).ok()?;
     // Commentaires remplacés par une espace ; points-virgules hors guillemets : séparateurs
@@ -268,7 +270,7 @@ pub(crate) fn read_results(value: &[u8]) -> Option<(String, Vec<ReadResult>)> {
     let authserv_id = parts.next()?.into_iter().next()?;
     let mut results = Vec::new();
     for words in parts {
-        let mut words = words.into_iter();
+        let mut words = join_operators(words).into_iter();
         let Some((method, result)) = words.next().and_then(|first| {
             let (method, result) = first.split_once('=')?;
             let method = method.split('/').next().unwrap_or_default();
@@ -290,6 +292,29 @@ pub(crate) fn read_results(value: &[u8]) -> Option<(String, Vec<ReadResult>)> {
         });
     }
     Some((authserv_id, results))
+}
+
+/// Mots d'un résultat recollés autour des opérateurs séparés par des espaces ou des
+/// commentaires (RFC 8601 §2.2, `[CFWS]`) : `=` entre un nom et sa valeur, `/` entre la méthode
+/// et sa version (premier mot, avant son `=`). Un seul passage, sans récursion ; un mot n'est
+/// recollé qu'à un nom encore sans `=` ou à un `nom=` qui attend sa valeur.
+fn join_operators(words: Vec<String>) -> Vec<String> {
+    let mut joined: Vec<String> = Vec::with_capacity(words.len());
+    // Le dernier mot est `nom=` (seul `=`, en fin) : il attend sa valeur
+    let awaits_value = |word: &str| word.find('=') == Some(word.len().saturating_sub(1));
+    for word in words {
+        let first = joined.len() == 1;
+        let glue = joined.last().is_some_and(|last| {
+            awaits_value(last)
+                || (!last.contains('=') && word.starts_with('='))
+                || (first && !last.contains('=') && (last.ends_with('/') || word.starts_with('/')))
+        });
+        match joined.last_mut() {
+            Some(last) if glue => last.push_str(&word),
+            _ => joined.push(word),
+        }
+    }
+    joined
 }
 
 /// `authserv-id` d'une valeur reçue : premier mot après les espaces et commentaires.
@@ -493,6 +518,44 @@ mod tests {
         assert_eq!(results[1].property("header.b"), Some("ab;=cd"));
         assert_eq!(results[2].result, "fail");
         assert!(read_results(b" id; spf=pass (non ferme").is_none());
+        // Espaces repliés et commentaires autour de `=` et de `/` (RFC 8601 §2.2)
+        let (id, results) = read_results(
+            b" (c) mx.test ; dmarc = pass (resultat)\r\n\theader.from = example.org\r\n\t policy.dmarc (p) =\r\n reject;\
+              \tdkim / 1 (v) = (c) pass header.b = \"ab =cd\" header.d=\r\n\t\"=d.test\";\
+              \tspf= fail smtp.mailfrom =x.test; arc =none",
+        )
+        .unwrap();
+        assert_eq!(id, "mx.test");
+        assert_eq!(results.len(), 4);
+        assert_eq!(
+            (results[0].method.as_str(), results[0].result.as_str()),
+            ("dmarc", "pass")
+        );
+        assert_eq!(results[0].property("header.from"), Some("example.org"));
+        assert_eq!(results[0].property("policy.dmarc"), Some("reject"));
+        assert_eq!(
+            (results[1].method.as_str(), results[1].result.as_str()),
+            ("dkim", "pass")
+        );
+        assert_eq!(results[1].property("header.b"), Some("ab =cd"));
+        assert_eq!(results[1].property("header.d"), Some("=d.test"));
+        assert_eq!(
+            (results[2].method.as_str(), results[2].result.as_str()),
+            ("spf", "fail")
+        );
+        assert_eq!(results[2].property("smtp.mailfrom"), Some("x.test"));
+        assert_eq!(
+            (results[3].method.as_str(), results[3].result.as_str()),
+            ("arc", "none")
+        );
+        // Une valeur n'est jamais recollée au nom suivant
+        let (_, results) = read_results(b"id; dmarc=pass header.b=ab= header.from=a.test").unwrap();
+        assert_eq!(results[0].property("header.b"), Some("ab="));
+        assert_eq!(results[0].property("header.from"), Some("a.test"));
+        // Beaucoup d'opérateurs isolés : un seul passage, aucune récursion
+        let many = format!("id; dmarc{}pass", " =".repeat(10_000));
+        let (_, results) = read_results(many.as_bytes()).unwrap();
+        assert_eq!(results[0].method, "dmarc");
         assert!(read_results(b" id; spf=\"non ferme").is_none());
         assert!(read_results(b" ((((((((((x))))))))) id;").is_none());
     }

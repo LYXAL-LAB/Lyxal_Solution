@@ -37,7 +37,9 @@ pub fn submission_handler(
         .smtp
         .smtp_config()
         .ok_or_else(|| GroupwareError::Configuration {
-            message: "smtp.hostname est obligatoire avec une écoute submission".into(),
+            message:
+                "smtp.hostname et smtp.authserv_id sont obligatoires avec une écoute submission"
+                    .into(),
         })?;
     let handler = SubmissionHandler::new(
         smtp,

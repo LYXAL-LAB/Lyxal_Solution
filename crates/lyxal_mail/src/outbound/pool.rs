@@ -230,7 +230,7 @@ mod tests {
 
     #[tokio::test]
     async fn destination_and_node_limits_are_held() {
-        let mut config = OutboundConfig::new("mx.lyxal.test", "n1");
+        let mut config = OutboundConfig::new("mx.lyxal.test", "lyxal.test", "n1");
         config.max_connections = 3;
         config.connections_per_destination = 2;
         config.destinations = vec![DestinationOverride {

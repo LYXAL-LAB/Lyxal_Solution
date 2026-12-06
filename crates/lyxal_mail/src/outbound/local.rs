@@ -13,7 +13,8 @@
 //! par le vérificateur du lot 5 contre les clés actives du domaine expéditeur (servies depuis le
 //! coffre-fort, sans DNS), `dmarc` calculé sur ce résultat (enregistrement DMARC lu par le
 //! résolveur du nœud), `arc` vérifié avec les mêmes clés (sous-lot 7d ; jamais de dérogation
-//! DMARC sur cette route), `spf` et `iprev` `none`, `tls` vrai. Idempotence : l'empreinte de remise
+//! DMARC sur cette route), `spf` et `iprev` `none`, `tls` vrai ; écrits sous l'`authserv-id` de
+//! l'installation, dont toute copie présente dans le message est retirée. Idempotence : l'empreinte de remise
 //! du lot 5 (adresse inscrite, expéditeur, octets) rend une remise reprise sans doublon.
 //!
 //! * **Alias à cibles extérieures** (`forward_to`) : après la remise aux comptes de l'alias, le
@@ -39,8 +40,9 @@ use std::sync::Arc;
 use std::time::SystemTime;
 
 use crate::auth::{
-    ArcVerifier, AuthenticationResults, DkimVerifier, DmarcDisposition, DmarcOutput, DmarcVerifier,
-    MessageHeaders, OrganizationalDomain, SpfIdentity, SpfOutput, SpfResult,
+    strip_forged_results, ArcVerifier, AuthenticationResults, DkimVerifier, DmarcDisposition,
+    DmarcOutput, DmarcVerifier, MessageHeaders, OrganizationalDomain, SpfIdentity, SpfOutput,
+    SpfResult,
 };
 use crate::delivery::{
     DeliveryOutcome, DeliveryPipeline, ForwardTarget, InboundMessage, ReceivedMessage, Reception,
@@ -124,6 +126,7 @@ pub struct LocalRoute {
     resolver: Arc<dyn MailResolver>,
     organizational: Arc<dyn OrganizationalDomain>,
     hostname: String,
+    authserv_id: String,
 }
 
 /// Message à remettre par la route locale.
@@ -157,6 +160,7 @@ impl LocalRoute {
         resolver: Arc<dyn MailResolver>,
         organizational: Arc<dyn OrganizationalDomain>,
         hostname: impl Into<String>,
+        authserv_id: impl Into<String>,
         metrics: Arc<OutboundMetrics>,
     ) -> Self {
         Self {
@@ -166,6 +170,7 @@ impl LocalRoute {
             resolver,
             organizational,
             hostname: hostname.into(),
+            authserv_id: authserv_id.into(),
         }
     }
 
@@ -351,7 +356,7 @@ impl LocalRoute {
         if disposition == DmarcDisposition::Reject {
             return (LocalOutcome::failed(true, 550, "5.7.1"), Vec::new());
         }
-        let mut results = AuthenticationResults::new(&self.hostname);
+        let mut results = AuthenticationResults::new(&self.authserv_id);
         results.spf(&spf).dkim(&dkim).dmarc(&dmarc).arc(&arc, None);
         let mut header = String::new();
         header.push_str(&format!("Return-Path: <{}>\r\n", message.envelope_from));
@@ -362,9 +367,12 @@ impl LocalRoute {
             rfc5322_date(SystemTime::now())
         ));
         header.push_str(&results.to_header());
-        let mut stored = Vec::with_capacity(header.len() + message.bytes.len());
-        stored.extend_from_slice(header.as_bytes());
-        stored.extend_from_slice(&message.bytes);
+        // Nos en-têtes, puis le message sans les `Authentication-Results` à notre `authserv-id`
+        // (ceux d'une réception précédente ou falsifiés par l'expéditeur : RFC 8601 §5)
+        let Ok(stored) = strip_forged_results(&message.bytes, &self.authserv_id, header.as_bytes())
+        else {
+            return (LocalOutcome::failed(true, 554, "5.6.0"), Vec::new());
+        };
         // Expéditeur de notre installation (adresse de retour de l'envoi) : authentifié
         let authenticated = !message.envelope_from.is_empty();
         let origin = ForwardReception {

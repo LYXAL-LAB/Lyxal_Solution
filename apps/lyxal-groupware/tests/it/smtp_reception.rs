@@ -7,7 +7,9 @@
 //! l'acceptation ; configuration `[smtp]` et `[dns]`.
 
 use crate::mail_service::{account, start, test_master_key, MASTER_KEY_VAR};
-use crate::support::{fake_dns, first_line, s_client, toml, try_config, TestCertificates};
+use crate::support::{
+    fake_dns, first_line, s_client, toml, try_config, TestCertificates, SMTP_IDENTITY,
+};
 use lettre::message::Mailbox;
 use lettre::transport::smtp::extension::ClientId;
 use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
@@ -113,7 +115,7 @@ async fn the_host_receives_smtp_mail_from_a_real_client() {
     // DNS d'essai : aucun nom n'existe (SPF none, DMARC none, nom inverse permerror)
     assert!(
         text.contains(
-            "Authentication-Results: mx.lyxal.test;\r\n\tspf=none smtp.mailfrom=ailleurs.test"
+            "Authentication-Results: lyxal.test;\r\n\tspf=none smtp.mailfrom=ailleurs.test"
         ),
         "{text}"
     );
@@ -250,15 +252,22 @@ async fn smtp_starttls_is_negotiated_and_the_message_is_marked_tls() {
 #[test]
 fn smtp_and_dns_settings_are_checked() {
     let listener = "\n[[listeners]]\nid = \"smtp\"\nprotocol = \"smtp\"\nbind = [\"127.0.0.1:0\"]\ntls = \"none\"\n";
-    let without_hostname =
-        toml("smtp_config", listener).replace("[smtp]\nhostname = \"mx.lyxal.test\"\n", "");
+    let without_hostname = toml("smtp_config", listener).replace(SMTP_IDENTITY, "");
     let error = try_config(&without_hostname).expect_err("hostname obligatoire");
     assert!(error.to_string().contains("smtp.hostname"), "{error}");
     // Sans écoute smtp, le nom n'est pas exigé
-    assert!(try_config(
-        &toml("smtp_config", "").replace("[smtp]\nhostname = \"mx.lyxal.test\"\n", "")
-    )
-    .is_ok());
+    assert!(try_config(&toml("smtp_config", "").replace(SMTP_IDENTITY, "")).is_ok());
+    // authserv-id de l'installation : obligatoire avec le nom du nœud, nom de domaine
+    let without_authserv_id =
+        toml("smtp_config", listener).replace("authserv_id = \"lyxal.test\"\n", "");
+    let error = try_config(&without_authserv_id).expect_err("authserv_id obligatoire");
+    assert!(error.to_string().contains("smtp.authserv_id"), "{error}");
+    let text = toml("smtp_config", listener).replace(
+        "authserv_id = \"lyxal.test\"",
+        "authserv_id = \"lyxal.test; dmarc=pass\"",
+    );
+    let error = try_config(&text).expect_err("authserv_id invalide");
+    assert!(error.to_string().contains("smtp.authserv_id"), "{error}");
     for (extra, expected) in [
         ("max_recipients = 0", "smtp.max_recipients"),
         ("max_message_bytes = 10", "smtp.max_message_bytes"),
@@ -299,6 +308,7 @@ fn smtp_and_dns_settings_are_checked() {
     assert_eq!(dns.servers[1].to_string(), "[2001:db8::53]:5353");
     let smtp = config.smtp.smtp_config().expect("smtp");
     assert_eq!(smtp.hostname, "mx.lyxal.test");
+    assert_eq!(smtp.authserv_id, "lyxal.test");
     assert_eq!(smtp.max_recipients, 100);
     assert!(smtp.dmarc_enforce);
 }

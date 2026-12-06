@@ -26,7 +26,8 @@ ARC (README, « État actuel : ARC »). Restent :
 
 * **Décisions d'exécution soumises au CTO** : `implementation_plan.md` §17.1, bloc « Sous-lot
   7d » (transferts préparés par le worker, scellement RSA seul, aucune section d'hôte, condition
-  de dérogation, aucune dérogation sur la route locale, etc.).
+  de dérogation, aucune dérogation sur la route locale, etc.) ; décisions 5 et 13 révisées après
+  relecture (`authserv-id` de l'installation, `smtp.authserv_id`), à valider.
 * **Texte de la RFC 8617** : non relu en entier (pas d'accès au réseau) ; règles de `cv=` et
   données signées tirées du résumé du plan et vérifiées sur les chaînes publiées de `mail-auth` ;
   suite d'essai ARC de ValiMail non reprise (licence non vérifiée).

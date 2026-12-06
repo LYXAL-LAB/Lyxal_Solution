@@ -34,7 +34,7 @@ use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpListener;
 
 use crate::mail_service::{account, start, test_master_key, MASTER_KEY_VAR};
-use crate::support::{fake_dns, toml, try_config, TestCertificates};
+use crate::support::{fake_dns, toml, try_config, TestCertificates, SMTP_IDENTITY};
 
 const MESSAGE: &str =
     "From: <noreply@alpha.test>\r\nTo: <x@ailleurs.test>\r\nSubject: Essai\r\n\r\nBonjour.\r\n";
@@ -47,8 +47,8 @@ fn the_outbound_section_is_validated() {
     ))
     .expect("valide");
     assert!(ok.outbound.enabled);
-    let without_hostname = toml("o_host", "[outbound]\nenabled = true\n")
-        .replace("[smtp]\nhostname = \"mx.lyxal.test\"\n", "");
+    let without_hostname =
+        toml("o_host", "[outbound]\nenabled = true\n").replace(SMTP_IDENTITY, "");
     assert!(
         try_config(&without_hostname).is_err(),
         "smtp.hostname exigé"
@@ -127,7 +127,7 @@ async fn starttls_through_the_host_connector_is_opportunistic_and_refuses_unveri
     .unwrap();
     let port = starttls_mx(tls).await;
     let connector = HostTlsConnector::new().unwrap();
-    let timeouts = OutboundConfig::new("mx.lyxal.test", "n").timeouts;
+    let timeouts = OutboundConfig::new("mx.lyxal.test", "lyxal.test", "n").timeouts;
     let ehlo = Domain::parse("mx.lyxal.test").unwrap();
     let mut target = ConnectTarget {
         host: "mail.example.test".into(),

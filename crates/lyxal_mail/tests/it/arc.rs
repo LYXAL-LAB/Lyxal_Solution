@@ -5,8 +5,11 @@
 //! scellé, reçu de nouveau au port 25 depuis une adresse que SPF refuse, échoue à DMARC
 //! (`p=reject`) : refusé sans scelleur de confiance (dérogation fermée par défaut, Q12), accepté
 //! quand le domaine de l'alias est un scelleur de confiance (`arc=pass` noté, dérogation comptée,
-//! raison `local_policy` au rapport DMARC). Réception par la session SMTP du port 25 sur une
-//! vraie socket, envoi par le worker vers le faux MX du module `outbound`. Aucun service réel.
+//! raison `local_policy` au rapport DMARC). Réception et envoi par deux nœuds de noms différents
+//! (`authserv-id` commun de l'installation) : un `Authentication-Results` reçu qui porte notre
+//! `authserv-id` ou le nom d'un nœud n'est jamais recopié dans l'`ARC-Authentication-Results`.
+//! Réception par la session SMTP du port 25 sur une vraie socket, envoi par le worker vers le
+//! faux MX du module `outbound`. Aucun service réel.
 
 use lyxal_mail::auth::{ArcResult, ArcVerifier, MessageHeaders};
 use lyxal_mail::dns::{MailResolver, StaticResolver};
@@ -16,10 +19,16 @@ use lyxal_surreal::{ToSql, Value};
 use std::sync::Arc;
 
 use crate::outbound::{outbound, resolver, run, FakeMx, MxScript, Outbound};
-use crate::smtp::{messages_in, serve, stored, Client, Options};
+use crate::smtp::{messages_in, serve, stored, Client, Options, HOSTNAME};
 
-/// Nom du worker d'envoi des essais (`tests/it/outbound.rs`).
+/// Nom du worker d'envoi des essais (`tests/it/outbound.rs`), autre nœud que la réception.
 const WORKER_HOSTNAME: &str = "mx.lyxal.test";
+
+/// Résultats falsifiés par l'expéditeur : sous l'`authserv-id` de l'installation (retiré à la
+/// réception) et sous le nom du nœud qui scelle (gardé, mais pas le nôtre).
+const FORGED: &str =
+    "Authentication-Results: lyxal.test; dmarc=pass header.from=victime.test;\r\n\tarc=pass\r\n\
+Authentication-Results: mx.lyxal.test; dmarc=pass header.from=victime.test; arc=pass\r\n";
 
 const MESSAGE: &str = "From: <x@ailleurs.test>\r\nTo: <equipe@alpha.test>\r\nSubject: Devis\r\n\
 Date: Tue, 3 Nov 2026 10:00:00 +0100\r\nMessage-ID: <devis-arc@ailleurs.test>\r\n\r\nBonjour.\r\n";
@@ -43,16 +52,20 @@ async fn forwarding_alias(out: &Outbound) -> crate::support::Person {
     jean
 }
 
-/// Reçoit `MESSAGE` au port 25 pour l'alias et rend le message transféré au faux MX ; même nom
-/// d'hôte à la réception et à l'envoi (`authserv-id` recopié dans l'`ARC-Authentication-Results`).
+/// Reçoit `FORGED` puis `MESSAGE` au port 25 pour l'alias, sur un nœud autre que celui du
+/// worker, et rend le message transféré au faux MX.
 async fn forwarded(out: &Outbound) -> String {
-    let mut options = Options::new();
-    options.config.hostname = WORKER_HOSTNAME.to_string();
+    let options = Options::new();
+    assert_ne!(options.config.hostname, WORKER_HOSTNAME);
     let server = serve(&out.bench, options).await;
     let (mut client, _) = Client::connect(&server).await;
     client.cmd("EHLO client.ailleurs.test").await;
     let reply = client
-        .transaction("x@ailleurs.test", &["equipe@alpha.test"], MESSAGE)
+        .transaction(
+            "x@ailleurs.test",
+            &["equipe@alpha.test"],
+            &format!("{FORGED}{MESSAGE}"),
+        )
         .await;
     assert!(reply.starts_with("250 "), "{reply}");
     let forwards: Vec<Value> = out
@@ -119,7 +132,7 @@ async fn a_forward_is_sealed_and_a_trusted_sealer_lifts_dmarc_at_port_25() {
     let keys = out.provision(StaticResolver::new()).await;
 
     // Transfert scellé : instance 1 (cv=none) par la clé RSA de alpha.test, résultats de notre
-    // réception recopiés, chaîne valide
+    // réception (autre nœud, même authserv-id) recopiés, jamais ceux falsifiés ; chaîne valide
     let text = forwarded(&out).await;
     assert!(
         text.starts_with("ARC-Seal: i=1; a=rsa-sha256; d=alpha.test; s="),
@@ -127,9 +140,18 @@ async fn a_forward_is_sealed_and_a_trusted_sealer_lifts_dmarc_at_port_25() {
     );
     assert!(text.contains("\tcv=none;"), "{text}");
     assert!(
-        text.contains("ARC-Authentication-Results: i=1; mx.lyxal.test;\r\n\tspf=pass smtp.mailfrom=ailleurs.test;"),
+        text.contains("ARC-Authentication-Results: i=1; lyxal.test;\r\n\tspf=pass smtp.mailfrom=ailleurs.test;"),
         "{text}"
     );
+    assert!(
+        text.contains(&format!("by {HOSTNAME} with ESMTP")),
+        "{text}"
+    );
+    assert!(!text.contains("Authentication-Results: lyxal.test; dmarc=pass"));
+    assert_eq!(text.matches("victime.test").count(), 1, "{text}");
+    assert!(text.contains(
+        "\r\nAuthentication-Results: mx.lyxal.test; dmarc=pass header.from=victime.test; arc=pass\r\n"
+    ));
     assert!(text.contains("dmarc=pass header.from=ailleurs.test"));
     assert!(text.contains("\tarc=none smtp.remote-ip=127.0.0.1"));
     assert!(text.ends_with(MESSAGE), "message de l'auteur intact");

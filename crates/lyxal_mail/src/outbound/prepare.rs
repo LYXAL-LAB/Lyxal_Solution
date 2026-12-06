@@ -99,6 +99,7 @@ pub struct Preparer {
     secrets: Option<SecretsClient>,
     keys: Arc<DkimKeyCache>,
     hostname: String,
+    authserv_id: String,
 }
 
 fn addresses(entries: &[AddressEntry]) -> BTreeSet<String> {
@@ -123,13 +124,15 @@ fn unix_now() -> u64 {
 
 impl Preparer {
     /// Préparation sur la session système (`store`, `storage`), clés DKIM du coffre-fort
-    /// `secrets` (absent : aucune clé lisible), cache `keys`, nom `hostname` (`Message-ID`).
+    /// `secrets` (absent : aucune clé lisible), cache `keys`, nom `hostname` (`Message-ID`),
+    /// `authserv-id` de l'installation `authserv_id` (résultats recopiés au scellement ARC).
     pub fn new(
         store: MailStore,
         storage: StorageService,
         secrets: Option<SecretsClient>,
         keys: Arc<DkimKeyCache>,
         hostname: impl Into<String>,
+        authserv_id: impl Into<String>,
     ) -> Self {
         Self {
             store,
@@ -137,6 +140,7 @@ impl Preparer {
             secrets,
             keys,
             hostname: hostname.into(),
+            authserv_id: authserv_id.into(),
         }
     }
 
@@ -304,7 +308,7 @@ impl Preparer {
                     &identity,
                     &headers.fields,
                     body_hash,
-                    &self.hostname,
+                    &self.authserv_id,
                     unix_now(),
                 )? {
                     ArcSealOutcome::Sealed { headers, .. } => {

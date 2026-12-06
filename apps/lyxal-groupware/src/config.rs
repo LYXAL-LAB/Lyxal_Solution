@@ -737,7 +737,7 @@ pub struct OutboundRelay {
 
 impl Default for OutboundSection {
     fn default() -> Self {
-        let d = lyxal_mail::outbound::OutboundConfig::new("localhost", "n");
+        let d = lyxal_mail::outbound::OutboundConfig::new("localhost", "localhost", "n");
         let t = d.timeouts;
         Self {
             enabled: false,
@@ -773,10 +773,12 @@ impl Default for OutboundSection {
 }
 
 impl OutboundSection {
-    /// Réglages du worker d'envoi du nœud `node`, nommé `hostname`, validés.
+    /// Réglages du worker d'envoi du nœud `node`, nommé `hostname`, de l'installation
+    /// d'`authserv-id` `authserv_id`, validés.
     pub fn outbound_config(
         &self,
         hostname: &str,
+        authserv_id: &str,
         node: &str,
         log_domains: bool,
     ) -> Result<lyxal_mail::outbound::OutboundConfig, GroupwareError> {
@@ -785,7 +787,7 @@ impl OutboundSection {
             Timeouts,
         };
         let invalid = |message: String| GroupwareError::Configuration { message };
-        let mut config = OutboundConfig::new(hostname, node);
+        let mut config = OutboundConfig::new(hostname, authserv_id, node);
         config.source_ipv4 = self.source_ipv4;
         config.source_ipv6 = self.source_ipv6;
         config.ip_families = self
@@ -872,11 +874,16 @@ impl OutboundSection {
 
 /// Réception SMTP (plan du lot 5, §7.6 et §11.2) : valeurs par défaut et bornes de
 /// `lyxal_mail::smtp::SmtpConfig`. `hostname` est obligatoire dès qu'une écoute `smtp` existe
-/// (bannière, `Received`, `authserv-id`).
+/// (bannière, `Received`) ; `authserv_id` l'est avec `hostname`.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields, default)]
 pub struct SmtpSection {
+    /// Nom du nœud (bannière, `Received`, `EHLO`, `Message-ID`).
     pub hostname: Option<String>,
+    /// `authserv-id` de nos `Authentication-Results` (RFC 8601) : nom de l'installation, le même
+    /// sur tous ses nœuds (ex. `exemple.fr`) ; toute copie reçue qui le porte est retirée, et le
+    /// scellement ARC ne recopie que les résultats écrits sous ce nom.
+    pub authserv_id: Option<String>,
     pub max_message_bytes: u64,
     pub max_recipients: usize,
     pub max_messages_per_session: u32,
@@ -897,6 +904,7 @@ impl Default for SmtpSection {
         use lyxal_mail::smtp as d;
         Self {
             hostname: None,
+            authserv_id: None,
             max_message_bytes: d::DEFAULT_MAX_MESSAGE_BYTES,
             max_recipients: d::DEFAULT_MAX_RECIPIENTS,
             max_messages_per_session: d::DEFAULT_MAX_MESSAGES_PER_SESSION,
@@ -913,9 +921,14 @@ impl Default for SmtpSection {
 }
 
 impl SmtpSection {
-    /// Réglages de la réception ; `None` sans `hostname`.
+    /// Nom du nœud et `authserv-id` de l'installation ; `None` sans l'un ou l'autre.
+    pub fn identity(&self) -> Option<(&str, &str)> {
+        Some((self.hostname.as_deref()?, self.authserv_id.as_deref()?))
+    }
+
+    /// Réglages de la réception ; `None` sans `hostname` ou sans `authserv_id`.
     pub fn smtp_config(&self) -> Option<lyxal_mail::smtp::SmtpConfig> {
-        let hostname = self.hostname.as_ref()?;
+        let (hostname, authserv_id) = self.identity()?;
         Some(lyxal_mail::smtp::SmtpConfig {
             max_message_bytes: self.max_message_bytes,
             max_recipients: self.max_recipients,
@@ -928,7 +941,7 @@ impl SmtpSection {
             data_min_bytes_per_second: self.data_min_bytes_per_second,
             messages_per_network_per_minute: self.messages_per_network_per_minute,
             dmarc_enforce: self.dmarc_enforce,
-            ..lyxal_mail::smtp::SmtpConfig::new(hostname.clone())
+            ..lyxal_mail::smtp::SmtpConfig::new(hostname, authserv_id)
         })
     }
 }
@@ -1569,9 +1582,15 @@ impl GroupwareConfig {
     }
 
     /// `[smtp]` et `[dns]` : contrôlés dès qu'ils sont donnés ; `smtp.hostname` est obligatoire
-    /// avec une écoute `smtp` ou `submission` ; `crypto.application_key_id` avec la clé.
+    /// avec une écoute `smtp` ou `submission`, `smtp.authserv_id` avec `smtp.hostname` ;
+    /// `crypto.application_key_id` avec la clé.
     fn validate_smtp(&self) -> Result<(), GroupwareError> {
         self.dns.dns_config()?;
+        if self.smtp.hostname.is_some() && self.smtp.authserv_id.is_none() {
+            return Err(GroupwareError::Configuration {
+                message: "smtp.authserv_id est obligatoire avec smtp.hostname (authserv-id des Authentication-Results : nom de l'installation, le même sur tous les nœuds)".into(),
+            });
+        }
         if self.crypto.application_key.is_some() && self.crypto.application_key_id.is_none() {
             return Err(GroupwareError::Configuration {
                 message: "crypto.application_key_id est obligatoire avec la clé applicative".into(),
@@ -1593,17 +1612,17 @@ impl GroupwareConfig {
 
     /// `[outbound]` : contrôlé dès qu'il est donné ; `smtp.hostname` obligatoire s'il est actif.
     fn validate_outbound(&self) -> Result<(), GroupwareError> {
-        match &self.smtp.hostname {
-            Some(hostname) => self
+        match self.smtp.identity() {
+            Some((hostname, authserv_id)) => self
                 .outbound
-                .outbound_config(hostname, "validation", false)
+                .outbound_config(hostname, authserv_id, "validation", false)
                 .map(|_| ()),
             None if self.outbound.enabled => Err(GroupwareError::Configuration {
                 message: "smtp.hostname est obligatoire avec outbound.enabled = true (EHLO, Message-ID, Reporting-MTA)".into(),
             }),
             None => self
                 .outbound
-                .outbound_config("localhost", "validation", false)
+                .outbound_config("localhost", "localhost", "validation", false)
                 .map(|_| ()),
         }
     }

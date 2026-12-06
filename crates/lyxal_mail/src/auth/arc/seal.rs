@@ -34,7 +34,7 @@ pub(crate) enum SealOutcome {
 
 /// Scelle le message dont les champs d'en-tête, tels qu'envoyés (nos `DKIM-Signature`
 /// comprises), sont `fields` et dont l'empreinte du corps `relaxed` est `body_hash`, par
-/// l'identité RSA `identity`, pour notre `authserv-id` (`smtp.hostname`), à l'instant
+/// l'identité RSA `identity`, pour l'`authserv-id` de l'installation (`smtp.authserv_id`), à l'instant
 /// `timestamp`.
 pub(crate) fn seal(
     identity: &SigningIdentity,
@@ -56,7 +56,8 @@ pub(crate) fn seal(
         return Ok(SealOutcome::Closed);
     }
     let instance = chain.highest + 1;
-    // Notre résultat de réception : premier Authentication-Results à notre authserv-id
+    // Notre résultat de réception : premier Authentication-Results à l'authserv-id de
+    // l'installation (toute copie reçue à ce nom est retirée par la réception)
     let ours = fields.iter().find(|field| {
         field.is(FIELD_NAME)
             && read_authserv_id(field.value).is_some_and(|id| id.eq_ignore_ascii_case(authserv_id))

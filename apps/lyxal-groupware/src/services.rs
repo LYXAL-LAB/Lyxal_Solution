@@ -373,12 +373,13 @@ pub fn register_services(
     probe = probe.with_sts_coverage(sts_coverage.clone());
     // Envoi (lot 6) : worker du nœud, TLS côté client de l'hôte, sonde ; MTA-STS (7b)
     let mut sts_refresher = None;
-    let outbound = match (&config.smtp.hostname, &resolver) {
-        (Some(hostname), Some(resolver)) if config.outbound.enabled => {
+    let outbound = match (config.smtp.identity(), &resolver) {
+        (Some((hostname, authserv_id)), Some(resolver)) if config.outbound.enabled => {
             let log_domains = config.observability.log_recipient_domain
                 == crate::config::LogRecipientDomain::Full;
             let outbound_config = config.outbound.outbound_config(
                 hostname,
+                authserv_id,
                 runtime.node_id().as_ref(),
                 log_domains,
             )?;

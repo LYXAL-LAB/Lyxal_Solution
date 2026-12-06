@@ -1164,7 +1164,7 @@ impl SmtpSession {
         let hostname = &self.shared.config.hostname;
         self.messages = self.messages.saturating_add(1);
         let id = format!("{}.{}", self.session_label(), self.messages);
-        let mut results = AuthenticationResults::new(hostname);
+        let mut results = AuthenticationResults::new(&self.shared.config.authserv_id);
         results.spf(&spf);
         if let Some(helo) = &helo_spf {
             results.spf(helo);
@@ -1202,7 +1202,11 @@ impl SmtpSession {
             log.emit("memory", 452);
             return Flow::Continue;
         }
-        let Ok(stored) = strip_forged_results(&received, hostname, header.as_bytes()) else {
+        let Ok(stored) = strip_forged_results(
+            &received,
+            &self.shared.config.authserv_id,
+            header.as_bytes(),
+        ) else {
             self.io.reply(554, "5.6.0", "Malformed message header");
             self.refuse(RefusedReason::Malformed, size, 554);
             return Flow::Continue;

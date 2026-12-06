@@ -540,7 +540,9 @@ plus. Résultat `none` (aucun ensemble), `pass` ou `fail` (toute anomalie, panne
 chaîne `pass`, domaine du dernier scelleur dans `arc_trusted_sealers` (réglage de
 l'installation, `fn::mail_settings_set`, 50 domaines au plus, vide par défaut ; lu par chaque
 nœud avec un cache de 60 s, liste précédente gardée si la lecture échoue) et
-`ARC-Authentication-Results` de ce scelleur qui montre `dmarc=pass` pour le domaine du `From` :
+`ARC-Authentication-Results` de ce scelleur qui montre `dmarc=pass` pour le domaine du `From`
+(résultats lus selon la RFC 8601 §2.2 : espaces repliés et commentaires permis autour de `=` et
+du `/` de version) :
 message accepté, disposition `none` au rapport DMARC émis avec la raison `local_policy` et le
 commentaire `arc=pass as[i].d=<domaine> as[i].s=<sélecteur>` (clé `reason` des comptes DMARC).
 
@@ -549,7 +551,10 @@ commentaire `arc=pass as[i].d=<domaine> as[i].s=<sélecteur>` (clé `reason` des
 gardée) : message de l'auteur jamais modifié ni signé ; instance `n+1` placée devant (`ARC-Seal`,
 `ARC-Message-Signature`, `ARC-Authentication-Results`), scellée en `rsa-sha256` par la clé RSA
 active du domaine de l'alias ou du compte ; `ARC-Authentication-Results` = notre
-`Authentication-Results` de la réception (même `authserv-id` que le nom d'hôte du worker), à
+`Authentication-Results` de la réception, écrit sous l'`authserv-id` de l'installation
+(`smtp.authserv_id`, le même sur tous les nœuds : un message reçu par un nœud et scellé par un
+autre garde ses résultats ; un `Authentication-Results` reçu à ce nom est retiré à la réception
+et à la route locale, celui qui porterait le nom d'un nœud n'est jamais recopié), à
 défaut `none` ; `cv=none` pour l'instance 1, sinon `pass` si notre réception a vu la chaîne `pass`,
 `fail` autrement (le sceau ne couvre alors que notre ensemble) ;
 chaîne de 50 instances ou close (`cv=fail`) jamais prolongée.
@@ -1717,11 +1722,13 @@ le modèle de Stalwart (`smtp/inbound`) et de Mox (`smtpserver`), sans code repr
 | `RCPT TO` | `fn::mail_recipient_resolve` (domaine en forme ASCII, `idna`, S16) : domaine étranger, adresse littérale, route source → `550 5.7.1` (aucun relais) ; inconnu, partie locale UTF-8 → `550 5.1.1` ; désactivé → `550 5.2.1` ; quota plein → `452 4.2.2` ; `SIZE` au-delà de la taille de l'organisation → `552 5.3.4` ; `max_recipients` → `452 4.5.3` ; base indisponible → `451 4.3.0` ; à partir du 5ᵉ refus, chaque réponse retardée d'une seconde ; au 20ᵉ, `421 4.7.0`, fermeture et récidive comptée |
 | `DATA` / `BDAT` | Données avant `354` → `554 5.5.0` et fermeture ; fin reconnue sur `CRLF.CRLF` seulement ; mémoire réservée par pas de 64 Kio (classe « réception SMTP » ; épuisée → `452 4.3.1`), gardée jusqu'à la réponse et agrandie, avant de la faire, pour la copie à ranger avec nos en-têtes ; au-delà de la taille, lecture jusqu'au bout sans garder les octets → `552 5.3.4` ; CR ou LF isolé (contrebande, S7) → `500 5.5.2`, session poursuivie, erreur et récidive comptées ; octet nul → `554 5.6.0` ; délai entre blocs `data_timeout_seconds`, débit minimal après 30 s |
 | Contrôles du message | Lecture MIME (`554 5.6.0`) ; exactement un `From` (`550 5.6.0`) ; plus de 10 domaines d'auteur → `550 5.7.1` ; plus de 50 `Received` → `554 5.4.6` ; DKIM, DMARC (avec le SPF de `MAIL FROM`), nom inverse ; politique (S6) : DMARC `reject` → `550 5.7.1`, `quarantine` → « Junk », `temperror` avec `reject` → `451 4.7.5`, `dmarc_enforce = false` → résultat seulement ; jamais de refus sur SPF ou DKIM seuls |
-| En-têtes ajoutés | `Return-Path`, `Received` (nom annoncé, nom inverse confirmé et valide seulement, adresse, notre nom, `ESMTP` / `ESMTPS` / `UTF8SMTP` / `UTF8SMTPS`, identifiant, version et suite TLS, date ; aucun destinataire), `Authentication-Results` (après retrait de ceux qui portent notre `authserv-id`) |
+| En-têtes ajoutés | `Return-Path`, `Received` (nom annoncé, nom inverse confirmé et valide seulement, adresse, notre nom, `ESMTP` / `ESMTPS` / `UTF8SMTP` / `UTF8SMTPS`, identifiant, version et suite TLS, date ; aucun destinataire), `Authentication-Results` sous l'`authserv-id` de l'installation (après retrait de ceux qui le portent) |
 | Remise et réponse | `DeliveryPipeline` puis réponse unique : `250 2.0.0 Ok <identifiant>`, infecté `554 5.7.1`, message que nos en-têtes font passer au-delà de la taille de l'organisation `552 5.3.4`, échec partiel ou antivirus injoignable `451 4.3.0` (nouvel essai sans doublon, S8) |
 | Fin de session | `QUIT` → `221 2.0.0` ; `max_errors` erreurs → `421 4.7.0` et récidive comptée ; attente d'une commande au-delà de `command_timeout_seconds` ou de `session_max_seconds` → `421 4.4.2` ; arrêt du nœud → `421 4.3.2` à la commande suivante |
 
-Réglages (`SmtpConfig`, section `[smtp]` de l'hôte, décision S19) : `hostname` (obligatoire),
+Réglages (`SmtpConfig`, section `[smtp]` de l'hôte, décision S19) : `hostname` (obligatoire, nom
+du nœud), `authserv_id` (obligatoire, `authserv-id` de nos `Authentication-Results` : nom de
+l'installation, le même sur tous les nœuds ; décision 5 du sous-lot 7d),
 `max_message_bytes` (50 Mio), `max_recipients` (100), `max_messages_per_session` (50),
 `max_errors` (10), `max_line_bytes` (4 096), `command_timeout_seconds` (300),
 `data_timeout_seconds` (180), `session_max_seconds` (1 800), `data_min_bytes_per_second`
